@@ -7,8 +7,9 @@ Following or Everyone (?show=, else the viewer's own pick, follows.home_shows)
 that have a drawing, each as its post's own card (posts.cards, _post.html
 post_card), so the heart, the comments, Draw back, the ⋯ and every sheet are
 the ones the site already has. watch.js lays each card over the whole screen,
-plays the one in view and moves on only when it is swiped. ?from=<post> starts
-at that post (a post's full screen carries on into Watch).
+plays the one in view and moves on only when it is swiped. ?start=<post>
+opens on that post, Home's after it (a post's full screen carries on into
+Watch by a swipe up: lib/postfull.js, the post's `next`).
 
     /social/watch          the page (signed in; anybody else is sent to Home)
     /social/watch/more     the next page, {html, next}: its cards, drawings only
@@ -36,7 +37,8 @@ def _drawn(cards):
 def watch_items(me, show, before=None, start=None):
     """(cards, next cursor or None, show): Home's `show` for `me` from
     `before`, its drawn posts made cards, reading on past pages with none.
-    `start`: a post's public id, which comes first when it is one of them."""
+    `start`: a post's public id, which comes first (seen_card's rule), and
+    is not shown again after it."""
     from .follows import home_cards, home_items
     got, nxt, shown = [], before, show
     for _ in range(_PAGES):
@@ -45,10 +47,31 @@ def watch_items(me, show, before=None, start=None):
         if got or not nxt:
             break
     if start:
-        at = next((i for i, c in enumerate(got) if c["post"].public_id == start), None)
-        if at:
-            got = got[at:]
+        one = seen_card(start, me)
+        first = _drawn([one]) if one else []
+        if first:
+            got = first + [c for c in got if c["post"].public_id != start]
     return got, nxt, shown
+
+
+def seen_card(public_id, me):
+    """A post's card for `me`, or None, by its own page's rule (posts
+    _seen_post): hidden by a block either way, and once it or its maker is
+    taken down, from all but its maker."""
+    import sqlalchemy as sa
+    from .models import Person, Post
+    from .posts import cards
+    from .safety import between
+    from .security import site
+    if not public_id or len(public_id) > 32:
+        return None
+    found = site().session().execute(sa.select(Post, Person).join(Person, Post.person_id == Person.id)
+                                     .where(Post.public_id == public_id)).first()
+    mine = found is not None and me is not None and found[1].id == me.id
+    if (found is None or between(me, found[1])
+            or (not mine and (found[0].taken_down_at is not None or found[1].taken_down_at is not None))):
+        return None
+    return cards([found], me)[0]
 
 
 def register(bp):
@@ -66,7 +89,7 @@ def register(bp):
         show = request.args.get("show")
         if show not in ("following", "everyone"):
             show = home_shows(me)
-        start = (request.args.get("from") or "")[:32] or None
+        start = (request.args.get("start") or "")[:32] or None
         cards, nxt, show = watch_items(me, show, None, start)
         # NOT hide_nav: that would take Make (the composer) with it, and Draw
         # back needs it. The bar and the top step aside by CSS (body.watching).

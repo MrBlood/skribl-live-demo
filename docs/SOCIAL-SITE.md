@@ -4556,7 +4556,8 @@ Bluesky's full-screen video feed, remade for replays.
 
     /social/watch          Home's Following or Everyone (?show=, else your
                            pick), its posts with a drawing, one a screen;
-                           ?from=<post> starts at that post (watch.py)
+                           ?start=<post> opens on that post, Home's after it
+                           (watch.py)
     /social/watch/more     the next of them, {html, next}
 
 - **Each slide is the post's own card** (`_watch_cards.html`, posts.cards),
@@ -4581,10 +4582,12 @@ Bluesky's full-screen video feed, remade for replays.
   no pick, Fit; a speed the viewer picks stays for the rest of this Watch.
 - **The way in**: a Watch chip at the end of Home's Following | Everyone, and
   beside the Gallery's title (Everyone), signed in. Signed out, Watch is Home.
+  And from any post's full screen, signed in: a swipe up (or ↓) carries on
+  into Watch, opening on that post (the post's `full_meta` gives Skribl's
+  full screen a `next`: lib/postfull.js, docs/INTEGRATION.md).
 
 Pad and Flip: shared player, nothing changes in either editor; a Flip plays
-page for page. Still to come: swiping up from a post's full screen carries
-on into Watch (?from= is ready for it).
+page for page.
 
 `verify_socialposts` 27 holds it.
 

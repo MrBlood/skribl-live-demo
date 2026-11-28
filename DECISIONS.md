@@ -55947,8 +55947,11 @@ AS BUILT, WHERE IT TOOK A CHOICE THE MOCK DID NOT SHOW:
 - On a desk the row is a column just right of the drawing's column, and ↑ ↓
   sit at the right edge (the owner's desk mock was promised in words: the
   screenshots go with the PR, to be looked at before it merges).
-- Not yet: swiping up from a post's full screen (lib/postfull.js is
-  Skribl's; ?from= is ready for it). Next.
+- From a post's full screen: Skribl's full screen takes a host's `next` (in
+  full_meta: a path on the host's site, anything else ignored), and a quick
+  swipe mostly upward, or ↓, goes there; the site gives Watch from that post
+  (?start=, which opens on it by its own page's rule, Home's after it).
+  Without a `next`, Skribl's full screen is as it was.
 
 FOUND ON THE WAY: the first build asked for hide_nav, which takes Make
 with it (base.html's `composing`), so Draw back would have opened nothing;
@@ -55963,9 +55966,11 @@ quiet two seconds in (the head and row at 0, the line at 1); a tap under
 the drawing pauses, brings all back, opens nothing; ↓ plays the next from
 its start, the one left pauses; a drawing that plays 75 s with no pick at
 Fit (2.5x), a viewer's 4x carried to the next; at the end the hint, still
-on the same drawing. SHOWN RED, one part broken at a time: words alone let
-in; never quiet; a tap that opens the post; no Fit and no carry; no hint;
-the bar kept; hide_nav again; nothing plays.
+on the same drawing; from the oldest post's own page, its full screen, ↓
+and a swipe up each land on Watch opening on that post. SHOWN RED, one part
+broken at a time: words alone let in; never quiet; a tap that opens the
+post; no Fit and no carry; no hint; the bar kept; hide_nav again; nothing
+plays; no `next` from the site; no swipe; ?start= ignored.
 
 NOT TESTED HERE: an iPhone (WebKit's scroll snapping, the Home Screen app),
 SF, Segoe UI, the live site. The one-glance tell: Home has a purple

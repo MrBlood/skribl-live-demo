@@ -5378,7 +5378,32 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(4500)
             stage27 = ("end", pg.url)
             end = pg.evaluate(W)
+            # ON INTO WATCH: from the first post's own page, its full screen; ↓ goes to Watch from this post,
+            # and so does a swipe up (a quick drag upward on the drawing).
+            into = {}
+            for how in ("key", "swipe"):
+                pg.goto(BASE + f"/social/p/{first}")
+                pg.wait_for_timeout(1200)
+                pg.click(".post-page .skribl-inline-full")
+                pg.wait_for_timeout(900)
+                if how == "key":
+                    pg.keyboard.press("ArrowDown")
+                else:
+                    r = pg.evaluate("() => { const b = document.querySelector('.post-page [data-skribl-inline]').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }")
+                    pg.mouse.move(r[0], r[1] + 60)
+                    pg.mouse.down()
+                    pg.mouse.move(r[0], r[1] - 40, steps=4)
+                    pg.mouse.move(r[0], r[1] - 90, steps=4)
+                    pg.mouse.up()
+                try:
+                    pg.wait_for_url(re.compile(r"/social/watch"), timeout=8000)
+                except Exception:  # noqa: BLE001 -- not gone is the row's red
+                    pass
+                pg.wait_for_timeout(1200)
+                into[how] = {"url": pg.url.replace(BASE, ""), "on": pg.evaluate("() => (document.querySelector('.wt-slide.is-on .post-card') || {}).getAttribute ? document.querySelector('.wt-slide.is-on .post-card').getAttribute('data-post') : null")}
             close_ctx(ctx, pg)
+            check("from a post's full screen, ↓ or a swipe up carries on into Watch, which opens on that post",
+                  all(v["url"] == f"/social/watch?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
             ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/watch")
                      and gal_go == "/social/watch?show=everyone")
             check("the way in: a Watch chip at the end of Home's Following | Everyone and beside the Gallery's title; signed"
