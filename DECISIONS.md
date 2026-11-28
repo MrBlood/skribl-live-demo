@@ -55855,3 +55855,68 @@ NOT TESTED HERE: an iPhone (WebKit), SF, Segoe UI, the live site; so how
 Safari keeps a Home Screen app's IndexedDB when it puts the app away is not
 seen here. The one-glance tell: write a few words in Make, close the app
 from the app switcher, open it, tap Make; the words are there.
+
+## After v330 -- Whose drawing it is, to a screen reader (bug fix)
+
+The Bluesky diagnostic found every drawing silent to a screen reader: its
+picture's alt empty and its button "Play this Skribl" (Bluesky asks for alt
+text on every image). The owner's "yes". What can be said truly without
+asking the artist is whose it is and what kind: each player's button now
+says "Play Tess’s drawing" ("Flip" for a Flip; a letter "Play Ana’s letter"
+or "Play your letter"), "Pause …" while it plays, the line's "drawn in" or
+pages after it. Skribl's player takes the words as `label` (none: "Play
+this Skribl", as before). docs/SOCIAL-SITE.md section 61.
+
+FOUND ON THE WAY: the first build added ", made on a photo" from Skribl's
+on_photo, and a plain circle drawn in the Pad read "made on a photo":
+on_photo also counts the picture the Pad began on (its base snapshot). It
+is said nowhere now. The artist's own line ("Say what you drew") is for the
+mocks: it changes Make.
+
+THE CHECKS: verify_socialposts 26 (a drawing and a Flip by Tess, on Home
+and on each post's own page, Play or Pause, never "this Skribl"),
+verify_socialcomments 15 (a comment's drawing, "Mira’s drawing"),
+verify_socialletters 15 (to Theo, "Ana’s letter"; to Ana, "your letter" and
+"Theo’s letter"); verify_seam reads the macro's button with its label.
+SHOWN RED, one part broken at a time: the post's player passing no label; a
+Flip called a drawing; Skribl's macro ignoring the label; a comment's
+drawing with no label; a letter with none; "your letter" unnamed. NOT
+PINNED: a two-hands draw-back's hers and his views (the same macro, two
+more calls).
+
+NOT TESTED HERE: VoiceOver on an iPhone. The one-glance tell: with
+VoiceOver on, a drawing on Home is read as "Play" and its maker's name.
+
+## After v330 -- The site's toast on every page (bug fix)
+
+Found on the Bluesky diagnostic's tidy-up (the toast in a feature's file,
+Bluesky's being the app's own): window.SocialToast lived in mutes.js, and
+its markup in _mute.html's mute_parts, and three kinds of page used it
+without either: a post's See all page (the eye that hides a draw-back from
+your post says "Hidden" with Undo), Activity, and any page where Make sends
+a letter (the Gallery, Search, Settings). There, every toast asked for never
+rose: each caller checks `if (window.SocialToast)` and said nothing.
+
+The toast is the site's now: base.html draws it once on every page (the
+same .mu-toasts markup, a status), and social.js runs it (siteToast: rise
+and fall, its place clear of what is pressed fast, seven seconds for an
+Undo). mutes.js keeps its own addresses (data-mute-toasts, hidden now) and
+words, and says a mute through the site's toast; focusing Undo after a mute
+pressed from a sheet is an option of rise (focusUndo). Nothing looks
+different where the toast rose before.
+
+THE CHECKS: verify_socialmute 16 (every page of the site, eight of them,
+draws one and runs it, mutes.js or not; on See all, Activity and the
+Gallery a toast rises with its words and its Undo, and Undo does what it
+was given); verify_socialmute's toast reading finds its box by its class
+now. SHOWN RED: no markup on the base page; the toast's script switched off
+(each as a section that cannot run to its end).
+
+## After v330 -- Ctrl+Enter posts from Make
+
+From the Bluesky diagnostic (the owner's "yes", Nov 28; Bluesky's web
+composer posts on Ctrl+Enter or ⌘+Enter). In Make's words Ctrl+Enter (⌘+Enter
+on a Mac) presses Post; Enter alone is a new line, and nothing is posted
+while a word is still being composed (an IME). verify_composer 12: two lines
+typed with Enter, then Ctrl+Enter posts them; shown red with the handler
+taken out. No visible change.

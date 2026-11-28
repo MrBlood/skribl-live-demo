@@ -1106,6 +1106,8 @@ with sync_playwright() as p:
             opened = letter(L15)["opened"]
             acts = pg.evaluate("""(id) => { const s = document.getElementById('l-' + id);
               return [...s.querySelectorAll('.lt-acts .btn')].map(b => b.textContent.trim()); }""", L15)
+            # Whose letter it is, to a screen reader (the Bluesky diagnostic, Nov 28).
+            lt_label = pg.evaluate("(id) => { const b = document.querySelector('#l-' + id + ' [data-skribl-inline]'); return b && b.getAttribute('aria-label'); }", L15)
             pg.click(f"#l-{L15} [data-lt-write-back]")
             pg.wait_for_function("() => !!SocialLetters.writing() && SocialLetters.isOpen()", timeout=20000)
             wb = pg.evaluate("() => SocialLetters.writing()")
@@ -1126,6 +1128,13 @@ with sync_playwright() as p:
             pg.wait_for_timeout(4000)
             shot(pg, "two-of-you-phone-light")
             marks = pg.evaluate("(id) => { const b = document.querySelector('#l-' + id + ' [data-skribl-inline]'); return b && JSON.parse(b.getAttribute('data-skribl-marks') || 'null'); }", LB)
+            own_label = pg.evaluate("() => [...document.querySelectorAll('.lt-art [data-skribl-inline]')].map(b => [b.closest('[id^=\"l-\"]').id, b.getAttribute('aria-label')])")
+            check("a letter tells a screen reader whose it is: to Theo, Ana's says \"Play Ana’s letter\"; to Ana, her own"
+                  " says \"Play your letter\" and Theo's \"Play Theo’s letter\"",
+                  bool(re.match(r"(Play|Pause) Ana’s letter($|,)", lt_label or ""))
+                  and any(re.match(r"(Play|Pause) your letter($|,)", lb or "") for _, lb in (own_label or []))
+                  and any(re.match(r"(Play|Pause) Theo’s letter($|,)", lb or "") for _, lb in (own_label or [])),
+                  f"{lt_label!r}; {own_label!r}")
             hands = pg.evaluate("(id) => (document.querySelector('#l-' + id + ' .lt-hands') || {}).textContent", LB)
             pg.goto(BASE + "/social/letters")
             ready(pg)

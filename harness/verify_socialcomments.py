@@ -2885,6 +2885,11 @@ with sync_playwright() as p:
             sid = row[0][0] if row else None
             sk = db("select visibility, user_id, title, caption from skribl_posts where public_id = ?", (sid or "",))
             shown = pg.evaluate(ART, got["id"] or "")
+            # Whose drawing it is, to a screen reader (the Bluesky diagnostic, Nov 28): its play button says so.
+            cm_label = pg.evaluate("(id) => { const a = document.querySelector('#c-' + id + ' > .cm-main .cm-art [data-skribl-inline]');"
+                                   " return a ? a.getAttribute('aria-label') : null; }", got["id"] or "")
+            check("a comment's drawing tells a screen reader whose it is: its play button says \"Play Mira’s drawing\"",
+                  bool(re.match(r"(Play|Pause) Mira’s drawing($|,)", cm_label or "")), repr(cm_label))
             check("Post sends the words and the drawing as one comment: its drawing through create_post, unlisted, the"
                   " person its author, titled by the words; the comment's row keeps the drawing's id; it arrives with its"
                   " drawing in Skribl's in-post player; the box is ready again (no drawing, Draw and Flip back)",

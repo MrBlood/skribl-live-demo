@@ -4515,3 +4515,36 @@ is the diagnostic's next item, to be mocked.
 
 `verify_composer` 12 holds it.
 
+## 61. Built: whose drawing it is, to a screen reader (Nov 28)
+
+From the Bluesky diagnostic (the owner's "yes", Nov 28). Every drawing on
+the site reached a screen reader as "Play this Skribl" (with "drawn in" on
+a card): never whose it was. Each player's button now names it: "Play
+Tess’s drawing", "Play Tess’s Flip", on a post's card and its own page, a
+two-hands draw-back's views (hers, his), a comment's drawing; a letter's,
+"Play Ana’s letter" or "Play your letter". It reads "Pause …" while it
+plays, and the line's "drawn in" or pages are added after, as before.
+
+- **Skribl's player takes the words** (`skribl_inline(..., label=)`); none
+  says "Play this Skribl", so a standalone Skribl and every other host are
+  as they were.
+- **The site's words** (`_post.html` `play_label`): the maker's first name,
+  and Flip for a Flip. Not "on a photo": Skribl's `on_photo` also counts
+  the picture the Pad began on, so it cannot say that truly.
+- **Still to come, mocked first:** the artist's own line in Make ("Say what
+  you drew"), heard after the name.
+
+`verify_socialposts` 26 (a drawing and a Flip, on Home and on the post's
+page), `verify_socialcomments` 15 (a comment's drawing) and
+`verify_socialletters` 15 (theirs and yours) hold it.
+
+## 62. Built: the site's toast on every page (Nov 28)
+
+`window.SocialToast` and its markup lived with the mutes (`mutes.js`,
+`_mute.html`), so a post's See all, Activity, and any page where Make sends
+a letter (the Gallery, Search, Settings) had no toast: what they asked for
+never rose. Now `base.html` draws it once on every page and `social.js`
+runs it (rise, fall, its place clear of what is pressed fast, seven seconds
+for an Undo); `mutes.js` keeps the mute's own addresses and words and says
+a mute through it. `verify_socialmute` 16 holds it.
+

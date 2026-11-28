@@ -195,6 +195,14 @@
     if (sr) sr.hidden = n < 0;
   }
   words.addEventListener('input', function () { grow(); ready(); keep(); });
+  /* CTRL+ENTER (⌘+Enter on a Mac) posts, as Post does (the Bluesky
+     diagnostic, Nov 28): a keyboard need not go to the button. Enter alone
+     is a new line, as ever. */
+  words.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
+    e.preventDefault();
+    postBtn.click();
+  });
   grow();
 
   /* ---- an @ typed: the list of people under the line (mentions.js) ------- */

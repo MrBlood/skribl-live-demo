@@ -45,10 +45,10 @@
     tap: a tap on its words reaches the page under it. It is a status, so a
     screen reader hears it as it comes. #}
 {% macro mute_parts() -%}
-<div class="mu-toasts" data-mute-toasts role="status" data-mute="{{ url_for('social.mute', handle='__H__') }}"
-     data-unmute="{{ url_for('social.unmute', handle='__H__') }}">
-  <div class="mu-toast" hidden>{{ ic.eye_closed() }}{{ ic.ribbon() }}<span class="mu-toast-words" data-mute-said></span><button class="btn mu-undo" type="button" data-mute-undo hidden>Undo</button></div>
-</div>
+{#- The toast itself is the site's (base.html, social.js): here only the
+    mute's own addresses. #}
+<div data-mute-toasts hidden data-mute="{{ url_for('social.mute', handle='__H__') }}"
+     data-unmute="{{ url_for('social.unmute', handle='__H__') }}"></div>
 <div class="words" data-mute-words hidden>
   <span data-word="mu_mute">Mute @{handle}</span>
   <span data-word="mu_unmute">Unmute @{handle}</span>

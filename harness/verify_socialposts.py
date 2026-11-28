@@ -5250,6 +5250,41 @@ print("PLAN " + json.dumps(out))
         except Exception as exc:  # noqa: BLE001
             check("section 25 ran to its end", False, str(exc).splitlines()[0][:200])
 
+    # ------------------------------------------------------------------ 26
+    if part(26, "whose drawing it is, to a screen reader: the play button says \"Play Tess’s drawing\", a Flip a Flip"):
+        # WORDS FOR A SCREEN READER (the Bluesky diagnostic, Nov 28): every drawing reached one as "Play this
+        # Skribl". The play button now names whose drawing it is, and a Flip as a Flip, on Home and on the post's
+        # own page (the line's "drawn in" or pages added after, as before).
+        try:
+            tess = someone(b, "tesslabel", "Tess Label")
+            vic = someone(b, "viclabel", "Vic Reader")
+            st_d, jd = make_post(tess, "Section 26, a drawing", seed=261)
+            st_f, jf = make_post(tess, "Section 26, a Flip", flip=True, seed=262)
+            pd = jd.get("post") if isinstance(jd, dict) else None
+            pf = jf.get("post") if isinstance(jf, dict) else None
+            ctx, pg = browser_as(b, vic)
+            LBL = "(sel) => { const e = document.querySelector(sel); return e ? e.getAttribute('aria-label') : null; }"
+            seen26 = {}
+            for pid in (pd, pf):
+                pg.goto(BASE + f"/social/p/{pid}")
+                pg.wait_for_timeout(700)
+                seen26[("page", pid)] = pg.evaluate(LBL, ".post-page .post-art .skribl-inline")
+            pg.goto(BASE + "/social/?show=everyone")
+            pg.wait_for_timeout(900)
+            for pid in (pd, pf):
+                seen26[("home", pid)] = pg.evaluate(LBL, f'.post-card[data-post="{pid}"] .post-art .skribl-inline')
+            close_ctx(ctx, pg)
+            # A post's own page plays by itself, so its button may say Pause (what a tap does next).
+            named = lambda v, what: bool(re.match(r"(Play|Pause) Tess’s " + what + r"($|,)", v or ""))  # noqa: E731
+            ok26 = all(named(seen26.get((w, pd)), "drawing") for w in ("page", "home")) \
+                and all(named(seen26.get((w, pf)), "Flip") for w in ("page", "home")) \
+                and not any("this Skribl" in (v or "") for v in seen26.values())
+            check("whose drawing it is, to a screen reader: on Home and on its own page the play button says \"Play Tess’s"
+                  " drawing\" (a Flip, \"Play Tess’s Flip\"; Pause while it plays), never \"Play this Skribl\"",
+                  st_d == 200 and st_f == 200 and ok26, json.dumps({f"{k[0]} {k[1]}": v for k, v in seen26.items()}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(26, exc)
+
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
             ERRS.extend(f"csp: {v}" for v in who.csp())

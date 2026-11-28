@@ -579,7 +579,7 @@ EYE = ("M 3.89,8.04 C 6.43,11.72 9.17,13.23 12,13.23 C 14.92,13.23 17.57,11.62 2
 # lands: its middle and 21px out each way), its box, the bar's top, whether
 # a tap on its words reaches the page under it, and the live region's role.
 TOAST = r"""() => { const t = document.querySelector('.mu-toast'); if (!t) return null;
-  const box = t.closest('[data-mute-toasts]'), u = t.querySelector('.mu-undo'), w = t.querySelector('.mu-toast-words');
+  const box = t.closest('.mu-toasts'), u = t.querySelector('.mu-undo'), w = t.querySelector('.mu-toast-words');
   const cs = getComputedStyle(t), r = t.getBoundingClientRect(), nav = document.querySelector('nav.nav');
   const ur = u.getBoundingClientRect(), wr = w.getBoundingClientRect(), cx = ur.left + ur.width / 2, cy = ur.top + ur.height / 2;
   const lands = [[cx, cy], [cx - 21, cy], [cx + 21, cy], [cx, cy - 21], [cx, cy + 21]].map(([x, y]) => {
@@ -2227,6 +2227,46 @@ with sync_playwright() as p:
             stopped(14, exc)
 
     # ------------------------------------------------------------------ 15
+    # ------------------------------------------------------------------ 16
+    if part(16, "the toast is the site's: one on every page, and it rises where mutes.js is not"):
+        # THE SITE'S TOAST (the Bluesky diagnostic, Nov 28): it lived in mutes.js, which a post's See all, Activity and
+        # the Gallery never load, so a toast asked for there (a draw-back hidden, a letter sent from Make) never rose.
+        # Now base.html draws it once and social.js runs it, on every page of the site.
+        try:
+            gus = someone(b, "gus", "Gus Toast")
+            gp = make_post(gus, "Section 16, a post")
+            ctx, pg = browser_as(b, gus)
+            seen16 = {}
+            for path in ("/social/", f"/social/p/{gp}", f"/social/p/{gp}/draw-backs", "/social/activity", "/social/explore",
+                         "/social/search", "/social/you", "/social/@gus"):
+                go(pg, path, wait=500)
+                seen16[path] = pg.evaluate("""() => ({ boxes: document.querySelectorAll('[data-site-toasts]').length,
+                  toasts: document.querySelectorAll('.mu-toast').length, api: !!window.SocialToast,
+                  mutes: !!document.querySelector('script[src*="mutes.js"]') })""")
+            one = all(v == {"boxes": 1, "toasts": 1, "api": True, "mutes": v["mutes"]} for v in seen16.values())
+            without = [k for k, v in seen16.items() if not v["mutes"]]
+            rose = {}
+            for path in (f"/social/p/{gp}/draw-backs", "/social/activity", "/social/explore"):
+                go(pg, path, wait=500)
+                pg.evaluate("() => { window.__undone = 0; SocialToast.rise('Section 16, a toast', { undo: () => { window.__undone = 1; } }); }")
+                pg.wait_for_timeout(700)
+                up = pg.evaluate("""() => { const t = document.querySelector('.mu-toast'); return { up: !t.hidden && t.classList.contains('is-up'),
+                  words: t.querySelector('[data-mute-said]').textContent, undo: !t.querySelector('[data-mute-undo]').hidden }; }""")
+                press(pg, ".mu-toast [data-mute-undo]")
+                pg.wait_for_timeout(300)
+                up["undone"] = pg.evaluate("() => window.__undone")
+                rose[path] = up
+            close_ctx(ctx, pg)
+            check("every page of the site draws the site's toast once and runs it (Home, a post, its See all, Activity, the"
+                  " Gallery, Search, Settings, a person's page), mutes.js or not",
+                  one and len(without) >= 3, json.dumps({"pages": seen16, "without mutes.js": without}))
+            check("where mutes.js is not (a post's See all, Activity, the Gallery) a toast rises with its words and its Undo,"
+                  " and Undo does what it was given",
+                  all(v == {"up": True, "words": "Section 16, a toast", "undo": True, "undone": 1} for v in rose.values()),
+                  json.dumps(rose))
+        except Exception as exc:  # noqa: BLE001
+            stopped(16, exc)
+
     if part(15, "no page errors, no console errors and no CSP violations"):
         try:
             for who in list(_people.values()):

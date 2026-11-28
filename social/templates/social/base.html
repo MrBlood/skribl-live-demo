@@ -252,6 +252,12 @@
    sheet inside it would go inert with it. #}
 {% if composing %}{% include 'social/_compose.html' %}{% elif not hide_nav %}{% include 'social/_make.html' %}{% endif %}
 {% if accounts and not hide_nav and here in ('home', 'explore', 'search') %}{% include 'social/_menu.html' %}{% endif %}
+{#- THE SITE'S TOAST (social.js, window.SocialToast), once on every page:
+    a status, so a screen reader hears it as it comes; only Undo takes a tap
+    (_mute.html said it first, for mutes). #}
+<div class="mu-toasts" data-site-toasts role="status">
+  <div class="mu-toast" hidden>{{ ic.eye_closed() }}{{ ic.ribbon() }}<span class="mu-toast-words" data-mute-said></span><button class="btn mu-undo" type="button" data-mute-undo hidden>Undo</button></div>
+</div>
 {% block overlays %}{% endblock %}
 </body>
 </html>
