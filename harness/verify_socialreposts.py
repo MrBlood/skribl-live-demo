@@ -3345,18 +3345,18 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, vea)
             go(pg, f"/social/p/{p22}")
             open_sheet(pg, ".post-page .post-more")
-            pill = pg.evaluate("""() => { const k = document.querySelector('#postSheet [data-quote-card]');
+            pill = pg.evaluate("""() => { const k = document.querySelector('#postSheet [data-quote-by-card]');
               if (!k || k.hidden) return null; const on = k.querySelector('[data-choice][aria-pressed="true"]');
               return { on: on && on.getAttribute('data-choice'), say: k.querySelector('[data-quote-say]').textContent.trim(),
                        title: k.querySelector('.who-head').textContent.trim() }; }""")
-            pg.locator('#postSheet [data-quote-card] [data-choice="nobody"]').click()
+            pg.locator('#postSheet [data-quote-by-card] [data-choice="nobody"]').click()
             pg.wait_for_timeout(900)
             after = db("select quote_by from social_posts where public_id = ?", (p22,))
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, wim)
             go(pg, f"/social/p/{p22}")
             open_sheet(pg, ".post-page .post-more")
-            theirs = pg.evaluate("() => { const k = document.querySelector('#postSheet [data-quote-card]'); return !!k && !k.hidden; }")
+            theirs = pg.evaluate("() => { const k = document.querySelector('#postSheet [data-quote-by-card]'); return !!k && !k.hidden; }")
             close_ctx(ctx, pg)
             check("her ⋯ holds \"Who can quote\", Everyone pressed, its line under it; a tap on Nobody is kept at once;"
                   " another's ⋯ on her post has no such pill",

@@ -200,7 +200,7 @@
   function whoOf(p) { return p && p.mine && p.kind === 'p' ? p.el.getAttribute('data-who') : null; }
   /* WHO CAN QUOTE (Talking, mocked): the same pill, for a quote of it, on
      any post of her own (its card says: data-quote-by). */
-  var qCard = menuWrap ? menuWrap.querySelector('[data-quote-card]') : null;
+  var qCard = menuWrap ? menuWrap.querySelector('[data-quote-by-card]') : null;
   var qSw = qCard ? qCard.querySelector('[data-quote-switch]') : null;
   var qSay = qCard ? qCard.querySelector('[data-quote-say]') : null;
   if (qSw && SW) SW.watch(qSw);
@@ -385,7 +385,7 @@
     menuWrap.addEventListener('click', function (e) {
       var c = e.target.closest('[data-who-card] [data-choice]');
       if (c && current) { whoSet(current, c.getAttribute('data-choice')); return; }
-      var qc = e.target.closest('[data-quote-card] [data-choice]');
+      var qc = e.target.closest('[data-quote-by-card] [data-choice]');
       if (qc && current) { quoteSet(current, qc.getAttribute('data-choice')); return; }
       var a = e.target.closest('[data-act]');
       if (!a || !current) return;

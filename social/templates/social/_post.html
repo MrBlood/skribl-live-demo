@@ -404,7 +404,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     <div class="post-acts who-acts" data-who-card data-who-url="{{ url_for('social.post_drawback_by', public_id='__ID__') }}" hidden>{{ who_switch('postWhoTitle', true) }}</div>
     {#- WHO CAN QUOTE (Talking, mocked): on any post of her own. #}
     {% from 'social/_who.html' import quote_switch %}
-    <div class="post-acts who-acts" data-quote-card data-quote-url="{{ url_for('social.post_quote_by', public_id='__ID__') }}" hidden>{{ quote_switch('postQuoteTitle') }}</div>{% endif %}
+    <div class="post-acts who-acts" data-quote-by-card data-quote-url="{{ url_for('social.post_quote_by', public_id='__ID__') }}" hidden>{{ quote_switch('postQuoteTitle') }}</div>{% endif %}
     <div class="post-acts">
       <button class="post-act is-danger" type="button" data-act="report" data-theirs>{{ ic.flag() }}<span data-kind-word="report">Report this post</span></button>
       {% if me %}<button class="post-act is-danger" type="button" data-act="block" data-theirs>{{ ic.block() }}<span data-block-who>Block</span></button>{% endif %}
