@@ -155,7 +155,8 @@
 {%- endmacro %}
 
 {% macro quote_card(q, link=true) -%}
-{%- if q.gone %}<p class="qt-card is-gone" data-quote-card>This {{ q.what or 'post' }} is gone.</p>
+{%- if q.out %}<p class="qt-card is-gone" data-quote-card>The drawing was taken out by its artist.</p>
+{%- elif q.gone %}<p class="qt-card is-gone" data-quote-card>This {{ q.what or 'post' }} is gone.</p>
 {%- else %}<{{ 'a' if link else 'div' }} class="qt-card"{% if link %} href="{{ q.url }}"{% endif %} data-quote-card>
   <span class="qt-head">{{ face(q.who, 'qt-face', initial=true) }}<b class="qt-name">{{ q.who.display_name }}</b><span class="qt-sub">@{{ q.who.handle }}{% if q.at %} · <time datetime="{{ when_iso(q.at) }}" data-when="ago">{{ when_day(q.at) }}</time>{% endif %}</span></span>
   {%- if q.on %}<span class="qt-on">{{ q.on }}</span>{% endif %}

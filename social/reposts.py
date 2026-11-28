@@ -114,7 +114,9 @@ def stats(viewer, posts=(), drawings=(), comments=()):
                            ("c", Post.quoted_comment_id, cids)):
         if not ids:
             continue
-        q = (sa.select(col, sa.func.count()).where(col.in_(ids))
+        # A quote its artist took their drawing out of (Talking, mocked)
+        # counts no more on the drawing's post.
+        q = (sa.select(col, sa.func.count()).where(col.in_(ids), Post.quote_detached_at.is_(None))
              .where(sa.or_(Post.taken_down_at.is_(None), Post.person_id == mine_id)).group_by(col))
         if hidden:
             q = q.where(Post.person_id.notin_(hidden))
@@ -289,6 +291,10 @@ class Quoted:
         `described` is the page's describe_posts, `makers` {public id: person}
         for the drawings' makers."""
         from .gallery import says
+        if getattr(quote, "quote_detached_at", None) is not None:
+            # TAKEN OUT BY ITS ARTIST (Talking, mocked): the quote keeps its
+            # words; where the drawing was, a note.
+            return {"gone": True, "out": True}
         cid = getattr(quote, "quoted_comment_id", None)
         if cid is not None:
             # A comment or a reply: gone once it went (GONE_COMMENT) or is
@@ -662,6 +668,9 @@ def register(bp):
         on = quotable(me, kind, oid)
         if on is None:
             return _json_error("gone", 404)
+        from .posts import quote_open_to
+        if on.post is not None and on.post.id not in quote_open_to([on.post], me):
+            return _json_error("quote_closed", 403)       # Her say, who can quote (Talking, mocked)
         html = render_template("social/_quote.html", q=small_of(on, me), me=me)
         resp = jsonify({"html": html.strip()})
         resp.headers["Cache-Control"] = "private, no-store"

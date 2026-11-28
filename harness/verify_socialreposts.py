@@ -571,6 +571,14 @@ def quote_row(post):
     return tuple(got[0]) if got else None
 
 
+def stat_n(who, post):
+    """How many reposts and quotes a post's own page counts on its repost arrow, as `who` reads it."""
+    text = who.client().get(f"/social/p/{post}")[1]
+    at = text.find('class="post-page')
+    m = re.search(r'class="rp-btn[^"]*"[^>]*aria-label="Repost(?:ed)?(?:, (\d+) reposts?)?"', text[at:]) if at >= 0 else None
+    return int(m.group(1) or 0) if m else None
+
+
 def stamp(post, seconds_ago):
     """A post's time set back, in the site's own form (microseconds, as it writes them)."""
     db_write("update social_posts set created_at = strftime('%Y-%m-%d %H:%M:%f000', 'now', ?) where public_id = ?",
@@ -3288,6 +3296,162 @@ with sync_playwright() as p:
                   json.dumps({"made": made, "went": went, "then": then}))
         except Exception as exc:  # noqa: BLE001
             stopped(21, exc)
+
+    if part(22, "who can quote: her pill in her own post's ⋯, the site holds to it (a quote, the quote's card, Quote in"
+                " the sheet); take my drawing out of a quote, and put it back"):
+        # WHO CAN QUOTE and TAKE MY DRAWING OUT (the owner's "all yes" to Talking, mocked, Nov 28; Bluesky's quote
+        # controls and detach, remade as Her say's second pill).
+        try:
+            vea = someone(b, "vea", "Vea Lind")
+            wim = someone(b, "wim", "Wim Odd")
+            xan = someone(b, "xan", "Xan Pell")
+            p22 = make_post(vea, "Section 22, Vea's")
+            c = vea.client()
+            c.get("/social/")
+            nobody_c = Client()
+            nobody_c.get("/social/")
+            ref = {"signed out": nobody_c.post_json(f"/social/p/{p22}/quote-by", {"by": "nobody"})[0],
+                   "not hers": act(wim, f"/social/p/{p22}/quote-by", {"by": "nobody"}),
+                   "not a choice": act(vea, f"/social/p/{p22}/quote-by", {"by": "friends"}),
+                   "not there": act(vea, "/social/p/nothing0000/quote-by", {"by": "nobody"})}
+            check("who can quote refused, nothing changed: signed out (no token, 403), not hers or not there 404, not a"
+                  " choice 400",
+                  ref == {"signed out": 403, "not hers": 404, "not a choice": 400, "not there": 404}
+                  and db("select quote_by from social_posts where public_id = ?", (p22,)) == [(None,)], json.dumps(ref))
+            st_n = c.post_json(f"/social/p/{p22}/quote-by", {"by": "nobody"})
+            q_n, q_w = quote(wim, "Wim on Vea's, nobody", post=p22), quote(vea, "Vea on her own", post=p22)
+            small = wim.client()
+            small.get("/social/")
+            card_n = small.get(f"/social/p/{p22}/quoted")[0]
+            rp_n = repost(wim, p22)
+            page_w = wim.client().get(f"/social/p/{p22}")[1]
+            m = re.search(r'<article[^>]*class="post-page[^"]*"[^>]*>', page_w) or re.search(r'data-post="%s"[^>]*>' % p22, page_w)
+            check("Nobody: a quote of it refused (403, quote_closed), its small card too, its maker's own made; a"
+                  " repost as ever; and Quote is not offered (no data-quoted on it)",
+                  st_n[0] == 200 and q_n[1] == 403 and (q_n[2] or {}).get("error") == "quote_closed" and card_n == 403
+                  and q_w[0] is not None and rp_n[0] == 200 and m is not None and "data-quoted" not in m.group(0),
+                  json.dumps({"set": st_n, "wim": q_n[1:], "vea": q_w[1], "card": card_n, "repost": rp_n[0],
+                              "tag": m.group(0)[:300] if m else None}))
+            c.post_json(f"/social/p/{p22}/quote-by", {"by": "follow"})
+            follow(vea, "wim")
+            q_f, q_x = quote(wim, "Wim, followed", post=p22), quote(xan, "Xan, not followed", post=p22)
+            c.post_json(f"/social/p/{p22}/quote-by", {"by": "everyone"})
+            q_e = quote(xan, "Xan, everyone", post=p22)
+            check("People I follow: the one she follows quotes it, another not (403); Everyone again: anyone",
+                  q_f[0] is not None and q_x[1] == 403 and q_e[0] is not None
+                  and db("select quote_by from social_posts where public_id = ?", (p22,)) == [(None,)],
+                  json.dumps({"followed": q_f[1], "not": q_x[1], "everyone": q_e[1]}))
+            # HER PILL, in her own post's ⋯: pressed as the post says, a tap sends it.
+            ctx, pg = browser_as(b, vea)
+            go(pg, f"/social/p/{p22}")
+            open_sheet(pg, ".post-page .post-more")
+            pill = pg.evaluate("""() => { const k = document.querySelector('#postSheet [data-quote-card]');
+              if (!k || k.hidden) return null; const on = k.querySelector('[data-choice][aria-pressed="true"]');
+              return { on: on && on.getAttribute('data-choice'), say: k.querySelector('[data-quote-say]').textContent.trim(),
+                       title: k.querySelector('.who-head').textContent.trim() }; }""")
+            pg.locator('#postSheet [data-quote-card] [data-choice="nobody"]').click()
+            pg.wait_for_timeout(900)
+            after = db("select quote_by from social_posts where public_id = ?", (p22,))
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, wim)
+            go(pg, f"/social/p/{p22}")
+            open_sheet(pg, ".post-page .post-more")
+            theirs = pg.evaluate("() => { const k = document.querySelector('#postSheet [data-quote-card]'); return !!k && !k.hidden; }")
+            close_ctx(ctx, pg)
+            check("her ⋯ holds \"Who can quote\", Everyone pressed, its line under it; a tap on Nobody is kept at once;"
+                  " another's ⋯ on her post has no such pill",
+                  pill == {"on": "everyone", "say": "Anyone on Blooby can quote this.", "title": "Who can quote"}
+                  and after == [("nobody",)] and theirs is False, json.dumps({"pill": pill, "after": after, "theirs": theirs}))
+            c.post_json(f"/social/p/{p22}/quote-by", {"by": "everyone"})
+            # TAKE MY DRAWING OUT: on Xan's quote of her post, hers alone.
+            qx = q_e[0]
+            ref_d = {"the quote's maker": act(xan, f"/social/p/{qx}/detach", {"out": True}),
+                     "another": act(wim, f"/social/p/{qx}/detach", {"out": True}),
+                     "not a yes or a no": act(vea, f"/social/p/{qx}/detach", {"out": "yes"}),
+                     "not a quote": act(vea, f"/social/p/{p22}/detach", {"out": True})}
+            n_before = stat_n(vea, p22)
+            check("take my drawing out refused but to the one quoted: the quote's maker, another, a post that is not"
+                  " a quote of hers 404; not a yes or a no 400",
+                  ref_d == {"the quote's maker": 404, "another": 404, "not a yes or a no": 400, "not a quote": 404}
+                  and db("select quote_detached_at from social_posts where public_id = ?", (qx,)) == [(None,)],
+                  json.dumps(ref_d))
+            ctx, pg = browser_as(b, vea)
+            go(pg, f"/social/p/{qx}")
+            open_sheet(pg, ".post-page .post-more")
+            row = pg.evaluate("""() => { const r = document.querySelector('#postSheet [data-act="detach"]');
+              return r && !r.hidden && r.getClientRects().length ? r.textContent.trim() : null; }""")
+            press(pg, '#postSheet [data-act="detach"]')
+            pg.wait_for_timeout(1200)
+            note = pg.evaluate("() => { const q = document.querySelector('.post-page [data-quote-card]'); return q && q.textContent.trim(); }")
+            toast = pg.evaluate("() => { const t = document.querySelector('[data-site-toasts]'); return t ? t.innerText.replace(/\\s+/g, ' ').trim() : null; }")
+            out_db = db("select quote_detached_at is not null from social_posts where public_id = ?", (qx,))
+            n_out = stat_n(vea, p22)
+            go(pg, f"/social/p/{qx}")
+            kept = pg.evaluate("() => { const q = document.querySelector('.post-page [data-quote-card]'); return q && q.textContent.trim(); }")
+            open_sheet(pg, ".post-page .post-more")
+            row2 = pg.evaluate("() => { const r = document.querySelector('#postSheet [data-act=\"detach\"]'); return r && !r.hidden ? r.textContent.trim() : null; }")
+            press(pg, '#postSheet [data-act="detach"]')
+            pg.wait_for_timeout(2200)              # its card asked of the quote's page: taken out before this page came
+            back = pg.evaluate("() => { const q = document.querySelector('.post-page [data-quote-card]'); return q && q.tagName + ' ' + (q.getAttribute('href') || ''); }")
+            close_ctx(ctx, pg)
+            xan_sees = xan.client().get(f"/social/p/{qx}")[1]
+            check("on a quote of her post, her ⋯ says \"Take my drawing out\"; a tap: the small card is a note (\"The"
+                  " drawing was taken out by its artist.\"), the toast says so, kept after a reload, and the quote counts"
+                  " no more on her post; then \"Put my drawing back\" brings the card back",
+                  row == "Take my drawing out" and note == "The drawing was taken out by its artist."
+                  and toast is not None and "Your drawing is out of their quote." in toast and out_db == [(1,)]
+                  and n_out == n_before - 1 and kept == note and row2 == "Put my drawing back"
+                  and back == f"A /social/p/{p22}"
+                  and db("select quote_detached_at from social_posts where public_id = ?", (qx,)) == [(None,)]
+                  and "Xan, everyone" in xan_sees,
+                  json.dumps({"row": row, "note": note, "toast": toast, "db": out_db, "n": [n_before, n_out], "kept": kept,
+                              "row2": row2, "back": back}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(22, exc)
+
+    if part(23, "new posts start as: two pills in Settings, kept with the account; the composer and the site start"
+                " a new post as they say"):
+        try:
+            yan = someone(b, "yan", "Yan Rho")
+            c = yan.client()
+            c.get("/social/you")
+            ref = {"not which": c.post_json("/social/you/new-posts", {"which": "likes", "by": "nobody"})[0],
+                   "not a choice": c.post_json("/social/you/new-posts", {"which": "quote", "by": "friends"})[0],
+                   "signed out": Client().post_json("/social/you/new-posts", {"which": "quote", "by": "nobody"})[0]}
+            ctx, pg = browser_as(b, yan)
+            go(pg, "/social/you")
+            pills = pg.evaluate("""() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
+              const on = k.querySelector('[data-choice][aria-pressed="true"]'); return [k.getAttribute('data-np'), on && on.getAttribute('data-choice')]; })""")
+            title = pg.evaluate("() => (document.querySelector('#npTitle') || {}).textContent")
+            pg.locator('[data-np="drawback"] [data-choice="nobody"]').click()
+            pg.wait_for_timeout(700)
+            pg.locator('[data-np="quote"] [data-choice="follow"]').click()
+            pg.wait_for_timeout(900)
+            kept = db("select new_drawback_by, new_quote_by from social_people where handle_key = 'yan'")
+            go(pg, "/social/you")
+            again = pg.evaluate("""() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
+              const on = k.querySelector('[data-choice][aria-pressed="true"]'); return on && on.getAttribute('data-choice'); })""")
+            start = pg.evaluate("() => (document.getElementById('composeSheet') || { getAttribute: () => null }).getAttribute('data-who-start')")
+            close_ctx(ctx, pg)
+            check("Settings: \"New posts start as\", a pill for who can draw back and one for who can quote, Everyone"
+                  " pressed; a tap is kept with the account and pressed after a reload; the composer starts there; refused"
+                  " (a which or a choice not there 400, signed out 403)",
+                  title == "New posts start as" and pills == [["drawback", "everyone"], ["quote", "everyone"]]
+                  and kept == [("nobody", "follow")] and again == ["nobody", "follow"] and start == "nobody"
+                  and ref["not which"] == 400 and ref["not a choice"] == 400 and ref["signed out"] == 403,
+                  json.dumps({"title": title, "pills": pills, "kept": kept, "again": again, "start": start, "ref": ref}))
+            p_said = make_post(yan, "Section 23, nothing said")
+            c2 = yan.client()
+            c2.get("/social/")
+            st, j = c2.post_json("/social/posts", {"words": "Section 23, Everyone said", "payload": drawing(seed=3),
+                                                   "drawback_by": "everyone"})
+            p_open = j.get("post") if st == 200 and isinstance(j, dict) else None
+            rows = {p: db("select drawback_by, quote_by from social_posts where public_id = ?", (p,)) for p in (p_said, p_open)}
+            check("a new post starts as she said: draw-backs Nobody where the composer said nothing, Everyone where it"
+                  " said so; quotes People I follow on both",
+                  rows[p_said] == [("nobody", "follow")] and rows[p_open] == [(None, "follow")], json.dumps(rows, default=str))
+        except Exception as exc:  # noqa: BLE001
+            stopped(23, exc)
 
     if part(12, "no page errors, no console errors and no CSP violations"):
         try:

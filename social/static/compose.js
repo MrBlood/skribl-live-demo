@@ -148,7 +148,9 @@
   var sending = false;
   var view = 'write';
   var tiled = null;     // the editor a draft's tile ON THE PAGE opened with this sheet (draft, below)
-  var who = 'everyone'; // HER SAY: who can draw back on what is attached ('everyone', 'follow', 'nobody')
+  /* Where it starts: the person's own "New posts start as…" (Settings). */
+  var WHO_START = wrap.getAttribute('data-who-start') || 'everyone';
+  var who = WHO_START; // HER SAY: who can draw back on what is attached ('everyone', 'follow', 'nobody')
   var whoWrap = q('[data-compose-who]'), whoLine = q('[data-compose-who-line]'), whoCard = q('[data-compose-who-card]');
   var whoWords = q('[data-compose-who-words]');
   var whoSw = whoCard ? whoCard.querySelector('[data-who-switch]') : null;
@@ -267,7 +269,7 @@
     player = null;
     if (window.SocialGround) window.SocialGround(draftWrap, null);
     /* Its choice of who can draw back goes with it: the next starts open. */
-    who = 'everyone';
+    who = WHO_START;
     whoFold();
     shown(false);
     keep();
@@ -463,8 +465,9 @@
     if (quoted) body[quoted.kind === 's' ? 'quote_drawing' : quoted.kind === 'c' ? 'quote_comment' : 'quote'] = quoted.id;
     if (back) body.draw_back = back.id;
     /* Who can draw back on it, where the line is showing and it is not
-       Everyone (nothing sent is Everyone). */
-    if (whoWrap && !whoWrap.hidden && who !== 'everyone') body.drawback_by = who;
+       Everyone; since "New posts start as…", always: what is not said is
+       the person's own default. */
+    if (whoWrap && !whoWrap.hidden) body.drawback_by = who;
     post(wrap.getAttribute('data-post-new'), body).then(function (j) {
       if (j.ok && j.go) { forget(); postKey = ''; window.location.assign(j.go); return; }
       sending = false;

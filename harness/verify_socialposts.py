@@ -3524,9 +3524,10 @@ print("PLAN " + json.dumps(out))
                          (".post-page .post-row [data-post-menu]", "#postSheet [data-act=report]"), "reportSheet", False, False))
             # Your own post that can be drawn back on has a card between the two since Her say (Nov 20): "Who can
             # draw back", Settings' pill in it (verify_socialdrawback 12 holds what it does).
-            # Quiet this post (Nov 28, quiet.py) in the first card of every post's ⋯, yours and theirs.
+            # Quiet this post (Nov 28, quiet.py) in the first card of every post's ⋯, yours and theirs; and on
+            # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22).
             WANT16 = {"your post's ⋯": [["Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post"],
-                                        ["Who can draw back"], ["Delete post"]],
+                                        ["Who can draw back"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @ben"],
                                          ["Report this post", "Block @ben"]],
                       "a comment's ⋯": [["Bookmark", "Copy link", "Share…"], ["Remove from my post", "Report this comment"]],

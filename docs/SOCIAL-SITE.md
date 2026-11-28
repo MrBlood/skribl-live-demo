@@ -4617,3 +4617,40 @@ The owner's "all yes" to Talking, mocked (Bluesky's Mute thread, remade).
 
 `verify_socialactivity` 13 holds it.
 
+## 65. Built: Who can quote, Take my drawing out, New posts start as (Nov 28)
+
+The owner's "all yes" to Talking, mocked (Bluesky's quote controls and
+detach, remade as Her say's second pill).
+
+    /p/<id>/quote-by   POST {by}: who can quote her post ("everyone",
+                       "follow", "nobody"), hers alone ({ok, by})
+    /p/<id>/detach     POST {out}: on a quote of her post, her drawing taken
+                       out of it (true) or put back (false) ({ok, out})
+    /you/new-posts     POST {which, by}: what a new post of hers starts as,
+                       "drawback" or "quote" ({ok, which, by})
+
+- **Who can quote** is a card of its own in her own post's ⋯, under who can
+  draw back: the same pill, its line under it ("Nobody else can quote this.
+  The quotes it has stay."). A tap is kept at once. Closed to someone, a
+  quote of it is refused (403 `quote_closed`, the composer saying "Its artist
+  has kept quotes to fewer people."), its small card is not given, and Quote
+  is not offered in their repost sheet; a repost is as ever. One rule with
+  draw-backs' (posts.open_to; its maker always can).
+- **Take my drawing out** is a row in her ⋯ on someone's quote of her post.
+  The quote keeps its words; where her post was, "The drawing was taken out
+  by its artist."; it counts no more on her post (reposts.stats). The toast
+  says so, with Undo; then the row says "Put my drawing back". The quote's
+  maker is not told.
+- **New posts start as**, in Settings: the two pills, who can draw back and
+  who can quote, kept with the account. The composer starts there (its
+  `data-who-start`); a post whose request says nothing takes the person's
+  own (post_new), and every new post takes their quote setting.
+- **The columns** (migration `f3d8a6b20c15`): `social_posts.quote_by`,
+  `social_posts.quote_detached_at`, `social_people.new_drawback_by`,
+  `social_people.new_quote_by`, all empty to begin with, which is how every
+  post and person was. The two defaults ride on the request's snapshot of
+  the person (security._Snapshot). The downgrade takes the names' index off
+  and puts it back around its table rebuild (SQLite cannot carry an index on
+  an expression through one).
+
+`verify_socialreposts` 22 and 23 hold it.

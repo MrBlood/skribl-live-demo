@@ -516,7 +516,20 @@ def drawback_by(post):
     return by if by in WHO else "everyone"
 
 
-def open_to(posts, viewer):
+def quote_by(post):
+    """Who can quote `post`, as its maker chose (Talking, mocked: the owner's
+    "all yes", Nov 28): as drawback_by."""
+    by = getattr(post, "quote_by", None)
+    return by if by in WHO else "everyone"
+
+
+def quote_open_to(posts, viewer):
+    """HER SAY, WHO CAN QUOTE: the ids of those of `posts` whose maker lets
+    `viewer` quote them, by open_to's one rule (its maker always can)."""
+    return open_to(posts, viewer, quote_by)
+
+
+def open_to(posts, viewer, say=None):
     """HER SAY, WHO CAN DRAW BACK (the owner's "All yes to everything", Nov
     20, to the Her say mock): the ids of those of `posts` (the site's rows)
     whose maker lets `viewer` draw back on them. THE ONE RULE that the row's
@@ -538,7 +551,7 @@ def open_to(posts, viewer):
         pid = getattr(p, "id", None)
         if pid is None:
             continue
-        by = drawback_by(p)
+        by = (say or drawback_by)(p)
         if by == "everyone" or (viewer is not None and p.person_id == viewer.id):
             out.add(pid)
         elif by == "follow" and viewer is not None:
@@ -702,6 +715,9 @@ def cards(entries, viewer, words=True, aligned=False):
     # words on every card.
     from .quiet import quiet_post_ids
     hushed = quiet_post_ids(viewer)
+    # WHO CAN QUOTE (Talking, mocked): which of these posts this viewer may
+    # quote (Quote in the repost sheet shows only there).
+    quote_ok = quote_open_to([e["post"] for e in entries if e["kind"] == "p"], viewer)
     # HOW MANY COMMENTS each card says (phase 2; a drawing's too, since every
     # drawing has comments): what its page will show this viewer, so a block
     # or a takedown is neither shown nor counted.
@@ -834,6 +850,15 @@ def cards(entries, viewer, words=True, aligned=False):
                        "pinned": bool(e.get("pinned")),
                        "pin": ((my_pin is not None and p.id == my_pin) if e["kind"] == "p" and mine and not down else None),
                        "quiet": e["kind"] == "p" and p.id in hushed,
+                       # WHO CAN QUOTE (Talking, mocked): on her own post, for
+                       # the ⋯'s pill; and on a quote of a post of the
+                       # viewer's, whether their drawing is in it ("in") or
+                       # taken out ("out"), for "Take my drawing out".
+                       "quote_by": quote_by(p) if e["kind"] == "p" and mine and not down else None,
+                       "quote_ok": e["kind"] != "p" or p.id in quote_ok,
+                       "detachable": (("out" if p.quote_detached_at is not None else "in")
+                                      if e["kind"] == "p" and viewer is not None and getattr(p, "quoted_post_id", None)
+                                      and p.quoted_owner_id == viewer.id and p.person_id != viewer.id else None),
                        "quote": (quoted.card(p, drawings, makers) if getattr(p, "is_quote", False) else None),
                        # MENTIONS (mentions.py): {as typed, in small letters:
                        # their handle now}, which said() makes links of.
@@ -1112,6 +1137,10 @@ def register(bp, skribl_blueprint="skribl"):
         by = body.get("drawback_by")
         if by is not None and by not in WHO:
             return _json_error("bad", 400)
+        # NEW POSTS START AS… (Settings; Talking, mocked): what the composer
+        # did not say is the person's own default.
+        if "drawback_by" not in body:
+            by = me.new_drawback_by
         by = None if by == "everyone" else by
         if body.get("draw_back") is not None:
             # DRAW BACK (drawback.py): the answer's strokes, joined here to
@@ -1143,7 +1172,7 @@ def register(bp, skribl_blueprint="skribl"):
             if not words:
                 return _json_error("quote_empty", 400)
             row = Post(public_id=new_public_id(8), person_id=me.id, words=words, skribl_id=None, client_key=key,
-                       **(quoting or {}))
+                       quote_by=getattr(me, "new_quote_by", None), **(quoting or {}))
             sess = site().session()
             sess.add(row)
             sess.flush()
@@ -1185,7 +1214,8 @@ def register(bp, skribl_blueprint="skribl"):
         except SkriblUnavailable:
             return _json_error("busy", 503)
         row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", client_key=key,
-                   skribl_id=made.public_id, undrawable=undrawable, drawback_by=by, **(quoting or {}))
+                   skribl_id=made.public_id, undrawable=undrawable, drawback_by=by,
+                   quote_by=getattr(me, "new_quote_by", None), **(quoting or {}))
         sess = site().session()
         sess.add(row)
         sess.flush()
@@ -1319,6 +1349,10 @@ def register(bp, skribl_blueprint="skribl"):
             # Gone, taken down, kept link-only, or a block either way: as gone
             # as one never made, saying nothing of which.
             return None, _json_error("quote_gone", 404)
+        if on.post is not None and on.post.id not in quote_open_to([on.post], me):
+            # HER SAY, WHO CAN QUOTE (Talking, mocked): closed to them. Said
+            # kindly, and not why.
+            return None, _json_error("quote_closed", 403)
         return {"is_quote": True, "quoted_post_id": on.post.id if on.post is not None else None,
                 "quoted_drawing_id": on.drawing if on.post is None else None,
                 "quoted_owner_id": on.owner.id}, None
@@ -1367,7 +1401,8 @@ def register(bp, skribl_blueprint="skribl"):
                    # Hidden from the Gallery by its maker (link-only): the
                    # post's drawing stays out of it, as the eye said.
                    gallery_hidden_at=None if sk.get("visibility") == "public" else utcnow(),
-                   undrawable=drawable(kept) if kept is not None else None, drawback_by=by, **(quoting or {}))
+                   undrawable=drawable(kept) if kept is not None else None, drawback_by=by,
+                   quote_by=getattr(me, "new_quote_by", None), **(quoting or {}))
         sess.add(row)
         sess.flush()
         move_drawing_comments(sid, row.id)
@@ -1613,6 +1648,82 @@ def register(bp, skribl_blueprint="skribl"):
         row.drawback_by = None if want == "everyone" else want
         sess.flush()
         return jsonify({"ok": True, "by": want})
+
+    @bp.post("/you/new-posts")
+    @_rests(json_answer=True)
+    def new_posts():
+        """NEW POSTS START AS… (Settings; Talking, mocked): {"which":
+        "drawback" or "quote", "by": "everyone", "follow" or "nobody"}, kept
+        with the account; the composer starts a new post as it says."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        which = body.get("which") if isinstance(body, dict) else None
+        want = body.get("by") if isinstance(body, dict) else None
+        if which not in ("drawback", "quote") or not isinstance(want, str) or want not in WHO:
+            return _json_error("bad", 400)
+        sess = site().session()
+        row = sess.execute(sa.select(Person).where(Person.id == me.id)).scalar_one()
+        setattr(row, "new_drawback_by" if which == "drawback" else "new_quote_by", None if want == "everyone" else want)
+        sess.flush()
+        return jsonify({"ok": True, "which": which, "by": want})
+
+    @bp.post("/p/<public_id>/quote-by")
+    @_rests(json_answer=True)
+    def post_quote_by(public_id):
+        """HER SAY, WHO CAN QUOTE HER POST (Talking, mocked; the owner's "all
+        yes", Nov 28): the pill in her own post's ⋯, {"by": "everyone",
+        "follow" or "nobody"}, as who can draw back's. The quotes it has stay;
+        nobody is told."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        want = body.get("by") if isinstance(body, dict) else None
+        if not isinstance(want, str) or want not in WHO:
+            return _json_error("bad", 400)
+        sess = site().session()
+        row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
+        if row is None or row.person_id != me.id or row.taken_down_at is not None:
+            return _json_error("gone", 404)
+        row.quote_by = None if want == "everyone" else want
+        sess.flush()
+        return jsonify({"ok": True, "by": want})
+
+    @bp.post("/p/<public_id>/detach")
+    @_rests(json_answer=True)
+    def post_detach(public_id):
+        """TAKE MY DRAWING OUT (Talking, mocked): on a quote of a post of
+        yours, {"out": true} takes your post out of it (the quote keeps its
+        words and shows a note where your drawing was), {"out": false} puts it
+        back. Yours alone: the quote's maker is not told."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        out = body.get("out") if isinstance(body, dict) else None
+        if not isinstance(out, bool):
+            return _json_error("bad", 400)
+        sess = site().session()
+        row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
+        if row is None or row.quoted_post_id is None or row.quoted_owner_id != me.id or row.person_id == me.id:
+            return _json_error("gone", 404)
+        row.quote_detached_at = (row.quote_detached_at or utcnow()) if out else None
+        sess.flush()
+        return jsonify({"ok": True, "out": out})
 
     @bp.post("/p/<public_id>/shown")
     @_rests(json_answer=True)

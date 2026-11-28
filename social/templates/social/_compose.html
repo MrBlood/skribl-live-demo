@@ -74,7 +74,7 @@
 {% from 'social/_follow.html' import compose_pill with context %}
 {% from 'social/_mentions.html' import mention_list %}
 {% from 'social/_who.html' import who_switch %}
-<div class="make cmp" id="composeSheet" hidden{% if me %} data-keep="{{ me.public_id }}"{% endif %} data-post-new="{{ url_for('social.post_new') }}" data-drawback-url="{{ url_for('social.post_drawback', public_id='__ID__') }}"
+<div class="make cmp" id="composeSheet" hidden{% if me %} data-keep="{{ me.public_id }}" data-who-start="{{ me.new_drawback_by or 'everyone' }}"{% endif %} data-post-new="{{ url_for('social.post_new') }}" data-drawback-url="{{ url_for('social.post_drawback', public_id='__ID__') }}"
      data-yours="{{ url_for('social.compose_yours') }}" data-skribl-api="{{ url_for(skribl_bp ~ '.create_skribl') }}">
   <div class="make-scrim" data-make-close></div>
   <div class="make-sheet cmp-sheet" role="dialog" aria-modal="true" aria-labelledby="composeTitle" tabindex="-1">
@@ -206,6 +206,7 @@
   <span data-word="cmp_say_quote">Add your words, or draw something…</span>
   <span data-word="cmp_quote_empty">Add your words, or a drawing, first.</span>
   <span data-word="cmp_quote_gone">That post isn’t here to quote anymore.</span>
+  <span data-word="cmp_quote_closed">Its artist has kept quotes to fewer people.</span>
   <span data-word="cmp_one_quote">A post quotes one thing at a time.</span>
   <span data-word="cmp_say_drawback">Add your words, if you like…</span>
   <span data-word="cmp_drawback_empty">Draw back first, then Post.</span>

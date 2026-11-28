@@ -3196,7 +3196,7 @@ with app.test_request_context("/social/"):
                                         "sent": body_.get("drawback_by", "not sent"), "kept": kept_by(made_),
                                         "then": {"followed": start(tc_, made_), "not followed": start(uc_, made_)}})
                 else:
-                    # A DESK, UNDER REDUCE MOTION, AND LEFT AT EVERYONE: nothing is sent.
+                    # A DESK, UNDER REDUCE MOTION, AND LEFT AT EVERYONE: Everyone is sent (her default otherwise).
                     with pg.expect_request(lambda r: r.url.endswith("/social/posts") and r.method == "POST", timeout=15000) as rq:
                         with pg.expect_navigation(timeout=30000):
                             pg.click("#composeSheet [data-compose-post]")
@@ -3260,10 +3260,10 @@ with app.test_request_context("/social/"):
                   and ph.get("removed") and ph["removed"]["there"] is False and ph["removed"]["who"] is None and lined_up(ph.get("fresh")),
                   json.dumps({k: ph.get(k) for k in ("chosen", "again", "removed", "fresh")})[:1400])
             check("POST SENDS WHAT WAS CHOSEN, and the new post keeps it: People I follow sent with the post and kept,"
-                  " somebody she follows let in and somebody she does not closed out; left at Everyone, nothing is sent"
-                  " and nothing kept",
+                  " somebody she follows let in and somebody she does not closed out; left at Everyone, Everyone is sent"
+                  " (since \"New posts start as…\", what is not said is her default) and nothing kept",
                   ph.get("sent") == "follow" and ph.get("kept") == "follow" and ph.get("then") == {"followed": "open", "not followed": closed}
-                  and cmp["desk"].get("sent") == "not sent" and cmp["desk"].get("kept") is None,
+                  and cmp["desk"].get("sent") == "everyone" and cmp["desk"].get("kept") is None,
                   json.dumps({"phone": [ph.get("sent"), ph.get("kept"), ph.get("then")], "desk": [cmp["desk"].get("sent"), cmp["desk"].get("kept")]}))
 
             # NOT UNDER A FLIP; UNDER REDUCE MOTION IT FADES WHERE IT STANDS.
