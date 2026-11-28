@@ -3530,7 +3530,8 @@ print("PLAN " + json.dumps(out))
                                         ["Who can draw back"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @ben"],
                                          ["Report this post", "Block @ben"]],
-                      "a comment's ⋯": [["Bookmark", "Copy link", "Share…"], ["Remove from my post", "Report this comment"]],
+                      "a comment's ⋯": [["Bookmark", "Copy link", "Share…", "Hide from my post"],
+                                        ["Remove from my post", "Report this comment"]],
                       "a person's ⋯": [["Mute @ben"], ["Report @ben", "Block @ben"]],
                       "Report's reasons": [["Spam or misleading", "Abusive or hateful", "Copies someone else’s work",
                                             "A child’s safety", "Something else"]]}

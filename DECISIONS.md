@@ -56021,3 +56021,13 @@ The rest of Talking's quote half. Her own post's ⋯ has "Who can quote" under w
 THE CHECK (verify_socialreposts 22, 23). SHOWN RED: the quote's refusal removed (Nobody and People I follow both red); Quote offered anyway; a taken-out quote still counted; the note not drawn; the person's draw-back default not read; their quote default not read. FOUND BY IT: the request's snapshot of the person did not carry the two defaults (every post failed), and Put my drawing back after a reload could not redraw the card (it now asks the quote's page for it). The chain's drift check (verify_socialauth 14) found the downgrade dropping the names' expression index in SQLite's table rebuild.
 
 NOT PINNED: the pill's glide (SocialSwitch's own, held where draw-backs' is); a quote of a drawing shown outside a post (it has no setting: a post's setting is the post's).
+
+## After v330 -- Hide a comment (Talking, mocked: "all yes")
+
+The last of Talking's four. On your own post, somebody's comment's ⋯ has "Hide from my post" (draw-backs' eye, for a comment); Remove stays, under it. Hidden, it is one quiet line for you ("A comment you hid. Show"), as it was for its author, and gone for everybody else with what hangs under it, from the list, the count and its own page. The toast says so with Undo; the row then says "Show on my post". Nothing is deleted and nobody is told. social_comments.owner_hidden_at (migration a7c3e9d15b42). docs/SOCIAL-SITE.md section 66.
+
+THE CHECK (verify_socialcomments 52; the ⋯ census in 4 and verify_socialposts 16). SHOWN RED: the list's rule removed; the comment's own page left open; the fold not drawn after a reload; the fold jumping shut instead of gliding (read on every frame); Undo doing nothing. FOUND BY IT: a name the comments script already used (foldIn), and that a folded comment's ⋯ is reached through Show, as a muted one's.
+
+Activity follows it: a hidden reply written to you, and a mention of you in a hidden comment, are nobody's row (activity._query, _mentions), shown red in section 52 with each filter out.
+
+NOT PINNED: a reply's own page under a hidden comment (chain_shown, the same rule as a block's, which section 44 holds for blocks).

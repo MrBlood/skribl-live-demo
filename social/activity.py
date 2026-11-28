@@ -178,7 +178,9 @@ def _query(me, hidden, which, since=None, limit=READ, quiet=frozenset()):
          .join(Person, Person.id == c.person_id)
          .outerjoin(par, par.id == c.parent_id)
          .outerjoin(Post, Post.id == c.post_id)
-         .where(which, c.person_id != me.id, c.taken_down_at.is_(None)))
+         .where(which, c.person_id != me.id, c.taken_down_at.is_(None),
+                # Hidden by the one it is on (Talking, mocked): theirs alone.
+                sa.or_(c.owner_hidden_at.is_(None), c.owner_id == me.id)))
     if quiet:
         q = q.where(c.person_id.notin_(sorted(quiet)))
     # The comment an answer sits under, as its page shows it: not taken down
@@ -439,6 +441,7 @@ def _mentions(me, hidden, since=None, limit=READ, quiet=frozenset()):
     # What it is in must be there (a mention outliving it is nobody's row).
     in_post = sa.and_(m.post_id.isnot(None), mp.id.isnot(None), mp.taken_down_at.is_(None))
     in_comment = sa.and_(m.comment_id.isnot(None), c.id.isnot(None), c.taken_down_at.is_(None),
+                         sa.or_(c.owner_hidden_at.is_(None), c.owner_id == me.id),
                          sa.or_(c.parent_id.is_(None), under), sa.or_(c.owner_id == me.id, there))
     q = q.where(sa.or_(in_post, in_comment))
     if since is not None:

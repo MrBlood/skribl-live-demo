@@ -511,6 +511,59 @@
     main.addEventListener('transitionend', on);
     t = setTimeout(end, 800);
   }
+  /* HIDE (Talking, mocked): show() backwards. The comment fades (0.16s),
+     its room closes to its line's height (0.34s from 0.06s) and the line
+     fades in over it (from 0.18s); then it is one quiet line, as a muted
+     one is. Under Reduce Motion nothing slides: it fades. */
+  function hideFold(li, words) {
+    var main = li.querySelector(':scope > .cm-main'), face = li.querySelector(':scope > .face-ring');
+    if (!main || li.classList.contains('is-quiet') || li.hasAttribute('data-showing')) return;
+    li.setAttribute('data-showing', '');
+    var f = doc.createElement('button');
+    f.type = 'button';
+    f.className = 'cm-fold-line';
+    f.setAttribute('data-cm-show', '');
+    var ic = doc.querySelector('[data-cm-fold-ic]');
+    f.innerHTML = '<span class="cm-fold-ic"></span><span class="cm-fold-words"></span>';
+    if (ic) f.firstChild.innerHTML = ic.innerHTML;
+    f.lastChild.textContent = words + ' ';
+    var sh = doc.createElement('span');
+    sh.className = 'cm-show';
+    sh.textContent = say('c_show');
+    f.lastChild.appendChild(sh);
+    f.style.opacity = '0';
+    li.insertBefore(f, li.firstChild);
+    var fh = Math.ceil(f.getBoundingClientRect().height);
+    var was = main.getBoundingClientRect().height, to = Math.max(0, fh - 12);
+    main.style.height = was + 'px';
+    main.style.overflow = 'hidden';
+    void main.offsetHeight;
+    var rm = still();
+    main.style.transition = (rm ? 'height 0s linear 0.16s' : 'height 0.34s ' + EASE + ' 0.06s') + ', opacity 0.16s ease';
+    if (face) face.style.transition = 'opacity 0.16s ease';
+    f.style.transition = rm ? 'opacity 0.22s ease 0.16s' : 'opacity 0.24s ease 0.18s';
+    main.style.height = to + 'px';
+    [face, main].forEach(function (x) { if (x) x.style.opacity = '0'; });
+    f.style.opacity = '1';
+    var done = false, t = 0;
+    function end() {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      f.removeEventListener('transitionend', on);
+      li.style.setProperty('--cm-fold-h', fh + 'px');
+      li.classList.add('is-quiet');
+      li.removeAttribute('data-showing');
+      [face, main].forEach(function (x) {
+        if (!x) return;
+        ['height', 'transition', 'opacity', 'overflow'].forEach(function (k) { x.style.removeProperty(k); });
+      });
+      ['transition', 'opacity'].forEach(function (k) { f.style.removeProperty(k); });
+    }
+    function on(e) { if (e.target === f && e.propertyName === 'opacity') end(); }
+    f.addEventListener('transitionend', on);
+    t = setTimeout(end, 800);
+  }
   fitQuiet(root);
 
   var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -1140,6 +1193,15 @@
       }
       menuWrap.querySelector('[data-cm-act=delete]').hidden = !current.mine;
       menuWrap.querySelector('[data-cm-act=remove]').hidden = current.mine || !postMine;
+      /* HIDE (Talking, mocked): somebody's, on your own post, in its list;
+         once hidden, "Show on my post". */
+      var hd = menuWrap.querySelector('[data-cm-act=hide]');
+      if (hd) {
+        var hid = li.hasAttribute('data-hid');
+        hd.hidden = current.mine || !postMine || current.page || !root.getAttribute('data-hide');
+        hd.querySelector('[data-cm-hide-name]').textContent = say(hid ? 'c_unhide' : 'c_hide');
+        hd.querySelector('[data-cm-hide-say]').textContent = say(hid ? 'c_unhide_say' : 'c_hide_say');
+      }
       menuWrap.querySelector('[data-cm-act=report]').hidden = current.mine;
       tell(menuWrap.querySelector('[data-cm-sheet-say]'), '');
       Array.prototype.forEach.call(menuWrap.querySelectorAll('.post-act'), function (b) { b.disabled = false; });
@@ -1213,6 +1275,34 @@
     setTimeout(off, 400);
   }
 
+  /* HIDE A COMMENT (Talking, mocked; the owner's "all yes", Nov 28):
+     nothing asked first. The sheet goes down, the comment folds to its
+     quiet line, and the site's toast says so with Undo; Undo opens it
+     again. Nobody is told. */
+  var hiding = {};
+  function hideAct(li, want, from, undoing) {
+    var id = li.getAttribute('data-comment');
+    if (hiding[id]) return;
+    hiding[id] = true;
+    send(root.getAttribute('data-hide').replace('__ID__', encodeURIComponent(id)), { hidden: want }).then(function (j) {
+      hiding[id] = false;
+      var T = window.SocialToast;
+      if (!j.ok) { if (T) T.rise(why(j), { plain: true }); return; }
+      if (want) {
+        li.setAttribute('data-hid', '');
+        hideFold(li, say(li.hasAttribute('data-reply') ? 'c_hid_reply' : 'c_hid'));
+      } else {
+        li.removeAttribute('data-hid');
+        if (li.classList.contains('is-quiet')) show(li);
+      }
+      if (T) T.rise(say(want ? 'c_hidden_done' : 'c_shown_done'), {
+        plain: true, undo: undoing ? null : function () {
+          if (from && from.isConnected) from.focus({ preventScroll: true });
+          hideAct(li, !want, from, true);
+        } });
+    });
+  }
+
   if (menuWrap) {
     menuWrap.addEventListener('click', function (e) {
       var b = e.target.closest('[data-cm-act]');
@@ -1227,6 +1317,11 @@
       if (act === 'bookmark' && window.SocialMark) {
         menu.close(!!window.SocialMark.out);
         window.SocialMark.act(current.li, opener);
+        return;
+      }
+      if (act === 'hide') {
+        menu.close();
+        hideAct(current.li, !current.li.hasAttribute('data-hid'), opener, false);
         return;
       }
       if (act === 'share') {

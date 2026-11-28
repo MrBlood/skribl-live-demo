@@ -665,7 +665,8 @@ SECTION = """() => { const one = li => ({ id: li.dataset.comment, name: (li.quer
 LABEL = """() => { const l = document.querySelector('[data-cm-head]');
   return l && !l.hidden && l.getClientRects().length ? l.innerText.replace(/\\s+/g, ' ').trim() : null; }"""
 OPEN = "(id) => document.getElementById(id).classList.contains('is-open')"
-ACTS = "(s) => [...document.querySelectorAll(s + ' .post-act')].filter(b => !b.hidden).map(b => b.textContent.trim())"
+ACTS = ("(s) => [...document.querySelectorAll(s + ' .post-act')].filter(b => !b.hidden)"
+        ".map(b => (b.querySelector('.mu-words b') || b).textContent.trim())")
 REASONS = "(s) => [...document.querySelectorAll(s + ' input[name=reason]')].map(i => [i.value, i.closest('label').textContent.trim()])"
 POST_REASONS = [["spam", "Spam or misleading"], ["abuse", "Abusive or hateful"],
                 ["copyright", "Copies someone else’s work"], ["child_safety", "A child’s safety"],
@@ -2144,10 +2145,11 @@ with sync_playwright() as p:
             close_ctx(nctx, npg)
             share = ["Bookmark", "Copy link", "Share…"]
             check("on your own post (the post's own choices, the comment thread): every comment's ⋯ is \"This comment\":"
-                  " Bookmark (step 3), Copy link and Share…, then on your own Delete comment, on somebody else's Remove from"
-                  " my post and Report this comment",
+                  " Bookmark (step 3), Copy link and Share…, then on your own Delete comment, on somebody else's Hide from"
+                  " my post (Talking, Nov 28; section 52), then Remove from my post and Report this comment",
                   on_mine == {"own": {"title": "This comment", "acts": share + ["Delete comment"]},
-                              "theo's": {"title": "This comment", "acts": share + ["Remove from my post", "Report this comment"]}},
+                              "theo's": {"title": "This comment", "acts": share + ["Hide from my post", "Remove from my post",
+                                                                                   "Report this comment"]}},
                   f"{on_mine}")
             check("on somebody else's post: your own is Bookmark, Copy link, Share… and Delete comment; anybody else's"
                   " Bookmark, Copy link, Share… and Report this comment; signed out the same (its Bookmark the sheet that"
@@ -6033,6 +6035,142 @@ with sync_playwright() as p:
                   hc["hand"] == "none" and hc["outline"] == "solid", json.dumps(hc))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(51, exc)
+
+    if part(52, "hide a comment from your post: the eye in its ⋯, one quiet line for you, out of the list and the count for"
+                " everybody but its author, with what hangs under it; Undo; Show on my post"):
+        # HIDE A COMMENT (the owner's "all yes" to Talking, mocked, Nov 28: draw-backs' eye, for a comment; Remove
+        # stays, under it).
+        try:
+            ivy = someone(b, "ivy", "Ivy Sol")
+            jon = someone(b, "jon", "Jon Ash")
+            kit = someone(b, "kit", "Kit Bay")
+            post = make_post(ivy, "Section 52, a heron", seed=52)
+            jon_c = said(jon, post, "Section 52, Jon's")
+            kit_c = said(kit, post, "Section 52, Kit's")
+            kit_under_jon = said(kit, post, "Section 52, Kit under Jon", answer_to=jon_c)
+
+            def hide(who, cid, on=True):
+                c = who.client()
+                c.get(f"/social/p/{post}")
+                return c.post_json(f"/social/c/{cid}/hide", {"hidden": on})
+
+            def seen52(who):
+                open_post(who.pg, post)
+                sec = who.pg.evaluate(SECTION)
+                return {"count": sec["count"], "shown": sorted(c["words"] for c in sec["list"]),
+                        "answers": sorted(a["words"] for c in sec["list"] for a in c["answers"])}
+
+            ref = {"signed out": Client().post_json(f"/social/c/{jon_c}/hide", {"hidden": True}, token=False)[0],
+                   "not her post": hide(kit, jon_c)[0], "its author": hide(jon, jon_c)[0],
+                   "not a yes or a no": hide(ivy, jon_c, "yes")[0], "not there": hide(ivy, "nothing0000")[0]}
+            ivy_own = said(ivy, post, "Section 52, Ivy's own")
+            own = hide(ivy, ivy_own)[0]
+            check("hiding refused but to the one whose post it is, on somebody else's: signed out (no token) 403, not"
+                  " her post, its author, her own, not there 404; not a yes or a no 400; nothing hidden",
+                  ref == {"signed out": 403, "not her post": 404, "its author": 404, "not a yes or a no": 400,
+                          "not there": 404} and own == 404
+                  and db("select count(*) from social_comments where owner_hidden_at is not null")[0][0] == 0,
+                  json.dumps({**ref, "her own": own}))
+            # IN HER ⋯: the row, a tap, the fold, the toast.
+            open_post(ivy.pg, post)
+            ivy.pg.click(f"#c-{jon_c} > .cm-main [data-cm-menu]")
+            ivy.pg.wait_for_function(OPEN, arg="commentSheet", timeout=10000)
+            ivy.pg.wait_for_timeout(450)
+            row = ivy.pg.evaluate("""() => { const r = document.querySelector('#commentSheet [data-cm-act=hide]');
+              return r && !r.hidden ? [r.querySelector('[data-cm-hide-name]').textContent, r.querySelector('[data-cm-hide-say]').textContent] : null; }""")
+            # The fold, read on every frame from the tap: the comment's room only shrinks, never jumps.
+            ivy.pg.evaluate("""(id) => { const li = document.getElementById('c-' + id); window.__h52 = [];
+              const tick = () => { window.__h52.push(Math.round(li.getBoundingClientRect().height * 10) / 10);
+                if (window.__h52.length < 90) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }""", jon_c)
+            ivy.pg.click("#commentSheet [data-cm-act=hide]")
+            ivy.pg.wait_for_timeout(1700)
+            frames = ivy.pg.evaluate("() => window.__h52")
+            fold = ivy.pg.evaluate("""(id) => { const li = document.getElementById('c-' + id), f = li.querySelector(':scope > .cm-fold-line');
+              return { quiet: li.classList.contains('is-quiet'), hid: li.hasAttribute('data-hid'),
+                       line: f ? f.innerText.replace(/\s+/g, ' ').trim() : null }; }""", jon_c)
+            toast = ivy.pg.evaluate("() => { const t = document.querySelector('[data-site-toasts]'); return t ? t.innerText.replace(/\s+/g, ' ').trim() : null; }")
+            kept = db("select owner_hidden_at is not null from social_comments where public_id = ?", (jon_c,))
+            steps = [frames[i] - frames[i + 1] for i in range(len(frames) - 1)]
+            moved = [d for d in steps if abs(d) > 0.05]
+            span = (frames[0] - frames[-1]) if frames else 0
+            check("in her ⋯ on somebody's comment, \"Hide from my post\" with its line; a tap: the sheet goes, the comment"
+                  " folds to one quiet line (\"A comment you hid. Show\"), its room closing over several frames, never"
+                  " back, none more than half the way; the toast says so with Undo; the site has it",
+                  row == ["Hide from my post", "Only you and they will see it. Nobody is told."]
+                  and fold == {"quiet": True, "hid": True, "line": "A comment you hid. Show"}
+                  and toast is not None and "Hidden from your post. Nobody is told." in toast and "Undo" in toast
+                  and kept == [(1,)] and span > 20 and len(moved) >= 6 and all(d >= -0.05 for d in steps)
+                  and max(moved or [span]) <= span / 2,
+                  json.dumps({"row": row, "fold": fold, "toast": toast, "kept": kept, "span": span, "moving": len(moved),
+                              "biggest": max(moved) if moved else None, "back": [d for d in steps if d < -0.05][:3]}))
+            others = {"kit (wrote under it)": seen52(kit), "jon (wrote it)": seen52(jon), "ivy": seen52(ivy)}
+            nctx, npg = browser_as(b, None)
+            open_post(npg, post)
+            sec_n = npg.evaluate(SECTION)
+            close_ctx(nctx, npg)
+            page_n = Client().get(f"/social/c/{jon_c}")[0]
+            check("hidden: out of the list and the count for everybody else, with the reply under it (Kit, who wrote that"
+                  " reply, and signed out; its own page gone to them); Jon who wrote it sees it as ever; Ivy sees it, folded",
+                  others["kit (wrote under it)"]["shown"] == ["Section 52, Ivy's own", "Section 52, Kit's"]
+                  and others["kit (wrote under it)"]["count"] == "2"
+                  and sorted(c["words"] for c in sec_n["list"]) == ["Section 52, Ivy's own", "Section 52, Kit's"]
+                  and sec_n["count"] == "2" and page_n == 404
+                  and "Section 52, Jon's" in others["jon (wrote it)"]["shown"] and others["jon (wrote it)"]["count"] == "4"
+                  and others["ivy"]["count"] == "4",
+                  json.dumps({**others, "signed out": [sec_n["count"], [c["words"] for c in sec_n["list"]]], "page": page_n}))
+            # UNDO, from the toast: the comment opens again, and the site has it.
+            open_post(ivy.pg, post)
+            folded_again = ivy.pg.evaluate("(id) => document.getElementById('c-' + id).classList.contains('is-quiet')", jon_c)
+            ivy.pg.click(f"#c-{jon_c} > .cm-fold-line")         # Show, as a muted one's: then its ⋯
+            ivy.pg.wait_for_timeout(900)
+            ivy.pg.click(f"#c-{jon_c} > .cm-main [data-cm-menu]")
+            ivy.pg.wait_for_function(OPEN, arg="commentSheet", timeout=10000)
+            ivy.pg.wait_for_timeout(450)
+            row2 = ivy.pg.evaluate("() => document.querySelector('#commentSheet [data-cm-hide-name]').textContent")
+            ivy.pg.keyboard.press("Escape")
+            ivy.pg.wait_for_timeout(500)
+            hide(ivy, kit_c)
+            open_post(ivy.pg, post)
+            ivy.pg.click(f"#c-{kit_c} > .cm-fold-line")
+            ivy.pg.wait_for_timeout(900)
+            ivy.pg.click(f"#c-{kit_c} > .cm-main [data-cm-menu]")
+            ivy.pg.wait_for_function(OPEN, arg="commentSheet", timeout=10000)
+            ivy.pg.wait_for_timeout(450)
+            ivy.pg.click("#commentSheet [data-cm-act=hide]")       # Show on my post
+            ivy.pg.wait_for_timeout(1500)
+            shown_again = ivy.pg.evaluate("(id) => { const li = document.getElementById('c-' + id); return [li.classList.contains('is-quiet'), li.hasAttribute('data-hid')]; }", kit_c)
+            shown_db = db("select owner_hidden_at from social_comments where public_id = ?", (kit_c,))
+            ivy.pg.click("[data-site-toasts] [data-mute-undo]")
+            ivy.pg.wait_for_timeout(1700)
+            undone = ivy.pg.evaluate("(id) => { const li = document.getElementById('c-' + id); return [li.classList.contains('is-quiet'), li.hasAttribute('data-hid')]; }", kit_c)
+            hidden_now = db("select public_id from social_comments where owner_hidden_at is not null order by public_id")
+            check("after a reload it is still one quiet line, and her ⋯ says \"Show on my post\"; a tap on that opens it"
+                  " again for everybody, and Undo in its toast hides it again",
+                  folded_again is True and row2 == "Show on my post" and shown_again == [False, False] and shown_db == [(None,)]
+                  and undone == [True, True] and sorted(r[0] for r in hidden_now) == sorted([jon_c, kit_c]),
+                  json.dumps({"folded": folded_again, "row": row2, "shown": shown_again, "undone": undone,
+                              "hidden": [r[0] for r in hidden_now]}))
+            # ACTIVITY FOLLOWS IT: a hidden reply written to Kit, and a mention of Lou in a hidden comment, are
+            # nobody's row (theirs only while shown).
+            lou = someone(b, "lou", "Lou Fenn")
+            hide(ivy, kit_c, False)
+            to_kit = said(jon, post, "Section 52, Jon to Kit", answer_to=kit_c)
+            at_lou = said(jon, post, "Section 52, hello @lou")
+
+            def act_has(who, words):
+                return words in who.client().get("/social/activity")[1]
+
+            before_a = {"kit": act_has(kit, "Section 52, Jon to Kit"), "lou": act_has(lou, "Section 52, hello @lou")}
+            hide(ivy, to_kit)
+            hide(ivy, at_lou)
+            after_a = {"kit": act_has(kit, "Section 52, Jon to Kit"), "lou": act_has(lou, "Section 52, hello @lou"),
+                       "ivy": act_has(ivy, "Section 52, hello @lou")}
+            check("Activity follows it: a reply to Kit and a mention of Lou are rows of theirs while shown, and nobody's"
+                  " once hidden; Ivy, whose post it is, still has hers",
+                  before_a == {"kit": True, "lou": True} and after_a == {"kit": False, "lou": False, "ivy": True},
+                  json.dumps({"before": before_a, "after": after_a}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(52, exc)
 
     if part(19, "no page errors, no console errors and no CSP violations"):
         try:

@@ -122,7 +122,7 @@ import sqlalchemy.orm  # noqa: F401  (sa.orm.aliased)
 from flask import jsonify, render_template, request, url_for
 
 from .accounts import _json_error, _rests
-from .models import Comment, Person, Post, as_utc, first_name, new_public_id
+from .models import Comment, Person, Post, as_utc, first_name, new_public_id, utcnow
 from .safety import between, hidden_ids
 from .security import current_person, origin_ok, over, site, token_ok
 
@@ -233,6 +233,9 @@ def _shown(q, viewer, hidden, c=Comment):
     shows it only while something it may show hangs there (_fold)."""
     mine = viewer.id if viewer is not None else -1
     ok = sa.or_(c.taken_down_at.is_(None), c.person_id == mine)
+    # HIDDEN BY THE ONE IT IS ON (Talking, mocked): shown to the two of them
+    # alone, its owner and its author.
+    ok = sa.and_(ok, sa.or_(c.owner_hidden_at.is_(None), c.person_id == mine, c.owner_id == mine))
     if hidden:
         ok = sa.and_(ok, c.person_id.notin_(sorted(hidden)))
     return q.where(sa.or_(c.gone.isnot(None), ok))
@@ -273,9 +276,13 @@ def gone_words(reply, how):
     return f"This {'reply' if reply else 'comment'} was {'removed' if how == 'removed' else 'deleted'}"
 
 
-def _item(c, who, muted):
-    return {"c": c, "who": who, "sk": None, "quiet": who is not None and who.id in muted, "more": 0,
-            "gone": gone_words(c.parent_id is not None, c.gone) if c.gone is not None else None}
+def _item(c, who, muted, viewer=None):
+    # HID (Talking, mocked): one its viewer hid from what is theirs folds to
+    # one quiet line for them, as one by somebody muted does.
+    hid = (viewer is not None and c.owner_hidden_at is not None and c.owner_id == viewer.id
+           and c.person_id != viewer.id)
+    return {"c": c, "who": who, "sk": None, "quiet": who is not None and who.id in muted and not hid, "more": 0,
+            "hid": hid, "gone": gone_words(c.parent_id is not None, c.gone) if c.gone is not None else None}
 
 
 def _kept(item):
@@ -345,12 +352,12 @@ def thread(on, viewer, before=None, limit=PAGE):
                            sa.and_(Comment.created_at == when, Comment.public_id < key)))
     rows = sess.execute(q).all()
     tops, more = rows[:limit], len(rows) > limit
-    items = [_item(c, who, muted) for c, who in tops]
+    items = [_item(c, who, muted, viewer) for c, who in tops]
     if items:
         convo = _conversations([i["c"].id for i in items], viewer, hidden)
         _fold(items, convo)
         items = [i for i in items if _kept(i)]
-        every = items + _chains(items, convo, muted)
+        every = items + _chains(items, convo, muted, viewer)
         described(every, viewer)
         named(every)
         hearts(every, viewer)
@@ -438,14 +445,16 @@ def chain_shown(comments, viewer):
     hidden = hidden_ids(viewer)
     mine = viewer.id if viewer is not None else -1
     info = {r[0]: r for r in site().session().execute(
-        sa.select(Comment.id, Comment.answers_id, Comment.parent_id, Comment.person_id, Comment.taken_down_at)
+        sa.select(Comment.id, Comment.answers_id, Comment.parent_id, Comment.person_id, Comment.taken_down_at,
+                  Comment.owner_hidden_at, Comment.owner_id)
         .where(sa.or_(Comment.parent_id.in_(roots), Comment.id.in_(roots)))).all()}
     out = set()
     for c in comments:
         up, good, steps = answered(c), True, 0
         while up is not None and steps <= len(info):
             r = info.get(up)
-            if r is None or r[3] in hidden or (r[4] is not None and r[3] != mine):
+            if (r is None or r[3] in hidden or (r[4] is not None and r[3] != mine)
+                    or (r[5] is not None and mine not in (r[3], r[6]))):
                 good = False
                 break
             up, steps = (r[1] if r[1] is not None else r[2]), steps + 1
@@ -488,7 +497,9 @@ def count_on(on, viewer):
 def _one_shown(c, who, viewer, hidden):
     if c.gone is not None:
         return True               # a place is nobody's: it stands for what hangs under it
-    return who.id not in hidden and (c.taken_down_at is None or (viewer is not None and viewer.id == c.person_id))
+    mine = viewer.id if viewer is not None else None
+    return (who.id not in hidden and (c.taken_down_at is None or mine == c.person_id)
+            and (c.owner_hidden_at is None or mine in (c.person_id, c.owner_id)))
 
 
 def seen(public_id, viewer, whole=False):
@@ -699,10 +710,10 @@ def replies_of(got, viewer):
     from .mutes import muted_ids
     muted = muted_ids(viewer)
     rows = got["rows"]
-    tops = [_item(c, who, muted) for c, who in rows if answered(c) == got["c"].id]
+    tops = [_item(c, who, muted, viewer) for c, who in rows if answered(c) == got["c"].id]
     _fold(tops, rows)
     tops = [t for t in tops if _kept(t)]
-    every = tops + _chains(tops, rows, muted)
+    every = tops + _chains(tops, rows, muted, viewer)
     described(every, viewer)
     named(every)
     hearts(every, viewer)
@@ -716,7 +727,7 @@ def replies_of(got, viewer):
 CHAIN_MAX = 10
 
 
-def _chains(items, rows, muted):
+def _chains(items, rows, muted, viewer=None):
     """BLUESKY'S WAY, OUR LOOK (the owner's yes, Nov 18, after reading
     Bluesky's own thread code): under each of `items` (a list's comments or
     a comment's replies, already folded), its conversation followed down in
@@ -736,7 +747,7 @@ def _chains(items, rows, muted):
         while len(chain) < CHAIN_MAX:
             nxt = None
             for c in kids.get(cur["c"].id, ()):
-                cand = _item(c, who.get(c.id), muted)
+                cand = _item(c, who.get(c.id), muted, viewer)
                 _fold([cand], rows)
                 if _kept(cand):
                     nxt = cand
@@ -802,6 +813,7 @@ def section(on, viewer, skribl_blueprint="skribl", focus=None):
             if focus is None or focus["who"] is not None else "",
             "new": new, "more": more,
             "drop": url_for("social.comment_delete", public_id="__ID__"),
+            "hide": url_for("social.comment_hide", public_id="__ID__"),
             "pad": url_for(skribl_blueprint + ".skribl_editor", compose=1),
             "flip": url_for(skribl_blueprint + ".skribl_flip", compose=1),
             # Signing in comes back to the page with the box open (#say:
@@ -1118,6 +1130,36 @@ def register(bp, skribl_blueprint="skribl"):
         """The next page of a drawing's comments, as their cards (Load more)."""
         me = current_person()
         return more_comments(on_drawing(me, skribl_id), me)
+
+    @bp.post("/c/<public_id>/hide")
+    @_rests(json_answer=True)
+    def comment_hide(public_id):
+        """HIDE A COMMENT (Talking, mocked; the owner's "all yes", Nov 28:
+        draw-backs' eye, for a comment): {"hidden": true} on somebody's
+        comment or reply on your own post or drawing takes it, and every
+        reply under it, out of that list and its count for everybody but the
+        two of you; {"hidden": false} puts it back. Nobody is told; nothing
+        is deleted. Answers {ok, hidden, count}: how many you are shown there,
+        which is as it was (you still see it)."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        want = body.get("hidden") if isinstance(body, dict) else None
+        if not isinstance(want, bool):
+            return _json_error("bad", 400)
+        sess = site().session()
+        c = sess.execute(sa.select(Comment).where(Comment.public_id == str(public_id or ""))).scalar_one_or_none()
+        if c is None or c.gone is not None or c.owner_id != me.id or c.person_id == me.id:
+            # Not on yours, or your own: as gone as one not there.
+            return _json_error("gone", 404)
+        c.owner_hidden_at = (c.owner_hidden_at or utcnow()) if want else None
+        sess.flush()
+        return jsonify({"ok": True, "hidden": want})
 
     @bp.post("/c/<public_id>/delete")
     @_rests(json_answer=True)
