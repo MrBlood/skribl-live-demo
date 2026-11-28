@@ -64,6 +64,27 @@
       meta: function () { return m; },
       onExit: function () { it.imm.close(); }
     });
+    /* ON TO THE NEXT (a host's `next` in data-skribl-full: the Skribl site's
+       Watch, from this post; the owner's "all yes", Nov 28): in the full
+       screen a swipe up, a quick one mostly upward, or ↓ on a keyboard, goes
+       there. Without it, nothing here changes. A press on the band (its
+       scrubber, its buttons) is the band's. */
+    if (typeof m.next === 'string' && /^\/(?!\/)/.test(m.next)) {
+      var down = null;
+      st.addEventListener('pointerdown', function (e) {
+        down = big && e.isPrimary && !(e.target.closest && e.target.closest('.skfull-band, .skfull-btn, button, [role="slider"]'))
+          ? { x: e.clientX, y: e.clientY, t: Date.now() } : null;
+      }, { passive: true });
+      st.addEventListener('pointerup', function (e) {
+        var d = down; down = null;
+        if (!d || !big) return;
+        var dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (dy <= -70 && Math.abs(dx) < Math.abs(dy) * 0.6 && Date.now() - d.t < 700) global.location.assign(m.next);
+      }, { passive: true });
+      doc.addEventListener('keydown', function (e) {
+        if (big && e.key === 'ArrowDown' && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); global.location.assign(m.next); }
+      });
+    }
     it.imm = global.SkriblImmersive.attach(st, { onChange: function (on) {
       big = !!on;
       box.classList.toggle('is-immersive', big);

@@ -403,7 +403,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
 
     if site is not None:
         from . import (accounts, activity, bookmarks, comments, compose, follows, gallery, how, letters, likes, mentions,
-                       mutes, pins, posts, profiles, push, reports, reposts, rules, safety)
+                       mutes, pins, posts, profiles, push, reports, reposts, rules, safety, watch)
         accounts.register(bp)
         gallery.register(bp)
         profiles.register(bp, skribl_blueprint)
@@ -421,6 +421,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         activity.register(bp, skribl_blueprint)
         push.register(bp, skribl_blueprint)
         safety.register(bp)
+        watch.register(bp)
         reports.register(bp, skribl_blueprint)
         rules.register(bp)
         how.register(bp)

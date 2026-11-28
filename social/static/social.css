@@ -3763,3 +3763,79 @@ button.how-row, a.how-row { cursor: pointer; }
   /* A desk shows the page's own heading (there is no top). */
   .lt-with .lt-head { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin-bottom: 4px; }
 }
+
+/* ---- WATCH (the owner's "all yes", Nov 28, to the Watch mock's B; watch.py,
+   watch.html, watch.js): drawings full screen, one after another. The site's
+   top and bar step aside; the page is a column of slides the height of the
+   screen, snapped, so a swipe is one drawing. Each slide is a post's own card
+   laid over the screen: its drawing in the middle as big as the screen allows
+   in its own shape, whose it is and the words at the bottom left, the row a
+   column at the right, the player's line at the foot. QUIET (body.wt-quiet):
+   two seconds into playing all but the line steps back; Reduce Motion keeps
+   everything where it is and still. -------------------------------------------- */
+body.watching > header.top, body.watching > nav.nav, body.watching .app-edge { display: none; }
+body.watching .main { padding: 0; }
+body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
+.wt { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory;
+      background: var(--page); scrollbar-width: none; }
+.wt::-webkit-scrollbar { display: none; }
+.wt-slide { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
+.wt-slide > .post-card { position: absolute; inset: 0; margin: 0 auto; max-width: 760px; padding: 0; }
+.wt-slide > .post-card::before { content: none; }
+.wt-slide .post-card > .rp-by, .wt-slide .post-card > .pin-by, .wt-slide .gal-quote, .wt-slide .hands-note { display: none; }
+/* The drawing, centred, as big as the room between the top and the words allows. */
+.wt-slide .post-art { position: absolute; inset: calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 176px);
+  margin: 0; display: grid; place-items: center; }
+.wt-slide .post-art > .skribl-inline { width: min(100%, calc((100dvh - 240px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333)));
+  max-height: 100%; margin: 0; }
+/* The line, at the foot. */
+.wt-slide .post-art > .skribl-inline-line { position: absolute; left: 16px; right: 16px; bottom: calc(-176px + 12px); margin: 0; }
+html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
+/* Whose it is and the words, at the bottom left; the row a column at the right. */
+.wt-slide .post-head { position: absolute; left: 16px; right: 72px; bottom: calc(env(safe-area-inset-bottom) + 118px); }
+.wt-slide .post-words { position: absolute; left: 16px; right: 72px; bottom: calc(env(safe-area-inset-bottom) + 76px); margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wt-slide .post-row { position: absolute; right: 4px; bottom: calc(env(safe-area-inset-bottom) + 112px); margin: 0;
+  flex-direction: column; align-items: center; gap: 2px; width: 60px; }
+.wt-slide .post-row .post-more { margin: 0; }
+.wt-slide .post-head, .wt-slide .post-words, .wt-slide .post-row { z-index: 1; }
+@media (min-width: 900px) {
+  /* A desk: the row a column beside the drawing's column, not over it. */
+  .wt-slide .post-row { right: -76px; bottom: calc(50% - 120px); }
+}
+.wt-slide .post-who, .wt-slide .post-head { min-width: 0; }
+/* The way back and the pill, over the top. */
+.wt-top { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top) + 10px); left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.wt-top > * { pointer-events: auto; }
+.wt-top .wt-back { background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); border-radius: 999px; }
+.wt-pill { margin: 0 auto; display: flex; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); }
+.wt-opt { padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--ink-2); text-decoration: none; min-height: 36px; display: grid; place-items: center; }
+.wt-opt[aria-current] { background: var(--fill); color: var(--on-fill); }
+.wt-top::after { content: ""; width: 44px; flex: none; }
+/* At the end, under the drawing's own Watch again and Draw back: what comes next. */
+.wt-hint[hidden] { display: none; }
+.wt-hint { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 160px); margin: 0;
+  text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.wt-last { display: grid; place-content: center; gap: 16px; text-align: center; padding: 0 24px; }
+.wt-none { font-size: 18px; color: var(--ink-2); margin: 0; }
+/* A desk's ↑ and ↓, beside the column; a finger's screen swipes. */
+.wt-desk { position: fixed; z-index: 3; right: 24px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+.wt-desk .wt-step { background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); border-radius: 999px; font-size: 20px; font-weight: 700; color: var(--accent-ink); }
+@media (hover: none) and (pointer: coarse) { .wt-desk { display: none; } }
+/* Quiet. */
+.wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .post-row, .wt-desk { transition: opacity .35s ease; }
+body.wt-quiet .wt-fade, body.wt-quiet .wt-desk, body.wt-quiet .wt-slide.is-on .post-head,
+body.wt-quiet .wt-slide.is-on .post-words, body.wt-quiet .wt-slide.is-on .post-row { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wt { scroll-behavior: auto; }
+  .wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .post-row, .wt-desk { transition: none; }
+}
+/* The way in: a chip at the end of Home's Following | Everyone, and beside
+   the Gallery's title (signed in), 44px to a finger as the pill is. */
+.wt-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.page-head.has-watch { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
+  background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; }
+.wt-go .ic { width: 18px; height: 18px; }
+.wt-go:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }

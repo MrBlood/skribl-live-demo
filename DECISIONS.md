@@ -55920,3 +55920,58 @@ on a Mac) presses Post; Enter alone is a new line, and nothing is posted
 while a word is still being composed (an IME). verify_composer 12: two lines
 typed with Enter, then Ctrl+Enter posts them; shown red with the handler
 taken out. No visible change.
+
+## After v330 -- Watch (the owner's "all yes" to the Watch mock)
+
+Watch, mocked (https://claude.ai/artifact/RHMpXwQdyP8Kteb1VeQJ2S): A on its
+stage, B quiet (Cal's pick), with live phones replaying How it works' own
+recordings. The owner: "I'll say all yes to watch feed": B; at the end it
+waits; a Watch button on Home (whichever feed you're on) and on the Gallery,
+and swiping up from any post's full screen carries on into Watch; the
+artist's speed to start, Fit for anything longer than a minute, a speed you
+choose stays for that Watch. docs/SOCIAL-SITE.md section 63 says what was
+built.
+
+AS BUILT, WHERE IT TOOK A CHOICE THE MOCK DID NOT SHOW:
+- Each slide is the post's own card, laid over the screen, so nothing about
+  a post (heart, comments, Draw back, ⋯, its sheets) is written twice. Its
+  row is the card's own row (comments, repost, heart, Draw back, ⋯), a
+  column; the mock drew four of them.
+- At the end the drawing's own Watch again and Draw back rise over it (the
+  ones a post's page already has, posts.js), not a second pair under it.
+- "Over a minute" is how long it PLAYS (the line's `play`, long pauses
+  skipped), not how long it took to draw: a drawing with long pauses that
+  plays in ten seconds is not slowed into Fit.
+- The way in is a chip: "▶ Watch" at the end of Home's Following |
+  Everyone, and beside the Gallery's title.
+- On a desk the row is a column just right of the drawing's column, and ↑ ↓
+  sit at the right edge (the owner's desk mock was promised in words: the
+  screenshots go with the PR, to be looked at before it merges).
+- From a post's full screen: Skribl's full screen takes a host's `next` (in
+  full_meta: a path on the host's site, anything else ignored), and a quick
+  swipe mostly upward, or ↓, goes there; the site gives Watch from that post
+  (?start=, which opens on it by its own page's rule, Home's after it).
+  Without a `next`, Skribl's full screen is as it was.
+
+FOUND ON THE WAY: the first build asked for hide_nav, which takes Make
+with it (base.html's `composing`), so Draw back would have opened nothing;
+the bar steps aside by CSS now. And a tap under the drawing opened the
+post: posts.js hears a click in a card's drawing on the document on the way
+down, before the Watch box's own listener; Watch listens on the window.
+
+THE CHECKS (verify_socialposts 27): the way in, both chips; signed out,
+Home; drawings only, newest first, never words alone; the bar and top not
+shown, Make on the page, the way back; the first plays, the rest wait;
+quiet two seconds in (the head and row at 0, the line at 1); a tap under
+the drawing pauses, brings all back, opens nothing; ↓ plays the next from
+its start, the one left pauses; a drawing that plays 75 s with no pick at
+Fit (2.5x), a viewer's 4x carried to the next; at the end the hint, still
+on the same drawing; from the oldest post's own page, its full screen, ↓
+and a swipe up each land on Watch opening on that post. SHOWN RED, one part
+broken at a time: words alone let in; never quiet; a tap that opens the
+post; no Fit and no carry; no hint; the bar kept; hide_nav again; nothing
+plays; no `next` from the site; no swipe; ?start= ignored.
+
+NOT TESTED HERE: an iPhone (WebKit's scroll snapping, the Home Screen app),
+SF, Segoe UI, the live site. The one-glance tell: Home has a purple
+"▶ Watch" at the end of Following | Everyone.

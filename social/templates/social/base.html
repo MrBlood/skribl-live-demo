@@ -150,7 +150,7 @@
 <script src="{{ social_asset('letters.js') }}" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 </head>
-<body{% if hide_nav %} class="focus"{% endif %}>
+<body{% if hide_nav %} class="focus"{% elif here == 'watch' %} class="watching"{% endif %}>
 {# THE APP'S TOP EDGE: a strip of the page's own ground, shown in the Home
    Screen app alone, so iOS 26 lays no glass blur over the top of the page
    (social.css, THE APP'S TOP EDGE). #}

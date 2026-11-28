@@ -1,0 +1,54 @@
+{#  WATCH (the owner's "all yes", Nov 28, to the Watch mock's B; watch.py,
+    watch.js): drawings full screen, one after another, each drawing itself.
+    The site's bar and top step aside (body.watching, social.css); the page
+    brings its own way back and the Following | Everyone pill. Each slide is
+    a post's own card, so every sheet the cards open is here too, and Make
+    (the composer, on every page) is here for Draw back. #}
+{% extends 'social/base.html' %}
+{% from 'social/_post.html' import post_card, post_sheets, post_words with context %}
+{% from 'social/_likes.html' import like_sheets with context %}
+{% from 'social/_safety.html' import safety_sheets with context %}
+{% from 'social/_follow.html' import follow_words with context %}
+{% from 'social/_mute.html' import mute_parts with context %}
+{% import 'social/_icons.html' as ic %}
+{% block title %}Watch · Blooby{% endblock %}
+{% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
+<script src="{{ social_asset('likes.js') }}" defer></script>
+<script src="{{ social_asset('follows.js') }}" defer></script>
+<script src="{{ social_asset('safety.js') }}" defer></script>
+<script src="{{ social_asset('mutes.js') }}" defer></script>
+<script src="{{ social_asset('watch.js') }}" defer></script>{% endblock %}
+
+{% block main %}
+<h1 class="sr">Watch</h1>
+<div class="wt-top wt-fade">
+  <a class="icon-btn top-back wt-back" href="{{ url_for('social.home') }}" data-wt-back aria-label="Back" title="Back">{{ ic.back() }}</a>
+  <div class="wt-pill" role="group" aria-label="Watch posts from">
+    {% for v, w in (('following', 'Following'), ('everyone', 'Everyone')) %}<a class="wt-opt" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}>{{ w }}</a>{% endfor %}
+  </div>
+</div>
+<div class="wt" data-watch data-show="{{ show }}" data-more="{{ url_for('social.watch_more') }}" data-next="{{ next or '' }}">
+  {% for c in cards %}<section class="wt-slide" aria-roledescription="drawing">{{ post_card(c) }}</section>{% endfor %}
+  <section class="wt-slide wt-last" data-wt-last{% if next %} hidden{% endif %}>
+    <p class="wt-none">{% if cards %}That’s every drawing here for now.{% else %}No drawings here yet.{% endif %}</p>
+    <a class="btn btn-big" href="{{ url_for('social.home') }}">Back to Home</a>
+  </section>
+</div>
+{#- At the end the drawing raises its own Watch again and Draw back (posts.js,
+    as on a post's page); under it, what comes next. #}
+<p class="wt-hint" data-wt-hint hidden data-touch="Swipe up for the next" data-keys="↓ for the next">Swipe up for the next</p>
+<div class="wt-desk" aria-hidden="false">
+  <button class="icon-btn wt-step" type="button" data-wt-step="-1" aria-label="Previous drawing" title="Previous (↑)">↑</button>
+  <button class="icon-btn wt-step" type="button" data-wt-step="1" aria-label="Next drawing" title="Next (↓)">↓</button>
+</div>
+<p class="say" data-feed-say role="status" hidden></p>
+{{ post_words() }}
+{{ like_sheets(none, none) }}
+{{ follow_words() }}
+{% endblock %}
+
+{% block overlays %}
+{{ post_sheets() }}
+{{ safety_sheets() }}
+{{ mute_parts() }}
+{% endblock %}

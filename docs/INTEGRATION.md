@@ -257,7 +257,11 @@ player: the drawing to the screen's edges, the band over it (the scrubber in
 the drawing's shape and the words with every speed, the post's own line lent
 to it; Restart, Play, Loop, Mute and Leave), the ×, and who drew it in the
 corner. `full_meta` says who: `{"title": ..., "name": ..., "handle": ...}`,
-the title the bold line, the name and the handle under it. The drawing carries
+the title the bold line, the name and the handle under it; and, if the host
+has somewhere to go on to, `"next"`: a path on the host's own site that a
+swipe up in the full screen (a quick one, mostly upward) or ↓ on a keyboard
+goes to (the Skribl site's Watch, from this post). Anything but a path
+(`/…`, never `//…`) is ignored. The drawing carries
 on from where it was, playing or paused (one never played is played), and
 leaving gives the post its line back and the focus back to the button. On an
 iPhone, which has no full screen for a part of a page, it is a stand-in pinned
