@@ -265,6 +265,9 @@
       clear: clear,
       isOpen: function () { return open_; },
       payload: function () { return payload; },
+      /* Which editor made what it holds ('pad' or 'flip'), so a host that
+         kept the drawing can hand it back to the same one (setPayload). */
+      editor: function () { return payloadEditor; },
       /* Re-editing a Skribl already on a saved post: give the module the
          payload before the first open and `ready` will carry it in. */
       setPayload: function (p, editor) { payload = p || null; payloadEditor = editor || 'pad'; },

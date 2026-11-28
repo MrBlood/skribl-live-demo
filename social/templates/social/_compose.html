@@ -74,7 +74,7 @@
 {% from 'social/_follow.html' import compose_pill with context %}
 {% from 'social/_mentions.html' import mention_list %}
 {% from 'social/_who.html' import who_switch %}
-<div class="make cmp" id="composeSheet" hidden data-post-new="{{ url_for('social.post_new') }}" data-drawback-url="{{ url_for('social.post_drawback', public_id='__ID__') }}"
+<div class="make cmp" id="composeSheet" hidden{% if me %} data-keep="{{ me.public_id }}"{% endif %} data-post-new="{{ url_for('social.post_new') }}" data-drawback-url="{{ url_for('social.post_drawback', public_id='__ID__') }}"
      data-yours="{{ url_for('social.compose_yours') }}" data-skribl-api="{{ url_for(skribl_bp ~ '.create_skribl') }}">
   <div class="make-scrim" data-make-close></div>
   <div class="make-sheet cmp-sheet" role="dialog" aria-modal="true" aria-labelledby="composeTitle" tabindex="-1">
@@ -89,7 +89,7 @@
         <div class="cmp-body">
           {{ face(me, 'cmp-face') }}
           <label class="sr" for="composeWords">Say something</label>
-          <textarea class="cmp-words" id="composeWords" rows="3" maxlength="500" placeholder="Say something…"
+          <textarea class="cmp-words" id="composeWords" rows="3" data-limit="500" placeholder="Say something…"
                     data-compose-words aria-autocomplete="list" aria-controls="composeMentions" aria-expanded="false"></textarea>
           {{ mention_list('composeMentions') }}
         </div>
@@ -189,6 +189,7 @@
   <span data-word="cmp_no_drawing">That drawing didn’t come through. Draw it again, or pick one you made.</span>
   <span data-word="cmp_one_drawing">A post holds one drawing. Remove this one to use another.</span>
   <span data-word="cmp_words_long">That’s a little long: 500 characters at most.</span>
+  <span data-word="cmp_over">{n} over</span>
   <span data-word="cmp_words_chars">That has a character we can’t show. Try another?</span>
   <span data-word="cmp_limited">Lots of posts in a short while. Wait a little, then try again.</span>
   <span data-word="cmp_stale">This page went stale. Reload it, then post again.</span>

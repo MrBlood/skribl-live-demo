@@ -429,6 +429,12 @@ class Post(SocialBase):
     #: else. Its maker always can, and the draw-backs it has stay
     #: (posts.open_to is the one rule).
     drawback_by = sa.Column(sa.String(8), nullable=True)
+    #: THE POST'S OWN KEY, MADE ON THE PHONE (the Bluesky diagnostic, Nov 28):
+    #: the composer names each post before sending it, so a Post pressed again
+    #: after an answer that never came back (the post made, the answer lost)
+    #: finds the post it made instead of making a second. One person's keys
+    #: are unique; none (older posts, a host's own) is never matched.
+    client_key = sa.Column(sa.String(40), nullable=True)
     #: WHOSE HANDS, AND HOW LONG EACH DREW (the walkthrough's mocks, choice 6,
     #: the owner's "all yes", Nov 19). A draw-back's drawing is the
     #: original's strokes, squeezed to three seconds, and then its own, so
@@ -468,6 +474,8 @@ class Post(SocialBase):
         sa.Index("ix_social_posts_quoted_drawing_id", "quoted_drawing_id"),
         #: A comment's quotes: its count, and its going (step 3).
         sa.Index("ix_social_posts_quoted_comment_id", "quoted_comment_id"),
+        #: A post pressed again finds the one its key made (post_new).
+        sa.Index("ix_social_posts_person_client_key", "person_id", "client_key", unique=True),
         #: Quotes of what a person made, newest first: Activity, and deleting
         #: an account.
         sa.Index("ix_social_posts_quoted_owner_created", "quoted_owner_id", "created_at"),
