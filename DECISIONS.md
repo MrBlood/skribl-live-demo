@@ -55855,3 +55855,34 @@ NOT TESTED HERE: an iPhone (WebKit), SF, Segoe UI, the live site; so how
 Safari keeps a Home Screen app's IndexedDB when it puts the app away is not
 seen here. The one-glance tell: write a few words in Make, close the app
 from the app switcher, open it, tap Make; the words are there.
+
+## After v330 -- Whose drawing it is, to a screen reader (bug fix)
+
+The Bluesky diagnostic found every drawing silent to a screen reader: its
+picture's alt empty and its button "Play this Skribl" (Bluesky asks for alt
+text on every image). The owner's "yes". What can be said truly without
+asking the artist is whose it is and what kind: each player's button now
+says "Play Tess’s drawing" ("Flip" for a Flip; a letter "Play Ana’s letter"
+or "Play your letter"), "Pause …" while it plays, the line's "drawn in" or
+pages after it. Skribl's player takes the words as `label` (none: "Play
+this Skribl", as before). docs/SOCIAL-SITE.md section 61.
+
+FOUND ON THE WAY: the first build added ", made on a photo" from Skribl's
+on_photo, and a plain circle drawn in the Pad read "made on a photo":
+on_photo also counts the picture the Pad began on (its base snapshot). It
+is said nowhere now. The artist's own line ("Say what you drew") is for the
+mocks: it changes Make.
+
+THE CHECKS: verify_socialposts 26 (a drawing and a Flip by Tess, on Home
+and on each post's own page, Play or Pause, never "this Skribl"),
+verify_socialcomments 15 (a comment's drawing, "Mira’s drawing"),
+verify_socialletters 15 (to Theo, "Ana’s letter"; to Ana, "your letter" and
+"Theo’s letter"); verify_seam reads the macro's button with its label.
+SHOWN RED, one part broken at a time: the post's player passing no label; a
+Flip called a drawing; Skribl's macro ignoring the label; a comment's
+drawing with no label; a letter with none; "your letter" unnamed. NOT
+PINNED: a two-hands draw-back's hers and his views (the same macro, two
+more calls).
+
+NOT TESTED HERE: VoiceOver on an iPhone. The one-glance tell: with
+VoiceOver on, a drawing on Home is read as "Play" and its maker's name.

@@ -66,7 +66,7 @@
     page's me, skribl_bp, when_iso and when_day. comments.js holds the moving
     parts; the words are here. #}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline, skribl_inline_draft %}
-{% from 'social/_post.html' import face, repost with context %}
+{% from 'social/_post.html' import face, repost, play_label with context %}
 {% from 'social/_mentions.html' import mention_list %}
 {% import 'social/_icons.html' as ic %}
 
@@ -82,8 +82,9 @@
 {% macro comment_art(it, waits=false) -%}
 {%- set sk = it.sk -%}
 {%- set fm = {'title': it.c.words or it.who.display_name, 'name': it.who.display_name if it.c.words else '', 'handle': '@' ~ it.who.handle} -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(it.c.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm) }}
-{%- else %}{{ skribl_inline(it.c.skribl_id, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm) }}{% endif %}
+{%- set lbl = play_label(it.who.display_name, sk)|trim -%}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(it.c.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm, label=lbl) }}
+{%- else %}{{ skribl_inline(it.c.skribl_id, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm, label=lbl) }}{% endif %}
 {%- endmacro %}
 
 {#- ITS DRAWING, NO TALLER THAN THE PAGE'S OWN (the walkthrough's mocks,

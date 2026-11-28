@@ -186,7 +186,7 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -238,6 +238,10 @@
    end of the line, after Repeat, which opens the link page's full screen
    around this player (lib/postfull.js; the page loads it with
    skribl_full_assets(), and without it the button never shows).
+   `label` is what the play button is called, starting "Play" (a host's
+   words for whose drawing it is: "Play Juno’s drawing"; the Bluesky
+   diagnostic, Nov 28); none says "Play this Skribl", as before. It becomes
+   "Pause …" while it plays, and the line's "drawn in" is added to it.
    `full_meta` is who drew it, for the full screen's corner: {"title": ...,
    "name": ..., "handle": ...}, the title the bold line and the name and the
    handle under it (the Skribl site gives the post's words, and its maker's
@@ -272,7 +276,7 @@
      data-skribl-api="{{ api or url_for(bp ~ '.create_skribl') }}"
      role="button"
      tabindex="0"
-     aria-label="Play this Skribl">
+     aria-label="{{ label or 'Play this Skribl' }}">
   {# The idle state. /s/<id>/poster is visibility-checked server-side and
      falls back to a blank canvas (NOT the branded share card, which cropped
      to the drawing's band is a fragment of a wordmark — v287 audit

@@ -119,12 +119,20 @@
     site while hers is shown to the viewer (`sk.api`, resting on the picture
     of both: `sk.poster`, Skribl's seams); otherwise its own drawing, his
     strokes alone, from Skribl, as any post's. #}
+{#  WHOSE DRAWING IT IS, TO A SCREEN READER (the Bluesky diagnostic, Nov
+    28: every drawing reached one as "Play this Skribl"): the play button
+    says whose, and what. (Not "on a photo": Skribl's on_photo also counts
+    the picture the Pad began on, so it cannot say that truly.) #}
+{% macro play_label(name, sk, what='drawing') -%}
+Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what == 'drawing' else what }}
+{%- endmacro %}
 {% macro player(c, waits=true) -%}
 {%- set p = c.post %}{% set sk = c.sk -%}
+{%- set lbl = play_label(c.who.display_name, sk)|trim -%}
 {%- set marks = c.likes.marks if not c.down else none -%}
 {%- set fm = {'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle} -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster) }}
-{%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none) }}{% endif %}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=lbl) }}
+{%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=lbl) }}{% endif %}
 {%- endmacro %}
 
 {#  DRAW BACK, TWO HANDS, HERS NOT SHOWN (the first and third answers): his
@@ -147,9 +155,9 @@
 <div class="hands-views" data-hands-box>
   <div class="hands-view" data-hands-view="both">{{ player(c, waits=false) }}</div>
   <div class="hands-view" data-hands-view="hers" hidden>{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=h.line, bp=skribl_bp, line_waits=false, full=true,
-       full_meta={'title': h.name, 'name': '', 'handle': '@' ~ h.handle}, api=h.apis.hers, poster=url_for(skribl_bp ~ '.skribl_poster', public_id=h.hers)) }}</div>
+       full_meta={'title': h.name, 'name': '', 'handle': '@' ~ h.handle}, api=h.apis.hers, poster=url_for(skribl_bp ~ '.skribl_poster', public_id=h.hers), label=play_label(h.name, sk)|trim) }}</div>
   <div class="hands-view" data-hands-view="his" hidden>{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=h.his_line, bp=skribl_bp, line_waits=false, full=true,
-       full_meta={'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle}, api=h.apis.his) }}</div>
+       full_meta={'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle}, api=h.apis.his, label=play_label(c.who.display_name, sk)|trim) }}</div>
   {{ caller() if caller }}
 </div>
 {%- endmacro %}
