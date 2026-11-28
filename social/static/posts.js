@@ -157,7 +157,8 @@
              muted: p.hasAttribute('data-muted'), markable: p.hasAttribute('data-markable'),
              marked: p.hasAttribute('data-marked'), repost: p.getAttribute('data-repost') || '',
              quoted: p.getAttribute('data-quoted') || '',
-             pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned') };
+             pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
+             quiet: p.hasAttribute('data-quiet') };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -231,6 +232,14 @@
       if (pn) {
         pn.hidden = !(current.pinnable && current.kind === 'p');
         pn.querySelector('[data-pin-words]').textContent = say(current.pinned ? 'pin_remove' : 'pin_add');
+      }
+      /* QUIET THIS POST (quiet.py): on any post, or Hear about this post
+         again once it is quiet, as the card says. */
+      var qt = menuWrap.querySelector('[data-act="quiet"]');
+      if (qt) {
+        qt.hidden = !(current.kind === 'p' && menuWrap.hasAttribute('data-quiet'));
+        qt.querySelector('[data-quiet-name]').textContent = say(current.quiet ? 'qt_remove' : 'qt_add');
+        qt.querySelector('[data-quiet-say]').textContent = say(current.quiet ? 'qt_remove_say' : 'qt_add_say');
       }
       /* MUTE (mutes): Mute @them, or Unmute @them, as the card says. */
       var mu = menuWrap.querySelector('[data-act="mute"]');
@@ -314,6 +323,11 @@
           menu.close();
           markAct(current, !current.marked, opener, false);
         }
+      }
+      else if (act === 'quiet' && menuWrap.hasAttribute('data-quiet')) {
+        /* Nothing asked first: the sheet goes down, focus back on the ⋯. */
+        menu.close();
+        quietAct(current, !current.quiet, opener, false);
       }
       else if (act === 'pin' && menuWrap.hasAttribute('data-pin')) {
         /* Nothing asked first: the sheet goes down, focus back on the ⋯. */
@@ -438,6 +452,35 @@
       if (!o || o.kind !== 'p' || o.id !== id) return;
       if (on) el.setAttribute('data-pinned', ''); else el.removeAttribute('data-pinned');
     });
+  }
+  /* QUIET THIS POST (quiet.py): every place on the page that shows it. */
+  function quietShow(id, on) {
+    Array.prototype.forEach.call(doc.querySelectorAll('.post-card[data-post], .post-page[data-post]'), function (el) {
+      var o = postOf(el);
+      if (!o || o.kind !== 'p' || o.id !== id) return;
+      if (on) el.setAttribute('data-quiet', ''); else el.removeAttribute('data-quiet');
+    });
+  }
+  var quietBusy = false;
+  function quietAct(p, want, opener, undoing) {
+    if (quietBusy) return;
+    quietBusy = true;
+    var t0 = Date.now();
+    quietShow(p.id, want);
+    post(menuWrap.getAttribute('data-quiet').replace('__ID__', encodeURIComponent(p.id)), { quiet: want }, { 'X-Social-CSRF': token })
+      .then(function (j) {
+        quietBusy = false;
+        var wait = Math.max(0, MARK_WAIT - (Date.now() - t0));
+        if (!j.ok) {
+          quietShow(p.id, !want);
+          markSay(markWhy(j), null, wait);
+          return;
+        }
+        markSay(say(want ? 'qt_done' : 'qt_undone'), undoing ? null : function () {
+          if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+          quietAct(p, !want, opener, true);
+        }, wait, true);
+      });
   }
   var pinBusy = false;
   function pinAct(p, want, opener, undoing) {

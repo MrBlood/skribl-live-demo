@@ -1573,6 +1573,57 @@ with sync_playwright() as p:
             stopped(11, exc)
 
     # ------------------------------------------------------------------ 12
+    # ------------------------------------------------------------------ 13
+    if part(13, "quiet this post: its comments leave Activity and never light the dot; heard again, back"):
+        # QUIET THIS POST (quiet.py; the owner's "all yes" to Talking, mocked, Nov 28). Kai quiets one of two posts
+        # from its ⋯ on Home: the site's toast says so; Activity keeps the other post's comment and drops the quiet
+        # one's; a new comment on it lights nothing, one on the other does; heard again, its comments are back.
+        try:
+            kai = someone(b, "kai", "Kai Stone")
+            lin = someone(b, "lin", "Lin Wade")
+            pa = make_post(kai, "Section 13, quiet me", seed=131)
+            pb = make_post(kai, "Section 13, keep me", seed=132)
+            comment(lin, ("p", pa), "Section 13, on the quiet one")
+            comment(lin, ("p", pb), "Section 13, on the kept one")
+            ctx, pg = browser_as(b, kai)
+            go(pg, "/social/?show=everyone", wait=800)
+            pg.click(f'.post-card[data-post="{pa}"] [data-post-menu]')
+            pg.wait_for_timeout(700)
+            row = pg.evaluate("""() => { const b = document.querySelector('#postSheet [data-act="quiet"]');
+              return b && !b.hidden && b.getClientRects().length ? b.querySelector('[data-quiet-name]').textContent : null; }""")
+            pg.click('#postSheet [data-act="quiet"]')
+            pg.wait_for_timeout(900)
+            toast = pg.evaluate("() => { const t = document.querySelector('.mu-toast'); return t && !t.hidden ? t.querySelector('[data-mute-said]').textContent : null; }")
+            kept = db("select count(*) from social_quiet_posts q join social_posts p on p.id = q.post_id where p.public_id = ?", (pa,))[0][0]
+            go(pg, "/social/activity", wait=900)
+            said = [r["peek"] for sec in pg.evaluate(ROWS) for r in sec["rows"]]
+            comment(lin, ("p", pa), "Section 13, later on the quiet one")
+            go(pg, "/social/", wait=600)
+            lit_quiet = pg.evaluate("() => !!document.querySelector('.top-bell .act-dot, [data-activity] .act-dot')")
+            comment(lin, ("p", pb), "Section 13, later on the kept one")
+            go(pg, "/social/", wait=600)
+            lit_kept = pg.evaluate("() => !!document.querySelector('.top-bell .act-dot, [data-activity] .act-dot')")
+            go(pg, "/social/?show=everyone", wait=800)
+            pg.click(f'.post-card[data-post="{pa}"] [data-post-menu]')
+            pg.wait_for_timeout(700)
+            again_words = pg.evaluate("() => document.querySelector('#postSheet [data-act=\"quiet\"] [data-quiet-name]').textContent")
+            pg.click('#postSheet [data-act="quiet"]')
+            pg.wait_for_timeout(900)
+            go(pg, "/social/activity", wait=900)
+            back = [r["peek"] for sec in pg.evaluate(ROWS) for r in sec["rows"]]
+            close_ctx(ctx, pg)
+            check("every post's ⋯ offers Quiet this post; tapped, the toast says so and it is kept",
+                  row == "Quiet this post" and toast == "Quiet. You won’t hear about this post." and kept == 1,
+                  f"row {row!r}; toast {toast!r}; kept {kept}")
+            check("quiet, its comments leave Activity and a new one lights no dot; the other post's stay and light it",
+                  any("on the kept one" in (w or "") for w in said) and not any("quiet one" in (w or "") for w in said)
+                  and not lit_quiet and lit_kept, f"said {said}; dot after the quiet one {lit_quiet}, after the kept one {lit_kept}")
+            check("its ⋯ then says Hear about this post again; tapped, its comments are back in Activity",
+                  again_words == "Hear about this post again" and any("quiet one" in (w or "") for w in back),
+                  f"{again_words!r}; {back}")
+        except Exception as exc:  # noqa: BLE001
+            stopped(13, exc)
+
     if part(12, "no page errors, no console errors and no CSP violations"):
         try:
             for who in list(_people.values()):

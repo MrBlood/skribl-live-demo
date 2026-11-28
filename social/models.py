@@ -34,7 +34,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import DeclarativeBase
 
 __all__ = ["SocialBase", "Person", "PersonWord", "Passkey", "Invite", "Challenge", "RateEvent", "Post",
-           "Comment", "Like", "Bookmark", "TwoHands", "Letter", "Repost", "Mention", "Follow", "Mute", "Block", "Report", "PERSON_PREFIX",
+           "Comment", "Like", "Bookmark", "QuietPost", "TwoHands", "Letter", "Repost", "Mention", "Follow", "Mute", "Block", "Report", "PERSON_PREFIX",
            "WORD_MAX",
            "BIO_MAX",
            "BIO_LINES",
@@ -718,6 +718,32 @@ class Bookmark(SocialBase):
         sa.Index("ix_social_bookmarks_drawing_id", "drawing_id"),
         #: Whose: deleting an account takes every bookmark on what it owned.
         sa.Index("ix_social_bookmarks_owner_id", "owner_id"),
+    )
+
+
+class QuietPost(SocialBase):
+    """QUIET THIS POST (the owner's "all yes" to Talking, mocked, Nov 28;
+    Bluesky's Mute thread): one person no longer hearing about one post in
+    Activity or as a nudge: its comments, replies, draw-backs, likes, reposts,
+    quotes and the mentions in its comments (quiet.py). Nobody is muted and
+    nobody is told; "Hear about this post again" takes the row away.
+
+    DELETING IS REAL AND SAID IN CODE (quiet.py, from posts.drop_post and
+    accounts.delete_person); the ON DELETE CASCADEs are the net under that."""
+    __tablename__ = "social_quiet_posts"
+
+    id = sa.Column(BigId, primary_key=True)
+    #: Who no longer hears about it.
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=False)
+    #: The post.
+    post_id = sa.Column(BigId, sa.ForeignKey("social_posts.id", ondelete="CASCADE"), nullable=False)
+    created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+
+    __table_args__ = (
+        #: Once a person, once a post; and a person's own, read by Activity.
+        sa.Index("ix_social_quiet_posts_person_post", "person_id", "post_id", unique=True),
+        #: A post going takes its rows by this.
+        sa.Index("ix_social_quiet_posts_post_id", "post_id"),
     )
 
 
