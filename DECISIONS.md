@@ -55886,3 +55886,28 @@ more calls).
 
 NOT TESTED HERE: VoiceOver on an iPhone. The one-glance tell: with
 VoiceOver on, a drawing on Home is read as "Play" and its maker's name.
+
+## After v330 -- The site's toast on every page (bug fix)
+
+Found on the Bluesky diagnostic's tidy-up (the toast in a feature's file,
+Bluesky's being the app's own): window.SocialToast lived in mutes.js, and
+its markup in _mute.html's mute_parts, and three kinds of page used it
+without either: a post's See all page (the eye that hides a draw-back from
+your post says "Hidden" with Undo), Activity, and any page where Make sends
+a letter (the Gallery, Search, Settings). There, every toast asked for never
+rose: each caller checks `if (window.SocialToast)` and said nothing.
+
+The toast is the site's now: base.html draws it once on every page (the
+same .mu-toasts markup, a status), and social.js runs it (siteToast: rise
+and fall, its place clear of what is pressed fast, seven seconds for an
+Undo). mutes.js keeps its own addresses (data-mute-toasts, hidden now) and
+words, and says a mute through the site's toast; focusing Undo after a mute
+pressed from a sheet is an option of rise (focusUndo). Nothing looks
+different where the toast rose before.
+
+THE CHECKS: verify_socialmute 16 (every page of the site, eight of them,
+draws one and runs it, mutes.js or not; on See all, Activity and the
+Gallery a toast rises with its words and its Undo, and Undo does what it
+was given); verify_socialmute's toast reading finds its box by its class
+now. SHOWN RED: no markup on the base page; the toast's script switched off
+(each as a section that cannot run to its end).

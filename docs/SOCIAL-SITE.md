@@ -4538,3 +4538,13 @@ plays, and the line's "drawn in" or pages are added after, as before.
 page), `verify_socialcomments` 15 (a comment's drawing) and
 `verify_socialletters` 15 (theirs and yours) hold it.
 
+## 62. Built: the site's toast on every page (Nov 28)
+
+`window.SocialToast` and its markup lived with the mutes (`mutes.js`,
+`_mute.html`), so a post's See all, Activity, and any page where Make sends
+a letter (the Gallery, Search, Settings) had no toast: what they asked for
+never rose. Now `base.html` draws it once on every page and `social.js`
+runs it (rise, fall, its place clear of what is pressed fast, seven seconds
+for an Undo); `mutes.js` keeps the mute's own addresses and words and says
+a mute through it. `verify_socialmute` 16 holds it.
+

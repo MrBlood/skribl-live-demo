@@ -83,131 +83,19 @@
   }
   function shown(el) { return !!el && el.isConnected && el.getClientRects().length > 0; }
 
-  /* ---- THE TOAST ---------------------------------------------------------- */
+  /* ---- THE TOAST is the site's now (social.js, window.SocialToast: the
+     Bluesky diagnostic, Nov 28, found pages that used it without this file,
+     so their toasts never rose). A mute says its words through it; this
+     file keeps the mute's own addresses (data-mute-toasts) and words. */
   var box = doc.querySelector('[data-mute-toasts]');
-  var toast = box ? box.querySelector('.mu-toast') : null;
-  var said = toast ? toast.querySelector('[data-mute-said]') : null;
-  var undo = toast ? toast.querySelector('[data-mute-undo]') : null;
-  var holdT = 0, goneT = 0, againT = 0, onUndo = null, toUndo = false, clearOf = null;
-  var LIFT_GAP = 12;
-
-  /* KEPT CLEAR OF WHAT IS PRESSED FAST: the top of the highest of `sel`
-     (painted, in view) inside the band from `top` to `bottom` across `left`
-     to `right`, or null when none is. */
-  function under(sel, top, bottom, left, right) {
-    var hi = null;
-    Array.prototype.forEach.call(doc.querySelectorAll(sel), function (el) {
-      if (!el.getClientRects().length) return;
-      var r = el.getBoundingClientRect();
-      if (r.bottom <= 0 || r.top >= window.innerHeight) return;
-      if (r.bottom <= top || r.top >= bottom || r.right <= left || r.left >= right) return;
-      if (hi === null || r.top < hi) hi = r.top;
-    });
-    return hi;
-  }
-  /* Its place: its own (12px above the bar on a phone, the foot of the page
-     on a desk), or, when one of `sel` would be under it there, just above the
-     highest of them (LIFT_GAP clear), so the next press lands on what it was
-     meant for. Set while it can't be seen, so it never moves in sight. */
-  function place(sel) {
-    box.style.setProperty('--mu-lift', '0px');
-    if (!sel) return;
-    var b = box.getBoundingClientRect(), t = toast.getBoundingClientRect(), lift = 0;
-    for (var i = 0; i < 6; i++) {
-      var hi = under(sel, b.top - lift - LIFT_GAP, b.bottom - lift + LIFT_GAP, t.left, t.right);
-      if (hi === null) break;
-      lift = b.bottom - hi + LIFT_GAP;
-    }
-    box.style.setProperty('--mu-lift', Math.round(lift) + 'px');
-  }
-  /* Up, and a scroll (or a turn of the screen) brings one of them under it:
-     it goes, its words said; what it offered stays on the page (the eye
-     itself undoes). Read once a frame. */
-  var watchT = 0;
-  function watch() {
-    if (watchT) return;
-    watchT = requestAnimationFrame(function () {
-      watchT = 0;
-      if (!clearOf || toast.hidden || !toast.classList.contains('is-up')) return;
-      var r = toast.getBoundingClientRect();
-      if (under(clearOf, r.top, r.bottom, r.left, r.right) !== null) fall();
-    });
-  }
-  window.SocialScroll.on(watch);
-  window.addEventListener('resize', watch);
-
-  /* `text`, with Undo when `then` is given, rising `wait` ms from now (the
-     rest of the sheet's going down). One already up keeps its place and
-     takes the new words, unless its place would now cover one of `o.clear`:
-     then it goes, and rises again clear of them. `o.plain`: no eye beside
-     the words (a delete's); `o.icon` 'mark': the ribbon in its place (a
-     bookmark's). */
+  var toUndo = false;
   function rise(text, then, wait, o) {
-    if (!toast) return;
-    o = o || {};
-    clearTimeout(holdT);
-    clearTimeout(goneT);
-    clearTimeout(againT);
-    wait = Math.max(0, wait || 0);
-    var up = !toast.hidden && toast.classList.contains('is-up');
-    if (up && o.clear) {
-      var r = toast.getBoundingClientRect();
-      if (under(o.clear, r.top, r.bottom, r.left, r.right) !== null) {
-        fall();
-        againT = setTimeout(function () { rise(text, then, 0, o); }, 280);
-        return;
-      }
-    }
-    onUndo = then || null;
-    clearOf = o.clear || null;
-    toast.classList.toggle('is-plain', !!o.plain);
-    toast.classList.toggle('is-mark', o.icon === 'mark');
-    toast.classList.remove('is-going');
-    if (!up) {
-      toast.classList.remove('is-up');
-      toast.style.setProperty('--mu-wait', (wait / 1000).toFixed(3) + 's');
-      toast.hidden = false;
-    }
-    said.textContent = text;
-    undo.hidden = !then;
-    if (!up) {
-      void toast.offsetHeight;          // laid out where it starts: lower, unseen
-      place(clearOf);                   // its width is its words' (a desk's)
-    }
-    toast.classList.add('is-up');
-    if (then && toUndo) {
-      toUndo = false;
-      undo.focus({ preventScroll: true });
-    }
-    holdT = setTimeout(fall, (then ? UNDO_MS : SAY_MS) + (up ? 0 : wait));
+    if (!window.SocialToast) return;
+    var f = !!(then && toUndo);
+    if (then) toUndo = false;
+    window.SocialToast.rise(text, Object.assign({}, o || {}, { undo: then || null, wait: wait || 0, focusUndo: f }));
   }
-  function fall() {
-    if (!toast || toast.hidden) return;
-    clearTimeout(holdT);
-    onUndo = null;
-    clearOf = null;
-    var had = doc.activeElement === undo;
-    toast.classList.add('is-going');
-    toast.classList.remove('is-up');
-    goneT = setTimeout(function () {
-      toast.hidden = true;
-      toast.classList.remove('is-going');
-      if (had && doc.activeElement === undo) undo.blur();
-    }, 260);
-  }
-  if (undo) {
-    undo.addEventListener('click', function () {
-      var then = onUndo;
-      onUndo = null;
-      if (then) then();
-    });
-  }
-  /* THE SITE'S TOAST, for the rest of the site (above): rise(text, { undo,
-     wait, clear, plain, icon }) and fall(). */
-  window.SocialToast = {
-    rise: function (text, o) { o = o || {}; rise(text, o.undo || null, o.wait || 0, o); },
-    fall: fall
-  };
+  function fall() { if (window.SocialToast) window.SocialToast.fall(); }
 
   /* ---- A ROOM: what comes or goes, so nothing below it jumps ---------------- */
   /* Moving a node blurs whatever it holds: the focus is put back where it was. */
