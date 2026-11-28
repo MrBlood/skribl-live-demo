@@ -3832,10 +3832,10 @@ body.wt-quiet .wt-slide.is-on .post-words, body.wt-quiet .wt-slide.is-on .post-r
   .wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .post-row, .wt-desk { transition: none; }
 }
 /* The way in: a chip at the end of Home's Following | Everyone, and beside
-   the Gallery's title (signed in). */
+   the Gallery's title (signed in), 44px to a finger as the pill is. */
 .wt-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .page-head.has-watch { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px;
-  background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; margin-top: 2px; }
+.wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
+  background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; }
 .wt-go .ic { width: 18px; height: 18px; }
 .wt-go:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
