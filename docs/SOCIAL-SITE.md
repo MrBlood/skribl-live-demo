@@ -4480,3 +4480,38 @@ as drawn (a letter's template as source) and a person's empty Send;
 `verify_socialposts` 5, `verify_socialcomments` 8 and `verify_socialletters`
 15 a post's, a comment's and a letter's.
 
+## 60. Built: nothing is lost while you write, and a retry posts once (Nov 28)
+
+The Bluesky diagnostic's first finding (the owner's "yes", Nov 28). What
+Make holds lived only in the open page: a reload, a closed tab, or an
+iPhone putting the Home Screen app away, and the words and the drawing
+were gone.
+
+- **Kept on the device, for this person** (`compose.js`, KEPT): the words,
+  the drawing Add brought (and which editor made it) or an older one, who
+  can draw back, what is quoted, what is drawn back on. In IndexedDB
+  (`blooby-compose`), keyed by the person's public id (`data-keep` on the
+  sheet), each time it changes and at once as the page goes. The next page
+  puts it back unseen, so the next Make opens on it, as Cancel always did
+  within one page; Edit drawing hands the drawing to the editor that made it
+  (Skribl's `lib/composehost.js` says which: `editor()`). Posted, or emptied,
+  it is forgotten; kept a fortnight. Where storage is refused the sheet
+  works as it did.
+- **A retry posts once**: the composer names each post before sending it
+  (`key`, 16 random bytes, kept with the rest), and `post_new` answers a key
+  it has seen from this person with the post it made (`again`), making
+  nothing. `social_posts.client_key`, unique per person (migration
+  `c9e2a7f41d08`).
+- **Counted as the server counts**: no `maxlength` cutting a long paste
+  short; the count is the server's (NFC, spaces tidied, a code point a
+  character, so an emoji is one), "10 over" past the limit, and Post says it
+  is a little long.
+
+Not yet: a draw-back kept through a reload reopens Edit drawing without
+theirs faint under the pen (the posted answer is joined as ever). Drawing
+back, Make, or a quote begun while something is kept puts the kept drawing
+away as it always did within one page; asking first ("Keep or discard?")
+is the diagnostic's next item, to be mocked.
+
+`verify_composer` 12 holds it.
+

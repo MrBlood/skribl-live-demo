@@ -89,6 +89,7 @@ per person (security.LIMITS) before it reads anything.
 """
 import base64
 import hashlib
+import re
 import unicodedata
 from datetime import datetime, timezone
 
@@ -115,6 +116,10 @@ TITLE_MAX = 80
 
 #: The notes Home says once, on the way back (?note=).
 NOTES = ("deleted", "deleted_drawing", "blocked")
+
+
+#: A post's own key, as the composer makes it (post_new, PRESSED AGAIN).
+_KEY_RE = re.compile(r"[A-Za-z0-9_-]{8,40}")
 
 
 def check_words(raw):
@@ -1077,6 +1082,18 @@ def register(bp, skribl_blueprint="skribl"):
         body = request.get_json(silent=True)
         if not isinstance(body, dict):
             return _json_error("no_drawing", 400)
+        # PRESSED AGAIN (the Bluesky diagnostic, Nov 28): the composer's own
+        # key for this post, {"key"}. A post it made already (its answer lost
+        # on the way back) is answered as made, and nothing is made twice.
+        key = body.get("key")
+        if key is not None:
+            if not (isinstance(key, str) and _KEY_RE.fullmatch(key)):
+                return _json_error("bad", 400)
+            made_by_key = site().session().execute(
+                sa.select(Post.public_id).where(Post.person_id == me.id, Post.client_key == key)).scalar()
+            if made_by_key is not None:
+                return jsonify({"ok": True, "post": made_by_key, "again": True,
+                                "go": url_for("social.post_page", public_id=made_by_key)})
         words, problem = check_words(body.get("words"))
         if problem:
             return _json_error(problem, 400)
@@ -1110,7 +1127,7 @@ def register(bp, skribl_blueprint="skribl"):
             # never beside a new one: a post holds one drawing.
             if body.get("payload") is not None:
                 return _json_error("one_drawing", 400)
-            return _post_older(me, words, body.get("skribl"), quoting, by)
+            return _post_older(me, words, body.get("skribl"), quoting, by, key)
         payload = body.get("payload")
         if payload is None and (quoting is not None or words):
             # WORDS ALONE: a quote of words alone (the original brings its
@@ -1120,7 +1137,8 @@ def register(bp, skribl_blueprint="skribl"):
             # post without a drawing or a Flip, as a comment can).
             if not words:
                 return _json_error("quote_empty", 400)
-            row = Post(public_id=new_public_id(8), person_id=me.id, words=words, skribl_id=None, **(quoting or {}))
+            row = Post(public_id=new_public_id(8), person_id=me.id, words=words, skribl_id=None, client_key=key,
+                       **(quoting or {}))
             sess = site().session()
             sess.add(row)
             sess.flush()
@@ -1161,7 +1179,7 @@ def register(bp, skribl_blueprint="skribl"):
                                message=exc.message)
         except SkriblUnavailable:
             return _json_error("busy", 503)
-        row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "",
+        row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", client_key=key,
                    skribl_id=made.public_id, undrawable=undrawable, drawback_by=by, **(quoting or {}))
         sess = site().session()
         sess.add(row)
@@ -1300,7 +1318,7 @@ def register(bp, skribl_blueprint="skribl"):
                 "quoted_drawing_id": on.drawing if on.post is None else None,
                 "quoted_owner_id": on.owner.id}, None
 
-    def _post_older(me, words, skribl_id, quoting=None, by=None):
+    def _post_older(me, words, skribl_id, quoting=None, by=None, key=None):
         """ONE DRAWING, ONE CONVERSATION: one of `me`'s older drawings as a
         post (the header's rule). The drawing is theirs, shared (public or
         link-only), never a post's, a face or a comment's; taken down
@@ -1340,7 +1358,7 @@ def register(bp, skribl_blueprint="skribl"):
         from skribl import read_payload
         from .drawback import drawable
         kept = read_payload(sid, viewer_id=me.public_id)
-        row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", skribl_id=sid,
+        row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", skribl_id=sid, client_key=key,
                    # Hidden from the Gallery by its maker (link-only): the
                    # post's drawing stays out of it, as the eye said.
                    gallery_hidden_at=None if sk.get("visibility") == "public" else utcnow(),

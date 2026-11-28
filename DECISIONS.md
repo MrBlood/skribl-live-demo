@@ -55820,3 +55820,38 @@ Sends are a script's click now, so a broken build reads red in its rows
 rather than as a click waiting for a hidden button.
 
 NOT TESTED HERE: an iPhone (WebKit), SF, Segoe UI, the live site.
+
+## After v330 -- Nothing is lost while you write, and a retry posts once (bug fix)
+
+The Bluesky diagnostic's first finding (DECISIONS, "Bluesky, side by side"),
+the owner's "yes". Make held its words and drawing only in the open page;
+Bluesky keeps drafts. Now (docs/SOCIAL-SITE.md section 60):
+- KEPT ON THE DEVICE, for this person: the words, the drawing (and which
+  editor made it), who can draw back, a quote, a draw-back; IndexedDB, keyed
+  by the person's public id; put back unseen on the next page, so the next
+  Make opens on it. Edit drawing hands it to the editor that made it
+  (composehost's new editor()). Posted or emptied, forgotten; a fortnight.
+- A RETRY POSTS ONCE: each post carries the composer's own key; post_new
+  answers a key it has seen from this person with the post it made.
+  social_posts.client_key, unique per person (migration c9e2a7f41d08).
+- COUNTED AS THE SERVER COUNTS: no maxlength cut; an emoji is one; "10 over"
+  past the limit, and Post says why.
+
+THE CHECKS (verify_composer 12): words and a drawing kept through a reload,
+Edit drawing with the drawing on the Pad's canvas; emptied, forgotten; past
+the limit nothing cut, "10 over", Post's words; posted, forgotten; a Post
+whose answer is lost (the route's answer aborted after the server made it)
+pressed again lands on that post, one made, and through the route a second
+ask by the same key answers the first, a bad key refused; a quote kept
+through a reload. SHOWN RED, one part broken at a time: nothing put back;
+the drawing not handed to the editor; the count as before; maxlength back;
+an emptied sheet kept; a posted one kept; a quote not put back; the server
+ignoring the key (the second press then meets the unique index and does not
+post twice, but fails); the page sending no key.
+
+NOT PINNED: a draw-back kept through a reload (built as a quote is; driving
+one through a reload is a long section for the same three lines).
+NOT TESTED HERE: an iPhone (WebKit), SF, Segoe UI, the live site; so how
+Safari keeps a Home Screen app's IndexedDB when it puts the app away is not
+seen here. The one-glance tell: write a few words in Make, close the app
+from the app switcher, open it, tap Make; the words are there.

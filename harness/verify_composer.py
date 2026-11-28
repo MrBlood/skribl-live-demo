@@ -544,7 +544,7 @@ PARTS = """() => { const s = document.querySelector('#composeSheet .make-sheet')
   const tools = [...s.querySelectorAll('.cmp-tools > *')].filter(e => e.getClientRects().length).map(e => (e.textContent || '').trim().replace(/\\s+/g, ' '));
   return { cancel: one('[data-compose-cancel]'), post: one('[data-compose-post]'), face: one('.cmp-face'), words: one('[data-compose-words]'),
            tools, toolsBox: one('.cmp-tools'), left: one('.cmp-left'), disabled: s.querySelector('[data-compose-post]').getAttribute('aria-disabled'),
-           field: { size: cs.fontSize, placeholder: w.getAttribute('placeholder'), max: w.getAttribute('maxlength') },
+           field: { size: cs.fontSize, placeholder: w.getAttribute('placeholder'), max: w.getAttribute('data-limit') },
            say: (s.querySelector('[data-compose-say]') || {}).textContent || '' }; }"""
 
 # THE WORDS IN FOCUS: whether the field is focused and matches :focus-visible
@@ -619,6 +619,14 @@ STATE = """() => { const p = window.SkriblInline ? SkriblInline.players() : [];
 PLAYED = """() => { const p = window.SkriblInline ? SkriblInline.players() : [];
   const box = document.getElementById('composeDraft'); const me = p.find(x => x.el === box);
   const s = me ? me.state() : null; return !!s && (s.state === 'playing' || s.elapsedMs > 0); }"""
+
+
+def unkeyed(body):
+    """What Post sent, its own key read and set aside (section 12, A RETRY
+    POSTS ONCE): the key is 32 hex digits, or the body is not what was sent."""
+    body = dict(body or {})
+    key = body.pop("key", None)
+    return body if isinstance(key, str) and re.fullmatch(r"[0-9a-f]{32}", key) else {"key": key, **body}
 
 
 def open_composer(pg, screen="phone"):
@@ -1498,7 +1506,7 @@ with sync_playwright() as p:
                      " on o.id = s.quoted_post_id where s.public_id = ?", (new,))
             check("Post sends the words and the quote ({words, quote}) and lands on the new post: a quote of words alone"
                   " (no drawing of its own), quoting Quinn's",
-                  posted.get("sent") and posted["sent"][-1] == {"words": "Rae's words on Quinn's, phone", "quote": qp}
+                  posted.get("sent") and unkeyed(posted["sent"][-1]) == {"words": "Rae's words on Quinn's, phone", "quote": qp}
                   and posted["at"].startswith("/social/p/") and new != qp
                   and row == [(1, qp, None, "Rae's words on Quinn's, phone")],
                   json.dumps([posted, row]))
@@ -1529,7 +1537,7 @@ with sync_playwright() as p:
             check("a drawing shown outside a post: its sheet has Quote alone; the composer shows it small and Post sends"
                   " {words, quote_drawing}",
                   rows_ == ["quote"] and od["quoted"] == {"kind": "s", "id": qsid} and od["name"] == "Quinn Ash"
-                  and sent_d and sent_d[-1] == {"words": "Rae on Quinn's drawing", "quote_drawing": qsid},
+                  and sent_d and unkeyed(sent_d[-1]) == {"words": "Rae on Quinn's drawing", "quote_drawing": qsid},
                   json.dumps([rows_, od, sent_d])[:600])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(9, exc)
@@ -1652,6 +1660,145 @@ with sync_playwright() as p:
             stopped(11, exc)
 
     # ------------------------------------------------------------------ 8
+    # ------------------------------------------------------------------ 12
+    # NOTHING IS LOST WHILE YOU WRITE (the Bluesky diagnostic's first fix, the
+    # owner's "yes", Nov 28): what the sheet holds lived only in the page, so a
+    # reload (or an iPhone putting the app away) lost the words and the
+    # drawing. Kept on the device for this person now, put back unseen.
+    # AND COUNTED AS THE SERVER COUNTS: no maxlength cut, an emoji one.
+    if part(12, "nothing is lost while you write: words and drawing come back after a reload; counted as the server counts"):
+        try:
+            nell = someone(b, "nell", "Nell Ortiz")
+            ctx, pg = browser_as(b, nell)
+            go(pg, "/social/@nell")
+            open_composer(pg)
+            pg.fill("#composeWords", "Kept through a reload \U0001F3A8")
+            tap(pg, "#composeSheet [data-compose-open=pad]")
+            fr = editor_frame(pg, "skribl-pad")
+            if fr:
+                add_from_pad(pg, fr)
+            pg.wait_for_timeout(800)
+            before = pg.evaluate("() => SocialComposer.attached()")
+            tap(pg, "#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(900)
+            pg.reload()
+            pg.wait_for_timeout(1500)
+            open_composer(pg)
+            back = pg.evaluate("""() => ({ words: document.getElementById('composeWords').value, att: SocialComposer.attached(),
+              shown: !document.querySelector('[data-compose-draft]').hidden,
+              post: document.querySelector('[data-compose-post]').getAttribute('aria-disabled'),
+              left: document.querySelector('[data-compose-left]').textContent })""")
+            tap(pg, "#composeSheet [data-compose-edit]")
+            fr2 = editor_frame(pg, "skribl-pad")
+            pg.wait_for_timeout(1500)
+            drawn = fr2.evaluate("() => typeof strokes !== 'undefined' ? strokes.length : null") if fr2 else None
+            check("words and a drawing written, put away and the page reloaded: the next Make opens on both, the words as"
+                  " typed, the drawing attached and shown in its player, Post lit, the count as the server counts (an"
+                  " emoji one); Edit drawing opens the Pad with the drawing on its canvas",
+                  before and before.get("kind") == "payload" and back["words"] == "Kept through a reload \U0001F3A8"
+                  and back["att"] == {"kind": "payload", "id": None} and back["shown"] and back["post"] == "false"
+                  and back["left"] == str(500 - len("Kept through a reload \U0001F3A8")) and bool(drawn),
+                  f"before {before}; after the reload {back}; strokes on the canvas {drawn}")
+            if fr2:
+                fr2.click("#composeCloseBtn")
+                pg.wait_for_timeout(700)
+            # Emptied, it is forgotten.
+            tap(pg, "#composeSheet [data-compose-remove]")
+            pg.fill("#composeWords", "")
+            pg.wait_for_timeout(700)
+            tap(pg, "#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(700)
+            pg.reload()
+            pg.wait_for_timeout(1500)
+            open_composer(pg)
+            empty = pg.evaluate("() => ({ words: document.getElementById('composeWords').value, att: SocialComposer.attached() })")
+            # Past the limit: nothing cut, the count says how many over, Post says why.
+            long_words = "a" * 510
+            pg.fill("#composeWords", long_words)
+            pg.wait_for_timeout(300)
+            over = pg.evaluate("() => ({ len: document.getElementById('composeWords').value.length, left: document.querySelector('[data-compose-left]').textContent })")
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_timeout(500)
+            said = pg.evaluate("() => document.querySelector('[data-compose-say]').textContent")
+            check("emptied (the drawing removed, the words cleared), it is forgotten: after a reload Make opens empty; and"
+                  " past the limit nothing is cut, the count says \"10 over\", and Post says it is a little long",
+                  empty == {"words": "", "att": None} and over == {"len": 510, "left": "10 over"}
+                  and said == "That’s a little long: 500 characters at most.",
+                  f"after emptying {empty}; past the limit {over}; Post said {said!r}")
+            # Posted, it is forgotten.
+            pg.fill("#composeWords", "Section 12, posted and forgotten")
+            pg.wait_for_timeout(600)
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_url(re.compile(r"/social/p/"), timeout=15000)
+            pg.wait_for_timeout(800)
+            go(pg, "/social/@nell")
+            pg.wait_for_timeout(800)
+            open_composer(pg)
+            after_post = pg.evaluate("() => ({ words: document.getElementById('composeWords').value, att: SocialComposer.attached() })")
+            check("posted, it is forgotten: the next page's Make opens empty", after_post == {"words": "", "att": None},
+                  str(after_post))
+            # A RETRY POSTS ONCE: the first Post reaches the server and its answer never comes back (the page hears a
+            # network failure); Post again finds the post it made. Two posts by one key are never made.
+            go(pg, "/social/@nell")
+            open_composer(pg)
+            pg.fill("#composeWords", "Section 12, sent once though pressed twice")
+            pg.wait_for_timeout(600)
+            lost = {"n": 0}
+
+            def lose_answer(route):
+                if lost["n"] == 0:
+                    lost["n"] += 1
+                    route.fetch()          # the server makes the post...
+                    route.abort()          # ...and the page never hears
+                else:
+                    route.continue_()
+            pg.route(re.compile(r"/social/posts$"), lose_answer)
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_timeout(1500)
+            said_lost = pg.evaluate("() => document.querySelector('[data-compose-say]').textContent")
+            tap(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_url(re.compile(r"/social/p/"), timeout=15000)
+            pg.unroute(re.compile(r"/social/posts$"))
+            landed = pg.url.rsplit("/", 1)[-1]
+            twice = db("select public_id from social_posts where words = ?", ("Section 12, sent once though pressed twice",))
+            k1 = nell.api("POST", "/social/posts", {"words": "Section 12, by its key", "key": "sectiontwelvekey01"})
+            k2 = nell.api("POST", "/social/posts", {"words": "Section 12, by its key", "key": "sectiontwelvekey01"})
+            kbad = nell.api("POST", "/social/posts", {"words": "Section 12, a bad key", "key": "no spaces!"})[0]
+            bykey = db("select count(*) from social_posts where words = ?", ("Section 12, by its key",))[0][0]
+            check("a retry posts once: the first Post made the post but its answer was lost (the sheet said it didn't"
+                  " go); Post again lands on that same post, and one post was made; through the route, a second ask with"
+                  " the same key answers the first post (again) and makes nothing, a key that is not one is refused",
+                  lost["n"] == 1 and bool(said_lost) and twice == [(landed,)]
+                  and k1[0] == 200 and k2[0] == 200 and (k2[1] or {}).get("post") == (k1[1] or {}).get("post")
+                  and (k2[1] or {}).get("again") is True
+                  and bykey == 1 and kbad == 400,
+                  f"said {said_lost!r}; landed {landed}; rows {twice}; by key {k1} then {k2}, {bykey} row(s); bad key {kbad}")
+            # A QUOTE IS KEPT TOO: Quote on her own post, words, put away, the page reloaded; the sheet opened by a
+            # script (Make itself is a post of your own and lets a quote go, as it always did) holds the quote again.
+            qp = landed
+            go(pg, f"/social/p/{qp}", wait=900)
+            tap(pg, ".post-page > .post-row .rp-btn")
+            pg.wait_for_timeout(600)
+            tap(pg, '#repostSheet [data-rp="quote"]')
+            pg.wait_for_timeout(1200)
+            pg.fill("#composeWords", "Section 12, a quote kept")
+            pg.wait_for_timeout(700)
+            tap(pg, "#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(700)
+            pg.reload()
+            pg.wait_for_timeout(1500)
+            kept_q = pg.evaluate("""() => { SocialComposer.open(); return { words: document.getElementById('composeWords').value,
+              quote: SocialComposer.quoted(),
+              shown: !document.querySelector('[data-compose-quote]').hidden,
+              has: !!document.querySelector('[data-compose-quote] .gal-quote, [data-compose-quote] a, [data-compose-quote] *') }; }""")
+            check("a quote is kept too: its words and the post it quotes come back after a reload, the quote shown under the words",
+                  bool(qp) and kept_q["words"] == "Section 12, a quote kept" and kept_q["quote"] == {"kind": "p", "id": qp}
+                  and kept_q["shown"] and kept_q["has"],
+                  f"post {qp}; {kept_q}")
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
+
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
             try:

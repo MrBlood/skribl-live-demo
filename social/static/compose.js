@@ -121,7 +121,24 @@
   var moreBtn = q('[data-compose-more]'), pickSay = q('[data-compose-pick-say]');
   var lists = {};
   all('[data-compose-list]').forEach(function (l) { lists[l.getAttribute('data-compose-list')] = l; });
-  var LIMIT = +(words.getAttribute('maxlength')) || 500;
+  /* THE LIMIT, COUNTED AS THE SERVER COUNTS (posts.check_words: NFC, each
+     line's spaces tidied, blank lines run together, a character as a code
+     point; the Bluesky diagnostic, Nov 28). A maxlength cut a long paste
+     short without a word, and counted an emoji as two where the server
+     counts one. Nothing is cut now: past the limit the count says how many
+     over, and Post says it is a little long. */
+  var LIMIT = +(words.getAttribute('data-limit')) || 500;
+  function counted(v) {
+    var t = String(v || '');
+    if (t.normalize) t = t.normalize('NFC');
+    var lines = [];
+    t.replace(/\r\n?/g, '\n').split('\n').forEach(function (l) {
+      l = l.split(/\s+/).filter(Boolean).join(' ');
+      if (l || (lines.length && lines[lines.length - 1])) lines.push(l);
+    });
+    while (lines.length && !lines[lines.length - 1]) lines.pop();
+    return Array.from(lines.join('\n')).length;
+  }
 
   var att = null;       // what is attached: { kind: 'payload', payload, over } or { kind: 'skribl', id }
   var quoted = null;    // what is quoted: { kind: 'p' (a post), 's' (a drawing) or 'c' (a comment), id }
@@ -173,9 +190,11 @@
   function grow() {
     words.style.height = 'auto';
     if (words.scrollHeight) words.style.height = words.scrollHeight + 'px';
-    left.textContent = String(LIMIT - words.value.length);
+    var n = LIMIT - counted(words.value), sr = left.parentNode && left.parentNode.querySelector('.sr');
+    left.textContent = n >= 0 ? String(n) : say('over').replace('{n}', String(-n));
+    if (sr) sr.hidden = n < 0;
   }
-  words.addEventListener('input', function () { grow(); ready(); });
+  words.addEventListener('input', function () { grow(); ready(); keep(); });
   grow();
 
   /* ---- an @ typed: the list of people under the line (mentions.js) ------- */
@@ -211,6 +230,8 @@
     var shows = back && back.payload ? joined(back.payload, payload) : payload;
     player = window.SkriblInline ? window.SkriblInline.attach(draftBox, shows) : null;
     if (window.SocialGround) window.SocialGround(draftWrap, player);
+    keep();
+    if (restoring) return;    // put back unseen (KEPT, below): nothing plays, nothing takes focus
     playIt();
     editBtn.focus({ preventScroll: true });
   }
@@ -222,7 +243,8 @@
     editBtn.hidden = true;
     player = window.SkriblInline ? window.SkriblInline.attach(draftBox, payload) : null;
     if (window.SocialGround) window.SocialGround(draftWrap, player);
-    playIt();
+    keep();
+    if (!restoring) playIt();
   }
   function shown(on) {
     draftWrap.hidden = !on;
@@ -240,6 +262,7 @@
     who = 'everyone';
     whoFold();
     shown(false);
+    keep();
   }
 
   /* ---- who can draw back on it (the header; _who.html) ---------------------- */
@@ -335,6 +358,7 @@
       var c = e.target.closest('button[data-choice]');
       if (!c || sending) return;
       who = c.getAttribute('data-choice');
+      keep();
       SW.press(whoSw, who, false);
       SW.says(whoSay, who);
     });
@@ -409,6 +433,7 @@
   postBtn.addEventListener('click', function () {
     if (sending) return;
     if (!can()) { tell(sayBox, say(back ? 'drawback_empty' : quoted ? 'quote_empty' : 'empty')); return; }
+    if (counted(words.value) > LIMIT) { tell(sayBox, say('words_long')); return; }
     sending = true;
     postBtn.setAttribute('aria-busy', 'true');
     tell(sayBox, say('posting'));
@@ -419,7 +444,12 @@
        keyboard down while it posts; a post that does not go keeps its
        words, and a tap in them brings the keyboard back. */
     if (window.SocialViewport) window.SocialViewport.drop();
-    var body = { words: words.value };
+    /* ITS OWN KEY, made at the first press and kept with what is kept (KEPT,
+       below), so a Post pressed again after an answer that never came back
+       finds the post it made (posts.py, PRESSED AGAIN) instead of making a
+       second. Posted, it goes with the rest. */
+    if (!postKey) { postKey = newKey(); keepNow(true); }
+    var body = { words: words.value, key: postKey };
     if (att && att.kind === 'skribl') body.skribl = att.id;
     else if (att) body.payload = att.payload;
     if (quoted) body[quoted.kind === 's' ? 'quote_drawing' : quoted.kind === 'c' ? 'quote_comment' : 'quote'] = quoted.id;
@@ -428,7 +458,7 @@
        Everyone (nothing sent is Everyone). */
     if (whoWrap && !whoWrap.hidden && who !== 'everyone') body.drawback_by = who;
     post(wrap.getAttribute('data-post-new'), body).then(function (j) {
-      if (j.ok && j.go) { window.location.assign(j.go); return; }
+      if (j.ok && j.go) { forget(); postKey = ''; window.location.assign(j.go); return; }
       sending = false;
       postBtn.removeAttribute('aria-busy');
       tell(sayBox, why(j));
@@ -571,6 +601,7 @@
     words.setAttribute('placeholder', say(next ? 'say_quote' : 'say'));
     tell(sayBox, '');
     ready();
+    keep();
   }
 
   /* ---- draw back: theirs faint under your pen -------------------------------- */
@@ -659,6 +690,7 @@
        Post says "Post draw-back"). */
     postBtn.textContent = say(next ? 'post_drawback' : 'post');
     ready();
+    keep();
   }
   /* drawBack({ id, first, from }): a post's address and its maker's first
      name (posts.js, the row's pen). The sheet opens, then the Pad over it
@@ -799,6 +831,98 @@
      3), `html` it small (the site's /p/<id>/quoted, /b/..., /c/...), `from`
      what takes focus back. post({id, from}): a drawing of yours, attached
      (the repost sheet's Post it). */
+  /* ---- KEPT: nothing is lost while you write ---------------------------------
+     The Bluesky diagnostic's first fix (the owner's "yes", Nov 28). What the
+     sheet holds (the words, the drawing Add brought or an older one, who can
+     draw back, what is quoted, what is drawn back on) lived only in this
+     page: a reload, a closed tab, or an iPhone putting the Home Screen app
+     away in the background, and it was gone. It is kept on this device now,
+     for this person (data-keep, their public id: two people who sign in on
+     one browser never see each other's), in IndexedDB (a drawing with a
+     photo or music is more than localStorage holds), each time it changes
+     and as the page goes; the next page puts it back unseen, so the next
+     Make opens on it, as Cancel always did within one page. Posted, it is
+     forgotten; emptied (no words, no drawing, nothing quoted or drawn back
+     on), it is forgotten. Kept for a fortnight. Where storage is refused (a
+     private window), the sheet works as it did. */
+  var KEEP_DB = 'blooby-compose', KEEP_STORE = 'kept', KEEP_DAYS = 14;
+  var keepKey = wrap.getAttribute('data-keep') || '', keepTimer = 0, restoring = false, postKey = '';
+  function newKey() {
+    var a = new Uint8Array(16);
+    try { window.crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+    return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  function store(fn) {
+    if (!keepKey || !window.indexedDB) return;
+    try {
+      var r = window.indexedDB.open(KEEP_DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(KEEP_STORE); };
+      r.onsuccess = function () {
+        var db = r.result;
+        try { fn(db.transaction(KEEP_STORE, 'readwrite').objectStore(KEEP_STORE)); }
+        catch (e) { /* refused: the sheet works as it did */ }
+      };
+    } catch (e) { /* no storage here */ }
+  }
+  function snapshot() {
+    var a = null;
+    if (att && att.kind === 'payload') {
+      var made = att.over && att.over.pad && att.over.pad.editor ? att.over.pad.editor() : null;
+      a = { kind: 'payload', payload: att.payload, editor: made || (pagesOf(att.payload) ? 'flip' : 'pad') };
+    } else if (att) a = { kind: 'skribl', id: att.id, shows: att.shows };
+    var b = back && back.payload ? { id: back.id, first: back.first, own: !!back.own, kind: back.kind, payload: back.payload } : null;
+    var qd = quoted ? { kind: quoted.kind, id: quoted.id, html: quoteBox.innerHTML } : null;
+    if (!words.value.trim() && !a && !b && !qd) return null;
+    return { v: 1, at: Date.now(), words: words.value, att: a, who: who, quoted: qd, back: b, key: postKey || '' };
+  }
+  function keepNow(evenSending) {
+    clearTimeout(keepTimer);
+    keepTimer = 0;
+    if (restoring || (sending && !evenSending)) return;
+    var s = snapshot();
+    if (!s) postKey = '';    // emptied: what comes next is a new post, with a key of its own
+    store(function (os) { if (s) os.put(s, keepKey); else os.delete(keepKey); });
+  }
+  function keep() {
+    if (restoring || !keepKey) return;
+    clearTimeout(keepTimer);
+    keepTimer = setTimeout(keepNow, 400);
+  }
+  function forget() {
+    clearTimeout(keepTimer);
+    keepTimer = 0;
+    store(function (os) { os.delete(keepKey); });
+  }
+  /* As the page goes (a reload, another page, the app put away): at once. */
+  window.addEventListener('pagehide', function () { if (keepTimer) keepNow(); });
+  doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden' && keepTimer) keepNow(); });
+  function putBack(s) {
+    if (!s || s.v !== 1 || att || quoted || back || words.value.trim()) return;
+    if (!(s.at > Date.now() - KEEP_DAYS * 864e5)) { forget(); return; }
+    restoring = true;
+    try {
+      if (s.quoted) setQuote({ kind: s.quoted.kind, id: s.quoted.id }, s.quoted.html || '');
+      if (s.back) drawingBack({ id: s.back.id, first: s.back.first || '', own: !!s.back.own, kind: s.back.kind, payload: s.back.payload });
+      words.value = s.words || '';
+      postKey = s.key || '';
+      grow();
+      if (s.att && s.att.kind === 'payload') {
+        var over = overs[s.att.editor] || overs.pad;
+        if (over && over.pad && over.pad.setPayload) over.pad.setPayload(s.att.payload, s.att.editor);
+        attachPayload(s.att.payload, over);
+      } else if (s.att && s.att.kind === 'skribl') attachSkribl(s.att.id, s.att.shows);
+      if (s.who && whoSw) {
+        who = s.who;
+        whoFold();
+      }
+      ready();
+    } finally { restoring = false; }
+  }
+  store(function (os) {
+    var g = os.get(keepKey);
+    g.onsuccess = function () { putBack(g.result); };
+  });
+
   window.SocialComposer = {
     open: function (from) { sheet.open(from || null); lift(); grow(); },
     draft: draft,
