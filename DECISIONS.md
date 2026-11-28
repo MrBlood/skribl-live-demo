@@ -55975,3 +55975,41 @@ plays; no `next` from the site; no swipe; ?start= ignored.
 NOT TESTED HERE: an iPhone (WebKit's scroll snapping, the Home Screen app),
 SF, Segoe UI, the live site. The one-glance tell: Home has a purple
 "▶ Watch" at the end of Following | Everyone.
+
+## After v330 -- Follow back (the owner's "all yes" to Talking, mocked)
+
+Talking, mocked (https://claude.ai/artifact/AQZBmf5zPVNBQt7VrRvPHP): Follow
+back, who can quote, hiding a comment, quieting a post, each beside today.
+The owner: "all yes on Talking", the defaults: Follow back on the button
+only; who can quote in the Her say card, "Take my drawing out" on a quote of
+yours, and "New posts start as…" in Settings; the eye on a comment, Remove
+kept under it; Quiet this post in every post's ⋯. Built one at a time.
+
+FIRST, FOLLOW BACK. It takes back the Nov 13 "NEVER: 'Follow back'": letters
+go only between two who follow each other, and nothing showed who follows
+you, while Write appearing already said it. When they follow you, the
+button says Follow back ("Follow back Theo Lind" to a screen reader), on
+their page and on your Followers list; followed, it is Following as ever.
+Nothing else says it: no "Follows you", and Home's cards carry no button.
+THE CHECK: verify_socialfollow 15 (a page, a list, the tap, the other side's
+button unchanged). SHOWN RED: the page without it; the list without it.
+
+## After v330 -- Quiet this post (Talking, mocked: "all yes")
+
+The fourth of Talking's: "Quiet this post" in every post's ⋯ (yours and
+anybody's you can see), its line under it in Mute's way; once quiet, "Hear
+about this post again". Its comments and replies, draw-backs, likes,
+reposts, quotes, and the mentions of you in it or its comments leave
+Activity and the bell's dot, and so the nudges (Activity's own rows).
+Nobody is muted or told. A row a person a post (social_quiet_posts,
+migration e1b7c4d92a60), deleted in code with the post or the account.
+docs/SOCIAL-SITE.md section 64.
+
+THE CHECK (verify_socialactivity 13): the row in the ⋯ on Home, the toast,
+the row kept; quiet, the post's comment gone from Activity and a new one
+lighting no dot, the other post's comment still there and lighting it; the
+⋯ then "Hear about this post again", and its comments back. SHOWN RED: the
+list not filtered; the dot not filtered; the row never shown.
+NOT PINNED, ONE BY ONE: the likes, reposts, quotes, draw-backs and mentions
+of a quiet post (the same filter, on each of their lists; the comment row
+pins the mechanism).

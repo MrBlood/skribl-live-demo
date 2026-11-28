@@ -1349,8 +1349,12 @@ sit in one place inside it (one grid cell), so it is as wide as "Following" in
 any font and Share and ⋯ never move. It is named "Follow Theo Lind", then
 "Following Theo Lind", and says so to a screen reader. Never on your own
 page, nor on somebody you blocked (Unblock is there), and never on a card:
-the name on a card already opens the person's page. No "Follow back", no
-"Follows you".
+the name on a card already opens the person's page. No "Follows you". (Since
+Nov 28, the owner's "all yes" to Talking, mocked: when they follow you, the
+button says **Follow back**, named "Follow back Theo Lind", on their page and
+on your Followers list, so you can see who you could write to; letters go
+between two who follow each other. Nothing else says it. verify_socialfollow
+15.)
 
 **Unfollowing asks once.** A tap on Following raises a small sheet, Make's
 own: "Unfollow Theo?", "You'll still see Theo's posts under Everyone.
@@ -4590,4 +4594,26 @@ Pad and Flip: shared player, nothing changes in either editor; a Flip plays
 page for page.
 
 `verify_socialposts` 27 holds it.
+
+## 64. Built: Quiet this post (Nov 28)
+
+The owner's "all yes" to Talking, mocked (Bluesky's Mute thread, remade).
+
+    /p/<id>/quiet   POST {quiet}: you stop hearing about a post, or hear
+                    about it again ({ok, quiet})
+
+- **In every post's ⋯**, yours and anybody's you can see: "Quiet this post",
+  and under it "Its comments and draw-backs stop reaching your Activity.
+  Nobody is told."; once quiet, "Hear about this post again". The sheet goes
+  down and the site's toast says "Quiet. You won’t hear about this post."
+  with Undo (posts.js, as Pin).
+- **What goes quiet** (activity.listing and dot, and so the nudges, which are
+  Activity's own rows): the post's comments and replies, its draw-backs,
+  likes, reposts and quotes, and the mentions of you in it or its comments.
+  Nobody is muted, nobody is told; the post itself is as it was.
+- **One row a person a post** (`social_quiet_posts`, migration
+  `e1b7c4d92a60`), deleted in code with the post (drop_post_quiet) or the
+  account (drop_person_quiet). A limit, "quiet", as Pin's.
+
+`verify_socialactivity` 13 holds it.
 

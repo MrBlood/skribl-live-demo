@@ -320,6 +320,8 @@ def register(bp, skribl_blueprint="skribl"):
         return _page("profile.html", here="you" if mine else "profile", who=who, mine=mine,
                      blocked_them=blocked_them,
                      following=not mine and not blocked_them and is_following(me, who),
+                     # FOLLOW BACK: they follow you (Talking, mocked, the owner's "all yes").
+                     follows_you=bool(me) and not mine and not blocked_them and is_following(who, me),
                      muted=not mine and not blocked_them and i_muted(me, who),
                      # WRITE beside Following, only where you follow each
                      # other (drawn letters, the mock's choice 1 and 3).

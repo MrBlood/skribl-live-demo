@@ -258,7 +258,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {#  Whether the ⋯ offers Pin on it (your own post, not taken down: pins.py),
     and whether it is the one pinned. #}
 {% macro pin_data(c) -%}
-{%- if c.pin is not none %} data-pinnable{% if c.pin %} data-pinned{% endif %}{% endif %}
+{%- if c.pin is not none %} data-pinnable{% if c.pin %} data-pinned{% endif %}{% endif %}{% if c.quiet %} data-quiet{% endif %}
 {%- endmacro %}
 
 {% macro rp_data(c) -%}
@@ -367,7 +367,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     and each card always holds one. No Cancel: its grip, a tap outside it, a
     swipe down and Esc close it, as on the Pad's menu. #}
 <div class="make post-sheet" id="postSheet" hidden{% if me %} data-pin="{{ url_for('social.pin_post', public_id='__ID__') }}" data-bookmark-p="{{ url_for('social.bookmark_post', public_id='__ID__') }}"
-     data-bookmark-s="{{ url_for('social.bookmark_drawing', skribl_id='__ID__') }}"
+     data-quiet="{{ url_for('social.quiet_post', public_id='__ID__') }}" data-bookmark-s="{{ url_for('social.bookmark_drawing', skribl_id='__ID__') }}"
      data-bookmark-c="{{ url_for('social.bookmark_comment', public_id='__ID__') }}"{% endif %}>
   <div class="make-scrim" data-make-close></div>
   <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="postSheetTitle">
@@ -385,6 +385,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {% if me %}<button class="post-act pin-act" type="button" data-act="pin" hidden>{{ ic.pin() }}<span data-pin-words>Pin to your page</span></button>{% endif %}
       <button class="post-act" type="button" data-act="copy">{{ ic.link() }}<span>Copy link</span></button>
       <button class="post-act" type="button" data-act="share">{{ ic.share() }}<span>Share…</span></button>
+      {#- QUIET THIS POST (quiet.py; the owner's "all yes" to Talking,
+          mocked): on any post, yours or theirs; once quiet, "Hear about this
+          post again" (posts.js, from the card's data-quiet). #}
+      {% if me %}<button class="post-act mu-act qt-act" type="button" data-act="quiet" hidden>{{ ic.bell_off() }}<span class="mu-words"><b data-quiet-name>Quiet this post</b><span class="mu-say" data-quiet-say>Its comments and draw-backs stop reaching your Activity. Nobody is told.</span></span></button>{% endif %}
       {% if me %}{{ mute_row('', false, 'post') }}{% endif %}
     </div>
     {#- HER SAY, WHO CAN DRAW BACK (the owner's "All yes to everything", Nov
@@ -526,6 +530,12 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="bm_taken_down">Your account was taken down, so nothing new can be kept on it.</span>
   <span data-word="bm_gone">That isn’t here anymore. Reload the page to see what’s new.</span>
   <span data-word="bm_network">That didn’t reach us. Check your connection and try again.</span>
+  <span data-word="qt_add">Quiet this post</span>
+  <span data-word="qt_add_say">Its comments and draw-backs stop reaching your Activity. Nobody is told.</span>
+  <span data-word="qt_remove">Hear about this post again</span>
+  <span data-word="qt_remove_say">Its comments and draw-backs reach your Activity again.</span>
+  <span data-word="qt_done">Quiet. You won’t hear about this post.</span>
+  <span data-word="qt_undone">You’ll hear about this post again.</span>
   <span data-word="pin_add">Pin to your page</span>
   <span data-word="pin_remove">Unpin from your page</span>
   <span data-word="pin_added">Pinned. It’s first on your page.</span>

@@ -350,6 +350,8 @@ def delete_person(sess, person_id):
     # (follows: said here too, never left to the cascade).
     from .follows import drop_person_follows
     drop_person_follows(person_id)
+    from .quiet import drop_person_quiet
+    drop_person_quiet(person_id)
     # Their mutes, both ways: whom they muted and who muted them (mutes: said
     # here too, never left to the cascade).
     from .mutes import drop_person_mutes

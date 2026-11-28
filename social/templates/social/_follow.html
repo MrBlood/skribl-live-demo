@@ -45,13 +45,17 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_post.html' import face with context %}
 
-{% macro follow_button(who, following) -%}
+{#  FOLLOW BACK (the owner's "all yes" to Talking, mocked, Nov 28; it took
+    back the Nov 13 "NEVER: 'Follow back'"): when they follow you, the
+    button says Follow back, so you can see who you could write to (letters
+    go between two who follow each other). Nothing else says it. #}
+{% macro follow_button(who, following, follows_you=false) -%}
 {%- set first = who.display_name|first_name -%}
-<button class="btn fo-btn{% if following %} is-following{% endif %}" type="button" data-first="{{ first }}" data-name="{{ who.display_name }}"
+<button class="btn fo-btn{% if following %} is-following{% endif %}" type="button" data-first="{{ first }}" data-name="{{ who.display_name }}"{% if follows_you %} data-back{% endif %}
         {%- if me %} data-follow="{{ url_for('social.follow', handle=who.handle) }}"{% if following %} aria-haspopup="dialog" aria-controls="unfollowSheet" aria-expanded="false"{% endif %}
         {%- else %} data-follow-out aria-haspopup="dialog" aria-controls="followOutSheet" aria-expanded="false"{% endif %}
-        aria-label="{{ 'Following' if following else 'Follow' }} {{ who.display_name }}">
-  <span class="fo-say fo-off" aria-hidden="true">{{ ic.plus() }}<span>Follow</span></span>
+        aria-label="{{ 'Following' if following else ('Follow back' if follows_you else 'Follow') }} {{ who.display_name }}">
+  <span class="fo-say fo-off" aria-hidden="true">{{ ic.plus() }}<span>{{ 'Follow back' if follows_you else 'Follow' }}</span></span>
   <span class="fo-say fo-on" aria-hidden="true">{{ ic.check() }}<span>Following</span></span>
 </button>
 {%- endmacro %}
@@ -81,7 +85,7 @@
 {% macro _rows(rows, which, back) -%}
 {%- for f, p in rows %}
 <li class="fo-row"><a class="lk-row" href="{{ url_for('social.profile', handle=p.handle) }}">{{ face(p) }}<span class="lk-who"><b>{{ p.display_name }}</b><span><span class="fo-handle">@{{ p.handle }}</span> · <time datetime="{{ when_iso(f.created_at) }}" data-when="ago">{{ when_day(f.created_at) }}</time></span></span></a>
-{{- follow_button(p, which == 'following' or p.id in back) }}</li>
+{{- follow_button(p, which == 'following' or p.id in back, follows_you=(which == 'followers')) }}</li>
 {%- else %}
 <li class="fo-empty">{{ 'When someone follows you, they’ll show here.' if which == 'followers' else 'Tap Follow on someone’s page, and they’ll show here.' }}</li>
 {%- endfor %}
@@ -164,6 +168,7 @@
 {% macro follow_words(mine=false) -%}
 <div class="words" data-follow-words hidden>
   <span data-word="fo_follow">Follow {name}</span>
+  <span data-word="fo_follow_back">Follow back {name}</span>
   <span data-word="fo_following">Following {name}</span>
   <span data-word="fo_now_following">You’re following {name}.</span>
   <span data-word="fo_stale">This page went stale. Reload it, then try again.</span>

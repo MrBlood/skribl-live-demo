@@ -138,6 +138,7 @@ from flask import g, redirect, request, url_for
 
 from .accounts import _page, _rests
 from .models import PERSON_PREFIX, Comment, Like, Mention, Person, Post, Repost, as_utc, first_name, utcnow
+from .quiet import quiet_post_ids
 from .safety import hidden_ids
 from .security import current_person, site
 
@@ -540,15 +541,17 @@ def dot(me):
     from .mutes import muted_ids
     since = as_utc(me.activity_seen_at) if getattr(me, "activity_seen_at", None) else None
     hidden, quiet = hidden_ids(me), muted_ids(me)
-    rows = _read(me, hidden, since, DOT_READ, quiet=quiet)
+    hush = quiet_post_ids(me)           # quiet.py: posts quieted say nothing
+    rows = [r for r in _read(me, hidden, since, DOT_READ, quiet=quiet) if r[0].post_id not in hush]
     # MENTIONS light it as a comment does (mentions): on the mentions' own
     # index, by the same rules.
-    named = _mentions(me, hidden, since, DOT_READ, quiet=quiet)
+    named = [r for r in _mentions(me, hidden, since, DOT_READ, quiet=quiet)
+             if not ((r[3] is not None and r[3].post_id in hush) or (r[2] is not None and r[2].id in hush))]
     if any(c.drawing_id is None for c, *_ in rows) or any(r[3] is None or r[3].drawing_id is None for r in named):
         return True
     # A DRAW-BACK lights it as a reply does (somebody talking to you, in a
     # drawing), nobody muted.
-    if _drawbacks(me, hidden | quiet, since, 1):
+    if any(d.drawn_on_id not in hush for d, _ in _drawbacks(me, hidden | quiet, since, 1 + len(hush))):
         return True
     drawings = [c.drawing_id for c, *_ in rows] + [r[3].drawing_id for r in named]
     return bool(drawings) and bool(_drawings_shown(me, drawings, _described(me, drawings)))
@@ -656,6 +659,19 @@ def listing(me, skribl_blueprint="skribl"):
     named = _mentions(me, hidden, quiet=quiet)
     # DRAW-BACKS: nobody muted either; their own drawing is the picture.
     drawn = _drawbacks(me, hidden | quiet)
+    # QUIET THIS POST (quiet.py; the owner's "all yes" to Talking, mocked): a
+    # post you quieted says nothing here, nor as a nudge (they are these
+    # rows): its comments and replies, draw-backs, likes, reposts, quotes,
+    # and the mentions of you in it or its comments.
+    hush = quiet_post_ids(me)
+    if hush:
+        items = [r for r in items if r[0].post_id not in hush]
+        liked = [g for g in liked if g.get("post_id") not in hush
+                 and not (g.get("comment") is not None and g["comment"].post_id in hush)]
+        shared = [g for g in shared if g.get("post_id") not in hush]
+        quoted = [q for q in quoted if q[0].quoted_post_id not in hush]
+        named = [r for r in named if not ((r[3] is not None and r[3].post_id in hush) or (r[2] is not None and r[2].id in hush))]
+        drawn = [d for d in drawn if d[0].drawn_on_id not in hush]
     drawings = ([r[0].drawing_id for r in items if r[0].drawing_id] + [g["drawing_id"] for g in liked if g["drawing_id"]]
                 + [g["comment"].drawing_id for g in liked if g.get("comment") is not None and g["comment"].drawing_id]
                 + [q.quoted_drawing_id for q, *_ in quoted if q.quoted_drawing_id]

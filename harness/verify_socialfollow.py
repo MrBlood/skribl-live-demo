@@ -2276,6 +2276,39 @@ with sync_playwright() as p:
             stopped(13, exc)
 
     # ------------------------------------------------------------------ 14
+    # ------------------------------------------------------------------ 15
+    if part(15, "follow back: when they follow you, their button says Follow back, on their page and your Followers"):
+        # FOLLOW BACK (the owner's "all yes" to Talking, mocked, Nov 28; it took back the Nov 13 NEVER). Nothing else
+        # says it: Home's cards still carry no button (section 1).
+        try:
+            fia = someone(b, "fiab", "Fia Back")
+            gil = someone(b, "gilb", "Gil Back")
+            follow(gil, "fiab")                     # Gil follows Fia; Fia does not follow Gil
+            ctx, pg = browser_as(b, fia)
+            go(pg, "/social/@gilb")
+            before = pg.evaluate("""() => { const b = document.querySelector('.fo-btn');
+              return b && { words: b.querySelector('.fo-off').innerText.trim(), label: b.getAttribute('aria-label') }; }""")
+            go(pg, "/social/@fiab#followers", wait=900)
+            row = pg.evaluate("""() => { const b = document.querySelector('.fo-row .fo-btn');
+              return b && { words: b.querySelector('.fo-off').innerText.trim(), label: b.getAttribute('aria-label') }; }""")
+            go(pg, "/social/@gilb")
+            pg.click(".fo-btn")
+            pg.wait_for_timeout(900)
+            after = pg.evaluate("() => { const b = document.querySelector('.fo-btn'); return { following: b.classList.contains('is-following'), label: b.getAttribute('aria-label') }; }")
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, gil)
+            go(pg, "/social/@fiab")
+            plain = pg.evaluate("() => { const b = document.querySelector('.fo-btn'); return b && b.getAttribute('aria-label'); }")
+            close_ctx(ctx, pg)
+            check("when they follow you their button says Follow back (named \"Follow back Gil Back\"), on their page and"
+                  " on your Followers; tapped, it is Following; to the one who follows, Following as ever",
+                  before == {"words": "Follow back", "label": "Follow back Gil Back"}
+                  and row == {"words": "Follow back", "label": "Follow back Gil Back"}
+                  and after == {"following": True, "label": "Following Gil Back"} and plain == "Following Fia Back",
+                  json.dumps({"page": before, "list": row, "after": after, "theirs": plain}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(15, exc)
+
     if part(14, "no page errors, no console errors and no CSP violations"):
         try:
             for who in list(_people.values()):

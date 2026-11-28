@@ -698,6 +698,10 @@ def cards(entries, viewer, words=True, aligned=False):
     # once a page, for the ⋯'s words on their own cards.
     from .pins import pinned_id
     my_pin = pinned_id(viewer)
+    # QUIET THIS POST (quiet.py): the posts this viewer quieted, for the ⋯'s
+    # words on every card.
+    from .quiet import quiet_post_ids
+    hushed = quiet_post_ids(viewer)
     # HOW MANY COMMENTS each card says (phase 2; a drawing's too, since every
     # drawing has comments): what its page will show this viewer, so a block
     # or a takedown is neither shown nor counted.
@@ -829,6 +833,7 @@ def cards(entries, viewer, words=True, aligned=False):
                        # the one), never on a drawing or what is taken down.
                        "pinned": bool(e.get("pinned")),
                        "pin": ((my_pin is not None and p.id == my_pin) if e["kind"] == "p" and mine and not down else None),
+                       "quiet": e["kind"] == "p" and p.id in hushed,
                        "quote": (quoted.card(p, drawings, makers) if getattr(p, "is_quote", False) else None),
                        # MENTIONS (mentions.py): {as typed, in small letters:
                        # their handle now}, which said() makes links of.
@@ -1771,6 +1776,7 @@ def drop_post(author_public_id, row):
     from .likes import drop_post_likes
     from .mentions import drop_post_mentions
     from .pins import drop_post_pin
+    from .quiet import drop_post_quiet
     from .reposts import drop_post_reposts
     drop_post_comments(row.id)
     drop_post_likes(row.id)
@@ -1778,6 +1784,7 @@ def drop_post(author_public_id, row):
     drop_post_reposts(row.id)
     drop_post_mentions(row.id)
     drop_post_pin(row.id)
+    drop_post_quiet(row.id)
     drop_post_hands(row.id)
     if row.skribl_id:
         try:

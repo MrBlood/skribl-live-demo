@@ -194,7 +194,7 @@
       if (moving) btn.classList.add(on ? 'fo-anim' : 'fo-fade');
       btn.classList.toggle('is-following', on);
     }
-    btn.setAttribute('aria-label', say(on ? 'fo_following' : 'fo_follow', { name: name }));
+    btn.setAttribute('aria-label', say(on ? 'fo_following' : btn.hasAttribute('data-back') ? 'fo_follow_back' : 'fo_follow', { name: name }));
     if (on) {
       btn.setAttribute('aria-haspopup', 'dialog');
       btn.setAttribute('aria-controls', 'unfollowSheet');

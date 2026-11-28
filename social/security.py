@@ -400,6 +400,7 @@ LIMITS = {
     "bookmark": (120, 3600),       # bookmarks kept and taken away, per person (bookmarks: the same row does both), as likes
     "repost": (120, 3600),         # reposts made and undone, per person (reposts: the sheet's one row does both), as likes
     "pin": (120, 3600),            # a post pinned to your page or unpinned, per person (pins: the ⋯'s one row does both), as bookmarks
+    "quiet": (120, 3600),          # a post quieted or heard again, per person (quiet: the ⋯'s one row does both), as pins
     "follow": (60, 3600),          # follows and unfollows, per person (follows): nobody follows everyone at once
     "mute": (60, 3600),            # mutes and unmutes, per person (mutes): as follows, nobody mutes and unmutes hundreds a minute
     "home-pick": (120, 3600),      # Home's pill, Following or Everyone, kept for the account (follows)
