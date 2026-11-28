@@ -55911,3 +55911,12 @@ Gallery a toast rises with its words and its Undo, and Undo does what it
 was given); verify_socialmute's toast reading finds its box by its class
 now. SHOWN RED: no markup on the base page; the toast's script switched off
 (each as a section that cannot run to its end).
+
+## After v330 -- Ctrl+Enter posts from Make
+
+From the Bluesky diagnostic (the owner's "yes", Nov 28; Bluesky's web
+composer posts on Ctrl+Enter or ⌘+Enter). In Make's words Ctrl+Enter (⌘+Enter
+on a Mac) presses Post; Enter alone is a new line, and nothing is posted
+while a word is still being composed (an IME). verify_composer 12: two lines
+typed with Enter, then Ctrl+Enter posts them; shown red with the handler
+taken out. No visible change.

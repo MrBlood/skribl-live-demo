@@ -1773,6 +1773,20 @@ with sync_playwright() as p:
                   and (k2[1] or {}).get("again") is True
                   and bykey == 1 and kbad == 400,
                   f"said {said_lost!r}; landed {landed}; rows {twice}; by key {k1} then {k2}, {bykey} row(s); bad key {kbad}")
+            # CTRL+ENTER POSTS (the Bluesky diagnostic, Nov 28); Enter alone is a new line.
+            go(pg, "/social/@nell")
+            open_composer(pg)
+            pg.fill("#composeWords", "Section 12, two lines")
+            pg.focus("#composeWords")
+            pg.keyboard.press("Enter")
+            pg.keyboard.type("and posted from the keys")
+            two = pg.evaluate("() => document.getElementById('composeWords').value")
+            with pg.expect_navigation(timeout=15000):
+                pg.keyboard.press("Control+Enter")
+            keyed = db("select words from social_posts where words like 'Section 12, two lines%'")
+            check("Ctrl+Enter posts from the words, as Post does; Enter alone is a new line",
+                  two == "Section 12, two lines\nand posted from the keys" and "/social/p/" in pg.url
+                  and keyed == [("Section 12, two lines\nand posted from the keys",)], f"{two!r}; {pg.url}; {keyed}")
             # A QUOTE IS KEPT TOO: Quote on her own post, words, put away, the page reloaded; the sheet opened by a
             # script (Make itself is a post of your own and lets a quote go, as it always did) holds the quote again.
             qp = landed
