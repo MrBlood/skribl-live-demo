@@ -1,0 +1,188 @@
+/* WATCH (the owner's "all yes", Nov 28, to the Watch mock's B; watch.py,
+ * watch.html): drawings full screen, one after another, each drawing itself.
+ *
+ * ONE AT A TIME, SWIPED: the page is a column of slides, each the height of
+ * the screen, snapped (social.css, WATCH), so a swipe up is the next drawing
+ * and a swipe down the one before; on a desk ↑ and ↓ (buttons, and the arrow
+ * keys) do the same, and Space pauses. The slide that is in view plays, from
+ * its start; the one left behind pauses. NOTHING MOVES ON BY ITSELF: at the
+ * end the drawing's own Watch again and Draw back rise over it (posts.js, as on
+ * a post's page), and "Swipe up for the next" waits.
+ *
+ * QUIET: two seconds into playing, everything but the line steps back (the
+ * way back, the pill, whose it is, the words, the heart, comments, Draw back
+ * and the ⋯); a tap on the drawing pauses it and brings them back, with the
+ * player's own play or pause; a mouse that moves brings them back too. Under
+ * Reduce Motion nothing steps back by itself.
+ *
+ * THE SPEED: the artist's pick to start (the player's own rule); a drawing
+ * over a minute with no pick plays at Fit; a speed the viewer picks stays
+ * for the rest of this Watch, carried to each drawing as it comes. "Over a
+ * minute" is how long it plays (the line's `play`: long pauses skipped).
+ *
+ * A TAP OPENS NOTHING: on Home a tap on a card's ground opens its post; here
+ * a tap anywhere that is not a link or a button pauses or plays the drawing.
+ * Each slide is the post's own card (posts.js runs its heart, comments,
+ * Draw back's pen and ⋯ as on Home). More come as the end nears.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+  var box = doc.querySelector('[data-watch]');
+  if (!box) return;
+  var hint = doc.querySelector('[data-wt-hint]');
+  var touch = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
+  var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function still() { return !!(reduced && reduced.matches); }
+  var QUIET_MS = 2000, FIT_OVER = 60000, FIT_MS = 30000, NEAR = 3;
+  var on = null, quietT = 0, viewerRate = 0, asking = false;
+
+  function slides() { return Array.prototype.slice.call(box.querySelectorAll('.wt-slide:not([hidden])')); }
+  function playerOf(s) {
+    var el = s && s.querySelector('.post-art [data-skribl-inline]');
+    if (!el) return null;
+    if (!el._skriblInline && window.SkriblInline) window.SkriblInline.mount(s);
+    return el._skriblInline || null;
+  }
+  function lineOf(s) {
+    var el = s && s.querySelector('.post-art [data-skribl-inline]');
+    try { return JSON.parse((el && el.getAttribute('data-skribl-line')) || 'null') || {}; } catch (e) { return {}; }
+  }
+
+  /* ---- quiet ------------------------------------------------------------ */
+  function loud() { clearTimeout(quietT); doc.body.classList.remove('wt-quiet'); }
+  function quietSoon() {
+    clearTimeout(quietT);
+    if (still()) return;
+    quietT = setTimeout(function () {
+      var pl = playerOf(on);
+      if (pl && pl.state().state === 'playing') doc.body.classList.add('wt-quiet');
+    }, QUIET_MS);
+  }
+  /* At the end the drawing raises its own Watch again and Draw back (posts.js,
+     as on a post's page); under them, what comes next, in a finger's words or
+     a keyboard's. */
+  function ended(show) {
+    var more = on && on.nextElementSibling && !on.nextElementSibling.hasAttribute('data-wt-last');
+    if (!hint) return;
+    hint.textContent = hint.getAttribute(touch && touch.matches ? 'data-touch' : 'data-keys');
+    hint.hidden = !(show && more);
+  }
+
+  /* ---- the one in view -------------------------------------------------- */
+  function start(s) {
+    if (on === s) return;
+    var was = on, pl0 = playerOf(was);
+    if (pl0) {
+      var r = pl0.rate();
+      if (was._wtRate && r && Math.abs(r - was._wtRate) > 1e-6) viewerRate = r;
+      pl0.pause();
+    }
+    on = s;
+    slides().forEach(function (x) { x.classList.toggle('is-on', x === s); });
+    ended(false);
+    loud();
+    var pl = playerOf(s);
+    if (!pl) return;
+    if (viewerRate) pl.setRate(viewerRate);
+    else {
+      var ln = lineOf(s);
+      var plays = ln.play || ln.drawn || 0;      // how long it plays (long pauses skipped), not how long it took
+      if (ln.speed == null && plays > FIT_OVER && pl.rate() === 1) pl.setRate(Math.max(1, plays / FIT_MS));
+    }
+    s._wtRate = pl.rate();
+    pl.seek(0);
+    pl.play();
+    quietSoon();
+    if (slides().indexOf(s) >= slides().length - NEAR) more();
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.6) start(e.target); });
+  }, { root: box, threshold: [0.6] });
+  function watchAll() { slides().forEach(function (s) { if (!s._wtSeen) { s._wtSeen = true; io.observe(s); } }); }
+  watchAll();
+
+  /* ---- moving -------------------------------------------------------------- */
+  function step(d) {
+    var list = slides(), i = list.indexOf(on), t = list[Math.max(0, Math.min(list.length - 1, i + d))];
+    if (t && t !== on) t.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-wt-step]'), function (b) {
+    b.addEventListener('click', function () { step(+b.getAttribute('data-wt-step')); });
+  });
+  doc.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (typing || doc.querySelector('.make.is-open')) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+    else if (e.key === ' ' && !(t && /^(BUTTON|A)$/.test(t.tagName))) { e.preventDefault(); toggle(); }
+  });
+
+  /* ---- a tap pauses or plays, and opens nothing ---------------------------- */
+  function toggle() {
+    var pl = playerOf(on);
+    if (!pl) return;
+    if (pl.state().state === 'playing') { pl.pause(); loud(); return; }
+    ended(false);
+    pl.play();
+    loud();
+    quietSoon();
+  }
+  /* On the WINDOW, on the way down: posts.js hears a click in a card's
+     drawing on the document on the way down (to open the post), and the
+     window hears it first. */
+  window.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !box.contains(t)) return;
+    if (t.closest('a, button, input, textarea, select, label, .post-row, .skribl-inline-line, [data-wt-last]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggle();
+  }, true);
+  doc.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || !doc.body.classList.contains('wt-quiet')) return;
+    loud();
+    quietSoon();
+  });
+
+  /* ---- the end ------------------------------------------------------------- */
+  box.addEventListener('skribl:ended', function (e) {
+    if (!on || !on.contains(e.target)) return;
+    loud();
+    ended(true);
+  });
+  /* Watch again (the drawing's own) plays it from its start: the player's
+     own button; whatever plays, the hint goes. */
+  box.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.post-art button')) return;
+    setTimeout(function () {
+      var pl = playerOf(on);
+      if (pl && pl.state().state === 'playing') { ended(false); quietSoon(); }
+    }, 60);
+  });
+
+  /* ---- more ---------------------------------------------------------------- */
+  function more() {
+    var next = box.getAttribute('data-next');
+    if (!next || asking) return;
+    asking = true;
+    var url = box.getAttribute('data-more') + '?show=' + encodeURIComponent(box.getAttribute('data-show') || '')
+      + '&before=' + encodeURIComponent(next);
+    fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+      .then(function (j) {
+        var tmp = doc.createElement('div'), last = box.querySelector('[data-wt-last]');
+        tmp.innerHTML = j.html || '';
+        Array.prototype.slice.call(tmp.children).forEach(function (s) {
+          box.insertBefore(s, last);
+          if (window.SocialWhen) window.SocialWhen(s);
+        });
+        if (window.SkriblInline) window.SkriblInline.mount(box);
+        box.setAttribute('data-next', j.next || '');
+        if (!j.next && last) last.hidden = false;
+        watchAll();
+        asking = false;
+      }, function () { asking = false; });
+  }
+})();

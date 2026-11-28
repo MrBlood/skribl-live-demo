@@ -57,9 +57,10 @@
   <h1 class="page-title">People</h1>
 </div>
 {% else %}
-<div class="page-head">
-  <h1 class="page-title">Gallery</h1>
-  <p class="page-sub">Everyone’s drawings and Flips. Tap one to watch it come alive.</p>
+<div class="page-head{% if me %} has-watch{% endif %}">
+  <div><h1 class="page-title">Gallery</h1>
+  <p class="page-sub">Everyone’s drawings and Flips. Tap one to watch it come alive.</p></div>
+  {%- if me %}<a class="wt-go" href="{{ url_for('social.watch', show='everyone') }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Watch</span></a>{% endif %}
 </div>
 {#  THE PILLS SHARE A LINE, AND THE SEARCH BOX TAKES THE NEXT ONE WHOLE (the
     walkthrough's mocks, choice 10, the owner's "all yes", Nov 19). New | Hot

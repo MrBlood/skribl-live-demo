@@ -1,0 +1,89 @@
+"""WATCH: drawings full screen, one after another, each drawing itself (the
+owner's "all yes", Nov 28, to the Watch mock's B; DECISIONS.md, "Watch").
+
+From the Bluesky diagnostic: Bluesky's full-screen video feed, remade for
+replays. A page of its own, `/social/watch`, showing the posts of Home's
+Following or Everyone (?show=, else the viewer's own pick, follows.home_shows)
+that have a drawing, each as its post's own card (posts.cards, _post.html
+post_card), so the heart, the comments, Draw back, the ⋯ and every sheet are
+the ones the site already has. watch.js lays each card over the whole screen,
+plays the one in view and moves on only when it is swiped. ?from=<post> starts
+at that post (a post's full screen carries on into Watch).
+
+    /social/watch          the page (signed in; anybody else is sent to Home)
+    /social/watch/more     the next page, {html, next}: its cards, drawings only
+
+Nothing is stored and nothing is new in the database: it reads Home's own
+pages (follows.home_items), and a page that holds no drawing is skipped over,
+at most a few pages at a time, so the list never comes back empty while more
+is there.
+"""
+from flask import jsonify, redirect, render_template, request, url_for
+
+from .accounts import _page, _rests
+from .security import current_person
+
+#: How many of Home's pages one ask may read looking for drawings.
+_PAGES = 4
+
+
+def _drawn(cards):
+    """The cards Watch shows: a post's, with a drawing, not taken down."""
+    return [c for c in cards if not c.get("extra") and c.get("kind") != "c"
+            and c.get("post") is not None and c["post"].skribl_id and not c.get("down")]
+
+
+def watch_items(me, show, before=None, start=None):
+    """(cards, next cursor or None, show): Home's `show` for `me` from
+    `before`, its drawn posts made cards, reading on past pages with none.
+    `start`: a post's public id, which comes first when it is one of them."""
+    from .follows import home_cards, home_items
+    got, nxt, shown = [], before, show
+    for _ in range(_PAGES):
+        items, nxt, shown = home_items(me, show, nxt)
+        got += _drawn(home_cards(items, me))
+        if got or not nxt:
+            break
+    if start:
+        at = next((i for i, c in enumerate(got) if c["post"].public_id == start), None)
+        if at:
+            got = got[at:]
+    return got, nxt, shown
+
+
+def register(bp):
+    """Add Watch's routes to the site's blueprint."""
+
+    @bp.get("/watch")
+    @_rests()
+    def watch():
+        """Watch: the posts of Home's Following or Everyone with a drawing,
+        one at a time over the whole screen (watch.js)."""
+        from .follows import home_shows
+        me = current_person()
+        if me is None:
+            return redirect(url_for("social.home"))
+        show = request.args.get("show")
+        if show not in ("following", "everyone"):
+            show = home_shows(me)
+        start = (request.args.get("from") or "")[:32] or None
+        cards, nxt, show = watch_items(me, show, None, start)
+        # NOT hide_nav: that would take Make (the composer) with it, and Draw
+        # back needs it. The bar and the top step aside by CSS (body.watching).
+        return _page("watch.html", here="watch", cards=cards, next=nxt, show=show)
+
+    @bp.get("/watch/more")
+    @_rests(json_answer=True)
+    def watch_more():
+        """The next of Watch's drawings, {html, next}, from Home's cursor."""
+        from .follows import is_following_cursor
+        me = current_person()
+        if me is None:
+            return jsonify({"html": "", "next": None})
+        before = request.args.get("before") or None
+        show = "following" if before and is_following_cursor(before) else request.args.get("show")
+        if show not in ("following", "everyone"):
+            show = "everyone"
+        cards, nxt, _shown = watch_items(me, show, before)
+        html = render_template("social/_watch_cards.html", cards=cards, me=me)
+        return jsonify({"html": html, "next": nxt})

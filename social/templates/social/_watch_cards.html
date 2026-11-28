@@ -1,0 +1,5 @@
+{#  A page of WATCH's slides (watch.py): each a post's own card, drawings
+    only, the same card Home draws, so a post's heart, comments, Draw back
+    and ⋯ are the site's own. watch.js lays each over the whole screen. #}
+{% from 'social/_post.html' import post_card with context %}
+{% for c in cards %}<section class="wt-slide" aria-roledescription="drawing">{{ post_card(c) }}</section>{% endfor %}

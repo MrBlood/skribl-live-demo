@@ -460,6 +460,11 @@ def share_card(w, h):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+def stopped(n, exc):
+    """A section that could not run to its end is its own red row."""
+    check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {str(exc).splitlines()[0][:200] if str(exc) else ''}")
+
+
 def make_post(who, words, gallery=False, flip=False, seed=0, size=(816, 612), card=False):
     """A post as the composer sends one: (status, answer). `card`: with a
     share card (share_card), as the editors' Add hands one back."""
@@ -5284,6 +5289,126 @@ print("PLAN " + json.dumps(out))
                   st_d == 200 and st_f == 200 and ok26, json.dumps({f"{k[0]} {k[1]}": v for k, v in seen26.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(26, exc)
+
+    # ------------------------------------------------------------------ 27
+    if part(27, "Watch: drawings full screen, one after another, each drawing itself"):
+        # WATCH (the owner's "all yes", Nov 28, to the Watch mock's B). The posts of Home's Following or Everyone with
+        # a drawing, each its own card laid over the screen; the one in view plays from its start, the one left
+        # pauses; quiet two seconds in; a tap pauses and opens nothing; at the end the drawing's own Watch again and
+        # Draw back, and the hint; a long drawing with no pick at Fit; a speed the viewer picks carries on.
+        try:
+            wat = someone(b, "watcher", "Wat Cher")
+            wa = someone(b, "watcha", "Ada Watch")
+            c27 = wa.client()
+            c27.get("/social/")
+
+            def timed(n, step, seed):
+                """A drawing that plays n points `step` ms apart, one stroke (no pause to skip)."""
+                body = drawing(n=n, seed=seed)
+                for i, pt in enumerate(body["frames"][0]["strokes"]):
+                    pt["t"] = i * step
+                return body
+            st_w, jw = c27.post_json("/social/posts", {"words": "Section 27, words then a drawing", "payload": timed(160, 50, 271)})
+            st_a, ja = c27.post_json("/social/posts", {"words": "Section 27, words alone"})
+            alone = (ja or {}).get("post")
+            # 75 seconds of playing, no speed picked: Fit.
+            st_l, jl = c27.post_json("/social/posts", {"words": "Section 27, a long one", "payload": timed(1500, 50, 272)})
+            st_n, jn = c27.post_json("/social/posts", {"words": "Section 27, the newest", "payload": timed(200, 50, 273)})
+            newest, longp, first = (jn or {}).get("post"), (jl or {}).get("post"), (jw or {}).get("post")
+            # Signed out: Home.
+            anon = urllib.request.build_opener(_NoRedirect)
+            try:
+                anon.open(BASE + "/social/watch", timeout=20)
+                out_st = 200
+            except urllib.error.HTTPError as e:
+                out_st, out_to = e.code, e.headers.get("Location", "")
+            ctx, pg = browser_as(b, wat)
+            global stage27
+            pg.goto(BASE + "/social/?show=everyone")
+            pg.wait_for_timeout(700)
+            home_go = pg.evaluate("() => { const a = document.querySelector('.wt-row .wt-go'); return a ? a.getAttribute('href') : null; }")
+            pg.goto(BASE + "/social/explore")
+            pg.wait_for_timeout(500)
+            gal_go = pg.evaluate("() => { const a = document.querySelector('.page-head .wt-go'); return a ? a.getAttribute('href') : null; }")
+            pg.goto(BASE + "/social/watch?show=everyone")
+            pg.wait_for_timeout(1500)
+            W = """() => { const sl = [...document.querySelectorAll('.wt-slide:not([data-wt-last])')];
+              const st = s => { const b = s.querySelector('[data-skribl-inline]'); const p = b && b._skriblInline; return p ? p.state().state : null; };
+              const on = document.querySelector('.wt-slide.is-on'), card = on && on.querySelector('.post-card');
+              const pl = on && on.querySelector('[data-skribl-inline]') && on.querySelector('[data-skribl-inline]')._skriblInline;
+              return { ids: sl.map(s => s.querySelector('.post-card').getAttribute('data-post')), on: card ? card.getAttribute('data-post') : null,
+                states: sl.map(st), quiet: document.body.classList.contains('wt-quiet'),
+                head: on ? +getComputedStyle(on.querySelector('.post-head')).opacity : null,
+                line: on ? +getComputedStyle(on.querySelector('.skribl-inline-line')).opacity : null,
+                bar: !document.querySelector('nav.nav') ? 'none on the page' : getComputedStyle(document.querySelector('nav.nav')).display,
+                top: (t => t ? getComputedStyle(t).display : null)(document.querySelector('body > header.top')),
+                make: !!document.getElementById('composeSheet'),
+                back: !!document.querySelector('.wt-top a.top-back'), rate: pl ? pl.rate() : null, url: location.pathname,
+                hint: (h => !!h && !h.hidden)(document.querySelector('[data-wt-hint]')),
+                snap: getComputedStyle(document.querySelector('[data-watch]')).scrollSnapType }; }"""
+            stage27 = ("at_start", pg.url)
+            at_start = pg.evaluate(W)
+            pg.wait_for_timeout(2600)
+            stage27 = ("quiet", pg.url)
+            quiet = pg.evaluate(W)
+            # A tap on the slide's own ground, just under the drawing (on Home a card's ground opens its post).
+            box = pg.evaluate("() => { const r = document.querySelector('.wt-slide.is-on [data-skribl-inline]').getBoundingClientRect(); return [r.x + r.width / 2, r.bottom + 20]; }")
+            pg.mouse.click(box[0], box[1])
+            pg.wait_for_timeout(500)
+            stage27 = ("tapped", pg.url)
+            tapped = pg.evaluate(W)
+            pg.keyboard.press("ArrowDown")
+            pg.wait_for_timeout(1500)
+            stage27 = ("moved", pg.url)
+            moved = pg.evaluate(W)
+            # The long one, Fit; then the viewer picks 4x, and the next carries it.
+            for _ in range(4):
+                if pg.evaluate(W)["on"] == longp:
+                    break
+                pg.keyboard.press("ArrowDown")
+                pg.wait_for_timeout(1300)
+            stage27 = ("at_long", pg.url)
+            at_long = pg.evaluate(W)
+            pg.evaluate("() => document.querySelector('.wt-slide.is-on [data-skribl-inline]')._skriblInline.setRate(4)")
+            pg.keyboard.press("ArrowUp")
+            pg.wait_for_timeout(1300)
+            stage27 = ("carried", pg.url)
+            carried = pg.evaluate(W)
+            # The end: wait out a short one (8 seconds at 4x: 2).
+            pg.wait_for_timeout(4500)
+            stage27 = ("end", pg.url)
+            end = pg.evaluate(W)
+            close_ctx(ctx, pg)
+            ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/watch")
+                     and gal_go == "/social/watch?show=everyone")
+            check("the way in: a Watch chip at the end of Home's Following | Everyone and beside the Gallery's title; signed"
+                  " out, Watch is Home",
+                  ok_in, f"signed out {out_st}; Home {home_go!r}; Gallery {gal_go!r}")
+            check("Watch holds the posts with a drawing, newest first (never words alone), each its own card, snapped one"
+                  " a screen; the site's bar and top step aside (drawn, not shown) and Make stays on the page for Draw back;"
+                  " it has its own way back; the first plays, the rest wait",
+                  at_start["ids"][:1] == [newest] and longp in at_start["ids"] and first in at_start["ids"]
+                  and bool(alone) and alone not in at_start["ids"]
+                  and len(at_start["ids"]) == len(set(at_start["ids"])) and at_start["bar"] == "none" and at_start["top"] == "none"
+                  and at_start["make"] and at_start["back"]
+                  and "y" in at_start["snap"] and at_start["states"][0] == "playing"
+                  and all(x != "playing" for x in at_start["states"][1:]),
+                  json.dumps(at_start))
+            check("two seconds into playing it goes quiet: whose it is, the words and the row step back, the line stays",
+                  quiet["quiet"] and quiet["head"] == 0 and quiet["line"] == 1, json.dumps(quiet))
+            check("a tap on the drawing pauses it, brings everything back and opens nothing",
+                  tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/social/watch", json.dumps(tapped))
+            check("↓ moves to the next drawing, which plays from its start; the one left pauses",
+                  moved["on"] == moved["ids"][1] and moved["states"][1] == "playing" and moved["states"][0] != "playing",
+                  json.dumps(moved))
+            check("a drawing that plays over a minute and whose artist picked no speed plays at Fit (75 s in about 30 s); a speed the"
+                  " viewer picks carries on to the next",
+                  at_long["on"] == longp and at_long["rate"] and abs(at_long["rate"] - 75 / 30) < 0.15
+                  and carried["rate"] == 4, f"long {at_long['on']} at {at_long['rate']}; next at {carried['rate']}")
+            check("at the end it waits: \"Swipe up\" or \"↓ for the next\" under the drawing's own Watch again, nothing moves on",
+                  end["hint"] and end["on"] == carried["on"], json.dumps({"hint": end["hint"], "on": end["on"], "was": carried["on"]}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(27, RuntimeError(f"at {globals().get('stage27')}: {exc}"))
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):

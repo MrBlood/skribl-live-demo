@@ -4548,3 +4548,43 @@ runs it (rise, fall, its place clear of what is pressed fast, seven seconds
 for an Undo); `mutes.js` keeps the mute's own addresses and words and says
 a mute through it. `verify_socialmute` 16 holds it.
 
+## 63. Built: Watch (Nov 28)
+
+The owner's "all yes" to the Watch mock (B, quiet; wait at the end; in from
+Home and the Gallery; the speed's defaults). From the Bluesky diagnostic:
+Bluesky's full-screen video feed, remade for replays.
+
+    /social/watch          Home's Following or Everyone (?show=, else your
+                           pick), its posts with a drawing, one a screen;
+                           ?from=<post> starts at that post (watch.py)
+    /social/watch/more     the next of them, {html, next}
+
+- **Each slide is the post's own card** (`_watch_cards.html`, posts.cards),
+  laid over the screen (social.css, WATCH): the drawing in the middle as big
+  as fits in its own shape, whose it is and the words at the bottom left, the
+  row a column at the right (beside the column on a desk), the player's line
+  at the foot. So the heart, comments, Draw back, the ⋯ and every sheet are
+  the site's own; Make (the composer) is on the page, for Draw back. The
+  site's top and bar step aside (body.watching); the page has its own way
+  back (`.top-back`: where you were) and the Following | Everyone pill.
+- **One at a time** (`watch.js`): slides the height of the screen, snapped;
+  a swipe is one drawing; on a desk ↑ ↓ and the arrow keys, Space pauses.
+  The one in view plays from its start; the one left pauses. More come as
+  the end nears; a page of Home with no drawing is read past.
+- **Quiet**: two seconds into playing all but the line steps back; a tap or
+  a moving mouse brings it back. Reduce Motion: nothing steps back.
+- **A tap opens nothing**: anywhere that is not a link or a button pauses or
+  plays (heard on the window, before posts.js's card-opening click).
+- **The end waits**: the drawing's own Watch again and Draw back (as on a
+  post's page), and "Swipe up for the next" ("↓ for the next" on a desk).
+- **The speed**: the artist's pick; a drawing that plays over a minute with
+  no pick, Fit; a speed the viewer picks stays for the rest of this Watch.
+- **The way in**: a Watch chip at the end of Home's Following | Everyone, and
+  beside the Gallery's title (Everyone), signed in. Signed out, Watch is Home.
+
+Pad and Flip: shared player, nothing changes in either editor; a Flip plays
+page for page. Still to come: swiping up from a post's full screen carries
+on into Watch (?from= is ready for it).
+
+`verify_socialposts` 27 holds it.
+
