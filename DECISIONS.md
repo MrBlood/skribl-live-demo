@@ -56031,3 +56031,9 @@ THE CHECK (verify_socialcomments 52; the ⋯ census in 4 and verify_socialposts 
 Activity follows it: a hidden reply written to you, and a mention of you in a hidden comment, are nobody's row (activity._query, _mentions), shown red in section 52 with each filter out.
 
 NOT PINNED: a reply's own page under a hidden comment (chain_shown, the same rule as a block's, which section 44 holds for blocks).
+
+## After v330 -- Main red after #1152 and #1153 (the checks, and one icon)
+
+MAIN WENT RED TWICE on Nov 28. After #1152 (run 46197549458, PostgreSQL 6/7): verify_socialapp 14 read Make's press glide first, right after Home came, while the page was still busy, and saw one frame where the others saw eight. The check now waits for five steady frames and reads a starved kind once more (#1154). After #1153 (run 46200817355, seven jobs): Quiet this post's row wears Mute's two-line look (.mu-act), and verify_socialmute found "the mute row" by that class, so its census, its eye, Unmute and your own post's rows counted Quiet's as Mute's; verify_socialsafety's two lists of a post's ⋯ did not know the row; and the new bell_off icon stood 18.90 units with its ink 0.6 low where every sheet row's icon stands 18.33, centred (verify_icons). The mute checks key on data-muted now, the lists count Quiet, and the bell is redrawn (#1156). A fourth red, verify_posted on SQLite 1/7 only, was a fixed 2.5s wait on a slow runner; it waits for what it asks now.
+
+THE LESSON, FOR THE NEXT ROW IN A SHARED SHEET: a row added to a post's ⋯ (or any sheet several suites read) runs every suite that takes that sheet's census, not only its own: verify_socialposts (9, 16), verify_socialmute (1, 12), verify_socialsafety (2, 4), verify_socialcomments (4, 22) for a comment's, and verify_icons for its icon. #1153 ran socialposts alone of them. And a check that finds a row by its look finds every row that borrows the look: find it by what it does.
