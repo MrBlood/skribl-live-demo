@@ -20,10 +20,19 @@
  * for the rest of this Watch, carried to each drawing as it comes. "Over a
  * minute" is how long it plays (the line's `play`: long pauses skipped).
  *
- * A TAP OPENS NOTHING: on Home a tap on a card's ground opens its post; here
- * a tap anywhere that is not a link or a button pauses or plays the drawing.
- * Each slide is the post's own card (posts.js runs its heart, comments,
- * Draw back's pen and ⋯ as on Home). More come as the end nears.
+ * HOME'S TAPS (the owner's "all yes", Nov 29, to the way-in mock's A: "There's
+ * no way to click to post view. Intuitively I click the empty space below
+ * the drawing"): the drawing pauses and plays; anywhere else that is not a
+ * link or a button opens the post, as a card's ground does on Home (posts.js,
+ * EASY TO OPEN, which does the opening here too). MID-PLAY, ONCE IT HAS GONE
+ * QUIET, the first tap off the drawing only brings everything back: what was
+ * there to tap could not be seen. Each slide is the post's own card
+ * (posts.js runs its heart, comments, Draw back's pen and ⋯ as on Home).
+ * More come as the end nears.
+ *
+ * THE ADDRESS SAYS WHICH DRAWING (?start=, watch.py's own way in), written
+ * as each one comes into view: whatever way out is taken (the post, a face,
+ * the comments), Back, or a reload, opens Flows on the same drawing.
  */
 (function () {
   'use strict';
@@ -70,6 +79,18 @@
   }
 
   /* ---- the one in view -------------------------------------------------- */
+  /* Its post in the address, in place (no new step in the history), so Back
+     from wherever it leads comes back to it. */
+  function remember(s) {
+    var card = s && s.querySelector('.post-card'), id = card && card.getAttribute('data-post');
+    if (!id || !window.history || !window.history.replaceState) return;
+    try {
+      var u = new URL(window.location.href);
+      if (u.searchParams.get('start') === id) return;
+      u.searchParams.set('start', id);
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* an address it cannot write: Flows from its start, as before */ }
+  }
   function start(s) {
     if (on === s) return;
     var was = on, pl0 = playerOf(was);
@@ -80,6 +101,7 @@
     }
     on = s;
     slides().forEach(function (x) { x.classList.toggle('is-on', x === s); });
+    remember(s);
     ended(false);
     loud();
     var pl = playerOf(s);
@@ -119,7 +141,7 @@
     else if (e.key === ' ' && !(t && /^(BUTTON|A)$/.test(t.tagName))) { e.preventDefault(); toggle(); }
   });
 
-  /* ---- a tap pauses or plays, and opens nothing ---------------------------- */
+  /* ---- a tap: the drawing pauses or plays; the rest opens the post --------- */
   function toggle() {
     var pl = playerOf(on);
     if (!pl) return;
@@ -131,14 +153,41 @@
   }
   /* On the WINDOW, on the way down: posts.js hears a click in a card's
      drawing on the document on the way down (to open the post), and the
-     window hears it first. */
+     window hears it first.
+     - THE DRAWING (the player's box): pause or play, and nothing else.
+     - QUIET: off the drawing, the first tap brings everything back and does
+       nothing more (it keeps playing; quiet again two seconds on).
+     - THE CARD'S GROUND: let through, and posts.js opens the post exactly
+       as on Home (a drag or a selection opens nothing; ⌘ or Ctrl, a tab).
+     - BESIDE THE CARD (a desk's room either side of it): the card's own
+       click, the same press, so posts.js opens it by the same rule. */
   window.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest || !box.contains(t)) return;
     if (t.closest('a, button, input, textarea, select, label, .post-row, .skribl-inline-line, [data-wt-last]')) return;
+    if (t.closest('.skribl-inline')) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+      return;
+    }
+    if (doc.body.classList.contains('wt-quiet')) {
+      e.preventDefault();
+      e.stopPropagation();
+      loud();
+      quietSoon();
+      return;
+    }
+    if (t.closest('.post-card')) return;
+    var slide = t.closest('.wt-slide'), card = slide && slide.querySelector('.post-card');
     e.preventDefault();
     e.stopPropagation();
-    toggle();
+    if (!card) return;
+    card.dispatchEvent(new MouseEvent('click', {
+      bubbles: true, cancelable: true, view: window, detail: e.detail, button: e.button,
+      clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY,
+      ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey
+    }));
   }, true);
   doc.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse' || !doc.body.classList.contains('wt-quiet')) return;
