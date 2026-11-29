@@ -33,7 +33,8 @@ the heading's end a round icon (a bubble with a plus) that opens the box
 (your face, the words, Draw, Flip, Post), folded away until asked for: a
 sheet from the bottom of a phone, gliding open under the heading on a desk
 (the owner, Nov 13: "The comment needs to be an icon not a card"). Then the
-comments newest first; "Say the first thing" where they will be, at none.
+comments (the artist's conversations first, below); "Say the first thing"
+where they will be, at none.
 
 THE THREAD (the comment thread, step 1; the owner's yes, Nov 17, to the
 Read More Replies mock; docs/SOCIAL-SITE.md section 18): every comment in a
@@ -58,6 +59,18 @@ comment; on somebody else's on your own post or drawing, Remove from my post
 and Report this comment; on anybody else's, Report this comment. A link to a
 comment lands where it shows (landing()): a comment on its post's or
 drawing's page, a reply on the page of what it answers.
+
+THE ARTIST'S CONVERSATIONS FIRST (the owner's "All yes", Nov 28, to the
+mock's B, Bluesky's order; docs/SOCIAL-SITE.md section 68): a list of the
+comments on a post or a drawing comes in parts (_parts), each newest
+first: the artist's own comments and every conversation the artist
+answered in; then the people you follow, and yours; then everybody else.
+Under each one the reply followed is the artist's, else the one the
+artist answered under, else the oldest (_chains); on a comment's own page
+the artist's replies come first among its replies (replies_of). "Artist"
+stands by their name (_comments.html). ON YOUR OWN POST NOTHING MOVES:
+newest first, the oldest reply followed, so what is new to answer comes
+first.
 
 WHO MAY COMMENT: somebody signed in who is not taken down, with no block
 either way with the author of the post or the drawing; an answer also with
@@ -332,37 +345,86 @@ def _fold(tops, rows):
         t["more"] = n
 
 
+def _parts(on, viewer):
+    """THE ARTIST'S CONVERSATIONS FIRST (the owner's "All yes", Nov 28, to the
+    mock's B, Bluesky's order): the parts a list of the comments on `on`
+    comes in for `viewer`, each newest first, as [(its letter, where)]:
+    "a", the artist's own comments and every conversation the artist
+    answered in, at any depth; "f", the people `viewer` follows, and theirs;
+    "e", everybody else. Signed out, "a" then "e". ON YOUR OWN POST NOTHING
+    MOVES ("n": all of them, newest first, so what is new to answer comes
+    first). A place is nobody's (coalesce): it goes with everybody else's,
+    or with the artist's conversation it still holds."""
+    artist = on.owner.id
+    if viewer is not None and viewer.id == artist:
+        return [("n", None)]
+    said = sa.orm.aliased(Comment)
+    by = sa.func.coalesce(Comment.person_id, -1)
+    talked = sa.or_(by == artist, sa.exists().where(
+        said.parent_id == Comment.id, said.person_id == artist, said.gone.is_(None), said.taken_down_at.is_(None)))
+    if viewer is None:
+        return [("a", talked), ("e", sa.not_(talked))]
+    from .follows import followed_ids
+    near = sa.or_(by == viewer.id, by.in_(followed_ids(viewer)))
+    return [("a", talked), ("f", sa.and_(sa.not_(talked), near)), ("e", sa.and_(sa.not_(talked), sa.not_(near)))]
+
+
 def thread(on, viewer, before=None, limit=PAGE):
     """A page of the comments on `on` (a post or a drawing) for `viewer`:
-    (items, next cursor or None). Newest first, each alone (_fold): {"c":
-    the comment, "who": its author, "more": how many replies hang under it,
-    "quiet": whether the viewer muted its author (it folds to one line)}."""
+    (items, next cursor or None). In _parts' order, each part newest first,
+    each alone (_fold): {"c": the comment, "who": its author, "more": how
+    many replies hang under it, "quiet": whether the viewer muted its author
+    (it folds to one line)}. The cursor says which part it continues
+    ("a.", "f.", "e.", "n." and the last one's place: _cursor has no dot); a
+    cursor from before the parts carries on newest first through them all."""
     from .mutes import muted_ids
     hidden = hidden_ids(viewer)
     muted = muted_ids(viewer)
     sess = site().session()
-    q = (sa.select(Comment, Person).outerjoin(Person, Person.id == Comment.person_id)
-         .where(on.where(), Comment.parent_id.is_(None))
-         .order_by(Comment.created_at.desc(), Comment.public_id.desc()).limit(limit + 1))
-    q = _shown(q, viewer, hidden)
-    at = _uncursor(before) if before else None
-    if at is not None:
-        when, key = at
-        q = q.where(sa.or_(Comment.created_at < when,
-                           sa.and_(Comment.created_at == when, Comment.public_id < key)))
-    rows = sess.execute(q).all()
-    tops, more = rows[:limit], len(rows) > limit
-    items = [_item(c, who, muted, viewer) for c, who in tops]
+    parts = _parts(on, viewer)
+    i, at = 0, None
+    if before:
+        letter, dot, rest = before.partition(".")
+        names = [n for n, _ in parts]
+        if dot and letter in names:
+            i, at = names.index(letter), (_uncursor(rest) if rest else None)
+        else:
+            parts, at = [("n", None)], _uncursor(before)
+    got = []
+    # Read part after part until a page and one more are in hand (the one
+    # more says that there is more, and where the page ends says where).
+    while i < len(parts) and len(got) <= limit:
+        letter, where = parts[i]
+        q = (sa.select(Comment, Person).outerjoin(Person, Person.id == Comment.person_id)
+             .where(on.where(), Comment.parent_id.is_(None))
+             .order_by(Comment.created_at.desc(), Comment.public_id.desc()).limit(limit + 1 - len(got)))
+        if where is not None:
+            q = q.where(where)
+        q = _shown(q, viewer, hidden)
+        if at is not None:
+            when, key = at
+            q = q.where(sa.or_(Comment.created_at < when,
+                               sa.and_(Comment.created_at == when, Comment.public_id < key)))
+        got += [(letter, c, who) for c, who in sess.execute(q).all()]
+        i, at = i + 1, None
+    tops, more = got[:limit], len(got) > limit
+    items = [_item(c, who, muted, viewer) for _, c, who in tops]
     if items:
         convo = _conversations([i["c"].id for i in items], viewer, hidden)
         _fold(items, convo)
         items = [i for i in items if _kept(i)]
-        every = items + _chains(items, convo, muted, viewer)
+        every = items + _chains(items, convo, muted, viewer, _artist(on, viewer))
         described(every, viewer)
         named(every)
         hearts(every, viewer)
         shares(every, viewer, on.open_to(viewer))
-    return items, (_cursor(tops[-1][0]) if more and tops else None)
+    return items, (f"{tops[-1][0]}.{_cursor(tops[-1][1])}" if more and tops else None)
+
+
+def _artist(on, viewer):
+    """Whose answers a conversation follows first (_chains): the artist's,
+    for everybody but the artist (on their own post nothing moves)."""
+    return None if viewer is not None and viewer.id == on.owner.id else on.owner.id
 
 
 def named(items):
@@ -706,14 +768,20 @@ def replies_of(got, viewer):
     (items, how many). Its direct replies stand where a post's comments do,
     oldest first, each with its count and its conversation followed down
     under it (_chains: Bluesky's way); how many is every reply under it, at
-    any depth, that the viewer may see."""
+    any depth, that the viewer may see. THE ARTIST'S FIRST (the mock's B):
+    the artist's own replies, then the ones the artist answered, then the
+    rest, each oldest first; for the artist, nothing moves."""
     from .mutes import muted_ids
     muted = muted_ids(viewer)
     rows = got["rows"]
     tops = [_item(c, who, muted, viewer) for c, who in rows if answered(c) == got["c"].id]
+    artist = _artist(got["on"], viewer)
+    if artist is not None:
+        voiced = _voiced(rows, artist)
+        tops.sort(key=lambda t: (t["c"].person_id != artist, t["c"].id not in voiced))
     _fold(tops, rows)
     tops = [t for t in tops if _kept(t)]
-    every = tops + _chains(tops, rows, muted, viewer)
+    every = tops + _chains(tops, rows, muted, viewer, artist)
     described(every, viewer)
     named(every)
     hearts(every, viewer)
@@ -727,26 +795,49 @@ def replies_of(got, viewer):
 CHAIN_MAX = 10
 
 
-def _chains(items, rows, muted, viewer=None):
+def _voiced(rows, artist):
+    """The ids of every one in a conversation's `rows` (and the comment they
+    hang under) that the artist said, or that holds an answer of the
+    artist's under it, at any depth: a place says nothing."""
+    up = {c.id: answered(c) for c, _ in rows}
+    out = set()
+    for c, _ in rows:
+        if c.person_id != artist or c.gone is not None:
+            continue
+        x = c.id
+        while x is not None and x not in out:
+            out.add(x)
+            x = up.get(x)
+    return out
+
+
+def _chains(items, rows, muted, viewer=None, artist=None):
     """BLUESKY'S WAY, OUR LOOK (the owner's yes, Nov 18, after reading
     Bluesky's own thread code): under each of `items` (a list's comments or
     a comment's replies, already folded), its conversation followed down in
     the same column, never stepping in: its first reply (oldest, so it reads
     as a conversation; Bluesky picks its "top"), then the first reply to
-    that, and so on, CHAIN_MAX deep ("chain"). A place in the way is walked
-    through while something hangs under it (_kept). Where the last one
-    there still has replies under it, "Read N more replies" opens its own
-    page ("chain_more": that one, with its "more"). Its other replies show
-    only in their count, as on Bluesky. Answers every item it made, for
-    reading their cards at once."""
+    that, and so on, CHAIN_MAX deep ("chain"). THE ARTIST'S ANSWER IS THE
+    ONE FOLLOWED (the owner's "All yes", Nov 28, to the mock's B): with
+    `artist` (everybody's view but the artist's own, _artist), the reply
+    followed is the artist's, else the one the artist answered under, else
+    the oldest. A place in the way is walked through while something hangs
+    under it (_kept). Where the last one there still has replies under it,
+    "Read N more replies" opens its own page ("chain_more": that one, with
+    its "more"). Its other replies show only in their count, as on Bluesky.
+    Answers every item it made, for reading their cards at once."""
     who = {c.id: p for c, p in rows}
     kids = _kids(rows)
+    voiced = _voiced(rows, artist) if artist is not None else set()
     made = []
     for it in items:
         chain, cur = [], it
         while len(chain) < CHAIN_MAX:
             nxt = None
-            for c in kids.get(cur["c"].id, ()):
+            under = kids.get(cur["c"].id, ())
+            if voiced:
+                under = sorted(under, key=lambda c: (c.person_id != artist, c.id not in voiced))
+            for c in under:
                 cand = _item(c, who.get(c.id), muted, viewer)
                 _fold([cand], rows)
                 if _kept(cand):

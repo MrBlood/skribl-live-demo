@@ -4728,3 +4728,30 @@ looks; the same in a browser tab). From the Bluesky diagnostic, its 15 and
 Pad and Flip: not touched.
 
 `verify_socialposts` 29 holds it.
+
+## 68. Built: The artist's answers first (Nov 28)
+
+The owner's "All yes" to the mock's B (Bluesky's order), with "Artist" by
+the artist's name, and on your own post newest first, as ever.
+
+- **The comments on a post come in parts** (`comments._parts`), each
+  newest first: the artist's own comments and every conversation the
+  artist answered in, at any depth; then the people you follow, and yours;
+  then everybody else. Signed out, the artist's, then everybody's. Load
+  more carries on part after part (its cursor says which).
+- **Under each comment the artist's answer is the reply followed**
+  (`_chains`): the artist's reply, else the one the artist answered under,
+  else the oldest, as before. Its other replies are in its count and on its
+  own page: nothing is hidden.
+- **On a comment's own page** the artist's replies come first among its
+  replies, then the ones the artist answered, then the rest, oldest first
+  (`replies_of`).
+- **"Artist"** beside the artist's name in their own post's comments and
+  replies (`_comments.html`): small violet words on lilac (--accent-ink on
+  --btn2-bg, 13px, 600; 6.49:1 light, 6.87:1 dark), on the name's own line.
+- **On your own post nothing moves**: newest first, the oldest reply
+  followed, so what is new to answer comes first.
+
+The same on a drawing shown outside a post. Pad and Flip: not touched.
+
+`verify_socialcomments` 53 holds it.
