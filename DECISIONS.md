@@ -56175,3 +56175,14 @@ THE CHECKS (verify_social 2, read off the paint; the rows that read the line now
 ALSO: verify_socialactivity, verify_socialapp and verify_socialsettings read the rail's ring where they read the line under the name; verify_socialprofile's You-has-no-picture row leaves the ring out of what counts as a picture.
 
 Pad and Flip: not touched (the site's bar and rail alone).
+
+## After v330 -- First steps: a kept face goes on to the artists, and draw-backs counted one way (bug fixes from an outside review)
+
+The owner, Nov 29, passed on an outside technical review ("Think about this? Is it worth thinking about"). It could not run the app (its dependencies would not install), and it said so; it read the source. Two of its findings were defects in the day's first steps, each confirmed here in the code before anything changed. Its patch was not used: the fixes are made here, each check shown red without its fix.
+
+- A KEPT FACE SKIPPED THE ARTISTS. The face sheet's way on after a face is kept was ?step=2, worked out while the face was still a step; keeping it takes the face's own step away (it is asked for only while there is no face), so the page came back with [artists, Blooby] and step 2 was Blooby. It goes to ?step=1 now, the artists. verify_socialfirst 7 read the address's number, which was right while the screen was wrong; it reads the screen shown now (its name and its title, "Watch three artists.").
+- THE ARTIST'S DRAWING COUNTED WHAT THE RANKING DID NOT. The ranking left out draw-backs on one's own drawing and taken-down ones; each artist's drawing was picked counting both. Both count one way now (social/first.py, counted): as the site counts a drawing's draw-backs (posts.drawbacks: not taken down, the maker not taken down, not hidden by the drawing's maker), and never one on your own. The ranking now leaves out hidden ones and those by somebody taken down too, as the site's own count does.
+
+SHOWN RED, each break in a clean worktree, sections 2 and 7 alone on a fresh server, beside an untouched control (5/5): the face sent to ?step=2 (4/5, the face row); the drawing picked counting everything (4/5, the drawing row: Theo's second, with his own three, beat his first); hidden ones counted (3/5: the ranking, Ana sixth-counted to first, and the drawing row); draw-backs by somebody taken down counted (4/5, the ranking: Bo above Ana).
+
+THE REST OF THE REVIEW, read against the code and the live site: CSRF is on on the live site (the Gallery's page carries its token; app.py says the same thing in the log if it is ever off); a failed migration of the site's tables does leave the server serving (gunicorn.conf.py logs it; a health check that knows is offered to the owner); blooby.app's Cloudflare is DNS only, so there is no Access login to go round; the rest (letters, drafts, sign-in and invites) has suites of its own, and phones, VoiceOver and Safari remain the owner's to try.
