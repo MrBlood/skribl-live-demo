@@ -5689,9 +5689,13 @@ print("PLAN " + json.dumps(out))
             old29 = base64.urlsafe_b64encode(b"1000000.pAAAAAAAAAAA").rstrip(b"=").decode()
             pg.evaluate("t => { document.querySelector('[data-feed]').setAttribute('data-feed-top', t); scrollTo(0, 0); window.__stay29 = 2; }", old29)
             pg.wait_for_timeout(400)
-            with pg.expect_navigation(timeout=8000):
-                pg.tap("a[data-tab-home]")
+            pg.tap("a[data-tab-home]")
+            try:
+                pg.wait_for_event("framenavigated", timeout=8000)
+            except Exception:  # noqa: BLE001 -- no reload is the row's own red, below
+                pass
             pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialHomeNew", timeout=15000)
+            pg.wait_for_timeout(300)
             afresh = pg.evaluate("() => ({ stay: window.__stay29 || null, first: (document.querySelector('[data-feed] > .post-card') || {}).getAttribute?.('data-post') || null,"
                                  " pill: document.querySelector('[data-home-new]').hidden })")
             check("more than a page of them: Home afresh, its newest first (the tap at the top reloads the page, there only)",
