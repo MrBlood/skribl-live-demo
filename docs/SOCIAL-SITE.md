@@ -4654,3 +4654,29 @@ detach, remade as Her say's second pill).
   an expression through one).
 
 `verify_socialreposts` 22 and 23 hold it.
+
+## 66. Built: Hide a comment (Nov 28)
+
+The owner's "all yes" to Talking, mocked: draw-backs' eye, for a comment.
+
+    /c/<id>/hide   POST {hidden}: somebody's comment or reply on your own
+                   post or drawing out of it, or back ({ok, hidden})
+
+- **In the comment's ⋯**, on your own post, on somebody else's comment:
+  "Hide from my post", its line under it ("Only you and they will see it.
+  Nobody is told."), at the end of the first card; Remove stays, under it.
+  Hidden, the row says "Show on my post".
+- **A tap**: the sheet goes down, the comment folds to one quiet line ("A
+  comment you hid. Show", "A reply you hid."), its room gliding shut as a
+  muted one's opens (comments.js hideFold, show() backwards); the site's
+  toast says "Hidden from your post. Nobody is told." with Undo.
+- **Who sees it**: its owner (folded; Show opens it, as a muted one's) and
+  its author (as ever). For everybody else it leaves the post's list and
+  its count, with every reply under it, and its own page is gone
+  (comments._shown, _one_shown, chain_shown: the one rule beside blocks and
+  takedowns). Nothing is deleted; nobody is told. Activity follows it: a
+  hidden reply written to you, or a mention of you in a hidden comment, is
+  no row of yours.
+- **The column** (migration `a7c3e9d15b42`): `social_comments.owner_hidden_at`.
+
+`verify_socialcomments` 52 holds it.

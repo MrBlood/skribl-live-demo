@@ -237,11 +237,14 @@
    bump on the lid each). Never a speaker: a
    drawing's own sound switch is the speaker, and mute here is about seeing
    less, not hearing less. #}
-{#  QUIET THIS POST: the bell in our pen, a stroke across it. #}
+{#  QUIET THIS POST: the bell in our pen, a stroke across it, drawn to a
+    sheet's one height (18.33 with its line, 3.89 to 20.11) and centred, as
+    the icon check of Nov 27 holds every sheet row's icon (main red after
+    #1153: it first stood 18.90, its ink 0.6 low). #}
 {% macro bell_off() -%}
-{{ _pen(['M 6.1,16.5 C 6.9,15.3 7.0,13.8 7.0,11.6 C 7.0,8.0 9.1,5.5 12.0,5.5 C 14.9,5.5 17.0,8.0 17.0,11.6 C 17.0,13.8 17.1,15.3 17.9,16.5',
-         'M 4.6,16.9 C 8.6,17.6 15.4,17.6 19.4,16.9', 'M 10.1,19.6 C 10.6,20.6 11.3,21.0 12.0,21.0 C 12.7,21.0 13.4,20.6 13.9,19.6',
-         'M 4.2,4.2 L 19.8,19.8']) }}
+{{ _pen(['M 6.30,15.77 C 7.07,14.61 7.17,13.16 7.17,11.03 C 7.17,7.56 9.20,5.14 12.00,5.14 C 14.80,5.14 16.83,7.56 16.83,11.03 C 16.83,13.16 16.93,14.61 17.70,15.77',
+         'M 4.85,16.15 C 8.72,16.83 15.28,16.83 19.15,16.15', 'M 10.16,18.76 C 10.65,19.73 11.32,20.11 12.00,20.11 C 12.68,20.11 13.35,19.73 13.84,18.76',
+         'M 4.46,3.89 L 19.54,18.96']) }}
 {%- endmacro %}
 
 {% macro eye_closed() -%}
@@ -366,8 +369,13 @@
 <svg class="ic ic-eye-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
 {%- endmacro %}
 
-{% macro eye_shut() -%}
-<svg class="ic ic-eye-shut" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.1 6.1C3.6 7.8 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.55-1.45"/></svg>
+{#  `fit`: the same crossed eye drawn to a sheet's one height (18.33 across
+    with its line, 3.89 to 20.11, centred), for a sheet's row: Hide from my
+    post (Talking, mocked), draw-backs' eye for a comment. #}
+{% macro eye_shut(fit=false) -%}
+<svg class="ic ic-eye-shut" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+{%- if fit %}<path d="M4.70 4.70l14.61 14.61"/><path d="M10.86 6.40A8.76 8.76 0 0 1 12 6.32c5.19 0 8.12 5.68 8.12 5.68a13.80 13.80 0 0 1-2.68 3.41M7.21 7.21C5.18 8.59 3.89 12 3.89 12s2.92 5.68 8.12 5.68a7.95 7.95 0 0 0 4.50-1.18"/>
+{%- else %}<path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.1 6.1C3.6 7.8 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.55-1.45"/>{% endif %}</svg>
 {%- endmacro %}
 
 {# Share a profile (the profile mock's). #}

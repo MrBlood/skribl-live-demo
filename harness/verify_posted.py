@@ -423,7 +423,19 @@ with sync_playwright() as p:
     lp.wait_for_timeout(500)
     lp.fill("#postTitleInput", "Lost in transit")
     lp.click("#postSubmitBtn")
-    lp.wait_for_timeout(2500)
+    # MAIN RED AFTER #1153 (run 46200817355, SQLite 1/7; PostgreSQL's lane and
+    # this box green): a fixed 2.5s was not long enough on a slow runner, and
+    # both rows read nothing ({} and []). Wait for what is asked instead, up to
+    # 15s each: the answer swallowed, then the Pad's local save.
+    for _ in range(150):
+        if lost:
+            break
+        lp.wait_for_timeout(100)
+    for _ in range(150):
+        if len(lp.evaluate(READ)) >= 1:
+            break
+        lp.wait_for_timeout(100)
+    lp.wait_for_timeout(300)
     lp.unroute(f"{API}**")
     check("the server created the post the browser never heard about",
           lost.get("_status") == 201 and bool(lost.get("id")), str(lost)[:120])
@@ -496,7 +508,16 @@ with sync_playwright() as p:
     lf.wait_for_timeout(400)
     lf.fill("#postTitleInput", "Lost in transit, Flip")
     lf.click("#postSubmitBtn")
-    lf.wait_for_timeout(2500)
+    # As the Pad's (main red after #1153): what is asked, waited for, up to 15s.
+    for _ in range(150):
+        if lost2:
+            break
+        lf.wait_for_timeout(100)
+    for _ in range(150):
+        if lf.is_visible("#postStatusLabel"):
+            break
+        lf.wait_for_timeout(100)
+    lf.wait_for_timeout(300)
     lf.unroute(f"{API}**")
     check("Flip: the server created the post the browser never heard about",
           lost2.get("_status") == 201 and bool(lost2.get("id")), str(lost2)[:120])

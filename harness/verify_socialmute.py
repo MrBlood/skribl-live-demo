@@ -563,7 +563,7 @@ ACTS = r"""(sel) => [...document.querySelectorAll(sel + ' .post-act')].filter(b 
   const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   const sayEl = b.querySelector('.mu-say');
   const paths = [...ic.querySelectorAll('path')];
-  return { name: w.textContent.trim(), say: sayEl ? sayEl.textContent.trim() : null, mute: b.classList.contains('mu-act'),
+  return { name: w.textContent.trim(), say: sayEl ? sayEl.textContent.trim() : null, mute: b.hasAttribute('data-muted'),
            muted: b.getAttribute('data-muted'), pen: ic.classList.contains('pen-ic'), paths: paths.length,
            unit: paths.every(p => p.getAttribute('pathLength') === '1'), d: paths.map(p => p.getAttribute('d')).join('|'),
            icon: [ir.left, ir.top, ir.width, ir.height], left: Math.round(wr.left * 100) / 100, size: cs.fontSize,
@@ -1171,11 +1171,15 @@ with sync_playwright() as p:
                       and rows[(s, "person")][0]["say"] == SAY and rows[(s, "person")][0]["muted"] == "false"
                       for s in ("phone", "desk")),
                   json.dumps({s: names[(s, "person")] for s in ("phone", "desk")}))
-            want = ["Bookmark", "Copy link", "Share…", "Mute @ben", "Report this post", "Block @ben"]
+            # MUTE'S ROW IS THE ONE THAT SAYS WHETHER THEY ARE MUTED (data-muted), not its look: Quiet this post
+            # (Nov 28, quiet.py) wears the same two-line row (.mu-act), on a post's ⋯ and not a drawing's.
+            want = {"post": ["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @ben", "Report this post", "Block @ben"],
+                    "drawing": ["Bookmark", "Copy link", "Share…", "Mute @ben", "Report this post", "Block @ben"]}
             check("on their post's ⋯ (its card on Home and its own page) and their drawing's (on its own page), Mute @ben"
-                  " comes after Bookmark (bookmarks), Copy link and Share…, before Report and Block, so the two danger"
-                  " rows stay together, with its line",
-                  all(names[(s, k)] == want and rows[(s, k)][3]["say"] == SAY
+                  " comes after Bookmark (bookmarks), Copy link and Share… (and a post's Quiet this post), before Report"
+                  " and Block, so the two danger rows stay together, with its line",
+                  all(names[(s, k)] == want["drawing" if k == "drawing" else "post"]
+                      and next((r for r in rows[(s, k)] if r["mute"]), {}).get("say") == SAY
                       for s in ("phone", "desk") for k in ("card", "drawing", "page")),
                   json.dumps({f"{s} {k}": names[(s, k)] for s in ("phone", "desk") for k in ("card", "drawing", "page")}))
             eyes = [r for v in rows.values() for r in v if r["mute"]]
@@ -1209,10 +1213,12 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             unmute(ann, "ben")
             UN = "Everything comes back, just as it was."
+            um = next((r for r in (mq or []) if r["mute"]), None)
             check("muted, their page's ⋯ and their post's say Unmute @ben, “Everything comes back, just as it was.”",
                   mp and mp[0]["name"] == "Unmute @ben" and mp[0]["say"] == UN and mp[0]["muted"] == "true"
-                  and len(mq) == 6 and mq[3]["name"] == "Unmute @ben" and mq[3]["say"] == UN,
-                  json.dumps([(r["name"], r["say"]) for r in (mp or [])[:1] + (mq or [])[3:4]]))
+                  and len(mq) == 7 and um is not None and um["name"] == "Unmute @ben" and um["say"] == UN
+                  and um["muted"] == "true",
+                  json.dumps([(r["name"], r["say"]) for r in (mp or [])[:1] + ([um] if um else [])]))
             ctx, pg = browser_as(b, ann)
             go(pg, "/social/", wait=500)
             to(pg, f'.post-card[data-post="{ap}"]', 120)
@@ -1237,13 +1243,14 @@ with sync_playwright() as p:
             open_sheet(pg, ".post-page .post-row .post-more", "postSheet")
             out_post = [r["name"] for r in pg.evaluate(ACTS, "#postSheet")]
             close_ctx(ctx, pg)
-            check("never on your own post (Bookmark, Pin to your page, Copy link, Share…, Delete post), on Home or your"
-                  " own page's Posts,"
+            check("never on your own post (Bookmark, Pin to your page, Copy link, Share…, Quiet this post, Delete post),"
+                  " on Home or your own page's Posts,"
                   " nor of you on your own page (no ⋯ of yours, no Mute @ann in it); never signed out (a person's ⋯ says"
                   " Report @ben alone, a post's Bookmark, Copy link, Share…, Report this post)",
-                  own_card == ["Bookmark", "Pin to your page", "Copy link", "Share…", "Delete post"]
+                  own_card == ["Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post", "Delete post"]
                   and not own_page["more"] and not own_page["self"]
-                  and own_page.get("card") == ["Bookmark", "Pin to your page", "Copy link", "Share…", "Delete post"]
+                  and own_page.get("card") == ["Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post",
+                                               "Delete post"]
                   and out_person == ["Report @ben"] and out_post == ["Bookmark", "Copy link", "Share…", "Report this post"],
                   f"own card {own_card}; own page {own_page}; signed out {out_person} / {out_post}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
@@ -1958,7 +1965,9 @@ with sync_playwright() as p:
             jon = someone(b, "jon", "Jon Moss")
             kai = someone(b, "kai", "Kai Nunn")
             kp = make_post(kai, "Section 12, Kai's")
-            marks = ("mu-act", "data-mute-toasts", "mutes.js", "Mute @", "data-mute-line")
+            # Mute's own marks (its row says whether they are muted: data-muted), not the two-line look
+            # (.mu-act) that Quiet this post and Hide from my post wear too.
+            marks = ("data-muted", "data-mute-toasts", "mutes.js", "Mute @", "data-mute-line")
             nobody = Client()
             out = {p: [m for m in marks if m in nobody.get(p)[1]] for p in ("/social/", "/social/@kai", f"/social/p/{kp}")}
             check("signed out there is no mute anywhere: no row, no toast, no script, on somebody's page, a post's page"

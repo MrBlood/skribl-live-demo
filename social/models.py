@@ -581,6 +581,13 @@ class Comment(SocialBase):
     #: TAKEN DOWN by an admin (Your Reports): when. Hidden from everybody but
     #: its author, who sees it with the note; nothing is deleted by it.
     taken_down_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+    #: HIDDEN BY THE ONE IT IS ON (Talking, mocked; the owner's "all yes",
+    #: Nov 28: draw-backs' eye, for a comment): when the post's or the
+    #: drawing's owner hid it. It leaves their post's list and its count for
+    #: everybody but the two of them, with every reply under it; to its owner
+    #: it is one quiet line ("A comment you hid. Show"), to its author it is
+    #: as it was, and nobody is told. Nothing is deleted. None: shown.
+    owner_hidden_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
 
     __table_args__ = (
         #: On a post or on a drawing: exactly one.

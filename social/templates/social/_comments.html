@@ -125,8 +125,12 @@
   {{- chain_of(it, can, post_mine) }}
 </li>
 {%- else %}
-<li class="cm{% if it.quiet %} is-quiet{% endif %}" id="c-{{ c.public_id }}" data-comment="{{ c.public_id }}" data-first="{{ who.display_name|first_name }}" data-url="{{ url }}"{% if it.more %} data-replies="{{ it.more }}"{% endif %}{% if me and me.id == c.person_id %} data-mine{% endif %}{{ share_data(it) }}>
-  {%- if it.quiet %}
+<li class="cm{% if it.quiet or it.hid %} is-quiet{% endif %}" id="c-{{ c.public_id }}" data-comment="{{ c.public_id }}" data-first="{{ who.display_name|first_name }}" data-url="{{ url }}"{% if it.more %} data-replies="{{ it.more }}"{% endif %}{% if me and me.id == c.person_id %} data-mine{% endif %}{% if me and c.owner_hidden_at and me.id == c.owner_id %} data-hid{% endif %}{% if c.parent_id %} data-reply{% endif %}{{ share_data(it) }}>
+  {%- if it.hid %}
+  {#- HID (Talking, mocked): one you hid from your post, one quiet line for
+      you; nobody else but its author sees it there. #}
+  <button class="cm-fold-line" type="button" data-cm-show><span class="cm-fold-ic">{{ ic.eye_closed() }}</span><span class="cm-fold-words">{{ 'A reply you hid.' if c.parent_id else 'A comment you hid.' }} <span class="cm-show">Show</span></span></button>
+  {%- elif it.quiet %}
   <button class="cm-fold-line" type="button" data-cm-show><span class="cm-fold-ic">{{ ic.eye_closed() }}</span><span class="cm-fold-words">{{ 'Someone you muted replied.' if c.parent_id else 'Someone you muted said something.' }} <span class="cm-show">Show</span></span></button>
   {%- endif %}
   {{ face(who, initial=true) }}
@@ -322,7 +326,7 @@
 {% macro comments_section(cm) -%}
 {%- set noun = (('reply to ' ~ cm.first, 'replies to ' ~ cm.first) if cm.first else ('reply', 'replies')) if cm.subject else ('comment', 'comments') -%}
 <section class="comments" id="comments" aria-labelledby="commentsTitle" data-comments data-new="{{ cm.new }}"
-         data-more="{{ cm.more }}" data-drop="{{ cm.drop }}"{% if cm.post_mine %} data-post-mine{% endif %}{% if cm.subject %} data-subject="{{ cm.subject }}"{% endif %}>
+         data-more="{{ cm.more }}" data-drop="{{ cm.drop }}" data-hide="{{ cm.hide }}"{% if cm.post_mine %} data-post-mine{% endif %}{% if cm.subject %} data-subject="{{ cm.subject }}"{% endif %}>
   <h2 class="pp-label comments-title" id="commentsTitle" data-cm-head{% if not cm.count %} hidden{% endif %}><span class="cm-count" data-cm-count>{{ cm.count }}</span> <span data-cm-noun data-one="{{ noun[0] }}" data-many="{{ noun[1] }}">{{ noun[0] if cm.count == 1 else noun[1] }}</span></h2>
   <ol class="cm-list" data-cm-list>{% for it in cm.cards %}{{ comment(it, cm.can, cm.post_mine) }}{% endfor %}</ol>
   <button class="btn btn-wide feed-more cm-more" type="button" data-cm-next="{{ cm.next or '' }}"{% if not cm.next %} hidden{% endif %}>Load more</button>
@@ -389,6 +393,9 @@
       <button class="post-act bm-act" type="button" data-cm-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       <button class="post-act" type="button" data-cm-act="copy">{{ ic.link() }}<span>Copy link</span></button>
       <button class="post-act" type="button" data-cm-act="share">{{ ic.share() }}<span>Share…</span></button>
+      {#- HIDE (Talking, mocked; the owner's "all yes", Nov 28): somebody's
+          comment on your post, draw-backs' eye; Remove stays, under it. #}
+      {% if me %}<button class="post-act mu-act" type="button" data-cm-act="hide" hidden>{{ ic.eye_shut(fit=true) }}<span class="mu-words"><b data-cm-hide-name>Hide from my post</b><span class="mu-say" data-cm-hide-say>Only you and they will see it. Nobody is told.</span></span></button>{% endif %}
     </div>
     <div class="post-acts">
       <button class="post-act is-danger" type="button" data-cm-act="delete">{{ ic.trash() }}<span>Delete comment</span></button>
@@ -450,7 +457,17 @@
 
 
 <div class="words" data-comment-words hidden>
+  <span data-cm-fold-ic hidden>{{ ic.eye_closed() }}</span>
   <span data-word="c_posting">Posting…</span>
+  <span data-word="c_hide">Hide from my post</span>
+  <span data-word="c_hide_say">Only you and they will see it. Nobody is told.</span>
+  <span data-word="c_unhide">Show on my post</span>
+  <span data-word="c_unhide_say">Everyone who can see your post will see it again.</span>
+  <span data-word="c_hid">A comment you hid.</span>
+  <span data-word="c_hid_reply">A reply you hid.</span>
+  <span data-word="c_hidden_done">Hidden from your post. Nobody is told.</span>
+  <span data-word="c_shown_done">It’s on your post again.</span>
+  <span data-word="c_show">Show</span>
   <span data-word="c_empty">Say something or draw something first, then Post.</span>
   <span data-word="c_too_big">That drawing is too big to post. Try it without a photo or music?</span>
   <span data-word="c_words_long">That’s a little long: 500 characters at most.</span>
