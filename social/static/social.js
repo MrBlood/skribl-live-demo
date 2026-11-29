@@ -104,11 +104,17 @@
      scrolls itself, never of a frame, so the bar's Home does it there,
      gliding (put there under Reduce Motion), and goes nowhere else. */
   (function homeToTop() {
-    if (!inFrame) return;
     doc.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[data-tab-home][aria-current="page"]');
       if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      /* HOME TAPPED ON HOME, AT THE TOP, LOOKS FOR NEW DRAWINGS (the
+         owner's "All yes", Nov 28, to the mock; follows.js): in the app,
+         and in a browser tab too, where it reloaded the whole page. Off
+         Home's feed a tab's link is a link, as it was. */
+      var feed = doc.querySelector('[data-feed]');
+      if (!inFrame && !(feed && window.SocialHomeNew)) return;
       e.preventDefault();
+      if (window.SocialScroll.y() <= 2 && window.SocialHomeNew) { window.SocialHomeNew.look(); return; }
       var still = false;
       try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) { /* moving */ }
       window.SocialScroll.to(0, still ? 'auto' : 'smooth');
