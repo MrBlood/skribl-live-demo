@@ -374,7 +374,10 @@ down the left (the wordmark in the accent purple, Home, Explore, Make), and
 the page you are on has a pen's line under its name. SINCE NOV 15 (the
 owner's G: "Can all icons look the same size - bigger", then "I like g") the
 phone's bar is its icons alone, no words under them (each place's name still
-its accessible name), Make's purple and your face round and 32 across, and
+its accessible name), your face round and 32 across, Make's purple round
+and 44 across since Nov 29 (the owner's B: the height of Home's Flows button,
+1.7 times the icons beside it, its pen grown with it and set in the circle's
+middle; DECISIONS, "Make, the bar's one action, at 44"), and
 the line drawings (the house, Blooby, Sign in's person) at 92% of the 28px
 square they first filled, the house 25 x 24 of ink and Blooby 23 x 26 (the
 owner: "Home and gallery (unselected) look a little big"); Blooby lit on the

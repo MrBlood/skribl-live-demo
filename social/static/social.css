@@ -494,9 +494,15 @@ body {
    line and a gap past its far end: no dot waits there before it starts.
    Under Reduce Motion it is simply there (with the profile's, below). */
 .nav .pen-line path { stroke-dasharray: 1 2; animation: pen-in 0.17s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s both; }
-/* Make is the one action in the bar: its icon sits on the action purple. */
-.nav .tab-make .tab-ic { width: 32px; height: 32px; border-radius: 999px; background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop); }
-.nav .tab-make .ic { width: 19px; height: 19px; }
+/* Make is the one action in the bar: its icon sits on the action purple, 44px
+   across, the height of Home's Flows button and 1.7 times the icons beside it
+   (the owner, Nov 29: "I like the make pencil icon at 44 (B)"). The tap is
+   the whole tab, as before. The pen grows with its circle (19 of 32 before,
+   26 of 44 now); its drawing leans right of and above its box's middle (its
+   ink 3.5 to 21.3 across and 2.9 to 20.5 down, of 24), so it is moved back by
+   that much to sit in the middle of the circle. */
+.nav .tab-make .tab-ic { width: 44px; height: 44px; border-radius: 999px; background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop); }
+.nav .tab-make .ic { width: 26px; height: 26px; transform: translate(-0.43px, 0.33px); }
 /* You says whose it is only on a desk's rail; the bar says You. */
 .nav .tab-who { display: none; }
 /* Settings is a desk's rail's alone: a phone's bar keeps its five places. */
@@ -707,7 +713,7 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
     background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop);
   }
   .nav .tab-make .tab-ic { width: auto; height: auto; background: none; box-shadow: none; }
-  .nav .tab-make .ic { width: 22px; height: 22px; }
+  .nav .tab-make .ic { width: 22px; height: 22px; transform: none; }
   /* You at the rail's foot: whose it is, name over handle; Sign in there
      before it. Settings just above it (the Settings mock's b), on every
      page, lit like Home on Settings. */
