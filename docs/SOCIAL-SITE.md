@@ -4595,6 +4595,12 @@ page for page.
 
 `verify_socialposts` 27 holds it.
 
+**Laid out on a phone's own screen (Nov 28, the owner's iPhone).** The
+slide is a grid: the drawing's room ends where the column's top stops, plus
+8px, so the column is always under the drawing; whose it is, the words (two
+lines at most) and the line stand on one another at the foot, beside the
+column. `verify_socialposts` 28 reads it on the iPhone's own safe areas.
+
 ## 64. Built: Quiet this post (Nov 28)
 
 The owner's "all yes" to Talking, mocked (Bluesky's Mute thread, remade).

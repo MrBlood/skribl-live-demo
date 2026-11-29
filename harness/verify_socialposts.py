@@ -5439,6 +5439,94 @@ print("PLAN " + json.dumps(out))
         except Exception as exc:  # noqa: BLE001
             stopped(27, RuntimeError(f"at {globals().get('stage27')}: {exc}"))
 
+    if part(28, "Watch laid out on a phone with the iPhone's own safe areas: nothing painted over anything, the column under the drawing"):
+        # THE OWNER'S PHONE, Nov 28 ("the text is over the user and the likes, repost etc are vertical. Is that what it's
+        # supposed to look like?"): the column is the mock's B, but the words of two lines ran over the @handle (each part
+        # had been pinned at a height of its own from the foot, right only for one line), and the column, pinned the same
+        # way, rose with the iPhone's home bar onto the drawing. Section 27 never measured the layout. Read here as painted:
+        # a touch phone the iPhone 17's size with its own safe areas (62 above, 34 below, by Chromium's own emulation of
+        # env(safe-area-inset-*)) and with none; words of one line (on a tall drawing), two and four; and a desk.
+        try:
+            lay = someone(b, "watchlay", "Lay Out")
+            c28 = lay.client()
+            c28.get("/social/")
+            two = c28.post_json("/social/posts", {"words": "Section 28, mirror on: one wing, and the other draws itself.",
+                                                  "payload": drawing(n=40, seed=281)})[1]
+            four = c28.post_json("/social/posts", {"words": "Section 28, weird. on the pad the eraser is a hollow circle. one the"
+                                                   " post it's a big glowing dot, and it draws itself again",
+                                                   "payload": drawing(n=40, seed=282)})[1]
+            # A tall one (3:4), one line of words: its height is what the drawing's room holds back from the column.
+            tall = c28.post_json("/social/posts", {"words": "Section 28, a tall one", "payload": drawing(n=40, seed=283, size=(612, 816))})[1]
+            WT28 = r"""() => {
+              const s = [...document.querySelectorAll('.wt-slide')].find(x => Math.abs(x.getBoundingClientRect().top) < 5);
+              if (!s) return null;
+              const rr = r => [r.left, r.top, r.right, r.bottom].map(v => Math.round(v * 10) / 10);
+              const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? rr(r) : null; };
+              const T = e => { if (!e) return []; const g = document.createRange(); g.selectNodeContents(e);
+                return [...g.getClientRects()].filter(r => r.width > 1 && r.height > 1).map(rr); };
+              const union = a => a.length ? [Math.min(...a.map(r => r[0])), Math.min(...a.map(r => r[1])), Math.max(...a.map(r => r[2])), Math.max(...a.map(r => r[3]))] : null;
+              const w = s.querySelector('.post-words'), wb = w && w.getBoundingClientRect();
+              // The words' lines as painted: those inside the words' own box (the rest are clipped away).
+              const tops = [...new Set(T(w).filter(r => wb && r[1] >= wb.top - 0.5 && r[3] <= wb.bottom + 0.5).map(r => r[1]))].sort((a, z) => a - z);
+              const lines = tops.map(t => union(T(w).filter(r => r[1] === t)));
+              const probe = document.createElement('div');
+              probe.style.cssText = 'position:fixed;padding-bottom:env(safe-area-inset-bottom);padding-top:env(safe-area-inset-top)';
+              document.body.append(probe);
+              const safe = [parseFloat(getComputedStyle(probe).paddingTop), parseFloat(getComputedStyle(probe).paddingBottom)];
+              probe.remove();
+              const hint = document.querySelector('[data-wt-hint]');
+              const was = hint ? hint.hidden : true;
+              if (hint) { hint.hidden = false; hint.textContent = hint.getAttribute('data-touch'); }
+              const box = { name: union(T(s.querySelector('.post-name'))), handle: R(s.querySelector('.post-sub')),
+                line: R(s.querySelector('.skribl-inline-line')), art: R(s.querySelector('.skribl-inline')),
+                col: R(s.querySelector('.post-row')), hint: hint ? union(T(hint)) : null };
+              if (hint) hint.hidden = was;
+              lines.forEach((l, i) => { box['words ' + (i + 1)] = l; });
+              const hit = (a, z) => a && z && a[0] < z[2] - 0.5 && z[0] < a[2] - 0.5 && a[1] < z[3] - 0.5 && z[1] < a[3] - 0.5;
+              const named = Object.entries(box).filter(([, v]) => v), over = [];
+              for (let i = 0; i < named.length; i++) for (let j = i + 1; j < named.length; j++)
+                if (hit(named[i][1], named[j][1])) over.push(named[i][0] + ' / ' + named[j][0]);
+              const lh = w ? parseFloat(getComputedStyle(w).lineHeight) : 0;
+              const out = Object.entries(box).filter(([k, v]) => v && k !== 'art' && (v[0] < -0.5 || v[2] > innerWidth + 0.5 || v[3] > innerHeight - safe[1] + 0.5)).map(([k]) => k);
+              return { over, safe, lines: lines.length, wordsH: wb ? Math.round(wb.height * 10) / 10 : null, lh,
+                       clear: box.col && box.art ? Math.round((box.col[1] - box.art[3]) * 10) / 10 : null,
+                       beside: box.col && box.art ? box.col[0] >= box.art[2] - 0.5 : null, out, box }; }"""
+            got28 = {}
+            for screen, safe in (("phone", (62, 34)), ("phone", (0, 0)), ("desk", (0, 0))):
+                ctx, pg = browser_as(b, lay, screen)
+                cdp = ctx.new_cdp_session(pg)
+                if safe != (0, 0):
+                    cdp.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": safe[0], "bottom": safe[1], "left": 0, "right": 0}})
+                pg.goto(BASE + "/social/watch?show=everyone")
+                pg.wait_for_function("() => document.readyState === 'complete' && !!document.querySelector('.wt-slide')", timeout=15000)
+                pg.wait_for_timeout(900)
+                for which in ("tall", "four", "two"):
+                    got28[f"{screen} {safe[0]}/{safe[1]} {which}"] = pg.evaluate(WT28)
+                    pg.evaluate("() => { const w = document.querySelector('.wt'); w.scrollTo(0, w.scrollTop + innerHeight); }")
+                    pg.wait_for_timeout(900)
+                close_ctx(ctx, pg)
+            phones = {k: v for k, v in got28.items() if k.startswith("phone")}
+            check("on a phone, with the iPhone's own safe areas (62 above, 34 below) and with none: whose it is, its @handle"
+                  " line, each line of the words, the line, the drawing, the column and \"Swipe up for the next\" each painted"
+                  " where nothing else is, all of it above the home bar; the words two lines at most, a third never painted",
+                  bool(two) and bool(four) and bool(tall)
+                  and all(v and not v["over"] and not v["out"] and 1 <= v["lines"] <= 2
+                          and v["wordsH"] <= 2 * v["lh"] + 1 for v in phones.values())
+                  and [v["safe"] for v in phones.values()] == [[62, 34]] * 3 + [[0, 0]] * 3
+                  and all(v["lines"] == 2 for k, v in phones.items() if k.endswith("four")),
+                  json.dumps({k: v and {"over": v["over"], "out": v["out"], "lines": v["lines"], "wordsH": v["wordsH"],
+                                        "safe": v["safe"]} for k, v in phones.items()}))
+            check("...and the column stands under the drawing, 8px clear of it at least (the mock's B: the drawing alone in"
+                  " its room, the column down to the foot)",
+                  all(v and v["clear"] is not None and v["clear"] >= 8 for v in phones.values()),
+                  json.dumps({k: v and v["clear"] for k, v in phones.items()}))
+            desk = {k: v for k, v in got28.items() if k.startswith("desk")}
+            check("on a desk the column beside the drawing, never over it, and nothing painted over anything",
+                  all(v and v["beside"] and not v["over"] for v in desk.values()),
+                  json.dumps({k: v and {"over": v["over"], "beside": v["beside"]} for k, v in desk.items()}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(28, exc)
+
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
             ERRS.extend(f"csp: {v}" for v in who.csp())
