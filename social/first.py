@@ -180,23 +180,30 @@ def three_artists(me, now=None):
     # a draw-back counts as the site counts one under a drawing
     # (posts.drawbacks: not taken down, its maker not taken down, not hidden
     # from the drawing by that drawing's maker), and never one on your own.
+    # AND ON A DRAWING THAT CAN BE SHOWN (the same reviewer's deeper pass:
+    # draw-backs on a drawing the row could never show raised its maker
+    # anyway): the drawing it answered is one of theirs their row may show,
+    # `alive`'s rule (not taken down, not hidden from the Gallery, neither a
+    # draw-back nor a quote), for the ranking and the drawing alike.
     answered, maker = aliased(Post), aliased(Person)
     counted = sa.and_(Post.is_drawback.is_(True), Post.created_at >= since, Post.drawn_on_owner_id.isnot(None),
                       Post.drawn_on_owner_id != Post.person_id, Post.taken_down_at.is_(None),
                       Post.drawn_on_hidden_at.is_(None),
                       sa.exists().where(maker.id == Post.person_id, maker.taken_down_at.is_(None)))
+    showable = sa.and_(answered.id == Post.drawn_on_id, answered.person_id == Post.drawn_on_owner_id,
+                       answered.taken_down_at.is_(None), answered.skribl_id.isnot(None),
+                       answered.gallery_hidden_at.is_(None), answered.is_drawback.is_(False),
+                       answered.is_quote.is_(False))
     n = sa.func.count(Post.id).label("n")
     rows = sess.execute(
-        sa.select(Post.drawn_on_owner_id, n).where(counted)
+        sa.select(Post.drawn_on_owner_id, n).join(answered, showable).where(counted)
         .group_by(Post.drawn_on_owner_id).order_by(n.desc(), Post.drawn_on_owner_id).limit(POOL * 4)).all()
     for pid, _n in rows:
         if len(picked) >= POOL:
             break
         best = sess.execute(
-            sa.select(answered).join(Post, Post.drawn_on_id == answered.id)
-            .where(counted, answered.person_id == pid,
-                   answered.taken_down_at.is_(None), answered.skribl_id.isnot(None), answered.gallery_hidden_at.is_(None),
-                   answered.is_drawback.is_(False), answered.is_quote.is_(False))
+            sa.select(answered).join(Post, showable)
+            .where(counted, answered.person_id == pid)
             .group_by(answered.id).order_by(sa.func.count(Post.id).desc(), answered.created_at.desc()).limit(1)
         ).scalar_one_or_none()
         take(pid, best)

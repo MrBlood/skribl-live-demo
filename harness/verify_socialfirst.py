@@ -499,6 +499,12 @@ with sync_playwright() as p:
     for i in range(3):
         draw_back(gone_hand, art["bochen"], 330 + i)
     db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'gonehand'")
+    # ON A DRAWING THAT CAN BE SHOWN (the reviewer's deeper pass, BUG-014): four this month on a drawing Bo hid from
+    # his Gallery. Counted, Bo would be 5 and second, beside Juno, for a drawing his row can never show.
+    bo_hidden = make_post(bo, "bochen's hidden one", drawing(seed=95))
+    for i in range(4):
+        draw_back(hands[i], bo_hidden, 340 + i)
+    db_write("update social_posts set gallery_hidden_at = datetime('now') where public_id = ?", (bo_hidden,))
     # Old Draws' draw-backs are from before the month; Gone Draws is taken down.
     oid, gid = person("olddraw")[0], person("gonedraw")[0]
     db_write("update social_posts set created_at = datetime('now', '-40 days') where drawn_on_owner_id = ? and is_drawback", (oid,))
@@ -554,7 +560,8 @@ with sync_playwright() as p:
             want = {who.handle: ["@" + h for h in expected_three(POOL, person(who.handle)[1])] for who in (nell, nico)}
             got = {k: [a["handle"] for a in v["artists"]] for k, v in seen2.items()}
             check("three artists, the month's most drawn back on, most first: Juno (5), Theo (4), Ana (3; her two on her own"
-                  " drawing don't count, nor three she hid from her second), Bo (1; not three by somebody since taken down),"
+                  " drawing don't count, nor three she hid from her second), Bo (1; not three by somebody since taken down,"
+                  " nor four on a drawing he hid from his Gallery),"
                   " Old Draws (1: his four from before the"
                   " month don't count); never Gone Draws (taken down); each person's three picked by their own id",
                   got["nell"] == want["nell"] and got["nico"] == want["nico"], json.dumps({"got": got, "want": want}))
