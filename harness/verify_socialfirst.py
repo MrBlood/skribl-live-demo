@@ -32,7 +32,9 @@ authenticator for the site's people.
      "Welcome to Blooby." once (the address loses the note: a reload says
      nothing); the hello is a draw-back on his card; Not now ends the same.
   7. YOUR FACE, THROUGH THE REAL PAD: Draw your face opens the Pad's face
-     mode over the steps; drawn and kept, it lands on step 2, the face kept;
+     mode over the steps; drawn and kept, it lands on the next screen, the
+     artists (?step=1, the face's step gone with a face: the screen read, not
+     its number), the face kept;
      Trace a photo opens the photo picker and Use one you made raises Your
      face on its picker, from doors outside the sheet.
   8. WHO SEES WHICH: signed out, Home; somebody with a face starts at the
@@ -480,6 +482,23 @@ with sync_playwright() as p:
     # Ana on her own drawing, twice: counted, she would be 5 and above Theo (4).
     draw_back(ana, art["ana"], 78)
     draw_back(ana, art["ana"], 79)
+    # COUNTED AS THE SITE COUNTS, for the ranking and each artist's drawing alike (an outside review, Nov 29): on
+    # each second drawing, three that don't count. Theo's own three on his: counted, his second (4) would beat his
+    # first (3). Three on Juno's, taken down: her second (4) ties her first and, newer, would be picked. Three on
+    # Ana's that she hid from it: her second would tie her first (4, with her own two), and she would be 6, first.
+    for i in range(3):
+        draw_back(theo, second["theo"], 300 + i)
+    gone_backs = [draw_back(hands[i], second["juno"], 310 + i) for i in range(3)]
+    hid_backs = [draw_back(hands[i], second["ana"], 320 + i) for i in range(3)]
+    for pid_ in gone_backs:
+        db_write("update social_posts set taken_down_at = datetime('now') where public_id = ?", (pid_,))
+    for pid_ in hid_backs:
+        db_write("update social_posts set drawn_on_hidden_at = datetime('now') where public_id = ?", (pid_,))
+    # Three on Bo's by somebody since taken down: counted, Bo would be 4, above Ana.
+    gone_hand = someone(b, "gonehand", "Gone Hand")
+    for i in range(3):
+        draw_back(gone_hand, art["bochen"], 330 + i)
+    db_write("update social_people set taken_down_at = datetime('now') where handle_key = 'gonehand'")
     # Old Draws' draw-backs are from before the month; Gone Draws is taken down.
     oid, gid = person("olddraw")[0], person("gonedraw")[0]
     db_write("update social_posts set created_at = datetime('now', '-40 days') where drawn_on_owner_id = ? and is_drawback", (oid,))
@@ -535,15 +554,17 @@ with sync_playwright() as p:
             want = {who.handle: ["@" + h for h in expected_three(POOL, person(who.handle)[1])] for who in (nell, nico)}
             got = {k: [a["handle"] for a in v["artists"]] for k, v in seen2.items()}
             check("three artists, the month's most drawn back on, most first: Juno (5), Theo (4), Ana (3; her two on her own"
-                  " drawing don't count), Bo (1), Old Draws (1: his four from before the month don't count); never Gone Draws"
-                  " (taken down); each person's three picked by their own id",
+                  " drawing don't count, nor three she hid from her second), Bo (1; not three by somebody since taken down),"
+                  " Old Draws (1: his four from before the"
+                  " month don't count); never Gone Draws (taken down); each person's three picked by their own id",
                   got["nell"] == want["nell"] and got["nico"] == want["nico"], json.dumps({"got": got, "want": want}))
             check("the same three on a reload", got["nell again"] == got["nell"] and got["nico again"] == got["nico"],
                   json.dumps(got))
             rows = [a for k, v in seen2.items() if "again" not in k for a in v["artists"]]
             mains = {"@" + h: post_row(art[h])[2] for h in POOL}
             seconds = {"@" + h: post_row(second[h])[2] for h in second}
-            check("each artist's drawing is theirs most drawn back on (the first, over a second drawn back on once), each"
+            check("each artist's drawing is theirs most drawn back on, counted as the ranking counts (the first, over a second"
+                  " drawn back on once, with Theo's own three, three taken down on Juno's and three Ana hid on theirs), each"
                   " with Follow",
                   len(rows) == 6 and all(a["art"] == mains.get(a["handle"]) and a["art"] != seconds.get(a["handle"])
                                          and a["follow"] for a in rows),
@@ -791,10 +812,15 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
             after = pg.evaluate(SEEN)
             close_ctx(ctx, pg)
-            check("Draw your face opens the Pad's face mode over the steps; drawn and kept, it lands on the next step, the face"
-                  " kept",
-                  after["url"] == "/social/first?step=2" and after["at"] == 2 and bool(person("noor")[2]),
-                  json.dumps({"url": after["url"], "at": after["at"], "face": person("noor")[2]}))
+            # The SCREEN shown, not its number (an outside review, Nov 29): a face kept takes its own step away, so
+            # the next screen, the artists, is the new first; ?step=2 there was Blooby, the artists skipped.
+            shown_name = after["names"][after["at"] - 1] if after["at"] and after["at"] <= len(after["names"]) else None
+            check("Draw your face opens the Pad's face mode over the steps; drawn and kept, it lands on the next screen, the"
+                  " artists (\"Watch three artists.\"), not past it, the face kept",
+                  after["url"] == "/social/first?step=1" and shown_name == "artists" and after["title"] == "Watch three artists."
+                  and bool(person("noor")[2]),
+                  json.dumps({"url": after["url"], "at": after["at"], "screen": shown_name, "title": after["title"],
+                              "face": person("noor")[2]}))
         except Exception as exc:  # noqa: BLE001
             stopped(7, exc)
 

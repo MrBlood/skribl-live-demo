@@ -175,20 +175,26 @@ def three_artists(me, now=None):
         picked.append((post, who))
 
     # The month's draw-backs, by whose drawing they answered, most first; each
-    # artist's own drawing most drawn back on.
-    answered = aliased(Post)
+    # artist's own drawing most drawn back on. ONE RULE FOR BOTH (an outside
+    # review, Nov 29: the drawing's choice counted what the ranking did not):
+    # a draw-back counts as the site counts one under a drawing
+    # (posts.drawbacks: not taken down, its maker not taken down, not hidden
+    # from the drawing by that drawing's maker), and never one on your own.
+    answered, maker = aliased(Post), aliased(Person)
+    counted = sa.and_(Post.is_drawback.is_(True), Post.created_at >= since, Post.drawn_on_owner_id.isnot(None),
+                      Post.drawn_on_owner_id != Post.person_id, Post.taken_down_at.is_(None),
+                      Post.drawn_on_hidden_at.is_(None),
+                      sa.exists().where(maker.id == Post.person_id, maker.taken_down_at.is_(None)))
     n = sa.func.count(Post.id).label("n")
     rows = sess.execute(
-        sa.select(Post.drawn_on_owner_id, n)
-        .where(Post.is_drawback.is_(True), Post.created_at >= since, Post.drawn_on_owner_id.isnot(None),
-               Post.drawn_on_owner_id != Post.person_id, Post.taken_down_at.is_(None))
+        sa.select(Post.drawn_on_owner_id, n).where(counted)
         .group_by(Post.drawn_on_owner_id).order_by(n.desc(), Post.drawn_on_owner_id).limit(POOL * 4)).all()
     for pid, _n in rows:
         if len(picked) >= POOL:
             break
         best = sess.execute(
             sa.select(answered).join(Post, Post.drawn_on_id == answered.id)
-            .where(Post.is_drawback.is_(True), Post.created_at >= since, answered.person_id == pid,
+            .where(counted, answered.person_id == pid,
                    answered.taken_down_at.is_(None), answered.skribl_id.isnot(None), answered.gallery_hidden_at.is_(None),
                    answered.is_drawback.is_(False), answered.is_quote.is_(False))
             .group_by(answered.id).order_by(sa.func.count(Post.id).desc(), answered.created_at.desc()).limit(1)
@@ -246,5 +252,8 @@ def register(bp, skribl_blueprint="skribl"):
         return _page("first.html", here="first", steps=steps, at=at, artists=art_cards, following=following,
                      his=his, who=me,
                      face_compose=url_for(skribl_blueprint + ".skribl_editor", compose=1, face=1),
-                     then=url_for("social.first", step=2) if len(steps) > 1 else url_for("social.home", note="welcome"),
+                     # A face kept goes on to the screen after it. Keeping it takes the face's own
+                     # step away (it is asked for only while there is no face), so that screen is
+                     # the new first, ?step=1 (an outside review, Nov 29: ?step=2 skipped the artists).
+                     then=url_for("social.first", step=1) if len(steps) > 1 else url_for("social.home", note="welcome"),
                      end=url_for("social.home", note="welcome"))
