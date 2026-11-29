@@ -1818,7 +1818,19 @@ grep, standalone durability) and `verify_review.py` (limiter semantics).
 ### Shared-cache opt-in (`public_media_cache`)
 
 Everything served through an authorisation check — `/media/<key>`, the share
-card — defaults to `Cache-Control: private, no-store`. Passing
+card — defaults to `Cache-Control: private, no-store`, with one exception.
+A drawing's preview (`/s/<id>/poster`, `/s/<id>/card.png`) that anybody
+signed out could see (`visible_to(None)`) is `private, no-cache` with an
+ETag: the browser keeps it and asks every time, and the 304 is only answered
+after `visible_to` has run again for that viewer, so after a block, a post
+gone private, a takedown or a delete the same ETag gets the fallback, never a
+304. The bytes a browser keeps are bytes the whole world may have; a preview
+only some may see (the author's own private drawing, a host's own state)
+stays `private, no-store`. What it means for you: Back can show a preview the
+browser has already shown, for a drawing gone since, as Back restores a page
+kept whole; it never shows one that browser was not shown. The preview reads
+the thumbnail by its JSON path and leaves the payload in the database.
+(`harness/verify_previewcache.py`.) Passing
 `public_media_cache=True` (standalone: `SKRIBL_PUBLIC_MEDIA_CACHE=1`) lets
 all-public objects be served `public, max-age=300` for CDN caching. Two things
 the opt-in means, and you must accept BOTH:

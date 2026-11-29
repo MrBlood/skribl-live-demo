@@ -134,6 +134,11 @@ jobs:
       # verify_socialinput joined after v330 (Nov 29): malformed drawings sent
       # through the site's real routes with the test client in process, on a
       # temp SQLite file -- no server, no browser.
+      # verify_previewcache joined after v330 (Nov 29): a drawing's preview,
+      # its cache rule and its 304s, asked with the test client in process on
+      # a temp SQLite file (on PostgreSQL where one is named) -- no server, no
+      # browser. A 304 for a picture somebody may no longer see would be a
+      # leak, so it is read before a merge.
       - name: Run the boot and source suites
         run: |
           ./harness/run_harness.sh \
@@ -144,7 +149,7 @@ jobs:
             verify_surfaces.py verify_integration.py verify_mediameta.py \
             verify_takedown.py verify_runreport.py verify_bootstrap.py \
             verify_draftrace.py verify_pagewide.py verify_health.py \
-            verify_socialinput.py
+            verify_socialinput.py verify_previewcache.py
       # run_harness.sh exits 0 on a skip, so a suite that quietly declined to
       # run would leave this job green having proved nothing. None of these is
       # designed to skip, so ANY skip is a failure -- the guard is generalised

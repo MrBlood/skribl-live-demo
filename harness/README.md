@@ -134,6 +134,9 @@ stale the same way (the paragraph under the list says so too):
                          through the site's real routes: a no, never a 500
     verify_letterrace.py  a letter's open, take back and delete: the lock as
                          sent, anywhere; made to race on PostgreSQL where named
+    verify_previewcache.py  a drawing's preview reads the picture alone, and is
+                         kept and asked again where anybody may see it: never
+                         a 304 for what it would not show
 
 That list is a sample and always was — there are far more suites on disk than
 appear here, and `RELEASE.md` names every one of them.
