@@ -140,6 +140,12 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      width, never ruler-straight, each neighbour's waver its own, read off
      the paint; a drawing on a sheet dressed as on its post's own page.
      Phone and desk, light and dark.
+ 30. FLOWS' PAGING (an outside review's deeper pass, Nov 29): a first batch
+     with no drawing in it and more behind, a later batch with nothing to
+     show, a slide with no player: Flows asks on, and the drawings come; the
+     post it opened on, sent again further on, is shown once. The server's
+     answers are shaped for each case (the page and /social/flows/more
+     intercepted); the client's own paging is what is read.
 
 SOCIALPOSTS_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
@@ -5814,6 +5820,139 @@ print("PLAN " + json.dumps(out))
                   out_st == 401 and junk[0] == 200 and json.loads(junk[1]).get("n") == 0, f"{out_st} {junk[0]} {junk[1][:80]}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(29, exc)
+
+    # ------------------------------------------------------------------ 30
+    if part(30, "Flows' paging: nothing to show with more behind, a slide with no player, the post it opened on once"):
+        # AN OUTSIDE REVIEW'S DEEPER PASS (Nov 29), BUG-007 and 008. Flows asked for more only when a drawing near the
+        # end began to play. A first batch with no drawing in it and more behind (four of Home's pages of words alone)
+        # left a blank page, the end's words hidden for the more there was; a later batch with none left the last
+        # drawing as the end; a slide whose player never came asked for nothing. And the post Flows opened on, first,
+        # came again in its own place. The page and /social/flows/more are answered as each case needs (the cards
+        # are the real server's): what is read is the client's own paging.
+        try:
+            fl = someone(b, "flowpage", "Flo Page")
+            cf = fl.client()
+            cf.get("/social/")
+            made30 = [cf.post_json("/social/posts", {"words": f"Section 30, drawing {i}", "payload": drawing(seed=3000 + i)})
+                      for i in range(3)]
+            SLIDE = re.compile(r'<section class="wt-slide" aria-roledescription="drawing">.*?</section>', re.S)
+            FL = """() => { const sl = [...document.querySelectorAll('.wt-slide:not([data-wt-last])')];
+              const ids = sl.map(s => (s.querySelector('.post-card') || {getAttribute: () => null}).getAttribute('data-post'));
+              const last = document.querySelector('[data-wt-last]');
+              const onSlide = document.querySelector('.wt-slide.is-on'), card = onSlide && onSlide.querySelector('.post-card');
+              const pl = onSlide && onSlide.querySelector('[data-skribl-inline]');
+              return { ids, end: last && !last.hidden, words: last ? last.querySelector('.wt-none').textContent.trim() : null,
+                on: card ? card.getAttribute('data-post') : null,
+                played: pl && pl._skriblInline ? (s => s.state === 'playing' || s.elapsedMs > 0)(pl._skriblInline.state()) : null,
+                top: document.querySelector('[data-watch]').scrollTop }; }"""
+
+            def flows(shape_page, shape_more):
+                """Flows for `fl`, its page and its asks for more answered by the two functions (None: the server's
+                own); (what is on the page two seconds on, the asks made)."""
+                ctx, pg = browser_as(b, fl)
+                asked = []
+                real = {}
+
+                def on_page(route):
+                    resp = route.fetch()
+                    html = resp.text()
+                    real["slides"] = SLIDE.findall(html)
+                    route.fulfill(response=resp, body=shape_page(html) if shape_page else html)
+
+                def on_more(route):
+                    asked.append(route.request.url.split("before=", 1)[-1] if "before=" in route.request.url else "")
+                    got = shape_more(asked[-1], real) if shape_more else None
+                    if got is None:
+                        route.continue_()
+                    else:
+                        route.fulfill(status=200, content_type="application/json", body=json.dumps(got))
+
+                pg.route(lambda u: "/social/flows/more" in u, on_more)
+                pg.route(lambda u: "/social/flows" in u and "/social/flows/more" not in u, on_page)
+                pg.goto(BASE + "/social/flows?show=everyone")
+                pg.wait_for_timeout(2500)
+                seen = pg.evaluate(FL)
+                close_ctx(ctx, pg)
+                return seen, asked, real
+
+            def no_slides(html, nxt="first-batch-had-none"):
+                html = SLIDE.sub("", html)
+                html = re.sub(r'data-next="[^"]*"', f'data-next="{nxt}"', html, count=1)
+                return html.replace("data-wt-last>", "data-wt-last hidden>", 1)
+
+            # 1. A first batch with no drawing in it, more behind: the server's own drawings, a page later.
+            first, asked1, real1 = flows(no_slides, lambda before, real: {"html": "".join(real["slides"]), "next": ""}
+                                         if before == "first-batch-had-none" else None)
+            want = [m[1].get("post") for m in made30 if m[0] == 200][::-1]
+            check("a first batch with no drawing in it and more behind: Flows asks on its own, the drawings come, the"
+                  " first in view and playing (the view had kept its place by the end, below them all), and the end says"
+                  " \"That’s every drawing here for now.\" (it was a blank page)",
+                  asked1[:1] == ["first-batch-had-none"] and first["ids"][:3] == want[:3] and first["on"] == want[0]
+                  and first["played"] is True and first["words"] == "That’s every drawing here for now.",
+                  json.dumps({"asked": asked1, "seen": first, "want": want}))
+
+            # 2. A later batch with nothing to show, more behind it: the page keeps its first drawing alone.
+            def one_left(html):
+                slides = SLIDE.findall(html)
+                for s in slides[1:]:
+                    html = html.replace(s, "", 1)
+                html = re.sub(r'data-next="[^"]*"', 'data-next="then-none"', html, count=1)
+                return html.replace("data-wt-last>", "data-wt-last hidden>", 1)
+            later, asked2, real2 = flows(one_left, lambda before, real: (
+                {"html": "", "next": "then-the-rest"} if before == "then-none"
+                else {"html": "".join(real["slides"][1:]), "next": ""} if before == "then-the-rest" else None))
+            check("a later batch with nothing to show and more behind: Flows asks again, and the drawings after it come"
+                  " (the last drawing it had was the end)",
+                  asked2[:2] == ["then-none", "then-the-rest"] and later["ids"][:3] == want[:3],
+                  json.dumps({"asked": asked2, "seen": later}))
+
+            # 3. A slide whose drawing has no player: it still asks for what comes next.
+            def no_player(html):
+                slides = SLIDE.findall(html)
+                html = html.replace(slides[0], slides[0].replace("data-skribl-inline", "data-no-player"), 1)
+                for s in slides[1:]:
+                    html = html.replace(s, "", 1)
+                html = re.sub(r'data-next="[^"]*"', 'data-next="after-a-still-one"', html, count=1)
+                return html.replace("data-wt-last>", "data-wt-last hidden>", 1)
+            still3, asked3, _ = flows(no_player, lambda before, real: {"html": "".join(real["slides"][1:]), "next": ""}
+                                      if before == "after-a-still-one" else None)
+            check("a slide whose drawing has no player: Flows still asks for what comes next, and it comes",
+                  asked3[:1] == ["after-a-still-one"] and still3["ids"][:3] == want[:3],
+                  json.dumps({"asked": asked3, "seen": still3}))
+
+            # 4. The post it opened on (?start), sent again in its own place further on: shown once.
+            def start_page(html):
+                return re.sub(r'data-next="[^"]*"', 'data-next="its-own-place"', html, count=1).replace(
+                    "data-wt-last>", "data-wt-last hidden>", 1)
+            ctx, pg = browser_as(b, fl)
+            again = {}
+
+            def on_more4(route):
+                if "its-own-place" in route.request.url:
+                    route.fulfill(status=200, content_type="application/json",
+                                  body=json.dumps({"html": again.get("first", "") + again.get("rest", ""), "next": ""}))
+                else:
+                    route.continue_()
+
+            def on_page4(route):
+                resp = route.fetch()
+                html = resp.text()
+                sl = SLIDE.findall(html)
+                again["first"], again["rest"] = (sl[0] if sl else ""), "".join(sl[1:])
+                for s in sl[1:]:
+                    html = html.replace(s, "", 1)
+                route.fulfill(response=resp, body=start_page(html))
+            pg.route(lambda u: "/social/flows/more" in u, on_more4)
+            pg.route(lambda u: "/social/flows" in u and "/social/flows/more" not in u, on_page4)
+            pg.goto(BASE + f"/social/flows?show=everyone&start={want[-1]}")
+            pg.wait_for_timeout(2500)
+            once = pg.evaluate(FL)
+            close_ctx(ctx, pg)
+            check("the post Flows opened on (?start), sent again in its own place further on: shown once, the rest after it",
+                  once["ids"].count(want[-1]) == 1 and once["ids"][0] == want[-1] and len(once["ids"]) == len(set(once["ids"]))
+                  and set(want) <= set(once["ids"]), json.dumps(once))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(30, exc)
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):

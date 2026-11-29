@@ -31,7 +31,7 @@
 <div class="wt" data-watch data-show="{{ show }}" data-more="{{ url_for('social.watch_more') }}" data-next="{{ next or '' }}">
   {% for c in cards %}<section class="wt-slide" aria-roledescription="drawing">{{ post_card(c) }}</section>{% endfor %}
   <section class="wt-slide wt-last" data-wt-last{% if next %} hidden{% endif %}>
-    <p class="wt-none">{% if cards %}That’s every drawing here for now.{% else %}No drawings here yet.{% endif %}</p>
+    {% set at_end = "That’s every drawing here for now." %}<p class="wt-none" data-end="{{ at_end }}">{% if cards %}{{ at_end }}{% else %}No drawings here yet.{% endif %}</p>
     <a class="btn btn-big" href="{{ url_for('social.home') }}">Back to Home</a>
   </section>
 </div>
