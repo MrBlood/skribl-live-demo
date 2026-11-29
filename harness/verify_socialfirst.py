@@ -483,8 +483,10 @@ with sync_playwright() as p:
     # Old Draws' draw-backs are from before the month; Gone Draws is taken down.
     oid, gid = person("olddraw")[0], person("gonedraw")[0]
     db_write("update social_posts set created_at = datetime('now', '-40 days') where drawn_on_owner_id = ? and is_drawback", (oid,))
+    # ...and one this month: he counts 1 (after Bo, 1, by who joined first); his four old ones counted would put him second.
+    draw_back(hands[1], art["olddraw"], 91)
     db_write("update social_people set taken_down_at = datetime('now') where id = ?", (gid,))
-    # The month's most drawn back on, most first; then whoever drew most this month (Old Draws, by his own drawing).
+    # The month's most drawn back on, most first (Old Draws last: one this month, after Bo's one by who joined first).
     POOL = ["juno", "theo", "ana", "bochen", "olddraw"]
     pool_ids = [person(h)[0] for h in POOL]
     # Juno 5 (4 + 1 on her second), Theo 4, Ana 3, Bo 1; Old Draws' 4 are older than the month.
@@ -532,9 +534,9 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             want = {who.handle: ["@" + h for h in expected_three(POOL, person(who.handle)[1])] for who in (nell, nico)}
             got = {k: [a["handle"] for a in v["artists"]] for k, v in seen2.items()}
-            check("three artists, the month's most drawn back on, most first: Juno (4) and Theo (3), Ana (2), Bo (1), then"
-                  " whoever drew most this month (Old Draws: his draw-backs are older than 30 days); never Gone Draws (taken"
-                  " down) nor anyone on their own drawing; each person's three picked by their own id",
+            check("three artists, the month's most drawn back on, most first: Juno (5), Theo (4), Ana (3; her two on her own"
+                  " drawing don't count), Bo (1), Old Draws (1: his four from before the month don't count); never Gone Draws"
+                  " (taken down); each person's three picked by their own id",
                   got["nell"] == want["nell"] and got["nico"] == want["nico"], json.dumps({"got": got, "want": want}))
             check("the same three on a reload", got["nell again"] == got["nell"] and got["nico again"] == got["nico"],
                   json.dumps(got))
@@ -623,6 +625,9 @@ with sync_playwright() as p:
                 if on and (not order or order[-1] != on[0]):
                     order.append(on[0])
             both = [s for s in seq if s.count("playing") > 1]
+            go(pg, "/social/first?step=2", wait=0)
+            pg.wait_for_timeout(300)
+            playing_then = pg.evaluate(STATES)
             pg.click("[data-fs-step]:not([hidden]) .fs-back")
             pg.wait_for_timeout(800)
             left = pg.evaluate("() => [...document.querySelectorAll('[data-fs-step=\"2\"] [data-skribl-inline]')].map(e => e._skriblInline ? e._skriblInline.state().state : null)")
@@ -630,7 +635,7 @@ with sync_playwright() as p:
             check("the artists' drawings play one after another from the top, each as the one before ends, one at a time",
                   order[:3] == [0, 1, 2] and not both, json.dumps({"order": order, "two at once": len(both)}))
             check("the step left stops its own: back on step 1 (no drawing of its own to take over), nothing plays on step 2",
-                  "playing" not in left, json.dumps(left))
+                  "playing" in playing_then and "playing" not in left, json.dumps({"as it left": playing_then, "after": left}))
             ctx, pg = browser_as(b, nell, reduced=True)
             go(pg, "/social/first?step=2", wait=1500)
             still = pg.evaluate(STATES)
@@ -814,6 +819,16 @@ with sync_playwright() as p:
                 c8.post_json(f"/social/@{h}/block", {"blocked": True})
             st9, html9, _ = c8.get("/social/first")
             names9 = re.findall(r'data-fs-name="(\w+)"', html9)
+            pia = someone(b, "pia", "Pia Lund")
+            c9 = pia.client()
+            c9.get("/social/")
+            for h in ("juno", "theo"):
+                c9.post_json(f"/social/@{h}/block", {"blocked": True})
+            st10, html10, _ = c9.get("/social/first?step=2")
+            shown10 = re.findall(r'<span class="fs-me-words"><b>[^<]*</b><span>(@[^<]+)</span>', html10)
+            check("a block either way keeps an artist out of the nine, and the rest fill the three: two blocked, the other"
+                  " three shown",
+                  st10 == 200 and shown10 == ["@ana", "@bochen", "@olddraw"], json.dumps(shown10))
             check("with no artist to show (each blocked, a block either way), the steps are your face and Blooby",
                   st9 == 200 and names9 == ["face", "blooby"], json.dumps(names9))
         except Exception as exc:  # noqa: BLE001
