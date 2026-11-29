@@ -1348,6 +1348,9 @@ with sync_playwright() as pw:
                     pg.wait_for_function("() => document.readyState === 'complete'", timeout=15000)
                 else:
                     go(pg, "/social/how")
+                # Its ring is read off the paint (verify_social 2's way), so the page is let come in first: its own
+                # fade (0.28s) over, and the ring drawn (0.15s, then 0.17s).
+                pg.wait_for_timeout(700)
                 rail[key + ", on its page"] = pg.evaluate(RAIL)
                 rail[key + ", on its page"]["at"] = pg.evaluate("() => location.pathname")
                 close_ctx(ctx, pg)
