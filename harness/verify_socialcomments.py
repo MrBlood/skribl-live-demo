@@ -2540,10 +2540,14 @@ with sync_playwright() as p:
             first = [c["id"] for c in pg.evaluate(SECTION)["list"]]
             btn = pg.evaluate("() => { const b = document.querySelector('[data-cm-next]'); return b && !b.hidden ? b.textContent : null; }")
             cur0 = pg.evaluate("() => document.querySelector('[data-cm-next]').getAttribute('data-cm-next')") or ""
+            # The cursor says which part it carries on (the artist's conversations first: comments._parts; Sam's own
+            # are everybody else's, "e"), then where, as a page's cursor does: a time and the last one's address.
+            part0, _, raw0 = cur0.partition(".")
             try:
-                named = base64.urlsafe_b64decode(cur0 + "=" * (-len(cur0) % 4)).decode().split(".", 1)
+                named = base64.urlsafe_b64decode(raw0 + "=" * (-len(raw0) % 4)).decode().split(".", 1)
             except Exception:  # noqa: BLE001
                 named = None
+            named = named if part0 == "e" else None
             if btn:                     # no Load more is the row's red, never a stop
                 pg.click("[data-cm-next]")
                 pg.wait_for_function("() => document.querySelectorAll('[data-cm-list] > .cm').length > 20", timeout=10000)
@@ -4876,7 +4880,9 @@ with sync_playwright() as p:
             ben = someone(b, "bram", "Bram Okafor")
             cyd = someone(b, "cora", "Cora Marsh")
             dee = someone(b, "dora", "Dora Park")
-            post = make_post(ben, "Section 39, a bike ride", seed=391)
+            # Juno's post, so nobody talking in it is its artist: an answer of the artist's is the reply followed down
+            # under a comment, and their conversations come first (section 53); this section reads the thread's own order.
+            post = make_post(someone(b, "juno", "Juno Park"), "Section 39, a bike ride", seed=391)
             c1 = said(eli, post, "Is this the ride along the river? I think I know that bridge, and the mill beside it too.")
             r1 = said(ana, post, "It is! I ride it on Sundays.", answer_to=c1)
             r2 = said(ben, post, "Yes, the one by the old mill. Good eye.", answer_to=c1)
@@ -5218,7 +5224,9 @@ with sync_playwright() as p:
             ana = someone(b, "aria", "Aria Reyes")
             eli = someone(b, "elio", "Elio Moss")
             ben = someone(b, "bram", "Bram Okafor")
-            post = make_post(ben, "Section 43, a bike ride", seed=431)
+            # Juno's post, so nobody talking in it is its artist: an answer of the artist's is the reply followed down
+            # under a comment, and their conversations come first (section 53); this section reads the thread's own order.
+            post = make_post(someone(b, "juno", "Juno Park"), "Section 43, a bike ride", seed=431)
             c1 = said(eli, post, "Section 43, Eli's comment")
             r1 = said(ana, post, "Section 43, Ana's reply", answer_to=c1)
             r2 = said(ben, post, "Section 43, Ben's reply, kept", answer_to=c1)
@@ -5510,7 +5518,9 @@ with sync_playwright() as p:
             ben = someone(b, "bram", "Bram Okafor")
             cyd = someone(b, "cora", "Cora Marsh")
             dee = someone(b, "dora", "Dora Park")
-            post = make_post(ben, "Section 47, the cottage by the river", seed=471)
+            # Juno's post, so nobody talking in it is its artist: an answer of the artist's is the reply followed down
+            # under a comment, and their conversations come first (section 53); this section reads the thread's own order.
+            post = make_post(someone(b, "juno", "Juno Park"), "Section 47, the cottage by the river", seed=471)
             c1 = said(eli, post, "Is that the cottage by the river? I think I know it.")
             ac = ana.client()
             ac.get(f"/social/p/{post}")
@@ -6172,6 +6182,137 @@ with sync_playwright() as p:
                   json.dumps({"before": before_a, "after": after_a}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(52, exc)
+
+    if part(53, "the artist's conversations first, then the people you follow, then everybody else, newest first; the"
+                " artist's answer is the reply followed; \"Artist\" by their name; on their own post nothing moves"):
+        # THE ARTIST'S ANSWERS FIRST (the owner's "All yes", Nov 28, to the mock's B: Bluesky's order). Its own people.
+        try:
+            art = someone(b, "artq", "Ari Quill")
+            tea = someone(b, "teaq", "Tea Quin")
+            ana = someone(b, "anaq", "Ana Quay")
+            bo = someone(b, "boqq", "Bo Quell")
+            xi = someone(b, "xiqq", "Xi Quarry")
+            vee = someone(b, "veeq", "Vee Quest")
+            post = make_post(art, "Section 53, a cat on a fence", seed=53)
+            bo_c = said(bo, post, "Section 53, Bo's")
+            tea_c = said(tea, post, "Section 53, Tea's")
+            ana_c = said(ana, post, "Section 53, Ana's")
+            xi_c = said(xi, post, "Section 53, Xi's")
+            ana_r = said(ana, post, "Section 53, Ana to Tea", answer_to=tea_c)      # the older reply under Tea's
+            art_r = said(art, post, "Section 53, Ari to Tea", answer_to=tea_c)      # the artist's answer, newer
+            art_b = said(art, post, "Section 53, Ari to Bo", answer_to=bo_c)
+            art_own = said(art, post, "Section 53, Ari's own")
+            vc = vee.client()
+            vc.get("/social/")
+            fo53 = vc.post_json("/social/@anaq/follow", {"following": True})[0]
+            READ53 = r"""() => [...document.querySelectorAll('[data-cm-list] > .cm')].map(li => ({ id: li.dataset.comment,
+              artist: !!li.querySelector(':scope > .cm-main .cm-head .cm-artist'),
+              chain: [...li.querySelectorAll(':scope > .cm-chain > .cm')].map(a => [a.dataset.comment,
+                       !!a.querySelector(':scope > .cm-main .cm-head .cm-artist')]) }))"""
+
+            def seen53(pg, url):
+                pg.goto(BASE + url)
+                ready(pg)
+                pg.wait_for_timeout(300)
+                return pg.evaluate(READ53)
+
+            def order(got):
+                return [c["id"] for c in got]
+
+            def under(got, cid):
+                return next((c["chain"] for c in got if c["id"] == cid), None)
+
+            as_vee = seen53(vee.pg, f"/social/p/{post}")
+            octx, opg = browser_as(b, None, "phone")
+            as_out = seen53(opg, f"/social/p/{post}")
+            close_ctx(octx, opg)
+            as_art = seen53(art.pg, f"/social/p/{post}")
+            artist_ids = {art_own, art_r, art_b}
+            marks = {c["id"]: c["artist"] for c in as_vee} | {a: m for c in as_vee for a, m in c["chain"]}
+            check("to Vee: the artist's own comment and the conversations the artist answered first (Tea's, then Bo's,"
+                  " newest first), then Ana's (whom she follows), then Xi's; under Tea's the artist's answer, not Ana's older"
+                  " reply; \"Artist\" by the artist's name, every time, and nobody else's",
+                  None not in (bo_c, tea_c, ana_c, xi_c, ana_r, art_r, art_b, art_own) and fo53 == 200
+                  and order(as_vee) == [art_own, tea_c, bo_c, ana_c, xi_c]
+                  and (under(as_vee, tea_c) or [[None]])[0] == [art_r, True] and (under(as_vee, bo_c) or [[None]])[0] == [art_b, True]
+                  and all(m == (cid in artist_ids) for cid, m in marks.items()),
+                  json.dumps({"order": order(as_vee), "want": [art_own, tea_c, bo_c, ana_c, xi_c],
+                              "under Tea's": under(as_vee, tea_c), "want under": art_r, "marks": marks}))
+            check("signed out: the artist's conversations first, then everybody else, newest first (Xi's before Ana's);"
+                  " under Tea's the artist's answer",
+                  order(as_out) == [art_own, tea_c, bo_c, xi_c, ana_c] and (under(as_out, tea_c) or [[None]])[0][0] == art_r,
+                  json.dumps({"order": order(as_out), "under Tea's": under(as_out, tea_c)}))
+            check("on the artist's own post nothing moves: newest first, and under Tea's the oldest reply, Ana's, as ever",
+                  order(as_art) == [art_own, xi_c, ana_c, tea_c, bo_c] and (under(as_art, tea_c) or [[None]])[0][0] == ana_r,
+                  json.dumps({"order": order(as_art), "under Tea's": under(as_art, tea_c)}))
+            # A COMMENT'S OWN PAGE: the artist's replies first among its replies; to the artist, oldest first.
+            page_vee = seen53(vee.pg, f"/social/c/{tea_c}")
+            page_art = seen53(art.pg, f"/social/c/{tea_c}")
+            check("on Tea's comment's own page, the artist's reply first among its replies; to the artist, oldest first",
+                  order(page_vee) == [art_r, ana_r] and order(page_art) == [ana_r, art_r],
+                  json.dumps({"vee": order(page_vee), "artist": order(page_art)}))
+            # THE MARK, as painted: small violet words on lilac, on the name's own line, the head no taller for it.
+            MARK53 = r"""([mine, other]) => { const head = id => document.querySelector('#c-' + id + ' > .cm-main .cm-head');
+              const h = head(mine), o = head(other), t = h && h.querySelector('.cm-artist'), n = h && h.querySelector('.cm-name');
+              if (!t || !o || !n) return null;
+              const probe = document.createElement('span'); probe.style.cssText = 'color: var(--accent-ink); background: var(--btn2-bg)';
+              t.parentNode.append(probe); const want = getComputedStyle(probe); const ink = want.color, ground = want.backgroundColor; probe.remove();
+              const cs = getComputedStyle(t), r = t.getBoundingClientRect(), nr = n.getBoundingClientRect();
+              const at = document.elementFromPoint(r.left + 6, r.top + r.height / 2);
+              const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+              const lum = c => { const v = rgb(c).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+                return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+              const a = lum(cs.color), g = lum(cs.backgroundColor);
+              return { ink: cs.color === ink, ground: cs.backgroundColor === ground, opaque: (rgb(cs.backgroundColor)[3] ?? 1) === 1,
+                       size: cs.fontSize, weight: cs.fontWeight, painted: !!at && (at === t || t.contains(at)),
+                       ratio: Math.round(((Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05)) * 100) / 100,
+                       tall: Math.round(h.getBoundingClientRect().height * 10) / 10, other: Math.round(o.getBoundingClientRect().height * 10) / 10,
+                       line: Math.abs((r.top + r.bottom) / 2 - (nr.top + nr.bottom) / 2) <= 3, beside: r.left >= nr.right - 0.5 }; }"""
+            marks53 = {}
+            for screen in ("phone", "desk"):
+                for scheme in ("light", "dark"):
+                    mctx, mpg = browser_as(b, vee, screen=screen, scheme=scheme)
+                    mpg.goto(BASE + f"/social/p/{post}")
+                    ready(mpg)
+                    mpg.wait_for_timeout(300)
+                    marks53[f"{screen} {scheme}"] = mpg.evaluate(MARK53, [art_own, xi_c])
+                    close_ctx(mctx, mpg)
+            check("\"Artist\", as painted: --accent-ink on --btn2-bg (an opaque lilac), 13px, 600, 4.5:1 or more, beside the"
+                  " name on its line, the head no taller than one without it: phone and desk, light and dark",
+                  all(m and m["ink"] and m["ground"] and m["opaque"] and m["size"] == "13px" and m["weight"] == "600"
+                      and m["painted"] and m["ratio"] >= 4.5 and m["line"] and m["beside"] and abs(m["tall"] - m["other"]) <= 0.5
+                      for m in marks53.values()),
+                  json.dumps(marks53))
+            # LOAD MORE, PART AFTER PART: three conversations the artist answered, and 21 of everybody else's.
+            post2 = make_post(art, "Section 53, a long thread", seed=531)
+            talked = [said(w, post2, f"Section 53, answered {i}") for i, w in enumerate((tea, bo, xi))]
+            for i, cid in enumerate(talked):
+                said(art, post2, f"Section 53, Ari answers {i}", answer_to=cid)
+            rest = [said((xi, bo, tea)[i % 3], post2, f"Section 53, more {i}") for i in range(21)]
+
+            def tops(html):
+                out, depth = [], 0
+                for m in re.finditer(r'<(/?)(li|ol)\b([^>]*)>', html):
+                    close, tag, attrs = m.group(1), m.group(2), m.group(3)
+                    if tag == "ol":
+                        depth += -1 if close else 1
+                    elif not close and depth == 0:
+                        got = re.search(r'data-comment="([^"]+)"', attrs)
+                        if got:
+                            out.append(got.group(1))
+                return out
+            first = json.loads(vc.get(f"/social/p/{post2}/comments")[1])
+            second = json.loads(vc.get(f"/social/p/{post2}/comments?before={urllib.parse.quote(first.get('next') or '')}")[1])
+            p1, p2 = tops(first.get("html", "")), tops(second.get("html", ""))
+            want = list(reversed(talked)) + list(reversed(rest))
+            check("Load more carries on part after part: the artist's three conversations and 17 of everybody else's, then"
+                  " the other 4; each once, none missed, in order",
+                  None not in talked + rest and len(p1) == 20 and (first.get("next") or "").startswith("e.")
+                  and p1 + p2 == want and not second.get("next"),
+                  json.dumps({"first": len(p1), "next": (first.get("next") or "")[:2], "second": len(p2),
+                              "same": p1 + p2 == want, "missing": len(set(want) - set(p1 + p2)), "twice": len(p1 + p2) - len(set(p1 + p2))}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(53, exc)
 
     if part(19, "no page errors, no console errors and no CSP violations"):
         try:

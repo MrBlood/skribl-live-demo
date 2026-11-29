@@ -2638,6 +2638,12 @@ a.post-face { text-decoration: none; }
 .cm-main { min-width: 0; }
 .cm-head { display: flex; align-items: baseline; gap: 6px; min-height: 22px; line-height: 1.3; }
 .cm-name { min-width: 0; color: var(--ink); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+/* "ARTIST" (the owner's "All yes", Nov 28, to the mock): beside the name of
+   whoever the post is, in its comments. Small violet words on lilac
+   (--accent-ink on --btn2-bg: 6.49:1 light, 6.87:1 dark), on the name's own
+   baseline (the head's), so no face needs a nudge. */
+.cm-artist { flex: none; padding: 0 8px; border-radius: 999px; background: var(--btn2-bg); color: var(--accent-ink);
+  font-size: 13px; font-weight: 600; line-height: 20px; white-space: nowrap; }
 /* WHEN IS A WAY TO ITS OWN PAGE, a 44px tap that reaches into the room
    round its line and over the name's end (nothing there has a job of its
    own), so the bubble keeps its size and the words their place. */

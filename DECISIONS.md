@@ -56063,3 +56063,15 @@ THE CHECK (verify_socialposts 29): on a touch phone in a browser tab, the pill p
 FOUND BY IT, before it shipped: your own repost counted as new to you, and a Following that ends on the page (the people you follow all in it) would have reloaded Home rather than bring one new drawing in.
 
 NOT PINNED: the pill under the iPhone's safe area (it stands under env(safe-area-inset-top), as Watch's top does); a page opened with no card at all (all of it new, by the same rule).
+
+## After v330 -- The artist's answers first (mocked: "All yes")
+
+The second half of the owner's "All yes", Nov 28, to the mock of new drawings and the artist's answers (its choices 5 to 7): B, the artist's conversations first, then the people you follow, then everybody else, newest first (Bluesky's order; no menu to pick an order); "Artist" beside the artist's name in their own post's comments; and on your own post, newest first stays. Under each comment the reply followed down is the artist's answer, where there is one (the mock's A, which B includes). On a comment's own page the artist's replies come first among its replies. docs/SOCIAL-SITE.md section 68.
+
+ONE THING THE MOCK DID NOT SAY, settled in building it (the owner's to overrule): on your own post nothing moves at all, the reply followed under each comment included (the oldest, as before), so the thread you answer from reads as it did. Your own comments are everybody else's, as the mock has it (a first build put them with the people you follow, and the checks that read a thread newest first said so).
+
+THE CHECK (verify_socialcomments 53): a reader who follows one of them, somebody signed out and the artist, on a post with the artist's own comment, two conversations the artist answered and two that are not; a comment's own page; the mark as painted, phone and desk, light and dark; and Load more across the parts. SHOWN RED, one at a time: the artist's own post given the parts; the conversations the artist answered left out of the first part; the people you follow not a part; Load more's cursor without its part; the oldest reply followed for a reader; the artist's own answers followed for the artist; a comment's page oldest first for a reader; no mark; the mark on everybody; the mark grey on nothing.
+
+THE OLDER CHECKS THAT READ A THREAD'S OWN ORDER (the first reply followed down, newest first) did it on posts whose artist answered in the talk: verify_socialcomments 39, 43 and 47 (Bram's posts, Bram's reply under Eli's comment) read it now on Juno's, where nobody talking is the artist, and verify_socialmute 7's second reply is Ula's, not Tia's; section 10 reads the part its cursor names. A check of the thread's own mechanics keeps the artist out of the talk; one of the artist's order is 53's.
+
+NOT PINNED: a Load more from a page opened before this (its cursor has no part: it carries on newest first through them all); "Artist" on a comment's own page above its replies (the comment itself, as big as a post, has its name and @handle and no mark).
