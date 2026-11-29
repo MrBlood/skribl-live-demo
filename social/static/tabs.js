@@ -4,8 +4,9 @@
  * (social/_profile.html). profiles.py says what each holds and for whom.
  *
  * EACH TAB IS A LINK WITH ITS OWN ADDRESS. A tap stays on the page: the
- * pen's line draws itself under the tab, the one it left fading where it was
- * (the line is the chosen tab's own, drawn inside it: this file moves it into
+ * owner's flourish (the pen's line before Nov 29) draws itself under the tab,
+ * the one it left fading where it was (the mark is the chosen tab's own,
+ * drawn inside it: this file moves it into
  * the new tab, and social.css draws it there: .is-drawn, .is-leaving; so it
  * sits under a tab of any width, your own page's five being sized to their
  * words on a phone), the tab takes the first ink, the panel fades out, the
@@ -63,9 +64,11 @@
   function chosen() { return keyOf(strip.querySelector('a[aria-current]')); }
 
   /* The strip says `key`: its ink, and the pen's place, which is inside the
-     chosen tab. When it moves, a copy of the line fades where it was (in the
-     tab it left) and the line draws itself in its new tab (social.css:
-     .is-leaving, .is-drawn); under Reduce Motion it is simply put there. */
+     chosen tab. When it moves, a copy of the flourish fades where it was (in
+     the tab it left) and the flourish draws itself in its new tab (social.css:
+     .is-leaving, .is-drawn); under Reduce Motion it is simply put there. The
+     copy goes without the flourish's clip (its <defs>), whose id is the
+     page's once; it is clipped by the one that moves. */
   var pen = strip.querySelector('.prof-pen');
   var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function mark(key) {
@@ -75,6 +78,8 @@
     var drawn = moves && !(still && still.matches);
     if (drawn && from) {
       var left = pen.cloneNode(true);
+      var defs = left.querySelector('defs');
+      if (defs) defs.parentNode.removeChild(defs);
       left.classList.remove('is-drawn');
       left.classList.add('is-leaving');
       from.appendChild(left);

@@ -1158,6 +1158,44 @@ with sync_playwright() as p:
               f"{rest}; the playing card's most ink {playing_max}; painted {pics}")
         c.close()
 
+        # THE OWNER'S FLOURISH UNDER "DRAW THEMSELVES" (Nov 29, "all yes for the lines under words"; the pen's line
+        # before): half the phrase's width, centred under it, just below its foot, clipped to its own shape and
+        # painted along it (asked of elementFromPoint, the flourish let take the point for the asking), clear of
+        # what follows, drawing itself in 0.3s after the page's own fade; phone and desk. And its drawing is what
+        # harness/tools/make_flourish.py writes, read off the owner's picture once and kept by its tool.
+        FL = r"""() => { const h = document.querySelector('.hello-title .hand'), f = h && h.querySelector('svg.flourish.is-hand');
+          if (!f) return null; const p = f.querySelector('.flourish-pen'), hr = h.getBoundingClientRect(), r = f.getBoundingClientRect();
+          const L = p.getTotalLength(), m = p.getScreenCTM(); let hits = 0;
+          f.style.pointerEvents = p.style.pointerEvents = 'visiblePainted';
+          for (const k of [0.2, 0.5, 0.8]) { const q = p.getPointAtLength(L * k);
+            if (document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f) === p) hits++; }
+          f.style.pointerEvents = p.style.pointerEvents = '';
+          const t = document.querySelector('.hello-title'), next = t.nextElementSibling, a = p.getAnimations()[0];
+          return { dx: Math.round(((r.left + r.width / 2) - (hr.left + hr.width / 2)) * 10) / 10, half: Math.round(r.width / hr.width * 100) / 100,
+                   below: Math.round((r.top - hr.bottom) * 10) / 10, clipped: !!p.getAttribute('clip-path'), hits: hits,
+                   room: next ? Math.round((next.getBoundingClientRect().top - r.bottom) * 10) / 10 : null,
+                   anim: a ? { ms: a.effect.getTiming().duration, delay: a.effect.getTiming().delay } : null,
+                   lines: document.querySelectorAll('.hello-title .pen-line').length }; }"""
+        fl = {}
+        for screen, ctx in (("phone", PHONE), ("desk", DESK)):
+            c = b.new_context(**ctx)
+            pg = c.new_page()
+            pg.goto(SITE + "/")
+            pg.wait_for_timeout(900)
+            fl[screen] = pg.evaluate(FL)
+            c.close()
+        check("the welcome's \"draw themselves\" carries the owner's flourish, not a line: centred under the phrase (within"
+              " 1px), half its width, 1 to 6px below its foot, clipped to its own shape and painted along it, clear of what"
+              " follows, drawing itself in 0.3s after the page's own fade (phone and desk)",
+              len(fl) == 2 and all(v and abs(v["dx"]) <= 1 and abs(v["half"] - 0.5) <= 0.02 and 1 <= v["below"] <= 6
+                                   and v["clipped"] and v["hits"] >= 2 and (v["room"] is None or v["room"] >= 0)
+                                   and v["anim"] and v["anim"]["ms"] == 300 and v["anim"]["delay"] >= 100 and v["lines"] == 0
+                                   for v in fl.values()), json.dumps(fl))
+        made = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "make_flourish.py"),
+                               "--check"], capture_output=True, text=True)
+        check("...and the flourish's drawing (_flourish.html) is what harness/tools/make_flourish.py writes",
+              made.returncode == 0, (made.stdout + made.stderr).strip()[:300])
+
     # ------------------------------------------------------------------ 5
     # EXPLORE IS THE GALLERY OF EVERYONE (the map's step 3; the Gallery mock's
     # B, "Your picks are great"): the site lists it itself, from its own
