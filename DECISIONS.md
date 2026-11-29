@@ -56119,3 +56119,19 @@ AS BUILT (watch.js; docs/SOCIAL-SITE.md section 71): the drawing pauses and play
 THE CHECK (verify_socialposts 27, its tap rows turned round): quiet, a touch off the drawing brings all back and keeps playing; quiet, a touch on the drawing pauses and brings all back; then a touch under it opens the post and Back lands on the same drawing, the address saying which; on a desk the room beside the card opens it, with a pointer. A touch, not a click: a mouse that moves brings Flows back by itself. SHOWN RED: today's Flows (four rows); and each part broken alone, each failing its own row: no address; no quiet rule; the drawing's tap left to the player; nothing beside the card; no pointer.
 
 Pad and Flip: not touched.
+
+## After v330 -- First steps (the owner's "All yes")
+
+The owner, Nov 29: "All yes for both", to the first-steps mock (https://claude.ai/artifact/AYzhwN6ZX7iM5qs95JJZZH): A, three short screens right after joining; the month's most drawn-back artists, a different three for each person who joins; Blooby's hello on his card, a post by Blooby's own account; the words as shown. docs/SOCIAL-SITE.md section 72 says what was built.
+
+AS BUILT, WHERE IT TOOK A CHOICE THE MOCK DID NOT SHOW:
+- THE FACE'S PARTS ARE ONE COPY: the doors, the Pad over the page, the sheet and its words moved from profile.html into _face.html, used by your page and step 1 (your own page, someone else's and a page with a face rendered the same HTML before and after). profile.js takes a face kept to the page's `then`, and opens Trace a photo and Use one you made from doors outside the sheet; a door's message with the sheet down is said on the page.
+- BLOOBY'S CARD NEEDED A STILL: a post's still is the card the Pad paints when it posts, and the site makes his card on the server, where nothing paints; without one it rested black, in Reduce Motion and in a feed. The Pad itself painted it once (harness/tools/make_blooby_card.py: the real Pad, loadSkribl, lib/postedcard.js from the finished drawing), kept as social/static/brand/blooby-card.jpg and sent as the card's thumbnail.
+- HIS FACE IS THE HOME SCREEN ICON (the owner's rule: where the app shows him, he is the icon), on every card and on his page; his handle was reserved already.
+- EVERY JOIN COMES THROUGH THE STEPS, so his account and card are made when the first person joins: on a site already running, the first newcomer after this; on a new site, the first person.
+- THE PLAYER'S OWN BUTTONS (Repeat, full screen) are left off the steps' small drawings, as the mock showed them: the drawing and its time.
+- THE WELCOME is a toast that arrives with the page (social.js [data-toast-now]), the note then dropped from the address, so a reload says nothing.
+
+THE CHECK (harness/verify_socialfirst.py, a suite of its own): joining lands on the steps; three screens, their words, the face sheet's doors, the dots; the month's most drawn-back three for each newcomer, by their own id, each with their drawing most drawn back on; the glide read on every frame, the address, focus, Back and Forward, Reduce Motion in place, no script; the drawings' turns; Blooby made once, his still, his pen, his face; the hello through the real Pad landing on Home's welcome once, and Not now the same; a face through the real Pad landing on step 2, Trace a photo and Use one you made from the step's doors; who sees which steps.
+
+Pad and Flip: not touched (the face step opens the Pad's face mode, and Draw back the Pad's draw-back, as they open elsewhere).

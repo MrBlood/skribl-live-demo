@@ -46,6 +46,9 @@
 {% if note == 'deleted' %}<p class="note" role="status">Your post is gone, its drawing with it.</p>{% endif %}
 {% if note == 'deleted_drawing' %}<p class="note" role="status">Your drawing is gone.</p>{% endif %}
 {% if note == 'blocked' %}<p class="note" role="status">Blocked. You won’t see each other’s posts or drawings. You can unblock them in Settings.</p>{% endif %}
+{#- THE END OF THE FIRST STEPS (first.py; the owner's "All yes", Nov 29):
+    said once, in the site's toast as the page arrives (social.js). #}
+{% if note == 'welcome' %}<span data-toast-now hidden>Welcome to Blooby.</span>{% endif %}
 {#- WATCH (the owner's "all yes", Nov 28): the drawings of what you are
     looking at, Following or Everyone, full screen one after another
     (watch.py takes your pick when none is said). #}

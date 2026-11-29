@@ -115,7 +115,7 @@ PAGE = 20
 TITLE_MAX = 80
 
 #: The notes Home says once, on the way back (?note=).
-NOTES = ("deleted", "deleted_drawing", "blocked")
+NOTES = ("deleted", "deleted_drawing", "blocked", "welcome")
 
 
 #: A post's own key, as the composer makes it (post_new, PRESSED AGAIN).

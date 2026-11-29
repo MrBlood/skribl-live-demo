@@ -94,8 +94,16 @@
     decided there; lists of people (followers, who liked it, search) are as
     they were; and two faces sharing a row of Activity stay plain, where a
     letter would be cut (activity.html). #}
+{#  BLOOBY'S OWN ACCOUNT (first.py) wears the Home Screen icon for a face:
+    the owner's rule, where the app shows him he is the icon, which brings
+    its own lilac and works in both themes. His handle is reserved, so no
+    one else's face is ever this. #}
 {% macro face(who, cls='', initial=false) -%}
+{%- if (who.handle or '')|lower == 'blooby' and not who.face_id -%}
+<span class="face-ring is-blooby{{ ' ' ~ cls if cls }}"><img class="face-blooby" src="{{ social_asset('blooby-icon-192.png') }}" alt=""></span>
+{%- else -%}
 <span class="face-ring{{ ' ' ~ cls if cls }}{% if not who.face_id %} is-blank{% endif %}">{% if who.face_id %}{{ skribl_face(who.face_id, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}{% elif initial %}<span class="face-blank has-initial" aria-hidden="true">{{ (who.display_name or '?')[:1]|upper }}</span>{% else %}<span class="face-blank" aria-hidden="true"></span>{% endif %}</span>
+{%- endif %}
 {%- endmacro %}
 
 {#  The drawing in Skribl's player. On a card its line waits until the first

@@ -252,6 +252,22 @@
       fall: fall
     };
 
+    /* A TOAST THAT ARRIVES WITH THE PAGE ([data-toast-now]: Home's
+       "Welcome to Blooby." at the end of the first steps, first.py):
+       said once, and the address loses the note that asked for it, so a
+       reload or a Back to it doesn't say it again. */
+    var now = document.querySelector('[data-toast-now]');
+    if (now && now.textContent.trim()) {
+      window.SocialToast.rise(now.textContent.trim());
+      try {
+        var u = new URL(window.location.href);
+        if (u.searchParams.has('note')) {
+          u.searchParams.delete('note');
+          window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) { /* the address stays: the toast was said */ }
+    }
+
 
   })();
 

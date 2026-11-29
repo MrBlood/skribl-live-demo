@@ -469,7 +469,11 @@
        the person's own default. */
     if (whoWrap && !whoWrap.hidden) body.drawback_by = who;
     post(wrap.getAttribute('data-post-new'), body).then(function (j) {
-      if (j.ok && j.go) { forget(); postKey = ''; window.location.assign(j.go); return; }
+      /* Where a post goes next: the page's own word where it has one (the
+         first steps' end, Home saying "Welcome to Blooby.": first.html's
+         data-compose-then), else the post's own page. */
+      var then = doc.querySelector('[data-compose-then]');
+      if (j.ok && j.go) { forget(); postKey = ''; window.location.assign((then && then.getAttribute('data-compose-then')) || j.go); return; }
       sending = false;
       postBtn.removeAttribute('aria-busy');
       tell(sayBox, why(j));
