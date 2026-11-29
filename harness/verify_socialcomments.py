@@ -6088,8 +6088,8 @@ with sync_playwright() as p:
             frames = ivy.pg.evaluate("() => window.__h52")
             fold = ivy.pg.evaluate("""(id) => { const li = document.getElementById('c-' + id), f = li.querySelector(':scope > .cm-fold-line');
               return { quiet: li.classList.contains('is-quiet'), hid: li.hasAttribute('data-hid'),
-                       line: f ? f.innerText.replace(/\s+/g, ' ').trim() : null }; }""", jon_c)
-            toast = ivy.pg.evaluate("() => { const t = document.querySelector('[data-site-toasts]'); return t ? t.innerText.replace(/\s+/g, ' ').trim() : null; }")
+                       line: f ? f.innerText.replace(/\\s+/g, ' ').trim() : null }; }""", jon_c)
+            toast = ivy.pg.evaluate("() => { const t = document.querySelector('[data-site-toasts]'); return t ? t.innerText.replace(/\\s+/g, ' ').trim() : null; }")
             kept = db("select owner_hidden_at is not null from social_comments where public_id = ?", (jon_c,))
             steps = [frames[i] - frames[i + 1] for i in range(len(frames) - 1)]
             moved = [d for d in steps if abs(d) > 0.05]
