@@ -5713,12 +5713,23 @@ print("PLAN " + json.dumps(out))
             dee = (make_post(nd, "Section 29, Dee's first", seed=302)[1] or {}).get("post")
             make_post(nx, "Section 29, Xo's under Cy's caught up", seed=303)
             cc.post_json("/social/posts", {"words": "Section 29, Cy's own"})
-            cy = json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}")[1])
+            cy = json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}&cards=1")[1])
             check("on Following, the top of it: the one new drawing is Dee's, over \"caught up\" (never Xo's, under it,"
                   " nor Cy's own), and it comes in where it is, not Home afresh",
                   cy_top and cy.get("n") == 1 and len(cy.get("faces") or []) == 1 and dee and f'data-post="{dee}"' in cy.get("html", "")
                   and cy.get("words") == "drawings" and cy.get("more") is False,
                   json.dumps({k: cy.get(k) for k in ("n", "words", "more")} | {"faces": len(cy.get("faces") or []), "top": cy_top}))
+            # LIGHT BY ITSELF (main red after #1159: every Home left open asks it once a minute, and each person's
+            # own page in the suites sits on Home): the ask brings no cards and writes nothing; the tap's has them.
+            tries = db("select count(*) from social_rate_events")[0][0]
+            light = [json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}")[1]) for _ in range(3)]
+            tries_after = db("select count(*) from social_rate_events")[0][0]
+            tap = json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}&cards=1")[1])
+            check("the ask each minute is light: Dee's one new drawing said, no cards in it, and nothing written for it"
+                  " (three asks, the tries kept the same); the tap's ask has her card",
+                  all(j.get("n") == 1 and "html" not in j for j in light) and tries_after == tries
+                  and dee and f'data-post="{dee}"' in (tap.get("html") or ""),
+                  json.dumps({"light": [sorted(j) for j in light], "tries": [tries, tries_after], "tap": sorted(tap)}))
             out_st = Client().get("/social/home/new?since=x")[0]
             junk = cv.get("/social/home/new?show=following&since=not-a-token")
             check("asked signed out: 401; a token it can't read: nothing new",
