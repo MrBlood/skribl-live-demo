@@ -625,11 +625,13 @@ with sync_playwright() as p:
                 if on and (not order or order[-1] != on[0]):
                     order.append(on[0])
             both = [s for s in seq if s.count("playing") > 1]
-            go(pg, "/social/first?step=2", wait=0)
-            pg.wait_for_timeout(300)
+            # Left the moment the first starts (1.6 s each): anything still drawing 0.4 s on was left playing.
+            pg.goto(BASE + "/social/first?step=2", wait_until="domcontentloaded")
+            pg.wait_for_function("() => [...document.querySelectorAll('[data-fs-step=\"2\"] [data-skribl-inline]')]"
+                                 ".some(e => e._skriblInline && e._skriblInline.state().state === 'playing')", timeout=10000)
             playing_then = pg.evaluate(STATES)
             pg.click("[data-fs-step]:not([hidden]) .fs-back")
-            pg.wait_for_timeout(800)
+            pg.wait_for_timeout(400)
             left = pg.evaluate("() => [...document.querySelectorAll('[data-fs-step=\"2\"] [data-skribl-inline]')].map(e => e._skriblInline ? e._skriblInline.state().state : null)")
             close_ctx(ctx, pg)
             check("the artists' drawings play one after another from the top, each as the one before ends, one at a time",
