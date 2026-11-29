@@ -130,6 +130,7 @@ names.
 
 The demo's app.py does exactly this (SKRIBL_SOCIAL=0 leaves the site out).
 """
+import functools
 import hashlib
 import importlib.util
 import os
@@ -141,7 +142,61 @@ from flask import (Blueprint, abort, current_app, g, has_app_context, has_reques
 from .models import PERSON_PREFIX, attach_to_metadata
 
 __all__ = ["init_social", "current_user_id", "describe_author", "hidden_authors", "muted_authors",
-           "letter_readable", "LETTER", "attach_to_metadata", "PERSON_PREFIX"]
+           "letter_readable", "LETTER", "attach_to_metadata", "PERSON_PREFIX", "ready"]
+
+@functools.lru_cache(maxsize=None)
+def _chain():
+    """The site's own migration chain (social/migrations), read once a
+    process: (its head, every revision it knows). A cache, not a list filled
+    in place: gunicorn's eight threads can ask at once, and a list filled by
+    each first ask held the chain twice over and said it could not be read
+    until the worker restarted (verify_health, eight first asks at once)."""
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    script = ScriptDirectory.from_config(
+        Config(os.path.join(os.path.dirname(os.path.abspath(__file__)), "alembic.ini")))
+    return script.get_current_head(), frozenset(r.revision for r in script.walk_revisions())
+
+
+def ready():
+    """(True, None) when the site's database can serve this code, or (False,
+    why), `why` one plain sentence. For a deployment's health check (app.py,
+    /healthz; the owner's "All yes", Nov 29, to an outside review: a deploy
+    whose site tables did not come up to date served on, said so only in its
+    log, and the site's sign-in rested). Asks: does the database answer; are
+    the site's tables there; and where its chain is stamped
+    (social_alembic_version, as every deploy's is), is it behind this code?
+
+    BEHIND IS WHAT FAILS, NOT "ANYTHING BUT THE HEAD". Behind means nothing
+    stamped, or only revisions this code's chain knows and none of them its
+    head: a migration that did not run. A revision this code does not know is
+    a newer one: a deploy still running while its successor has migrated, or
+    the deploy a Render rollback leaves (its tables all there, and more).
+    Failing those would have Render restart the one and refuse the other.
+    Tables made from the metadata (flask init-db, the harness's fresh
+    databases) have no chain, and pass on their tables alone. A few small
+    reads; it changes nothing."""
+    import sqlalchemy as sa
+    from .security import site
+    sess = site().session()
+    try:
+        look = sa.inspect(sess.get_bind())
+        have_people, have_chain = look.has_table("social_people"), look.has_table("social_alembic_version")
+        at = set(sess.execute(sa.text("select version_num from social_alembic_version")).scalars()) \
+            if have_chain else None
+    except Exception:        # noqa: BLE001 -- whatever the database said, the answer is "not ready"
+        sess.rollback()
+        return False, "the database did not answer"
+    if not have_people:
+        return False, "the site's tables are missing"
+    if at is not None:
+        try:
+            head, known = _chain()
+        except Exception:    # noqa: BLE001 -- a chain that cannot be read cannot be said to be met
+            return False, "the site's migration chain could not be read"
+        if head not in at and at <= known:
+            return False, "the site's tables are not up to date"
+    return True, None
 
 #: The visibility a drawn letter's drawing has in Skribl (letters.py): the
 #: state a host teaches Skribl, held, with letter_readable as its policy.

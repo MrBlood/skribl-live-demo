@@ -301,6 +301,15 @@ v269 outage happened. On Render both run from the dashboard's **Start
 Command** (Render does not read the `Procfile`); START-HERE.md's "Running it"
 has the details.
 
+**Render's Health Check Path is `/healthz`** (the service's Settings, under
+Health Checks; a setting, not a plan, so nothing on the bill changes). A new
+deploy then takes traffic only once `/healthz` answers 200, which it does once
+the site's tables are up to date with the code; until then the deploy before
+it keeps serving, and after 15 minutes Render cancels the new one.
+START-HERE.md's "Running it" says what it asks, and why a database that does
+not answer is still a 200. Backups, and putting the database back:
+docs/SOCIAL-SITE.md, section 4.
+
 Templates and `skribl/security.py` must deploy together — the CSP nonce lives
 in both, and a header without the matching `nonce` attribute blocks the inline
 config script.

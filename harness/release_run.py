@@ -212,7 +212,7 @@ BATCHES = [
      "verify_delivery.py", "verify_surfaces.py",
      # own server on 5019, which it stops to go offline for real
      "verify_offline.py"],
-    ["verify_version.py", "verify_migrations.py", "verify_postgres.py"],
+    ["verify_version.py", "verify_migrations.py", "verify_postgres.py", "verify_health.py"],
     # store: externalised and backfill each boot TWO instances and post through
     # them, so they are kept out of verify_deletion_foundation's batch.
     ["verify_externalised.py", "verify_backfill.py", "verify_mediaauthz.py"],

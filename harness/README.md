@@ -127,6 +127,9 @@ stale the same way (the paragraph under the list says so too):
                          and leaves a venv it did not make as it is
     verify_draftrace.py  two saves of one account draft at once: one saved,
                          the other a conflict or busy, never a 500
+    verify_health.py     /healthz, the deploy's health check, on a database the
+                         deploy's own chains made: 503 only for what a deploy
+                         can get wrong
 
 That list is a sample and always was — there are far more suites on disk than
 appear here, and `RELEASE.md` names every one of them.
