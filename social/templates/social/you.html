@@ -78,18 +78,6 @@
     </div>
   </section>
 
-  {#- NEW POSTS START AS… (Talking, mocked; the owner's "all yes", Nov 28):
-      who can draw back on a new post of yours, and who can quote it, as
-      the composer starts it. A tap is the change, as Theme's. #}
-  {% from 'social/_who.html' import who_switch, quote_switch %}
-  <section class="panel np-panel" aria-labelledby="npTitle" data-new-posts="{{ url_for('social.new_posts') }}"
-           data-np-drawback="{{ me.new_drawback_by or 'everyone' }}" data-np-quote="{{ me.new_quote_by or 'everyone' }}">
-    <h2 class="panel-title" id="npTitle">New posts start as</h2>
-    <div data-np="drawback">{{ who_switch('npWhoTitle') }}</div>
-    <div data-np="quote">{{ quote_switch('npQuoteTitle') }}</div>
-    <p class="say" data-np-say role="status" hidden></p>
-  </section>
-
   <div class="push-fold" data-push-panel hidden>
     <div class="push-fold-in">
       <section class="panel push-panel" aria-labelledby="pushTitle">
@@ -136,6 +124,20 @@
       </section>
     </div>
   </div>
+
+  {#- NEW POSTS START AS… (Talking, mocked; the owner's "all yes", Nov 28):
+      who can draw back on a new post of yours, and who can quote it, as
+      the composer starts it. A tap is the change, as Theme's. Under
+      Notifications, which stands under Theme (verify_socialpush: main red
+      after #1154, when it stood between them). #}
+  {% from 'social/_who.html' import who_switch, quote_switch %}
+  <section class="panel np-panel" aria-labelledby="npTitle" data-new-posts="{{ url_for('social.new_posts') }}"
+           data-np-drawback="{{ me.new_drawback_by or 'everyone' }}" data-np-quote="{{ me.new_quote_by or 'everyone' }}">
+    <h2 class="panel-title" id="npTitle">New posts start as</h2>
+    <div data-np="drawback">{{ who_switch('npWhoTitle') }}</div>
+    <div data-np="quote">{{ quote_switch('npQuoteTitle') }}</div>
+    <p class="say" data-np-say role="status" hidden></p>
+  </section>
 
   <section class="panel" aria-labelledby="keysTitle">
     <h2 class="panel-title" id="keysTitle">Your passkeys</h2>

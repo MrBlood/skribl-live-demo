@@ -56047,3 +56047,7 @@ The slide is a grid now (social.css, WATCH): the drawing's room is the first row
 THE CHECK (verify_socialposts 28): on a touch phone the iPhone 17's size with its own safe areas (62 above, 34 below), by Chromium's own emulation of env(safe-area-inset-*) (CDP Emulation.setSafeAreaInsetsOverride, in the Playwright the harness pins), and with none; words of one line on a tall drawing, two and four; and a desk. Every part painted where nothing else is, above the home bar; the column 8px clear of the drawing at least. SHOWN RED: main's stylesheet (all three rows; the column 46px into the drawing under the safe areas); the drawing's room taken out (the tall drawing); the words' padding kept.
 
 THE LESSON: a layout on a phone is read on a phone's own safe areas and with words longer than a line. This Chromium can emulate the safe areas; nothing here did before today.
+
+## After v330 -- Main red after #1154: Settings' "New posts start as" stood between Theme and Notifications (bug fix)
+
+Main's run after #1154 (46204360991) was red in shard 5 as well as #1153's three: verify_socialpush, on both databases, holds "Notifications on this phone" directly under Theme, and #1154 had put "New posts start as" between them. It stands under Notifications now, before Your passkeys. #1154 ran verify_socialsettings and not verify_socialpush, which also reads Settings' order: a new panel in Settings runs both. Shown red: main's own run and here (its four rows, phone and desk, light and dark); green after (118/118).
