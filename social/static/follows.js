@@ -391,6 +391,9 @@
         swap.style.minHeight = swap.offsetHeight + 'px';
         feed.innerHTML = j.html || '';
         showing = show;
+        /* The other tab begins somewhere else: what is new is asked of it. */
+        feed.setAttribute('data-feed-top', j.top || '');
+        newSwapped();
         if (window.SocialWhen) window.SocialWhen(feed);
         if (window.SkriblInline) window.SkriblInline.mount(feed);
         if (more) {
@@ -415,5 +418,143 @@
         }
       });
     });
+
+    /* ---- NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock) -------------
+       Home asks the site what has come in above the card it began with
+       (data-feed-top; follows.home_new): once a minute while it is in front,
+       and the moment it comes back. NOTHING MOVES BY ITSELF: the pill says
+       it, with the faces of who drew them, "2 new drawings"; a tap takes you
+       up to them, and their room opens over the feed as they fade in (under
+       Reduce Motion they fade in, nothing slides). Home tapped at the top
+       asks at once (social.js, window.SocialHomeNew.look): the site's toast
+       says "Looking for new drawings…", and then they come in, or "You're
+       up to date." */
+    var pill = doc.querySelector('[data-home-new]');
+    var newUrl = feed.getAttribute('data-new');
+    var EVERY = 60000, AGAIN = 15000;
+    var waiting = null, asking = false, lastAsk = 0, waiters = [];
+    var hnFaces = pill ? pill.querySelector('[data-hn-faces]') : null;
+    var hnWords = pill ? pill.querySelector('[data-hn-words]') : null;
+    var stillNow = function () {
+      try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; }
+    };
+    function pillWords(j) {
+      var one = j.n === 1;
+      var k = j.words === 'posts' ? (one ? 'data-one-post' : 'data-posts') : (one ? 'data-one-drawing' : 'data-drawings');
+      return pill.getAttribute(k).replace('{n}', String(j.n));
+    }
+    var hideT = 0;
+    function showPill(j) {
+      clearTimeout(hideT);
+      hnFaces.innerHTML = (j.faces || []).join('');
+      hnWords.textContent = pillWords(j);
+      if (pill.hidden) {
+        pill.hidden = false;
+        void pill.offsetWidth;            /* laid out first, so it glides in */
+      }
+      pill.classList.add('is-up');
+    }
+    function hidePill() {
+      if (!pill || pill.hidden) return;
+      pill.classList.remove('is-up');
+      clearTimeout(hideT);
+      hideT = setTimeout(function () { if (!pill.classList.contains('is-up')) pill.hidden = true; }, 320);
+    }
+    function settle(j) {
+      var w = waiters;
+      waiters = [];
+      w.forEach(function (fn) { fn(j); });
+    }
+    function ask(done, force) {
+      if (!pill || !newUrl) { if (done) done(false); return; }
+      if (done) waiters.push(done);
+      if (asking || (!force && doc.visibilityState !== 'visible')) { if (!asking) settle(null); return; }
+      var since = feed.getAttribute('data-feed-top') || '';
+      var show = showing;
+      asking = true;
+      lastAsk = Date.now();
+      fetch(newUrl + '?show=' + encodeURIComponent(show || '') + '&since=' + encodeURIComponent(since), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+        .then(function (j) {
+          asking = false;
+          /* Asked of a page that has changed since (the other tab, or new
+             ones brought in): the answer is for a page no longer there. */
+          if (show !== showing || (feed.getAttribute('data-feed-top') || '') !== since) { settle(null); return; }
+          waiting = j.n > 0 ? j : null;
+          if (waiting) showPill(j); else hidePill();
+          settle(j);
+        }, function () { asking = false; settle(false); });
+    }
+    function newSwapped() {
+      waiting = null;
+      hidePill();
+    }
+    /* Up to them, then their room opens. More than a page of them: Home
+       afresh, which is where they all are. */
+    function bringIn(j) {
+      if (!j) return;
+      waiting = null;
+      hidePill();
+      if (j.more) { window.location.reload(); return; }
+      if (window.SocialScroll.y() > 2) window.SocialScroll.to(0, stillNow() ? 'auto' : 'smooth');
+      var t0 = Date.now();
+      (function atTop() {
+        if (window.SocialScroll.y() <= 2 || Date.now() - t0 > 1200) { openIn(j); return; }
+        requestAnimationFrame(atTop);
+      })();
+    }
+    function openIn(j) {
+      var box = doc.createElement('div');
+      box.className = 'hn-in';
+      box.innerHTML = j.html || '';
+      /* One card a post (reposts.once): an older card of a post now at the
+         top goes, below, where it can't be seen going. */
+      var mine = {};
+      Array.prototype.forEach.call(box.querySelectorAll('.post-card[data-post]'), function (c) { mine[c.getAttribute('data-post')] = true; });
+      Array.prototype.forEach.call(feed.querySelectorAll('.post-card[data-post]'), function (c) {
+        if (mine[c.getAttribute('data-post')]) c.remove();
+      });
+      feed.insertBefore(box, feed.firstChild);
+      if (window.SocialWhen) window.SocialWhen(box);
+      if (window.SkriblInline) window.SkriblInline.mount(box);
+      if (none) none.hidden = true;
+      if (j.top) feed.setAttribute('data-feed-top', j.top);
+      var rm = stillNow(), h = box.scrollHeight;
+      if (!rm) box.style.height = '0px';
+      box.style.opacity = '0';
+      void box.offsetHeight;
+      box.style.transition = rm ? 'opacity 0.24s ease' : 'height 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease 0.12s';
+      if (!rm) box.style.height = h + 'px';
+      box.style.opacity = '1';
+      var over = false;
+      function end() {
+        if (over) return;
+        over = true;
+        while (box.firstChild) feed.insertBefore(box.firstChild, box);
+        box.remove();
+      }
+      box.addEventListener('transitionend', function (e) { if (e.target === box && e.propertyName === 'opacity') end(); });
+      setTimeout(end, 800);
+    }
+    if (pill && newUrl) {
+      setInterval(function () { ask(); }, EVERY);
+      doc.addEventListener('visibilitychange', function () {
+        if (doc.visibilityState === 'visible' && Date.now() - lastAsk > AGAIN) ask();
+      });
+      pill.addEventListener('click', function () { bringIn(waiting); });
+      window.SocialHomeNew = {
+        look: function () {
+          var T = window.SocialToast;
+          if (waiting) { bringIn(waiting); return; }
+          if (T) T.rise(pill.getAttribute('data-looking'), { plain: true });
+          ask(function (j) {
+            if (j && j.n > 0) { if (T) T.fall(); bringIn(j); return; }
+            if (j === false) { if (T) T.rise(pill.getAttribute('data-network'), { plain: true }); return; }
+            if (j && T) T.rise(pill.getAttribute('data-none'), { plain: true });
+            else if (T) T.fall();
+          }, true);
+        }
+      };
+    }
   }
 })();

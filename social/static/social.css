@@ -3352,6 +3352,36 @@ button.fo-n {
 .fo-home { display: flex; width: max-content; margin: 2px 0 14px; }
 .feed-swap { overflow-anchor: none; transition: opacity 0.2s ease; }
 .feed-swap.is-out { opacity: 0; transition-duration: 0.14s; }
+/* NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock; follows.js,
+   follows.home_new): the faces of who drew them and "2 new drawings", over
+   the feed's column wherever you are in it, 12px under the top (sticky in
+   a box of no height, so it moves nothing). An action: white on the action
+   purple (5.33:1), 44px to a finger, in the action's own enamel
+   (--fill-drop: light along its top, one close line under it). It glides
+   down and fades in; under Reduce Motion it only fades. A tap takes you up
+   to them. */
+.hn-wrap { position: sticky; top: calc(env(safe-area-inset-top) + 12px); z-index: 20; height: 0;
+  display: flex; justify-content: center; pointer-events: none; }
+.hn-pill { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: 44px; margin: 0;
+  padding: 0 16px 0 6px; border: 0; border-radius: 999px; background: var(--fill); color: var(--on-fill);
+  font: 700 15px/1 var(--font); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--fill-drop); opacity: 0; transform: translateY(-8px);
+  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hn-pill[hidden] { display: none; }
+.hn-pill.is-up { opacity: 1; transform: none; }
+.hn-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.hn-pill .ic { width: 16px; height: 16px; flex: none; }
+.hn-faces { display: flex; }
+.hn-faces:empty { display: none; }
+.hn-pill:has(.hn-faces:empty) { padding-left: 16px; }
+.face-ring.hn-face { --skribl-face-size: 32px; width: 32px; height: 32px; box-shadow: 0 0 0 2px var(--fill); }
+.face-ring.hn-face + .face-ring.hn-face { margin-left: -10px; }
+.face-ring.hn-face .face-blank { width: 32px; height: 32px; font-size: 15px; }
+/* The new cards open their room above the feed as they fade in (follows.js). */
+.hn-in { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .hn-pill { transform: none; transition: opacity 0.24s ease; }
+}
 /* FOLLOWING NEVER RUNS OUT: the people you follow, then a check and "You're
    caught up…", then Fresh from everyone. Somebody who follows nobody gets a
    kind card, then everyone's. */

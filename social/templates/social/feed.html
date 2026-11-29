@@ -34,6 +34,7 @@
 {% from 'social/_safety.html' import safety_sheets with context %}
 {% from 'social/_follow.html' import home_pill, feed_extra, follow_words with context %}
 {% from 'social/_mute.html' import mute_parts with context %}
+{% import 'social/_icons.html' as ic %}
 
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
@@ -51,7 +52,15 @@
 <div class="wt-row">{{ home_pill(show) }}<a class="wt-go" href="{{ url_for('social.watch') }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Watch</span></a></div>
 <h2 class="sr">Posts</h2>
 <div class="feed-swap" data-feed-swap>
-<div class="feed" data-feed data-more="{{ url_for('social.feed_more') }}">
+{#- NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock): the faces
+    of who drew them, up to three, and "2 new drawings", over the feed's
+    column wherever you are in it (sticky); nothing under your finger moves.
+    A tap takes you up to them (follows.js). #}
+<div class="hn-wrap"><button class="hn-pill" type="button" data-home-new hidden data-one-drawing="1 new drawing"
+     data-drawings="{n} new drawings" data-one-post="1 new post" data-posts="{n} new posts"
+     data-looking="Looking for new drawings…" data-none="You’re up to date."
+     data-network="That didn’t reach us. Check your connection and try again."><span class="hn-faces" data-hn-faces aria-hidden="true"></span><span data-hn-words></span>{{ ic.up() }}</button></div>
+<div class="feed" data-feed data-more="{{ url_for('social.feed_more') }}" data-new="{{ url_for('social.home_new_route') }}" data-feed-top="{{ top or '' }}">
   {% for c in cards %}{% if c.extra %}{{ feed_extra(c.extra) }}{% else %}{{ post_card(c) }}{% endif %}{% endfor %}
 </div>
 <p class="feed-none" data-feed-none{% if cards %} hidden{% endif %}>No posts yet. Tap the pencil to share your first one.</p>

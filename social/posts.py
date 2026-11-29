@@ -976,11 +976,13 @@ def home_page(skribl_blueprint="skribl"):
         return None
     # FOLLOWING OR EVERYONE (follows): their own pick, else Following once
     # they follow somebody, Everyone before that.
-    from .follows import home_cards, home_items, home_shows
+    from .follows import home_cards, home_items, home_shows, home_top
     items, nxt, show = home_items(me, home_shows(me))
     note = request.args.get("note")
+    # NEW DRAWINGS (follows.home_new): where this page begins, to ask what
+    # has come in above it.
     return _page("feed.html", here="home", cards=home_cards(items, me), next=nxt, show=show, token=csrf_token(),
-                 note=note if note in NOTES else None)
+                 note=note if note in NOTES else None, top=home_top(items))
 
 
 def register(bp, skribl_blueprint="skribl"):
@@ -1421,7 +1423,7 @@ def register(bp, skribl_blueprint="skribl"):
         """The next page of the feed, as its cards (Load more), or the first
         page of Following or Everyone (?show=, Home's pill; follows):
         {html, next, show}. A cursor says which it continues."""
-        from .follows import home_cards, home_items, is_following_cursor
+        from .follows import home_cards, home_items, home_top, is_following_cursor
         me = current_person()
         before = request.args.get("before") or None
         show = request.args.get("show")
@@ -1429,7 +1431,9 @@ def register(bp, skribl_blueprint="skribl"):
             show = "following" if is_following_cursor(before) else "everyone"
         items, nxt, show = home_items(me, show if show in ("following", "everyone") else "everyone", before)
         html = render_template("social/_post_cards.html", cards=home_cards(items, me), me=me)
-        return jsonify({"html": html, "next": nxt, "show": show})
+        # A first page (the pill's swap) says where it begins, as Home does
+        # (follows.home_new); a page further down does not move the top.
+        return jsonify({"html": html, "next": nxt, "show": show, **({} if before else {"top": home_top(items)})})
 
     @bp.get("/p/<public_id>")
     @_rests()

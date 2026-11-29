@@ -5527,6 +5527,205 @@ print("PLAN " + json.dumps(out))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(28, exc)
 
+    if part(29, "new drawings: the pill over the feed, nothing moved; a tap glides up and opens them in; Home tapped at the top looks"):
+        # NEW DRAWINGS and HOME TAPPED AT THE TOP (the owner's "All yes", Nov 28, to the mock: the Bluesky diagnostic's
+        # 15 and 16). A touch phone in a browser tab, where Home tapped on Home reloaded the page until now.
+        try:
+            nv = someone(b, "newview", "Nia View")
+            na = someone(b, "newann", "Ann Ink")
+            nb = someone(b, "newbo", "Bo Pen")
+            nx = someone(b, "newxo", "Xo Far")          # nobody Nia follows: Following puts theirs below the people she does
+            cv = nv.client()
+            cv.get("/social/")
+            for h in ("newann", "newbo"):
+                cv.post_json(f"/social/@{h}/follow", {"following": True})
+            cv.post_json("/social/home/show", {"show": "following"})
+            make_post(nb, "Section 29, Bo's first", seed=290)
+            olds = [(make_post(na, f"Section 29, Ann's older {i}", seed=291 + i)[1] or {}).get("post") for i in range(4)]
+            ctx, pg = browser_as(b, nv, "phone")
+            # The page's own clock, so "the moment she comes back" can come again without waiting out the 15
+            # seconds that keep two asks from going a moment apart (follows.js, AGAIN): moved on before each ask.
+            ctx.clock.install()
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialHomeNew", timeout=15000)
+            pg.wait_for_timeout(500)
+            ASK29 = "() => document.dispatchEvent(new Event('visibilitychange'))"
+
+            def ask29():
+                pg.clock.fast_forward(16000)
+                pg.evaluate(ASK29)
+            PILL29 = r"""() => { const p = document.querySelector('[data-home-new]'); if (!p) return null; const r = p.getBoundingClientRect();
+              const f = document.querySelector('[data-feed]').getBoundingClientRect();
+              const at = p.hidden ? null : document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return { shown: !p.hidden && p.classList.contains('is-up') && !!at && p.contains(at),
+                       words: (p.querySelector('[data-hn-words]') || {}).textContent || '', faces: p.querySelectorAll('.face-ring').length,
+                       h: Math.round(r.height), top: Math.round(r.top), mid: Math.round((r.left + r.width / 2) - (f.left + f.width / 2)) }; }"""
+            READ29 = r"""() => { const e = document.elementFromPoint(200, 420); const c = e && e.closest('.post-card');
+              return { y: Math.round(scrollY), card: c ? c.getAttribute('data-post') : null }; }"""
+            TOAST29 = r"""() => { const t = document.querySelector('[data-site-toasts] .mu-toast');
+              return t && t.classList.contains('is-up') ? (t.querySelector('[data-mute-said]') || {}).textContent : null; }"""
+            ask29()
+            pg.wait_for_timeout(1200)
+            none_yet = pg.evaluate(PILL29)
+            pg.evaluate("() => scrollTo(0, 700)")
+            pg.wait_for_timeout(500)
+            reading = pg.evaluate(READ29)
+            new_a = (make_post(na, "Section 29, Ann's new one", seed=295)[1] or {}).get("post")
+            new_b = (make_post(nb, "Section 29, Bo's new one", seed=296)[1] or {}).get("post")
+            make_post(nx, "Section 29, Xo's, not followed", seed=297)
+            # Her own repost, newer than all of them, is not news to her.
+            rp29 = cv.post_json(f"/social/p/{olds[0]}/repost", {"reposted": True})[0]
+            new_a2 = (make_post(na, "Section 29, Ann's second new one", seed=300)[1] or {}).get("post")
+            ask29()
+            pg.wait_for_timeout(1500)
+            up = pg.evaluate(PILL29)
+            still_there = pg.evaluate(READ29)
+            check("nothing new, no pill; three new drawings by two people Nia follows (and one by somebody she doesn't,"
+                  " which Following puts below them, and a repost of her own, which is not news to her): the pill,"
+                  " painted, their two faces (Ann's once) and \"3 new drawings\", 44px, 12px under the top, over the"
+                  " middle of the feed; and nothing under her finger moved",
+                  none_yet is not None and not none_yet["shown"] and up is not None and up["shown"] and rp29 == 200
+                  and up["words"] == "3 new drawings" and up["faces"] == 2 and up["h"] == 44 and up["top"] == 12
+                  and abs(up["mid"]) <= 1 and still_there == reading and reading["card"] is not None,
+                  json.dumps({"before": none_yet, "pill": up, "reading": [reading, still_there], "repost": rp29}))
+            # THE TAP: up to the top, gliding, and their room opens over the feed.
+            pg.evaluate(r"""() => { window.__hn29 = []; const t0 = performance.now();
+              (function f() { const box = document.querySelector('.hn-in');
+                window.__hn29.push([Math.round(scrollY), box ? Math.round(box.getBoundingClientRect().height * 10) / 10 : -1]);
+                if (performance.now() - t0 < 2200) requestAnimationFrame(f); })(); }""")
+            pg.tap("[data-home-new]")
+            pg.wait_for_timeout(2400)
+            frames = pg.evaluate("() => window.__hn29")
+            after = pg.evaluate(r"""() => { const ids = [...document.querySelectorAll('[data-feed] > .post-card')].map(c => c.getAttribute('data-post'));
+              return { y: Math.round(scrollY), first: ids.slice(0, 3), once: ids.length === new Set(ids).size,
+                       hidden: document.querySelector('[data-home-new]').hidden, wraps: document.querySelectorAll('.hn-in').length }; }""")
+            ys = [f[0] for f in frames]
+            hs = [f[1] for f in frames if f[1] >= 0]
+            full = max(hs) if hs else 0
+            rose = [y for y in ys if 0 < y < reading["y"]]
+            opening = sorted({h for h in hs if 0 < h < full})
+            steps = [hs[i + 1] - hs[i] for i in range(len(hs) - 1)]
+            check("a tap: up to the top gliding (the page rising over several frames, never back down), then the three new"
+                  " drawings' room opening over the feed (its height growing over several frames, never back, none more"
+                  " than half of it), newest first; the pill gone; each post once",
+                  len(set(rose)) >= 4 and all(ys[i + 1] <= ys[i] + 1 for i in range(len(ys) - 1)) and full > 300
+                  and len(opening) >= 5 and all(s >= -0.5 for s in steps) and max(steps or [full]) <= full / 2
+                  and after["y"] == 0 and after["first"] == [new_a2, new_b, new_a] and after["hidden"] and after["wraps"] == 0
+                  and after["once"],
+                  json.dumps({"rising": len(set(rose)), "opening": len(opening), "full": full, "biggest": max(steps or [0]),
+                              "after": after, "want": [new_a2, new_b, new_a]}))
+            # Words alone say posts.
+            pg.evaluate("() => scrollTo(0, 700)")
+            pg.wait_for_timeout(500)
+            cw = nb.client()
+            cw.get("/social/")
+            cw.post_json("/social/posts", {"words": "Section 29, Bo's words alone"})
+            ask29()
+            pg.wait_for_timeout(1500)
+            one = pg.evaluate(PILL29)
+            check("words alone say so: \"1 new post\", with its one face",
+                  one is not None and one["shown"] and one["words"] == "1 new post" and one["faces"] == 1, json.dumps(one))
+            # UNDER REDUCE MOTION the tap puts her at the top, and the new card fades in at its own height: nothing glides.
+            pg.emulate_media(reduced_motion="reduce")
+            pg.evaluate(r"""() => { window.__hn29 = []; const t0 = performance.now();
+              (function f() { const box = document.querySelector('.hn-in');
+                window.__hn29.push([Math.round(scrollY), box ? Math.round(box.getBoundingClientRect().height) : -1,
+                                    box ? Math.round(parseFloat(getComputedStyle(box).opacity) * 100) : -1]);
+                if (performance.now() - t0 < 1500) requestAnimationFrame(f); })(); }""")
+            y0 = pg.evaluate("() => Math.round(scrollY)")
+            pg.tap("[data-home-new]")
+            pg.wait_for_timeout(1800)
+            still = pg.evaluate("() => window.__hn29")
+            pg.emulate_media(reduced_motion="no-preference")
+            sy = [f[0] for f in still]
+            sh = [f[1] for f in still if f[1] >= 0]
+            so = sorted({f[2] for f in still if f[2] >= 0})
+            check("under Reduce Motion: a tap puts her at the top (no frame between), and the new card fades in at its"
+                  " own height (never growing)",
+                  y0 > 300 and not [y for y in sy if 0 < y < y0] and sy[-1] == 0 and len(sh) >= 3 and len(set(sh)) == 1
+                  and sh[0] > 100 and len([o for o in so if 0 < o < 100]) >= 3,
+                  json.dumps({"from": y0, "between": sorted({y for y in sy if 0 < y < y0})[:6], "heights": sorted(set(sh))[:6],
+                              "fading": so[:8]}))
+            # HOME TAPPED AT THE TOP looks, in a browser tab too, and never reloads the page.
+            pg.evaluate("() => { window.__stay29 = 1; }")
+            # Every line the toast says, as it says it (the answer can come back before a reader looks).
+            pg.evaluate(r"""() => { const w = document.querySelector('[data-site-toasts] [data-mute-said]'); window.__said29 = [];
+              new MutationObserver(() => window.__said29.push(w.textContent)).observe(w, { childList: true, characterData: true, subtree: true }); }""")
+            new_c = (make_post(na, "Section 29, Ann's newest", seed=298)[1] or {}).get("post")
+            pg.tap("a[data-tab-home]")
+            pg.wait_for_timeout(2400)
+            looking = (pg.evaluate("() => window.__said29") or [None])[0]
+            came = pg.evaluate("() => (document.querySelector('[data-feed] > .post-card') || {}).getAttribute?.('data-post') || null")
+            pg.tap("a[data-tab-home]")
+            pg.wait_for_timeout(1500)
+            caught = pg.evaluate(TOAST29)
+            stayed = pg.evaluate("() => window.__stay29 === 1")
+            check("Home tapped at the top, in a browser tab: the toast says \"Looking for new drawings…\", and Ann's newest"
+                  " comes in at the top; tapped again, \"You’re up to date.\"; the page never reloads",
+                  looking == "Looking for new drawings…" and came == new_c and caught == "You’re up to date." and stayed,
+                  json.dumps({"looking": looking, "came": came, "want": new_c, "caught": caught, "stayed": stayed}))
+            # Everyone begins from its own top: there, somebody she doesn't follow counts.
+            pg.tap("[data-home-pill] button[data-show=everyone]")
+            pg.wait_for_timeout(1600)
+            pg.evaluate("() => scrollTo(0, 500)")
+            pg.wait_for_timeout(400)
+            make_post(nx, "Section 29, Xo's again", seed=299)
+            # Asked by itself this time, a minute on: no coming back.
+            pg.clock.fast_forward(61000)
+            pg.wait_for_timeout(1500)
+            ev = pg.evaluate(PILL29)
+            check("on Everyone, somebody she doesn't follow counts: \"1 new drawing\", asked by itself a minute on",
+                  ev is not None and ev["shown"] and ev["words"] == "1 new drawing" and ev["faces"] == 1, json.dumps(ev))
+            # MORE THAN A PAGE OF THEM: Home afresh, which is where they all are. A page that began long ago (its token
+            # one second after 1970), and more than a page of Everyone's since.
+            pg.tap("[data-home-new]")
+            pg.wait_for_timeout(1500)
+            cx = nx.client()
+            cx.get("/social/")
+            for i in range(10):
+                cx.post_json("/social/posts", {"words": f"Section 29, Xo's words {i}"})
+            last_x = json.loads(cx.get("/social/feed?show=everyone")[1]).get("html", "")
+            last_x = re.search(r'data-post="([^"]+)"', last_x)
+            old29 = base64.urlsafe_b64encode(b"1000000.pAAAAAAAAAAA").rstrip(b"=").decode()
+            pg.evaluate("t => { document.querySelector('[data-feed]').setAttribute('data-feed-top', t); scrollTo(0, 0); window.__stay29 = 2; }", old29)
+            pg.wait_for_timeout(400)
+            pg.tap("a[data-tab-home]")
+            try:
+                pg.wait_for_event("framenavigated", timeout=8000)
+            except Exception:  # noqa: BLE001 -- no reload is the row's own red, below
+                pass
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialHomeNew", timeout=15000)
+            pg.wait_for_timeout(300)
+            afresh = pg.evaluate("() => ({ stay: window.__stay29 || null, first: (document.querySelector('[data-feed] > .post-card') || {}).getAttribute?.('data-post') || null,"
+                                 " pill: document.querySelector('[data-home-new]').hidden })")
+            check("more than a page of them: Home afresh, its newest first (the tap at the top reloads the page, there only)",
+                  afresh["stay"] is None and last_x is not None and afresh["first"] == last_x.group(1) and afresh["pill"],
+                  json.dumps({"afresh": afresh, "want": last_x and last_x.group(1)}))
+            close_ctx(ctx, pg)
+            # FOLLOWING IS THE TOP OF IT: Cy follows Dee, who has posted nothing, so his Following begins with "you're
+            # caught up" and everybody else's under it. Dee posts; so do Xo, whom he doesn't follow, and Cy himself.
+            nc = someone(b, "newcy", "Cy Watch")
+            nd = someone(b, "newdee", "Dee Quiet")
+            cc = nc.client()
+            cc.get("/social/")
+            cc.post_json("/social/@newdee/follow", {"following": True})
+            cy_top = json.loads(cc.get("/social/feed?show=following")[1]).get("top")
+            dee = (make_post(nd, "Section 29, Dee's first", seed=302)[1] or {}).get("post")
+            make_post(nx, "Section 29, Xo's under Cy's caught up", seed=303)
+            cc.post_json("/social/posts", {"words": "Section 29, Cy's own"})
+            cy = json.loads(cc.get(f"/social/home/new?show=following&since={cy_top}")[1])
+            check("on Following, the top of it: the one new drawing is Dee's, over \"caught up\" (never Xo's, under it,"
+                  " nor Cy's own), and it comes in where it is, not Home afresh",
+                  cy_top and cy.get("n") == 1 and len(cy.get("faces") or []) == 1 and dee and f'data-post="{dee}"' in cy.get("html", "")
+                  and cy.get("words") == "drawings" and cy.get("more") is False,
+                  json.dumps({k: cy.get(k) for k in ("n", "words", "more")} | {"faces": len(cy.get("faces") or []), "top": cy_top}))
+            out_st = Client().get("/social/home/new?since=x")[0]
+            junk = cv.get("/social/home/new?show=following&since=not-a-token")
+            check("asked signed out: 401; a token it can't read: nothing new",
+                  out_st == 401 and junk[0] == 200 and json.loads(junk[1]).get("n") == 0, f"{out_st} {junk[0]} {junk[1][:80]}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(29, exc)
+
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
             ERRS.extend(f"csp: {v}" for v in who.csp())

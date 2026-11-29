@@ -4686,3 +4686,45 @@ The owner's "all yes" to Talking, mocked: draw-backs' eye, for a comment.
 - **The column** (migration `a7c3e9d15b42`): `social_comments.owner_hidden_at`.
 
 `verify_socialcomments` 52 holds it.
+
+## 67. Built: New drawings, and Home tapped at the top (Nov 28)
+
+The owner's "All yes" to the mock of new drawings (A, the pill with their
+faces; "posts" when one of them is words alone; Home tapped at the top
+looks; the same in a browser tab). From the Bluesky diagnostic, its 15 and
+16.
+
+    /home/new      GET ?show&since: what Home's Following or Everyone has
+                   above the card its page began with (`since`, the token
+                   the feed carries in data-feed-top): {n, words, faces,
+                   html, top, more} (follows.home_new)
+
+- **When it asks** (`follows.js`): once a minute while Home is in front,
+  and the moment you come back to it (not twice in 15 seconds); never while
+  it is in the background.
+- **The pill**: over the feed's column, 12px under the top (sticky, in a
+  box of no height, so nothing under your finger moves): the faces of who
+  drew them or reposted them, up to three, newest first, each once, and
+  "2 new drawings" ("1 new post" when one of them is words alone). White on
+  the action purple in the action's own enamel (--fill-drop), 44px tall.
+  It glides down as it fades in; under Reduce Motion it fades.
+- **A tap** glides you to the top, and the new cards' room opens over the
+  feed as they fade in; under Reduce Motion you are put there and they fade
+  in at their own height. An older card of a post now at the top goes (one
+  card a post). More than a page of them: Home afresh.
+- **What counts is the top of the feed.** On Following, the people you
+  follow: a new post of somebody else's joins everybody else's, under
+  "caught up", where Home would put it. Never your own posts or reposts: a
+  tap brings in what the pill counted. Blocks, mutes, takedowns and one card
+  a post are Home's own (home_items).
+- **Home tapped at the top** (`social.js` homeToTop, through
+  `window.SocialHomeNew`): in the Home Screen app and now in a browser tab
+  too, where it reloaded the page, Home tapped on Home glides to the top;
+  at the top it looks. The site's toast says "Looking for new drawings…",
+  then they come in, or it says "You're up to date." Off Home's feed, Home
+  in a tab is a link, as it was.
+- **The limit**: 240 asks an hour a person (security.LIMITS, "home-new").
+
+Pad and Flip: not touched.
+
+`verify_socialposts` 29 holds it.

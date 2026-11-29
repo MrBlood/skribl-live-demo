@@ -10,6 +10,10 @@ everything", Nov 13, the map's step 5), which replaced B's "no counts, ever".
                         it twice
     /home/show          POST {show}: what Home opens on, "following" or
                         "everyone", kept for the account (JSON)
+    /home/new           GET ?show&since: what Home's `show` has above the
+                        card it was opened with (`since`, home_top's token):
+                        {n, words, faces, html, top, more} (NEW DRAWINGS, the
+                        owner's "All yes" to the mock, Nov 28)
 
 COUNTS ON EVERY PROFILE (counts()): under the @handle, "3 followers · 2
 following"; "New here" while nobody follows them yet, never "0 followers";
@@ -58,7 +62,7 @@ import sqlalchemy as sa
 from flask import jsonify, render_template, request
 
 from .accounts import _json_error, _rests
-from .models import HOME_FEEDS, Follow, Person, utcnow
+from .models import HOME_FEEDS, Follow, Person, as_utc, utcnow
 from .safety import _person_by_handle, between, hidden_ids
 from .security import current_person, origin_ok, over, site, token_ok
 
@@ -298,6 +302,71 @@ def home_items(me, show, before=None):
     return items, (_REST + rnxt if rnxt else None), "following"
 
 
+def home_top(items):
+    """The token of the first card `items` hold (posts._cursor: its time and
+    which card), or None: where Home's page begins, for /home/new to count
+    what has come in above it. Markers are not cards."""
+    from .posts import _cursor
+    first = next((i for i in items if "extra" not in i), None)
+    return _cursor(first) if first is not None else None
+
+
+#: Faces the pill shows at most (the mock: "up to three").
+NEW_FACES = 3
+
+
+def home_by(entry):
+    """Who put a card on Home: a repost's reposter, else its author."""
+    return entry.get("by") or entry.get("who")
+
+
+def home_drawn(entry):
+    """Whether a card of Home's is a drawing: a post's, or a reposted
+    comment's, with a skribl of its own (a quote of words alone has none)."""
+    thing = entry.get("post") if entry.get("kind") == "p" else entry.get("comment")
+    return thing is not None and bool(thing.skribl_id)
+
+
+def home_new(me, show, since):
+    """NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock): the cards
+    Home's `show` holds above `since` (a token of home_top's), newest first,
+    and whether there may be more than a page of them: (entries, more).
+    ABOVE IS THE TOP OF THE FEED, nothing else: on Following, the part of
+    the people you follow (and you), never everybody else's under it, which
+    a new post of theirs joins down there, where Home would put it; on
+    Everyone, everyone's. By home_items, so a block, a mute, a takedown and
+    the one-card-a-post rule are Home's own.
+    NEVER YOUR OWN: a post or a repost of yours is not news to you (a
+    minute after your own repost the pill would have said "1 new drawing",
+    with no face), and it does not come in: what the pill counts is what
+    the tap brings."""
+    from .posts import _uncursor
+    # A Home that opened with no card at all has no token: all of it is new.
+    at = _uncursor(since) if since else None
+    if since and at is None:
+        return [], False
+    items, nxt, _ = home_items(me, show)
+    lead, cut = [], False
+    for i in items:
+        if "extra" in i:
+            if lead:
+                cut = True           # the people you follow end here, on this page: all of them are in it
+                break
+            continue                 # Following before you follow anybody: its card first, everyone's under it
+        lead.append(i)
+    new, ended = [], True
+    for e in lead:
+        if at is not None and (as_utc(e["at"]), e["key"]) <= at:
+            ended = False
+            break
+        by = home_by(e)
+        if by is not None and by.id == me.id:
+            continue
+        new.append(e)
+    # The page ran out above `since`, and goes on: there may be more than a page.
+    return new, bool(new) and ended and not cut and bool(nxt)
+
+
 def home_cards(items, me):
     """`items` with each entry made a card (posts.cards: one read of each
     kind for all of them), the markers as they are. An entry the viewer is
@@ -370,6 +439,44 @@ def register(bp):
         return jsonify({"ok": True, "following": is_following(me, who),
                         "counts": render_template("social/_follow_counts.html", n=counts(me, who), mine=False),
                         "mine": own_counts(me)})
+
+    @bp.get("/home/new")
+    @_rests(json_answer=True)
+    def home_new_route():
+        """NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock): {n,
+        words ("drawings", or "posts" when one of them is words alone),
+        faces (who drew them, or reposted them, up to three, newest first,
+        the face's own markup), html (their cards, as Load more's), top
+        (the newest one's token, for the next ask), more (more than a page:
+        Home afresh)}. Asked once a minute while Home is in front, on
+        coming back to it, and by Home tapped at the top (follows.js)."""
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("home-new", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        show = request.args.get("show")
+        since = request.args.get("since") or ""
+        new, more = home_new(me, show if show in HOME_FEEDS else home_shows(me), since)
+        if not new:
+            resp = jsonify({"n": 0, "words": "drawings", "faces": [], "html": "", "top": since, "more": False})
+        else:
+            faces, seen = [], set()
+            for e in new:
+                who = home_by(e)
+                if who is None or who.id in seen:
+                    continue
+                seen.add(who.id)
+                faces.append(who)
+                if len(faces) == NEW_FACES:
+                    break
+            drawings = all(home_drawn(e) for e in new)
+            resp = jsonify({"n": len(new), "words": "drawings" if drawings else "posts",
+                            "faces": [render_template("social/_home_new_face.html", who=w, me=me).strip() for w in faces],
+                            "html": render_template("social/_post_cards.html", cards=home_cards(new, me), me=me),
+                            "top": home_top(new), "more": more})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
 
     @bp.post("/home/show")
     @_rests(json_answer=True)
