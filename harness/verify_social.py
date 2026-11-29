@@ -627,12 +627,39 @@ with sync_playwright() as p:
                                     "said": {f"{k[0]} {k[1]}": v for k, v in said.items()}})[:700])
         def one_size(d):
             lines = [d.get(n) for n in ("Home", "Gallery", "Search", "Sign in")]
-            return all(v and 24.5 <= max(v) <= 26.8 for v in lines) and bool(d.get("Make")) and 31 <= d["Make"][0] <= 33
+            return all(v and 24.5 <= max(v) <= 26.8 for v in lines) and bool(d.get("Make")) and 43 <= d["Make"][0] <= 45
         check("...and every icon looks one size, read off its paint: the line drawings (Home, the Gallery's Blooby, Search's"
-              " magnifier, Sign in) at 92%, reaching 24.5 to 26.8px, and Make's purple round, 31 to 33 across (a circle drawn a seventh"
-              " bigger), light and dark, Home and the Gallery",
+              " magnifier, Sign in) at 92%, reaching 24.5 to 26.8px; and Make, the bar's one action, its purple round and 43 to 45"
+              " across, 1.7 times them (the owner's B, Nov 29), light and dark, Home and the Gallery",
               len(sizes) == 4 and all(one_size(d) for d in sizes.values()),
               json.dumps({f"{k[0]} {k[1]}": v for k, v in sizes.items()}))
+        # MAKE'S PEN IN THE MIDDLE OF ITS CIRCLE: the pen's drawing leans right of and above its box's middle, so
+        # social.css moves it back; read off the paint at three times (the owner's phone), its white ink inside the
+        # circle against the circle's own middle.
+        PEN_AT = r"""() => { const r = document.querySelector('.nav .tab-make .tab-ic').getBoundingClientRect();
+                             return [r.left, r.top, r.width, r.height]; }"""
+        pen_off = {}
+        for scheme in ("light", "dark"):
+            c = b.new_context(color_scheme=scheme, **dict(PHONE, device_scale_factor=3))
+            pg = c.new_page()
+            pg.goto(SITE + "/")
+            pg.wait_for_timeout(700)
+            l_, t_, w_, h_ = pg.evaluate(PEN_AT)
+            im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            ccx, ccy, rr = l_ + w_ / 2, t_ + h_ / 2, w_ / 2 - 2.5
+            xs, ys = [], []
+            for y in range(int(t_ * 3), int((t_ + h_) * 3)):
+                for x in range(int(l_ * 3), int((l_ + w_) * 3)):
+                    if ((x + 0.5) / 3 - ccx) ** 2 + ((y + 0.5) / 3 - ccy) ** 2 < rr * rr and im.getpixel((x, y))[1] > 165:
+                        xs.append(x)
+                        ys.append(y)
+            pen_off[scheme] = ([round((min(xs) + max(xs) + 1) / 6 - ccx, 2), round((min(ys) + max(ys) + 1) / 6 - ccy, 2),
+                                round((max(xs) - min(xs) + 1) / 3, 1)] if xs else None)
+            c.close()
+        check("...and Make's pen sits in the middle of its circle: its ink's middle within 0.25px of the circle's, read off the"
+              " paint at three times, light and dark",
+              all(v and abs(v[0]) <= 0.25 and abs(v[1]) <= 0.25 and 18 <= v[2] <= 21 for v in pen_off.values()),
+              json.dumps(pen_off))
         blooby_at = {f"{k[0]} {k[1]}": v.get("Gallery") for k, v in drawn_at.items()}
         check("...and Blooby lit on the dark bar, his black line lost to it, is drawn at 96% (his box 33.3px), and at 92%"
               " (31.9px) lit on the light bar and unlit on either",
