@@ -318,6 +318,21 @@ def sheets(me, who, skribl_blueprint="skribl"):
 
 # ---- going ------------------------------------------------------------------------
 
+def _locked(row):
+    """`row` read again, held until this request ends, or None once it is
+    gone. ONE AT A TIME (an outside review's deeper pass, Nov 29): a take
+    back read "not opened" and then deleted, so an open landing between the
+    two went with the letter; two deletes at once each saw the other's mark
+    unset, and a letter both had deleted stayed, with its drawing. What a
+    take back or a delete decides on is the row as it is now, and another of
+    them, or an open, waits for it (PostgreSQL's FOR UPDATE; SQLite writes one
+    at a time, and leaves the words out). verify_letterrace makes each race
+    happen."""
+    return site().session().execute(
+        sa.select(Letter).where(Letter.id == row.id).with_for_update()
+        .execution_options(populate_existing=True)).scalar_one_or_none()
+
+
 def _drop(row):
     """A letter and its drawing, gone (Skribl's delete_post, as the site:
     who may is the route's to say)."""
@@ -495,8 +510,15 @@ def register(bp, skribl_blueprint="skribl"):
         if refusal is not None:
             return refusal
         if row.recipient_id == me.id and row.opened_at is None:
-            row.opened_at = utcnow()
-            site().session().flush()
+            # Opened in one statement, only if it still is unopened: a take
+            # back that got there first leaves nothing to open, said as gone
+            # (it was a write to a row taken back, which read as the site
+            # resting), and a take back after waits for this one (_locked).
+            sess = site().session()
+            done = sess.execute(sa.update(Letter).where(Letter.id == row.id, Letter.opened_at.is_(None))
+                                .values(opened_at=utcnow()).execution_options(synchronize_session=False))
+            if done.rowcount == 0 and sess.execute(sa.select(Letter.id).where(Letter.id == row.id)).first() is None:
+                return _json_error("letter_gone", 404)
         return jsonify({"ok": True})
 
     @bp.post("/letters/<public_id>/take-back")
@@ -508,6 +530,9 @@ def register(bp, skribl_blueprint="skribl"):
         if refusal is not None:
             return refusal
         if row.sender_id != me.id:
+            return _json_error("letter_gone", 404)
+        row = _locked(row)
+        if row is None:
             return _json_error("letter_gone", 404)
         if row.opened_at is not None:
             return _json_error("letter_opened", 409)
@@ -522,7 +547,11 @@ def register(bp, skribl_blueprint="skribl"):
         if refusal is not None:
             return refusal
         now = utcnow()
-        if row.sender_id == me.id:
+        mine = row.sender_id == me.id
+        row = _locked(row)
+        if row is None:              # taken back meanwhile: gone from your side too
+            return jsonify({"ok": True})
+        if mine:
             row.sender_deleted_at = now
         else:
             row.recipient_deleted_at = now
