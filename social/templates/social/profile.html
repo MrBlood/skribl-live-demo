@@ -167,7 +167,7 @@
   <span data-word="stale">This page went stale. Reload it, then draw your face again.</span>
   <span data-word="signed_out">You’ve been signed out. Sign in again to keep your face.</span>
   <span data-word="too_big">That drawing is too big to keep as a face. Try one without a photo under it?</span>
-  <span data-word="network">That didn’t reach us. Check your connection and try again.</span>
+  <span data-word="network">{{ site_words.network }}</span>
   <span data-word="copied">Link copied.</span>
   <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>
   <span data-word="list_failed">Your skribls didn’t load. Try again?</span>
@@ -192,8 +192,8 @@
   <span data-word="eye_signed_out">You’ve been signed out. Sign in again, then try again.</span>
   <span data-word="eye_gone">That one isn’t here anymore. Reload the page to see what’s new.</span>
   <span data-word="eye_taken_down">That one was taken down, so it stays out of the Gallery.</span>
-  <span data-word="eye_network">That didn’t reach us. Check your connection and try again.</span>
-  <span data-word="eye_failed">That didn’t go through. Try again?</span>
+  <span data-word="eye_network">{{ site_words.network }}</span>
+  <span data-word="eye_failed">{{ site_words.failed }}</span>
 </div>{% endif %}
 {% endblock %}
 

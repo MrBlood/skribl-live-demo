@@ -169,6 +169,6 @@
 {#  What explore.js says ([data-gal-words]): the page's words. #}
 {% macro gallery_words() -%}
 <div class="words" data-gal-words hidden>
-  <span data-word="network">That didn’t reach us. Check your connection and try again.</span>
+  <span data-word="network">{{ site_words.network }}</span>
 </div>
 {%- endmacro %}

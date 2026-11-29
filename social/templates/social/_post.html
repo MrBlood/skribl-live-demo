@@ -82,6 +82,7 @@
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline %}
 {% from 'skribl/_skribl_face.html' import skribl_face %}
 {% import 'social/_icons.html' as ic %}
+{% from 'social/_report.html' import report_sheet %}
 {% from 'social/_mute.html' import mute_row with context %}
 
 {#  A face; one not drawn yet is its blank disc, or with `initial` (the
@@ -419,27 +420,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     site's own queue with the page's token, for a post or a drawing shown
     outside one; a report is a row an admin reads, and the sheet promises
     nothing more. #}
-<div class="make post-sheet" id="reportSheet" hidden data-report="{{ url_for('social.report') }}">
-  <div class="make-scrim" data-make-close></div>
-  <form class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle" data-report-form>
-    <div class="make-grip" data-make-close aria-hidden="true"></div>
-    <h2 class="make-title" id="reportTitle" data-kind-word="report">Report this post</h2>
-    <p class="post-lede">Tell us what is wrong with it. Reports go to the people who run this site; nothing is taken down automatically.</p>
-    <fieldset class="post-reasons">
-      <legend class="sr">Reason</legend>
-      {% for r, words in report_reasons['post'] %}
-      <label class="post-reason"><input type="radio" name="reason" value="{{ r }}"><span>{{ words }}</span></label>
-      {% endfor %}
-    </fieldset>
-    <label class="post-note-label" for="reportNote">Anything else? <span>optional</span></label>
-    <textarea class="post-note" id="reportNote" name="note" rows="2" maxlength="300"></textarea>
-    <p class="say post-say" data-report-say role="status" hidden></p>
-    <div class="post-sheet-acts">
-      <button class="btn btn-big" type="button" data-make-close>Cancel</button>
-      <button class="btn btn-primary btn-big" type="submit" data-report-send>Send report</button>
-    </div>
-  </form>
-</div>
+{{ report_sheet('report', 'Report this post', 'Tell us what is wrong with it. Reports go to the people who run this site; nothing is taken down automatically.', report_reasons['post'], 'data-report-say', send='data-report-send', title_attr='data-kind-word="report"') }}
 
 {% if me %}
 {#  THE REPOST SHEET (the reposts mock; the owner's "All yes", Nov 14): the ⋯'s
@@ -524,8 +505,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="signed_out">You’ve been signed out. Sign in again to post.</span>
   <span data-word="too_big">That drawing is too big to post. Try it without a photo or music?</span>
   <span data-word="taken_down">Your account was taken down, so nothing new can be shared from it.</span>
-  <span data-word="network">That didn’t reach us. Check your connection and try again.</span>
-  <span data-word="failed">That didn’t go through. Try again?</span>
+  <span data-word="network">{{ site_words.network }}</span>
+  <span data-word="failed">{{ site_words.failed }}</span>
   <span data-word="bm_add">Bookmark</span>
   <span data-word="bm_remove">Remove bookmark</span>
   <span data-word="bm_added">Bookmarked. It’s on your page, under Bookmarks.</span>
@@ -535,7 +516,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="bm_signed_out">You’ve been signed out. Sign in again, then try again.</span>
   <span data-word="bm_taken_down">Your account was taken down, so nothing new can be kept on it.</span>
   <span data-word="bm_gone">That isn’t here anymore. Reload the page to see what’s new.</span>
-  <span data-word="bm_network">That didn’t reach us. Check your connection and try again.</span>
+  <span data-word="bm_network">{{ site_words.network }}</span>
   <span data-word="dt_out">Take my drawing out</span>
   <span data-word="dt_back">Put my drawing back</span>
   <span data-word="dt_note">The drawing was taken out by its artist.</span>
@@ -552,7 +533,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="pin_added">Pinned. It’s first on your page.</span>
   <span data-word="pin_moved">Pinned. It’s first on your page, and your other pin is back in its place.</span>
   <span data-word="pin_removed">Unpinned. It’s back in its place.</span>
-  <span data-word="bm_failed">That didn’t go through. Try again?</span>
+  <span data-word="bm_failed">{{ site_words.failed }}</span>
   <span data-word="rp_repost">Repost</span>
   <span data-word="rp_reposted">Reposted</span>
   <span data-word="rp_one">{n} repost</span>
@@ -570,13 +551,13 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="rp_signed_out">You’ve been signed out. Sign in again, then try again.</span>
   <span data-word="rp_taken_down">Your account was taken down, so nothing new can be shared from it.</span>
   <span data-word="rp_gone">That isn’t here anymore. Reload the page to see what’s new.</span>
-  <span data-word="rp_network">That didn’t reach us. Check your connection and try again.</span>
-  <span data-word="rp_failed">That didn’t go through. Try again?</span>
+  <span data-word="rp_network">{{ site_words.network }}</span>
+  <span data-word="rp_failed">{{ site_words.failed }}</span>
   <span data-word="copied">Link copied.</span>
   <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>
-  <span data-word="sending">Sending…</span>
-  <span data-word="pick">Pick a reason first.</span>
-  <span data-word="reported">Thanks. The people who run this site will look at it.</span>
+  <span data-word="sending">{{ site_words.sending }}</span>
+  <span data-word="pick">{{ site_words.pick }}</span>
+  <span data-word="reported">{{ site_words.reported }}</span>
   <span data-word="report_limited">Too many reports from here right now. Try again later.</span>
   <span data-word="done">Done</span>
   <span data-word="deleting">Deleting…</span>

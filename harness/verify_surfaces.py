@@ -542,6 +542,37 @@ print(f"    player loads {', '.join(sheets)} = {css_bytes:,} B raw for a "
 print("    the byte ratchet in verify_player_isolation.py counts JavaScript "
       "only, so this walks past it")
 
+print("\nSURFACES — the site says a shared word from one place, and has one report sheet")
+# ONE BOOK OF WORDS AND ONE REPORT SHEET (the Bluesky diagnostic's plumbing; the owner's "yes, quietly", Nov 28):
+# "That didn't reach us…" was written out 17 times in 14 files, the report sheet four times. A copy is how they drift.
+SOCIAL = ROOT / "social"
+_book = {}
+exec(compile((SOCIAL / "words.py").read_text(encoding="utf-8"), "words.py", "exec"), _book)
+BOOK = _book["SITE_WORDS"]
+_site_files = sorted([*(SOCIAL / "templates" / "social").glob("*.html"), *(SOCIAL / "static").glob("*.js")])
+_COMMENT = re.compile(r"\{#.*?#\}", re.S)
+copies = {}
+for f in _site_files:
+    text = f.read_text(encoding="utf-8")
+    if f.suffix == ".html":
+        text = _COMMENT.sub("", text)          # a template's own notes may quote what it says
+    for key, words in BOOK.items():
+        if words in text:
+            copies.setdefault(key, []).append(f.name)
+used = {k: sum(f.read_text(encoding="utf-8").count(f"site_words.{k}") for f in _site_files) for k in BOOK}
+check("every shared word is said from the book (social/words.py, site_words.<key>), never copied into a template or a"
+      " script, and each is said somewhere",
+      not copies and all(used.values()) and len(BOOK) >= 5,
+      f"copies {copies}; used {used}")
+_reasons = {f.name: len(re.findall(r'class="post-reasons"', _COMMENT.sub("", f.read_text(encoding="utf-8"))))
+            for f in (SOCIAL / "templates" / "social").glob("*.html")}
+_calls = sum(len(re.findall(r"\breport_sheet\(", f.read_text(encoding="utf-8")))
+             for f in (SOCIAL / "templates" / "social").glob("*.html") if f.name != "_report.html")
+check("one report sheet: its reasons are drawn in _report.html alone, and the four kinds (a post, a comment, a person,"
+      " a letter) each call it",
+      {k: v for k, v in _reasons.items() if v} == {"_report.html": 1} and _calls == 4,
+      f"reasons drawn in {({k: v for k, v in _reasons.items() if v})}; calls {_calls}")
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(n for _, n in bad)))
