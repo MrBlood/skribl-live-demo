@@ -5322,7 +5322,7 @@ print("PLAN " + json.dumps(out))
             # Signed out: Home.
             anon = urllib.request.build_opener(_NoRedirect)
             try:
-                anon.open(BASE + "/social/watch", timeout=20)
+                anon.open(BASE + "/social/flows", timeout=20)
                 out_st = 200
             except urllib.error.HTTPError as e:
                 out_st, out_to = e.code, e.headers.get("Location", "")
@@ -5331,11 +5331,22 @@ print("PLAN " + json.dumps(out))
             pg.goto(BASE + "/social/?show=everyone")
             pg.wait_for_timeout(700)
             home_go = pg.evaluate("() => { const a = document.querySelector('.wt-row .wt-go'); return a ? a.getAttribute('href') : null; }")
+            # CALLED FLOWS (the owner, Nov 28): the chip's words, the page's own name, and Watch's old address.
+            home_word = pg.evaluate("() => (document.querySelector('.wt-row .wt-go') || {}).innerText || null")
             pg.goto(BASE + "/social/explore")
             pg.wait_for_timeout(500)
             gal_go = pg.evaluate("() => { const a = document.querySelector('.page-head .wt-go'); return a ? a.getAttribute('href') : null; }")
-            pg.goto(BASE + "/social/watch?show=everyone")
+            gal_word = pg.evaluate("() => (document.querySelector('.page-head .wt-go') || {}).innerText || null")
+            old_st, old_to = None, ""
+            try:
+                urllib.request.build_opener(_NoRedirect).open(BASE + "/social/watch?show=everyone&start=abc", timeout=20)
+                old_st = 200
+            except urllib.error.HTTPError as e:
+                old_st, old_to = e.code, e.headers.get("Location", "")
+            pg.goto(BASE + "/social/flows?show=everyone")
             pg.wait_for_timeout(1500)
+            named = pg.evaluate("() => ({ title: document.title, h1: (document.querySelector('h1') || {}).textContent || null,"
+                                " pill: (document.querySelector('.wt-pill') || {getAttribute: () => null}).getAttribute('aria-label') })")
             W = """() => { const sl = [...document.querySelectorAll('.wt-slide:not([data-wt-last])')];
               const st = s => { const b = s.querySelector('[data-skribl-inline]'); const p = b && b._skriblInline; return p ? p.state().state : null; };
               const on = document.querySelector('.wt-slide.is-on'), card = on && on.querySelector('.post-card');
@@ -5400,20 +5411,26 @@ print("PLAN " + json.dumps(out))
                     pg.mouse.move(r[0], r[1] - 90, steps=4)
                     pg.mouse.up()
                 try:
-                    pg.wait_for_url(re.compile(r"/social/watch"), timeout=8000)
+                    pg.wait_for_url(re.compile(r"/social/flows"), timeout=8000)
                 except Exception:  # noqa: BLE001 -- not gone is the row's red
                     pass
                 pg.wait_for_timeout(1200)
                 into[how] = {"url": pg.url.replace(BASE, ""), "on": pg.evaluate("() => (document.querySelector('.wt-slide.is-on .post-card') || {}).getAttribute ? document.querySelector('.wt-slide.is-on .post-card').getAttribute('data-post') : null")}
             close_ctx(ctx, pg)
-            check("from a post's full screen, ↓ or a swipe up carries on into Watch, which opens on that post",
-                  all(v["url"] == f"/social/watch?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
-            ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/watch")
-                     and gal_go == "/social/watch?show=everyone")
-            check("the way in: a Watch chip at the end of Home's Following | Everyone and beside the Gallery's title; signed"
-                  " out, Watch is Home",
+            check("from a post's full screen, ↓ or a swipe up carries on into Flows, which opens on that post",
+                  all(v["url"] == f"/social/flows?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
+            ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/flows")
+                     and gal_go == "/social/flows?show=everyone")
+            check("the way in: a Flows chip at the end of Home's Following | Everyone and beside the Gallery's title; signed"
+                  " out, Flows is Home",
                   ok_in, f"signed out {out_st}; Home {home_go!r}; Gallery {gal_go!r}")
-            check("Watch holds the posts with a drawing, newest first (never words alone), each its own card, snapped one"
+            check("CALLED FLOWS (the owner, Nov 28): both chips say Flows, the page is \"Flows · Blooby\" (its heading Flows,"
+                  " its pill \"Show posts from\", Home's own words), and Watch's old address lands on Flows with what it asked for",
+                  (home_word or "").strip() == "Flows" and (gal_word or "").strip() == "Flows" and named["title"] == "Flows · Blooby"
+                  and named["h1"] == "Flows" and named["pill"] == "Show posts from" and old_st in (301, 302, 303)
+                  and old_to.endswith("/social/flows?show=everyone&start=abc"),
+                  json.dumps({"home": home_word, "gallery": gal_word, **named, "old": [old_st, old_to]}))
+            check("Flows holds the posts with a drawing, newest first (never words alone), each its own card, snapped one"
                   " a screen; the site's bar and top step aside (drawn, not shown) and Make stays on the page for Draw back;"
                   " it has its own way back; the first plays, the rest wait",
                   at_start["ids"][:1] == [newest] and longp in at_start["ids"] and first in at_start["ids"]
@@ -5426,7 +5443,7 @@ print("PLAN " + json.dumps(out))
             check("two seconds into playing it goes quiet: whose it is, the words and the row step back, the line stays",
                   quiet["quiet"] and quiet["head"] == 0 and quiet["line"] == 1, json.dumps(quiet))
             check("a tap on the drawing pauses it, brings everything back and opens nothing",
-                  tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/social/watch", json.dumps(tapped))
+                  tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/social/flows", json.dumps(tapped))
             check("↓ moves to the next drawing, which plays from its start; the one left pauses",
                   moved["on"] == moved["ids"][1] and moved["states"][1] == "playing" and moved["states"][0] != "playing",
                   json.dumps(moved))
@@ -5497,7 +5514,7 @@ print("PLAN " + json.dumps(out))
                 cdp = ctx.new_cdp_session(pg)
                 if safe != (0, 0):
                     cdp.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": safe[0], "bottom": safe[1], "left": 0, "right": 0}})
-                pg.goto(BASE + "/social/watch?show=everyone")
+                pg.goto(BASE + "/social/flows?show=everyone")
                 pg.wait_for_function("() => document.readyState === 'complete' && !!document.querySelector('.wt-slide')", timeout=15000)
                 pg.wait_for_timeout(900)
                 for which in ("tall", "four", "two"):

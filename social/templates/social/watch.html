@@ -1,5 +1,6 @@
-{#  WATCH (the owner's "all yes", Nov 28, to the Watch mock's B; watch.py,
-    watch.js): drawings full screen, one after another, each drawing itself.
+{#  FLOWS (the owner's "all yes", Nov 28, to the Watch mock's B, and its
+    name the owner's, the same night; watch.py, watch.js): drawings full
+    screen, one after another, each drawing itself.
     The site's bar and top step aside (body.watching, social.css); the page
     brings its own way back and the Following | Everyone pill. Each slide is
     a post's own card, so every sheet the cards open is here too, and Make
@@ -11,7 +12,7 @@
 {% from 'social/_follow.html' import follow_words with context %}
 {% from 'social/_mute.html' import mute_parts with context %}
 {% import 'social/_icons.html' as ic %}
-{% block title %}Watch · Blooby{% endblock %}
+{% block title %}Flows · Blooby{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('follows.js') }}" defer></script>
@@ -20,10 +21,10 @@
 <script src="{{ social_asset('watch.js') }}" defer></script>{% endblock %}
 
 {% block main %}
-<h1 class="sr">Watch</h1>
+<h1 class="sr">Flows</h1>
 <div class="wt-top wt-fade">
   <a class="icon-btn top-back wt-back" href="{{ url_for('social.home') }}" data-wt-back aria-label="Back" title="Back">{{ ic.back() }}</a>
-  <div class="wt-pill" role="group" aria-label="Watch posts from">
+  <div class="wt-pill" role="group" aria-label="Show posts from">
     {% for v, w in (('following', 'Following'), ('everyone', 'Everyone')) %}<a class="wt-opt" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}>{{ w }}</a>{% endfor %}
   </div>
 </div>
