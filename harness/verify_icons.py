@@ -620,7 +620,7 @@ check("...and a T whose stem runs 0.4 past its bar pokes out by 0.4",
 _site = [w for w, st in _ie.site_drawings() if st]
 _macros = [m for m in _ends_re.findall(r"{%\s*macro\s+([a-z_]+)\s*\(",
                                        (_ENDS_ROOT / "social/templates/social/_icons.html").read_text(encoding="utf-8"))
-           if not m.startswith("_") and m != "underline"]
+           if not m.startswith("_") and m != "ring"]             # the ring a page stands in: not an icon
 check("it reads every one of the site's icons (each macro, filled and lit too)",
       len({w.split(" ")[-1].split("(")[0] for w in _site}) >= len(_macros) - 1,
       f"{len(_site)} drawings for {len(_macros)} macros")
@@ -699,13 +699,12 @@ _OWN_LINE = {"explore": 1.6, "explore(filled)": 1.6,    # Blooby in the bar: his
              "search(lit)": 2.9,                          # Search lit: the place you are on, heavier
              "draft": 2.4,                                # a draft's tiny chip, so at 11px it reads as a pen
              "quote": 1.7,                                # its two marks' insides stay open at 22px
-             "pen": 2.0,                                  # Make's pencil: the owner's "Leave it alone"
-             "underline": 2.6}                            # the pen's line under a place: not an icon
+             "pen": 2.0}                                  # Make's pencil: the owner's "Leave it alone"
 _OWN_MIDDLE = {"play",                                    # a triangle's weight is at its back
                "face_edit",                               # the face is centred; its curl runs off to the side
                "explore", "explore(filled)",              # Blooby in the bar, as the owner chose him
                "pen",                                     # Make's pencil: "Leave it alone"
-               "underline"}                               # not an icon
+               "ring"}                                    # the ring the page you are on stands in, at its icon's feet: not an icon
 _lines, _middles = [], []
 for _label, _name, _kw, _html in _ie.site_macros():
     _l, _dx, _dy, _ls = _box(_html)

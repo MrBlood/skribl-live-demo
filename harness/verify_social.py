@@ -1164,7 +1164,8 @@ with sync_playwright() as p:
         # what follows, drawing itself in 0.3s after the page's own fade; phone and desk. And its drawing is what
         # harness/tools/make_flourish.py writes, read off the owner's picture once and kept by its tool.
         FL = r"""() => { const h = document.querySelector('.hello-title .hand'), f = h && h.querySelector('svg.flourish.is-hand');
-          if (!f) return null; const p = f.querySelector('.flourish-pen'), hr = h.getBoundingClientRect(), r = f.getBoundingClientRect();
+          if (!f) return null; const p = f.querySelector('.flourish-pen'), r = f.getBoundingClientRect();
+          const hr = (h.querySelector('.hand-words') || h).getBoundingClientRect();     // the phrase's own words
           const L = p.getTotalLength(), m = p.getScreenCTM(); let hits = 0;
           f.style.pointerEvents = p.style.pointerEvents = 'visiblePainted';
           for (const k of [0.2, 0.5, 0.8]) { const q = p.getPointAtLength(L * k);

@@ -770,14 +770,19 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 }
 .hello-fade { opacity: 0; transition: opacity 0.32s ease; }
 .hello-art.is-ready .hello-fade { opacity: 1; }
-.hello-title { margin: 22px 0 40px; font: 700 31px/1.12 var(--font); letter-spacing: -0.02em; text-wrap: balance; }
-.hand { position: relative; display: inline-block; white-space: nowrap; }
+.hello-title { margin: 22px 0 1px; font: 700 31px/1.12 var(--font); letter-spacing: -0.02em; text-wrap: balance; }
 /* The owner's flourish under "draw themselves" (Nov 29, "all yes for the lines
    under words"): half the phrase's width, centred under it, 3px below its
-   foot, in its own shape; the title has the room below it the flourish
-   needs (40px, where the line took 10). It draws itself as the page comes in
-   (FLOURISH, below). */
-.hand .flourish { position: absolute; left: 25%; top: calc(100% + 3px); width: 50%; height: auto; aspect-ratio: 125 / 36; }
+   foot, in its own shape. It draws itself as the page comes in (FLOURISH,
+   below). IN THE LAYOUT, NOT OVER IT: it hung below the phrase into the
+   title's 40px of room, and its height is half the phrase's width in its
+   own proportion, so a wider face made it taller than the room (CI's DejaVu
+   Sans: 4.5px over the words below; in Inter it cleared them by 1px). Now
+   the phrase stacks over it, the title's line making the room it takes in
+   any face, and the 1px below the title keeps the words below where the
+   owner saw them. */
+.hand { display: inline-flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.hand .flourish { width: 50%; height: auto; aspect-ratio: 125 / 36; margin-top: 3px; contain: inline-size; }
 .lede { margin: 0 auto 18px; max-width: 34em; color: var(--ink-2); font-size: 17px; line-height: 1.5; }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .fine { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
