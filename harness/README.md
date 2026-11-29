@@ -132,6 +132,8 @@ stale the same way (the paragraph under the list says so too):
                          can get wrong
     verify_socialinput.py  every malformed value at every place of a drawing,
                          through the site's real routes: a no, never a 500
+    verify_letterrace.py  a letter's open, take back and delete: the lock as
+                         sent, anywhere; made to race on PostgreSQL where named
 
 That list is a sample and always was — there are far more suites on disk than
 appear here, and `RELEASE.md` names every one of them.
