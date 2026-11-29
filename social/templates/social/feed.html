@@ -59,7 +59,7 @@
 <div class="hn-wrap"><button class="hn-pill" type="button" data-home-new hidden data-one-drawing="1 new drawing"
      data-drawings="{n} new drawings" data-one-post="1 new post" data-posts="{n} new posts"
      data-looking="Looking for new drawings…" data-none="You’re up to date."
-     data-network="That didn’t reach us. Check your connection and try again."><span class="hn-faces" data-hn-faces aria-hidden="true"></span><span data-hn-words></span>{{ ic.up() }}</button></div>
+     data-network="{{ site_words.network }}"><span class="hn-faces" data-hn-faces aria-hidden="true"></span><span data-hn-words></span>{{ ic.up() }}</button></div>
 <div class="feed" data-feed data-more="{{ url_for('social.feed_more') }}" data-new="{{ url_for('social.home_new_route') }}" data-feed-top="{{ top or '' }}">
   {% for c in cards %}{% if c.extra %}{{ feed_extra(c.extra) }}{% else %}{{ post_card(c) }}{% endif %}{% endfor %}
 </div>

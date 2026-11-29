@@ -98,7 +98,8 @@
             on = was;
             SW.press(sw, was, false);
             SW.says(says, was);
-            sayEl.textContent = 'That didn’t reach us. Check your connection and try again.';
+            /* The site's own words (words.py), written by the page. */
+            sayEl.textContent = sayEl.getAttribute('data-network') || '';
             sayEl.hidden = false;
           });
       });

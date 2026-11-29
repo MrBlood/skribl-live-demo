@@ -1,0 +1,30 @@
+{#  ONE REPORT SHEET (the Bluesky diagnostic's plumbing; the owner's "yes,
+    quietly", Nov 28): a post's, a comment's, a person's and a letter's,
+    written once. `name` makes its ids (reportSheet, reportTitle,
+    reportNote; commentReportSheet...); `reasons` are its kind's
+    (safety.REASONS); `say` and `send` are the attributes its script finds
+    them by; `url` gives it the site's queue (a letter's script has its
+    own). Nothing is ticked as it opens (Send says "Pick a reason first."). #}
+{% macro report_sheet(name, title, lede, reasons, say, send=none, form='data-report-form', url=true, title_attr='') -%}
+<div class="make post-sheet" id="{{ name }}Sheet" hidden{% if url %} data-report="{{ url_for('social.report') }}"{% endif %}>
+  <div class="make-scrim" data-make-close></div>
+  <form class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="{{ name }}Title" {{ form }}>
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="{{ name }}Title"{% if title_attr %} {{ title_attr|safe }}{% endif %}>{{ title }}</h2>
+    <p class="post-lede">{{ lede }}</p>
+    <fieldset class="post-reasons">
+      <legend class="sr">Reason</legend>
+      {% for r, words in reasons %}
+      <label class="post-reason"><input type="radio" name="reason" value="{{ r }}"><span>{{ words }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <label class="post-note-label" for="{{ name }}Note">Anything else? <span>optional</span></label>
+    <textarea class="post-note" id="{{ name }}Note" name="note" rows="2" maxlength="300"></textarea>
+    <p class="say post-say" {{ say }} role="status" hidden></p>
+    <div class="post-sheet-acts">
+      <button class="btn btn-big" type="button" data-make-close>Cancel</button>
+      <button class="btn btn-primary btn-big" type="submit"{% if send %} {{ send }}{% endif %}>Send report</button>
+    </div>
+  </form>
+</div>
+{%- endmacro %}

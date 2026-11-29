@@ -4784,3 +4784,28 @@ we're doing.. call it flows I think that sounds cool".
 Pad and Flip: not touched.
 
 `verify_socialposts` 27 holds it.
+
+## 70. One book of words, one report sheet (Nov 28)
+
+The Bluesky diagnostic's plumbing (the owner's "yes, quietly"): no visible
+change; nothing drifts.
+
+- **One book of words** (`social/words.py`, `SITE_WORDS`): the site's words
+  said in more than one place, each written once: `network` ("That didn’t
+  reach us. Check your connection and try again.", 17 copies in 14 files
+  before), `failed`, `reported`, `pick` and `sending`. A template says one as
+  `{{ site_words.network }}` (an app-wide template global, so a macro
+  imported without its page's context has it too); a script reads it from
+  the page, where a template wrote it (a feature's hidden `.words` list, or
+  an attribute: Settings' `data-np-say` carries `data-network`). A new word
+  said in a second place goes into the book.
+- **One report sheet** (`_report.html`, `report_sheet`): a post's, a
+  comment's, a person's and a letter's, each a call with its own title,
+  lede, reasons and the attributes its script finds it by. They were four
+  copies of the same sheet.
+
+The site's pages render the same characters as before (38 pages, signed in
+and out, compared before and after).
+
+`verify_surfaces` (the shared words and the one report sheet, in the source)
+and `verify_socialreposts` 23 (Settings saying the book's words) hold it.

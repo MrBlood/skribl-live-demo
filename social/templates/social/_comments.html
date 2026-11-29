@@ -69,6 +69,7 @@
 {% from 'social/_post.html' import face, repost, play_label with context %}
 {% from 'social/_mentions.html' import mention_list %}
 {% import 'social/_icons.html' as ic %}
+{% from 'social/_report.html' import report_sheet %}
 
 {#  A DRAWING ANSWER: Skribl's in-post player, in the drawing's own shape,
     still until tapped (a post's own page plays only the post's: posts.js),
@@ -410,27 +411,7 @@
 
 {#  REPORT THIS COMMENT: a post's reasons (safety.REASONS['comment']), into
     the site's own queue, as a post's report goes. #}
-<div class="make post-sheet" id="commentReportSheet" hidden data-report="{{ url_for('social.report') }}">
-  <div class="make-scrim" data-make-close></div>
-  <form class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="commentReportTitle" data-report-form>
-    <div class="make-grip" data-make-close aria-hidden="true"></div>
-    <h2 class="make-title" id="commentReportTitle">Report this comment</h2>
-    <p class="post-lede">Tell us what is wrong with it. Reports go to the people who run this site; nothing is taken down automatically.</p>
-    <fieldset class="post-reasons">
-      <legend class="sr">Reason</legend>
-      {% for r, words in report_reasons['comment'] %}
-      <label class="post-reason"><input type="radio" name="reason" value="{{ r }}"><span>{{ words }}</span></label>
-      {% endfor %}
-    </fieldset>
-    <label class="post-note-label" for="commentReportNote">Anything else? <span>optional</span></label>
-    <textarea class="post-note" id="commentReportNote" name="note" rows="2" maxlength="300"></textarea>
-    <p class="say post-say" data-cm-report-say role="status" hidden></p>
-    <div class="post-sheet-acts">
-      <button class="btn btn-big" type="button" data-make-close>Cancel</button>
-      <button class="btn btn-primary btn-big" type="submit" data-cm-report-send>Send report</button>
-    </div>
-  </form>
-</div>
+{{ report_sheet('commentReport', 'Report this comment', 'Tell us what is wrong with it. Reports go to the people who run this site; nothing is taken down automatically.', report_reasons['comment'], 'data-cm-report-say', send='data-cm-report-send') }}
 
 {#  THE EDITORS, OVER THE POST: the Pad, and Flip, for a drawing answer, each
     in a frame whose address is set when it is first opened, never here
@@ -479,8 +460,8 @@
   <span data-word="c_signed_out">You’ve been signed out. Sign in again to reply.</span>
   <span data-word="c_taken_down">Your account was taken down, so nothing new can be shared from it.</span>
   <span data-word="c_gone">That isn’t here anymore. Reload the page to see what’s new.</span>
-  <span data-word="c_network">That didn’t reach us. Check your connection and try again.</span>
-  <span data-word="c_failed">That didn’t go through. Try again?</span>
+  <span data-word="c_network">{{ site_words.network }}</span>
+  <span data-word="c_failed">{{ site_words.failed }}</span>
   <span data-word="c_left">{n} left</span>
   <span data-word="c_say">Say something</span>
   <span data-word="c_answer">Reply to {name}…</span>
@@ -493,9 +474,9 @@
   <span data-word="c_copied">Link copied.</span>
   <span data-word="c_copy_by_hand">Here’s the link to copy: {url}</span>
   <span data-word="c_deleting">Deleting…</span>
-  <span data-word="c_sending">Sending…</span>
-  <span data-word="c_pick">Pick a reason first.</span>
-  <span data-word="c_reported">Thanks. The people who run this site will look at it.</span>
+  <span data-word="c_sending">{{ site_words.sending }}</span>
+  <span data-word="c_pick">{{ site_words.pick }}</span>
+  <span data-word="c_reported">{{ site_words.reported }}</span>
   <span data-word="c_report_limited">Too many reports from here right now. Try again later.</span>
   <span data-word="c_done">Done</span>
   <span data-word="c_bm_add">Bookmark</span>

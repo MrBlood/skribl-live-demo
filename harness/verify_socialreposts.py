@@ -3440,6 +3440,21 @@ with sync_playwright() as p:
                   and kept == [("nobody", "follow")] and again == ["nobody", "follow"] and start == "nobody"
                   and ref["not which"] == 400 and ref["not a choice"] == 400 and ref["signed out"] == 403,
                   json.dumps({"title": title, "pills": pills, "kept": kept, "again": again, "start": start, "ref": ref}))
+            # A TAP THAT NEVER REACHES THE SITE: the pill goes back, and the panel says so in the site's own words
+            # (social/words.py, written by the page as data-network; you.js keeps no copy of its own).
+            ctx, pg = browser_as(b, yan)
+            go(pg, "/social/you")
+            pg.route("**/social/you/new-posts", lambda r: r.abort())
+            pg.locator('[data-np="quote"] [data-choice="everyone"]').click()
+            pg.wait_for_timeout(900)
+            lost = pg.evaluate("""() => { const s = document.querySelector('[data-np-say]');
+              const on = document.querySelector('[data-np="quote"] [data-choice][aria-pressed="true"]');
+              return { said: s && !s.hidden ? s.textContent : null, on: on && on.getAttribute('data-choice') }; }""")
+            close_ctx(ctx, pg)
+            check("a tap that never reaches the site: the pill goes back (People I follow) and the panel says, in the"
+                  " site's own words, \"That didn’t reach us. Check your connection and try again.\"",
+                  lost == {"said": "That didn’t reach us. Check your connection and try again.", "on": "follow"},
+                  json.dumps(lost))
             p_said = make_post(yan, "Section 23, nothing said")
             c2 = yan.client()
             c2.get("/social/")

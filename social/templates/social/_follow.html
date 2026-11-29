@@ -176,8 +176,8 @@
   <span data-word="fo_signed_out">You’ve been signed out. Sign in again to follow.</span>
   <span data-word="fo_taken_down">Your account was taken down, so nothing new can be shared from it.</span>
   <span data-word="fo_gone">They aren’t here anymore. Reload the page to see what’s new.</span>
-  <span data-word="fo_network">That didn’t reach us. Check your connection and try again.</span>
-  <span data-word="fo_failed">That didn’t go through. Try again?</span>
+  <span data-word="fo_network">{{ site_words.network }}</span>
+  <span data-word="fo_failed">{{ site_words.failed }}</span>
   {% if mine %}<span data-word="now">now</span>{% endif %}
 </div>
 {%- endmacro %}
