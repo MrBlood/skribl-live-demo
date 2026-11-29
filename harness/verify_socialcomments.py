@@ -3384,10 +3384,11 @@ with sync_playwright() as p:
             elsewhere = menu_of(mira.pg, theo_c)
             share = ["Bookmark", "Copy link", "Share…"]
             check("on a drawing the ⋯ is a post's, \"This comment\": Bookmark, Copy link and Share…, then on your own drawing your own"
-                  " comment's Delete comment, somebody else's Remove from my post and Report this comment; on somebody else's"
-                  " drawing, Report this comment",
+                  " comment's Delete comment, somebody else's Hide from my post (section 52), Remove from my post and Report"
+                  " this comment; on somebody else's drawing, Report this comment",
                   on_mine == {"own": {"title": "This comment", "acts": share + ["Delete comment"]},
-                              "theo's": {"title": "This comment", "acts": share + ["Remove from my post", "Report this comment"]}}
+                              "theo's": {"title": "This comment", "acts": share + ["Hide from my post", "Remove from my post",
+                                                                                   "Report this comment"]}}
                   and elsewhere == {"title": "This comment", "acts": share + ["Report this comment"]},
                   f"{on_mine}; on somebody else's {elsewhere}")
             before = skribl_there(under_s)
@@ -6039,11 +6040,11 @@ with sync_playwright() as p:
     if part(52, "hide a comment from your post: the eye in its ⋯, one quiet line for you, out of the list and the count for"
                 " everybody but its author, with what hangs under it; Undo; Show on my post"):
         # HIDE A COMMENT (the owner's "all yes" to Talking, mocked, Nov 28: draw-backs' eye, for a comment; Remove
-        # stays, under it).
+        # stays, under it). Its own people: section 6 spends "ivy"'s hour of comments on purpose.
         try:
-            ivy = someone(b, "ivy", "Ivy Sol")
-            jon = someone(b, "jon", "Jon Ash")
-            kit = someone(b, "kit", "Kit Bay")
+            ivy = someone(b, "ivyh", "Ivy Sol")
+            jon = someone(b, "jonh", "Jon Ash")
+            kit = someone(b, "kith", "Kit Bay")
             post = make_post(ivy, "Section 52, a heron", seed=52)
             jon_c = said(jon, post, "Section 52, Jon's")
             kit_c = said(kit, post, "Section 52, Kit's")
@@ -6152,19 +6153,19 @@ with sync_playwright() as p:
                               "hidden": [r[0] for r in hidden_now]}))
             # ACTIVITY FOLLOWS IT: a hidden reply written to Kit, and a mention of Lou in a hidden comment, are
             # nobody's row (theirs only while shown).
-            lou = someone(b, "lou", "Lou Fenn")
+            lou = someone(b, "louh", "Lou Fenn")
             hide(ivy, kit_c, False)
             to_kit = said(jon, post, "Section 52, Jon to Kit", answer_to=kit_c)
-            at_lou = said(jon, post, "Section 52, hello @lou")
+            at_lou = said(jon, post, "Section 52, hello @louh")
 
             def act_has(who, words):
                 return words in who.client().get("/social/activity")[1]
 
-            before_a = {"kit": act_has(kit, "Section 52, Jon to Kit"), "lou": act_has(lou, "Section 52, hello @lou")}
+            before_a = {"kit": act_has(kit, "Section 52, Jon to Kit"), "lou": act_has(lou, "Section 52, hello @louh")}
             hide(ivy, to_kit)
             hide(ivy, at_lou)
-            after_a = {"kit": act_has(kit, "Section 52, Jon to Kit"), "lou": act_has(lou, "Section 52, hello @lou"),
-                       "ivy": act_has(ivy, "Section 52, hello @lou")}
+            after_a = {"kit": act_has(kit, "Section 52, Jon to Kit"), "lou": act_has(lou, "Section 52, hello @louh"),
+                       "ivy": act_has(ivy, "Section 52, hello @louh")}
             check("Activity follows it: a reply to Kit and a mention of Lou are rows of theirs while shown, and nobody's"
                   " once hidden; Ivy, whose post it is, still has hers",
                   before_a == {"kit": True, "lou": True} and after_a == {"kit": False, "lou": False, "ivy": True},
