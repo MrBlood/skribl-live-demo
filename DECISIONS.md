@@ -56137,3 +56137,19 @@ THE CHECK (harness/verify_socialfirst.py, a suite of its own): joining lands on 
 SHOWN RED: 38 breaks of one part each, each turning its own row. Three rows first held against their break and were sharpened: the month lived in the count and the pick, so Old Draws, with only old draw-backs, was dropped either way (now one fresh beside his four old ones); a step was left once its drawings had ended (now the moment the first starts); every artist was blocked, and the cards hide a block too (now two blocked, the other three shown). A STEP LEFT IS HELD TWICE: the step's own pause and the player's own out-of-view pause (inlineplayer.js); either alone holds the row, and it is red with both broken.
 
 Pad and Flip: not touched (the face step opens the Pad's face mode, and Draw back the Pad's draw-back, as they open elsewhere).
+
+## After v330 -- Make, the bar's one action, at 44 (the owner's B)
+
+The owner, Nov 29, with a screenshot of the phone's bar: "Maybe this button could be bigger? Mock it at a few sizes." The mock (https://claude.ai/artifact/VTGwVYtchtsUJ52QcRf4Ns) showed now (32) beside 38, 44 and 52 on Home, light and dark, on a touch phone the owner's size, measured; Cal's pick, 44. The owner: "I like the make pencil icon at 44 (B) as you suggested 1.7x the other icons".
+
+THE RULE IT CHANGES: Nov 15's every icon one size ("The phone's bar: its icons alone, every one the same size") made Make a 32px circle so it would look as big as the drawings beside it. Make alone leaves that rule: the line drawings stay one size, and Make is the bar's one bigger thing.
+
+AS BUILT (social.css, THE BAR; docs/SOCIAL-SITE.md section 2's bar): Make's purple 44px across (was 32), the height of Home's Flows button and 1.7 times the icons beside it; its pen 26px (was 19, the same 19 of 32), moved back 0.43px left and 0.33px down, which is how far the drawing leans in its own box (its ink 3.5 to 21.3 across and 2.9 to 20.5 down, of 24), so it sits in the circle's middle. The tap is the whole tab (77 by 64px), as before; 10px of bar above the circle and below it. The circle's own small shadow is as it was. A desk's rail is unchanged (its Make a pill with its word; the nudge undone there).
+
+CONTRAST: no colour changed: the white pen on the purple 5.3:1; the purple on the bar 5.2:1 light, 3.1:1 dark, as painted.
+
+THE CHECK (verify_social 2): the one-size row reads Make at 43 to 45 across (it read 31 to 33); a new row holds the pen in the middle of its circle, its white ink's middle within 0.25px of the circle's, read off the paint at three times, light and dark. SHOWN RED, each break in a clean worktree, section 2 alone on a fresh server, beside an untouched control (15/15): Make back at 32 with its 19px pen (13/15: the one-size row, and the pen row, its ink 14.3px across); the pen not moved back (14/15: its middle 0.35px right, 0.17px up); moved the wrong way (its middle 0.85px right, 0.5px up).
+
+ALSO: verify_socialprofile 11's words no longer say You's circle is 32 across "as Make's purple".
+
+Pad and Flip: not touched (the site's bar alone).
