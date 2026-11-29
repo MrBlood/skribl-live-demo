@@ -1332,11 +1332,14 @@ body.focus .top { justify-content: center; }
   --skribl-face-size: 112px; width: 112px; height: 112px; margin-bottom: 16px;
   box-shadow: 0 0 0 4px var(--card), 0 0 0 calc(4px + var(--edge)) var(--card-line), var(--card-drop);
 }
-/* Your own empty circle says what to do, and does it: the Pad opens. */
+/* Your own empty circle says what to do, and does it: Your face opens. It is
+   a button (the one "Add your face", the owner's yes, Nov 29): the page's
+   own type, and a ring a keyboard can see. */
 .face-ask {
   gap: 2px; align-content: center; padding: 10px; border: 1.5px dashed var(--btn2-line);
-  color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  color: var(--accent-ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
+.face-ask:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .face-ask-ic { display: grid; place-items: center; }
 .face-ask-ic .ic { width: 22px; height: 22px; }
 .face-ask-words { font-size: 14px; font-weight: 600; line-height: 1.2; }
