@@ -158,7 +158,7 @@
              marked: p.hasAttribute('data-marked'), repost: p.getAttribute('data-repost') || '',
              quoted: p.getAttribute('data-quoted') || '',
              pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
-             quiet: p.hasAttribute('data-quiet') };
+             quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable') };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -198,6 +198,76 @@
   var SW = window.SocialSwitch;
   if (whoSw && SW) SW.watch(whoSw);
   function whoOf(p) { return p && p.mine && p.kind === 'p' ? p.el.getAttribute('data-who') : null; }
+  /* WHO CAN QUOTE (Talking, mocked): the same pill, for a quote of it, on
+     any post of her own (its card says: data-quote-by). */
+  var qCard = menuWrap ? menuWrap.querySelector('[data-quote-by-card]') : null;
+  var qSw = qCard ? qCard.querySelector('[data-quote-switch]') : null;
+  var qSay = qCard ? qCard.querySelector('[data-quote-say]') : null;
+  if (qSw && SW) SW.watch(qSw);
+  function quoteOf(p) { return p && p.mine && p.kind === 'p' ? p.el.getAttribute('data-quote-by') : null; }
+  var qBusy = false;
+  function quoteSet(p, want) {
+    var was = quoteOf(p);
+    if (!was || want === was || qBusy) return;
+    qBusy = true;
+    SW.press(qSw, want, false);
+    SW.says(qSay, want);
+    tell(menuWrap.querySelector('[data-post-say]'), '');
+    post(qCard.getAttribute('data-quote-url').replace('__ID__', encodeURIComponent(p.id)), { by: want }, { 'X-Social-CSRF': token })
+      .then(function (j) {
+        qBusy = false;
+        if (!j.ok) {
+          if (current === p) { SW.press(qSw, was, false); SW.says(qSay, was); tell(menuWrap.querySelector('[data-post-say]'), markWhy(j)); }
+          return;
+        }
+        Array.prototype.forEach.call(doc.querySelectorAll('.post-card[data-post], .post-page[data-post]'), function (el) {
+          if (el.getAttribute('data-post') === p.id && el.hasAttribute('data-quote-by')) el.setAttribute('data-quote-by', want);
+        });
+      });
+  }
+  /* TAKE MY DRAWING OUT (Talking, mocked): on a quote of a post of yours
+     (its card: data-detachable "in" or "out"). The quote's small card
+     becomes a note, or comes back; the toast says it, with Undo. */
+  function detachAct(p, out, opener, undoing) {
+    var row = menuWrap.querySelector('[data-act="detach"]');
+    post(row.getAttribute('data-detach').replace('__ID__', encodeURIComponent(p.id)), { out: out }, { 'X-Social-CSRF': token })
+      .then(function (j) {
+        if (!j.ok) { markSay(markWhy(j), null, MARK_WAIT); return; }
+        Array.prototype.forEach.call(doc.querySelectorAll('.post-card[data-post], .post-page[data-post]'), function (el) {
+          if (el.getAttribute('data-post') !== p.id) return;
+          el.setAttribute('data-detachable', out ? 'out' : 'in');
+          var q = el.querySelector('[data-quote-card]');
+          if (!q) return;
+          if (out) {
+            if (!q._dtWas) q._dtWas = q.outerHTML;
+            var n = doc.createElement('p');
+            n.className = 'qt-card is-gone';
+            n.setAttribute('data-quote-card', '');
+            n._dtWas = q._dtWas;
+            n.textContent = say('dt_note');
+            q.replaceWith(n);
+          } else if (q._dtWas) {
+            var box = doc.createElement('div');
+            box.innerHTML = q._dtWas;
+            q.replaceWith(box.firstChild);
+          } else if (el.getAttribute('data-url')) {
+            /* Taken out before this page came: its card is asked of the
+               quote's own page, as the site draws it now. */
+            fetch(el.getAttribute('data-url'), { credentials: 'same-origin' })
+              .then(function (r) { return r.ok ? r.text() : ''; })
+              .then(function (html) {
+                var got = new DOMParser().parseFromString(html, 'text/html')
+                  .querySelector('[data-post="' + p.id + '"] [data-quote-card]');
+                if (got && q.isConnected && !got.classList.contains('is-gone')) q.replaceWith(doc.importNode(got, true));
+              });
+          }
+        });
+        markSay(say(out ? 'dt_done' : 'dt_undone'), undoing ? null : function () {
+          if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+          detachAct(p, !out, opener, true);
+        }, MARK_WAIT, true);
+      });
+  }
   function whoShow(by, first) {
     if (!whoSw || !SW) return;
     SW.press(whoSw, by, first);
@@ -241,6 +311,11 @@
         qt.querySelector('[data-quiet-name]').textContent = say(current.quiet ? 'qt_remove' : 'qt_add');
         qt.querySelector('[data-quiet-say]').textContent = say(current.quiet ? 'qt_remove_say' : 'qt_add_say');
       }
+      var dt = menuWrap.querySelector('[data-act="detach"]');
+      if (dt) {
+        dt.hidden = !current.detachable;
+        dt.querySelector('[data-detach-words]').textContent = say(current.detachable === 'out' ? 'dt_back' : 'dt_out');
+      }
       /* MUTE (mutes): Mute @them, or Unmute @them, as the card says. */
       var mu = menuWrap.querySelector('[data-act="mute"]');
       if (mu) {
@@ -249,12 +324,14 @@
         mu.querySelector('[data-mute-say]').textContent = say(current.muted ? 'mu_say_un' : 'mu_say');
       }
       tell(menuWrap.querySelector('[data-post-say]'), '');
-      var by = whoOf(current);
+      var by = whoOf(current), qby = quoteOf(current);
       if (whoCard) whoCard.hidden = !by || !SW;
+      if (qCard) qCard.hidden = !qby || !SW;
       menu.open(m);
       /* Placed once the sheet is laid out (it is, from here on: it rises by
          a transform, which moves no box inside it). */
       if (by) whoShow(by, true);
+      if (qby && qSw) { SW.press(qSw, qby, true); SW.says(qSay, qby); }
       return;
     }
   });
@@ -308,6 +385,8 @@
     menuWrap.addEventListener('click', function (e) {
       var c = e.target.closest('[data-who-card] [data-choice]');
       if (c && current) { whoSet(current, c.getAttribute('data-choice')); return; }
+      var qc = e.target.closest('[data-quote-by-card] [data-choice]');
+      if (qc && current) { quoteSet(current, qc.getAttribute('data-choice')); return; }
       var a = e.target.closest('[data-act]');
       if (!a || !current) return;
       var act = a.getAttribute('data-act'), box = menuWrap.querySelector('[data-post-say]');
@@ -323,6 +402,10 @@
           menu.close();
           markAct(current, !current.marked, opener, false);
         }
+      }
+      else if (act === 'detach' && current.detachable) {
+        menu.close();
+        detachAct(current, current.detachable !== 'out', opener, false);
       }
       else if (act === 'quiet' && menuWrap.hasAttribute('data-quiet')) {
         /* Nothing asked first: the sheet goes down, focus back on the ⋯. */

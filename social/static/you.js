@@ -66,6 +66,45 @@
     });
   });
 
+  /* NEW POSTS START AS… (Talking, mocked): two pills, who can draw back and
+     who can quote, each a tap and done; a failure puts the pill back and
+     says why in the panel. */
+  (function newPosts() {
+    var panel = doc.querySelector('[data-new-posts]'), SW = window.SocialSwitch;
+    if (!panel || !SW) return;
+    var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
+    var sayEl = panel.querySelector('[data-np-say]');
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-np]'), function (blk) {
+      var which = blk.getAttribute('data-np');
+      var sw = blk.querySelector('[data-who-switch], [data-quote-switch]'), says = blk.querySelector('[data-who-say], [data-quote-say]');
+      var on = panel.getAttribute('data-np-' + which) || 'everyone';
+      SW.watch(sw);
+      SW.press(sw, on, true);
+      SW.says(says, on);
+      sw.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-choice]');
+        if (!c) return;
+        var want = c.getAttribute('data-choice'), was = on;
+        if (want === was) return;
+        on = want;
+        SW.press(sw, want, false);
+        SW.says(says, want);
+        sayEl.hidden = true;
+        fetch(panel.getAttribute('data-new-posts'), { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
+          body: JSON.stringify({ which: which, by: want }) })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+          .then(function () { panel.setAttribute('data-np-' + which, want); }, function () {
+            on = was;
+            SW.press(sw, was, false);
+            SW.says(says, was);
+            sayEl.textContent = 'That didn’t reach us. Check your connection and try again.';
+            sayEl.hidden = false;
+          });
+      });
+    });
+  })();
+
   var T = window.SkriblTheme, sw = doc.querySelector('[data-theme-switch]');
   if (!T || !sw) return;
   var pill = sw.querySelector('.theme-pill');

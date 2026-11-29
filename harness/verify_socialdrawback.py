@@ -2859,7 +2859,7 @@ with app.test_request_context("/social/"):
             others_menu = {"somebody else, on her post": menu_of(tom, cat), "her Flip that loops": menu_of(nia, fl), "her words alone": menu_of(nia, words_only)}
 
             def pilled(v, on="everyone"):
-                return bool(v and v["card"] and v["open"] and v["nth"] == 1 and v["cards"] == 3 and v["head"] == "Who can draw back"
+                return bool(v and v["card"] and v["open"] and v["nth"] == 1 and v["cards"] == 4 and v["head"] == "Who can draw back"
                             and v["headType"] == "17px 600" and v["pen"] and v["group"] == "group" and v["named"] == "Who can draw back"
                             and [c["is"] for c in v["choices"]] == ["everyone", "follow", "nobody"]
                             and [c["says"] for c in v["choices"]] == ["Everyone", "People I follow", "Nobody"]
@@ -2881,9 +2881,13 @@ with app.test_request_context("/social/"):
                       for v in hers_menu.values()),
                   json.dumps({sc: v and v["card"] and [(c["says"], c["bold"], c["grow"]) for c in v["choices"]]
                               for sc, v in hers_menu.items()}))
-            check("...and only there: no such card in the ⋯ of somebody else's post, of her own Flip that loops, or of her own post of"
-                  " words alone (nothing there can be drawn back on), where the sheet has its two cards",
-                  all(v and v["open"] and v["card"] is False and v["cards"] == 2 for v in others_menu.values()), json.dumps(others_menu))
+            # Her own posts' ⋯ has "Who can quote" under it since Talking (Nov 28; verify_socialreposts 22): four
+            # cards with the pill, three on her own where nothing can be drawn back on, two on somebody else's.
+            check("...and only there: no such card in the ⋯ of somebody else's post (its two cards), of her own Flip that"
+                  " loops, or of her own post of words alone (nothing there can be drawn back on; who can quote's card"
+                  " between its two)",
+                  all(v and v["open"] and v["card"] is False and v["cards"] == (2 if k.startswith("somebody") else 3)
+                      for k, v in others_menu.items()), json.dumps(others_menu))
 
             # FROM A CARD TOO: the same sheet wherever her post is a card (same markup is not same behaviour).
             carded = post_payload(nia, "Section 12, a card of hers", drawing(n=10, seed=141))
@@ -3196,7 +3200,7 @@ with app.test_request_context("/social/"):
                                         "sent": body_.get("drawback_by", "not sent"), "kept": kept_by(made_),
                                         "then": {"followed": start(tc_, made_), "not followed": start(uc_, made_)}})
                 else:
-                    # A DESK, UNDER REDUCE MOTION, AND LEFT AT EVERYONE: nothing is sent.
+                    # A DESK, UNDER REDUCE MOTION, AND LEFT AT EVERYONE: Everyone is sent (her default otherwise).
                     with pg.expect_request(lambda r: r.url.endswith("/social/posts") and r.method == "POST", timeout=15000) as rq:
                         with pg.expect_navigation(timeout=30000):
                             pg.click("#composeSheet [data-compose-post]")
@@ -3260,10 +3264,10 @@ with app.test_request_context("/social/"):
                   and ph.get("removed") and ph["removed"]["there"] is False and ph["removed"]["who"] is None and lined_up(ph.get("fresh")),
                   json.dumps({k: ph.get(k) for k in ("chosen", "again", "removed", "fresh")})[:1400])
             check("POST SENDS WHAT WAS CHOSEN, and the new post keeps it: People I follow sent with the post and kept,"
-                  " somebody she follows let in and somebody she does not closed out; left at Everyone, nothing is sent"
-                  " and nothing kept",
+                  " somebody she follows let in and somebody she does not closed out; left at Everyone, Everyone is sent"
+                  " (since \"New posts start as…\", what is not said is her default) and nothing kept",
                   ph.get("sent") == "follow" and ph.get("kept") == "follow" and ph.get("then") == {"followed": "open", "not followed": closed}
-                  and cmp["desk"].get("sent") == "not sent" and cmp["desk"].get("kept") is None,
+                  and cmp["desk"].get("sent") == "everyone" and cmp["desk"].get("kept") is None,
                   json.dumps({"phone": [ph.get("sent"), ph.get("kept"), ph.get("then")], "desk": [cmp["desk"].get("sent"), cmp["desk"].get("kept")]}))
 
             # NOT UNDER A FLIP; UNDER REDUCE MOTION IT FADES WHERE IT STANDS.

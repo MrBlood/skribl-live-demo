@@ -47,6 +47,24 @@
 </div>
 {%- endmacro %}
 
+{#  WHO CAN QUOTE (Talking, mocked; the owner's "all yes", Nov 28): the same
+    pill and line, for a quote of it; in her own post's ⋯, under who can
+    draw back. #}
+{% macro quote_switch(title) -%}
+<div class="who-block">
+  <p class="who-head" id="{{ title }}">{{ ic.quote() }}<span>Who can quote</span></p>
+  <div class="theme-switch who-switch" role="group" aria-labelledby="{{ title }}" data-quote-switch>
+    <span class="theme-pill" aria-hidden="true"></span>
+    <button type="button" data-choice="everyone" aria-pressed="true" data-bold="Everyone">Everyone</button>
+    <button type="button" data-choice="follow" aria-pressed="false" data-bold="People I follow">People I follow</button>
+    <button type="button" data-choice="nobody" aria-pressed="false" data-bold="Nobody">Nobody</button>
+  </div>
+  <p class="who-say" data-quote-say role="status" data-says-everyone="Anyone on Blooby can quote this."
+     data-says-follow="Only people you follow can quote this."
+     data-says-nobody="Nobody else can quote this. The quotes it has stay.">Anyone on Blooby can quote this.</p>
+</div>
+{%- endmacro %}
+
 {#  ON HER OWN POST'S PAGE: one quiet line while it is not Everyone, hers
     alone, with Change, which opens her post's ⋯ where the pill is (posts.js).
     Under the draw-backs' label where there are some; alone under the date

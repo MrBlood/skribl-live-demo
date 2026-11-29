@@ -2059,6 +2059,10 @@ with sync_playwright() as pw:
               return { scale: c.scale, filter: c.filter, trans: c.transitionProperty, flash: c.webkitTapHighlightColor }; }"""
             GLIDE14 = """(sel) => { const e = document.querySelector(sel); window.__p14 = []; if (!e) return; const t0 = performance.now();
               (function f() { window.__p14.push(getComputedStyle(e).scale); if (performance.now() - t0 < 600) requestAnimationFrame(f); })(); }"""
+            SETTLE14 = """async () => { const t0 = performance.now(); let last = performance.now(), calm = 0;
+              while (calm < 5 && performance.now() - t0 < 3000) {
+                const now = await new Promise(r => requestAnimationFrame(r));
+                calm = now - last < 25 ? calm + 1 : 0; last = now; } }"""
             KINDS = {"Make, in the bar": "nav.nav .tab-make", "the heart": ".post-row .lk-heart", "a repost": ".post-row .rp-btn",
                      "a post's comments": ".post-row .post-count:not(.db-pen)", "the bell": "header.top .top-bell"}
             pia = member(b, "pia", "Pia Strand")
@@ -2074,19 +2078,28 @@ with sync_playwright() as pw:
                 go(pg, "/social/", wait=900)
                 for name, sel in KINDS.items():
                     rest = pg.evaluate(READ14, sel)
-                    if not reduced:
-                        pg.evaluate(GLIDE14, sel)
-                        pg.wait_for_timeout(60)
-                    force(pg, cdp, sel, ["active"])
-                    pg.wait_for_timeout(650)
-                    frames = None if reduced else pg.evaluate("() => window.__p14")
-                    down = pg.evaluate(READ14, sel)
-                    force(pg, cdp, sel, [])
-                    pg.wait_for_timeout(300)
-                    (still if reduced else held)[name] = {"rest": rest, "held": down}
-                    if frames is not None:
-                        mids = sorted({float(v) for v in frames if v not in ("none", "") and 0.94 < float(v) < 1})
-                        glide[name] = len(mids)
+                    # MAIN RED AFTER #1152 (run 46197549458, PostgreSQL 6/7): Make, read first and right after
+                    # Home came, had one frame drawn in its 0.18s while the page was still busy (the others had
+                    # eight). The glide is read once the page draws steadily (five frames in a row under 25ms),
+                    # and a kind whose frames starved is read once more: a jump (no transition) has no frame
+                    # between either time.
+                    for _try in range(1 if reduced else 2):
+                        if not reduced:
+                            pg.evaluate(SETTLE14)
+                            pg.evaluate(GLIDE14, sel)
+                            pg.wait_for_timeout(60)
+                        force(pg, cdp, sel, ["active"])
+                        pg.wait_for_timeout(650)
+                        frames = None if reduced else pg.evaluate("() => window.__p14")
+                        down = pg.evaluate(READ14, sel)
+                        force(pg, cdp, sel, [])
+                        pg.wait_for_timeout(300)
+                        (still if reduced else held)[name] = {"rest": rest, "held": down}
+                        if frames is not None:
+                            mids = sorted({float(v) for v in frames if v not in ("none", "") and 0.94 < float(v) < 1})
+                            glide[name] = len(mids)
+                            if len(mids) >= 2:
+                                break
                 if not reduced:
                     go(pg, "/social/@vik", wait=700)
                     fo = ".prof .fo-btn, .fo-btn"

@@ -56013,3 +56013,11 @@ list not filtered; the dot not filtered; the row never shown.
 NOT PINNED, ONE BY ONE: the likes, reposts, quotes, draw-backs and mentions
 of a quiet post (the same filter, on each of their lists; the comment row
 pins the mechanism).
+
+## After v330 -- Who can quote, Take my drawing out, New posts start as (Talking, mocked: "all yes")
+
+The rest of Talking's quote half. Her own post's ⋯ has "Who can quote" under who can draw back, the same pill (Everyone, People I follow, Nobody); closed to someone, a quote is refused, Quote leaves their repost sheet, and the quotes it has stay. On a quote of her post, "Take my drawing out" leaves the quote its words and a note where her post was ("The drawing was taken out by its artist."), stops it counting on her post, and can be undone ("Put my drawing back"). Settings has "New posts start as", the two pills, which the composer and the site start a new post from. docs/SOCIAL-SITE.md section 65.
+
+THE CHECK (verify_socialreposts 22, 23). SHOWN RED: the quote's refusal removed (Nobody and People I follow both red); Quote offered anyway; a taken-out quote still counted; the note not drawn; the person's draw-back default not read; their quote default not read. FOUND BY IT: the request's snapshot of the person did not carry the two defaults (every post failed), and Put my drawing back after a reload could not redraw the card (it now asks the quote's page for it). The chain's drift check (verify_socialauth 14) found the downgrade dropping the names' expression index in SQLite's table rebuild.
+
+NOT PINNED: the pill's glide (SocialSwitch's own, held where draw-backs' is); a quote of a drawing shown outside a post (it has no setting: a post's setting is the post's).

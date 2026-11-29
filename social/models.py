@@ -164,6 +164,12 @@ class Person(SocialBase):
     #: it holds on every device. None until they pick: then Following once
     #: they follow somebody, and Everyone before that (follows.home_shows).
     home_feed = sa.Column(sa.String(12), nullable=True)
+    #: NEW POSTS START AS… (Settings; the owner's "all yes" to Talking,
+    #: mocked, Nov 28): who can draw back on a new post of theirs, and who can
+    #: quote it, as the composer starts it ("follow" or "nobody"; None is
+    #: everyone, as every post started before).
+    new_drawback_by = sa.Column(sa.String(8), nullable=True)
+    new_quote_by = sa.Column(sa.String(8), nullable=True)
 
     __table_args__ = (
         sa.Index("ix_social_people_public_id", "public_id", unique=True),
@@ -429,6 +435,14 @@ class Post(SocialBase):
     #: else. Its maker always can, and the draw-backs it has stay
     #: (posts.open_to is the one rule).
     drawback_by = sa.Column(sa.String(8), nullable=True)
+    #: HER SAY, WHO CAN QUOTE IT (Talking, mocked; the owner's "all yes", Nov
+    #: 28): as drawback_by, for a quote of it (posts.quote_open_to). None:
+    #: everyone signed in.
+    quote_by = sa.Column(sa.String(8), nullable=True)
+    #: TAKEN OUT BY ITS ARTIST (Talking, mocked): on a QUOTE, when the maker of
+    #: the post it quotes took their drawing out of it. The quote keeps its
+    #: words, and shows a note where the drawing was. None: as it was.
+    quote_detached_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
     #: THE POST'S OWN KEY, MADE ON THE PHONE (the Bluesky diagnostic, Nov 28):
     #: the composer names each post before sending it, so a Post pressed again
     #: after an answer that never came back (the post made, the answer lost)

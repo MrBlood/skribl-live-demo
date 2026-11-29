@@ -259,10 +259,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     and whether it is the one pinned. #}
 {% macro pin_data(c) -%}
 {%- if c.pin is not none %} data-pinnable{% if c.pin %} data-pinned{% endif %}{% endif %}{% if c.quiet %} data-quiet{% endif %}
+{%- if c.quote_by %} data-quote-by="{{ c.quote_by }}"{% endif %}{% if c.detachable %} data-detachable="{{ c.detachable }}"{% endif %}
 {%- endmacro %}
 
 {% macro rp_data(c) -%}
-{%- if c.repost %} data-repost="{{ c.repost }}"{% endif %}{% if c.markable %} data-quoted="{{ c.quoted_url }}"{% endif %}
+{%- if c.repost %} data-repost="{{ c.repost }}"{% endif %}{% if c.markable and c.quote_ok is not false %} data-quoted="{{ c.quoted_url }}"{% endif %}
 {%- endmacro %}
 
 {#  A COMMENT OR A REPLY OUT IN THE WORLD (the comment thread, step 3; "A
@@ -388,6 +389,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {#- QUIET THIS POST (quiet.py; the owner's "all yes" to Talking,
           mocked): on any post, yours or theirs; once quiet, "Hear about this
           post again" (posts.js, from the card's data-quiet). #}
+      {#- TAKE MY DRAWING OUT (Talking, mocked): on a quote of your post. #}
+      {% if me %}<button class="post-act" type="button" data-act="detach" data-detach="{{ url_for('social.post_detach', public_id='__ID__') }}" hidden>{{ ic.quote() }}<span data-detach-words>Take my drawing out</span></button>{% endif %}
       {% if me %}<button class="post-act mu-act qt-act" type="button" data-act="quiet" hidden>{{ ic.bell_off() }}<span class="mu-words"><b data-quiet-name>Quiet this post</b><span class="mu-say" data-quiet-say>Its comments and draw-backs stop reaching your Activity. Nobody is told.</span></span></button>{% endif %}
       {% if me %}{{ mute_row('', false, 'post') }}{% endif %}
     </div>
@@ -398,7 +401,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
         presses what it is set to, and sends a tap at once
         (/p/<id>/drawback-by): nothing to confirm, as in Settings. #}
     {% if me %}{% from 'social/_who.html' import who_switch %}
-    <div class="post-acts who-acts" data-who-card data-who-url="{{ url_for('social.post_drawback_by', public_id='__ID__') }}" hidden>{{ who_switch('postWhoTitle', true) }}</div>{% endif %}
+    <div class="post-acts who-acts" data-who-card data-who-url="{{ url_for('social.post_drawback_by', public_id='__ID__') }}" hidden>{{ who_switch('postWhoTitle', true) }}</div>
+    {#- WHO CAN QUOTE (Talking, mocked): on any post of her own. #}
+    {% from 'social/_who.html' import quote_switch %}
+    <div class="post-acts who-acts" data-quote-by-card data-quote-url="{{ url_for('social.post_quote_by', public_id='__ID__') }}" hidden>{{ quote_switch('postQuoteTitle') }}</div>{% endif %}
     <div class="post-acts">
       <button class="post-act is-danger" type="button" data-act="report" data-theirs>{{ ic.flag() }}<span data-kind-word="report">Report this post</span></button>
       {% if me %}<button class="post-act is-danger" type="button" data-act="block" data-theirs>{{ ic.block() }}<span data-block-who>Block</span></button>{% endif %}
@@ -530,6 +536,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="bm_taken_down">Your account was taken down, so nothing new can be kept on it.</span>
   <span data-word="bm_gone">That isn’t here anymore. Reload the page to see what’s new.</span>
   <span data-word="bm_network">That didn’t reach us. Check your connection and try again.</span>
+  <span data-word="dt_out">Take my drawing out</span>
+  <span data-word="dt_back">Put my drawing back</span>
+  <span data-word="dt_note">The drawing was taken out by its artist.</span>
+  <span data-word="dt_done">Your drawing is out of their quote.</span>
+  <span data-word="dt_undone">Your drawing is back in their quote.</span>
   <span data-word="qt_add">Quiet this post</span>
   <span data-word="qt_add_say">Its comments and draw-backs stop reaching your Activity. Nobody is told.</span>
   <span data-word="qt_remove">Hear about this post again</span>
