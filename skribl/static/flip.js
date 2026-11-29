@@ -6847,6 +6847,12 @@ function dbCard(own){
   if(!PC || !PC.build) return null;
   try { return PC.build(dbFlat(own)); } catch(_){ return null; }
 }
+/* The card and its small one, as the Pad's buildShareCardPair. */
+function dbCards(own){
+  const PC = window.SkriblPostedCard;
+  if(!PC || !PC.buildPair){ const one = dbCard(own); return one ? { full: one, small: null } : null; }
+  try { return PC.buildPair(dbFlat(own)); } catch(_){ return null; }
+}
 window.SkriblDrawBackHost = {
   /* A fresh answer: one empty page of his for each of hers (lib/drawback.js take). */
   lay(o){
@@ -6976,8 +6982,9 @@ function buildSharePayload(){
   // lib/postedcard.js composites it, exactly as it does for the Pad. What Flip
   // supplies is the flat canvas, through drawFrameTo() — the same path the PNG
   // and WebM exports use, so the card cannot show something no export would.
-  const _card = _db ? dbCard(false) : _shareCardDataURL();
-  if (_card) _payload.thumbnail = _card;
+  const _cards = _db ? dbCards(false) : _shareCardPair();
+  if (_cards && _cards.full) _payload.thumbnail = _cards.full;
+  if (_cards && _cards.full && _cards.small) _payload.thumbnailSmall = _cards.small;
   /* DRAWING BACK, the second picture: his lines alone on her paper, for a
      host that keeps a draw-back as two hands (the Pad's thumbnailOwn). */
   if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
@@ -7006,7 +7013,9 @@ function posterPage(){
   if (H && H.posterOf) return frames[H.posterOf(frames, docUnder)];
   return frames.find(f => f && f.strokes && f.strokes.length) || frames[0];
 }
-function _shareCardDataURL(){
+/* The card and its small one, { full, small } (lib/postedcard.js buildPair),
+   as the Pad's buildShareCardPair: a post's `thumbnail` and `thumbnailSmall`. */
+function _shareCardPair(){
   const PC = window.SkriblPostedCard;
   if (!PC || !PC.build) return null;
   try {
@@ -7015,7 +7024,8 @@ function _shareCardDataURL(){
     const flat = document.createElement('canvas');
     flat.width = CW; flat.height = CH;
     drawFrameTo(flat.getContext('2d'), pick);
-    return PC.build(flat);
+    if (!PC.buildPair) { const one = PC.build(flat); return one ? { full: one, small: null } : null; }
+    return PC.buildPair(flat);
   } catch (e) {
     // A post must never fail over its own poster; the server falls back to the
     // branded card, which is exactly where this was before the change.

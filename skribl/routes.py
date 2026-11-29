@@ -637,8 +637,12 @@ def register_routes(bp, *, index_route=False):
             pre=pre, pre_title=title, pre_caption=caption,
         ), (404 if found is False else 200)
 
-    def _thumbnail_response(public_id):
+    def _thumbnail_response(public_id, small=False):
         """The post's own thumbnail as a response, or None for the caller's fallback.
+
+        `small`: the card at half its size where the editor made one
+        (`thumbnailSmall`, for the tiles: /s/<id>/poster?w=s), else the card
+        itself, so a drawing posted before there was one still shows.
 
         One reader for two routes. /s/<id>/card.png is what a link unfurls
         with, and /s/<id>/poster is what the in-post player and the library
@@ -661,8 +665,13 @@ def register_routes(bp, *, index_route=False):
                     # tile of every Gallery asked for all of it to answer
                     # with one key: the thumbnail is read by its JSON path,
                     # the payload left in the database.
-                    got = (session().query(SkriblPost,
-                                           SkriblPost.payload_json["thumbnail"].as_string())
+                    picture = SkriblPost.payload_json["thumbnail"].as_string()
+                    if small:
+                        # One picture read either way: the small one, or the
+                        # card where there is none (coalesce, in the database).
+                        picture = sa.func.coalesce(
+                            SkriblPost.payload_json["thumbnailSmall"].as_string(), picture)
+                    got = (session().query(SkriblPost, picture)
                            .options(defer(SkriblPost.payload_json))
                            .filter_by(public_id=public_id).first())
                     if got is not None:
@@ -773,7 +782,16 @@ def register_routes(bp, *, index_route=False):
         # music", a fragment of an advert where the person's picture belongs.
         # A blank is what "the drawing on its canvas" degrades to when there
         # is no drawing to show.
-        return (_thumbnail_response(public_id)
+        #
+        # ?w=s, THE SMALL ONE (the speed check, Nov 29): the card at half its
+        # size, 600x315, for a tile, a face and a drawn comment, which show
+        # it at a few hundred pixels; the card where a drawing has none. Any
+        # other ?w is the card: one cache entry each, no room to make more.
+        # A small one that is there and cannot be shown falls back to the
+        # card, as a drawing with none does.
+        small = request.args.get("w") == "s"
+        return ((small and _thumbnail_response(public_id, small=True))
+                or _thumbnail_response(public_id)
                 or redirect(url_for(".static", filename="poster-blank.svg")))
 
     @bp.post("/api/skribls")
@@ -1475,7 +1493,9 @@ def register_routes(bp, *, index_route=False):
         payload["caption"] = post.caption
         # The share-card thumbnail is served by /s/<id>/card.png, so the player
         # doesn't need it in the envelope — drop it to keep the GET lean.
+        # Its small one (/s/<id>/poster?w=s) the same.
         payload.pop("thumbnail", None)
+        payload.pop("thumbnailSmall", None)
 
         body = {
             "id": post.public_id,

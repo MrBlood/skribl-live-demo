@@ -136,7 +136,8 @@ stale the same way (the paragraph under the list says so too):
                          sent, anywhere; made to race on PostgreSQL where named
     verify_previewcache.py  a drawing's preview reads the picture alone, and is
                          kept and asked again where anybody may see it: never
-                         a 304 for what it would not show
+                         a 304 for what it would not show; its small one
+                         (?w=s), only where the card is shown at 81px or less
 
 That list is a sample and always was — there are far more suites on disk than
 appear here, and `RELEASE.md` names every one of them.

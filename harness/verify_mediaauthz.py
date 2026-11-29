@@ -313,6 +313,16 @@ check("the card serves the drawing's bytes, not the generic fallback",
       and b"IHDR" in r.get_data()[:64],
       f"{r.status_code} {r.mimetype} (a 302 here means the externalised "
       f"thumbnail fell through to the branded card)")
+# ...AND ITS SMALL ONE (the speed check, Nov 29): /s/<id>/poster?w=s, the
+# card at half its size. Externalised by the same walk, so a store with no
+# setter for the slot would refuse the post, and resolved the same way.
+st, body = post_as(None, {"visibility": "public", "frames": [FRAME],
+                          "thumbnail": f"data:image/png;base64,{png_b64((62, 0, 0))}",
+                          "thumbnailSmall": f"data:image/png;base64,{png_b64((63, 0, 0))}"})
+r = build_app(None).test_client().get(f"/s/{body.get('id')}/poster?w=s")
+check("...and its small one, externalised, at /s/<id>/poster?w=s: its own bytes",
+      st == 201 and r.status_code == 200 and r.get_data() == base64.b64decode(png_b64((63, 0, 0))),
+      f"post {st}; ?w=s {r.status_code} {r.mimetype} ({len(r.get_data())} B)")
 st, body = post_as(9, {"visibility": "private", "frames": [FRAME],
                        "thumbnail": f"data:image/png;base64,{png_b64((70, 0, 0))}"})
 r = build_app(None).test_client().get(f"/s/{body.get('id')}/card.png")

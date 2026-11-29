@@ -116,6 +116,13 @@ _maker = face_macro[face_macro.find("macro skribl_face_maker_assets"):]
 _maker = _maker[:_maker.find("endmacro")]
 check("a face made from a drawing builds its card through the module",
       "SkriblPostedCard" in faceframe and "PC.build(" in faceframe)
+# ...AND ITS SMALL ONE (the speed check, Nov 29): a face is shown at a few
+# dozen pixels, from /s/<id>/poster?w=s, so the face maker makes the card's
+# small one through the same module and the profile sends it.
+_profile_js = (ROOT / "social" / "static" / "profile.js").read_text(encoding="utf-8")
+check("and its small one through the module (cards(): buildPair), which the profile sends as thumbnailSmall",
+      "PC.buildPair(" in faceframe and "cards: cards" in faceframe and "F.cards(" in _profile_js
+      and "made.thumbnailSmall = " in _profile_js)
 check("and the face maker's macro loads the module and its geometry",
       "lib/postedcard.js" in _maker and "lib/sharecard.js" in _maker, _maker[:200])
 inline_macro = (ROOT / "skribl" / "templates" / "skribl"
@@ -214,6 +221,27 @@ for pid, label in ((pad_id, "Pad"), (flip_id, "Flip")):
           len(body) <= 200_000,
           f"{len(body):,} B — the poster of every post in a feed")
 
+    # THE SMALL ONE (the speed check, Nov 29): each editor posts the card at
+    # half its size beside it (lib/postedcard.js buildPair), for a face, a
+    # drawn comment's still and an Activity row, which show it at a few dozen
+    # pixels (/s/<id>/poster?w=s). Read as the route serves it: 600x315, the
+    # card itself drawn down (the mean difference from Pillow's own downscale
+    # of the served card, per channel, a few levels at most: two resamplers
+    # and a JPEG apart), and lighter than the card.
+    sbody, slanded = get(BASE + "/s/" + pid + "/poster?w=s")
+    try:
+        from PIL import Image, ImageChops, ImageStat
+        simg = Image.open(io.BytesIO(sbody)).convert("RGB")
+        ssize = simg.size
+        down = Image.open(io.BytesIO(body)).convert("RGB").resize((600, 315), Image.LANCZOS)
+        sdiff = max(ImageStat.Stat(ImageChops.difference(simg, down)).mean) if ssize == (600, 315) else None
+    except Exception as exc:
+        ssize, sdiff = f"unreadable ({exc})", None
+    check(f"the {label} post carries its small one: 600x315, the card drawn down, and lighter than the card",
+          ssize == (600, 315) and sdiff is not None and sdiff <= 6 and len(sbody) < len(body),
+          f"{ssize}, mean difference {sdiff if sdiff is None else round(sdiff, 2)} levels, {len(sbody):,} B"
+          f" against the card's {len(body):,} B, from {slanded}")
+
 # The two cards must not be the same image — the same drawing composited twice
 # would mean one of the fixtures did not reach the builder.
 pad_bytes, _ = card_of(pad_id)
@@ -270,6 +298,9 @@ if bare_id:
     check("...and is not anyone's drawing either: a blank canvas, and a small one",
           _pb != pad_bytes and _pb != flip_bytes and 0 < len(_pb) < 2_000,
           f"{len(_pb):,} B")
+    _sb, _sl = get(BASE + "/s/" + bare_id + "/poster?w=s")
+    check("...and its small one (?w=s) lands where its poster does: the same blank",
+          _sl == _pl and _sb == _pb, f"landed on {_sl}")
 
 # A POST MADE PART-WAY THROUGH ITS REPLAY CARRIES THE WHOLE DRAWING (the
 # owner, after v326: Bloom rested in the Gallery as an empty square, and drew

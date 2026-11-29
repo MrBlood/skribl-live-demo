@@ -63,7 +63,8 @@
     a drawn face ("face": {"id", "w", "h"}: a skribl's public id and its
     canvas size), the card's avatar is that drawing, still, framed from its
     own poster the way the face macro frames it; data-skribl-poster is the
-    poster's templated address, as data-skribl-player is the player's.
+    poster's templated address, as data-skribl-player is the player's: its
+    small one (?w=s, the speed check, Nov 29), the avatar being 34px.
 
     WHERE A CARD OPENS. When the host says, for this request, where a card
     opens on its site (skribl_card_url(), the template global init_skribl
@@ -115,7 +116,7 @@
 <div class="skribl-gallery" id="skriblGallery" lang="en" data-skribl-gallery
      data-skribl-api="{{ url_for(bp ~ '.list_skribls') }}"
      data-skribl-player="{{ url_for(bp ~ '.skribl_player', public_id='__ID__') }}"
-     data-skribl-poster="{{ url_for(bp ~ '.skribl_poster', public_id='__ID__') }}"
+     data-skribl-poster="{{ url_for(bp ~ '.skribl_poster', public_id='__ID__', w='s') }}"
      data-skribl-csrf="{{ skribl_csrf() }}"{% if page %} data-skribl-page{% endif %}
      {%- if author %} data-skribl-author="{{ author }}"{% endif %}
      {%- if opens %} data-skribl-open="{{ opens }}"{% endif %}>

@@ -53,7 +53,7 @@ BATCH = 50
 TOP_N = 5
 
 #: The report's categories, in the order a person reading it cares about them.
-KINDS = ("photo", "music", "baseSnapshot", "thumbnail")
+KINDS = ("photo", "music", "baseSnapshot", "thumbnail", "thumbnailSmall")
 
 
 def _kind(label):

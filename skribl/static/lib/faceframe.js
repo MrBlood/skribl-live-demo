@@ -228,8 +228,10 @@
   /* THE CARD, AS AN EDITOR MAKES ONE: the drawing painted whole by the in-post
      player's engine (its own replay of these very points, so the card is the
      face it will draw), then lib/postedcard.js's composition. The box is the
-     host's, put aside off the screen; it is painted at one pixel a point. */
-  function card(payload, box) {
+     host's, put aside off the screen; it is painted at one pixel a point.
+     Resolves the card's data URL; cards() below resolves the card and its
+     small one, { full, small } (the speed check, Nov 29). */
+  function card(payload, box, want) {
     return new Promise(function (resolve, reject) {
       var SI = global.SkriblInline, PC = global.SkriblPostedCard;
       if (!SI || !SI.attach || !PC || !PC.build || !box) { reject(new Error('unavailable')); return; }
@@ -246,11 +248,18 @@
         }
         player.seek(s.totalMs);
         var canvas = box.querySelector('.skribl-inline-canvas');
-        var url = canvas ? PC.build(canvas) : null;
-        if (url) resolve(url); else reject(new Error('failed'));
+        var made = canvas ? (want === 'pair' && PC.buildPair ? PC.buildPair(canvas)
+                                                              : { full: PC.build(canvas), small: null }) : null;
+        if (made && made.full) resolve(want === 'pair' ? made : made.full); else reject(new Error('failed'));
       })();
     });
   }
 
-  global.SkriblFaceFrame = { start: start, fit: fit, range: range, clamp: clamp, check: check, inspect: inspect, place: place, card: card };
+  /* The card and its small one, { full, small }: what a face carries as
+     `thumbnail` and `thumbnailSmall` (lib/postedcard.js buildPair). */
+  function cards(payload, box) {
+    return card(payload, box, 'pair');
+  }
+
+  global.SkriblFaceFrame = { start: start, fit: fit, range: range, clamp: clamp, check: check, inspect: inspect, place: place, card: card, cards: cards };
 })(typeof window !== 'undefined' ? window : this);

@@ -47,6 +47,12 @@
     be had, the still picture fades in where it would have drawn; with no
     script at all, after a moment on its own (face.css).
 
+    `small`: the poster's small one (/s/<id>/poster?w=s, the card at half its
+    size; the card itself for a drawing posted before there was one), for a
+    face drawn at 80px or less: the small card's middle square is 243px, three
+    pixels a point for a circle of 81 (the speed check, Nov 29). Leave it out
+    for a bigger face, or one a page may draw bigger.
+
     `size` is the circle's width in px, written on the face; leave it out and
     the page's CSS sizes it (--skribl-face-size, 40px unsaid), which is how a
     page gives one face two sizes at two widths. `alt` names the face for a
@@ -108,7 +114,7 @@
 --skribl-face-w: {{ '%.4f'|format(120000 / side) }}%; --skribl-face-x: {{ '%.4f'|format(-100 * (x + (dw - m) / 2 + 3) / side) }}%; --skribl-face-y: {{ '%.4f'|format(-100 * (y + (dh - m) / 2 + 3) / side) }}%
 {%- endmacro %}
 
-{% macro skribl_face(public_id, play='still', size=None, speed=4, most=5, canvas_w=None, canvas_h=None, alt='', bp='skribl') -%}
+{% macro skribl_face(public_id, play='still', size=None, speed=4, most=5, canvas_w=None, canvas_h=None, alt='', bp='skribl', small=False) -%}
 {%- set once = play == 'once' -%}
 {%- set tag = 'div' if once else 'span' -%}
 <{{ tag }} class="skribl-face{% if once %} is-once{% endif %}" data-skribl-face data-play="{{ 'once' if once else 'still' }}"
@@ -118,7 +124,7 @@
      data-skribl-speed="{{ speed }}" data-skribl-most="{{ most }}"
 {%- endif %}
      style="{% if size %}--skribl-face-size: {{ size|int }}px; {% endif %}{{ _skribl_face_frame(canvas_w, canvas_h) }}">
-<img class="skribl-face-still" src="{{ url_for(bp ~ '.skribl_poster', public_id=public_id) }}" alt=""
+<img class="skribl-face-still" src="{{ url_for(bp ~ '.skribl_poster', public_id=public_id, w='s') if small else url_for(bp ~ '.skribl_poster', public_id=public_id) }}" alt=""
 {%- if not once %} loading="lazy"{% endif %} decoding="async">
 {%- if once %}
 <div class="skribl-face-draw" aria-hidden="true">{{ skribl_inline_draft(controls=false, progress=false, shaped=false, chrome=false) }}</div>

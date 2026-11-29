@@ -102,7 +102,7 @@
 {%- if (who.handle or '')|lower == 'blooby' and not who.face_id -%}
 <span class="face-ring is-blooby{{ ' ' ~ cls if cls }}"><img class="face-blooby" src="{{ social_asset('blooby-icon-192.png') }}" alt=""></span>
 {%- else -%}
-<span class="face-ring{{ ' ' ~ cls if cls }}{% if not who.face_id %} is-blank{% endif %}">{% if who.face_id %}{{ skribl_face(who.face_id, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}{% elif initial %}<span class="face-blank has-initial" aria-hidden="true">{{ (who.display_name or '?')[:1]|upper }}</span>{% else %}<span class="face-blank" aria-hidden="true"></span>{% endif %}</span>
+<span class="face-ring{{ ' ' ~ cls if cls }}{% if not who.face_id %} is-blank{% endif %}">{% if who.face_id %}{{ skribl_face(who.face_id, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp, small=true) }}{% elif initial %}<span class="face-blank has-initial" aria-hidden="true">{{ (who.display_name or '?')[:1]|upper }}</span>{% else %}<span class="face-blank" aria-hidden="true"></span>{% endif %}</span>
 {%- endif %}
 {%- endmacro %}
 

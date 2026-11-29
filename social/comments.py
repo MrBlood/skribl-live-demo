@@ -935,7 +935,11 @@ def still(sid, sk, skribl_blueprint="skribl", height=48):
     x, y = math.floor((1200 - dw) / 2 + 0.5) + 3, math.floor((546 - dh) / 2 + 0.5) + 3
     cw, ch = dw - 6, dh - 6
     k = height / ch
-    return {"src": url_for(skribl_blueprint + ".skribl_poster", public_id=sid), "w": max(1, round(cw * k)),
+    # THE SMALL ONE (the speed check, Nov 29) where it has the pixels: the
+    # card at half its size holds ch / 2 of the drawing's height, three
+    # pixels a point at `height` on a phone drawn at three.
+    small = {"w": "s"} if ch >= 6 * height else {}
+    return {"src": url_for(skribl_blueprint + ".skribl_poster", public_id=sid, **small), "w": max(1, round(cw * k)),
             "h": height, "size": f"{1200 * k:.2f}px auto", "at": f"{-x * k:.2f}px {-y * k:.2f}px"}
 
 

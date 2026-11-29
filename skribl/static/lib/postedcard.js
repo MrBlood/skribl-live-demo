@@ -60,8 +60,9 @@
   /* Compose the card. `flat` is an already-flattened canvas of the drawing —
    * ground, photo and strokes, no chrome. Returns a data URL, or null if
    * anything throws: a missing card falls back to the branded image
-   * server-side, and a post must never fail over one. */
-  function build(flat) {
+   * server-side, and a post must never fail over one. With `pair`, the card
+   * and its small one, { full, small } (buildPair, below). */
+  function build(flat, pair) {
     try {
       if (typeof document === 'undefined') return null;
       var G = geom();
@@ -144,16 +145,51 @@
        * where JPEG rings; the /s/<id>/card.png route serves either format, and
        * has since the photo cards. Costs one extra encode at post time.
        */
-      var png = card.toDataURL('image/png');
-      var jpeg = card.toDataURL('image/jpeg', 0.92);
-      return (jpeg && jpeg.length < png.length) ? jpeg : png;
+      var full = smaller(card);
+      if (!pair) return full;
+
+      /* THE CARD AND ITS SMALL ONE (the speed check, Nov 29). A face, a
+       * drawn comment's still and an Activity row show the card at a few
+       * dozen pixels, and every one of them downloaded all 1200x630 of it.
+       * The small one is the same card at half its size, 600x315, drawn down
+       * from the card itself (so the two cannot disagree) and encoded the
+       * same way; the server serves it at /s/<id>/poster?w=s, and the card
+       * where a drawing has none. Only it failing leaves `small` null: the
+       * card still posts. */
+      var small = null;
+      try {
+        var s = document.createElement('canvas');
+        s.width = SMALL_W; s.height = SMALL_H;
+        var sc = s.getContext('2d');
+        sc.imageSmoothingEnabled = true;
+        sc.imageSmoothingQuality = 'high';
+        sc.drawImage(card, 0, 0, SMALL_W, SMALL_H);
+        small = smaller(s);
+      } catch (e2) {
+        small = null;
+      }
+      return { full: full, small: small };
     } catch (e) {
       return null;
     }
   }
 
+  var SMALL_W = 600, SMALL_H = 315;
 
-  var api = { build: build };
+  /* Both encodings, the smaller kept: the rule above, for the card and for
+   * its small one. */
+  function smaller(canvas) {
+    var png = canvas.toDataURL('image/png');
+    var jpeg = canvas.toDataURL('image/jpeg', 0.92);
+    return (jpeg && jpeg.length < png.length) ? jpeg : png;
+  }
+
+  function buildPair(flat) {
+    return build(flat, true);
+  }
+
+
+  var api = { build: build, buildPair: buildPair, SMALL_W: SMALL_W, SMALL_H: SMALL_H };
   if (typeof window !== 'undefined') window.SkriblPostedCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
