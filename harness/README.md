@@ -130,6 +130,8 @@ stale the same way (the paragraph under the list says so too):
     verify_health.py     /healthz, the deploy's health check, on a database the
                          deploy's own chains made: 503 only for what a deploy
                          can get wrong
+    verify_socialinput.py  every malformed value at every place of a drawing,
+                         through the site's real routes: a no, never a 500
 
 That list is a sample and always was — there are far more suites on disk than
 appear here, and `RELEASE.md` names every one of them.
