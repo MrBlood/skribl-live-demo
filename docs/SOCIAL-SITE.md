@@ -4578,8 +4578,9 @@ Bluesky's full-screen video feed, remade for replays.
   the end nears; a page of Home with no drawing is read past.
 - **Quiet**: two seconds into playing all but the line steps back; a tap or
   a moving mouse brings it back. Reduce Motion: nothing steps back.
-- **A tap opens nothing**: anywhere that is not a link or a button pauses or
-  plays (heard on the window, before posts.js's card-opening click).
+- **A tap opens nothing** (until Nov 29; now Home's taps, section 71):
+  anywhere that is not a link or a button paused or played (heard on the
+  window, before posts.js's card-opening click).
 - **The end waits**: the drawing's own Watch again and Draw back (as on a
   post's page), and "Swipe up for the next" ("↓ for the next" on a desk).
 - **The speed**: the artist's pick; a drawing that plays over a minute with
@@ -4809,3 +4810,31 @@ and out, compared before and after).
 
 `verify_surfaces` (the shared words and the one report sheet, in the source)
 and `verify_socialreposts` 23 (Settings saying the book's words) hold it.
+
+## 71. Built: Flows opens the post, as Home's cards do (Nov 29)
+
+The owner, on their phone: "There's no way to click to post view.
+Intuitively I click the empty space below the drawing but that pauses or
+plays drawing." Of the way-in mock (A, Home's taps; B, an Open post
+button): "All yes".
+
+- **Home's taps** (`watch.js`): the drawing (the player's box) pauses and
+  plays; anywhere else on the slide that isn't a link or a button opens the
+  post. On the card that is posts.js's own opening (social.css, EASY TO
+  OPEN; verify_socialposts 11): a drag or a selection opens nothing, and
+  ⌘ or Ctrl opens a tab. Beside the card (a desk's room either side of its
+  760px), watch.js hands the card the same click, so the same rule opens it,
+  and a pointer says so there as on the card.
+- **Quiet first**: once everything but the line has stepped back, the first
+  tap off the drawing only brings it all back (it keeps playing, and goes
+  quiet again two seconds on); what was there to tap couldn't be seen.
+  Reduce Motion never goes quiet, so there is no first tap to spend.
+- **The address says which drawing** (`?start=`, Flows' own way in): written
+  in place as each drawing comes into view, so Back from the post (or a
+  face, or the comments), or a reload, opens Flows on the same drawing.
+
+`verify_socialposts` 27 holds it: quiet, a touch off the drawing only
+brings things back; quiet, a touch on the drawing pauses and brings them
+back; then a touch under it opens the post and Back lands on it, the
+address saying which; on a desk the room beside the card opens it, with a
+pointer. Each shown red by its own break.

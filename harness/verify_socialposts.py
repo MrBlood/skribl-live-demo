@@ -5298,7 +5298,9 @@ print("PLAN " + json.dumps(out))
     if part(27, "Watch: drawings full screen, one after another, each drawing itself"):
         # WATCH (the owner's "all yes", Nov 28, to the Watch mock's B). The posts of Home's Following or Everyone with
         # a drawing, each its own card laid over the screen; the one in view plays from its start, the one left
-        # pauses; quiet two seconds in; a tap pauses and opens nothing; at the end the drawing's own Watch again and
+        # pauses; quiet two seconds in; Home's taps (Nov 29): the drawing pauses, quiet the first touch off it only
+        # brings all back, then the space under it opens the post and Back comes to the same drawing, and on a desk
+        # the room beside the card opens it too; at the end the drawing's own Watch again and
         # Draw back, and the hint; a long drawing with no pick at Fit; a speed the viewer picks carries on.
         try:
             wat = someone(b, "watcher", "Wat Cher")
@@ -5366,12 +5368,44 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(2600)
             stage27 = ("quiet", pg.url)
             quiet = pg.evaluate(W)
-            # A tap on the slide's own ground, just under the drawing (on Home a card's ground opens its post).
-            box = pg.evaluate("() => { const r = document.querySelector('.wt-slide.is-on [data-skribl-inline]').getBoundingClientRect(); return [r.x + r.width / 2, r.bottom + 20]; }")
-            pg.mouse.click(box[0], box[1])
-            pg.wait_for_timeout(500)
+            # HOME'S TAPS (the owner's "all yes", Nov 29: "There's no way to click to post view"). Quiet, a touch on the
+            # slide's ground just under the drawing only brings everything back: it keeps playing, on Flows. A TOUCH,
+            # not a click: a mouse that moves brings them back by itself, so a click would never meet the quiet.
+            spot = pg.evaluate("() => { const r = document.querySelector('.wt-slide.is-on [data-skribl-inline]').getBoundingClientRect();"
+                               " return { under: [r.x + r.width / 2, r.bottom + 20], on: [r.x + r.width / 2, r.y + r.height / 2] }; }")
+            pg.touchscreen.tap(*spot["under"])
+            pg.wait_for_timeout(400)
+            stage27 = ("woken", pg.url)
+            try:
+                woken = pg.evaluate(W)
+            except Exception:  # noqa: BLE001 -- not on Flows any more: the row says where it went
+                woken = {"url": pg.url.replace(BASE, ""), "quiet": None, "states": [None], "on": None}
+                pg.go_back()
+                pg.wait_for_timeout(1500)
+            # Quiet again two seconds on (it kept playing), a touch on the drawing pauses it and brings all back.
+            pg.wait_for_timeout(2600)
+            stage27 = ("requiet", pg.url)
+            requiet = pg.evaluate(W)
+            pg.touchscreen.tap(*spot["on"])
+            pg.wait_for_timeout(400)
             stage27 = ("tapped", pg.url)
             tapped = pg.evaluate(W)
+            # Everything showing, the same touch under the drawing opens its post (posts.js, as a card's ground on
+            # Home); Back comes to the same drawing, the address saying which.
+            was = tapped["on"]
+            try:
+                with pg.expect_navigation(timeout=8000):
+                    pg.touchscreen.tap(*spot["under"])
+            except Exception:  # noqa: BLE001 -- nothing opened: the row below says so
+                pass
+            stage27 = ("opened", pg.url)
+            opened = pg.url.replace(BASE, "")
+            if "/social/p/" in opened:
+                pg.go_back()
+                pg.wait_for_timeout(1500)
+            stage27 = ("back", pg.url)
+            back = pg.evaluate(W)
+            back_url = pg.url.replace(BASE, "")
             pg.keyboard.press("ArrowDown")
             pg.wait_for_timeout(1500)
             stage27 = ("moved", pg.url)
@@ -5417,6 +5451,21 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_timeout(1200)
                 into[how] = {"url": pg.url.replace(BASE, ""), "on": pg.evaluate("() => (document.querySelector('.wt-slide.is-on .post-card') || {}).getAttribute ? document.querySelector('.wt-slide.is-on .post-card').getAttribute('data-post') : null")}
             close_ctx(ctx, pg)
+            # A DESK: the card is 760px wide in the middle; the room beside it opens the post too (watch.js gives it
+            # the card's own click, so posts.js opens it by Home's rule), and a pointer says so.
+            dctx, dpg = browser_as(b, wat, "desk")
+            dpg.goto(BASE + "/social/flows?show=everyone")
+            dpg.wait_for_timeout(1200)
+            stage27 = ("desk", dpg.url)
+            d_on, side, d_cursor = dpg.evaluate("""() => { const s = document.querySelector('.wt-slide.is-on'), c = s.querySelector('.post-card').getBoundingClientRect();
+              return [s.querySelector('.post-card').getAttribute('data-post'), [Math.max(8, c.left / 2), c.top + c.height / 2], getComputedStyle(s).cursor]; }""")
+            try:
+                with dpg.expect_navigation(timeout=8000):
+                    dpg.mouse.click(*side)
+            except Exception:  # noqa: BLE001 -- nothing opened: the row says so
+                pass
+            d_opened = dpg.url.replace(BASE, "")
+            close_ctx(dctx, dpg)
             check("from a post's full screen, ↓ or a swipe up carries on into Flows, which opens on that post",
                   all(v["url"] == f"/social/flows?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
             ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/flows")
@@ -5442,8 +5491,20 @@ print("PLAN " + json.dumps(out))
                   json.dumps(at_start))
             check("two seconds into playing it goes quiet: whose it is, the words and the row step back, the line stays",
                   quiet["quiet"] and quiet["head"] == 0 and quiet["line"] == 1, json.dumps(quiet))
-            check("a tap on the drawing pauses it, brings everything back and opens nothing",
-                  tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/social/flows", json.dumps(tapped))
+            check("quiet, the first touch off the drawing only brings everything back: it keeps playing, and stays on Flows",
+                  quiet["quiet"] and not woken["quiet"] and woken["states"][0] == "playing" and woken["url"] == "/social/flows"
+                  and woken["on"] == quiet["on"], json.dumps(woken))
+            check("quiet, a touch on the drawing pauses it, brings everything back and opens nothing",
+                  requiet["quiet"] and tapped["states"][0] != "playing" and not tapped["quiet"] and tapped["url"] == "/social/flows",
+                  json.dumps({"quiet before": requiet["quiet"], **tapped}))
+            check("HOME'S TAPS (the owner, Nov 29): everything showing, a touch on the space under the drawing opens its post,"
+                  " as a card's ground does on Home; Back comes to the same drawing, the address saying which",
+                  bool(was) and opened == f"/social/p/{was}" and back["on"] == was and back["url"] == "/social/flows"
+                  and f"start={was}" in back_url,
+                  json.dumps({"was": was, "opened": opened, "back": back_url, "back_on": back["on"]}))
+            check("on a desk the room beside the card opens the post too, and a pointer says so there",
+                  bool(d_on) and d_opened == f"/social/p/{d_on}" and d_cursor == "pointer",
+                  json.dumps({"on": d_on, "opened": d_opened, "cursor": d_cursor}))
             check("↓ moves to the next drawing, which plays from its start; the one left pauses",
                   moved["on"] == moved["ids"][1] and moved["states"][1] == "playing" and moved["states"][0] != "playing",
                   json.dumps(moved))

@@ -3819,6 +3819,12 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
       background: var(--page); scrollbar-width: none; }
 .wt::-webkit-scrollbar { display: none; }
 .wt-slide { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
+/* HOME'S TAPS (the owner's "all yes", Nov 29): the room beside the card on a
+   desk opens the post as the card's own ground does (watch.js), so a pointer
+   says so there too, as it does on the card (EASY TO OPEN). */
+@media (hover: hover) and (pointer: fine) {
+  .wt-slide { cursor: pointer; }
+}
 .wt-slide > .post-card { position: absolute; inset: 0; margin: 0 auto; max-width: 760px; padding: 0; }
 .wt-slide > .post-card::before { content: none; }
 .wt-slide .post-card > .rp-by, .wt-slide .post-card > .pin-by, .wt-slide .gal-quote, .wt-slide .hands-note { display: none; }
