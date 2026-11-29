@@ -1,0 +1,90 @@
+{#  FIRST STEPS (the owner's "All yes", Nov 29, to the first-steps mock's A;
+    first.py, first.js): three short screens right after joining, each one
+    thing you do with a drawing in it. The site's top and bar step aside
+    (body.stepping, social.css), as Flows' do, and Make (the composer) stays
+    on the page for Draw back. Each step is its own address (?step=), so
+    every way through works without a script; first.js glides between them.
+
+    The words are the mock's, the owner's yes: "Hi Nell." "Start with your
+    face. Just a few lines will do." "Watch three artists." "Say hi to
+    Blooby." "Not now". The end is Home, saying "Welcome to Blooby." once. #}
+{% extends 'social/base.html' %}
+{% from 'social/_post.html' import face, play_label with context %}
+{% from 'social/_follow.html' import follow_button, follow_words with context %}
+{% from 'social/_face.html' import face_doors, face_overlays, face_words with context %}
+{% from 'skribl/_skribl_face.html' import skribl_face_maker_assets %}
+{% from 'skribl/_skribl_inline_player.html' import skribl_inline %}
+{% import 'social/_icons.html' as ic %}
+{% block title %}Welcome · Blooby{% endblock %}
+{% block head %}{% if 'face' in steps %}{{ skribl_face_maker_assets() }}{% endif %}{% endblock %}
+{% block scripts %}{% if 'face' in steps %}<script src="{{ social_asset('profile.js') }}" defer></script>{% endif %}
+<script src="{{ social_asset('posts.js') }}" defer></script>
+<script src="{{ social_asset('follows.js') }}" defer></script>
+<script src="{{ social_asset('first.js') }}" defer></script>{% endblock %}
+
+{#  A step's own drawing in Skribl's in-post player, its line left out: the
+    drawing and its time, as a Gallery tile shows one. #}
+{% macro art(c) -%}
+{{ skribl_inline(c.post.skribl_id, canvas_w=c.sk.canvas_w, canvas_h=c.sk.canvas_h, bp=skribl_bp, line=false, progress=false,
+                 api=c.sk.api, poster=c.sk.poster, label=play_label(c.who.display_name, c.sk)|trim) }}
+{%- endmacro %}
+
+{% block main %}
+{%- set n = steps|length %}
+<div class="fs-steps" data-first data-at="{{ at }}" data-compose-then="{{ end }}">
+{%- for name in steps %}{% set i = loop.index %}{% set last = i == n %}
+{%- set onward = end if last else url_for('social.first', step=i + 1) %}
+<section class="fs" data-fs-step="{{ i }}" data-fs-name="{{ name }}" aria-labelledby="fsTitle{{ i }}"{% if i != at %} hidden{% endif %}>
+  <div class="fs-top">
+    {%- if i > 1 %}<a class="icon-btn fs-back" href="{{ url_for('social.first', step=i - 1) }}" data-fs-go="{{ i - 1 }}" aria-label="Back" title="Back">{{ ic.back() }}</a>
+    {%- else %}<span></span>{% endif %}
+    <div class="fs-dots" role="img" aria-label="Step {{ i }} of {{ n }}">{% for _ in steps %}<i{% if loop.index == i %} class="on"{% endif %}></i>{% endfor %}</div>
+    <span></span>
+  </div>
+  {%- if name == 'face' %}
+  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">Hi {{ who.display_name|first_name }}.</h1>
+  <p class="fs-line">Start with your face. Just a few lines will do.</p>
+  {#- The face sheet's own doors (_face.html), the first one big: Draw your
+      face opens the Pad's face mode, as on your page; a face kept goes on
+      to the next step (face_overlays' `then`). #}
+  <div class="fs-doors">{{ face_doors(who) }}</div>
+  <p class="say fs-say" data-say role="status" hidden></p>
+  <div class="fs-acts"><a class="fs-not" href="{{ onward }}"{% if not last %} data-fs-go="{{ i + 1 }}"{% endif %}>Not now</a></div>
+  {%- elif name == 'artists' %}
+  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">Watch three artists.</h1>
+  <p class="fs-line">Every drawing here draws itself. Follow anyone you like, and their drawings fill your Home.</p>
+  {#- Three of the month's most drawn-back artists, a different three for
+      each person who joins (first.three_artists). Their drawings play one
+      after another (first.js); Follow is the site's own button. #}
+  <div class="fs-people" data-fs-people>
+    {%- for c in artists %}
+    <div class="fs-person">
+      <div class="fs-art">{{ art(c) }}</div>
+      <div class="fs-who">
+        <a class="fs-me" href="{{ c.profile }}">{{ face(c.who, initial=true) }}<span class="fs-me-words"><b>{{ c.who.display_name }}</b><span>@{{ c.who.handle }}</span></span></a>
+        {{ follow_button(c.who, following.get(c.who.id, false)) }}
+      </div>
+    </div>
+    {%- endfor %}
+  </div>
+  <div class="fs-acts"><a class="btn btn-big" href="{{ onward }}"{% if not last %} data-fs-go="{{ i + 1 }}"{% endif %}>Next</a></div>
+  {%- elif name == 'blooby' %}
+  <div class="fs-card">{{ art(his) }}</div>
+  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">Say hi to Blooby.</h1>
+  <p class="fs-line">Draw back on his card. It plays his drawing, then yours: that’s how people talk here.</p>
+  <div class="fs-acts">
+    {#- The site's own Draw back (posts.js, compose.js), as a card's pen:
+        posted, the composer goes on to the end (data-compose-then). #}
+    <button class="btn btn-primary btn-big" type="button" data-drawback="{{ his.post.public_id }}" data-drawback-first="{{ his.who.display_name|first_name }}">{{ ic.pen() }}<span>Draw back</span></button>
+    <p class="fs-small">Your hello goes on his card, with everyone’s.</p>
+    <a class="fs-not" href="{{ end }}">Not now</a>
+  </div>
+  {%- endif %}
+</section>
+{%- endfor %}
+</div>
+{% if 'face' in steps %}{{ face_words() }}{% endif %}
+{% if 'artists' in steps %}{{ follow_words() }}{% endif %}
+{% endblock %}
+
+{% block overlays %}{% if 'face' in steps %}{{ face_overlays(who, face_compose, then) }}{% endif %}{% endblock %}

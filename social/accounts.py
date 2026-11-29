@@ -678,7 +678,9 @@ def register(bp):
         except _Gone:
             return _json_error("gone", 410)
         sign_in(person)
-        return jsonify({"ok": True, "go": url_for("social.home")})
+        # FIRST STEPS (the owner's "All yes", Nov 29): your face, three
+        # artists, Blooby's card, then Home (first.py).
+        return jsonify({"ok": True, "go": url_for("social.first")})
 
     # -- recovery: a link that adds a passkey to a named person's account --------
 

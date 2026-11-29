@@ -67,6 +67,7 @@
 {% from 'social/_post.html' import post_sheets, post_words with context %}
 {% from 'social/_likes.html' import like_sheets with context %}
 {% from 'social/_profile.html' import profile_tabs, tab_panel, tab_words with context %}
+{% from 'social/_face.html' import face_overlays, face_words with context %}
 
 {% block title %}{{ who.display_name }} (@{{ who.handle }}) · Blooby{% endblock %}
 {% block head %}<link rel="canonical" href="{{ canonical or share_url }}">
@@ -107,6 +108,10 @@
          there is a face, Change my face is the row's. #}
       <button class="face-blank face-ask" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">
         <span class="face-ask-ic" aria-hidden="true">{{ ic.pen() }}</span><span class="face-ask-words">Add your face</span></button>
+      {% elif (who.handle or '')|lower == 'blooby' %}
+      {# Blooby's own account (first.py): the Home Screen icon, as his face
+         is everywhere (_post.html face). #}
+      <img class="face-blooby" src="{{ social_asset('blooby-icon-192.png') }}" alt="">
       {% else %}
       <span class="face-blank" aria-hidden="true"></span>
       {% endif %}
@@ -159,29 +164,7 @@
   {% endif %}
 </div>
 
-{#  WHAT profile.js SAYS, in one place (docs/SOCIAL-SITE.md: words live in one
-    place per page). Kind, never blaming; each says what to do next. #}
-<div class="words" data-profile-words hidden>
-  <span data-word="saving">Keeping your face…</span>
-  <span data-word="failed">Your face didn’t save. Try again?</span>
-  <span data-word="limited">Lots of faces in a short while. Wait a little, then try again.</span>
-  <span data-word="stale">This page went stale. Reload it, then draw your face again.</span>
-  <span data-word="signed_out">You’ve been signed out. Sign in again to keep your face.</span>
-  <span data-word="too_big">That drawing is too big to keep as a face. Try one without a photo under it?</span>
-  <span data-word="network">{{ site_words.network }}</span>
-  <span data-word="copied">Link copied.</span>
-  <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>
-  <span data-word="list_failed">Your skribls didn’t load. Try again?</span>
-  <span data-word="opening">Opening it…</span>
-  <span data-word="making">Making your face…</span>
-  <span data-word="flip">That one’s a Flip. Faces are drawings for now, so pick another.</span>
-  <span data-word="photo">That one has a picture under it, and faces can’t use those yet. Pick another, or draw a new one.</span>
-  <span data-word="empty">There’s nothing drawn in that one yet. Pick another?</span>
-  <span data-word="unreadable">That file isn’t a skribl we can read. Try another?</span>
-  <span data-word="gone">That one isn’t there anymore. Pick another?</span>
-  <span data-word="open_failed">That one didn’t open. Try again?</span>
-  <span data-word="not_photo">That one isn’t a photo the Pad can use. Try a JPG or PNG?</span>
-</div>
+{{ face_words() }}
 {% if not blocked_them %}{{ post_words() }}{{ tab_words() }}{% endif %}
 {#  THE EYE'S WORDS (eye.js), your own page alone, as the eye is: in the
     site's toast. "Hidden from the Gallery" and Undo, the tile-eye mock's. #}
@@ -199,116 +182,7 @@
 {% endblock %}
 
 {% block overlays %}{% if mine %}
-{#  THE PAD, OVER THE PAGE, for your face. The frame's address is set when
-    it is first opened, never here (lib/composehost.js, rule 1): a profile
-    visit does not download a drawing tool. On a phone it takes the whole
-    screen, as a composer does (the Pad's header needs the room, and brings
-    its own ×); on a desk a big card. It glides up and away; under Reduce
-    Motion it fades where it sits. Outside #main (base.html's `overlays`),
-    which goes inert while it is up. #}
-<div class="facepad" id="facePad" hidden data-compose="{{ face_compose }}" data-save="{{ url_for('social.face_save') }}">
-  <div class="facepad-scrim"></div>
-  <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw your face">
-    <p class="facepad-wait" data-face-wait>Opening the Pad…</p>
-    <iframe class="facepad-frame" title="The Pad: draw your face"></iframe>
-  </div>
-</div>
-
-{#  YOUR FACE: two doors, then, for one you made, the picker and the circle
-    (the owner's "all yes" on mock A, Nov 11). One sheet that changes what it
-    shows, a step at a time: social.js moves it as it moves Make's, and
-    profile.js holds the steps. Draw a new one opens the Pad above. Use one you
-    made lists your skribls (Skribl's own listing, yours alone, the link-only
-    ones too; Pad drawings, since a face is one) or opens a .skribl file you
-    saved, then places it in the circle: drag it, size it, keep it. What is
-    kept is a face of its own (Skribl's lib/faceframe.js): the drawing it came
-    from is never changed. #}
-<div class="make face-sheet" id="faceSheet" hidden
-     data-list="{{ url_for(skribl_bp ~ '.list_skribls') }}"
-     data-skribl="{{ url_for(skribl_bp ~ '.create_skribl') }}"
-     data-poster="{{ url_for(skribl_bp ~ '.skribl_poster', public_id='__ID__') }}"
-     data-me="{{ who.public_id }}" data-face="{{ who.face_id or '' }}">
-  <div class="make-scrim" data-make-close></div>
-  <div class="make-sheet face-card" role="dialog" aria-modal="true" aria-labelledby="faceSheetTitle">
-    <div class="make-grip" data-make-close aria-hidden="true"></div>
-    <div class="face-step" data-step="doors">
-      <h2 class="make-title" id="faceSheetTitle">Your face</h2>
-      {#  YOUR FACE FIRST (the owner's "all yes" on mock C, after v330: "the 4
-          in a column look kinda weak"). The face you have leads, big, and
-          draws itself again each time the sheet rises (the template's own
-          markup, lib/face.js's once; a still under Reduce Motion); before
-          there is one, the empty circle leads, Draw your face. The other ways
-          sit side by side under it, their icons drawn in our pen (_icons.html);
-          what each does stays said to a screen reader. #}
-      {% if who.face_id %}
-      <button class="make-door face-lead" type="button" data-face-edit>
-        <span class="face-lead-me" data-face-lead>{{ skribl_face(who.face_id, size=84, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</span>
-        <span class="make-words"><b>Edit this face</b><span>Add to it, undo or erase, then fit it in the circle.</span></span>
-      </button>
-      <template data-face-once>{{ skribl_face(who.face_id, play='once', size=84, speed=4, most=3, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</template>
-      <div class="face-ways">
-        <button class="make-door face-way" type="button" data-face-open>
-          <span class="make-ic is-pen">{{ ic.face_new() }}</span>
-          <span class="make-words"><b>Draw a new one</b><span class="sr">It draws itself the way you drew it.</span></span>
-        </button>
-      {% else %}
-      <button class="make-door face-lead" type="button" data-face-open>
-        <span class="face-lead-me is-new">{{ ic.face_new() }}</span>
-        <span class="make-words"><b>Draw your face</b><span>It draws itself the way you drew it.</span></span>
-      </button>
-      <div class="face-ways is-two">
-      {% endif %}
-        {#  TRACE A PHOTO (the owner's "all yes, build A", Nov 11): your
-            phone's own photo picker, then the Pad above with the photo under
-            the canvas as a guide; only your lines are kept (Skribl's
-            editor_face.js). The picker is opened from here: the Pad's frame
-            cannot open one for this page. #}
-        <button class="make-door face-way" type="button" data-face-trace>
-          <span class="make-ic is-pen">{{ ic.face_trace() }}</span>
-          <span class="make-words"><b>Trace a photo</b><span class="sr">Draw over a photo. Only your lines are kept.</span></span>
-        </button>
-        <button class="make-door face-way" type="button" data-face-go="pick">
-          <span class="make-ic is-pen">{{ ic.face_made() }}</span>
-          <span class="make-words"><b>Use one you made</b><span class="sr">Pick a skribl, then place it in the circle.</span></span>
-        </button>
-      </div>
-      <input class="face-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp" data-face-photo hidden>
-      <p class="say face-say" data-face-say role="status" hidden></p>
-      <button class="btn btn-wide make-cancel" type="button" data-make-close>Cancel</button>
-    </div>
-    <div class="face-step" data-step="pick" hidden>
-      <h2 class="make-title" id="facePickTitle">Pick a skribl</h2>
-      <div class="face-scroll" data-face-scroll>
-        <div class="face-grid" data-face-grid role="group" aria-labelledby="facePickTitle"></div>
-        <p class="face-none" data-face-none hidden>No skribls of yours yet. The ones you post while you’re signed in show here.</p>
-        <button class="btn btn-wide face-more" type="button" data-face-more hidden>Load more</button>
-      </div>
-      <button class="make-door" type="button" data-face-file>
-        <span class="make-ic">{{ ic.folder() }}</span>
-        <span class="make-words"><b>Open a file…</b><span>A .skribl file you saved.</span></span>
-      </button>
-      <input class="face-input" type="file" accept=".skribl,application/json,text/plain,application/octet-stream" data-face-input hidden>
-      <p class="say face-say" data-face-say role="status" hidden></p>
-      <button class="btn btn-wide make-cancel" type="button" data-make-close>Cancel</button>
-    </div>
-    <div class="face-step" data-step="place" hidden>
-      <h2 class="make-title" id="facePlaceTitle">Place it in the circle</h2>
-      <div class="face-stage" data-face-stage tabindex="0" role="group" aria-labelledby="facePlaceTitle" aria-describedby="facePlaceHint">
-        <div class="face-art" data-face-art>{{ skribl_inline_draft(controls=false, progress=false, shaped=false, chrome=false) }}</div>
-        <div class="face-mask" aria-hidden="true"></div>
-        <div class="face-place-ring" aria-hidden="true"></div>
-      </div>
-      <div class="face-size"><label for="faceSize">Size</label><input id="faceSize" type="range" min="0" max="1000" step="1" value="500" data-face-size></div>
-      <p class="face-hint" id="facePlaceHint">Drag it to move it. Slide to make it bigger or smaller.<span class="sr"> With a keyboard, the arrow keys move it.</span></p>
-      <p class="say face-say" data-face-say role="status" hidden></p>
-      <div class="face-acts">
-        <button class="btn btn-big" type="button" data-face-go="pick">Back</button>
-        <button class="btn btn-primary btn-big" type="button" data-face-use>Use this face</button>
-      </div>
-    </div>
-  </div>
-</div>
-{{ skribl_face_maker() }}
+{{ face_overlays(who, face_compose) }}
 {{ follow_sheets(who, fl, true) }}
 {% else %}{{ person_sheet(who, muted, not blocked_them) }}{% if not blocked_them %}{{ follow_sheets(who, none, false) }}{% endif %}{% endif %}
 {#  THE CARDS' OWN SHEETS (Posts, Likes and Bookmarks: Home's one card): its

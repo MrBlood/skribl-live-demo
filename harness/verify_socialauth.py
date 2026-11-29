@@ -392,7 +392,8 @@ def join(p, link, name, handle, age=True):
         p.pg.check("#joinAge")
     said = press(p, "form[data-passkey] button[type=submit]", "/social/join")
     said["state"] = state
-    if said["path"] == "/social/":
+    # JOINING LANDS ON THE FIRST STEPS (the owner's "All yes", Nov 29: first.py), signed in.
+    if said["path"] == "/social/first":
         p.handle = handle
     return said
 
@@ -534,14 +535,17 @@ with sync_playwright() as p_:
         owner = admin(b)
         said = _admin.get("said") or {}
         made = owner.creds()
-        rows = db("select handle, is_admin, display_name from social_people")
+        # BLOOBY'S OWN ACCOUNT (first.py) is made by the site when the first person comes through the first steps:
+        # never an admin, nobody's join.
+        rows = db("select handle, is_admin, display_name from social_people where handle_key != 'blooby'")
+        his = db("select is_admin from social_people where handle_key = 'blooby'")
         inv = owner.ctx.request.get(BASE + "/social/invites", max_redirects=0)
         bar = owner.pg.evaluate("() => [...document.querySelectorAll('nav.nav > a, nav.nav > button')]"
                                 ".map(e => e.querySelector('.tab-name') ? e.querySelector('.tab-name').textContent.trim() : e.getAttribute('aria-label'))")
         check("joining with it makes the first person an admin: a resident passkey for this address made with the"
-              " person verified, signed in on Home, You in the bar, and Invites theirs to open",
-              said.get("path") == "/social/" and len(made) == 1 and made[0]["isResidentCredential"]
-              and made[0]["rpId"] == "localhost" and rows == [("mira", 1, "Mira Okafor")]
+              " person verified, signed in on the first steps, You in the bar, and Invites theirs to open",
+              said.get("path") == "/social/first" and len(made) == 1 and made[0]["isResidentCredential"]
+              and made[0]["rpId"] == "localhost" and rows == [("mira", 1, "Mira Okafor")] and his in ([], [(0,)])
               and inv.status == 200 and bar[-1:] == ["You"] and owner.who() == "mira",
               f"landed {said.get('path')} {said.get('say')!r}; credentials {[(c['rpId'], c['isResidentCredential']) for c in made]};"
               f" people {rows}; invites {inv.status}; bar {bar}")
@@ -555,7 +559,7 @@ with sync_playwright() as p_:
         check("never again: once somebody is here the code is a link that does not work, in a new browser too"
               " (the check answers 404, a join begun with it 410), and nobody else is made",
               again and again["gone"] and not again["ok"] and st_check == 404 and st_opt == 410
-              and len(db("select id from social_people")) == 1,
+              and len(db("select id from social_people where handle_key != 'blooby'")) == 1,
               f"page {again}; check {st_check} {j_check}; options {st_opt} {j_opt}")
         late.close()
         spent = db("select kind, used_at is not null, used_by_id from social_invites where code_hash = ?", (hashed(FIRST),))
@@ -610,9 +614,9 @@ with sync_playwright() as p_:
         bar = p.pg.evaluate("() => [...document.querySelectorAll('nav.nav > a, nav.nav > button')].map(e => (e.querySelector('.tab-name') || e).textContent.trim())")
         spent = db("select i.used_at is not null, p.handle from social_invites i join social_people p on p.id = i.used_by_id"
                    " where i.code_hash = ?", (hashed(code),))
-        check("a good join makes a resident passkey with the person verified, signs in on Home with You in the bar,"
-              " and spends the invite on them",
-              good.get("path") == "/social/" and len(made) == 1 and made[0]["isResidentCredential"]
+        check("a good join makes a resident passkey with the person verified, signs in on the first steps with You in"
+              " the bar, and spends the invite on them",
+              good.get("path") == "/social/first" and len(made) == 1 and made[0]["isResidentCredential"]
               and bar[-1:] == ["You"] and p.who() == "sam_young" and spent == [(1, "sam_young")],
               f"{good}; credentials {len(made)}; bar {bar}; spent {spent}")
         # WHAT JOINING AGREES TO (the owner's "all yes" to A, Nov 12): the line
@@ -724,7 +728,7 @@ with sync_playwright() as p_:
         was = session_data(before["value"]) if before else {}
         check("Sign out (a button) ends this browser's sign-in: the cookie no longer carries the person, the page"
               " says so kindly, the bar says Sign in, and You sends to the sign-in page",
-              said.get("path") == "/social/" and (was or {}).get("p", "").startswith("site:") and "p" not in held
+              said.get("path") == "/social/first" and (was or {}).get("p", "").startswith("site:") and "p" not in held
               and held.get("s") != (was or {}).get("s") and "signed out" in note
               and bar[-1:] == ["Sign in"] and p.who() is None,
               f"joined {said.get('path')}; cookie before {was} after {held}; note {note!r}; bar {bar}")

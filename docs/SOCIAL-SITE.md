@@ -4838,3 +4838,58 @@ brings things back; quiet, a touch on the drawing pauses and brings them
 back; then a touch under it opens the post and Back lands on it, the
 address saying which; on a desk the room beside the card opens it, with a
 pointer. Each shown red by its own break.
+
+## 72. Built: the first steps (Nov 29)
+
+The review of Nov 29 ("Does Blooby still feel right?") found the first
+minute the weak spot: someone who had just joined landed on everyone's posts
+with no hello, an empty face and five empty tabs. Of the first-steps mock
+(A, three short screens after joining; B, a card on Home): "All yes".
+
+- **`/social/first`** (`social/first.py`, `first.html`, `first.js`):
+  joining lands here, once (`accounts.py`, join's `go`). Three screens, each
+  one thing to do with a drawing in it; the site's top and bar step aside
+  (`body.stepping`), as Flows' do; dots say which step (the one you're on a
+  filled pill, the rest rings in the violet ink). Not now (or Next) on each,
+  Back on the second and third; a step glides out to one side and the next
+  in from the other, in place under Reduce Motion; focus goes to each step's
+  title. Each step is its own address (`?step=`), so the links work without
+  the script and Back and Forward walk the steps.
+- **Hi <name>.** "Start with your face. Just a few lines will do." The face
+  sheet's own doors (`_face.html`, now shared with your page: the doors, the
+  Pad over the page, the sheet and its words), the first one big. A face
+  kept goes on to step 2 (`face_overlays`' `then`, `profile.js`); Trace a
+  photo and Use one you made work from doors outside the sheet. Skipped once
+  you have a face.
+- **Watch three artists.** "Every drawing here draws itself. Follow anyone
+  you like, and their drawings fill your Home." The month's most drawn-back
+  artists (draw-backs made in the last 30 days, counted by whose drawing
+  they answered, none on their own), most first, then whoever drew most this
+  month, then whoever drew last, nine at most; three of the nine picked by
+  the newcomer's own id, a different three for each and the same on a
+  reload. Never the newcomer, Blooby, anybody taken down or blocked either
+  way; each with their own drawing most drawn back on (not a draw-back or a
+  quote, nothing taken down or hidden from the Gallery), in Skribl's player
+  without its line, playing one after another from the top; Follow is the
+  site's own. Skipped when there is nobody to show.
+- **Say hi to Blooby.** "Draw back on his card. It plays his drawing, then
+  yours: that's how people talk here." His card plays; Draw back is the
+  site's own pen on it (`posts.js`, `compose.js`), and the hello posted goes
+  on to the end (`data-compose-then`). "Your hello goes on his card, with
+  everyone's."
+- **Blooby's own account** (`first.blooby`): the site makes it the first time
+  it is needed, on any site Skribl runs as: handle `blooby` (reserved,
+  `accounts.RESERVED`), no passkey, his line, and one post, `hiblooby`, his
+  card: the Pad drawing How it works plays, in the site's own copy
+  (`social/static/brand/blooby-card.json`: the site reads its own files, never
+  Skribl's; the waving Flip has a loop, and Draw back doesn't take a loop
+  yet), resting
+  on the card the Pad paints when it posts, painted by the Pad itself
+  (`social/static/brand/blooby-card.jpg`, made by
+  `harness/tools/make_blooby_card.py`), since nothing on the server paints
+  one. His face is the Home Screen icon (`_post.html` `face`, his page).
+- **The end**, posted or Not now: Home (`?note=welcome`), which says
+  "Welcome to Blooby." once in the site's toast (`social.js`,
+  `[data-toast-now]`), the note then dropped from the address.
+
+`harness/verify_socialfirst.py` holds it through the demo's own server.

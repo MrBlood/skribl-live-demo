@@ -3803,6 +3803,71 @@ button.how-row, a.how-row { cursor: pointer; }
   .lt-with .lt-head { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin-bottom: 4px; }
 }
 
+/* ---- FIRST STEPS (the owner's "All yes", Nov 29, to the first-steps mock's A; first.py, first.html,
+   first.js): three short screens after joining. The site's top and bar step aside (body.stepping), as
+   Flows' do; one column, 520px at most, its words at the top and its actions at the foot where a thumb
+   is. A step glides out to one side and the next in from the other (first.js); Reduce Motion, in place.
+   Every colour is one the site uses for the same role: the title the first ink, the line the second,
+   "Not now" the violet words, the dots the violet as a mark (the step you're on filled, the rest rings:
+   pale dots read 1.5 against the page, the rings 7.0 in light and 9.2 in dark). ------------------------- */
+body.stepping > header.top, body.stepping > nav.nav, body.stepping .app-edge { display: none; }
+body.stepping .main { padding: 0; margin-left: 0; }
+body.stepping .main > .col { max-width: none; padding: 0; margin: 0; }
+.fs { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; min-height: 100dvh;
+      max-width: 520px; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      text-align: center; transition: opacity 0.18s ease, transform 0.18s ease; }
+.fs[hidden] { display: none; }
+.fs.is-out-back { opacity: 0; transform: translateX(-20px); }
+.fs.is-out-on { opacity: 0; transform: translateX(20px); }
+.fs.is-in-on { opacity: 0; transform: translateX(20px); transition: none; }
+.fs.is-in-back { opacity: 0; transform: translateX(-20px); transition: none; }
+.fs-top { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; width: 100%; height: 56px; }
+.fs-top .icon-btn { justify-self: start; }
+.fs-dots { display: flex; gap: 8px; justify-content: center; align-items: center; }
+.fs-dots i { width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid var(--accent-ink); border-radius: 999px; }
+.fs-dots i.on { width: 22px; background: var(--accent-ink); }
+.fs-title { margin: 18px 0 10px; color: var(--ink); font-size: 30px; font-weight: 700; line-height: 1.15;
+            letter-spacing: -0.015em; text-wrap: balance; }
+.fs-title:focus:not(:focus-visible) { outline: none; }
+.fs-line { max-width: 26em; margin: 0 auto; color: var(--ink-2); font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+.fs-acts { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; margin-top: auto; padding-top: 22px; }
+.fs-acts .btn { justify-content: center; width: 100%; }
+.fs-small { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+.fs-not { display: inline-flex; align-self: center; align-items: center; min-height: 44px; padding: 0 16px;
+          color: var(--accent-ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+.fs-say { margin: 12px 0 0; }
+/* 1: the face sheet's own doors (_face.html), the first one big. */
+.fs-doors { width: 100%; margin-top: 26px; text-align: left; }
+.fs-doors .face-lead { flex-direction: column; justify-content: center; gap: 14px; padding: 26px 18px 22px; text-align: center; }
+.fs-doors .face-lead-me { width: 148px; height: 148px; }
+.fs-doors .face-lead-me .pen-ic { width: 104px; height: 104px; }
+.fs-doors .face-lead .make-words { align-items: center; }
+/* 2: three artists, each a card: the drawing, then whose it is and Follow. */
+.fs-people { display: grid; gap: 10px; width: 100%; margin-top: 22px; text-align: left; }
+.fs-person { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px;
+             border-radius: 18px; background: var(--card); box-shadow: 0 0 0 var(--edge) var(--card-line); }
+.fs-art { width: 164px; max-width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--draw-wait); }
+.fs-art .skribl-inline, .fs-card .skribl-inline { width: 100%; height: 100%; }
+/* The drawing and its time, as the mock showed them: the player's own buttons (Repeat, full screen) stay with
+   the drawing on its post, a tap away; here they would be three more things to read on a small tile. */
+.fs-art .skribl-inline-controls, .fs-card .skribl-inline-controls { display: none; }
+.fs-who { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.fs-me { display: flex; gap: 10px; align-items: center; min-width: 0; max-width: 100%; color: inherit; text-decoration: none; }
+.fs-me .face-ring { flex: none; width: 40px; height: 40px; --skribl-face-size: 40px; }
+.fs-me-words { display: grid; min-width: 0; }
+.fs-me-words b, .fs-me-words span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-me-words b { color: var(--ink); font-size: 17px; font-weight: 600; }
+.fs-me-words span { color: var(--ink-2); font-size: 15px; }
+/* 3: Blooby's card, as wide as the column. */
+.fs-card { width: 100%; aspect-ratio: 4 / 3; margin-top: 6px; overflow: hidden; border-radius: 16px; background: var(--draw-wait); }
+@media (prefers-reduced-motion: reduce) {
+  .fs { transition: none; }
+}
+/* BLOOBY'S OWN ACCOUNT (first.py) wears the Home Screen icon for a face, in every circle a face has (_post.html
+   face, his page): the owner's rule, where the app shows him he is the icon, its own lilac in both themes. */
+.face-ring.is-blooby { overflow: hidden; border-radius: 50%; }
+.face-blooby { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
 /* ---- WATCH (the owner's "all yes", Nov 28, to the Watch mock's B; watch.py,
    watch.html, watch.js): drawings full screen, one after another. The site's
    top and bar step aside; the page is a column of slides the height of the

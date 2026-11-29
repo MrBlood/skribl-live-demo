@@ -180,7 +180,10 @@
         return j;
       });
     }, function () { return { error: 'network' }; }).then(function (j) {
-      if (j.ok && j.go) { window.location.assign(j.go); return; }
+      /* Where a face kept goes next: the page's own word (the first steps'
+         next step, _face.html face_overlays' `then`), else the site's
+         answer, your profile saying so. */
+      if (j.ok && j.go) { window.location.assign(wrap.getAttribute('data-then') || j.go); return; }
       busy(false);
       said(why(j));
     });
@@ -283,6 +286,10 @@
       return step ? step.querySelector('.face-tile, .make-door, [data-face-stage], button:not([disabled])') : null;
     }
     function sayIn(name, text) {
+      /* A door outside this sheet (the first steps' doors, first.html) is
+         pressed with the sheet down: what it says goes on the page, under
+         the door, in the page's own line. */
+      if (name === 'doors' && !ctl.isOpen()) { show(text || ''); return; }
       var step = stepEl(name), box = step && step.querySelector('[data-face-say]');
       if (!box || (box.textContent === (text || '') && box.hidden === !text)) return;
       regrow(function () {
@@ -374,6 +381,18 @@
       if (name === 'pick' && source === 'pad' && padApi) { ctl.close(true); padApi.reopen(); return; }
       if (name === 'pick') openPicker(); else go(name);
     });
+    /* USE ONE YOU MADE from a door outside this sheet (the first steps',
+       first.html): the sheet rises on its picker, the list coming as it
+       comes; closed, it is the doors again (onSettled). */
+    doc.addEventListener('click', function (e) {
+      var to = e.target.closest ? e.target.closest('[data-face-go="pick"]') : null;
+      if (!to || wrap.contains(to)) return;
+      e.preventDefault();
+      if (padApi && padApi.isSaving()) return;
+      go('pick', true);
+      ctl.open(to);
+      if (!listed) list(false, function () {});
+    });
 
     /* JUST DRAWN, TRACED OR EDITED (the owner, Nov 11: "there should be a way
        to adjust the size so it fits in the circle"): what the Pad hands back
@@ -386,7 +405,7 @@
         if (why) { padApi.keep(payload); return; }
         source = 'pad';
         place(payload, 'fit');
-        ctl.open(doc.querySelector('button[data-face-sheet]'));
+        ctl.open(doc.querySelector('button[data-face-sheet]') || doc.querySelector('button[data-face-open]'));
         fit();   // laid out again now the stage has its size: closed, it had none
       });
     });
@@ -420,13 +439,17 @@
        the Pad above with it to trace. Picking nothing leaves the sheet as it
        was; a file that is not a photo is said, and the sheet stays. */
     var photo = wrap.querySelector('[data-face-photo]');
-    var traceDoor = wrap.querySelector('[data-face-trace]');
-    if (traceDoor && photo && padApi) {
-      traceDoor.addEventListener('click', function () {
-        if (padApi.isSaving()) return;
-        sayIn('doors', '');
-        photo.value = '';
-        photo.click();
+    /* Its door here, and the same door on a page of its own (the first
+       steps', outside this sheet): one picker, one way on. */
+    var traceDoors = doc.querySelectorAll('[data-face-trace]');
+    if (traceDoors.length && photo && padApi) {
+      Array.prototype.forEach.call(traceDoors, function (traceDoor) {
+        traceDoor.addEventListener('click', function () {
+          if (padApi.isSaving()) return;
+          sayIn('doors', '');
+          photo.value = '';
+          photo.click();
+        });
       });
       photo.addEventListener('change', function () {
         var f = photo.files && photo.files[0];
