@@ -104,6 +104,10 @@
     remember(s);
     ended(false);
     loud();
+    // What comes next is asked for before this one plays, whether it can
+    // play or not: a slide whose player never came asked for nothing, and
+    // Flows stopped there (an outside review's deeper pass, Nov 29).
+    if (slides().indexOf(s) >= slides().length - NEAR) more();
     var pl = playerOf(s);
     if (!pl) return;
     if (viewerRate) pl.setRate(viewerRate);
@@ -116,17 +120,20 @@
     pl.seek(0);
     pl.play();
     quietSoon();
-    if (slides().indexOf(s) >= slides().length - NEAR) more();
   }
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.6) start(e.target); });
   }, { root: box, threshold: [0.6] });
   function watchAll() { slides().forEach(function (s) { if (!s._wtSeen) { s._wtSeen = true; io.observe(s); } }); }
   watchAll();
+  // Nothing to show yet, and more behind it (a first batch of Home's pages
+  // with no drawing in them): asked for now, since no slide ever will.
+  if (!slides().length) more();
 
   /* ---- moving -------------------------------------------------------------- */
   function step(d) {
     var list = slides(), i = list.indexOf(on), t = list[Math.max(0, Math.min(list.length - 1, i + d))];
+    if (d > 0 && (!t || t === on)) more();        // on past the last: ask again (one that failed, say)
     if (t && t !== on) t.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
   }
   Array.prototype.forEach.call(doc.querySelectorAll('[data-wt-step]'), function (b) {
@@ -223,15 +230,38 @@
       .then(function (j) {
         var tmp = doc.createElement('div'), last = box.querySelector('[data-wt-last]');
         tmp.innerHTML = j.html || '';
+        // EACH POST ONCE: the one Flows opened on comes first, and could come
+        // again in its own place further on.
+        var have = {}, added = 0, hadNone = !box.querySelector('.wt-slide .post-card[data-post]');
+        Array.prototype.forEach.call(box.querySelectorAll('.wt-slide .post-card[data-post]'), function (c) {
+          have[c.getAttribute('data-post')] = true;
+        });
         Array.prototype.slice.call(tmp.children).forEach(function (s) {
+          var card = s.querySelector && s.querySelector('.post-card[data-post]'), id = card && card.getAttribute('data-post');
+          if (id && have[id]) return;
+          if (id) have[id] = true;
+          added++;
           box.insertBefore(s, last);
           if (window.SocialWhen) window.SocialWhen(s);
         });
         if (window.SkriblInline) window.SkriblInline.mount(box);
         box.setAttribute('data-next', j.next || '');
+        var none = last && last.querySelector('.wt-none');
+        if (added && none && none.getAttribute('data-end')) none.textContent = none.getAttribute('data-end');
         if (!j.next && last) last.hidden = false;
+        // Drawings come to a Flows that had none: the first of them in view.
+        // The browser kept its place by the end, below them all (the view's
+        // scroll anchoring), so the end said "That's every drawing" over the
+        // drawings it had just been given.
+        if (hadNone && added) {
+          var firstOne = box.querySelector('.wt-slide:not([data-wt-last])');
+          if (firstOne) box.scrollTop = firstOne.offsetTop;
+        }
         watchAll();
         asking = false;
+        // A batch with nothing to show and more behind it (Home's pages of
+        // words alone): ask on, never stop there. Only while the place moves.
+        if (!added && j.next && j.next !== next) more();
       }, function () { asking = false; });
   }
 })();
