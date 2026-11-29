@@ -2318,6 +2318,47 @@ alive** (the interface, the words, the reactions, not only the posts).
 
 Cal's order, offered: the look first; then 1, 2 and 6.
 
+## 6an. Draw Together: getting to know someone by drawing (owner, Nov 29: "File this as an idea to explore later")
+
+A proposal the owner brought, kept word for word in
+`docs/research/draw-together/`. Its idea: some connections begin with a
+conversation, and on Blooby they could begin with a drawing. Someone posts a
+small, unfinished drawing with an invitation ("Come draw with me — what
+belongs in the sky?"), another person adds to it with **Draw back**, and both
+watch it come alive. "The drawing is the introduction; no one has to declare
+what kind of connection it is."
+
+**What it recommends, in its own order:**
+- Start with an invitation, not a matching system.
+- First, open drawings in the community that anyone can draw back on (its
+  Format 1).
+- Later, two people passing one drawing back and forth (Format 2).
+- Much later, and only if wanted, opt-in introductions.
+- No dating language, hearts or match scores.
+- No private stranger chats.
+- Existing blocks, reports, hiding and Draw back permissions stay in charge.
+- Stage 0 needs no code at all: a few carefully drawn invitation posts, watched to see whether people answer.
+
+**How it meets today's code** (checked Nov 29, since it was written
+against an older copy):
+- Every field it names is there: `is_drawback`, `drawn_on_id`,
+  `drawn_on_owner_id`, `drawback_by` (who may draw back), `drawn_on_hidden_at`
+  and `hands_json`.
+- Draw-backs on draw-backs already work, so its Format 2 needs no new storage
+  (DECISIONS, "A drawing's family, one step at a time").
+- One open drawing is already live: Blooby's card, which the first steps ask
+  every newcomer to draw back on ("Your hello goes on his card, with
+  everyone's"; DECISIONS, "First steps").
+- It is close kin to 6am's idea 9, Blooby's daily doodle (a drawing left to
+  be finished with Draw back), and idea 10, watching a whole conversation as
+  one film.
+- It is the same thread as WORKING-AGREEMENTS' "Blooby is where people talk
+  in drawings", whose one new verb is Draw back.
+
+Not started, and nothing here is decided. What it would need first: the
+owner's choice of where to start (its Stage 0 is ordinary posts), and a mock
+of a single invitation at phone and desk size before any code.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
