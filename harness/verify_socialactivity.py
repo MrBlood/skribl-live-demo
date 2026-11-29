@@ -503,7 +503,7 @@ BELL = r"""(sel) => { const a = document.querySelector(sel); if (!a || !a.getCli
     label: a.getAttribute('aria-label'), href: new URL(a.href).pathname, hit: !!at && (at === a || a.contains(at)),
     pen: !!svg && svg.classList.contains('pen-ic'), filled: !!svg && !!svg.querySelector('path[fill="currentColor"]'),
     current: a.getAttribute('aria-current'), line: svg ? ratio(over(rgba(getComputedStyle(svg).color), g), g) : null, dot: null,
-    underline: !!a.querySelector('.tab-name .pen-line') };
+    ring: (() => { const g = a.querySelector('.tab-ic > .ring'), p = g && g.getClientRects().length && g.querySelector('.ring-pen'); if (!p) return false; const L = p.getTotalLength(), m = p.getScreenCTM(), was = [g.style.pointerEvents, p.style.pointerEvents]; g.style.pointerEvents = p.style.pointerEvents = 'visiblePainted'; let n = 0; for (const f of [0.35, 0.5, 0.65]) { const q = p.getPointAtLength(L * f); if (document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f) === p) n++; } g.style.pointerEvents = was[0]; p.style.pointerEvents = was[1]; return n >= 2; })(), wordLine: !!a.querySelector('.tab-name .pen-line') };
   const d = a.querySelector('.act-dot');
   if (d) { const dr = d.getBoundingClientRect(), cs = getComputedStyle(d);
     const hit = document.elementFromPoint(dr.left + dr.width / 2, dr.top + dr.height / 2);
@@ -745,9 +745,10 @@ with sync_playwright() as p:
                   and desk["act"]["pen"] and not desk["act"]["filled"] and desk["act"]["h"] >= 52
                   and desk["act"]["href"] == "/social/activity" and desk["act"]["hit"] and desk["top"] is None,
                   f"rail {desk['rail']}; Activity {desk['act']}; top {desk['top']}")
-            check("on Activity's own page its place is lit on a desk (the bell filled, the pen's line under its name, the"
-                  " page you are on), a phone's bar marks no place, and with nothing new there is no dot anywhere",
-                  desk["lit"] and desk["lit"]["filled"] and desk["lit"]["underline"] and desk["lit"]["current"] == "page"
+            check("on Activity's own page its place is lit on a desk (the bell filled and standing in its ring, no line under"
+                  " its name, the page you are on), a phone's bar marks no place, and with nothing new there is no dot anywhere",
+                  desk["lit"] and desk["lit"]["filled"] and desk["lit"]["ring"] and not desk["lit"]["wordLine"]
+                  and desk["lit"]["current"] == "page"
                   and desk["current"] == ["tab tab-activity"] and got["activity bar"] == 0
                   and all(x and x["dot"] is None for x in bells + [desk["act"], desk["lit"]]),
                   f"lit {desk['lit']}; current {desk['current']}; phone's bar marks {got['activity bar']}")

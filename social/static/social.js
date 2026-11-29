@@ -278,6 +278,119 @@
 
   function shown(el) { return !!el && el.getClientRects().length > 0; }
 
+  /* THE RING the page you are on stands in (the owner's picture, Nov 29, and
+     "B tapered ring, draws itself, yes on desk"; social.css THE RING). The
+     page draws it whole and even (_icons.html ring); this fits it to the icon
+     it marks. Its back is hidden wherever the icon, grown by a 2px gap,
+     stands in front of it, asked of the icon's own shapes, so the house,
+     Blooby, the magnifier and a face each hide their own part of it. The rest
+     is one stroke from its left end, round the front, to its right end,
+     clipped to the ring's own shape, whose ends taper to a fifth of its width
+     over their last 30%, like a pen lifting as it goes behind. In the ring's
+     own pixels (its box); fitted again when the screen crosses a desk's width
+     or the colours change, since Blooby lit on the dark bar is drawn a size
+     bigger. */
+  var RING = { phone: { rx: 20.5, ry: 4, drop: 2, gap: 2, w: 2.1 },
+               desk: { rx: 16.5, ry: 3.3, drop: 1.6, gap: 1.6, w: 1.7 } };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var ringN = 0;
+  function ringFit(svg) {
+    if (!shown(svg)) return;                 // Search's other copy (the rail's on a phone, the bar's on a desk)
+    var ic = svg.parentNode, icon = null, i;
+    for (i = 0; i < ic.children.length; i++) if (ic.children[i] !== svg) { icon = ic.children[i]; break; }
+    if (!icon) return;
+    var C = desk && desk.matches ? RING.desk : RING.phone;
+    var R = svg.getBoundingClientRect(), r = icon.getBoundingClientRect();
+    var ix = r.left - R.left, iy = r.top - R.top, inkL, inkR, inkB, covered, probe = null;
+    if (icon.tagName.toLowerCase() === 'svg') {
+      var vb = icon.viewBox.baseVal, s = r.width / vb.width, grow = (C.gap + C.w / 2) / s;
+      var mine = icon.querySelectorAll('*'), minX = Infinity, maxX = -Infinity, maxY = -Infinity;
+      probe = icon.cloneNode(true);
+      probe.removeAttribute('class');
+      probe.setAttribute('style', 'position:absolute;left:-9999px;top:0;visibility:hidden;width:' + r.width + 'px;height:' + r.height + 'px');
+      var copies = probe.querySelectorAll('*');
+      for (i = 0; i < mine.length; i++) {
+        var cs = getComputedStyle(mine[i]), off = cs.display === 'none' || cs.visibility === 'hidden';
+        var sw = cs.stroke !== 'none' ? (parseFloat(cs.strokeWidth) || 0) : 0;
+        copies[i].removeAttribute('class');
+        copies[i].setAttribute('style', off ? 'display:none' : 'fill:#000;stroke:#000;stroke-linejoin:round;stroke-linecap:round;stroke-width:' + (sw + 2 * grow));
+        if (!off && mine[i].getBBox && !/^(g|defs|title|desc)$/i.test(mine[i].tagName)) {
+          try {
+            var bb = mine[i].getBBox();
+            if (bb.width || bb.height) {
+              minX = Math.min(minX, bb.x - sw / 2); maxX = Math.max(maxX, bb.x + bb.width + sw / 2);
+              maxY = Math.max(maxY, bb.y + bb.height + sw / 2);
+            }
+          } catch (e) { /* not drawn */ }
+        }
+      }
+      if (!isFinite(maxY)) return;
+      doc.body.appendChild(probe);
+      inkL = ix + (minX - vb.x) * s; inkR = ix + (maxX - vb.x) * s; inkB = iy + (maxY - vb.y) * s;
+      var shapes = [];
+      copies = probe.querySelectorAll('*');
+      for (i = 0; i < copies.length; i++) {
+        if (typeof copies[i].isPointInFill === 'function' && copies[i].getAttribute('style') !== 'display:none') shapes.push(copies[i]);
+      }
+      covered = function (x, y) {
+        var p = probe.createSVGPoint();
+        p.x = vb.x + (x - ix) / s; p.y = vb.y + (y - iy) / s;
+        for (var k = 0; k < shapes.length; k++) if (shapes[k].isPointInFill(p) || shapes[k].isPointInStroke(p)) return true;
+        return false;
+      };
+    } else {                                 // a face: its circle
+      var fr = r.width / 2, fcx = ix + fr, fcy = iy + r.height / 2;
+      inkL = ix; inkR = ix + r.width; inkB = iy + r.height;
+      covered = function (x, y) { return Math.hypot(x - fcx, y - fcy) < fr + C.gap + C.w / 2; };
+    }
+    var cx = (inkL + inkR) / 2, cy = inkB + C.drop, rx = C.rx, ry = C.ry;
+    function at(f) { return [cx + rx * Math.cos(f), cy + ry * Math.sin(f)]; }
+    // the back runs from the left (pi) over the top (3pi/2) to the right (2pi): what the icon hides of it
+    var N = 360, f1 = null, f2 = null, n;
+    for (n = 1; n < N; n++) {
+      var f = Math.PI + Math.PI * n / N, q = at(f);
+      if (covered(q[0], q[1])) { if (f1 === null) f1 = f; f2 = f; }
+    }
+    if (probe) probe.remove();
+    var a0 = f1 === null ? Math.PI : f1 - Math.PI / N, a1 = f1 === null ? -Math.PI : f2 + Math.PI / N - 2 * Math.PI;
+    var M = 160, line = [], outer = [], inner = [];
+    function smooth(x) { var t = Math.max(0, Math.min(1, x / 0.3)); return t * t * (3 - 2 * t); }
+    for (n = 0; n <= M; n++) {
+      var u = n / M, ph = a0 + (a1 - a0) * u, p2 = at(ph);
+      var nx = Math.cos(ph) / rx, ny = Math.sin(ph) / ry, nl = Math.hypot(nx, ny);
+      var h = (C.w / 2) * (0.2 + 0.8 * smooth(u) * smooth(1 - u));
+      line.push(p2[0].toFixed(2) + ' ' + p2[1].toFixed(2));
+      outer.push((p2[0] + h * nx / nl).toFixed(2) + ' ' + (p2[1] + h * ny / nl).toFixed(2));
+      inner.push((p2[0] - h * nx / nl).toFixed(2) + ' ' + (p2[1] - h * ny / nl).toFixed(2));
+    }
+    var id = svg.getAttribute('data-ring-cut') || ('ring-cut-' + (++ringN));
+    var cut = doc.getElementById(id);
+    if (!cut) {
+      var defs = doc.createElementNS(SVGNS, 'defs');
+      cut = doc.createElementNS(SVGNS, 'clipPath');
+      cut.setAttribute('id', id);
+      cut.appendChild(doc.createElementNS(SVGNS, 'path'));
+      defs.appendChild(cut);
+      svg.insertBefore(defs, svg.firstChild);
+      svg.setAttribute('data-ring-cut', id);
+    }
+    cut.firstChild.setAttribute('d', 'M' + outer.join('L') + 'L' + inner.reverse().join('L') + 'Z');
+    svg.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height);
+    var pen = svg.querySelector('.ring-pen');
+    pen.setAttribute('d', 'M' + line.join('L'));
+    pen.setAttribute('clip-path', 'url(#' + id + ')');
+    svg.classList.add('is-fit');
+  }
+  function rings() {
+    var all = doc.querySelectorAll('.nav .ring');
+    for (var i = 0; i < all.length; i++) ringFit(all[i]);
+  }
+  rings();
+  [desk, window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null].forEach(function (q) {
+    if (q && q.addEventListener) q.addEventListener('change', rings);
+  });
+  if (window.MutationObserver) new MutationObserver(rings).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   /* BACK GOES WHERE YOU WERE (the owner, Nov 20: "there's no back button on
      so many screens. You end up stranded a lot"). A screen's arrow
      (a.top-back) is the browser's own Back while the page you came from is

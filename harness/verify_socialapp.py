@@ -1332,7 +1332,8 @@ with sync_playwright() as pw:
               const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
               return { tabs: tabs.map(name), h: Math.round(r.height), href: how.getAttribute('href'), gap: Math.round(next.top - r.bottom), hit: !!at && how.contains(at),
                        here: how.getAttribute('aria-current'), filled: !!how.querySelector('svg path[fill="currentColor"]'),
-                       line: [...how.querySelectorAll('.pen-line')].some(l => l.getBoundingClientRect().width > 10),
+                       line: (() => { const g = how.querySelector('.tab-ic > .ring'), p = g && g.getClientRects().length && g.querySelector('.ring-pen'); if (!p) return false; const L = p.getTotalLength(), m = p.getScreenCTM(), was = [g.style.pointerEvents, p.style.pointerEvents]; g.style.pointerEvents = p.style.pointerEvents = 'visiblePainted'; let n = 0; for (const f of [0.35, 0.5, 0.65]) { const q = p.getPointAtLength(L * f); if (document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f) === p) n++; } g.style.pointerEvents = was[0]; p.style.pointerEvents = was[1]; return n >= 2; })(),
+                       wordLine: !!how.querySelector('.tab-name .pen-line'),
                        foot: Math.round(innerHeight - document.querySelector('nav.nav > .tab:last-child').getBoundingClientRect().bottom) }; }"""
             rail = {}
             for key, who in (("signed in", mira), ("a visitor", None)):
@@ -1357,9 +1358,10 @@ with sync_playwright() as pw:
                           and rail[k]["here"] is None and not rail[k]["filled"] and not rail[k]["line"] and rail[k]["foot"] == 20
                           for k in ("signed in", "a visitor")),
                   json.dumps({k: rail[k] for k in ("signed in", "a visitor")}))
-            check("...and on its own page its place is lit, as Home's is on Home: marked the page, its mark filled, the pen's"
-                  " line under its name",
+            check("...and on its own page its place is lit, as Home's is on Home: marked the page, its mark filled and"
+                  " standing in its ring, no line under its name",
                   all(rail[k]["at"] == "/social/how" and rail[k]["here"] == "page" and rail[k]["filled"] and rail[k]["line"]
+                      and not rail[k]["wordLine"]
                       for k in ("signed in, on its page", "a visitor, on its page")),
                   json.dumps({k: rail[k] for k in rail if "on its page" in k}))
 

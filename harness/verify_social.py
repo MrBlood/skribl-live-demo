@@ -219,6 +219,18 @@ PEN = """(sel) => { const s = [...document.querySelectorAll(sel)].find(x => x.ge
     const e = document.elementFromPoint(r.left + r.width * i / 10, r.top + r.height * j / 10);
     if (e && (e === s || s.contains(e))) { hits++; break; } }
   return { painted: hits >= 5, hits: hits }; }"""
+# THE RING the page you are on stands in (since Nov 29): painted where its own stroke is, along its front (a
+# third, a half and two thirds of the way round), asked of elementFromPoint with the ring let take the point for
+# the asking (it takes no touches of its own).
+RINGP = """(sel) => { const s = [...document.querySelectorAll(sel)].find(x => x.getClientRects().length); const p = s && s.querySelector('.ring-pen');
+  if (!p) return { painted: false, hits: 0 };
+  const L = p.getTotalLength(), m = p.getScreenCTM(), was = [s.style.pointerEvents, p.style.pointerEvents];
+  s.style.pointerEvents = 'visiblePainted'; p.style.pointerEvents = 'visiblePainted';
+  let hits = 0;
+  for (const f of [0.35, 0.5, 0.65]) { const q = p.getPointAtLength(L * f);
+    const e = document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f); if (e === p) hits++; }
+  s.style.pointerEvents = was[0]; p.style.pointerEvents = was[1];
+  return { painted: hits >= 2, hits: hits }; }"""
 BAR = """() => [...document.querySelectorAll('nav.nav > a, nav.nav > button')].filter(e => e.getClientRects().length)
   .map(e => { const r = e.getBoundingClientRect(), c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { name: (e.getAttribute('aria-label') || e.textContent).trim().replace(/\\s+/g, ' '), cls: e.className,
@@ -469,6 +481,7 @@ with sync_playwright() as p:
                                    brand, ink, k: st && st.fill !== 'none' ? Math.round(ratio(rgba(st.fill), ground) * 100) / 100 : null });
             }
             return [nm, out]; })); }"""
+        old_lines = {}
         for screen, ctx in (("phone", PHONE), ("desk", DESK)):
             c = b.new_context(**ctx)
             pg = c.new_page()
@@ -476,8 +489,9 @@ with sync_playwright() as p:
                 pg.goto(SITE + ("/" if page == "home" else "/explore"))
                 pg.wait_for_timeout(500)
                 items = pg.evaluate(BAR)
-                pens = {name: pg.evaluate(PEN, f'nav.nav a[href$="{href}"] .pen-line')
+                pens = {name: pg.evaluate(RINGP, f'nav.nav a[href$="{href}"] .ring')
                         for name, href in (("Home", "/social/"), ("Gallery", "/social/explore"))}
+                old_lines[(screen, page)] = pg.evaluate("() => document.querySelectorAll('nav.nav .pen-line').length")
                 top = pg.evaluate("() => { const a = document.querySelector('body > .top .brand'); if (!a || !a.getClientRects().length) return null;"
                                   " const r = a.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }")
                 seen[(screen, page)] = (items, pens, top)
@@ -565,10 +579,11 @@ with sync_playwright() as p:
                 items, pens, _ = seen[(screen, page)]
                 cur = [i["name"] for i in items if i["current"] == "page"]
                 lines = {n: v["painted"] for n, v in pens.items()}
-                ok = cur == [here] and lines[here] and not any(v for n, v in lines.items() if n != here)
-                marks.append((ok, f"{screen} {page}: current {cur}, pen's line painted {lines}"))
-        check("the page you are on is marked, and only it: aria-current and the pen's line painted, under its icon on a"
-              " phone and under its name on a desk (Home and the Gallery)", all(m[0] for m in marks), "; ".join(m[1] for m in marks))
+                ok = cur == [here] and lines[here] and not any(v for n, v in lines.items() if n != here) and old_lines[(screen, page)] == 0
+                marks.append((ok, f"{screen} {page}: current {cur}, ring painted {lines}, lines under words {old_lines[(screen, page)]}"))
+        check("the page you are on is marked, and only it: aria-current and its ring painted at its icon's feet, a phone's"
+              " bar and a desk's rail alike, and no line under any word (Home and the Gallery)", all(m[0] for m in marks),
+              "; ".join(m[1] for m in marks))
 
         # THE BAR'S ICONS ALONE, ONE SIZE (the owner, Nov 15: "Can all icons look the same size - bigger", "show me
         # if you take the words off?", then "I like g"): on a touch phone no word painted under them (each place's
@@ -581,12 +596,17 @@ with sync_playwright() as p:
         # icon. A desk's rail keeps its words and its sizes.
         ICONS = r"""() => [...document.querySelectorAll('nav.nav > .tab')].filter(e => e.getClientRects().length).map(e => {
             const r = e.querySelector('.tab-ic').getBoundingClientRect(), nr = e.querySelector('.tab-name').getBoundingClientRect();
-            const pl = [...e.querySelectorAll('.pen-line')].find(l => l.getBoundingClientRect().width > 10), pr = pl && pl.getBoundingClientRect();
-            const ic = e.querySelector('.tab-ic > svg');
+            const rg = e.querySelector('.tab-ic > .ring'), rp = rg && rg.getClientRects().length && rg.querySelector('.ring-pen');
+            const ic = e.querySelector('.tab-ic > svg:not(.ring)');
+            let ring = null;
+            if (rp && ic) { const m = rp.getScreenCTM(), bb = rp.getBBox(), im = ic.getScreenCTM(), ib = ic.getBBox();
+              ring = { dx: Math.round(((m.a * (bb.x + bb.width / 2) + m.e) - (im.a * (ib.x + ib.width / 2) + im.e)) * 10) / 10,
+                       w: Math.round(bb.width * m.a * 10) / 10,
+                       front: Math.round(((m.d * (bb.y + bb.height) + m.f) - (im.d * (ib.y + ib.height) + im.f)) * 10) / 10,
+                       fit: rg.classList.contains('is-fit') }; }
             return { name: e.querySelector('.tab-name').firstChild.textContent.trim(), box: [r.x - 5, r.y, r.right + 5, r.bottom],
                      icw: ic ? Math.round(ic.getBoundingClientRect().width * 10) / 10 : null,
-                     word: [Math.round(nr.width), Math.round(nr.height)],
-                     pen: pr ? { dx: Math.round((pr.x + pr.width / 2) - (r.x + r.width / 2)), gap: Math.round(pr.top - r.bottom), w: Math.round(pr.width) } : null }; })"""
+                     word: [Math.round(nr.width), Math.round(nr.height)], ring: ring }; })"""
 
         def icon_ink(png, box, k=2):
             im = Image.open(io.BytesIO(png)).convert("RGB")
@@ -607,8 +627,10 @@ with sync_playwright() as p:
                     pg.goto(SITE + ("/" if page == "home" else "/explore"))
                     pg.wait_for_timeout(700)
                     items = pg.evaluate(ICONS)
+                    # the icons' own paint, so the ring (at the icon's feet, inside its box) is not read as the icon's
+                    pg.evaluate("() => document.querySelectorAll('nav.nav .ring').forEach(r => { r.style.visibility = 'hidden'; })")
                     png = pg.screenshot()
-                    alone[(screen, scheme, page)] = {i["name"]: {"word": i["word"], "pen": i["pen"]} for i in items}
+                    alone[(screen, scheme, page)] = {i["name"]: {"word": i["word"], "ring": i["ring"]} for i in items}
                     if screen == "phone":
                         sizes[(scheme, page)] = {i["name"]: icon_ink(png, i["box"]) for i in items}
                         drawn_at[(scheme, page)] = {i["name"]: i["icw"] for i in items}
@@ -666,10 +688,13 @@ with sync_playwright() as p:
               len(blooby_at) == 4 and all(v is not None and abs(v - (33.3 if k == "dark explore" else 31.9)) <= 0.15
                                           for k, v in blooby_at.items()),
               json.dumps(blooby_at))
-        pens_at = {f"{k[1]} {k[2]}": [v["pen"] for v in d.values() if v["pen"]] for k, d in alone.items() if k[0] == "phone"}
-        check("...the pen's line under the page's icon on a phone: centred under it, 28 to 32px wide, just below it",
-              all(len(v) == 1 and abs(v[0]["dx"]) <= 1 and 28 <= v[0]["w"] <= 32 and 0 <= v[0]["gap"] <= 4 for v in pens_at.values()),
-              json.dumps(pens_at))
+        rings_at = {f"{k[0]} {k[1]} {k[2]}": [v["ring"] for v in d.values() if v["ring"]] for k, d in alone.items()}
+        def ring_ok(k, v):
+            lo, hi = (40, 42) if k.startswith("phone") else (32, 34)
+            return len(v) == 1 and v[0]["fit"] and abs(v[0]["dx"]) <= 1 and lo <= v[0]["w"] <= hi and 5 <= v[0]["front"] <= 9
+        check("...the ring at the page's icon: centred on it (within 1px), 40 to 42px across on a phone's bar and 32 to 34 on a"
+              " desk's rail, its front 5 to 9px below the icon's foot, fitted to it, light and dark, Home and the Gallery",
+              len(rings_at) == 8 and all(ring_ok(k, v) for k, v in rings_at.items()), json.dumps(rings_at))
         small = [f"{s} {i['name']} {i['w']}x{i['h']}" for s in ("phone", "desk") for pg_ in ("home", "explore")
                  for i in seen[(s, pg_)][0] if i["w"] < 44 or i["h"] < 44]
         top = seen[("phone", "home")][2]
@@ -714,7 +739,7 @@ with sync_playwright() as p:
         # A touch phone taps the bar's Gallery on Home (the page's own
         # cross-fade); a desk opens the Gallery; Reduce Motion on a phone.
         PEN_DRAWS = r"""(() => { const out = window.__penDraw = [], t0 = performance.now();
-          (function f(frame) { const l = [...document.querySelectorAll('nav.nav .tab[aria-current] .pen-line')].find(x => x.getBoundingClientRect().width > 10), p = l && l.querySelector('path');
+          (function f(frame) { const l = [...document.querySelectorAll('nav.nav .tab[aria-current] .ring')].find(x => x.getBoundingClientRect().width > 10), p = l && l.querySelector('.ring-pen');
             if (p) { const cs = getComputedStyle(p), a = p.getAnimations()[0];
               if (!window.__penTiming) window.__penTiming = a ? { delay: a.effect.getTiming().delay, ms: a.effect.getTiming().duration } : {};
               out.push([Math.round(((frame === undefined ? performance.now() : frame) - t0) * 10) / 10,
@@ -756,12 +781,73 @@ with sync_playwright() as p:
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                 pen_drawn[name] = (False, "stopped: " + str(exc).splitlines()[0][:160])
             c.close()
-        check("the pen's line under the page you are on draws itself as the page comes in: not all there at first, it"
+        check("the ring the page you are on stands in draws itself as the page comes in: not all there at first, it"
               " waits while the page fades in, then draws on several frames, one way, never faster than its curve,"
               " whole within 0.7s (a phone tapping the bar's Gallery on Home, a desk opening the Gallery); under"
               " Reduce Motion it is there whole from the first frame",
               all(v[0] for v in pen_drawn.values()) and len(pen_drawn) == 3,
               "; ".join(f"{k}: {v[1]}" for k, v in pen_drawn.items()))
+
+        # THE RING'S BACK IS OPEN WHERE THE ICON STANDS, AND ITS ENDS TAPER (the owner's picture, and "B tapered
+        # ring", Nov 29), read off the paint at three times: the bar bare (ring and icon hidden), the icon alone and
+        # the ring alone, each against the bare bar. Nothing of the ring's paint within 1px of the icon's (the house,
+        # Blooby and the magnifier each hide their own part of it), and near its two ends (4% of the way in) its
+        # ink, weighed in a 2px circle across the whole line, is at most 0.6 of its front's: a pen lifting as it goes
+        # behind. (Not the darkest pixel at the very tip: at three times even a line half a pixel wide fills one.) A
+        # phone light and dark, and a desk's rail.
+        RING_AT = r"""() => { const t = [...document.querySelectorAll('nav.nav .tab[aria-current]')].find(e => e.getClientRects().length);
+          const ic = t && t.querySelector('.tab-ic'), rg = ic && ic.querySelector('.ring'), p = rg && rg.querySelector('.ring-pen');
+          if (!p) return null;
+          const m = p.getScreenCTM(), L = p.getTotalLength(), r = ic.getBoundingClientRect();
+          const at = f => { const q = p.getPointAtLength(L * f); return [m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]; };
+          return { box: [r.left - 30, r.top - 4, r.right + 30, r.bottom + 20], ends: [at(0.04), at(0.96)], front: at(0.5) }; }"""
+        HIDE = r"""([ring, icon]) => { const t = [...document.querySelectorAll('nav.nav .tab[aria-current]')].find(e => e.getClientRects().length);
+          const ic = t.querySelector('.tab-ic'), rg = ic.querySelector('.ring');
+          rg.style.visibility = ring ? 'hidden' : ''; [...ic.children].filter(x => x !== rg).forEach(x => { x.style.visibility = icon ? 'hidden' : ''; }); }"""
+
+        def ink(a, b_):
+            return sum(abs(x - y) for x, y in zip(a, b_))
+        behind = {}
+        for screen, ctx, scheme in (("phone", PHONE, "light"), ("phone", PHONE, "dark"), ("desk", DESK, "light")):
+            c = b.new_context(color_scheme=scheme, **dict(ctx, device_scale_factor=3))
+            pg = c.new_page()
+            for page in ("/", "/explore", "/search"):
+                pg.goto(SITE + page)
+                pg.wait_for_timeout(900)
+                info = pg.evaluate(RING_AT)
+                if not info:
+                    behind[f"{screen} {scheme} {page}"] = None
+                    continue
+                l_, t_, r_, b2 = info["box"]
+                clip = {"x": l_, "y": t_, "width": r_ - l_, "height": b2 - t_}
+                shots = {}
+                for key, hide in (("bare", [True, True]), ("icon", [True, False]), ("ring", [False, True])):
+                    pg.evaluate(HIDE, hide)
+                    shots[key] = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                pg.evaluate(HIDE, [False, False])
+                bare, icon_, ring_ = shots["bare"], shots["icon"], shots["ring"]
+                W, H = bare.size
+                icon_px = {(x, y) for y in range(H) for x in range(W) if ink(icon_.getpixel((x, y)), bare.getpixel((x, y))) > 40}
+                ring_px = [(x, y) for y in range(H) for x in range(W) if ink(ring_.getpixel((x, y)), bare.getpixel((x, y))) > 40]
+                near = sum(1 for (x, y) in ring_px if any((x + dx, y + dy) in icon_px for dx in range(-3, 4) for dy in range(-3, 4)))
+
+                def strength(pt):
+                    cx_, cy_ = (pt[0] - l_) * 3, (pt[1] - t_) * 3
+                    return round(sum(ink(ring_.getpixel((x, y)), bare.getpixel((x, y)))
+                                     for x in range(int(cx_) - 7, int(cx_) + 8) for y in range(int(cy_) - 7, int(cy_) + 8)
+                                     if 0 <= x < W and 0 <= y < H and (x + 0.5 - cx_) ** 2 + (y + 0.5 - cy_) ** 2 <= 36) / 100, 1)
+                front = strength(info["front"])
+                tips = [strength(e) for e in info["ends"]]
+                behind[f"{screen} {scheme} {page}"] = {"ring px": len(ring_px), "within 1px of the icon": near, "front": front,
+                                                       "ends": tips, "ends/front": round(max(tips) / front, 2) if front else None}
+            c.close()
+        check("...and the ring's back is open where its icon stands: nothing of its paint within 1px of the icon's (the house,"
+              " Blooby, the magnifier), a phone light and dark and a desk's rail, read off the paint at three times",
+              len(behind) == 9 and all(v and v["ring px"] > 60 and v["within 1px of the icon"] == 0 for v in behind.values()),
+              json.dumps(behind))
+        check("...and its ends taper as they go behind, a pen lifting: its ink near each end at most 0.6 of its front's",
+              len(behind) == 9 and all(v and v["front"] > 20 and v["ends/front"] is not None and v["ends/front"] <= 0.6
+                                       for v in behind.values()), json.dumps(behind))
 
     # ------------------------------------------------------------------ 3
     if part(3, "Make: two doors into Skribl's Pad and Flip"):

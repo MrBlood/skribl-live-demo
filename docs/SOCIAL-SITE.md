@@ -371,7 +371,8 @@ left out: the demo never depends on it.
 A phone has a bar along the bottom (Home, Explore, Make; You comes with
 sign-in; Explore is the Gallery since section 16's step 3), a desk a rail
 down the left (the wordmark in the accent purple, Home, Explore, Make), and
-the page you are on has a pen's line under its name. SINCE NOV 15 (the
+the page you are on was marked by a pen's line under its name (since Nov 29,
+a ring: below). SINCE NOV 15 (the
 owner's G: "Can all icons look the same size - bigger", then "I like g") the
 phone's bar is its icons alone, no words under them (each place's name still
 its accessible name), your face round and 32 across, Make's purple round
@@ -382,8 +383,14 @@ the line drawings (the house, Blooby, Sign in's person) at 92% of the 28px
 square they first filled, the house 25 x 24 of ink and Blooby 23 x 26 (the
 owner: "Home and gallery (unselected) look a little big"); Blooby lit on the
 dark bar is drawn at 96%, where his black line is lost to the ground
-(DECISIONS, "The bar: Home and the Gallery at 92%"). The pen's line sits
-under the page's icon; the desk's rail keeps its words. Light and dark
+(DECISIONS, "The bar: Home and the Gallery at 92%"). SINCE NOV 29 the page
+you are on stands in a ring of the brand's purple at its icon's feet (the
+owner's picture and "B tapered ring, draws itself, yes on desk"), on a
+phone's bar and a desk's rail alike, where the pen's line was: its back
+passes behind the icon 2px clear of it, its ends taper as they go behind, and
+it draws itself as the page comes in (social.js fits it to each icon;
+DECISIONS, "The ring the page you are on stands in"). The desk's rail keeps
+its words, with no line under them. Light and dark
 followed the device here; since Settings (section 14) the site wears
 Skribl's own one choice, for Blooby, Pad and Flip alike.
 
@@ -1072,7 +1079,8 @@ mock's own classes, sizes and words. `social/activity.py`:
 **Where it lives.** Signed in, a bell drawn in our pen stands at the top right
 of a phone's Home and Explore, where "Sign in" sits before you sign in (44px,
 named "Activity"); on a desk, Activity is in the rail after Explore, on every
-page, its bell filled and the pen's line under its name on its own page. The
+page, its bell filled and standing in its ring on its own page (a line under its
+name before Nov 29). The
 bar keeps its four places: Activity is not in it, and on Activity's own page
 a phone's top says "Activity" with the way back, as a post's says "Post". The
 bell has a dot when something is new since you last looked, and the dot goes

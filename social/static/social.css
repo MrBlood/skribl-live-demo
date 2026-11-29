@@ -482,18 +482,32 @@ body {
 .ic-blooby.is-lit .bl-card { fill: var(--blooby-paper); stroke: var(--blooby-ink); stroke-width: 1.35; }
 .ic-blooby.is-lit .bl-squig { stroke: var(--brand); stroke-width: 1.5; }
 .ic-blooby.is-lit .bl-hand { fill: var(--brand); stroke: var(--blooby-ink); stroke-width: 1; }
-/* The pen's line under the page you are on: on a desk's rail as wide as its
-   name; on a phone's bar, its words gone, under its icon, 30px. */
-.nav .pen-line { position: absolute; left: -2px; bottom: -5px; width: calc(100% + 4px); height: 6px; color: var(--brand); }
-.nav .tab-ic > .pen-line { left: 50%; bottom: -8px; width: 30px; margin-left: -15px; }
+/* THE RING the page you are on stands in (the owner's picture, Nov 29, and
+   "B tapered ring, draws itself, yes on desk"; it was the pen's line under
+   the icon, and under the name on a desk): the brand's purple, an ellipse at
+   the icon's feet, its back passing behind the icon 2px clear of it, its
+   ends tapering as they go behind, like a pen lifting. Phone and desk alike,
+   the rail's a size smaller for its smaller icons. The box is the ring's own
+   coordinates: social.js (rings) reads it, fits the ring to the icon and
+   draws the taper as a clip. Without the script it is the whole ring, even,
+   behind the icon (the tab-ic isolates, so -1 is behind the icon and in
+   front of the bar). */
+.nav .tab-ic { isolation: isolate; }
+.nav .ring { position: absolute; z-index: -1; left: 50%; top: 0; width: 64px; height: 56px; margin-left: -32px;
+             overflow: visible; pointer-events: none; color: var(--brand); }
 /* IT DRAWS ITSELF AS THE PAGE COMES IN (the owner's "Yes to both", Nov 14, to
-   the mock where the profile's line slid): it waits until the page has
-   mostly faded in (0.15s of the cross-fade's 0.28s), then draws itself left
-   to right in 0.17s on the pen's curve, Make's doors' own (pen-in). The path
-   is one unit long (_icons.html underline, pathLength), so "1 2" is the whole
-   line and a gap past its far end: no dot waits there before it starts.
-   Under Reduce Motion it is simply there (with the profile's, below). */
-.nav .pen-line path { stroke-dasharray: 1 2; animation: pen-in 0.17s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s both; }
+   the mock where the profile's line slid, and "draws itself" again for the
+   ring): it waits until the page has mostly faded in (0.15s of the
+   cross-fade's 0.28s), then draws itself in 0.17s on the pen's curve, Make's
+   doors' own (pen-in), from its left end behind the icon, round the front,
+   to its right end. The path is one unit long (pathLength), so "1 2" is the
+   whole ring and a gap past its far end: no dot waits there before it
+   starts. Under Reduce Motion it is simply there (with the profile's line,
+   below). The pen is wider than the ring at its widest; the clip social.js
+   gives it is the ring's own tapered shape. */
+.nav .ring-pen { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round;
+                 stroke-dasharray: 1 2; animation: pen-in 0.17s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s both; }
+.nav .ring.is-fit .ring-pen { stroke-width: 3.2; }
 /* Make is the one action in the bar: its icon sits on the action purple, 44px
    across, the height of Home's Flows button and 1.7 times the icons beside it
    (the owner, Nov 29: "I like the make pencil icon at 44 (B)"). The tap is
@@ -706,7 +720,7 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
   /* The rail keeps its words and its icons' sizes: the bar's square is a phone's. */
   .nav .tab .ic, .nav .tab .ic-blooby, .nav .tab-you .ic { width: 26px; height: 26px; }
   .nav .tab-name { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
-  .nav .tab-ic > .pen-line { display: none; }
+  .nav .ring { width: 52px; height: 46px; margin-left: -26px; }   /* the rail's ring, for its 26px icons */
   .nav .tab-you .face-ring { --skribl-face-size: 28px; width: 28px; height: 28px; }
   .nav .tab-make {
     margin-top: 14px; justify-content: center; gap: 10px; border-radius: 999px;
@@ -733,7 +747,6 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
                     color: var(--nav-on); font-size: 15px; font-weight: 700; }
   .nav .tab-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                         color: var(--nav-ink); font-size: 14px; font-weight: 400; }
-  .nav .tab-who .pen-line { bottom: -3px; }
 }
 @media (min-width: 900px) and (hover: hover) {
   .nav .tab:not(.tab-make):hover { background: var(--nav-hover); }
@@ -1437,7 +1450,7 @@ body.focus .top { justify-content: center; }
 .prof-pen.is-leaving { animation: pen-leave 0.12s ease-out both; }
 @keyframes pen-leave { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .nav .pen-line path, .prof-pen.is-drawn .pen-line path { stroke-dasharray: none; animation: none; }
+  .nav .ring-pen, .prof-pen.is-drawn .pen-line path { stroke-dasharray: none; animation: none; }
   .prof-pen.is-leaving { display: none; }
 }
 @media (min-width: 900px) { .prof-tabs { margin: 24px 0 14px; } }
