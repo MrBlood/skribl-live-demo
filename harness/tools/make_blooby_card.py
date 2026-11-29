@@ -3,7 +3,7 @@ Blooby's own account and his card on its own, on the server, where nothing
 paints a drawing; a post's still is the card the Pad paints when it posts).
 
 Opens the real Pad (Skribl's /skribl-pad) in Chromium, loads the card's
-drawing (skribl/static/help/demos/blooby-card.json) with the Pad's own
+drawing (the site's own copy, social/static/brand/blooby-card.json) with the Pad's own
 loadSkribl, and keeps what the Pad would post as its card: lib/postedcard.js
 built from the finished drawing (window.skriblPreviewCanvas). Written to
 social/static/brand/blooby-card.<png|jpg>, whichever the module chose.
@@ -19,7 +19,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, "skribl", "static", "help", "demos", "blooby-card.json")
+SRC = os.path.join(ROOT, "social", "static", "brand", "blooby-card.json")
 OUT = os.path.join(ROOT, "social", "static", "brand", "blooby-card")
 
 

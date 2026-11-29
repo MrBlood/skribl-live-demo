@@ -22,8 +22,9 @@ it each step is its own address (?step=), so every way through works.
     /social/first      the steps (signed in; anybody else is sent to Home)
 
 BLOOBY'S OWN ACCOUNT. The site makes it, with one post, his card (the Pad
-drawing of the card How it works plays: help/demos/blooby-card.json; the
-waving Flip has a loop, and Draw back doesn't take a loop yet), the first
+drawing of the card How it works plays, kept as the site's own copy in
+static/brand/blooby-card.json; the waving Flip has a loop, and Draw back
+doesn't take a loop yet), the first
 time a newcomer needs it, on any site Skribl runs as: it never depends on a
 host. His handle is reserved (accounts.RESERVED), so nobody else can hold
 it; he has no passkey, so nobody signs in as him. His face is the Home
@@ -50,8 +51,9 @@ BLOOBY_POST = "hiblooby"
 BLOOBY_NAME = "Blooby"
 BLOOBY_BIO = "Hi! I’m Blooby. Draw back on my card to say hi."
 BLOOBY_WORDS = "Hi! Draw back to say hi."
-#: The drawing his card holds: the Pad's card, which can be drawn back on.
-BLOOBY_CARD = ("help", "demos", "blooby-card.json")
+#: The drawing his card holds and its still, the site's own copies (social/static/brand/): the Pad drawing of the
+#: card How it works plays (Skribl's help/demos/blooby-card.json), which can be drawn back on.
+BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "brand")
 
 #: How far back "this month" looks, how many artists are drawn from, and how many are shown.
 MONTH = timedelta(days=30)
@@ -71,15 +73,13 @@ def _card_payload():
     since nothing on the server paints one. Without it his card would rest
     blank wherever it isn't playing."""
     import base64
-    import skribl
-    path = os.path.join(os.path.dirname(skribl.__file__), "static", *BLOOBY_CARD)
-    with open(path, encoding="utf-8") as fh:
+    with open(os.path.join(BRAND, "blooby-card.json"), encoding="utf-8") as fh:
         body = json.load(fh)
     payload = body.get("payload", body) if isinstance(body, dict) else None
     if not isinstance(payload, dict):
         return None
     for ext, kind in (("jpg", "jpeg"), ("png", "png"), ("webp", "webp")):
-        still = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "brand", "blooby-card." + ext)
+        still = os.path.join(BRAND, "blooby-card." + ext)
         if os.path.exists(still):
             with open(still, "rb") as fh:
                 payload = dict(payload, thumbnail=f"data:image/{kind};base64," + base64.b64encode(fh.read()).decode("ascii"))

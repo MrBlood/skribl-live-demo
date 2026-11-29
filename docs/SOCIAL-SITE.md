@@ -4880,8 +4880,10 @@ with no hello, an empty face and five empty tabs. Of the first-steps mock
 - **Blooby's own account** (`first.blooby`): the site makes it the first time
   it is needed, on any site Skribl runs as: handle `blooby` (reserved,
   `accounts.RESERVED`), no passkey, his line, and one post, `hiblooby`, his
-  card: the Pad drawing How it works plays (`help/demos/blooby-card.json`;
-  the waving Flip has a loop, and Draw back doesn't take a loop yet), resting
+  card: the Pad drawing How it works plays, in the site's own copy
+  (`social/static/brand/blooby-card.json`: the site reads its own files, never
+  Skribl's; the waving Flip has a loop, and Draw back doesn't take a loop
+  yet), resting
   on the card the Pad paints when it posts, painted by the Pad itself
   (`social/static/brand/blooby-card.jpg`, made by
   `harness/tools/make_blooby_card.py`), since nothing on the server paints
