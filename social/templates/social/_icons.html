@@ -462,6 +462,15 @@
 {{ _svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>') }}
 {%- endmacro %}
 
+{# THE RING the page you are on stands in, in the bar and the rail (the
+   owner's picture and "B tapered ring, draws itself, yes on desk", Nov 29).
+   Drawn here whole, an even ring behind the icon at its feet; social.js
+   (rings) then fits it to the icon it marks: its back hidden where the icon
+   stands, 2px clear of it, and its ends tapering as they go behind. #}
+{% macro ring() -%}
+<svg class="ring" viewBox="0 0 64 56" aria-hidden="true" focusable="false"><path class="ring-pen" pathLength="1" d="M11.5 34A20.5 4 0 1 0 52.5 34A20.5 4 0 1 0 11.5 34"/></svg>
+{%- endmacro %}
+
 {% macro underline(cls='') -%}
 <svg class="pen-line {{ cls }}" viewBox="0 0 44 8" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path pathLength="1" d="M2 5.2C7 2.6 10.5 6.6 15.5 4.6S24 2.4 28.5 4.8 37 6.2 42 3.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
 {%- endmacro %}

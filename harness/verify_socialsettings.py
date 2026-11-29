@@ -547,16 +547,12 @@ THEME_INK = r"""() => { """ + LINE_OF + r"""const sw = document.querySelector('[
            edge: ratio(over(line, card), card) }; }"""
 
 # A desk's rail (or a phone's bar): the places shown, in order, each with its
-# box, whether it is lit, its name's weight and the pen's line under it.
+# box, whether it is lit, its name's weight and its icon's ring (since Nov 29,
+# the ring the page you are on stands in; no line under any name).
 RAIL = r"""() => [...document.querySelectorAll('nav.nav > a, nav.nav > button')].filter(e => e.getClientRects().length).map(e => {
   const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  const name = e.querySelector('.tab-name'), line = name ? name.querySelector('.pen-line') : null;
-  const lr = line ? line.getBoundingClientRect() : null;
-  let hits = 0;
-  if (lr && lr.width && lr.height) for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) {
-    const x = document.elementFromPoint(lr.left + lr.width * i / 10, lr.top + lr.height * j / 10);
-    if (x && (x === line || line.contains(x))) { hits++; break; } }
-  const linePainted = hits >= 5;
+  const name = e.querySelector('.tab-name');
+  const linePainted = (() => { const g = e.querySelector('.tab-ic > .ring'), p = g && g.getClientRects().length && g.querySelector('.ring-pen'); if (!p) return false; const L = p.getTotalLength(), m = p.getScreenCTM(), was = [g.style.pointerEvents, p.style.pointerEvents]; g.style.pointerEvents = p.style.pointerEvents = 'visiblePainted'; let n = 0; for (const f of [0.35, 0.5, 0.65]) { const q = p.getPointAtLength(L * f); if (document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f) === p) n++; } g.style.pointerEvents = was[0]; p.style.pointerEvents = was[1]; return n >= 2; })() && !(name && name.querySelector('.pen-line'));
   return { place: e.classList.contains('brand') ? 'brand' : e.classList.contains('tab-settings') ? 'Settings'
                 : e.classList.contains('tab-you') ? 'You' : (name || e).textContent.trim(),
            href: e.getAttribute('href'), current: e.getAttribute('aria-current'), w: Math.round(r.width * 100) / 100,
@@ -1229,7 +1225,7 @@ with sync_playwright() as p:
                     bad.append(f"{scheme} {path}: {places} Settings {s} You {you and {k: you[k] for k in ('current', 'top')}}")
             check("(b) on a desk, Settings in the rail on every page, above your name at its foot (the gear, 215 x 52,"
                   " to Settings), lit like Home where it leads (Settings, Invites, deleting the account: the page's"
-                  " mark, its name bold, the pen's line under it) and only there, You lit there too",
+                  " mark, its name bold, its gear standing in its ring) and only there, You lit there too",
                   not bad and len(rails) == 2 * len(pages), "; ".join(bad)[:1600] or f"{len(rails)} rails read")
             check("a phone's bar keeps its five places (Home, Gallery, Make, Search, You) on every one of those pages: no"
                   " Settings in it", all(v == ["Home", "Gallery", "Make", "Search", "You"] for v in bars.values()) and len(bars) == len(pages),

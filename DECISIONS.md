@@ -56153,3 +56153,25 @@ THE CHECK (verify_social 2): the one-size row reads Make at 43 to 45 across (it 
 ALSO: verify_socialprofile 11's words no longer say You's circle is 32 across "as Make's purple".
 
 Pad and Flip: not touched (the site's bar alone).
+
+## After v330 -- The ring the page you are on stands in (the owner's B)
+
+The owner, Nov 29, with a picture of the phone's bar, the Gallery's Blooby standing in a lavender ring: "Instead of the wavy underline to show which icon is selected try the one in the image, but in brand purple". The mock (https://claude.ai/artifact/UZfZjBjzP5smTWMg5oWySJ) drew the ring on the real pages beside the line: A, an even line as drawn; B, its ends tapering as they go behind the icon; the ring drawing itself; a desk's rail with the ring too. Cal's pick was A. The owner: "B tapered ring, draws itself, yes on desk."
+
+WHAT IT REPLACES: the pen's line under the page's icon on a phone and under its name on a desk (since the site's first frame; drawing itself since Nov 14's "Yes to both"). A profile's tabs and the welcome's "draw themselves" keep their line for now: they are words, and their mark is a mock of its own (the owner's flourish, https://claude.ai/artifact/SrA7LZ9ZajTK3dHKLoato4).
+
+AS BUILT (_icons.html ring; base.html; social.css THE RING; social.js rings):
+- A ring of --brand at the icon's feet, phone and desk alike: on a phone 41 by 8 (its line 2.1px at its widest), its middle 2px below the icon's foot; on a desk's rail a size smaller for the rail's 26px icons (33 by 6.6, 1.7px).
+- ITS BACK PASSES BEHIND THE ICON, 2px CLEAR OF IT: social.js asks the icon's own shapes (isPointInFill and isPointInStroke on a hidden copy, its strokes grown by the gap) which part of the back the icon hides, so each icon hides its own part (looked at: the house, Blooby, the magnifier, a face, and the rail's bell). Fitted again when the screen crosses a desk's width or the colours change (Blooby lit on the dark bar is drawn a size bigger).
+- ITS ENDS TAPER as they go behind, to a fifth of its width over their last 30%: the ring is one stroke from its left end round the front to its right end, clipped to its own tapered shape.
+- IT DRAWS ITSELF as the page comes in, as the line did: the same 0.15s wait and 0.17s on the pen's curve, from its left end round the front; under Reduce Motion it is simply there.
+- WITHOUT THE SCRIPT it is the whole ring, even, behind the icon (the tab-ic isolates, so it sits behind the icon and in front of the bar).
+- NO LINE UNDER ANY WORD in the rail, the name of the page you are on still bold.
+
+CONTRAST: the line's own colour, so as it was: 4.2:1 on the light bar, 5.6:1 on the dark (4.8 where a drawing shows through the bar).
+
+THE CHECKS (verify_social 2, read off the paint; the rows that read the line now read the ring): marked and only it, phone and desk, no line under any word; centred on its icon (within 1px), 40 to 42px across on a phone and 32 to 34 on a desk, its front 5 to 9px below the icon's foot, fitted; its back open where the icon stands, nothing of its paint within 1px of the icon's (the bar bare, the icon alone and the ring alone, each against the bare bar, at three times: the house, Blooby and the magnifier, a phone light and dark and a desk); its ends tapered, its ink near each end at most 0.6 of its front's (it reads 0.24 to 0.33); drawing itself as the page comes in. SHOWN RED, each break in a clean worktree, section 2 alone on a fresh server, beside an untouched control (17/17): not fitted (14/17), no gap (16/17), even ends (16/17), a line under a word again (16/17), off centre by 3px (16/17), not drawn (16/17), no ring on Home (13/17), a ring too small (16/17). The taper row's first version read the darkest pixel at the very tip, which held for an even ring too (at three times a line half a pixel wide fills one); it weighs the line's ink across a 2px circle 4% in from each end now.
+
+ALSO: verify_socialactivity, verify_socialapp and verify_socialsettings read the rail's ring where they read the line under the name; verify_socialprofile's You-has-no-picture row leaves the ring out of what counts as a picture.
+
+Pad and Flip: not touched (the site's bar and rail alone).
