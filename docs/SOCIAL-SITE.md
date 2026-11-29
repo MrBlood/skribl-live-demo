@@ -4706,9 +4706,8 @@ looks; the same in a browser tab). From the Bluesky diagnostic, its 15 and
   box of no height, so nothing under your finger moves): the faces of who
   drew them or reposted them, up to three, newest first, each once, and
   "2 new drawings" ("1 new post" when one of them is words alone). White on
-  the action purple, 44px tall, the one short close shadow of what rises
-  over the page. It glides down as it fades in; under Reduce Motion it
-  fades.
+  the action purple in the action's own enamel (--fill-drop), 44px tall.
+  It glides down as it fades in; under Reduce Motion it fades.
 - **A tap** glides you to the top, and the new cards' room opens over the
   feed as they fade in; under Reduce Motion you are put there and they fade
   in at their own height. An older card of a post now at the top goes (one
