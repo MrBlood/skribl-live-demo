@@ -56085,3 +56085,9 @@ THE FIX: the ask each minute is light. It reads Home's page and says how many, w
 THE CHECK (verify_socialposts 29, a row of its own): three asks, no cards in them and the tries' count the same; the tap's ask with the card. SHOWN RED: the cards built in every ask; a try written for each; the tap's ask without its cards (the tap then brings nothing in, four rows).
 
 THE LESSON, FOR ANYTHING THAT ASKS BY ITSELF: a page that asks on a timer is asked by every page left open, and in the suites that is every person they make. Keep the timer's ask to a read, the work for the tap.
+
+## After v330 -- Watch is called Flows (the owner's word)
+
+The owner, Nov 28, the night Watch shipped: "Let's call the watch, reel, shorts thing we're doing.. call it flows I think that sounds cool". Every word a person reads says Flows: the chip on Home and in the Gallery ("Flows", 95px where "Watch" was 99 in this box's fonts, the same 44px and the same place), the page's name ("Flows · Blooby") and its heading; its pill says "Show posts from", Home's own words, where it said "Watch posts from". The address is /social/flows, and /social/watch (a link from before, or a page still open) lands there with its ?show and ?start. Watch is the drawing's own again ("Watch again", the Pad's Watch), so the word means one thing. The code keeps the word it was built under (watch.py and its names). docs/SOCIAL-SITE.md section 69.
+
+THE CHECK (verify_socialposts 27, a row of its own, beside the way-in row now saying Flows): both chips' words, the page's title, heading and pill, and the old address with its query. SHOWN RED: Home's chip saying Watch; the page's title saying Watch; the old address landing without what it asked for.

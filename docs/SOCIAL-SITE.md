@@ -4759,3 +4759,28 @@ the artist's name, and on your own post newest first, as ever.
 The same on a drawing shown outside a post. Pad and Flip: not touched.
 
 `verify_socialcomments` 53 holds it.
+
+## 69. Watch is called Flows (Nov 28)
+
+The owner, the night it shipped: "Let's call the watch, reel, shorts thing
+we're doing.. call it flows I think that sounds cool".
+
+    /social/flows          the page (section 63's /social/watch)
+    /social/flows/more     its next page
+    /social/watch          a link from before: Flows, its ?show and ?start
+                           kept; /social/watch/more answers as before
+
+- **Every word a person reads says Flows**: the chip at the end of Home's
+  Following | Everyone and beside the Gallery's title (the play mark and
+  "Flows", 95px where "Watch" was 99, in this box's fonts), the page's own
+  name ("Flows · Blooby", its heading Flows), and its pill "Show posts
+  from", Home's own words.
+- **Watch is the drawing's own again**: "Watch again" at a replay's end and
+  the Pad's Watch are unchanged, so the word means one thing.
+- **The code keeps the word it was built under** (watch.py, watch.js,
+  watch.html, `.wt-*`, `body.watching`, the endpoints `social.watch` and
+  `social.watch_more`).
+
+Pad and Flip: not touched.
+
+`verify_socialposts` 27 holds it.

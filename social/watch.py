@@ -1,18 +1,25 @@
-"""WATCH: drawings full screen, one after another, each drawing itself (the
+"""FLOWS: drawings full screen, one after another, each drawing itself (the
 owner's "all yes", Nov 28, to the Watch mock's B; DECISIONS.md, "Watch").
+CALLED FLOWS (the owner, Nov 28: "Let's call the watch, reel, shorts thing
+we're doing.. call it flows I think that sounds cool"): every word a person
+reads and its address say Flows; this module and its names keep the word it
+was built under (watch.py, watch.js, watch.html, .wt-*, body.watching).
+Watch is still the drawing's own (Watch again, the Pad's Watch).
 
 From the Bluesky diagnostic: Bluesky's full-screen video feed, remade for
-replays. A page of its own, `/social/watch`, showing the posts of Home's
+replays. A page of its own, `/social/flows`, showing the posts of Home's
 Following or Everyone (?show=, else the viewer's own pick, follows.home_shows)
 that have a drawing, each as its post's own card (posts.cards, _post.html
 post_card), so the heart, the comments, Draw back, the ⋯ and every sheet are
 the ones the site already has. watch.js lays each card over the whole screen,
 plays the one in view and moves on only when it is swiped. ?start=<post>
 opens on that post, Home's after it (a post's full screen carries on into
-Watch by a swipe up: lib/postfull.js, the post's `next`).
+Flows by a swipe up: lib/postfull.js, the post's `next`).
 
-    /social/watch          the page (signed in; anybody else is sent to Home)
-    /social/watch/more     the next page, {html, next}: its cards, drawings only
+    /social/flows          the page (signed in; anybody else is sent to Home)
+    /social/flows/more     the next page, {html, next}: its cards, drawings only
+    /social/watch          its address before Nov 28: Flows, its ?show and
+                           ?start kept (a link from before still lands)
 
 Nothing is stored and nothing is new in the database: it reads Home's own
 pages (follows.home_items), and a page that holds no drawing is skipped over,
@@ -75,12 +82,12 @@ def seen_card(public_id, me):
 
 
 def register(bp):
-    """Add Watch's routes to the site's blueprint."""
+    """Add Flows' routes to the site's blueprint."""
 
-    @bp.get("/watch")
+    @bp.get("/flows")
     @_rests()
     def watch():
-        """Watch: the posts of Home's Following or Everyone with a drawing,
+        """Flows: the posts of Home's Following or Everyone with a drawing,
         one at a time over the whole screen (watch.js)."""
         from .follows import home_shows
         me = current_person()
@@ -95,10 +102,18 @@ def register(bp):
         # back needs it. The bar and the top step aside by CSS (body.watching).
         return _page("watch.html", here="watch", cards=cards, next=nxt, show=show)
 
-    @bp.get("/watch/more")
+    @bp.get("/watch")
+    def watch_was():
+        """Flows' address before it was called Flows (Nov 28): a link from
+        then lands there, with what it asked for."""
+        keep = {k: request.args[k] for k in ("show", "start") if request.args.get(k)}
+        return redirect(url_for("social.watch", **keep))
+
+    @bp.get("/watch/more")          # a page opened before the name, still asking
+    @bp.get("/flows/more")          # first, so url_for says this one
     @_rests(json_answer=True)
     def watch_more():
-        """The next of Watch's drawings, {html, next}, from Home's cursor."""
+        """The next of Flows' drawings, {html, next}, from Home's cursor."""
         from .follows import is_following_cursor
         me = current_person()
         if me is None:

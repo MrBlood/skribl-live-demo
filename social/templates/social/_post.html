@@ -132,7 +132,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- set marks = c.likes.marks if not c.down else none -%}
 {%- set fm = {'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle} -%}
 {#- ON INTO WATCH: signed in, a swipe up in this drawing's full screen
-    carries on into Watch, from this post (lib/postfull.js, `next`). #}
+    carries on into Flows, from this post (lib/postfull.js, `next`). #}
 {%- if me and c.kind == 'p' %}{% set fm = dict(fm, next=url_for('social.watch', start=p.public_id)) %}{% endif -%}
 {%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=lbl) }}
 {%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=lbl) }}{% endif %}
