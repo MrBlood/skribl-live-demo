@@ -992,7 +992,7 @@ def _validate_payload_complexity(payload):
     fps = payload.get("fps")
     if fps is not None:
         if isinstance(fps, bool) or not isinstance(fps, (int, float)) \
-                or not math.isfinite(fps) or fps < 1 or fps > 60:
+                or not _finite(fps) or fps < 1 or fps > 60:
             return "'fps' must be a number between 1 and 60."
     if len(frames) > MAX_FRAMES:
         return f"At most {MAX_FRAMES} frames are allowed (got {len(frames)})."

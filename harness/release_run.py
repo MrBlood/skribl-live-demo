@@ -219,7 +219,7 @@ BATCHES = [
     ["verify_cssplit.py"],                 # measures
     ["verify_keys.py", "verify_strokegroups.py", "verify_sheetfit.py",
      "verify_apiedges.py", "verify_txcontract.py", "verify_assetcache.py",
-     "verify_mimeparity.py"],
+     "verify_mimeparity.py", "verify_socialinput.py"],
     ["verify_jsstrip.py"],                 # unrecorded
     ["verify_s3.py"],                      # unrecorded
     ["verify_layout.py"],                  # measures — geometry at eight widths

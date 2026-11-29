@@ -54,7 +54,15 @@ Nov 25: "draw-on pages play hers then his"): her strokes as she drew them,
 then his a beat after her last point, at his own pace, so the page lasts as
 long as the two together. NOT IN THE FIRST STEP (said in the mock): a Flip
 with a loop, a page kept underneath or beat timing; drawable() names each
-("loop", "under", "beat"), so its row offers no pen."""
+("loop", "under", "beat"), so its row offers no pen.
+
+A MALFORMED DRAWING GETS A NO, NEVER A 500 (an outside review's deeper pass,
+Nov 29). These helpers read the answer as a request sends it, before Skribl
+validates anything, and a drawing Skribl stored as it stores it: so every one
+of them answers every JSON value without raising. A time, a number or a shape
+that is not one is read as none, as Skribl's own line reads it, and the
+answer is refused or held by create_post (harness/verify_socialinput.py)."""
+import math
 
 #: How long the original plays before the answer, at most (choice 4's B).
 OVERTURE_MS = 3000
@@ -269,16 +277,32 @@ def _groups(f0, n):
     return [n] if n else []
 
 
+#: The bound on a point's time, Skribl's own (skribl/validation.py
+#: POINT_T_LIMIT, which the site cannot import: verify_socialinput holds the
+#: two equal). Past it, a time is none, as Skribl's line reads one.
+_T_LIMIT = 1e12
+
+
 def _t(p):
+    """A point's time: a finite number within Skribl's bound, else 0 (as a
+    time that is not a number always was). JSON's 1e999 is an infinity, and a
+    400-digit whole number past a double: summed, either raised."""
     t = p.get("t")
-    return t if isinstance(t, (int, float)) and not isinstance(t, bool) else 0
+    if isinstance(t, bool) or not isinstance(t, (int, float)):
+        return 0
+    if isinstance(t, float) and not math.isfinite(t):
+        return 0
+    return t if abs(t) <= _T_LIMIT else 0
 
 
 def _count(v):
     """`v` as a whole number from 0 (lib/recolorplay.js whole()), or None."""
     if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")):
         return None
-    return int(v) if v >= 0 and float(v).is_integer() else None
+    try:
+        return int(v) if v >= 0 and float(v).is_integer() else None
+    except OverflowError:   # a whole number past a double, which whole() reads as Infinity
+        return None
 
 
 def _recolors(f):
@@ -321,7 +345,9 @@ def played(points, pause_mode):
     """Each point's time as the replay plays it: the gaps between points, a
     gap past the pause rule's cap played as the cap (app.js
     buildPlaybackTimeline), a gap back in time (a new take) as none."""
-    cap = PAUSE_CAPS.get(pause_mode, PAUSE_CAPS["tight"]) if pause_mode in PAUSE_CAPS else PAUSE_CAPS["tight"]
+    # Tight for anything but a rule it knows, a list or an object included
+    # (Skribl stores the key as it comes; its own line reads it the same way).
+    cap = PAUSE_CAPS[pause_mode] if isinstance(pause_mode, str) and pause_mode in PAUSE_CAPS else PAUSE_CAPS["tight"]
     out, at = [], 0
     for i, p in enumerate(points):
         if i:
@@ -616,9 +642,10 @@ def by_words(names):
 def same_shape(original, answer):
     """The answer was drawn on the original's canvas (the Pad opens on its
     shape), so its strokes sit where the original's do."""
-    a, b = original.get("canvasSize") or {}, answer.get("canvasSize") or {}
+    a, b = original.get("canvasSize"), answer.get("canvasSize")
+    a, b = (a if isinstance(a, dict) else {}), (b if isinstance(b, dict) else {})
     try:
         return (round(float(a.get("cssWidth"))) == round(float(b.get("cssWidth")))
                 and round(float(a.get("cssHeight"))) == round(float(b.get("cssHeight"))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # not a number, NaN, an infinity, past a double
         return False

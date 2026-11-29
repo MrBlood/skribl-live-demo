@@ -183,7 +183,8 @@ def reporter_key(me):
 
 
 def _person_by_handle(handle):
-    h = (handle or "").strip().lstrip("@")
+    # A name is a string: a number, a list or true is nobody (it raised).
+    h = handle.strip().lstrip("@") if isinstance(handle, str) else ""
     if not HANDLE_RE.fullmatch(h):
         return None
     return site().session().execute(sa.select(Person).where(Person.handle_key == h.lower())).scalar_one_or_none()
