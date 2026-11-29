@@ -127,6 +127,10 @@ jobs:
       # verify_draftrace joined after v328 (AUD-002): two saves of one draft at
       # once, in-process on a temp SQLite file with the test client -- no
       # server, no browser. Its PostgreSQL half runs where DATABASE_URL names one.
+      # verify_health joined after v330 (Nov 29): the deploy's health check, on
+      # a database the real chains made, asked with the test client in process
+      # and in processes of its own -- no server, no browser. A broken
+      # /healthz would hold back every deploy, so it is read before a merge.
       - name: Run the boot and source suites
         run: |
           ./harness/run_harness.sh \
@@ -136,7 +140,7 @@ jobs:
             verify_backfill.py verify_hostseams.py verify_mediareport.py \
             verify_surfaces.py verify_integration.py verify_mediameta.py \
             verify_takedown.py verify_runreport.py verify_bootstrap.py \
-            verify_draftrace.py verify_pagewide.py
+            verify_draftrace.py verify_pagewide.py verify_health.py
       # run_harness.sh exits 0 on a skip, so a suite that quietly declined to
       # run would leave this job green having proved nothing. None of these is
       # designed to skip, so ANY skip is a failure -- the guard is generalised

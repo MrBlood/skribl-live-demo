@@ -506,6 +506,7 @@ def create_app():
 
     # The site, beside Skribl in this same app (see _mount_social below).
     _mount_social(app)
+    _health(app)
 
     # WHO DREW IT: the site names its own people (name and handle), the demo
     # its one stand-in identity; anybody else stays a bare id, as Skribl's
@@ -646,6 +647,61 @@ def _mount_social(app):
     _site_at_root(app)
     _site_brand(app)
     _site_cards(app)
+
+
+def _health(app):
+    """THE DEPLOY'S HEALTH CHECK, AT /healthz (the owner's "All yes", Nov 29,
+    to an outside review). Without it, a deploy whose site tables did not
+    come up to date (gunicorn.conf.py's on_starting logs that and serves on)
+    took the traffic, and the site's sign-in rested.
+
+    RENDER ASKS TWO THINGS WITH ONE PATH. Its Health Check Path, set to
+    /healthz, sends a new deploy traffic only once this answers 200, and keeps
+    the deploy before it serving meanwhile (15 minutes, then the new one is
+    called failed). And of an instance already serving, a 503 for 15 seconds
+    takes its traffic away, and for 60 restarts it: with one instance, the
+    whole demo. So 503 is kept for what a deploy can get wrong, and what
+    stays true while it runs: the site meant to start and not started, its
+    tables missing, or behind this code (social.ready, which says why behind
+    and nothing else fails). Meant: SKRIBL_SOCIAL is not 0 and the package
+    has the site (social/alembic.ini), the two things gunicorn.conf.py asks
+    before it migrates.
+
+    A DATABASE THAT DOES NOT ANSWER IS 200, SAYING SO. The start command's
+    own `alembic upgrade head` reaches the database before gunicorn starts,
+    so a deploy that cannot reach it never answers here at all; once serving,
+    a database that stops answering (a restart, maintenance) would have the
+    whole demo pulled and restarted over and over, where today the Pad and
+    Flip draw on and only posting waits. Anybody may ask, signed in or not;
+    nothing is cached, nothing is written, and the answer names no address,
+    table data or secret."""
+    import sqlalchemy as sa
+
+    meant = (os.environ.get("SKRIBL_SOCIAL", "1").strip() != "0"
+             and os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                             "social", "alembic.ini")))
+
+    def answer(status, text):
+        resp = app.response_class(text, status=status, mimetype="text/plain")
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/healthz", methods=["GET"])
+    def healthz():
+        try:
+            db.session.execute(sa.text("select 1"))
+        except Exception:    # noqa: BLE001 -- whatever the database said, it did not answer
+            db.session.rollback()
+            return answer(200, "ok, though the database did not answer: the editors draw on, "
+                               "and posting waits for it\n")
+        why = None
+        if meant:
+            if app.extensions.get("social") is None:
+                why = "the site did not start"
+            else:
+                import social
+                _, why = social.ready()
+        return answer(200, "ok\n") if why is None else answer(503, f"not ready: {why}\n")
 
 
 def _site_homes():

@@ -178,6 +178,38 @@ and the bill moves; Render's free plans sleep and expire (the free database
 already did once). Worth asking again at thousands of people, or a bill
 near $50 to $100.
 
+**A deploy's health check, the packages, and backups (Nov 29: the owner's
+"All yes but don't do anything that might cost money", to an outside
+review).** None of it changes a plan or a bill.
+- **The health check.** Render's **Health Check Path** is `/healthz` (the
+  service's Settings, Health Checks; a setting, not a plan). A deploy whose
+  site tables did not come up to date then waits, with the one before it
+  still serving, instead of taking the traffic while the site's sign-in rests
+  (START-HERE.md, "Running it", says what it asks).
+- **The packages, once a week.** `.github/workflows/packages.yml` reads
+  `constraints.txt` with pip-audit for known security holes and opens one
+  issue when it finds one (a standard runner on a public repository: free).
+  The fix is a pull request that moves the pin.
+
+What Render keeps of the database, read on Render's own pages (Nov 29):
+- **Everything is in it.** Accounts, posts and drawings, their photos and
+  their music too (the live demo's media backend is `inline`), so putting the
+  database back puts the whole site back.
+- **Any moment in the past three days** (seven on a Pro workspace) but the
+  last ten minutes: the paid database's point-in-time recovery. The free
+  database has none, one more reason never to move to it.
+- **Putting it back:** the database's Recovery page, Point-in-Time Recovery,
+  Restore Database; name it and pick the moment. Render makes a NEW database
+  beside the old one, which keeps running untouched. Once the new one says
+  Available, look at it, then put its Internal Database URL in the web
+  service's `DATABASE_URL` and deploy. While both exist, both bill, so the old
+  one goes once the new one is right, with an export of it first.
+- **A copy to keep:** the same page's Create export makes a logical backup to
+  download, kept seven days on any plan. One before anything risky (a plan
+  change, a big migration), and now and then one kept off Render.
+- **Never delete the database without an export first.** Render keeps no
+  backup of a deleted database.
+
 ---
 
 ## 5. The phases
