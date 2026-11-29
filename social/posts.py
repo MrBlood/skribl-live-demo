@@ -1088,8 +1088,22 @@ def register(bp, skribl_blueprint="skribl"):
             return redirect(url_for(skribl_blueprint + ".skribl_poster", public_id=str(skribl_id or "_")[:32]))
         head, _, data = pic.partition(",")
         resp = current_app.response_class(base64.b64decode(data), mimetype=head[5:].split(";")[0])
-        resp.headers["Cache-Control"] = "private, no-store"
-        return resp
+        # KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT, as Skribl's poster
+        # (skribl/routes.py, _thumbnail_response; the speed check, Nov 29):
+        # both hands as anybody signed out is shown them, `private, no-cache`
+        # with an ETag, the 304 only ever answered here after _hands_open has
+        # run again for this viewer. Both hands as only some are shown them
+        # stay `private, no-store`.
+        anybody = me is None
+        if not anybody:
+            out = _hands_open(skribl_id, None)
+            anybody = out is not None and out[1]["view"] == "both"
+        if not anybody:
+            resp.headers["Cache-Control"] = "private, no-store"
+            return resp
+        resp.headers["Cache-Control"] = "private, no-cache"
+        resp.add_etag()
+        return resp.make_conditional(request)
 
     @bp.post("/posts")
     @_rests(json_answer=True)
