@@ -1423,13 +1423,19 @@ with sync_playwright() as p_:
                                         : e.tagName.toLowerCase()) }; }""")
             close_ctx(ctx, pg)
         # FOLLOWS (the owner's B, Nov 13): Follow first in the row on somebody
-        # else's profile, before Share and ⋯; never on your own.
+        # else's profile, before Share and ⋯; never on your own. YOUR FACE IN
+        # THE ROW ONLY ONCE THERE IS ONE (one "Add your face", Nov 29): before
+        # that the empty circle is the door, so the row is Edit profile and
+        # Share. Read from her row, so a section run alone still asks the
+        # right question (section 2 pins the circle and, once she has drawn
+        # one, Change my face).
+        mine = ["edit", "face", "share"] if (person_row("mira") or [None] * 4)[3] else ["edit", "share"]
         check("the row of buttons: on somebody else's profile Follow, Share and ⋯ (follows: Follow first); on your own"
-              " Edit profile, your face and Share (and on a desk the gear), no Follow",
+              " Edit profile, your face once you have one, and Share (and on a desk the gear), no Follow",
               all(places[(s, "juno")]["acts"] == ["follow", "share", "more"] for s in ("phone", "desk"))
-              and places[("phone", "mira")]["acts"] == ["edit", "face", "share"]
-              and places[("desk", "mira")]["acts"] == ["edit", "face", "share", "gear"],
-              json.dumps({f"{k[0]} @{k[1]}": v["acts"] for k, v in places.items()}))
+              and places[("phone", "mira")]["acts"] == mine
+              and places[("desk", "mira")]["acts"] == mine + ["gear"],
+              json.dumps({f"{k[0]} @{k[1]}": v["acts"] for k, v in places.items()}) + f"; want yours {mine}")
         check("You leads to your own profile, on the bar and the rail, and is the place marked there; somebody else's"
               " profile marks no place",
               all(places[(s, "mira")]["href"] == "/social/@mira" and places[(s, "mira")]["current"] == ["You"]
