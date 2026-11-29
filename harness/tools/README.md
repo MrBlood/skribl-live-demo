@@ -33,6 +33,12 @@ Blooby growing from small to full screen on his star, waving, in the seven
 takes put to the owner at v323 (FUTURE.md 6m), saved as `.skribl` files to a
 folder you name. Nothing in the app uses it yet.
 
+`make_flourish.py` writes `social/templates/social/_flourish.html`, the
+owner's flourish under a word (a profile's chosen tab, the welcome's "draw
+themselves"), read off their picture as a centre line and its tapered outline;
+`--check` says whether the partial is what it would write (verify_social 4
+asks it).
+
 `make_hello.py` draws the first hello (lib/hello.js) the same way: the brand
 mark, read from `_skribl_brand_mark.html`, written by the pen in its sweep of
 colour, then its dot bouncing in, saved as the payload the app plays

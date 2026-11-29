@@ -390,7 +390,13 @@ phone's bar and a desk's rail alike, where the pen's line was: its back
 passes behind the icon 2px clear of it, its ends taper as they go behind, and
 it draws itself as the page comes in (social.js fits it to each icon;
 DECISIONS, "The ring the page you are on stands in"). The desk's rail keeps
-its words, with no line under them. Light and dark
+its words, with no line under them. UNDER A WORD (a profile's chosen tab, the
+welcome's "draw themselves") the mark is the owner's own flourish since the
+same day ("all yes for the lines under words"): a long stroke, a hairpin back
+and a little zigzag, read off their picture, its ends lifting like the ring's,
+drawing itself in the order it was drawn in 0.3s (`_flourish.html`, made by
+`harness/tools/make_flourish.py`; DECISIONS, "The owner's flourish under
+words"). Light and dark
 followed the device here; since Settings (section 14) the site wears
 Skribl's own one choice, for Blooby, Pad and Flip alike.
 
@@ -1842,7 +1848,8 @@ decision.
 **Step 4 is built** (DECISIONS, "A profile's tabs"): where a profile's
 Skribls heading and Skribl's Gallery section were, Posts · Gallery · Likes ·
 Drafts on your own page and Posts · Gallery on anybody else's, Posts first,
-the chosen tab marked with the bar's own pen line; each tab a link with its
+the chosen tab marked with the bar's own pen line (since Nov 29 the owner's
+flourish, below); each tab a link with its
 own address (`/social/@<handle>`, then `/gallery`, `/likes`, `/drafts`), the
 back button and a shared link landing on it, the line drawing itself under
 each (since Nov 14; it glided at first) and the panel fading between them
@@ -2099,8 +2106,9 @@ stays: you chose it. On a phone your own five tabs are SIZED TO THEIR WORDS
 ("Bookmarks" is wider than a fifth of a phone: about 24px between words,
 16px at the edges; short of room the edges give first, then the tabs, never
 past the screen); a desk keeps
-equal columns; the pen's line is the chosen tab's own (drawn inside it), so
-it is under it before any script runs, and tabs.js moves it on a tap. NOBODY
+equal columns; the pen's line (the owner's flourish since Nov 29) is the
+chosen tab's own (drawn inside it), so it is under it before any script runs,
+and tabs.js moves it on a tap. NOBODY
 IS TOLD: no Activity row, no dot, no count anywhere; a page says only
 whether one is the viewer's own (`data-marked`, theirs alone). One drawing,
 one conversation: an older drawing posted through Yours takes its bookmarks
