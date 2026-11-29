@@ -1659,7 +1659,11 @@ with sync_playwright() as p:
             cat = make_post(tia, "Section 7, Tia's cat")
             c1 = say_on(rae, cat, "Three whiskers on each side.")
             a1 = say_on(sam, cat, "Ha, I counted too.", answer_to=c1)
-            a2 = say_on(tia, cat, "Something for Pickle to watch.", answer_to=c1)
+            # The reply after Sam's is somebody else's, never the artist's: an answer of Tia's would be the one followed
+            # down under the comment (comments._chains: the artist's answers first, the owner's "All yes", Nov 28), and
+            # this section reads Sam's there.
+            ula = someone(b, "ula", "Ula Brook")
+            a2 = say_on(ula, cat, "Something for Pickle to watch.", answer_to=c1)
             c2 = say_on(sam, cat, "A cat that won't sit still.")
             a3 = say_on(tia, cat, "She never does.", answer_to=c2)
             snail = make_post(rae, "Section 7, Rae's snail")

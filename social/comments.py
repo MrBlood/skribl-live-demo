@@ -64,7 +64,7 @@ THE ARTIST'S CONVERSATIONS FIRST (the owner's "All yes", Nov 28, to the
 mock's B, Bluesky's order; docs/SOCIAL-SITE.md section 68): a list of the
 comments on a post or a drawing comes in parts (_parts), each newest
 first: the artist's own comments and every conversation the artist
-answered in; then the people you follow, and yours; then everybody else.
+answered in; then the people you follow; then everybody else.
 Under each one the reply followed is the artist's, else the one the
 artist answered under, else the oldest (_chains); on a comment's own page
 the artist's replies come first among its replies (replies_of). "Artist"
@@ -350,8 +350,8 @@ def _parts(on, viewer):
     mock's B, Bluesky's order): the parts a list of the comments on `on`
     comes in for `viewer`, each newest first, as [(its letter, where)]:
     "a", the artist's own comments and every conversation the artist
-    answered in, at any depth; "f", the people `viewer` follows, and theirs;
-    "e", everybody else. Signed out, "a" then "e". ON YOUR OWN POST NOTHING
+    answered in, at any depth; "f", the people `viewer` follows; "e",
+    everybody else. Signed out, "a" then "e". ON YOUR OWN POST NOTHING
     MOVES ("n": all of them, newest first, so what is new to answer comes
     first). A place is nobody's (coalesce): it goes with everybody else's,
     or with the artist's conversation it still holds."""
@@ -365,7 +365,7 @@ def _parts(on, viewer):
     if viewer is None:
         return [("a", talked), ("e", sa.not_(talked))]
     from .follows import followed_ids
-    near = sa.or_(by == viewer.id, by.in_(followed_ids(viewer)))
+    near = by.in_(followed_ids(viewer))
     return [("a", talked), ("f", sa.and_(sa.not_(talked), near)), ("e", sa.and_(sa.not_(talked), sa.not_(near)))]
 
 

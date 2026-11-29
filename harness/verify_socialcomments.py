@@ -2540,10 +2540,14 @@ with sync_playwright() as p:
             first = [c["id"] for c in pg.evaluate(SECTION)["list"]]
             btn = pg.evaluate("() => { const b = document.querySelector('[data-cm-next]'); return b && !b.hidden ? b.textContent : null; }")
             cur0 = pg.evaluate("() => document.querySelector('[data-cm-next]').getAttribute('data-cm-next')") or ""
+            # The cursor says which part it carries on (the artist's conversations first: comments._parts; Sam's own
+            # are everybody else's, "e"), then where, as a page's cursor does: a time and the last one's address.
+            part0, _, raw0 = cur0.partition(".")
             try:
-                named = base64.urlsafe_b64decode(cur0 + "=" * (-len(cur0) % 4)).decode().split(".", 1)
+                named = base64.urlsafe_b64decode(raw0 + "=" * (-len(raw0) % 4)).decode().split(".", 1)
             except Exception:  # noqa: BLE001
                 named = None
+            named = named if part0 == "e" else None
             if btn:                     # no Load more is the row's red, never a stop
                 pg.click("[data-cm-next]")
                 pg.wait_for_function("() => document.querySelectorAll('[data-cm-list] > .cm').length > 20", timeout=10000)
@@ -4876,7 +4880,9 @@ with sync_playwright() as p:
             ben = someone(b, "bram", "Bram Okafor")
             cyd = someone(b, "cora", "Cora Marsh")
             dee = someone(b, "dora", "Dora Park")
-            post = make_post(ben, "Section 39, a bike ride", seed=391)
+            # Juno's post, so nobody talking in it is its artist: an answer of the artist's is the reply followed down
+            # under a comment, and their conversations come first (section 53); this section reads the thread's own order.
+            post = make_post(someone(b, "juno", "Juno Park"), "Section 39, a bike ride", seed=391)
             c1 = said(eli, post, "Is this the ride along the river? I think I know that bridge, and the mill beside it too.")
             r1 = said(ana, post, "It is! I ride it on Sundays.", answer_to=c1)
             r2 = said(ben, post, "Yes, the one by the old mill. Good eye.", answer_to=c1)
@@ -5218,7 +5224,9 @@ with sync_playwright() as p:
             ana = someone(b, "aria", "Aria Reyes")
             eli = someone(b, "elio", "Elio Moss")
             ben = someone(b, "bram", "Bram Okafor")
-            post = make_post(ben, "Section 43, a bike ride", seed=431)
+            # Juno's post, so nobody talking in it is its artist: an answer of the artist's is the reply followed down
+            # under a comment, and their conversations come first (section 53); this section reads the thread's own order.
+            post = make_post(someone(b, "juno", "Juno Park"), "Section 43, a bike ride", seed=431)
             c1 = said(eli, post, "Section 43, Eli's comment")
             r1 = said(ana, post, "Section 43, Ana's reply", answer_to=c1)
             r2 = said(ben, post, "Section 43, Ben's reply, kept", answer_to=c1)
@@ -5510,7 +5518,9 @@ with sync_playwright() as p:
             ben = someone(b, "bram", "Bram Okafor")
             cyd = someone(b, "cora", "Cora Marsh")
             dee = someone(b, "dora", "Dora Park")
-            post = make_post(ben, "Section 47, the cottage by the river", seed=471)
+            # Juno's post, so nobody talking in it is its artist: an answer of the artist's is the reply followed down
+            # under a comment, and their conversations come first (section 53); this section reads the thread's own order.
+            post = make_post(someone(b, "juno", "Juno Park"), "Section 47, the cottage by the river", seed=471)
             c1 = said(eli, post, "Is that the cottage by the river? I think I know it.")
             ac = ana.client()
             ac.get(f"/social/p/{post}")

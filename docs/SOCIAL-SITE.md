@@ -4736,8 +4736,8 @@ the artist's name, and on your own post newest first, as ever.
 
 - **The comments on a post come in parts** (`comments._parts`), each
   newest first: the artist's own comments and every conversation the
-  artist answered in, at any depth; then the people you follow, and yours;
-  then everybody else. Signed out, the artist's, then everybody's. Load
+  artist answered in, at any depth; then the people you follow; then
+  everybody else. Signed out, the artist's, then everybody's. Load
   more carries on part after part (its cursor says which).
 - **Under each comment the artist's answer is the reply followed**
   (`_chains`): the artist's reply, else the one the artist answered under,
