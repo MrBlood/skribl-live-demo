@@ -130,6 +130,7 @@ names.
 
 The demo's app.py does exactly this (SKRIBL_SOCIAL=0 leaves the site out).
 """
+import functools
 import hashlib
 import importlib.util
 import os
@@ -143,19 +144,18 @@ from .models import PERSON_PREFIX, attach_to_metadata
 __all__ = ["init_social", "current_user_id", "describe_author", "hidden_authors", "muted_authors",
            "letter_readable", "LETTER", "attach_to_metadata", "PERSON_PREFIX", "ready"]
 
-#: The site's own migration chain (social/migrations), read once a process:
-#: [its head, every revision it knows].
-_CHAIN = []
-
-
+@functools.lru_cache(maxsize=None)
 def _chain():
-    if not _CHAIN:
-        from alembic.config import Config
-        from alembic.script import ScriptDirectory
-        script = ScriptDirectory.from_config(
-            Config(os.path.join(os.path.dirname(os.path.abspath(__file__)), "alembic.ini")))
-        _CHAIN.extend([script.get_current_head(), {r.revision for r in script.walk_revisions()}])
-    return _CHAIN
+    """The site's own migration chain (social/migrations), read once a
+    process: (its head, every revision it knows). A cache, not a list filled
+    in place: gunicorn's eight threads can ask at once, and a list filled by
+    each first ask held the chain twice over and said it could not be read
+    until the worker restarted (verify_health, eight first asks at once)."""
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    script = ScriptDirectory.from_config(
+        Config(os.path.join(os.path.dirname(os.path.abspath(__file__)), "alembic.ini")))
+    return script.get_current_head(), frozenset(r.revision for r in script.walk_revisions())
 
 
 def ready():

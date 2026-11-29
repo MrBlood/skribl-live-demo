@@ -22,7 +22,9 @@ wrongly holds back every deploy after it, or pulls the whole demo.
    since the start command's migration reaches it first, and a serving demo is
    not to be pulled and restarted for a database's restart); the site meant to
    start and not started; the site left out on purpose (SKRIBL_SOCIAL=0). Each
-   is an app of its own, in a process of its own, with the test client.
+   is an app of its own, in a process of its own, with the test client. And
+   eight first asks at once, as gunicorn's eight threads can make them: the
+   chain is read once a process, whichever ask reads it.
 
 No browser and no server, so it rides the pull-request smoke job: a broken
 /healthz would hold back every deploy. Not pinned here: a package without
@@ -155,7 +157,28 @@ from app import app, db
 if os.environ.get("HEALTH_MAKE_TABLES") == "1":
     with app.app_context():
         db.create_all()
+if os.environ.get("HEALTH_STAMP"):
+    import sqlalchemy as sa
+    with app.app_context():
+        db.session.execute(sa.text("create table social_alembic_version (version_num varchar(32) not null primary key)"))
+        db.session.execute(sa.text("insert into social_alembic_version values (:v)"), {"v": os.environ["HEALTH_STAMP"]})
+        db.session.commit()
 started = app.extensions.get("social") is not None
+crowd = None
+if os.environ.get("HEALTH_CROWD"):
+    import threading
+    n = int(os.environ["HEALTH_CROWD"])
+    gate, got = threading.Barrier(n), []
+    def one():
+        c = app.test_client()
+        gate.wait()
+        got.append(c.get("/healthz").status_code)
+    crew = [threading.Thread(target=one) for _ in range(n)]
+    for t in crew:
+        t.start()
+    for t in crew:
+        t.join()
+    crowd = sorted(got)
 r = app.test_client().get("/healthz")
 on_its_own = None
 if started and os.environ.get("HEALTH_ASK_READY") == "1":
@@ -165,7 +188,7 @@ if started and os.environ.get("HEALTH_ASK_READY") == "1":
             on_its_own = list(social.ready())
     except Exception as exc:
         on_its_own = ["raised", type(exc).__name__]
-print("HEALTH " + json.dumps([r.status_code, r.get_data(as_text=True), started, on_its_own]))
+print("HEALTH " + json.dumps([r.status_code, r.get_data(as_text=True), started, on_its_own, crowd]))
 '''
 
 
@@ -174,7 +197,7 @@ def probe(**extra):
                           capture_output=True, text=True, timeout=180)
     line = next((ln for ln in done.stdout.splitlines() if ln.startswith("HEALTH ")), None)
     if line is None:
-        return None, (done.stderr or done.stdout or "")[-300:], None, None
+        return None, (done.stderr or done.stdout or "")[-300:], None, None, None
     return tuple(json.loads(line[len("HEALTH "):]))
 
 
@@ -182,26 +205,32 @@ _away = os.path.join(_tmp, "a-folder-not-a-database")
 os.mkdir(_away)
 DEAD = f"sqlite:///{_away}"
 
-st, body, started, on_its_own = probe(DATABASE_URL=DEAD, HEALTH_ASK_READY="1")
+st, body, started, on_its_own, _ = probe(DATABASE_URL=DEAD, HEALTH_ASK_READY="1")
 check("a database that does not answer: 200, saying so (a serving demo is not pulled and restarted for it)",
       st == 200 and "the database did not answer" in body, f"{st} {body!r} site started {started}")
 check("...and social.ready() says so on its own, for a host that asks it",
       on_its_own == [False, "the database did not answer"], f"{on_its_own}")
 
-st, body, started, _ = probe(DATABASE_URL=DEAD, SKRIBL_SOCIAL="0")
+st, body, started, _, _ = probe(DATABASE_URL=DEAD, SKRIBL_SOCIAL="0")
 check("...and with the site left out (SKRIBL_SOCIAL=0) too",
       started is False and st == 200 and "the database did not answer" in body,
       f"{st} {body!r} site started {started}")
 
-st, body, started, _ = probe(DATABASE_URL=f"sqlite:///{_tmp}/unstarted.db", HEALTH_MAKE_TABLES="1",
+st, body, started, _, _ = probe(DATABASE_URL=f"sqlite:///{_tmp}/unstarted.db", HEALTH_MAKE_TABLES="1",
                              HEALTH_HIDE_WEBAUTHN="1")
 check("the site meant to start and not started: 503, \"the site did not start\" (the deploy before still has it)",
       started is False and st == 503 and "the site did not start" in body, f"{st} {body!r} site started {started}")
 
-st, body, started, _ = probe(DATABASE_URL=f"sqlite:///{_tmp}/left-out.db", HEALTH_MAKE_TABLES="1",
+st, body, started, _, _ = probe(DATABASE_URL=f"sqlite:///{_tmp}/left-out.db", HEALTH_MAKE_TABLES="1",
                              SKRIBL_SOCIAL="0")
 check("the site left out on purpose (SKRIBL_SOCIAL=0), on a database that answers: 200 \"ok\"",
       started is False and st == 200 and body == "ok\n", f"{st} {body!r} site started {started}")
+
+st, body, started, _, crowd = probe(DATABASE_URL=f"sqlite:///{_tmp}/crowd.db", HEALTH_MAKE_TABLES="1",
+                                    HEALTH_STAMP=HEAD, HEALTH_CROWD="8")
+check("eight first asks at once (gunicorn's threads, the chain not read yet): each 200, and the next too",
+      started is True and crowd == [200] * 8 and st == 200 and body == "ok\n",
+      f"the eight {crowd}; the next {st} {body!r}")
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed" +
