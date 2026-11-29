@@ -477,7 +477,9 @@ with sync_playwright() as p:
             draw_back(hands[i % len(hands)], art[h], seed)
     for k, h in enumerate(second):
         draw_back(hands[k], second[h], 80 + k)
-    draw_back(juno, art["juno"], 78)            # on her own drawing: doesn't count
+    # Ana on her own drawing, twice: counted, she would be 5 and above Theo (4).
+    draw_back(ana, art["ana"], 78)
+    draw_back(ana, art["ana"], 79)
     # Old Draws' draw-backs are from before the month; Gone Draws is taken down.
     oid, gid = person("olddraw")[0], person("gonedraw")[0]
     db_write("update social_posts set created_at = datetime('now', '-40 days') where drawn_on_owner_id = ? and is_drawback", (oid,))
@@ -587,8 +589,9 @@ with sync_playwright() as p:
             frr = pg.evaluate(FRAMES, ["[data-fs-step]:not([hidden]) a[data-fs-go]", 500])
             mid = [x for f in frr for x in f if 0.02 < x < 0.98]
             close_ctx(ctx, pg)
-            check("under Reduce Motion one takes the other's place where it stands: no frame part-way",
-                  not mid and frr[-1][1] == 1 and frr[-1][0] == -1, json.dumps(frr[:6]))
+            blank = [f for f in frr if all(x <= 0.02 for x in f)]
+            check("under Reduce Motion one takes the other's place where it stands: no frame part-way, none with nothing shown",
+                  not mid and not blank and frr[-1][1] == 1 and frr[-1][0] == -1, json.dumps(frr[:6]))
             ctx, pg = browser_as(b, nell, scripts=False)
             go(pg, "/social/first", wait=200)
             pg.click("[data-fs-step]:not([hidden]) a[data-fs-go]")
@@ -620,13 +623,13 @@ with sync_playwright() as p:
                 if on and (not order or order[-1] != on[0]):
                     order.append(on[0])
             both = [s for s in seq if s.count("playing") > 1]
-            pg.click("[data-fs-step]:not([hidden]) a.btn[data-fs-go]")
+            pg.click("[data-fs-step]:not([hidden]) .fs-back")
             pg.wait_for_timeout(800)
             left = pg.evaluate("() => [...document.querySelectorAll('[data-fs-step=\"2\"] [data-skribl-inline]')].map(e => e._skriblInline ? e._skriblInline.state().state : null)")
             close_ctx(ctx, pg)
             check("the artists' drawings play one after another from the top, each as the one before ends, one at a time",
                   order[:3] == [0, 1, 2] and not both, json.dumps({"order": order, "two at once": len(both)}))
-            check("the step left stops its own: nothing plays on step 2 once step 3 is in view",
+            check("the step left stops its own: back on step 1 (no drawing of its own to take over), nothing plays on step 2",
                   "playing" not in left, json.dumps(left))
             ctx, pg = browser_as(b, nell, reduced=True)
             go(pg, "/social/first?step=2", wait=1500)
@@ -682,12 +685,17 @@ with sync_playwright() as p:
             check("his face is the Home Screen icon: on his page, and on his card (the feed's own card, in his Posts)",
                   bool(on_page) and "blooby-icon" in on_page and bool(on_card) and "blooby-icon" in on_card,
                   json.dumps({"page": on_page, "card": on_card}))
+            # Five hellos on his card: as drawn back on as Juno, and made first, so a pool that let him in would
+            # put him first and shift every pick.
             for i in range(5):
                 draw_back(hands[i % len(hands)], "hiblooby", 200 + i)
-            st5, html5, _ = someone(b, "nico", "Nico Vale").client().get("/social/first?step=2")
-            check("never one of the artists, however drawn back on (five hellos on his card)",
-                  st5 == 200 and "@blooby" not in re.sub(r"<[^>]+>", " ", html5.split('data-fs-name="artists"')[1].split("</section>")[0]),
-                  "")
+            nico5 = someone(b, "nico", "Nico Vale")
+            st5, html5, _ = nico5.client().get("/social/first?step=2")
+            shown5 = re.findall(r'<span class="fs-me-words"><b>[^<]*</b><span>(@[^<]+)</span>', html5)
+            want5 = ["@" + h for h in expected_three(POOL, person("nico")[1])]
+            check("never one of the artists, however drawn back on (five hellos on his card): the three are still the"
+                  " month's most drawn back without him",
+                  st5 == 200 and shown5 == want5 and "@blooby" not in shown5, json.dumps({"shown": shown5, "want": want5}))
         except Exception as exc:  # noqa: BLE001
             stopped(5, exc)
 
