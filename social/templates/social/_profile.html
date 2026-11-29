@@ -31,12 +31,13 @@
 {% from 'social/_post.html' import post_card with context %}
 {% from 'social/_gallery.html' import gallery_tile, draft_tile with context %}
 {% import 'social/_icons.html' as ic %}
+{% from 'social/_flourish.html' import flourish %}
 
 {% macro profile_tabs(tabs, tab, whose) -%}
 <nav class="prof-tabs{% if tabs|length > 2 %} is-words{% endif %}" data-prof-tabs aria-label="{{ whose }}">
   {%- for key, name, url in tabs %}
   <a class="prof-tab" href="{{ url }}" data-tab="{{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{{ name }}
-    {%- if key == tab %}<span class="prof-pen" aria-hidden="true">{{ ic.underline() }}</span>{% endif %}</a>
+    {%- if key == tab %}<span class="prof-pen" aria-hidden="true">{{ flourish('tab') }}</span>{% endif %}</a>
   {%- endfor %}
 </nav>
 {%- endmacro %}

@@ -770,9 +770,14 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 }
 .hello-fade { opacity: 0; transition: opacity 0.32s ease; }
 .hello-art.is-ready .hello-fade { opacity: 1; }
-.hello-title { margin: 22px 0 10px; font: 700 31px/1.12 var(--font); letter-spacing: -0.02em; text-wrap: balance; }
+.hello-title { margin: 22px 0 40px; font: 700 31px/1.12 var(--font); letter-spacing: -0.02em; text-wrap: balance; }
 .hand { position: relative; display: inline-block; white-space: nowrap; }
-.hand .pen-line { position: absolute; left: 0; bottom: -10px; width: 100%; height: 12px; color: var(--brand); }
+/* The owner's flourish under "draw themselves" (Nov 29, "all yes for the lines
+   under words"): half the phrase's width, centred under it, 3px below its
+   foot, in its own shape; the title has the room below it the flourish
+   needs (40px, where the line took 10). It draws itself as the page comes in
+   (FLOURISH, below). */
+.hand .flourish { position: absolute; left: 25%; top: calc(100% + 3px); width: 50%; height: auto; aspect-ratio: 125 / 36; }
 .lede { margin: 0 auto 18px; max-width: 34em; color: var(--ink-2); font-size: 17px; line-height: 1.5; }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .fine { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
@@ -1421,9 +1426,12 @@ body.focus .top { justify-content: center; }
   -webkit-tap-highlight-color: transparent;
 }
 .prof-tab[aria-current="page"] { color: var(--ink); }
+/* The chosen tab's mark, the owner's flourish (Nov 29, "all yes for the lines
+   under words"; the pen's line before): 50 by 14, centred under its word, on
+   the tab's foot. */
 .prof-pen {
-  position: absolute; bottom: 4px; left: calc(50% - 22px);
-  width: 44px; height: 8px; color: var(--brand); pointer-events: none;
+  position: absolute; bottom: 0; left: calc(50% - 25px);
+  width: 50px; height: 14px; color: var(--brand); pointer-events: none;
 }
 /* SIZED TO THEIR WORDS (the bookmarks mock, the owner's "All yes", Nov 14):
    your own page's five tabs on a phone, where "Bookmarks" is wider than a
@@ -1443,14 +1451,28 @@ body.focus .top { justify-content: center; }
 @media (max-width: 359.98px) {
   .prof-tabs.is-words .prof-tab { padding: 0 5px; font-size: 15px; }
 }
-.prof-pen .pen-line { display: block; width: 100%; height: 100%; }
-/* A tap: the line draws itself under its tab in 0.17s, at once (no page to
-   wait for), and a copy of the one it left fades in 0.12s where it was. */
-.prof-pen.is-drawn .pen-line path { stroke-dasharray: 1 2; animation: pen-in 0.17s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.prof-pen .flourish { display: block; width: 100%; height: 100%; }
+/* FLOURISH: THE OWNER'S, UNDER A WORD (_flourish.html, made by
+   harness/tools/make_flourish.py). It draws itself in the order it was drawn,
+   the long stroke, the hairpin back and the zigzag, in 0.3s on the pen's
+   curve (Make's doors' own pen-in; the line it replaced took 0.17s, and the
+   flourish is about three times as long): as the page comes in, after the
+   0.15s the page's own cross-fade takes, as the bar's ring does; and on a
+   tap under a profile's new tab, at once (pen-in-tap, the same drawing under
+   its own name, so the class that asks for it starts it again), while a copy
+   of the one it left, whole, fades in 0.12s where it was. The pen is wider
+   than the flourish at its widest; its clip is the flourish's own shape. */
+.flourish { overflow: visible; color: var(--brand); }
+.flourish-pen { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
+                stroke-dasharray: 1 2; animation: pen-in 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s both; }
+.prof-pen .flourish-pen { stroke-width: 2.9; }
+.prof-pen.is-drawn .flourish-pen { animation: pen-in-tap 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.prof-pen.is-leaving .flourish-pen { stroke-dasharray: none; animation: none; }
+@keyframes pen-in-tap { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .prof-pen.is-leaving { animation: pen-leave 0.12s ease-out both; }
 @keyframes pen-leave { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .nav .ring-pen, .prof-pen.is-drawn .pen-line path { stroke-dasharray: none; animation: none; }
+  .nav .ring-pen, .flourish-pen, .prof-pen.is-drawn .flourish-pen { stroke-dasharray: none; animation: none; }
   .prof-pen.is-leaving { display: none; }
 }
 @media (min-width: 900px) { .prof-tabs { margin: 24px 0 14px; } }

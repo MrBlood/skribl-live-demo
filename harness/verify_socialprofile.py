@@ -948,7 +948,8 @@ STRIP = r"""() => { const s = document.querySelector('[data-prof-tabs]'); if (!s
   return { left: r.left, right: r.right, vw: innerWidth,
     inner: [cb.left + parseFloat(cs.paddingLeft), cb.right - parseFloat(cs.paddingRight)],
     ink: probe('var(--ink)'), ink2: probe('var(--ink-2)'), brand: probe('var(--brand)'),
-    pen: p && { cx: p.left + p.width / 2, w: p.width, h: p.height, top: p.top, bottom: p.bottom },
+    pen: p && { cx: p.left + p.width / 2, w: p.width, h: p.height, top: p.top, bottom: p.bottom,
+                flourish: !!pen.querySelector('svg.flourish.is-tab .flourish-pen[clip-path]') },
     tabs: [...s.querySelectorAll('a[data-tab]')].map(a => { const b = a.getBoundingClientRect();
       const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
       return { key: a.getAttribute('data-tab'), name: a.textContent.trim(), cur: a.getAttribute('aria-current'),
@@ -1037,21 +1038,24 @@ def painted_words(pg, st):
 TABS_SAMPLE = r"""(ms) => { const s = document.querySelector('[data-prof-tabs]'), sw = document.querySelector('[data-prof-swap]');
   const pen = s.querySelector('.prof-pen'), out = window.__tabs = [], t0 = performance.now();
   const mid = e => { const r = e.getBoundingClientRect(); return Math.round((r.left + r.width / 2) * 100) / 100; };
-  (function f(frame) { const panel = sw.querySelector('[data-prof-panel]'), path = pen.querySelector('path'), cs = getComputedStyle(path);
+  (function f(frame) { const panel = sw.querySelector('[data-prof-panel]'), path = pen.querySelector('.flourish-pen'), cs = getComputedStyle(path);
     const a = path.getAnimations()[0]; if (a && window.__penMs === undefined) window.__penMs = a.effect.getTiming().duration;
     out.push([mid(pen), +getComputedStyle(sw).opacity,
               panel ? panel.getAttribute('data-tab') : null, Math.round(scrollY),
               Math.round(s.getBoundingClientRect().top * 100) / 100,
               Math.round(((frame === undefined ? performance.now() : frame) - t0) * 10) / 10,
               cs.strokeDasharray === 'none' ? 1 : Math.round(Math.max(0, Math.min(1, 1 - parseFloat(cs.strokeDashoffset))) * 1000) / 1000,
-              [...s.querySelectorAll('.prof-pen.is-leaving')].map(e => [mid(e), Math.round(+getComputedStyle(e).opacity * 1000) / 1000])]);
+              [...s.querySelectorAll('.prof-pen.is-leaving')].map(e => [mid(e), Math.round(+getComputedStyle(e).opacity * 1000) / 1000]),
+              (() => { const ids = [...document.querySelectorAll('[id]')].map(e => e.id); return ids.length - new Set(ids).size; })()]);
     if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
 
 
-#: The pen line draws itself (social.css .prof-pen.is-drawn): 0.17s on the
-#: pen's curve, cubic-bezier(0.3, 0.7, 0.3, 1), whose steepest is 0.7 / 0.3 =
-#: 2.33 times its average speed. The line it left fades in 0.12s.
-PEN_MS, PEN_STEEPEST = 170, 0.7 / 0.3
+#: The chosen tab's mark draws itself (social.css .prof-pen.is-drawn): since
+#: Nov 29 the owner's flourish, 0.3s on the pen's curve (the line before it
+#: took 0.17s; the flourish is about three times as long), cubic-bezier(0.3,
+#: 0.7, 0.3, 1), whose steepest is 0.7 / 0.3 = 2.33 times its average speed.
+#: The one it left fades in 0.12s.
+PEN_MS, PEN_STEEPEST = 300, 0.7 / 0.3
 
 
 def judge_switch(frames, x0, x1, reduced=False, pen_ms=None):
@@ -1062,7 +1066,7 @@ def judge_switch(frames, x0, x1, reduced=False, pen_ms=None):
     curve ever does (by each frame's own time, so a runner that stalls a frame
     reads as the stall it is; 0.15 over, for where in a frame it began), all
     of it within 0.7s of its first frame however a busy runner stalls, its
-    own length 0.17s (read off the animation itself, the property a stalled
+    own length 0.3s (read off the animation itself, the property a stalled
     runner cannot blur); a copy of the line fades where it was, on frames
     between, and is gone. Under Reduce Motion it is
     put there whole, on every frame, and nothing fades. The panel fades out,
@@ -1089,7 +1093,7 @@ def judge_switch(frames, x0, x1, reduced=False, pen_ms=None):
         drew = (put and moved is not None and bool(after) and after[0] <= 0.5
                 and len({round(d, 3) for d in after if 0.02 < d < 0.98}) >= 2
                 and all(st_ >= -0.01 for st_ in steps) and max(pace, default=0) <= 1.0
-                and done is not None and done - ts[moved] <= 700 and 120 <= (pen_ms or 0) <= 250)
+                and done is not None and done - ts[moved] <= 700 and abs((pen_ms or 0) - PEN_MS) <= 30)
         lops = [o for _, (_, o) in leaving]
         faded_old = (bool(leaving) and all(abs(lx - x0) <= 0.6 for _, (lx, _) in leaving)
                      and len([o for o in lops if 0.05 < o < 0.95]) >= 1
@@ -1099,7 +1103,10 @@ def judge_switch(frames, x0, x1, reduced=False, pen_ms=None):
     unseen = at is not None and ops[at] <= 0.05 and all(t == tabs[-1] for t in tabs[at:])
     faded = len(down) >= 2 and len(up) >= 2 and ops[-1] >= 0.99
     held = len({f[3] for f in frames}) == 1 and len({f[4] for f in frames}) == 1
-    return {"ok": bool(drew and faded_old and unseen and faded and held), "drew": drew, "old line": faded_old,
+    # the copy that fades goes without the flourish's clip, whose id the page has once (tabs.js)
+    once = all((f[8] if len(f) > 8 else 0) == 0 for f in frames)
+    return {"ok": bool(drew and faded_old and unseen and faded and held and once), "drew": drew, "old line": faded_old,
+            "ids once": once,
             "unseen": unseen, "faded": faded, "held": held, "places": places, "want": round(x1, 2),
             "drawn": [d for d in after if 0 < d < 1][:12], "first": after[0] if after else None,
             "pace": round(max(pace, default=0), 2), "done in": round(done - ts[moved], 1) if done is not None and moved is not None else None,
@@ -2977,11 +2984,12 @@ with sync_playwright() as p_:
             pen, paint = (st or {}).get("pen") or {}, pens.get(k) or {}
             inks[k] = (bool(g) and [t["key"] for t in st["tabs"] if t["cur"] == "page"] == ["gallery"]
                        and g["color"] == st["ink"] and all(t["color"] == st["ink2"] for t in st["tabs"] if t["key"] != "gallery")
-                       and abs(pen.get("w", 0) - 44) <= 0.5 and abs(pen.get("h", 0) - 8) <= 0.5
-                       and abs(pen.get("cx", -99) - g["cx"]) <= 0.6 and abs(g["bottom"] - pen.get("bottom", -99) - 4) <= 0.6
+                       and abs(pen.get("w", 0) - 50) <= 0.5 and abs(pen.get("h", 0) - 14) <= 0.5
+                       and abs(pen.get("cx", -99) - g["cx"]) <= 0.6 and abs(g["bottom"] - pen.get("bottom", -99)) <= 0.6
+                       and pen.get("flourish")
                        and paint.get("gallery", 0) >= 30 and all(n == 0 for t_, n in paint.items() if t_ != "gallery"))
-        check("the chosen tab (the Gallery, at its own address) in the first ink, with the bar's own pen line under it,"
-              " 44 x 8, 4px off its foot, its middle under the tab's, read off the paint (the pen's purple under it and"
+        check("the chosen tab (the Gallery, at its own address) in the first ink, with the owner's flourish under it,"
+              " 50 x 14, on its foot, its middle under the tab's, read off the paint (the pen's purple under it and"
               " under no other tab); the others in the second ink; phone and desk, light and dark, every page",
               all(inks.values()),
               f"paint {pens.get(('phone', 'light', 'own'))}; not so"
@@ -3164,7 +3172,7 @@ with sync_playwright() as p_:
             ctx, pg = browser_as(b, who, screen, "light", scripts=False)
             pg.goto(BASE + path)
             pg.evaluate("() => { const s = document.querySelector('[data-prof-tabs]'); if (s) s.scrollIntoView({ block: 'center' }); }")
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(700)
             st = pg.evaluate(STRIP)
             ran = pg.evaluate("() => !!window.SocialSheet")
             paint = pen_paint(pg, st)
@@ -3173,10 +3181,10 @@ with sync_playwright() as p_:
             pen = (st or {}).get("pen") or {}
             before[f"{screen} {path.rsplit('/', 1)[-1]}"] = {
                 "ok": (not ran and bool(tab) and tab["cur"] == "page" and abs(pen.get("cx", -99) - tab["cx"]) <= 0.6
-                       and abs(tab["bottom"] - pen.get("bottom", -99) - 4) <= 0.6 and paint.get(key, 0) >= 30
+                       and abs(tab["bottom"] - pen.get("bottom", -99)) <= 0.6 and paint.get(key, 0) >= 30
                        and all(n == 0 for k_, n in paint.items() if k_ != key)),
                 "pen": round(pen.get("cx", -1), 2), "tab": tab and round(tab["cx"], 2), "paint": paint, "scripts ran": ran}
-        check("before any script runs (a browser that runs none), the pen's line is already under the chosen tab, read"
+        check("before any script runs (a browser that runs none), the flourish is already under the chosen tab, read"
               " from its box and off the paint: your Bookmarks on a phone (the five sized to their words) and a desk,"
               " your Likes on a phone, and Kai's view of her Gallery (two tabs)",
               len(before) == 4 and all(v["ok"] for v in before.values()), json.dumps(before)[:700])
@@ -3206,12 +3214,13 @@ with sync_playwright() as p_:
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                 glides[(screen, scheme, reduced)] = {"ok": False, "stopped": str(exc).splitlines()[0][:160]}
             close_ctx(ctx, pg)
-        check("the switch, read on every frame (a touch phone in light, to Bookmarks; a desk in dark, to Likes): the pen"
-              " line is put under the tab with no place between and draws itself there, one way, on several frames, no"
-              " frame drawing more than"
-              " its curve ever does (by each frame's own time), its own length 0.17s and all of it within 0.7s, while the"
-              " line under Posts fades where it was and is gone; the panel fades out, changes only while it can't be"
-              " seen (under 5%), and fades back in; the page doesn't scroll and the strip doesn't move",
+        check("the switch, read on every frame (a touch phone in light, to Bookmarks; a desk in dark, to Likes): the"
+              " owner's flourish is put under the tab with no place between and draws itself there, one way, on several"
+              " frames, no frame drawing more than"
+              " its curve ever does (by each frame's own time), its own length 0.3s and all of it within 0.7s, while the"
+              " one under Posts fades where it was and is gone, no id on the page twice meanwhile; the panel fades out,"
+              " changes only while it can't be seen (under 5%), and fades back in; the page doesn't scroll and the strip"
+              " doesn't move",
               all(glides.get((s_, c_, False), {}).get("ok") for s_, c_ in (("phone", "light"), ("desk", "dark"))),
               json.dumps({f"{k[0]} {k[1]}": v for k, v in glides.items() if not k[2]}))
         check("under Reduce Motion the pen line is put there whole, no frame between, nothing fading where it was, and"
