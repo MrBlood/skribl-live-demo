@@ -490,18 +490,35 @@
       hidePill();
     }
     /* Up to them, then their room opens. More than a page of them: Home
-       afresh, which is where they all are. */
+       afresh, which is where they all are. THE CARDS COME WITH THE TAP
+       (main red after #1159): the ask every minute is light, so the cards
+       are asked for now, while the page glides up, and any that came since
+       come in with them. */
     function bringIn(j) {
       if (!j) return;
       waiting = null;
       hidePill();
       if (j.more) { window.location.reload(); return; }
+      var since = feed.getAttribute('data-feed-top') || '';
+      var show = showing;
+      var got = fetch(newUrl + '?show=' + encodeURIComponent(show || '') + '&since=' + encodeURIComponent(since) + '&cards=1',
+                      { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); });
       if (window.SocialScroll.y() > 2) window.SocialScroll.to(0, stillNow() ? 'auto' : 'smooth');
       var t0 = Date.now();
-      (function atTop() {
-        if (window.SocialScroll.y() <= 2 || Date.now() - t0 > 1200) { openIn(j); return; }
-        requestAnimationFrame(atTop);
-      })();
+      got.then(function (c) {
+        /* The page changed meanwhile (the other tab): theirs is not this one. */
+        if (show !== showing || (feed.getAttribute('data-feed-top') || '') !== since) return;
+        if (c.more) { window.location.reload(); return; }
+        if (!c.n || !c.html) return;
+        (function atTop() {
+          if (window.SocialScroll.y() <= 2 || Date.now() - t0 > 1200) { openIn(c); return; }
+          requestAnimationFrame(atTop);
+        })();
+      }, function () {
+        var T = window.SocialToast;
+        if (T) T.rise(pill.getAttribute('data-network'), { plain: true });
+      });
     }
     function openIn(j) {
       var box = doc.createElement('div');

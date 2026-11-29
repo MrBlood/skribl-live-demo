@@ -4697,7 +4697,8 @@ looks; the same in a browser tab). From the Bluesky diagnostic, its 15 and
     /home/new      GET ?show&since: what Home's Following or Everyone has
                    above the card its page began with (`since`, the token
                    the feed carries in data-feed-top): {n, words, faces,
-                   html, top, more} (follows.home_new)
+                   top, more}, and with &cards=1 their cards (html), for
+                   the tap (follows.home_new)
 
 - **When it asks** (`follows.js`): once a minute while Home is in front,
   and the moment you come back to it (not twice in 15 seconds); never while
@@ -4723,7 +4724,10 @@ looks; the same in a browser tab). From the Bluesky diagnostic, its 15 and
   at the top it looks. The site's toast says "Looking for new drawings…",
   then they come in, or it says "You're up to date." Off Home's feed, Home
   in a tab is a link, as it was.
-- **The limit**: 240 asks an hour a person (security.LIMITS, "home-new").
+- **Light by itself** (main red after #1159): the minute's ask reads
+  Home's page and nothing more. It renders no card and writes no row (no
+  limit: it is a read, as Load more is); the cards come with the tap,
+  asked for while the page glides up.
 
 Pad and Flip: not touched.
 

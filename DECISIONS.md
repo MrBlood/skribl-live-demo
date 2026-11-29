@@ -56075,3 +56075,13 @@ THE CHECK (verify_socialcomments 53): a reader who follows one of them, somebody
 THE OLDER CHECKS THAT READ A THREAD'S OWN ORDER (the first reply followed down, newest first) did it on posts whose artist answered in the talk: verify_socialcomments 39, 43 and 47 (Bram's posts, Bram's reply under Eli's comment) read it now on Juno's, where nobody talking is the artist, and verify_socialmute 7's second reply is Ula's, not Tia's; section 10 reads the part its cursor names. A check of the thread's own mechanics keeps the artist out of the talk; one of the artist's order is 53's.
 
 NOT PINNED: a Load more from a page opened before this (its cursor has no part: it carries on newest first through them all); "Artist" on a comment's own page above its replies (the comment itself, as big as a post, has its name and @handle and no mark).
+
+## After v330 -- Main red after #1159: the pill's ask each minute, light (bug fix)
+
+Main's run after #1159 (46224750437) was red in four shards, both databases, on suites that never look at the pill: verify_sociallikes (Activity's rows of likes), verify_socialactivity 13 (Quiet this post: "That didn't go through"), verify_socialposts 17 and verify_socialreposts 19 (a page with nothing on it, a tap that timed out), verify_socialcomments (Load more on a drawing). Requests were failing for want of the server. The cause was the pill's own ask: every Home left open asked /home/new once a minute, and each ask wrote a try (its limit's row) and, with something new, built every new card; every person a suite makes keeps a page of their own, and it sits on Home, so a suite's whole cast asked at once, minute after minute. Here, verify_sociallikes went red alone with it and 112/112 alone without it.
+
+THE FIX: the ask each minute is light. It reads Home's page and says how many, whose faces and the words; it renders no card and writes no row (the limit is gone: it is a read, as Load more is). The tap asks for the cards (&cards=1) while the page glides up, and any that came since come in with them.
+
+THE CHECK (verify_socialposts 29, a row of its own): three asks, no cards in them and the tries' count the same; the tap's ask with the card. SHOWN RED: the cards built in every ask; a try written for each; the tap's ask without its cards (the tap then brings nothing in, four rows).
+
+THE LESSON, FOR ANYTHING THAT ASKS BY ITSELF: a page that asks on a timer is asked by every page left open, and in the suites that is every person they make. Keep the timer's ask to a read, the work for the tap.

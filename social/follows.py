@@ -12,8 +12,9 @@ everything", Nov 13, the map's step 5), which replaced B's "no counts, ever".
                         "everyone", kept for the account (JSON)
     /home/new           GET ?show&since: what Home's `show` has above the
                         card it was opened with (`since`, home_top's token):
-                        {n, words, faces, html, top, more} (NEW DRAWINGS, the
-                        owner's "All yes" to the mock, Nov 28)
+                        {n, words, faces, top, more}, and with &cards=1 their
+                        cards too (html) (NEW DRAWINGS, the owner's "All yes"
+                        to the mock, Nov 28)
 
 COUNTS ON EVERY PROFILE (counts()): under the @handle, "3 followers · 2
 following"; "New here" while nobody follows them yet, never "0 followers";
@@ -446,20 +447,27 @@ def register(bp):
         """NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock): {n,
         words ("drawings", or "posts" when one of them is words alone),
         faces (who drew them, or reposted them, up to three, newest first,
-        the face's own markup), html (their cards, as Load more's), top
-        (the newest one's token, for the next ask), more (more than a page:
-        Home afresh)}. Asked once a minute while Home is in front, on
-        coming back to it, and by Home tapped at the top (follows.js)."""
+        the face's own markup), top (the newest one's token, for the next
+        ask), more (more than a page: Home afresh)}; with cards=1 also html
+        (their cards, as Load more's). Asked once a minute while Home is in
+        front, on coming back to it, and by Home tapped at the top; the
+        cards only by the tap that brings them in (follows.js).
+        LIGHT BY ITSELF (main red after #1159): the ask every minute reads
+        Home's page and nothing more. It renders no card and writes no row
+        (no rate limit: it is a read, as Load more is), since every Home
+        left open asks it: on main's run, each person's own page in the
+        suites, idle on Home, building cards and writing a try a minute,
+        made the server slow enough to fail other people's requests."""
         me = current_person()
         if me is None:
             return _json_error("signed_out", 401)
-        if over("home-new", "person|" + me.public_id):
-            return _json_error("limited", 429)
         show = request.args.get("show")
         since = request.args.get("since") or ""
+        cards = request.args.get("cards") == "1"
         new, more = home_new(me, show if show in HOME_FEEDS else home_shows(me), since)
         if not new:
-            resp = jsonify({"n": 0, "words": "drawings", "faces": [], "html": "", "top": since, "more": False})
+            resp = jsonify({"n": 0, "words": "drawings", "faces": [], "top": since, "more": False,
+                            **({"html": ""} if cards else {})})
         else:
             faces, seen = [], set()
             for e in new:
@@ -471,10 +479,12 @@ def register(bp):
                 if len(faces) == NEW_FACES:
                     break
             drawings = all(home_drawn(e) for e in new)
-            resp = jsonify({"n": len(new), "words": "drawings" if drawings else "posts",
-                            "faces": [render_template("social/_home_new_face.html", who=w, me=me).strip() for w in faces],
-                            "html": render_template("social/_post_cards.html", cards=home_cards(new, me), me=me),
-                            "top": home_top(new), "more": more})
+            out = {"n": len(new), "words": "drawings" if drawings else "posts",
+                   "faces": [render_template("social/_home_new_face.html", who=w, me=me).strip() for w in faces],
+                   "top": home_top(new), "more": more}
+            if cards and not more:
+                out["html"] = render_template("social/_post_cards.html", cards=home_cards(new, me), me=me)
+            resp = jsonify(out)
         resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
