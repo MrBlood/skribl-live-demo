@@ -395,7 +395,7 @@
       <button class="post-act" type="button" data-cm-act="share">{{ ic.share() }}<span>Share…</span></button>
       {#- HIDE (Talking, mocked; the owner's "all yes", Nov 28): somebody's
           comment on your post, draw-backs' eye; Remove stays, under it. #}
-      <button class="post-act mu-act" type="button" data-cm-act="hide" hidden>{{ ic.eye_shut() }}<span class="mu-words"><b data-cm-hide-name>Hide from my post</b><span class="mu-say" data-cm-hide-say>Only you and they will see it. Nobody is told.</span></span></button>
+      {% if me %}<button class="post-act mu-act" type="button" data-cm-act="hide" hidden>{{ ic.eye_shut() }}<span class="mu-words"><b data-cm-hide-name>Hide from my post</b><span class="mu-say" data-cm-hide-say>Only you and they will see it. Nobody is told.</span></span></button>{% endif %}
     </div>
     <div class="post-acts">
       <button class="post-act is-danger" type="button" data-cm-act="delete">{{ ic.trash() }}<span>Delete comment</span></button>
