@@ -100,12 +100,13 @@
       {{ skribl_face(who.face_id, play='once', canvas_w=who.face_w, canvas_h=who.face_h,
                      alt=who.display_name ~ '’s face, drawn by ' ~ who.display_name, bp=skribl_bp) }}
       {% elif mine %}
-      {# The empty circle that says what to do. The same as the button beside
-         Edit profile (it opens Your face, the two doors), so it is a shortcut
-         for a finger and a pointer, not a second button for the keyboard or a
-         screen reader. #}
-      <span class="face-blank face-ask" data-face-sheet aria-hidden="true">
-        <span class="face-ask-ic">{{ ic.pen() }}</span><span class="face-ask-words">Add your face</span></span>
+      {# YOUR EMPTY CIRCLE IS THE DOOR (the owner's yes, Nov 29, to the
+         review's 4: "Add your face" was said twice, here and on a button
+         beside Edit profile). It is the one button for a finger, a pointer, a
+         keyboard and a screen reader: it opens Your face, the two doors. Once
+         there is a face, Change my face is the row's. #}
+      <button class="face-blank face-ask" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">
+        <span class="face-ask-ic" aria-hidden="true">{{ ic.pen() }}</span><span class="face-ask-words">Add your face</span></button>
       {% else %}
       <span class="face-blank" aria-hidden="true"></span>
       {% endif %}
@@ -135,7 +136,7 @@
                 aria-label="Write {{ who.display_name }} a letter">{{ ic.envelope() }}<span>Write</span></button>{% endif %}
         {% if mine %}
         <a class="btn" href="{{ url_for('social.edit_profile') }}">Edit profile</a>
-        <button class="btn" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">{{ ic.pen() }}<span>{{ 'Change my face' if who.face_id else 'Add your face' }}</span></button>
+        {% if who.face_id %}<button class="btn" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">{{ ic.pen() }}<span>Change my face</span></button>{% endif %}
         {% endif %}
         <button class="icon-btn boxed" type="button" data-share aria-label="Share {{ 'your' if mine else who.display_name ~ '’s' }} profile" title="Share">{{ ic.share() }}</button>
         {% if mine %}<a class="btn desk-only" href="{{ url_for('social.you') }}">{{ ic.gear() }}<span>Settings</span></a>

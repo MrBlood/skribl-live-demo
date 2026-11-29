@@ -1154,6 +1154,10 @@ with sync_playwright() as p:
                     go(pg, "/social/@mira")
                     theirs[(screen, scheme)] = pg.evaluate(GEAR)
                     close_ctx(ctx, pg)
+            # Your own row: Edit profile, your face (Change my face, once there is one: before it, the empty circle is
+            # the one "Add your face", the owner's yes, Nov 29), Share.
+            has_face = bool((db("select face_id from social_people where handle_key = 'nico'") or [(None,)])[0][0])
+            want_row = ["edit", "face", "share"] if has_face else ["edit", "share"]
             # the second button's dress: tinted in light too since "Just a Border" (Nov 16),
             # solid since "No dinge" (Nov 16)
             BTN2 = {"light": ("rgb(231, 224, 255)", "rgba(124, 92, 255, 0.34)"),
@@ -1165,17 +1169,17 @@ with sync_playwright() as p:
                            and same_colour(mine[("phone", s)]["top"][0]["bg"], BTN2[s][0])
                            and same_colour(mine[("phone", s)]["top"][0]["line"], BTN2[s][1])
                            and mine[("phone", s)]["top"][0]["label"] is None
-                           and [r["what"] for r in mine[("phone", s)]["row"]] == ["edit", "face", "share"]
+                           and [r["what"] for r in mine[("phone", s)]["row"]] == want_row
                            and mine[("phone", s)]["inMain"] == 0 for s in ("light", "dark"))
             check("(a) on a phone, the top of your own profile says Settings with the gear: the word itself, a 44px"
                   " link to Settings at the top right, in the Share button's dress (the second button's), named by its"
                   " word", phone_ok, json.dumps({s: mine[("phone", s)]["top"] for s in ("light", "dark")}))
-            desk_ok = all([r["what"] for r in mine[("desk", s)]["row"]] == ["edit", "face", "share", "settings"]
-                          and mine[("desk", s)]["row"][3]["words"] == "Settings" and mine[("desk", s)]["row"][3]["gear"]
-                          and mine[("desk", s)]["row"][3]["h"] == 44 and mine[("desk", s)]["row"][3]["hit"]
-                          and mine[("desk", s)]["row"][3]["href"] == "/social/you" and mine[("desk", s)]["row"][3]["label"] is None
-                          and round(mine[("desk", s)]["row"][3]["x"] - (mine[("desk", s)]["row"][2]["x"] + mine[("desk", s)]["row"][2]["w"]), 2) == 8
-                          and same_colour(mine[("desk", s)]["row"][3]["bg"], BTN2[s][0])
+            desk_ok = all([r["what"] for r in mine[("desk", s)]["row"]] == want_row + ["settings"]
+                          and mine[("desk", s)]["row"][-1]["words"] == "Settings" and mine[("desk", s)]["row"][-1]["gear"]
+                          and mine[("desk", s)]["row"][-1]["h"] == 44 and mine[("desk", s)]["row"][-1]["hit"]
+                          and mine[("desk", s)]["row"][-1]["href"] == "/social/you" and mine[("desk", s)]["row"][-1]["label"] is None
+                          and round(mine[("desk", s)]["row"][-1]["x"] - (mine[("desk", s)]["row"][-2]["x"] + mine[("desk", s)]["row"][-2]["w"]), 2) == 8
+                          and same_colour(mine[("desk", s)]["row"][-1]["bg"], BTN2[s][0])
                           and not mine[("desk", s)]["top"] and mine[("desk", s)]["inMain"] == 1 for s in ("light", "dark"))
             check("(a) on a desk, the boxed gear in your row of buttons says Settings: Edit profile, your face, Share,"
                   " then Settings with the gear, 44px, 8px after Share, in the buttons' dress", desk_ok,
