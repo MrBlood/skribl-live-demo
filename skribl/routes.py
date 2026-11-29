@@ -18,6 +18,7 @@ from flask import (abort, current_app, g, jsonify, make_response, redirect,
 import hashlib
 
 import sqlalchemy as sa
+from sqlalchemy.orm import defer
 
 from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    MAX_CARD_BYTES,
@@ -653,17 +654,26 @@ def register_routes(bp, *, index_route=False):
             # Savepoint for the same reason as the player shell above: recover
             # from OUR failed read without rolling back the host's transaction.
             with session().begin_nested():
-                post = None
+                post = thumb = None
                 if _valid_public_id(public_id):
-                    post = session().query(SkriblPost).filter_by(public_id=public_id).first()
+                    # THE PICTURE ALONE (the speed check, Nov 29). The payload
+                    # is the whole drawing, routinely megabytes, and every
+                    # tile of every Gallery asked for all of it to answer
+                    # with one key: the thumbnail is read by its JSON path,
+                    # the payload left in the database.
+                    got = (session().query(SkriblPost,
+                                           SkriblPost.payload_json["thumbnail"].as_string())
+                           .options(defer(SkriblPost.payload_json))
+                           .filter_by(public_id=public_id).first())
+                    if got is not None:
+                        post, thumb = got
+                viewer = bp.skribl_current_user_id()
                 # The thumbnail IS the drawing. Serving it for a private post leaks
                 # the content itself, not merely its existence — so fall through to
                 # the generic branded card exactly as for a missing post.
-                if post is not None and not post.visible_to(bp.skribl_current_user_id()):
+                if post is not None and not post.visible_to(viewer):
                     post = None
                 if post is not None:
-                    payload = post.payload_json or {}
-                    thumb = payload.get("thumbnail") if isinstance(payload, dict) else None
                     decoded = _decode_data_url_image(thumb)
                     if decoded is None and isinstance(thumb, str):
                         # EXTERNALISED thumbnail. With an externalising store
@@ -716,14 +726,30 @@ def register_routes(bp, *, index_route=False):
                         # re-check. visible_to(None) — the ONE predicate again
                         # — so a host policy refusing this post refuses the
                         # cache hint too.
-                        if (post.visibility == "public"
-                                and post.visible_to(None)
+                        #
+                        # KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT (the
+                        # speed check, Nov 29): every visit downloaded every
+                        # tile's picture again. A picture anybody signed out
+                        # could see is `private, no-cache` with an ETag: the
+                        # browser keeps it and asks every time, and the 304 is
+                        # only ever answered here, after visible_to has run
+                        # again for this viewer; refused, they get the
+                        # fallback, never a 304. Kept bytes are bytes the
+                        # whole world may have. A picture only some may see
+                        # (the author's own, a drawn letter's) stays
+                        # `private, no-store`, kept by nobody.
+                        anybody = viewer is None or post.visible_to(None)
+                        if (post.visibility == "public" and anybody
                                 and bp.skribl_public_media_cache):
                             resp.headers["Cache-Control"] = (
                                 f"public, max-age={PUBLIC_MEDIA_MAX_AGE}")
+                        elif anybody:
+                            resp.headers["Cache-Control"] = "private, no-cache"
                         else:
                             resp.headers["Cache-Control"] = "private, no-store"
-                        return resp
+                            return resp
+                        resp.add_etag()
+                        return resp.make_conditional(request)
         except Exception:
             # The savepoint already unwound; the host's transaction is intact.
             pass

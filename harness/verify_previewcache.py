@@ -1,0 +1,401 @@
+"""A DRAWING'S PREVIEW: THE PICTURE ALONE, AND KEPT WHERE ANYBODY MAY SEE IT
+(the speed check, Nov 29; the owner's yes to its 3 and its 1).
+
+/s/<id>/poster is every tile's picture and every player's at rest, and
+/s/<id>/card.png a link's unfurl. Both read the drawing's whole payload,
+routinely megabytes, for its one key, and both went out `private, no-store`,
+so every visit downloaded every tile's picture again.
+
+1. THE PICTURE ALONE: asked for each, no statement selects the payload whole
+   (read off the engine as sent); one reads the thumbnail by its JSON path;
+   what is served is the drawing's own picture.
+2. KEPT AND ASKED AGAIN: a picture anybody signed out could see (a public
+   drawing, a link-only one) is `private, no-cache` with an ETag, signed out
+   and signed in; asked again with that ETag, a 304 with no body.
+3. NEVER A 304 FOR WHAT IT WOULD NOT SHOW: the same ETag after the author
+   blocks the viewer, after the drawing goes private, after it is taken
+   down, after it is deleted: the fallback, never a 304.
+4. ONLY SOME: a picture only some may see (the author's own private or
+   taken-down drawing, a drawn letter's) is `private, no-store` with no ETag,
+   and no If-None-Match gets a 304.
+5. THE DEPLOYMENT'S OPT-IN: `public, max-age=300`, with an ETag now, and a
+   304 on asking again.
+6. BOTH HANDS (/social/hands/picture, the site's): the same rule. Both
+   hands as anybody is shown them are kept and asked again; as only their
+   author still sees them (taken down), kept by nobody; refused across a
+   block, never a 304.
+
+In process with Flask's test client, on the real app with the site: people
+signed in with the site's own cookie and token, its hourly limits lifted for
+this process alone. On PostgreSQL where SKRIBL_PG_DSN or DATABASE_URL names
+one (CI's postgres jobs), on a database of its own made and dropped here, so
+the JSON path is read on both engines; on a temp SQLite file otherwise. No
+browser and no server: it rides the pull-request smoke job.
+"""
+import atexit
+import base64
+import hashlib
+import hmac
+import json
+import os
+import pathlib
+import re
+import struct
+import sys
+import tempfile
+import uuid
+import zlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from assertions import make_check  # noqa: E402
+
+results = []
+check = make_check(results)
+
+
+def _pg_server():
+    for name in ("SKRIBL_PG_DSN", "DATABASE_URL"):
+        v = os.environ.get(name) or ""
+        if v.startswith(("postgresql://", "postgresql+psycopg://", "postgres://")):
+            return v
+    return None
+
+
+ENGINE = "sqlite"
+_ADMIN = None
+_NAME = "skribl_preview_" + uuid.uuid4().hex[:10]
+DB_URL = f"sqlite:///{tempfile.mkdtemp(prefix='skribl-preview-')}/preview.db"
+if _pg_server():
+    try:
+        import psycopg
+        _plain = (_pg_server().replace("postgresql+psycopg://", "postgresql://", 1)
+                  .replace("postgres://", "postgresql://", 1))
+        _base = _plain.split("?", 1)[0].rpartition("/")[0]
+        with psycopg.connect(_base + "/postgres", autocommit=True, connect_timeout=5) as _c:
+            _c.execute(f'create database "{_NAME}"')
+        _ADMIN = _base + "/postgres"
+        DB_URL = _base.replace("postgresql://", "postgresql+psycopg://", 1) + "/" + _NAME
+        ENGINE = "postgresql"
+    except Exception as exc:  # noqa: BLE001 -- named but not answering: said, and read on SQLite
+        print(f"  (PostgreSQL was named but would not make a database: {str(exc).splitlines()[0][:100]};"
+              " read on SQLite)")
+
+
+def _drop_database():
+    if _ADMIN is None:
+        return
+    try:
+        with psycopg.connect(_ADMIN, autocommit=True, connect_timeout=5) as c:
+            c.execute(f'drop database if exists "{_NAME}" with (force)')
+    except Exception:  # noqa: BLE001 -- a database left behind is named for this run, and harmless
+        pass
+
+
+atexit.register(_drop_database)
+os.environ.update({"DATABASE_URL": DB_URL, "SECRET_KEY": "harness-preview-suite", "SKRIBL_SOCIAL": "1",
+                   "SKRIBL_CSRF_PROTECT": "1", "SKRIBL_SOCIAL_TWO_HANDS": "1", "SKRIBL_RATE_MAX_POSTS": "1000000",
+                   "SKRIBL_RATE_MAX_ATTEMPTS": "1000000"})
+os.environ.pop("SKRIBL_PUBLIC_MEDIA_CACHE", None)
+
+from app import app, db  # noqa: E402
+import sqlalchemy as sa  # noqa: E402
+import social.security as security  # noqa: E402
+from social.models import Follow, Letter, Person, Post, new_person_id, utcnow  # noqa: E402
+from skribl.models import SkriblPost  # noqa: E402
+
+for _bucket in list(security.LIMITS):
+    security.LIMITS[_bucket] = (10 ** 9, security.LIMITS[_bucket][1])
+
+with app.app_context():
+    db.create_all()
+print(f"  (read on {ENGINE})")
+
+
+def png(rgb, w=60, h=32):
+    """A small PNG of one colour, made here: each drawing's own picture."""
+    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def data_url(b):
+    return "data:image/png;base64," + base64.b64encode(b).decode()
+
+
+def drawing(picture, n=400):
+    """A Pad drawing of `n` points (a payload of some size, as a real one is),
+    carrying `picture` as its thumbnail."""
+    pts = [{"x": 20 + (i * 7) % 260, "y": 20 + (i * 13) % 160, "t": i * 16, "p": 0.5, "color": "#7c5cff", "size": 4}
+           for i in range(n)]
+    return {"frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#101418"}}],
+            "canvasSize": {"cssWidth": 300, "cssHeight": 200}, "pauseMode": "tight", "playbackMode": "replay",
+            "thumbnail": data_url(picture)}
+
+
+def person(handle, name):
+    with app.app_context():
+        p = Person(public_id=new_person_id(), handle=handle, handle_key=handle.lower(), display_name=name,
+                   user_handle=os.urandom(32), session_gen=1, age_confirmed_at=utcnow())
+        db.session.add(p)
+        db.session.commit()
+        return p.id, p.public_id
+
+
+def signed_in(public_id):
+    """A test client signed in as `public_id`, as the site's own sign-in
+    leaves a browser: its cookie, and the token its pages carry."""
+    sid = "harness-" + public_id[-12:]
+    with app.test_request_context("/"):
+        site = security.site()
+        cookie = site.serializer.dumps({"s": sid, "p": public_id, "g": 1})
+        token = security._b64(hmac.new(site.key, ("csrf|" + sid).encode(), hashlib.sha256).digest())
+    c = app.test_client()
+    c.set_cookie(security.COOKIE, cookie)
+    return c, {security.CSRF_HEADER: token}
+
+
+def send(who, url, body):
+    c, h = who
+    r = c.post(url, data=json.dumps(body), content_type="application/json", headers=h)
+    return r.status_code, (r.get_json(silent=True) or {})
+
+
+def skribl_of(post):
+    with app.app_context():
+        return db.session.execute(sa.select(Post.skribl_id).where(Post.public_id == str(post or ""))).scalar()
+
+
+def set_visibility(sk, value):
+    with app.app_context():
+        db.session.execute(sa.update(SkriblPost).where(SkriblPost.public_id == sk).values(visibility=value))
+        db.session.commit()
+
+
+def ask(client, url, etag=None):
+    """(status, Cache-Control, ETag, body, Location) of one GET."""
+    r = client.get(url, headers={"If-None-Match": etag} if etag else {})
+    return (r.status_code, r.headers.get("Cache-Control"), r.headers.get("ETag"), r.get_data(),
+            r.headers.get("Location"))
+
+
+def kept(got, picture):
+    """A picture anybody may see, as it should leave: the picture, kept and asked again."""
+    st, cc, tag, body, _ = got
+    return st == 200 and cc == "private, no-cache" and bool(tag) and tag.startswith('"') and body == picture
+
+
+def again(got, tag):
+    """Asked again with its ETag: a 304, no body, the same ETag and rule."""
+    st, cc, tag2, body, _ = got
+    return st == 304 and body == b"" and tag2 == tag and cc == "private, no-cache"
+
+
+def fallback(got):
+    """Refused: the poster's blank, never a 304 and never the picture."""
+    st, _cc, _tag, _body, where = got
+    return st == 302 and "poster-blank" in (where or "")
+
+
+def nobody(got, picture):
+    """A picture only some may see: shown, kept by nobody, with no ETag."""
+    st, cc, tag, body, _ = got
+    return st == 200 and cc == "private, no-store" and tag is None and body == picture
+
+
+def show(got):
+    st, cc, tag, body, where = got
+    return {"status": st, "cache": cc, "etag": tag, "bytes": len(body), "to": where}
+
+
+ana_id, ana_pid = person("ana", "Ana Ruiz")
+bo_id, bo_pid = person("bob", "Bo Lind")
+cy_id, cy_pid = person("cyd", "Cy Moss")
+dee_id, dee_pid = person("dee", "Dee Hart")
+with app.app_context():
+    db.session.add_all([Follow(follower_id=bo_id, followed_id=ana_id), Follow(follower_id=ana_id, followed_id=dee_id),
+                        Follow(follower_id=dee_id, followed_id=ana_id)])
+    db.session.commit()
+ANA, BO, CY, DEE = signed_in(ana_pid), signed_in(bo_pid), signed_in(cy_pid), signed_in(dee_pid)
+ANON = app.test_client()
+
+PICS = {k: png(rgb) for k, rgb in {"one": (124, 92, 255), "two": (40, 160, 90), "three": (200, 60, 120),
+                                    "four": (250, 190, 40), "five": (20, 120, 220), "six": (90, 30, 60),
+                                    "letter": (230, 110, 70), "hers": (120, 200, 230), "both": (60, 60, 60),
+                                    "his": (210, 210, 90)}.items()}
+SK = {}
+for _k in ("one", "two", "three", "four", "five", "six", "hers"):
+    _st, _j = send(ANA, "/social/posts", {"words": f"Drawing {_k}", "payload": drawing(PICS[_k])})
+    SK[_k] = skribl_of(_j.get("post"))
+    SK[_k + ":post"] = _j.get("post")
+check("the instrument: seven of Ana's drawings posted, each with its own picture",
+      all(SK.get(k) for k in ("one", "two", "three", "four", "five", "six", "hers")),
+      json.dumps({k: v for k, v in SK.items() if ":" not in k}))
+
+# ---------------------------------------------------------------------- 1
+print("\n1 — THE PICTURE ALONE")
+_sent = []
+
+
+def _listen(conn, cursor, statement, parameters, context, executemany):
+    _sent.append(statement)
+
+
+_PATH = re.compile(r"JSON_EXTRACT\(\s*skribl_posts\.payload_json|skribl_posts\.payload_json\s*->>", re.I)
+
+
+def read_whole(statements):
+    """The statements that select the payload column itself: what is left of
+    each once its JSON path reads are taken out still names the column."""
+    return [s for s in statements
+            if s.lstrip().upper().startswith("SELECT") and "skribl_posts.payload_json" in _PATH.sub("", s)]
+
+
+for _route in ("poster", "card.png"):
+    _sent.clear()
+    sa.event.listen(sa.engine.Engine, "before_cursor_execute", _listen)
+    try:
+        _got = ask(ANON, f"/s/{SK['one']}/{_route}")
+    finally:
+        sa.event.remove(sa.engine.Engine, "before_cursor_execute", _listen)
+    _whole, _by_path = read_whole(_sent), [s for s in _sent if _PATH.search(s)]
+    check(f"/s/<id>/{_route}: no statement selects the payload whole; one reads the thumbnail by its JSON path;"
+          " what is served is the drawing's own picture",
+          not _whole and _by_path and _got[0] == 200 and _got[3] == PICS["one"],
+          json.dumps({"whole": [s[:160] for s in _whole], "by path": [s[:160] for s in _by_path],
+                      "answer": show(_got), "statements": len(_sent)}))
+
+# ---------------------------------------------------------------------- 2
+print("\n2 — KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT")
+P1 = f"/s/{SK['one']}/poster"
+first = ask(ANON, P1)
+TAG = first[2]
+check("signed out, a public drawing's picture: `private, no-cache` with an ETag", kept(first, PICS["one"]),
+      json.dumps(show(first)))
+_again = ask(ANON, P1, TAG)
+check("asked again with its ETag: a 304 with no body, the same ETag and the same rule", again(_again, TAG),
+      json.dumps(show(_again)))
+_bo, _bo2 = ask(BO[0], P1), ask(BO[0], P1, TAG)
+check("signed in (a follower): the same picture, the same ETag, kept and asked again; a 304 on asking again",
+      kept(_bo, PICS["one"]) and _bo[2] == TAG and again(_bo2, TAG), json.dumps([show(_bo), show(_bo2)]))
+_card = ask(ANON, f"/s/{SK['one']}/card.png")
+_card2 = ask(ANON, f"/s/{SK['one']}/card.png", _card[2])
+check("the card (a link's unfurl) by the same rule: kept, asked again, a 304",
+      kept(_card, PICS["one"]) and again(_card2, _card[2]), json.dumps([show(_card), show(_card2)]))
+set_visibility(SK["five"], "unlisted")
+_five = ask(ANON, f"/s/{SK['five']}/poster")
+_five2 = ask(ANON, f"/s/{SK['five']}/poster", _five[2])
+check("a link-only drawing (anybody with its link): kept, asked again, a 304",
+      kept(_five, PICS["five"]) and again(_five2, _five[2]), json.dumps([show(_five), show(_five2)]))
+_other = ask(ANON, f"/s/{SK['two']}/poster")
+check("each picture its own ETag: another drawing's differs", _other[2] and _other[2] != TAG,
+      json.dumps([TAG, _other[2]]))
+
+# ---------------------------------------------------------------------- 3
+print("\n3 — NEVER A 304 FOR WHAT IT WOULD NOT SHOW")
+_st_block, _ = send(ANA, "/social/@cyd/block", {})
+_cy = ask(CY[0], P1, TAG)
+_anon_still = ask(ANON, P1, TAG)
+check("Ana blocks Cy: Cy's ask with the ETag gets the blank, never a 304; signed out it is still a 304",
+      _st_block == 200 and fallback(_cy) and again(_anon_still, TAG),
+      json.dumps({"block": _st_block, "cy": show(_cy), "signed out": show(_anon_still)}))
+TWO = f"/s/{SK['two']}/poster"
+_tag_two = ask(ANON, TWO)[2]
+set_visibility(SK["two"], "private")
+_a, _b = ask(ANON, TWO, _tag_two), ask(BO[0], TWO, _tag_two)
+check("the drawing goes private: signed out and a follower, each with the ETag, get the blank, never a 304",
+      bool(_tag_two) and fallback(_a) and fallback(_b), json.dumps([show(_a), show(_b)]))
+THREE = f"/s/{SK['three']}/poster"
+_tag_three = ask(ANON, THREE)[2]
+set_visibility(SK["three"], SkriblPost.WITHHELD)
+_a, _b = ask(ANON, THREE, _tag_three), ask(BO[0], THREE, _tag_three)
+check("it is taken down (withheld): signed out and a follower, with the ETag, get the blank, never a 304",
+      bool(_tag_three) and fallback(_a) and fallback(_b), json.dumps([show(_a), show(_b)]))
+FOUR = f"/s/{SK['four']}/poster"
+_tag_four = ask(ANON, FOUR)[2]
+with app.app_context():
+    db.session.execute(sa.delete(SkriblPost).where(SkriblPost.public_id == SK["four"]))
+    db.session.commit()
+_a = ask(ANON, FOUR, _tag_four)
+check("it is deleted: with the ETag, the blank, never a 304", bool(_tag_four) and fallback(_a), json.dumps(show(_a)))
+
+# ---------------------------------------------------------------------- 4
+print("\n4 — ONLY SOME: KEPT BY NOBODY")
+_own, _own2 = ask(ANA[0], TWO), ask(ANA[0], TWO, _tag_two)
+check("Ana's own private drawing, to Ana: `private, no-store` with no ETag; with the ETag it had, the picture"
+      " again, never a 304", nobody(_own, PICS["two"]) and nobody(_own2, PICS["two"]),
+      json.dumps([show(_own), show(_own2)]))
+_own, _own2 = ask(ANA[0], THREE), ask(ANA[0], THREE, _tag_three)
+check("her own taken-down drawing, to her: kept by nobody, never a 304",
+      nobody(_own, PICS["three"]) and nobody(_own2, PICS["three"]), json.dumps([show(_own), show(_own2)]))
+_st_l, _j_l = send(ANA, "/social/letters", {"to": "dee", "payload": drawing(PICS["letter"])})
+with app.app_context():
+    _letter_sk = db.session.execute(sa.select(Letter.skribl_id).where(Letter.public_id == str(_j_l.get("letter")))).scalar()
+_L = f"/s/{_letter_sk}/poster"
+_dee = ask(DEE[0], _L)
+_etag_of_it = '"' + hashlib.sha1(PICS["letter"]).hexdigest() + '"'
+_dee2 = ask(DEE[0], _L, _etag_of_it)
+_bo_l = ask(BO[0], _L, _etag_of_it)
+check("a drawn letter's picture: to its reader kept by nobody, no 304 for an ETag of its own bytes; to anybody"
+      " else the blank", _st_l == 200 and nobody(_dee, PICS["letter"]) and nobody(_dee2, PICS["letter"])
+      and fallback(_bo_l), json.dumps({"letter": _st_l, "dee": show(_dee), "dee again": show(_dee2),
+                                        "bo": show(_bo_l)}))
+
+# ---------------------------------------------------------------------- 5
+print("\n5 — THE DEPLOYMENT'S OPT-IN")
+with app.app_context():
+    _vis_six = db.session.execute(sa.select(SkriblPost.visibility).where(SkriblPost.public_id == SK["six"])).scalar()
+if _vis_six != "public":
+    set_visibility(SK["six"], "public")
+_bp = app.blueprints["skribl"]
+_was = _bp.skribl_public_media_cache
+_bp.skribl_public_media_cache = True
+try:
+    _six = ask(ANON, f"/s/{SK['six']}/poster")
+    _six2 = ask(ANON, f"/s/{SK['six']}/poster", _six[2])
+    _own_opt = ask(ANA[0], TWO)
+finally:
+    _bp.skribl_public_media_cache = _was
+check("opted in: a public drawing's picture `public, max-age=300` with an ETag, and a 304 on asking again",
+      _six[0] == 200 and _six[1] == "public, max-age=300" and bool(_six[2]) and _six[3] == PICS["six"]
+      and _six2[0] == 304 and _six2[3] == b"" and _six2[2] == _six[2], json.dumps([show(_six), show(_six2)]))
+check("...while a picture only some may see is kept by nobody even opted in", nobody(_own_opt, PICS["two"]),
+      json.dumps(show(_own_opt)))
+
+# ---------------------------------------------------------------------- 6
+print("\n6 — BOTH HANDS, BY THE SAME RULE")
+_ans = drawing(PICS["his"], n=60)
+_ans["thumbnail"], _ans["thumbnailOwn"] = data_url(PICS["both"]), data_url(PICS["his"])
+_ans["frames"][0]["strokes"] = [dict(p, color="#ff5c8a") for p in _ans["frames"][0]["strokes"]]
+_st_h, _j_h = send(BO, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": _ans})
+with app.app_context():
+    _row = db.session.execute(sa.select(Post.skribl_id, Post.two_hands, Post.id)
+                              .where(Post.public_id == str(_j_h.get("post")))).first()
+H = f"/social/hands/picture/{_row[0] if _row else '_'}"
+_h1 = ask(ANON, H)
+_h2 = ask(ANON, H, _h1[2])
+_hb = ask(BO[0], H)
+check("both hands, as anybody signed out is shown them: kept and asked again, a 304; signed in, the same",
+      _st_h == 200 and _row is not None and _row[1] and kept(_h1, PICS["both"]) and again(_h2, _h1[2])
+      and kept(_hb, PICS["both"]), json.dumps({"answer": _st_h, "two hands": bool(_row and _row[1]),
+                                               "signed out": show(_h1), "again": show(_h2), "bo": show(_hb)}))
+_hc = ask(CY[0], H, _h1[2])
+check("to Cy, across Ana's block (her drawing not shown to him): with the ETag, his own drawing's poster,"
+      " never a 304", _hc[0] == 302 and "/poster" in (_hc[4] or "") and "hands" not in (_hc[4] or ""),
+      json.dumps(show(_hc)))
+with app.app_context():
+    db.session.execute(sa.update(Post).where(Post.id == _row[2]).values(taken_down_at=utcnow()))
+    db.session.commit()
+_hown, _hown2, _hanon = ask(BO[0], H), ask(BO[0], H, _h1[2]), ask(ANON, H, _h1[2])
+check("his answer taken down: to Bo, its author, both hands kept by nobody, never a 304; signed out, with the"
+      " ETag, not them", nobody(_hown, PICS["both"]) and nobody(_hown2, PICS["both"]) and _hanon[0] == 302,
+      json.dumps({"bo": show(_hown), "bo again": show(_hown2), "signed out": show(_hanon)}))
+
+bad = [r for r in results if not r[0]]
+print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed" +
+      ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
+sys.exit(1 if bad else 0)
