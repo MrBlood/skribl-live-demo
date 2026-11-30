@@ -5124,3 +5124,28 @@ Checks: `verify_socialdrawback` 21 (the pills on every page and signed out,
 Moving's order all time and this week, the empty words, Settings and its
 tap kept, a refusal put back, the switch read on every frame, the fit in
 both faces), each shown red with its part broken.
+
+## 78. Built: a post's draw-backs row, back and on with a mouse (Nov 30)
+
+The owner on a desk: "the drawbacks scroll with finger, but no way on with a
+mouse?" Their "yes" to A: with a mouse, back and on at the end of the
+draw-backs' title line, after See all where it is (post.html, social.css
+`.row-arrows`, social.js), off the drawings.
+
+- The title's line is one line now, with or without See all, and gone with
+  the label (every draw-back hidden from her own post), the notes under it
+  where they were.
+- The pair: the second button's lilac disc and edge, 36px to see and 44 to a
+  pointer, the way back's chevron and its mirror (`_icons.html` `forth`).
+  Each is shown only where there is more that way; a click glides the row by
+  its whole tiles to a tile's start (Reduce Motion: put there); the arrow gone
+  with its way's end hands the keyboard's focus to the other.
+- With a mouse the line is 36px from the first paint, so nothing moves when
+  an arrow comes; with a finger or on a phone there are none, and the line is
+  the label's own height, as before.
+- How it works' row of examples needs none: its three fit a desk.
+
+Checks: `verify_socialdrawback` 22 (the pair on the line, centred, named,
+44px; the glide and its rest; the keyboard to the end; none with a finger;
+the line kept with nothing to scroll; the label gone), each shown red with
+its part broken.
