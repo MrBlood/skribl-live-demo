@@ -1695,7 +1695,8 @@ with app.test_request_context("/social/"):
                   json.dumps({"made": len([m for m in made if m]), "hidden": hid_st, "seen": many}))
             # SEE ALL (the owner's C, Nov 27, to the Every draw-back mock): past the strip's twelve, "See all" at the end
             # of its label's line, the small violet words on the label's baseline, 44px to a finger, opening the page of
-            # every draw-back; the strip where it was. Twelve or fewer (the cat's), nothing changes.
+            # every draw-back; the strip where it was. Twelve or fewer (the cat's), nothing changes. WITH A MOUSE the
+            # row's arrows end the line (the owner's "yes", Nov 30; section 22), See all 12px before them.
             SEEALL = """() => { const s = document.querySelector('.post-page .db-strip'); if (!s) return null;
               const t = s.querySelector('.db-title'), a = s.querySelector('.db-all'), tile = s.querySelector('.db-tile');
               const meta = document.querySelector('.post-page .post-meta'), one = v => Math.round(v * 10) / 10;
@@ -1713,7 +1714,8 @@ with app.test_request_context("/social/"):
               return Object.assign(out, { says: a.textContent.trim(), href: new URL(a.href).pathname, h: one(r.height),
                 type: [cs.fontSize, cs.fontWeight], ink: cs.color === ink, ratio: one((Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)),
                 painted: !!hit && (hit === a || a.contains(hit)), baseline: one(text(a).bottom - text(t).bottom),
-                end: one(s.getBoundingClientRect().right - r.right), described: a.getAttribute('aria-describedby') }); }"""
+                end: one(s.getBoundingClientRect().right - r.right), described: a.getAttribute('aria-describedby'),
+                pair: (() => { const p = s.querySelector('.row-arrows'); return p && getComputedStyle(p).display !== 'none' ? one(p.getBoundingClientRect().left - r.right) : null; })() }); }"""
             seen6 = {}
             for key, who, post, screen in (("theo phone", theo, crowd, "phone"), ("theo desk", theo, crowd, "desk"),
                                            ("ana phone", ana, crowd, "phone"), ("cat", theo, cat, "phone")):
@@ -1730,7 +1732,9 @@ with app.test_request_context("/social/"):
                   " the cat's three, which have none)",
                   all(x and x.get("there") and x["says"] == "See all" and x["href"] == f"/social/p/{crowd}/draw-backs"
                       and x["h"] >= 44 and x["type"] == ["15px", "600"] and x["ink"] and x["ratio"] >= 4.5 and x["painted"]
-                      and abs(x["baseline"]) <= 0.5 and abs(x["end"]) <= 0.5 and x["described"] == "dbTitle" for x in alls)
+                      and abs(x["baseline"]) <= 0.5 and x["described"] == "dbTitle"
+                      # At the line's end; with a mouse, the row's arrows after it, 12px on (#1199).
+                      and (abs(x["end"]) <= 0.5 if x["pair"] is None else abs(x["pair"] - 12) <= 0.5) for x in alls)
                   and bool(seen6["cat"]) and seen6["cat"]["there"] is False
                   and abs(seen6["theo phone"]["gapAbove"] - seen6["cat"]["gapAbove"]) <= 0.5
                   and abs(seen6["theo phone"]["gapUnder"] - seen6["cat"]["gapUnder"]) <= 0.5,
@@ -2997,7 +3001,7 @@ with app.test_request_context("/social/"):
               return { seen: true, alone: !!alone, text: n.innerText.replace(/\\s+/g, ' ').trim(), h: one(r.height), type: cs.fontSize + ' ' + cs.fontWeight,
                        change: { w: one(c.width), h: one(c.height), hit: !!at && ch.contains(at), type: cc.fontSize + ' ' + cc.fontWeight,
                                  popup: ch.getAttribute('aria-haspopup'), controls: ch.getAttribute('aria-controls'), tag: ch.tagName },
-                       underLabel: seen(label) ? one(r.top - label.getBoundingClientRect().bottom) : null,
+                       underLabel: seen(label) ? one(r.top - (label.closest('.db-head') || label).getBoundingClientRect().bottom) : null,
                        overTiles: tiles ? one(tiles.getBoundingClientRect().top - r.bottom) : null,
                        underDate: meta ? one(r.top - meta.getBoundingClientRect().bottom) : null,
                        strip: !!page.querySelector('.db-strip'), wide: document.documentElement.scrollWidth <= innerWidth }; }"""
