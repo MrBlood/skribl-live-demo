@@ -1203,3 +1203,58 @@
     read();
   });
 })();
+
+/* ---- a tile's plays, folded where its chip runs out of room ---------------
+ * ITS PLAYS IN THE CHIP (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays", on
+ * every tab; _gallery.html, social.css .gal-dur[data-fold]). Where the time
+ * and the plays are wider than the picture leaves the chip (its width less
+ * 8px each side), the plays go under the time, in the same chip, snug to its
+ * words: CSS cannot shrink a box to lines it has wrapped, so the fold is read
+ * here, the chip's own one-line width against its room, in whatever face the
+ * device draws, and said as data-fold="one" or "two". Until it is read, the
+ * chip is not painted (social.css), so it never jumps from one shape to the
+ * other. Read before a tile's first frame (a ResizeObserver's first call
+ * comes before the paint), again when its picture changes width (a turned
+ * phone, a wider window), for every tile a page adds (the next page, a tab,
+ * Make's own drawings), and once the fonts are in. The owner's "yes to
+ * both": two lines, and the drawing's whole count. */
+(function () {
+  'use strict';
+  var doc = document;
+  function chips(root) {
+    if (root.nodeType !== 1) return [];
+    var out = Array.prototype.slice.call(root.querySelectorAll('.gal-dur[data-fold]'));
+    if (root.matches('.gal-dur[data-fold]')) out.push(root);
+    return out;
+  }
+  if (!window.ResizeObserver || !window.MutationObserver) {
+    chips(doc.body).forEach(function (chip) { chip.setAttribute('data-fold', 'one'); });
+    return;
+  }
+  function fold(pics) {
+    var read = [];
+    pics.forEach(function (pic) {
+      var chip = pic.querySelector(':scope > .gal-dur[data-fold]');
+      if (chip && pic.clientWidth) read.push([pic, chip]);
+    });
+    // One layout for them all: each on one line at its own width, read, then folded or not.
+    read.forEach(function (pc) { pc[1].setAttribute('data-fold', ''); pc[1].style.width = 'max-content'; });
+    var two = read.map(function (pc) { return pc[1].getBoundingClientRect().width > pc[0].getBoundingClientRect().width - 16; });
+    read.forEach(function (pc, i) { pc[1].style.width = ''; pc[1].setAttribute('data-fold', two[i] ? 'two' : 'one'); });
+  }
+  var watch = new ResizeObserver(function (seen) {
+    fold(seen.map(function (e) { return e.target; }));
+  });
+  chips(doc.body).forEach(function (chip) { watch.observe(chip.parentNode); });
+  new MutationObserver(function (changes) {
+    changes.forEach(function (c) {
+      Array.prototype.forEach.call(c.addedNodes, function (n) { chips(n).forEach(function (chip) { watch.observe(chip.parentNode); }); });
+      Array.prototype.forEach.call(c.removedNodes, function (n) {
+        chips(n).forEach(function (chip) { if (chip.parentNode) watch.unobserve(chip.parentNode); });
+      });
+    });
+  }).observe(doc.body, { childList: true, subtree: true });
+  if (doc.fonts && doc.fonts.ready) {
+    doc.fonts.ready.then(function () { fold(chips(doc.body).map(function (chip) { return chip.parentNode; })); });
+  }
+})();
