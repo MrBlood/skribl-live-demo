@@ -38,10 +38,10 @@ _PAGES = 4
 
 def _drawn(cards):
     """The cards Watch shows: a post's, with a drawing, not taken down."""
-    # THE ANSWERS LINE (Draw-backs on Home, posts.answers_of) is not on a
-    # slide yet: Flows waits for the owner's word on the round-two mock, so a
-    # slide's card carries none.
-    return [dict(c, answers=None) for c in cards if not c.get("extra") and c.get("kind") != "c"
+    # THE ANSWERS LINE (Draw-backs on Home, posts.answers_of) is on a slide
+    # too (the owner's "Yes, as shown" to the round-two mock, Nov 29): under
+    # the words, the drawing giving up its height (social.css, WATCH).
+    return [c for c in cards if not c.get("extra") and c.get("kind") != "c"
             and c.get("post") is not None and c["post"].skribl_id and not c.get("down")]
 
 

@@ -4816,7 +4816,7 @@ with app.app_context():
 
     # ----------------------------------------------------------------- 18
     if part(18, "the answers line: under a drawing, its newest answers as tiles of what each person added, and who"
-                " drew back; by the count's own rules; signed out too; never on its own page nor in Flows"):
+                " drew back; by the count's own rules; signed out too; never on its own page; in Flows under the words"):
         try:
             ana18 = someone(b, "ana18", "Ana Reyes")
             hand = {h: someone(b, h, n) for h, n in (("theo18", "Theo Lind"), ("mira18", "Mira Lopez"),
@@ -4937,19 +4937,101 @@ with app.app_context():
             pg.goto(BASE + f"/social/p/{posts18['four']}")
             ready(pg)
             on_page = pg.evaluate("() => document.querySelectorAll('.db-peek').length")
-            pg.goto(BASE + f"/social/flows?show=everyone&start={posts18['four']}")
-            ready(pg)
-            pg.wait_for_timeout(600)
-            in_flows = pg.evaluate("() => [document.querySelectorAll('.wt-slide').length, document.querySelectorAll('.db-peek').length]")
             home(pg)
             on_home = pg.evaluate(READ, [posts18["four"]])
             close_ctx(ctx, pg)
-            check("on Home as on a person's page; never on the post's own page (its strip says it), nor yet in Flows"
-                  " (the owner's word on it is to come)",
-                  isinstance(on_home.get(posts18["four"]), dict) and on_home[posts18["four"]]["words"] == "Cyd, Mira and Theo drew back"
-                  and on_page == 0 and in_flows[0] > 0 and in_flows[1] == 0,
-                  json.dumps({"home": on_home.get(posts18["four"]) if not isinstance(on_home.get(posts18["four"]), dict)
-                              else on_home[posts18["four"]]["words"], "post page": on_page, "flows": in_flows}))
+            home_words = on_home[posts18["four"]]["words"] if isinstance(on_home.get(posts18["four"]), dict) else None
+            check("on Home as on a person's page; never on the post's own page (its strip says it)",
+                  home_words == "Cyd, Mira and Theo drew back" and on_page == 0,
+                  json.dumps({"home": home_words or on_home.get(posts18["four"]), "post page": on_page}))
+            # IN FLOWS (the owner's "Yes, as shown" to the round-two mock, Nov 29): the line under a slide's words,
+            # over the player's line, the drawing giving up its 52px. Read as painted, as verify_socialposts 28 reads
+            # a slide, on a touch phone with the iPhone's own safe areas and with none, and on a desk; Ana's drawing
+            # with four draw-backs beside her drawing with none, the same shape and one line of words each, so the
+            # line is the one difference between them.
+            WT18 = r"""() => { const s = document.querySelector('.wt-slide.is-on'); if (!s) return null;
+              const rr = r => [r.left, r.top, r.right, r.bottom].map(v => Math.round(v * 10) / 10);
+              const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? rr(r) : null; };
+              const T = e => { if (!e) return []; const g = document.createRange(); g.selectNodeContents(e);
+                return [...g.getClientRects()].filter(r => r.width > 1 && r.height > 1).map(rr); };
+              const union = a => a.length ? [Math.min(...a.map(r => r[0])), Math.min(...a.map(r => r[1])), Math.max(...a.map(r => r[2])), Math.max(...a.map(r => r[3]))] : null;
+              const probe = document.createElement('div');
+              probe.style.cssText = 'position:fixed;padding-bottom:env(safe-area-inset-bottom)'; document.body.append(probe);
+              const foot = parseFloat(getComputedStyle(probe).paddingBottom); probe.remove();
+              const hint = document.querySelector('[data-wt-hint]'), was = hint ? hint.hidden : true;
+              if (hint) { hint.hidden = false; hint.textContent = hint.getAttribute('data-touch'); }
+              const peek = s.querySelector('.post-card > .db-peek');
+              const box = { name: union(T(s.querySelector('.post-name'))), handle: R(s.querySelector('.post-sub')),
+                words: R(s.querySelector('.post-words')), answers: R(peek), line: R(s.querySelector('.skribl-inline-line')),
+                art: R(s.querySelector('.skribl-inline')), col: R(s.querySelector('.post-row')), hint: hint ? union(T(hint)) : null };
+              if (hint) hint.hidden = was;
+              const hit = (a, z) => a && z && a[0] < z[2] - 0.5 && z[0] < a[2] - 0.5 && a[1] < z[3] - 0.5 && z[1] < a[3] - 0.5;
+              const named = Object.entries(box).filter(([, v]) => v), over = [];
+              for (let i = 0; i < named.length; i++) for (let j = i + 1; j < named.length; j++)
+                if (hit(named[i][1], named[j][1])) over.push(named[i][0] + ' / ' + named[j][0]);
+              const out = Object.entries(box).filter(([k, v]) => v && k !== 'art' && (v[0] < -0.5 || v[2] > innerWidth + 0.5 || v[3] > innerHeight - foot + 0.5)).map(([k]) => k);
+              return { post: s.querySelector('.post-card').getAttribute('data-post'), over, out, box, wide: document.documentElement.scrollWidth,
+                       words: peek ? peek.querySelector('.db-words').textContent.replace(/ /g, ' ').trim() : null,
+                       href: peek ? new URL(peek.href).pathname : null,
+                       hintOver: box.hint && box.name ? Math.round((box.name[1] - box.hint[3]) * 10) / 10 : null }; }"""
+            flows18, quiet18 = {}, None
+            for screen, safe in (("phone", (62, 34)), ("phone", (0, 0)), ("desk", (0, 0))):
+                for k in ("four", "none"):
+                    ctx, pg = browser_as(b, kai18, screen)
+                    if safe != (0, 0):
+                        ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride",
+                                                     {"insets": {"top": safe[0], "bottom": safe[1], "left": 0, "right": 0}})
+                    pg.goto(BASE + f"/social/flows?show=everyone&start={posts18[k]}")
+                    pg.wait_for_function("() => document.readyState === 'complete' && !!document.querySelector('.wt-slide.is-on')", timeout=15000)
+                    quiet_here = screen == "phone" and safe == (0, 0) and k == "four"
+                    if quiet_here:
+                        # QUIET (watch.js): two seconds after a slide starts playing, all but the player's line steps back,
+                        # if it is still playing. These drawings are short, so this one plays at a quarter speed from the
+                        # moment it starts, as a long one would still be playing (a play started from here would not
+                        # count: only a slide's start, or its own button, arms the quiet).
+                        pg.wait_for_function("() => { const b = document.querySelector('.wt-slide.is-on [data-skribl-inline]');"
+                                             " return !!(b && b._skriblInline && b._skriblInline.state().state === 'playing'); }", timeout=15000)
+                        pg.evaluate("() => document.querySelector('.wt-slide.is-on [data-skribl-inline]')._skriblInline.setRate(0.25)")
+                    pg.wait_for_timeout(700)
+                    flows18[f"{screen} {safe[0]}/{safe[1]} {k}"] = pg.evaluate(WT18)
+                    if quiet_here:
+                        pg.wait_for_timeout(2600)
+                        quiet18 = pg.evaluate("() => { const l = document.querySelector('.wt-slide.is-on .db-peek'), cs = l && getComputedStyle(l);"
+                                              " return { quiet: document.body.classList.contains('wt-quiet'), opacity: cs && cs.opacity,"
+                                              " taps: cs && cs.pointerEvents, words: getComputedStyle(document.querySelector('.wt-slide.is-on .post-words')).opacity }; }")
+                    close_ctx(ctx, pg)
+            f4, f0 = flows18.get("phone 0/0 four") or {}, flows18.get("phone 0/0 none") or {}
+            check("in Flows, a slide with draw-backs carries the line under its words, in Home's words and to the same page"
+                  " of every draw-back; a slide with none carries none",
+                  f4.get("words") == home_words and f4.get("href") == f"/social/p/{posts18['four']}/draw-backs"
+                  and f4.get("post") == posts18["four"] and f0.get("post") == posts18["none"] and (f0.get("box") or {}).get("answers") is None,
+                  json.dumps({"four": {k: f4.get(k) for k in ("post", "words", "href")}, "none": f0.get("box") and f0["box"].get("answers")}))
+            phones18 = {k: v for k, v in flows18.items() if k.startswith("phone")}
+            check("...on a phone, with the iPhone's own safe areas (62 above, 34 below) and with none: whose it is, the"
+                  " words, the answers line, the player's line, the drawing, the column and \"Swipe up for the next\" each"
+                  " painted where nothing else is, all of it above the home bar, the page no wider than the phone",
+                  all(v and not v["over"] and not v["out"] and v["wide"] <= 402 for v in phones18.values()),
+                  json.dumps({k: v and {"over": v["over"], "out": v["out"], "wide": v["wide"]} for k, v in phones18.items()}))
+            mid = lambda v: (v["box"]["art"][1] + v["box"]["art"][3]) / 2  # noqa: E731
+            size = lambda v: [round(v["box"]["art"][2] - v["box"]["art"][0], 1), round(v["box"]["art"][3] - v["box"]["art"][1], 1)]  # noqa: E731
+            moved = {s: (flows18.get(f"phone {s} four"), flows18.get(f"phone {s} none")) for s in ("62/34", "0/0")}
+            check("...where the screen's width sets the drawing's size, it keeps its size beside the line, its middle 26px"
+                  " higher than on a slide with none (the line's 52px out of its room); \"Swipe up for the next\" as far"
+                  " over the name as without the line, to 2px",
+                  all(w and n and size(w) == size(n) and abs(mid(n) - mid(w) - 26) <= 1
+                      and w["hintOver"] is not None and n["hintOver"] is not None and abs(w["hintOver"] - n["hintOver"]) <= 2.5
+                      for w, n in moved.values()),
+                  json.dumps({s: w and n and {"size": [size(n), size(w)], "up": round(mid(n) - mid(w), 1),
+                                              "hint over the name": [n["hintOver"], w["hintOver"]]} for s, (w, n) in moved.items()}))
+            dw, dn = flows18.get("desk 0/0 four"), flows18.get("desk 0/0 none")
+            check("...and on a desk, where the height sets it, the drawing gives up the line's 52px (733 by 550 became 664"
+                  " by 498 in the mock), the column beside it, nothing painted over anything",
+                  bool(dw and dn) and abs(size(dn)[1] - size(dw)[1] - 52) <= 1 and not dw["over"] and not dn["over"]
+                  and dw["box"]["col"][0] >= dw["box"]["art"][2] - 0.5,
+                  json.dumps({"sizes": [dn and size(dn), dw and size(dw)], "over": [dn and dn["over"], dw and dw["over"]]}))
+            check("...and quiet takes the line with the words: two seconds into playing it is gone, and it cannot be tapped",
+                  bool(quiet18) and quiet18["quiet"] and quiet18["opacity"] == "0" and quiet18["taps"] == "none" and quiet18["words"] == "0",
+                  json.dumps(quiet18))
             INK = """(p) => { const lum = (c) => { const v = c.map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
               const rgb = (s) => (s.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
               const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; };
