@@ -5069,6 +5069,117 @@ with app.app_context():
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(18, exc)
 
+    # ----------------------------------------------------------------- 19
+    if part(19, "milestones for the artist: Activity's \"Your drawing has been drawn back on 25 times\" at 5, 10, 25, 50"
+                " and 100, by the number's own rules; a celebration to find, never a nudge"):
+        # THE OWNER'S "Milestones for the artist" at "5, 10, 25, 50, 100" (round two, Nov 29), as mocked: in the
+        # faces' place the pen in a lilac disc, the words, the drawing's own words and picture; it opens the page of
+        # every draw-back. Ana's drawing is drawn back on 25 times, by Rio (15), Sol (5) and Tam (5), whom she has
+        # MUTED: Tam's make no row of hers and nudge nothing, but count, as every number counts them; so the 25th,
+        # Tam's last, makes the milestone with no row beside it, and the milestone is her newest row.
+        try:
+            ana19 = someone(b, "ana19", "Ana Moss")
+            rio19, sol19, tam19 = someone(b, "rio19", "Rio Vale"), someone(b, "sol19", "Sol Park"), someone(b, "tam19", "Tam Hart")
+
+            def on_paper19(seed):
+                d = drawing(seed=seed)
+                d["frames"][0]["background"] = {"color": "#f6f2ea"}
+                return d
+            miles19 = post_payload(ana19, "Section 19, drawn back on twenty-five times", on_paper19(91))
+            few19 = post_payload(ana19, "Section 19, four", on_paper19(92))
+            ac = ana19.client()
+            ac.get("/social/")
+            st_mute = ac.post_json("/social/@tam19/mute", {})[0]
+            sent19, order19 = [], []
+            for i in range(4):                                   # her other drawing first: four, no milestone
+                sent19.append(draw_back(sol19, few19, answer(n=8, seed=140 + i))[0])
+            for who, n in ((rio19, 15), (sol19, 5), (tam19, 5)):
+                for i in range(n):
+                    st_, j_ = draw_back(who, miles19, answer(n=8, seed=100 + len(order19)))
+                    sent19.append(st_)
+                    order19.append(j_.get("post") if isinstance(j_, dict) else None)
+            check("the instrument: Ana's drawing drawn back on 25 times (Rio 15, Sol 5, Tam 5, Tam muted by her), her"
+                  " other on four, every draw-back posted",
+                  bool(miles19 and few19) and st_mute == 200 and all(v == 200 for v in sent19) and all(order19) and len(order19) == 25,
+                  json.dumps({"mute": st_mute, "sent": sent19}))
+            at19 = lambda i: str(db("select created_at from social_posts where public_id = ?", (order19[i],))[0][0]).replace(" ", "T")[:26]  # noqa: E731  (to the microsecond: several arrive in one second)
+            # NEVER A NUDGE: asked before she looks, what her phone is told is the newest row under Replies (Sol's
+            # twentieth), never the milestone over it, and the number on the icon counts her 24 rows of draw-backs.
+            NUDGE19 = r"""
+import json
+from datetime import timedelta
+from app import create_app
+app = create_app()
+with app.test_request_context("/social/"):
+    from social.models import Person, utcnow
+    from social.push import nudges_for
+    import sqlalchemy as sa
+    from social.security import site
+    me = site().session().execute(sa.select(Person).where(Person.handle_key == "ana19")).scalar_one()
+    got = nudges_for(me, utcnow() - timedelta(minutes=10), {"replies"})
+    print(json.dumps([[p["title"], p["url"], p["badge"]] for p, sw, _ in got]))
+"""
+            probe = subprocess.run([sys.executable, "-c", NUDGE19], cwd=ROOT, capture_output=True, text=True, timeout=180, env=ENV)
+            try:
+                nudged19 = json.loads(probe.stdout.strip().splitlines()[-1])
+            except Exception:  # noqa: BLE001
+                nudged19 = probe.stderr[-300:]
+            MILES = r"""() => [...document.querySelectorAll('.act-row')].filter(a => a.querySelector('.db-mile')).map(a => {
+              const t = a.querySelector('time.act-when'), d = a.querySelector('.db-mile'), r = d.getBoundingClientRect(), cs = getComputedStyle(d);
+              const say = a.querySelector('.act-say'), pic = a.querySelector('.act-pic');
+              return { say: say.textContent.replace(/\s+/g, ' ').trim(), bold: (say.querySelector('b') || {}).textContent || null,
+                       href: new URL(a.href).pathname, at: t ? t.getAttribute('datetime').slice(0, 26) : null,
+                       pic: !!pic && getComputedStyle(pic).backgroundImage !== 'none', faces: !!a.querySelector('.face-ring'),
+                       disc: [Math.round(r.width), Math.round(r.height), cs.borderRadius], hidden: d.getAttribute('aria-hidden'),
+                       pen: !!d.querySelector('svg.ic') }; })"""
+
+            def activity_of(who):
+                ctx, pg = browser_as(b, who)
+                pg.goto(BASE + "/social/activity")
+                ready(pg)
+                got = pg.evaluate(MILES)
+                close_ctx(ctx, pg)
+                return got
+
+            def number_of(post):
+                ctx, pg = browser_as(b, ana19)
+                pg.goto(BASE + "/social/@ana19")
+                ready(pg)
+                got = pg.evaluate("(p) => { const c = document.querySelector('.post-card[data-post=\"' + p + '\"] .db-pen span');"
+                                  " return c ? +c.textContent : 0; }", post)
+                close_ctx(ctx, pg)
+                return got
+            seen19 = activity_of(ana19)
+            want19 = [(25, at19(24)), (10, at19(9)), (5, at19(4))]
+            check("Ana's Activity: \"Your drawing has been drawn back on 25 times\", then 10, then 5, newest first, each"
+                  " when the draw-back that made it came; none for her drawing of four, none at 50 or 100",
+                  [(int(m["bold"].split()[0]) if m.get("bold") else None, m["at"]) for m in seen19] == want19
+                  and [m["say"] for m in seen19] == [f"Your drawing has been drawn back on {n} times" for n, _ in want19],
+                  json.dumps({"seen": [[m["say"], m["at"]] for m in seen19], "want": want19}))
+            check("...each opens the drawing's page of every draw-back, with the drawing's picture; in the faces' place the"
+                  " pen in a disc the size of a face (44px, round), hidden from a screen reader, which reads the words",
+                  bool(seen19) and all(m["href"] == f"/social/p/{miles19}/draw-backs" and m["pic"] and not m["faces"] and m["pen"]
+                                       and m["disc"][:2] == [44, 44] and m["disc"][2] == "50%" and m["hidden"] == "true" for m in seen19),
+                  json.dumps([{k: m[k] for k in ("href", "pic", "faces", "disc", "hidden", "pen")} for m in seen19[:1]]))
+            check("...and nobody else's: Rio's Activity says nothing of Ana's milestones",
+                  activity_of(rio19) == [], "")
+            check("never a nudge: what her phone is told is Sol's draw-back, the newest row under Replies, never the"
+                  " milestone a muted person's draw-back made; the number on the icon counts her 24 rows, not the milestones",
+                  isinstance(nudged19, list) and len(nudged19) == 1 and nudged19[0][0] == "Sol drew back on your drawing"
+                  and nudged19[0][2] == 24, json.dumps(nudged19))
+            # BY THE NUMBER'S OWN RULES, one at a time, each taking one milestone away: Ana hides Tam's last from her
+            # drawing (Her say): 24, no 25; then blocks Rio: 9, the 5 alone, now the fifth of what is counted (Sol's last).
+            db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (time.strftime("%Y-%m-%d %H:%M:%S"), order19[24]))
+            hid19 = ([(int(m["bold"].split()[0]), m["at"]) for m in activity_of(ana19)], number_of(miles19))
+            st_blk19 = ac.post_json("/social/@rio19/block", {})[0]
+            blk19 = ([(int(m["bold"].split()[0]), m["at"]) for m in activity_of(ana19)], number_of(miles19))
+            check("by the number's own rules, and agreeing with it: one Ana hid from her drawing (Her say) is not counted,"
+                  " 24 and no 25; nobody across her block, 9, the 5 alone, its time now the fifth counted",
+                  hid19 == ([(10, at19(9)), (5, at19(4))], 24) and st_blk19 == 200 and blk19 == ([(5, at19(19))], 9),
+                  json.dumps({"hid": hid19, "blocked": [st_blk19, blk19]}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(19, exc)
+
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:

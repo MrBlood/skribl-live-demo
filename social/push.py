@@ -337,6 +337,8 @@ def switches_of(row):
     you too (a quote of yours that mentions you)."""
     if row["kind"] == "letter":
         return {"letters"}
+    if row["kind"] == "milestone":
+        return set()            # a celebration in Activity; the draw-back that made it nudged already
     return {SWITCH_OF.get(row["kind"], "replies")} | ({"mentions"} if row.get("mentioned") else set())
 
 

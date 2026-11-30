@@ -96,9 +96,12 @@
   {%- elif r.kind in ('repost', 'repost_comment', 'quote', 'quote_comment') %}<span class="act-who">{{ faces(r) }}<span class="act-badge rp-badge" aria-hidden="true">{{ ic.repost() }}</span></span>
   {%- elif r.kind == 'drawback' %}<span class="act-who">{{ faces(r) }}<span class="act-badge rp-badge db-badge" aria-hidden="true">{{ ic.drawback() }}</span></span>
   {%- elif r.kind == 'mention' %}<span class="act-who">{{ faces(r) }}<span class="act-badge fo-badge mn-badge" aria-hidden="true"><span class="fo-disc mn-at">@</span></span></span>
+  {%- elif r.kind == 'milestone' %}<span class="act-who"><span class="db-mile" aria-hidden="true">{{ ic.drawback() }}</span></span>
   {%- else %}{{ faces(r) }}{% endif %}
-  <span class="act-text">{% if r.new %}<span class="sr">New: </span>{% endif %}<span class="act-say"><b>{{ r.names[0] }}</b>
-    {%- if n == 2 %} and <b>{{ r.names[1] }}</b>{% elif n > 2 %} and {{ n - 1 }} others{% endif %} {{ says[r.kind] }}</span>
+  <span class="act-text">{% if r.new %}<span class="sr">New: </span>{% endif %}<span class="act-say">
+    {%- if r.kind == 'milestone' %}Your drawing has been drawn back on <b>{{ n }} times</b>
+    {%- else %}<b>{{ r.names[0] }}</b>
+    {%- if n == 2 %} and <b>{{ r.names[1] }}</b>{% elif n > 2 %} and {{ n - 1 }} others{% endif %} {{ says[r.kind] }}{% endif %}</span>
     <time class="act-when" datetime="{{ when_iso(r.when) }}" data-when="ago">{{ when_day(r.when) }}</time>
     {%- if r.words %}<span class="act-peek">“{{ r.words }}”</span>{% endif %}</span>
   <span class="act-pic{% if r.kind == 'follow' %} is-none{% endif %}"{% if r.pic %} style="background-image: url('{{ r.pic.src }}'); background-size: {{ r.pic.size }}; background-position: {{ r.pic.at }}"{% endif %} aria-hidden="true"></span>
