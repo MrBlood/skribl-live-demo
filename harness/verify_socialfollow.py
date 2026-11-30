@@ -2321,7 +2321,8 @@ with sync_playwright() as p:
             hands16 = {h: someone(b, h, n) for h, n in (("sam16", "Sam Ray"), ("tia16", "Tia Fox"), ("uma16", "Uma Lee"),
                                                         ("val16", "Val Ng"))}
             p16 = {k: make_post(art16[h], f"Section 16, {k}", seed=s) for k, h, s in
-                   (("big", "ola16", 160), ("mid", "pip16", 161), ("tie", "rae16", 162), ("old", "ola16", 163), ("none", "pip16", 164))}
+                   (("big", "ola16", 160), ("mid", "pip16", 161), ("tie", "rae16", 162), ("old", "ola16", 163), ("none", "pip16", 164),
+                    ("sams", "rae16", 165))}
 
             def back_on(who, post, seed):
                 c = who.client()
@@ -2329,15 +2330,17 @@ with sync_playwright() as p:
                 st_, j_ = c.post_json("/social/posts", {"words": "", "payload": drawing(seed=seed), "draw_back": post})
                 return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
             plan16 = {"big": ["sam16", "tia16", "uma16", "val16", "sam16"], "mid": ["sam16", "tia16", "uma16"],
-                      "tie": ["tia16", "uma16"], "old": ["sam16", "tia16", "uma16"]}
+                      "tie": ["tia16", "uma16"], "old": ["sam16", "tia16", "uma16"], "sams": ["sam16"] * 4}
             b16 = {k: [back_on(hands16[h], p16[k], 300 + i) for i, h in enumerate(hs)] for k, hs in plan16.items()}
             ago = lambda days: (_dt.utcnow() - _td(days=days)).strftime("%Y-%m-%d %H:%M:%S.%f")  # noqa: E731
             for pid in b16["old"]:
                 db_write("update social_posts set created_at = ? where public_id = ?", (ago(8), pid))
             for pid in b16["mid"]:
                 db_write("update social_posts set created_at = ? where public_id = ?", (ago(6.5), pid))
-            check("the instrument: five drawings, answered five, three, two and three times (the three eight days ago),"
-                  " and one not at all", all(p16.values()) and all(all(v) for v in b16.values()),
+            for pid in b16["sams"]:
+                db_write("update social_posts set created_at = ? where public_id = ?", (ago(2), pid))
+            check("the instrument: six drawings, answered five, three, two, three (eight days ago) and four times (all"
+                  " Sam's), and one not at all", all(p16.values()) and all(all(v) for v in b16.values()),
                   json.dumps({"posts": p16, "backs": {k: len([x for x in v if x]) for k, v in b16.items()}}))
             ORDER = """(html) => { const d = document.createElement('div'); d.innerHTML = html;
               return [...d.querySelectorAll('.post-card')].map(c => c.dataset.post); }"""
@@ -2356,10 +2359,10 @@ with sync_playwright() as p:
             go(pg, "/social/")
             seen_n = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_n.get("html", ""))]
             close_ctx(ctx, pg)
-            check("Moving is the drawings drawn back on most this week, most first: five, then three, then two; nothing with"
-                  " none, and nothing whose draw-backs are older than the week (three, eight days ago); one answered six"
-                  " and a half days ago is in; each once; Moving is one page, so it never repeats or skips at a seam",
-                  seen_n == ["big", "mid", "tie"] and got_n.get("show") == "moving" and got_n.get("next") is None,
+            check("Moving is the drawings drawn back on most this week, most first: five, four, three, then two; nothing"
+                  " with none, and nothing whose draw-backs are older than the week (three, eight days ago); one answered"
+                  " six and a half days ago is in; each once; Moving is one page, so it never repeats or skips at a seam",
+                  seen_n == ["big", "sams", "mid", "tie"] and got_n.get("show") == "moving" and got_n.get("next") is None,
                   json.dumps({"order": seen_n, "show": got_n.get("show"), "next": got_n.get("next")}))
             st_blk = block(mia, "sam16")
             db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (ago(0), b16["mid"][2]))
@@ -2373,11 +2376,11 @@ with sync_playwright() as p:
             go(pg, "/social/")
             seen_n2 = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_n2.get("html", ""))]
             close_ctx(ctx, pg)
-            check("counted by the count's own rules: Mia, who blocked Sam, counts nobody across it (five becomes three,"
-                  " three becomes two), and a draw-back Pip hid from his drawing counts for nobody (three becomes one for"
-                  " Mia, two for Nia): Mia sees five's, then two's, then three's; Nia, five's, then a tie of two broken"
-                  " by the newer draw-back",
-                  st_blk == 200 and seen_m == ["big", "tie", "mid"] and seen_n2 == ["big", "tie", "mid"],
+            check("counted by the count's own rules: Mia, who blocked Sam, counts nobody across it (the drawing only Sam"
+                  " answered is not in her Moving, five becomes three), and a draw-back Pip hid from his drawing counts for"
+                  " nobody (three becomes one for Mia, two for Nia): Mia sees five's, two's, three's; Nia five's, four's,"
+                  " then a tie of two broken by the newer draw-back",
+                  st_blk == 200 and seen_m == ["big", "tie", "mid"] and seen_n2 == ["big", "sams", "tie", "mid"],
                   json.dumps({"mia": seen_m, "nia": seen_n2}))
             # IN THE BROWSER: the pill's third; the quiet line; the pick kept; Home reopens on it; Flows plays it.
             ctx, pg = browser_as(b, nia)
@@ -2402,13 +2405,13 @@ with sync_playwright() as p:
             new16 = json.loads(text_new) if st_new == 200 else {}
             check("on Home, Moving is the pill's third: a tap shows its drawings in its order, with its one quiet line over"
                   " them (\"Drawings people drew back on most this week.\"), and keeps the pick, so Home opens on Moving",
-                  [name16.get(x, "other") for x in shown["order"]] == ["big", "tie", "mid"]
+                  [name16.get(x, "other") for x in shown["order"]] == ["big", "sams", "tie", "mid"]
                   and shown["note"] == "Drawings people drew back on most this week." and not shown["noneShown"]
                   and kept16 == [("moving",)] and reopened and reopened["pressed"] == "Moving",
                   json.dumps({"shown": shown, "kept": kept16, "reopened": reopened and reopened["pressed"]}))
             check("Flows plays Moving, its pill saying so, in Moving's order; nothing comes in above Moving (it is an order,"
                   " not a stream: no \"new drawings\")",
-                  flows16[0] == "Moving" and [name16.get(x, "other") for x in flows16[1][:3]] == ["big", "tie", "mid"]
+                  flows16[0] == "Moving" and [name16.get(x, "other") for x in flows16[1][:4]] == ["big", "sams", "tie", "mid"]
                   and st_new == 200 and new16.get("n") == 0,
                   json.dumps({"flows": [flows16[0], [name16.get(x, "other") for x in flows16[1][:4]]], "new": [st_new, new16.get("n")]}))
             for h in hands16:
@@ -2425,10 +2428,16 @@ with sync_playwright() as p:
                   json.dumps(empty16))
             # IT FITS A PHONE, in this box's face and in CI's (DejaVu Sans, wider than SF or Segoe UI): Home's pill and
             # Flows on one line, apart; Flows' own pill clear of its way back.
+            # READ OFF THE WORDS, not the pill's box: a pill too narrow for its words keeps its box and lets its
+            # last option spill out under what is beside it.
             FIT = """() => { const p = document.querySelector('[data-home-pill]'), g = document.querySelector('.wt-go');
-              if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect(); return { gap: Math.round(z.left - a.right), line: Math.abs(a.top - z.top) < 30 }; }
-              const w = document.querySelector('.wt-pill').getBoundingClientRect(), k = document.querySelector('[data-wt-back]');
-              const r = k ? k.getBoundingClientRect() : null; return { gap: r ? Math.round(w.left - r.right) : null, line: true }; }"""
+              const right = (box) => Math.max(box.getBoundingClientRect().right, ...[...box.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().right));
+              const left = (box) => Math.min(box.getBoundingClientRect().left, ...[...box.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().left));
+              if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect();
+                return { gap: Math.round(z.left - right(p)), line: Math.abs(a.top - z.top) < 30, inside: right(g) <= innerWidth + 0.5 }; }
+              const w = document.querySelector('.wt-pill'), k = document.querySelector('[data-wt-back]');
+              const r = k ? k.getBoundingClientRect() : null;
+              return { gap: r ? Math.round(left(w) - r.right) : null, line: true, inside: right(w) <= innerWidth + 0.5 }; }"""
             fits = {}
             for face in ("site", "dejavu"):
                 ctx, pg = browser_as(b, nia, init=None if face == "site" else
@@ -2442,7 +2451,8 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             check("Following | Everyone | Moving fits a phone, in this box's face and in CI's: on Home beside Flows on one"
                   " line, 8px apart or more; in Flows, its pill clear of the way back by 8px or more",
-                  all(v and v["line"] and v["gap"] is not None and v["gap"] >= 8 for v in fits.values()), json.dumps(fits))
+                  all(v and v["line"] and v["inside"] and v["gap"] is not None and v["gap"] >= 8 for v in fits.values()),
+                  json.dumps(fits))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(16, exc)
 
