@@ -139,6 +139,27 @@
     <p class="say" data-np-say role="status" hidden data-network="{{ site_words.network }}"></p>
   </section>
 
+  {#- MOVING ON YOUR PAGE (Draw-backs, round two: the owner's "default yes",
+      Nov 30, to the mock): what somebody who picks Moving on your page sees
+      first, All time or This week; they can switch (profiles.sorted_as).
+      The panel "New posts start as" is: its title, the one pill, and a line
+      that says what it does. A tap is the change (you.js). #}
+  <section class="panel mv-panel" aria-labelledby="mvTitle" data-moving-over="{{ url_for('social.moving_over') }}"
+           data-mv-over="{{ moving_over }}">
+    <h2 class="panel-title" id="mvTitle">Moving on your page</h2>
+    <div class="who-block">
+      <div class="theme-switch who-switch" role="group" aria-labelledby="mvTitle" data-mv-switch>
+        <span class="theme-pill" aria-hidden="true"></span>
+        <button type="button" data-choice="all" aria-pressed="{{ 'true' if moving_over != 'week' else 'false' }}" data-bold="All time">All time</button>
+        <button type="button" data-choice="week" aria-pressed="{{ 'true' if moving_over == 'week' else 'false' }}" data-bold="This week">This week</button>
+      </div>
+      <p class="who-say" data-mv-say role="status"
+         data-says-all="When somebody picks Moving on your page, they see all time first. They can switch."
+         data-says-week="When somebody picks Moving on your page, they see this week first. They can switch.">When somebody picks Moving on your page, they see {{ 'this week' if moving_over == 'week' else 'all time' }} first. They can switch.</p>
+    </div>
+    <p class="say" data-mv-fail role="status" hidden data-network="{{ site_words.network }}"></p>
+  </section>
+
   <section class="panel" aria-labelledby="keysTitle">
     <h2 class="panel-title" id="keysTitle">Your passkeys</h2>
     <p class="panel-sub">Each one signs you in on a phone, a computer or a security key.</p>

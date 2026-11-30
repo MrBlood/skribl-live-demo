@@ -289,14 +289,15 @@ MOVING_DAYS = 7
 MOVING_MAX = 60
 
 
-def moving_counts(viewer=None):
-    """MOVING'S COUNT, one for Home and the Gallery (gallery._read): a
-    subquery of (on, n, last), each post drawn back on in the past
-    MOVING_DAYS with how many and when the newest came. A draw-back counts
-    as drawbacks() counts one (nothing taken down, nobody taken down,
-    nothing its maker hid from her post, nobody either side of a block with
-    `viewer`), and only once it was made in the window: a drawing answered a
-    lot last month is not this week's."""
+def moving_counts(viewer=None, days=MOVING_DAYS):
+    """MOVING'S COUNT, one for Home, the Gallery (gallery._read) and a
+    person's page (person_moving_page): a subquery of (on, n, last), each
+    post drawn back on in the past `days` with how many and when the newest
+    came; `days` None is all time, a person's page's own default. A
+    draw-back counts as drawbacks() counts one (nothing taken down, nobody
+    taken down, nothing its maker hid from her post, nobody either side of a
+    block with `viewer`), and only once it was made in the window: a drawing
+    answered a lot last month is not this week's."""
     from datetime import timedelta
     from sqlalchemy.orm import aliased
     from .models import Block, utcnow
@@ -304,8 +305,10 @@ def moving_counts(viewer=None):
     counted = (sa.select(answer.drawn_on_id.label("on"), sa.func.count(answer.id).label("n"),
                          sa.func.max(answer.created_at).label("last"))
                .join(maker, maker.id == answer.person_id)
-               .where(answer.drawn_on_id.isnot(None), answer.created_at >= utcnow() - timedelta(days=MOVING_DAYS),
+               .where(answer.drawn_on_id.isnot(None),
                       answer.taken_down_at.is_(None), maker.taken_down_at.is_(None), answer.drawn_on_hidden_at.is_(None)))
+    if days is not None:
+        counted = counted.where(answer.created_at >= utcnow() - timedelta(days=days))
     if viewer is not None:
         counted = counted.where(~sa.exists().where(sa.or_(
             sa.and_(Block.blocker_id == viewer.id, Block.blocked_id == answer.person_id),
@@ -362,6 +365,33 @@ def person_page(person, viewer, before=None, limit=PAGE, skip=None):
         out = [e for e in out if not (e.get("kind") == "p" and "post" in e and e["post"].id == skip)]
     page = out[:limit]
     return once(page), (_cursor(page[-1]) if more and page else None)
+
+
+#: MOVING ON A PERSON'S PAGE, what it counts over (Draw-backs, round two: the
+#: owner's "default yes", Nov 30, to the mock): every draw-back, or the past
+#: MOVING_DAYS as Home's. The page's owner picks which one shows first
+#: (Person.moving_over, Settings); whoever looks can switch.
+OVERS = ("all", "week")
+
+
+def person_moving_page(person, viewer, over="all"):
+    """MOVING ON A PERSON'S PAGE (the mock's B: https://claude.ai/artifact/
+    AeyPnAV23UYyCeZ1vcZ3Gr): their own posts drawn back on most, all time or
+    in the past MOVING_DAYS (`over`), most first, and nothing with none, by
+    moving_counts(), so it counts as the number under each drawing does. The
+    page's own rules for what it shows (person_page): nothing taken down but
+    to its own author; a mute leaves it (their page is what the viewer went
+    to). Their posts alone: a repost is somebody else's drawing, and the pin
+    is New's, so neither leads here. A tie goes to the newest draw-back, then
+    the newer post, as Home's. At most MOVING_MAX, one page: (entries, None)."""
+    counted = moving_counts(viewer, days=MOVING_DAYS if over == "week" else None)
+    q = (sa.select(Post, Person).join(counted, counted.c.on == Post.id).join(Person, Person.id == Post.person_id)
+         .where(Post.person_id == person.id)
+         .order_by(counted.c.n.desc(), counted.c.last.desc(), Post.created_at.desc(), Post.public_id.desc())
+         .limit(MOVING_MAX))
+    mine = viewer.id if viewer is not None else -1
+    q = q.where(sa.or_(Post.taken_down_at.is_(None), Post.person_id == mine))
+    return [_entry(p, who) for p, who in site().session().execute(q).all()], None
 
 
 #: How many of a drawing's newest answers its answers line shows as tiles.
@@ -1895,6 +1925,30 @@ def register(bp, skribl_blueprint="skribl"):
         setattr(row, "new_drawback_by" if which == "drawback" else "new_quote_by", None if want == "everyone" else want)
         sess.flush()
         return jsonify({"ok": True, "which": which, "by": want})
+
+    @bp.post("/you/moving-over")
+    @_rests(json_answer=True)
+    def moving_over():
+        """MOVING ON YOUR PAGE (Settings; Draw-backs, round two: the owner's
+        "default yes", Nov 30, to the mock): {"over": "all" or "week"}, what
+        somebody who picks Moving on your page sees first, kept with the
+        account (Person.moving_over; profiles.sorted_as reads it)."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        want = body.get("over") if isinstance(body, dict) else None
+        if not isinstance(want, str) or want not in OVERS:
+            return _json_error("bad", 400)
+        sess = site().session()
+        row = sess.execute(sa.select(Person).where(Person.id == me.id)).scalar_one()
+        row.moving_over = None if want == "all" else want
+        sess.flush()
+        return jsonify({"ok": True, "over": want})
 
     @bp.post("/p/<public_id>/quote-by")
     @_rests(json_answer=True)

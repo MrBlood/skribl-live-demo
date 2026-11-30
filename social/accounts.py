@@ -792,7 +792,12 @@ def register(bp):
         from .mutes import muted_people
         from .reports import open_count
         from .safety import blocked_people
+        # MOVING ON YOUR PAGE (Settings): what somebody who picks Moving on
+        # your page sees first, "all" until you pick (posts.OVERS).
+        own = sess.get(Person, person.id)
+        moving_over = own.moving_over if own is not None and own.moving_over == "week" else "all"
         return _page("you.html", here="settings", me=person, keys=keys, token=csrf_token(),
+                     moving_over=moving_over,
                      muted=muted_people(person), blocked=blocked_people(person),
                      open_reports=open_count() if person.is_admin else 0,
                      note=note if note in ("added", "renamed", "removed", "last", "name",

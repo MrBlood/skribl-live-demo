@@ -22,7 +22,9 @@
                         and Bookmarks as Home's one card, the Gallery as the
                         Gallery's tiles, your Drafts as tiles of the same
                         shape; then, when there is nothing, its kind words,
-                        each saying what happens next; then Load more.
+                        each saying what happens next; then Load more. Over
+                        the Posts, New | Moving and Moving's window
+                        (_follow.html person_sorts; profiles.sorted_as).
     tab_items(p)        a page of them alone (Load more's).
     tab_words()         what tabs.js says ([data-tab-words]).
 
@@ -32,6 +34,7 @@
 {% from 'social/_gallery.html' import gallery_tile, draft_tile with context %}
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_flourish.html' import flourish %}
+{% from 'social/_follow.html' import person_sorts with context %}
 
 {% macro profile_tabs(tabs, tab, whose) -%}
 <nav class="prof-tabs{% if tabs|length > 2 %} is-words{% endif %}" data-prof-tabs aria-label="{{ whose }}">
@@ -53,7 +56,11 @@
     The Gallery's own words are the Gallery of everyone's. #}
 {% macro _none(p, who, mine) -%}
 {%- set first = who.display_name|first_name -%}
-{%- if p.tab == 'posts' -%}
+{%- if p.tab == 'posts' and p.sort == 'moving' -%}
+{#- MOVING'S OWN WORDS, as Home's ("Nothing’s been drawn back on this week
+    yet."), for one person's drawings and the window picked. #}
+{{ ('Nothing of yours' if mine else 'Nothing of ' ~ first ~ '’s') ~ ' has been drawn back on ' ~ ('this week ' if p.over == 'week' else '') ~ 'yet.' }}
+{%- elif p.tab == 'posts' -%}
 {{ 'No posts yet. Tap the pencil to share one, and your posts show up here.' if mine else 'No posts from ' ~ first ~ ' yet. When ' ~ first ~ ' shares one, it shows up here.' }}
 {%- elif p.tab == 'gallery' -%}
 {{ 'No drawings here yet. Share one in a post, and it shows up here.' if mine else 'No drawings from ' ~ first ~ ' yet. When ' ~ first ~ ' shares one, it shows up here.' }}
@@ -70,9 +77,16 @@ No drafts yet. To finish a drawing later, open ⋯ in the Pad or Flip and tap Sa
 {%- set filled = p.cards or p.tiles or p.drafts -%}
 <div class="prof-panel" data-prof-panel data-tab="{{ p.tab }}">
   <h2 class="sr">{{ {'posts': 'Posts', 'gallery': 'Drawings and Flips', 'likes': 'Posts you liked', 'bookmarks': 'Your bookmarks', 'drafts': 'Your drafts'}[p.tab] }}</h2>
+  {%- if p.tab == 'posts' %}
+  {{ person_sorts(p.sort, p.over) }}
+  {%- endif %}
+  {#- What the tab shows under its pills: what a change of them fades out
+      and back (tabs.js, .prof-body.is-out). #}
+  <div class="prof-body" data-prof-body>
   <div class="{{ 'feed' if p.tab in ('posts', 'likes', 'bookmarks') else 'gal-grid' }}" data-prof-list>{{ tab_items(p) }}</div>
   <p class="feed-none prof-none" data-prof-none{% if filled %} hidden{% endif %}>{{ _none(p, who, mine) }}</p>
   <button class="btn btn-wide feed-more" type="button" data-prof-next="{{ p.next or '' }}"{% if not p.next %} hidden{% endif %}>Load more</button>
+  </div>
 </div>
 {%- endmacro %}
 

@@ -171,14 +171,34 @@ def draft_tiles(me, skribl_blueprint="skribl"):
     return out
 
 
-def tab_view(who, me, mine, tab, before=None, skribl_blueprint="skribl"):
+def sorted_as(who, args):
+    """NEW | MOVING over a person's posts, and what Moving counts over
+    (Draw-backs, round two: the owner's "default yes", Nov 30, to the mock):
+    (sort, over) as the address asks (?sort=moving&over=week), each word it
+    does not know left at its start: New, and what the page's owner picked in
+    Settings (Person.moving_over), all time until they pick."""
+    from .posts import OVERS
+    sort = args.get("sort")
+    over = args.get("over")
+    own = who.moving_over if who.moving_over in OVERS else "all"
+    return (sort if sort in ("new", "moving") else "new"), (over if over in OVERS else own)
+
+
+def tab_view(who, me, mine, tab, before=None, skribl_blueprint="skribl", sort="new", over="all"):
     """What a tab shows `me` on `who`'s page, a page at a time: {"tab",
     "cards" (Posts, Likes, Bookmarks), "tiles" (Gallery), "drafts" (Drafts),
-    "next" (the cursor of the page after, or None)}. Likes, Bookmarks and
-    Drafts are asked only on your own page (the caller's to see)."""
+    "next" (the cursor of the page after, or None), and for Posts "sort" and
+    "over" (sorted_as)}. Likes, Bookmarks and Drafts are asked only on your
+    own page (the caller's to see)."""
     from . import bookmarks, gallery, likes, posts
-    out = {"tab": tab, "cards": [], "tiles": [], "drafts": [], "next": None}
-    if tab == "posts":
+    out = {"tab": tab, "cards": [], "tiles": [], "drafts": [], "next": None, "sort": sort, "over": over}
+    if tab == "posts" and sort == "moving":
+        # MOVING: their posts drawn back on most, one page (posts.person_moving_page);
+        # the pin is New's, so it does not lead here.
+        if not before:
+            entries, out["next"] = posts.person_moving_page(who, me, over)
+            out["cards"] = posts.cards(entries, me) if entries else []
+    elif tab == "posts":
         # PIN THIS POST (pins.py): their pinned post first, on the first page,
         # with "Pinned"; never again further down.
         from .pins import lead
@@ -277,7 +297,8 @@ def register(bp, skribl_blueprint="skribl"):
         before = request.args.get("before") or None
         if before and len(before) > 200:
             before = "?"
-        view = tab_view(who, me, mine, tab, before, skribl_blueprint)
+        sort, over = sorted_as(who, request.args)
+        view = tab_view(who, me, mine, tab, before, skribl_blueprint, sort, over)
         html = render_template("social/_profile_panel.html", p=view, who=who, mine=mine, items_only=bool(before))
         resp = jsonify({"html": html, "next": view["next"], "tab": tab})
         # One person's own (Likes, Bookmarks, Drafts), and the viewer's view of anybody:
@@ -313,7 +334,8 @@ def register(bp, skribl_blueprint="skribl"):
         # of theirs on somebody you blocked. Each tab's own address.
         here_url = tab_url(who.handle, tab)
         tabs = [(t, TAB_NAMES[t], tab_url(who.handle, t)) for t in tabs_for(mine)]
-        view = None if blocked_them else tab_view(who, me, mine, tab, None, skribl_blueprint)
+        sort, over = sorted_as(who, request.args)
+        view = None if blocked_them else tab_view(who, me, mine, tab, None, skribl_blueprint, sort, over)
         # Your own profile is You's page; somebody else's is none of the
         # bar's places, so no tab says it is. The page's token for everybody:
         # Report is anybody's, Block anybody's signed in (piece 5).
