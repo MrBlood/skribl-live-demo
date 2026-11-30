@@ -5059,9 +5059,9 @@ The owner's round-two picks for the Gallery: "One slider of four" and "The
 pen and its count by the name". One slider says who and in what order at once,
 Following | Everyone | Hot | Moving (`gallery.PICKS`, `pick_of`;
 `_follow.html` `gallery_pill`; `explore.js`). Signed out it is Everyone | Hot |
-Moving, there being nobody to follow (Cal's default, waiting for the owner's
-word). The address keeps `show` and `sort`, so an old link still lands, and
-Following with Hot is Hot, which is everyone's.
+Moving, there being nobody to follow (Cal's default; the owner's "default
+yes", Nov 30). The address keeps `show` and `sort`, so an old link still
+lands, and Following with Hot is Hot, which is everyone's.
 
 - Moving is Home's own count, one function for both (`posts.moving_counts`),
   read inside the Gallery's own rules (nothing hidden from the Gallery, nobody
