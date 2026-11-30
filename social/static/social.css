@@ -824,6 +824,10 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 .gal-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px; }
 .gal-pills .fo-seg { flex: none; }
 .gal-pills .fo-home { margin: 0; }
+/* THE ONE SLIDER GIVES WAY, never the page (as Home's row does): where a
+   wider face or a page zoomed in leaves its four words less room than they
+   ask, each option gives up its own side room, its word whole and centred. */
+.gal-pills > .fo-seg { min-width: 0; }
 .gal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; }
 .gal-find { flex: 1 1 220px; min-width: 0; margin: 0; }
 .gal-find input {
@@ -923,6 +927,12 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 }
 .gal-n > span { display: inline-flex; align-items: center; gap: 3px; }
 .gal-n .ic { width: 14px; height: 14px; }
+/* THE PEN AND ITS COUNT at the end of a tile's line (round two: the owner's
+   "The pen and its count by the name", Nov 29; _gallery.html gallery_tile):
+   the strip's own look (.db-n), after the hearts and comments where there are
+   some, else where they would be. */
+.gal-by .db-n { padding-left: 6px; }
+.gal-by .gal-n + .db-n { margin-left: 0; padding-left: 8px; }
 @media (min-width: 900px) {
   .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

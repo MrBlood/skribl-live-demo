@@ -2886,7 +2886,7 @@ with sync_playwright() as p:
         # change, the tiles fade and change only while they can't be seen, and
         # the page doesn't scroll; the address says Following, and a reload
         # opens on it.
-        GFRAMES = r"""([ms]) => { window.__gf = []; const seg = document.querySelector('[data-gal-show]'), sl = seg.querySelector('.fo-slider');
+        GFRAMES = r"""([ms]) => { window.__gf = []; const seg = document.querySelector('[data-gal-pick]'), sl = seg.querySelector('.fo-slider');
           const swap = document.querySelector('[data-gal-swap]'), grid = document.querySelector('[data-gal-grid]'), t0 = performance.now();
           const sig = () => [...grid.children].slice(0, 4).map(e => e.getAttribute('data-post') || e.getAttribute('data-drawing')).join('|') + '#' + grid.children.length;
           const step = () => { const r = sl.getBoundingClientRect();
@@ -2925,17 +2925,17 @@ with sync_playwright() as p:
             ctx, cpg = browser_as(b, quin, "phone", scheme, reduced=reduced)
             try:
                 cpg.goto(BASE + "/social/explore")
-                cpg.wait_for_selector("[data-gal-show][data-pill]", timeout=10000)
+                cpg.wait_for_selector("[data-gal-pick][data-pill]", timeout=10000)
                 cpg.wait_for_timeout(400)
                 cpg.evaluate(GFRAMES, [1500])
-                cpg.locator("[data-gal-show] button[data-show=following]").tap()
+                cpg.locator("[data-gal-pick] button[data-pick=following]").tap()
                 cpg.wait_for_timeout(1900)
                 got = judge(cpg.evaluate("() => window.__gf"), reduced)
                 got["url"] = urllib.parse.urlsplit(cpg.url).query
                 got["shown"] = cpg.evaluate("() => [...document.querySelectorAll('.gal-tile')].map(a => a.dataset.post || a.dataset.drawing)")[:30]
                 cpg.reload()
                 cpg.wait_for_timeout(700)
-                got["after reload"] = cpg.evaluate("""() => [(document.querySelector('[data-gal-show] button[aria-pressed="true"]') || {}).textContent,
+                got["after reload"] = cpg.evaluate("""() => [(document.querySelector('[data-gal-pick] button[aria-pressed="true"]') || {}).textContent,
                   [...document.querySelectorAll('.gal-tile')].map(a => a.dataset.post || a.dataset.drawing).slice(0, 30)]""")
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                 got = {"ok": False, "stopped": str(exc).splitlines()[0][:160]}
@@ -4191,9 +4191,14 @@ print("PLAN " + json.dumps(out))
               const c = document.createElement('canvas').getContext('2d'); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
               const words = Math.ceil(c.measureText(i.placeholder).width);
               const room = Math.floor(i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-              const pills = [...document.querySelectorAll('[data-gal-show], [data-gal-sort]')].map(e => e.getBoundingClientRect());
+              const pills = [...document.querySelectorAll('[data-gal-pick]')].map(e => e.getBoundingClientRect());
               const col = document.querySelector('.gal-bar').getBoundingClientRect();
+              // Each of the slider's words read off itself (a Range), against its own option: whole, 8px or more a side.
+              const sides = [...document.querySelectorAll('[data-gal-pick] > button')].map(o => { const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+                const g = document.createRange(); g.selectNodeContents(t); const w = g.getBoundingClientRect(), b = o.getBoundingClientRect();
+                return Math.round(Math.min(w.left - b.left, b.right - w.right) * 10) / 10; });
               return { words, room, fits: words <= room, n: pills.length, oneLine: pills.every(p => Math.abs(p.top - pills[0].top) < 1),
+                       sides, inside: pills.length > 0 && pills[0].right <= col.right + 0.5,
                        apart: pills.length > 1 ? Math.round(pills[1].left - pills[0].right) : null,
                        under: pills.length > 0 && pills.every(p => r.top >= p.bottom), whole: Math.abs(r.width - col.width) <= 1,
                        below: pills.length ? Math.round(r.top - pills[0].bottom) : null,
@@ -4226,11 +4231,13 @@ print("PLAN " + json.dumps(out))
                                     and v.get("ratio", 0) >= 4.5 for k, v in faces20.items() if not k.startswith("tile"))
                   and all((v or {}).get("letter") == "" and v.get("disc") == 22 for k, v in faces20.items() if k.startswith("tile")),
                   json.dumps(faces20))
-            check("the Gallery, signed in: Following | Everyone and New | Hot share one line, 8px apart, and the search box"
-                  " takes the next line whole, 10px under them, with room for all of its words (a phone, light and dark; a"
-                  " desk); nothing makes the page scroll sideways",
-                  all(v["n"] == 2 and v["oneLine"] and v["apart"] == 8 and v["under"] and v["whole"] and v["below"] == 10
-                      and v["fits"] and not v["pageScrolls"] for v in rooms20.values()), json.dumps(rooms20))
+            check("the Gallery, signed in: the one slider, Following | Everyone | Hot | Moving, on a line of its own inside"
+                  " the column, each word whole with 8px or more a side; the search box takes the next line whole, 10px"
+                  " under it, with room for all of its words (a phone, light and dark; a desk); nothing makes the page"
+                  " scroll sideways",
+                  all(v["n"] == 1 and len(v["sides"]) == 4 and min(v["sides"]) >= 8 and v["inside"] and v["under"]
+                      and v["whole"] and v["below"] == 10 and v["fits"] and not v["pageScrolls"] for v in rooms20.values()),
+                  json.dumps(rooms20))
         except Exception as exc:  # noqa: BLE001
             check("section 20 ran to its end", False, str(exc).splitlines()[0][:200])
 

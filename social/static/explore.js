@@ -62,19 +62,23 @@
   var more = swap.querySelector('[data-gal-next]');
   var nones = swap.querySelectorAll('[data-gal-none]');
   var said = doc.querySelector('[data-gal-say]');
-  var segs = { show: doc.querySelector('[data-gal-show]'), sort: doc.querySelector('[data-gal-sort]') };
+  /* ONE SLIDER OF FOUR (the owner's "One slider of four", Nov 29): each choice
+     is a who and an order at once, as the address keeps them (show, sort). */
+  var seg = doc.querySelector('[data-gal-pick]');
+  var PICK = { following: ['following', 'new'], everyone: ['everyone', 'new'], hot: ['everyone', 'hot'], moving: ['everyone', 'moving'] };
+  function pickOf(s) { return s.sort === 'hot' || s.sort === 'moving' ? s.sort : s.show; }
   var find = doc.querySelector('[data-gal-find]');
   var qBox = doc.querySelector('[data-gal-q]');
   var Pill = window.SocialPill;
 
-  function pressed(key, dflt) {
-    var b = segs[key] && segs[key].querySelector('button[aria-pressed="true"]');
-    return b ? b.getAttribute('data-' + key) : dflt;
+  function pressed() {
+    var b = seg && seg.querySelector('button[aria-pressed="true"]'), k = b && b.getAttribute('data-pick');
+    return PICK[k] ? k : 'everyone';
   }
   function tidy(words) { return String(words || '').replace(/\s+/g, ' ').trim().slice(0, 80); }
   /* What the tiles show, and what the person has picked since (the same
      until a pick is asked for and comes back). */
-  var shown = { show: pressed('show', 'everyone'), sort: pressed('sort', 'new'), q: qBox ? tidy(qBox.defaultValue) : '' };
+  var shown = { show: PICK[pressed()][0], sort: PICK[pressed()][1], q: qBox ? tidy(qBox.defaultValue) : '' };
   var want = { show: shown.show, sort: shown.sort, q: shown.q };
   var turn = 0;
 
@@ -101,7 +105,7 @@
      search that found people but no drawings says so of the drawings). */
   function empties() {
     var key = grid.children.length ? '' : who ? who
-      : !shown.q ? (blank ? '' : shown.show) : (box && box.querySelector('.fp-row') ? 'search-people' : 'search');
+      : !shown.q ? (blank ? '' : shown.sort === 'moving' ? 'moving' : shown.show) : (box && box.querySelector('.fp-row') ? 'search-people' : 'search');
     Array.prototype.forEach.call(nones, function (n) { n.hidden = n.getAttribute('data-gal-none') !== key; });
   }
   /* The tiles fade out (social.css, .gal-swap.is-out); this waits for them
@@ -117,11 +121,9 @@
     });
   }
   function putBack() {
-    ['show', 'sort'].forEach(function (key) {
-      var seg = segs[key], b = seg && seg.querySelector('button[data-' + key + '="' + shown[key] + '"]');
-      if (b && b.getAttribute('aria-pressed') !== 'true') press(seg, b);
-      want[key] = shown[key];
-    });
+    var b = seg && seg.querySelector('button[data-pick="' + pickOf(shown) + '"]');
+    if (b && b.getAttribute('aria-pressed') !== 'true') press(seg, b);
+    want.show = shown.show; want.sort = shown.sort;
   }
   function press(seg, b) {
     if (Pill) { Pill.choose(seg, b); return; }
@@ -165,17 +167,15 @@
     });
   }
 
-  Object.keys(segs).forEach(function (key) {
-    var seg = segs[key];
-    if (!seg) return;
+  if (seg) {
     seg.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-' + key + ']');
-      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      var b = e.target.closest('button[data-pick]'), k = b && b.getAttribute('data-pick');
+      if (!b || !PICK[k] || b.getAttribute('aria-pressed') === 'true') return;
       press(seg, b);
-      want[key] = b.getAttribute('data-' + key);
+      want.show = PICK[k][0]; want.sort = PICK[k][1];
       load();
     });
-  });
+  }
 
   if (find && qBox) {
     var qTimer = 0;

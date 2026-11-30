@@ -289,24 +289,17 @@ MOVING_DAYS = 7
 MOVING_MAX = 60
 
 
-def moving_page(viewer=None):
-    """MOVING (Draw-backs on Home, the owner's 8 and "Moving", Nov 29; the
-    mock: https://claude.ai/artifact/3KQuuptzLCGN3TmRo54JMn): the posts drawn
-    back on most in the past MOVING_DAYS, most first, and nothing with none.
-    A draw-back counts as drawbacks() counts one (nothing taken down, nobody
-    taken down, nothing its maker hid from her post, nobody either side of a
-    block with `viewer`), and only once it was made in the window: a
-    drawing answered a lot last month is not this week's. What Home shows
-    of the posts themselves is Home's (feed_page): nobody the viewer's
-    hidden or muted, nothing taken down but to its own author; each post
-    once, its card the original's (reposts are Following's). A tie goes to
-    the newest draw-back, then the newer post. At most MOVING_MAX, one page:
-    (entries, None)."""
+def moving_counts(viewer=None):
+    """MOVING'S COUNT, one for Home and the Gallery (gallery._read): a
+    subquery of (on, n, last), each post drawn back on in the past
+    MOVING_DAYS with how many and when the newest came. A draw-back counts
+    as drawbacks() counts one (nothing taken down, nobody taken down,
+    nothing its maker hid from her post, nobody either side of a block with
+    `viewer`), and only once it was made in the window: a drawing answered a
+    lot last month is not this week's."""
     from datetime import timedelta
     from sqlalchemy.orm import aliased
     from .models import Block, utcnow
-    from .mutes import muted_ids
-    from .safety import hidden_ids
     answer, maker = aliased(Post), aliased(Person)
     counted = (sa.select(answer.drawn_on_id.label("on"), sa.func.count(answer.id).label("n"),
                          sa.func.max(answer.created_at).label("last"))
@@ -317,7 +310,21 @@ def moving_page(viewer=None):
         counted = counted.where(~sa.exists().where(sa.or_(
             sa.and_(Block.blocker_id == viewer.id, Block.blocked_id == answer.person_id),
             sa.and_(Block.blocker_id == answer.person_id, Block.blocked_id == viewer.id))))
-    counted = counted.group_by(answer.drawn_on_id).subquery()
+    return counted.group_by(answer.drawn_on_id).subquery()
+
+
+def moving_page(viewer=None):
+    """MOVING (Draw-backs on Home, the owner's 8 and "Moving", Nov 29; the
+    mock: https://claude.ai/artifact/3KQuuptzLCGN3TmRo54JMn): the posts drawn
+    back on most in the past MOVING_DAYS, most first, and nothing with none,
+    by moving_counts(). What Home shows of the posts themselves is Home's
+    (feed_page): nobody the viewer's hidden or muted, nothing taken down but
+    to its own author; each post once, its card the original's (reposts are
+    Following's). A tie goes to the newest draw-back, then the newer post. At
+    most MOVING_MAX, one page: (entries, None)."""
+    from .mutes import muted_ids
+    from .safety import hidden_ids
+    counted = moving_counts(viewer)
     q = (sa.select(Post, Person).join(counted, counted.c.on == Post.id).join(Person, Person.id == Post.person_id)
          .order_by(counted.c.n.desc(), counted.c.last.desc(), Post.created_at.desc(), Post.public_id.desc())
          .limit(MOVING_MAX))

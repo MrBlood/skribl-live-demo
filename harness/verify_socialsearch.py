@@ -576,7 +576,7 @@ LAYOUT = r"""() => { const s = document.querySelector('[data-gal-swap]'); if (!s
   return { heads, rows, all: all ? [all.textContent.replace(/\s+/g, ' ').trim(), all.getAttribute('href'), y(all)] : null,
            tile: y(tile), tiles: s.querySelectorAll('.gal-tile').length, title: document.title,
            h1: (document.querySelector('.page-title') || {}).textContent,
-           pills: [!!document.querySelector('[data-gal-show]'), !!document.querySelector('[data-gal-sort]')],
+           pills: !!document.querySelector('[data-gal-pick]'),
            box: q ? [q.type, q.getAttribute('aria-label'), q.placeholder, parseFloat(getComputedStyle(q).fontSize), Math.round(qr.height), q.value] : null,
            more: (() => { const m = s.querySelector('[data-gal-next]'); return m ? !m.hidden : null; })(),
            none: [...s.querySelectorAll('[data-gal-none]')].filter(n => !n.hidden).map(n => n.getAttribute('data-gal-none')),
@@ -694,8 +694,10 @@ with sync_playwright() as p:
                 lay[(screen, "pa")] = pg.evaluate(LAYOUT)
                 go(pg, "/social/explore", wait=500)
                 lay[(screen, "none")] = pg.evaluate(LAYOUT)
-                go(pg, "/social/explore?q=pa&show=following&sort=hot", wait=500)
+                go(pg, "/social/explore?q=pa&show=following", wait=500)
                 lay[(screen, "pills")] = pg.evaluate(LAYOUT)
+                go(pg, "/social/explore?q=pa&sort=moving", wait=500)
+                lay[(screen, "moving")] = pg.evaluate(LAYOUT)
                 close_ctx(ctx, pg)
             boxes = {" ".join(k): v and v["box"] for k, v in lay.items()}
             check("the Gallery's box says \"Search people and drawings\", its placeholder and its name to a screen"
@@ -724,8 +726,9 @@ with sync_playwright() as p:
                   " reader alone, then the tiles",
                   all(v and v["heads"] == [["Drawings", "sr", v["heads"][0][2]]] and not v["rows"] and not v["all"]
                       and v["tiles"] >= 1 for v in plain.values()), json.dumps(plain))
-            pills = {s: [r[0] for r in (lay[(s, "pills")] or {}).get("rows") or []] for s in ("phone", "desk")}
-            check("the pills change the drawings alone: at Following and Hot, People is the same three, followed first",
+            pills = {f"{s} {k}": [r[0] for r in (lay[(s, k)] or {}).get("rows") or []] for s in ("phone", "desk") for k in ("pills", "moving")}
+            check("the one slider changes the drawings alone: at Following and at Moving, People is the same three,"
+                  " followed first",
                   all(v == three for v in pills.values()), json.dumps(pills))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(1, exc)
@@ -918,7 +921,7 @@ with sync_playwright() as p:
                   " box holding the search, no pills (they change drawings), the first twenty and Load more",
                   first and [r[0] for r in first["rows"]] == ["@kiwi07", "@kk2", "@kiwi01"]
                   and alone and alone["path"] == "/social/explore?q=kiwi&who=people" and alone["h1"] == "People"
-                  and alone["title"] == "People · Blooby" and alone["box"][5] == "kiwi" and alone["pills"] == [False, False]
+                  and alone["title"] == "People · Blooby" and alone["box"][5] == "kiwi" and alone["pills"] is False
                   and len(alone["rows"]) == 20 and alone["more"] is True and not alone["tiles"],
                   json.dumps({"first": first and first["rows"], "alone": alone and {k: alone[k] for k in
                               ("path", "h1", "title", "pills", "more")}, "n": alone and len(alone["rows"])}))
@@ -1332,7 +1335,7 @@ with app.app_context():
       const clear = document.querySelector('[data-recent-clear]'), cr = clear && clear.getBoundingClientRect();
       return { title: document.title, h1: (document.querySelector('.page-title') || {}).textContent,
                box: q ? [q.type, q.getAttribute('aria-label'), q.placeholder, parseFloat(getComputedStyle(q).fontSize), Math.round(qr.height), q.value] : null,
-               pills: !!document.querySelector('[data-gal-show], [data-gal-sort]'),
+               pills: !!document.querySelector('[data-gal-pick]'),
                top: [!!document.querySelector('.top-menu') && painted(document.querySelector('.top-menu')),
                      !!document.querySelector('.top-bell') && painted(document.querySelector('.top-bell'))],
                recent: !!rec && !rec.hidden, rows, clear: clear && !rec.hidden ? [clear.textContent.replace(/\s+/g, ' ').trim(), Math.round(cr.height), painted(clear)] : null,

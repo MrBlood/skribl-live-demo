@@ -383,14 +383,14 @@ def press(pg, sel):
     pg.evaluate("(s) => { const e = document.querySelector(s); if (e) e.click(); }", sel)
 
 
-# The Gallery's search box: do its words fit, is it under the pills, and is it
-# the column's width? (Sections 5 here, signed out; verify_socialposts 13,
-# signed in, where Following | Everyone shares New | Hot's line.)
+# The Gallery's search box: do its words fit, is it under the one slider, and
+# is it the column's width? (Sections 5 here, signed out, Everyone | Hot |
+# Moving; verify_socialposts 13, signed in, where the slider has four.)
 GAL_ROOM = """() => { const i = document.querySelector('[data-gal-q]'), cs = getComputedStyle(i), r = i.getBoundingClientRect();
   const c = document.createElement('canvas').getContext('2d'); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
   const words = Math.ceil(c.measureText(i.placeholder).width);
   const room = Math.floor(i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-  const pills = [...document.querySelectorAll('[data-gal-show], [data-gal-sort]')].map(e => e.getBoundingClientRect());
+  const pills = [...document.querySelectorAll('[data-gal-pick]')].map(e => e.getBoundingClientRect());
   const col = document.querySelector('.gal-bar').getBoundingClientRect();
   return { words, room, fits: words <= room, pills: pills.map(p => [Math.round(p.left), Math.round(p.top), Math.round(p.right)]),
            oneLine: pills.every(p => Math.abs(p.top - pills[0].top) < 1), apart: pills.length > 1 ? Math.round(pills[1].left - pills[0].right) : null,
@@ -1211,24 +1211,25 @@ with sync_playwright() as p:
         pg.goto(SITE + "/explore")
         pg.wait_for_timeout(600)
         sec = pg.evaluate("""() => { const q = document.querySelector('[data-gal-q]'), r = q && q.getBoundingClientRect();
-            const sort = document.querySelector('[data-gal-sort]');
+            const pick = document.querySelector('[data-gal-pick]');
             return { title: document.title, head: (document.querySelector('.page-title') || {}).textContent,
                      sub: (document.querySelector('.page-sub') || {}).textContent,
                      skribls: !!document.getElementById('skriblGallery') || !!document.querySelector('[data-skribl-gallery]')
                               || [...document.querySelectorAll('link[rel=stylesheet]')].some(l => /gallerysection[.]css/.test(l.href)),
-                     show: !!document.querySelector('[data-gal-show]'),
-                     sorts: sort ? [...sort.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed'), b.title]) : null,
+                     following: !!document.querySelector('[data-gal-pick] [data-pick="following"]'),
+                     picks: pick ? [...pick.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed'), b.title]) : null,
                      box: q ? [q.type, q.getAttribute('aria-label'), q.placeholder, parseFloat(getComputedStyle(q).fontSize), Math.round(r.height)] : null,
                      grid: !!document.querySelector('[data-gal-grid]') }; }""")
         check("Explore is the Gallery of everyone, the site's own page: its head says Gallery and \"Everyone's drawings"
-              " and Flips. Tap one to watch it come alive.\"; signed out, no Following | Everyone (as Home has none);"
-              " New | Hot under it (New pressed, their tips Skribl's gallery's) and the search box, saying it finds"
+              " and Flips. Tap one to watch it come alive.\"; signed out, the one slider without Following (as Home"
+              " has none): Everyone | Hot | Moving, Everyone pressed, each with its tip; and the search box, saying it finds"
               " people and drawings (\"Search people and drawings\", to the eye and to a screen reader alike, since"
               " finding people), 16px or more, 44px tall; and nothing of Skribl's Gallery section on it",
               sec["title"] == "Gallery · Blooby" and sec["head"] == "Gallery"
               and sec["sub"] == "Everyone’s drawings and Flips. Tap one to watch it come alive."
-              and not sec["skribls"] and not sec["show"] and sec["grid"]
-              and sec["sorts"] == [["New", "true", "Newest first"], ["Hot", "false", "Most played in the last seven days"]]
+              and not sec["skribls"] and not sec["following"] and sec["grid"]
+              and sec["picks"] == [["Everyone", "true", "Newest first"], ["Hot", "false", "Most played in the last seven days"],
+                                   ["Moving", "false", "Drawn back on most in the last seven days"]]
               and bool(sec["box"]) and sec["box"][:3] == ["search", "Search people and drawings", "Search people and drawings"]
               and sec["box"][3] >= 16 and sec["box"][4] >= 44, json.dumps(sec))
         # THE BOX HAS ROOM FOR ITS WORDS (the walkthrough's mocks, choice 10, the
@@ -1237,7 +1238,7 @@ with sync_playwright() as p:
         # next one, whole. The words are measured in the box's own font against
         # the room inside its padding.
         room = pg.evaluate(GAL_ROOM)
-        check("on a phone the search box sits under New | Hot on a line of its own, as wide as the column, with room for"
+        check("on a phone the search box sits under the one slider on a line of its own, as wide as the column, with room for"
               " all of \"Search people and drawings\"; nothing makes the page scroll sideways",
               room["fits"] and room["under"] and room["whole"] and not room["pageScrolls"], json.dumps(room))
         c.close()

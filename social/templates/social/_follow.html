@@ -201,21 +201,21 @@
 {{ _pill('Watch', (('both', 'Both'), ('hers', 'First' if own else hers ~ '’s'), ('his', 'Second' if own else his ~ '’s')), 'both', 'hands', 'hands-seg') }}
 {%- endmacro %}
 
-{#  THE GALLERY'S PILLS (the map's step 3; the Gallery mock's "Following |
-    Everyone on top, Home's own pill, New, Hot and search under it as
-    today"): the one pill twice. Following | Everyone is Home's, for somebody
-    signed in, with nothing kept for the account (the Gallery opens on
-    Everyone, its own words); New | Hot is the Gallery's own New / Hot, its
-    words in the tips Skribl's gallery gives them. explore.js moves both. #}
-{% macro gallery_show_pill(show) -%}
-{% call _pill('Show drawings from', (('following', 'Following'), ('everyone', 'Everyone')), show, 'show', 'fo-home gal-show') -%}
-{{ ' ' }}data-gal-show
-{%- endcall %}
-{%- endmacro %}
-
-{% macro gallery_sort_pill(sort) -%}
-{% call _pill('Order', (('new', 'New', 'Newest first'), ('hot', 'Hot', 'Most played in the last seven days')), sort, 'sort', 'gal-sort') -%}
-{{ ' ' }}data-gal-sort
+{#  THE GALLERY'S ONE SLIDER (Draw-backs on Home, round two: the owner's
+    "Does it fit if you put them all in the same slider?", then "One slider of
+    four", Nov 29): Following | Everyone | Hot | Moving, who and the order in
+    one pill (gallery.PICKS); signed out, Everyone | Hot | Moving, as there is
+    nobody to follow. Following and Everyone are newest first; Hot and Moving
+    are everyone's. Their words in the tips. explore.js moves it. It was two
+    pills, Following | Everyone (Home's) and New | Hot (the Gallery mock's
+    "Following | Everyone on top, Home's own pill, New, Hot and search under
+    it", Nov 13); in one slider New and Everyone said the same. #}
+{% macro gallery_pill(pick, signed_in) -%}
+{%- set opts = [('everyone', 'Everyone', 'Newest first'), ('hot', 'Hot', 'Most played in the last seven days'),
+                ('moving', 'Moving', 'Drawn back on most in the last seven days')] -%}
+{%- set opts = ([('following', 'Following', 'Newest first, from the people you follow')] + opts) if signed_in else opts -%}
+{% call _pill('Show drawings', opts, pick, 'pick', 'fo-home gal-pick') -%}
+{{ ' ' }}data-gal-pick
 {%- endcall %}
 {%- endmacro %}
 
