@@ -4944,3 +4944,57 @@ with no hello, an empty face and five empty tabs. Of the first-steps mock
   `[data-toast-now]`), the note then dropped from the address.
 
 `harness/verify_socialfirst.py` holds it through the demo's own server.
+
+## 73. Built: Draw-backs on Home: the answers line and Moving (Nov 29)
+
+The owner, Nov 29: a person should know a drawing has draw-backs right away,
+more should feel like more, and it rewards both the artist and the people who
+answered. Of the four ideas mocked on the real Home
+(https://claude.ai/artifact/3KQuuptzLCGN3TmRo54JMn), the owner chose 2, the
+answers peeking, and 8, Moving; the round-two mock
+(https://claude.ai/artifact/WQhdZHaWVFHvnvYo2o5YjE) holds the places after Home.
+
+- **The answers line** (`_post.html` `answers_line`, `posts.answers_of`,
+  `social.css`): under a drawing that has draw-backs, one link a finger's
+  height to the post's page of every draw-back (`/p/<id>/draw-backs`). Its
+  newest three as small tiles, each what that person added cut close, and who
+  drew back, two people named: "Theo drew back", "Mira and Theo drew back",
+  "Juno, Mira and Theo drew back", then "Cyd, Juno and 46 others drew back";
+  the viewer's own is "You". Read by the count's own rules (`drawbacks()`:
+  nothing taken down, nothing its maker hid from her post, nobody across a
+  block), so the words and the number agree. Signed out too. Not on a post's
+  own page (its strip says it), and not yet in Flows (`watch._drawn` clears it;
+  the owner's word on Flows is to come).
+- **The tile** (`AnswerTile`, `social_answer_tiles`): the editors make it as
+  they post a draw-back (`lib/postedcard.js` `tile`, one function for the Pad
+  and Flip: their own lines on the paper, the ink being whatever is unlike the
+  drawing's commonest colour, cut to a 4:3 box with room, 160 by 120, a few
+  KB where a card is twenty), sent as `thumbnailTile`, dropped from every
+  stored drawing and kept beside the draw-back, whichever way it is kept.
+  Served at `/social/p/<id>/tile` by the preview's rules (anybody: kept and
+  asked again with an ETag; only its maker: kept by nobody; across a block or
+  taken down: not found, never a 304). A draw-back from an editor before one
+  shows whole, cut out of its card as a Gallery tile is (`plate_frame`, on the
+  original's shape, which a draw-back always keeps).
+- **Moving** (`posts.moving_page`, Home's pill, `feed.html`, `follows.js`):
+  Following | Everyone | Moving. The posts drawn back on most in the past seven
+  days, most first, a tie to the newer draw-back; nothing with none; counted by
+  the same rules; Home's own for the posts (nobody hidden or muted, nothing
+  taken down). One page of at most sixty, so a ranked list never repeats or
+  skips at a seam. One quiet line over it, "Drawings people drew back on most
+  this week."; empty, "Nothing’s been drawn back on this week yet." and no line
+  over nothing. The pick is kept as Following's and Everyone's are; Flows
+  plays it and its own pill says so; nothing comes in above it (no "new
+  drawings" on an order).
+
+Checks: `verify_previewcache` 8 (the tile kept and served, each part shown
+red alone), `verify_socialdrawback` 18 (the line) and its 4 and 16 (the Pad's
+and Flip's tiles, cut close, through the real editors), `verify_socialfollow`
+16 (Moving) and 7 (the pill's three).
+
+Decided and next, each on its own: the Gallery's one slider of four
+(Following | Everyone | Hot | Moving) and the pen with its count by each
+tile's name; Activity's milestones for the artist at 5, 10, 25, 50 and 100; a
+person's page, New | Moving, its owner's setting (All time to start) and a
+visitor's All time | This week (mocked first); Flows' answers line waits on
+the owner.

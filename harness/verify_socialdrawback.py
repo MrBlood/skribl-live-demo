@@ -668,6 +668,33 @@ def stored(post):
     return {"is_drawback": bool(r[0]), "on": r[1], "owner": r[2], "payload": json.loads(r[3]) if r[3] else None}
 
 
+def tile_of(post):
+    """The answers line's tile kept beside `post` (AnswerTile), as its data URL, or None."""
+    got = db("select t.picture from social_answer_tiles t join social_posts p on p.id = t.post_id where p.public_id = ?",
+             (post or "",))
+    return got[0][0] if got else None
+
+
+def tile_read(url):
+    """A tile's size and how much of it its ink spans, its ink read as lib/postedcard.js tile() reads one:
+    unlike the tile's commonest colour. {w, h, span: [share of the width, share of the height]}, or None."""
+    import base64
+    import io
+    from collections import Counter
+    from PIL import Image
+    try:
+        im = Image.open(io.BytesIO(base64.b64decode((url or "").partition(",")[2]))).convert("RGB")
+    except Exception:  # noqa: BLE001 -- no picture is the row's red
+        return None
+    px, (w, h) = im.load(), im.size
+    paper = Counter(px[x, y] for x in range(0, w, 4) for y in range(0, h, 4)).most_common(1)[0][0]
+    ink = [(x, y) for x in range(w) for y in range(h) if sum(abs(a - b) for a, b in zip(px[x, y], paper)) > 60]
+    if not ink:
+        return {"w": w, "h": h, "span": [0, 0]}
+    xs, ys = [p[0] for p in ink], [p[1] for p in ink]
+    return {"w": w, "h": h, "span": [round((max(xs) - min(xs) + 1) / w, 2), round((max(ys) - min(ys) + 1) / h, 2)]}
+
+
 def played(points, cap=50):
     out, at = [], 0
     for i, p in enumerate(points):
@@ -1164,6 +1191,14 @@ with sync_playwright() as p:
                   line == "Drawing back on Ana’s" and landed.startswith("/social/p/") and row and row["is_drawback"]
                   and row["on"] == post_id(cat) and len(pts) > 726 and xy(pts[:726]) == xy(CAT["frames"][0]["strokes"]),
                   f"line {line!r}; landed {landed}; {len(pts)} points")
+            # THE ANSWERS LINE'S TILE (Draw-backs on Home): what he added, cut
+            # close by the Pad as it posted (lib/postedcard.js tile), kept
+            # beside his post. His three short strokes are a speck in the whole
+            # drawing (a tenth of its width); cut close, they span most of it.
+            t4 = tile_read(tile_of(landed.rsplit("/", 1)[-1]))
+            check("the Pad sends what he added, cut close: a 160 by 120 tile kept beside his draw-back, his three strokes"
+                  " spanning most of it (in the whole drawing they are a tenth of its width)",
+                  bool(t4) and (t4["w"], t4["h"]) == (160, 120) and max(t4["span"]) >= 0.5, json.dumps(t4))
             # THE PICTURE IT RESTS ON (the owner, Nov 19: "there's no image on
             # the drawbacks"): the poster is the Pad's card, her drawing under
             # his. Read off the picture: her dark ink where her cat is (the
@@ -4411,6 +4446,13 @@ with app.app_context():
                   and len(wpp) == N16 and bool((wpp[0].get("photo") or {}).get("data") or (wpp[0].get("photo") or {}).get("key")),
                   json.dumps({"seen": seen_pic, "sent": sent, "again": again, "posted pages": len(wpp),
                               "photo on page 1": bool(wpp and wpp[0].get("photo"))})[:800])
+            # THE ANSWERS LINE'S TILE, FLIP'S TOO (lib/postedcard.js tile, from
+            # his first page with ink, dbFlat(true)): his one stroke on page 3,
+            # cut close, never her picture under it.
+            t16 = tile_read(tile_of(landed_p))
+            check("Flip sends what he added, cut close, as the Pad does: a 160 by 120 tile kept beside his Flip"
+                  " draw-back, his one stroke spanning most of it",
+                  bool(t16) and (t16["w"], t16["h"]) == (160, 120) and max(t16["span"]) >= 0.5, json.dumps(t16))
 
             # TWO HANDS (the owner's switch on, a second server on the same database; answer 3): his pages
             # alone, pointing to hers; Both, hers and his from the site, page for page.
@@ -4771,6 +4813,170 @@ with app.app_context():
                   json.dumps(fl))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(17, exc)
+
+    # ----------------------------------------------------------------- 18
+    if part(18, "the answers line: under a drawing, its newest answers as tiles of what each person added, and who"
+                " drew back; by the count's own rules; signed out too; never on its own page nor in Flows"):
+        try:
+            ana18 = someone(b, "ana18", "Ana Reyes")
+            hand = {h: someone(b, h, n) for h, n in (("theo18", "Theo Lind"), ("mira18", "Mira Lopez"),
+                                                     ("juno18", "Juno Park"), ("cyd18", "Cyd Marsh"))}
+            kai18 = someone(b, "kai18", "Kai Rivers")
+
+            def tile_png(rgb):
+                """A tile as an editor sends one: 160 by 120, a blob of colour on the paper."""
+                import io as _io
+                from PIL import Image as _Image, ImageDraw as _Draw
+                im = _Image.new("RGB", (160, 120), (246, 242, 234))
+                _Draw.Draw(im).ellipse((40, 20, 120, 100), fill=rgb)
+                buf = _io.BytesIO()
+                im.save(buf, "PNG")
+                return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+            def on_paper(seed):
+                d = drawing(seed=seed)
+                d["frames"][0]["background"] = {"color": "#f6f2ea"}
+                return d
+            # Five drawings of Ana's: one, two, three and four draw-backs, and none. Answered oldest first, so the
+            # newest of each is the last named here. Cyd's, on "four", is from an editor before tiles: none sent.
+            posts18 = {k: post_payload(ana18, f"Section 18, {k}", on_paper(30 + i))
+                       for i, k in enumerate(("one", "two", "three", "four", "none"))}
+            who18 = {"one": ["theo18"], "two": ["theo18", "mira18"], "three": ["theo18", "mira18", "juno18"],
+                     "four": ["theo18", "mira18", "juno18", "cyd18"]}
+            colour = {"theo18": (230, 80, 40), "mira18": (40, 140, 230), "juno18": (40, 170, 90), "cyd18": (150, 60, 200)}
+            backs18, sent18 = {}, {}
+            for k, people in who18.items():
+                for i, h in enumerate(people):
+                    pay = answer(seed=40 + i)
+                    if h != "cyd18":
+                        pay["thumbnailTile"] = tile_png(colour[h])
+                    st_, j_ = draw_back(hand[h], posts18[k], pay)
+                    sent18[(k, h)] = st_
+                    backs18[(k, h)] = j_.get("post") if isinstance(j_, dict) else None
+            check("the instrument: five drawings of Ana's, answered one, two, three and four times, every draw-back"
+                  " posted", all(posts18.values()) and all(v == 200 for v in sent18.values()),
+                  json.dumps({"posts": posts18, "sent": {f"{k}/{h}": v for (k, h), v in sent18.items()}}))
+            READ = """(posts) => { const out = {};
+              for (const p of posts) { const c = document.querySelector('.post-card[data-post="' + p + '"]');
+                if (!c) { out[p] = 'no card'; continue; }
+                c.scrollIntoView({ block: 'center' });
+                const l = c.querySelector(':scope > .db-peek'); if (!l) { out[p] = null; continue; }
+                const art = c.querySelector(':scope > .post-art').getBoundingClientRect(), row = c.querySelector(':scope > .post-row').getBoundingClientRect();
+                const r = l.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width * 0.75, r.top + r.height / 2);
+                out[p] = { words: l.querySelector('.db-words').textContent.replace(/\\u00a0/g, ' ').trim(), href: new URL(l.href).pathname,
+                  label: l.getAttribute('aria-label'), h: Math.round(r.height), between: art.bottom <= r.top + 0.5 && r.bottom <= row.top + 0.5,
+                  hit: !!at && l.contains(at), hidden: l.querySelector('.db-tiles').getAttribute('aria-hidden'),
+                  tiles: [...l.querySelectorAll('.db-ti')].map(t => ({ src: new URL(t.querySelector('img').src).pathname, plate: !!t.querySelector('.db-ti-plate') })),
+                  pen: (c.querySelector('.db-pen span') || {}).textContent || null }; }
+              return out; }"""
+            tsrc = lambda k, h: f"/social/p/{backs18[(k, h)]}/tile"  # noqa: E731
+            ctx, pg = browser_as(b, kai18)
+            pg.goto(BASE + "/social/@ana18")
+            ready(pg)
+            pg.wait_for_timeout(500)
+            seen = pg.evaluate(READ, list(posts18.values()))
+            close_ctx(ctx, pg)
+            want_words = {"one": "Theo drew back", "two": "Mira and Theo drew back", "three": "Juno, Mira and Theo drew back",
+                          "four": "Cyd, Juno and 2 others drew back"}
+            got_words = {k: (seen.get(posts18[k]) or {}).get("words") if isinstance(seen.get(posts18[k]), dict) else seen.get(posts18[k])
+                         for k in want_words}
+            check("the words name the newest two: one, \"Theo drew back\"; two, \"Mira and Theo\"; three, all three; past"
+                  " that, \"Cyd, Juno and 2 others drew back\"; the line opens the post's page of every draw-back",
+                  got_words == want_words and all((seen[posts18[k]] or {}).get("href") == f"/social/p/{posts18[k]}/draw-backs"
+                                                  for k in want_words), json.dumps({"words": got_words}))
+            four = seen.get(posts18["four"]) or {}
+            check("the tiles: the newest three, newest first, each its own tile (/social/p/<id>/tile); Cyd's, from an"
+                  " editor before tiles, the whole draw-back cut out of its card; one tile for one draw-back, two for two",
+                  [t["src"] for t in four.get("tiles", [])] == [tsrc("four", "cyd18"), tsrc("four", "juno18"), tsrc("four", "mira18")]
+                  and [t["plate"] for t in four.get("tiles", [])] == [True, False, False]
+                  and len((seen.get(posts18["one"]) or {}).get("tiles", [])) == 1 and len((seen.get(posts18["two"]) or {}).get("tiles", [])) == 2,
+                  json.dumps({"four": four.get("tiles")}))
+            check("a finger's height (44px or more), between the drawing and its row, painted (what is at its middle is"
+                  " it), the tiles hidden from a screen reader, which hears \"4 draw-backs: Cyd, Juno and 2 others drew"
+                  " back. See them all.\"; nothing on a drawing with none",
+                  four.get("h", 0) >= 44 and four.get("between") and four.get("hit") and four.get("hidden") == "true"
+                  and four.get("label") == "4 draw-backs: Cyd, Juno and 2 others drew back. See them all."
+                  and seen.get(posts18["none"]) is None, json.dumps({"four": {k: four.get(k) for k in ("h", "between", "hit", "hidden", "label")},
+                                                                    "none": seen.get(posts18["none"])}))
+            # BY THE COUNT'S OWN RULES: Ana hides Mira's on "three" (Her say), and Kai blocks Juno. Then Kai draws
+            # back on "two": his own is "You".
+            db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?",
+                     (time.strftime("%Y-%m-%d %H:%M:%S"), backs18[("three", "mira18")]))
+            kc = kai18.client()
+            kc.get("/social/")
+            st_blk = kc.post_json("/social/@juno18/block", {})[0]
+            st_you, j_you = draw_back(kai18, posts18["two"], dict(answer(seed=60), thumbnailTile=tile_png((20, 20, 20))))
+            ctx, pg = browser_as(b, kai18)
+            pg.goto(BASE + "/social/@ana18")
+            ready(pg)
+            pg.wait_for_timeout(500)
+            mine18 = pg.evaluate(READ, list(posts18.values()))
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None)
+            pg.goto(BASE + "/social/@ana18")
+            ready(pg)
+            pg.wait_for_timeout(500)
+            out18 = pg.evaluate(READ, list(posts18.values()))
+            close_ctx(ctx, pg)
+            w_ = lambda seen_, k: (seen_.get(posts18[k]) or {}).get("words") if isinstance(seen_.get(posts18[k]), dict) else seen_.get(posts18[k])  # noqa: E731
+            p_ = lambda seen_, k: (seen_.get(posts18[k]) or {}).get("pen") if isinstance(seen_.get(posts18[k]), dict) else None  # noqa: E731
+            check("by the count's own rules, so the words and the number agree: one Ana hid from her post (Her say) is"
+                  " neither counted, named nor shown, for anybody; for Kai, nobody across his block is either",
+                  st_blk == 200 and w_(mine18, "three") == "Theo drew back" and p_(mine18, "three") == "1"
+                  and w_(mine18, "four") == "Cyd, Mira and Theo drew back" and p_(mine18, "four") == "3"
+                  and w_(out18, "three") == "Juno and Theo drew back" and w_(out18, "four") == "Cyd, Juno and 2 others drew back",
+                  json.dumps({"block": st_blk, "kai": {k: [w_(mine18, k), p_(mine18, k)] for k in ("three", "four")},
+                              "signed out": {k: w_(out18, k) for k in ("three", "four")}}))
+            check("your own draw-back is \"You\" to you (\"You, Mira and Theo drew back\"), and your name to everybody"
+                  " else; signed out the line is there, with no pen in the row (it says something of the drawing, and"
+                  " is no button)",
+                  st_you == 200 and w_(mine18, "two") == "You, Mira and Theo drew back"
+                  and w_(out18, "two") == "Kai, Mira and Theo drew back" and p_(out18, "two") is None,
+                  json.dumps({"kai": w_(mine18, "two"), "signed out": [w_(out18, "two"), p_(out18, "two")]}))
+            ctx, pg = browser_as(b, kai18)
+            pg.goto(BASE + f"/social/p/{posts18['four']}")
+            ready(pg)
+            on_page = pg.evaluate("() => document.querySelectorAll('.db-peek').length")
+            pg.goto(BASE + f"/social/flows?show=everyone&start={posts18['four']}")
+            ready(pg)
+            pg.wait_for_timeout(600)
+            in_flows = pg.evaluate("() => [document.querySelectorAll('.wt-slide').length, document.querySelectorAll('.db-peek').length]")
+            home(pg)
+            on_home = pg.evaluate(READ, [posts18["four"]])
+            close_ctx(ctx, pg)
+            check("on Home as on a person's page; never on the post's own page (its strip says it), nor yet in Flows"
+                  " (the owner's word on it is to come)",
+                  isinstance(on_home.get(posts18["four"]), dict) and on_home[posts18["four"]]["words"] == "Cyd, Mira and Theo drew back"
+                  and on_page == 0 and in_flows[0] > 0 and in_flows[1] == 0,
+                  json.dumps({"home": on_home.get(posts18["four"]) if not isinstance(on_home.get(posts18["four"]), dict)
+                              else on_home[posts18["four"]]["words"], "post page": on_page, "flows": in_flows}))
+            INK = """(p) => { const lum = (c) => { const v = c.map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+              const rgb = (s) => (s.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+              const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; };
+              const l = document.querySelector('.post-card[data-post="' + p + '"] > .db-peek'), page = getComputedStyle(document.body).backgroundColor;
+              const t = l.querySelector('.db-ti');
+              return { words: ratio(getComputedStyle(l.querySelector('.db-words')).color, page), name: ratio(getComputedStyle(l.querySelector('b')).color, page),
+                       shadow: getComputedStyle(t).boxShadow }; }"""
+            inks = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, kai18, scheme=scheme)
+                pg.goto(BASE + "/social/@ana18")
+                ready(pg)
+                inks[scheme] = pg.evaluate(INK, posts18["four"])
+                close_ctx(ctx, pg)
+            # A SOFT SHADOW IS ONE WITH A BLUR: each shadow's lengths are x, y, blur and spread, after its colour.
+            def blurred(css):
+                return [s_ for s_ in re.split(r",(?![^()]*\))", css or "") if len(re.findall(r"(-?[\d.]+)px", s_)) >= 3
+                        and float(re.findall(r"(-?[\d.]+)px", s_)[2]) > 0]
+            calib = (blurred("rgb(0, 0, 0) 0px 1px 2px 0px"), blurred("color(srgb 0.8 0.8 0.9) 0px 0px 0px 1px"))
+            soft = [s for s in (inks["light"]["shadow"], inks["dark"]["shadow"]) if blurred(s)]
+            inks["instrument"] = {"a soft one read soft": bool(calib[0]), "an edge read crisp": not calib[1]}
+            check("its words read: the line's 4.5:1 or more on the page, the names too, light and dark; its tiles wear an"
+                  " edge, no soft shadow (crisp)",
+                  all(inks[s]["words"] >= 4.5 and inks[s]["name"] >= 4.5 for s in ("light", "dark")) and not soft
+                  and calib[0] and not calib[1], json.dumps(inks))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(18, exc)
 
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
