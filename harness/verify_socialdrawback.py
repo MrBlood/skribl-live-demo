@@ -124,6 +124,11 @@ each in a browser with a virtual passkey.
      Moving over their posts and, with Moving, All time | This week, the
      page owner's pick first (Settings' "Moving on your page"); the switch
      read on every frame; the fit in both faces.
+ 22. A POST'S DRAW-BACKS ROW'S ARROWS, WITH A MOUSE (the owner's "yes", Nov
+     30, to "the drawbacks scroll with finger, but no way on with a
+     mouse?"): back and on at the end of the title's line, each shown only
+     where there is more that way, a click gliding the row; none with a
+     finger or on a phone; the line its own height from the first paint.
 
 SOCIALDRAWBACK_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -1690,7 +1695,8 @@ with app.test_request_context("/social/"):
                   json.dumps({"made": len([m for m in made if m]), "hidden": hid_st, "seen": many}))
             # SEE ALL (the owner's C, Nov 27, to the Every draw-back mock): past the strip's twelve, "See all" at the end
             # of its label's line, the small violet words on the label's baseline, 44px to a finger, opening the page of
-            # every draw-back; the strip where it was. Twelve or fewer (the cat's), nothing changes.
+            # every draw-back; the strip where it was. Twelve or fewer (the cat's), nothing changes. WITH A MOUSE the
+            # row's arrows end the line (the owner's "yes", Nov 30; section 22), See all 12px before them.
             SEEALL = """() => { const s = document.querySelector('.post-page .db-strip'); if (!s) return null;
               const t = s.querySelector('.db-title'), a = s.querySelector('.db-all'), tile = s.querySelector('.db-tile');
               const meta = document.querySelector('.post-page .post-meta'), one = v => Math.round(v * 10) / 10;
@@ -1708,7 +1714,8 @@ with app.test_request_context("/social/"):
               return Object.assign(out, { says: a.textContent.trim(), href: new URL(a.href).pathname, h: one(r.height),
                 type: [cs.fontSize, cs.fontWeight], ink: cs.color === ink, ratio: one((Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)),
                 painted: !!hit && (hit === a || a.contains(hit)), baseline: one(text(a).bottom - text(t).bottom),
-                end: one(s.getBoundingClientRect().right - r.right), described: a.getAttribute('aria-describedby') }); }"""
+                end: one(s.getBoundingClientRect().right - r.right), described: a.getAttribute('aria-describedby'),
+                pair: (() => { const p = s.querySelector('.row-arrows'); return p && getComputedStyle(p).display !== 'none' ? one(p.getBoundingClientRect().left - r.right) : null; })() }); }"""
             seen6 = {}
             for key, who, post, screen in (("theo phone", theo, crowd, "phone"), ("theo desk", theo, crowd, "desk"),
                                            ("ana phone", ana, crowd, "phone"), ("cat", theo, cat, "phone")):
@@ -1725,7 +1732,9 @@ with app.test_request_context("/social/"):
                   " the cat's three, which have none)",
                   all(x and x.get("there") and x["says"] == "See all" and x["href"] == f"/social/p/{crowd}/draw-backs"
                       and x["h"] >= 44 and x["type"] == ["15px", "600"] and x["ink"] and x["ratio"] >= 4.5 and x["painted"]
-                      and abs(x["baseline"]) <= 0.5 and abs(x["end"]) <= 0.5 and x["described"] == "dbTitle" for x in alls)
+                      and abs(x["baseline"]) <= 0.5 and x["described"] == "dbTitle"
+                      # At the line's end; with a mouse, the row's arrows after it, 12px on (#1199).
+                      and (abs(x["end"]) <= 0.5 if x["pair"] is None else abs(x["pair"] - 12) <= 0.5) for x in alls)
                   and bool(seen6["cat"]) and seen6["cat"]["there"] is False
                   and abs(seen6["theo phone"]["gapAbove"] - seen6["cat"]["gapAbove"]) <= 0.5
                   and abs(seen6["theo phone"]["gapUnder"] - seen6["cat"]["gapUnder"]) <= 0.5,
@@ -2992,7 +3001,7 @@ with app.test_request_context("/social/"):
               return { seen: true, alone: !!alone, text: n.innerText.replace(/\\s+/g, ' ').trim(), h: one(r.height), type: cs.fontSize + ' ' + cs.fontWeight,
                        change: { w: one(c.width), h: one(c.height), hit: !!at && ch.contains(at), type: cc.fontSize + ' ' + cc.fontWeight,
                                  popup: ch.getAttribute('aria-haspopup'), controls: ch.getAttribute('aria-controls'), tag: ch.tagName },
-                       underLabel: seen(label) ? one(r.top - label.getBoundingClientRect().bottom) : null,
+                       underLabel: seen(label) ? one(r.top - (label.closest('.db-head') || label).getBoundingClientRect().bottom) : null,
                        overTiles: tiles ? one(tiles.getBoundingClientRect().top - r.bottom) : null,
                        underDate: meta ? one(r.top - meta.getBoundingClientRect().bottom) : null,
                        strip: !!page.querySelector('.db-strip'), wide: document.documentElement.scrollWidth <= innerWidth }; }"""
@@ -5667,6 +5676,141 @@ with app.test_request_context("/social/"):
                   json.dumps(fit21))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(21, exc)
+
+    # ----------------------------------------------------------------- 22
+    if part(22, "a post's draw-backs row's arrows, with a mouse: back and on on the title's line, each where there is more"
+                " that way; a click glides; none with a finger"):
+        # The owner, Nov 30, on a desk: "the drawbacks scroll with finger, but no way on with a mouse?"; then "yes to
+        # both your choices" (A: arrows on the title's line, with a mouse only, off the drawings). Tess's drawing
+        # answered twelve times (the strip's twelve, no See all) and her drawing answered twice (none to scroll).
+        try:
+            tess22 = someone(b, "tess22", "Tess Hale")
+            hands22 = [someone(b, f"h22{i}", f"Hand TwentyTwo{i}") for i in range(12)]
+            many22 = post_payload(tess22, "Section 22, twelve", drawing(seed=221))
+            few22 = post_payload(tess22, "Section 22, two", drawing(seed=222))
+            sent22 = [draw_back(hands22[i], many22, answer(n=8, seed=250 + i))[0] for i in range(12)]
+            sent22 += [draw_back(hands22[i], few22, answer(n=8, seed=270 + i))[0] for i in range(2)]
+            check("the instrument: Tess's drawing answered twelve times, and one twice; every draw-back posted",
+                  bool(many22) and bool(few22) and sent22 == [200] * 14, json.dumps({"sent": sent22}))
+            ARROWS22 = r"""() => { const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; };
+              const row = document.getElementById('dbRow'), pair = document.querySelector('[data-row-arrows]'), head = document.querySelector('.db-head');
+              const title = document.querySelector('.db-title'), col = document.querySelector('.db-strip');
+              const btns = [...document.querySelectorAll('.row-arrow')].map(b => { const x = r(b), cx = x[0] + x[2] / 2, cy = x[1] + x[3] / 2;
+                const hit = (dx, dy) => { const e = document.elementFromPoint(cx + dx, cy + dy); return !!e && (e === b || b.contains(e)); };
+                const cs = getComputedStyle(b);
+                return { label: b.getAttribute('aria-label'), controls: b.getAttribute('aria-controls'), seen: cs.visibility === 'visible' && pair && getComputedStyle(pair).display !== 'none',
+                         box: x, band: hit(21, 0) && hit(-21, 0) && hit(0, 21) && hit(0, -21), ink: cs.color, disc: cs.backgroundColor }; });
+              return { shown: pair ? getComputedStyle(pair).display : null, btns, head: r(head), title: r(title), strip: r(col),
+                       row: r(row), left: row ? row.scrollLeft : null, end: row ? row.scrollWidth - row.clientWidth : null,
+                       focus: document.activeElement ? document.activeElement.getAttribute('aria-label') : null }; }"""
+
+            def ratio22(fg, bg):
+                f, g = [[float(v) for v in re.findall(r"[\d.]+", x or "")[:3]] for x in (fg, bg)]
+                if len(f) < 3 or len(g) < 3:
+                    return 0
+                lum = lambda c: sum(k * ((v / 255) / 12.92 if v / 255 <= 0.04045 else (((v / 255) + 0.055) / 1.055) ** 2.4)  # noqa: E731
+                                    for k, v in zip((0.2126, 0.7152, 0.0722), c[:3]))
+                hi, lo = sorted((lum(f), lum(g)), reverse=True)
+                return round((hi + 0.05) / (lo + 0.05), 2)
+            seen22 = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, tess22, "desk", scheme)
+                open_post(pg, many22)
+                pg.wait_for_timeout(300)
+                seen22[scheme] = pg.evaluate(ARROWS22)
+                close_ctx(ctx, pg)
+            st = seen22["light"]
+            bk, on = (st["btns"] + [None, None])[:2]
+            centred = st["title"] and st["head"] and abs((st["title"][1] + st["title"][3] / 2) - (st["head"][1] + st["head"][3] / 2)) <= 0.5
+            ends = bk and on and abs((on["box"][0] + on["box"][2]) - (st["head"][0] + st["head"][2])) <= 0.5
+            check("with a mouse, back and on at the end of the title's line, the title centred on it, ending where it ends;"
+                  " at the row's start only on is seen; each 36px, 44 to the pointer, named, and naming the row it moves",
+                  bool(bk and on) and st["shown"] != "none" and not bk["seen"] and on["seen"] and centred and ends
+                  and bk["box"][2] == 36 and on["box"][3] == 36 and on["band"] and bk["label"] == "Back"
+                  and on["label"] == "More draw-backs" and on["controls"] == bk["controls"] == "dbRow" and st["head"][3] == 36,
+                  json.dumps({k: st[k] for k in ("shown", "head", "title", "strip")} | {"btns": [{k: v for k, v in x.items() if k not in ("ink", "disc")} for x in st["btns"]]}))
+            ink22 = {sc: ratio22(v["btns"][1]["ink"], v["btns"][1]["disc"]) for sc, v in seen22.items() if len(v["btns"]) > 1}
+            check("each arrow's chevron reads on its disc, light and dark (4.5:1 or more, as painted)",
+                  len(ink22) == 2 and all(k >= 4.5 for k in ink22.values()), json.dumps(ink22))
+            # A click, read on every frame: the row glides on by its whole tiles and comes to rest on a tile's start.
+            GLIDE22 = r"""([ms]) => { window.__g22 = []; const row = document.getElementById('dbRow'), t0 = performance.now();
+              const step = () => { window.__g22.push([Math.round(performance.now() - t0), row.scrollLeft]);
+                if (performance.now() - t0 < ms) requestAnimationFrame(step); }; requestAnimationFrame(step); }"""
+            got22 = {}
+            for reduced in (False, True):
+                ctx, pg = browser_as(b, tess22, "desk", "light", reduced=reduced)
+                open_post(pg, many22)
+                pg.evaluate(GLIDE22, [1400])
+                pg.click("[data-row-next]")
+                pg.wait_for_timeout(1600)
+                fs = pg.evaluate("() => window.__g22")
+                xs = [x for _, x in fs]
+                way = (xs[-1] - xs[0]) if xs else 0
+                moves = [abs(q - p) for p, q in zip(xs, xs[1:])]
+                frames = len([m for m in moves if way and m / way > 0.005])
+                biggest = round(max(moves or [0]) / way, 3) if way else 0
+                after = pg.evaluate(ARROWS22)
+                tile = pg.evaluate("() => { const r = document.getElementById('dbRow'), f = r.firstElementChild; return f.getBoundingClientRect().width + (parseFloat(getComputedStyle(r).columnGap) || 0); }")
+                got22["reduced" if reduced else "moving"] = {"way": way, "frames": frames, "biggest": biggest, "tile": tile,
+                                                            "rests_on_a_tile": abs((after["left"] / tile) - round(after["left"] / tile)) < 0.02 if tile else False,
+                                                            "back_seen": after["btns"][0]["seen"]}
+                if not reduced:
+                    # The keyboard to the end: the on arrow, gone with its way, hands its focus to back.
+                    pg.focus("[data-row-next]")
+                    for _ in range(10):
+                        if pg.evaluate("() => document.querySelector('[data-row-next]').hasAttribute('data-off')"):
+                            break
+                        pg.keyboard.press("Enter")
+                        pg.wait_for_timeout(900)
+                    end22 = pg.evaluate(ARROWS22)
+                close_ctx(ctx, pg)
+            mv, rd = got22["moving"], got22["reduced"]
+            check("a click on on glides the row by its whole tiles (several frames, none more than 35% of the way) and rests on"
+                  " a tile's start, back now seen; under Reduce Motion it is put there",
+                  mv["way"] >= 2 * mv["tile"] - 1 and mv["frames"] >= 6 and mv["biggest"] <= 0.35 and mv["rests_on_a_tile"] and mv["back_seen"]
+                  and rd["way"] >= 2 * rd["tile"] - 1 and rd["frames"] <= 1 and rd["back_seen"],
+                  json.dumps(got22))
+            check("on to the row's end with the keyboard: on goes with its way and hands its focus to back; the row at its end",
+                  abs(end22["left"] - end22["end"]) <= 1 and not end22["btns"][1]["seen"] and end22["btns"][0]["seen"] and end22["focus"] == "Back",
+                  json.dumps({"left": end22["left"], "end": end22["end"], "seen": [x["seen"] for x in end22["btns"]], "focus": end22["focus"]}))
+            # A finger, on a desk's screen and on a phone: none, the line the label's own height, as before.
+            none22 = {}
+            for screen, touch in (("desk", True), ("phone", True)):
+                kw = {"viewport": {"width": 1280, "height": 860}, "has_touch": True} if screen == "desk" else dict(PHONE)
+                ctx = b.new_context(color_scheme="light", extra_http_headers={"X-Forwarded-For": tess22.xff}, **kw)
+                ctx.add_init_script(WATCH)
+                ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly", "sameSite", "secure", "expires")}
+                                 for c in tess22.ctx.cookies(BASE)])
+                pg = ctx.new_page()
+                open_post(pg, many22)
+                g = pg.evaluate(ARROWS22)
+                none22[screen] = {"shown": g["shown"], "head": g["head"][3] if g["head"] else None, "title": g["title"][3] if g["title"] else None}
+                close_ctx(ctx, pg)
+            check("with a finger, on a desk's screen and on a phone, no arrows: the swipe is the way, and the title's line is its"
+                  " own height, as before",
+                  all(v["shown"] == "none" and v["head"] == v["title"] for v in none22.values()), json.dumps(none22))
+            # Two draw-backs, nothing to scroll: neither arrow seen, and the line keeps its room, so nothing moves.
+            ctx, pg = browser_as(b, tess22, "desk", "light")
+            open_post(pg, few22)
+            fw = pg.evaluate(ARROWS22)
+            close_ctx(ctx, pg)
+            check("with nothing to scroll (two draw-backs), neither arrow is seen and the line keeps its 36px, so nothing moves"
+                  " when one would come",
+                  fw["end"] <= 0 and not any(x["seen"] for x in fw["btns"]) and fw["head"][3] == 36,
+                  json.dumps({"end": fw["end"], "seen": [x["seen"] for x in fw["btns"]], "head": fw["head"]}))
+            # Every draw-back hidden from her own post: the line goes with the label, the note where it was.
+            db_write("update social_posts set drawn_on_hidden_at = ? where drawn_on_id = (select id from social_posts where public_id = ?)",
+                     (time.strftime("%Y-%m-%d %H:%M:%S"), few22))
+            ctx, pg = browser_as(b, tess22, "desk", "light")
+            open_post(pg, few22)
+            gone22 = pg.evaluate("""() => { const h = document.querySelector('.db-head'), n = document.querySelector('[data-db-note]');
+              return { head: h ? getComputedStyle(h).display : null, note: n && !n.hidden ? parseFloat(getComputedStyle(n).marginTop) : null }; }""")
+            close_ctx(ctx, pg)
+            check("every draw-back hidden from her own post: the title's line goes with the label, arrows and all, and the note"
+                  " takes the line's place (22px from what is over it), as before",
+                  gone22 == {"head": "none", "note": 22.0}, json.dumps(gone22))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(22, exc)
 
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):

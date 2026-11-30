@@ -151,11 +151,17 @@
   {% if backs %}
   <section class="db-strip" aria-labelledby="dbTitle"{% if card.mine %} data-db-strip{% endif %}>
     {%- set db_label %}<h2 class="pp-label db-title" id="dbTitle"{% if not backs_shown %} hidden{% endif %}><span data-db-n>{{ backs_shown }}</span> <span data-db-noun data-one="draw-back" data-many="draw-backs">{{ 'draw-back' if backs_shown == 1 else 'draw-backs' }}</span></h2>{% endset %}
-    {% if backs_every %}<div class="db-head">{{ db_label }}<a class="db-all" href="{{ backs_every }}" aria-describedby="dbTitle">See all</a></div>
-    {%- else %}{{ db_label }}{% endif %}
+    {#- THE TITLE'S LINE: how many, See all past the strip's twelve, and WITH A
+        MOUSE the row's arrows (the owner's "yes", Nov 30, to "the drawbacks
+        scroll with finger, but no way on with a mouse?"): back and on, each
+        shown only where there is more that way (social.js); a finger keeps
+        the swipe, and a phone has none (social.css). #}
+    <div class="db-head">{{ db_label }}
+      {%- if backs_every %}<a class="db-all" href="{{ backs_every }}" aria-describedby="dbTitle">See all</a>{% endif -%}
+      <span class="row-arrows" data-row-arrows="dbRow"><button class="row-arrow" type="button" data-row-prev data-off aria-controls="dbRow" aria-label="Back">{{ ic.back() }}</button><button class="row-arrow" type="button" data-row-next data-off aria-controls="dbRow" aria-label="More draw-backs">{{ ic.forth() }}</button></span></div>
     {% if card.mine %}<p class="db-note" data-db-note{% if not backs_hidden %} hidden{% endif %}><span data-db-hidden>{{ backs_hidden }}</span> hidden from your post</p>{% endif %}
     {% if card.who_draws %}{{ who_note(card) }}{% endif %}
-    <div class="db-row">
+    <div class="db-row" id="dbRow">
       {% for m in backs %}{{ back_tile(m, card.mine) }}{% endfor %}
     </div>
   </section>
