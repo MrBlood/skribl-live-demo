@@ -2420,6 +2420,47 @@ small (a few choices in First steps, say) and grows from use. And the
 working agreement's question first: how it serves talking in drawings,
 since a compatibility quiz is something every social site has.
 
+## 6aq. The draw-back icon, looked at and kept as it is (owner, Nov 29: "File this new drawback icon. Does it work? What does it look like.")
+
+The owner sent an SVG for the draw-back icon: a fountain pen's nib, purple
+at its tip and down its slit, drawing a purple line back out of a picture's
+rounded frame, the frame cut clear where the nib and the line cross it.
+Then: "You should use the nib from skribl and basically put a box around it,
+right?" Both were mocked (large, and in the real Home row on a touch phone
+at 3x, light and dark, beside today's pen), and the owner: "What we have for
+drawback works for now". Today's pen stays; both are filed.
+
+FILED: `docs/brand/drawback-icon.svg`, the owner's, as sent but for its
+first line: its `xmlns` said `http://w3.org`, which is not SVG's, so on its
+own it was a broken image (inside a page it drew, as HTML takes an `svg` as
+SVG whatever that line says). And `docs/brand/drawback-icon-pad-nib.svg`,
+Cal's mock of "the nib from skribl" in a box: `lib/penswoosh.js` THE NIB's
+own paths placed by a transform, the box at the row's own line (2.1 of 24,
+as the heart), its gaps drawn in, in the light theme's colours.
+
+LEARNED, for whenever it comes back:
+- ONE MASK FOR MANY COPIES FAILS. The owner's cut-outs were a mask with one
+  id, and Home shows one icon per card, so every copy used the first's: with
+  the first made invisible every other frame vanished, and with it gone the
+  rest lost their cut-outs. Draw the gaps in (the pad-nib file's way), or
+  give each copy its own id.
+- ITS COLOURS ARE ONE THEME EACH. Its grey is the dark theme's row ink
+  (`#B8C0CC` against `#b7bfcc`) and its purple the light theme's brand: on
+  the light page the grey read 1.69:1, where the row's other icons read
+  6.98:1. The row's ink (`currentColor`) and the brand purple follow the
+  theme.
+- SIZE, PLACE AND LINE. It said 26px where the row's icons are 20px, sat
+  1.7px high in its box, and its frame was 1.2px at 20px where the row's
+  lines are 1.75px. By 6q's lesson, its own lines stay as drawn unless the
+  owner asks.
+- SIX PLACES share the icon (`_icons.html` `drawback`): each card's row
+  (20px), the draw-backs list (18px), "Who can draw back" (22px), the
+  composer (20px), the Draw back button on a post's page (filled when it is
+  ready, every part then in the button's ink), and Activity's badge (15px,
+  in violet, where a purple line all but vanishes). Each is looked at first.
+- A square with a pen is how iPhone apps say "compose" or "edit"; the line
+  leaving the box is what says drawing back.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

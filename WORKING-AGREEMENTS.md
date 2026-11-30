@@ -47,6 +47,12 @@ not. Never make the owner feel slow for asking.
   standing on its own with its default first and why, the next only after the
   answer; a question answered with a question is answered first, then asked
   again.
+- **A question that goes with pictures is asked in plain words under them,
+  never in the question card.** The owner, Nov 29: "When you show me the
+  question card I can't see any images. When I close the card to look at the
+  images, I can't get back to the card." The card covers the pictures, and
+  closing it to look loses it; so a card that comes back unanswered was the
+  card, not a no.
 - Design changes need the owner's OK; bug fixes merge on green.
 - **Read the record before recommending a change to something on screen.**
   Most of what is there is there by the owner's decision (`DECISIONS.md`,
