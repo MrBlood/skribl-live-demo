@@ -2359,6 +2359,29 @@ Not started, and nothing here is decided. What it would need first: the
 owner's choice of where to start (its Stage 0 is ordinary posts), and a mock
 of a single invitation at phone and desk size before any code.
 
+## 6ao. The art's impact, seen and rewarded (owner, Nov 29: "I want the arts impact and impression to be rewarded by the viewers. Not just drawbacks, but also every facet of this app")
+
+The first question: sitting on Home, does the drawing in front of me have
+draw-backs? Today the only sign is the count beside the pen in the card's
+row, as small as every other count there ("Yes, I can look at the drawback
+count, but it's small"). The owner calls that number "a high end indicator
+of the art's emotional impact and impression", and wants what viewers give a
+drawing to reward it, here and everywhere else. The owner's words, and what
+the number counts today, are in WORKING-AGREEMENTS ("The art's impact is
+seen, and rewarded by its viewers").
+
+What already carries a drawing's draw-backs, for whoever takes this up: the
+pen and its count on every card (DECISIONS, "Draw back, mocked"); the strip
+on a post's own page and the page of every draw-back ("See all"); what Her
+say leaves out of the count (hidden by the drawing's maker); Activity's
+rows; the artist's own answers first in a post's comments; First steps,
+which ranks artists by the draw-backs on drawings their row can show.
+
+Not started, and nothing is decided. The owner has ideas for how, and wants
+them heard by a session freshly grounded in the four pillars and the
+owner's own words: ask for them first, then mock (light and dark, phone and
+desk, "now" beside each).
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
