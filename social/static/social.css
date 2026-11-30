@@ -4001,6 +4001,19 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
   max-height: calc(2em * 1.45); }
 /* The line, at the foot. */
 .wt-slide .post-art > .skribl-inline-line { grid-row: 5; grid-column: 2; margin: 8px 0 0; }
+/* THE ANSWERS LINE ON A SLIDE (Draw-backs on Home; the owner's "Yes, as
+   shown" to the round-two mock, Nov 29): under the words, over the line, in
+   the words' column. The drawing's room gives up the line's height, 52px
+   (its 44px, the 6px over it and 2px to spare): on a phone, where the
+   screen's width sets a drawing's size, it keeps its size and its room's
+   middle is 26px higher; on a desk, where the height does, it is a little
+   smaller (733 by 550 became 664 by 498). A slide with no draw-backs is as
+   it was. Quiet takes the line with the words. */
+.wt-slide > .post-card:has(> .db-peek) { grid-template-rows: calc(100% - 288px) minmax(0, 1fr) auto auto auto auto; }
+.wt-slide > .post-card:has(> .db-peek) .post-art > .skribl-inline {
+  width: min(100%, calc((100dvh - 362px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
+.wt-slide .post-card > .db-peek { grid-row: 5; grid-column: 2; margin: 6px 0 0; z-index: 1; }
+.wt-slide > .post-card:has(> .db-peek) .post-art > .skribl-inline-line { grid-row: 6; }
 html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
 /* The row, a column at the right, down to the foot (the mock's B). */
 .wt-slide .post-row { position: absolute; right: 4px; bottom: calc(env(safe-area-inset-bottom) + 10px); margin: 0;
@@ -4027,6 +4040,8 @@ html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
 .wt-hint[hidden] { display: none; }
 .wt-hint { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 220px); margin: 0; pointer-events: none;
   text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+/* ...over the name, which a slide's answers line lifts by its 52px. */
+body:has(.wt-slide.is-on > .post-card > .db-peek) .wt-hint { bottom: calc(env(safe-area-inset-bottom) + 272px); }
 .wt-last { display: grid; place-content: center; gap: 16px; text-align: center; padding: 0 24px; }
 .wt-none { font-size: 18px; color: var(--ink-2); margin: 0; }
 /* A desk's ↑ and ↓, beside the column; a finger's screen swipes. */
@@ -4034,12 +4049,12 @@ html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
 .wt-desk .wt-step { background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); border-radius: 999px; font-size: 20px; font-weight: 700; color: var(--accent-ink); }
 @media (hover: none) and (pointer: coarse) { .wt-desk { display: none; } }
 /* Quiet. */
-.wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .post-row, .wt-desk { transition: opacity .35s ease; }
-body.wt-quiet .wt-fade, body.wt-quiet .wt-desk, body.wt-quiet .wt-slide.is-on .post-head,
-body.wt-quiet .wt-slide.is-on .post-words, body.wt-quiet .wt-slide.is-on .post-row { opacity: 0; pointer-events: none; }
+.wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .db-peek, .wt-slide .post-row, .wt-desk { transition: opacity .35s ease; }
+body.wt-quiet .wt-fade, body.wt-quiet .wt-desk, body.wt-quiet .wt-slide.is-on .post-head, body.wt-quiet .wt-slide.is-on .post-words,
+body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .wt { scroll-behavior: auto; }
-  .wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .post-row, .wt-desk { transition: none; }
+  .wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .db-peek, .wt-slide .post-row, .wt-desk { transition: none; }
 }
 /* The way in: a chip at the end of Home's Following | Everyone, and beside
    the Gallery's title (signed in), 44px to a finger as the pill is. */
