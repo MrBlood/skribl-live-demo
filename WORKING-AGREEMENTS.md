@@ -368,6 +368,9 @@ that local run is what justifies CI's PR-side trim.
   skribl/static/player.css`. If that changes `player.css`, run
   `verify_player_isolation` and `verify_jsstrip` with the affected suites: the
   player's CSS has a byte budget, and every Reduce Motion block ships to it.
+- **A NEW TABLE RUNS `verify_socialauth`**: its empty-file chain row names
+  every one of the site's tables, so a migration that adds one is red there
+  until the table is named. (Main red after #1190: `social_answer_tiles`.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
