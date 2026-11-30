@@ -106,6 +106,44 @@
     });
   })();
 
+  /* MOVING ON YOUR PAGE (Draw-backs, round two: the owner's "default yes",
+     Nov 30): the one pill, All time | This week, a tap and done, as New
+     posts start as; its line follows the choice. A failure puts the pill
+     back and says why in the panel. */
+  (function movingOver() {
+    var panel = doc.querySelector('[data-moving-over]'), SW = window.SocialSwitch;
+    if (!panel || !SW) return;
+    var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
+    var sw = panel.querySelector('[data-mv-switch]'), says = panel.querySelector('[data-mv-say]');
+    var failEl = panel.querySelector('[data-mv-fail]');
+    var on = panel.getAttribute('data-mv-over') || 'all';
+    SW.watch(sw);
+    SW.press(sw, on, true);
+    SW.says(says, on);
+    sw.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-choice]');
+      if (!c) return;
+      var want = c.getAttribute('data-choice'), was = on;
+      if (want === was) return;
+      on = want;
+      SW.press(sw, want, false);
+      SW.says(says, want);
+      failEl.hidden = true;
+      fetch(panel.getAttribute('data-moving-over'), { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
+        body: JSON.stringify({ over: want }) })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+        .then(function () { panel.setAttribute('data-mv-over', want); }, function () {
+          on = was;
+          SW.press(sw, was, false);
+          SW.says(says, was);
+          /* The site's own words (words.py), written by the page. */
+          failEl.textContent = failEl.getAttribute('data-network') || '';
+          failEl.hidden = false;
+        });
+    });
+  })();
+
   var T = window.SkriblTheme, sw = doc.querySelector('[data-theme-switch]');
   if (!T || !sw) return;
   var pill = sw.querySelector('.theme-pill');

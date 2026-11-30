@@ -838,6 +838,22 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 .gal-find input::placeholder { color: var(--ink-2); opacity: 1; }
 .gal-swap, .prof-swap { overflow-anchor: none; transition: opacity 0.2s ease; }
 .gal-swap.is-out, .prof-swap.is-out { opacity: 0; transition-duration: 0.14s; }
+/* NEW | MOVING ON A PERSON'S PAGE (Draw-backs, round two: the owner's
+   "default yes", Nov 30, to the mock's B; _follow.html person_sorts): over
+   the posts, the one pill twice, New | Moving and, with Moving, All time |
+   This week beside it, 14px under the tabs (theirs) and 6px over the posts,
+   as mocked. On one line where they fit (a phone has room in this box's
+   face and in CI's), the second on the next where they do not, and a pill
+   alone on a line too narrow gives way inside itself, as Home's does. With
+   New the window stands there unseen, so nothing moves when it fades in.
+   A change of either fades the posts out and back (tabs.js, .prof-body),
+   as Home's pill does its posts. */
+.prof-sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.prof-sorts > .fo-seg { min-width: 0; margin: 0; }
+.prof-sorts > .prof-over { transition: opacity 0.2s ease, visibility 0s; }
+.prof-sorts > .prof-over.is-off { opacity: 0; visibility: hidden; transition: opacity 0.14s ease, visibility 0s linear 0.14s; }
+.prof-body { overflow-anchor: none; transition: opacity 0.2s ease; }
+.prof-body.is-out { opacity: 0; transition-duration: 0.14s; }
 /* The room between two drawings is a tile's own colour round each (--tile-out) and 8px of the page between two
    tiles, across and down; under a name the tile runs on 8px. (A TILE FOR EACH DRAWING, below.) */
 .gal-grid {

@@ -504,6 +504,8 @@ READ = r"""(sel) => {
     if (!e.getClientRects().length || e.closest('[hidden], .words, .sr, ' + SKRIBLS)) return;
     if (sel && !e.closest(sel)) return;
     if (e.matches('input[type=radio], input[type=hidden]')) return;
+    // Unseen, no target: a finger cannot meet it (a person's page's window, there and unseen with New).
+    if (getComputedStyle(e).visibility === 'hidden') return;
     const r = e.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
     // Home's pill (Following | Everyone): each option is 36px to see and 44px
@@ -1680,9 +1682,14 @@ with sync_playwright() as p:
               return { on: say(on), off: say(off), onBox: R(on), offBox: R(off), onName: on.textContent.trim(), offName: off.textContent.trim() }; }"""
             HIDE12 = ("*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; }"
                       " svg { visibility: hidden !important; }")
+            # The Gallery's two pills became one slider in #1195, and its second read nothing: main red after
+            # it, a group found by its place. Since #1196 a person's page has the one pill twice (the window's
+            # with Moving picked) and Settings a second switch, "Moving on your page".
             GROUPS12 = (("Settings' switch", "/social/you", "[data-theme-switch]", 0),
-                        ("the Gallery's first pill", "/social/explore", ".fo-seg", 0),
-                        ("the Gallery's second pill", "/social/explore", ".fo-seg", 1),
+                        ("Settings' Moving on your page", "/social/you", "[data-mv-switch]", 0),
+                        ("the Gallery's one slider", "/social/explore", "[data-gal-pick]", 0),
+                        ("a person's page's New | Moving", "/social/@nico?sort=moving", "[data-prof-sort]", 0),
+                        ("a person's page's window", "/social/@nico?sort=moving", "[data-prof-over]", 0),
                         ("the rules' tabs", "/social/rules", ".legal-nav", 0))
 
             def only_in(pg, a, b_):

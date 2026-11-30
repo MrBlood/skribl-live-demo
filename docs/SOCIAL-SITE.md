@@ -5084,3 +5084,43 @@ addresses, Moving's order by the number's rules, the tiles' pen and words,
 Her say, the tap and a reload, the fit in both faces), each shown red with
 its part broken; `verify_social` 5, `verify_socialposts` 13 and 20 and
 `verify_socialsearch` read the one slider.
+
+## 77. Built: Moving on a person's page, and "Moving on your page" (Nov 30)
+
+The owner's round-two "New | Moving over their posts", with the window the
+page's owner picks and a visitor can switch, built as the mock's B (the
+owner's "default yes", Nov 30). Over a person's posts, the one pill twice:
+New | Moving and, with Moving picked, All time | This week beside it
+(`_follow.html` `person_sorts`; `profiles.sorted_as`; `tabs.js`).
+
+    /@<handle>?sort=moving&over=week   her page on Moving, this week (each
+                       word it does not know left at New, and her own pick)
+    /you/moving-over   POST {over}: what somebody who picks Moving on her
+                       page sees first, "all" or "week" ({ok, over})
+
+- Moving is their own posts drawn back on most, most first, nothing with
+  none (`posts.person_moving_page`), counted by the number's own rules
+  through Home's count (`posts.moving_counts`, now with a window or none):
+  All time counts every draw-back, This week the past seven days, as Home's.
+  One page of at most sixty. Never the pin (New's) nor a repost (somebody
+  else's drawing).
+- What shows first is the page owner's pick, Settings' "Moving on your page"
+  after "New posts start as" (`Person.moving_over`, `posts.moving_over`,
+  `you.js`), All time until they pick; its line says it ("When somebody picks
+  Moving on your page, they see all time first. They can switch."). Whoever
+  looks can switch, signed out too; the address says it
+  (`?sort=moving&over=week`), so a reload or a shared link opens on it.
+- The switch is Home's: the pill glides, the posts fade out, change while
+  they can't be seen and fade back; the page doesn't scroll. With New the
+  window stands there unseen, so nothing moves when it fades in
+  (`.prof-over.is-off`).
+- Moving with nothing says so in Home's words: "Nothing of Oli’s has been
+  drawn back on yet." (this week: "…on this week yet."; your own: "Nothing of
+  yours…").
+- On a phone both pills fit one line in this box's face and in CI's; a pill
+  alone on a line too narrow gives way inside itself, as Home's does.
+
+Checks: `verify_socialdrawback` 21 (the pills on every page and signed out,
+Moving's order all time and this week, the empty words, Settings and its
+tap kept, a refusal put back, the switch read on every frame, the fit in
+both faces), each shown red with its part broken.

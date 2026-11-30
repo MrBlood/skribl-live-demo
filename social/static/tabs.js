@@ -30,6 +30,17 @@
  * has left; a tab that cannot be had puts the strip back to what the panel
  * shows and says so, kindly.
  *
+ * NEW | MOVING, AND MOVING'S WINDOW (Draw-backs, round two: the owner's
+ * "default yes", Nov 30, to the mock's B; _follow.html person_sorts), over
+ * a person's posts: a tap glides the pill (social.js, window.SocialPill),
+ * fades the posts out (.prof-body.is-out), puts the new ones in while they
+ * can't be seen and fades them back, as Home's pill does; the page doesn't
+ * scroll. All time | This week fades in beside New | Moving when Moving is
+ * picked, where it already stood unseen, so nothing moves. The address
+ * says it (?sort=moving&over=week) without a step for the back button, so
+ * a reload or a shared link opens on it; the Posts tab tapped again is New.
+ * A change that cannot be had puts the pills back and says so.
+ *
  * The words are the page's ([data-tab-words]): this file says nothing of
  * its own.
  */
@@ -99,8 +110,8 @@
     }
   }
 
-  function ask(key, before) {
-    return fetch(url + '?tab=' + encodeURIComponent(key) + (before ? '&before=' + encodeURIComponent(before) : ''),
+  function ask(key, before, sorted) {
+    return fetch(url + '?tab=' + encodeURIComponent(key) + (before ? '&before=' + encodeURIComponent(before) : '') + (sorted || ''),
                  { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); });
   }
@@ -110,6 +121,17 @@
   function settle(root) {
     if (window.SocialWhen) window.SocialWhen(root);
     if (window.SkriblInline) window.SkriblInline.mount(root);
+    /* A tab's pills come in placed, never slid (social.js). */
+    if (window.SocialPill) {
+      Array.prototype.forEach.call(root.querySelectorAll('.fo-seg'), function (seg) { window.SocialPill.place(seg, true); });
+    }
+  }
+
+  /* What the address says of the posts' order (?sort=moving&over=week), for
+     the Posts tab come back to by the back button: its query for /more. */
+  function sortedHere() {
+    var q = new URLSearchParams(window.location.search);
+    return q.get('sort') === 'moving' ? '&sort=moving' + (q.get('over') ? '&over=' + encodeURIComponent(q.get('over')) : '') : '';
   }
 
   /* The panel fades out (social.css, .prof-swap.is-out); this waits for it
@@ -144,7 +166,7 @@
     var y = window.SocialScroll.y();
     tell('');
     mark(key);
-    Promise.all([faded(), ask(key)]).then(function (res) {
+    Promise.all([faded(), ask(key, null, !push && key === 'posts' ? sortedHere() : '')]).then(function (res) {
       if (n !== turn) return;
       var j = res[1];
       /* Changed while it can't be seen, the page held at its height and its
@@ -214,6 +236,72 @@
     }, function () {
       if (n !== turn) return;
       more.disabled = false;
+      tell(WORDS.network);
+    });
+  });
+
+  /* NEW | MOVING, AND MOVING'S WINDOW, over the Posts (see the top). */
+  var Pill = window.SocialPill;
+  function pressedIn(seg, attr) {
+    var b = seg && seg.querySelector('button[aria-pressed="true"]');
+    return b ? b.getAttribute(attr) : null;
+  }
+  /* The posts fade out (social.css, .prof-body.is-out); this waits for them
+     to be gone, however the fade ends. */
+  function bodyFaded(body) {
+    return new Promise(function (done) {
+      var t = 0;
+      function end() { clearTimeout(t); body.removeEventListener('transitionend', on); done(); }
+      function on(e) { if (e.target === body && e.propertyName === 'opacity') end(); }
+      body.addEventListener('transitionend', on);
+      t = setTimeout(end, 260);
+      body.classList.add('is-out');
+    });
+  }
+  swap.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-prof-sorts] button');
+    if (!b || !Pill || b.getAttribute('aria-pressed') === 'true') return;
+    var row = b.closest('[data-prof-sorts]');
+    var sortSeg = row.querySelector('[data-prof-sort]'), overSeg = row.querySelector('[data-prof-over]');
+    var body = swap.querySelector('[data-prof-body]');
+    if (!sortSeg || !overSeg || !body) return;
+    var wasSort = pressedIn(sortSeg, 'data-sort'), wasOver = pressedIn(overSeg, 'data-over');
+    var sort = b.hasAttribute('data-sort') ? b.getAttribute('data-sort') : wasSort;
+    var over = b.hasAttribute('data-over') ? b.getAttribute('data-over') : wasOver;
+    var n = ++turn;
+    var y = window.SocialScroll.y();
+    tell('');
+    Pill.choose(b.closest('.fo-seg'), b);
+    overSeg.classList.toggle('is-off', sort !== 'moving');
+    var sorted = '&sort=' + encodeURIComponent(sort) + (sort === 'moving' ? '&over=' + encodeURIComponent(over) : '');
+    Promise.all([bodyFaded(body), ask('posts', null, sorted)]).then(function (res) {
+      if (n !== turn) return;
+      var box = doc.createElement('div');
+      box.innerHTML = res[1].html || '';
+      var fresh = box.querySelector('[data-prof-body]');
+      /* Changed while they can't be seen, the page held at its height and
+         its place, then faded back. */
+      swap.style.minHeight = swap.offsetHeight + 'px';
+      body.innerHTML = fresh ? fresh.innerHTML : '';
+      settle(body);
+      if (window.history && history.replaceState) {
+        var here = window.location.pathname + (sort === 'moving' ? '?sort=moving&over=' + encodeURIComponent(over) : '');
+        history.replaceState(history.state, '', here);
+      }
+      if (window.SocialScroll.y() !== y) window.SocialScroll.to(y);
+      requestAnimationFrame(function () {
+        if (n !== turn) return;
+        body.classList.remove('is-out');
+        setTimeout(function () { if (n === turn) letGo(); }, 260);
+      });
+    }, function () {
+      if (n !== turn) return;
+      var back = sortSeg.querySelector('button[data-sort="' + wasSort + '"]');
+      var backOver = overSeg.querySelector('button[data-over="' + wasOver + '"]');
+      if (back) Pill.choose(sortSeg, back);
+      if (backOver) Pill.choose(overSeg, backOver);
+      overSeg.classList.toggle('is-off', wasSort !== 'moving');
+      body.classList.remove('is-out');
       tell(WORDS.network);
     });
   });

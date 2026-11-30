@@ -111,6 +111,19 @@ each in a browser with a virtual passkey.
      whose it is (nothing when hers are hidden), the lens shows hers faint
      and lights none of them; on her own drawing the words say the
      original; on Flip, page for page.
+ 18. FLOWS, THE ANSWERS LINE ON A SLIDE (the owner's "Yes, as shown", Nov
+     29): under the words, over the player's line; the drawing's room
+     gives way, the hint rising with the name; quiet takes the line.
+ 19. ACTIVITY, MILESTONES FOR THE ARTIST at 5, 10, 25, 50 and 100 (round
+     two): by the number's own rules, never a nudge, the disc reading in
+     both themes.
+ 20. THE GALLERY, ONE SLIDER OF FOUR (round two): Following | Everyone |
+     Hot | Moving, signed out without Following; Moving by the number's
+     own rules this week; the pen and its count by each tile's name.
+ 21. A PERSON'S PAGE (round two; the owner's "default yes", Nov 30): New |
+     Moving over their posts and, with Moving, All time | This week, the
+     page owner's pick first (Settings' "Moving on your page"); the switch
+     read on every frame; the fit in both faces.
 
 SOCIALDRAWBACK_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -5348,6 +5361,312 @@ with app.test_request_context("/social/"):
                   all(v["wide"] <= 402 and len(v["sides"]) == 4 and min(v["sides"]) >= 8 for v in fit20.values()), json.dumps(fit20))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(20, exc)
+
+    # ----------------------------------------------------------------- 21
+    if part(21, "a person's page: New | Moving over their posts, and with Moving, All time | This week beside it, the"
+                " page owner's pick first; Settings' \"Moving on your page\""):
+        # ROUND TWO (Nov 29) and the owner's "default yes" (Nov 30) to the mock's B
+        # (https://claude.ai/artifact/AeyPnAV23UYyCeZ1vcZ3Gr). Nia's own drawings, each answered a known number of
+        # times: "five" once this week and four times eight days ago, "three" three times this week, "two" twice; one
+        # never answered, which she pins; and her repost of Lou's drawing, answered six times this week. All time is
+        # five, three, two; this week three, two, five; never the pin's, nor Lou's.
+        try:
+            nia21 = someone(b, "nia21", "Nia Moss")
+            kit21 = someone(b, "kit21", "Kit Lane")
+            lou21 = someone(b, "lou21", "Lou Penn")
+            oli21 = someone(b, "oli21", "Oli Rook")
+            hands21 = [someone(b, f"h21{i}", f"Hand TwentyOne{i}") for i in range(6)]
+
+            def paper21(seed):
+                d = drawing(seed=seed)
+                d["frames"][0]["background"] = {"color": "#f6f2ea"}
+                return d
+            posts21 = {k: post_payload(nia21, f"Section 21, {k}", paper21(210 + i))
+                       for i, k in enumerate(("five", "three", "two", "pinned"))}
+            lous21 = post_payload(lou21, "Section 21, Lou's", paper21(219))
+            sent21, old21 = [], []
+            for k, n_week, n_old in (("five", 1, 4), ("three", 3, 0), ("two", 2, 0)):
+                for i in range(n_week + n_old):
+                    st_, j_ = draw_back(hands21[i], posts21[k], answer(n=8, seed=230 + i))
+                    sent21.append(st_)
+                    if i >= n_week:
+                        old21.append(j_.get("post") if isinstance(j_, dict) else None)
+            for i in range(6):
+                sent21.append(draw_back(hands21[i], lous21, answer(n=8, seed=240 + i))[0])
+            long_ago = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(time.time() - 8 * 86400))
+            for bp in old21:
+                db_write("update social_posts set created_at = ? where public_id = ?", (long_ago, bp))
+            nc = nia21.client()
+            nc.get("/social/")
+            pinned21 = nc.post_json(f"/social/p/{posts21['pinned']}/pin", {"pinned": True})[0]
+            reposted21 = nc.post_json(f"/social/p/{lous21}/repost", {"reposted": True})[0]
+            check("the instrument: Nia's drawings answered five times (four of them eight days ago), three and two times,"
+                  " one never, pinned; her repost of Lou's, answered six times; every draw-back posted",
+                  all(posts21.values()) and lous21 and len(sent21) == 16 and all(v == 200 for v in sent21)
+                  and len(old21) == 4 and all(old21) and pinned21 == 200 and reposted21 == 200,
+                  json.dumps({"sent": sent21, "pin": pinned21, "repost": reposted21}))
+            name21 = {v: k for k, v in posts21.items()}
+            name21[lous21] = "lou's"
+            ROW21 = r"""() => { const row = document.querySelector('[data-prof-sorts]');
+              const seg = (s) => { const g = row && row.querySelector(s); return g ? { opts: [...g.querySelectorAll('button')].map(b =>
+                [b.textContent.trim(), b.getAttribute('data-sort') || b.getAttribute('data-over'), b.getAttribute('aria-pressed'), b.title]),
+                seen: getComputedStyle(g).visibility, label: g.getAttribute('aria-label') } : null; };
+              const cards = [...document.querySelectorAll('[data-prof-list] .post-card[data-post]')].map(c => c.getAttribute('data-post'));
+              const none = document.querySelector('[data-prof-none]'), more = document.querySelector('[data-prof-next]');
+              return { sort: seg('[data-prof-sort]'), over: seg('[data-prof-over]'), cards, tab: (document.querySelector('[data-prof-panel]') || {}).dataset?.tab,
+                       none: none && !none.hidden ? none.textContent.trim() : null, more: more ? !more.hidden : null,
+                       url: location.pathname + location.search }; }"""
+            seen21 = {}
+            for who, tag in ((kit21, "kit"), (None, "out"), (nia21, "nia")):
+                ctx, pg = browser_as(b, who)
+                for key, path in (("new", "/social/@nia21"), ("moving", "/social/@nia21?sort=moving"),
+                                  ("week", "/social/@nia21?sort=moving&over=week"), ("gallery", "/social/@nia21/gallery")):
+                    pg.goto(BASE + path)
+                    ready(pg)
+                    pg.wait_for_timeout(250)
+                    seen21[(tag, key)] = pg.evaluate(ROW21)
+                close_ctx(ctx, pg)
+            k_ = lambda tag, key: seen21[(tag, key)]  # noqa: E731
+            pressed21 = lambda s: [o[1] for o in (s or {}).get("opts", []) if o[2] == "true"]  # noqa: E731
+            names21 = lambda tag, key: [name21.get(p, "?") for p in k_(tag, key)["cards"]]  # noqa: E731
+            parts = {
+                "New | Moving, New pressed, with their tips": [o[:2] + [o[3]] for o in k_("kit", "new")["sort"]["opts"]]
+                == [["New", "new", "Newest first"], ["Moving", "moving", "Drawn back on most"]]
+                and pressed21(k_("kit", "new")["sort"]) == ["new"],
+                "the window there unseen with New": k_("kit", "new")["over"]["seen"] == "hidden",
+                "with Moving, Moving pressed, the window seen, All time first (hers unpicked)":
+                pressed21(k_("kit", "moving")["sort"]) == ["moving"] and k_("kit", "moving")["over"]["seen"] == "visible"
+                and [o[:2] + [o[3]] for o in k_("kit", "moving")["over"]["opts"]]
+                == [["All time", "all", "Counting every draw-back"], ["This week", "week", "Counting the last seven days"]]
+                and pressed21(k_("kit", "moving")["over"]) == ["all"],
+                "the address's window pressed": pressed21(k_("kit", "week")["over"]) == ["week"],
+                "signed out and on her own page the same": all(
+                    pressed21(k_(t, "moving")["sort"]) == ["moving"] and pressed21(k_(t, "moving")["over"]) == ["all"]
+                    and k_(t, "new")["over"]["seen"] == "hidden" for t in ("out", "nia")),
+                "the Gallery tab has none": all(k_(t, "gallery")["sort"] is None and k_(t, "gallery")["tab"] == "gallery"
+                                               for t in ("kit", "out", "nia")),
+                "New leads with her pin": names21("kit", "new")[:1] == ["pinned"],
+            }
+            check("over her Posts, New | Moving, New pressed, with their tips; the window, All time | This week, there and"
+                  " unseen with New, seen with Moving, her pick pressed first (All time, hers unpicked) and the address's"
+                  " when it says one; signed out and on her own page the same; none on the Gallery tab",
+                  all(parts.values()), json.dumps({"parts": parts, "kit new": k_("kit", "new")["sort"]}))
+            check("Moving, all time: her posts drawn back on most, most first, by the number's own rules (five, three,"
+                  " two), nothing with none, never the pin nor her repost of Lou's; one page, no Load more; signed out"
+                  " the same",
+                  names21("kit", "moving") == ["five", "three", "two"] and names21("out", "moving") == ["five", "three", "two"]
+                  and k_("kit", "moving")["more"] is False,
+                  json.dumps({"kit": names21("kit", "moving"), "out": names21("out", "moving"), "more": k_("kit", "moving")["more"]}))
+            check("Moving, this week: three, two, five (the five's four from eight days ago not counted); signed out the"
+                  " same",
+                  names21("kit", "week") == ["three", "two", "five"] and names21("out", "week") == ["three", "two", "five"],
+                  json.dumps({"kit": names21("kit", "week"), "out": names21("out", "week")}))
+            ctx, pg = browser_as(b, kit21)
+            pg.goto(BASE + "/social/@oli21?sort=moving")
+            ready(pg)
+            nobody = [pg.evaluate(ROW21)["none"]]
+            pg.goto(BASE + "/social/@oli21?sort=moving&over=week")
+            ready(pg)
+            nobody.append(pg.evaluate(ROW21)["none"])
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, oli21)
+            pg.goto(BASE + "/social/@oli21?sort=moving")
+            ready(pg)
+            nobody.append(pg.evaluate(ROW21)["none"])
+            close_ctx(ctx, pg)
+            check("Moving with nothing drawn back on says so in Home's words, for the window and the page's own person:"
+                  " \"Nothing of Oli’s has been drawn back on yet.\", \"…on this week yet.\", \"Nothing of yours…\"",
+                  nobody == ["Nothing of Oli’s has been drawn back on yet.", "Nothing of Oli’s has been drawn back on this week yet.",
+                             "Nothing of yours has been drawn back on yet."], json.dumps(nobody))
+
+            # SETTINGS: "Moving on your page", after "New posts start as"
+            SET21 = r"""() => { const p = document.querySelector('[data-moving-over]'); if (!p) return null;
+              const prev = p.previousElementSibling, sw = p.querySelector('[data-mv-switch]');
+              return { after: prev ? prev.querySelector('.panel-title')?.textContent : null, title: p.querySelector('.panel-title').textContent,
+                       named: sw.getAttribute('aria-labelledby') === p.querySelector('.panel-title').id,
+                       opts: [...sw.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed'), Math.round(b.getBoundingClientRect().height)]),
+                       say: p.querySelector('[data-mv-say]').textContent.trim(), fail: (() => { const f = p.querySelector('[data-mv-fail]'); return f.hidden ? null : f.textContent; })() }; }"""
+            ctx, pg = browser_as(b, nia21)
+            pg.goto(BASE + "/social/you")
+            ready(pg)
+            pg.wait_for_timeout(300)
+            first21 = pg.evaluate(SET21)
+            pg.locator('[data-mv-switch] [data-choice="week"]').click()
+            pg.wait_for_timeout(800)
+            picked21 = pg.evaluate(SET21)
+            kept21 = db("select moving_over from social_people where handle_key = 'nia21'")
+            pg.goto(BASE + "/social/you")
+            ready(pg)
+            again21 = pg.evaluate(SET21)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, kit21)
+            pg.goto(BASE + "/social/@nia21?sort=moving")
+            ready(pg)
+            visitor21 = pg.evaluate(ROW21)
+            close_ctx(ctx, pg)
+            all_ = "When somebody picks Moving on your page, they see all time first. They can switch."
+            week_ = "When somebody picks Moving on your page, they see this week first. They can switch."
+            check("Settings: \"Moving on your page\" after \"New posts start as\", the one pill named by its title, All time |"
+                  " This week (44px), All time to start and its line; a tap on This week is kept with the account, its line"
+                  " follows, a reload keeps it, and her page then opens Moving on this week for anybody, who can switch",
+                  first21 and first21["after"] == "New posts start as" and first21["title"] == "Moving on your page"
+                  and first21["named"] and [o[:2] for o in first21["opts"]] == [["All time", "true"], ["This week", "false"]]
+                  and all(o[2] >= 44 for o in first21["opts"]) and first21["say"] == all_
+                  and picked21["say"] == week_ and kept21 == [("week",)] and again21["opts"][1][1] == "true"
+                  and again21["say"] == week_ and pressed21(visitor21["over"]) == ["week"]
+                  and [name21.get(p, "?") for p in visitor21["cards"]] == ["three", "two", "five"],
+                  json.dumps({"first": first21, "picked": picked21, "kept": kept21, "again": again21,
+                              "visitor": [pressed21(visitor21["over"]), [name21.get(p, "?") for p in visitor21["cards"]]]}))
+            ctx, pg = browser_as(b, nia21)
+            pg.goto(BASE + "/social/you")
+            ready(pg)
+            pg.route("**/social/you/moving-over", lambda r: r.abort())
+            pg.locator('[data-mv-switch] [data-choice="all"]').click()
+            pg.wait_for_timeout(900)
+            refused21 = pg.evaluate(SET21)
+            still21 = db("select moving_over from social_people where handle_key = 'nia21'")
+            close_ctx(ctx, pg)
+            c21 = nia21.client()
+            c21.get("/social/you")
+            anon21 = Client()
+            anon21.get("/social/@nia21")        # a page's token, which everybody's page carries
+            guards21 = {"not a window": c21.post_json("/social/you/moving-over", {"over": "month"})[0],
+                        "no token": c21.post_json("/social/you/moving-over", {"over": "all"}, token=False)[0],
+                        "signed out": anon21.post_json("/social/you/moving-over", {"over": "all"}, token=anon21.token or False)[0]}
+            back21 = c21.post_json("/social/you/moving-over", {"over": "all"})
+            check("a tap that cannot reach the site puts the pill and its line back and says so, kindly, nothing kept;"
+                  " refused: a window not there 400, without the page's token 403, signed out 401",
+                  refused21["opts"][1][1] == "true" and refused21["say"] == week_
+                  and refused21["fail"] == "That didn’t reach us. Check your connection and try again."
+                  and still21 == [("week",)] and guards21 == {"not a window": 400, "no token": 403, "signed out": 401}
+                  and back21[0] == 200,
+                  json.dumps({"refused": refused21, "kept": still21, "guards": guards21, "back": back21[0]}))
+
+            # THE SWITCH, read on every frame from the tap, as Home's pill is (verify_socialfollow 7)
+            FRAMES21 = r"""([ms]) => { window.__pp = []; const seg = document.querySelector('[data-prof-sort]'), sl = seg.querySelector('.fo-slider');
+              const over = document.querySelector('[data-prof-over]'), body = document.querySelector('[data-prof-body]'), t0 = performance.now();
+              const sig = () => { const l = document.querySelector('[data-prof-list]');
+                return l ? [...l.children].slice(0, 4).map(e => e.getAttribute('data-post') || e.className).join('|') + '#' + l.children.length : ''; };
+              const step = () => { const r = sl.getBoundingClientRect();
+                window.__pp.push({ t: Math.round(performance.now() - t0), x: r.left, op: +getComputedStyle(body).opacity,
+                                   wop: +getComputedStyle(over).opacity, sig: sig(), y: window.scrollY });
+                if (performance.now() - t0 < ms) requestAnimationFrame(step); };
+              requestAnimationFrame(step); }"""
+
+            def judge21(fs, reduced=False):
+                spans = [max(1.0, round((q - p) / (1000 / 60))) for p, q in zip([f["t"] for f in fs], [f["t"] for f in fs][1:])]
+                xs = [f["x"] for f in fs]
+                way = abs(xs[-1] - xs[0]) if fs else 0
+                moves = [abs(q - p) for p, q in zip(xs, xs[1:])]
+                glide = {"frames": len([s for s in moves if way and s / way > 0.005]),
+                         "step": round(max([s / n for s, n in zip(moves, spans)] or [0]) / way, 3) if way else 0, "way": round(way, 2)}
+                ops, wops = [f["op"] for f in fs], [f["wop"] for f in fs]
+                fade = round(max([abs(q - p) / n for p, q, n in zip(ops, ops[1:], spans)] or [0]), 3)
+                fading = len([1 for p, q in zip(ops, ops[1:]) if abs(q - p) > 0.005])
+                wfade = round(max([abs(q - p) / n for p, q, n in zip(wops, wops[1:], spans)] or [0]), 3)
+                change = next((i for i in range(1, len(fs)) if fs[i]["sig"] != fs[i - 1]["sig"]), None)
+                started = change is not None and any(abs(fs[j]["x"] - fs[0]["x"]) > 0.3 for j in range(0, change + 1))
+                out = {"glide": glide, "fade_step": fade, "fade_frames": fading, "window": [wops[0] if fs else None, wops[-1] if fs else None, wfade],
+                       "seen_when_changed": fs[change]["op"] if change is not None else None, "started_first": started,
+                       "scrolled": round(max(abs(f["y"] - fs[0]["y"]) for f in fs), 2) if fs else None,
+                       "back": fs[-1]["op"] if fs else None, "frames": len(fs)}
+                ok = (change is not None and out["seen_when_changed"] <= 0.05 and fade <= 0.35 and fading >= 8
+                      and out["scrolled"] == 0 and out["back"] > 0.99 and way > 10
+                      and wops[0] < 0.01 and wops[-1] > 0.99 and wfade <= 0.35)
+                ok = ok and (glide["frames"] <= 1 if reduced else (glide["frames"] >= 8 and glide["step"] <= 0.30 and started))
+                out["ok"] = ok
+                return out
+            db_write("update social_people set moving_over = null where handle_key = 'nia21'")
+            got21 = {}
+            for scheme in ("light", "dark"):
+                for reduced in (False, True):
+                    tag = f"{scheme}{' reduced' if reduced else ''}"
+                    ctx, pg = browser_as(b, kit21, scheme=scheme, reduced=reduced)
+                    pg.goto(BASE + "/social/@nia21")
+                    ready(pg)
+                    pg.wait_for_timeout(500)
+                    y21 = pg.evaluate("() => { const p = document.querySelector('[data-prof-sorts]'); const y = Math.max(0, p.getBoundingClientRect().top + scrollY - 12); scrollTo(0, y); return scrollY; }")
+                    pg.wait_for_timeout(300)
+                    pg.evaluate(FRAMES21, [1500])
+                    pg.locator('[data-prof-sort] button[data-sort="moving"]').tap()
+                    pg.wait_for_timeout(1900)
+                    got21[tag] = dict(judge21(pg.evaluate("() => window.__pp"), reduced=reduced), at=y21,
+                                      url=pg.evaluate("() => location.pathname + location.search"),
+                                      cards=[name21.get(p, "?") for p in pg.evaluate(ROW21)["cards"]])
+                    if tag == "light":
+                        pg.locator('[data-prof-over] button[data-over="week"]').tap()
+                        pg.wait_for_timeout(1200)
+                        got21["week"] = pg.evaluate(ROW21)
+                        pg.reload()
+                        ready(pg)
+                        got21["reloaded"] = pg.evaluate(ROW21)
+                        pg.locator('[data-prof-sort] button[data-sort="new"]').tap()
+                        pg.wait_for_timeout(1200)
+                        got21["new again"] = pg.evaluate(ROW21)
+                    close_ctx(ctx, pg)
+            check("the switch, read on every frame from the tap (light and dark, the page scrolled down to the pills): the"
+                  " pill glides (eight frames or more, none more than 30% of the way) and starts before the posts change;"
+                  " the posts fade (none more than 35%), change only while they can't be seen (0.05 or less), and fade"
+                  " back; the window fades in where it stood; the page doesn't scroll; the address says Moving",
+                  all(got21[t]["ok"] and got21[t]["at"] > 0 and got21[t]["url"] == "/social/@nia21?sort=moving&over=all"
+                      and got21[t]["cards"] == ["five", "three", "two"] for t in ("light", "dark")),
+                  json.dumps({t: got21[t] for t in ("light", "dark")}))
+            check("under Reduce Motion the pill is put there, as the site's pills are, and the posts and the window only"
+                  " fade, the posts changing while unseen; the page doesn't scroll",
+                  all(got21[t]["ok"] for t in ("light reduced", "dark reduced")),
+                  json.dumps({t: got21[t] for t in ("light reduced", "dark reduced")}))
+            wk, rl, nw = got21["week"], got21["reloaded"], got21["new again"]
+            check("This week is a tap too, and the address says it, so a reload opens on it; New again hides the window"
+                  " and leaves the address the page's own, her pin leading",
+                  [name21.get(p, "?") for p in wk["cards"]] == ["three", "two", "five"]
+                  and wk["url"] == "/social/@nia21?sort=moving&over=week" and pressed21(rl["over"]) == ["week"]
+                  and pressed21(rl["sort"]) == ["moving"] and [name21.get(p, "?") for p in rl["cards"]] == ["three", "two", "five"]
+                  and nw["over"]["seen"] == "hidden" and nw["url"] == "/social/@nia21" and [name21.get(p, "?") for p in nw["cards"]][:1] == ["pinned"],
+                  json.dumps({"week": [wk["url"], [name21.get(p, "?") for p in wk["cards"]]], "reloaded": [pressed21(rl["sort"]), pressed21(rl["over"])],
+                              "new again": [nw["over"]["seen"], nw["url"], [name21.get(p, "?") for p in nw["cards"]][:2]]}))
+            ctx, pg = browser_as(b, kit21)
+            pg.goto(BASE + "/social/@nia21")
+            ready(pg)
+            before21 = pg.evaluate(ROW21)
+            pg.route("**/social/@nia21/more?*", lambda r: r.abort())
+            pg.locator('[data-prof-sort] button[data-sort="moving"]').tap()
+            pg.wait_for_timeout(1200)
+            after21 = pg.evaluate(ROW21)
+            shown21 = pg.evaluate("() => +getComputedStyle(document.querySelector('[data-prof-body]')).opacity")
+            said21 = pg.evaluate("() => { const s = document.querySelector('[data-page-say]'); return s && !s.hidden ? s.textContent : null; }")
+            close_ctx(ctx, pg)
+            check("a switch that cannot reach the site puts the pills back on what the posts show (New, the window unseen),"
+                  " brings the posts back into view, unchanged, and says why, kindly",
+                  pressed21(after21["sort"]) == ["new"] and after21["over"]["seen"] == "hidden" and after21["cards"] == before21["cards"]
+                  and shown21 == 1 and said21 == "That didn’t reach us. Check your connection and try again.",
+                  json.dumps({"sort": pressed21(after21["sort"]), "window": after21["over"]["seen"], "same": after21["cards"] == before21["cards"],
+                              "shown": shown21, "said": said21}))
+            FIT21 = r"""() => { const row = document.querySelector('[data-prof-sorts]');
+              const segs = [...row.querySelectorAll('.fo-seg')];
+              const sides = segs.flatMap(seg => [...seg.querySelectorAll('button')].map(o => { const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+                const g = document.createRange(); g.selectNodeContents(t); const w = g.getBoundingClientRect(), r = o.getBoundingClientRect();
+                return Math.round(Math.min(w.left - r.left, r.right - w.right) * 10) / 10; }));
+              return { sides, lines: new Set(segs.map(s => Math.round(s.getBoundingClientRect().top))).size,
+                       right: Math.round(Math.max(...segs.map(s => s.getBoundingClientRect().right))), wide: document.documentElement.scrollWidth }; }"""
+            fit21 = {}
+            for face in ("site", "dejavu"):
+                ctx, pg = browser_as(b, kit21)
+                if face == "dejavu":
+                    ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
+                                        " s.textContent = ':root { --font: \"DejaVu Sans\" !important; } body { font-family: \"DejaVu Sans\" !important; }';"
+                                        " document.head.appendChild(s); });")
+                    pg.close()
+                    pg = ctx.new_page()
+                pg.goto(BASE + "/social/@nia21?sort=moving")
+                ready(pg)
+                fit21[face] = pg.evaluate(FIT21)
+                close_ctx(ctx, pg)
+            check("the two pills fit a phone on one line in this box's face and in CI's: the page no wider than the phone,"
+                  " each word whole in its option with 8px or more a side",
+                  all(v["wide"] <= 402 and v["lines"] == 1 and len(v["sides"]) == 4 and min(v["sides"]) >= 8 for v in fit21.values()),
+                  json.dumps(fit21))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(21, exc)
 
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):

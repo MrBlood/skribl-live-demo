@@ -171,6 +171,11 @@ class Person(SocialBase):
     #: everyone, as every post started before).
     new_drawback_by = sa.Column(sa.String(8), nullable=True)
     new_quote_by = sa.Column(sa.String(8), nullable=True)
+    #: MOVING ON YOUR PAGE (Settings; Draw-backs, round two: the owner's
+    #: "default yes", Nov 30, to the mock): what somebody who picks Moving on
+    #: their page sees first, "week" (the past seven days) or None (all time,
+    #: the default). Whoever looks can switch (profiles.py).
+    moving_over = sa.Column(sa.String(8), nullable=True)
 
     __table_args__ = (
         sa.Index("ix_social_people_public_id", "public_id", unique=True),

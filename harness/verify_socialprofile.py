@@ -899,9 +899,16 @@ READ = """(sel) => {
   document.querySelectorAll('a[href], button, summary, label.check, input:not([type=hidden]):not([type=checkbox]), textarea').forEach(e => {
     if (!e.getClientRects().length || e.closest('[hidden], .words, #makeSheet, #facePad, ' + SKRIBLS)) return;
     if (sel && !e.closest(sel)) return;
+    // Unseen, no target: a finger cannot meet it (the window over a person's posts, there and unseen with New).
+    if (getComputedStyle(e).visibility === 'hidden') return;
     if (e.matches('input') && e.closest('.at')) { const a = e.closest('.at').getBoundingClientRect();
       if (a.height < 44) out.small.push('field ' + (e.id || e.name) + ' ' + Math.round(a.height)); }
     else { const r = e.getBoundingClientRect();
+      // THE ONE PILL (New | Moving over a person's posts since #1196, as Home's): each option is 36px to see and
+      // 44px to a finger, its band reaching past it (the site's censuses' rule, verify_socialsettings').
+      if (e.matches('.fo-seg > button')) { const mid = r.left + r.width / 2, hit = d => { const x = document.elementFromPoint(mid, r.top + r.height / 2 + d);
+                                             return !!x && (x === e || e.contains(x)); };
+                                           if (r.width >= 44 && hit(0) && hit(-21) && hit(21)) return; }
       if (r.width < 44 || r.height < 44) out.small.push((e.className || e.tagName) + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
   });
   document.querySelectorAll('input[type=text], input:not([type]), input[type=search], textarea, select').forEach(e => {

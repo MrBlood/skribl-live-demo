@@ -31,10 +31,12 @@
                         put in from the button that raised it (follows.js
                         fills each [data-fo-first]), and Sign in coming back
                         to the page as its address is then.
-    home_pill(show)     Home's pill under the composer: Following | Everyone,
-                        the Gallery's New / Hot, value for value.
-    gallery_show_pill(show), gallery_sort_pill(sort)   the Gallery's two:
-                        Following | Everyone (signed in) and New | Hot.
+    home_pill(show)     Home's pill under the composer: Following | Everyone |
+                        Moving.
+    gallery_pill(pick, signed_in)   the Gallery's one slider: Following |
+                        Everyone | Hot | Moving, signed out without Following.
+    person_sorts(sort, over)   over a person's posts: New | Moving, and with
+                        Moving, All time | This week.
     feed_extra(kind)    what Home's Following says between its cards: the
                         kind card for somebody who follows nobody ("none"),
                         "You're caught up…" ("caught"), Fresh from everyone
@@ -210,6 +212,24 @@
     pills, Following | Everyone (Home's) and New | Hot (the Gallery mock's
     "Following | Everyone on top, Home's own pill, New, Hot and search under
     it", Nov 13); in one slider New and Everyone said the same. #}
+{#  NEW | MOVING ON A PERSON'S PAGE (Draw-backs, round two: the owner's
+    "default yes", Nov 30, to the mock's B), over their posts: the one pill
+    twice. New | Moving; and with Moving picked, beside it, what Moving
+    counts over, All time | This week, the page owner's pick pressed first
+    (profiles.sorted_as; Settings, "Moving on your page"). With New it is
+    there and unseen, so nothing moves when it comes (social.css,
+    .prof-over.is-off). tabs.js moves them. #}
+{% macro person_sorts(sort, over) -%}
+<div class="prof-sorts" data-prof-sorts>
+  {%- call _pill('Show posts', (('new', 'New', 'Newest first'), ('moving', 'Moving', 'Drawn back on most')), sort, 'sort', 'prof-sort') -%}
+  {{ ' ' }}data-prof-sort
+  {%- endcall %}
+  {%- call _pill('Moving, counted over', (('all', 'All time', 'Counting every draw-back'), ('week', 'This week', 'Counting the last seven days')), over, 'over', 'prof-over' ~ ('' if sort == 'moving' else ' is-off')) -%}
+  {{ ' ' }}data-prof-over
+  {%- endcall %}
+</div>
+{%- endmacro %}
+
 {% macro gallery_pill(pick, signed_in) -%}
 {%- set opts = [('everyone', 'Everyone', 'Newest first'), ('hot', 'Hot', 'Most played in the last seven days'),
                 ('moving', 'Moving', 'Drawn back on most in the last seven days')] -%}

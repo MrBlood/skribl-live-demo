@@ -750,6 +750,8 @@ READ = r"""(sel) => {
     if (!e.getClientRects().length || e.closest('[hidden], .words, .sr, ' + SKRIBLS)) return;
     if (sel && !e.closest(sel)) return;
     if (e.matches('input[type=radio]')) return;
+    // Unseen, no target: a finger cannot meet it (the window over a person's posts, there and unseen with New, #1196).
+    if (getComputedStyle(e).visibility === 'hidden') return;
     const r = e.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
     if (e.matches('.fo-seg > button')) { const mid = r.left + r.width / 2, hit = d => { const x = document.elementFromPoint(mid, r.top + r.height / 2 + d);
