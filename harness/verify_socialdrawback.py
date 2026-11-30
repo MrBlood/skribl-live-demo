@@ -5236,6 +5236,7 @@ with app.test_request_context("/social/"):
               n: (t.querySelector('.gal-by .db-n') || {}).textContent ? +t.querySelector('.gal-by .db-n').textContent.trim() : 0,
               last: (() => { const kids = [...t.querySelector('.gal-by').children]; return kids.length ? kids[kids.length - 1].className : null; })(),
               label: t.getAttribute('aria-label') })).filter(t => mine.includes(t.post))"""
+            ALL20 = r"""() => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => t.dataset.post || 's:' + t.dataset.drawing)"""
             mine20 = list(posts20.values())
             name20 = {v: k for k, v in posts20.items()}
             seen20 = {}
@@ -5247,25 +5248,36 @@ with app.test_request_context("/social/"):
                     pg.goto(BASE + path)
                     ready(pg)
                     pg.wait_for_timeout(300)
-                    seen20[(tag, pick)] = {"pills": pg.evaluate(PICK20), "tiles": pg.evaluate(TILES20, mine20)}
+                    seen20[(tag, pick)] = {"pills": pg.evaluate(PICK20), "tiles": pg.evaluate(TILES20, mine20),
+                                           "all": pg.evaluate(ALL20)}
                 close_ctx(ctx, pg)
             tips = {"Following": "Newest first, from the people you follow", "Everyone": "Newest first",
                     "Hot": "Most played in the last seven days", "Moving": "Drawn back on most in the last seven days"}
             pressed = lambda tag, pick: [b_[1] for b_ in (seen20[(tag, pick)]["pills"] or []) if b_[2] == "true"]  # noqa: E731
+            # HOT IS EVERYONE'S, read off the whole first page and never off Ana's five alone: in the whole suite
+            # every drawing played before this section ranks over hers, which nobody has played, and can push some
+            # of them past Hot's first 24 (190/191 beside the others and alone, Nov 30). Each part named, so a red
+            # says which.
+            parts20 = {
+                "names": [b_[0] for b_ in seen20[("in", "everyone")]["pills"] or []] == ["Following", "Everyone", "Hot", "Moving"]
+                and [b_[0] for b_ in seen20[("out", "everyone")]["pills"] or []] == ["Everyone", "Hot", "Moving"],
+                "tips": all(b_[3] == tips[b_[0]] for b_ in seen20[("in", "everyone")]["pills"] or []),
+                "pressed": pressed("in", "everyone") == ["everyone"] and pressed("in", "following") == ["following"]
+                and pressed("in", "hot") == ["hot"] and pressed("in", "moving") == ["moving"]
+                and pressed("in", "following+hot") == ["hot"] and pressed("out", "following") == ["everyone"],
+                "following and hot is hot": bool(seen20[("in", "hot")]["all"])
+                and seen20[("in", "following+hot")]["all"] == seen20[("in", "hot")]["all"],
+                "following, nobody followed, is empty": seen20[("in", "following")]["all"] == [],
+            }
             check("one slider, signed in Following | Everyone | Hot | Moving and signed out Everyone | Hot | Moving, each"
                   " with its tip; each address presses its own, Everyone first; Following and Hot asked together is Hot,"
                   " which is everyone's",
-                  [b_[0] for b_ in seen20[("in", "everyone")]["pills"] or []] == ["Following", "Everyone", "Hot", "Moving"]
-                  and [b_[0] for b_ in seen20[("out", "everyone")]["pills"] or []] == ["Everyone", "Hot", "Moving"]
-                  and all(b_[3] == tips[b_[0]] for b_ in seen20[("in", "everyone")]["pills"])
-                  and pressed("in", "everyone") == ["everyone"] and pressed("in", "following") == ["following"]
-                  and pressed("in", "hot") == ["hot"] and pressed("in", "moving") == ["moving"]
-                  and pressed("in", "following+hot") == ["hot"]
-                  and [t["post"] for t in seen20[("in", "following+hot")]["tiles"]] == [t["post"] for t in seen20[("in", "hot")]["tiles"]]
-                  and len(seen20[("in", "hot")]["tiles"]) == 5 and seen20[("in", "following")]["tiles"] == []
-                  and pressed("out", "following") == ["everyone"],
-                  json.dumps({f"{t} {p_}": v["pills"] and [b_[:3] for b_ in v["pills"]] for (t, p_), v in seen20.items()
-                              if p_ in ("everyone", "following+hot")}))
+                  all(parts20.values()),
+                  json.dumps({"parts": parts20, "hot's first page": len(seen20[("in", "hot")]["all"]),
+                              "hers on it": len(seen20[("in", "hot")]["tiles"]),
+                              "following": len(seen20[("in", "following")]["all"]),
+                              **{f"{t} {p_}": v["pills"] and [b_[:3] for b_ in v["pills"]] for (t, p_), v in seen20.items()
+                                 if p_ in ("everyone", "following+hot")}}))
             mv = [name20[t["post"]] for t in seen20[("in", "moving")]["tiles"]]
             check("Moving: the drawings drawn back on most this week, most first, by the number's own rules: three, two,"
                   " one; none with none, and none answered only last week; signed out the same",
