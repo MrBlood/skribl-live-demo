@@ -4963,8 +4963,8 @@ answers peeking, and 8, Moving; the round-two mock
   the viewer's own is "You". Read by the count's own rules (`drawbacks()`:
   nothing taken down, nothing its maker hid from her post, nobody across a
   block), so the words and the number agree. Signed out too. Not on a post's
-  own page (its strip says it), and not yet in Flows (`watch._drawn` clears it;
-  the owner's "Yes, as shown" for Flows is its own pull request, next).
+  own page (its strip says it). In Flows too, under a slide's words (section
+  74).
 - **The tile** (`AnswerTile`, `social_answer_tiles`): the editors make it as
   they post a draw-back (`lib/postedcard.js` `tile`, one function for the Pad
   and Flip: their own lines on the paper, the ink being whatever is unlike the
@@ -5002,6 +5002,31 @@ Decided and next, each on its own: the Gallery's one slider of four
 (Following | Everyone | Hot | Moving) and the pen with its count by each
 tile's name; Activity's milestones for the artist at 5, 10, 25, 50 and 100; a
 person's page, New | Moving, its owner's setting (All time to start) and a
-visitor's All time | This week (mocked first); Flows' answers line under a
-slide's words ("Yes, as shown": on a phone the drawing keeps its size and moves
-up 26px; on a desk it gives up a little room).
+visitor's All time | This week (mocked first). Flows' answers line, "Yes, as
+shown", is built: section 74.
+
+## 74. Built: the answers line in Flows (Nov 29)
+
+The owner's "Yes, as shown" to the round-two mock: a slide carries the same
+answers line as Home's card (section 73), under its words, over the player's
+line, in the words' column (`watch._drawn` keeps it; social.css, WATCH, "THE
+ANSWERS LINE ON A SLIDE"). The drawing's room gives up the line's 52px (its
+44px, the 6px over it, 2px to spare):
+
+- On a phone, where the screen's width sets a drawing's size, it keeps its
+  size and its middle is 26px higher.
+- On a desk, where the height does, it is a little smaller (733 by 550 became
+  664 by 498).
+- "Swipe up for the next" rises with the name, and quiet takes the line with
+  the words. A slide with no draw-backs is as it was.
+
+Which slide carries it is read by the stylesheet (`:has(> .db-peek)`), so
+`watch.js` is unchanged.
+
+Checks: `verify_socialdrawback` 18, in Flows: the line in Home's words and none
+on a slide without; under the words and over the player's line, in their
+column; a slide read as painted (as `verify_socialposts` 28 reads one) on a
+touch phone with the iPhone's safe areas and without, and on a desk: nothing
+over anything, nothing past the home bar, the page no wider than the phone;
+the drawing's size and its 26px; the hint over the name; quiet. Each shown red
+with its part broken.
