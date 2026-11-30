@@ -825,9 +825,11 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 .gal-pills .fo-seg { flex: none; }
 .gal-pills .fo-home { margin: 0; }
 /* THE ONE SLIDER GIVES WAY, never the page (as Home's row does): where a
-   wider face or a page zoomed in leaves its four words less room than they
-   ask, each option gives up its own side room, its word whole and centred. */
-.gal-pills > .fo-seg { min-width: 0; }
+   wider face, a page zoomed in or a small phone (320px) leaves its four
+   words less room than they ask, each option gives up its own side room,
+   its word whole and centred. It may shrink for that (the rule above holds
+   it at its words' width; found Nov 30, a 320px phone shown zoomed out). */
+.gal-pills > .fo-seg { flex: 0 1 auto; min-width: 0; }
 .gal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; }
 .gal-find { flex: 1 1 220px; min-width: 0; margin: 0; }
 .gal-find input {
@@ -934,6 +936,28 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
   color: var(--says-ink); font: 600 12px/1 var(--font);   /* CRISP: its glass is its edge (it wore 1px/4px at 12%) */
 }
 .gal-dur .ic-tri { width: 9px; height: 9px; }
+/* ITS PLAYS IN THE CHIP (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays", on
+   every tab; _gallery.html gallery_tile): after the time, a dot between with
+   the chip's own 4px each side of it (none where the time is not said). Where
+   the words are wider than the picture leaves them (its width less 8px each
+   side), the plays go under the time in the same chip, snug to its words
+   (social.js reads it and says data-fold="two": CSS cannot shrink a box to
+   lines it has wrapped): 24px tall becomes 39, the time's line keeps the ▸.
+   NEVER A JUMP: a chip with plays is not painted until its room has been
+   read (data-fold with no value), so it comes in its own shape; on a first
+   visit that is a few frames after the page, as a picture comes, and a tile
+   a page adds later is read before its first frame. The owner's "yes to
+   both" (two lines, and the drawing's whole count). */
+.gal-dur > span { white-space: nowrap; }
+.gal-dur > .gal-plays::before { content: "·"; content: "·" / ""; padding-right: 4px; }
+.gal-dur > svg + .gal-plays::before { content: none; }
+.gal-dur[data-fold=""] { opacity: 0; }
+.gal-dur[data-fold="two"] {
+  display: inline-grid; grid-template-columns: auto auto; column-gap: 4px; row-gap: 3px;
+  height: auto; padding-top: 6px; padding-bottom: 6px;
+}
+.gal-dur[data-fold="two"] > .gal-plays { grid-column: 2; }
+.gal-dur[data-fold="two"] > .gal-plays::before { content: none; }
 .gal-by { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; line-height: 1.3; }
 .gal-by .face-ring { --skribl-face-size: 22px; width: 22px; height: 22px; }
 .gal-by b { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

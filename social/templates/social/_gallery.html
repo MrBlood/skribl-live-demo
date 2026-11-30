@@ -136,7 +136,12 @@
 <a class="gal-tile" href="{{ t.url }}" {% if t.kind == 's' %}data-drawing="{{ t.sk.id }}"{% else %}data-post="{{ t.post }}"{% endif %} data-handle="{{ t.who.handle }}" aria-label="{{ t.label }}"
    {%- if t.eye %} data-label-shown="{{ t.shown_label }}" data-label-hidden="{{ t.hidden_label }}"{% endif %}>{% endif %}
   <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async"></span>
-    <span class="gal-dur">{{ ic.tri() }}{% if t.says %}<span>{{ t.says }}</span>{% endif %}</span></span>
+    {#- ITS PLAYS IN THE CHIP (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays",
+        on every tab; gallery.tiles): after the time, nothing at none; where
+        the words are wider than the picture leaves them, social.js folds the
+        plays under the time, in the same chip (data-fold: unread until it has
+        read the chip's room, then "one" or "two"). #}
+    <span class="gal-dur"{% if t.plays %} data-fold{% endif %}>{{ ic.tri() }}{% if t.says %}<span>{{ t.says }}</span>{% endif %}{% if t.plays %}<span class="gal-plays">{{ t.plays }}</span>{% endif %}</span></span>
   <span class="gal-by">{{ face(t.who) }}<b>{{ t.name }}</b>
     {%- if t.likes or t.comments %}<span class="gal-n">
     {%- if t.likes %}<span class="gal-likes">{{ ic.heart() }}{{ t.likes }}</span>{% endif %}

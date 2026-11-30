@@ -119,7 +119,9 @@ each in a browser with a virtual passkey.
      both themes.
  20. THE GALLERY, ONE SLIDER OF FOUR (round two): Following | Everyone |
      Hot | Moving, signed out without Following; Moving by the number's
-     own rules this week; the pen and its count by each tile's name.
+     own rules this week; the pen and its count by each tile's name; the
+     fit in both faces, and on a 320px phone the slider giving way inside
+     itself, never the page.
  21. A PERSON'S PAGE (round two; the owner's "default yes", Nov 30): New |
      Moving over their posts and, with Moving, All time | This week, the
      page owner's pick first (Settings' "Moving on your page"); the switch
@@ -5368,6 +5370,36 @@ with app.test_request_context("/social/"):
             check("the one slider fits a phone in this box's face and in CI's: the page no wider than the phone, each word"
                   " whole in its option with 8px or more a side",
                   all(v["wide"] <= 402 and len(v["sides"]) == 4 and min(v["sides"]) >= 8 for v in fit20.values()), json.dumps(fit20))
+            # A PHONE NARROWER THAN ITS FOUR WORDS (320px; found with plays in the chip, Nov 30): the slider gives way
+            # inside itself, never the page, as the record said it would. It was `flex: none` and pushed the page 7px
+            # past the screen, which a phone shows zoomed out.
+            GIVE20 = r"""() => { const seg = document.querySelector('[data-gal-pick]');
+              const sides = [...seg.querySelectorAll('button')].map(o => { const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+                const g = document.createRange(); g.selectNodeContents(t); const w = g.getBoundingClientRect(), r = o.getBoundingClientRect();
+                return [Math.round((w.left - r.left) * 10) / 10, Math.round((r.right - w.right) * 10) / 10]; });
+              return { sides, wide: document.documentElement.scrollWidth, screen: innerWidth,
+                       right: Math.round(seg.getBoundingClientRect().right * 10) / 10 }; }"""
+            give20 = {}
+            for face in ("site", "dejavu"):
+                ctx, pg = browser_as(b, kit20)
+                pg.set_viewport_size({"width": 320, "height": 760})
+                if face == "dejavu":
+                    ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
+                                        " s.textContent = ':root { --font: \"DejaVu Sans\" !important; } body { font-family: \"DejaVu Sans\" !important; }';"
+                                        " document.head.appendChild(s); });")
+                    pg.close()
+                    pg = ctx.new_page()
+                    pg.set_viewport_size({"width": 320, "height": 760})
+                pg.goto(BASE + "/social/explore")
+                ready(pg)
+                give20[face] = pg.evaluate(GIVE20)
+                close_ctx(ctx, pg)
+            check("on a phone narrower than its four words (320px) the slider gives way inside itself, never the page, in"
+                  " this box's face and in CI's: the page no wider than the screen, the slider inside its 16px, each word"
+                  " whole and centred in its option",
+                  all(v["wide"] <= 320 and v["screen"] == 320 and v["right"] <= 304.5 and len(v["sides"]) == 4
+                      and all(s_[0] >= 0 and s_[1] >= 0 and abs(s_[0] - s_[1]) <= 1 for s_ in v["sides"]) for v in give20.values()),
+                  json.dumps(give20))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(20, exc)
 

@@ -5149,3 +5149,42 @@ Checks: `verify_socialdrawback` 22 (the pair on the line, centred, named,
 44px; the glide and its rest; the keyboard to the end; none with a finger;
 the line kept with nothing to scroll; the label gone), each shown red with
 its part broken.
+
+## 79. Built: plays in the Gallery's chip (Nov 30)
+
+The owner, of the Gallery on a desk: "where do I see the play count? ... how
+will we show play count in gallery?" From the mock's three ways (A in the
+tile's line, B in the chip on every tab, C on Hot alone), their "I like this
+above" to B, "no need for reposts", and "yes to both" to the two choices B
+raised (gallery.tiles, `_gallery.html` gallery_tile, social.css `.gal-dur`,
+social.js).
+
+- A tile's chip says its time and then its plays, "▸ 15 sec · 1.2k plays",
+  on every tab: the drawing's whole count in a post's own words
+  (posts.plays_text: 1 play, 312 plays, 1.2k plays), nothing at none, the
+  number its own page and Home's cards say. On Hot too, where the order is
+  this week's plays. Its link says the plays to a screen reader, after the
+  time.
+- Where the one-line chip is wider than the picture leaves it (its width
+  less 8px each side), the plays go under the time in the same chip, snug to
+  its words, 39px tall (`data-fold="two"`). social.js reads it in whatever
+  face the device draws: before a tile's first frame, as the window changes,
+  once the fonts are in. A chip with plays is not painted until it is read,
+  so it never jumps from one shape to the other. On the owner's phone that
+  is the longest pieces with many plays; on a smaller phone, sooner; on a
+  desk, never.
+- Everywhere the tiles are: the Gallery's four tabs, a person's Gallery tab,
+  the first visit's six, Search, and Make's "Use one you made".
+- Reposts are not on the tiles: they are counted on Home's cards and a
+  post's own page, beside the comments and hearts.
+- Mended on the way: on a 320px phone the Gallery's slider of four gives way
+  inside itself, never the page (it was held at its words' width and pushed
+  the page 7px past the screen); each word whole and centred.
+
+Checks: `verify_socialposts` 31 (the words and the label; one line where it
+fits, the dot with 4px each side; the fold by the rule at 402 and 320 and as
+the window changes; none on a desk; no frame in the other shape on a first
+load; a tile a page adds read before its first frame; the whole count on
+Hot; 4.5:1; the same number on a person's Gallery tab and the post's page),
+and `verify_socialdrawback` 20's row at 320, each shown red with its part
+broken.

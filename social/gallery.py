@@ -374,7 +374,9 @@ def says(sk):
 
 def tiles(entries, viewer, eye=False):
     """What each tile shows: the post's drawing (Skribl's description, for its
-    shape, its poster and its ground), what its ▶ says, its maker's face and
+    shape, its poster and its ground), what its ▶ says and its plays (the
+    owner's B, Nov 30: social.js folds them under the time where the chip
+    runs out of room), its maker's face and
     name (as they wrote it, "Mr. Blood", never its first word: the owner's
     "Your picks", Nov 14; social.css cuts it with … only when it doesn't
     fit), its likes and comments (each only when there are some: the
@@ -405,9 +407,16 @@ def tiles(entries, viewer, eye=False):
         # THE PEN AND ITS COUNT (round two: the owner's "The pen and its count
         # by the name"): the number under the post's drawing, by its own rules.
         backs = int(c.get("drawbacks") or 0) if c["kind"] == "p" else 0
+        # ITS PLAYS (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays", on every
+        # tab): the drawing's whole count, the number its own page and Home's
+        # cards say (posts.plays_text), nothing at none. Hot orders by this
+        # week's; the tile says the whole, as Moving's tiles say the pen's.
+        plays = c.get("plays")
         label = f"{name}: {words}" if words else (f"A Flip by {name}" if pages else f"A drawing by {name}")
         if said:
             label += ", " + (said if pages else "drawn in " + said)
+        if plays:
+            label += ", " + plays
         if likes:
             label += f", {likes} {'like' if likes == 1 else 'likes'}"
         if comments:
@@ -415,7 +424,7 @@ def tiles(entries, viewer, eye=False):
         if backs:
             label += f", {backs} {'draw-back' if backs == 1 else 'draw-backs'}"
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
-                "sk": sk, "says": said, "likes": likes, "comments": comments, "backs": backs, "label": label}
+                "sk": sk, "says": said, "plays": plays, "likes": likes, "comments": comments, "backs": backs, "label": label}
         if eye and c["mine"]:
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"
                       else sk.get("visibility") != "public")
