@@ -6013,7 +6013,12 @@ print("PLAN " + json.dumps(out))
               // ITS ONE-LINE WIDTH, off a copy of the chip laid out on one line in the same picture (never read).
               const c = d.cloneNode(true); c.removeAttribute('data-fold'); c.style.width = 'max-content'; c.style.visibility = 'hidden';
               pic.appendChild(c); const one = c.getBoundingClientRect().width; c.remove();
-              return { fold: d.getAttribute('data-fold'), time: w ? w.textContent : '', plays: p ? p.textContent : null,
+              // THE ROOM AFTER THE DOT: where the plays' words start, less the span's start and the dot's own width.
+              let after = null;
+              if (p) { const tn = [...p.childNodes].find(n => n.nodeType === 3), rg = document.createRange(); rg.selectNodeContents(tn);
+                       const cv = document.createElement('canvas').getContext('2d'); cv.font = getComputedStyle(p).font;
+                       after = rg.getBoundingClientRect().left - p.getBoundingClientRect().left - cv.measureText('·').width; }
+              return { fold: d.getAttribute('data-fold'), time: w ? w.textContent : '', plays: p ? p.textContent : null, after,
                        dot: p ? getComputedStyle(p, '::before').content : null, label: t.getAttribute('aria-label'),
                        opacity: getComputedStyle(d).opacity, chip: R(d), pic: R(pic), words: w ? R(w) : null,
                        plays_box: p ? R(p) : null, tri: tri ? R(tri) : null, one,
@@ -6057,7 +6062,8 @@ print("PLAN " + json.dumps(out))
                   " between with 4px each side, the chip 8px or more inside the picture, painted",
                   s_["fold"] == "one" and abs(s_["chip"][3] - s_["chip"][1] - 24) < 0.5
                   and abs(mid(s_["plays_box"]) - mid(s_["words"])) < 0.5 and abs(s_["plays_box"][0] - s_["words"][2] - 4) < 0.5
-                  and "·" in (s_["dot"] or "") and s_["pic"][2] - s_["chip"][2] >= 7.5 and s_["opacity"] == "1",
+                  and "·" in (s_["dot"] or "") and abs(s_["after"] - 4) < 0.75
+                  and s_["pic"][2] - s_["chip"][2] >= 7.5 and s_["opacity"] == "1",
                   json.dumps(s_))
 
             # 2. AGAIN AS THE WINDOW CHANGES: the same page, narrowed to 320 and widened back.
