@@ -5052,3 +5052,35 @@ arrival of the draw-back that made it.
 Checks: `verify_socialdrawback` 19 (the rows, their times, the number's
 rules, never a nudge, the disc's contrast), each shown red with its part
 broken.
+
+## 76. Built: the Gallery's one slider of four, and the pen by each tile's name (Nov 29)
+
+The owner's round-two picks for the Gallery: "One slider of four" and "The
+pen and its count by the name". One slider says who and in what order at once,
+Following | Everyone | Hot | Moving (`gallery.PICKS`, `pick_of`;
+`_follow.html` `gallery_pill`; `explore.js`). Signed out it is Everyone | Hot |
+Moving, there being nobody to follow (Cal's default, waiting for the owner's
+word). The address keeps `show` and `sort`, so an old link still lands, and
+Following with Hot is Hot, which is everyone's.
+
+- Moving is Home's own count, one function for both (`posts.moving_counts`),
+  read inside the Gallery's own rules (nothing hidden from the Gallery, nobody
+  hidden or muted, the search): the drawings drawn back on most this week, one
+  page of at most sixty, as on Home. A drawing shown outside a post has no
+  draw-backs to count.
+- Each tile ends its line with the pen and its count (`_gallery.html`,
+  `.gal-by .db-n`), after the hearts and comments where there are some,
+  nothing at none, by the number's own rules (`posts.drawbacks`); its link
+  says it too (", 48 draw-backs"). A person's Gallery tab draws the same
+  tiles, so the count shows there too.
+- An empty Moving says Home's words: "Nothing’s been drawn back on this week
+  yet."
+- On a phone the slider fits with every word at its full 14px a side, in this
+  box's face and in CI's; where a face is wider still or the page zoomed in,
+  it gives way inside itself, as Home's does (`.gal-pills > .fo-seg`).
+
+Checks: `verify_socialdrawback` 20 (the slider signed in and out, the
+addresses, Moving's order by the number's rules, the tiles' pen and words,
+Her say, the tap and a reload, the fit in both faces), each shown red with
+its part broken; `verify_social` 5, `verify_socialposts` 13 and 20 and
+`verify_socialsearch` read the one slider.
