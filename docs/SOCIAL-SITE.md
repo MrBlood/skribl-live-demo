@@ -5177,10 +5177,14 @@ social.js).
   the first visit's six, Search, and Make's "Use one you made".
 - Reposts are not on the tiles: they are counted on Home's cards and a
   post's own page, beside the comments and hearts.
+- Mended on the way: on a 320px phone the Gallery's slider of four gives way
+  inside itself, never the page (it was held at its words' width and pushed
+  the page 7px past the screen); each word whole and centred.
 
 Checks: `verify_socialposts` 31 (the words and the label; one line where it
 fits, the dot with 4px each side; the fold by the rule at 402 and 320 and as
 the window changes; none on a desk; no frame in the other shape on a first
 load; a tile a page adds read before its first frame; the whole count on
 Hot; 4.5:1; the same number on a person's Gallery tab and the post's page),
-each shown red with its part broken.
+and `verify_socialdrawback` 20's row at 320, each shown red with its part
+broken.
