@@ -5177,6 +5177,27 @@ with app.test_request_context("/social/"):
                   " 24 and no 25; nobody across her block, 9, the 5 alone, its time now the fifth counted",
                   hid19 == ([(10, at19(9)), (5, at19(4))], 24) and st_blk19 == 200 and blk19 == ([(5, at19(19))], 9),
                   json.dumps({"hid": hid19, "blocked": [st_blk19, blk19]}))
+            # ITS DISC READS (a new surface: the working agreements' "contrast and consistency"): the pen's ink and its
+            # purple line, each against the disc's own lilac as painted, light and dark, an icon's 3:1 or more; an
+            # edge, never a soft shadow (crisp). The mock's: 14.11 and 3.42 light, 11.5 and 3.79 dark.
+            DISC = r"""() => { const d = document.querySelector('.act-row .db-mile'); if (!d) return null;
+              const lum = (c) => { const v = c.map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+              const rgb = (s) => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+              const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; };
+              const cs = getComputedStyle(d), line = getComputedStyle(d.querySelector('.db-line')).stroke;
+              const blur = (cs.boxShadow.match(/(-?[\d.]+)px/g) || []).map(parseFloat);
+              return { ink: ratio(cs.color, cs.backgroundColor), line: ratio(line, cs.backgroundColor), shadow: cs.boxShadow,
+                       soft: blur.length >= 3 && blur[2] > 0 }; }"""
+            discs = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, ana19, scheme=scheme)
+                pg.goto(BASE + "/social/activity")
+                ready(pg)
+                discs[scheme] = pg.evaluate(DISC)
+                close_ctx(ctx, pg)
+            check("...its disc reads, light and dark: the pen's ink and its purple line each 3:1 or more on the disc's own"
+                  " lilac, as painted; an edge, no soft shadow",
+                  all(v and v["ink"] >= 3 and v["line"] >= 3 and not v["soft"] for v in discs.values()), json.dumps(discs))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(19, exc)
 
