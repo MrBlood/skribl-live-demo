@@ -4044,6 +4044,15 @@ body.wt-quiet .wt-slide.is-on .post-words, body.wt-quiet .wt-slide.is-on .post-r
 /* The way in: a chip at the end of Home's Following | Everyone, and beside
    the Gallery's title (signed in), 44px to a finger as the pill is. */
 .wt-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* WHEN THE WORDS NEED MORE ROOM THAN A PHONE HAS, THE PILL GIVES WAY, never
+   the page. Following | Everyone | Moving beside Flows fills a 402px phone
+   with 2px to spare in this box's face; a wider face (CI's DejaVu Sans,
+   26px over) or a page zoomed in made the whole page wider than the screen,
+   which a phone then shows zoomed out. So the pill may be narrower than its
+   words: each option gives up its own side room, its word whole and centred
+   in what is left (13px words keep 9px or more a side in DejaVu Sans), and
+   Flows keeps its size. Where the row fits, nothing moves. */
+.wt-row > .fo-seg { min-width: 0; }
 .page-head.has-watch { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
   background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; }

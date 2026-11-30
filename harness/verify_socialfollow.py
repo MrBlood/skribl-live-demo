@@ -2426,21 +2426,29 @@ with sync_playwright() as p:
             check("an empty Moving says its own one quiet line (\"Nothing’s been drawn back on this week yet.\"), and no line"
                   " over nothing", empty16 == {"cards": 0, "none": "Nothing’s been drawn back on this week yet.", "note": False},
                   json.dumps(empty16))
-            # IT FITS A PHONE, in this box's face and in CI's (DejaVu Sans, wider than SF or Segoe UI): Home's pill and
-            # Flows on one line, apart; Flows' own pill clear of its way back.
-            # READ OFF THE WORDS, not the pill's box: a pill too narrow for its words keeps its box and lets its
-            # last option spill out under what is beside it.
+            # IT FITS A PHONE, in this box's face and in CI's (DejaVu Sans, wider than SF or Segoe UI). THE RULE,
+            # not a fact about a font: the page is never wider than the phone (a phone lays a page out wider than
+            # its screen when what is on it will not fit, and shows it zoomed out, so it is held to the phone's own
+            # 402, never to a window that has grown); on Home the pill and Flows on one line, apart, Flows whole
+            # in the row; every option's word whole in its own option with 8px or more a side, READ OFF THE WORD
+            # (a Range over it), never the pill's box; where the pill's own width fits the row, nothing gives way
+            # (each word its full 14px a side). In CI's face the row is 26px over a phone and the pill gives way
+            # (social.css, .wt-row > .fo-seg); in this box's it fits by 2px. Flows' own pill clear of its way back.
             FIT = """() => { const p = document.querySelector('[data-home-pill]'), g = document.querySelector('.wt-go');
-              const right = (box) => Math.max(box.getBoundingClientRect().right, ...[...box.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().right));
-              const left = (box) => Math.min(box.getBoundingClientRect().left, ...[...box.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().left));
-              // A phone lays a page out wider than its screen when what is on it will not fit (the page then
-              // zooms out): held to the phone's own width, never to a window that has grown.
+              const r1 = (n) => Math.round(n * 10) / 10;
+              const words = (pill) => [...pill.children].filter(o => o.matches('button, a')).map(o => {
+                const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+                const rg = document.createRange(); rg.selectNodeContents(t); const w = rg.getBoundingClientRect(), b = o.getBoundingClientRect();
+                return { word: t.textContent.trim(), side: r1(Math.min(w.left - b.left, b.right - w.right)) }; });
               const wide = document.documentElement.scrollWidth;
-              if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect();
-                return { gap: Math.round(z.left - right(p)), line: Math.abs(a.top - z.top) < 30, inside: right(g) <= 402.5, wide }; }
+              if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect(), row = p.parentElement;
+                const room = row.getBoundingClientRect(), gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+                p.style.minWidth = 'max-content'; const own = p.getBoundingClientRect().width; p.style.minWidth = '';
+                return { home: true, wide, line: Math.abs(a.top - z.top) < 30, gap: r1(z.left - a.right), flows: r1(room.right - z.right),
+                         fits: own + gap + z.width <= room.width + 0.5, words: words(p) }; }
               const w = document.querySelector('.wt-pill'), k = document.querySelector('[data-wt-back]');
-              const r = k ? k.getBoundingClientRect() : null;
-              return { gap: r ? Math.round(left(w) - r.right) : null, line: true, inside: right(w) <= 402.5, wide }; }"""
+              const r = k ? k.getBoundingClientRect() : null, s = w.getBoundingClientRect();
+              return { wide, gap: r ? r1(s.left - r.right) : null, inside: s.right <= 402.5, words: words(w) }; }"""
             fits = {}
             for face in ("site", "dejavu"):
                 ctx, pg = browser_as(b, nia, init=None if face == "site" else
@@ -2452,11 +2460,19 @@ with sync_playwright() as p:
                 go(pg, "/social/flows", wait=600)
                 fits[face + " flows"] = pg.evaluate(FIT)
                 close_ctx(ctx, pg)
-            check("Following | Everyone | Moving fits a phone, in this box's face and in CI's: on Home beside Flows on one"
-                  " line, 8px apart or more; in Flows, its pill clear of the way back by 8px or more",
-                  all(v and v["line"] and v["inside"] and v["wide"] <= 402 and v["gap"] is not None and v["gap"] >= 8
-                      for v in fits.values()),
-                  json.dumps(fits))
+            def fit_ok(v):
+                if not v or v["wide"] > 402 or v["gap"] is None or v["gap"] < 8 or len(v["words"]) != 3:
+                    return False
+                if any(w["side"] < 8 for w in v["words"]):
+                    return False
+                if v.get("home"):
+                    return v["line"] and v["flows"] >= -0.5 and (not v["fits"] or all(w["side"] >= 13.5 for w in v["words"]))
+                return v["inside"]
+            check("Following | Everyone | Moving fits a phone, in this box's face and in CI's: the page never wider than the"
+                  " phone; on Home beside Flows on one line, 8px apart or more, Flows whole, each word whole in its option"
+                  " with 8px or more a side, and where the pill's own width fits, nothing gives way; in Flows, its pill"
+                  " clear of the way back by 8px or more",
+                  all(fit_ok(v) for v in fits.values()), json.dumps(fits))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(16, exc)
 
