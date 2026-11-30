@@ -2382,6 +2382,33 @@ them heard by a session freshly grounded in the four pillars and the
 owner's own words: ask for them first, then mock (light and dark, phone and
 desk, "now" beside each).
 
+## 6ap. Compatibility: a profile from your choices, and who you get on with (owner, Nov 29: "Maybe a ranking system that has a compatibility algorithm?")
+
+The owner, the same evening as 6ao: "Maybe a ranking system that has a
+compatibility algorithm? If there were multiple questions and question
+categories we could develop a simple algorithm about that person and who
+they are compatible with based on their choices (over time a profile is
+created). Maybe edited after a certain amount of time."
+
+The questions for the owner, before anything is drawn:
+- For what: whom you meet (people to follow, First steps' artists, Draw
+  Together's partners, 6an), what you see first (Home, the Gallery, Flows;
+  6ao's impact rewarded by its viewers), or both.
+- From what: questions in categories answered by choosing, questions
+  answered by drawing (closer to talking in drawings), what a person does
+  (draws back on, watches to the end, keeps), or a mix.
+- Shown how: a reason in words ("you both draw at night") or a number; and
+  the profile itself, seen and changed by its person ("edited after a
+  certain amount of time": answers that can be redone after a while, or old
+  ones that fade).
+
+Cal's notes, nothing decided: kind means no number on a person that reads
+as a grade, a profile its own person can see and nobody else, choosing to
+take part, and a block or a mute always winning; simple means it starts
+small (a few choices in First steps, say) and grows from use. And the
+working agreement's question first: how it serves talking in drawings,
+since a compatibility quiz is something every social site has.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
