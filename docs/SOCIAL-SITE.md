@@ -5093,6 +5093,11 @@ owner's "default yes", Nov 30). Over a person's posts, the one pill twice:
 New | Moving and, with Moving picked, All time | This week beside it
 (`_follow.html` `person_sorts`; `profiles.sorted_as`; `tabs.js`).
 
+    /@<handle>?sort=moving&over=week   her page on Moving, this week (each
+                       word it does not know left at New, and her own pick)
+    /you/moving-over   POST {over}: what somebody who picks Moving on her
+                       page sees first, "all" or "week" ({ok, over})
+
 - Moving is their own posts drawn back on most, most first, nothing with
   none (`posts.person_moving_page`), counted by the number's own rules
   through Home's count (`posts.moving_counts`, now with a window or none):
