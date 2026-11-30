@@ -1611,7 +1611,7 @@ with sync_playwright() as p_:
                      button: (document.querySelector('button[data-face-sheet]') || {}).textContent || '' }; }""")
         check("the page comes back with a kind note, Change my face, and You in the bar wearing the new face, still",
               back["at"] == "/social/@theo?note=face" and "That’s your face now" in back["note"]
-              and back["you"] == "still" and back["src"] == f"/s/{face}/poster" and "Change my face" in back["button"],
+              and back["you"] == "still" and back["src"] == f"/s/{face}/poster?w=s" and "Change my face" in back["button"],
               json.dumps(back))
         rctx, rpg = browser_as(b, theo, reduced=True)
         rpg.goto(BASE + "/social/@theo")
@@ -1774,10 +1774,12 @@ with sync_playwright() as p_:
         srcs = [w["src"] for pg_ in where for w in where[pg_]]
         # What failed comes first in the detail: a run's summary keeps only
         # its first 300 characters (run_harness.sh).
+        # Its own poster's small one (?w=s, the speed check, Nov 29): each of
+        # the three is a face of 34px or less.
         check("elsewhere the face is a picture, still: You in the bar, the Gallery's tile (the site's face macro) and a"
-              " Gallery card's avatar of Skribl's (gallery.js) wear it (its own poster), with no player, no fetch of the"
-              " drawing, and the same paint seconds later",
-              bool(tile_post) and srcs == [f"/s/{face}/poster"] * 3 and where["/social/explore"][1]["play"] == "still"
+              " Gallery card's avatar of Skribl's (gallery.js) wear it (its own poster's small one), with no player, no"
+              " fetch of the drawing, and the same paint seconds later",
+              bool(tile_post) and srcs == [f"/s/{face}/poster?w=s"] * 3 and where["/social/explore"][1]["play"] == "still"
               and where["/social/explore"][0]["play"] == "still"
               and all(w["players"] == 0 for pg_ in where for w in where[pg_]) and not fetched and same
               and all(painted.values()) and inked,
@@ -2269,6 +2271,17 @@ with sync_playwright() as p_:
               and orig_after == orig_before and pg.url.endswith("/social/@nell?note=face"),
               f"face {face} row {row}; post {frow}; card {picture(face) if face else None}; first point {fp} want"
               f" {want}; original unchanged {orig_after == orig_before}; at {pg.url}")
+        # ITS SMALL ONE (the speed check, Nov 29): the face maker makes the
+        # card's small one beside it (lib/faceframe.js cards()), which the
+        # site's faces, 48px or less, show from /s/<id>/poster?w=s.
+        try:
+            with urllib.request.urlopen(BASE + f"/s/{face}/poster?w=s", timeout=20) as _r:
+                _small_sz = Image.open(io.BytesIO(_r.read())).size
+        except Exception as exc:  # noqa: BLE001
+            _small_sz = f"unreadable ({str(exc)[:80]})"
+        check("...and its small one beside the card: the face keeps it, and /s/<id>/poster?w=s is the 600x315 of it",
+              bool(face) and isinstance(fpay.get("thumbnailSmall"), str) and _small_sz == (600, 315),
+              f"kept {isinstance(fpay.get('thumbnailSmall'), str)}; ?w=s {_small_sz}")
 
         # THE PROFILE'S OWN CIRCLE, UNTOUCHED BY THE SHEET'S STYLES. A rule the
         # sheet wrote under the profile's own class name (.face-ring) once drew

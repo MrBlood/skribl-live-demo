@@ -92,7 +92,7 @@ _TYPE_FOR_EXT = {
 
 _MEDIA_LABEL_RE = re.compile(
     r"^(?:frames\[(?P<frame>\d+)\]\.)?(?:(?P<slot>photo|music)\.data"
-    r"|(?P<snap>baseSnapshot|thumbnail))$")
+    r"|(?P<snap>baseSnapshot|thumbnailSmall|thumbnail))$")
 
 
 def is_data_url(value):

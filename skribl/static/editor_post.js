@@ -354,6 +354,18 @@
   // editor's. The encoding is not passed in any more: the module encodes both
   // ways and keeps the smaller, because the content-based rule this used to
   // supply a hint for turned out to be wrong by 16x.
+  /* The card and its small one, { full, small } (lib/postedcard.js
+     buildPair), or null: what a post carries as `thumbnail` and
+     `thumbnailSmall`. */
+  function buildShareCardPair() {
+    var PC = window.SkriblPostedCard;
+    if (!PC || !PC.buildPair) {
+      var only = buildShareCardDataURL();
+      return only ? { full: only, small: null } : null;
+    }
+    return PC.buildPair(buildPreviewCanvas());
+  }
+
   function buildShareCardDataURL() {
     var PC = window.SkriblPostedCard;
     if (!PC || !PC.build) return null;
@@ -411,8 +423,12 @@
     // serializeSkribl so drafts stay lean); the server serves it at
     // /s/<id>/card.png and drops it from the player GET envelope. Best-effort —
     // a null card just falls back to the static branded image server-side.
-    const card = buildShareCardDataURL();
-    if (card) payload.thumbnail = card;
+    // Its small one beside it (the speed check, Nov 29), for the tiles: the
+    // server serves it at /s/<id>/poster?w=s, and the card where there is
+    // none.
+    const cards = buildShareCardPair();
+    if (cards && cards.full) payload.thumbnail = cards.full;
+    if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
     /* DRAWING BACK, the second picture: his lines alone on her paper, for a
        host that keeps a draw-back as two hands (the Skribl site, behind its
        owner's switch: social/drawback.py), whose post's own drawing is his

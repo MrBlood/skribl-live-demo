@@ -688,8 +688,12 @@
       try { made = F.place(drawing, sq, SIDE); } catch (err) { sayIn('place', say(err && err.message === 'photo' ? 'photo' : 'failed')); return; }
       padApi.busy(true);
       sayIn('place', say('making'));
-      F.card(made, maker).then(function (url) {
-        made.thumbnail = url;
+      (F.cards ? F.cards(made, maker) : F.card(made, maker).then(function (url) { return { full: url, small: null }; }))
+      .then(function (pics) {
+        made.thumbnail = pics.full;
+        // Its small one (the speed check, Nov 29): a face is shown at a few
+        // dozen pixels, from /s/<id>/poster?w=s.
+        if (pics.small) made.thumbnailSmall = pics.small;
         padApi.keep(made, function (text) { sayIn('place', text); });
       }, function () {
         padApi.busy(false);

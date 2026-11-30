@@ -768,6 +768,14 @@ def _iter_media_items(payload):
     thumb = payload.get("thumbnail")
     if thumb is not None:
         yield thumb, "image", MAX_CARD_BYTES, "thumbnail"
+    # THE SMALL ONE (the speed check, Nov 29): the same card at half its
+    # size, made by the editors beside it for the tiles
+    # (/s/<id>/poster?w=s). An image, capped as the card is, and walked
+    # here so it is validated, externalised and left out of the remainder
+    # exactly as the card is, never a key the schema does not know.
+    small = payload.get("thumbnailSmall")
+    if small is not None:
+        yield small, "image", MAX_CARD_BYTES, "thumbnailSmall"
     frames = payload.get("frames")
     if isinstance(frames, list):
         # No slice here any more. The old frames[:200] silently skipped media on
@@ -1235,8 +1243,9 @@ def _payload_skeleton(payload):
         return out
 
     out = strip(payload)
-    if "thumbnail" in out:
-        out["thumbnail"] = ""
+    for key in ("thumbnail", "thumbnailSmall"):
+        if key in out:
+            out[key] = ""
     frames = out.get("frames")
     if isinstance(frames, list):
         out["frames"] = [strip(f) for f in frames]

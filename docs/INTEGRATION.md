@@ -73,7 +73,7 @@ before the response leaves. You now have:
     GET  /skribl/flip                     the frame-by-frame animation editor
     GET  /skribl/s/<public_id>            the public player (404, same page, when the Skribl is not there)
     GET  /skribl/s/<public_id>/card.png   share-card image
-    GET  /skribl/s/<public_id>/poster     the in-post poster (the drawing, or a blank)
+    GET  /skribl/s/<public_id>/poster     the in-post poster (the drawing, or a blank); ?w=s, its small one
     POST /skribl/api/skribls              create
     GET  /skribl/api/skribls              feed listing (metadata only)
     GET  /skribl/api/skribls/<id>         one Skribl, with payload (and a counted play)
@@ -1637,6 +1637,10 @@ composer is a form", above).
   player's engine, so the page loads `skribl_inline_assets()` too (in either
   order), and it fetches the drawing itself (`GET /api/skribls/<id>`, a counted
   play). A drawing that cannot be had leaves the still picture in its place.
+- `small=True` shows the poster's small one (`/s/<id>/poster?w=s`, below),
+  for a face drawn at 80px or less: its middle square is 243px, three pixels
+  a point for a circle of 81. Leave it out for a bigger face, or one your CSS
+  may draw bigger.
 - `size` is the circle's width in pixels; leave it out and your CSS sizes it
   with `--skribl-face-size` (40px unsaid). `--skribl-face-ground` is the circle
   before a drawing is in it (the Pad's paper unsaid). `alt` names the face for
@@ -1745,6 +1749,9 @@ needs nothing new, and the drawing it came from is never touched.
   the in-post player's own engine in the box `skribl_face_maker()` puts off
   the screen and composed by `lib/postedcard.js`, as an editor composes one.
   Set it as the payload's `thumbnail` and post the payload as the face.
+- `cards(payload, box)`: the same, with its small one: a Promise of
+  `{ full, small }`. Set `full` as the payload's `thumbnail` and `small` (when
+  it is there) as its `thumbnailSmall`, as the editors do.
 
 Where the square is chosen is the host's: the site shows the drawing under a
 circle, painted by the same engine in a `skribl_inline_draft(controls=false,
@@ -1830,7 +1837,15 @@ stays `private, no-store`. What it means for you: Back can show a preview the
 browser has already shown, for a drawing gone since, as Back restores a page
 kept whole; it never shows one that browser was not shown. The preview reads
 the thumbnail by its JSON path and leaves the payload in the database.
-(`harness/verify_previewcache.py`.) Passing
+
+**The small one.** The editors post the card at half its size beside it
+(`thumbnailSmall`, 600x315, `lib/postedcard.js` `buildPair`): an image,
+capped and externalised as the card is, and in no envelope.
+`/s/<id>/poster?w=s` serves it, and the card for a drawing posted before
+there was one, by the same rules as the poster. It is for what shows the
+card at a few dozen pixels (a face, a drawn comment's still, an Activity
+row); a tile, a feed card or a player shows the card, which has the pixels
+for them. (`harness/verify_previewcache.py`.) Passing
 `public_media_cache=True` (standalone: `SKRIBL_PUBLIC_MEDIA_CACHE=1`) lets
 all-public objects be served `public, max-age=300` for CDN caching. Two things
 the opt-in means, and you must accept BOTH:

@@ -625,7 +625,10 @@ def _pic(sid, sk, skribl_blueprint, inner=50):
     left = x + (cw - q) / 2
     top = min(max(y + 0.46 * ch - q / 2, y), y + ch - q)
     k = inner / q
-    return {"src": url_for(skribl_blueprint + ".skribl_poster", public_id=sid),
+    # THE SMALL ONE where it has the pixels (comments.still's rule): the
+    # square at half the card's size, three pixels a point at `inner`.
+    small = {"w": "s"} if q >= 6 * inner else {}
+    return {"src": url_for(skribl_blueprint + ".skribl_poster", public_id=sid, **small),
             "size": f"{1200 * k:.2f}px auto", "at": f"{-left * k:.2f}px {-top * k:.2f}px"}
 
 

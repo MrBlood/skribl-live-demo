@@ -24,6 +24,14 @@ so every visit downloaded every tile's picture again.
    hands as anybody is shown them are kept and asked again; as only their
    author still sees them (taken down), kept by nobody; refused across a
    block, never a 304.
+7. THE SMALL ONE (the speed check's 2): /s/<id>/poster?w=s is the card at
+   half its size where the editor made one (`thumbnailSmall`), the card
+   where a drawing has none; one picture read, by the same rules. The small
+   one is an image capped as the card is, walked as the card is (so not
+   counted in the payload's remainder), and in no envelope. The site's faces
+   at 48px or less ask for it, the profile's big face for the card; a drawn
+   comment's still and an Activity row's picture ask for it where the
+   drawing has the pixels for a phone drawn at three.
 
 In process with Flask's test client, on the real app with the site: people
 signed in with the site's own cookie and token, its hourly limits lifted for
@@ -114,8 +122,9 @@ print(f"  (read on {ENGINE})")
 
 
 def png(rgb, w=60, h=32):
-    """A small PNG of one colour, made here: each drawing's own picture."""
-    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+    """A small PNG of one colour, made here: each drawing's own picture. With
+    no colour, noise, which nothing compresses: a picture of real weight."""
+    raw = b"".join(b"\x00" + (bytes(rgb) * w if rgb else os.urandom(3 * w)) for _ in range(h))
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
@@ -127,14 +136,17 @@ def data_url(b):
     return "data:image/png;base64," + base64.b64encode(b).decode()
 
 
-def drawing(picture, n=400):
+def drawing(picture, n=400, small=None):
     """A Pad drawing of `n` points (a payload of some size, as a real one is),
-    carrying `picture` as its thumbnail."""
+    carrying `picture` as its thumbnail (and `small` as its small one)."""
     pts = [{"x": 20 + (i * 7) % 260, "y": 20 + (i * 13) % 160, "t": i * 16, "p": 0.5, "color": "#7c5cff", "size": 4}
            for i in range(n)]
-    return {"frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#101418"}}],
-            "canvasSize": {"cssWidth": 300, "cssHeight": 200}, "pauseMode": "tight", "playbackMode": "replay",
-            "thumbnail": data_url(picture)}
+    out = {"frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#101418"}}],
+           "canvasSize": {"cssWidth": 300, "cssHeight": 200}, "pauseMode": "tight", "playbackMode": "replay",
+           "thumbnail": data_url(picture)}
+    if small is not None:
+        out["thumbnailSmall"] = small if isinstance(small, str) else data_url(small)
+    return out
 
 
 def person(handle, name):
@@ -394,6 +406,115 @@ _hown, _hown2, _hanon = ask(BO[0], H), ask(BO[0], H, _h1[2]), ask(ANON, H, _h1[2
 check("his answer taken down: to Bo, its author, both hands kept by nobody, never a 304; signed out, with the"
       " ETag, not them", nobody(_hown, PICS["both"]) and nobody(_hown2, PICS["both"]) and _hanon[0] == 302,
       json.dumps({"bo": show(_hown), "bo again": show(_hown2), "signed out": show(_hanon)}))
+
+# ---------------------------------------------------------------------- 7
+print("\n7 — THE SMALL ONE")
+SMALL = {"card": png((124, 92, 255), w=120, h=64), "small": png((124, 92, 255), w=60, h=32)}
+_st7, _j7 = send(ANA, "/social/posts", {"words": "With its small one", "payload": drawing(SMALL["card"], small=SMALL["small"])})
+S7 = skribl_of(_j7.get("post"))
+_sent.clear()
+sa.event.listen(sa.engine.Engine, "before_cursor_execute", _listen)
+try:
+    _s1 = ask(ANON, f"/s/{S7}/poster?w=s")
+finally:
+    sa.event.remove(sa.engine.Engine, "before_cursor_execute", _listen)
+_whole7, _path7 = read_whole(_sent), [s_ for s_ in _sent if _PATH.search(s_)]
+_s2 = ask(ANON, f"/s/{S7}/poster?w=s", _s1[2])
+_full7 = ask(ANON, f"/s/{S7}/poster")
+check("?w=s: the small one, kept and asked again with its own ETag (not the card's), a 304 on asking again;"
+      " the poster itself is still the card",
+      _st7 == 200 and kept(_s1, SMALL["small"]) and again(_s2, _s1[2]) and kept(_full7, SMALL["card"])
+      and _s1[2] != _full7[2], json.dumps({"post": _st7, "small": show(_s1), "again": show(_s2), "card": show(_full7)}))
+check("?w=s reads one picture: no statement selects the payload whole; the small one by its JSON path, the card"
+      " where there is none (one coalesce)",
+      not _whole7 and len(_path7) == 1 and "thumbnailSmall" not in _path7[0] and "coalesce" in _path7[0].lower(),
+      json.dumps({"whole": [x[:160] for x in _whole7], "by path": len(_path7),
+                  "coalesce": ["coalesce" in x.lower() for x in _path7]}))
+_old = ask(ANON, f"/s/{SK['one']}/poster?w=s")
+check("a drawing posted before there was a small one: ?w=s is its card", kept(_old, PICS["one"]), json.dumps(show(_old)))
+with app.app_context():
+    # A ROW FROM BEFORE: the API kept any key, so a small one nothing can show
+    # may be in one (no editor sent one; anybody's own client could have).
+    _row7 = db.session.execute(sa.select(SkriblPost).where(SkriblPost.public_id == SK["six"])).scalar_one()
+    _row7.payload_json = dict(_row7.payload_json, thumbnailSmall="not a picture")
+    db.session.commit()
+_junk = ask(ANON, f"/s/{SK['six']}/poster?w=s")
+check("a small one that is there and cannot be shown (a row from before) gets the card, never the blank",
+      kept(_junk, PICS["six"]), json.dumps(show(_junk)))
+set_visibility(S7, "private")
+_priv7 = ask(ANON, f"/s/{S7}/poster?w=s", _s1[2])
+set_visibility(S7, "public")
+check("?w=s by the same rule: a private drawing's small one to a stranger, with its ETag, is the blank, never a 304",
+      fallback(_priv7), json.dumps(show(_priv7)))
+_bad, _big = drawing(SMALL["card"], small="data:text/plain;base64,aGVsbG8="), drawing(SMALL["card"])
+_big["thumbnailSmall"] = "data:image/png;base64," + "A" * 2_800_000
+_stb, _jb = send(ANA, "/social/posts", {"words": "", "payload": _bad})
+_stg, _jg = send(ANA, "/social/posts", {"words": "", "payload": _big})
+check("the small one is an image, capped as the card is: one that is not an image, and one past the card's cap,"
+      " are refused (a no, never a 500)", 400 <= _stb < 500 and 400 <= _stg < 500,
+      json.dumps({"not an image": [_stb, str(_jb)[:120]], "past the cap": [_stg, str(_jg)[:120]]}))
+_noise = png(None, w=400, h=250)
+_heavy = drawing(SMALL["card"], small=_noise)
+_sth, _jh = send(ANA, "/social/posts", {"words": "", "payload": _heavy})
+check("a small one of 300 KB posts: walked as an image, as the card is, never counted in the payload's remainder"
+      " (256 KB) as a key the schema does not know", len(_noise) > 256_000 and _sth == 200,
+      json.dumps({"bytes": len(_noise), "post": _sth, "said": str(_jh)[:160]}))
+from skribl import read_payload  # noqa: E402
+with app.test_request_context("/"):
+    _env = ANON.get(f"/api/skribls/{S7}").get_json(silent=True) or {}
+    _rp = read_payload(S7) or {}
+_env_payload = (_env.get("skribl") if isinstance(_env, dict) else None) or {}
+check("in no envelope: the player's GET and Skribl's read_payload leave the small one out, as they leave the card",
+      bool(_env_payload) and "thumbnailSmall" not in _env_payload and "thumbnail" not in _env_payload
+      and bool(_rp) and "thumbnailSmall" not in _rp and "thumbnail" not in _rp,
+      json.dumps({"envelope keys": sorted(_env_payload)[:12], "read_payload keys": sorted(_rp)[:12]}))
+with app.app_context():
+    db.session.execute(sa.update(Person).where(Person.id == ana_id).values(face_id=S7, face_w=300, face_h=200))
+    db.session.commit()
+_page = ANON.get(f"/social/p/{_j7.get('post')}").get_data(as_text=True)
+_prof = ANON.get("/social/@ana").get_data(as_text=True)
+_faces = re.findall(r'<img class="skribl-face-still" src="([^"]+)"', _page)
+_big_face = re.search(r'class="prof-face face-ring">.*?<img class="skribl-face-still" src="([^"]+)"', _prof, re.S)
+check("the site's faces (48px or less) ask for the small one; the profile's big face for the card",
+      bool(_faces) and all(f.endswith(f"/s/{S7}/poster?w=s") for f in _faces) and _big_face is not None
+      and _big_face.group(1).endswith(f"/s/{S7}/poster"),
+      json.dumps({"post page faces": _faces[:3], "profile face": _big_face.group(1) if _big_face else None}))
+# NEVER SOFTER THAN BEFORE: the small card's middle square is 243px, three
+# pixels a point for a circle of 81. Read off what sizes a face: every
+# --skribl-face-size the site's stylesheet gives, by its rule (the profile's
+# own face, which asks for the card, apart), every face with small=true and a
+# size of its own in a template, and Skribl's Gallery avatar (34px).
+def _css_rules(text):
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.findall(r"([^{}]+)\{([^{}]*)\}", text)
+
+
+_site_css = (ROOT / "social" / "static" / "social.css").read_text(encoding="utf-8")
+_sizes = [(sel.strip()[-60:], float(px)) for sel, body in _css_rules(_site_css)
+          for px in re.findall(r"--skribl-face-size:\s*([0-9.]+)px", body)]
+_too_big = [x for x in _sizes if x[1] > 81 and "prof-face" not in x[0]]
+_tpl_big = []
+for _t in list((ROOT / "social" / "templates").rglob("*.html")) + list((ROOT / "skribl" / "templates").rglob("*.html")):
+    for _call in re.findall(r"skribl_face\(([^)]*)\)", _t.read_text(encoding="utf-8")):
+        _sz = re.search(r"size=(\d+)", _call)
+        if "small=true" in _call.replace(" ", "").lower() and _sz and int(_sz.group(1)) > 81:
+            _tpl_big.append((_t.name, _call[:80]))
+_tav = [float(px) for sel, body in _css_rules((ROOT / "skribl" / "static" / "gallerysection.css").read_text(encoding="utf-8"))
+        if re.search(r"\.tavatar\s*$", sel.strip()) for px in re.findall(r"(?:^|;)\s*width:\s*([0-9.]+)px", body)]
+check("never softer: every face the site sizes is 81px or less but the profile's own (the card), no face that asks"
+      " for the small one has a bigger size of its own, and Skribl's Gallery avatar is 81px or less",
+      len(_sizes) > 10 and not _too_big and not _tpl_big and _tav and max(_tav) <= 81,
+      json.dumps({"faces read": len(_sizes), "too big": _too_big, "templates": _tpl_big, "gallery avatar": _tav}))
+from social.activity import _pic  # noqa: E402
+from social.comments import still  # noqa: E402
+with app.test_request_context("/"):
+    _sq_still, _pan_still = still("abc", {"canvas_w": 300, "canvas_h": 300}), still("abc", {"canvas_w": 4000, "canvas_h": 300})
+    _sq_pic, _pan_pic = _pic("abc", {"canvas_w": 300, "canvas_h": 300}, "skribl"), _pic("abc", {"canvas_w": 4000, "canvas_h": 300}, "skribl")
+check("a drawn comment's still (48px tall) and an Activity row's picture (50px) ask for the small one where the"
+      " drawing has the pixels at three (a square), the card where it has not (a panorama)",
+      _sq_still["src"].endswith("/poster?w=s") and _sq_pic["src"].endswith("/poster?w=s")
+      and _pan_still["src"].endswith("/poster") and _pan_pic["src"].endswith("/poster"),
+      json.dumps({"still": [_sq_still["src"], _pan_still["src"]], "activity": [_sq_pic["src"], _pan_pic["src"]]}))
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed" +

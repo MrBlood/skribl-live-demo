@@ -161,6 +161,7 @@ def read_payload(public_id, *, viewer_id=None, inline_media=False):
     if not payload.get(STRIPPED):
         payload = strip_payload(payload)
     payload.pop("thumbnail", None)
+    payload.pop("thumbnailSmall", None)
     if inline_media:
         _inline_media(payload)
     return payload

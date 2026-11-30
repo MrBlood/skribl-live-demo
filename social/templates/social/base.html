@@ -237,7 +237,7 @@
      face, still, where the icon would be; the empty circle before it. #}
   {% set at_you = here in ('you', 'settings', 'invites') %}
   <a class="tab tab-you tab-me" href="{{ url_for('social.profile', handle=me.handle) }}"{% if at_you %} aria-current="page"{% endif %}>
-    <span class="tab-ic"><span class="face-ring{% if not me.face_id %} is-blank{% endif %}">{% if me.face_id %}{{ skribl_face(me.face_id, canvas_w=me.face_w, canvas_h=me.face_h, bp=skribl_bp) }}{% else %}<span class="face-blank" aria-hidden="true"></span>{% endif %}</span>{% if at_you %}{{ ic.ring() }}{% endif %}</span><span class="tab-name">You</span><span class="tab-who"><b>{{ me.display_name }}</b><small>@{{ me.handle }}</small></span></a>
+    <span class="tab-ic"><span class="face-ring{% if not me.face_id %} is-blank{% endif %}">{% if me.face_id %}{{ skribl_face(me.face_id, canvas_w=me.face_w, canvas_h=me.face_h, bp=skribl_bp, small=true) }}{% else %}<span class="face-blank" aria-hidden="true"></span>{% endif %}</span>{% if at_you %}{{ ic.ring() }}{% endif %}</span><span class="tab-name">You</span><span class="tab-who"><b>{{ me.display_name }}</b><small>@{{ me.handle }}</small></span></a>
   {% elif accounts %}
   <a class="tab tab-you" href="{{ url_for('social.signin') }}">
     <span class="tab-ic">{{ ic.person() }}</span><span class="tab-name">Sign in</span></a>
