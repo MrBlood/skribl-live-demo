@@ -63,8 +63,9 @@ REPORT_STATES = ("open", "kept", "taken_down")
 REPORT_NOTE_MAX = 300
 
 #: What Home can open on (follows; Home's pill): the people you follow and
-#: you, or everyone's posts.
-HOME_FEEDS = ("following", "everyone")
+#: you, everyone's posts, or MOVING, the posts drawn back on most this week
+#: (Draw-backs on Home, the owner's "Moving", Nov 29: posts.moving_page).
+HOME_FEEDS = ("following", "everyone", "moving")
 
 #: A 64-bit integer key that SQLite will still number by itself: SQLite only
 #: fills in an INTEGER PRIMARY KEY, so there it is INTEGER (64 bits wide on
@@ -814,6 +815,26 @@ class TwoHands(SocialBase):
     picture = sa.Column(sa.Text(), nullable=True)
     #: JSON: the joined drawing's line, as Skribl describes a drawing's.
     line_json = sa.Column(sa.Text(), nullable=True)
+    created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class AnswerTile(SocialBase):
+    """WHAT ONE PERSON ADDED, CUT CLOSE (Draw-backs on Home, the owner's 2
+    and "What each person added", Nov 29): the small picture a draw-back's
+    maker's editor made of their own lines as they posted it (Skribl's
+    lib/postedcard.js tile: their ink on the drawing's paper, a 4:3 box
+    round it, 160x120), which a card's answers line shows among the newest
+    answers to the drawing (posts.answers_of; served at
+    /social/p/<id>/tile). Kept whichever way the draw-back is kept (joined,
+    or two hands); none from an editor before it, and the line shows the
+    whole draw-back then. It goes, in code, with its post (posts.drop_post);
+    the ON DELETE CASCADE is the net."""
+    __tablename__ = "social_answer_tiles"
+
+    #: The draw-back it belongs to.
+    post_id = sa.Column(BigId, sa.ForeignKey("social_posts.id", ondelete="CASCADE"), primary_key=True)
+    #: A data: URL of an image (PNG or JPEG), as a drawing's thumbnail is.
+    picture = sa.Column(sa.Text(), nullable=False)
     created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
 
 

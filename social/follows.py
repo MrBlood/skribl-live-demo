@@ -270,6 +270,12 @@ def home_items(me, show, before=None):
     {"extra": "fresh"} (everybody else's from here). A cursor of Following's
     own says which part it is in."""
     from .posts import PAGE, _cursor, feed_page
+    if show == "moving":
+        # MOVING (posts.moving_page): the posts drawn back on most this week,
+        # one page, most first.
+        from .posts import moving_page
+        page, nxt = moving_page(me)
+        return page, nxt, "moving"
     if show != "following" or me is None:
         page, nxt = feed_page(before, viewer=me)
         return page, nxt, "everyone"
@@ -342,6 +348,9 @@ def home_new(me, show, since):
     with no face), and it does not come in: what the pill counts is what
     the tap brings."""
     from .posts import _uncursor
+    # MOVING is an order, not a stream: nothing comes in above its top.
+    if show == "moving":
+        return [], False
     # A Home that opened with no card at all has no token: all of it is new.
     at = _uncursor(since) if since else None
     if since and at is None:

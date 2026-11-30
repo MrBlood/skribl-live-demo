@@ -1665,10 +1665,11 @@ with sync_playwright() as p:
                   after and where["box"] == 0 and 0 <= where["top"] - where["header"] <= 24 and where["bottom"] < where["first"]
                   and after["h"] == 44 and after["bg"] == BTN2["light"] and after["line"] == after["token"] != "rgba(0, 0, 0, 0)"
                   and after["radius"] == "12px" and after["tint"] == TINT and after["tintOp"] == 1 and after["under"]
-                  and [x["words"] for x in after["buttons"]] == ["Following", "Everyone"]
+                  and [x["words"] for x in after["buttons"]] == ["Following", "Everyone", "Moving"]
                   and all(x["size"] == "13px" and x["weight"] == ("700" if x["words"] == after["pressed"] else "600")
                           and x["reach"] and x["w"] >= 44 for x in after["buttons"])
-                  and after["buttons"][0]["color"] == PILL_ON["light"] and after["buttons"][1]["color"] == PILL_OFF["light"],
+                  and after["buttons"][0]["color"] == PILL_ON["light"]
+                  and after["buttons"][1]["color"] == after["buttons"][2]["color"] == PILL_OFF["light"],
                   json.dumps({"where": where, "pill": after}))
             pg.locator("[data-home-pill] button[data-show=everyone]").tap()
             pg.wait_for_timeout(1200)
@@ -2308,6 +2309,172 @@ with sync_playwright() as p:
                   json.dumps({"page": before, "list": row, "after": after, "theirs": plain}))
         except Exception as exc:  # noqa: BLE001
             stopped(15, exc)
+
+    if part(16, "Moving: Home's third, the drawings drawn back on most this week, most first, by the count's own rules;"
+                " the pick kept; Flows plays it; nothing comes in above it; it fits a phone in CI's face"):
+        try:
+            from datetime import datetime as _dt, timedelta as _td
+            nia = someone(b, "nia16", "Nia Cole")        # a viewer with nobody blocked
+            mia = someone(b, "mia16", "Mia Rowe")        # a viewer who blocks Sam
+            una = someone(b, "una16", "Una Hart")        # a viewer who blocks everybody who drew back
+            art16 = {h: someone(b, h, n) for h, n in (("ola16", "Ola Berg"), ("pip16", "Pip Shaw"), ("rae16", "Rae Tan"))}
+            hands16 = {h: someone(b, h, n) for h, n in (("sam16", "Sam Ray"), ("tia16", "Tia Fox"), ("uma16", "Uma Lee"),
+                                                        ("val16", "Val Ng"))}
+            p16 = {k: make_post(art16[h], f"Section 16, {k}", seed=s) for k, h, s in
+                   (("big", "ola16", 160), ("mid", "pip16", 161), ("tie", "rae16", 162), ("old", "ola16", 163), ("none", "pip16", 164),
+                    ("sams", "rae16", 165))}
+
+            def back_on(who, post, seed):
+                c = who.client()
+                c.get("/social/")
+                st_, j_ = c.post_json("/social/posts", {"words": "", "payload": drawing(seed=seed), "draw_back": post})
+                return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
+            plan16 = {"big": ["sam16", "tia16", "uma16", "val16", "sam16"], "mid": ["sam16", "tia16", "uma16"],
+                      "tie": ["tia16", "uma16"], "old": ["sam16", "tia16", "uma16"], "sams": ["sam16"] * 4}
+            b16 = {k: [back_on(hands16[h], p16[k], 300 + i) for i, h in enumerate(hs)] for k, hs in plan16.items()}
+            ago = lambda days: (_dt.utcnow() - _td(days=days)).strftime("%Y-%m-%d %H:%M:%S.%f")  # noqa: E731
+            for pid in b16["old"]:
+                db_write("update social_posts set created_at = ? where public_id = ?", (ago(8), pid))
+            for pid in b16["mid"]:
+                db_write("update social_posts set created_at = ? where public_id = ?", (ago(6.5), pid))
+            for pid in b16["sams"]:
+                db_write("update social_posts set created_at = ? where public_id = ?", (ago(2), pid))
+            check("the instrument: six drawings, answered five, three, two, three (eight days ago) and four times (all"
+                  " Sam's), and one not at all", all(p16.values()) and all(all(v) for v in b16.values()),
+                  json.dumps({"posts": p16, "backs": {k: len([x for x in v if x]) for k, v in b16.items()}}))
+            ORDER = """(html) => { const d = document.createElement('div'); d.innerHTML = html;
+              return [...d.querySelectorAll('.post-card')].map(c => c.dataset.post); }"""
+            name16 = {v: k for k, v in p16.items()}
+
+            def moving_of(who):
+                c = who.client()
+                c.get("/social/")
+                st_, j_ = c.get_json("/social/feed?show=moving") if hasattr(c, "get_json") else (None, None)
+                if st_ is None:
+                    st_, text = c._req("GET", "/social/feed?show=moving")
+                    j_ = json.loads(text) if st_ == 200 else {}
+                return j_
+            got_n = moving_of(nia)
+            ctx, pg = browser_as(b, nia)
+            go(pg, "/social/")
+            seen_n = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_n.get("html", ""))]
+            close_ctx(ctx, pg)
+            check("Moving is the drawings drawn back on most this week, most first: five, four, three, then two; nothing"
+                  " with none, and nothing whose draw-backs are older than the week (three, eight days ago); one answered"
+                  " six and a half days ago is in; each once; Moving is one page, so it never repeats or skips at a seam",
+                  seen_n == ["big", "sams", "mid", "tie"] and got_n.get("show") == "moving" and got_n.get("next") is None,
+                  json.dumps({"order": seen_n, "show": got_n.get("show"), "next": got_n.get("next")}))
+            st_blk = block(mia, "sam16")
+            db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (ago(0), b16["mid"][2]))
+            got_m = moving_of(mia)
+            ctx, pg = browser_as(b, mia)
+            go(pg, "/social/")
+            seen_m = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_m.get("html", ""))]
+            close_ctx(ctx, pg)
+            got_n2 = moving_of(nia)
+            ctx, pg = browser_as(b, nia)
+            go(pg, "/social/")
+            seen_n2 = [name16.get(x, "other") for x in pg.evaluate(ORDER, got_n2.get("html", ""))]
+            close_ctx(ctx, pg)
+            check("counted by the count's own rules: Mia, who blocked Sam, counts nobody across it (the drawing only Sam"
+                  " answered is not in her Moving, five becomes three), and a draw-back Pip hid from his drawing counts for"
+                  " nobody (three becomes one for Mia, two for Nia): Mia sees five's, two's, three's; Nia five's, four's,"
+                  " then a tie of two broken by the newer draw-back",
+                  st_blk == 200 and seen_m == ["big", "tie", "mid"] and seen_n2 == ["big", "sams", "tie", "mid"],
+                  json.dumps({"mia": seen_m, "nia": seen_n2}))
+            # IN THE BROWSER: the pill's third; the quiet line; the pick kept; Home reopens on it; Flows plays it.
+            ctx, pg = browser_as(b, nia)
+            go(pg, "/social/")
+            pg.locator("[data-home-pill] button[data-show=moving]").tap()
+            pg.wait_for_function("() => !document.querySelector('[data-feed-swap]').classList.contains('is-out')"
+                                 " && !!document.querySelector('[data-feed] .post-card')", timeout=10000)
+            pg.wait_for_timeout(700)
+            shown = pg.evaluate("""() => ({ order: [...document.querySelectorAll('[data-feed] .post-card')].map(c => c.dataset.post),
+              note: (() => { const n = document.querySelector('[data-moving-note]'); return n && !n.hidden && n.getClientRects().length ? n.textContent.trim() : null; })(),
+              noneShown: !document.querySelector('[data-feed-none]').hidden })""")
+            kept16 = db("select home_feed from social_people where handle_key = 'nia16'")
+            go(pg, "/social/")
+            reopened = pg.evaluate(PILL, "[data-home-pill]")
+            go(pg, "/social/flows", wait=700)
+            flows16 = pg.evaluate("() => [(document.querySelector('.wt-opt[aria-current]') || {}).textContent, [...document.querySelectorAll('.wt-slide .post-card')].map(c => c.dataset.post)]")
+            top16 = pg.evaluate("() => document.querySelector('[data-feed]') ? document.querySelector('[data-feed]').getAttribute('data-feed-top') : null")
+            close_ctx(ctx, pg)
+            c16 = nia.client()
+            c16.get("/social/")
+            st_new, text_new = c16._req("GET", "/social/home/new?show=moving&since=")
+            new16 = json.loads(text_new) if st_new == 200 else {}
+            check("on Home, Moving is the pill's third: a tap shows its drawings in its order, with its one quiet line over"
+                  " them (\"Drawings people drew back on most this week.\"), and keeps the pick, so Home opens on Moving",
+                  [name16.get(x, "other") for x in shown["order"]] == ["big", "sams", "tie", "mid"]
+                  and shown["note"] == "Drawings people drew back on most this week." and not shown["noneShown"]
+                  and kept16 == [("moving",)] and reopened and reopened["pressed"] == "Moving",
+                  json.dumps({"shown": shown, "kept": kept16, "reopened": reopened and reopened["pressed"]}))
+            check("Flows plays Moving, its pill saying so, in Moving's order; nothing comes in above Moving (it is an order,"
+                  " not a stream: no \"new drawings\")",
+                  flows16[0] == "Moving" and [name16.get(x, "other") for x in flows16[1][:4]] == ["big", "sams", "tie", "mid"]
+                  and st_new == 200 and new16.get("n") == 0,
+                  json.dumps({"flows": [flows16[0], [name16.get(x, "other") for x in flows16[1][:4]]], "new": [st_new, new16.get("n")]}))
+            for h in hands16:
+                block(una, h)
+            pick(una, "moving")
+            ctx, pg = browser_as(b, una)
+            go(pg, "/social/")
+            empty16 = pg.evaluate("""() => ({ cards: document.querySelectorAll('[data-feed] .post-card').length,
+              none: (() => { const n = document.querySelector('[data-feed-none]'); return n && !n.hidden ? n.textContent.trim() : null; })(),
+              note: !document.querySelector('[data-moving-note]').hidden })""")
+            close_ctx(ctx, pg)
+            check("an empty Moving says its own one quiet line (\"Nothing’s been drawn back on this week yet.\"), and no line"
+                  " over nothing", empty16 == {"cards": 0, "none": "Nothing’s been drawn back on this week yet.", "note": False},
+                  json.dumps(empty16))
+            # IT FITS A PHONE, in this box's face and in CI's (DejaVu Sans, wider than SF or Segoe UI). THE RULE,
+            # not a fact about a font: the page is never wider than the phone (a phone lays a page out wider than
+            # its screen when what is on it will not fit, and shows it zoomed out, so it is held to the phone's own
+            # 402, never to a window that has grown); on Home the pill and Flows on one line, apart, Flows whole
+            # in the row; every option's word whole in its own option with 8px or more a side, READ OFF THE WORD
+            # (a Range over it), never the pill's box; where the pill's own width fits the row, nothing gives way
+            # (each word its full 14px a side). In CI's face the row is 26px over a phone and the pill gives way
+            # (social.css, .wt-row > .fo-seg); in this box's it fits by 2px. Flows' own pill clear of its way back.
+            FIT = """() => { const p = document.querySelector('[data-home-pill]'), g = document.querySelector('.wt-go');
+              const r1 = (n) => Math.round(n * 10) / 10;
+              const words = (pill) => [...pill.children].filter(o => o.matches('button, a')).map(o => {
+                const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+                const rg = document.createRange(); rg.selectNodeContents(t); const w = rg.getBoundingClientRect(), b = o.getBoundingClientRect();
+                return { word: t.textContent.trim(), side: r1(Math.min(w.left - b.left, b.right - w.right)) }; });
+              const wide = document.documentElement.scrollWidth;
+              if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect(), row = p.parentElement;
+                const room = row.getBoundingClientRect(), gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+                p.style.minWidth = 'max-content'; const own = p.getBoundingClientRect().width; p.style.minWidth = '';
+                return { home: true, wide, line: Math.abs(a.top - z.top) < 30, gap: r1(z.left - a.right), flows: r1(room.right - z.right),
+                         fits: own + gap + z.width <= room.width + 0.5, words: words(p) }; }
+              const w = document.querySelector('.wt-pill'), k = document.querySelector('[data-wt-back]');
+              const r = k ? k.getBoundingClientRect() : null, s = w.getBoundingClientRect();
+              return { wide, gap: r ? r1(s.left - r.right) : null, inside: s.right <= 402.5, words: words(w) }; }"""
+            fits = {}
+            for face in ("site", "dejavu"):
+                ctx, pg = browser_as(b, nia, init=None if face == "site" else
+                                     "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
+                                     " s.textContent = ':root { --font: \"DejaVu Sans\" !important; } body { font-family: \"DejaVu Sans\" !important; }';"
+                                     " document.head.appendChild(s); });")
+                go(pg, "/social/", wait=400)
+                fits[face + " home"] = pg.evaluate(FIT)
+                go(pg, "/social/flows", wait=600)
+                fits[face + " flows"] = pg.evaluate(FIT)
+                close_ctx(ctx, pg)
+            def fit_ok(v):
+                if not v or v["wide"] > 402 or v["gap"] is None or v["gap"] < 8 or len(v["words"]) != 3:
+                    return False
+                if any(w["side"] < 8 for w in v["words"]):
+                    return False
+                if v.get("home"):
+                    return v["line"] and v["flows"] >= -0.5 and (not v["fits"] or all(w["side"] >= 13.5 for w in v["words"]))
+                return v["inside"]
+            check("Following | Everyone | Moving fits a phone, in this box's face and in CI's: the page never wider than the"
+                  " phone; on Home beside Flows on one line, 8px apart or more, Flows whole, each word whole in its option"
+                  " with 8px or more a side, and where the pill's own width fits, nothing gives way; in Flows, its pill"
+                  " clear of the way back by 8px or more",
+                  all(fit_ok(v) for v in fits.values()), json.dumps(fits))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(16, exc)
 
     if part(14, "no page errors, no console errors and no CSP violations"):
         try:

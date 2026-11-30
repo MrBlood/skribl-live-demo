@@ -516,6 +516,101 @@ check("a drawn comment's still (48px tall) and an Activity row's picture (50px) 
       and _pan_still["src"].endswith("/poster") and _pan_pic["src"].endswith("/poster"),
       json.dumps({"still": [_sq_still["src"], _pan_still["src"]], "activity": [_sq_pic["src"], _pan_pic["src"]]}))
 
+# ---------------------------------------------------------------------- 8
+# THE ANSWERS LINE'S TILE (Draw-backs on Home, the owner's 2, Nov 29): what
+# one person added, cut close, which their editor makes as they post a
+# draw-back (`thumbnailTile`, lib/postedcard.js tile) and the site keeps
+# beside the post (AnswerTile), served at /social/p/<id>/tile by the same
+# rule as every preview. Never in Skribl's stored drawing.
+print("\n8 — THE ANSWERS LINE'S TILE, BY THE SAME RULE")
+from social.models import AnswerTile  # noqa: E402
+TILE = png((30, 200, 120), w=16, h=12)
+
+
+def answer(tile=None, colour="#2ec27e"):
+    """An answer on Ana's "hers" (her shape), its strokes its own, with `tile`
+    as its thumbnailTile (a picture, or whatever a client may send)."""
+    a = drawing(PICS["his"], n=60)
+    a["frames"][0]["strokes"] = [dict(p, color=colour) for p in a["frames"][0]["strokes"]]
+    if tile is not None:
+        a["thumbnailTile"] = tile if not isinstance(tile, bytes) else data_url(tile)
+    return a
+
+
+def kept_tile(post):
+    with app.app_context():
+        return db.session.execute(sa.select(AnswerTile.picture).join(Post, Post.id == AnswerTile.post_id)
+                                  .where(Post.public_id == str(post or ""))).scalar()
+
+
+_st8, _j8 = send(DEE, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer(TILE)})
+P8 = _j8.get("post")
+with app.test_request_context("/"):
+    _rp8 = read_payload(skribl_of(P8)) or {}
+with app.app_context():
+    _raw8 = db.session.execute(sa.select(SkriblPost.payload_json).where(SkriblPost.public_id == str(skribl_of(P8)))).scalar() or {}
+check("kept beside the post: Dee's draw-back keeps its tile (AnswerTile, the picture as sent), and Skribl's stored"
+      " drawing has none, as read and as stored",
+      _st8 == 200 and kept_tile(P8) == data_url(TILE) and _rp8 and "thumbnailTile" not in _rp8
+      and "thumbnailTile" not in _raw8,
+      json.dumps({"post": [_st8, str(_j8)[:120]], "kept": (kept_tile(P8) or "")[:40], "read": sorted(_rp8)[:10],
+                  "stored": sorted(_raw8)[:12]}))
+_plain8 = drawing(PICS["one"], n=40)
+_plain8["thumbnailTile"] = data_url(TILE)
+_st8p, _j8p = send(ANA, "/social/posts", {"words": "Not a draw-back", "payload": _plain8})
+with app.app_context():
+    _raw8p = db.session.execute(sa.select(SkriblPost.payload_json)
+                                .where(SkriblPost.public_id == str(skribl_of(_j8p.get("post"))))).scalar() or {}
+check("a post that is not a draw-back, sent with a tile anyway (anybody's own client may): nothing kept, and"
+      " nothing in Skribl's stored drawing", _st8p == 200 and kept_tile(_j8p.get("post")) is None
+      and _raw8p and "thumbnailTile" not in _raw8p,
+      json.dumps({"post": _st8p, "kept": kept_tile(_j8p.get("post")) is not None, "stored": sorted(_raw8p)[:12]}))
+T8 = f"/social/p/{P8}/tile"
+_t1 = ask(ANON, T8)
+_t2 = ask(ANON, T8, _t1[2])
+_tb = ask(BO[0], T8)
+check("served by the poster's rule: signed out, kept and asked again, a 304 with its ETag; signed in, the same",
+      kept(_t1, TILE) and again(_t2, _t1[2]) and kept(_tb, TILE),
+      json.dumps({"signed out": show(_t1), "again": show(_t2), "bo": show(_tb)}))
+_st8n, _j8n = send(BO, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer()})
+_tn = ask(ANON, f"/social/p/{_j8n.get('post')}/tile")
+check("a draw-back with no tile (an editor from before): its own drawing's small card, by the poster's own rules",
+      _st8n == 200 and kept_tile(_j8n.get("post")) is None and _tn[0] == 302
+      and f"/s/{skribl_of(_j8n.get('post'))}/poster" in (_tn[4] or "") and "w=s" in (_tn[4] or ""),
+      json.dumps({"post": _st8n, "kept": kept_tile(_j8n.get("post")), "tile": show(_tn)}))
+_nd = ask(ANON, f"/social/p/{SK['one:post']}/tile")
+check("a post that is not a draw-back has no tile: not found", _nd[0] == 404, json.dumps(show(_nd)))
+_send8 = {"an SVG": "data:image/svg+xml;base64," + base64.b64encode(b"<svg/>").decode(),
+          "not an image": "data:text/plain;base64,aGVsbG8=", "past its cap": "data:image/png;base64," + "A" * 100_000,
+          "a number": 12, "a list": ["x"], "broken base64": "data:image/png;base64,%%%"}
+_got8 = {k: send(BO, "/social/posts", {"words": "", "draw_back": SK["hers:post"], "payload": answer(v)})
+         for k, v in _send8.items()}
+check("what is not a small picture is not kept, and the draw-back still posts (never a 500): an SVG, not an image,"
+      " past its cap, a number, a list, broken base64",
+      all(st == 200 and kept_tile(j.get("post")) is None for st, j in _got8.values()),
+      json.dumps({k: [st, kept_tile(j.get("post")) is not None] for k, (st, j) in _got8.items()}))
+_tc0 = ask(CY[0], T8)
+_send_block, _ = send(DEE, "/social/@cyd/block", {})
+_tc = ask(CY[0], T8, _tc0[2])
+check("across a block: shown to Cy before; once Dee blocks him, her tile, even with the ETag he was given, is not"
+      " found, never a 304", kept(_tc0, TILE) and _send_block == 200 and _tc[0] == 404,
+      json.dumps({"before": show(_tc0), "block": _send_block, "after": show(_tc)}))
+with app.app_context():
+    db.session.execute(sa.update(Post).where(Post.public_id == str(P8)).values(taken_down_at=utcnow()))
+    db.session.commit()
+_town, _town2, _tanon = ask(DEE[0], T8), ask(DEE[0], T8, _t1[2]), ask(ANON, T8, _t1[2])
+check("Dee's draw-back taken down: to Dee, its maker, the tile kept by nobody, never a 304; signed out, with the"
+      " ETag, not found", nobody(_town, TILE) and nobody(_town2, TILE) and _tanon[0] == 404,
+      json.dumps({"dee": show(_town), "dee again": show(_town2), "signed out": show(_tanon)}))
+with app.app_context():
+    _pid8 = db.session.execute(sa.select(Post.id).where(Post.public_id == str(P8))).scalar()
+from social.posts import drop_post_hands  # noqa: E402
+with app.app_context():
+    drop_post_hands(_pid8)
+    db.session.commit()
+check("gone with its post, in code (posts.drop_post_hands), not left to the cascade", kept_tile(P8) is None,
+      json.dumps({"kept": (kept_tile(P8) or "")[:30]}))
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed" +
       ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))

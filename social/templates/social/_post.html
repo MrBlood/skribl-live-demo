@@ -332,6 +332,29 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- if start and not c.drawn_on.gone %}<span class="post-on-sep"> · </span>started with <a class="post-on-who" href="{{ start.url }}">{{ start.first }}’s</a>{% endif %}</span>
 {%- endmacro %}
 
+{#  THE ANSWERS LINE (Draw-backs on Home, the owner's 2, Nov 29; the mock:
+    https://claude.ai/artifact/3KQuuptzLCGN3TmRo54JMn): under a drawing that
+    has draw-backs, one line, a finger's height: its newest three answers as
+    small tiles, each what that person added cut close (AnswerTile, the
+    editors' lib/postedcard.js tile; a draw-back from before one shows whole,
+    cut out of its card as a Gallery tile is, on the original's shape, which
+    every draw-back keeps), and who drew back ("Cyd, Mira and 46 others drew
+    back": posts.answers_of). The whole line opens the post's page of every
+    draw-back. Signed out too. Not on a post's own page (its strip says it)
+    nor, for now, in Flows. #}
+{% macro answers_line(c) -%}
+{%- from 'social/_gallery.html' import plate_frame, plate_ground with context -%}
+<a class="db-peek" href="{{ url_for('social.post_backs', public_id=c.post.public_id) }}" aria-label="{{ c.answers.label }}">
+  <span class="db-tiles" aria-hidden="true">
+  {%- for t in c.answers.tiles %}<span class="db-ti"{{ plate_ground(c.sk) }}>
+    {%- if t.tile %}<img src="{{ t.src }}" alt="" loading="lazy" decoding="async">
+    {%- else %}<span class="db-ti-plate" style="{{ plate_frame(c.sk) }}"><img src="{{ t.src }}" alt="" loading="lazy" decoding="async"></span>{% endif -%}
+  </span>{% endfor -%}
+  </span>
+  <span class="db-words">{{ c.answers.words }}</span>
+</a>
+{%- endmacro %}
+
 {% macro post_card(c) -%}
 {%- if c.kind == 'c' %}{{ comment_card(c) }}{% else -%}
 {%- set p = c.post %}{% set who = c.who -%}
@@ -364,6 +387,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   {% if p.words %}<p class="post-words">{{ said(p.words, c.mentions) }}</p>{% endif %}
   {#- A quote of words alone has no drawing of its own. #}
   {% if p.skribl_id %}<div class="post-art"{{ own_ground(c.sk) }}>{{ player(c) }}{{ hands_note(c) }}</div>{% endif %}
+  {% if c.answers and p.skribl_id %}{{ answers_line(c) }}{% endif %}
   {% if c.quote %}{% from 'social/_gallery.html' import quote_card with context %}{{ quote_card(c.quote) }}{% endif %}
   {{ post_row(c) }}
 </article>

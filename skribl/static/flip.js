@@ -6847,6 +6847,13 @@ function dbCard(own){
   if(!PC || !PC.build) return null;
   try { return PC.build(dbFlat(own)); } catch(_){ return null; }
 }
+/* The answers line's tile: his lines alone, cut close (lib/postedcard.js
+   tile), as the Pad's. Not dbTile, which paints her pages under the strip's. */
+function dbAnswerTile(){
+  const PC = window.SkriblPostedCard;
+  if(!PC || !PC.tile) return null;
+  try { return PC.tile(dbFlat(true)); } catch(_){ return null; }
+}
 /* The card and its small one, as the Pad's buildShareCardPair. */
 function dbCards(own){
   const PC = window.SkriblPostedCard;
@@ -6988,6 +6995,8 @@ function buildSharePayload(){
   /* DRAWING BACK, the second picture: his lines alone on her paper, for a
      host that keeps a draw-back as two hands (the Pad's thumbnailOwn). */
   if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
+  /* ...and the TILE: his lines cut close, as the Pad's (lib/postedcard.js tile). */
+  if (_db){ const _tile = dbAnswerTile(); if (_tile) _payload.thumbnailTile = _tile; }
   return _payload;
 }
 

@@ -188,8 +188,83 @@
     return build(flat, true);
   }
 
+  /* THE TILE: WHAT ONE PERSON ADDED, CUT CLOSE (Draw-backs on Home, the
+   * owner's 2 and "What each person added", Nov 29). A host's card shows the
+   * newest answers to a drawing as small tiles, and a whole draw-back at a
+   * tile's size is the same tiny drawing every time (the cat, three times);
+   * what each person drew is what tells them apart. `flat` is their own lines
+   * alone on the drawing's paper (the Pad's buildPreviewCanvas(true), Flip's
+   * dbFlat(true)). THE INK IS EVERY PIXEL UNLIKE THE PAPER, the paper being
+   * the colour at the corners (the commonest of the four), read every few
+   * pixels; its box, with a sixth of its longer side of room round it, made
+   * 4:3 and kept inside the drawing, is drawn at TILE_W x TILE_H: a 40x30
+   * tile on a 3x screen with room to spare, at a few KB where the card is
+   * twenty. The box is the whole drawing where the ink is everywhere (a
+   * drawing on a photo, whose photo is under the lines). Null when nothing
+   * is drawn or anything throws: the host shows the whole draw-back then,
+   * and a post never fails over one. */
+  var TILE_W = 160, TILE_H = 120;
 
-  var api = { build: build, buildPair: buildPair, SMALL_W: SMALL_W, SMALL_H: SMALL_H };
+  function tile(flat) {
+    try {
+      if (typeof document === 'undefined' || !flat || !flat.width || !flat.height) return null;
+      var w = flat.width, h = flat.height;
+      var px = flat.getContext('2d').getImageData(0, 0, w, h).data;
+      /* THE PAPER IS THE COMMONEST COLOUR, read on a coarse grid across the
+       * whole drawing (each colour to 5 bits a channel), its own value the
+       * mean of what fell in it: one person's lines cover little of it. The
+       * corners alone lie where a stroke or a rounded edge reaches them. */
+      var grid = Math.max(1, Math.round(Math.min(w, h) / 60)), counts = {}, best = null, most = 0;
+      for (var gy = 0; gy < h; gy += grid) {
+        for (var gx = 0; gx < w; gx += grid) {
+          var gi = (gy * w + gx) * 4;
+          var key = (px[gi] >> 3) + ',' + (px[gi + 1] >> 3) + ',' + (px[gi + 2] >> 3);
+          var e = counts[key] || (counts[key] = [0, 0, 0, 0]);
+          e[0]++; e[1] += px[gi]; e[2] += px[gi + 1]; e[3] += px[gi + 2];
+          if (e[0] > most) { most = e[0]; best = e; }
+        }
+      }
+      var pr = Math.round(best[1] / best[0]), pg = Math.round(best[2] / best[0]), pb = Math.round(best[3] / best[0]);
+      var step = Math.max(1, Math.round(Math.min(w, h) / 400));
+      var x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (var y = 0; y < h; y += step) {
+        for (var x = 0; x < w; x += step) {
+          var i = (y * w + x) * 4;
+          if (Math.abs(px[i] - pr) + Math.abs(px[i + 1] - pg) + Math.abs(px[i + 2] - pb) > 36) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+      }
+      if (x1 < 0) return null;
+      var bw = x1 - x0 + step, bh = y1 - y0 + step;
+      var room = Math.max(bw, bh) / 6;
+      x0 -= room; y0 -= room; bw += 2 * room; bh += 2 * room;
+      if (bw / bh > TILE_W / TILE_H) { var nh = bw * TILE_H / TILE_W; y0 -= (nh - bh) / 2; bh = nh; }
+      else { var nw = bh * TILE_W / TILE_H; x0 -= (nw - bw) / 2; bw = nw; }
+      var k = Math.min(1, w / bw, h / bh);
+      if (k < 1) { x0 += bw * (1 - k) / 2; y0 += bh * (1 - k) / 2; bw *= k; bh *= k; }
+      x0 = Math.min(Math.max(0, x0), w - bw);
+      y0 = Math.min(Math.max(0, y0), h - bh);
+      var t = document.createElement('canvas');
+      t.width = TILE_W; t.height = TILE_H;
+      var c = t.getContext('2d');
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = 'high';
+      c.fillStyle = 'rgb(' + pr + ',' + pg + ',' + pb + ')';
+      c.fillRect(0, 0, TILE_W, TILE_H);
+      c.drawImage(flat, x0, y0, bw, bh, 0, 0, TILE_W, TILE_H);
+      return smaller(t);
+    } catch (e) {
+      return null;
+    }
+  }
+
+
+  var api = { build: build, buildPair: buildPair, tile: tile, SMALL_W: SMALL_W, SMALL_H: SMALL_H,
+              TILE_W: TILE_W, TILE_H: TILE_H };
   if (typeof window !== 'undefined') window.SkriblPostedCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
