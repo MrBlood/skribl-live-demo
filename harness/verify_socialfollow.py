@@ -2433,11 +2433,14 @@ with sync_playwright() as p:
             FIT = """() => { const p = document.querySelector('[data-home-pill]'), g = document.querySelector('.wt-go');
               const right = (box) => Math.max(box.getBoundingClientRect().right, ...[...box.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().right));
               const left = (box) => Math.min(box.getBoundingClientRect().left, ...[...box.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().left));
+              // A phone lays a page out wider than its screen when what is on it will not fit (the page then
+              // zooms out): held to the phone's own width, never to a window that has grown.
+              const wide = document.documentElement.scrollWidth;
               if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect();
-                return { gap: Math.round(z.left - right(p)), line: Math.abs(a.top - z.top) < 30, inside: right(g) <= innerWidth + 0.5 }; }
+                return { gap: Math.round(z.left - right(p)), line: Math.abs(a.top - z.top) < 30, inside: right(g) <= 402.5, wide }; }
               const w = document.querySelector('.wt-pill'), k = document.querySelector('[data-wt-back]');
               const r = k ? k.getBoundingClientRect() : null;
-              return { gap: r ? Math.round(left(w) - r.right) : null, line: true, inside: right(w) <= innerWidth + 0.5 }; }"""
+              return { gap: r ? Math.round(left(w) - r.right) : null, line: true, inside: right(w) <= 402.5, wide }; }"""
             fits = {}
             for face in ("site", "dejavu"):
                 ctx, pg = browser_as(b, nia, init=None if face == "site" else
@@ -2451,7 +2454,8 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             check("Following | Everyone | Moving fits a phone, in this box's face and in CI's: on Home beside Flows on one"
                   " line, 8px apart or more; in Flows, its pill clear of the way back by 8px or more",
-                  all(v and v["line"] and v["inside"] and v["gap"] is not None and v["gap"] >= 8 for v in fits.values()),
+                  all(v and v["line"] and v["inside"] and v["wide"] <= 402 and v["gap"] is not None and v["gap"] >= 8
+                      for v in fits.values()),
                   json.dumps(fits))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(16, exc)
