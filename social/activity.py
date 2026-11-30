@@ -406,6 +406,36 @@ def _drawbacks(me, hidden, since=None, limit=READ):
     return site().session().execute(q).all()
 
 
+#: MILESTONES FOR THE ARTIST (Draw-backs on Home, round two: the owner's
+#: "Milestones for the artist" at "5, 10, 25, 50, 100", Nov 29): the
+#: celebrations on top of each draw-back's own row.
+MILESTONES = (5, 10, 25, 50, 100)
+
+
+def _milestones(me):
+    """Each time a drawing of `me`'s reached a milestone, newest first:
+    [(the drawing, the milestone, when)], when being the arrival of the
+    draw-back that made it. Counted by the number's own rules
+    (posts.drawbacks, `me` the one looking): nothing taken down, nobody
+    taken down, nothing `me` hid from the drawing, nobody either side of a
+    block with `me`; so "drawn back on 25 times" and the 25 under the drawing
+    agree, and a milestone a later takedown undoes is undone here too. Only
+    on a drawing of theirs still there."""
+    from .models import Block
+    n = sa.func.row_number().over(partition_by=Post.drawn_on_id, order_by=(Post.created_at, Post.id)).label("n")
+    counted = (sa.select(Post.drawn_on_id.label("on_id"), Post.created_at.label("at"), n)
+               .join(Person, Person.id == Post.person_id)
+               .where(Post.drawn_on_owner_id == me.id, Post.drawn_on_id.isnot(None),
+                      Post.taken_down_at.is_(None), Person.taken_down_at.is_(None), Post.drawn_on_hidden_at.is_(None),
+                      ~sa.exists().where(sa.or_(sa.and_(Block.blocker_id == me.id, Block.blocked_id == Post.person_id),
+                                                sa.and_(Block.blocker_id == Post.person_id, Block.blocked_id == me.id))))
+               .subquery())
+    q = (sa.select(Post, counted.c.n, counted.c.at).join(counted, counted.c.on_id == Post.id)
+         .where(counted.c.n.in_(MILESTONES), Post.person_id == me.id, Post.taken_down_at.is_(None))
+         .order_by(counted.c.at.desc()))
+    return site().session().execute(q).all()
+
+
 def _mentions(me, hidden, since=None, limit=READ, quiet=frozenset()):
     """The mentions of `me` that may be Activity's rows, newest first (on the
     mentions' own index, (person_id, created_at)): not by themselves, nobody
@@ -516,7 +546,9 @@ def _drawings_shown(me, drawing_ids, sk):
 #: The rows that never light the dot (nothing to answer): a like, a like on a
 #: comment (the comment thread, step 2), a follow, a repost and a quote (a
 #: comment's too: step 3).
-QUIET_KINDS = ("like", "like_comment", "follow", "repost", "repost_comment", "quote", "quote_comment")
+#: A MILESTONE among them: the draw-back that made it lights the dot, and it is
+#: a celebration to find in Activity, never a second buzz.
+QUIET_KINDS = ("like", "like_comment", "follow", "repost", "repost_comment", "quote", "quote_comment", "milestone")
 
 #: What each row says after who: Activity's rows and the nudges a phone shows
 #: (push.py) alike, so a nudge and its row always match (the owner's "as
@@ -533,6 +565,8 @@ def sentence(row):
     """A row's sentence as its page says it, in words alone: "Mira said
     something on your post", "Mira and Theo ...", "Mira and 2 others ..."."""
     n, names = row["n"], row["names"]
+    if row["kind"] == "milestone":
+        return f"Your drawing has been drawn back on {n} times"
     who = names[0] + (f" and {names[1]}" if n == 2 else f" and {n - 1} others" if n > 2 else "")
     return f"{who} {SAYS[row['kind']]}"
 
@@ -665,6 +699,8 @@ def listing(me, skribl_blueprint="skribl"):
     named = _mentions(me, hidden, quiet=quiet)
     # DRAW-BACKS: nobody muted either; their own drawing is the picture.
     drawn = _drawbacks(me, hidden | quiet)
+    # MILESTONES: by the number's own rules, mutes or not (a number is everybody's).
+    miles = _milestones(me)
     # QUIET THIS POST (quiet.py; the owner's "all yes" to Talking, mocked): a
     # post you quieted says nothing here, nor as a nudge (they are these
     # rows): its comments and replies, draw-backs, likes, reposts, quotes,
@@ -678,6 +714,7 @@ def listing(me, skribl_blueprint="skribl"):
         quoted = [q for q in quoted if q[0].quoted_post_id not in hush]
         named = [r for r in named if not ((r[3] is not None and r[3].post_id in hush) or (r[2] is not None and r[2].id in hush))]
         drawn = [d for d in drawn if d[0].drawn_on_id not in hush]
+        miles = [m for m in miles if m[0].id not in hush]
     drawings = ([r[0].drawing_id for r in items if r[0].drawing_id] + [g["drawing_id"] for g in liked if g["drawing_id"]]
                 + [g["comment"].drawing_id for g in liked if g.get("comment") is not None and g["comment"].drawing_id]
                 + [q.quoted_drawing_id for q, *_ in quoted if q.quoted_drawing_id]
@@ -697,7 +734,8 @@ def listing(me, skribl_blueprint="skribl"):
                        else (r[2].skribl_id or r[6] or r[2].quoted_drawing_id)) for r in named}
     sk = _described(me, drawings + list(pics.values()) + [g["skribl_id"] for g in liked]
                     + [g["skribl_id"] for g in shared] + list(qpics.values()) + list(mpics.values())
-                    + list(rpics.values()) + [d.skribl_id for d, _ in drawn if d.skribl_id])
+                    + list(rpics.values()) + [d.skribl_id for d, _ in drawn if d.skribl_id]
+                    + [m.skribl_id for m, _, _ in miles if m.skribl_id])
     shown = _drawings_shown(me, drawings, sk)
 
     def page(post_public, drawing_id):
@@ -819,6 +857,15 @@ def listing(me, skribl_blueprint="skribl"):
             "names": [first_name(who.display_name)], "n": 1,
             "href": url_for("social.post_page", public_id=d.public_id),
             "pic": _pic(d.skribl_id, sk.get(d.skribl_id), skribl_blueprint) if d.skribl_id else None})
+    # MILESTONES: "Your drawing has been drawn back on 25 times", its words and
+    # its picture; it opens the drawing's page of every draw-back. New as the
+    # draw-back that made it is new.
+    for m, at_n, at in miles:
+        new = since is None or as_utc(at) > since
+        sections[0 if new else 1].append({
+            "kind": "milestone", "new": new, "when": at, "words": m.words or None, "people": [], "names": [],
+            "n": at_n, "href": url_for("social.post_backs", public_id=m.public_id),
+            "pic": _pic(m.skribl_id, sk.get(m.skribl_id), skribl_blueprint) if m.skribl_id else None})
     # FOLLOWS: since you last looked one row, before a row a day; they open
     # their page, or several, who follows you.
     from .accounts import profile_url

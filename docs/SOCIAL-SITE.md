@@ -5030,3 +5030,25 @@ touch phone with the iPhone's safe areas and without, and on a desk: nothing
 over anything, nothing past the home bar, the page no wider than the phone;
 the drawing's size and its 26px; the hint over the name; quiet. Each shown red
 with its part broken.
+
+## 75. Built: Activity's milestones for the artist (Nov 29)
+
+The owner's "Milestones for the artist" at "5, 10, 25, 50, 100" (round two of
+knowing a drawing has draw-backs): when a drawing of yours reaches one,
+Activity says "Your drawing has been drawn back on 25 times" (`activity.py`
+`_milestones`, `MILESTONES`; `activity.html` `row`). In the faces' place, the
+pen in a lilac disc the size of a face (`.db-mile`); the drawing's words and
+picture; it opens the drawing's page of every draw-back; its time is the
+arrival of the draw-back that made it.
+
+- Counted by the number's own rules, you the one looking (`posts.drawbacks`):
+  a takedown, Her say or a block undoes a milestone as it lowers the number.
+- Worked out from what happened, as Activity's other rows are: no table.
+- A post you quieted says nothing of it; a mute leaves it, as it leaves every
+  number.
+- Never a nudge and never on the icon's number (`push.switches_of`,
+  `QUIET_KINDS`): the draw-back that made it nudges already.
+
+Checks: `verify_socialdrawback` 19 (the rows, their times, the number's
+rules, never a nudge, the disc's contrast), each shown red with its part
+broken.

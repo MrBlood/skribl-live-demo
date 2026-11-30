@@ -3270,6 +3270,12 @@ a.post-face { text-decoration: none; }
 .act-faces .face-ring { position: absolute; --skribl-face-size: 32px; width: 32px; height: 32px; box-shadow: 0 0 0 2px var(--page); }
 .act-faces .face-ring:first-child { left: 0; top: 0; }
 .act-faces .face-ring:last-child { right: 0; bottom: 0; }
+/* A MILESTONE (Draw-backs on Home, round two: the owner's "Milestones for
+   the artist", Nov 29): in the faces' place, the pen in a lilac disc the size
+   of a face, the one pill's own tint and edge, its line the pen's purple. */
+.db-mile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--btn2-bg); box-shadow: 0 0 0 var(--edge) var(--btn2-line); color: var(--ink); }
+.db-mile .ic { width: 22px; height: 22px; }
 .act-text { min-width: 0; font-size: 16px; line-height: 1.35; }
 .act-say b { font-weight: 700; }
 .act-when { color: var(--ink-2); font-size: 15px; white-space: nowrap; }
