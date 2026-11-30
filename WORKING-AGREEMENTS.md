@@ -118,12 +118,14 @@ drawings; one that only imitates is the drift to catch. Bluesky's open app
 (github.com/bluesky-social/social-app) is a reference for how a social site
 behaves, never for its look.
 
-**The art's impact is seen, and rewarded by its viewers** (the owner, Nov 29,
+**The art's impact is known, and rewarded by its viewers** (the owner, Nov 29,
 evening): "I would want to know, if I sat on home, if an image I was looking
 at had drawbacks. Yes, I can look at the drawback count, but it's small."
-And of that number: "It's a high end indicator of the art's emotional impact
-and impression. I want the arts impact and impression to be rewarded by the
-viewers. Not just drawbacks, but also every facet of this app." The number
+Then: "seeing draw-backs doesn't literally mean seeing them. It means knowing
+they are there, however that occurs." And of that number: "It's a high end
+indicator of the art's emotional impact and impression. I want the arts
+impact and impression to be rewarded by the viewers. Not just drawbacks, but
+also every facet of this app." The number
 as it is: the pen in every card's row, its count beside it in the row's own
 15px secondary ink, the same weight as the comments, reposts and hearts,
 nothing at zero (`social/templates/social/_post.html` `drawback_pen`; it
@@ -131,12 +133,13 @@ counts what everybody may see: nothing taken down, nothing its maker hid,
 nobody across a block, `social/posts.py` `drawbacks`). Cal's reading of it,
 until the owner says otherwise: a draw-back is the most a viewer can give a
 drawing, somebody moved to answer it by drawing, so it is the clearest sign
-of a drawing's impact, and it is seen where the drawing is seen, not only
-counted small beside the others; and every place a drawing shows (Home, a
-profile, the Gallery, Activity, Flows) asks how what its viewers gave it is
-shown and rewarded. The owner has ideas for how: ask for them first, then
-mock, and weigh every option against the four pillars, "never busy" and
-"crisp, not blurry".
+of a drawing's impact; whoever is looking at a drawing knows it has moved
+people, by whatever means fits (not necessarily the draw-backs themselves on
+the screen), and not only from a small count beside the others; and every
+place a drawing shows (Home, a profile, the Gallery, Activity, Flows) asks
+how what its viewers gave it is known and rewarded. The owner has ideas for
+how: ask for them first, then mock, and weigh every option against the four
+pillars, "never busy" and "crisp, not blurry".
 
 **What "good" looks like in a replay** (the owner's spec for the demo drawings,
 and the bar for anything that shows Pad off):
