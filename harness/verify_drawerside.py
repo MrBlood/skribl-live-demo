@@ -93,8 +93,15 @@ Elsewhere:
 
   BELOW: an 800x800 desk (neither drawing fits beside a drawer, even a
   quarter smaller; at 900 Flip's ball does, a fifth smaller), a tablet
-  (a finger: 1180x820 with touch) and a phone open below as before, with
-  no tab.
+  held upright (a finger: 820x1180 with touch) and a phone open below as
+  before, with no tab.
+  BESIDE WITH A FINGER (ROOM DECIDES, NOT THE POINTER: the owner's "yes",
+  Nov 30, after a Surface held as a tablet opened Pen below): the
+  Surface's own screen (1368x912), a tablet held sideways (1180x820) and
+  a phone held sideways (874x402), each with touch, open it beside, the
+  drawing whole and nothing scrolled; the tab is 44px to a finger (its
+  band reaching 20px toward the drawing), and a tap at its band's far
+  end closes the drawer.
   A RESIZE DECIDES AGAIN: open beside, the window narrowed: below, the tab
   gone; widened again: beside, the tab back.
   THE TOOLS TRAY stays as it is: never beside, no tab, the page never moved.
@@ -774,8 +781,35 @@ with sync_playwright() as pw:
               json.dumps({"before": before, "during": during}))
 
     # ------------------------------------------------------------ below
-    print("\nBELOW — where the two don't fit, with a finger, and on a phone; a resize decides again; the tools tray as it was")
-    for label, size, kw in (("an 800x800 desk", (800, 800), {}), ("a tablet (1180x820, a finger)", (1180, 820), {"touch": True}),
+    print("\nBESIDE WITH A FINGER — room decides, not the pointer: a tablet and a phone held sideways, the Surface; the tab 44px to a finger")
+    TABBAND = """() => { const t = document.querySelector('.drawer-tab'); if (!t || t.hidden || !t.getClientRects().length) return null;
+      const r = t.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const e = document.elementFromPoint(x, y); return !!e && (e === t || t.contains(e)); };
+      return { w: Math.round(r.width), far: at(r.left - 18), beyond: at(r.left - 26), x: r.left - 18, y }; }"""
+    for label, size, kw in (("the Surface held as a tablet (1368x912, a finger)", (1368, 912), {"touch": True}),
+                            ("a tablet held sideways (1180x820, a finger)", (1180, 820), {"touch": True}),
+                            ("a phone held sideways (874x402)", (874, 402), {"phone": True})):
+        for ed in ED:
+            c, q = boot(b, ed, size, **kw)
+            open_(q, ed, "draw")
+            g = look(q, ed)
+            band = q.evaluate(TABBAND)
+            whole = bool(g["canvas"]) and g["canvas"][0] >= 0 and g["canvas"][1] >= 0 and g["canvas"][0] + g["canvas"][2] <= g["W"] + 0.5 \
+                and g["canvas"][1] + g["canvas"][3] <= g["H"] + 0.5
+            closed = None
+            if band and band["far"]:
+                q.touchscreen.tap(band["x"], band["y"])
+                q.wait_for_timeout(700)
+                closed = not look(q, ed)["beside"] and q.evaluate(TABHIDDEN)
+            c.close()
+            check(f"{ed}, {label}: the drawer opens beside the drawing, the drawing whole on the screen and nothing scrolled",
+                  g["beside"] and g["side"] and whole and g["scrollY"] == 0,
+                  json.dumps({"beside": g["beside"], "canvas": g["canvas"], "drawer": g["drawer"], "scrolled": g["scrollY"], "W": g["W"], "H": g["H"]}))
+            check(f"{ed}, {label}: the tab is 44px to a finger (its band 20px toward the drawing, no further) and a tap at its far end closes the drawer",
+                  bool(band) and band["far"] and not band["beyond"] and closed is True,
+                  json.dumps({"band": band, "closed": closed}))
+
+    print("\nBELOW — where the two don't fit (a narrow desk, a tablet or a phone held upright); a resize decides again; the tools tray as it was")
+    for label, size, kw in (("an 800x800 desk", (800, 800), {}), ("a tablet held upright (820x1180, a finger)", (820, 1180), {"touch": True}),
                             ("a phone (402x874)", (402, 874), {"phone": True})):
         for ed in ED:
             c, q = boot(b, ed, size, **kw)

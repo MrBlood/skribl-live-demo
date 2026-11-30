@@ -192,9 +192,14 @@ SAID = """() => { const q = (id) => document.getElementById(id), card = q('music
 # Shown: no [hidden] on the way up, and a box. Hidden: a [hidden] on the way up.
 SHOWN = """(ids) => ids.filter((id) => { const el = document.getElementById(id);
   return !!el && !el.closest('[hidden]') && el.getClientRects().length > 0; })"""
-# Where the Restart door's tile is, against the pinned header (0 where the header scrolls away) and the screen.
+# Where the Restart door's tile is, against the pinned header (0 where the header scrolls away) and the screen;
+# BESIDE THE DRAWING, against the drawer's own column, which scrolls inside itself and clips it (lib/drawers.js):
+# its top and its foot are the room (since the owner's "yes", Nov 30, room decides, a phone held sideways has
+# the drawer beside, and Flip's column there is 194px tall: a tile inside the screen but past the column's foot
+# is not in sight, and a click on it lands on the page under it).
 TILE = "document.querySelector('#musicDoors .dp-tile[data-dp=\"restart\"]')"
-SIGHT = """() => { const s = """ + TILE + """.getBoundingClientRect(), h = document.querySelector('.header');
+SIGHT = """() => { const t = """ + TILE + """, s = t.getBoundingClientRect(), h = document.querySelector('.header'), col = t.closest('.drawer-side');
+  if (col) { const c = col.getBoundingClientRect(); return { seg: Math.round(s.top), header: Math.round(c.top), vh: Math.round(c.bottom) }; }
   const top = h && ['sticky', 'fixed'].includes(getComputedStyle(h).position) ? h.getBoundingClientRect().bottom : 0;
   return { seg: Math.round(s.top), header: Math.round(top), vh: innerHeight }; }"""
 # Every INSTANT write to the page's scroll from now on -- a scrollTop set, or
@@ -1135,7 +1140,9 @@ with sync_playwright() as pw:
             pg.set_input_files("#musicInput", SHORT)
             pg.wait_for_function("() => document.getElementById('musicUploadBtn').classList.contains('loaded') && !!currentAudioBuffer", timeout=20000)
             pg.wait_for_timeout(400)
-            ON = "() => { const r = " + TILE + ".getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
+            # In sight: inside the screen, or beside the drawing inside the drawer's column (SIGHT).
+            ON = ("() => { const t = " + TILE + ", r = t.getBoundingClientRect(), col = t.closest('.drawer-side');"
+                  " const b = col ? col.getBoundingClientRect() : { top: 0, bottom: innerHeight }; return r.top >= b.top && r.bottom <= b.bottom; }")
             for _ in range(30):
                 if pg.evaluate(ON):
                     break

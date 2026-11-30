@@ -2004,6 +2004,13 @@ body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet).drawer-side, :is(#draw
   transition: background-color .15s ease;
 }
 .drawer-tab[hidden] { display: none; }
+/* THE TAB IS 44PX TO A FINGER (the drawer beside the drawing wherever it
+   fits, finger or mouse: the owner's "yes", Nov 30). 24px wide to see, its
+   band reaching 20px toward the drawing, over the 16px between them and the
+   drawing's last 4, where a press puts the drawer away all the same. For
+   every pointer, so no query a census never enters ships it to the player
+   (cssgraph keeps those whole). Nothing of it is painted. */
+.drawer-tab::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: -20px; right: 0; }
 @media (hover: hover) { .drawer-tab:hover::before { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
 body:is(.replaying, .playing) .drawer-tab { pointer-events: none; }
 body:is(.replaying, .playing) .drawer-tab > * { opacity: var(--drawer-rest); }

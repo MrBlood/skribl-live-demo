@@ -67,17 +67,21 @@
     window.addEventListener('scroll', check, { passive: true });
     heldBy = setTimeout(release, 800);
   }
-  /* BESIDE THE DRAWING, ON A DESK (the owner's "all yes", Nov 25, to the
-   * Drawers Beside the Drawing mock). With a mouse (hover and a fine pointer),
-   * and where the drawing fits whole beside a phone-width drawer, a drawer
+  /* BESIDE THE DRAWING, WHEREVER IT FITS (the owner's "all yes", Nov 25, to
+   * the Drawers Beside the Drawing mock; ROOM DECIDES, NOT THE POINTER, the
+   * owner's "yes", Nov 30: a Surface held as a tablet opened Pen below, and
+   * a third of the drawing went off the screen, where with its keyboard's
+   * touchpad the same screen had it beside). Where the drawing fits whole
+   * beside a phone-width drawer, with a finger or a mouse, a drawer
    * opens at the drawing's right, its top level with the drawing's, and the
    * drawing with what sits under it (side()'s move: the Pad's stage and dock,
    * Flip's stage, page strip and dock) slides left only as far as the drawer
    * needs; the header stays. Measured in the mock with Pen open: the Pad
    * showed 60-73% of its drawing on four desks and Flip 42-65%, the page
    * scrolled 335px; beside, 100% and nothing scrolled. Where the two don't
-   * fit (a narrow window), or with a finger (a tablet, a phone), a drawer
-   * opens below as it always has. The tools tray is no drawer here: it rises
+   * fit (a narrow window, a tablet or a phone held upright), a drawer opens
+   * below as it always has; a tablet held sideways, and a phone too, has it
+   * beside. With a finger the tab is 44px to it (styles.css). The tools tray is no drawer here: it rises
    * over the dock and never moves the page. While a drawer is beside, the
    * page's reveals scroll its own column instead (lib/drawerdetent.js).
    * The slide is a relative offset (styles.css body.drawers-beside; each
@@ -121,7 +125,6 @@
     return x;
   }
   function sideFit(side) {
-    if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return null;
     var cv = _el(side.canvas), m = movers(side);
     if (!cv || !cv.getClientRects().length) return null;
     var off = m.length ? (parseFloat(getComputedStyle(m[0]).left) || 0) : 0;
@@ -165,11 +168,10 @@
   }
   // The px to take out of the drawing's row so that it sits beside a drawer,
   // read with none taken: 0 where it fits as it is, null where it would give
-  // up more than SIDE_MIN allows (or nothing points with a mouse). The row
+  // up more than SIDE_MIN allows. The row
   // has room to spare beside a drawing its height holds back, so what comes
   // out of it is what brings the row's own width down to the drawing's most.
   function roomNeed(side) {
-    if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return null;
     var cv = _el(side.canvas), row = rowOf(side);
     if (!cv || !cv.getClientRects().length || !row) return 0;
     var w = cv.getBoundingClientRect().width, most = fixedRight() - SIDE_W - SIDE_TAB - 3 * SIDE_EDGE;
