@@ -1398,7 +1398,8 @@ with sync_playwright() as p_:
                 "social_pins",                           # pin this post (Nov 25)
                 "social_two_hands",                      # draw back, two hands (Nov 25)
                 "social_quiet_posts",                    # quiet this post (Nov 28)
-                "social_letters"}                        # drawn letters (Nov 26)
+                "social_letters",                        # drawn letters (Nov 26)
+                "social_answer_tiles"}                   # the answers line's tiles (Draw-backs on Home, Nov 29)
         want_idx = {"ix_social_people_public_id", "ix_social_people_handle_key", "ix_social_people_user_handle",
                     "ix_social_passkeys_credential_id", "ix_social_passkeys_public_id", "ix_social_passkeys_person_id",
                     "ix_social_invites_code_hash", "ix_social_invites_public_id", "ix_social_invites_expires_at",
@@ -1465,7 +1466,7 @@ with sync_playwright() as p_:
                     "ix_social_letters_written_on_id",
                     # quiet this post (Nov 28): once a person a post, and a post's; a post's own key (Nov 28)
                     "ix_social_quiet_posts_person_post", "ix_social_quiet_posts_post_id", "ix_social_posts_person_client_key"}
-        check("on an empty SQLite file the site's chain builds its twenty-one tables with every index, stamps its own"
+        check("on an empty SQLite file the site's chain builds its twenty-two tables with every index, stamps its own"
               " version table (social_alembic_version) at its head, and touches nothing of Skribl's",
               r1.returncode == 0 and names == want | {"social_alembic_version"} and want_idx <= idx
               and stamps == {"social_alembic_version": [heads]},
