@@ -4964,7 +4964,7 @@ answers peeking, and 8, Moving; the round-two mock
   nothing taken down, nothing its maker hid from her post, nobody across a
   block), so the words and the number agree. Signed out too. Not on a post's
   own page (its strip says it), and not yet in Flows (`watch._drawn` clears it;
-  the owner's word on Flows is to come).
+  the owner's "Yes, as shown" for Flows is its own pull request, next).
 - **The tile** (`AnswerTile`, `social_answer_tiles`): the editors make it as
   they post a draw-back (`lib/postedcard.js` `tile`, one function for the Pad
   and Flip: their own lines on the paper, the ink being whatever is unlike the
@@ -4985,16 +4985,23 @@ answers peeking, and 8, Moving; the round-two mock
   this week."; empty, "Nothing’s been drawn back on this week yet." and no line
   over nothing. The pick is kept as Following's and Everyone's are; Flows
   plays it and its own pill says so; nothing comes in above it (no "new
-  drawings" on an order).
+  drawings" on an order). On a phone the three beside Flows fit with 2px to
+  spare in this box's face; where a face is wider (CI's DejaVu Sans ran 26px
+  over) or a page is zoomed, the pill gives way inside itself (`.wt-row >
+  .fo-seg`: each option gives up its own side room, its word whole and
+  centred), Flows keeps its size, and the page is never wider than the phone.
 
 Checks: `verify_previewcache` 8 (the tile kept and served, each part shown
 red alone), `verify_socialdrawback` 18 (the line) and its 4 and 16 (the Pad's
 and Flip's tiles, cut close, through the real editors), `verify_socialfollow`
-16 (Moving) and 7 (the pill's three).
+16 (Moving, and the row on a phone read in both faces: the page never wider
+than the phone, each word with 8px or more a side, nothing giving way where
+the pill's own width fits) and 7 (the pill's three).
 
 Decided and next, each on its own: the Gallery's one slider of four
 (Following | Everyone | Hot | Moving) and the pen with its count by each
 tile's name; Activity's milestones for the artist at 5, 10, 25, 50 and 100; a
 person's page, New | Moving, its owner's setting (All time to start) and a
-visitor's All time | This week (mocked first); Flows' answers line waits on
-the owner.
+visitor's All time | This week (mocked first); Flows' answers line under a
+slide's words ("Yes, as shown": on a phone the drawing keeps its size and moves
+up 26px; on a desk it gives up a little room).
