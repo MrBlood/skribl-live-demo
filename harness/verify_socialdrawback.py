@@ -5001,11 +5001,20 @@ with app.app_context():
                                               " taps: cs && cs.pointerEvents, words: getComputedStyle(document.querySelector('.wt-slide.is-on .post-words')).opacity }; }")
                     close_ctx(ctx, pg)
             f4, f0 = flows18.get("phone 0/0 four") or {}, flows18.get("phone 0/0 none") or {}
-            check("in Flows, a slide with draw-backs carries the line under its words, in Home's words and to the same page"
-                  " of every draw-back; a slide with none carries none",
+            check("in Flows, a slide with draw-backs carries the line, in Home's words and to the same page of every"
+                  " draw-back; a slide with none carries none",
                   f4.get("words") == home_words and f4.get("href") == f"/social/p/{posts18['four']}/draw-backs"
                   and f4.get("post") == posts18["four"] and f0.get("post") == posts18["none"] and (f0.get("box") or {}).get("answers") is None,
                   json.dumps({"four": {k: f4.get(k) for k in ("post", "words", "href")}, "none": f0.get("box") and f0["box"].get("answers")}))
+            # WHERE, not only apart: a line nobody placed falls into the empty row over the name, where it touches
+            # nothing; the mock's is under the words, over the player's line, in the words' own column.
+            placed = {k: v and v["box"]["answers"] and v["box"]["words"] and v["box"]["line"]
+                      and v["box"]["answers"][1] >= v["box"]["words"][3] - 0.5 and v["box"]["answers"][3] <= v["box"]["line"][1] + 0.5
+                      and abs(v["box"]["answers"][0] - v["box"]["words"][0]) <= 0.5
+                      for k, v in flows18.items() if k.endswith("four")}
+            check("...under the words and over the player's line, in the words' own column, on a phone and a desk",
+                  len(placed) == 3 and all(placed.values()),
+                  json.dumps({k: v and {p: v["box"][p] for p in ("words", "answers", "line")} for k, v in flows18.items() if k.endswith("four")}))
             phones18 = {k: v for k, v in flows18.items() if k.startswith("phone")}
             check("...on a phone, with the iPhone's own safe areas (62 above, 34 below) and with none: whose it is, the"
                   " words, the answers line, the player's line, the drawing, the column and \"Swipe up for the next\" each"
@@ -5016,13 +5025,13 @@ with app.app_context():
             size = lambda v: [round(v["box"]["art"][2] - v["box"]["art"][0], 1), round(v["box"]["art"][3] - v["box"]["art"][1], 1)]  # noqa: E731
             moved = {s: (flows18.get(f"phone {s} four"), flows18.get(f"phone {s} none")) for s in ("62/34", "0/0")}
             check("...where the screen's width sets the drawing's size, it keeps its size beside the line, its middle 26px"
-                  " higher than on a slide with none (the line's 52px out of its room); \"Swipe up for the next\" as far"
-                  " over the name as without the line, to 2px",
-                  all(w and n and size(w) == size(n) and abs(mid(n) - mid(w) - 26) <= 1
-                      and w["hintOver"] is not None and n["hintOver"] is not None and abs(w["hintOver"] - n["hintOver"]) <= 2.5
+                  " higher than on a slide with none (the line's 52px out of its room)",
+                  all(w and n and size(w) == size(n) and abs(mid(n) - mid(w) - 26) <= 1 for w, n in moved.values()),
+                  json.dumps({s: w and n and {"size": [size(n), size(w)], "up": round(mid(n) - mid(w), 1)} for s, (w, n) in moved.items()}))
+            check("...\"Swipe up for the next\" rises with the name: as far over it beside the line as without, to 2px",
+                  all(w and n and w["hintOver"] is not None and n["hintOver"] is not None and abs(w["hintOver"] - n["hintOver"]) <= 2.5
                       for w, n in moved.values()),
-                  json.dumps({s: w and n and {"size": [size(n), size(w)], "up": round(mid(n) - mid(w), 1),
-                                              "hint over the name": [n["hintOver"], w["hintOver"]]} for s, (w, n) in moved.items()}))
+                  json.dumps({s: w and n and [n["hintOver"], w["hintOver"]] for s, (w, n) in moved.items()}))
             dw, dn = flows18.get("desk 0/0 four"), flows18.get("desk 0/0 none")
             check("...and on a desk, where the height sets it, the drawing gives up the line's 52px (733 by 550 became 664"
                   " by 498 in the mock), the column beside it, nothing painted over anything",
