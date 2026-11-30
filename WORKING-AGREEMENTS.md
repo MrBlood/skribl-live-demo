@@ -42,7 +42,11 @@ not. Never make the owner feel slow for asking.
 - Give two or three options and **recommend one**, with the reason. If the owner's
   question points to a better option than the ones offered, say so and add it.
 - Batch the owner's choices into one short list with defaults, so "all yes" is a
-  complete answer. Before bedtime, ask for everything at once.
+  complete answer. Before bedtime, ask for everything at once. Or, when the
+  owner says so ("Ask me one at a time", Nov 29), one question at a time, each
+  standing on its own with its default first and why, the next only after the
+  answer; a question answered with a question is answered first, then asked
+  again.
 - Design changes need the owner's OK; bug fixes merge on green.
 - **Read the record before recommending a change to something on screen.**
   Most of what is there is there by the owner's decision (`DECISIONS.md`,
@@ -139,7 +143,9 @@ the screen), and not only from a small count beside the others; and every
 place a drawing shows (Home, a profile, the Gallery, Activity, Flows) asks
 how what its viewers gave it is known and rewarded. The owner has ideas for
 how: ask for them first, then mock, and weigh every option against the four
-pillars, "never busy" and "crisp, not blurry".
+pillars, "never busy" and "crisp, not blurry". On Home it is the answers
+line under a drawing and Moving beside Everyone (Nov 29: DECISIONS.md,
+"Draw-backs on Home"); the rest of the app is decided there, step by step.
 
 **What "good" looks like in a replay** (the owner's spec for the demo drawings,
 and the bar for anything that shows Pad off):

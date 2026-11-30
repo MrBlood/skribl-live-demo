@@ -2384,6 +2384,15 @@ them heard by a session freshly grounded in the four pillars and the
 owner's own words: ask for them first, then mock (light and dark, phone and
 desk, "now" beside each).
 
+STARTED, Nov 29 evening (DECISIONS.md, "Draw-backs on Home: the answers line
+and Moving"): asked, mocked twice, and on Home decided and built: the answers
+line under a drawing (its newest answers as tiles of what each person added,
+and who drew back) and Moving beside Everyone. Decided for the rest of the
+app, each its own step: the Gallery's one slider of four and the pen with
+its count by a tile's name; Activity's milestones for the artist; a
+person's page, New | Moving, with its owner's setting and a visitor's
+switch (mocked first). Flows' answers line waits on the owner's word.
+
 ## 6ap. Compatibility: a profile from your choices, and who you get on with (owner, Nov 29: "Maybe a ranking system that has a compatibility algorithm?")
 
 The owner, the same evening as 6ao: "Maybe a ranking system that has a
