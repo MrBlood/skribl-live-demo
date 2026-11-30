@@ -825,9 +825,11 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 .gal-pills .fo-seg { flex: none; }
 .gal-pills .fo-home { margin: 0; }
 /* THE ONE SLIDER GIVES WAY, never the page (as Home's row does): where a
-   wider face or a page zoomed in leaves its four words less room than they
-   ask, each option gives up its own side room, its word whole and centred. */
-.gal-pills > .fo-seg { min-width: 0; }
+   wider face, a page zoomed in or a small phone (320px) leaves its four
+   words less room than they ask, each option gives up its own side room,
+   its word whole and centred. It may shrink for that (the rule above holds
+   it at its words' width; found Nov 30, a 320px phone shown zoomed out). */
+.gal-pills > .fo-seg { flex: 0 1 auto; min-width: 0; }
 .gal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; }
 .gal-find { flex: 1 1 220px; min-width: 0; margin: 0; }
 .gal-find input {
