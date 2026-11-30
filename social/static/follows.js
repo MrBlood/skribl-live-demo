@@ -400,7 +400,15 @@
           more.setAttribute('data-feed-next', j.next || '');
           more.hidden = !j.next;
         }
-        if (none) none.hidden = !!feed.children.length;
+        if (none) {
+          /* Moving's own words when it has nothing (feed.html). */
+          none.textContent = none.getAttribute(show === 'moving' ? 'data-none-moving' : 'data-none-feed') || none.textContent;
+          none.hidden = !!feed.children.length;
+        }
+        /* MOVING'S QUIET LINE, over its drawings only, changed while it
+           can't be seen, as they are. */
+        var mvNote = swap.querySelector('[data-moving-note]');
+        if (mvNote) mvNote.hidden = show !== 'moving' || !feed.children.length;
         if (window.SocialScroll.y() !== y) window.SocialScroll.to(y);
         requestAnimationFrame(function () {
           if (n !== turn) return;

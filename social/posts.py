@@ -282,6 +282,53 @@ def feed_page(before=None, limit=PAGE, viewer=None, among=None):
     return once(page), (_cursor(page[-1]) if more and page else None)
 
 
+#: MOVING's window (Draw-backs on Home: the owner's "Past 7 days", Nov 29).
+MOVING_DAYS = 7
+#: The most posts Moving shows: one page, so a ranked list never repeats or
+#: skips a post at a page's seam when a draw-back lands between two pages.
+MOVING_MAX = 60
+
+
+def moving_page(viewer=None):
+    """MOVING (Draw-backs on Home, the owner's 8 and "Moving", Nov 29; the
+    mock: https://claude.ai/artifact/3KQuuptzLCGN3TmRo54JMn): the posts drawn
+    back on most in the past MOVING_DAYS, most first, and nothing with none.
+    A draw-back counts as drawbacks() counts one (nothing taken down, nobody
+    taken down, nothing its maker hid from her post, nobody either side of a
+    block with `viewer`), and only once it was made in the window: a
+    drawing answered a lot last month is not this week's. What Home shows
+    of the posts themselves is Home's (feed_page): nobody the viewer's
+    hidden or muted, nothing taken down but to its own author; each post
+    once, its card the original's (reposts are Following's). A tie goes to
+    the newest draw-back, then the newer post. At most MOVING_MAX, one page:
+    (entries, None)."""
+    from datetime import timedelta
+    from sqlalchemy.orm import aliased
+    from .models import Block, utcnow
+    from .mutes import muted_ids
+    from .safety import hidden_ids
+    answer, maker = aliased(Post), aliased(Person)
+    counted = (sa.select(answer.drawn_on_id.label("on"), sa.func.count(answer.id).label("n"),
+                         sa.func.max(answer.created_at).label("last"))
+               .join(maker, maker.id == answer.person_id)
+               .where(answer.drawn_on_id.isnot(None), answer.created_at >= utcnow() - timedelta(days=MOVING_DAYS),
+                      answer.taken_down_at.is_(None), maker.taken_down_at.is_(None), answer.drawn_on_hidden_at.is_(None)))
+    if viewer is not None:
+        counted = counted.where(~sa.exists().where(sa.or_(
+            sa.and_(Block.blocker_id == viewer.id, Block.blocked_id == answer.person_id),
+            sa.and_(Block.blocker_id == answer.person_id, Block.blocked_id == viewer.id))))
+    counted = counted.group_by(answer.drawn_on_id).subquery()
+    q = (sa.select(Post, Person).join(counted, counted.c.on == Post.id).join(Person, Person.id == Post.person_id)
+         .order_by(counted.c.n.desc(), counted.c.last.desc(), Post.created_at.desc(), Post.public_id.desc())
+         .limit(MOVING_MAX))
+    hidden = hidden_ids(viewer) | muted_ids(viewer)
+    if hidden:
+        q = q.where(Post.person_id.notin_(sorted(hidden)))
+    mine = viewer.id if viewer is not None else -1
+    q = q.where(sa.or_(Post.taken_down_at.is_(None), Post.person_id == mine))
+    return [_entry(p, who) for p, who in site().session().execute(q).all()], None
+
+
 def person_page(person, viewer, before=None, limit=PAGE, skip=None):
     """A page of one person's posts and reposts, newest first, for their
     profile's Posts tab (the map's step 4; reposts, the owner's "All yes",
@@ -308,6 +355,78 @@ def person_page(person, viewer, before=None, limit=PAGE, skip=None):
         out = [e for e in out if not (e.get("kind") == "p" and "post" in e and e["post"].id == skip)]
     page = out[:limit]
     return once(page), (_cursor(page[-1]) if more and page else None)
+
+
+#: How many of a drawing's newest answers its answers line shows as tiles.
+ANSWER_TILES = 3
+
+
+def answers_of(posts, viewer, n_of):
+    """THE ANSWERS LINE (Draw-backs on Home, the owner's 2, Nov 29; the mock:
+    https://claude.ai/artifact/3KQuuptzLCGN3TmRo54JMn): for each of `posts`
+    that has draw-backs (`n_of`, drawbacks()'s count), its newest
+    ANSWER_TILES, read BY THE COUNT'S OWN RULES (nothing taken down, nobody
+    taken down, nothing its maker hid from her post, nobody either side of a
+    block with `viewer`), so the names and the number always agree; one read
+    for the page. {post id: {"n", "tiles": [{"src", "tile"}], "words": the
+    line's words (Markup), "label": what a screen reader hears}}. The words
+    name two people (the owner's "Cyd, Mira and 46 others"): one, "Theo drew
+    back"; two, "Cyd and Mira drew back"; three, all three; past that, the
+    newest two "and 46 others". The viewer, where it is theirs, is "You"."""
+    from markupsafe import Markup, escape
+    from .models import AnswerTile, Block
+    ids = [p.id for p in posts if getattr(p, "id", None) is not None and n_of.get(p.id)]
+    if not ids:
+        return {}
+    rank = sa.func.row_number().over(partition_by=Post.drawn_on_id,
+                                     order_by=(Post.created_at.desc(), Post.public_id.desc())).label("rank")
+    inner = (sa.select(Post.id.label("id"), Post.drawn_on_id.label("on"), Post.public_id.label("pid"),
+                       Person.id.label("who"), Person.display_name.label("name"), rank)
+             .join(Person, Person.id == Post.person_id)
+             .where(Post.drawn_on_id.in_(ids), Post.taken_down_at.is_(None), Person.taken_down_at.is_(None),
+                    Post.drawn_on_hidden_at.is_(None)))
+    if viewer is not None:
+        inner = inner.where(~sa.exists().where(sa.or_(
+            sa.and_(Block.blocker_id == viewer.id, Block.blocked_id == Post.person_id),
+            sa.and_(Block.blocker_id == Post.person_id, Block.blocked_id == viewer.id))))
+    sub = inner.subquery()
+    q = (sa.select(sub.c.on, sub.c.pid, sub.c.who, sub.c.name,
+                   sa.exists().where(AnswerTile.post_id == sub.c.id).label("tile"))
+         .where(sub.c.rank <= ANSWER_TILES).order_by(sub.c.on, sub.c.rank))
+    got = {}
+    for on, pid, who, name, tile in site().session().execute(q).all():
+        got.setdefault(on, []).append((pid, who, name, bool(tile)))
+    out = {}
+    for pid_on, rows in got.items():
+        n = n_of.get(pid_on, 0)
+        names = []
+        for i, (_, who, name, _) in enumerate(rows):
+            if viewer is not None and who == viewer.id:
+                names.append("You" if i == 0 else "you")
+            else:
+                names.append(first_name(name))
+        b = [Markup("<b>%s</b>") % escape(x) for x in names]
+        named = min(len(b), 3 if n == 3 else 2)
+        rest = n - named
+        others = f"{rest} {'other' if rest == 1 else 'others'}"
+        if named == 1 and rest <= 0:
+            words, said = Markup("%s drew&nbsp;back") % b[0], f"{names[0]} drew back"
+        elif named == 1:
+            words, said = Markup("%s and %s drew&nbsp;back") % (b[0], others), f"{names[0]} and {others} drew back"
+        elif named == 2 and rest <= 0:
+            words, said = (Markup("%s and %s drew&nbsp;back") % (b[0], b[1]), f"{names[0]} and {names[1]} drew back")
+        elif named == 3:
+            words, said = (Markup("%s, %s and %s drew&nbsp;back") % (b[0], b[1], b[2]),
+                           f"{names[0]}, {names[1]} and {names[2]} drew back")
+        else:
+            words, said = (Markup("%s, %s and %s drew&nbsp;back") % (b[0], b[1], others),
+                           f"{names[0]}, {names[1]} and {others} drew back")
+        said = said.replace(" ", " ")
+        out[pid_on] = {
+            "n": n, "words": words,
+            "label": f"{n} {'draw-back' if n == 1 else 'draw-backs'}: {said}. See them all.",
+            "tiles": [{"src": url_for("social.answer_tile", public_id=pid), "tile": tile} for pid, _, _, tile in rows]}
+    return out
 
 
 def backs_on(post, viewer, mine):
@@ -648,6 +767,20 @@ def _picture(raw):
     return raw
 
 
+#: The most an answer's tile may be, as its data: URL (lib/postedcard.js
+#: tile: 160x120, a few KB). One past it is not kept, and the answers line
+#: shows that draw-back whole.
+TILE_MAX = 96_000
+
+
+def _tile_picture(raw):
+    """A draw-back's tile the site may keep (AnswerTile): a picture as
+    _picture() reads one, and small, within TILE_MAX; else None."""
+    if not isinstance(raw, str) or len(raw) > TILE_MAX:
+        return None
+    return _picture(raw)
+
+
 def hands_api(view):
     """Where the in-post player asks for a two-hands draw-back's drawing as
     `view` plays it (hands_drawing): the address it adds the drawing's id to
@@ -743,6 +876,9 @@ def cards(entries, viewer, words=True, aligned=False):
     # DRAW BACK (drawback.py): how many draw-backs each post has, and on a
     # draw-back whose drawing it answers; one read each for the page.
     backs = drawbacks([e["post"] for e in entries if e["kind"] == "p"], viewer)
+    # ...and THE ANSWERS LINE under each drawing that has any (answers_of):
+    # the newest three by the count's own rules, and who.
+    answered = answers_of([e["post"] for e in entries if e["kind"] == "p"], viewer, backs["n"])
     # ...and whose maker lets this viewer draw back (Her say: open_to).
     may = open_to([e["post"] for e in entries if e["kind"] == "p"], viewer)
     # ...and what each draw-back says of its hands (hands_said): its line's
@@ -880,6 +1016,12 @@ def cards(entries, viewer, words=True, aligned=False):
                        # drawn back on (a Flip, words alone).
                        "who_draws": drawback_by(p) if can_back and mine else None,
                        "drawbacks": backs["n"].get(p.id, 0) if e["kind"] == "p" else 0,
+                       # THE ANSWERS LINE (answers_of): None where there are
+                       # none, on a drawing shown outside a post, and on what
+                       # is taken down. Signed out too: it says something of
+                       # the drawing, and is no button. Flows' cards carry
+                       # none yet (watch._drawn).
+                       "answers": answered.get(p.id) if e["kind"] == "p" and not down else None,
                        "drawn_on": backs["on"].get(p.id) if e["kind"] == "p" else None,
                        # TWO HANDS (hands_states): None on every other post.
                        "hands": st if e["kind"] == "p" else None}
@@ -1105,6 +1247,50 @@ def register(bp, skribl_blueprint="skribl"):
         resp.add_etag()
         return resp.make_conditional(request)
 
+    def _tile_shown(found, viewer):
+        """Whether a draw-back's tile is shown to `viewer`: as its post is
+        (post_page's rule: nobody either side of a block, nothing taken down
+        but to its own maker)."""
+        if found is None:
+            return False
+        post, who = found
+        mine = viewer is not None and who.id == viewer.id
+        if between(viewer, who):
+            return False
+        return mine or (post.taken_down_at is None and who.taken_down_at is None)
+
+    @bp.get("/p/<public_id>/tile")
+    @_rests()
+    def answer_tile(public_id):
+        """WHAT ONE PERSON ADDED, CUT CLOSE (AnswerTile; Draw-backs on Home,
+        the owner's 2): a draw-back's tile, for the answers line on a card.
+        Shown as its post is (_tile_shown); none kept (a draw-back made in an
+        editor from before), its own drawing's small card, by the poster's
+        own rules. A post that is not shown is not found."""
+        from .models import AnswerTile
+        found = site().session().execute(sa.select(Post, Person).join(Person, Post.person_id == Person.id)
+                                         .where(Post.public_id == str(public_id or "")[:40])).first()
+        me = current_person()
+        if not _tile_shown(found, me) or not found[0].is_drawback:
+            return _page("post_gone.html", 404, here="post")
+        post = found[0]
+        pic = site().session().execute(sa.select(AnswerTile.picture).where(AnswerTile.post_id == post.id)).scalar()
+        if not _picture(pic):
+            return redirect(url_for(skribl_blueprint + ".skribl_poster", public_id=post.skribl_id or "_", w="s"))
+        head, _, data = pic.partition(",")
+        resp = current_app.response_class(base64.b64decode(data), mimetype=head[5:].split(";")[0])
+        # KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT, as Skribl's poster
+        # and the picture of both hands (the speed check, Nov 29): a tile
+        # anybody signed out is shown is `private, no-cache` with an ETag, the
+        # 304 only ever answered here after _tile_shown has run again for this
+        # viewer; one only some are shown stays `private, no-store`.
+        if not _tile_shown(found, None):
+            resp.headers["Cache-Control"] = "private, no-store"
+            return resp
+        resp.headers["Cache-Control"] = "private, no-cache"
+        resp.add_etag()
+        return resp.make_conditional(request)
+
     @bp.post("/posts")
     @_rests(json_answer=True)
     def post_new():
@@ -1170,8 +1356,9 @@ def register(bp, skribl_blueprint="skribl"):
             body = dict(body, payload=joined["payload"])
             quoting = joined["columns"]
             both = joined.get("both")
+            tile = joined.get("tile")
         else:
-            both = None
+            both = tile = None
         if body.get("skribl") is not None:
             # ONE OF YOUR OLDER DRAWINGS (the composer's Yours, Drawings),
             # never beside a new one: a post holds one drawing.
@@ -1214,9 +1401,11 @@ def register(bp, skribl_blueprint="skribl"):
             drawing["caption"] = caption
         else:
             drawing.pop("caption", None)
-        # The Pad's picture of a draw-back's own lines (two hands) is the
-        # site's to use (_drawing_back), never a drawing's to keep.
+        # The Pad's picture of a draw-back's own lines (two hands) and its
+        # tile (the answers line) are the site's to use (_drawing_back),
+        # never a drawing's to keep.
         drawing.pop("thumbnailOwn", None)
+        drawing.pop("thumbnailTile", None)
         # WHETHER IT CAN BE DRAWN BACK ON (drawback.drawable), read from the
         # drawing as it is sent, before Skribl stores its media apart. A
         # two-hands draw-back is not, yet (the seventh answer: "hands").
@@ -1241,6 +1430,11 @@ def register(bp, skribl_blueprint="skribl"):
             from .models import TwoHands
             sess.add(TwoHands(post_id=row.id, picture=both.get("picture"),
                               line_json=json.dumps(both["line"]) if both.get("line") else None))
+            sess.flush()
+        if tile is not None:
+            # THE ANSWERS LINE'S TILE (AnswerTile): what he added, cut close.
+            from .models import AnswerTile
+            sess.add(AnswerTile(post_id=row.id, picture=tile))
             sess.flush()
         mentioned(row)
         return jsonify({"ok": True, "post": row.public_id,
@@ -1299,8 +1493,11 @@ def register(bp, skribl_blueprint="skribl"):
         columns = {"is_drawback": True, "drawn_on_id": on.post.id, "drawn_on_owner_id": on.owner.id,
                    "hands_json": json.dumps(whose)}
         joined = join(original, payload)
+        # WHAT HE ADDED, CUT CLOSE (the answers line's tile: AnswerTile), kept
+        # whichever way the draw-back is.
+        tile = _tile_picture(payload.get("thumbnailTile"))
         if not two_hands():
-            return {"payload": joined, "columns": columns}, None
+            return {"payload": joined, "columns": columns, "tile": tile}, None
         # TWO HANDS (the owner's switch is on: drawback.two_hands): his
         # strokes alone, on her paper, resting on a picture of his lines
         # alone (the Pad's `thumbnailOwn`; none from an older Pad, and his
@@ -1314,8 +1511,8 @@ def register(bp, skribl_blueprint="skribl"):
         if pic:
             mine["thumbnail"] = pic
         columns.update(two_hands=True, drawn_on_skribl_id=on.post.skribl_id)
-        return {"payload": mine, "columns": columns, "both": {"picture": _picture(payload.get("thumbnail")),
-                                                              "line": line_of(joined)}}, None
+        return {"payload": mine, "columns": columns, "tile": tile,
+                "both": {"picture": _picture(payload.get("thumbnail")), "line": line_of(joined)}}, None
 
     def mentioned(row):
         """MENTIONS (mentions.py): the people its words name, written beside
@@ -1443,7 +1640,8 @@ def register(bp, skribl_blueprint="skribl"):
         show = request.args.get("show")
         if before:
             show = "following" if is_following_cursor(before) else "everyone"
-        items, nxt, show = home_items(me, show if show in ("following", "everyone") else "everyone", before)
+        from .models import HOME_FEEDS
+        items, nxt, show = home_items(me, show if show in HOME_FEEDS else "everyone", before)
         html = render_template("social/_post_cards.html", cards=home_cards(items, me), me=me)
         # A first page (the pill's swap) says where it begins, as Home does
         # (follows.home_new); a page further down does not move the top.
@@ -1880,11 +2078,14 @@ def drop_post_hands(post_id):
     line of both and the drawing it answered, so it shows its maker's
     strokes alone and says hers was removed (the first answer). The ON
     DELETE CASCADE and SET NULL are the net under that. Flushes nothing."""
-    from .models import TwoHands
+    from .models import AnswerTile, TwoHands
     sess = site().session()
     answers = [pid for (pid,) in sess.execute(sa.select(Post.id).where(Post.drawn_on_id == post_id)).all()]
     sess.execute(sa.delete(TwoHands).where(TwoHands.post_id.in_(answers + [post_id]))
                  .execution_options(synchronize_session=False))
+    # Its own tile (the answers line's), if it is a draw-back; the draw-backs
+    # on it keep theirs, which are their makers' lines.
+    sess.execute(sa.delete(AnswerTile).where(AnswerTile.post_id == post_id).execution_options(synchronize_session=False))
     if answers:
         sess.execute(sa.update(Post).where(Post.id.in_(answers)).values(drawn_on_id=None, drawn_on_skribl_id=None)
                      .execution_options(synchronize_session=False))

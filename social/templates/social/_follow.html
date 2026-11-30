@@ -183,7 +183,9 @@
 {%- endmacro %}
 
 {% macro home_pill(show) -%}
-{% call _pill('Show posts from', (('following', 'Following'), ('everyone', 'Everyone')), show, 'show', 'fo-home') -%}
+{#- MOVING (Draw-backs on Home, the owner's "Moving", Nov 29): the drawings
+    drawn back on most this week, the pill's third (posts.moving_page). #}
+{% call _pill('Show posts from', (('following', 'Following'), ('everyone', 'Everyone'), ('moving', 'Moving', 'The drawings people drew back on most this week')), show, 'show', 'fo-home') -%}
 {{ ' ' }}data-home-pill data-pick="{{ url_for('social.home_show') }}" data-first="{{ url_for('social.feed_more') }}"
 {%- endcall %}
 {%- endmacro %}

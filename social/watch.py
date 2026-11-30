@@ -29,6 +29,7 @@ is there.
 from flask import jsonify, redirect, render_template, request, url_for
 
 from .accounts import _page, _rests
+from .models import HOME_FEEDS
 from .security import current_person
 
 #: How many of Home's pages one ask may read looking for drawings.
@@ -37,7 +38,10 @@ _PAGES = 4
 
 def _drawn(cards):
     """The cards Watch shows: a post's, with a drawing, not taken down."""
-    return [c for c in cards if not c.get("extra") and c.get("kind") != "c"
+    # THE ANSWERS LINE (Draw-backs on Home, posts.answers_of) is not on a
+    # slide yet: Flows waits for the owner's word on the round-two mock, so a
+    # slide's card carries none.
+    return [dict(c, answers=None) for c in cards if not c.get("extra") and c.get("kind") != "c"
             and c.get("post") is not None and c["post"].skribl_id and not c.get("down")]
 
 
@@ -94,7 +98,7 @@ def register(bp):
         if me is None:
             return redirect(url_for("social.home"))
         show = request.args.get("show")
-        if show not in ("following", "everyone"):
+        if show not in HOME_FEEDS:
             show = home_shows(me)
         start = (request.args.get("start") or "")[:32] or None
         cards, nxt, show = watch_items(me, show, None, start)
@@ -120,7 +124,7 @@ def register(bp):
             return jsonify({"html": "", "next": None})
         before = request.args.get("before") or None
         show = "following" if before and is_following_cursor(before) else request.args.get("show")
-        if show not in ("following", "everyone"):
+        if show not in HOME_FEEDS:
             show = "everyone"
         cards, nxt, _shown = watch_items(me, show, before)
         html = render_template("social/_watch_cards.html", cards=cards, me=me)

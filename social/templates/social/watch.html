@@ -25,7 +25,7 @@
 <div class="wt-top wt-fade">
   <a class="icon-btn top-back wt-back" href="{{ url_for('social.home') }}" data-wt-back aria-label="Back" title="Back">{{ ic.back() }}</a>
   <div class="wt-pill" role="group" aria-label="Show posts from">
-    {% for v, w in (('following', 'Following'), ('everyone', 'Everyone')) %}<a class="wt-opt" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}>{{ w }}</a>{% endfor %}
+    {% for v, w in (('following', 'Following'), ('everyone', 'Everyone'), ('moving', 'Moving')) %}<a class="wt-opt" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}>{{ w }}</a>{% endfor %}
   </div>
 </div>
 <div class="wt" data-watch data-show="{{ show }}" data-more="{{ url_for('social.watch_more') }}" data-next="{{ next or '' }}">

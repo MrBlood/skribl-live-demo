@@ -436,8 +436,14 @@
        this go. */
     if (window.SkriblDrawBack && window.SkriblDrawBack.state && window.SkriblDrawBack.state()) {
       const PC = window.SkriblPostedCard;
-      const ownCard = PC && PC.build ? PC.build(buildPreviewCanvas(true)) : null;
+      const ownFlat = PC ? buildPreviewCanvas(true) : null;
+      const ownCard = PC && PC.build ? PC.build(ownFlat) : null;
       if (ownCard) payload.thumbnailOwn = ownCard;
+      /* ...and the TILE: his lines cut close (lib/postedcard.js tile), what a
+         host's card shows among the newest answers to her drawing (the
+         Skribl site's answers line, social/posts.py). Flip sends the same. */
+      const ownTile = PC && PC.tile && ownFlat ? PC.tile(ownFlat) : null;
+      if (ownTile) payload.thumbnailTile = ownTile;
     }
     // Crop music down to just the loop for posting. Post-only — drafts keep the
     // full sample so they can be re-trimmed. The trimmed clip IS the loop, so
