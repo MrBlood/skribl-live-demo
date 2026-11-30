@@ -1151,3 +1151,55 @@
     });
   }
 })();
+
+/* A ROW'S ARROWS, WITH A MOUSE (the owner's "yes", Nov 30, to "the drawbacks
+ * scroll with finger, but no way on with a mouse?"; post.html, social.css
+ * .row-arrows). A row that scrolls sideways has its back and on on its title's
+ * line ([data-row-arrows] names the row): each is shown only where there is
+ * more that way, read as the row scrolls and as the window changes, so a
+ * finger's swipe and the keyboard's own scroll keep them true too. A click
+ * glides the row on by the tiles that are whole on the screen, the snap
+ * settling it on a tile's start; under Reduce Motion it is put there. The
+ * arrow that has gone with its way's end hands its focus to the other, so the
+ * keyboard is never left on nothing. A finger keeps the swipe: the arrows are
+ * shown only with a mouse (social.css), and a page without one has nothing
+ * here to do. */
+(function () {
+  'use strict';
+  var doc = document;
+  function still() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) { return false; }
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-row-arrows]'), function (pair) {
+    var row = doc.getElementById(pair.getAttribute('data-row-arrows'));
+    var back = pair.querySelector('[data-row-prev]'), on = pair.querySelector('[data-row-next]');
+    if (!row || !back || !on) return;
+    function off(btn, gone) {
+      if (gone === btn.hasAttribute('data-off')) return;
+      if (gone) {
+        btn.setAttribute('data-off', '');
+        var other = btn === back ? on : back;
+        if (doc.activeElement === btn && !other.hasAttribute('data-off')) other.focus();
+      } else {
+        btn.removeAttribute('data-off');
+      }
+    }
+    function read() {
+      var end = row.scrollWidth - row.clientWidth;
+      off(back, row.scrollLeft <= 1);
+      off(on, row.scrollLeft >= end - 1);
+    }
+    function step(dir) {
+      var first = row.firstElementChild;
+      var gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      var each = first ? first.getBoundingClientRect().width + gap : row.clientWidth;
+      var by = Math.max(each, Math.floor((row.clientWidth - each / 2) / each) * each);
+      row.scrollBy({ left: dir * by, behavior: still() ? 'auto' : 'smooth' });
+    }
+    back.addEventListener('click', function () { step(-1); });
+    on.addEventListener('click', function () { step(1); });
+    row.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    read();
+  });
+})();

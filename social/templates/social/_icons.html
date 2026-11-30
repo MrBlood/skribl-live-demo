@@ -452,6 +452,12 @@
 {{ _svg('<path d="' ~ ('M 16.06,3.89 L 7.94,12 L 16.06,20.11' if fit else 'M 15.25,5.5 L 8.75,12 L 15.25,18.5') ~ '"/>') }}
 {%- endmacro %}
 
+{# Forth: the way back turned round, centred as it is (a row's arrows, with
+   a mouse: the post's draw-backs, post.html). #}
+{% macro forth() -%}
+{{ _svg('<path d="M 8.75,5.5 L 15.25,12 L 8.75,18.5"/>') }}
+{%- endmacro %}
+
 {# Up: the way back turned upright, centred as it is (Home's new-drawings
    pill: a tap takes you up to them). #}
 {% macro up() -%}
