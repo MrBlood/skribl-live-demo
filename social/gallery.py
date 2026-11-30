@@ -82,7 +82,18 @@ PAGE = 24
 Q_MAX = 80
 
 SHOWS = ("following", "everyone")
-SORTS = ("new", "hot")
+SORTS = ("new", "hot", "moving")
+#: ONE SLIDER OF FOUR (Draw-backs on Home, round two: the owner's "One slider of
+#: four", Nov 29): Following | Everyone | Hot | Moving, the Gallery's who and
+#: its order in one pill; signed out, Everyone | Hot | Moving. Following and
+#: Everyone are newest first; Hot and Moving are everyone's.
+PICKS = ("following", "everyone", "hot", "moving")
+
+
+def pick_of(show, sort):
+    """The one slider's choice for a (show, sort): Hot or Moving by the order,
+    else who."""
+    return sort if sort in ("hot", "moving") else show
 
 #: How a Hot cursor starts: a New one (Home's) is a base64 word, with no dot.
 _HOT = "h."
@@ -90,12 +101,15 @@ _HOT = "h."
 
 def wants(args, me):
     """(show, sort, q) as the address asks for them, made safe: Following
-    only for somebody signed in, Everyone otherwise; New unless Hot; the
-    search's spaces tidied, at most Q_MAX characters."""
+    only for somebody signed in, Everyone otherwise; New unless Hot or
+    Moving, which are everyone's; the search's spaces tidied, at most Q_MAX
+    characters."""
     show = args.get("show")
     show = show if (show in SHOWS and me is not None) else "everyone"
     sort = args.get("sort")
     sort = sort if sort in SORTS else "new"
+    if sort != "new":
+        show = "everyone"           # Hot and Moving are everyone's (the one slider)
     q = " ".join(str(args.get("q") or "").split())[:Q_MAX]
     return show, sort, q
 
@@ -236,6 +250,20 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
         return {"kind": "s", "at": as_utc(made), "key": "s" + sid, "sk": {"id": sid, "visibility": vis},
                 "who": who, "hot": hot}
 
+    if sort == "moving":
+        # MOVING (the one slider's fourth): the posts drawn back on most in the
+        # past seven days, by Home's own count (posts.moving_counts), in the
+        # Gallery's own reads: a drawing shown outside a post has nobody's
+        # draw-backs. One page of at most sixty, as on Home: a ranked list
+        # never repeats or skips at a seam.
+        from .posts import MOVING_MAX, moving_counts
+        if before:
+            return [], None
+        counted = moving_counts(viewer)
+        rows = sess.execute(posts.join(counted, counted.c.on == Post.id)
+                            .order_by(counted.c.n.desc(), counted.c.last.desc(), Post.created_at.desc(),
+                                      Post.public_id.desc()).limit(MOVING_MAX)).all()
+        return [_entry(p, who) for p, who in rows], None
     if (before or "").startswith(_HOT) or (not before and sort == "hot"):
         from skribl import recent_plays
         at = _hot_uncursor(before) if before else None
@@ -374,6 +402,9 @@ def tiles(entries, viewer, eye=False):
         said, pages = says(sk)
         words = (c["post"].words or "").split("\n", 1)[0].strip()
         likes, comments = int(c["likes"]["n"] or 0), int(c["comments"] or 0)
+        # THE PEN AND ITS COUNT (round two: the owner's "The pen and its count
+        # by the name"): the number under the post's drawing, by its own rules.
+        backs = int(c.get("drawbacks") or 0) if c["kind"] == "p" else 0
         label = f"{name}: {words}" if words else (f"A Flip by {name}" if pages else f"A drawing by {name}")
         if said:
             label += ", " + (said if pages else "drawn in " + said)
@@ -381,8 +412,10 @@ def tiles(entries, viewer, eye=False):
             label += f", {likes} {'like' if likes == 1 else 'likes'}"
         if comments:
             label += f", {comments} {'comment' if comments == 1 else 'comments'}"
+        if backs:
+            label += f", {backs} {'draw-back' if backs == 1 else 'draw-backs'}"
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
-                "sk": sk, "says": said, "likes": likes, "comments": comments, "label": label}
+                "sk": sk, "says": said, "likes": likes, "comments": comments, "backs": backs, "label": label}
         if eye and c["mine"]:
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"
                       else sk.get("visibility") != "public")
@@ -446,11 +479,11 @@ def explore_page():
     if who:
         people, nxt = find(me, q, PAGE)
         return render_template("social/explore.html", tiles=[], next=nxt, show="everyone", sort="new",
-                               people=people, people_more=False, **common)
+                               pick="everyone", people=people, people_more=False, **common)
     entries, nxt = page(me, show, sort, q)
     people, more = find(me, q, SECTION) if q else ([], None)
     return render_template("social/explore.html", tiles=tiles(entries, me), next=nxt, show=show, sort=sort,
-                           people=people, people_more=more is not None, **common)
+                           pick=pick_of(show, sort), people=people, people_more=more is not None, **common)
 
 
 @_rests()

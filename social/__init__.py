@@ -454,7 +454,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
             from . import gallery
             return gallery.explore_page()
         return render_template("social/explore.html", here="explore", tiles=[], next=None,
-                               show="everyone", sort="new", q="", more_url=None)
+                               show="everyone", sort="new", pick="everyone", q="", more_url=None)
 
     if site is not None:
         from . import (accounts, activity, bookmarks, comments, compose, first, follows, gallery, how, letters, likes,

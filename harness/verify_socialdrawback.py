@@ -5201,6 +5201,154 @@ with app.test_request_context("/social/"):
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(19, exc)
 
+    # ----------------------------------------------------------------- 20
+    if part(20, "the Gallery: one slider of four, Following | Everyone | Hot | Moving (signed out, without Following);"
+                " Moving by the number's own rules this week; the pen and its count at the end of every tile's line"):
+        # ROUND TWO (Nov 29): "One slider of four" and "The pen and its count by the name". Ana's own drawings, each
+        # answered a known number of times this week, and one answered only last week (its draw-backs dated eight
+        # days back): their order and their counts are read among everybody's.
+        try:
+            ana20 = someone(b, "ana20", "Ana Vale")
+            kit20 = someone(b, "kit20", "Kit Rowe")
+            hands20 = [someone(b, f"h20{i}", f"Hand Twenty{i}") for i in range(4)]
+
+            def paper20(seed):
+                d = drawing(seed=seed)
+                d["frames"][0]["background"] = {"color": "#f6f2ea"}
+                return d
+            posts20 = {k: post_payload(ana20, f"Section 20, {k}", paper20(200 + i))
+                       for i, k in enumerate(("three", "two", "one", "none", "old"))}
+            backs20, sent20 = {}, []
+            for k, n in (("old", 4), ("one", 1), ("two", 2), ("three", 3)):
+                for i in range(n):
+                    st_, j_ = draw_back(hands20[i], posts20[k], answer(n=8, seed=220 + i))
+                    sent20.append(st_)
+                    backs20.setdefault(k, []).append(j_.get("post") if isinstance(j_, dict) else None)
+            old_when = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(time.time() - 8 * 86400))
+            for bp in backs20.get("old", []):
+                db_write("update social_posts set created_at = ? where public_id = ?", (old_when, bp))
+            check("the instrument: Ana's drawings answered three, two, one and no times this week, and one four times"
+                  " eight days ago; every draw-back posted",
+                  all(posts20.values()) and len(sent20) == 10 and all(v == 200 for v in sent20), json.dumps({"sent": sent20}))
+            PICK20 = r"""() => { const seg = document.querySelector('[data-gal-pick]');
+              return seg ? [...seg.querySelectorAll('button')].map(b => [b.textContent.trim(), b.dataset.pick, b.getAttribute('aria-pressed'), b.title]) : null; }"""
+            TILES20 = r"""(mine) => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => ({ post: t.dataset.post || null,
+              n: (t.querySelector('.gal-by .db-n') || {}).textContent ? +t.querySelector('.gal-by .db-n').textContent.trim() : 0,
+              last: (() => { const kids = [...t.querySelector('.gal-by').children]; return kids.length ? kids[kids.length - 1].className : null; })(),
+              label: t.getAttribute('aria-label') })).filter(t => mine.includes(t.post))"""
+            ALL20 = r"""() => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => t.dataset.post || 's:' + t.dataset.drawing)"""
+            mine20 = list(posts20.values())
+            name20 = {v: k for k, v in posts20.items()}
+            seen20 = {}
+            for who, tag in ((kit20, "in"), (None, "out")):
+                ctx, pg = browser_as(b, who)
+                for pick, path in (("everyone", "/social/explore"), ("following", "/social/explore?show=following"),
+                                   ("hot", "/social/explore?sort=hot"), ("moving", "/social/explore?sort=moving"),
+                                   ("following+hot", "/social/explore?show=following&sort=hot")):
+                    pg.goto(BASE + path)
+                    ready(pg)
+                    pg.wait_for_timeout(300)
+                    seen20[(tag, pick)] = {"pills": pg.evaluate(PICK20), "tiles": pg.evaluate(TILES20, mine20),
+                                           "all": pg.evaluate(ALL20)}
+                close_ctx(ctx, pg)
+            tips = {"Following": "Newest first, from the people you follow", "Everyone": "Newest first",
+                    "Hot": "Most played in the last seven days", "Moving": "Drawn back on most in the last seven days"}
+            pressed = lambda tag, pick: [b_[1] for b_ in (seen20[(tag, pick)]["pills"] or []) if b_[2] == "true"]  # noqa: E731
+            # HOT IS EVERYONE'S, read off the whole first page and never off Ana's five alone: in the whole suite
+            # every drawing played before this section ranks over hers, which nobody has played, and can push some
+            # of them past Hot's first 24 (190/191 beside the others and alone, Nov 30). Each part named, so a red
+            # says which.
+            parts20 = {
+                "names": [b_[0] for b_ in seen20[("in", "everyone")]["pills"] or []] == ["Following", "Everyone", "Hot", "Moving"]
+                and [b_[0] for b_ in seen20[("out", "everyone")]["pills"] or []] == ["Everyone", "Hot", "Moving"],
+                "tips": all(b_[3] == tips[b_[0]] for b_ in seen20[("in", "everyone")]["pills"] or []),
+                "pressed": pressed("in", "everyone") == ["everyone"] and pressed("in", "following") == ["following"]
+                and pressed("in", "hot") == ["hot"] and pressed("in", "moving") == ["moving"]
+                and pressed("in", "following+hot") == ["hot"] and pressed("out", "following") == ["everyone"],
+                "following and hot is hot": bool(seen20[("in", "hot")]["all"])
+                and seen20[("in", "following+hot")]["all"] == seen20[("in", "hot")]["all"],
+                "following, nobody followed, is empty": seen20[("in", "following")]["all"] == [],
+            }
+            check("one slider, signed in Following | Everyone | Hot | Moving and signed out Everyone | Hot | Moving, each"
+                  " with its tip; each address presses its own, Everyone first; Following and Hot asked together is Hot,"
+                  " which is everyone's",
+                  all(parts20.values()),
+                  json.dumps({"parts": parts20, "hot's first page": len(seen20[("in", "hot")]["all"]),
+                              "hers on it": len(seen20[("in", "hot")]["tiles"]),
+                              "following": len(seen20[("in", "following")]["all"]),
+                              **{f"{t} {p_}": v["pills"] and [b_[:3] for b_ in v["pills"]] for (t, p_), v in seen20.items()
+                                 if p_ in ("everyone", "following+hot")}}))
+            mv = [name20[t["post"]] for t in seen20[("in", "moving")]["tiles"]]
+            check("Moving: the drawings drawn back on most this week, most first, by the number's own rules: three, two,"
+                  " one; none with none, and none answered only last week; signed out the same",
+                  mv == ["three", "two", "one"] and [name20[t["post"]] for t in seen20[("out", "moving")]["tiles"]] == mv,
+                  json.dumps({"in": mv, "out": [name20[t["post"]] for t in seen20[("out", "moving")]["tiles"]]}))
+            ev = {name20[t["post"]]: t for t in seen20[("in", "everyone")]["tiles"]}
+            check("every tile ends its line with the pen and its count, nothing at none (three 3, two 2, one 1, old 4 as"
+                  " the number under it counts every week); a screen reader hears it (\", 3 draw-backs\", \", 1 draw-back\")",
+                  {k: v["n"] for k, v in ev.items()} == {"three": 3, "two": 2, "one": 1, "none": 0, "old": 4}
+                  and all(v["last"] == "db-n" for k, v in ev.items() if k != "none") and ev["none"]["last"] != "db-n"
+                  and ev["three"]["label"].endswith(", 3 draw-backs") and ev["one"]["label"].endswith(", 1 draw-back")
+                  and "draw-back" not in ev["none"]["label"],
+                  json.dumps({k: [v["n"], v["last"], v["label"][-24:]] for k, v in ev.items()}))
+            # BY THE NUMBER'S OWN RULES: Ana hides two of "three"'s from her drawing (Her say): 1 on its tile, and in
+            # Moving it falls behind "two" and ties with "one", its own newer draw-back first. (One hidden would leave
+            # it first either way, so the order could not tell whether Moving heeded her.)
+            for bp in backs20["three"][:2]:
+                db_write("update social_posts set drawn_on_hidden_at = ? where public_id = ?", (time.strftime("%Y-%m-%d %H:%M:%S"), bp))
+            ctx, pg = browser_as(b, kit20)
+            pg.goto(BASE + "/social/explore")
+            ready(pg)
+            hid20 = {name20[t["post"]]: t["n"] for t in pg.evaluate(TILES20, mine20)}
+            pg.goto(BASE + "/social/explore?sort=moving")
+            ready(pg)
+            hidmv = [name20[t["post"]] for t in pg.evaluate(TILES20, mine20)]
+            close_ctx(ctx, pg)
+            check("...a draw-back she hid from her drawing is counted nowhere: with two of its three hidden, \"three\" says"
+                  " 1, and in Moving comes after \"two\" and before \"one\", a tie at one, the newer draw-back first",
+                  hid20.get("three") == 1 and hidmv == ["two", "three", "one"], json.dumps({"counts": hid20, "moving": hidmv}))
+            # THE TAP: Moving from Everyone swaps the tiles in place; the address says so; a reload opens on Moving.
+            ctx, pg = browser_as(b, kit20)
+            pg.goto(BASE + "/social/explore")
+            ready(pg)
+            pg.wait_for_selector("[data-gal-pick][data-pill]", timeout=10000)
+            pg.locator("[data-gal-pick] button[data-pick=moving]").tap()
+            pg.wait_for_timeout(1400)
+            tapped = {"url": urllib.parse.urlsplit(pg.url).query, "tiles": [name20[t["post"]] for t in pg.evaluate(TILES20, mine20)],
+                      "pressed": pg.evaluate("() => (document.querySelector('[data-gal-pick] [aria-pressed=\"true\"]') || {}).textContent")}
+            pg.reload()
+            ready(pg)
+            tapped["after reload"] = pg.evaluate("() => (document.querySelector('[data-gal-pick] [aria-pressed=\"true\"]') || {}).textContent")
+            close_ctx(ctx, pg)
+            check("a tap on Moving swaps the tiles in place, in the order Moving's own address shows; the address says sort=moving, and a reload"
+                  " opens on Moving", tapped["url"] == "sort=moving" and tapped["tiles"] == hidmv and len(hidmv) == 3
+                  and tapped["pressed"] == "Moving" and tapped["after reload"] == "Moving", json.dumps(tapped))
+            # IT FITS A PHONE, in this box's face and CI's: the page no wider than the phone; each word whole in its
+            # option with 8px or more a side, read off the word.
+            FIT20 = r"""() => { const seg = document.querySelector('[data-gal-pick]');
+              const sides = [...seg.querySelectorAll('button')].map(o => { const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+                const g = document.createRange(); g.selectNodeContents(t); const w = g.getBoundingClientRect(), r = o.getBoundingClientRect();
+                return Math.round(Math.min(w.left - r.left, r.right - w.right) * 10) / 10; });
+              return { sides, wide: document.documentElement.scrollWidth, right: Math.round(seg.getBoundingClientRect().right) }; }"""
+            fit20 = {}
+            for face in ("site", "dejavu"):
+                ctx, pg = browser_as(b, kit20)
+                if face == "dejavu":
+                    ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
+                                        " s.textContent = ':root { --font: \"DejaVu Sans\" !important; } body { font-family: \"DejaVu Sans\" !important; }';"
+                                        " document.head.appendChild(s); });")
+                    pg.close()
+                    pg = ctx.new_page()
+                pg.goto(BASE + "/social/explore")
+                ready(pg)
+                fit20[face] = pg.evaluate(FIT20)
+                close_ctx(ctx, pg)
+            check("the one slider fits a phone in this box's face and in CI's: the page no wider than the phone, each word"
+                  " whole in its option with 8px or more a side",
+                  all(v["wide"] <= 402 and len(v["sides"]) == 4 and min(v["sides"]) >= 8 for v in fit20.values()), json.dumps(fit20))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(20, exc)
+
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:

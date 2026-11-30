@@ -141,7 +141,11 @@
     {%- if t.likes or t.comments %}<span class="gal-n">
     {%- if t.likes %}<span class="gal-likes">{{ ic.heart() }}{{ t.likes }}</span>{% endif %}
     {%- if t.comments %}<span class="gal-comments">{{ ic.comment() }}{{ t.comments }}</span>{% endif -%}
-    </span>{% endif %}</span>
+    </span>{% endif %}
+    {#- THE PEN AND ITS COUNT (round two: the owner's "The pen and its count by
+        the name", Nov 29): at the end of the line, the strip's own (.db-n),
+        nothing at none; the link's words say it (gallery.tiles). #}
+    {%- if t.backs %}<span class="db-n">{{ ic.drawback() }}{{ t.backs }}</span>{% endif %}</span>
 {% if pick %}</button>{% else %}</a>{% endif %}
 {%- if t.eye %}<button class="gal-eye" type="button" data-eye="{{ t.eye }}" aria-pressed="{{ 'false' if t.hidden else 'true' }}" aria-label="In the Gallery: {{ t.what }}"><span class="gal-eye-chip"><span class="gal-eye-ics">{{ ic.eye_open() }}{{ ic.eye_shut() }}</span><span class="gal-eye-word">Hidden</span></span></button></div>{% endif %}
 {%- endmacro %}
