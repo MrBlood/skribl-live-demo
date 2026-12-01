@@ -2461,6 +2461,53 @@ LEARNED, for whenever it comes back:
 - A square with a pen is how iPhone apps say "compose" or "edit"; the line
   leaving the box is what says drawing back.
 
+## 6ar. A friend's list: three ideas worth keeping (owner, Dec 1: "make a note of the good ideas")
+
+The owner asked a friend what Blooby should have, and the friend sent a list
+for "a non-destructive, layer-based draw-back system alongside core social,
+moderation, and discovery tools". Read against the site as built (Dec 1),
+nearly all of it is already there, often further along: a draw-back never
+touches the drawing it answers and its own page switches between both, the
+original and the answer; draw-backs on draw-backs; who can draw back
+(everyone, people you follow, nobody); hiding a draw-back from your own post;
+reports, takedowns, blocks and mutes; pressure, undo and redo, pinch zoom and
+palm handling; the replay itself; a face drawn in the app; Following,
+Everyone, Hot and Moving; Activity with push; PNG, GIF and video exports.
+These three are not, and the owner asked for them to be noted:
+
+1. **EVERYONE IN A CHAIN HEARS ABOUT IT.** Activity tells only the person
+   whose drawing was answered (`social/activity.py`, `_drawbacks`, by
+   `drawn_on_owner_id`), so when someone draws back on a draw-back, the first
+   artist and the hands before are not told. A quiet row for them ("Mira drew
+   back on the chain you started": its words to mock). To settle first: one
+   row per chain or per draw-back; whether it pushes or stays quiet; a busy
+   chain; and the chain's own say (a draw-back hidden by its post's maker,
+   blocks and mutes either side). Cal's pick of the three: it is the site's
+   one new verb, Draw back, reaching everyone in the conversation.
+2. **A CREDIT AT THE END OF AN EXPORT.** A closing moment on a GIF or video,
+   "drawn on Blooby · @handle", so a drawing shared somewhere else leads back.
+   Never a watermark on the drawing: the canvas is the hero, and nothing goes
+   on the picture. To settle first: on by default or a choice in Export;
+   Pad and Flip both, one module; and whose name it says, since Skribl must
+   stand without any one host (the host's own words, or none). Mock first.
+3. **MAYBE: A PERSON'S PAGE, WHAT THEY STARTED AND WHAT THEY DREW BACK.** A
+   way to see how someone talks in drawings, their own drawings apart from
+   their answers. Only if it stays calm: their page already has Posts |
+   Gallery and New | Moving, and another control is the drift to catch.
+
+SET ASIDE, Cal's read (given to the owner with the list, not their
+decision): a shared canvas everyone adds onto (it lets anyone change
+someone's drawing; drawing live together is 6an); an algorithmic Explore (Hot
+and Moving are orders you can name); "mentioned people only" for draw-backs;
+spoiler tags (a drawing reveals itself as it plays); an adult-content setting
+(the site is 13 and up; a "sensitive, tap to show" cover only if the rules
+ever allow upsetting art, a rules decision first); a watermark across the
+drawing.
+
+The list also pointed at someone's side project with drawn replies
+(reddit.com/r/SideProject, "Built a live drawing app where replies to posts
+..."), not looked at yet. Nothing here is started or decided.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
