@@ -3278,8 +3278,10 @@ print("\nPOST SHEET — Flip posts through the Pad's own sheet, so the two look 
 # face, its two fields touched, and its counter sat off to one side. One
 # partial now (_skribl_post.html) and one module (lib/postsheet.js); this holds
 # the two editors' sheets to each other, open, field by field, as painted.
+# The first field SHOWN: Wrap's row (after v330) leads the fields and is hidden
+# on a drawing of one line or one page, as here, and a hidden label reads as none.
 _SIG = r"""() => { const o = {};
-  for (const sel of ['#postSheet', '#postTitleInput', '#postCaptionInput', '#postSheet .post-field-label',
+  for (const sel of ['#postSheet', '#postTitleInput', '#postCaptionInput', '#postSheet .post-field:not([hidden]) .post-field-label',
                      '#postSubmitBtn', '#postCharCount', '#postSheet .post-check-text']) {
     const e = document.querySelector(sel);
     if (!e || !e.getClientRects().length) { o[sel] = null; continue; }

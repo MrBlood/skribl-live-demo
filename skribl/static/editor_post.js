@@ -44,14 +44,37 @@
       clearAllWithUndo();
     },
     onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
+    // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
+    rewrapClosed: () => { if (window.SkriblRewrap) SkriblRewrap.back(); },
     // Mirror the pad's shape so the snapshot shows whole (no crop), and match
     // the frame background to the canvas color so there are never odd bars.
     preview: () => {
       const src = buildPreviewDataURL();
       return src ? { src, bg: bgColor || '#0d0f14',
                      ratio: (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1.6 } : null;
+    },
+    // WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): a step is one
+    // line; line k shows the drawing as it stood when its k-th line ended, the
+    // last the finished drawing. app.js keeps it as a count of points (wrapAt).
+    wrap: {
+      kind: () => (wrapLineStarts().length >= 2 ? 'moment' : null),
+      steps: () => wrapLineStarts().length,
+      at: () => { const st = wrapLineStarts(), n = wrapPoints(); const k = n ? st.indexOf(n) : -1; return k > 0 ? k : st.length; },
+      set: (k) => { const st = wrapLineStarts(); wrapAt = k >= st.length ? 0 : st[k]; },
+      say: (k) => {
+        const st = wrapLineStarts(), C = window.SkriblReplayLine, t0 = strokes[0].t || 0;
+        if (k >= st.length) return 'The finished drawing. Drag to any moment, or step a line at a time.';
+        const at = (strokes[st[k] - 1].t || 0) - t0, all = (strokes[strokes.length - 1].t || 0) - t0;
+        return C ? C.clock(at) + ' of ' + C.clock(all) + '. Play starts it from the first line.' : '';
+      }
     }
   });
+  // Where each line begins, in points: line k's end is the next one's start.
+  function wrapLineStarts() {
+    const out = [];
+    for (let i = 0; i < strokes.length; i++) if (i === 0 || strokes[i].start) out.push(i);
+    return out;
+  }
 
   // ---- WHERE A VIEWER STARTS (the owner's pick D1) ----
   // Writes app.js's authorSpeed, which serializeSkribl() posts as `playSpeed`
@@ -283,7 +306,7 @@
   // Flatten bg + photo + drawing into a single opaque canvas at native size.
   // Kept local (a few lines duplicated from export) so the delicate export IIFE
   // stays untouched. Returns a <canvas>, or null on failure.
-  function buildPreviewCanvas(own) {
+  function buildPreviewCanvas(own, whole) {
     /* THE FINISHED DRAWING, NOT THE CANVAS AS IT STANDS. A replay running or
        paused part-way has the canvas cleared and half redrawn, so a card made
        then was a picture of the replay so far: Bloom, posted while it replayed,
@@ -294,8 +317,11 @@
        on its own canvas (flip.js), so it never had this. */
     if (typeof playing !== 'undefined' && playing && typeof stopPlayback === 'function') stopPlayback();
     try {
-      // At the drawing's own size, however big the canvas has grown (app.js).
-      const src = drawingPixels();
+      // At the drawing's own size, however big the canvas has grown (app.js);
+      // the wrap's moment when one is chosen (wrapAt), for everything but a
+      // draw-back's own hand and the drafts' list (`whole`), which shows the
+      // drawing as it is.
+      const src = (!own && !whole && momentPixels()) || drawingPixels();
       const w = src.width, h = src.height;
       const out = document.createElement('canvas');
       out.width = w; out.height = h;
@@ -334,8 +360,30 @@
     }
   }
 
+  /* THE WRAP'S MOMENT, PAINTED: the canvas cleared to its base and the lines
+     up to the moment laid on it, copied at the drawing's own size, then the
+     whole drawing laid back, in one go, so nothing between is ever shown.
+     Only when the base can be laid at once (baseReadyNow): a base still
+     decoding would make both lays late, and the picture is then the finished
+     drawing, as before Wrap. */
+  function momentPixels() {
+    const n = wrapPoints();
+    if (!n || !baseReadyNow()) return null;
+    let laid = false;
+    clearAndRestore(() => { paintStrokesStatic(strokes.slice(0, n)); laid = true; });
+    let out = null;
+    if (laid) {
+      const px = drawingPixels();
+      out = document.createElement('canvas');
+      out.width = px.width; out.height = px.height;
+      out.getContext('2d').drawImage(px, 0, 0);
+    }
+    clearAndRestore(() => paintStrokesStatic(strokes));
+    return out;
+  }
+
   // Saved drafts' list picture (lib/savedrafts.js) is the same flattening.
-  window.skriblPreviewCanvas = function () { return buildPreviewCanvas(); };
+  window.skriblPreviewCanvas = function () { return buildPreviewCanvas(false, true); };
   function buildPreviewDataURL() {
     const out = buildPreviewCanvas();
     return out ? out.toDataURL('image/png') : null;
@@ -490,6 +538,7 @@
   }
 
   async function submit() {
+    if (window.SkriblRewrap) return saveRewrap();
     // TOO LONG FOR A POST, SAID BEFORE ANYTHING IS BUILT OR SENT (the Pad plan,
     // step 2). A drawing past the server's ceiling for a Pad frame
     // (lib/pointbudget.js mirrors it) used to upload every byte, about 11 MB
@@ -624,5 +673,29 @@
 
   // The Post button in the header opens the composer.
   postBtn.addEventListener('click', ui.open);
+
+  /* WRAP IT AGAIN (lib/rewrap.js): the posted drawing laid on the Pad and the
+     sheet opened wrap-only; Save sends the wrap and the pictures a post would
+     carry (buildShareCardPair, the moment's when there is one). */
+  async function saveRewrap() {
+    ui.rewrapSaving(true);
+    const n = wrapPoints();
+    const why = await SkriblRewrap.save(n ? { at: n } : null, buildShareCardPair());
+    if (why) { ui.rewrapSaving(false, why); return; }
+    ui.rewrapDone();
+    showToast('Wrapped. That\u2019s what everyone sees now.');
+    setTimeout(SkriblRewrap.back, 900);
+  }
+  if (window.SkriblRewrap) {
+    // The sheet opens on the drawing whole: a long drawing is laid in slices
+    // (padPaint), and its base may still be decoding, so it waits for the base
+    // and lays the lines at once (paintStrokesStatic), which ends the slices.
+    const opened = (title) => {
+      if (!baseReadyNow()) { setTimeout(() => opened(title), 50); return; }
+      clearAndRestore(() => paintStrokesStatic(strokes));
+      ui.rewrap(title);
+    };
+    SkriblRewrap.start({ load: (d) => loadSkribl(d, 'Your post, to wrap again'), open: opened, toast: showToast });
+  }
 })();
 

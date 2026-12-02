@@ -177,6 +177,8 @@ BATCHES = [
     ["verify_replayspeed.py"],             # measures — progress over wall time at each speed; posts to the shared server
     ["verify_padrepeat.py"],               # measures — each round read on every frame, the music's starts; posts to the shared server
     ["verify_postmoment.py"],              # measures — the posted moment read on every frame; posts to the shared server
+    ["verify_wrap.py"],                    # the Post sheet's Wrap row, the picture and the link page at rest; posts to the shared server
+    ["verify_rewrap.py"],                  # Wrap it again: the editors wrap-only, the server's refusals, the site's menu; posts to the shared server, and its own site
     ["verify_linkpage.py"],                # measures — the way back and the caption read from the paint; its own server, and posts to the shared one
     ["verify_firstlook.py"],               # measures — a long drawing's first look: the picture, the box, the frames with the CPU 4x slower; posts to the shared server
     ["verify_captions.py"],                # measures — the caption's glide read on every frame, its paint; posts to the shared server

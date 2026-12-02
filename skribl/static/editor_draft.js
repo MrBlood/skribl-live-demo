@@ -57,8 +57,11 @@ const AUTOSAVE_KEY = 'skribl_autosave_v1';
 // every letter and keeps its letters in a store of its own, so the slot would
 // have been overwritten by whichever letter was last on the canvas, and the
 // sheet would have opened on the owner's drawing.
+// NOR DOES WRAP IT AGAIN (lib/rewrap.js): the drawing on the canvas is one
+// already posted, opened to change its wrap, and it must never take the place
+// of the author's own Pad draft.
 const PAD_DRAFT_OFF = (typeof window !== 'undefined' &&
-  (window.SKRIBL_MODE === 'compose' || window.SKRIBL_LETTERS === true));
+  (window.SKRIBL_MODE === 'compose' || window.SKRIBL_LETTERS === true || !!window.SKRIBL_REWRAP));
 
 // THE SLOT IS SHARED WITH OTHER TABS, SO IT IS WRITTEN THROUGH lib/othertab.js
 // (SK-AUD-006, T1): a save never replaces another tab's drawing, it moves it
@@ -72,6 +75,7 @@ const padSlot = (window.SkriblOtherTab && !PAD_DRAFT_OFF) ? window.SkriblOtherTa
 // with the draft.
 const shapeNote = window.SkriblChromeFit;
 function slotWrite(text) {
+  if (PAD_DRAFT_OFF) return;   // the last word for every writer (PAD_DRAFT_OFF)
   if (padSlot) padSlot.write(text); else localStorage.setItem(AUTOSAVE_KEY, text);
   if (shapeNote) shapeNote.note('pad', { w: authoredW, h: authoredH, ink: !!hasContent });
 }
@@ -1522,3 +1526,67 @@ document.addEventListener('visibilitychange', () => {
     if (e.key === 'Escape') { e.stopPropagation(); close(); }
   });
 })();
+
+// ---- What a draft IS, and saving it as a file (the sixth carve, after Wrap) ----
+// serializeSkribl() and saveDraft() lived in app.js, which the player also
+// loads, though the player never saves or posts a drawing. Wrap's moment
+// (wrapAt) took the player past its byte budget (verify_player_isolation), so
+// they came here, unchanged: every caller is the editor's (editor_post.js,
+// editor_menu.js and this file), each running long after this script.
+function serializeSkribl() {
+  // A frame captures the live drawing (base layer + recorded strokes + media).
+  // Frame-format: the drawing lives under frames[] only — no legacy top-level
+  // mirror — so the payload stays lean (no duplicated photo/audio blobs). Every
+  // reader goes through normalizeSkribl(), which surfaces frame 0 on read.
+  const frame = captureCurrentFrame();
+  return {
+    version: 2,             // format marker: drawing lives under frames[]
+    schemaVersion: 2,
+    playbackMode: 'replay', // 1 frame ⇒ timed replay
+    pauseMode: pauseMode,   // how idle gaps replay; see PAUSE_CAPS
+    playSpeed: authorSpeed || 'auto',   // where a viewer starts; see lib/replayline.js fromPost
+    ...(wrapPoints() ? { wrap: { at: wrapPoints() } } : {}),   // what shows before Play (wrapAt)
+    fps: null,              // replay Skribls don't use fps
+    // The same rule Flip writes through — lib/pointwrite.js, so the two
+    // surfaces cannot drift on how a point is spelled.
+    frames: (window.SkriblPointWrite ? SkriblPointWrite.frames([frame]) : [frame]),
+    draftId: 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+    userId: null,               // server stamps this later
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    title: currentSkriblTitle(),
+    canvasSize: (() => {
+      // The authored logical size (backing store in CSS px), NOT the fitted
+      // display rect — otherwise a post made while rotated would record the
+      // shrunken display size and the player would misplace the strokes.
+      const lg = getCanvasLogicalSize();
+      return { cssWidth: Math.round(lg.width), cssHeight: Math.round(lg.height), dpr: window.devicePixelRatio || 1 };
+    })()
+  };
+}
+
+function saveDraft() {
+  // Real guard (not just the disabled menu item) so any caller is protected.
+  if (mediaBusy > 0) {
+    showToast('Preparing media — try again in a moment', menuBtn);
+    return;
+  }
+  const draft = serializeSkribl();
+  // A PLAIN DOWNLOAD, NOT JSON (owner, iPhone: Save a backup came out as
+  // "blooby-card.skribl.json" in Safari's preview, "Open in...", instead of a
+  // saved .skribl). Safari names a download after its type, so a JSON blob
+  // gained ".json" and was shown rather than saved. The file is the same JSON
+  // inside; Open a backup reads it whatever it is labelled. Flip's saveDraft too.
+  const blob = new Blob([JSON.stringify(draft)], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  // lib/nametab.js names it; without the lib, a fixed name, as the exports do.
+  // The player loads this file, and a copy of the lib's slug here was its bytes.
+  a.download = window.SkriblName ? window.SkriblName.filename(draft.title) : 'skribl.skribl';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Saved as a file', menuBtn);
+}

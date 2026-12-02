@@ -482,7 +482,7 @@
      flip is not as clean as pad"). One partial for both editors, as the export
      chooser is; lib/postsheet.js is its behaviour and shareSkribl drives it. #}
   {# Flip's drawings play rather than draw themselves, and the posted line says so. #}
-  {% with posted_line='Anyone with the link can watch it play.' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
   {# The box Text's words sit in before they are ink (its drawer is with the others). #}
   {% with text_from='flip', part='place' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
 
@@ -494,6 +494,7 @@
   window.SKRIBL_DRAFTS = { api: {{ skribl_drafts_api | tojson }}, signedIn: {{ skribl_signed_in | tojson }}, limit: {{ skribl_drafts_limit | tojson }} };
   {% if compose %}window.SKRIBL_COMPOSE = "flip";{% endif %}
   window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
+  {% if rewrap %}window.SKRIBL_REWRAP = {{ rewrap | tojson }};{% endif %}
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
   window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
   window.SKRIBL_PLAYER_TARGET = {{ skribl_player_target | tojson }};
@@ -530,6 +531,8 @@
   <script src="{{ skribl_asset('lib/capmore.js') }}" defer></script>
   {# lib/postsheet.js: the Post sheet both editors share (_skribl_post.html). #}
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
+  {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
+  {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}
   {# lib/tappause.js: a tap on the canvas pauses the preview, and another carries on. #}
   <script src="{{ skribl_asset('lib/tappause.js') }}" defer></script>
   {# Full screen while it plays (the owner's picks): lib/immersive.js goes full

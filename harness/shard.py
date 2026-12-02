@@ -52,8 +52,12 @@ PINNED_FIRST = ("verify_postgres.py",)
 # Seconds on CI (Nov 16, runs 43910999317 on b350974 and 43931940697 on
 # 8a2ecd7: the slowest of each suite's four, sqlite and postgresql in each),
 # to the nearest ten.
+# Dec 2, five re-measured from shard 7 of run 46946057631 (it ran out at the
+# hour twice, its last suite unfinished): verify_drawerside and
+# verify_socialdrawback had never been measured and counted as SMALL (260 and
+# 410 s), and verify_a11y, verify_socialprofile and verify_text had grown.
 MEASURED = {
-    "verify_a11y.py": 270, "verify_a11ypages.py": 170, "verify_amber.py": 240, "verify_ask.py": 30,
+    "verify_a11y.py": 310, "verify_a11ypages.py": 170, "verify_amber.py": 240, "verify_ask.py": 30,
     "verify_audio.py": 50, "verify_audiosession.py": 100, "verify_audiostate.py": 80,
     "verify_bigcanvas.py": 130, "verify_book.py": 120, "verify_captions.py": 50,
     "verify_cardfade.py": 40, "verify_clouddrafts.py": 180, "verify_compose.py": 90,
@@ -85,14 +89,16 @@ MEASURED = {
     "verify_socialapp.py": 80, "verify_socialauth.py": 100, "verify_socialbookmarks.py": 100,
     "verify_socialcomments.py": 330, "verify_socialfollow.py": 220, "verify_sociallikes.py": 230,
     "verify_socialmentions.py": 100, "verify_socialmute.py": 200, "verify_socialposts.py": 500,
-    "verify_socialprofile.py": 330, "verify_socialpush.py": 330, "verify_socialreposts.py": 120,
+    "verify_socialprofile.py": 390, "verify_socialpush.py": 330, "verify_socialreposts.py": 120,
     "verify_socialsafety.py": 110, "verify_socialletters.py": 150,
     "verify_socialsearch.py": 50, "verify_socialsettings.py": 170, "verify_songoff.py": 50,
     "verify_soundfade.py": 50, "verify_stamps.py": 50, "verify_standin.py": 60,
-    "verify_tappause.py": 100, "verify_text.py": 200, "verify_theme.py": 100, "verify_tips.py": 90,
+    "verify_tappause.py": 100, "verify_text.py": 310, "verify_theme.py": 100, "verify_tips.py": 90,
     "verify_tools.py": 180, "verify_tray.py": 60, "verify_undofast.py": 140, "verify_ux.py": 460,
     "verify_videoexport.py": 80, "verify_viewedges.py": 30, "verify_visual.py": 50,
     "verify_watchfull.py": 100,
+    "verify_drawerside.py": 260,
+    "verify_socialdrawback.py": 410,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 

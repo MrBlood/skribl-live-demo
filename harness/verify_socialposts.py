@@ -1164,10 +1164,11 @@ with sync_playwright() as p:
         jp.wait_for_timeout(1200)
         thanks = jp.evaluate("() => document.querySelector('[data-report-say]').textContent")
         reported = db("select reason, note from social_reports where kind = 'post' and target = ?", (pid,))
-        check("your own post's ⋯ says Bookmark (bookmarks), Pin to your page (pins), Copy link, Share…, Quiet this"
-              " post (quiet), Delete post; Copy link gives the link (or says it to copy by hand); somebody else's says"
-              " Bookmark, Copy link, Share…, Quiet this post, Mute @them (mutes), Report this post",
-              mine == ["Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post", "Delete post"]
+        check("your own post's ⋯ says Wrap it again (the owner's answer 11, DECISIONS.md \"Wrap, mocked\"), Bookmark"
+              " (bookmarks), Pin to your page (pins), Copy link, Share…, Quiet this post (quiet), Delete post; Copy"
+              " link gives the link (or says it to copy by hand); somebody else's says Bookmark, Copy link, Share…,"
+              " Quiet this post, Mute @them (mutes), Report this post",
+              mine == ["Wrap it again", "Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post", "Delete post"]
               and theirs == ["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @mira", "Report this post", "Block @mira"]
               and (copied == "Link copied." or copied.startswith("Here’s the link to copy: " + BASE + f"/social/p/{pid}")),
               f"mine {mine}; theirs {theirs}; copied {copied!r}")
@@ -3546,7 +3547,9 @@ print("PLAN " + json.dumps(out))
             # draw back", Settings' pill in it (verify_socialdrawback 12 holds what it does).
             # Quiet this post (Nov 28, quiet.py) in the first card of every post's ⋯, yours and theirs; and on
             # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22).
-            WANT16 = {"your post's ⋯": [["Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post"],
+            # And Wrap it again first on yours, with a drawing (Dec 2, the owner's answer 11).
+            WANT16 = {"your post's ⋯": [["Wrap it again", "Bookmark", "Pin to your page", "Copy link", "Share…",
+                                         "Quiet this post"],
                                         ["Who can draw back"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @ben"],
                                          ["Report this post", "Block @ben"]],

@@ -4580,6 +4580,28 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-speed .seg { display: flex; width: 100%; --seg-h: 44px; }   /* opted in: a tap target, measured here */
 .post-speed .seg > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
 .post-speed-hint { font-size: 13px; font-weight: 400; color: var(--text-muted); line-height: 1.35; }
+/* WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1; lib/postsheet.js):
+   the Pad's slider between a step back and a step on, each a 44px control in
+   the sheet's own control ground and edge; Flip's pages in a strip, the chosen
+   one ringed in the accent. The picture above is the result, so the row says
+   no more than where it stands. */
+.post-wrap { gap: 8px; }
+.post-wrap-scrub { display: flex; align-items: center; gap: 8px; }
+.post-wrap-range { flex: 1 1 auto; min-width: 0; }
+.post-wrap-nudge { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--hairline-strong); background: rgb(var(--surface-control-rgb)); color: var(--text-primary); cursor: pointer; }
+.post-wrap-nudge svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.post-wrap-nudge:disabled { opacity: 0.4; cursor: default; }
+.post-wrap-pages { display: flex; gap: 6px; overflow-x: auto; padding: 3px 3px 6px; scrollbar-width: none; }
+.post-wrap-pages::-webkit-scrollbar { display: none; }
+.post-wrap-page { flex: none; width: 66px; height: 47px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: none;
+  box-shadow: 0 0 0 1px var(--hairline-strong); cursor: pointer; }
+.post-wrap-page canvas { display: block; width: 100%; height: 100%; }
+.post-wrap-page[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--accent); }
+/* WRAP IT AGAIN (lib/rewrap.js): the sheet is the picture, the Wrap row and
+   Save the wrap; what a post asks and a wrap does not change is not on it. */
+#postSheet.is-rewrap .post-fields > :not(.post-wrap),
+#postSheet.is-rewrap .post-result, #postSheet.is-rewrap .post-key { display: none; }
 /* "Speed" opens the seven rates on a row of their own under the four (owner's
    pick A); a pick closes it and the button shows the rate. */
 #postSpeedPick { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }

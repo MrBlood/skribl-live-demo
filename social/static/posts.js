@@ -158,7 +158,8 @@
              marked: p.hasAttribute('data-marked'), repost: p.getAttribute('data-repost') || '',
              quoted: p.getAttribute('data-quoted') || '',
              pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
-             quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable') };
+             quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable'),
+             wrap: p.getAttribute('data-wrap') || '' };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -311,6 +312,9 @@
         qt.querySelector('[data-quiet-name]').textContent = say(current.quiet ? 'qt_remove' : 'qt_add');
         qt.querySelector('[data-quiet-say]').textContent = say(current.quiet ? 'qt_remove_say' : 'qt_add_say');
       }
+      /* WRAP IT AGAIN: on your own post with a drawing (its card's data-wrap). */
+      var wr = menuWrap.querySelector('[data-act="wrap"]');
+      if (wr) wr.hidden = !(current.mine && current.wrap && current.kind === 'p');
       var dt = menuWrap.querySelector('[data-act="detach"]');
       if (dt) {
         dt.hidden = !current.detachable;
@@ -403,6 +407,7 @@
           markAct(current, !current.marked, opener, false);
         }
       }
+      else if (act === 'wrap' && current.mine && current.wrap) location.href = current.wrap;
       else if (act === 'detach' && current.detachable) {
         menu.close();
         detachAct(current, current.detachable !== 'out', opener, false);

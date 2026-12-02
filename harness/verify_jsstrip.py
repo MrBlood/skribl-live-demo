@@ -354,9 +354,11 @@ with sync_playwright() as sp:
     # measured). And RAISED, in both places together, by full screen's x
     # toned by what lies under it (the owner's "yes on all dinge", No dinge,
     # the last four), +346 B: lib/smartfade.js +329, the drawing's head read
-    # by the foot's own reader, app.js +17 (161,209 measured).
+    # by the foot's own reader, app.js +17 (161,209 measured). And LOWERED by
+    # Wrap's sixth carve: serializeSkribl() and saveDraft() to editor_draft.js,
+    # net of the link page resting on the wrap (160,456 measured).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 161_211,
+          lean_total <= 160_458,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so

@@ -54,6 +54,11 @@ const AUTOSAVE_KEY = 'skribl_flip_autosave_v1';
 // overwritten by one. "Add to post" hands the payload back through
 // editor_compose.js and publishes nothing.
 const FLIP_COMPOSE = window.SKRIBL_COMPOSE === 'flip';
+// WRAP IT AGAIN (lib/rewrap.js) keeps no draft either: the Flip on the pad is
+// one already posted, opened to change its wrap, and it must never take the
+// place of the author's own Flip draft. FLIP_NO_DRAFT is every draft rule's
+// question; FLIP_COMPOSE stays the composer's own.
+const FLIP_NO_DRAFT = FLIP_COMPOSE || !!window.SKRIBL_REWRAP;
 
 /* Fill's two numbers, named here rather than typed into doFill.
    TOLERANCE is how far from the tapped colour still counts as the same region.
@@ -850,6 +855,8 @@ function serializeFlip(opts){
     ...(_validLoop() ? { loop: docLoop } : {}),
     // The page underneath, on the same terms.
     ...(_validUnder() ? { under: docUnder } : {}),
+    // The artist's wrap, the page shown before Play (wrapFrame).
+    ...(wrapRaw() ? { wrap: wrapRaw() } : {}),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -970,7 +977,7 @@ let _sessionOwnedDraft = false;   // set on the first non-empty save this sessio
 // (SK-AUD-006, T1), as the Pad's is: a save never replaces another tab's
 // drawing, it moves it aside, and the next visit offers it. A host's composer
 // keeps no Flip draft, so no slot.
-const flipSlot = (window.SkriblOtherTab && !FLIP_COMPOSE) ? window.SkriblOtherTab.slot(AUTOSAVE_KEY) : null;
+const flipSlot = (window.SkriblOtherTab && !FLIP_NO_DRAFT) ? window.SkriblOtherTab.slot(AUTOSAVE_KEY) : null;
 // THE DRAFT'S SHAPE, NOTED BESIDE IT (the calm open, part 2; lib/chromefit.js
 // note, which the head loads): its size, its pages and whether there is ink,
 // small enough to read before anything paints, so _skribl_fit_early.html lays
@@ -978,6 +985,7 @@ const flipSlot = (window.SkriblOtherTab && !FLIP_COMPOSE) ? window.SkriblOtherTa
 // that has a drawing coming. Kept and dropped with the draft itself, below.
 const shapeNote = window.SkriblChromeFit;
 function slotWrite(text){
+  if(FLIP_NO_DRAFT) return;   // the last word for every writer above (FLIP_NO_DRAFT)
   if(flipSlot) flipSlot.write(text); else localStorage.setItem(AUTOSAVE_KEY, text);
   const ink = !(frames.length === 1 && (!frames[0] || !frames[0].strokes || !frames[0].strokes.length) && !bgImage);
   if (shapeNote) shapeNote.note('flip', { w: CW, h: CH, pages: frames.length, ink: ink });
@@ -987,7 +995,7 @@ function slotRemove(){
   if (shapeNote) shapeNote.note('flip', null);
 }
 function saveNow(){
-  if (FLIP_COMPOSE) return;   // compose keeps no draft (see FLIP_COMPOSE)
+  if (FLIP_NO_DRAFT) return;   // compose keeps no draft (see FLIP_COMPOSE), nor Wrap it again
   if (flipSlot && flipSlot.frozen()) return;   // "Open it" is reloading this page (lib/othertab.js)
   _flipDirty = false;
   const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData;
@@ -1416,6 +1424,7 @@ function applyPayload(d){
   // pages; anything else reads as no loop, as an unparseable hold reads as 1.
   docLoop = (d.loop && window.SkriblHold && window.SkriblHold.loopOf(d.loop, frames.length)) ? d.loop : null;
   docUnder = (d.under && window.SkriblHold && window.SkriblHold.underOf && window.SkriblHold.underOf(d.under, frames.length)) ? d.under : null;
+  wrapFrame = (d.wrap && Number.isInteger(d.wrap.page) && d.wrap.page >= 0 && d.wrap.page < frames.length) ? frames[d.wrap.page] : null;
   // Beat comes back with the document, the speed it was posted at refitted to
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
@@ -1425,7 +1434,7 @@ function applyPayload(d){
 // Media the autosave had to drop (too big for localStorage). Mirrors the Pad:
 // the settings survive, the bytes don't, and the drawers show a "Re-add" card.
 function tryRestore(){
-  if (FLIP_COMPOSE) return false;   // compose starts blank; the host holds the work
+  if (FLIP_NO_DRAFT) return false;   // compose starts blank; the host holds the work (and Wrap it again lays the post)
   try {
     const raw = localStorage.getItem(AUTOSAVE_KEY);
     if (!raw) return false;
@@ -4599,6 +4608,14 @@ let docLoop = null, playPlan = null;
    PAINTED ONCE between edits: every edit repaints through the editing view,
    which drops underCache, so a cached painting is never older than the page. */
 let docUnder = null, underCache = null;
+/* WRAP, A PAGE (DECISIONS.md, "Wrap, mocked", answer 1): the page the artist
+   chose to show before Play, kept as the page itself, so moving, adding or
+   deleting pages carries it along (a page deleted takes the wrap with it, and
+   the poster rule answers again). null: the poster rule's page (posterOf),
+   which is also what choosing that page sets, so an untouched Flip keeps
+   following it. Written as `wrap: { page }` (wrapRaw). */
+let wrapFrame = null;
+function wrapRaw(){ const i = wrapFrame ? frames.indexOf(wrapFrame) : -1; return i >= 0 ? { page: i } : null; }
 const UNDER_EDIT_ALPHA = 0.35;
 function _validUnder(){
   const H = window.SkriblHold;
@@ -6693,7 +6710,7 @@ function loadDraftFile(file){
       fitPad(); buildStrip(); render(); sizeFill(); setBg(bgColor); syncMediaUI();
       // Best-effort, and in a task of its own: on a long Flip writing it is a
       // fifth of the opening (A LONG FLIP OPENS WITHOUT A FREEZE, by paintTiles).
-      if(!FLIP_COMPOSE) setTimeout(() => { try{ slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true }))); }catch(_){ } }, 0);
+      if(!FLIP_NO_DRAFT) setTimeout(() => { try{ slotWrite(JSON.stringify(serializeFlip({ recipes: true, pack: true }))); }catch(_){ } }, 0);
       chip('Opened your file');
     }catch(err){ chip('Could not read file'); }
   };
@@ -6717,6 +6734,21 @@ function applyFlipDraftObject(d){
   scheduleSave();
 }
 if(FLIP_COMPOSE) window.SkriblComposeLoad = applyFlipDraftObject;
+
+/* WRAP IT AGAIN (lib/rewrap.js): the posted Flip laid on the pad by the same
+   loader a saved draft uses, the sheet opened wrap-only; Save sends the wrap
+   (wrapRaw) and the pictures a post would carry (_shareCardPair, the wrap's
+   page). Started once the Post sheet is attached (postUI, below), after the
+   boot has run (setTimeout), on the Flip it restored nothing into. */
+async function saveFlipRewrap(){
+  if(!postUI) return;
+  postUI.rewrapSaving(true);
+  const why = await SkriblRewrap.save(wrapRaw(), _shareCardPair());
+  if(why){ postUI.rewrapSaving(false, why); return; }
+  postUI.rewrapDone();
+  chip('Wrapped. That\u2019s what everyone sees now.');
+  setTimeout(SkriblRewrap.back, 900);
+}
 
 /* ---- DRAWING BACK, PAGE FOR PAGE --------------------------------------------
    The owner's "all yes", Nov 25, to the Flip Draw Back mock (five answers, A
@@ -6971,7 +7003,7 @@ function buildSharePayload(){
   // substitutes 'Untitled Skribl' for an empty title, so sending '' is safe.
   const _t=document.getElementById('postTitleInput');
   const _c=document.getElementById('postCaptionInput');
-  const _payload = { version:2, schemaVersion:2, playbackMode: frames.length>1?'flip':'replay', fps:fps, ...(subdiv > 1 ? {subdiv:subdiv} : {}), ...(beatBars != null ? {beat:{bars:beatBars}} : {}), ...(_validLoop() ? {loop:docLoop} : {}), ...(_validUnder() ? {under:docUnder} : {}), frames:writeFrames(outFrames), canvasSize:{cssWidth:CW,cssHeight:CH,dpr:1},
+  const _payload = { version:2, schemaVersion:2, playbackMode: frames.length>1?'flip':'replay', fps:fps, ...(subdiv > 1 ? {subdiv:subdiv} : {}), ...(beatBars != null ? {beat:{bars:beatBars}} : {}), ...(_validLoop() ? {loop:docLoop} : {}), ...(_validUnder() ? {under:docUnder} : {}), ...(wrapRaw() ? {wrap:wrapRaw()} : {}), frames:writeFrames(outFrames), canvasSize:{cssWidth:CW,cssHeight:CH,dpr:1},
            title: (_t ? _t.value : '').trim(), caption: (_c ? _c.value : '').trim() };
   // THE PUBLIC CHOICE (v304), the Pad's rule: the key travels only when the
   // author ticked it; unticked, it is omitted and the server's "unlisted"
@@ -7019,6 +7051,8 @@ function buildSharePayload(){
    player at rest, so the five cannot disagree. */
 function posterPage(){
   const H = window.SkriblHold;
+  const w = wrapRaw();   // the artist's wrap comes first (wrapFrame)
+  if (w) return frames[w.page];
   if (H && H.posterOf) return frames[H.posterOf(frames, docUnder)];
   return frames.find(f => f && f.strokes && f.strokes.length) || frames[0];
 }
@@ -7047,6 +7081,7 @@ function _shareCardPair(){
 let _shareIdem = null;
 let _shareAbort = null;   // the request in flight, for the sheet's Cancel (lib/postsheet.js)
 async function shareSkribl(){
+  if(window.SkriblRewrap) return saveFlipRewrap();
   if(sharing) return;
   if(nothingToShare()){ chip('Draw something to post'); return; }
   /* BEFORE THE BUTTON, NOT AFTER IT. The server refuses a Skribl over
@@ -7233,6 +7268,8 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   cancel: () => { if(_shareAbort) _shareAbort.abort(); },
   // Make another, on the posted card: the ⋯ menu's New Skribl, its Undo with it.
   another: () => { if(playing) stop(); newSkriblWithUndo(); },
+  // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
+  rewrapClosed: () => { if(window.SkriblRewrap) SkriblRewrap.back(); },
   // The poster page, the one the share card shows (posterPage), on the
   // drawing's own ground.
   preview: () => {
@@ -7243,8 +7280,22 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       drawFrameTo(flat.getContext('2d'), pick);
       return { src: flat.toDataURL('image/png'), ratio: CW / CH, bg: bgColor };
     }catch(_){ return null; }
+  },
+  // WRAP, A PAGE (wrapFrame): the strip of pages on the sheet, one tap each.
+  wrap: {
+    kind: () => (frames.length >= 2 ? 'page' : null),
+    steps: () => frames.length,
+    at: () => Math.max(0, frames.indexOf(posterPage())),
+    set: (i) => {
+      const H = window.SkriblHold, plain = H && H.posterOf ? H.posterOf(frames, docUnder) : 0;
+      wrapFrame = (i === plain) ? null : frames[i] || null;
+    },
+    say: (i) => 'Page ' + (i + 1) + ' of ' + frames.length + '. Tap the page people see first.',
+    tile: (i, c) => { if(frames[i]) drawThumb(c, frames[i]); }
   }
 }) : null;
+if(window.SkriblRewrap && postUI) setTimeout(() => SkriblRewrap.start({
+  load: (d) => applyFlipDraftObject(d), open: (title) => postUI.rewrap(title), toast: (m) => chip(m) }), 0);
 /* A refusal before anything is sent (the page and point budgets): the remedy
    is to change the drawing, so the button keeps its word. */
 function showShareError(msg){ if(postUI) postUI.refuse(msg); }
@@ -12841,7 +12892,7 @@ const restored = tryRestore();
 // A shape noted with no Flip to bring back (one left behind) is dropped, so the
 // next open lays out a new Flip's shape. A post box keeps no draft, and leaves
 // the author's note alone.
-if (!restored && !FLIP_COMPOSE && shapeNote) shapeNote.note('flip', null);
+if (!restored && !FLIP_NO_DRAFT && shapeNote) shapeNote.note('flip', null);
 // No draft to come back to is a new Flip: it starts on the theme's ground,
 // Paper in the light theme (lib/canvasground.js), as the Pad's does. A
 // restored draft brought its own, and is never moved by the theme.

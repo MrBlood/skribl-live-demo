@@ -182,7 +182,7 @@
 
   <!-- Post composer sheet (shared partial — the one sheet for Pad + Flip) -->
   {# A face plays at its host's speed (the face player's), so it asks none. #}
-  {% with speed_row=not face %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with speed_row=not face, wrap_row=not face %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area" role="main">
   <div class="canvas-wrap">
@@ -444,6 +444,7 @@
        it used to go somewhere (lib/handover.js). #}
     {% if letters and letters_over %}window.SKRIBL_LETTERS_OVER = {{ letters_over | tojson }};{% endif %}
     window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
+    {% if rewrap %}window.SKRIBL_REWRAP = {{ rewrap | tojson }};{% endif %}
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
     window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
   window.SKRIBL_PLAYER_TARGET = {{ skribl_player_target | tojson }};
@@ -473,6 +474,8 @@
   <script src="{{ skribl_asset('lib/sheetswipe.js') }}" defer></script>
   {# lib/postsheet.js: the Post sheet both editors share (_skribl_post.html). #}
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
+  {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
+  {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}
   {# lib/tappause.js: a tap on the canvas pauses the preview, and another carries on. #}
   <script src="{{ skribl_asset('lib/tappause.js') }}" defer></script>
   {# Full screen while it plays (the owner's picks): lib/immersive.js goes full

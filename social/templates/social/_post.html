@@ -269,6 +269,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {% macro pin_data(c) -%}
 {%- if c.pin is not none %} data-pinnable{% if c.pin %} data-pinned{% endif %}{% endif %}{% if c.quiet %} data-quiet{% endif %}
 {%- if c.quote_by %} data-quote-by="{{ c.quote_by }}"{% endif %}{% if c.detachable %} data-detachable="{{ c.detachable }}"{% endif %}
+{#- WRAP IT AGAIN (DECISIONS.md, "Wrap, mocked", answer 11): on your own post
+    with a drawing, where its menu's first line goes, the editor that made it
+    opened on it (?wrap=, skribl/static/lib/rewrap.js). -#}
+{%- if c.mine and c.post and c.post.skribl_id and c.sk and not c.post.taken_down_at %} data-wrap="{{ url_for(skribl_bp ~ ('.skribl_flip' if c.sk.kind == 'flip' else '.skribl_editor'), wrap=c.post.skribl_id) }}"{% endif %}
 {%- endmacro %}
 
 {% macro rp_data(c) -%}
@@ -412,6 +416,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
           row's ink; once the post is yours to come back to, "Remove bookmark"
           and the ribbon filled (posts.js says which, from the card's
           data-marked). Signed out it raises the sheet below. #}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="wrap" hidden>{{ ic.gift() }}<span class="mu-words"><b>Wrap it again</b><span class="mu-say">Choose what shows before Play. The drawing stays as it is.</span></span></button>{% endif %}
       <button class="post-act bm-act" type="button" data-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       {#- PIN THIS POST (pins.py): on your own post alone, after Bookmark;
           Unpin once it is the one (posts.js, the card's data-pinnable and

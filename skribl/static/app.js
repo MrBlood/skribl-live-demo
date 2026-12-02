@@ -1855,7 +1855,7 @@ function clearCanvas() {
   if (typeof stopLoopPreview === 'function') stopLoopPreview();   // editor_music.js's
   const { width: cw, height: ch } = getCanvasLogicalSize(); ctx.clearRect(0, 0, cw, ch);
   canvasWrap.style.backgroundColor = bgColor;
-  strokes = []; strokeGroups = []; recolors = [];
+  strokes = []; strokeGroups = []; recolors = []; wrapAt = 0;
   // Nothing is left to recolour (editor_tools.js; the player has none).
   if (window.SkriblPadRecolor) SkriblPadRecolor.disarm();
   recorded = false;
@@ -2028,6 +2028,17 @@ let songPick = null;
 // The author's pick for viewers, as loadSkribl() found it ('auto', 'drawn',
 // 'fit' or a rate; undefined on a post from before it existed).
 let authorSpeed;
+// WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): how many of the
+// drawing's points show before Play, at the end of a line; 0 is the finished
+// drawing. Chosen on the Post sheet (editor_post.js), kept with the drawing
+// as `wrap: { at }`, and the link page rests on it until Play. wrapPoints()
+// answers 0 for anything that is not a line's end in this drawing, so an
+// undo or a new line after it never leaves a wrap cut through a stroke.
+let wrapAt = 0;
+function wrapPoints() {
+  const n = wrapAt | 0;
+  return n > 0 && n < strokes.length && strokes[n] && strokes[n].start ? n : 0;
+}
 
 let playTimeline = null, playTotal = 0, playStart = 0, playIndex = 0, playComp = null;
 const playScrub = document.getElementById('playScrub');
@@ -2876,36 +2887,7 @@ function currentFrameMedia(payload) {
 }
 window.SkriblPayload = { currentFrameMedia };
 
-function serializeSkribl() {
-  // A frame captures the live drawing (base layer + recorded strokes + media).
-  // Frame-format: the drawing lives under frames[] only — no legacy top-level
-  // mirror — so the payload stays lean (no duplicated photo/audio blobs). Every
-  // reader goes through normalizeSkribl(), which surfaces frame 0 on read.
-  const frame = captureCurrentFrame();
-  return {
-    version: 2,             // format marker: drawing lives under frames[]
-    schemaVersion: 2,
-    playbackMode: 'replay', // 1 frame ⇒ timed replay
-    pauseMode: pauseMode,   // how idle gaps replay; see PAUSE_CAPS
-    playSpeed: authorSpeed || 'auto',   // where a viewer starts; see lib/replayline.js fromPost
-    fps: null,              // replay Skribls don't use fps
-    // The same rule Flip writes through — lib/pointwrite.js, so the two
-    // surfaces cannot drift on how a point is spelled.
-    frames: (window.SkriblPointWrite ? SkriblPointWrite.frames([frame]) : [frame]),
-    draftId: 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-    userId: null,               // server stamps this later
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    title: currentSkriblTitle(),
-    canvasSize: (() => {
-      // The authored logical size (backing store in CSS px), NOT the fitted
-      // display rect — otherwise a post made while rotated would record the
-      // shrunken display size and the player would misplace the strokes.
-      const lg = getCanvasLogicalSize();
-      return { cssWidth: Math.round(lg.width), cssHeight: Math.round(lg.height), dpr: window.devicePixelRatio || 1 };
-    })()
-  };
-}
+
 
 // ---- Loop-crop for posting -------------------------------------------------
 // Encode a slice of a decoded AudioBuffer to a 16-bit PCM WAV data URL. Reads
@@ -2982,31 +2964,7 @@ function endMediaRead() {
   }
 }
 
-function saveDraft() {
-  // Real guard (not just the disabled menu item) so any caller is protected.
-  if (mediaBusy > 0) {
-    showToast('Preparing media — try again in a moment', menuBtn);
-    return;
-  }
-  const draft = serializeSkribl();
-  // A PLAIN DOWNLOAD, NOT JSON (owner, iPhone: Save a backup came out as
-  // "blooby-card.skribl.json" in Safari's preview, "Open in...", instead of a
-  // saved .skribl). Safari names a download after its type, so a JSON blob
-  // gained ".json" and was shown rather than saved. The file is the same JSON
-  // inside; Open a backup reads it whatever it is labelled. Flip's saveDraft too.
-  const blob = new Blob([JSON.stringify(draft)], { type: 'application/octet-stream' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  // lib/nametab.js names it; without the lib, a fixed name, as the exports do.
-  // The player loads this file, and a copy of the lib's slug here was its bytes.
-  a.download = window.SkriblName ? window.SkriblName.filename(draft.title) : 'skribl.skribl';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('Saved as a file', menuBtn);
-}
+
 
 // Fully tear down any loaded music + photo before loading a draft, so a draft
 // with no media doesn't leave the previous session's media hanging around.
@@ -3147,11 +3105,16 @@ function loadSkribl(data, said) {
   // Strokes — replay-render them onto the canvas
   strokes = (data.strokes || []).slice();
   strokeGroups = (data.strokeGroups || []).slice();
+  wrapAt = (data.wrap && data.wrap.at) | 0; wrapAt = wrapPoints();
   { const f0 = data.frames && data.frames[0]; recolors = (f0 && Array.isArray(f0.recolors)) ? f0.recolors.slice() : []; }
 
   // The Pad lays a long drawing in slices (editor_draft.js padPaint); the
   // link page asks for its own (inkWhole).
-  const renderStrokes = () => (window.padPaint || paintStrokesStatic)(strokes, inkWhole);
+  // THE LINK PAGE RESTS ON THE WRAP (wrapAt): the drawing as it stood at
+  // that moment, until Play begins it from its first line; the editor always
+  // shows the whole drawing.
+  const renderStrokes = () => (window.padPaint || paintStrokesStatic)(
+    document.body.classList.contains('player-mode') && wrapPoints() ? strokes.slice(0, wrapPoints()) : strokes, inkWhole);
 
   const { width: cw, height: ch } = getCanvasLogicalSize();
 
@@ -3902,7 +3865,12 @@ function showPlayerError(msg, canRetry) {
   // over the page at rest: its see-through ink twice, or over the page drawn
   // on the one kept under. A new restoreSeq ends them, and their end lets the
   // picture go (paintStrokesStatic's `whole`) over the page at rest.
-  if (isFlip && _hold && _hold.posterOf) { restoreSeq++; drawFlipFrame(_hold.posterOf(flipFrames, data.under), 1); }
+  // ...unless the artist wrapped it on a page (Wrap, a moment: the post's
+  // `wrap: { page }`); one that is not a page of this Flip is no wrap.
+  if (isFlip && _hold && _hold.posterOf) {
+    const w = data.wrap && data.wrap.page;
+    restoreSeq++; drawFlipFrame(Number.isInteger(w) && w >= 0 && w < flipFrames.length ? w : _hold.posterOf(flipFrames, data.under), 1);
+  }
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
 
   const pPlay = document.getElementById('playerPlayBtn');
@@ -4215,6 +4183,8 @@ function showPlayerError(msg, canRetry) {
     return new Promise((res) => { const t = () => seekRacing() ? requestAnimationFrame(t) : res({ idx, ms: elapsedBase,
       held: seekCache ? seekCache.held() : null, drawn: seekCache ? seekCache.drawn() : null, gap: seekCache ? seekCache.gap() : null }); t(); });
   };
+  // ...and which page a Flip stands on (verify_wrap: the page it rests on).
+  window.__skriblPlayerPage = () => lastFlipDrawn;
   // Keyboard seeking for the SHARED player, which did not even claim the role:
   // a bare div with mousedown/touchstart, so a link sent to a stranger was
   // pointer-only. Same seekTo() the drag path uses.
