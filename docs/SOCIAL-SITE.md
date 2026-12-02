@@ -5188,3 +5188,35 @@ load; a tile a page adds read before its first frame; the whole count on
 Hot; 4.5:1; the same number on a person's Gallery tab and the post's page),
 and `verify_socialdrawback` 20's row at 320, each shown red with its part
 broken.
+
+## 80. Built: pictures that come fast (Dec 1)
+
+The owner, of Home and the Gallery on their phone: "it takes a long time
+already for the front page to load because all the drawings take forever to
+load. right now I have a bunch of big files and none of them show", with a
+screenshot of big Flips' tiles in their ground colour, then "Some eventually
+show. Make good decisions and follow through." Every picture on the site is
+a drawing's picture from Skribl (a tile, a card at rest, a face, a drawn
+comment's still, an Activity row), and each was read out of the whole
+drawing, so the biggest drawings' pictures were the slowest: 0.73 to 0.85 s
+each on the live site, and Home asks for 54 at once.
+
+- Skribl keeps each drawing's two pictures in a row of their own
+  (`skribl_post_pictures`, `skribl/pictures.py`), written as it is posted
+  and deleted with it; a drawing from before is copied the first time
+  somebody who may see it asks, so there is nothing to run on Render. Read
+  alone, a picture no longer waits on the size of its drawing (on
+  PostgreSQL 16, an 8 MB drawing's picture in 2.6 ms where it took 44).
+- A picture anybody may see is shown at once from what the phone kept, and
+  asked about again quietly behind it (`private, max-age=60,
+  stale-while-revalidate=604800`). The site's own two pictures, both hands
+  and an answer's tile, keep by the same words (posts.PICTURE_KEPT, held to
+  Skribl's). What only some may see is still kept by nobody.
+- What it costs, said plainly: a phone that already showed a picture can
+  show it again, where a page still shows it, after its drawing has gone
+  (private, taken down, deleted, or its maker blocked that person): for up
+  to a minute, then once more, until the quiet ask replaces it. A page made
+  after that does not show it.
+
+Checks: `verify_previewcache` 1, 2, 7 and 9 (each part shown red with it
+broken), on SQLite and PostgreSQL.

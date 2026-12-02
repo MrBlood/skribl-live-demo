@@ -538,12 +538,16 @@ if src:
         models_src = (ROOT / "skribl" / "models.py").read_text(encoding="utf-8")
         n_tables = len(re.findall(r"^\s*__tablename__\s*=", models_src, re.M))
         words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
-                 "six": 6, "seven": 7, "eight": 8}
+                 "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+                 "eleven": 11, "twelve": 12}
         claimed = [words[w] for w in re.findall(
-            r"Skribl's (one|two|three|four|five|six|seven|eight)\s*\n?\s*tables",
+            r"Skribl's (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*\n?\s*tables",
             init.read_text(encoding="utf-8"))]
+        # AND A CLAIM IS FOUND AT ALL: the words are read through the map
+        # above, so a count the map has no word for ("nine", when the ninth
+        # table came) matched nothing, and nothing claimed agreed vacuously.
         check("the documented model-table count matches the metadata",
-              all(c == n_tables for c in claimed),
+              bool(claimed) and all(c == n_tables for c in claimed),
               f"claims {claimed}, metadata has {n_tables}")
 
 print("\nDOCS — the stamp has exactly one place to write in each document")
