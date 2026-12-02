@@ -2625,8 +2625,12 @@ made on the real Post sheet, one question at a time):
    tune plays as the paper comes off and glides into the drawing's own music;
    with none, it plays to its end and fades. Watch again plays the drawing's
    music only. A post's mute is respected throughout.
-10. OPEN: where the artist chooses the gift's tune. Then wrapping a post
-   again.
+10. WHERE THE TUNE IS CHOSEN: A, on the Post sheet. A "Gift music" line under
+   Comes off: "Add a tune" opens the editors' own music drawer; chosen, the
+   song, its length, Change and a cross. The tune belongs to the wrap, as
+   See-through does, so a paper can play different songs on different
+   drawings.
+11. OPEN: wrapping a post again once it is up.
 
 The owner asked, the same morning, when things will be stored on the server
 "like a real website": posts, accounts and everything social are, in the
