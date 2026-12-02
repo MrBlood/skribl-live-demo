@@ -2508,6 +2508,70 @@ The list also pointed at someone's side project with drawn replies
 (reddit.com/r/SideProject, "Built a live drawing app where replies to posts
 ..."), not looked at yet. Nothing here is started or decided.
 
+## 6as. Wrap: the artist chooses what shows before Play (owner, Dec 1: "We should allow the artist to wrap their art. Wrapping means choose the art that shows on the page before play is pushed")
+
+The owner's answer to the Flip picture mock (Now, the first drawn page; A,
+the end; B, the page with the most drawing;
+https://claude.ai/artifact/SynPoZvu5grgJv8fH8FnmP): the artist chooses. What
+shows before Play, on every tile, Home's card, the link page and the card a
+shared link unfurls with, is the artist's wrap. Exact control, not a rule
+that decides for them ("I want to have exact control, not buttons that
+decide for me").
+
+WHY NOW: a Flip's picture is its first drawn page (lib/holdtiming.js
+posterOf), so a Flip that starts small looks empty at rest: the owner's two
+194-page Flips show a tiny blob on a line in the Gallery even once their
+picture has loaded.
+
+WHAT IT CAN STAND ON (Dec 1, #1202): each drawing's two pictures are kept in
+a row of their own (skribl_post_pictures, skribl/pictures.py), so a wrap can
+be changed after posting without touching the drawing: the artist's own
+browser draws the chosen moment and sends it, the server keeps it in that
+row, and every surface shows it. That is also how the owner's two Flips
+would get a better picture without being posted again.
+
+THREE WAYS TO WRAP (the owner, minutes later: "I think you should be able
+to be able to pick a frame if it's flip, pick a spot on a drawing, or draw
+something new as wrapping paper. I think it's a cool layer that could be a
+thing. Wrapping paper."):
+- a Flip's page, picked;
+- a spot in a drawing's replay, picked (the drawing as it stood then);
+- WRAPPING PAPER: something new, drawn for the wrap, a layer of its own over
+  the art, which the viewer opens by pressing Play.
+
+TO SETTLE IN THE MOCK, with Cal's first leanings:
+1. Wrapping paper as a thing: drawn in the Pad like a face is (a small
+   drawing of its own, kept with the post, the art's shape). HOW IT PRESENTS
+   AND HOW IT COMES OFF ARE THE ARTIST'S TO PICK (the owner, again minutes
+   later: "Artist should pick how wrapping paper presents and comes off"):
+   say, resting as a picture or drawing itself as it is shown; and when Play
+   is pressed, a peel, a glide, a fold or an unwrap, each kind, never a cut,
+   and still under Reduce Motion; then the art plays from its start. The
+   mock offers a few of each with one picked for them until they choose,
+   exact control as the owner asks, never a button that decides.
+   THE GIFT CAN HAVE MUSIC (the owner, then: "the gifts can have music
+   too"): the wrapping paper can carry a tune of its own, chosen as a
+   drawing's music is (the editors' music drawer: a file, its loop and
+   trim). A phone plays no sound before a tap, so the first moment it can
+   sound is the press of Play, as the paper comes off; before that, on a
+   feed, it is quiet, and the post's mute is respected throughout. Whether
+   it hands over to the art's own music or stops: the mock's to show.
+2. Where: on the post sheet both editors share (lib/postsheet.js), a Wrap
+   row with the chosen picture and a way to move through the pages or the
+   replay to pick; and on your own post later (its menu), to wrap it again.
+3. Before the artist chooses: the end (the owner's own "a png of the end";
+   the finished drawing, which is what a Pad drawing shows today).
+4. The link page rests on the wrap before Play, as it rests on the poster
+   page today; Play still starts at the beginning.
+5. Pad and Flip shared, one module, as the post sheet is. A draw-back's
+   wrap: its own, or both hands, as its picture is today.
+6. Words follow what the user does: "Wrap" and "wrapping paper" are the
+   owner's words; check that a person who has never heard them gets them
+   without being told.
+
+Nothing here is built. Mock first, light and dark, phone and desk, Now
+beside it.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

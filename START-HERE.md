@@ -1,5 +1,9 @@
 # START HERE — Skribl session primer
 
+Before this file: `docs/MISSION.md`, what we're doing here in the owner's own
+words, and the newest "Handoff" entry at the bottom of `DECISIONS.md`, where
+things stand. This file is the tree's machinery.
+
 ## Next session: read this block first
 
     result       see harness/RELEASE.md — generated, never typed here
