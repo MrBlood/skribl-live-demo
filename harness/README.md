@@ -1221,7 +1221,8 @@ stays a sleep.
   Play draws from the first line. On Flip a tile a page, the poster page
   chosen; a tap makes the picture that page, posted as `wrap: { page }`, the
   poster page tapped again no wrap; the link page rests on the chosen page.
-  lib/holdtiming.js posterOf's rule for a wrap that is not a page.
+  A wrap that is not a page of the Flip, posted as such: the link page rests
+  on the poster page.
 - `verify_rewrap.py` — Wrap it again (DECISIONS.md, "Wrap, mocked", answer
   11): ?wrap= opens the Pad on a posted drawing with its sheet wrap-only, its
   own head and words and nothing a post asks; saved, the drawing keeps the

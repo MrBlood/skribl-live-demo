@@ -27,8 +27,8 @@ WHAT IS ASKED, AND HOW IT IS READ
     another page makes the picture that page, and the post carries
     `wrap: { page }`; the poster page tapped again carries none. The /s/
     player rests on the chosen page (which page it painted, read from it).
-  * THE RULE ITSELF (lib/holdtiming.js posterOf): a wrap that is not a page
-    of the Flip is no wrap.
+  * THE RULE: a wrap that is not a page of the Flip is no wrap; the link
+    page rests on the poster page for it (posted as such, read from the page).
 
 A FACE has no Wrap row (its picture is the face): not driven here; the
 template renders the row only with wrap_row, which the face's include leaves
@@ -290,16 +290,27 @@ with sync_playwright() as p:
                                                      "poster": poster})
 
     if part("rule"):
-        print("\nTHE RULE: lib/holdtiming.js posterOf")
+        print("\nTHE RULE: a wrap that is not a page of the Flip is no wrap")
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
         goto(pg, "/flip")
-        got = pg.evaluate("""() => { const f = [{strokes: []}, {strokes: [{x:1,y:1}]}, {strokes: [{x:2,y:2}]}];
-          const P = SkriblHold.posterOf; return [P(f, null), P(f, null, {page: 2}), P(f, null, {page: 3}),
-            P(f, null, {page: -1}), P(f, null, {page: 1.5}), P(f, null, {page: '2'}), P(f, null, {page: 0})]; }""")
+        wave = json.loads(WAVE.read_text())
+        got = {}
+        for name, wrap in (("page 3", {"page": 3}), ("page 99", {"page": 99}), ("page -1", {"page": -1}),
+                           ("page 1.5", {"page": 1.5}), ("page '3'", {"page": "3"})):
+            body = dict(wave, wrap=wrap, title="A wrap " + name)
+            pid = pg.evaluate("""(b) => fetch(SKRIBL_API_BASE, { method: 'POST', credentials: 'same-origin',
+              headers: Object.assign({ 'Content-Type': 'application/json' },
+                                     window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
+              body: JSON.stringify(b) }).then(r => r.json()).then(d => d.id)""", body)
+            pg.goto(f"{BASE}/s/{pid}")
+            pg.wait_for_function("() => !document.body.classList.contains('player-pending')", timeout=20000)
+            pg.wait_for_timeout(700)
+            got[name] = pg.evaluate("() => window.__skriblPlayerPage()")
+            goto(pg, "/flip")
         ctx.close()
-        check("a wrap is its page when it is a page of the Flip, and no wrap otherwise",
-              got == [1, 2, 1, 1, 1, 1, 0], got)
+        check("the link page rests on a wrap that is a page of the Flip, and on the poster page for one that is not",
+              got == {"page 3": 3, "page 99": 0, "page -1": 0, "page 1.5": 0, "page '3'": 0}, got)
 
     b.close()
 

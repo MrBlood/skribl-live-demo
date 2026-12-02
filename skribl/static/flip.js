@@ -7051,7 +7051,9 @@ function buildSharePayload(){
    player at rest, so the five cannot disagree. */
 function posterPage(){
   const H = window.SkriblHold;
-  if (H && H.posterOf) return frames[H.posterOf(frames, docUnder, wrapRaw())];
+  const w = wrapRaw();   // the artist's wrap comes first (wrapFrame)
+  if (w) return frames[w.page];
+  if (H && H.posterOf) return frames[H.posterOf(frames, docUnder)];
   return frames.find(f => f && f.strokes && f.strokes.length) || frames[0];
 }
 /* The card and its small one, { full, small } (lib/postedcard.js buildPair),

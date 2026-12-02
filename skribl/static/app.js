@@ -3865,7 +3865,12 @@ function showPlayerError(msg, canRetry) {
   // over the page at rest: its see-through ink twice, or over the page drawn
   // on the one kept under. A new restoreSeq ends them, and their end lets the
   // picture go (paintStrokesStatic's `whole`) over the page at rest.
-  if (isFlip && _hold && _hold.posterOf) { restoreSeq++; drawFlipFrame(_hold.posterOf(flipFrames, data.under, data.wrap), 1); }
+  // ...unless the artist wrapped it on a page (Wrap, a moment: the post's
+  // `wrap: { page }`); one that is not a page of this Flip is no wrap.
+  if (isFlip && _hold && _hold.posterOf) {
+    const w = data.wrap && data.wrap.page;
+    restoreSeq++; drawFlipFrame(Number.isInteger(w) && w >= 0 && w < flipFrames.length ? w : _hold.posterOf(flipFrames, data.under), 1);
+  }
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
 
   const pPlay = document.getElementById('playerPlayBtn');
