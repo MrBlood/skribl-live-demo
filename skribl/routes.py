@@ -18,7 +18,6 @@ from flask import (abort, current_app, g, jsonify, make_response, redirect,
 import hashlib
 
 import sqlalchemy as sa
-from sqlalchemy.orm import defer
 
 from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    MAX_CARD_BYTES,
@@ -27,6 +26,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblRepor
                      _visibility_policy, as_utc, normalise_user_id,
                      session, apply_feed_filter, author_dict, sources_for, visibility_held)
 from .views import count_view, purge_views
+from .pictures import copy_pictures, picture_for
 from .brand import page_brand
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
@@ -64,6 +64,35 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
 # needs a CDN purge hook, not a bigger number here, and should keep the default
 # (no shared caching at all) until it has one.
 PUBLIC_MEDIA_MAX_AGE = 300
+
+# How a browser keeps a picture anybody may see: a drawing's poster (every
+# tile, face and player at rest) and its card, and the site's two pictures of
+# its own, both hands and an answer's tile (social/posts.py, the same words).
+#
+# SHOWN AT ONCE, ASKED AGAIN QUIETLY (the owner, Dec 1: "it takes a long time
+# already for the front page to load", then "Make good decisions and follow
+# through"). Since the speed check (Nov 29) such a picture was `private,
+# no-cache`: kept, and asked "still the same?" before every showing, so on a
+# revisit each tile stood blank until its answer came, and Home's 54 answers
+# queued (about 2 s for all of Explore, measured on the live site). Now the
+# browser shows what it kept for a minute without asking, and after that
+# shows it at once and asks in the background (stale-while-revalidate, for a
+# week from the last answer; a browser that does not know the word asks
+# first after the minute, as before). The answer is what it was: a 304 only
+# after visible_to has run again for that viewer, the fallback otherwise,
+# which replaces the kept copy.
+#
+# WHAT IT COSTS, said plainly: a phone that already showed a picture can
+# show it again, where a page still shows it, after the drawing went
+# private, was taken down or deleted, or its maker blocked that viewer: for
+# up to a minute, and after that once, until the quiet ask replaces it. A
+# page made after the change does not show it (the listing runs visible_to),
+# so in practice that is a page kept whole and shown again by Back, which
+# could already show it (docs/INTEGRATION.md, "Shared-cache opt-in"). The
+# bytes kept are bytes the whole world may have; a picture only some may see
+# is `private, no-store`, kept by nobody; and `private`, so no shared cache
+# keeps one.
+PICTURE_KEPT = "private, max-age=60, stale-while-revalidate=604800"
 
 # --- feed cursors -----------------------------------------------------------
 # Opaque to clients on purpose: an obviously-decodable "offset=40" invites
@@ -658,30 +687,31 @@ def register_routes(bp, *, index_route=False):
             # Savepoint for the same reason as the player shell above: recover
             # from OUR failed read without rolling back the host's transaction.
             with session().begin_nested():
-                post = thumb = None
+                post = thumb = kept = None
                 if _valid_public_id(public_id):
-                    # THE PICTURE ALONE (the speed check, Nov 29). The payload
-                    # is the whole drawing, routinely megabytes, and every
-                    # tile of every Gallery asked for all of it to answer
-                    # with one key: the thumbnail is read by its JSON path,
-                    # the payload left in the database.
-                    picture = SkriblPost.payload_json["thumbnail"].as_string()
-                    if small:
-                        # One picture read either way: the small one, or the
-                        # card where there is none (coalesce, in the database).
-                        picture = sa.func.coalesce(
-                            SkriblPost.payload_json["thumbnailSmall"].as_string(), picture)
-                    got = (session().query(SkriblPost, picture)
-                           .options(defer(SkriblPost.payload_json))
-                           .filter_by(public_id=public_id).first())
-                    if got is not None:
-                        post, thumb = got
+                    # THE PICTURE ALONE, KEPT BESIDE THE DRAWING (pictures.py;
+                    # the owner, Dec 1: "all the drawings take forever to
+                    # load"). The payload is the whole drawing, routinely
+                    # megabytes. Since the speed check (Nov 29) the picture
+                    # was read out of it by its JSON path, which on
+                    # PostgreSQL still re-parsed the whole drawing for every
+                    # tile; now it is its own row, read with the post in one
+                    # statement (the small one where it has one, else the
+                    # card). Where the table is not there, by the JSON path
+                    # as before.
+                    post, thumb, kept = picture_for(public_id, small)
                 viewer = bp.skribl_current_user_id()
                 # The thumbnail IS the drawing. Serving it for a private post leaks
                 # the content itself, not merely its existence — so fall through to
                 # the generic branded card exactly as for a missing post.
                 if post is not None and not post.visible_to(viewer):
                     post = None
+                if post is not None and kept is False:
+                    # A DRAWING FROM BEFORE, asked for by somebody who may
+                    # see it: its pictures are read out of the payload this
+                    # once and kept (pictures.copy_pictures), so its next
+                    # ask is a row like any other.
+                    thumb = copy_pictures(post, small)
                 if post is not None:
                     decoded = _decode_data_url_image(thumb)
                     if decoded is None and isinstance(thumb, str):
@@ -736,24 +766,24 @@ def register_routes(bp, *, index_route=False):
                         # — so a host policy refusing this post refuses the
                         # cache hint too.
                         #
-                        # KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT (the
-                        # speed check, Nov 29): every visit downloaded every
-                        # tile's picture again. A picture anybody signed out
-                        # could see is `private, no-cache` with an ETag: the
-                        # browser keeps it and asks every time, and the 304 is
+                        # KEPT, SHOWN AT ONCE AND ASKED AGAIN QUIETLY, WHERE
+                        # ANYBODY MAY SEE IT (PICTURE_KEPT, above: the speed
+                        # check of Nov 29 kept it and asked first; Dec 1, it
+                        # is shown first). The ETag rides it, and the 304 is
                         # only ever answered here, after visible_to has run
                         # again for this viewer; refused, they get the
-                        # fallback, never a 304. Kept bytes are bytes the
-                        # whole world may have. A picture only some may see
-                        # (the author's own, a drawn letter's) stays
-                        # `private, no-store`, kept by nobody.
+                        # fallback, never a 304, and the kept copy is
+                        # replaced. Kept bytes are bytes the whole world may
+                        # have. A picture only some may see (the author's
+                        # own, a drawn letter's) stays `private, no-store`,
+                        # kept by nobody.
                         anybody = viewer is None or post.visible_to(None)
                         if (post.visibility == "public" and anybody
                                 and bp.skribl_public_media_cache):
                             resp.headers["Cache-Control"] = (
                                 f"public, max-age={PUBLIC_MEDIA_MAX_AGE}")
                         elif anybody:
-                            resp.headers["Cache-Control"] = "private, no-cache"
+                            resp.headers["Cache-Control"] = PICTURE_KEPT
                         else:
                             resp.headers["Cache-Control"] = "private, no-store"
                             return resp

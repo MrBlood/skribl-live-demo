@@ -6,12 +6,18 @@
 routinely megabytes, for its one key, and both went out `private, no-store`,
 so every visit downloaded every tile's picture again.
 
-1. THE PICTURE ALONE: asked for each, no statement selects the payload whole
-   (read off the engine as sent); one reads the thumbnail by its JSON path;
-   what is served is the drawing's own picture.
-2. KEPT AND ASKED AGAIN: a picture anybody signed out could see (a public
-   drawing, a link-only one) is `private, no-cache` with an ETag, signed out
-   and signed in; asked again with that ETag, a 304 with no body.
+1. THE PICTURE ALONE, KEPT BESIDE THE DRAWING (the owner, Dec 1: "all the
+   drawings take forever to load"; skribl/pictures.py): a drawing posted now
+   keeps its two pictures in a row of their own as it is posted, and asked
+   for each route, it is read with that row in one statement, and no
+   statement reads its payload, whole or by a JSON path (read off the engine
+   as sent); what is served is the drawing's own picture.
+2. KEPT, SHOWN AT ONCE AND ASKED AGAIN QUIETLY: a picture anybody signed out
+   could see (a public drawing, a link-only one) is `private, max-age=60,
+   stale-while-revalidate=604800` with an ETag, signed out and signed in
+   (skribl/routes.py, PICTURE_KEPT, which says why; it was `private,
+   no-cache` from Nov 29 to Dec 1); asked again with that ETag, a 304 with
+   no body.
 3. NEVER A 304 FOR WHAT IT WOULD NOT SHOW: the same ETag after the author
    blocks the viewer, after the drawing goes private, after it is taken
    down, after it is deleted: the fallback, never a 304.
@@ -26,12 +32,23 @@ so every visit downloaded every tile's picture again.
    block, never a 304.
 7. THE SMALL ONE (the speed check's 2): /s/<id>/poster?w=s is the card at
    half its size where the editor made one (`thumbnailSmall`), the card
-   where a drawing has none; one picture read, by the same rules. The small
+   where a drawing has none; one row read, by the same rules. The small
    one is an image capped as the card is, walked as the card is (so not
    counted in the payload's remainder), and in no envelope. The site's faces
    at 48px or less ask for it, the profile's big face for the card; a drawn
    comment's still and an Activity row's picture ask for it where the
    drawing has the pixels for a phone drawn at three.
+8. THE ANSWERS LINE'S TILE (the site's): by the same rule.
+9. A DRAWING FROM BEFORE (one posted before its pictures were kept): the
+   first ask by somebody who may see it reads its two pictures by their
+   JSON paths in one statement and keeps them, with the ETag it always had;
+   a refused ask reads nothing and keeps nothing; its next ask is a row like
+   any other; one with no picture at all is kept as copied, holding none; a
+   database that will not take the copy serves the picture all the same and
+   says so once; where the table is not there at all, a drawing posts and
+   its picture is read by its JSON path as before; and deleted through
+   Skribl's one door, its row goes in a statement of its own. And one rule
+   in words: Skribl's PICTURE_KEPT and the site's are the same.
 
 In process with Flask's test client, on the real app with the site: people
 signed in with the site's own cookie and token, its hourly limits lifted for
@@ -111,7 +128,7 @@ from app import app, db  # noqa: E402
 import sqlalchemy as sa  # noqa: E402
 import social.security as security  # noqa: E402
 from social.models import Follow, Letter, Person, Post, new_person_id, utcnow  # noqa: E402
-from skribl.models import SkriblPost  # noqa: E402
+from skribl.models import SkriblPost, SkriblPostPicture  # noqa: E402
 
 for _bucket in list(security.LIMITS):
     security.LIMITS[_bucket] = (10 ** 9, security.LIMITS[_bucket][1])
@@ -195,16 +212,23 @@ def ask(client, url, etag=None):
             r.headers.get("Location"))
 
 
+#: How a picture anybody may see is kept (skribl/routes.py PICTURE_KEPT, the
+#: site's the same): shown from what the browser kept for a minute without
+#: asking, then shown at once while it asks again quietly, for a week. The
+#: words themselves are the specification here, so they are typed, not read.
+KEPT = "private, max-age=60, stale-while-revalidate=604800"
+
+
 def kept(got, picture):
-    """A picture anybody may see, as it should leave: the picture, kept and asked again."""
+    """A picture anybody may see, as it should leave: the picture, kept, shown at once and asked again."""
     st, cc, tag, body, _ = got
-    return st == 200 and cc == "private, no-cache" and bool(tag) and tag.startswith('"') and body == picture
+    return st == 200 and cc == KEPT and bool(tag) and tag.startswith('"') and body == picture
 
 
 def again(got, tag):
     """Asked again with its ETag: a 304, no body, the same ETag and rule."""
     st, cc, tag2, body, _ = got
-    return st == 304 and body == b"" and tag2 == tag and cc == "private, no-cache"
+    return st == 304 and body == b"" and tag2 == tag and cc == KEPT
 
 
 def fallback(got):
@@ -249,7 +273,7 @@ check("the instrument: seven of Ana's drawings posted, each with its own picture
       json.dumps({k: v for k, v in SK.items() if ":" not in k}))
 
 # ---------------------------------------------------------------------- 1
-print("\n1 — THE PICTURE ALONE")
+print("\n1 — THE PICTURE ALONE, KEPT BESIDE THE DRAWING")
 _sent = []
 
 
@@ -267,26 +291,60 @@ def read_whole(statements):
             if s.lstrip().upper().startswith("SELECT") and "skribl_posts.payload_json" in _PATH.sub("", s)]
 
 
-for _route in ("poster", "card.png"):
+def read_by_path(statements):
+    """The statements that read the payload by a JSON path."""
+    return [s for s in statements if _PATH.search(s)]
+
+
+def read_kept(statements):
+    """The statements that read a drawing's kept pictures."""
+    return [s for s in statements if s.lstrip().upper().startswith("SELECT") and "skribl_post_pictures" in s]
+
+
+def heard(client, url, etag=None):
+    """ask(), and the statements it sent, read off the engine."""
     _sent.clear()
     sa.event.listen(sa.engine.Engine, "before_cursor_execute", _listen)
     try:
-        _got = ask(ANON, f"/s/{SK['one']}/{_route}")
+        got = ask(client, url, etag)
     finally:
         sa.event.remove(sa.engine.Engine, "before_cursor_execute", _listen)
-    _whole, _by_path = read_whole(_sent), [s for s in _sent if _PATH.search(s)]
-    check(f"/s/<id>/{_route}: no statement selects the payload whole; one reads the thumbnail by its JSON path;"
-          " what is served is the drawing's own picture",
-          not _whole and _by_path and _got[0] == 200 and _got[3] == PICS["one"],
+    return got, list(_sent)
+
+
+def row_of(sk):
+    """(card, small) of a drawing's kept row, or None where it has none."""
+    with app.app_context():
+        return db.session.execute(sa.select(SkriblPostPicture.card, SkriblPostPicture.small)
+                                  .join(SkriblPost, SkriblPost.id == SkriblPostPicture.post_id)
+                                  .where(SkriblPost.public_id == sk)).first()
+
+
+for _route in ("poster", "card.png"):
+    _got, _st1 = heard(ANON, f"/s/{SK['one']}/{_route}")
+    _whole, _by_path, _kept1 = read_whole(_st1), read_by_path(_st1), read_kept(_st1)
+    check(f"/s/<id>/{_route}: a drawing posted now is read with its kept pictures in one statement; none reads its"
+          " payload, whole or by a JSON path; what is served is the drawing's own picture",
+          not _whole and not _by_path and len(_kept1) == 1 and _got[0] == 200 and _got[3] == PICS["one"],
           json.dumps({"whole": [s[:160] for s in _whole], "by path": [s[:160] for s in _by_path],
-                      "answer": show(_got), "statements": len(_sent)}))
+                      "kept": [s[:160] for s in _kept1], "answer": show(_got), "statements": len(_st1)}))
+with app.app_context():
+    _stored1 = db.session.execute(sa.select(SkriblPost.payload_json).where(SkriblPost.public_id == SK["one"])).scalar() or {}
+_row1 = row_of(SK["one"])
+check("kept as it is posted: its row holds the card as its payload stores it, and no small one where it sent"
+      " none; the payload keeps its own",
+      _row1 is not None and _row1[0] == data_url(PICS["one"]) and _stored1.get("thumbnail") == _row1[0]
+      and _row1[1] is None,
+      json.dumps({"row": None if _row1 is None else [(_row1[0] or "")[:40], _row1[1]],
+                  "payload keeps it": _stored1.get("thumbnail") == data_url(PICS["one"])}))
 
 # ---------------------------------------------------------------------- 2
 print("\n2 — KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT")
 P1 = f"/s/{SK['one']}/poster"
 first = ask(ANON, P1)
 TAG = first[2]
-check("signed out, a public drawing's picture: `private, no-cache` with an ETag", kept(first, PICS["one"]),
+check("signed out, a public drawing's picture: kept, shown at once and asked again quietly (KEPT), with an ETag",
+      kept(first, PICS["one"]),
       json.dumps(show(first)))
 _again = ask(ANON, P1, TAG)
 check("asked again with its ETag: a 304 with no body, the same ETag and the same rule", again(_again, TAG),
@@ -412,24 +470,21 @@ print("\n7 — THE SMALL ONE")
 SMALL = {"card": png((124, 92, 255), w=120, h=64), "small": png((124, 92, 255), w=60, h=32)}
 _st7, _j7 = send(ANA, "/social/posts", {"words": "With its small one", "payload": drawing(SMALL["card"], small=SMALL["small"])})
 S7 = skribl_of(_j7.get("post"))
-_sent.clear()
-sa.event.listen(sa.engine.Engine, "before_cursor_execute", _listen)
-try:
-    _s1 = ask(ANON, f"/s/{S7}/poster?w=s")
-finally:
-    sa.event.remove(sa.engine.Engine, "before_cursor_execute", _listen)
-_whole7, _path7 = read_whole(_sent), [s_ for s_ in _sent if _PATH.search(s_)]
+_s1, _st7s = heard(ANON, f"/s/{S7}/poster?w=s")
+_whole7, _path7, _kept7 = read_whole(_st7s), read_by_path(_st7s), read_kept(_st7s)
 _s2 = ask(ANON, f"/s/{S7}/poster?w=s", _s1[2])
 _full7 = ask(ANON, f"/s/{S7}/poster")
 check("?w=s: the small one, kept and asked again with its own ETag (not the card's), a 304 on asking again;"
       " the poster itself is still the card",
       _st7 == 200 and kept(_s1, SMALL["small"]) and again(_s2, _s1[2]) and kept(_full7, SMALL["card"])
       and _s1[2] != _full7[2], json.dumps({"post": _st7, "small": show(_s1), "again": show(_s2), "card": show(_full7)}))
-check("?w=s reads one picture: no statement selects the payload whole; the small one by its JSON path, the card"
-      " where there is none (one coalesce)",
-      not _whole7 and len(_path7) == 1 and "thumbnailSmall" not in _path7[0] and "coalesce" in _path7[0].lower(),
-      json.dumps({"whole": [x[:160] for x in _whole7], "by path": len(_path7),
-                  "coalesce": ["coalesce" in x.lower() for x in _path7]}))
+_row7k = row_of(S7)
+check("?w=s reads one row: no statement reads the payload, whole or by a JSON path; the small one is its kept"
+      " row's, kept as it was posted, beside its card",
+      not _whole7 and not _path7 and len(_kept7) == 1 and _row7k is not None
+      and _row7k[0] == data_url(SMALL["card"]) and _row7k[1] == data_url(SMALL["small"]),
+      json.dumps({"whole": [x[:160] for x in _whole7], "by path": len(_path7), "kept": len(_kept7),
+                  "row": None if _row7k is None else [bool(_row7k[0]), bool(_row7k[1])]}))
 _old = ask(ANON, f"/s/{SK['one']}/poster?w=s")
 check("a drawing posted before there was a small one: ?w=s is its card", kept(_old, PICS["one"]), json.dumps(show(_old)))
 with app.app_context():
@@ -437,6 +492,9 @@ with app.app_context():
     # may be in one (no editor sent one; anybody's own client could have).
     _row7 = db.session.execute(sa.select(SkriblPost).where(SkriblPost.public_id == SK["six"])).scalar_one()
     _row7.payload_json = dict(_row7.payload_json, thumbnailSmall="not a picture")
+    # ...and from before its pictures were kept, so they are copied from it,
+    # unshowable small one and all, on the ask below (section 9's way).
+    db.session.execute(sa.delete(SkriblPostPicture).where(SkriblPostPicture.post_id == _row7.id))
     db.session.commit()
 _junk = ask(ANON, f"/s/{SK['six']}/poster?w=s")
 check("a small one that is there and cannot be shown (a row from before) gets the card, never the blank",
@@ -610,6 +668,158 @@ with app.app_context():
     db.session.commit()
 check("gone with its post, in code (posts.drop_post_hands), not left to the cascade", kept_tile(P8) is None,
       json.dumps({"kept": (kept_tile(P8) or "")[:30]}))
+
+# ---------------------------------------------------------------------- 9
+# A DRAWING FROM BEFORE (skribl/pictures.py): one posted before its pictures
+# were kept has no row. It is made here as one would be: posted now, and its
+# row taken away.
+print("\n9 — A DRAWING FROM BEFORE, COPIED THE FIRST TIME SOMEBODY WHO MAY SEE IT ASKS")
+import logging  # noqa: E402
+from skribl import pictures as _pictures  # noqa: E402
+import skribl.routes as _skribl_routes  # noqa: E402
+import social.posts as _site_posts  # noqa: E402
+
+
+def from_before(payload):
+    """Post `payload` as Ana, then take its kept row away: (skribl id, row id)."""
+    st, j = send(ANA, "/social/posts", {"words": "From before", "payload": payload})
+    sk = skribl_of(j.get("post"))
+    with app.app_context():
+        pid = db.session.execute(sa.select(SkriblPost.id).where(SkriblPost.public_id == str(sk))).scalar()
+        db.session.execute(sa.delete(SkriblPostPicture).where(SkriblPostPicture.post_id == pid))
+        db.session.commit()
+    return sk, pid
+
+
+def inserts(statements):
+    return [s for s in statements if s.lstrip().upper().startswith("INSERT") and "skribl_post_pictures" in s]
+
+
+OLD = {"card": png((200, 90, 40), w=120, h=64), "small": png((200, 90, 40), w=60, h=32)}
+O1, O1_ID = from_before(drawing(OLD["card"], small=OLD["small"]))
+set_visibility(O1, "private")
+_r9, _st_r9 = heard(CY[0], f"/s/{O1}/poster?w=s")
+check("refused first: a stranger's ask for a private drawing from before gets the blank; nothing reads its"
+      " payload, whole or by a JSON path, and nothing is kept",
+      O1 is not None and row_of(O1) is None and fallback(_r9) and not read_whole(_st_r9)
+      and not read_by_path(_st_r9) and not inserts(_st_r9),
+      json.dumps({"answer": show(_r9), "by path": len(read_by_path(_st_r9)), "kept": len(inserts(_st_r9))}))
+set_visibility(O1, "public")
+_tag_small = '"' + hashlib.sha1(OLD["small"]).hexdigest() + '"'
+_f9, _st_f9 = heard(ANON, f"/s/{O1}/poster?w=s", _tag_small)
+_row9 = row_of(O1)
+check("its first ask by somebody who may see it: ONE statement reads its two pictures by their JSON paths, none"
+      " reads the payload whole, and they are kept as its payload holds them",
+      not read_whole(_st_f9) and len(read_by_path(_st_f9)) == 1 and len(inserts(_st_f9)) == 1
+      and _row9 is not None and _row9[0] == data_url(OLD["card"]) and _row9[1] == data_url(OLD["small"]),
+      json.dumps({"by path": [x[:200] for x in read_by_path(_st_f9)], "kept": len(inserts(_st_f9)),
+                  "row": None if _row9 is None else [bool(_row9[0]), bool(_row9[1])]}))
+check("...and a browser that kept that picture before gets a 304 on that very ask: the ETag it always had",
+      _f9[0] == 304 and _f9[2] == _tag_small and _f9[1] == KEPT and _f9[3] == b"", json.dumps(show(_f9)))
+_n9, _st_n9 = heard(ANON, f"/s/{O1}/poster")
+check("its next ask is a row like any other: the card, from its row, nothing read by a path and nothing kept again",
+      kept(_n9, OLD["card"]) and not read_by_path(_st_n9) and not read_whole(_st_n9) and len(read_kept(_st_n9)) == 1
+      and not inserts(_st_n9),
+      json.dumps({"answer": show(_n9), "by path": len(read_by_path(_st_n9)), "kept": len(inserts(_st_n9))}))
+_bare = drawing(PICS["one"], n=40)
+_bare.pop("thumbnail")
+O2, O2_ID = from_before(_bare)
+_b9, _st_b9 = heard(ANON, f"/s/{O2}/poster")
+_rowb = row_of(O2)
+_b9b, _st_b9b = heard(ANON, f"/s/{O2}/poster?w=s")
+check("a drawing from before with no picture at all: the blank; kept as copied, holding none, so its next ask"
+      " (small or not) reads nothing by a path and is the blank again",
+      O2 is not None and fallback(_b9) and len(read_by_path(_st_b9)) == 1 and _rowb is not None
+      and _rowb[0] is None and _rowb[1] is None and fallback(_b9b) and not read_by_path(_st_b9b),
+      json.dumps({"first": show(_b9), "row": None if _rowb is None else list(_rowb), "again": show(_b9b),
+                  "by path again": len(read_by_path(_st_b9b))}))
+O3, O3_ID = from_before(drawing(OLD["card"]))
+
+
+class _Heard(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.said = []
+
+    def emit(self, record):
+        self.said.append(record.getMessage())
+
+
+_log9 = _Heard()
+with app.app_context():
+    if ENGINE == "sqlite":
+        db.session.execute(sa.text("CREATE TRIGGER harness_no_pictures BEFORE INSERT ON skribl_post_pictures"
+                                   " BEGIN SELECT RAISE(ABORT, 'refused here'); END"))
+    else:
+        db.session.execute(sa.text("CREATE FUNCTION harness_no_pictures() RETURNS trigger AS $$ BEGIN"
+                                   " RAISE EXCEPTION 'refused here'; END $$ LANGUAGE plpgsql"))
+        db.session.execute(sa.text("CREATE TRIGGER harness_no_pictures BEFORE INSERT ON skribl_post_pictures"
+                                   " FOR EACH ROW EXECUTE FUNCTION harness_no_pictures()"))
+    db.session.commit()
+app.extensions.setdefault("skribl", {}).pop("picture_copy_warned", None)
+app.logger.addHandler(_log9)
+try:
+    _w1, _w2 = ask(ANON, f"/s/{O3}/poster"), ask(ANON, f"/s/{O3}/poster")
+finally:
+    app.logger.removeHandler(_log9)
+    with app.app_context():
+        db.session.execute(sa.text("DROP TRIGGER harness_no_pictures" + ("" if ENGINE == "sqlite"
+                                                                          else " ON skribl_post_pictures")))
+        if ENGINE != "sqlite":
+            db.session.execute(sa.text("DROP FUNCTION harness_no_pictures()"))
+        db.session.commit()
+_said9 = [m for m in _log9.said if "could not be kept" in m]
+check("a database that will not take the copy: the picture is served all the same, twice, nothing is kept, and"
+      " the log says so once",
+      kept(_w1, OLD["card"]) and kept(_w2, OLD["card"]) and row_of(O3) is None and len(_said9) == 1,
+      json.dumps({"first": show(_w1), "second": show(_w2), "kept": row_of(O3) is not None, "said": _said9}))
+# WHERE THE TABLE IS NOT THERE (a host that took this code and has not run the
+# revision): taken away for real, and the gate asked again.
+with app.app_context():
+    db.session.execute(sa.text("DROP TABLE skribl_post_pictures"))
+    db.session.commit()
+_pictures._ready.clear()
+try:
+    _st9n, _j9n = send(ANA, "/social/posts", {"words": "No table", "payload": drawing(PICS["five"])})
+    O4 = skribl_of(_j9n.get("post"))
+    _a9, _st_a9 = heard(ANON, f"/s/{O4}/poster")
+    _cards9 = ask(ANON, f"/s/{O4}/card.png")
+finally:
+    with app.app_context():
+        SkriblPostPicture.__table__.create(bind=db.engine)
+    _pictures._ready.clear()
+# What reads or writes the table, by the statement's own shape: the gate's
+# own look at the catalogue (a PRAGMA on SQLite, a bound name on PostgreSQL)
+# is not a read of it.
+_USES = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE)\s+\"?skribl_post_pictures\b", re.I)
+check("where the table is not there: a drawing posts, and its picture is read by its JSON path as before (one"
+      " statement, never the payload whole) and served, the card too; nothing reads or writes the table",
+      _st9n == 200 and kept(_a9, PICS["five"]) and kept(_cards9, PICS["five"]) and len(read_by_path(_st_a9)) == 1
+      and not read_whole(_st_a9) and not any(_USES.search(x) for x in _st_a9),
+      json.dumps({"post": _st9n, "answer": show(_a9), "by path": len(read_by_path(_st_a9)),
+                  "used the table": [x[:120] for x in _st_a9 if _USES.search(x)]}))
+from skribl import delete_post  # noqa: E402
+_sent.clear()
+sa.event.listen(sa.engine.Engine, "before_cursor_execute", _listen)
+try:
+    with app.test_request_context("/"):
+        delete_post(O1, require_author=False)
+        db.session.commit()
+finally:
+    sa.event.remove(sa.engine.Engine, "before_cursor_execute", _listen)
+_dels = [x.split("WHERE")[0].strip() for x in _sent if x.lstrip().upper().startswith("DELETE")]
+_drop_at = [i for i, x in enumerate(_dels) if "skribl_post_pictures" in x]
+_post_at = [i for i, x in enumerate(_dels) if re.search(r"FROM skribl_posts\b", x)]
+with app.app_context():
+    _left9 = db.session.execute(sa.select(sa.func.count()).select_from(SkriblPostPicture)
+                                .where(SkriblPostPicture.post_id == O1_ID)).scalar()
+check("deleted through Skribl's one door (delete_post): its pictures go in a statement of their own, before the"
+      " drawing's row, not left to the cascade; nothing of them is left",
+      len(_drop_at) == 1 and len(_post_at) == 1 and _drop_at[0] < _post_at[0] and _left9 == 0,
+      json.dumps({"deletes": _dels, "left": _left9}))
+_rule9 = [getattr(_skribl_routes, "PICTURE_KEPT", None), getattr(_site_posts, "PICTURE_KEPT", None)]
+check("one rule in words: Skribl's poster and the site's two pictures keep by the same Cache-Control",
+      _rule9[0] == _rule9[1] == KEPT, json.dumps({"skribl": _rule9[0], "site": _rule9[1]}))
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed" +

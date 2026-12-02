@@ -101,6 +101,14 @@ from .safety import between
 from .models import PERSON_PREFIX, WORDS_MAX, Person, Post, as_utc, first_name, new_public_id, utcnow
 from .security import csrf_token, current_person, origin_ok, over, public_origin, site, token_ok
 
+# How a browser keeps a picture of the site's own that anybody may see (both
+# hands, an answer's tile): the words Skribl keeps its posters by
+# (skribl/routes.py, PICTURE_KEPT, which says why), repeated here because the
+# site reaches Skribl through its documented seams only, and held to them by
+# verify_previewcache. Shown at once from what the browser kept, asked again
+# quietly; the 304 only after this viewer is asked about again.
+PICTURE_KEPT = "private, max-age=60, stale-while-revalidate=604800"
+
 #: The most a post may weigh on its way here: the editor's whole payload (a
 #: Flip with its music included) and its share card. Skribl's own caps on
 #: each part still apply in create_post; the app's MAX_CONTENT_LENGTH (25 MB)
@@ -1267,9 +1275,9 @@ def register(bp, skribl_blueprint="skribl"):
             return redirect(url_for(skribl_blueprint + ".skribl_poster", public_id=str(skribl_id or "_")[:32]))
         head, _, data = pic.partition(",")
         resp = current_app.response_class(base64.b64decode(data), mimetype=head[5:].split(";")[0])
-        # KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT, as Skribl's poster
-        # (skribl/routes.py, _thumbnail_response; the speed check, Nov 29):
-        # both hands as anybody signed out is shown them, `private, no-cache`
+        # KEPT, SHOWN AT ONCE AND ASKED AGAIN QUIETLY, WHERE ANYBODY MAY SEE
+        # IT, as Skribl's poster (PICTURE_KEPT, above; the speed check, Nov
+        # 29, and Dec 1): both hands as anybody signed out is shown them,
         # with an ETag, the 304 only ever answered here after _hands_open has
         # run again for this viewer. Both hands as only some are shown them
         # stay `private, no-store`.
@@ -1280,7 +1288,7 @@ def register(bp, skribl_blueprint="skribl"):
         if not anybody:
             resp.headers["Cache-Control"] = "private, no-store"
             return resp
-        resp.headers["Cache-Control"] = "private, no-cache"
+        resp.headers["Cache-Control"] = PICTURE_KEPT
         resp.add_etag()
         return resp.make_conditional(request)
 
@@ -1316,15 +1324,15 @@ def register(bp, skribl_blueprint="skribl"):
             return redirect(url_for(skribl_blueprint + ".skribl_poster", public_id=post.skribl_id or "_", w="s"))
         head, _, data = pic.partition(",")
         resp = current_app.response_class(base64.b64decode(data), mimetype=head[5:].split(";")[0])
-        # KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT, as Skribl's poster
-        # and the picture of both hands (the speed check, Nov 29): a tile
-        # anybody signed out is shown is `private, no-cache` with an ETag, the
-        # 304 only ever answered here after _tile_shown has run again for this
-        # viewer; one only some are shown stays `private, no-store`.
+        # KEPT, SHOWN AT ONCE AND ASKED AGAIN QUIETLY, WHERE ANYBODY MAY SEE
+        # IT, as Skribl's poster and the picture of both hands (PICTURE_KEPT,
+        # above): a tile anybody signed out is shown is kept with an ETag,
+        # the 304 only ever answered here after _tile_shown has run again for
+        # this viewer; one only some are shown stays `private, no-store`.
         if not _tile_shown(found, None):
             resp.headers["Cache-Control"] = "private, no-store"
             return resp
-        resp.headers["Cache-Control"] = "private, no-cache"
+        resp.headers["Cache-Control"] = PICTURE_KEPT
         resp.add_etag()
         return resp.make_conditional(request)
 

@@ -1827,16 +1827,39 @@ grep, standalone durability) and `verify_review.py` (limiter semantics).
 Everything served through an authorisation check — `/media/<key>`, the share
 card — defaults to `Cache-Control: private, no-store`, with one exception.
 A drawing's preview (`/s/<id>/poster`, `/s/<id>/card.png`) that anybody
-signed out could see (`visible_to(None)`) is `private, no-cache` with an
-ETag: the browser keeps it and asks every time, and the 304 is only answered
-after `visible_to` has run again for that viewer, so after a block, a post
-gone private, a takedown or a delete the same ETag gets the fallback, never a
-304. The bytes a browser keeps are bytes the whole world may have; a preview
-only some may see (the author's own private drawing, a host's own state)
-stays `private, no-store`. What it means for you: Back can show a preview the
-browser has already shown, for a drawing gone since, as Back restores a page
-kept whole; it never shows one that browser was not shown. The preview reads
-the thumbnail by its JSON path and leaves the payload in the database.
+signed out could see (`visible_to(None)`) is `private, max-age=60,
+stale-while-revalidate=604800` with an ETag (`PICTURE_KEPT` in
+`skribl/routes.py`): the browser shows what it kept for a minute without
+asking, and after that shows it at once and asks again in the background,
+for a week from its last answer (a browser that does not know
+stale-while-revalidate asks first after the minute). The 304 is only
+answered after `visible_to` has run again for that viewer, so after a block,
+a post gone private, a takedown or a delete the same ETag gets the fallback,
+never a 304, and the kept copy is replaced. The bytes a browser keeps are
+bytes the whole world may have; a preview only some may see (the author's
+own private drawing, a host's own state) stays `private, no-store`. What it
+means for you: a browser that already showed a preview can show it again
+where a page still shows it, for up to a minute after its drawing has gone
+and then once more, until the quiet ask replaces it; a page your server
+makes after the change does not show it, so in practice that is Back
+restoring a page kept whole, which could always show it. It never shows one
+that browser was not shown.
+
+**The picture alone, kept beside the drawing.** A preview is read from
+`skribl_post_pictures` (`skribl/pictures.py`): one row per drawing holding
+its `thumbnail` and `thumbnailSmall` exactly as the stored payload holds them
+(a data URL, or your externalising store's URL), written by `create_post` in
+the post's own savepoint and deleted by `delete_post` before the post. The
+payload keeps both, so nothing else that reads it changes. A drawing posted
+before the table existed has no row: the first time somebody who may see it
+asks for its preview, its two pictures are read out of the payload by their
+JSON paths, in one statement, and kept, so there is no backfill to run. That
+copy is a write on a GET, like a play's count: in a savepoint of its own,
+best effort, never at the reader's cost, and durable only if your host
+commits after GET requests (one that does not just copies again next time).
+Where the table is not there at all (you took this code and have not run
+the revision), nothing touches it and the preview is read from the payload
+by its JSON path, as before.
 
 **The small one.** The editors post the card at half its size beside it
 (`thumbnailSmall`, 600x315, `lib/postedcard.js` `buildPair`): an image,
@@ -2322,8 +2345,8 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own eight tables (`skribl_posts`,
-`skribl_post_media`, `skribl_rate_events`, `skribl_idempotency`,
+Skribl ships Alembic migrations for its own nine tables (`skribl_posts`,
+`skribl_post_media`, `skribl_post_pictures`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`). Two supported
 approaches:
 

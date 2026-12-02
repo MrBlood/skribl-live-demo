@@ -996,6 +996,52 @@ class SkriblPostMedia(SkriblBase):
                              name="fk_post_media_post", ondelete="CASCADE"),
     )
 
+
+class SkriblPostPicture(SkriblBase):
+    """A drawing's two pictures, kept beside it (the owner, Dec 1: "it takes
+    a long time already for the front page to load because all the drawings
+    take forever to load", then "Make good decisions and follow through").
+
+    WHY A TABLE. Every tile, face, drawn comment and player at rest shows
+    /s/<id>/poster, and a link unfurls with /s/<id>/card.png. Since the speed
+    check (Nov 29) each read the picture out of the drawing's payload by its
+    JSON path, which keeps the megabytes in the database but not out of the
+    work: on PostgreSQL the payload is plain `json`, and every path read
+    re-parses the whole drawing (v309's lesson). On the live site the
+    biggest drawings' pictures came back in 0.73 to 0.85 s each, for
+    pictures of 20 to 130 KB, and Home asks for 54 at once. Read from here,
+    a picture is read alone.
+
+    A COPY OF THE PAYLOAD'S TWO KEYS, AS THEY ARE: `card` is its `thumbnail`
+    (the share card, 1200x630) and `small` its `thumbnailSmall` (600x315),
+    each the data: URL the editor sent or, with an externalising store, the
+    stored URL; NULL where the drawing has none. The payload keeps both, so
+    every other reader of it is unchanged.
+
+    WRITTEN AT POST TIME (creation.py), and for a drawing from before, the
+    first time somebody who may see its picture asks for it (routes.py,
+    _thumbnail_response). A row means "copied", whatever it holds, so a
+    drawing with no picture is not read again either. No data work in the
+    migration: v309's lesson, learned with two outages.
+
+    It goes with its post: deletion.py deletes it explicitly, as it does the
+    media rows and the reports (its note says why), and the ON DELETE
+    CASCADE is the net.
+    """
+    __tablename__ = "skribl_post_pictures"
+
+    post_id = Column(Integer, primary_key=True, autoincrement=False)
+    card = Column(Text, nullable=True)
+    small = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True),
+                        default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["post_id"], ["skribl_posts.id"],
+                             name="fk_post_picture_post", ondelete="CASCADE"),
+    )
+
+
 class SkriblView(SkriblBase):
     """A counted play (v304): this client watched this post today.
 
