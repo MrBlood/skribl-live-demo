@@ -2621,8 +2621,12 @@ made on the real Post sheet, one question at a time):
    owner, again on 6: "still", read as Still first.
 8. WRAPPED EVERY VISIT: A. The wrap is the cover the artist chose; nothing
    remembers who opened what. Within one view, once open it stays open (6).
-9. OPEN: the gift's music, and how it meets the drawing's own. Then where it
-   is chosen, and wrapping a post again.
+9. THE GIFT'S MUSIC: A, hand over. Silent until the Open tap; the gift's
+   tune plays as the paper comes off and glides into the drawing's own music;
+   with none, it plays to its end and fades. Watch again plays the drawing's
+   music only. A post's mute is respected throughout.
+10. OPEN: where the artist chooses the gift's tune. Then wrapping a post
+   again.
 
 The owner asked, the same morning, when things will be stored on the server
 "like a real website": posts, accounts and everything social are, in the
