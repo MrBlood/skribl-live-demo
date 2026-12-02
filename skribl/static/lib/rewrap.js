@@ -22,9 +22,11 @@
   'use strict';
   var id = global.SKRIBL_REWRAP;
   if (!id) return;
-  var base = global.SKRIBL_API_BASE || '/api/skribls';
+  // Both handed to the page by the server (skribl/security.py), so a host
+  // that mounts Skribl under a prefix gets its own (verify_seam).
+  var base = global.SKRIBL_API_BASE, players = global.SKRIBL_PLAYER_BASE || '';
 
-  function linkPage() { return base.replace(/\/api\/skribls\/?$/, '') + '/s/' + encodeURIComponent(id); }
+  function linkPage() { return players + '/' + encodeURIComponent(id); }
   function back() {
     var r = document.referrer, same = false;
     try { same = !!r && new URL(r).origin === location.origin; } catch (e) {}
