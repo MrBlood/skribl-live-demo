@@ -158,9 +158,11 @@ with sync_playwright() as p:
         before_card = f"{BASE}/s/{pid}/card.png"
         card0 = pg.evaluate("(u) => fetch(u).then(r => r.blob()).then(b => new Promise(res => { const f = new FileReader();"
                             " f.onload = () => res(f.result); f.readAsDataURL(b); }))", before_card)
-        # The author's own draft, set where nothing writes one (the link page:
-        # the Pad itself flushes its draft as it is left).
-        pg.goto(f"{BASE}/s/{pid}")
+        # The author's own draft, set where nothing writes one (the Pad flushes
+        # its own draft as it is left) and nothing counts a play (a play is
+        # counted once a day a person, so an earlier one would hide this one):
+        # the Gallery, where an unlisted drawing is not shown.
+        pg.goto(f"{BASE}/gallery")
         pg.wait_for_timeout(500)
         pg.evaluate("(s) => localStorage.setItem('skribl_autosave_v1', s)", SENTINEL)
         views0 = views_of(BASE, pid)
@@ -347,7 +349,10 @@ with sync_playwright() as p:
             ana.evaluate("() => { postWrapRange.value = String(Math.round(+postWrapRange.max * 0.4)); postWrapRange.dispatchEvent(new Event('input')); }")
             ana.wait_for_timeout(400)
             st = save_wrap(ana)
-            ana.wait_for_url("**/social/", timeout=10000)
+            try:
+                ana.wait_for_url("**/social/", timeout=10000)
+            except Exception:
+                pass
             back = ana.url
             pay = payload_of(site, mine["skribl"]) if mine else {}
             check("on your own post the menu's first line is Wrap it again, going to the Pad with ?wrap=; on someone"
