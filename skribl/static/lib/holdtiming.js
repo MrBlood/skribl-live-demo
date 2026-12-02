@@ -240,8 +240,13 @@
    * ink among the pages something sits under (Blooby's card is page 1, empty
    * of him, and the first page over it is the picture), else the first page
    * with ink, else page 0. Flip draws its share card from it and the /s/
-   * player rests on it, so the link and every card show the same page. */
-  function posterOf(frames, raw) {
+   * player rests on it, so the link and every card show the same page.
+   *
+   * THE ARTIST'S WRAP COMES FIRST (DECISIONS.md, "Wrap, mocked", answer 1):
+   * `wrap`, the post's `{ page }`, is the page the artist chose to show
+   * before Play; one that is not a page of this Flip is not a wrap. */
+  function posterOf(frames, raw, wrap) {
+    if (wrap && isInt(wrap.page) && wrap.page >= 0 && wrap.page < frames.length) return wrap.page;
     var u = underOf(raw, frames.length), ink = function (f) { return f && f.strokes && f.strokes.length; };
     var k = u ? frames.slice(u.from, u.to + 1).findIndex(ink) : -1;
     if (k >= 0) return u.from + k;

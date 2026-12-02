@@ -850,6 +850,8 @@ function serializeFlip(opts){
     ...(_validLoop() ? { loop: docLoop } : {}),
     // The page underneath, on the same terms.
     ...(_validUnder() ? { under: docUnder } : {}),
+    // The artist's wrap, the page shown before Play (wrapFrame).
+    ...(wrapRaw() ? { wrap: wrapRaw() } : {}),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -1416,6 +1418,7 @@ function applyPayload(d){
   // pages; anything else reads as no loop, as an unparseable hold reads as 1.
   docLoop = (d.loop && window.SkriblHold && window.SkriblHold.loopOf(d.loop, frames.length)) ? d.loop : null;
   docUnder = (d.under && window.SkriblHold && window.SkriblHold.underOf && window.SkriblHold.underOf(d.under, frames.length)) ? d.under : null;
+  wrapFrame = (d.wrap && Number.isInteger(d.wrap.page) && d.wrap.page >= 0 && d.wrap.page < frames.length) ? frames[d.wrap.page] : null;
   // Beat comes back with the document, the speed it was posted at refitted to
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
@@ -4599,6 +4602,14 @@ let docLoop = null, playPlan = null;
    PAINTED ONCE between edits: every edit repaints through the editing view,
    which drops underCache, so a cached painting is never older than the page. */
 let docUnder = null, underCache = null;
+/* WRAP, A PAGE (DECISIONS.md, "Wrap, mocked", answer 1): the page the artist
+   chose to show before Play, kept as the page itself, so moving, adding or
+   deleting pages carries it along (a page deleted takes the wrap with it, and
+   the poster rule answers again). null: the poster rule's page (posterOf),
+   which is also what choosing that page sets, so an untouched Flip keeps
+   following it. Written as `wrap: { page }` (wrapRaw). */
+let wrapFrame = null;
+function wrapRaw(){ const i = wrapFrame ? frames.indexOf(wrapFrame) : -1; return i >= 0 ? { page: i } : null; }
 const UNDER_EDIT_ALPHA = 0.35;
 function _validUnder(){
   const H = window.SkriblHold;
@@ -6971,7 +6982,7 @@ function buildSharePayload(){
   // substitutes 'Untitled Skribl' for an empty title, so sending '' is safe.
   const _t=document.getElementById('postTitleInput');
   const _c=document.getElementById('postCaptionInput');
-  const _payload = { version:2, schemaVersion:2, playbackMode: frames.length>1?'flip':'replay', fps:fps, ...(subdiv > 1 ? {subdiv:subdiv} : {}), ...(beatBars != null ? {beat:{bars:beatBars}} : {}), ...(_validLoop() ? {loop:docLoop} : {}), ...(_validUnder() ? {under:docUnder} : {}), frames:writeFrames(outFrames), canvasSize:{cssWidth:CW,cssHeight:CH,dpr:1},
+  const _payload = { version:2, schemaVersion:2, playbackMode: frames.length>1?'flip':'replay', fps:fps, ...(subdiv > 1 ? {subdiv:subdiv} : {}), ...(beatBars != null ? {beat:{bars:beatBars}} : {}), ...(_validLoop() ? {loop:docLoop} : {}), ...(_validUnder() ? {under:docUnder} : {}), ...(wrapRaw() ? {wrap:wrapRaw()} : {}), frames:writeFrames(outFrames), canvasSize:{cssWidth:CW,cssHeight:CH,dpr:1},
            title: (_t ? _t.value : '').trim(), caption: (_c ? _c.value : '').trim() };
   // THE PUBLIC CHOICE (v304), the Pad's rule: the key travels only when the
   // author ticked it; unticked, it is omitted and the server's "unlisted"
@@ -7019,7 +7030,7 @@ function buildSharePayload(){
    player at rest, so the five cannot disagree. */
 function posterPage(){
   const H = window.SkriblHold;
-  if (H && H.posterOf) return frames[H.posterOf(frames, docUnder)];
+  if (H && H.posterOf) return frames[H.posterOf(frames, docUnder, wrapRaw())];
   return frames.find(f => f && f.strokes && f.strokes.length) || frames[0];
 }
 /* The card and its small one, { full, small } (lib/postedcard.js buildPair),
@@ -7243,6 +7254,18 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       drawFrameTo(flat.getContext('2d'), pick);
       return { src: flat.toDataURL('image/png'), ratio: CW / CH, bg: bgColor };
     }catch(_){ return null; }
+  },
+  // WRAP, A PAGE (wrapFrame): the strip of pages on the sheet, one tap each.
+  wrap: {
+    kind: () => (frames.length >= 2 ? 'page' : null),
+    steps: () => frames.length,
+    at: () => Math.max(0, frames.indexOf(posterPage())),
+    set: (i) => {
+      const H = window.SkriblHold, plain = H && H.posterOf ? H.posterOf(frames, docUnder) : 0;
+      wrapFrame = (i === plain) ? null : frames[i] || null;
+    },
+    say: (i) => 'Page ' + (i + 1) + ' of ' + frames.length + '. Tap the page people see first.',
+    tile: (i, c) => { if(frames[i]) drawThumb(c, frames[i]); }
   }
 }) : null;
 /* A refusal before anything is sent (the page and point budgets): the remedy

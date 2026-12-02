@@ -611,6 +611,7 @@
       // drawing's name, never over words typed in the box (fillTitle).
       fillTitle();
       updateCharCount();
+      syncWrap();
       // The editor's own picture of what is being posted: the Pad flattens its
       // canvas, Flip its poster page. Shaped like the drawing so it shows whole
       // (no crop), on the drawing's own ground so there are never odd bars.
@@ -817,6 +818,82 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !overlay.hidden && !posting) close();
     });
+    /* WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): what shows
+       before Play. The editor says what a step is (cfg.wrap):
+         kind()   'moment' (the Pad: how many of its lines, 1..steps()),
+                  'page' (Flip: which page, 0..steps()-1), or null: no row
+         steps(), at(), set(i), say(i): the count, the step it stands on,
+                  choose one, and the words under the row
+         tile(i, canvas): Flip paints page i's small picture into it
+       and cfg.preview() already answers with the wrap, so the big picture is
+       the wrap: changing the step only asks it again, one paint a frame. */
+    var wrapRow = $('postWrap'), wrapScrub = $('postWrapScrub'), wrapRange = $('postWrapRange'),
+        wrapBack = $('postWrapBack'), wrapOn = $('postWrapOn'), wrapPages = $('postWrapPages'),
+        wrapHint = $('postWrapHint'), wrapFrame = 0;
+    function wrapRepaint() {
+      if (wrapFrame) return;
+      wrapFrame = requestAnimationFrame(function () {
+        wrapFrame = 0;
+        var p = cfg.preview ? cfg.preview() : null;
+        if (p && p.src) previewImg.src = p.src;
+      });
+    }
+    function wrapChoose(i, quiet) {
+      var W = cfg.wrap, k = W.kind(), n = W.steps();
+      i = Math.max(k === 'page' ? 0 : 1, Math.min(k === 'page' ? n - 1 : n, i | 0));
+      W.set(i);
+      if (k === 'moment') {
+        wrapRange.value = String(i);
+        wrapBack.disabled = i <= 1;
+        wrapOn.disabled = i >= n;
+      } else {
+        Array.prototype.forEach.call(wrapPages.children, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      }
+      wrapHint.textContent = W.say(i);
+      if (!quiet) wrapRepaint();   // opening asks for the picture itself, once
+    }
+    function syncWrap() {
+      if (!wrapRow) return;
+      var W = cfg.wrap, k = W && W.kind ? W.kind() : null;
+      wrapRow.hidden = !k;
+      if (!k) return;
+      var n = W.steps(), at = W.at();
+      wrapScrub.hidden = k !== 'moment';
+      wrapPages.hidden = k !== 'page';
+      if (k === 'moment') {
+        wrapRange.max = String(n);
+        wrapRange.value = String(at);
+      } else {
+        // The strip is made again on each opening: pages come and go between.
+        wrapPages.textContent = '';
+        for (var i = 0; i < n; i++) {
+          var b = document.createElement('button'), c = document.createElement('canvas');
+          b.type = 'button'; b.className = 'post-wrap-page';
+          b.setAttribute('aria-label', 'Page ' + (i + 1));
+          b.dataset.page = String(i);
+          b.appendChild(c);
+          W.tile(i, c);
+          wrapPages.appendChild(b);
+        }
+      }
+      wrapChoose(at, true);
+      if (k === 'page' && wrapPages.children[at]) {
+        var chosen = wrapPages.children[at];
+        requestAnimationFrame(function () {
+          wrapPages.scrollLeft = Math.max(0, chosen.offsetLeft - (wrapPages.clientWidth - chosen.offsetWidth) / 2);
+        });
+      }
+    }
+    if (wrapRow) {
+      wrapRange.addEventListener('input', function () { wrapChoose(+wrapRange.value); });
+      wrapBack.addEventListener('click', function () { wrapChoose(cfg.wrap.at() - 1); });
+      wrapOn.addEventListener('click', function () { wrapChoose(cfg.wrap.at() + 1); });
+      wrapPages.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.post-wrap-page') : null;
+        if (b) wrapChoose(+b.dataset.page);
+      });
+    }
+
     // Tap the grabber or swipe the sheet down (lib/sheetswipe.js), not mid-send.
     if (sheet && window.SkriblSheetSwipe) {
       window.SkriblSheetSwipe.attach(sheet, { handle: sheet.querySelector('.menu-handle'),

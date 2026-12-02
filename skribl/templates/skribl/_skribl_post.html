@@ -59,7 +59,24 @@
            ?gallery=1 there is no tick, and the caption stays hidden too.
            Rendered here rather than hidden by script, so the sheet never shows
            a field for a frame that it then takes away. #}
-        <div class="post-fields"{% if compose and not gallery_choice and not speed_row %} hidden{% endif %}>
+        <div class="post-fields"{% if compose and not gallery_choice and not speed_row and not wrap_row %} hidden{% endif %}>
+          {# WRAP, A MOMENT (the owner's own idea, Dec 1; the mock's A, Dec 2:
+             DECISIONS.md, "Wrap, mocked"). What shows before Play, under the
+             picture it changes: on the Pad a slider through the replay with a
+             step of one line each way, on Flip its pages in a strip. The big
+             picture above is the wrap; the end (the Pad) or the poster page
+             (Flip) until the artist moves it. lib/postsheet.js is its
+             behaviour, each editor's post code says what a step is. Shown in
+             compose mode too: the host's cards rest on the same picture. Not on
+             a face, whose picture is the face. #}
+          {% if wrap_row %}
+          <div class="post-field post-wrap" id="postWrap" hidden>
+            <span class="post-field-label" id="postWrapLabel">Wrap <span class="post-field-optional">what shows before Play</span></span>
+            <span class="post-wrap-scrub" id="postWrapScrub" hidden><button type="button" class="post-wrap-nudge" id="postWrapBack" aria-label="One line back"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button><input type="range" class="slider post-wrap-range" id="postWrapRange" min="1" max="1" step="1" value="1" aria-labelledby="postWrapLabel" aria-describedby="postWrapHint"><button type="button" class="post-wrap-nudge" id="postWrapOn" aria-label="One line on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></span>
+            <span class="post-wrap-pages" id="postWrapPages" role="group" aria-labelledby="postWrapLabel" hidden></span>
+            <span class="post-speed-hint" id="postWrapHint" aria-live="polite"></span>
+          </div>
+          {% endif %}
           <label class="post-field"{% if compose %} hidden{% endif %}>
             <span class="post-field-label">Title</span>
             <input type="text" id="postTitleInput" class="post-input" maxlength="{{ skribl_limits.title }}" placeholder="Untitled Skribl" autocomplete="off">

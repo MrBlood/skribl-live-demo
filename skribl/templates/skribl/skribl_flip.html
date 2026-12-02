@@ -482,7 +482,7 @@
      flip is not as clean as pad"). One partial for both editors, as the export
      chooser is; lib/postsheet.js is its behaviour and shareSkribl drives it. #}
   {# Flip's drawings play rather than draw themselves, and the posted line says so. #}
-  {% with posted_line='Anyone with the link can watch it play.' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with posted_line='Anyone with the link can watch it play.', wrap_row=true %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
   {# The box Text's words sit in before they are ink (its drawer is with the others). #}
   {% with text_from='flip', part='place' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
 

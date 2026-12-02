@@ -1855,7 +1855,7 @@ function clearCanvas() {
   if (typeof stopLoopPreview === 'function') stopLoopPreview();   // editor_music.js's
   const { width: cw, height: ch } = getCanvasLogicalSize(); ctx.clearRect(0, 0, cw, ch);
   canvasWrap.style.backgroundColor = bgColor;
-  strokes = []; strokeGroups = []; recolors = [];
+  strokes = []; strokeGroups = []; recolors = []; wrapAt = 0;
   // Nothing is left to recolour (editor_tools.js; the player has none).
   if (window.SkriblPadRecolor) SkriblPadRecolor.disarm();
   recorded = false;
@@ -2028,6 +2028,17 @@ let songPick = null;
 // The author's pick for viewers, as loadSkribl() found it ('auto', 'drawn',
 // 'fit' or a rate; undefined on a post from before it existed).
 let authorSpeed;
+// WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): how many of the
+// drawing's points show before Play, at the end of a line; 0 is the finished
+// drawing. Chosen on the Post sheet (editor_post.js), kept with the drawing
+// as `wrap: { at }`, and the link page rests on it until Play. wrapPoints()
+// answers 0 for anything that is not a line's end in this drawing, so an
+// undo or a new line after it never leaves a wrap cut through a stroke.
+let wrapAt = 0;
+function wrapPoints() {
+  const n = wrapAt | 0;
+  return n > 0 && n < strokes.length && strokes[n] && strokes[n].start ? n : 0;
+}
 
 let playTimeline = null, playTotal = 0, playStart = 0, playIndex = 0, playComp = null;
 const playScrub = document.getElementById('playScrub');
@@ -2888,6 +2899,7 @@ function serializeSkribl() {
     playbackMode: 'replay', // 1 frame ⇒ timed replay
     pauseMode: pauseMode,   // how idle gaps replay; see PAUSE_CAPS
     playSpeed: authorSpeed || 'auto',   // where a viewer starts; see lib/replayline.js fromPost
+    ...(wrapPoints() ? { wrap: { at: wrapPoints() } } : {}),   // what shows before Play (wrapAt)
     fps: null,              // replay Skribls don't use fps
     // The same rule Flip writes through — lib/pointwrite.js, so the two
     // surfaces cannot drift on how a point is spelled.
@@ -3147,11 +3159,16 @@ function loadSkribl(data, said) {
   // Strokes — replay-render them onto the canvas
   strokes = (data.strokes || []).slice();
   strokeGroups = (data.strokeGroups || []).slice();
+  wrapAt = (data.wrap && data.wrap.at) | 0; wrapAt = wrapPoints();
   { const f0 = data.frames && data.frames[0]; recolors = (f0 && Array.isArray(f0.recolors)) ? f0.recolors.slice() : []; }
 
   // The Pad lays a long drawing in slices (editor_draft.js padPaint); the
   // link page asks for its own (inkWhole).
-  const renderStrokes = () => (window.padPaint || paintStrokesStatic)(strokes, inkWhole);
+  // THE LINK PAGE RESTS ON THE WRAP (wrapAt): the drawing as it stood at
+  // that moment, until Play begins it from its first line; the editor always
+  // shows the whole drawing.
+  const renderStrokes = () => (window.padPaint || paintStrokesStatic)(
+    document.body.classList.contains('player-mode') && wrapPoints() ? strokes.slice(0, wrapPoints()) : strokes, inkWhole);
 
   const { width: cw, height: ch } = getCanvasLogicalSize();
 
@@ -3902,7 +3919,7 @@ function showPlayerError(msg, canRetry) {
   // over the page at rest: its see-through ink twice, or over the page drawn
   // on the one kept under. A new restoreSeq ends them, and their end lets the
   // picture go (paintStrokesStatic's `whole`) over the page at rest.
-  if (isFlip && _hold && _hold.posterOf) { restoreSeq++; drawFlipFrame(_hold.posterOf(flipFrames, data.under), 1); }
+  if (isFlip && _hold && _hold.posterOf) { restoreSeq++; drawFlipFrame(_hold.posterOf(flipFrames, data.under, data.wrap), 1); }
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
 
   const pPlay = document.getElementById('playerPlayBtn');
@@ -4215,6 +4232,8 @@ function showPlayerError(msg, canRetry) {
     return new Promise((res) => { const t = () => seekRacing() ? requestAnimationFrame(t) : res({ idx, ms: elapsedBase,
       held: seekCache ? seekCache.held() : null, drawn: seekCache ? seekCache.drawn() : null, gap: seekCache ? seekCache.gap() : null }); t(); });
   };
+  // ...and which page a Flip stands on (verify_wrap: the page it rests on).
+  window.__skriblPlayerPage = () => lastFlipDrawn;
   // Keyboard seeking for the SHARED player, which did not even claim the role:
   // a bare div with mousedown/touchstart, so a link sent to a stranger was
   // pointer-only. Same seekTo() the drag path uses.

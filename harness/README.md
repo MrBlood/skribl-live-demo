@@ -1212,6 +1212,16 @@ stays a sleep.
   the drawing's room; "less" back; the next post starts shut; Flip's long
   caption the same, and a caption that fits has none; "more" 7:1, light and
   dark. Each row was shown red by its own break.
+- `verify_wrap.py` — Wrap, a moment (the owner's own idea, Dec 1; the mock's
+  A, Dec 2: DECISIONS.md, "Wrap, mocked", answer 1): the Post sheet's Wrap row
+  on the Pad, a slider a line a step standing on the end, the step back and on;
+  moved, the sheet's picture is the drawing as it stood while the drawing
+  behind the sheet stays whole; posted, `wrap: { at }` and a card of the
+  moment, and none left on the end; the link page rests on the moment and
+  Play draws from the first line. On Flip a tile a page, the poster page
+  chosen; a tap makes the picture that page, posted as `wrap: { page }`, the
+  poster page tapped again no wrap; the link page rests on the chosen page.
+  lib/holdtiming.js posterOf's rule for a wrap that is not a page.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left
