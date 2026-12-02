@@ -2541,10 +2541,14 @@ thing. Wrapping paper."):
 
 TO SETTLE IN THE MOCK, with Cal's first leanings:
 1. Wrapping paper as a thing: drawn in the Pad like a face is (a small
-   drawing of its own, kept with the post, the art's shape), and does it
-   draw itself as it is shown, or rest as a picture? And the moment Play is
-   pressed: the paper comes off kindly (a glide or a peel, never a cut;
-   still under Reduce Motion) and the art plays from its start.
+   drawing of its own, kept with the post, the art's shape). HOW IT PRESENTS
+   AND HOW IT COMES OFF ARE THE ARTIST'S TO PICK (the owner, again minutes
+   later: "Artist should pick how wrapping paper presents and comes off"):
+   say, resting as a picture or drawing itself as it is shown; and when Play
+   is pressed, a peel, a glide, a fold or an unwrap, each kind, never a cut,
+   and still under Reduce Motion; then the art plays from its start. The
+   mock offers a few of each with one picked for them until they choose,
+   exact control as the owner asks, never a button that decides.
 2. Where: on the post sheet both editors share (lib/postsheet.js), a Wrap
    row with the chosen picture and a way to move through the pages or the
    replay to pick; and on your own post later (its menu), to wrap it again.
