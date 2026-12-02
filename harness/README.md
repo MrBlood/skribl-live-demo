@@ -1222,6 +1222,16 @@ stays a sleep.
   chosen; a tap makes the picture that page, posted as `wrap: { page }`, the
   poster page tapped again no wrap; the link page rests on the chosen page.
   lib/holdtiming.js posterOf's rule for a wrap that is not a page.
+- `verify_rewrap.py` — Wrap it again (DECISIONS.md, "Wrap, mocked", answer
+  11): ?wrap= opens the Pad on a posted drawing with its sheet wrap-only, its
+  own head and words and nothing a post asks; saved, the drawing keeps the
+  wrap, its card is the new moment, the page goes back, and the link page rests
+  on the moment; the author's own Pad and Flip drafts untouched; fetched to
+  wrap, no play counted; without the author's key not found, and a moment cut
+  through a line, a page on a Pad, an extra key or a picture that is not one
+  refused, nothing changed. Flip's pages the same. On a site of its own, the
+  first line of your own post's menu goes to the editor with ?wrap=, someone
+  else's has none, and the way back is the page you were on.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left
