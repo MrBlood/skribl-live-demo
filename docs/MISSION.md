@@ -1,0 +1,527 @@
+# What we're doing here
+
+For a new session: read this before anything but WORKING-AGREEMENTS.md (which
+loads itself), then the newest "Handoff" entry at the bottom of DECISIONS.md.
+Then be ready to tell the owner, in a few plain sentences and in their terms,
+what we're doing here. Everything inside quotation marks below is the owner's
+own wording, copied with its source; everything outside is Cal's.
+
+Gathered Dec 1, 2026 (Mountain Time), at the owner's ask: "dig up all
+inspirational quotes and guiding principles.. our mission and our vibe. What
+are we doing here?" Whether we're doing it well, and on point, is a judgement
+of a day, so it lives in that day's Handoff entry in DECISIONS.md, not here.
+
+## In a few sentences
+
+We're making drawing a performance that people can watch and answer.
+
+**Skribl** keeps every point of a drawing with its pressure and its time, and
+plays it back: a drawing that draws itself, at the artist's own pace, sped up
+or slowed down, from a 20-second doodle to a two-hour piece. Its two editors
+are siblings: the **Pad** for a drawing, **Flip** for pages that move. "It's a
+Skribl Pad first."
+
+**Blooby** is the place people talk in drawings. It looks like a social site
+(cards, faces, a feed, Activity), but what is new in it is art answering art:
+**Draw back**, answering a drawing by drawing with it, theirs faint under your
+pen; drawn letters; drawn faces. The drawing always leads, and its impact,
+the draw-backs most of all, is known and rewarded wherever it shows.
+
+It should feel **powerful, playful, simple and kind**, kind first; look
+**crisp and luxurious, colourful and fun, never dingy**, "like a sophisticated
+hippy"; keep the canvas the hero and Blooby hand-drawn; and never look busy,
+never strand anyone, never jump. Skribl must always be able to stand on its
+own, with no host it depends on.
+
+## The principles on one page
+
+Plain words, Cal's, each standing on quotes in the section after this one.
+
+**What it's for**
+- Pad comes first: a drawing is a performance to watch, fast, slow or as
+  drawn, from a doodle to an artist's long piece. Watching has to be supreme
+  quality, never too fast to follow.
+- Pad and Flip are siblings: change one, think about the other, share all you
+  can.
+- Blooby is a real social site that looks like one, but what is new in it is
+  art answering art. Before any feature every social site has, ask how it
+  serves talking in drawings.
+- A drawing's impact should be felt at a glance and rewarded, everywhere.
+- Skribl always stands alone if it has to.
+
+**How it feels**
+- Kind comes first: it has to feel good to use, in the words, in mistakes,
+  on the hard paths. Nothing is lost, and nobody is blamed.
+- Simple means a person gets it without being told. Powerful means nothing is
+  taken away: easy on top, more control the deeper you go. Playful means fun,
+  even a little sassy, never unkind.
+- Help and extras stay quiet until wanted. Ask people for no more than you
+  need.
+
+**How it looks**
+- Fun, colourful and premium; never cartoonish, never dingy.
+- Crisp: edges do the separating; a shadow only where it adds crispness.
+- The canvas is the hero: nothing sits on it that doesn't have to.
+- Skribl purple (#7c5cff) is the one brand colour and stays the accent.
+- Blooby is hand-drawn and a little sloppy, never perfected, never a
+  sticker. The hand shows in the interface too, but the interface itself is
+  never sloppy.
+- Premium means quiet; when unsure, less.
+
+**How screens behave**
+- Look at every screen empty as well as full: never busy, never confusing.
+- Every screen has a way back to where you were.
+- Rows and tiles are told apart by a quiet step of colour.
+- Everything that moves glides; nothing snaps, hops or jerks. What happens
+  every time is subtle: magic, not a show.
+- Tools do what their names say and show their real size.
+- Exact controls stay in view; nothing decides for the person.
+- A button says what it makes. One thing looks and works the same everywhere.
+
+**How we work together**
+- Show it before building it; a design change waits for a plain yes, and a
+  question is not a yes. Ask in plain words beside the pictures, one at a
+  time when asked.
+- Never quietly undo something the owner chose; read the record first.
+- When trusted to decide, decide well and follow through.
+- Say thank you for what works, and say plainly what doesn't.
+- Keep going without chatter; come back and finish if a session stalls; hand
+  off so a fresh session starts grounded.
+- Never spend money without asking. Checks and audits earn their keep but
+  have a stopping point; seal only for a reason.
+
+## Saying it back
+
+Asked "what are we doing here?", a new session might answer something like:
+"We're building Skribl, where a drawing is recorded as it's drawn and plays
+itself back, and Blooby, where people talk in drawings by drawing back on
+each other's art. Pad comes first, and everything is meant to feel
+powerful, playful, simple and kind, and to look crisp and luxurious, never
+dingy. Right now we're at" (then the newest Handoff entry's state, and what
+is waiting on the owner).
+
+## The owner's words, all of them
+
+197 quotes, gathered and checked against their sources on Dec 1, 2026.
+Sources are file:line as they stood that day; DECISIONS.md only grows at the
+bottom, so its numbers hold.
+
+### How to read this
+
+- **Inside quotation marks is the owner's own wording**, copied from the file and line
+  given. Wrapped lines are joined with one space; nothing is tidied (their typos, lower
+  case and "..." are theirs). Words outside the quotation marks are context, not theirs.
+  Where the context repeats the record's own words (usually Cal's), they are in
+  *italics*, never in quotation marks. The one exception is the box just below, whose
+  job is to list quoted words that are not the owner's.
+- **Dates** are the record's own, in Mountain Time, with the time of day where the record
+  gives one. *(undated; after v323)* means the record gives no calendar date, only the
+  release the entry follows. The record's own calendar marks for those releases: v288 to
+  v302 in mid-September (`docs/SESSION-CONTEXT.md:392`); help clips recorded Oct 2 and 3,
+  after v320 (`DECISIONS.md:15000`); Firefox's first runs 18 October, after v326
+  (`DECISIONS.md:18954`); v328 sealed the evening of 21 October (`DECISIONS.md:21302`);
+  v330 sealed by Nov 1 (`DECISIONS.md:28862`). Entries after v330 are dated.
+  *(undated)* alone means the record gives neither.
+- **Where two places word a quote differently, both are given** (usually
+  WORKING-AGREEMENTS.md trims the fuller original in DECISIONS.md).
+- Each theme ends with one short line per principle the quotes add up to (plain words,
+  not quotes).
+
+#### Often quoted, but not the owner's words (not counted below)
+
+- "drawings that draw themselves" (`FUTURE.md:31`): FUTURE.md's one-sentence pitch for Skribl; the record never attributes it to the owner.
+- "the feature that would make a network worth having" (`FUTURE.md:252`): FUTURE.md §4, idea 7, Skribl as a reply, which became Draw back.
+- "Blooby is where people talk in drawings" (`DECISIONS.md:46938`): Cal's line, written into WORKING-AGREEMENTS on the owner's Nov 18 yes.
+- Several WORKING-AGREEMENTS headings are likewise Cal's short forms of the owner's words below: *Never busy, never confusing*; *Crisp, not blurry*; *Never stranded*; *The canvas is the hero*; *Tools should feel like real tools*; *Words follow what the user does*; *The art's impact is known, and rewarded by its viewers*.
+- DESIGN-DIRECTION.md was written at v219 *from the owner's brief and an external design critique* (`DESIGN-DIRECTION.md:3`), and the record does not say which of its lines are the owner's. Its best-known ones:
+  - "A tiny underground sketch machine." (`DESIGN-DIRECTION.md:11`)
+  - "Open it. Make something. Make it move. Send it." (`DESIGN-DIRECTION.md:12`)
+  - "The art should look messy. The interface should be immaculate." (`DESIGN-DIRECTION.md:16`)
+  - "Autosaved: maybe don't even tell me. Just save it." (`DESIGN-DIRECTION.md:193`)
+- "Does Blooby still feel right?" (`DECISIONS.md:56107`): the title of the Nov 29 morning review; the record does not say whose words it is.
+- "Drawn in 47 min · watching at 8×" (`DECISIONS.md:15291`): the example wording of the speed line in Cal's mock, which the owner approved; not something they said.
+
+---
+
+### 1. The mission: what Skribl, Pad and Blooby are for
+
+#### Skribl Pad first: a way of expression, and watching a drawing come alive
+
+- "I want to focus on Pad becoming a way of expression. Watching someone's drawing proceed in real time. Time elapsed or super fast fps and of course slower. Those features need to be there. It's a Skribl Pad first. From casual doodle, to sophisticated artist having a good time. Good fun." — (undated) — `WORKING-AGREEMENTS.md:93`
+  - The record places this direction, "Skribl Pad first", at the v321 seal (`DECISIONS.md:15283`).
+- Of the in-post player: "bring Pad's watching experience into the post ... it's critical" — (undated; after v321) — `DECISIONS.md:15922`
+- Of How it works, choosing cards that play what they explain: "Showing people will really improve how it works ... I want it to be really comprehensive, so for every tool there is an example to watch ... it has to be supreme quality ... this is the first thing users will do." — (undated; after #303) — `DECISIONS.md:13309`
+- Of the demo drawings: "Slow down drawing speed a little, but I love them." — (undated) — `WORKING-AGREEMENTS.md:167`
+- Of How it works' step-by-step clips: "The technical examples go to fast it's hard to follow and they're small." — (undated; after #305) — `DECISIONS.md:13553`
+
+#### Pad and Flip: siblings that must not drift
+
+- "Shouldn't Flip and Pad look the same? Flip is not as clean as Pad." — (undated) — `WORKING-AGREEMENTS.md:173`
+  - In the original, with two screenshots of Flip's post dialog: "when you're done, fix this", then "shouldn't flip and pad look the same? flip is not as clean as pad" — (undated; after v320) — `DECISIONS.md:14722`
+- "don't do anything to pad without considering the effect on flip. I don't want them to drift. They should share as much as they can." — (undated) — `WORKING-AGREEMENTS.md:177`
+  - Cited again for Make's sheet, where Draw and Flip sit side by side as equals: "I don't want them to drift" — (Nov 11 entry) — `DECISIONS.md:34405`
+- Of drafts and media saving, when they could not narrow down what was wrong: "It is inconsistent in its performance ... there are so many different ways it works." — (undated; v294) — `DECISIONS.md:7617`
+
+#### Blooby: a social site, aimed at on purpose, where art talks to art
+
+- "when I post to skribl, as opposed to adding to post on feed there is a place to check for public gallery, and add a comment to the post that show in the gallery. on add to post, there is no place to add a comment to the skribl and there is nowhere to make it public... we are essentially building a standalone skribl pad/flip and one that exists in the post editor for the skribls.net website... whether it will have a gallery section for just skribls (I think it should) and when we eventually monetize the skribls with rights and signed editions." — Nov 9 — `FUTURE.md:2090`
+- "we are beginning to build the social media site, so we need to take care to keep it straight. This may be the beginning of a social media site that will have millions of users, so keep scale in mind and be cognizant of all the functions of a social media site... Let's lay this out well so we don't have to later fix stuff... I hope we can just drop the pad/flip into skribls.net, but we may have to go it alone and create the entire site... Let's do this right." — Nov 10 — `docs/SOCIAL-SITE.md:18`
+  - Shorter in DECISIONS: "we are beginning to build the social media site... This may be the beginning of a social media site that will have millions of users... Let's lay this out well so we don't have to later fix stuff... I hope we can just drop the pad/flip into skribls.net, but we may have to go it alone." — Nov 10 — `DECISIONS.md:32896`
+- "Keep likes and comments. Not sure how likes and comments work on pads/flips and posts? Let's think about how that might work. Sign up is needed, reposts are needed, push notifications (not sure what they are), Bookmarks I didn't mean to say no to that. We need direct messages. We need all the things that any social site has." — Nov 14 — `docs/SOCIAL-SITE.md:2019`
+- Saying yes to Draw back, drawn letters and watching first, after the question in section 7, item 9: "I like your recommendation ... Let's figure out how to make this social, art communication and art for art, but look good as a social site. It has to work intuitively. Be powerful, simple, kind and.. this is new. Let's harness it" — Nov 18, evening — `DECISIONS.md:46927`
+  - WORKING-AGREEMENTS gives it from "Let's figure out how to make this social" and ends "Let's harness it." — `WORKING-AGREEMENTS.md:118`
+- Of messages, after "We need direct messages" (Nov 14): a replayable drawn letter "is a different feature, possibly a distinctive one for Blooby" — (the owner's clarifications, recorded Nov 25) — `DECISIONS.md:54126`
+- "Yes to both of your picks: 1. A push for a new letter, with its own switch in Settings, on by default. 2. A written-back letter replays theirs in three seconds first (Draw back's way), then yours at your pace." — Nov 26, about 7:20 AM — `DECISIONS.md:54215`
+- "Start Flip's Draw back next, mock first" — Nov 25, about 7:15 AM — `DECISIONS.md:53524`
+- "How many drawbacks can be done on one drawing?" — Nov 27 — `DECISIONS.md:55115`
+- "What about drawbacks on drawbacks on drawbacks etc? The family tree thing?" — Nov 27 — `DECISIONS.md:55333`
+
+#### The art's impact, known and rewarded by its viewers
+
+- "I would want to know, if I sat on home, if an image I was looking at had drawbacks. Yes, I can look at the drawback count, but it's small." — Nov 29, evening — `WORKING-AGREEMENTS.md:132`
+- "seeing draw-backs doesn't literally mean seeing them. It means knowing they are there, however that occurs." — Nov 29, evening — `WORKING-AGREEMENTS.md:134`
+- Of the draw-back count: "It's a high end indicator of the art's emotional impact and impression. I want the arts impact and impression to be rewarded by the viewers. Not just drawbacks, but also every facet of this app." — Nov 29, evening — `WORKING-AGREEMENTS.md:135`
+- Asked for their ideas, Home first: "A person should know immediately", "More should feel more", it "Rewards both" (the artist and the people who answered), and "Maybe a place next to everyone and top, popular or something and other ways. Don't limit your creativity, just brainstorm" — Nov 29, evening — `DECISIONS.md:56334`
+- Of First steps' artists: "the month's most drawn-back, each with their drawing most drawn back on" — (Nov 29 entry) — `DECISIONS.md:56244`
+
+#### Skribl stands on its own
+
+- "if someday skribl needs to be its own site (say the skribls.net owner doesn't want to merge this) it can be - its own social media site that is independent of skribls.net" — Nov 10 — `WORKING-AGREEMENTS.md:298`
+  - In the original, choosing the skribls.net stand-in: "I want the stand-in", and then: "make sure you do this so if someday skribl needs to be its own site (say the skribls.net owner doesn't want to merge this) it can be" — Nov 10 — `DECISIONS.md:32685`
+- "if we have to go it alone, we probably can't use skribl since it's already taken" — Nov 11 — `FUTURE.md:2177`
+  - Then, of a trademark search: "not sure about the trademark search quite yet. shelve it for now" — (6aj, Nov 11) — `FUTURE.md:2185`
+
+**What these add up to**
+- Pad comes first: a drawing is a performance to watch, fast, slow or as drawn, from a doodle to an artist's long piece.
+- Watching has to be the best it can be ("supreme quality"), never too fast to follow.
+- Pad and Flip are siblings: change one, think about the other, share all you can.
+- Blooby is a real social site that looks like one, but what is new in it is art answering art: Draw back and drawn letters.
+- A drawing's impact (draw-backs most of all) should be felt at a glance and rewarded, everywhere in the app.
+- Skribl must always be able to stand alone, with no host it depends on.
+
+---
+
+### 2. The feel: powerful, playful, simple, and kind
+
+- In the record, *the owner's first word for it*: "Skribl is kind" — (undated; at the v321 seal) — `DECISIONS.md:15274`
+- "Powerful, playful, simple, and kind." — (undated; WORKING-AGREEMENTS says kind came first and the other three after the 12px and drafts mocks; the record's first use of "The 4 pillars" in the owner's words is after v329, `DECISIONS.md:22001`) — `WORKING-AGREEMENTS.md:309`
+- "Make it make sense. Simple and kind means intuitive and fun." — Nov 10, the evening the first person joined the site — `WORKING-AGREEMENTS.md:315` (also `docs/SOCIAL-SITE.md:306`)
+- "I want it all, but from super simple to super powerful" — (undated; after v329) — `DECISIONS.md:21993`
+- The brief for the music drawer: "like 3 levels of controls. The more control you want, the deeper into the controls you go... most people don't want to get super detailed, they want it to just work automatically while others like me want to get super detailed and perfect with the loops... no getting rid of anything either... Keep it kind too. The 4 pillars." — (undated; after v329) — `DECISIONS.md:21997`
+- Of Skribl's ears (beat finding): "the most powerful and accurate, yet simple (4 pillars) and fast module that we can create" — (undated; after #654) — `FUTURE.md:1247`
+- Of another audio editor's screenshots: "they may be overcomplicating things too. we want to keep with our 4 pillars" — (undated; after #654) — `FUTURE.md:1146`
+- "Yes to all as long as it's kind" — (undated; after v323) — `DECISIONS.md:18175`
+- "go ahead, build it. Keep it kind" — (undated; after v329) — `DECISIONS.md:21953`
+- Turning down How it works redesigns: "We don't use the underlines selection anywhere"; "Be original and elegant and utilitarian (and kind)" — (undated; after v323) — `DECISIONS.md:18077`
+- Of the off switches' edges: "Is the outline to contrasting? Seems loud?", then "I don't really like those either. If you are going to change it, I want subtle sophistication, simple and elegant and kind." — (undated; after v330) — `DECISIONS.md:27567`
+- Of the first hello: "i like now best still. none of those really capture what I was looking for", then asking for something "subtle and fun and a little bit sassy, but kind" — (undated; after v327) — `DECISIONS.md:20696`
+- The ask for the first hello: "make a blooby waving start small then emerge at full screen. Animate him waving the whole time. Keep star background logo and start blooby small and grow full size -- show multiple interpretations and iterations of your perspective on what that means. Mock it and think kind and cool. ... As a .skribl" — (undated; the night Blooby's cheer merged, before the v323 seal) — `FUTURE.md:791`
+- "his background looks super low resolution. and it just doesn't grab me. since it's the first thing and first time - it has to be awesome and kind. it is neither yet." — (undated; after v327) — `DECISIONS.md:20413`
+  - FUTURE.md gives it ending at "it has to be awesome and kind" — `FUTURE.md:864`
+- "All yes. Think longer and be kind and be awesome." — Nov 29, evening — `DECISIONS.md:56334`
+- On asking new people for a birthday: "kind of invasive" — Nov 12 — `DECISIONS.md:35001`
+- "Make sure all of this makes simple visual sense. It should be intuitive and easy to understand." — Nov 27 — `DECISIONS.md:55348`
+- "All yes if it's intuitive" — (undated; after v329) — `DECISIONS.md:23724`
+- "build everything like your specs, but make sure it all makes sense" — (undated; after v318) — `DECISIONS.md:13095`
+- Of three ideas for help: "Can we combine them so we get the best, most helpful yet unobtrusive?" — (undated; after v323) — `FUTURE.md:1025`
+- Of How it works' first redesign: still "difficult to use" and "pretty generic thinking" — (undated; after v323) — `FUTURE.md:1022`
+
+**What these add up to**
+- Kind comes first: it has to feel good to use, in the words, in mistakes and on the hard paths.
+- Simple means a person gets it without being told; it has to make sense.
+- Powerful means nothing is taken away: easy on top, more control the deeper you go.
+- Playful means fun, even a little sassy, but never unkind; a first impression has to be "awesome and kind".
+- Help and extras stay quiet and unobtrusive until wanted.
+- Ask people for no more than you need.
+
+---
+
+### 3. The vibe and the look
+
+#### Fun, premium and colourful, never dingy
+
+- "I want everything to pop, crisp and luxurious.. no dingy. Colorful but not cartoonish. Premium but kind and fun. Artistic, clean, and kind (like a sophisticated hippy)." — Nov 16 — `DECISIONS.md:45292` (also `WORKING-AGREEMENTS.md:243`)
+  - Then: "look back at this session and the one before", and of the assessment, "d2 is what got me thinking" — Nov 16 — `DECISIONS.md:45294`
+- "Think as an Apple engineer with a team." — (undated) — `WORKING-AGREEMENTS.md:226`
+- Of panels in a colour block: "fun and premium"; of the first, quieter mocks, "everything looks the same" (the record does not name the speaker of these three words); then "build it, menu stays neutral" — (undated; after v320) — `DECISIONS.md:13944`
+  - Later, taking it out again: "I might want it back. I just don't want to bloat the app now" — (undated; after #339) — `FUTURE.md:712`
+- Of the Home Screen icon's star: "I like what you like ... Soft white. And premium." — (undated; after v320) — `DECISIONS.md:14505`
+- Of the Library on a phone: "Does this look right? If not what would make it look more premium?" — (undated; v311) — `DECISIONS.md:11380`
+- "If you were designing the how it works part of the app, what would a premium app do with it?" — (undated; after #303) — `DECISIONS.md:13306`
+- "gallery needs to be completely redesigned. it just doesn't look good... gallery needs to be stunning, simple, intuitive, have controls, and be elegant. right now it is not." — (undated; v310) — `DECISIONS.md:10591`
+- Of lines between rows on a sheet: "Not sure about a b or c. I want it to look premium, maybe nothing? I really don't know.", then "Apples thin line" — Nov 14 — `DECISIONS.md:40781`
+- "Yes to B and the Library. I want everything to be beautiful and feel crisp and luxurious." — Nov 15, about 1:15 PM — `DECISIONS.md:43461`
+- "I love your choices" / "What are the seven choices? Total choices I need to make?" / "All yes to everything. Make it smart and beautiful." — Nov 20 — `DECISIONS.md:48962`
+- Of the contrast round: "The two inks looks sharp" — (undated; after v324) — `DECISIONS.md:18444`
+- "the purple has to stay the accent color -- it's the brand color. Is there another way to contrast it?" — (undated; after v324) — `DECISIONS.md:18517`
+- "change the starting color on the pad and flip to the purple that is pad's signature color" — (undated; after v317) — `DECISIONS.md:12665`
+- "After you finish, I think a nice touch that accentuates our purpose is coloring the line under the pencil signature purple, or maybe the accent blue to the accent purple?" — Nov 19, about 7 PM — `DECISIONS.md:48035`
+- "The fade has to be like the glass with smart fade, sampling the background for the fade colors and making it subtle. It's so obvious and ugly when it's wrong." — (undated; after v326) — `DECISIONS.md:19260`
+- Of Recolor's button: "I would like you to make this button more exciting, like maybe 3 colored drops and the skribl line under it, so it shows kinda what it does" — (undated; after v328) — `DECISIONS.md:21642`
+
+#### Crisp, not blurry (and not too far)
+
+- "I want you to look at the crisp quotient. That is does every read crisp with right contrast to lift focal points off the page. I want to minimize shadows to create depth and keep it crisp and luxurious. Shadows seem blurry and kind of muddy the page. They work and are necessary but too much.. it looks cheap. I want this to look magic how it works. So beautiful and natural and crisp and lux." — Nov 20, evening — `DECISIONS.md:49547`
+  - WORKING-AGREEMENTS gives it from "I want to minimize shadows" — `WORKING-AGREEMENTS.md:250`
+- "Screenshot one shows an issue on both light and dark. The little V at the bottom disappears with now shadow or border. What other choices? Without the shadow it looks less crisp because background is smoky (on dark theme). Tell me choices I need to make" / "I feel like you may have overdone it with the shadows and now it looks less crisp in areas? What do you think. Like I said, shadows are good if they add crisp ness, not if they are too big and without them buttons can look washed out" — Nov 21, about 10 AM — `DECISIONS.md:50881`
+  - WORKING-AGREEMENTS trims it: "I feel like you may have overdone it with the shadows and now it looks less crisp in areas... shadows are good if they add crisp ness, not if they are too big and without them buttons can look washed out" — `WORKING-AGREEMENTS.md:263`
+- Of the first hello's star: "I was hoping for a super crisp look, but it looks kind of blurry" — (undated; after v327) — `DECISIONS.md:20416`
+- On a Windows desk: "On the desktop the top edge of the gallery chips does not look good (dark is worse). It's not crisp at all" — Nov 26, evening — `DECISIONS.md:54633`
+
+#### The canvas is the hero
+
+- To see Pad "without the bar on the top and bottom — just the controls, no big container" — (undated) — `WORKING-AGREEMENTS.md:184`
+  - In the record: "Does it look better without header/dock?" ... "It looks good" — (undated; after v320) — `DECISIONS.md:14027`
+- Of the stamp drawer closing once a stamp is tapped: "because what if I want to stamp where the stamp drawer sits?" — (undated) — `WORKING-AGREEMENTS.md:188`
+- Of the scrubber and speed words laid over the foot of a Flip's drawing: "All that info on the canvas? ... It's gotta be unobtrusive (not on the canvas) ... Be kind to the canvas." — (undated; after v321) — `DECISIONS.md:15678`
+- "we need to take blooby off the draw anything screen. It's too much." — (undated; after v323) — `DECISIONS.md:17873`
+- "I'm not feeling blooby on the start page" — (undated; after #316) — `DECISIONS.md:13607`
+
+#### Blooby: the face of the brand, hand-drawn
+
+- "You talked a lot about not losing the sloppiness of him, then you made him perfect and changed the vibe completely." — (undated) — `WORKING-AGREEMENTS.md:215`
+  - In the record, of a tidied vector Blooby: "you made him perfect and changed the vibe" — (undated; after #316) — `DECISIONS.md:13604`
+- Of a draft that filled the gaps in his colour: "We want the sloppy underneath like real original with the unpainted spots" — (undated; after v320) — `DECISIONS.md:14518`
+- "the sticker doesn't cut it and looks bad in both themes" ... "I mean using the Home Screen icon with full star instead of sticker not changing home screen" — (undated; after v321) — `DECISIONS.md:15473`
+- Of Cal's pen redraw of the owner's own clean S icon: "That image looks nothing like this. Yours is sloppy." — (undated; after #627) — `FUTURE.md:1061`
+  - Then: "mine with deeper edges. File it away", then "Let's forget about that for a while." — `FUTURE.md:1064`
+- "I like the one where blooby walks in from far away. he's small and he walks in to be big" — (undated; at the v323 seal) — `DECISIONS.md:17847`
+- Of Blooby's card as a Flip: "is there a way to just keep it looping forever so he just keeps waving? and it doesn't start over?" — (undated; after v320) — `DECISIONS.md:14064`
+- Of four replacement icons for Explore: "I don't like any of them. How bout a blooby icon? Can he be crisp enough? You're exploring bloobs, right. (Let's say they're bloobs instead of skribls)." — Nov 12 — `DECISIONS.md:34586`
+- Naming the site: "I like the name blooby and I would go with 'blooby.'" — Nov 12 — `DECISIONS.md:35053`
+  - And of the wordmark's period: "i actually like the blooby blush period" — Nov 12 — `DECISIONS.md:35054`
+- "I like now, the gallery icon looks cool in color, like Kilroy was here. Let's just improve what we have now. Can all icons look the same size - bigger. Gallery needs to be bigger so you can see it" — Nov 15 — `DECISIONS.md:43379`
+  - And: "I like him with black outline. He looks weird without it, kinda blobish. Maybe show me if you take the words off? Can they be bigger?" — Nov 15 — `DECISIONS.md:43382`
+- Of the moment after posting: "the Posted! should be more visible ... (you don't really notice the top changing - it's subtle) maybe think about a way to make it more of a moment"; and "maybe an animated blooby jumping up with his hands in the air?" — (undated; after v329) — `DECISIONS.md:26003`
+- Of an outside brand-and-mascot report: "read it as ideas, not act on it, but maybe give some feedback... i like the blooby peaking idea the most." — Nov 24 — `docs/research/blooby-brand-and-mascot-vision/CAL-FEEDBACK.md:3`
+
+#### The hand shows in the interface too
+
+- Of hand-drawn comment balloons: "I like C. It looks imperfect like I want", and "Just try to make sure the lines on the speech bubble are not perfectly straight like the separation line you're going to use on the new sheets" — Nov 28 — `DECISIONS.md:55422`
+- "The sheets look right plus it looks great with the hand drawn lines separators" — Nov 28 — `DECISIONS.md:55658`
+- "Comments doesn't look very good. What could we do?", then "Not sure what looks best. Let's try something else. What looks artistic but organized and clear" — Nov 27 — `DECISIONS.md:55038`
+- "Let's come up with alternatives to the wavy lines under words though. Maybe in profile under words the screenshots hand drawn" — Nov 29 — `DECISIONS.md:56192`
+- "Can the underline on tabs draw itself really fast instead of sliding? Same with home, gallery, you?" — Nov 14 — `DECISIONS.md:39603`
+- Of another site's comments beside Blooby's: "take a look at this comment format. does it look like it would work for what we are doing? ours looks a little sloppy?" — Nov 17 — `DECISIONS.md:45789`
+- "How hard would it be to add text to the pad?", then "Can't we have our own font" — Oct 31 — `FUTURE.md:1692`
+- "Every user should have their own font, right? That they can edit?" — Nov 1 — `FUTURE.md:1724`
+
+**What these add up to**
+- Fun, colourful and premium, never cartoonish and never dingy: "a sophisticated hippy".
+- Crisp: edges do the separating; a shadow stays only where it adds crispness, never big or soft.
+- The canvas is the hero: nothing sits on it or covers it that does not have to.
+- Skribl purple is the one brand colour and stays the accent.
+- Blooby is hand-drawn and a little sloppy, never perfected and never a sticker.
+- The hand shows in the interface too (drawn lines, imperfect balloons, everyone's own lettering), but the interface itself must never look sloppy.
+- Premium means quiet and simple; when unsure, less ("maybe nothing?").
+
+---
+
+### 4. How screens behave
+
+#### Never busy, never confusing
+
+- Of a post's page with nothing under it yet: "This page has no drawbacks or comments. It seems busy and disorganized. When there are comments and drawbacks it looks better and makes sense. What are some ways we can make it feel better when no comments or drawbacks are present. I don't want anything to ever look busy and confusing" — Nov 20, about 7:15 AM — `DECISIONS.md:48624` (trimmed at `WORKING-AGREEMENTS.md:234`)
+- "The comment needs to be an icon not a card. It takes up too much room sitting there." — Nov 13 — `DECISIONS.md:36653`
+- "Do we need everything to be in a pill? It starts looking weird when everything is in one everywhere... look for all of them across entire app. Not pill sliders but like the screenshot." — Nov 14 — `DECISIONS.md:40228`
+- "If there's nothing there we don't need the filter sliders do we?" — (undated; after v321) — `DECISIONS.md:15542`
+- "What about a crowded … menu? Is there a way to consolidate that menu? ... Could drafts and backups be one choice each?" — (undated; after v323) — `FUTURE.md:986`
+
+#### Never stranded
+
+- "And there's no back button on so many screens. You end up stranded a lot" — Nov 20, evening — `DECISIONS.md:49645`
+  - WORKING-AGREEMENTS: "there's no back button on so many screens. You end up stranded a lot" — `WORKING-AGREEMENTS.md:273`
+- Of the card after posting: "if this sits in a social media site, how do you get back to the timeline? ... it just kind of dead ends on the Posted card." — (undated; after v329) — `FUTURE.md:1429`
+
+#### Each row distinct
+
+- Of the Gallery in dark on their phone: "Also anything like this with rows should maybe have slightly diff color under each town. Almost imperceptible but enough so you can tell where top and bottom are.. each row distinct" — Nov 20, evening — `DECISIONS.md:49716` (the record notes that *town* is the phone's word for *row*; WORKING-AGREEMENTS writes *under each town [row]*, `WORKING-AGREEMENTS.md:282`)
+- Of the same Gallery in light: "I like the colors that make rows. Maybe they should be individual tiles, not rows. Mock that up" — Nov 21 — `DECISIONS.md:50948`
+
+#### Kind transitions, never jumpy
+
+- "The transition should be smooth. No transitions should be jumpy. Kind transitions right." — (undated; after v323) — `DECISIONS.md:18256`
+- "Why is it jumpy when drawing? ... The playback. It does it at 1x too." — (undated; after v323) — `DECISIONS.md:18208`
+- "when I click flip, starts loading flip and never shows the button move, then boom you're in flip. It takes a while to flip back and forth and it never shows the pill move." — (undated; after v323) — `DECISIONS.md:18235`
+- To an outside auditor's list: "No snaps, smooth transitions are good." — (undated; after v320) — `DECISIONS.md:13866`
+- "the menu hiccups before it slides in." — (undated; after #315) — `DECISIONS.md:13592`
+- "when the waveform expanded to a longer style it was not a smooth transition, it shook and jerked" — (undated; after #654) — `FUTURE.md:1191`
+- "little herky jerky movements here and there" — (undated; after v330) — `DECISIONS.md:32510`
+- "yes build it but show me how it transitions" — Nov 4 — `DECISIONS.md:30195`
+
+#### Magic, but subtle when it happens a lot
+
+- Of the empty canvas: "like a but b might be more of a skribl.. it's gonna happen everytime so it should be subtle but magic right" — (undated; after v330, early November) — `DECISIONS.md:31139`
+- After a week of the canvas's words writing themselves on every open: "I want pad and flip to be the same. What would be best? Remember it has to be subtle cuz it happens a lot. And the letters drawing themselves is already starting to get annoying. I like the font though." — (undated; after v330, early November) — `DECISIONS.md:31645`
+
+#### Tools feel like real tools
+
+- "2nd screenshot is with blur over it 4 times. looks like a different color. also, shouldn't the blur have an adjustable target and be a circle the size of the blur diameter? also, how many strokes is it now?" — (undated; after v320) — `DECISIONS.md:14617`
+  - WORKING-AGREEMENTS spells it *a different colour* — `WORKING-AGREEMENTS.md:201`
+- "blur does not work" ... "I was trying the blur drawing tool on flip, on the background drawing. It was wonky" — (undated; after v320) — `DECISIONS.md:14378`
+- "when I draw circles fast we get a lot of straight line segments" — (undated; after v322) — `DECISIONS.md:16705`
+
+#### Exact control, not buttons that decide
+
+- Of the Photo drawer mocks: "I guess i like it the way it is more than any of your choices. I want to have exact control, not buttons that decide for me." — (undated; after v329) — `DECISIONS.md:23096`
+- Of Snap to the beat: "It's cool how it snaps to a beat but if a song has a bunch of empty space at the beginning it ends up putting the beat in the middle rather than in the right spot. Can I no longer freely adjust start and end? It seems like it snaps no matter what." — (undated; after v329) — `DECISIONS.md:22787`
+  - Then: "if they let me set the starting point. I need a free set so it's not all automatic" — `DECISIONS.md:22793` (WORKING-AGREEMENTS keeps the last sentence, `WORKING-AGREEMENTS.md:209`)
+- "don't automatically start with loop on. Start with it off by default." — Nov 15, about 1:45 AM — `DECISIONS.md:41883`
+
+#### Words and buttons say what they do
+
+- "Make your own should be back to pad, cuz that's what it does, and should" — (undated; after v329) — `DECISIONS.md:26407`
+- Of the Pen's help card: it "opens a drawer but it's not mentioned what a fast tap does" — (undated; after v323) — `DECISIONS.md:18149`
+
+#### The same thing looks and works the same everywhere
+
+- "shouldn't there be a full screen on this player too? why do the players not share the same functions?" — (undated; v306) — `DECISIONS.md:9519`
+- "are all the icons consistent across all the players? highlighted? does everything look the same?" — (undated; after v318) — `DECISIONS.md:13092`
+- "why can't the gallery player look like the others? with the same scrubber and all?" — (undated; after v326) — `DECISIONS.md:19622`
+- "They are 2 diff looks for same post. Sits in lavender on white card on home and sits in white circle on bg in post page. Shouldn't post page look the same as timeline?" — Nov 28 — `docs/SOCIAL-SITE.md:4420`
+- "There seem to be imperfections and inconsistencies with the icons through the app. Sometimes items in a set seem diff sizes or from diff set. Everything should be consistent, at least within its own menu ... Can you do a site icon scan? Look for stuff like the nub on the pencil or sizes or inconsistency. Let's really tighten up our icons. Maybe we should have a blooby font type for our icons? Not sure but let's at least do a quality check" — Nov 27, about 6:30 AM — `DECISIONS.md:54765`
+
+**What these add up to**
+- Look at every screen empty as well as full: nothing should ever look busy or confusing.
+- Every screen has a way back to where you were; nothing dead-ends.
+- Rows and tiles are told apart by a quiet step of colour.
+- Everything that moves glides; nothing snaps, hops or jerks.
+- What happens every time is subtle: magic, not a show.
+- Tools do what their names say and show their real size.
+- Exact controls stay in view; nothing is automatic that a person cannot set by hand, and defaults do not surprise.
+- A button's words and icon say what it does.
+- One thing looks and works the same in every place it appears.
+
+---
+
+### 5. How we work together
+
+#### Show it first; a question is not an OK; how to ask
+
+- "I wanted to okay it before you changed it. I want something different." Then: "Show me all of your ideas." — (undated; after v330, early November) — `DECISIONS.md:31188` (the first sentence also at `WORKING-AGREEMENTS.md:63`)
+- Of Cal's suggestions after the Nov 19 walkthrough: "do all your suggestions make sense? double check and make sure we're not changing anything that needs to be there" — Nov 19 — `DECISIONS.md:47342`
+  - Then: "I'd say yes to your suggestions, but the comment row stays (maybe even add bookmark)", and "I do want to fix the bugs and logic flaws also." — `DECISIONS.md:47344`
+- "When you show me the question card I can't see any images. When I close the card to look at the images, I can't get back to the card." — Nov 29 — `WORKING-AGREEMENTS.md:51`
+- "Ask me one at a time" — Nov 29 — `DECISIONS.md:56338` (also `WORKING-AGREEMENTS.md:46`)
+- "If all your choices make sense and aren't contradictory then default yes." — Nov 30 — `DECISIONS.md:56376`
+- With a screenshot of slow Gallery tiles: "Some eventually show. Make good decisions and follow through." — Dec 1 — `DECISIONS.md:56455`
+- "now that we are doing all this new stuff, you should probably think about the design for the drawer again and make sure it all makes sense before we build it, then have to rebuild it after we make changes" — (undated; after #654) — `FUTURE.md:1121`
+- Of remaking How it works: "it will be a big project and we should definitely wait on most of it, until things looks and function as we want" — (undated) — `FUTURE.md:1354`
+  - And: "once we get to a place where we feel like we have the aesthetic we like and the interface isn't going to change again, we need to redo all the how it works videos because the entire look of the app has pretty much evolved. probably some new ones too. we can perfect those videos too (like the speed and effects of a click, etc.). also, double check all the how it works folder and make sure it includes all the tools and functions as well as nothing being stale." — `FUTURE.md:1356`
+- Sometimes the owner waives the mock: "all yes, skip the mock and just build it" — (undated; after v329) — `DECISIONS.md:26411`
+
+#### Celebrate what works; say plainly what does not
+
+- "1 is good, 2 is good" — (undated) — `WORKING-AGREEMENTS.md:33`
+- "I love your picks. Yes to all. Once you finish up, I would like to do a color cris audit." — Nov 21, 11:16 AM — `DECISIONS.md:51034`
+- "Your picks are great." — Nov 13 — `DECISIONS.md:38378`
+- Of two mocked link-page canvases: "Neither of these is acceptable. We'll hold off on this until the seal is done." — (undated; after v329) — `DECISIONS.md:27037`
+- What the owner reports from the phone, which WORKING-AGREEMENTS treats as a stale page until proven otherwise: "It doesn't show on my phone" — (undated) — `WORKING-AGREEMENTS.md:68`
+
+#### Pace, handoffs and fresh sessions
+
+- "Keep going, let me know when it's done." — Nov 26, about 7:20 AM — `DECISIONS.md:54218` (as "keep going, let me know when it's done" at `WORKING-AGREEMENTS.md:76`)
+- Asking for a status line: "where are we" — (undated) — `WORKING-AGREEMENTS.md:79`
+- "Land it", "Go for it", "What's next", "Are you cooking?" — (undated; "Are you cooking?" means it has been too quiet) — `docs/SESSION-CONTEXT.md:412`
+- "if you ever stop because a session stalls due to me using all processing for a session wake up when it comes back and finish" — Nov 20, 5:56 AM — `DECISIONS.md:48455` (also `WORKING-AGREEMENTS.md:82`)
+- "Finish up, tidy up, and make a handoff so next session transitions smoothly." — Nov 16, about 5 AM — `DECISIONS.md:44247`
+- "make a handoff so I can start a new session without losing where we are or work we're doing", then "Tidy up and synthesize, make a comprehensive handoff.", wanting the next work from a fresh session "freshly grounded in our style. 4 pillars and the other quotes that indicate intent and direction." — Nov 29, end of the day — `DECISIONS.md:56305`
+- Stopping for the week: "let's not start anything new" — Nov 22 — `DECISIONS.md:52905`
+- Of the parked to-do items: "I'm not sure any of those things on the todo list need to be dealt with immediately, if at all." — Nov 26, as the session closed — `docs/NEXT-SESSION.md:41`
+- Helpers only on request: "use a workflow" — (undated) — `docs/SESSION-CONTEXT.md:454`
+
+#### Money
+
+- "All yes but don't do anything that might cost money" — Nov 29 — `DECISIONS.md:56211`
+- "Is it cheapest to keep Render?" — Nov 10 — `docs/SOCIAL-SITE.md:171`
+
+#### Audits, seals and the harness: worth it, with a stopping point
+
+- "Proofread all docs. Nothing stale. Check how it works. Make sure everything is there -- all functions. Check for bugs and fix. Then seal." — (undated; v304) — `DECISIONS.md:8982`
+- "before you seal I want you to give the project a one over, search for inconsistencies, staleness, bugs, and any other problems or regressions that may be present. Once you fix all your finds, do it again to make sure it is clean. check the how it works to make sure it's current. Then check everything one more time. I want this to be the cleanest tree ever." — (undated; v306) — `DECISIONS.md:9615`
+- "do the right thing. Make it a cleaner better tree." — (undated; v310) — `DECISIONS.md:11215`
+- "1 change is 40 minutes? We have an efficiency problem", and that night: "clean up the entropy mess... the ultimately efficient effective harness" — (undated; after v321) — `DECISIONS.md:16013`
+- "The centering script/harness should be used whenever checking buttons in the future," — (undated) — `WORKING-AGREEMENTS.md:472`
+  - Then: "make the centring check take a couple minutes at most. I can visually tell when things look off if need be." — (undated; after v321) — `DECISIONS.md:16070`
+  - And: "It really hasn't found too many actual problems" — (at the v322 seal) — `DECISIONS.md:16130`
+- Of the v321 preflight: "taxing but effective" — (undated; WORKING-AGREEMENTS does not name the speaker, but it sits in the section that comes *from the owner, in their words where possible*) — `WORKING-AGREEMENTS.md:323`
+- After the v329 seal took half the day: "is there a way to make this more efficient?", then "yes, do 1, 2 and 4 after the seal", and "we don't need to seal so frequently." — (undated; after v329) — `DECISIONS.md:21858`
+- "finish up and take one last look at efficiency." — (undated; after v329) — `DECISIONS.md:26639`
+- The rules for measuring colour, from the audit specification the owner sent (WORKING-AGREEMENTS quotes it "in its words"; the record does not say who wrote the specification): "Never infer WCAG compliance from OKLCH L values alone"; "Do not use Delta E as an accessibility metric"; "Never evaluate a translucent token in isolation." — Nov 21 — `WORKING-AGREEMENTS.md:457`
+
+#### Who's who
+
+- On the working agreements and the README: "no ads, and say I have a friend helping me named Cal" — (undated; v317) — `DECISIONS.md:12194`
+
+**What these add up to**
+- Show it before building it; build a design change only on a plain yes. A question, even one that ends in "right", is not a yes.
+- Ask in plain words beside the pictures; one question at a time when asked; defaults that make sense together.
+- Never quietly undo something the owner chose; check suggestions against what is already there.
+- When trusted to decide, decide well and follow through.
+- Say thank you for what works, and say plainly what does not.
+- Keep going without chatter, come back and finish if a session stalls, and hand off so a fresh session starts grounded.
+- Never spend money without asking first.
+- Checks and audits earn their keep but must be quick and have a stopping point; seal only for a reason.
+
+---
+
+### 6. Anything else inspirational
+
+- "make .skribl proprietary and the owner can sell rights, or prints (numbered editions)... We can monetize skribl down the road. As a coop for artists." — Nov 8 — `FUTURE.md:2058`
+- "eventually skribl will sit inside a social media site not on render, so eventually we need to look at overall efficiency and speed of pad/flip" — Nov 8 — `FUTURE.md:1959`
+  - A first open of the post box took "over 5 seconds" ("It's a long time"); the wish was that the rest loads while the words write themselves, "so you don't notice" — Nov 8 — `FUTURE.md:1961`
+  - "Do you have a bigger picture plan to make it load instantly eventually?" — Nov 8 — `FUTURE.md:2033`
+- "Let's call the watch, reel, shorts thing we're doing.. call it flows I think that sounds cool" — Nov 28, the night it shipped — `DECISIONS.md:56091`
+- "Maybe a ranking system that has a compatibility algorithm? If there were multiple questions and question categories we could develop a simple algorithm about that person and who they are compatible with based on their choices (over time a profile is created). Maybe edited after a certain amount of time." — Nov 29, evening — `FUTURE.md:2398`
+- Of Draw Together, getting to know someone by drawing: "File this as an idea to explore later" — Nov 29 — `FUTURE.md:2321`
+- Of a friend's list of ideas for Blooby: "make a note of the good ideas" — Dec 1 — `FUTURE.md:2464`
+- Of Blooby's card as a Flip: "I think the idea brings up layers." — (undated; after v319) — `FUTURE.md:701`
+- "can we do multiple loops?" — (undated; after #353) — `FUTURE.md:727`
+- Of their own draw-back icon: "File this new drawback icon. Does it work? What does it look like." — Nov 29 — `DECISIONS.md:56352`
+  - Then: "You should use the nib from skribl and basically put a box around it, right?", and after both were mocked: "What we have for drawback works for now" — `FUTURE.md:2428`
+- Of the empty canvas ideas: "I'm liking your hand and the mark and the snail ideas", then "Film it, all yes" — Nov 7 — `FUTURE.md:1938`
+  - Of the bouncing ball: "Maybe on last bounce it splatters into small parts that disappear?" — `FUTURE.md:1952`
+
+**What these add up to**
+- The rare thing (the performance, not the picture) could one day pay artists, as a co-op.
+- Wherever Skribl lives it should load so fast that you don't notice.
+- New ideas are written down and explored later, not built until they are mocked and chosen.
+
+---
+
+### 7. Questions the owner has asked about direction
+
+In order, as far as the record allows; each with what came of it.
+
+1. "are we expressing any kind of vibe? We want a good vibe" — (undated) — `WORKING-AGREEMENTS.md:303`
+   - What came of it: WORKING-AGREEMENTS keeps it *always open*: the drawings say *sketchbook* while the chrome says *inspected*; the aim is the drawing as the hero, quiet controls, and words like a friend's.
+2. After the How it works mock: "I think we are drifting. We need to check contrasts and consistency on all our changes, and future changes." — (undated; after v323) — `DECISIONS.md:18043` (also `WORKING-AGREEMENTS.md:445`)
+   - What came of it: every word on every sheet is now read against what is painted behind it (`verify_contrast`), and WORKING-AGREEMENTS gained the section *Contrast and consistency: every change, every sheet*.
+3. "originally we wanted to make sure the drawers had the same vibe as the ... menu. do they all mesh and vibe the same way?" — (undated; after v329) — `DECISIONS.md:23105`
+   - What came of it: a census of every drawer against the menu found five spots that had drifted; fixed on "all yes".
+4. Of the Pad's empty canvas: "Is this skribl's best face forward?" — (undated; after v330, early November) — `DECISIONS.md:31134`
+   - What came of it: mocks of the first look; one was built on a question taken as a yes, and taken down ("I wanted to okay it before you changed it"); then *Draw anything* writing itself in the owner's own hand (FUTURE.md 6ae).
+5. "Is this becoming more of a standalone app, or can it be both, or what should we be doing here?" — Nov 9 — `FUTURE.md:2088`
+   - What came of it: "All yes" to both, as one Skribl with two front doors: the app is the studio, skribls.net the home.
+6. "can we try to duplicate skribls.net? ... or should we just build our own. maybe just building our own would be better." — Nov 10 — `docs/SOCIAL-SITE.md:371`
+   - What came of it: decision 9, *Build our own, not a copy of skribls.net*.
+7. "Don't lose track of our roots and evolution of kindness and our 4 pillars. Keep our vision." — Nov 10, the evening the first person joined — `docs/SOCIAL-SITE.md:296` (also `WORKING-AGREEMENTS.md:317`)
+   - What came of it: every piece, its mock and its PR now say what it does for watching a drawing come alive, with one line each for kind, powerful, playful and simple (docs/SOCIAL-SITE.md §6).
+8. Of Explore on the phone: "Why does EXPLORE show with no stats or hearts? ... The posts should show the same as the post everywhere right? And it should not look crazy busy. Kind. And intuitive.", then "I'm starting to think we should do the social site like skribls.net. It's a social site already that we were going to drop skribl into as a feature, like GIF, add image, add video, poll... we can have the gallery which is just the skribls (not post) and library drafts as part of profile? We are kind of getting disorganized and random. We can clean this up." — Nov 13 — `DECISIONS.md:38099`
+   - What came of it: *the map*, in which a post is the one thing people share; "Yes on everything" (docs/SOCIAL-SITE.md §16).
+9. After a week of adding what any social site has: "Are we kind? Have we lost the thread? ... This needs to flow" — Nov 18, evening — `DECISIONS.md:46921` (WORKING-AGREEMENTS.md:117 leaves out "... This needs to flow")
+   - What came of it: the honest answer was *a little*; the order Draw back, then drawn letters, then watching first, and the rule *Blooby is where people talk in drawings*. Draw back was built from Nov 19 and drawn letters on Nov 26; Flows, a full-screen feed of replays, came Nov 28, while Home's drawings drawing themselves once in view (FUTURE.md 6am, idea 1) is still an idea.
+10. After Draw back went in: "can you do a run on the social site and draw, draw-back, comments, etc and do a logic test? does everything flow the way it should? ... I feel like we are getting convoluted and it's simplicity is slipping away. I would be confused using this app I think." — Nov 19 — `DECISIONS.md:47334`
+    - What came of it: a walk through the site as a new member; three bugs fixed; Cal's first list of suggestions would have undone the owner's own choices and was cut to what removes nothing.
+11. "since we are developing the social site with them inside it, maybe we should start a separate repo that would fully integrate them ... we may go with blooby.app in which case ... it would be important for them not to have a totally separate world like they are right now." — Nov 19 — `DECISIONS.md:47397`
+    - What came of it: "yes to A, go ahead with the mocks." (`DECISIONS.md:47444`): one repository; Pad and Flip stay able to stand alone, and inside the site they use its places and words.
+12. "I like your choices. Bluesky looks simpler. Most because there aren't the more from images. Then when you click reply it looks pretty simple too. I'm wondering what you think it should look like overall. Make an assessment like you are a ui/ux engineer for Apple/bluesky/X and you want this to be luxurious, simple, kind, intuitive, premium, powerful and playful. What would look best here and overall. Are we looking good and feeling good?" — Nov 20, about 7:50 AM — `DECISIONS.md:48678`
+    - What came of it: Cal's read, *Blooby looks like itself, which is the hard part; what it does not have yet is quiet*; the calm post page ("All yes to everything. Make it smart and beautiful."), then the crisp count of shadows and the way back.
+13. Of Bluesky's reply screen: "When I click the reply talky cloud on Bluesky I get this... Is that what we're going for? Should it go to reply page?" — Nov 21 — `docs/SOCIAL-SITE.md:3630`
+    - What came of it: the talk cloud in a post's row opens the comment box (the mock's B).
+14. "Do we have any consistence in our toggles and cards? Backgrounds? Borders?" — (Nov 26 session) — `docs/NEXT-SESSION.md:56`
+    - What came of it: answered with a census; mocks offered and not answered; parked by the owner as not urgent.
+15. "What could we do to make the blooby home page more exciting?", then "Should blooby be more playful? I like your ideas, but first let's talk about the look overall. Be creative. Let's be something no other site is. What are we doing that is unique? What is trite? What else could we do to be innovative/inventive and become indispensable?" — Nov 27, morning — `DECISIONS.md:54913`
+    - What came of it: "Record these new ideas. Mock up the sketchbook look." (`DECISIONS.md:54931`): the ideas are FUTURE.md 6am; from the sketchbook mocks the light page became Skribl's lilac (#F7F5FA, "Go for it"), and posts became sheets with hand-drawn separators.
+16. "Are there any functions or menu items or arrangements or ui that Bluesky is doing that we should be emulating?", then "Dive deeper and do a more comprehensive check. I may have said no to things, but don't disregard them because of that. I might have been wrong. Also look how they handle processes." — Nov 28 — `DECISIONS.md:55774`
+    - What came of it: about seventy findings beside Bluesky's open app; "I'd say yes to everything except things we do better and things you say to leave alone (for now)" (`DECISIONS.md:55783`); fixes went up as bug fixes, screen changes were mocked first (Watch, renamed Flows, first).

@@ -224,7 +224,8 @@ came from (FUTURE.md 6i). Several loops in one Flip (6k) and Skribl as a reply
 (§4 idea 7) are on the list. The wordmark "skribl" uses the accent purple.
 
 **The colours should be fun and premium, never drab.** "Think as an Apple
-engineer with a team." Bold colour used on purpose, real depth and shadow,
+engineer with a team." Bold colour used on purpose, real depth (from colour and
+crisp edges; a shadow only where it adds crispness, as "Crisp, not blurry" says),
 large built-in controls, clean type with varied weights. The Home Screen icon is
 Blooby in purple glass: dark accent at the outer edge, a soft light glow coming
 up from under him.
@@ -325,6 +326,10 @@ code they describe changes; a config check before a release) and not its maratho
 
 ## Start here (read order for a new session)
 
+0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
+   the mission, the vibe, every principle, and 197 of their quotes with their
+   sources. Read it first, and be ready to say it back to the owner. Then the
+   newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
    opening block has no numbers on purpose; totals come from
    `harness/RELEASE.md` (and a release archive's `SHA256SUMS`). Its invariants
