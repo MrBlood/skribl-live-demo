@@ -2508,6 +2508,48 @@ The list also pointed at someone's side project with drawn replies
 (reddit.com/r/SideProject, "Built a live drawing app where replies to posts
 ..."), not looked at yet. Nothing here is started or decided.
 
+## 6as. Wrap: the artist chooses what shows before Play (owner, Dec 1: "We should allow the artist to wrap their art. Wrapping means choose the art that shows on the page before play is pushed")
+
+The owner's answer to the Flip picture mock (Now, the first drawn page; A,
+the end; B, the page with the most drawing;
+https://claude.ai/artifact/SynPoZvu5grgJv8fH8FnmP): the artist chooses. What
+shows before Play, on every tile, Home's card, the link page and the card a
+shared link unfurls with, is the artist's wrap. Exact control, not a rule
+that decides for them ("I want to have exact control, not buttons that
+decide for me").
+
+WHY NOW: a Flip's picture is its first drawn page (lib/holdtiming.js
+posterOf), so a Flip that starts small looks empty at rest: the owner's two
+194-page Flips show a tiny blob on a line in the Gallery even once their
+picture has loaded.
+
+WHAT IT CAN STAND ON (Dec 1, #1202): each drawing's two pictures are kept in
+a row of their own (skribl_post_pictures, skribl/pictures.py), so a wrap can
+be changed after posting without touching the drawing: the artist's own
+browser draws the chosen moment and sends it, the server keeps it in that
+row, and every surface shows it. That is also how the owner's two Flips
+would get a better picture without being posted again.
+
+TO SETTLE IN THE MOCK, with Cal's first leanings:
+1. Choose from the art itself: a Flip's page, a moment of a drawing's replay
+   (Cal's lean), or also a cover drawn on its own, like a gift's paper? The
+   word suggests the second; the definition, "choose the art that shows",
+   the first. Ask.
+2. Where: on the post sheet both editors share (lib/postsheet.js), a Wrap
+   row with the chosen picture and a way to move through the pages or the
+   replay to pick; and on your own post later (its menu), to wrap it again.
+3. Before the artist chooses: the end (the owner's own "a png of the end";
+   the finished drawing, which is what a Pad drawing shows today).
+4. The link page rests on the wrap before Play, as it rests on the poster
+   page today; Play still starts at the beginning.
+5. Pad and Flip shared, one module, as the post sheet is. A draw-back's
+   wrap: its own, or both hands, as its picture is today.
+6. Words follow what the user does: "Wrap" is the owner's word; check that a
+   person who has never heard it gets it without being told.
+
+Nothing here is built. Mock first, light and dark, phone and desk, Now
+beside it.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
