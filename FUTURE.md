@@ -2530,11 +2530,21 @@ browser draws the chosen moment and sends it, the server keeps it in that
 row, and every surface shows it. That is also how the owner's two Flips
 would get a better picture without being posted again.
 
+THREE WAYS TO WRAP (the owner, minutes later: "I think you should be able
+to be able to pick a frame if it's flip, pick a spot on a drawing, or draw
+something new as wrapping paper. I think it's a cool layer that could be a
+thing. Wrapping paper."):
+- a Flip's page, picked;
+- a spot in a drawing's replay, picked (the drawing as it stood then);
+- WRAPPING PAPER: something new, drawn for the wrap, a layer of its own over
+  the art, which the viewer opens by pressing Play.
+
 TO SETTLE IN THE MOCK, with Cal's first leanings:
-1. Choose from the art itself: a Flip's page, a moment of a drawing's replay
-   (Cal's lean), or also a cover drawn on its own, like a gift's paper? The
-   word suggests the second; the definition, "choose the art that shows",
-   the first. Ask.
+1. Wrapping paper as a thing: drawn in the Pad like a face is (a small
+   drawing of its own, kept with the post, the art's shape), and does it
+   draw itself as it is shown, or rest as a picture? And the moment Play is
+   pressed: the paper comes off kindly (a glide or a peel, never a cut;
+   still under Reduce Motion) and the art plays from its start.
 2. Where: on the post sheet both editors share (lib/postsheet.js), a Wrap
    row with the chosen picture and a way to move through the pages or the
    replay to pick; and on your own post later (its menu), to wrap it again.
@@ -2544,8 +2554,9 @@ TO SETTLE IN THE MOCK, with Cal's first leanings:
    page today; Play still starts at the beginning.
 5. Pad and Flip shared, one module, as the post sheet is. A draw-back's
    wrap: its own, or both hands, as its picture is today.
-6. Words follow what the user does: "Wrap" is the owner's word; check that a
-   person who has never heard it gets it without being told.
+6. Words follow what the user does: "Wrap" and "wrapping paper" are the
+   owner's words; check that a person who has never heard them gets them
+   without being told.
 
 Nothing here is built. Mock first, light and dark, phone and desk, Now
 beside it.
