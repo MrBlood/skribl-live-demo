@@ -2630,7 +2630,8 @@ made on the real Post sheet, one question at a time):
    song, its length, Change and a cross. The tune belongs to the wrap, as
    See-through does, so a paper can play different songs on different
    drawings.
-11. OPEN: wrapping a post again once it is up.
+11. WRAP IT AGAIN: A, first in your own post's menu, opening the Post sheet
+   wrap-only. Every answer, with its words: DECISIONS.md, "Wrap, mocked".
 
 The owner asked, the same morning, when things will be stored on the server
 "like a real website": posts, accounts and everything social are, in the
