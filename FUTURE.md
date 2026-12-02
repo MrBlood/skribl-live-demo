@@ -2572,6 +2572,76 @@ TO SETTLE IN THE MOCK, with Cal's first leanings:
 Nothing here is built. Mock first, light and dark, phone and desk, Now
 beside it.
 
+THE OWNER'S ANSWERS SO FAR (Dec 2, 2026, Mountain Time; the mocks were
+made on the real Post sheet, one question at a time):
+1. THE WRAP ROW: A, the picker in view under the sheet's picture, "A
+   moment | Wrapping paper". A moment: a slider through the replay with a
+   step of one line each way (a Flip: its pages in a strip, tap one). The
+   picture above is the wrap. Default: the end.
+2. WRAPPING PAPER, round two (the owner: "I want to have a choice (and a
+   way to save) between premade wrapping paper ... and drawing/designing a
+   new wrapping paper so each wrapper could be different. also a way to save
+   wrapping papers so you could have a little library of wrappers (like
+   background screens except foreground screens) ... also maybe an opacity
+   control"): yes to a shelf of New (+, and a paper just drawn), Yours and
+   Ready-made; See-through, an exact slider, 0% solid, kept per wrap, not
+   per paper; Draw on it (the Pad on the paper, the drawing faint under the
+   pen through lib/drawback.js's layer, its corner button hiding it); Save
+   to your papers, shown for a paper not yet saved. Drawing on a ready-made
+   paper makes a new paper of yours. A paper is stretched to the drawing's
+   shape. If the slider should read "Opacity" with 100% solid, a one-word
+   change, the owner was told.
+3. WHERE PAPERS ARE KEPT: A, with the account, every device; kept on the
+   device while signed out and joined to the account at sign-in. Skribl's
+   own, never a host's.
+4. READY-MADE PAPERS: A, six to start, drawn by Cal through the real Pad,
+   each one OK'd by the owner, more over time. Drawn so far: Confetti,
+   Stars, Plaid; proposed: Blooby stars, Hearts, Kraft with string.
+5. COMES OFF: yes to four, Lift, Slide, Peel, Unwrap, with Peel picked
+   until the artist chooses; a "Comes off" pill under See-through, shown
+   only with Wrapping paper. Round two at the owner's word ("peel does not
+   look like it's peeling, unwrap either"): Peel a page curl (the crease
+   moving from a corner, the paper's back with its pattern faint and
+   mirrored, a highlight on the fold, a thin crease shadow); Unwrap, "unwrap
+   should peel the 4 parts back": four folds meeting at the bow, each peeled
+   back from the middle to its edge in turn. The drawing starts as the paper
+   comes off, a third of the way in. Reduce Motion: a fade.
+6. OPEN: before Play, Still or Draws itself (once, fitted to about four
+   seconds, never a loop), Cal's pick Still first. Then the gift's music, and
+   wrapping a post again.
+
+The owner asked, the same morning, when things will be stored on the server
+"like a real website": posts, accounts and everything social are, in the
+site's database; drafts, Flip's stamps and the settings are still on each
+device. Wrap's papers are the first personal library kept with the account.
+Drafts with the account are the natural next, and the owner's to say yes to
+(database room on the hosting plan to be checked first: Spending).
+
+## 6at. A new drawing told apart from a draw-back, at a glance (owner, Dec 2: "make a note to come back to this")
+
+The owner, in the middle of Wrap: "New drawings/flips should have a way to
+tell them apart from drawbacks, like a little badge of sorts on the feed, or
+in gallery. does that seem like a good idea. maybe not a badge, but
+something - come up with a couple ideas. doesn't have to be now since we are
+dealing with wrapping now, but later let's address it."
+
+WHAT IS THERE: a draw-back's card on Home says it under its maker's name
+("Drew back on Ana's", social/templates/social/_post.html); the Gallery's
+tiles say nothing, so a new drawing and an answer look the same there.
+
+CAL'S FIRST IDEAS, to mock when the owner comes back to it:
+1. THE TWO HANDS, DRAWN: a draw-back's picture carries the one it answers,
+   small, tucked in a corner like a photo behind a photo. It says "this
+   answers that" without a word. Cal's early favourite.
+2. A SMALL MARK: Draw back's own pen-and-arrow in the picture's corner,
+   on draw-backs only; a new drawing carries nothing.
+3. A CHOICE RATHER THAN A MARK: a quiet "New | Draw-backs" pill over the
+   Gallery's tiles.
+
+Weigh each against "never busy" and the owner's Nov 29 words on a drawing's
+impact being known (WORKING-AGREEMENTS, "The art's impact is known"); look
+at Home, a person's page, the Gallery and Flows, empty and full.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
