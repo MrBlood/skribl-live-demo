@@ -56550,3 +56550,23 @@ The owner, Dec 1 evening: "We should allow the artist to wrap their art. Wrappin
 PAD AND FLIP: shared throughout, one module each where the editors share one now (the post sheet, the music drawer, the faint layer); the players (the link page, Home's cards, the Gallery's chip) open a wrap the same way.
 
 ON THE WAY, in the owner's words, filed: telling a new drawing from a draw-back at a glance ("doesn't have to be now since we are dealing with wrapping now, but later let's address it"), FUTURE.md 6at; and the owner's question when things will be kept "on the server - like a real website": posts, accounts and everything social are; drafts, Flip's stamps and the settings are still on each device, Wrap's papers are the first personal library kept with the account, and drafts with the account are the next for the owner to say yes to (the hosting plan's room first: Spending).
+
+## After v330 -- Wrap, step 1, built: a moment on the Post sheet, and Wrap it again (the owner's "yes, start with step 1")
+
+The owner, Dec 2, of the build order (A moment and Wrap it again; then wrapping paper; then the opening; then the gift's music): "yes, start with step 1". As DECISIONS.md "Wrap, mocked" answers 1 and 11 say, built:
+
+A MOMENT (answer 1):
+- THE ROW, ONE FOR BOTH EDITORS (lib/postsheet.js, _skribl_post.html): under the Post sheet's picture, "Wrap · what shows before Play". The Pad: a slider through the replay, a line a step, a 44px step back and on, standing on the end ("The finished drawing. Drag to any moment, or step a line at a time."; moved, "0:09 of 0:14. Play starts it from the first line."). Flip: a tile a page in a strip, ringed in the accent, the poster page until a tap ("Page 7 of 10. Tap the page people see first."). The big picture is the wrap. Shown in compose mode too (the site's cards rest on the same picture); not on a face. Each editor says only what a step is (cfg.wrap).
+- KEPT WITH THE DRAWING: the Pad's `wrap: { at }`, a count of points, only at a line's end (app.js wrapAt, wrapPoints()); Flip's `wrap: { page }`, kept in the editor as the page itself (wrapFrame), so moving, adding or deleting pages carries it. A post left on the end or the poster page carries none: it is the post it always was.
+- WHAT IT CHANGES: the card and the small picture (so every tile, card and unfurl), and the link page at rest (app.js paints the moment; lib/holdtiming.js posterOf answers the wrap first, and a wrap that is not a page is none). Play draws from the first line.
+- CAL'S CALL, the owner's to undo: Flip's default stays today's poster page, not the end; changing what every untouched Flip shows was not asked.
+
+WRAP IT AGAIN (answer 11):
+- THE SITE: the first line of your own post's menu, "Wrap it again", "Choose what shows before Play. The drawing stays as it is.", a hand-drawn gift; only on your own posts with a drawing (the card's data-wrap).
+- THE EDITORS: ?wrap=<id> (lib/rewrap.js) opens the posted drawing, its sheet wrap-only: "Wrap it again", its title and "Only the wrap changes.", the picture, the row, "Save the wrap". Closing or saving goes back where you came from (the page before when it was the site's, else the link page: "Never stranded").
+- THE SERVER: PUT /api/skribls/<id>/wrap (skribl/wrapping.py): its author or the anonymous author's key; the wrap checked against the drawing as stored; the two pictures into the drawing's row of skribl_post_pictures, which every surface reads. The copies inside the stored drawing are left as they were posted: on a store that keeps pictures outside the database, writing one back would break that rule, and nothing reads them while the row is there.
+- NEVER YOUR DRAFTS: the Pad and Flip keep no draft while wrapping (PAD_DRAFT_OFF, FLIP_NO_DRAFT, and each slot writer's own guard). The editor's fetch is ?for=wrap and not counted as a play.
+
+THE PLAYER PAYS NOTHING: Wrap took the link page's JavaScript 537 B past its ratchet (verify_player_isolation, verify_jsstrip, and verify_seam's reachable lines on CI). Paid by the sixth carve rather than a raise: serializeSkribl() and saveDraft(), editor-only, moved unchanged from app.js to editor_draft.js. The player is 754 B lighter than before Wrap (160,456 measured), and both ratchets follow it down.
+
+CHECKS: verify_wrap.py (six mutations, each red by its own break) and verify_rewrap.py (seven; two instruments were wrong first: the play count read after an earlier play hid it, and the way back threw rather than reported).
