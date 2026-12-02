@@ -53,28 +53,35 @@ from .models import SkriblPost, SkriblPostPicture, session
 _ready = weakref.WeakKeyDictionary()
 
 
-def pictures_ready(engine=None):
+def pictures_ready():
     """Whether skribl_post_pictures exists, asked once per engine.
+
+    ASKED ON THE SESSION'S OWN CONNECTION, inside whatever transaction it is
+    in: every caller is mid-request, mid-transaction (a post being made, a
+    picture being read, a post being deleted). Asked of the engine instead,
+    the inspector checks a connection out of the pool and resets it on the
+    way back, and where the pool hands out ONE connection (an in-memory
+    SQLite database, StaticPool) that reset rolled back the post being made:
+    its savepoint gone, then the picture's row refused by its foreign key
+    (verify_integration found it, a host on `sqlite://`). A catalogue read
+    on the connection in use changes nothing it holds.
 
     Re-checked only on restart, which every deploy performs: a database that
     gains the table mid-process picks it up on the next start, and until then
     the payload is read as it was.
     """
-    if engine is None:
-        try:
-            engine = session().get_bind()
-        except Exception:
-            return False
-    if engine is None:
+    try:
+        conn = session().connection()
+        engine = conn.engine
+    except Exception:
         return False
-    engine = getattr(engine, "engine", engine)          # a Connection names its Engine
     try:
         hit = _ready.get(engine)
     except TypeError:                                    # unhashable or no weakref
         hit = None
     if hit is None:
         try:
-            hit = sa.inspect(engine).has_table(SkriblPostPicture.__tablename__)
+            hit = sa.inspect(conn).has_table(SkriblPostPicture.__tablename__)
         except Exception:
             hit = False
         try:
