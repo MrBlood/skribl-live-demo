@@ -1079,7 +1079,13 @@ with sync_playwright() as sp:
     #   gave way to the foot's (-897 B). WHICH CALLER PAYS: every player page,
     #   for the x its full screen shows. verify_jsstrip's lines move with it.
     #   161,209 measured.
-    BYTES_RATCHET, BYTES_TARGET = 161_211, 153_800
+    # LOWERED (Wrap, a moment: DECISIONS.md, "Wrap, mocked", answer 1), by
+    #   the sixth carve: serializeSkribl() and saveDraft(), editor-only, left
+    #   app.js for editor_draft.js (-1,291 B), which paid for the link page
+    #   resting on the wrap (app.js wrapAt and the rest it paints, +436 with
+    #   the carve's own; lib/holdtiming.js posterOf's wrap, +101). 160,456
+    #   measured; verify_jsstrip's line moves with it.
+    BYTES_RATCHET, BYTES_TARGET = 160_458, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
