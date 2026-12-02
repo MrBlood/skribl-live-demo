@@ -69,6 +69,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      visibility_values)
 from .deletion import hash_delete_token
 from .mediameta import STRIPPED, strip_payload
+from .pictures import keep_pictures
 from .storage import claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
@@ -455,6 +456,10 @@ def create_post(payload, *, author_id=None, media_store=None,
                 for _key in media_keys:
                     session().add(SkriblPostMedia(post_id=post.id,
                                                   media_key=_key))
+                # ITS PICTURES, KEPT BESIDE IT (pictures.py), from the payload
+                # as stored, under the same savepoint: the poster reads them
+                # without the drawing, and a failed attempt leaves neither.
+                keep_pictures(post.id, stored_payload)
                 # The pending-media claim has done its job the moment the
                 # association is in this transaction: from here the association
                 # is what protects the object, so drop the claim IN THE SAME

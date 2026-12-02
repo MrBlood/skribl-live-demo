@@ -104,6 +104,7 @@ import hmac
 
 from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
+from .pictures import drop_pictures
 
 
 def hash_delete_token(token):
@@ -260,6 +261,10 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     (s.query(SkriblReport)
      .filter(SkriblReport.post_id == post.id)
      .delete(synchronize_session=False))
+    # Its pictures too (pictures.py): the picture IS the drawing, so a row
+    # left behind is the drawing kept after "delete". The FK says CASCADE;
+    # the note above says why that is not relied on.
+    drop_pictures(post.id)
     s.delete(post)
     s.flush()
     return public_id
