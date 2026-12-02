@@ -2549,6 +2549,13 @@ TO SETTLE IN THE MOCK, with Cal's first leanings:
    and still under Reduce Motion; then the art plays from its start. The
    mock offers a few of each with one picked for them until they choose,
    exact control as the owner asks, never a button that decides.
+   THE GIFT CAN HAVE MUSIC (the owner, then: "the gifts can have music
+   too"): the wrapping paper can carry a tune of its own, chosen as a
+   drawing's music is (the editors' music drawer: a file, its loop and
+   trim). A phone plays no sound before a tap, so the first moment it can
+   sound is the press of Play, as the paper comes off; before that, on a
+   feed, it is quiet, and the post's mute is respected throughout. Whether
+   it hands over to the art's own music or stops: the mock's to show.
 2. Where: on the post sheet both editors share (lib/postsheet.js), a Wrap
    row with the chosen picture and a way to move through the pages or the
    replay to pick; and on your own post later (its menu), to wrap it again.
