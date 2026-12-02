@@ -57,8 +57,11 @@ const AUTOSAVE_KEY = 'skribl_autosave_v1';
 // every letter and keeps its letters in a store of its own, so the slot would
 // have been overwritten by whichever letter was last on the canvas, and the
 // sheet would have opened on the owner's drawing.
+// NOR DOES WRAP IT AGAIN (lib/rewrap.js): the drawing on the canvas is one
+// already posted, opened to change its wrap, and it must never take the place
+// of the author's own Pad draft.
 const PAD_DRAFT_OFF = (typeof window !== 'undefined' &&
-  (window.SKRIBL_MODE === 'compose' || window.SKRIBL_LETTERS === true));
+  (window.SKRIBL_MODE === 'compose' || window.SKRIBL_LETTERS === true || !!window.SKRIBL_REWRAP));
 
 // THE SLOT IS SHARED WITH OTHER TABS, SO IT IS WRITTEN THROUGH lib/othertab.js
 // (SK-AUD-006, T1): a save never replaces another tab's drawing, it moves it
@@ -72,6 +75,7 @@ const padSlot = (window.SkriblOtherTab && !PAD_DRAFT_OFF) ? window.SkriblOtherTa
 // with the draft.
 const shapeNote = window.SkriblChromeFit;
 function slotWrite(text) {
+  if (PAD_DRAFT_OFF) return;   // the last word for every writer (PAD_DRAFT_OFF)
   if (padSlot) padSlot.write(text); else localStorage.setItem(AUTOSAVE_KEY, text);
   if (shapeNote) shapeNote.note('pad', { w: authoredW, h: authoredH, ink: !!hasContent });
 }

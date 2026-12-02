@@ -44,6 +44,8 @@
       clearAllWithUndo();
     },
     onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
+    // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
+    rewrapClosed: () => { if (window.SkriblRewrap) SkriblRewrap.back(); },
     // Mirror the pad's shape so the snapshot shows whole (no crop), and match
     // the frame background to the canvas color so there are never odd bars.
     preview: () => {
@@ -536,6 +538,7 @@
   }
 
   async function submit() {
+    if (window.SkriblRewrap) return saveRewrap();
     // TOO LONG FOR A POST, SAID BEFORE ANYTHING IS BUILT OR SENT (the Pad plan,
     // step 2). A drawing past the server's ceiling for a Pad frame
     // (lib/pointbudget.js mirrors it) used to upload every byte, about 11 MB
@@ -670,5 +673,29 @@
 
   // The Post button in the header opens the composer.
   postBtn.addEventListener('click', ui.open);
+
+  /* WRAP IT AGAIN (lib/rewrap.js): the posted drawing laid on the Pad and the
+     sheet opened wrap-only; Save sends the wrap and the pictures a post would
+     carry (buildShareCardPair, the moment's when there is one). */
+  async function saveRewrap() {
+    ui.rewrapSaving(true);
+    const n = wrapPoints();
+    const why = await SkriblRewrap.save(n ? { at: n } : null, buildShareCardPair());
+    if (why) { ui.rewrapSaving(false, why); return; }
+    ui.rewrapDone();
+    showToast('Wrapped. That\u2019s what everyone sees now.');
+    setTimeout(SkriblRewrap.back, 900);
+  }
+  if (window.SkriblRewrap) {
+    // The sheet opens on the drawing whole: a long drawing is laid in slices
+    // (padPaint), and its base may still be decoding, so it waits for the base
+    // and lays the lines at once (paintStrokesStatic), which ends the slices.
+    const opened = (title) => {
+      if (!baseReadyNow()) { setTimeout(() => opened(title), 50); return; }
+      clearAndRestore(() => paintStrokesStatic(strokes));
+      ui.rewrap(title);
+    };
+    SkriblRewrap.start({ load: (d) => loadSkribl(d, 'Your post, to wrap again'), open: opened, toast: showToast });
+  }
 })();
 

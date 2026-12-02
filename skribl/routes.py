@@ -40,6 +40,7 @@ from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, del
 from .drafts import max_drafts as _max_drafts
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
+from .wrapping import set_post_wrap
 
 
 # How long a shared cache may hold an authorisation-dependent response, when a
@@ -378,6 +379,14 @@ def register_routes(bp, *, index_route=False):
             """Standalone-site root, registered only when index_route=True."""
             return render_template("skribl/skribl_editor.html", skribl_brand=page_brand())
 
+    def _rewrap_id(other_mode):
+        """WRAP IT AGAIN (lib/rewrap.js): ?wrap=<id> opens the editor on that
+        posted drawing, its sheet wrap-only. Only a well-formed id, and never
+        with another mode of the page; whether it is yours is the server's to
+        say when the drawing is asked for and when the wrap is saved."""
+        wid = request.args.get("wrap")
+        return wid if (not other_mode and wid and _valid_public_id(wid)) else None
+
     @bp.get("/skribl-pad")
     def skribl_editor():
         """Pad — the record-and-replay editor."""
@@ -431,7 +440,7 @@ def register_routes(bp, *, index_route=False):
         # there is no post to name. Anything else is Your hand as it was.
         over = request.args.get("over")
         return render_template("skribl/skribl_editor.html", compose=compose,
-                               skribl_brand=page_brand(),
+                               skribl_brand=page_brand(), rewrap=_rewrap_id(compose or face or letters),
                                gallery_choice=(compose and not face
                                                and request.args.get("gallery") == "1"),
                                face=face,
@@ -450,7 +459,7 @@ def register_routes(bp, *, index_route=False):
         # ?gallery=1 is the host's gallery choice, as on the Pad.
         compose = request.args.get("compose") == "1"
         return render_template("skribl/skribl_flip.html", compose=compose,
-                               skribl_brand=page_brand(),
+                               skribl_brand=page_brand(), rewrap=_rewrap_id(compose),
                                gallery_choice=compose and request.args.get("gallery") == "1")
 
     @bp.get("/library")
@@ -1508,7 +1517,10 @@ def register_routes(bp, *, index_route=False):
         # moves only when a row is new. No address is stored. The host owns
         # the commit, as on every write here; a host that does not commit on
         # GET simply does not count plays.
-        count_view(post)
+        # NOT A PLAY: the editor fetching its author's drawing to wrap it again
+        # (lib/rewrap.js, ?for=wrap). Only what is fetched to be watched counts.
+        if request.args.get("for") != "wrap":
+            count_view(post)
 
         # Shallow-copy so we don't mutate the SQLAlchemy-tracked JSON column
         # (which could otherwise be flushed back to the DB on this GET).
@@ -1866,3 +1878,30 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": exc.message}), 404
         # Flushed, not committed — see the note in delete_skribl above.
         return jsonify({"id": public_id, "visibility": new})
+
+    @bp.put("/api/skribls/<public_id>/wrap")
+    def wrap_skribl(public_id):
+        """Wrap it again (skribl/wrapping.py): the author changes what shows
+        before Play, and its two pictures. Nothing else about a post changes
+        here, so the body is exactly these keys."""
+        if not _valid_public_id(public_id):
+            return jsonify({"error": "Skribl not found."}), 404
+        if not _csrf_ok():
+            return _csrf_refusal()
+        if _rate_limited(_client_ip(), "attempts"):
+            return jsonify({"error": "Too many requests. Try again in a little while."}), 429
+        body = request.get_json(silent=True)
+        if (not isinstance(body, dict) or "wrap" not in body or "thumbnail" not in body
+                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "deleteToken"}):
+            return jsonify({"error": "Send the wrap and its picture, and nothing else."}), 400
+        token = body.get("deleteToken")
+        try:
+            stored = set_post_wrap(public_id, body["wrap"], body["thumbnail"], body.get("thumbnailSmall"),
+                                   author_id=bp.skribl_current_user_id(),
+                                   delete_token=token if isinstance(token, str) and token else None)
+        except SkriblRefused as exc:
+            return jsonify({"error": exc.message}), 400
+        except SkriblNotFound as exc:
+            return jsonify({"error": exc.message}), 404
+        # Flushed, not committed — see the note in delete_skribl above.
+        return jsonify({"id": public_id, "wrap": stored})

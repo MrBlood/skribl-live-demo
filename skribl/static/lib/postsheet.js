@@ -640,6 +640,7 @@
     }
 
     function close() {
+      if (rewrapping && cfg.rewrapClosed) { rewrapping = false; cfg.rewrapClosed(); }
       // WAS a conditional blur() on the two text fields, which exists to dismiss
       // the soft keyboard on a phone. Returning focus to the opener does that
       // too — focus leaves the input either way — and it also puts the user back
@@ -894,6 +895,33 @@
       });
     }
 
+    /* WRAP IT AGAIN, THE SHEET WRAP-ONLY (lib/rewrap.js; DECISIONS.md, "Wrap,
+       mocked", answer 11): the picture, the Wrap row and "Save the wrap"; the
+       title, caption, speed and gallery tick are not part of it (styles.css,
+       .is-rewrap). Its own head says what it is for and that only the wrap
+       changes; closing it is the editor's to answer (cfg.rewrapClosed): the
+       way back. */
+    var rewrapping = false;
+    function rewrap(title) {
+      rewrapping = true;
+      if (sheet) sheet.classList.add('is-rewrap');
+      var head = sheet ? sheet.querySelector('.export-head') : null;
+      if (head && head.firstChild && head.firstChild.nodeType === 3) head.firstChild.nodeValue = 'Wrap it again';
+      var sub = $('postSub');
+      if (sub) sub.textContent = (title ? title + ' \u00b7 ' : '') + 'Only the wrap changes.';
+      submitLabel.setAttribute('data-idle', 'Save the wrap');
+      submitLabel.textContent = 'Save the wrap';
+      open();
+      // Not a post: no paper plane. An SVG is hidden by its attribute (showBackup).
+      if (postIcon) postIcon.setAttribute('hidden', '');
+    }
+    function rewrapSaving(on, why) {
+      submitBtn.disabled = !!on;
+      submitLabel.textContent = on ? 'Saving the wrap\u2026' : 'Save the wrap';
+      if (why) refuse(why);
+      else { status.hidden = true; status.classList.remove('error'); }
+    }
+
     // Tap the grabber or swipe the sheet down (lib/sheetswipe.js), not mid-send.
     if (sheet && window.SkriblSheetSwipe) {
       window.SkriblSheetSwipe.attach(sheet, { handle: sheet.querySelector('.menu-handle'),
@@ -908,6 +936,9 @@
       offerBackup: offerBackup,
       result: result,
       isOpen: function () { return !overlay.hidden; },
+      rewrap: rewrap,
+      rewrapSaving: rewrapSaving,
+      rewrapDone: function () { rewrapping = false; },
       isPosting: function () { return posting; },
       // The editor reads the words from the fields it posts, and touches the
       // status line for outcomes only it knows about (the Pad's device-only save).
