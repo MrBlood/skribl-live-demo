@@ -343,7 +343,8 @@ print("\n2 — KEPT AND ASKED AGAIN, WHERE ANYBODY MAY SEE IT")
 P1 = f"/s/{SK['one']}/poster"
 first = ask(ANON, P1)
 TAG = first[2]
-check("signed out, a public drawing's picture: `private, no-cache` with an ETag", kept(first, PICS["one"]),
+check("signed out, a public drawing's picture: kept, shown at once and asked again quietly (KEPT), with an ETag",
+      kept(first, PICS["one"]),
       json.dumps(show(first)))
 _again = ask(ANON, P1, TAG)
 check("asked again with its ETag: a 304 with no body, the same ETag and the same rule", again(_again, TAG),
@@ -787,12 +788,16 @@ finally:
     with app.app_context():
         SkriblPostPicture.__table__.create(bind=db.engine)
     _pictures._ready.clear()
+# What reads or writes the table, by the statement's own shape: the gate's
+# own look at the catalogue (a PRAGMA on SQLite, a bound name on PostgreSQL)
+# is not a read of it.
+_USES = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE)\s+\"?skribl_post_pictures\b", re.I)
 check("where the table is not there: a drawing posts, and its picture is read by its JSON path as before (one"
-      " statement, never the payload whole) and served, the card too; nothing asks for the table",
+      " statement, never the payload whole) and served, the card too; nothing reads or writes the table",
       _st9n == 200 and kept(_a9, PICS["five"]) and kept(_cards9, PICS["five"]) and len(read_by_path(_st_a9)) == 1
-      and not read_whole(_st_a9) and not any("skribl_post_pictures" in x for x in _st_a9),
+      and not read_whole(_st_a9) and not any(_USES.search(x) for x in _st_a9),
       json.dumps({"post": _st9n, "answer": show(_a9), "by path": len(read_by_path(_st_a9)),
-                  "asked for the table": any("skribl_post_pictures" in x for x in _st_a9)}))
+                  "used the table": [x[:120] for x in _st_a9 if _USES.search(x)]}))
 from skribl import delete_post  # noqa: E402
 _sent.clear()
 sa.event.listen(sa.engine.Engine, "before_cursor_execute", _listen)
@@ -812,9 +817,9 @@ check("deleted through Skribl's one door (delete_post): its pictures go in a sta
       " drawing's row, not left to the cascade; nothing of them is left",
       len(_drop_at) == 1 and len(_post_at) == 1 and _drop_at[0] < _post_at[0] and _left9 == 0,
       json.dumps({"deletes": _dels, "left": _left9}))
+_rule9 = [getattr(_skribl_routes, "PICTURE_KEPT", None), getattr(_site_posts, "PICTURE_KEPT", None)]
 check("one rule in words: Skribl's poster and the site's two pictures keep by the same Cache-Control",
-      _skribl_routes.PICTURE_KEPT == _site_posts.PICTURE_KEPT == KEPT,
-      json.dumps({"skribl": _skribl_routes.PICTURE_KEPT, "site": _site_posts.PICTURE_KEPT}))
+      _rule9[0] == _rule9[1] == KEPT, json.dumps({"skribl": _rule9[0], "site": _rule9[1]}))
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed" +
