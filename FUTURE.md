@@ -2619,8 +2619,10 @@ made on the real Post sheet, one question at a time):
    bow and the word, crisp, an edge and no shadow); a tap anywhere on the
    paper opens it too. On a card the tag does what Play does today. The
    owner, again on 6: "still", read as Still first.
-8. OPEN: wrapped again on a viewer's next visit, or only the first time.
-   Then the gift's music, and wrapping a post again.
+8. WRAPPED EVERY VISIT: A. The wrap is the cover the artist chose; nothing
+   remembers who opened what. Within one view, once open it stays open (6).
+9. OPEN: the gift's music, and how it meets the drawing's own. Then where it
+   is chosen, and wrapping a post again.
 
 The owner asked, the same morning, when things will be stored on the server
 "like a real website": posts, accounts and everything social are, in the
