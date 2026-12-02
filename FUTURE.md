@@ -2614,11 +2614,13 @@ made on the real Post sheet, one question at a time):
    drawing/flip plays make sure it doesn't restart with wrapping paper
    anymore"): in that view, replay, a loop, a scrub and Watch again play the
    drawing alone; the paper never comes back.
-7. OPEN: does a wrapped drawing need a Play button (the owner: "do we have
-   to have a play on it?"): A, the paper is the button with a small "Open"
-   tag in its corner (Cal's pick); B, the paper alone; or the player's Play.
-   Then: wrapped again on a viewer's next visit, or only the first time; the
-   gift's music; wrapping a post again.
+7. NO PLAY ON IT (the owner: "do we have to have a play on it?"; then "7.
+   a"): A, the paper is the button, with a small "Open" tag in its corner (a
+   bow and the word, crisp, an edge and no shadow); a tap anywhere on the
+   paper opens it too. On a card the tag does what Play does today. The
+   owner, again on 6: "still", read as Still first.
+8. OPEN: wrapped again on a viewer's next visit, or only the first time.
+   Then the gift's music, and wrapping a post again.
 
 The owner asked, the same morning, when things will be stored on the server
 "like a real website": posts, accounts and everything social are, in the
