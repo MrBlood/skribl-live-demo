@@ -289,7 +289,7 @@
      size. Until it is drawn, or with no script, the balloon is its CSS line. */
   var SVGNS = 'http://www.w3.org/2000/svg';
   var PEN = { w: 2.2, step: 1.5, wob: [[0.38, 260], [0.1, 75]], press: [0.12, 180], loopW: 0.7, taper: 10,
-              gap: 5, frameR: 22 };
+              gap: 5, frameR: 22, frameB: 28 };
   function seeded(id) {
     var h = 2166136261;
     for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -362,17 +362,22 @@
       // ONE LONG S: from the loop a gentle bow in toward the words, held down
       // their side, then back out toward the face in two curves that meet
       // smoothly, and straight down the drawing's side
-      var bowX = kx + 11.5, sTop = Math.max(ky + 12, A.y0 - 33.5), d = Math.min(20, sTop - ky), sEnd = A.y0 + 18;
+      var bowX = kx + 11.5, sTop = Math.max(ky + 12, A.y0 - 33.5), d = Math.min(20, sTop - ky), sEnd = A.y0 + 14;
       bez(kx + 3.5, ky + d * 0.18, bowX, ky + d * 0.4, bowX, ky + d);
       if (sTop > ky + d + 1) line(bowX + 0.4, sTop);
       var sMid = (sTop + sEnd) / 2, mx = (bowX + L) / 2;
       bez(bowX, sTop + (sMid - sTop) * 0.55, mx + (bowX - L) * 0.16, sMid - (sMid - sTop) * 0.3, mx, sMid);
-      bez(mx - (bowX - L) * 0.16, sMid + (sEnd - sMid) * 0.3, L, sEnd - (sEnd - sMid) * 0.55, L, sEnd);
-      // round the drawing, its line an even 5px off it, curling in at its top right
-      line(L - 0.4, B - R);
-      bez(L, B - R * 0.4, L + R * 0.4, B, L + R, B);
-      bez(L + R + (Rr - L - 2 * R) * 0.35, B + 0.7, L + R + (Rr - L - 2 * R) * 0.7, B + 0.7, Rr - R, B);
-      bez(Rr - R * 0.4, B, Rr, B - R * 0.4, Rr, B - R);
+      bez(mx - (bowX - L) * 0.16, sMid + (sEnd - sMid) * 0.3, L - 2.5, sEnd - (sEnd - sMid) * 0.55, L - 2.5, sEnd);
+      // a little past the drawing's side, then easing back onto it, slowly
+      var settle = Math.min(70, Math.max(20, (B - PEN.frameB) - sEnd - 4));
+      bez(L - 2.5, sEnd + settle * 0.35, L, sEnd + settle * 0.6, L, sEnd + settle);
+      // round the drawing, its line an even 5px off it, its bottom corners
+      // softer than its top, curling in at its top right
+      var Rb = PEN.frameB;
+      if (B - Rb > sEnd + settle + 1) line(L - 0.4, B - Rb);
+      bez(L, B - Rb * 0.4, L + Rb * 0.4, B, L + Rb, B);
+      bez(L + Rb + (Rr - L - 2 * Rb) * 0.35, B + 0.7, L + Rb + (Rr - L - 2 * Rb) * 0.7, B + 0.7, Rr - Rb, B);
+      bez(Rr - Rb * 0.4, B, Rr, B - Rb * 0.4, Rr, B - Rb);
       line(Rr + 0.4, A.y0 - g + R);
       bez(Rr, A.y0 - g + R * 0.4, Rr - R * 0.4, A.y0 - g, Rr - R - 2, A.y0 - g);
     }
