@@ -56597,3 +56597,5 @@ NOT YET (the second half of step 2): New (+, drawing a paper on the Pad with the
 PAD AND FLIP: shared (one module, lib/wrappaper.js, and the sheet's one row); each editor lays the paper over its own picture.
 
 CHECKS: verify_wrappaper.py (eight rows; each shown red by its own break: the paper left off the Pad's picture, the paper not kept, a see-through of 101 let through, Wrap it again opening without its paper; and the link page's paper painted under the drawing, a real bug the row found: the canvas is z-index 1).
+
+THE PLAYER'S BUDGET: the link page's paper is the player's (app.js), so it is paid for. Its style is written inline where the paper is made (no rule in styles.css, so player.css is unchanged), and the seventh carve moves captureCurrentFrame(), editor-only, from app.js into editor_draft.js, unchanged. verify_player_isolation and verify_jsstrip hold both under their ratchets.

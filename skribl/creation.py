@@ -69,7 +69,9 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      visibility_values)
 from .deletion import hash_delete_token
 from .mediameta import STRIPPED, strip_payload
+from .deletion import SkriblRefused
 from .papers import keep_paper
+from .wrapping import check_paper
 from .pictures import keep_pictures
 from .storage import claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
@@ -211,8 +213,6 @@ def _take_wrap_paper(payload):
     checked by wrapping.check_paper. A paper without its picture, or a
     picture without `wrap.paper`, is no paper: the wrap keeps its moment or
     page and nothing more, so a post is never refused for it."""
-    from .deletion import SkriblRefused
-    from .wrapping import check_paper
     picture = payload.get("wrapPaper")
     wrap = payload.get("wrap")
     if "wrapPaper" not in payload and not (isinstance(wrap, dict) and "paper" in wrap):

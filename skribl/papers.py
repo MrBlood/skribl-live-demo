@@ -30,6 +30,7 @@ shows the drawing at rest, as before Wrap.
 import weakref
 
 import sqlalchemy as sa
+from sqlalchemy.orm import defer
 
 from .models import SkriblPost, SkriblPostPaper, session
 
@@ -86,7 +87,6 @@ def paper_for(public_id):
     """(post, picture) for /s/<id>/paper in one statement, the payload left
     in the database; picture is None where the drawing has no paper (or the
     table is not there). (None, None) for a post that is not there."""
-    from sqlalchemy.orm import defer
     s = session()
     if not papers_ready():
         post = (s.query(SkriblPost).options(defer(SkriblPost.payload_json))

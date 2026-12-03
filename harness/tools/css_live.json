@@ -202,8 +202,7 @@
   ".player-bar .rl-song",
   "body .canvas-wrap:not(.light-bg)",
   ":is(.canvas-wrap, .watch-full):is(:fullscreen, .is-immersive-page) .rl-scrub",
-  "button",
-  ".canvas-wrap > .wrap-paper"
+  "button"
  ],
  "editor": [
   "#canvas",

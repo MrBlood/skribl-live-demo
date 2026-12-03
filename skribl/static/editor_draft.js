@@ -1533,6 +1533,38 @@ document.addEventListener('visibilitychange', () => {
 // (wrapAt) took the player past its byte budget (verify_player_isolation), so
 // they came here, unchanged: every caller is the editor's (editor_post.js,
 // editor_menu.js and this file), each running long after this script.
+// Moved unchanged from app.js (the seventh carve): what the Pad's one frame
+// holds now, for serializeSkribl below and the autosave.
+function captureCurrentFrame() {
+  let baseSnapshot = null;
+  try {
+    if (hasContent && strokes.length === 0) baseSnapshot = drawingPixels().toDataURL();
+    // The base under a take, only while the take has lines on it: an empty
+    // canvas's is the blank it began on, and a restore read that as ink
+    // (unwindEmptyTake, editor_draw.js).
+    else if (preRecordSnapshot && strokes.length) baseSnapshot = preRecordSnapshot;
+  } catch (e) { baseSnapshot = null; }
+  // A track switched off stays in the draft, marked so, as Flip's does; a
+  // post leaves it out (editor_post.js). Dropping it lost the song.
+  const music = audioEl && audioEl._objectUrl
+    ? { data: audioEl._draftData || null, name: audioEl._fileName || null, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, tempo: musicTempo, cut: loopCutOnSilence }
+    : null;
+  if (music && !musicEnabled) music.enabled = false;
+  const frame = {
+    strokes: strokes.slice(),
+    strokeGroups: strokeGroups.slice(),
+    baseSnapshot: baseSnapshot,
+    background: { color: bgColor },
+    photo: photoBgImg && photoBgImg._draftData && photoBgImg.style.display !== 'none'
+      ? { data: photoBgImg._draftData, name: photoBgImg._fileName || null, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom }
+      : null,
+    music: music
+  };
+  // Only a drawing with recolours carries the key (see `recolors`).
+  if (recolors.length) frame.recolors = recolors.slice();
+  return frame;
+}
+
 function serializeSkribl() {
   // A frame captures the live drawing (base layer + recorded strokes + media).
   // Frame-format: the drawing lives under frames[] only — no legacy top-level

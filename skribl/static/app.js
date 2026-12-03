@@ -2793,35 +2793,8 @@ function refreshPendingCards() {
 
 // Build a Frame object from whatever is live on the canvas right now. (Same field
 // logic serializeSkribl has always used — a frame IS the pad's drawing state.)
-function captureCurrentFrame() {
-  let baseSnapshot = null;
-  try {
-    if (hasContent && strokes.length === 0) baseSnapshot = drawingPixels().toDataURL();
-    // The base under a take, only while the take has lines on it: an empty
-    // canvas's is the blank it began on, and a restore read that as ink
-    // (unwindEmptyTake, editor_draw.js).
-    else if (preRecordSnapshot && strokes.length) baseSnapshot = preRecordSnapshot;
-  } catch (e) { baseSnapshot = null; }
-  // A track switched off stays in the draft, marked so, as Flip's does; a
-  // post leaves it out (editor_post.js). Dropping it lost the song.
-  const music = audioEl && audioEl._objectUrl
-    ? { data: audioEl._draftData || null, name: audioEl._fileName || null, trimStart: trimStart, trimEnd: trimEnd, crossfadeMs: loopCrossfadeMs, tempo: musicTempo, cut: loopCutOnSilence }
-    : null;
-  if (music && !musicEnabled) music.enabled = false;
-  const frame = {
-    strokes: strokes.slice(),
-    strokeGroups: strokeGroups.slice(),
-    baseSnapshot: baseSnapshot,
-    background: { color: bgColor },
-    photo: photoBgImg && photoBgImg._draftData && photoBgImg.style.display !== 'none'
-      ? { data: photoBgImg._draftData, name: photoBgImg._fileName || null, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom }
-      : null,
-    music: music
-  };
-  // Only a drawing with recolours carries the key (see `recolors`).
-  if (recolors.length) frame.recolors = recolors.slice();
-  return frame;
-}
+// captureCurrentFrame() lives in editor_draft.js (the seventh carve: the
+// link page never saves a draft, and Wrap's paper paid for itself with it).
 
 // Canonicalize ANY Skribl payload — legacy (frame-less) or new (frames[]) — into
 // one shape that always has frames[] AND mirrors the current frame's drawing
@@ -3874,10 +3847,13 @@ function showPlayerError(msg, canRetry) {
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
   // ITS WRAPPING PAPER (Wrap, step 2: skribl/papers.py) over the drawing,
   // as see-through as the artist said, until it plays or is scrubbed.
+  // Styled here, not in player.css: above the canvas (z-index 1), its box,
+  // taps going through.
   let paper = window.SKRIBL_PLAYER_ID && data.wrap && data.wrap.paper && new Image();
   if (paper) {
-    paper.className = 'wrap-paper'; paper.alt = '';
-    paper.style.opacity = 1 - (data.wrap.paper.see | 0) / 100;
+    paper.alt = '';
+    paper.className = 'wrap-paper';
+    paper.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:' + (1 - (data.wrap.paper.see | 0) / 100);
     paper.src = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper';
     canvasWrap.appendChild(paper);
   }
