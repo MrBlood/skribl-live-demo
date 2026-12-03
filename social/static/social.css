@@ -2484,6 +2484,28 @@ a.post-face { text-decoration: none; }
    none there is no strip (post.html). "Draw back" in words is the answer
    bar's. */
 .db-strip { margin-top: 20px; }
+/* A FAINT PEN LINE UNDER THE DATE (the owner, Dec 3, of the 42px between
+   a post's date and "1 draw-back": "Maybe a separator line so we can not
+   have so much space, but still have separation"; then, to the mock, "yes,
+   build it A, faint like B"): the feed's pen line between two posts, drawn
+   by hand, in the page's faint rule (--rule) rather than its violet. It
+   sits over what answers the post, the draw-backs or else its comments,
+   30px from the date (or the answer bar, on a desk) to the label, the line
+   at the middle. A post nothing answers has no line: nothing to separate.
+   Read by verify_socialdrawback (section 23). */
+.post-page:not(.cm-page) > .db-strip { position: relative; margin-top: 8px; }
+.post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden])) { position: relative; margin-top: 30px; }
+.post-page:not(.cm-page) > .db-strip::before,
+.post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden]))::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 16px; pointer-events: none; background: var(--rule);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden]))::before { top: -23px; }
+@media (forced-colors: active) {
+  .post-page:not(.cm-page) > .db-strip::before,
+  .post-page:not(.cm-page) > .comments::before { forced-color-adjust: none; background: CanvasText; }
+}
 .db-word { flex: none; margin-left: auto; }
 .db-row {
   display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
@@ -2885,24 +2907,20 @@ a.post-face { text-decoration: none; }
   border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink); --radius: 18px;
 }
 .cm-main:has(> .cm-art) > .cm-bubble { min-width: 76px; }
-/* THE DRAWING MEETS THE WORDS (the owner's notes, Dec 3): with a drawing,
-   the words' balloon and the drawing's frame are one width. The balloon
-   takes the whole row, and the drawing, at its own shape, runs from just
-   past the face to 8px inside the balloon's right end, so its line (5px
-   off it, comments.js) ends 3px inside the balloon's roundest point. A strip
-   of the page shows between the words and the drawing's top. */
-.cm > .cm-main:has(> .cm-art) { width: fit-content; max-width: 100%; }
-.cm > .cm-main:has(> .cm-art) > .cm-bubble { width: auto; min-width: min(var(--cm-pic-w), 100%); padding-right: 16px; padding-bottom: 16px; }
+/* THE DRAWING IS THE WHOLE ROW, THE WORDS' BALLOON FITS ITS WORDS (the
+   owner, Dec 3: "the comment container can be small while the image
+   container is larger"). The same drawing is one size whatever is said with
+   it: at its own shape, from just past the face to 8px past the row's right
+   edge, its line (5px off it, comments.js) going round it. The words' balloon
+   above is as wide as its words, as any comment is, up to the whole row. A
+   strip of the page shows between the words and the drawing's top. */
+.cm > .cm-main:has(> .cm-art) { width: auto; max-width: 100%; }
+.cm > .cm-main:has(> .cm-art) > .cm-bubble { width: fit-content; max-width: 100%; box-sizing: border-box; padding-right: 16px; padding-bottom: 16px; }
 .cm > .cm-main:has(> .cm-art) > .cm-bubble .cm-words { margin-top: 4px; }
 .cm > .cm-main > .cm-art {
   box-sizing: border-box; width: calc(100% + 4px); max-width: none; margin: 10px 0 9px -12px;
   padding: 0; --radius: 16px 16px 22px 22px; contain: inline-size;
 }
-/* A drawing's comment is as wide as its words, as any comment is, up to the
-   whole row ("It should adjust to the space it has", the owner, Dec 3), and
-   never narrower than the reference's frame (about 222px at a 36px face);
-   the drawing takes the balloon's width at its own shape. */
-.cm { --cm-pic-w: 206px; }
 /* ...and, until the line is drawn, a sloping join between the two. */
 .cm-main > .cm-art::before {
   content: ""; position: absolute; left: 11px; top: -10px; width: 21px; height: 11px;
@@ -2910,9 +2928,12 @@ a.post-face { text-decoration: none; }
   transform: skewX(-36deg); pointer-events: none;
 }
 /* A DRAWING ALONE: under its name in the one balloon, on the same 7px of the
-   card each side and under it, as round as the linked drawing's. */
-.cm-bubble.is-pic { padding: 9px 14px 7px; }
+   card each side and under it, as round as the linked drawing's. The balloon
+   is the whole row (the drawing does not shrink to its name's width), and
+   the line goes round the drawing (comments.js). */
+.cm-bubble.is-pic { padding: 9px 14px 7px; width: 100%; box-sizing: border-box; }
 .cm-bubble > .cm-art { margin: 6px -7px 0; max-width: calc(100% + 14px); --radius: 18px; }
+.cm-bubble.is-pic > .cm-art, .cm-bubble.is-pic > .cm-art:has(> .skribl-inline-line:not(.is-waiting)) { width: calc(100% + 14px); }
 /* HIGH CONTRAST (Windows' forced colours) paints no ring and no mask's
    colour: each balloon is its outline in the mode's own ink instead, and the
    tail and the neck step aside rather than show as gaps. */
