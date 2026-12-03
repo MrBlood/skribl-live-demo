@@ -68,9 +68,11 @@
   /* A card's ring (THE EDGES) lies outside it, over the page, where its line
      used to lie over the card: the line as it looked there, made solid. */
   --card-edge: color-mix(in srgb, rgb(124 92 255) 34%, var(--card));
-  /* A COMMENT'S BALLOON (the owner's "All yes (my row)", Nov 27): its drawn line, the mock's ink as it
-     looked on the card (the ink at 78%), made solid. 7.6:1 on the page, 8.2:1 on the card. */
-  --balloon-ink: color-mix(in srgb, rgb(31 27 46) 78%, var(--card));
+  /* A COMMENT'S BALLOON (the Pen Loop, Dec 3: the owner's "go with the softer lavender", the light
+     line from their first spec, over the "Artist" purple, so it pairs with dark's pale lavender and
+     leaves the drawings the hero). It was the dark ink at 78% (the owner's "All yes (my row)", Nov 27).
+     3.6:1 on the page, 3.9:1 on the card: a drawn line's 3:1, not a word's. */
+  --balloon-ink: #8b74c9;
   /* THE SAME WELL ON THE PAGE (the owner's "I like a", Nov 28, to One Quote
      Look): a quote on its post's own page, where no card is round it, is the
      well too, its lilac one step from the page as the well is from its card
@@ -221,7 +223,7 @@
      while soft shadows did the work. The editors' --menu-card-line is the same step (styles.css). */
   --card-line: rgba(167, 146, 255, 0.26);
   --card-edge: color-mix(in srgb, rgb(167 146 255) 26%, var(--card));
-  --balloon-ink: #cebde2;
+  --balloon-ink: #cebde2;   /* the Pen Loop's pale lavender (Dec 2 spec): 10.7:1 on the page, 9.1:1 on the card */
   --card-drop: 0 1px 0 rgba(255, 255, 255, 0.07) inset;
   --float-drop: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
   --sheet-top: rgba(255, 255, 255, 0.10);
@@ -2853,8 +2855,19 @@ a.post-face { text-decoration: none; }
   .cm-act .cm-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .cm-chain { grid-column: 1 / -1; }
-/* Pen Loop. Keep the avatar gutter as space for the unfilled pen stroke.
-   CSS paints the first frame before the measured SVG is available. */
+/* THE BALLOON, THE PEN LOOP (the owner's Pen Loop screenshot and written
+   directions, Dec 2; built on their friend's patch, Dec 3, and their
+   artist's notes, matched by overlay to the screenshot): every comment a
+   speech balloon drawn as one quick pen line, a jellybean with a big round
+   right end and a small open loop beside the face where the tail was. It
+   follows THE BALLOON (the owner's "All yes (my row)", Nov 27: every comment
+   a balloon drawn in ink; "I like B, bubbles", Nov 17) and the drawn line of
+   their C ("I like C. It looks imperfect like I want", Nov 28). As wide as
+   its words; the name, when and the words in it; no lines between comments,
+   the balloons set them apart; the row under it is the owner's (Nov 17 and
+   18). The 22px at its left is room for the line, which bows in toward the
+   words below the loop. What is here is the first frame and the no-script
+   balloon; comments.js draws the line (THE PEN LOOP there). */
 .cm-bubble {
   position: relative; box-sizing: border-box; width: fit-content; max-width: 100%; margin-top: -9px; padding: 9px 18px 10px 22px; border-radius: 24px 40px 40px 24px;
   background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink);
@@ -2863,8 +2876,10 @@ a.post-face { text-decoration: none; }
 .cm-tail { position: absolute; left: -20px; top: 7px; width: 22px; height: 26px;
            overflow: visible; pointer-events: none; }
 .cm-tail-line { fill: none; stroke: var(--balloon-ink); stroke-width: var(--balloon-line); stroke-linecap: round; stroke-linejoin: round; }
-/* The picture extends toward the avatar. Its original player dimensions
-   and its reflow during playback are measured by comments.js. */
+/* A DRAWING AND WORDS, before the line is drawn and with no script: the
+   drawing on the card in its own line under the words, reaching back toward
+   the face. Once drawn (below), the words and the drawing are one balloon:
+   the line comes down from the loop in an S and round the drawing. */
 .cm-main > .cm-art {
   position: relative; box-sizing: content-box; max-width: calc(100% - 17px); margin: 8px 0 3px -15px; padding: 7px;
   border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink); --radius: 18px;
@@ -2888,8 +2903,7 @@ a.post-face { text-decoration: none; }
    never narrower than the reference's frame (about 222px at a 36px face);
    the drawing takes the balloon's width at its own shape. */
 .cm { --cm-pic-w: 206px; }
-/* Fallback join: a sloping stroke between the rounded boxes. The measured
-   SVG takes over both edges as soon as the comment is laid out. */
+/* ...and, until the line is drawn, a sloping join between the two. */
 .cm-main > .cm-art::before {
   content: ""; position: absolute; left: 11px; top: -10px; width: 21px; height: 11px;
   background: var(--card); border-inline: var(--balloon-line) solid var(--balloon-ink);
@@ -2906,8 +2920,13 @@ a.post-face { text-decoration: none; }
   .cm-bubble, .cm-main > .cm-art { outline: 1.5px solid CanvasText; }
   .cm-tail, .cm-main > .cm-art::before, .cm-main > .cm-art::after, .cm-hand { display: none; }
 }
-/* One filled silhouette for the caption and any linked drawing. The loop
-   is a separate unfilled stroke so the page shows through its centre. */
+/* THE LINE, DRAWN (THE PEN LOOP, comments.js): once comments.js has drawn
+   a comment's balloon (.is-hand), its one line is the SVG behind the comment
+   (.cm-hand): the card inside it (the loop's eye left open, the page showing
+   through), the strip of the page between the words and a drawing, and the
+   pen's line as its own shape, so it carries the pen's weight. The CSS line,
+   the loop and the join step aside for it; the comment's own parts stay
+   where they were, so nothing moves when it is drawn. */
 .cm-main.is-hand { position: relative; isolation: isolate; }
 .cm-main.is-hand > .cm-bubble, .cm-main.is-hand > .cm-art { background: transparent; box-shadow: none; }
 .cm-main.is-hand .cm-tail, .cm-main.is-hand > .cm-art::before, .cm-main.is-hand > .cm-art::after { display: none; }

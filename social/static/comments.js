@@ -276,15 +276,19 @@
      big top-left corner, down to the crossing level with the middle of the
      face, a small sideways teardrop out toward the face (its eye open, the
      page showing through), back across itself, down and round into the
-     bottom, and a generous half-ellipse at the right end that stays round
-     however tall the words get. A comment with a drawing does not close: the
-     line comes down from the loop, in under the words, out again in an S and
-     round the drawing an even 7px off it, curling in under the words at its
-     top right; the words' bottom line starts free, just right of the S.
+     bottom, and a round right end, one smooth curve with no corner (a tall
+     balloon's a little squarer, never flat, so the name's line has room). A
+     comment with a drawing (the artist's notes, Dec 3, matched by overlay):
+     the line bows in from the loop toward the words, then sweeps out in one
+     S, upright at both ends, a little past the drawing's side, and eases
+     back onto it; round the drawing 5px off it, its bottom corners softer,
+     curling in at its top right, which ends 3px inside the balloon's
+     roundest point. The words' bottom line starts free, just right of the
+     S, with a strip of the page under it.
      THE HAND: the line wobbles a little along its whole length, slow waves
      under half a pixel, the same for the same comment (its id is the seed),
-     and its weight follows a pen: a touch heavier on the long sweeps, lighter
-     through the loop, tapering where the pen lifts. Drawn behind the comment
+     and its weight follows a pen (2.2px, the screenshot's, the loop the
+     same), tapering where the pen lifts. Drawn behind the comment
      (svg.cm-hand) from the boxes as laid out, and again whenever they change
      size. Until it is drawn, or with no script, the balloon is its CSS line. */
   var SVGNS = 'http://www.w3.org/2000/svg';
