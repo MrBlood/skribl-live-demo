@@ -2873,7 +2873,7 @@ a.post-face { text-decoration: none; }
   background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink);
 }
 .cm-bubble .cm-words { margin-top: 1px; }
-.cm-tail { position: absolute; left: -20px; top: 7px; width: 22px; height: 26px;
+.cm-tail { position: absolute; left: -20px; top: 9px; width: 22px; height: 26px;
            overflow: visible; pointer-events: none; }
 .cm-tail-line { fill: none; stroke: var(--balloon-ink); stroke-width: var(--balloon-line); stroke-linecap: round; stroke-linejoin: round; }
 /* A DRAWING AND WORDS, before the line is drawn and with no script: the
