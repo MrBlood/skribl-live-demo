@@ -2877,7 +2877,7 @@ a.post-face { text-decoration: none; }
    off it, comments.js) ends 3px inside the balloon's roundest point. A strip
    of the page shows between the words and the drawing's top. */
 .cm > .cm-main:has(> .cm-art) { width: fit-content; max-width: 100%; }
-.cm > .cm-main:has(> .cm-art) > .cm-bubble { width: auto; min-width: min(var(--cm-pic-w), 100%); padding-right: 28px; padding-bottom: 16px; }
+.cm > .cm-main:has(> .cm-art) > .cm-bubble { width: auto; min-width: min(var(--cm-pic-w), 100%); padding-right: 16px; padding-bottom: 16px; }
 /* the words wrap to the width; only the name's line may widen it */
 .cm > .cm-main:has(> .cm-art) > .cm-bubble .cm-words { margin-top: 4px; contain: inline-size; }
 .cm > .cm-main > .cm-art {

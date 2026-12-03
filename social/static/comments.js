@@ -288,7 +288,7 @@
      (svg.cm-hand) from the boxes as laid out, and again whenever they change
      size. Until it is drawn, or with no script, the balloon is its CSS line. */
   var SVGNS = 'http://www.w3.org/2000/svg';
-  var PEN = { w: 2.2, step: 1.5, wob: [[0.38, 260], [0.1, 75]], press: [0.12, 180], loopW: 0.7, taper: 10,
+  var PEN = { w: 2.2, step: 1.5, wob: [[0.38, 260], [0.1, 75]], press: [0.12, 180], loopW: 1, taper: 10,
               gap: 5, frameR: 22, frameB: 28 };
   function seeded(id) {
     var h = 2166136261;
@@ -326,8 +326,18 @@
     function line(x, y) { bez(cur[0] + (x - cur[0]) / 3, cur[1] + (y - cur[1]) / 3, cur[0] + (x - cur[0]) * 2 / 3, cur[1] + (y - cur[1]) * 2 / 3, x, y); }
     var topX = kx + Math.min(42, (X1 - rx - kx) * 0.45), botX = kx + Math.min(30, (X1 - rx - kx) * 0.4);
     function rightEnd() {                      // the bottom run's end, round the half-ellipse, along the top
-      bez(X1 - rx + rx * e, Y1, X1, mid + (Y1 - mid) * e, X1, mid);
-      bez(X1, mid - (mid - Y0) * e, X1 - rx + rx * e, Y0, X1 - rx, Y0);
+      var ry = (Y1 - Y0) / 2;
+      if (ry <= 37) {
+        bez(X1 - rx + rx * e, Y1, X1, mid + (Y1 - mid) * e, X1, mid);
+        bez(X1, mid - (mid - Y0) * e, X1 - rx + rx * e, Y0, X1 - rx, Y0);
+      } else {
+        // a tall balloon keeps a short one's round corners, its side between
+        // them bowing out a little (never flat), so the name's line has room
+        ry = 36;
+        bez(X1 - rx + rx * e, Y1, X1 - 1.5, Y1 - ry * (1 - e), X1 - 1.5, Y1 - ry);
+        bez(X1 - 1.5, Y1 - ry - (Y1 - Y0 - 2 * ry) * 0.3, X1 + 1.2, Y0 + ry + (Y1 - Y0 - 2 * ry) * 0.3, X1 - 1.5, Y0 + ry);
+        bez(X1 - 1.5, Y0 + ry * (1 - e), X1 - rx + rx * e, Y0, X1 - rx, Y0);
+      }
       bez(X1 - rx - (X1 - rx - topX) * 0.35, Y0 - 0.8, topX + (X1 - rx - topX) * 0.3, Y0 - 0.4, topX, Y0);
     }
     function topLeftAndLoop() {                // the big top-left corner down to the crossing, then the loop
@@ -362,15 +372,15 @@
       // ONE LONG S: from the loop a gentle bow in toward the words, held down
       // their side, then back out toward the face in two curves that meet
       // smoothly, and straight down the drawing's side
-      var bowX = kx + 11.5, sTop = Math.max(ky + 12, A.y0 - 33.5), d = Math.min(20, sTop - ky), sEnd = A.y0 + 14;
+      var bowX = kx + 11.5, sTop = Math.max(ky + 12, A.y0 - 33.5), d = Math.min(20, sTop - ky), sEnd = A.y0 + 19;
       bez(kx + 3.5, ky + d * 0.18, bowX, ky + d * 0.4, bowX, ky + d);
       if (sTop > ky + d + 1) line(bowX + 0.4, sTop);
       var sMid = (sTop + sEnd) / 2, mx = (bowX + L) / 2;
       bez(bowX, sTop + (sMid - sTop) * 0.55, mx + (bowX - L) * 0.16, sMid - (sMid - sTop) * 0.3, mx, sMid);
-      bez(mx - (bowX - L) * 0.16, sMid + (sEnd - sMid) * 0.3, L - 2.5, sEnd - (sEnd - sMid) * 0.55, L - 2.5, sEnd);
+      bez(mx - (bowX - L) * 0.16, sMid + (sEnd - sMid) * 0.3, L - 3.3, sEnd - (sEnd - sMid) * 0.55, L - 3.3, sEnd);
       // a little past the drawing's side, then easing back onto it, slowly
-      var settle = Math.min(70, Math.max(20, (B - PEN.frameB) - sEnd - 4));
-      bez(L - 2.5, sEnd + settle * 0.35, L, sEnd + settle * 0.6, L, sEnd + settle);
+      var settle = Math.min(80, Math.max(20, (B - PEN.frameB) - sEnd - 4));
+      bez(L - 3.3, sEnd + settle * 0.4, L, sEnd + settle * 0.55, L, sEnd + settle);
       // round the drawing, its line an even 5px off it, its bottom corners
       // softer than its top, curling in at its top right
       var Rb = PEN.frameB;
