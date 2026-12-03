@@ -420,11 +420,23 @@
     var ph = [rnd() * 6.2832, rnd() * 6.2832, rnd() * 6.2832], n = P.length, S = [0], i;
     for (i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     var total = S[n - 1], Lf = [], Rt = [], C = [];
-    for (i = 0; i < n; i++) {
-      var p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(n - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], dl = Math.hypot(dx, dy) || 1;
-      var nx = -dy / dl, ny = dx / dl, s = S[i];
-      var o = P[i][2] === 'loop' ? 0 : PEN.wob[0][0] * Math.sin(6.2832 * s / PEN.wob[0][1] + ph[0]) + PEN.wob[1][0] * Math.sin(6.2832 * s / PEN.wob[1][1] + ph[1]);
-      var w = PEN.w * (1 + PEN.press[0] * Math.sin(6.2832 * s / PEN.press[1] + ph[2]));
+    // A BALLOON'S LINE ENDS WHERE IT STARTED (the owner, Dec 3, of a step in a
+    // short balloon's top: "they need to be more carefully thought out about
+    // where you wavy them so they line up"): its wobble and its weight settle
+    // to the pen's own over its last and first 40px, so the two ends are the
+    // same line, and it runs on a few pixels past its start, the same points
+    // again, so the ends overlap rather than butt (two edges that only touch
+    // show a hairline seam on some screens).
+    var closed = !open[0] && !open[1], END = 40;
+    if (closed) {
+      for (i = 1; i < n && S[i] < 6; i++) { P.push(P[i]); S.push(S[i]); }
+    }
+    var N = P.length;
+    for (i = 0; i < N; i++) {
+      var p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(N - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], dl = Math.hypot(dx, dy) || 1;
+      var nx = -dy / dl, ny = dx / dl, s = S[i], k = closed ? Math.max(0, Math.min(1, s / END, (total - s) / END)) : 1;
+      var o = P[i][2] === 'loop' ? 0 : k * (PEN.wob[0][0] * Math.sin(6.2832 * s / PEN.wob[0][1] + ph[0]) + PEN.wob[1][0] * Math.sin(6.2832 * s / PEN.wob[1][1] + ph[1]));
+      var w = PEN.w * (1 + k * PEN.press[0] * Math.sin(6.2832 * s / PEN.press[1] + ph[2]));
       if (P[i][2] === 'loop') w *= PEN.loopW;
       if (open[0]) w *= Math.min(1, 0.35 + 0.65 * s / PEN.taper);
       if (open[1]) w *= Math.min(1, 0.35 + 0.65 * (total - s) / PEN.taper);

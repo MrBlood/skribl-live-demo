@@ -4797,12 +4797,24 @@ with sync_playwright() as p:
             post = make_post(ben, "Section 38, a bike ride", seed=381)
             e38 = said(eli, post, "Is this the ride along the river? I think I know that bridge.")
             a38 = said(ana, post, "It is!")            # beside it in the list: one level, everywhere
-            seen = {}
+            seen, joins38 = {}, {}
+            # WHERE A BALLOON'S LINE MEETS ITSELF (the owner, Dec 3, a step circled in a short balloon's top: "they
+            # need to be more carefully thought out about where you wavy them so they line up"): read off the drawn
+            # line's own path, both its edges at its start are met again by its end, the same to a twentieth of a
+            # pixel (no step), and it runs on past them (the ends overlap rather than butt).
+            JOIN38 = r"""(ids) => ids.map(id => { const l = document.querySelector('#c-' + id + ' > .cm-main > svg.cm-hand .cm-hand-line');
+              if (!l) return null;
+              const pts = (l.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g) || []).map(t => t.split(' ').map(Number)), N = pts.length / 2;
+              const lf = pts.slice(0, N), rt = pts.slice(N).reverse(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+              let best = 1e9, at = -1;
+              for (let j = Math.floor(N / 2); j < N; j++) { const e = Math.max(d(lf[j], lf[0]), d(rt[j], rt[0])); if (e < best) { best = e; at = j; } }
+              return { step: Math.round(best * 1000) / 1000, past: N - 1 - at }; })"""
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     cctx, cpg = browser_as(b, ben, screen=screen, scheme=scheme)
                     open_post(cpg, post)
                     seen[(screen, scheme)] = cpg.evaluate(LOOK, [e38, a38])
+                    joins38[(screen, scheme)] = cpg.evaluate(JOIN38, [e38, a38])
                     close_ctx(cctx, cpg)
             bad = {" ".join(k): v["bad"] for k, v in seen.items() if v["bad"]}
             check("every comment's name, time and words sit in a balloon drawn in ink (the owner's \"All yes (my row)\","
@@ -4813,6 +4825,12 @@ with sync_playwright() as p:
                   " light and dark",
                   not bad and all(v["read"] for v in seen.values()),
                   f"{ {k: v[:3] for k, v in bad.items()} }; read {[v['read'] for v in seen.values()]}")
+            check("where a balloon's line meets itself it is one line (the owner, Dec 3: \"they need to be more carefully"
+                  " thought out about where you wavy them so they line up\"): both its edges at its start met again by its"
+                  " end to a twentieth of a pixel, and running on past them, a long balloon's and a short one's, phone and"
+                  " desk, light and dark",
+                  all(j and j["step"] <= 0.05 and j["past"] >= 2 for v in joins38.values() for j in v),
+                  json.dumps({" ".join(k): v for k, v in joins38.items()}))
             # THE BALLOON'S LINE IN WHOLE SCREEN PIXELS (the tiles' rule, the owner's "All yes on A", Nov 26:
             # a line a part of a pixel wide is smeared across two on Windows' 125% and 150%): at each density the
             # balloon's ring is a whole number of the screen's own pixels, as near the mock's 1.5px as it allows
