@@ -288,8 +288,8 @@
      (svg.cm-hand) from the boxes as laid out, and again whenever they change
      size. Until it is drawn, or with no script, the balloon is its CSS line. */
   var SVGNS = 'http://www.w3.org/2000/svg';
-  var PEN = { w: 3, step: 1.5, wob: [[0.42, 88], [0.2, 31]], press: [0.13, 140], loopW: 0.7, taper: 10,
-              gap: 7, frameR: 26, ring: 4 };
+  var PEN = { w: 2.2, step: 1.5, wob: [[0.38, 260], [0.1, 75]], press: [0.12, 180], loopW: 0.7, taper: 10,
+              gap: 5, frameR: 22 };
   function seeded(id) {
     var h = 2166136261;
     for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -353,24 +353,28 @@
       A = { x0: a.left - m.left, y0: a.top - m.top, x1: a.right - m.left, y1: a.bottom - m.top };
       var L = A.x0 - g, Rr = A.x1 + g, B = A.y1 + g, bx = kx + 11;
       open = [true, true];
-      // the words' bottom line starts free, just right of the S
-      at(bx, Y1 + 0.3);
-      bez(bx + (X1 - rx - bx) * 0.35, Y1 + 1.4, bx + (X1 - rx - bx) * 0.7, Y1 + 0.8, X1 - rx, Y1);
+      // the words' bottom line starts free, just right of the S, with a little hook
+      at(bx - 1.5, Y1 + 2.2);
+      bez(bx - 0.2, Y1 + 0.4, bx + 2.5, Y1, bx + 7, Y1);
+      bez(bx + 7 + (X1 - rx - bx - 7) * 0.35, Y1 + 0.9, bx + 7 + (X1 - rx - bx - 7) * 0.7, Y1 + 0.9, X1 - rx, Y1);
       rightEnd();
       topLeftAndLoop();
-      // down from the loop, in under the words, out again in an S to the drawing's left
-      var py = ky + Math.min(20, Math.max(8, down - 20));
-      bez(kx + 3.5, ky + 4.5, kx + 8, ky + 6, kx + 8, py);
-      if (Y1 - 20 > py + 1) line(kx + 8, Y1 - 20);
-      bez(kx + 8, Y1 - 13, kx + 3.5, Y1 - 10, kx + 0.6, Y1 - 8);
-      bez(kx - 8, Y1 - 2, L, A.y0 + 5, L, A.y0 + 19);
-      // round the drawing, an even 7px off it, curling in at its top right
-      line(L - 0.3, B - R);
-      bez(L, B - R * 0.45, L + R * 0.45, B, L + R, B);
-      line(Rr - R, B);
-      bez(Rr - R * 0.45, B, Rr, B - R * 0.45, Rr, B - R);
-      line(Rr + 0.3, A.y0 + 14);
-      bez(Rr, A.y0 + 3, Rr - 5, A.y0 - 2, Rr - 18, A.y0 - 2);
+      // ONE LONG S: from the loop a gentle bow in toward the words, held down
+      // their side, then back out toward the face in two curves that meet
+      // smoothly, and straight down the drawing's side
+      var bowX = kx + 11.5, sTop = Math.max(ky + 12, A.y0 - 33.5), d = Math.min(20, sTop - ky), sEnd = A.y0 + 18;
+      bez(kx + 3.5, ky + d * 0.18, bowX, ky + d * 0.4, bowX, ky + d);
+      if (sTop > ky + d + 1) line(bowX + 0.4, sTop);
+      var sMid = (sTop + sEnd) / 2, mx = (bowX + L) / 2;
+      bez(bowX, sTop + (sMid - sTop) * 0.55, mx + (bowX - L) * 0.16, sMid - (sMid - sTop) * 0.3, mx, sMid);
+      bez(mx - (bowX - L) * 0.16, sMid + (sEnd - sMid) * 0.3, L, sEnd - (sEnd - sMid) * 0.55, L, sEnd);
+      // round the drawing, its line an even 5px off it, curling in at its top right
+      line(L - 0.4, B - R);
+      bez(L, B - R * 0.4, L + R * 0.4, B, L + R, B);
+      bez(L + R + (Rr - L - 2 * R) * 0.35, B + 0.7, L + R + (Rr - L - 2 * R) * 0.7, B + 0.7, Rr - R, B);
+      bez(Rr - R * 0.4, B, Rr, B - R * 0.4, Rr, B - R);
+      line(Rr + 0.4, A.y0 - g + R);
+      bez(Rr, A.y0 - g + R * 0.4, Rr - R * 0.4, A.y0 - g, Rr - R - 2, A.y0 - g);
     }
     // THE HAND: a slow wobble across the line and a pen's weight along it
     var rnd = seeded(li.getAttribute('data-comment') || 'balloon');
@@ -391,16 +395,16 @@
     }
     function pt(q) { return (Math.round(q[0] * 100) / 100) + ' ' + (Math.round(q[1] * 100) / 100); }
     var ink = 'M' + Lf.map(pt).join('L') + 'L' + Rt.reverse().map(pt).join('L') + 'Z';
-    // the card: inside the line, the loop's eye left open
-    var cardPts = C.filter(function (q) { return q[2] !== 'loop'; });
+    // the card: inside the line, the loop's eye left open; with a drawing, the
+    // words, the S and the frame are one card, and a strip of the page shows
+    // between the words' bottom line and the drawing's top
+    var cardPts = C.filter(function (q) { return q[2] !== 'loop'; }), strip = null;
     if (linked) {
-      // only the words' part, and down the S to where it meets the drawing's side
-      var stop = cardPts.length;
-      for (i = 0; i < cardPts.length; i++) if (cardPts[i][1] > A.y0 + 19 && cardPts[i][0] <= A.x0 - PEN.gap + 0.5) { stop = i; break; }
-      cardPts = cardPts.slice(0, stop + 1);
-      cardPts.push([A.x0 - PEN.ring, A.y0 + 19], [A.x0 - PEN.ring, Y1 + 1]);
+      var bx0 = kx + 11;
+      strip = 'M' + pt([bx0 - 1.5, Y1 + 1.2]) + 'C' + pt([bx0 - 4, Y1 + 5]) + ' ' + pt([A.x0 + 22, A.y0 - 2]) + ' ' +
+        pt([A.x0 + 30, A.y0]) + 'L' + pt([A.x1 + PEN.gap + 1.5, A.y0]) + 'L' + pt([A.x1 + PEN.gap + 1.5, Y1 + 1.2]) + 'Z';
     }
-    return { card: 'M' + cardPts.map(pt).join('L') + 'Z', ink: ink, ring: A && { x: A.x0 - PEN.ring, y: Math.max(Y1 + 2.5, A.y0 - PEN.ring), w: A.x1 - A.x0 + 2 * PEN.ring, h: A.y1 - Math.max(Y1 + 2.5, A.y0 - PEN.ring) + PEN.ring } };
+    return { card: 'M' + cardPts.map(pt).join('L') + 'Z', ink: ink, strip: strip };
   }
   function handDraw(main) {
     var got = outline(main);
@@ -411,7 +415,7 @@
       svg.setAttribute('class', 'cm-hand');
       svg.setAttribute('aria-hidden', 'true');
       svg.setAttribute('focusable', 'false');
-      [['path', 'cm-hand-card'], ['rect', 'cm-hand-ring'], ['path', 'cm-hand-line']].forEach(function (k) {
+      [['path', 'cm-hand-card'], ['path', 'cm-hand-ring'], ['path', 'cm-hand-line']].forEach(function (k) {
         var p = doc.createElementNS(SVGNS, k[0]);
         p.setAttribute('class', k[1]);
         svg.appendChild(p);
@@ -423,12 +427,8 @@
     svg.querySelector('.cm-hand-card').setAttribute('d', got.card);
     svg.querySelector('.cm-hand-line').setAttribute('d', got.ink);
     var ring = svg.querySelector('.cm-hand-ring');
-    if (got.ring) {
-      ring.removeAttribute('hidden');
-      ring.setAttribute('x', got.ring.x); ring.setAttribute('y', got.ring.y);
-      ring.setAttribute('width', Math.max(0, got.ring.w)); ring.setAttribute('height', Math.max(0, got.ring.h));
-      ring.setAttribute('rx', 22);
-    } else ring.setAttribute('hidden', '');
+    if (got.strip) { ring.removeAttribute('hidden'); ring.setAttribute('d', got.strip); }
+    else ring.setAttribute('hidden', '');
     if (!main.classList.contains('is-hand')) main.classList.add('is-hand');
   }
   var handWatch = window.ResizeObserver ? new ResizeObserver(function (es) {

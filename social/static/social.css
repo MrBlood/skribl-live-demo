@@ -2870,6 +2870,16 @@ a.post-face { text-decoration: none; }
   border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink); --radius: 18px;
 }
 .cm-main:has(> .cm-art) > .cm-bubble { min-width: 76px; }
+/* THE DRAWING MEETS THE WORDS (the owner's notes, Dec 3): with a drawing,
+   the words' balloon and the drawing's frame are one width. The balloon
+   takes the whole row, and the drawing, at its own shape, runs from just
+   past the face to 8px inside the balloon's right end, so its line (5px
+   off it, comments.js) ends 3px inside the balloon's roundest point. A strip
+   of the page shows between the words and the drawing's top. */
+.cm > .cm-main:has(> .cm-art) > .cm-bubble { width: 100%; }
+.cm > .cm-main > .cm-art {
+  box-sizing: border-box; width: calc(100% + 6px); max-width: none; margin: 10px 0 9px -14px; padding: 0; --radius: 16px;
+}
 /* Fallback join: a sloping stroke between the rounded boxes. The measured
    SVG takes over both edges as soon as the comment is laid out. */
 .cm-main > .cm-art::before {
