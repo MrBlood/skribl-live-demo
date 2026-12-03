@@ -375,9 +375,9 @@
       var bowX = kx + 11.5, sTop = Math.max(ky + 12, A.y0 - 33.5), d = Math.min(20, sTop - ky), sEnd = A.y0 + 19;
       bez(kx + 3.5, ky + d * 0.18, bowX, ky + d * 0.4, bowX, ky + d);
       if (sTop > ky + d + 1) line(bowX + 0.4, sTop);
-      var sMid = (sTop + sEnd) / 2, mx = (bowX + L) / 2;
-      bez(bowX, sTop + (sMid - sTop) * 0.55, mx + (bowX - L) * 0.16, sMid - (sMid - sTop) * 0.3, mx, sMid);
-      bez(mx - (bowX - L) * 0.16, sMid + (sEnd - sMid) * 0.3, L - 3.3, sEnd - (sEnd - sMid) * 0.55, L - 3.3, sEnd);
+      // the S itself is one curve, upright at both ends, so it has no corner
+      var sH = sEnd - sTop;
+      bez(bowX + 0.4, sTop + sH * 0.5, L - 3.3, sEnd - sH * 0.5, L - 3.3, sEnd);
       // a little past the drawing's side, then easing back onto it, slowly
       var settle = Math.min(80, Math.max(20, (B - PEN.frameB) - sEnd - 4));
       bez(L - 3.3, sEnd + settle * 0.4, L, sEnd + settle * 0.55, L, sEnd + settle);
