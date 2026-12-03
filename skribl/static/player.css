@@ -1215,7 +1215,6 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .menu-item svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-secondary); }
 @media (hover: hover) {
   .menu-item:hover { background: color-mix(in srgb, var(--accent) 6%, var(--menu-card)); }}
-@media (prefers-reduced-motion: reduce) { .drawpaper-layer { transition: none; } }
 @media (forced-colors: active) {
   .post-check-box { border-color: ButtonText; forced-color-adjust: none; }
   .post-check-input:checked + .post-check-box { background: Highlight; border-color: Highlight; }

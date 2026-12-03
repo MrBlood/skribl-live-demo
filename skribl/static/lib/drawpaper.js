@@ -80,12 +80,17 @@
       onCancel: function () { shut(); }
     });
   }
+  /* Reduce Motion keeps it still: here rather than in the stylesheet, whose
+     Reduce Motion blocks all ship to the player (its byte budget), which
+     never has this layer. */
+  function still() { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function shut() {
     cb = null;
     if (!layer || layer.hidden) return;
+    layer.style.transition = still() ? 'none' : '';
     layer.classList.remove('is-up');
     var gone = function () { layer.hidden = true; if (back && back.focus) back.focus(); back = null; };
-    if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) gone();
+    if (still()) gone();
     else setTimeout(gone, 220);
     doc.documentElement.classList.remove('drawpaper-open');
   }
@@ -116,6 +121,7 @@
     host.underlay({ payload: lines(o.under), own: true, paper: true });
     if (from && from.drawing) host.setPayload(from.drawing, 'pad');
     else if (from && from.picture) fileOf(from.picture).then(function (f) { host.guide(f); }, function () {});
+    layer.style.transition = still() ? 'none' : '';
     layer.hidden = false;
     doc.documentElement.classList.add('drawpaper-open');
     // The layer rises (Kind transitions): on the next frame, so it glides.

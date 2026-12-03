@@ -4639,7 +4639,6 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .drawpaper-layer.is-up { transform: none; }
 .drawpaper-layer[hidden] { display: none; }
 .drawpaper-frame { display: block; width: 100%; height: 100%; border: 0; }
-@media (prefers-reduced-motion: reduce) { .drawpaper-layer { transition: none; } }
 /* WRAP IT AGAIN (lib/rewrap.js): the sheet is the picture, the Wrap row and
    Save the wrap; what a post asks and a wrap does not change is not on it. */
 #postSheet.is-rewrap .post-fields > :not(.post-wrap),
