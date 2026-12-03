@@ -3872,6 +3872,16 @@ function showPlayerError(msg, canRetry) {
     restoreSeq++; drawFlipFrame(Number.isInteger(w) && w >= 0 && w < flipFrames.length ? w : _hold.posterOf(flipFrames, data.under), 1);
   }
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
+  // ITS WRAPPING PAPER (Wrap, step 2: skribl/papers.py) over the drawing,
+  // as see-through as the artist said, until it plays or is scrubbed.
+  let paper = window.SKRIBL_PLAYER_ID && data.wrap && data.wrap.paper && new Image();
+  if (paper) {
+    paper.className = 'wrap-paper'; paper.alt = '';
+    paper.style.opacity = 1 - (data.wrap.paper.see | 0) / 100;
+    paper.src = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper';
+    canvasWrap.appendChild(paper);
+  }
+  const unwrap = () => { if (paper) { paper.remove(); paper = null; } };
 
   const pPlay = document.getElementById('playerPlayBtn');
   const pRestart = document.getElementById('playerRestartBtn');
@@ -4146,6 +4156,7 @@ function showPlayerError(msg, canRetry) {
   // so the music follows the scrubber instead of restarting or lagging behind.
   let wasRunning = false;
   function seekTo(frac) {
+    unwrap();
     frac = Math.max(0, Math.min(1, frac));
     const targetMs = totalMs * frac;
     cancelAnimationFrame(rafId);
@@ -4249,6 +4260,7 @@ function showPlayerError(msg, canRetry) {
 
   function play() {
     if (running || (!timeline.length && !isFlip)) return;
+    unwrap();
     document.body.classList.remove('playback-paused');
     // Unlock the AudioContext inside the click gesture — and AWAIT it (v202
     // review amendment, A1): resume() is promise-returning, and iOS Safari can

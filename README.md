@@ -121,7 +121,8 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `GET /api/skribls/<id>` | Fetch one post as JSON. |
 | `PATCH /api/skribls/<id>` | Revoke, or re-publish. |
 | `POST /api/skribls/<id>/report` | Report a post: one reason from a closed set, into the operator's queue. |
-| `PUT /api/skribls/<id>/wrap` | Wrap it again (skribl/wrapping.py): the author changes what shows before Play, and its two pictures. |
+| `PUT /api/skribls/<id>/wrap` | Wrap it again (skribl/wrapping.py): the author changes what shows before Play, and its two pictures, and its wrapping paper's. |
+| `GET /s/<id>/paper` | The drawing's wrapping paper alone (skribl/papers.py), laid over it on the link page until Play. |
 | `GET /api/skribls/meta` | Metadata for ids the caller already holds. |
 | `/build.json` | The build the server is serving now (skribl.build_id), for the Home Screen app's "new version" check. |
 | `/feed` | The demo host page: the in-post player and composer over the real listing. |

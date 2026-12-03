@@ -104,6 +104,7 @@ import hmac
 
 from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
+from .papers import drop_paper
 from .pictures import drop_pictures
 
 
@@ -261,10 +262,12 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     (s.query(SkriblReport)
      .filter(SkriblReport.post_id == post.id)
      .delete(synchronize_session=False))
-    # Its pictures too (pictures.py): the picture IS the drawing, so a row
+    # Its pictures too (pictures.py), and its wrapping paper (papers.py): the
+    # picture IS the drawing, and the paper the artist's own drawing, so a row
     # left behind is the drawing kept after "delete". The FK says CASCADE;
     # the note above says why that is not relied on.
     drop_pictures(post.id)
+    drop_paper(post.id)
     s.delete(post)
     s.flush()
     return public_id

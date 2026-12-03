@@ -42,6 +42,7 @@
     another: () => {
       if (recording) { showToast('Tap Done to finish this take first'); return; }
       clearAllWithUndo();
+      if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing, unwrapped
     },
     onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
     // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
@@ -354,6 +355,9 @@
          two hands: social/drawback.py). */
       if (!own && window.SkriblDrawBack && window.SkriblDrawBack.paintUnder) window.SkriblDrawBack.paintUnder(octx, w);
       octx.drawImage(src, 0, 0, w, h);
+      // ITS WRAPPING PAPER (lib/wrappaper.js; Wrap, step 2) over all of it,
+      // as see-through as the artist said: what shows before Play.
+      if (!own && !whole && window.SkriblWrapPaper) window.SkriblWrapPaper.over(out);
       return out;
     } catch (e) {
       return null;
@@ -380,6 +384,15 @@
     }
     clearAndRestore(() => paintStrokesStatic(strokes));
     return out;
+  }
+
+  // The wrapping paper a post carries: { json, picture } or null. Never on a
+  // face (its picture is the face) or a draw-back's own hand.
+  function wrapPaperOut() {
+    const WP = window.SkriblWrapPaper;
+    if (!WP || !WP.on() || window.SKRIBL_FACE) return null;
+    const px = drawingPixels(), picture = WP.picture(px.width, px.height);
+    return picture ? { json: WP.json(), picture } : null;
   }
 
   // Saved drafts' list picture (lib/savedrafts.js) is the same flattening.
@@ -477,6 +490,11 @@
     const cards = buildShareCardPair();
     if (cards && cards.full) payload.thumbnail = cards.full;
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
+    // ITS WRAPPING PAPER (Wrap, step 2): how see-through in the wrap, and the
+    // paper alone at the drawing's shape beside it (`wrapPaper`), which the
+    // server keeps beside the post and never in the drawing.
+    const paper = wrapPaperOut();
+    if (paper) { payload.wrap = Object.assign({}, payload.wrap || {}, { paper: paper.json }); payload.wrapPaper = paper.picture; }
     /* DRAWING BACK, the second picture: his lines alone on her paper, for a
        host that keeps a draw-back as two hands (the Skribl site, behind its
        owner's switch: social/drawback.py), whose post's own drawing is his
@@ -679,8 +697,9 @@
      carry (buildShareCardPair, the moment's when there is one). */
   async function saveRewrap() {
     ui.rewrapSaving(true);
-    const n = wrapPoints();
-    const why = await SkriblRewrap.save(n ? { at: n } : null, buildShareCardPair());
+    const n = wrapPoints(), paper = wrapPaperOut();
+    const wrap = Object.assign({}, n ? { at: n } : {}, paper ? { paper: paper.json } : {});
+    const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, buildShareCardPair(), paper && paper.picture);
     if (why) { ui.rewrapSaving(false, why); return; }
     ui.rewrapDone();
     showToast('Wrapped. That\u2019s what everyone sees now.');

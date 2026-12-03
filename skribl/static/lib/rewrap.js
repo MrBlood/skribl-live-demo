@@ -46,7 +46,12 @@
     global.fetch(base + '/' + encodeURIComponent(id) + '?for=wrap', { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (env) {
-        o.load(env.skribl || {});
+        var d = env.skribl || {}, P = global.SkriblWrapPaper;
+        o.load(d);
+        // Its wrapping paper (Wrap, step 2), from beside the drawing, so the
+        // sheet opens on the wrap as it is.
+        var paper = d.wrap && d.wrap.paper;
+        if (paper && P) return P.restore(paper, linkPage() + '/paper').then(function () { o.open(env.title || ''); });
         o.open(env.title || '');
       })
       .catch(function () {
@@ -55,11 +60,13 @@
       });
   }
 
-  /* `wrap`: { at } / { page } / null; `cards`: { full, small } as a post's.
-     Answers a promise of null, or the reason it did not go. */
-  function save(wrap, cards) {
+  /* `wrap`: { at } / { page } / null; `cards`: { full, small } as a post's;
+     `paper`: the wrapping paper's picture, with a wrap in paper (Wrap, step
+     2). Answers a promise of null, or the reason it did not go. */
+  function save(wrap, cards, paper) {
     if (!cards || !cards.full) return Promise.resolve('Couldn’t make the wrap’s picture. Try again.');
     var body = { wrap: wrap || null, thumbnail: cards.full };
+    if (paper) body.paper = paper;
     if (cards.small) body.thumbnailSmall = cards.small;
     var k = key();
     if (k) body.deleteToken = k;

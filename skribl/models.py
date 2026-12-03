@@ -1042,6 +1042,33 @@ class SkriblPostPicture(SkriblBase):
     )
 
 
+class SkriblPostPaper(SkriblBase):
+    """A drawing's wrapping paper, kept beside it (Wrap, step 2: DECISIONS.md,
+    "Wrap, mocked", answer 2; skribl/papers.py).
+
+    The paper the artist wrapped the drawing in, alone, stretched to the
+    drawing's shape: what lies over it before Play. The drawing's `wrap`
+    says how see-through it is (`wrap.paper.see`); the picture is here so
+    neither the listing nor a play of the drawing ever carries it, and the
+    link page asks for it alone (/s/<id>/paper). A data: URL, as the
+    pictures' rows hold theirs.
+
+    It goes with its post: deletion.py deletes it explicitly, and the ON
+    DELETE CASCADE is the net. A drawing wrapped in no paper has no row.
+    """
+    __tablename__ = "skribl_post_papers"
+
+    post_id = Column(Integer, primary_key=True, autoincrement=False)
+    picture = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True),
+                        default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["post_id"], ["skribl_posts.id"],
+                             name="fk_post_paper_post", ondelete="CASCADE"),
+    )
+
+
 class SkriblView(SkriblBase):
     """A counted play (v304): this client watched this post today.
 

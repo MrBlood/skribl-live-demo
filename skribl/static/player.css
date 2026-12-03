@@ -1215,6 +1215,11 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .menu-item svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-secondary); }
 @media (hover: hover) {
   .menu-item:hover { background: color-mix(in srgb, var(--accent) 6%, var(--menu-card)); }}
+/* THE LINK PAGE'S WRAPPING PAPER (app.js; Wrap, step 2): the paper over the
+   drawing, its own shape, until Play: above the canvas (#canvas is z-index 1).
+   Not a control: taps go through. */
+.canvas-wrap > .wrap-paper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill;
+  pointer-events: none; border-radius: inherit; z-index: 2; }
 @media (forced-colors: active) {
   .post-check-box { border-color: ButtonText; forced-color-adjust: none; }
   .post-check-input:checked + .post-check-box { background: Highlight; border-color: Highlight; }

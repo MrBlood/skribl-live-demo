@@ -830,7 +830,9 @@
        the wrap: changing the step only asks it again, one paint a frame. */
     var wrapRow = $('postWrap'), wrapScrub = $('postWrapScrub'), wrapRange = $('postWrapRange'),
         wrapBack = $('postWrapBack'), wrapOn = $('postWrapOn'), wrapPages = $('postWrapPages'),
-        wrapHint = $('postWrapHint'), wrapFrame = 0;
+        wrapHint = $('postWrapHint'), wrapFrame = 0,
+        wrapMode = $('postWrapMode'), wrapPaper = $('postWrapPaper'), wrapSee = $('postWrapSee'),
+        wrapSeeN = $('postWrapSeeN'), WP = window.SkriblWrapPaper;
     function wrapRepaint() {
       if (wrapFrame) return;
       wrapFrame = requestAnimationFrame(function () {
@@ -850,8 +852,40 @@
       } else {
         Array.prototype.forEach.call(wrapPages.children, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
       }
-      wrapHint.textContent = W.say(i);
+      if (!paperOn()) wrapHint.textContent = W.say(i);
       if (!quiet) wrapRepaint();   // opening asks for the picture itself, once
+    }
+    /* WRAPPING PAPER (Wrap, step 2; lib/wrappaper.js): "A moment | Wrapping
+       paper". With paper, the moment (or page) stays as chosen under it and
+       its controls step aside for the shelf and See-through; the picture
+       above is the paper on the drawing. "A moment" takes the paper off. */
+    function paperOn() { return !!(WP && wrapPaper && !wrapPaper.hidden); }
+    function paperSay() {
+      var st = WP.state();
+      if (!st.name) return 'Pick a paper.';
+      return st.label + '. ' + (st.see ? 'Your drawing shows through at ' + st.see + '%.' : 'Solid: nothing shows until Play.');
+    }
+    function paperShow() {
+      var st = WP ? WP.state() : { name: null, see: 0 };
+      var paper = !!st.name;
+      if (wrapMode) Array.prototype.forEach.call(wrapMode.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', (b.dataset.mode === 'paper') === paper);
+      });
+      wrapPaper.hidden = !paper;
+      var k = cfg.wrap && cfg.wrap.kind ? cfg.wrap.kind() : null;
+      wrapScrub.hidden = paper || k !== 'moment';
+      wrapPages.hidden = paper || k !== 'page';
+      Array.prototype.forEach.call(wrapPaper.querySelectorAll('.post-wrap-tile'), function (b) {
+        b.setAttribute('aria-pressed', b.dataset.paper === st.name ? 'true' : 'false');
+      });
+      wrapSee.value = String(st.see);
+      wrapSeeN.textContent = st.see + '%';
+      if (paper) wrapHint.textContent = paperSay();
+      else if (k) wrapHint.textContent = cfg.wrap.say(cfg.wrap.at());
+    }
+    function paperPick(name) {
+      WP.choose(name).then(function () { paperShow(); wrapRepaint(); });
+      paperShow();
     }
     function syncWrap() {
       if (!wrapRow) return;
@@ -878,6 +912,7 @@
         }
       }
       wrapChoose(at, true);
+      if (wrapMode) { wrapMode.hidden = !WP; paperShow(); }
       if (k === 'page' && wrapPages.children[at]) {
         var chosen = wrapPages.children[at];
         requestAnimationFrame(function () {
@@ -893,6 +928,24 @@
         var b = e.target.closest ? e.target.closest('.post-wrap-page') : null;
         if (b) wrapChoose(+b.dataset.page);
       });
+      if (wrapMode && WP) {
+        wrapMode.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('button') : null;
+          if (!b) return;
+          if (b.dataset.mode === 'paper') { if (!WP.state().name) paperPick('confetti'); }
+          else { WP.none(); paperShow(); wrapRepaint(); }
+        });
+        wrapPaper.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('.post-wrap-tile') : null;
+          if (b) paperPick(b.dataset.paper);
+        });
+        wrapSee.addEventListener('input', function () {
+          WP.see(wrapSee.value);
+          wrapSeeN.textContent = WP.state().see + '%';
+          wrapHint.textContent = paperSay();
+          wrapRepaint();
+        });
+      }
     }
 
     /* WRAP IT AGAIN, THE SHEET WRAP-ONLY (lib/rewrap.js; DECISIONS.md, "Wrap,
