@@ -44,7 +44,7 @@ authenticator for the site's people.
  11. HOME'S CARD: how many comments beside the plays, "N comments", a way to
      them; at none the icon alone, "Comment" (the owner's yes, Nov 12).
  12. ON A DESK: the answer bar beside the drawing, 18px under the time-and-
-     plays line, the comments 24px under it (no Make your own between,
+     plays line, the comments 30px under it, the faint pen line between (Dec 3; no Make your own between,
      since Nov 14; no strip where nothing is drawn back, since Nov 20); the
      box opening in the bar's own place.
  13. THE NEW SCREENS: every word at 4.5:1 on what is painted behind it, every
@@ -1739,10 +1739,29 @@ ARTS = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id)
               : a.parentElement === main && a.previousElementSibling === bub ? 'linked' : 'elsewhere';
   const hw = (where === 'linked' ? a : bub).getBoundingClientRect().width;
   const st = window.SkriblInline && box ? (SkriblInline.players().find(p => p.el === box) || null) : null;
-  // THE PEN LOOP (Dec 3): a linked drawing is its words' balloon's width and 4px, the balloon within its room;
-  // a drawing alone keeps its balloon of it and 7px each side.
-  return { w: Math.round(w), where, bw: Math.round(bw), fits: where === 'linked' ? Math.abs(w - (bw + 4)) <= 1 && bw <= room + 0.5
-                                                         : Math.abs(hw - (w + 14)) <= 1 && hw + 3 <= room + 0.5,
+  // THE DRAWING IS THE FULL ROW, THE WORDS' BALLOON FITS ITS WORDS (the owner, Dec 3: "the comment container
+  // can be small while the image container is larger"): a linked drawing is its room and 4px, its words'
+  // balloon within the room; a drawing alone is its balloon, the whole room, less 7px each side.
+  const mw = main.getBoundingClientRect().width;
+  // AND THE LINE NEVER CROSSES THE DRAWING (the owner, Dec 3: "the image only comments still don't fit in the
+  // container"): every point along the drawing's edge, its round corners aside, is inside the card the line
+  // draws and off the line's ink. Read on the paths themselves, as painted.
+  const svg = main.querySelector(':scope > svg.cm-hand'), ink = svg && svg.querySelector('.cm-hand-line'), card = svg && svg.querySelector('.cm-hand-card');
+  let cross = -1, out = -1;
+  if (ink && card && w) {
+    const sr = svg.getBoundingClientRect(), ar = box.getBoundingClientRect(), rr = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 18;
+    const P = (x, y) => { const q = svg.createSVGPoint(); q.x = x - sr.left; q.y = y - sr.top; return q; };
+    cross = 0; out = 0;
+    for (let i = 0; i <= 40; i++) for (const [x, y] of [[ar.left + 0.5 + (ar.width - 1) * i / 40, ar.top + 0.5], [ar.left + 0.5 + (ar.width - 1) * i / 40, ar.bottom - 0.5],
+                                                     [ar.left + 0.5, ar.top + 0.5 + (ar.height - 1) * i / 40], [ar.right - 0.5, ar.top + 0.5 + (ar.height - 1) * i / 40]]) {
+      if (Math.min(x - ar.left, ar.right - x) < rr && Math.min(y - ar.top, ar.bottom - y) < rr) continue;
+      if (ink.isPointInFill(P(x, y))) cross++;
+      if (!card.isPointInFill(P(x, y))) out++;
+    }
+  }
+  return { w: Math.round(w), where, bw: Math.round(bw), room: Math.round(room), cross, out,
+           fits: where === 'linked' ? Math.abs(w - (room + 4)) <= 1 && Math.abs(mw - room) <= 0.5 && bw <= room + 0.5
+                                    : Math.abs(hw - (w + 14)) <= 1 && Math.abs(hw - room) <= 0.5,
            still: !st || (st.state().state !== 'playing' && !st.state().loaded) }; })"""
 
 # A drawn reply's own page: its drawing's box against the page's column, which
@@ -2660,13 +2679,14 @@ with sync_playwright() as p:
             answering = dpg.evaluate(NEAR_LIMIT)
             close_ctx(dctx, dpg)
             check("on a desk the answer bar sits beside the drawing, 18px under the time-and-plays line, its line starting"
-                  " where the column does and within reach, and the comments 24px under it in the same column (her own"
-                  " drawing with nothing drawn back has no strip between them; signed out the same); the box opens in the"
-                  " bar's own place, as wide as the column, the comments still 24px under it",
-                  where["strip"] is False and where["right"] >= 24 and where["bar"] == 18 and where["under"] == 24 and where["left"] == 0
+                  " where the column does and within reach, and the comments 30px under it in the same column, the faint pen"
+                  " line between (the owner, Dec 3: \"yes, build it A, faint like B\"; her own drawing with nothing drawn"
+                  " back has no strip between them; signed out the same); the box opens in the bar's own place, as wide as"
+                  " the column, the comments still 30px under it",
+                  where["strip"] is False and where["right"] >= 24 and where["bar"] == 18 and where["under"] == 30 and where["left"] == 0
                   and where["width"] >= 300 and where["line"] == 0 and where["onscreen"] and err is None
-                  and opened["box"] == opened["width"] and opened["boxTop"] == 0 and opened["under"] == 24
-                  and {k: out12[k] for k in ("strip", "bar", "under", "left", "line")} == {"strip": False, "bar": 18, "under": 24, "left": 0, "line": 0},
+                  and opened["box"] == opened["width"] and opened["boxTop"] == 0 and opened["under"] == 30
+                  and {k: out12[k] for k in ("strip", "bar", "under", "left", "line")} == {"strip": False, "bar": 18, "under": 30, "left": 0, "line": 0},
                   f"{where}; opened {opened}; signed out {out12}; stopped {err}")
             check("the box keeps to its column whatever is in it (a wider font, larger words, something far too wide):"
                   " Post at its right edge, nothing past it, no gap under Post, and as wide saying \"Posting…\" (named"
@@ -2953,15 +2973,15 @@ with sync_playwright() as p:
                   own.get("loaded") and own.get("ms", 0) > 0 and mine.get("state") == "idle" and not mine.get("loaded")
                   and tapped.get("loaded") and tapped.get("ms", 0) > 0,
                   f"post {own}; comment's before {mine}, tapped {tapped}")
-            # THE PEN LOOP (Dec 3): a drawing with words is one balloon with them, the drawing its words' balloon's
-            # width and 4px at its own shape (the owner, of the artist's fixed width: "It should adjust to the space it
-            # has"), 10px under the words; so it no longer waits smaller than the post's drawing and grows as it
+            # THE PEN LOOP (Dec 3): a drawing with words is one balloon with them, the drawing the whole row and 4px
+            # at its own shape, whatever the words (the owner, Dec 3: "the comment container can be small while the
+            # image container is larger"), 10px under the words; so it no longer waits smaller than the post's drawing and grows as it
             # plays (the walkthrough's choice 4, Nov 19): it plays where it sits, nothing moving.
-            check("at rest a drawing with words is one balloon with them (the Pen Loop, Dec 3): the drawing its words'"
-                  " balloon's width and 4px, in its own shape, 10px under the words, the balloon within its room; its"
+            check("at rest a drawing with words is one balloon with them (the Pen Loop, Dec 3): the drawing the whole"
+                  " row and 4px, in its own shape, 10px under the words, the balloon within its room; its"
                   " line waits (no room for it yet), and its play button says how long it took, painted inside the"
                   " drawing at its foot",
-                  rest15["linked"] and abs(rest15["w"] - (rest15["bubble"] + 4)) <= 1 and abs(rest15["w"] - rest15["h"] * rest15["ar"]) <= 1
+                  rest15["linked"] and abs(rest15["w"] - (rest15["room"] + 4)) <= 1 and abs(rest15["w"] - rest15["h"] * rest15["ar"]) <= 1
                   and abs(rest15["artBox"] - rest15["w"]) <= 0.5 and abs(rest15["gap"] - 10) <= 0.5
                   and rest15["bubble"] <= rest15["room"] + 0.5 and rest15["line"] == [True, 0]
                   and rest15["says"].endswith("sec") and rest15["playPainted"] and rest15["playInside"] and rest15["playFoot"] >= 11,
@@ -2998,10 +3018,10 @@ with sync_playwright() as p:
             r_after = rpg.evaluate(REST15, got["id"])
             r_state = dict(rpg.evaluate(STATES)).get(sid) or {}
             close_ctx(rctx, rpg)
-            check("a comment drawn wide is in its room from the start (as wide as the bubble's room, shorter than the post's"
-                  " drawing); under Reduce Motion a tall one plays where it sits: its width the same on every frame, its line"
+            check("a comment drawn wide is in its room from the start (its balloon the whole row, the drawing 7px in from"
+                  " each side, shorter than the post's drawing); under Reduce Motion a tall one plays where it sits: its width the same on every frame, its line"
                   " there once it plays",
-                  bool(wide_id) and abs(wide15["w"] - (wide15["room"] - 28)) <= 1 and wide15["h"] <= wide15["postH"] + 0.5
+                  bool(wide_id) and abs(wide15["w"] - (wide15["room"] - 14)) <= 1 and wide15["h"] <= wide15["postH"] + 0.5
                   and r_grow["opened"] is not None and still_([f[0] for f in r_grow["frames"]]) and r_grow["clock"] == []
                   and abs(r_after["w"] - r_rest["w"]) <= 0.5 and r_after["line"][0] is False
                   and r_state.get("loaded"),
@@ -5357,19 +5377,28 @@ with sync_playwright() as p:
                         got += cpg.evaluate(ARTS, [one])
                     seen[(screen, scheme)] = got
                     close_ctx(cctx, cpg)
-            want = {"phone": 286, "desk": 256}   # a drawing alone; 294 and 264 until the tail's 20px (Nov 28)
+            want = {"phone": 300, "desk": 270}   # a drawing alone; 286 and 256 until the drawing was the full row (Dec 3)
             widths = {" ".join(k): [a["w"] for a in v] for k, v in seen.items()}
             wheres = {" ".join(k): [a["where"] for a in v] for k, v in seen.items()}
             check("a drawn comment or reply (the owner's \"All yes (my row)\", Nov 27): a drawing alone sits in the one"
-                  " balloon under its name, as wide as its room (286px on a phone, 256 on a desk), the balloon that holds"
-                  " it the drawing and its 7px each side; a drawing with words under the words, one balloon with them"
-                  " since the Pen Loop (Dec 3), the drawing the words' balloon's width and 4px; in every list (one level,"
-                  " everywhere: Dora's on the post's page, Aria's on Elio's comment's, Elio's on Aria's); still until"
-                  " tapped, with its line",
+                  " balloon under its name, the balloon the whole row (a drawing 300px on a phone, 270 on a desk) and the"
+                  " drawing in it 7px each side; a drawing with words under the words, the drawing the whole row and 4px"
+                  " (the owner, Dec 3: \"the comment container can be small while the image container is larger\");"
+                  " in every list (one level, everywhere: Dora's on the post's page, Aria's on Elio's comment's, Elio's on"
+                  " Aria's); still until tapped, with its line",
                   all(widths[k][0] == want[k.split()[0]] for k in widths)
                   and all(w_ == ["alone", "linked", "linked"] for w_ in wheres.values())
                   and all(a["fits"] and a["still"] for v in seen.values() for a in v),
-                  f"{widths}; {wheres}; {[(a['fits'], a['still']) for v in seen.values() for a in v][:6]}")
+                  f"{widths}; {wheres}; {[(a['fits'], a['still'], a['bw'], a['room']) for v in seen.values() for a in v][:6]}")
+            check("the words' balloon fits its words, under a drawing that is the whole row: Aria's short words, a"
+                  " balloon narrower than her drawing by 16px or more, on a phone and a desk",
+                  all(v[1]["bw"] + 16 <= v[1]["w"] for v in seen.values()),
+                  f"{[(v[1]['bw'], v[1]['w']) for v in seen.values()]}")
+            check("the line never crosses a drawing (the owner, Dec 3: \"the image only comments still don't fit in the"
+                  " container\"): along every drawing's edge, alone or under words, its round corners aside, no point is"
+                  " on the line's ink and none is outside the card it draws, phone and desk, light and dark",
+                  all(a["cross"] == 0 and a["out"] == 0 for v in seen.values() for a in v),
+                  f"{ {' '.join(k): [(a['where'], a['cross'], a['out']) for a in v] for k, v in seen.items()} }")
             # A TAP ON THE DRAWING PLAYS IT: it never opens the comment's page, as a tap on its bubble does.
             pg = ben.pg
             open_post(pg, post)

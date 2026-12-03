@@ -56581,3 +56581,50 @@ The owner, Dec 2 and 3, with a dark screenshot of the look they wanted ("Pen loo
 - THE LIGHT LINE: the owner's "go with the softer lavender" (#8b74c9, from their first spec), offered beside the "Artist" purple (#4c31c4, the owner's first thought) with Cal's reason: it pairs with dark's pale lavender and leaves the drawings the hero. 3.6:1 on the page, 3.9:1 on the card (a drawn line's 3:1). Dark #cebde2: 10.7:1 on the page, 9.1:1 on the card.
 
 PAD AND FLIP: not touched; the comments are the site's.
+
+## After v330 -- Comments: the drawing is the whole row, and the line goes round a drawing alone (the owner, Dec 3)
+
+THE ASK. The owner, Dec 3, with three comments of the same pug: "how the same drawing in a comment can be smaller because it seems to only expand based on the amount of text, but if it's just an drawing, it expands to full size, but doesn't fit in the container?" Then: "the comment container can be small while the image container is larger." Then, of the first mock: "I'm hoping you're noticing that the image only comments still don't fit in the container?" Shown mock A (now beside A, phone and desk, light and dark), the owner: "Do what is best."
+
+WHAT CHANGED.
+- A drawing under words is the whole row (and 4px), whatever the words. Their balloon fits the words, as any comment's does, up to the row. The line's top runs on under the words' balloon and lifts under its round end.
+- A drawing alone is the whole row too: its balloon no longer shrinks to its name.
+- The bug: on a drawing alone, the line came down from the loop *under* the drawing's left side and cut its bottom corners. Now the line goes round the drawing, as the linked frame's does: 5px off it on every side, with the frame's corners.
+- `--cm-pic-w` is gone, with the minimum width it set.
+
+**Flip:** not for Flip. This is the site's comment thread, which Flip has no part in.
+
+CHECKS: verify_socialcomments section 45.
+- The widths now follow the room: a drawing alone is 300px on a phone and 270 on a desk; a linked one is the room and 4px.
+- New: the words' balloon is narrower than its drawing.
+- New: the line never crosses a drawing. Along each drawing's edge, round corners aside, no point is on the line's ink and none is outside its card. This is read on the SVG paths with isPointInFill.
+- Each was shown red: main's comments.js crosses (the line row), and main's social.css sizes by the words (the width rows).
+
+## After v330 -- A faint pen line under a post's date (the owner, Dec 3)
+
+THE ASK. The owner, Dec 3, with a phone screenshot of a post's own page and the 42px between "Nov 15 at 2:38 PM · 3 plays" and "1 draw-back" circled: "Maybe a separator line so we can not have so much space, but still have separation."
+
+THE MOCK, measured on a phone and a desk, light and dark:
+- Now: 42px of air.
+- A: the feed's hand-drawn pen line (--sheet-line, Nov 28's "looks great with the hand drawn lines separators"), 30px.
+- B: a plain 1px line in --rule, 30px.
+- C: no line, 22px.
+
+Cal recommended A. The owner: "show me A but faint like B", and then, to that, "yes, build it A, faint like B".
+
+WHAT IS BUILT.
+- The feed's first pen-line waver, in --rule (about a tenth of Skribl's violet), on the post's page. The line sits over what answers the post: its draw-backs, or else its comments when there are no draw-backs.
+- From the date (on a desk, the answer bar, which sits there) to the label's line is 30px, with the line at the middle.
+- A post nothing answers has no line, since there is nothing to separate. This is "nothing at all where there is nothing to label" (the Calm Post Page, Nov 20).
+- In Windows' High Contrast mode the line is drawn in CanvasText.
+- A comment's own page (.cm-page) is not changed. Its answers are replies under the comment, and it was not in the mock.
+
+**Flip:** not for Flip. This is the site's post page, which the editors have no part in.
+
+CHECKS: verify_socialdrawback section 23 reads four posts (nothing on it, a draw-back, a comment, both) on a phone and a desk, light and dark:
+- one line where something answers the post, none where nothing does;
+- over the draw-backs whenever there are any;
+- 30px with the line at 15, in --rule and drawn by hand;
+- its own pixels read off a screenshot.
+
+Shown red with the rule taken out.

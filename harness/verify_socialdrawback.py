@@ -131,6 +131,11 @@ each in a browser with a virtual passkey.
      mouse?"): back and on at the end of the title's line, each shown only
      where there is more that way, a click gliding the row; none with a
      finger or on a phone; the line its own height from the first paint.
+ 23. A FAINT PEN LINE UNDER THE DATE (the owner, Dec 3: "yes, build it A,
+     faint like B"): over what answers a post, its draw-backs or else its
+     comments, the feed's pen line in the page's faint rule, 30px from the
+     date (on a desk, the answer bar) to the label's line, the line at the
+     middle, its pixels read off the screen; none where nothing answers it.
 
 SOCIALDRAWBACK_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -5843,6 +5848,80 @@ with app.test_request_context("/social/"):
                   gone22 == {"head": "none", "note": 22.0}, json.dumps(gone22))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(22, exc)
+
+    # ----------------------------------------------------------------- 23
+    if part(23, "a faint pen line under the date, over what answers the post: the draw-backs, or else its comments;"
+                " none where nothing answers it"):
+        # The owner, Dec 3, of the 42px between a post's date and "1 draw-back": "Maybe a separator line so we can
+        # not have so much space, but still have separation"; to the mock, "yes, build it A, faint like B": the
+        # feed's pen line in the page's faint rule (--rule), 30px from the date (the answer bar, on a desk) to the
+        # label, the line at the middle. Four posts of Vera's: nothing on it, a draw-back, a comment, and both.
+        try:
+            vera = someone(b, "vera23", "Vera Holt")
+            wes = someone(b, "wes23", "Wes Mori")
+            bare = post_payload(vera, "Section 23, nothing on it", drawing(seed=231))
+            backed = post_payload(vera, "Section 23, a draw-back", drawing(seed=232))
+            said23 = post_payload(vera, "Section 23, a comment", drawing(seed=233))
+            both = post_payload(vera, "Section 23, both", drawing(seed=234))
+            sent23 = [draw_back(wes, backed, answer(n=8, seed=235))[0], draw_back(wes, both, answer(n=8, seed=236))[0],
+                      say(wes, said23, "Section 23, Wes says")[0], say(wes, both, "Section 23, Wes says too")[0]]
+            LINE23 = r"""() => { const page = document.querySelector('.post-page'), meta = page.querySelector(':scope > .post-meta'),
+                ans = page.querySelector(':scope > .ans'), strip = page.querySelector(':scope > .db-strip'), cm = page.querySelector(':scope > .comments');
+              const above = Math.max(meta.getBoundingClientRect().bottom, ans ? ans.getBoundingClientRect().bottom : 0);
+              const lined = [strip, cm].filter(e => e && getComputedStyle(e, '::before').content !== 'none');
+              const probe = document.createElement('i'); probe.style.color = 'var(--rule)'; document.body.appendChild(probe);
+              const rule = getComputedStyle(probe).color; probe.remove();
+              if (lined.length !== 1) return { lines: lined.length, on: lined.map(e => e.className) };
+              const e = lined[0], ps = getComputedStyle(e, '::before'), r = e.getBoundingClientRect();
+              const top = r.top + parseFloat(ps.top), h = parseFloat(ps.height);
+              const label = e.querySelector(':scope > .db-head, :scope > .pp-label:not([hidden])').getBoundingClientRect().top;  // the label's line (with a mouse, its arrows' 36px)
+              return { lines: 1, on: e.className, gap: Math.round((label - above) * 10) / 10, mid: Math.round((top + h / 2 - above) * 10) / 10,
+                       ink: ps.backgroundColor === rule, pen: (ps.maskImage || ps.webkitMaskImage || '').includes('svg'),
+                       box: [r.left + parseFloat(ps.left), top, r.width - parseFloat(ps.left) - parseFloat(ps.right), h],
+                       bg: getComputedStyle(document.body).backgroundColor }; }"""
+            seen23 = {}
+            for screen in ("phone", "desk"):
+                for scheme in ("light", "dark"):
+                    ctx, pg = browser_as(b, vera, screen=screen, scheme=scheme)
+                    for name, post in (("bare", bare), ("backed", backed), ("said", said23), ("both", both)):
+                        pg.goto(BASE + f"/social/p/{post}")
+                        ready(pg)
+                        pg.wait_for_timeout(200)
+                        got = pg.evaluate(LINE23)
+                        if got.get("box"):
+                            # AND A RECT IS NOT A PAINT: the line's own pixels, read off the screen, against the page.
+                            x, y, w, h = got["box"]
+                            pg.evaluate("(y) => scrollTo(0, scrollY + y - 200)", y)
+                            pg.wait_for_timeout(150)
+                            y2 = pg.evaluate("(sel) => { const e = document.querySelector('.post-page > ' + sel); return e.getBoundingClientRect().top + parseFloat(getComputedStyle(e, '::before').top); }",
+                                             ".db-strip" if "db-strip" in got["on"] else ".comments")
+                            shot = pg.screenshot(clip={"x": x + w * 0.2, "y": y2, "width": w * 0.6, "height": h})
+                            from PIL import Image as _Im
+                            import io as _io
+                            im = _Im.open(_io.BytesIO(shot)).convert("RGB")
+                            px = list(im.getdata())
+                            base = max(set(px), key=px.count)
+                            got["paint"] = max(max(abs(a - c) for a, c in zip(q, base)) for q in px)
+                        seen23[f"{screen} {scheme} {name}"] = got
+                    close_ctx(ctx, pg)
+            check("the instrument: Vera's four posts, Wes's two draw-backs and two comments sent",
+                  all(x for x in (bare, backed, said23, both)) and sent23 == [200] * 4, json.dumps(sent23))
+            check("nothing answers it: no line under the date, on a phone and a desk, light and dark",
+                  all(v["lines"] == 0 for k, v in seen23.items() if k.endswith("bare")),
+                  json.dumps({k: v for k, v in seen23.items() if k.endswith("bare")}))
+            check("one line, over the draw-backs where there are any (with comments too: over the draw-backs, never twice),"
+                  " else over the comments",
+                  all(v["lines"] == 1 and ("db-strip" in v["on"]) == (not k.endswith("said")) for k, v in seen23.items()
+                      if not k.endswith("bare")),
+                  json.dumps({k: [v["lines"], v["on"]] for k, v in seen23.items()}))
+            check("30px from the date (on a desk, the answer bar) to the label's line, the line at the middle, in the page's"
+                  " faint rule and drawn by hand (the feed's pen line), its own pixels painted on the page",
+                  all(abs(v.get("gap", 99) - 30) <= 0.5 and abs(v.get("mid", 99) - 15) <= 0.5 and v.get("ink") and v.get("pen") and v.get("paint", 0) >= 6
+                      for k, v in seen23.items() if not k.endswith("bare")),
+                  json.dumps({k: [v.get("gap"), v.get("mid"), v.get("ink"), v.get("pen"), v.get("paint")] for k, v in seen23.items()
+                              if not k.endswith("bare")}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(23, exc)
 
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
