@@ -326,18 +326,12 @@
     function line(x, y) { bez(cur[0] + (x - cur[0]) / 3, cur[1] + (y - cur[1]) / 3, cur[0] + (x - cur[0]) * 2 / 3, cur[1] + (y - cur[1]) * 2 / 3, x, y); }
     var topX = kx + Math.min(42, (X1 - rx - kx) * 0.45), botX = kx + Math.min(30, (X1 - rx - kx) * 0.4);
     function rightEnd() {                      // the bottom run's end, round the half-ellipse, along the top
-      var ry = (Y1 - Y0) / 2;
-      if (ry <= 37) {
-        bez(X1 - rx + rx * e, Y1, X1, mid + (Y1 - mid) * e, X1, mid);
-        bez(X1, mid - (mid - Y0) * e, X1 - rx + rx * e, Y0, X1 - rx, Y0);
-      } else {
-        // a tall balloon keeps a short one's round corners, its side between
-        // them bowing out a little (never flat), so the name's line has room
-        ry = 36;
-        bez(X1 - rx + rx * e, Y1, X1 - 1.5, Y1 - ry * (1 - e), X1 - 1.5, Y1 - ry);
-        bez(X1 - 1.5, Y1 - ry - (Y1 - Y0 - 2 * ry) * 0.3, X1 + 1.2, Y0 + ry + (Y1 - Y0 - 2 * ry) * 0.3, X1 - 1.5, Y0 + ry);
-        bez(X1 - 1.5, Y0 + ry * (1 - e), X1 - rx + rx * e, Y0, X1 - rx, Y0);
-      }
+      // one smooth half-round, upright at its middle and level at its ends, so
+      // it has no corner anywhere; a tall balloon's is squarer (its handles
+      // longer), never flat, so the name's line has room under its top
+      var k = Math.min(0.8, e + Math.max(0, (Y1 - Y0) / 2 - 37) / 100);
+      bez(X1 - rx + rx * k, Y1, X1, mid + (Y1 - mid) * k, X1, mid);
+      bez(X1, mid - (mid - Y0) * k, X1 - rx + rx * k, Y0, X1 - rx, Y0);
       bez(X1 - rx - (X1 - rx - topX) * 0.35, Y0 - 0.8, topX + (X1 - rx - topX) * 0.3, Y0 - 0.4, topX, Y0);
     }
     function topLeftAndLoop() {                // the big top-left corner down to the crossing, then the loop
