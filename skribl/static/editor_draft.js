@@ -199,6 +199,7 @@ if (typeof resetAll === 'function') {
   resetAll = function () {   // eslint-disable-line no-global-assign
     const r = _resetAll.apply(this, arguments);
     try { padAdoptLoadedMedia({}); } catch (e) { console.error('[skribl] ' + _errName(e)); }
+    if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing starts unwrapped
     return r;
   };
 }
@@ -230,6 +231,9 @@ if (typeof loadSkribl === 'function') {
       // callers that ARE a saved draft -- opening one, Undo -- name it again
       // after this returns.
       if (window.SkriblSavedDrafts) window.SkriblSavedDrafts.forget();
+      // ITS WRAPPING PAPER COMES WITH IT (Wrap, step 2): a draft, a backup or
+      // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
+      if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
     }
     return r;
   };
@@ -1577,7 +1581,12 @@ function serializeSkribl() {
     playbackMode: 'replay', // 1 frame ⇒ timed replay
     pauseMode: pauseMode,   // how idle gaps replay; see PAUSE_CAPS
     playSpeed: authorSpeed || 'auto',   // where a viewer starts; see lib/replayline.js fromPost
-    ...(wrapPoints() ? { wrap: { at: wrapPoints() } } : {}),   // what shows before Play (wrapAt)
+    // What shows before Play: the moment (wrapAt) and the wrapping paper, by
+    // name and see-through ({ see, ready }; lib/wrappaper.js json()), so a
+    // draft reopens wrapped. The paper's picture is never in it.
+    ...((w) => (w.at || w.paper) ? { wrap: w } : {})({
+      ...(wrapPoints() ? { at: wrapPoints() } : {}),
+      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.json() ? { paper: window.SkriblWrapPaper.json() } : {}) }),
     fps: null,              // replay Skribls don't use fps
     // The same rule Flip writes through — lib/pointwrite.js, so the two
     // surfaces cannot drift on how a point is spelled.

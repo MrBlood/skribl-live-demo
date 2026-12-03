@@ -26,6 +26,9 @@ WHAT IS ASKED, AND HOW IT IS READ
   * WRAP IT AGAIN: ?wrap= opens on the post's paper as it is (the tile and
     the number); another paper saved is what the drawing carries; "A moment"
     saved takes the paper and /s/<id>/paper away.
+  * DRAFTS: a draft (a backup, Undo's snapshot: one document) keeps its
+    paper by name and see-through, never its picture; a new drawing starts
+    unwrapped; reopened, the paper and its number are back on the sheet.
   * THE SERVER: a wrap in paper without its picture, a picture without a
     wrap in paper, a see-through past 100 and a paper that is not one of
     Skribl's are refused, and nothing changes.
@@ -250,6 +253,58 @@ with sync_playwright() as p:
               and fpay.get("wrap") == {"paper": {"see": 25, "ready": "plaid"}} and size
               and abs(size[0] / size[1] - cw) < 0.01,
               {"sheet": {k: v for k, v in f1.items() if k != "src"}, "wrap": fpay.get("wrap"), "size": size})
+
+    if part("drafts"):
+        print("\nDRAFTS KEEP THEIR PAPER: saved wrapped, a new drawing unwrapped, reopened wrapped")
+        # A draft, a backup file and Undo's snapshot are one document (serializeSkribl / serializeFlip and their
+        # loads), so the pair is read here: saved with Stars at 40%, a new drawing comes up with no paper, and the
+        # document opened again is Stars at 40%, on its sheet too. One saved with no paper opens with none.
+        STATE = "() => { const s = SkriblWrapPaper.state(); return [s.name, s.see, SkriblWrapPaper.on()]; }"
+        got = {}
+        for ed in ("pad", "flip"):
+            if ed == "pad":
+                ctx, pg = pad(b)
+            else:
+                ctx = b.new_context(**PHONE)
+                pg = ctx.new_page()
+                goto(pg, "/flip")
+                pg.set_input_files("#draftInput", str(WAVE))
+                pg.wait_for_timeout(1200)
+            ser = "serializeSkribl()" if ed == "pad" else "serializeFlip({ recipes: true })"
+            new = "resetAll()" if ed == "pad" else "clearAllPages()"
+            load = "loadSkribl(d)" if ed == "pad" else "applyFlipDraftObject(d)"
+            pg.evaluate(f"() => {{ window.__plain = {ser}; }}")
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(800)
+            pg.click(".post-wrap-tile[data-paper=stars]")
+            pg.wait_for_timeout(800)
+            see(pg, 40)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            doc = pg.evaluate(f"() => {{ const d = {ser}; window.__doc = d; return d.wrap || null; }}")
+            pg.evaluate(f"() => {new}")
+            pg.wait_for_timeout(600)
+            fresh = pg.evaluate(STATE)
+            pg.evaluate(f"() => {{ const d = window.__doc; {load}; }}")
+            pg.wait_for_timeout(1200)
+            back = pg.evaluate(STATE)
+            open_sheet(pg)
+            sheet = pg.evaluate(SHEET)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            pg.evaluate(f"() => {{ const d = window.__plain; {load}; }}")
+            pg.wait_for_timeout(800)
+            plain = pg.evaluate(STATE)
+            got[ed] = {"doc": doc, "fresh": fresh, "back": back, "pressed": sheet["pressed"], "n": sheet["n"], "plain": plain}
+            ctx.close()
+        check("a draft keeps its wrapping paper, in the Pad and in Flip: saved with Stars at 40% (its name and"
+              " see-through, never its picture), a new drawing comes up with no paper, the draft opened again is Stars"
+              " at 40% on its sheet too; one saved with no paper opens with none",
+              all(v["doc"] and v["doc"].get("paper") == {"see": 40, "ready": "stars"} and v["fresh"][0] is None
+                  and v["back"] == ["stars", 40, True] and v["pressed"] == ["stars"] and v["n"] == "40%"
+                  and v["plain"][0] is None for v in got.values()) and len(got) == 2,
+              got)
 
     if part("again") and pid:
         print("\nWRAP IT AGAIN: opens on the paper, saves another, and A moment takes it off")
