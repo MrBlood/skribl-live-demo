@@ -56582,6 +56582,24 @@ The owner, Dec 2 and 3, with a dark screenshot of the look they wanted ("Pen loo
 
 PAD AND FLIP: not touched; the comments are the site's.
 
+## After v330 -- Wrap, step 2, first half: wrapping paper, ready-made, on the Post sheet (the owner's "start Wrap step 2")
+
+The owner, Dec 3: "leave it uncapped for now, start Wrap step 2" (the comment's drawing height: uncapped; DECISIONS.md, "The Pen Loop"). Step 2 is answer 2 of "Wrap, mocked" (with 3 and 4). Built in two halves; this is the first, the paper itself on every surface, with the ready-made papers. Built:
+
+- THE ROW, BOTH EDITORS (lib/postsheet.js, _skribl_post.html): "A moment | Wrapping paper" under the picture, the speed row's pill. With paper, the shelf (Ready-made: Confetti, Stars, Plaid, a tile each, ringed in the accent when chosen, as Flip's pages are) and See-through, an exact slider with its number (0% solid; the owner's "I want to have exact control"); the moment's slider or Flip's pages step aside, and the moment or page chosen stays under the paper. Choosing Wrapping paper with none chosen picks Confetti, the shelf's first. The words: "Stars. Solid: nothing shows until Play." / "Stars. Your drawing shows through at 40%." "A moment" takes the paper off.
+- THE PAPER (lib/wrappaper.js, one module for both): stretched to the drawing's shape, laid over the editors' picture (the Pad's buildPreviewCanvas, never a draw-back's own hand or the drafts' list; Flip's poster page and card), so the sheet's picture, the card, every tile and unfurl are the wrap. The ready-made papers were drawn by Cal through the real Pad with the pen at twice the size (skribl/static/papers/, WebP on the mock's cream), the three the owner saw in the mock.
+- KEPT BESIDE THE DRAWING, NEVER IN IT: the drawing carries `wrap.paper` ({ see, ready }); the paper's picture, a JPEG at twice the drawing's size within 2048px, rides the post as `wrapPaper` and is kept in a new table, skribl_post_papers (skribl/papers.py, revision c7a3e5d91f42; deleted with the post), so no listing and no play carries it. /s/<id>/paper serves it under the drawing's own visibility. A paper without its picture is no paper (the post goes, unwrapped); a see-through past 100 or a paper not Skribl's is refused.
+- THE LINK PAGE: the paper over the drawing at rest (app.js, an image above the canvas, taps going through), as see-through as said, gone at Play or a scrub. Until step 3 (the opening: Before Play, Comes off, the Open tag) it simply goes; nothing animates it off yet.
+- WRAP IT AGAIN opens on the post's paper (lib/rewrap.js restores it from /s/<id>/paper) and saves another, or none.
+
+NOT YET (the second half of step 2): New (+, drawing a paper on the Pad with the drawing faint under the pen), Yours and Save to your papers, kept with the account and on the device while signed out (answer 3), and the three proposed ready-made papers (Blooby stars, Hearts, Kraft with string), drawn for the owner's OK. A draft does not keep its paper yet: reopened, it is unwrapped.
+
+PAD AND FLIP: shared (one module, lib/wrappaper.js, and the sheet's one row); each editor lays the paper over its own picture.
+
+CHECKS: verify_wrappaper.py (eight rows; each shown red by its own break: the paper left off the Pad's picture, the paper not kept, a see-through of 101 let through, Wrap it again opening without its paper; and the link page's paper painted under the drawing, a real bug the row found: the canvas is z-index 1).
+
+THE PLAYER'S BUDGET: the link page's paper is the player's (app.js), so it is paid for. Its style is written inline where the paper is made (no rule in styles.css, so player.css is unchanged), and the seventh carve moves captureCurrentFrame(), editor-only, from app.js into editor_draft.js, unchanged. verify_player_isolation and verify_jsstrip hold both under their ratchets.
+
 ## After v330 -- Comments: the drawing is the whole row, and the line goes round a drawing alone (the owner, Dec 3)
 
 THE ASK. The owner, Dec 3, with three comments of the same pug: "how the same drawing in a comment can be smaller because it seems to only expand based on the amount of text, but if it's just an drawing, it expands to full size, but doesn't fit in the container?" Then: "the comment container can be small while the image container is larger." Then, of the first mock: "I'm hoping you're noticing that the image only comments still don't fit in the container?" Shown mock A (now beside A, phone and desk, light and dark), the owner: "Do what is best."

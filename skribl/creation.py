@@ -69,13 +69,17 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      visibility_values)
 from .deletion import hash_delete_token
 from .mediameta import STRIPPED, strip_payload
+from .deletion import SkriblRefused
+from .papers import keep_paper
+from .wrapping import check_paper
 from .pictures import keep_pictures
 from .storage import claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
                          _payload_line, _payload_ground, _payload_on_photo,
                          _validate_payload_complexity, _validate_payload_extra,
-                         _validate_payload_media, media_refusal)
+                         _validate_payload_media, media_refusal,
+                         MAX_IMAGE_BYTES, _validate_media_data_url)
 
 
 def _installed_media_store():
@@ -201,6 +205,39 @@ class CreatedPost:
 CLIENT_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
 
 
+
+def _take_wrap_paper(payload):
+    """(payload without `wrapPaper`, the paper's picture or None): Wrap, step 2.
+
+    The picture is checked as any image a drawing carries; `wrap.paper` is
+    checked by wrapping.check_paper. A paper without its picture, or a
+    picture without `wrap.paper`, is no paper: the wrap keeps its moment or
+    page and nothing more, so a post is never refused for it."""
+    picture = payload.get("wrapPaper")
+    wrap = payload.get("wrap")
+    if "wrapPaper" not in payload and not (isinstance(wrap, dict) and "paper" in wrap):
+        return payload, None
+    payload = dict(payload)
+    payload.pop("wrapPaper", None)
+    paper = wrap.get("paper") if isinstance(wrap, dict) else None
+    if paper is not None and picture:
+        err = _validate_media_data_url(picture, "image", MAX_IMAGE_BYTES, "wrapPaper")
+        if err:
+            raise SkriblRejected(err)
+        try:
+            paper = check_paper(paper)
+        except SkriblRefused as exc:
+            raise SkriblRejected(exc.message)
+        payload["wrap"] = {**wrap, "paper": paper}
+        return payload, picture
+    if isinstance(wrap, dict) and "paper" in wrap:
+        rest = {k: v for k, v in wrap.items() if k != "paper"}
+        if rest:
+            payload["wrap"] = rest
+        else:
+            payload.pop("wrap", None)
+    return payload, None
+
 def create_post(payload, *, author_id=None, media_store=None,
                 idempotency=None, delete_token=None):
     """Validate `payload` and insert a Skribl post on the host's session.
@@ -239,6 +276,11 @@ def create_post(payload, *, author_id=None, media_store=None,
     # a host calling in-process has already chosen to trust its own form.
     if not isinstance(payload, dict):
         raise SkriblRejected("Body must be a JSON object.")
+    # ITS WRAPPING PAPER (papers.py; Wrap, step 2): the paper's picture rides
+    # the post as `wrapPaper` and is kept beside it, never in the drawing, so
+    # it is taken out before anything measures the drawing. `wrap.paper` says
+    # how see-through it is; a paper without its picture is no paper.
+    payload, wrap_paper = _take_wrap_paper(payload)
     for key in ("strokes", "strokeGroups"):
         if key in payload and not isinstance(payload[key], list):
             raise SkriblRejected(f"'{key}' must be a list.")
@@ -460,6 +502,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # as stored, under the same savepoint: the poster reads them
                 # without the drawing, and a failed attempt leaves neither.
                 keep_pictures(post.id, stored_payload)
+                keep_paper(post.id, wrap_paper)
                 # The pending-media claim has done its job the moment the
                 # association is in this transaction: from here the association
                 # is what protects the object, so drop the claim IN THE SAME

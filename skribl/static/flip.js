@@ -6743,7 +6743,8 @@ if(FLIP_COMPOSE) window.SkriblComposeLoad = applyFlipDraftObject;
 async function saveFlipRewrap(){
   if(!postUI) return;
   postUI.rewrapSaving(true);
-  const why = await SkriblRewrap.save(wrapRaw(), _shareCardPair());
+  const paper = flipPaperOut(), wrap = Object.assign({}, wrapRaw() || {}, paper ? { paper: paper.json } : {});
+  const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, _shareCardPair(), paper && paper.picture);
   if(why){ postUI.rewrapSaving(false, why); return; }
   postUI.rewrapDone();
   chip('Wrapped. That\u2019s what everyone sees now.');
@@ -7024,6 +7025,10 @@ function buildSharePayload(){
   const _cards = _db ? dbCards(false) : _shareCardPair();
   if (_cards && _cards.full) _payload.thumbnail = _cards.full;
   if (_cards && _cards.full && _cards.small) _payload.thumbnailSmall = _cards.small;
+  /* ITS WRAPPING PAPER (Wrap, step 2), as the Pad's: how see-through in the
+     wrap, the paper alone beside it (`wrapPaper`, kept beside the post). */
+  const _paper = _db ? null : flipPaperOut();
+  if (_paper){ _payload.wrap = Object.assign({}, _payload.wrap || {}, { paper: _paper.json }); _payload.wrapPaper = _paper.picture; }
   /* DRAWING BACK, the second picture: his lines alone on her paper, for a
      host that keeps a draw-back as two hands (the Pad's thumbnailOwn). */
   if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
@@ -7056,6 +7061,13 @@ function posterPage(){
   if (H && H.posterOf) return frames[H.posterOf(frames, docUnder)];
   return frames.find(f => f && f.strokes && f.strokes.length) || frames[0];
 }
+/* The wrapping paper a post carries (lib/wrappaper.js): { json, picture } or null. */
+function flipPaperOut(){
+  const WP = window.SkriblWrapPaper;
+  if(!WP || !WP.on()) return null;
+  const picture = WP.picture(CW, CH);
+  return picture ? { json: WP.json(), picture } : null;
+}
 /* The card and its small one, { full, small } (lib/postedcard.js buildPair),
    as the Pad's buildShareCardPair: a post's `thumbnail` and `thumbnailSmall`. */
 function _shareCardPair(){
@@ -7067,6 +7079,7 @@ function _shareCardPair(){
     const flat = document.createElement('canvas');
     flat.width = CW; flat.height = CH;
     drawFrameTo(flat.getContext('2d'), pick);
+    if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on (lib/wrappaper.js)
     if (!PC.buildPair) { const one = PC.build(flat); return one ? { full: one, small: null } : null; }
     return PC.buildPair(flat);
   } catch (e) {
@@ -7267,7 +7280,7 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   backup: () => openSaveBackup(),   // the ⋯ menu's Save as a file, below
   cancel: () => { if(_shareAbort) _shareAbort.abort(); },
   // Make another, on the posted card: the ⋯ menu's New Skribl, its Undo with it.
-  another: () => { if(playing) stop(); newSkriblWithUndo(); },
+  another: () => { if(playing) stop(); newSkriblWithUndo(); if(window.SkriblWrapPaper) SkriblWrapPaper.none(); },
   // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
   rewrapClosed: () => { if(window.SkriblRewrap) SkriblRewrap.back(); },
   // The poster page, the one the share card shows (posterPage), on the
@@ -7278,6 +7291,7 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       if(!pick) return null;
       const flat = document.createElement('canvas'); flat.width = CW; flat.height = CH;
       drawFrameTo(flat.getContext('2d'), pick);
+      if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on
       return { src: flat.toDataURL('image/png'), ratio: CW / CH, bg: bgColor };
     }catch(_){ return null; }
   },

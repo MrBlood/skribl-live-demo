@@ -132,6 +132,7 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `GET /media/<key>` | Serve a content-addressed blob. |
 | `/s/<id>` | The public player a shared link opens. |
 | `/s/<id>/card.png` | The share-card image link unfurls use. |
+| `/s/<id>/paper` | The drawing's wrapping paper alone (skribl/papers.py), which the link page lays over the drawing until Play. |
 | `/s/<id>/poster` | The idle poster the in-post player and the library tiles show: the drawing, or a blank canvas — never the branded card. |
 | `/skribl-pad` | Pad — the record-and-replay editor. |
 | `/sw.js` | The service worker that opens the editors with no signal (network first, always). |

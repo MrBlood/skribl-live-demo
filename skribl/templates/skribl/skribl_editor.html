@@ -473,6 +473,8 @@
      its grabber. Before report.js and every other script that attaches it. #}
   <script src="{{ skribl_asset('lib/sheetswipe.js') }}" defer></script>
   {# lib/postsheet.js: the Post sheet both editors share (_skribl_post.html). #}
+  {# lib/wrappaper.js: the Wrap row's wrapping paper (Wrap, step 2), before the sheet that shows it. #}
+  <script src="{{ skribl_asset('lib/wrappaper.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
   {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
   {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}

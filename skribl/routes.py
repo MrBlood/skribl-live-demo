@@ -40,6 +40,7 @@ from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, del
 from .drafts import max_drafts as _max_drafts
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
+from .papers import paper_for
 from .wrapping import set_post_wrap
 
 
@@ -832,6 +833,33 @@ def register_routes(bp, *, index_route=False):
         return ((small and _thumbnail_response(public_id, small=True))
                 or _thumbnail_response(public_id)
                 or redirect(url_for(".static", filename="poster-blank.svg")))
+
+    @bp.get("/s/<public_id>/paper")
+    def skribl_paper(public_id):
+        """The drawing's wrapping paper alone (skribl/papers.py), which the
+        link page lays over the drawing until Play. 404 for a drawing with
+        none, and for one this viewer may not see: the paper is the artist's
+        own drawing too. Kept and asked again quietly where anybody may see
+        the drawing, as its poster is; never kept otherwise."""
+        try:
+            with session().begin_nested():
+                post = picture = None
+                if _valid_public_id(public_id):
+                    post, picture = paper_for(public_id)
+                viewer = bp.skribl_current_user_id()
+                if post is not None and post.visible_to(viewer):
+                    decoded = _decode_data_url_image(picture)
+                    if decoded is not None:
+                        resp = current_app.response_class(decoded[0], mimetype=decoded[1])
+                        if viewer is None or post.visible_to(None):
+                            resp.headers["Cache-Control"] = PICTURE_KEPT
+                            resp.add_etag()
+                            return resp.make_conditional(request)
+                        resp.headers["Cache-Control"] = "private, no-store"
+                        return resp
+        except Exception:
+            pass
+        return jsonify({"error": "No paper here."}), 404
 
     @bp.post("/api/skribls")
     def create_skribl():
@@ -1892,12 +1920,12 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": "Too many requests. Try again in a little while."}), 429
         body = request.get_json(silent=True)
         if (not isinstance(body, dict) or "wrap" not in body or "thumbnail" not in body
-                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "deleteToken"}):
+                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "paper", "deleteToken"}):
             return jsonify({"error": "Send the wrap and its picture, and nothing else."}), 400
         token = body.get("deleteToken")
         try:
             stored = set_post_wrap(public_id, body["wrap"], body["thumbnail"], body.get("thumbnailSmall"),
-                                   author_id=bp.skribl_current_user_id(),
+                                   paper=body.get("paper"), author_id=bp.skribl_current_user_id(),
                                    delete_token=token if isinstance(token, str) and token else None)
         except SkriblRefused as exc:
             return jsonify({"error": exc.message}), 400

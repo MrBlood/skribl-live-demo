@@ -25,9 +25,9 @@ What the host does NOT need to give up: its own CSP (Skribl's is attached to the
 blueprint, not the app), its own error handlers, its own template namespace
 (everything lives under templates/skribl/), or its own static route.
 
-Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's nine
+Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's ten
 tables (posts, rate events, post-media associations, the pictures kept beside
-each post, idempotency keys, pending-media claims, reports, views, and saved
+each post, the wrapping paper kept beside a wrapped one, idempotency keys, pending-media claims, reports, views, and saved
 drafts), so the host can migrate them with
 its own Alembic setup.
 """

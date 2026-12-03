@@ -1861,6 +1861,17 @@ Where the table is not there at all (you took this code and have not run
 the revision), nothing touches it and the preview is read from the payload
 by its JSON path, as before.
 
+**Its wrapping paper, kept beside it too.** A drawing the artist wrapped in
+paper (Wrap, step 2) keeps the paper's picture in `skribl_post_papers`
+(`skribl/papers.py`): one row per wrapped drawing, written by `create_post`
+from the post's `wrapPaper` (taken out of the payload before anything
+measures it, and checked as any image), changed by Wrap it again, deleted by
+`delete_post`. The drawing's `wrap.paper` says how see-through it is. Its
+cards already show the paper (the editors make them with it on), so a host
+needs nothing for its tiles; `/s/<id>/paper` serves the paper alone to the
+link page. Where the table is not there, a paper is not kept and the link
+page shows the drawing at rest, as before.
+
 **The small one.** The editors post the card at half its size beside it
 (`thumbnailSmall`, 600x315, `lib/postedcard.js` `buildPair`): an image,
 capped and externalised as the card is, and in no envelope.
@@ -2345,8 +2356,8 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own nine tables (`skribl_posts`,
-`skribl_post_media`, `skribl_post_pictures`, `skribl_rate_events`, `skribl_idempotency`,
+Skribl ships Alembic migrations for its own ten tables (`skribl_posts`,
+`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`). Two supported
 approaches:
 

@@ -1233,6 +1233,19 @@ stays a sleep.
   refused, nothing changed. Flip's pages the same. On a site of its own, the
   first line of your own post's menu goes to the editor with ?wrap=, someone
   else's has none, and the way back is the page you were on.
+- `verify_wrappaper.py` — Wrap, wrapping paper (DECISIONS.md, "Wrap, mocked",
+  answer 2): the Pad's Wrap row on A moment; Wrapping paper shows the shelf
+  (Confetti chosen, solid, saying so) and the moment steps aside; a tile and
+  See-through (exact, with its number) change the picture and the words; A
+  moment takes the paper off. Posted: `wrap.paper` ({ see, ready }) and never
+  the paper's picture in the drawing; /s/<id>/paper the drawing's shape; a
+  card not the unwrapped one's; none left on A moment. The link page lays the
+  paper on top of the drawing at rest, its own box, as see-through as said,
+  gone at Play and at a scrub. Flip the same. Wrap it again opens on the
+  post's paper, saves another, and A moment takes it and /paper away. Posting,
+  a see-through past 100, a paper not Skribl's and a picture that is not one
+  are refused; a paper without its picture is no paper. Each row was shown
+  red by its own break.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left
