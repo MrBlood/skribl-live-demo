@@ -288,7 +288,7 @@
      (svg.cm-hand) from the boxes as laid out, and again whenever they change
      size. Until it is drawn, or with no script, the balloon is its CSS line. */
   var SVGNS = 'http://www.w3.org/2000/svg';
-  var PEN = { w: 2, step: 1.5, wob: [[0.42, 88], [0.2, 31]], press: [0.13, 140], loopW: 0.7, taper: 10,
+  var PEN = { w: 3, step: 1.5, wob: [[0.42, 88], [0.2, 31]], press: [0.13, 140], loopW: 0.7, taper: 10,
               gap: 7, frameR: 26, ring: 4 };
   function seeded(id) {
     var h = 2166136261;
