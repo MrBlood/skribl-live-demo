@@ -56646,3 +56646,18 @@ CHECKS: verify_socialdrawback section 23 reads four posts (nothing on it, a draw
 - its own pixels read off a screenshot.
 
 Shown red with the rule taken out.
+
+## After v330 -- Where a balloon's line meets itself (the owner, Dec 3)
+
+THE BUG. The owner, Dec 3, circling a small step in the top of a short comment's balloon ("Huh", on Windows): "are we going to have problems like the one I circled in red? i get that the lines are wavy and they need to be more carefully thought out about where you wavy them so they line up when you expand the space."
+
+The step had two causes:
+- A balloon's hand-drawn line (comments.js `outline()`) ends where it starts, but its wobble and its pen's weight were at different points of their sway at the two ends. The ends missed each other by up to about half a pixel.
+- The ends only touched, so on some screens a hairline seam showed between them.
+
+THE FIX.
+- On a closed line (a balloon of words, or a drawing alone), the wobble and the weight settle to the pen's own over the first and last 40px, so both ends are the same line.
+- The line also runs on a few pixels past its start, over the same points, so the ends overlap rather than butt.
+- A drawing's linked frame is an open line with tapered ends, so it is not touched.
+
+CHECK: verify_socialcomments section 38, "where a balloon's line meets itself it is one line". Read off the drawn path, both edges at its start are met again by its end within 0.05px, and the line runs on past them: a long balloon and a short one, phone and desk, light and dark. Red with main's comments.js, green with the fix.
