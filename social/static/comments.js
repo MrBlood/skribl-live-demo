@@ -305,6 +305,7 @@
     if (!bub || !li || !li.getAttribute) return null;
     var art = main.querySelector(':scope > .cm-art');
     var linked = !!art && !bub.classList.contains('is-pic');
+    var pic = bub.classList.contains('is-pic') ? bub.querySelector(':scope > .cm-art') : null;
     var face = li.querySelector(':scope > .face-ring, :scope > .cm-gone-face');
     var m = main.getBoundingClientRect(), b = bub.getBoundingClientRect();
     if (!b.width || !b.height || !m.width) return null;
@@ -346,7 +347,26 @@
       bez(kx - 5.5, ky - 4, kx - 2, ky - 2, kx, ky, 'loop');
     }
     var A = null, open = [false, false];
-    if (!linked) {
+    if (!linked && pic) {
+      // A DRAWING ALONE: the line goes round the drawing as the frame does,
+      // an even 5px off it on every side, so the drawing never crosses it:
+      // from the loop it eases out to the drawing's left side, straight down,
+      // round its softer bottom corners, up its right side and home
+      var q = pic.getBoundingClientRect(), g0 = PEN.gap, Rb0 = PEN.frameB, R0 = PEN.frameR;
+      var Ax0 = q.left - m.left, Ay0 = q.top - m.top;
+      var L0 = Math.min(kx, Ax0 - g0), B0 = Math.max(Y1, q.bottom - m.top + g0), Rr0 = Math.max(X1, q.right - m.left + g0);
+      var dropY = Math.max(ky + 12, Ay0 + 6), dh = dropY - ky;
+      at(topX, Y0);
+      topLeftAndLoop();
+      bez(kx + 2, ky + dh * 0.35, L0, dropY - dh * 0.45, L0, dropY);
+      if (B0 - Rb0 > dropY + 1) line(L0 - 0.4, B0 - Rb0);
+      bez(L0, B0 - Rb0 * 0.4, L0 + Rb0 * 0.4, B0, L0 + Rb0, B0);
+      bez(L0 + Rb0 + (Rr0 - L0 - 2 * Rb0) * 0.35, B0 + 0.7, L0 + Rb0 + (Rr0 - L0 - 2 * Rb0) * 0.7, B0 + 0.7, Rr0 - Rb0, B0);
+      bez(Rr0 - Rb0 * 0.4, B0, Rr0, B0 - Rb0 * 0.4, Rr0, B0 - Rb0);
+      line(Rr0 + 0.4, Y0 + R0);
+      bez(Rr0, Y0 + R0 * 0.4, Rr0 - R0 * 0.4, Y0, Rr0 - R0, Y0);
+      bez(Rr0 - R0 - (Rr0 - R0 - topX) * 0.35, Y0 - 0.8, topX + (Rr0 - R0 - topX) * 0.3, Y0 - 0.4, topX, Y0);
+    } else if (!linked) {
       at(topX, Y0);
       topLeftAndLoop();
       // down and a little out from the crossing, then round into the bottom
@@ -387,7 +407,13 @@
       bez(L + Rb + (Rr - L - 2 * Rb) * 0.35, B + 0.7, L + Rb + (Rr - L - 2 * Rb) * 0.7, B + 0.7, Rr - Rb, B);
       bez(Rr - Rb * 0.4, B, Rr, B - Rb * 0.4, Rr, B - Rb);
       line(Rr + 0.4, A.y0 - g + R);
-      bez(Rr, A.y0 - g + R * 0.4, Rr - R * 0.4, A.y0 - g, Rr - R - 2, A.y0 - g);
+      // a drawing wider than its words: the top runs on, under the words'
+      // balloon, and lifts under its round end
+      var endX = Math.min(Rr - R - 2, X1 - rx * 0.6);
+      if (endX < Rr - R - 6) {
+        bez(Rr, A.y0 - g + R * 0.4, Rr - R * 0.4, A.y0 - g, Rr - R, A.y0 - g);
+        bez(Rr - R - (Rr - R - endX) * 0.35, A.y0 - g + 0.6, Rr - R - (Rr - R - endX) * 0.7, A.y0 - g + 0.6, endX, A.y0 - g);
+      } else bez(Rr, A.y0 - g + R * 0.4, Rr - R * 0.4, A.y0 - g, Rr - R - 2, A.y0 - g);
     }
     // THE HAND: a slow wobble across the line and a pen's weight along it
     var rnd = seeded(li.getAttribute('data-comment') || 'balloon');
