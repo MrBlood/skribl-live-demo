@@ -855,8 +855,12 @@ function serializeFlip(opts){
     ...(_validLoop() ? { loop: docLoop } : {}),
     // The page underneath, on the same terms.
     ...(_validUnder() ? { under: docUnder } : {}),
-    // The artist's wrap, the page shown before Play (wrapFrame).
-    ...(wrapRaw() ? { wrap: wrapRaw() } : {}),
+    // The artist's wrap, the page shown before Play (wrapFrame), and its
+    // wrapping paper by name and see-through (lib/wrappaper.js json()), so a
+    // draft reopens wrapped. The paper's picture is never in it.
+    ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
+      ...(wrapRaw() || {}),
+      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.json() ? { paper: window.SkriblWrapPaper.json() } : {}) }),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -1425,6 +1429,10 @@ function applyPayload(d){
   docLoop = (d.loop && window.SkriblHold && window.SkriblHold.loopOf(d.loop, frames.length)) ? d.loop : null;
   docUnder = (d.under && window.SkriblHold && window.SkriblHold.underOf && window.SkriblHold.underOf(d.under, frames.length)) ? d.under : null;
   wrapFrame = (d.wrap && Number.isInteger(d.wrap.page) && d.wrap.page >= 0 && d.wrap.page < frames.length) ? frames[d.wrap.page] : null;
+  // ...and its wrapping paper (Wrap, step 2): a draft or a backup opens wrapped
+  // as it was saved, one with none unwrapped (Wrap it again restores the
+  // post's own after this, lib/rewrap.js).
+  if(window.SkriblWrapPaper) window.SkriblWrapPaper.restore(d.wrap && d.wrap.paper);
   // Beat comes back with the document, the speed it was posted at refitted to
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
@@ -12419,7 +12427,10 @@ function clearAllPages(opts){
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,
                         // A new Skribl is a new title; Undo brings the old one back (v317).
-                        name: (window.SkriblName && window.SkriblName.reset) ? window.SkriblName.reset() : null };
+                        name: (window.SkriblName && window.SkriblName.reset) ? window.SkriblName.reset() : null,
+                        // ...and its wrapping paper: a new Skribl starts unwrapped.
+                        paper: window.SkriblWrapPaper ? window.SkriblWrapPaper.json() : null };
+  if(window.SkriblWrapPaper) window.SkriblWrapPaper.none();
   /* THE SUBDIVISION BELONGS TO THE DOCUMENT, so it goes when the document does.
      subdiv only ever grew: a cleared page kept the finer time grid of the pages
      that are gone, which spends the insert budget on nothing and leaves the
@@ -12486,6 +12497,7 @@ function restoreClear(){
   if(clearFramesBackup.cw && clearFramesBackup.ch) { applyCanvasSize(clearFramesBackup.cw, clearFramesBackup.ch); syncCanvasSeg(); }   // ...and maybe its shape
   if(clearFramesBackup.name && window.SkriblName) window.SkriblName.restore(clearFramesBackup.name);
   if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(clearFramesBackup.draftId);   // and the saved draft it was
+  if(clearFramesBackup.paper && window.SkriblWrapPaper) window.SkriblWrapPaper.restore(clearFramesBackup.paper);   // and its paper
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there

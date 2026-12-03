@@ -56661,3 +56661,14 @@ THE FIX.
 - A drawing's linked frame is an open line with tapered ends, so it is not touched.
 
 CHECK: verify_socialcomments section 38, "where a balloon's line meets itself it is one line". Read off the drawn path, both edges at its start are met again by its end within 0.05px, and the line runs on past them: a long balloon and a short one, phone and desk, light and dark. Red with main's comments.js, green with the fix.
+
+## After v330 -- Wrap, step 2: a draft keeps its paper (the owner's "start Wrap step 2 second half")
+
+The owner, Dec 3: "start Wrap step 2 second half". The first piece is the gap the first half named: "A draft does not keep its paper yet: reopened, it is unwrapped."
+
+- A DRAFT KEEPS ITS PAPER, BOTH EDITORS: the Pad's draft (editor_draft.js serializeSkribl) and Flip's (flip.js serializeFlip) carry `wrap.paper` beside `wrap.at` / `wrap.page`, the same { see, ready } the post carries. Reopened (the Pad's loadSkribl, Flip's applyPayload), the sheet is back on that paper at that see-through; a draft without one opens unwrapped.
+- A NEW DRAWING TAKES IT OFF: the Pad's New (resetAll) and Flip's clear-all; Flip's "Undo clear" puts it back with the pages.
+
+PAD AND FLIP: shared (lib/wrappaper.js's restore and none); each editor's draft writer and reader names it once.
+
+CHECK: verify_wrappaper.py's drafts row, in the Pad and in Flip: Stars at 40%, kept, a new drawing (unwrapped), the draft opened again (Stars, 40%, the shelf ringed on Stars); and a plain draft opens with no paper. Red with each editor's old code.
