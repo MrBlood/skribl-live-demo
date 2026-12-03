@@ -4619,6 +4619,27 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-wrap-see label { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
 .post-wrap-see .slider { flex: 1 1 auto; min-width: 0; }
 .post-wrap-see output { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 3.2em; text-align: right; }
+/* YOURS AND NEW (Wrap, step 2): the shelf's New (+, and a paper just drawn)
+   and Yours before Ready-made; under the words, Draw on it and Save to your
+   papers, the sheet's quiet round buttons (the step buttons' surface and
+   edge), the accent's ink. */
+.post-wrap-plus { display: grid; place-items: center; background: rgb(var(--surface-control-rgb)); color: var(--accent-ink); }
+.post-wrap-plus svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.post-wrap-group[hidden], .post-wrap-tile[hidden], .post-wrap-acts[hidden], .post-wrap-act[hidden] { display: none; }
+.post-wrap-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.post-wrap-act { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 22px;
+  border: 1px solid var(--hairline-strong); background: rgb(var(--surface-control-rgb)); color: var(--accent-ink);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.post-wrap-act svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.post-wrap-act:disabled { opacity: 0.5; cursor: default; }
+/* DRAW ON IT (lib/drawpaper.js): the Pad in a layer over the editor, rising
+   as a sheet does; Reduce Motion keeps it still. */
+.drawpaper-layer { position: fixed; inset: 0; z-index: 2147483000; background: var(--surface-deep);
+  transform: translateY(100%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.drawpaper-layer.is-up { transform: none; }
+.drawpaper-layer[hidden] { display: none; }
+.drawpaper-frame { display: block; width: 100%; height: 100%; border: 0; }
+@media (prefers-reduced-motion: reduce) { .drawpaper-layer { transition: none; } }
 /* WRAP IT AGAIN (lib/rewrap.js): the sheet is the picture, the Wrap row and
    Save the wrap; what a post asks and a wrap does not change is not on it. */
 #postSheet.is-rewrap .post-fields > :not(.post-wrap),

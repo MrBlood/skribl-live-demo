@@ -115,12 +115,12 @@
          OUT HERE). #}
       {# Post's plane is drawn at 2.4, Tune's line beside it at its smaller size
          (the icon check, Nov 27: at 2 it was 1.33px to Tune's 1.65). #}
-      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% endif %}>
+      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% endif %}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         {# In compose mode nothing is published here: the drawing goes back to
            the host's post, and THEIR Post button publishes it. #}
         {# A FACE (?face=1) is not added to a post: it is kept as your face. #}
-        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
+        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use<span class="post-long"> this paper</span>{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
       </button>
       {# Tune (the tune drawer; "Canvas settings" until after v323, a name the canvas shape was never in) — in the header, mirroring Flip exactly,
          so the drawer slides down FROM the bar that opens it. It sits AFTER
@@ -182,7 +182,7 @@
 
   <!-- Post composer sheet (shared partial — the one sheet for Pad + Flip) -->
   {# A face plays at its host's speed (the face player's), so it asks none. #}
-  {% with speed_row=not face, wrap_row=not face %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with speed_row=not (face or paper), wrap_row=not (face or paper) %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area" role="main">
   <div class="canvas-wrap">
@@ -217,7 +217,7 @@
        above them (_skribl_hint_once.html). #}
     {# A FACE (?face=1) says so, in typed letters: the hand has no recording
        of these words (lib/handwords.js leaves typed ones as they are). #}
-    {% set empty_words = 'Draw your face' if face else 'Draw anything' %}
+    {% set empty_words = 'Draw your face' if face else 'Draw your paper' if paper else 'Draw anything' %}
     {% set hand = skribl_hand_words(empty_words) if skribl_hand_words is defined else None %}
     {# A FACE WITH A PHOTO TO TRACE says the guide's words instead, while
        the photo is there (editor_face.js swaps them in and back). #}
@@ -436,6 +436,8 @@
     {# ...and a photo there is a guide to trace, never part of the face
        (editor_face.js; editor_post.js leaves it out of what is kept). #}
     {% if face %}window.SKRIBL_FACE = true;{% endif %}
+    {# ...and a wrapping paper (?paper=1) hands back its picture (lib/drawpaper.js). #}
+    {% if paper %}window.SKRIBL_PAPER = true;{% endif %}
     {# The letter sheet (editor_letters.js). editor_draft.js reads it to keep
        no Pad draft there, as compose keeps none. #}
     {% if letters %}window.SKRIBL_LETTERS = true;{% endif %}
@@ -475,6 +477,10 @@
   {# lib/postsheet.js: the Post sheet both editors share (_skribl_post.html). #}
   {# lib/wrappaper.js: the Wrap row's wrapping paper (Wrap, step 2), before the sheet that shows it. #}
   <script src="{{ skribl_asset('lib/wrappaper.js') }}" defer></script>
+  {# lib/drawpaper.js: Draw on it, a wrapping paper drawn in the Pad in a layer over
+     this editor (lib/composehost.js opens it), the drawing faint under the pen. #}
+  {% if not paper %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>{% endif %}
+  <script src="{{ skribl_asset('lib/drawpaper.js') }}"{% if not paper %} data-pad="{{ url_for('.skribl_editor', compose=1, paper=1) }}"{% endif %} defer></script>
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
   {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
   {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}

@@ -856,11 +856,11 @@ function serializeFlip(opts){
     // The page underneath, on the same terms.
     ...(_validUnder() ? { under: docUnder } : {}),
     // The artist's wrap, the page shown before Play (wrapFrame), and its
-    // wrapping paper by name and see-through (lib/wrappaper.js json()), so a
-    // draft reopens wrapped. The paper's picture is never in it.
+    // wrapping paper (lib/wrappaper.js keep(): a ready-made one by name, one
+    // of yours by id, a new one whole), so a draft reopens wrapped.
     ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
       ...(wrapRaw() || {}),
-      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.json() ? { paper: window.SkriblWrapPaper.json() } : {}) }),
+      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.keep() ? { paper: window.SkriblWrapPaper.keep() } : {}) }),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -7303,6 +7303,14 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       return { src: flat.toDataURL('image/png'), ratio: CW / CH, bg: bgColor };
     }catch(_){ return null; }
   },
+  // Draw on it (Wrap, step 2; lib/drawpaper.js): the page people see first,
+  // faint under a wrapping paper's pen, the paper drawn in the Pad.
+  under: () => {
+    const d = serializeFlip({ media: false }), k = Math.max(0, frames.indexOf(posterPage()));
+    if (Array.isArray(d.frames) && d.frames[k]) d.frames = [d.frames[k]];
+    d.playbackMode = 'replay';
+    return d;
+  },
   // WRAP, A PAGE (wrapFrame): the strip of pages on the sheet, one tap each.
   wrap: {
     kind: () => (frames.length >= 2 ? 'page' : null),
@@ -12429,7 +12437,7 @@ function clearAllPages(opts){
                         // A new Skribl is a new title; Undo brings the old one back (v317).
                         name: (window.SkriblName && window.SkriblName.reset) ? window.SkriblName.reset() : null,
                         // ...and its wrapping paper: a new Skribl starts unwrapped.
-                        paper: window.SkriblWrapPaper ? window.SkriblWrapPaper.json() : null };
+                        paper: window.SkriblWrapPaper ? window.SkriblWrapPaper.keep() : null };
   if(window.SkriblWrapPaper) window.SkriblWrapPaper.none();
   /* THE SUBDIVISION BELONGS TO THE DOCUMENT, so it goes when the document does.
      subdiv only ever grew: a cleared page kept the finer time grid of the pages

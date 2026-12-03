@@ -17,7 +17,7 @@
           </label>
 {%- endmacro %}
   <div id="postOverlay" class="menu-overlay" hidden>
-    <div class="menu-sheet post-sheet" id="postSheet" role="dialog" aria-modal="true" aria-label="{{ 'Your face' if face else 'Post your Skribl' }}">
+    <div class="menu-sheet post-sheet" id="postSheet" role="dialog" aria-modal="true" aria-label="{{ 'Your face' if face else 'Your wrapping paper' if paper else 'Post your Skribl' }}">
       <div class="menu-handle"></div>
       {# Compose mode is not publishing, and the sheet must not say it is: the
          drawing goes back to the host's draft and nothing is posted until they
@@ -37,12 +37,13 @@
          does. #}
       <div class="post-top">
         <div class="post-top-words">
-          <div class="export-head">{{ "Your face" if face else "Add to your post" if compose else "Post your Skribl" }}<span
+          <div class="export-head">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your post" if compose else "Post your Skribl" }}<span
                class="post-sound" id="postSound" hidden>{{ music_glyph() }}<span
                class="tab-dot" id="postSoundDot"></span><span class="post-sound-sr"
                id="postSoundText"></span></span></div>
           <div class="export-sub" id="postSub">{{ "It draws itself once, the way you drew it, when someone opens your profile"
-                                     if face else "It goes inline in the post, and plays there"
+                                     if face else "It wraps your drawing until someone opens it"
+                                     if paper else "It goes inline in the post, and plays there"
                                      if compose else "Add a title and share it to " ~ _bn }}</div>
         </div>
       </div>
@@ -78,12 +79,13 @@
                paper; the picture above shows it on. #}
             <span class="seg post-wrap-mode" id="postWrapMode" role="group" aria-labelledby="postWrapLabel"><span class="seg-slider"></span><button type="button" data-mode="moment" class="on">A moment</button><button type="button" data-mode="paper">Wrapping paper</button></span>
             <span class="post-wrap-paper" id="postWrapPaper" hidden>
-              <span class="post-wrap-shelf" role="group" aria-label="Wrapping paper"><span class="post-wrap-group"><span class="post-wrap-cap">Ready-made</span><span class="post-wrap-tiles" id="postWrapReady">{% for n, l in [("confetti", "Confetti"), ("stars", "Stars"), ("plaid", "Plaid")] %}<button type="button" class="post-wrap-tile" data-paper="{{ n }}" aria-pressed="false" aria-label="{{ l }}"><img src="{{ skribl_asset('papers/' ~ n ~ '.webp') }}" alt="" loading="lazy" decoding="async"></button>{% endfor %}</span></span></span>
+              <span class="post-wrap-shelf" role="group" aria-label="Wrapping paper"><span class="post-wrap-group" id="postWrapNewGroup"><span class="post-wrap-cap">New</span><span class="post-wrap-tiles"><button type="button" class="post-wrap-tile post-wrap-plus" id="postWrapPlus" aria-label="Draw a new paper"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="post-wrap-tile" data-paper="new" id="postWrapFresh" aria-pressed="false" aria-label="The paper you just drew" hidden><img alt="" decoding="async"></button></span></span><span class="post-wrap-group" id="postWrapMineGroup" hidden><span class="post-wrap-cap">Yours</span><span class="post-wrap-tiles" id="postWrapMine"></span></span><span class="post-wrap-group"><span class="post-wrap-cap">Ready-made</span><span class="post-wrap-tiles" id="postWrapReady">{% for n, l in [("confetti", "Confetti"), ("stars", "Stars"), ("plaid", "Plaid")] %}<button type="button" class="post-wrap-tile" data-paper="{{ n }}" aria-pressed="false" aria-label="{{ l }}"><img src="{{ skribl_asset('papers/' ~ n ~ '.webp') }}" alt="" loading="lazy" decoding="async"></button>{% endfor %}</span></span></span>
               <span class="post-wrap-see"><label for="postWrapSee">See-through</label><input type="range" class="slider" id="postWrapSee" min="0" max="100" step="1" value="0"><output id="postWrapSeeN" for="postWrapSee">0%</output></span>
             </span>
             <span class="post-wrap-scrub" id="postWrapScrub" hidden><button type="button" class="post-wrap-nudge" id="postWrapBack" aria-label="One line back"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button><input type="range" class="slider post-wrap-range" id="postWrapRange" min="1" max="1" step="1" value="1" aria-labelledby="postWrapLabel" aria-describedby="postWrapHint"><button type="button" class="post-wrap-nudge" id="postWrapOn" aria-label="One line on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></span>
             <span class="post-wrap-pages" id="postWrapPages" role="group" aria-labelledby="postWrapLabel" hidden></span>
             <span class="post-speed-hint" id="postWrapHint" aria-live="polite"></span>
+            <span class="post-wrap-acts" id="postWrapActs" hidden><button type="button" class="post-wrap-act" id="postWrapDraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Draw on it</button><button type="button" class="post-wrap-act" id="postWrapSave" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save to your papers</button></span>
           </div>
           {% endif %}
           <label class="post-field"{% if compose %} hidden{% endif %}>
@@ -136,7 +138,7 @@
       <button type="button" class="post-submit" id="postSubmitBtn">
         <svg aria-hidden="true" id="postSubmitIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         <svg aria-hidden="true" id="postBackupIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span id="postSubmitLabel">{{ "Use this face" if face else "Add to post" if compose else "Post to " ~ _bn }}</span>
+        <span id="postSubmitLabel">{{ "Use this face" if face else "Use this paper" if paper else "Add to post" if compose else "Post to " ~ _bn }}</span>
       </button>
       {# POSTED!, THE MOMENT (the owner, of the old one: "you don't really
          notice the top changing ... maybe think about a way to make it more of

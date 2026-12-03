@@ -45,6 +45,9 @@
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing, unwrapped
     },
     onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
+    // Draw on it (Wrap, step 2; lib/drawpaper.js): the drawing, faint under
+    // a wrapping paper's pen.
+    under: () => serializeSkribl(),
     // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
     rewrapClosed: () => { if (window.SkriblRewrap) SkriblRewrap.back(); },
     // Mirror the pad's shape so the snapshot shows whole (no crop), and match

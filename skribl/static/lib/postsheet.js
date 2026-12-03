@@ -832,7 +832,10 @@
         wrapBack = $('postWrapBack'), wrapOn = $('postWrapOn'), wrapPages = $('postWrapPages'),
         wrapHint = $('postWrapHint'), wrapFrame = 0,
         wrapMode = $('postWrapMode'), wrapPaper = $('postWrapPaper'), wrapSee = $('postWrapSee'),
-        wrapSeeN = $('postWrapSeeN'), WP = window.SkriblWrapPaper;
+        wrapSeeN = $('postWrapSeeN'), WP = window.SkriblWrapPaper,
+        wrapPlus = $('postWrapPlus'), wrapFresh = $('postWrapFresh'), wrapNewGroup = $('postWrapNewGroup'),
+        wrapMineGroup = $('postWrapMineGroup'), wrapMine = $('postWrapMine'), wrapActs = $('postWrapActs'),
+        wrapDraw = $('postWrapDraw'), wrapSave = $('postWrapSave'), DP = window.SkriblDrawPaper;
     function wrapRepaint() {
       if (wrapFrame) return;
       wrapFrame = requestAnimationFrame(function () {
@@ -863,7 +866,8 @@
     function paperSay() {
       var st = WP.state();
       if (!st.name) return 'Pick a paper.';
-      return st.label + '. ' + (st.see ? 'Your drawing shows through at ' + st.see + '%.' : 'Solid: nothing shows until Play.');
+      return st.label + '. ' + (st.see ? 'Your drawing shows through at ' + st.see + '%.' : 'Solid: nothing shows until Play.')
+        + (st.name === 'new' ? ' Save it to wrap other drawings with it.' : '');
     }
     function paperShow() {
       var st = WP ? WP.state() : { name: null, see: 0 };
@@ -875,17 +879,58 @@
       var k = cfg.wrap && cfg.wrap.kind ? cfg.wrap.kind() : null;
       wrapScrub.hidden = paper || k !== 'moment';
       wrapPages.hidden = paper || k !== 'page';
-      Array.prototype.forEach.call(wrapPaper.querySelectorAll('.post-wrap-tile'), function (b) {
+      shelfShow();
+      Array.prototype.forEach.call(wrapPaper.querySelectorAll('.post-wrap-tile[data-paper]'), function (b) {
         b.setAttribute('aria-pressed', b.dataset.paper === st.name ? 'true' : 'false');
       });
+      if (wrapActs) {
+        wrapActs.hidden = !paper;
+        wrapDraw.hidden = !canDraw();
+        wrapSave.hidden = st.name !== 'new';
+      }
       wrapSee.value = String(st.see);
       wrapSeeN.textContent = st.see + '%';
       if (paper) wrapHint.textContent = paperSay();
       else if (k) wrapHint.textContent = cfg.wrap.say(cfg.wrap.at());
     }
     function paperPick(name) {
-      WP.choose(name).then(function () { paperShow(); wrapRepaint(); });
+      (WP.pick || WP.choose)(name).then(function () { paperShow(); wrapRepaint(); });
       paperShow();
+    }
+    /* YOURS AND NEW (Wrap, step 2): New is + (Draw on it with nothing under
+       the pen but the drawing) and a paper just drawn; Yours, the papers
+       kept, newest first; Ready-made. Draw on it draws on the chosen paper
+       (lib/drawpaper.js); Save to your papers keeps New with Yours. */
+    function canDraw() { return !!(DP && DP.can() && cfg.under); }
+    function shelfShow() {
+      if (!wrapMine || !WP.list) return;
+      var l = WP.list();
+      wrapNewGroup.hidden = !canDraw() && !l.fresh;
+      wrapPlus.hidden = !canDraw();
+      wrapFresh.hidden = !l.fresh;
+      if (l.fresh && wrapFresh.firstChild.getAttribute('src') !== l.fresh) wrapFresh.firstChild.src = l.fresh;
+      var have = Array.prototype.map.call(wrapMine.children, function (b) { return b.dataset.paper; }).join(',');
+      var want = l.mine.map(function (m) { return 'mine:' + m.id; }).join(',');
+      if (have !== want) {
+        wrapMine.textContent = '';
+        l.mine.forEach(function (m, i) {
+          var b = document.createElement('button'), im = document.createElement('img');
+          b.type = 'button'; b.className = 'post-wrap-tile';
+          b.dataset.paper = 'mine:' + m.id;
+          b.setAttribute('aria-pressed', 'false');
+          b.setAttribute('aria-label', 'Your paper ' + (i + 1));
+          im.alt = ''; im.decoding = 'async'; im.src = m.thumb;
+          b.appendChild(im);
+          wrapMine.appendChild(b);
+        });
+      }
+      wrapMineGroup.hidden = !l.mine.length;
+    }
+    function drawPaper(from) {
+      if (!canDraw()) return;
+      DP.open({ under: cfg.under(), from: from, done: function (r) {
+        WP.fresh(r).then(function () { paperShow(); wrapRepaint(); });
+      } });
     }
     function syncWrap() {
       if (!wrapRow) return;
@@ -913,6 +958,7 @@
       }
       wrapChoose(at, true);
       if (wrapMode) { wrapMode.hidden = !WP; paperShow(); }
+      if (WP && WP.shelf) WP.shelf().then(function () { paperShow(); });
       if (k === 'page' && wrapPages.children[at]) {
         var chosen = wrapPages.children[at];
         requestAnimationFrame(function () {
@@ -936,8 +982,19 @@
           else { WP.none(); paperShow(); wrapRepaint(); }
         });
         wrapPaper.addEventListener('click', function (e) {
-          var b = e.target.closest ? e.target.closest('.post-wrap-tile') : null;
+          var b = e.target.closest ? e.target.closest('.post-wrap-tile[data-paper]') : null;
           if (b) paperPick(b.dataset.paper);
+        });
+        if (wrapPlus) wrapPlus.addEventListener('click', function () { drawPaper(null); });
+        if (wrapDraw) wrapDraw.addEventListener('click', function () { drawPaper(WP.drawing()); });
+        if (wrapSave) wrapSave.addEventListener('click', function () {
+          wrapSave.disabled = true;
+          WP.save().then(function (why) {
+            wrapSave.disabled = false;
+            paperShow();
+            if (why) wrapHint.textContent = why;
+            else wrapHint.textContent = paperSay();
+          });
         });
         wrapSee.addEventListener('input', function () {
           WP.see(wrapSee.value);

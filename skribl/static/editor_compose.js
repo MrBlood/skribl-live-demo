@@ -291,7 +291,7 @@
        its shape and paper the canvas's. Sent before a re-edit's `load`, so
        the drawing comes back onto the original's shape. */
     if (d && d.type === 'skribl:compose:underlay') {
-      if (d.payload && global.SkriblDrawBack) global.SkriblDrawBack.take({ payload: d.payload, first: d.first, own: !!d.own });
+      if (d.payload && global.SkriblDrawBack) global.SkriblDrawBack.take({ payload: d.payload, first: d.first, own: !!d.own, paper: !!(d.paper && global.SKRIBL_PAPER) });
       return;
     }
     /* HOW IT WORKS, ASKED FOR BY THE HOST (the Skribl site's own How it

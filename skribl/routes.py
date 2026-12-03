@@ -38,6 +38,8 @@ from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
 from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, delete_draft, get_draft,
                      list_drafts, save_draft)
 from .drafts import max_drafts as _max_drafts
+from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, list_papers,
+                         max_papers, save_paper)
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .papers import paper_for
@@ -431,6 +433,10 @@ def register_routes(bp, *, index_route=False):
         # and the root ask the same, once a page.
         compose = request.args.get("compose") == "1"
         face = compose and request.args.get("face") == "1"
+        # A WRAPPING PAPER (Wrap, step 2: "Draw on it", lib/drawpaper.js):
+        # the Pad over the Post sheet's own editor, the drawing faint under
+        # the pen, handing back the paper and posting nothing, as a face does.
+        paper = compose and not face and request.args.get("paper") == "1"
         letters = not compose and request.args.get("letters") == "1"
         # YOUR HAND, OVER AN EDITOR. ?over=1 (with letters=1) is Your hand
         # opened in a layer over the Pad or Flip inside a host's post
@@ -442,9 +448,9 @@ def register_routes(bp, *, index_route=False):
         over = request.args.get("over")
         return render_template("skribl/skribl_editor.html", compose=compose,
                                skribl_brand=page_brand(), rewrap=_rewrap_id(compose or face or letters),
-                               gallery_choice=(compose and not face
+                               gallery_choice=(compose and not face and not paper
                                                and request.args.get("gallery") == "1"),
-                               face=face,
+                               face=face, paper=paper,
                                letters=letters,
                                letters_over=(letters and {"1": "post", "face": "face"}.get(over)) or None)
 
@@ -1815,6 +1821,64 @@ def register_routes(bp, *, index_route=False):
             return "", 204
         except (DraftRejected, DraftNotFound) as exc:
             return _draft_error(exc)
+
+    # ---- your papers (Wrap, step 2; skribl/yourpapers.py) ----
+    # A draft's rules: the owner only, every verb (anybody else's is the
+    # same 404 as a missing one); signed-out is 401, the editors' cue to keep
+    # papers on the device; writes CSRF-checked and spending the attempts
+    # budget; nothing commits here.
+    def _paper_error(exc):
+        return jsonify({"error": exc.message}), exc.status
+
+    @bp.get("/api/papers")
+    def list_your_papers():
+        """The signed-in artist's wrapping papers: id and tile, newest first."""
+        try:
+            resp = jsonify({"items": list_papers(bp.skribl_current_user_id()), "limit": max_papers()})
+        except PaperRejected as exc:
+            return _paper_error(exc)
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
+
+    @bp.get("/api/papers/<paper_id>")
+    def get_your_paper(paper_id):
+        """One of your papers: its picture and its drawing."""
+        try:
+            resp = jsonify(get_paper(bp.skribl_current_user_id(), paper_id))
+        except (PaperRejected, PaperNotFound) as exc:
+            return _paper_error(exc)
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
+
+    @bp.post("/api/papers")
+    def save_your_paper():
+        """Keep a paper you drew with your account."""
+        if not _csrf_ok():
+            return _csrf_refusal()
+        if _rate_limited(_client_ip(), "attempts"):
+            return jsonify({"error": "Too many requests. Try again in a little while."}), 429
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Body must be a JSON object."}), 400
+        try:
+            out = save_paper(bp.skribl_current_user_id(), data.get("picture"),
+                             thumbnail=data.get("thumbnail"), drawing=data.get("drawing"))
+            return jsonify(out), 201
+        except PaperRejected as exc:
+            return _paper_error(exc)
+
+    @bp.delete("/api/papers/<paper_id>")
+    def delete_your_paper(paper_id):
+        """Delete one of your papers."""
+        if not _csrf_ok():
+            return _csrf_refusal()
+        if _rate_limited(_client_ip(), "attempts"):
+            return jsonify({"error": "Too many requests. Try again in a little while."}), 429
+        try:
+            delete_paper(bp.skribl_current_user_id(), paper_id)
+            return "", 204
+        except (PaperRejected, PaperNotFound) as exc:
+            return _paper_error(exc)
 
     @bp.delete("/api/skribls/<public_id>")
     def delete_skribl(public_id):

@@ -1581,12 +1581,13 @@ function serializeSkribl() {
     playbackMode: 'replay', // 1 frame ⇒ timed replay
     pauseMode: pauseMode,   // how idle gaps replay; see PAUSE_CAPS
     playSpeed: authorSpeed || 'auto',   // where a viewer starts; see lib/replayline.js fromPost
-    // What shows before Play: the moment (wrapAt) and the wrapping paper, by
-    // name and see-through ({ see, ready }; lib/wrappaper.js json()), so a
-    // draft reopens wrapped. The paper's picture is never in it.
+    // What shows before Play: the moment (wrapAt) and the wrapping paper
+    // (lib/wrappaper.js keep(): a ready-made one by name, one of yours by id,
+    // a new one whole), so a draft reopens wrapped. A post sends the paper's
+    // own words in its place (editor_post.js wrapPaperOut).
     ...((w) => (w.at || w.paper) ? { wrap: w } : {})({
       ...(wrapPoints() ? { at: wrapPoints() } : {}),
-      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.json() ? { paper: window.SkriblWrapPaper.json() } : {}) }),
+      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.keep() ? { paper: window.SkriblWrapPaper.keep() } : {}) }),
     fps: null,              // replay Skribls don't use fps
     // The same rule Flip writes through — lib/pointwrite.js, so the two
     // surfaces cannot drift on how a point is spelled.

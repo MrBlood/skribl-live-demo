@@ -29,6 +29,18 @@ WHAT IS ASKED, AND HOW IT IS READ
   * DRAFTS: a draft (a backup, Undo's snapshot: one document) keeps its
     paper by name and see-through, never its picture; a new drawing starts
     unwrapped; reopened, the paper and its number are back on the sheet.
+  * YOURS AND NEW (signed out, this device): + opens the Pad in a layer over
+    the sheet, the drawing faint under the pen; Use this paper brings back
+    New, the paper alone (none of the drawing's dark lines in its picture);
+    Save to your papers keeps it on the device and a draft names it; Draw
+    on it on a ready-made paper puts that paper under the pen and makes a
+    new one; after a reload it is on the shelf, and a post in it carries
+    it. Flip: the same.
+  * YOURS WITH THE ACCOUNT (a real host with sign-in, examples/host_app):
+    a paper kept on the device while signed out is joined to the account at
+    sign-in and taken off the device; /api/papers refuses a write without
+    CSRF, a picture that is not one, a paper past the cap (409, kindly); its
+    owner reads it whole, anybody else's is the same 404 to read and delete.
   * THE SERVER: a wrap in paper without its picture, a picture without a
     wrap in paper, a see-through past 100 and a paper that is not one of
     Skribl's are refused, and nothing changes.
@@ -371,6 +383,218 @@ with sync_playwright() as p:
               " paper without its picture, or a picture without a paper, is no paper (the post goes, unwrapped)",
               made["see 101"][0] == 400 and made["not Skribl's"][0] == 400 and made["not a picture"][0] == 400
               and made["no picture"] == [201, None] and made["no wrap in paper"] == [201, None], made)
+
+    if part("yours"):
+        print("\nYOURS AND NEW: Draw on it, Use this paper, Save to your papers (signed out: this device)")
+        PAPER = """() => ({ st: SkriblWrapPaper.state(), list: SkriblWrapPaper.list(), keep: SkriblWrapPaper.keep(),
+          acts: !postWrapActs.hidden, save: !postWrapSave.hidden, draw: !postWrapDraw.hidden, plus: !postWrapPlus.hidden,
+          fresh: !postWrapFresh.hidden, mine: !postWrapMineGroup.hidden,
+          pressed: [...document.querySelectorAll('.post-wrap-tile[data-paper]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.paper) })"""
+        # Dark ink in a picture: the cat's lines are near black; a paper's
+        # lines drawn here are the accent's violet, never that dark.
+        DARK = """(src) => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas');
+          c.width = 240; c.height = Math.round(240 * im.height / im.width); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+          const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 180) n++; res(n); }; im.onerror = () => res(-1); im.src = src; })"""
+
+        def layer_draw(pg, start, seed):
+            try:
+                return drawn(pg, start, seed)
+            except Exception as exc:          # a button not there, a layer that never rose: red, not a crash
+                return {"under": None, "photo": None, "label": None, "gone": None, "error": str(exc)[:200]}
+
+        def drawn(pg, start, seed):
+            pg.click(start, timeout=8000)
+            pg.wait_for_function("() => [...document.querySelectorAll('iframe.drawpaper-frame')].some(f => f.contentWindow"
+                                 " && f.contentWindow.SkriblDrawBack && f.contentWindow.SkriblDrawBack.state())", timeout=20000)
+            pg.wait_for_timeout(800)
+            f = [x for x in pg.frames if "paper=1" in x.url][-1]
+            under = f.evaluate("() => SkriblDrawBack.state()")
+            photo = f.evaluate("() => document.getElementById('photoUploadBtn').classList.contains('loaded')")
+            bx = f.locator("#canvas").bounding_box()
+            cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
+            pg.mouse.move(cx - 80, cy)
+            pg.mouse.down()
+            for i in range(30):
+                pg.mouse.move(cx - 80 + i * 5, cy + 40 * __import__("math").sin(i / 4 + seed))
+                pg.wait_for_timeout(8)
+            pg.mouse.up()
+            pg.wait_for_timeout(300)
+            f.locator("button:visible", has_text="Done").first.click()
+            pg.wait_for_timeout(500)
+            f.click("#postBtn")
+            pg.wait_for_timeout(700)
+            label = f.inner_text("#postSubmitLabel")
+            f.click("#postSubmitBtn")
+            pg.wait_for_function("() => SkriblWrapPaper.state().name === 'new'", timeout=15000)  # noqa
+            pg.wait_for_timeout(400)
+            return {"under": under, "photo": photo, "label": label,
+                    "gone": pg.evaluate("() => document.querySelector('.drawpaper-layer').hidden")}
+
+        ctx, pg = pad(b)
+        open_sheet(pg)
+        pg.click("#postWrapMode button[data-mode=paper]")
+        pg.wait_for_timeout(800)
+        at0 = pg.evaluate(PAPER)
+        made = layer_draw(pg, "#postWrapPlus", 0)
+        at1 = pg.evaluate(PAPER)
+        dark = pg.evaluate(DARK, at1["keep"]["fresh"]["picture"])
+        check("+ opens the Pad over the sheet with the drawing faint under the pen (Your drawing); Use this paper"
+              " brings it back as New, chosen, with Save to your papers; the paper is the paper alone, none of"
+              " the drawing's dark lines in it",
+              at0["plus"] and at0["draw"] and not at0["fresh"] and not at0["save"]
+              and made["under"] and made["under"]["theirs"] == "faint" and made["under"]["strokes"] > 10
+              and made["label"] == "Use this paper" and made["gone"]
+              and at1["st"]["name"] == "new" and at1["fresh"] and at1["save"] and at1["pressed"] == ["new"]
+              and (at1["keep"].get("fresh") or {}).get("drawing") and dark == 0,
+              {"before": {k: at0[k] for k in ("plus", "draw", "fresh", "save")}, "layer": made,
+               "after": {k: at1[k] for k in ("st", "fresh", "save", "pressed")}, "dark pixels": dark})
+        pg.click("#postWrapSave")
+        pg.wait_for_function("() => SkriblWrapPaper.state().mine > 0", timeout=15000)
+        at2 = pg.evaluate(PAPER)
+        kept = pg.evaluate("() => SkriblDraftStore.keys().then(k => k.filter(x => x.indexOf('paper:') === 0).length)")
+        draft = pg.evaluate("() => serializeSkribl().wrap")
+        check("Save to your papers keeps it with Yours on this device (signed out), chosen; Save steps aside; a"
+              " draft names it",
+              at2["st"]["where"] == "device" and at2["mine"] and not at2["save"] and kept == 1
+              and at2["pressed"] == [at2["st"]["name"]] and at2["st"]["name"].startswith("mine:")
+              and (draft or {}).get("paper", {}).get("mine") == at2["st"]["name"][5:],
+              {"state": at2["st"], "pressed": at2["pressed"], "on the device": kept, "draft": draft})
+        pg.click(".post-wrap-tile[data-paper=stars]")
+        pg.wait_for_timeout(500)
+        ready = layer_draw(pg, "#postWrapDraw", 2)
+        at3 = pg.evaluate(PAPER)
+        check("Draw on it, on a ready-made paper: the paper under the pen (the Pad's photo), and what comes back"
+              " is a new paper (New), Stars left as it was",
+              ready["photo"] and at3["st"]["name"] == "new" and at3["list"]["mine"] and len(at3["list"]["mine"]) == 1,
+              {"layer": ready, "state": at3["st"]})
+        pg.reload()
+        pg.wait_for_timeout(1500)
+        pg.evaluate("(d) => loadSkribl(d)", CAT)
+        pg.wait_for_timeout(1000)
+        open_sheet(pg)
+        pg.click("#postWrapMode button[data-mode=paper]")
+        pid, st = None, None
+        try:
+            pg.wait_for_function("() => SkriblWrapPaper.list().mine.length > 0", timeout=10000)
+            pg.click("#postWrapMine .post-wrap-tile")
+            pg.wait_for_function("() => SkriblWrapPaper.on()", timeout=10000)
+            pid = post(pg, "Wrapped in my paper")
+            st, _ = http("GET", BASE + "/s/" + str(pid) + "/paper")
+        except Exception as exc:              # nothing on the shelf: red, not a crash
+            st = str(exc)[:120]
+        check("on the shelf again after a reload, and a drawing posted in it carries it (a paper of yours, by"
+              " its see-through alone) with its picture kept beside it",
+              pid and payload_of(pid).get("wrap") == {"paper": {"see": 0}} and st == 200,
+              {"id": pid, "wrap": pid and payload_of(pid).get("wrap"), "/paper": st})
+        ctx.close()
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        goto(pg, "/flip")
+        pg.set_input_files("#draftInput", str(WAVE))
+        pg.wait_for_timeout(1200)
+        open_sheet(pg)
+        pg.click("#postWrapMode button[data-mode=paper]")
+        pg.wait_for_timeout(800)
+        flip = layer_draw(pg, "#postWrapPlus", 1)
+        check("Flip: the same + opens the same Pad over its sheet, its page faint under the pen, and the paper"
+              " comes back as New",
+              flip["under"] and flip["under"]["strokes"] > 0 and pg.evaluate("() => SkriblWrapPaper.state().name") == "new",
+              flip)
+        ctx.close()
+
+    if part("account"):
+        print("\nYOURS WITH THE ACCOUNT: a real host with sign-in (examples/host_app), its own server")
+        import socket, subprocess, tempfile, time
+        with socket.socket() as so:
+            so.bind(("127.0.0.1", 0))
+            port = so.getsockname()[1]
+        host = f"http://127.0.0.1:{port}"
+        tmp = tempfile.mkdtemp()
+        env = dict(os.environ, EXAMPLE_DATABASE_URL=f"sqlite:///{tmp}/example.db", EXAMPLE_SECRET="harness-wrappaper",
+                   SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_MAX_PAPERS="2", PYTHONPATH=str(ROOT))
+        ex = ROOT / "examples" / "host_app"
+        subprocess.run([sys.executable, "-c", "import app as ex; a = ex.create_app(); ctx = a.app_context(); ctx.push();"
+                        " ex.db.create_all(); ex.db.session.add_all([ex.User(handle='ada'), ex.User(handle='grace')]);"
+                        " ex.db.session.commit()"], cwd=str(ex), env=env, check=True, capture_output=True)
+        log = open(os.path.join(tmp, "server.log"), "w+b")
+        proc = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(port), "--no-reload"],
+                                cwd=str(ex), env=env, stdout=subprocess.DEVNULL, stderr=log)
+        try:
+            for _ in range(100):
+                try:
+                    socket.create_connection(("127.0.0.1", port), 0.3).close()
+                    break
+                except OSError:
+                    time.sleep(0.2)
+            API = """([m, path, body]) => fetch('/skribl/api/papers' + path, { method: m, credentials: 'same-origin',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
+              body: body ? JSON.stringify(body) : undefined }).then(async r => [r.status, await r.json().catch(() => null)])"""
+            MAKE = """() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const x = c.getContext('2d');
+              x.fillStyle = '#fc8'; x.fillRect(0, 0, 400, 300); const t = document.createElement('canvas'); t.width = 80; t.height = 60;
+              t.getContext('2d').drawImage(c, 0, 0, 80, 60); return { picture: c.toDataURL('image/jpeg', 0.9), thumbnail: t.toDataURL('image/jpeg', 0.8) }; }"""
+
+            def sign_in(pg, i):
+                pg.goto(host + "/")
+                pg.select_option("select[name=uid]", index=i)
+                pg.click("button:has-text('Sign in')")
+                pg.wait_for_timeout(500)
+
+            def sheet(pg):
+                pg.goto(host + "/skribl/skribl-pad")
+                pg.wait_for_timeout(1500)
+                pg.evaluate("(d) => loadSkribl(d)", CAT)
+                pg.wait_for_timeout(1000)
+                pg.click("#postBtn")
+                pg.wait_for_timeout(800)
+                pg.click("#postWrapMode button[data-mode=paper]")
+                pg.wait_for_timeout(1500)
+
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            pg.goto(host + "/skribl/skribl-pad")
+            pg.wait_for_timeout(1200)
+            one = pg.evaluate(MAKE)
+            out = pg.evaluate(API, ["GET", "", None])[0]
+            # Signed out: one paper kept on this device, then signed in.
+            sheet(pg)
+            pg.evaluate("(p) => SkriblWrapPaper.fresh({ picture: p.picture, drawing: null }).then(() => SkriblWrapPaper.save())", one)
+            dev0 = pg.evaluate("() => SkriblDraftStore.keys().then(k => k.filter(x => x.indexOf('paper:') === 0).length)")
+            sign_in(pg, 0)
+            sheet(pg)
+            try:
+                pg.wait_for_function("() => SkriblWrapPaper.state().where === 'account'"
+                                     " && SkriblWrapPaper.list().mine.length > 0", timeout=15000)
+            except Exception:
+                pass                          # read below: red, not a crash
+            listed = pg.evaluate(API, ["GET", "", None])
+            dev1 = pg.evaluate("() => SkriblDraftStore.keys().then(k => k.filter(x => x.indexOf('paper:') === 0).length)")
+            check("signed out a paper is kept on this device; signed in, it is joined to the account and taken off the device",
+                  out == 401 and dev0 == 1 and listed[0] == 200 and len(listed[1]["items"]) == 1 and dev1 == 0,
+                  {"signed out": out, "device before": dev0, "account": [listed[0], len((listed[1] or {}).get("items", []))], "device after": dev1})
+            pid = (listed[1]["items"] or [{"id": "none"}])[0]["id"]
+            nocsrf = pg.evaluate("(b) => fetch('/skribl/api/papers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.status)", one)
+            svg = pg.evaluate(API, ["POST", "", {"picture": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=", "thumbnail": one["thumbnail"]}])[0]
+            second = pg.evaluate(API, ["POST", "", one])[0]
+            third = pg.evaluate(API, ["POST", "", one])
+            mine = pg.evaluate(API, ["GET", "/" + pid, None])
+            ctx.close()
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            sign_in(pg, 1)
+            pg.goto(host + "/skribl/skribl-pad")
+            pg.wait_for_timeout(1200)
+            theirs = [pg.evaluate(API, ["GET", "/" + pid, None])[0], pg.evaluate(API, ["DELETE", "/" + pid, None])[0],
+                      len(pg.evaluate(API, ["GET", "", None])[1]["items"])]
+            ctx.close()
+            check("the server: CSRF on writes, only a picture is a picture, the cap is 409 in kind words; its owner reads it whole;"
+                  " anybody else's is the same 404 for read and delete, and their own list is empty",
+                  nocsrf == 403 and svg == 400 and second == 201 and third[0] == 409 and "Delete one" in (third[1] or {}).get("error", "")
+                  and mine[0] == 200 and mine[1]["picture"].startswith("data:image/jpeg") and theirs == [404, 404, 0],
+                  {"no CSRF": nocsrf, "svg": svg, "second": second, "third": third, "owner": mine[0], "another": theirs})
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
 
     b.close()
 

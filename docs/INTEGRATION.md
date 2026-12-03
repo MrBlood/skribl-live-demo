@@ -87,6 +87,9 @@ before the response leaves. You now have:
     GET  /skribl/api/drafts               the signed-in author's saved drafts (list, no payloads)
     POST /skribl/api/drafts               save a draft to the author's account
     GET|PUT|DELETE /skribl/api/drafts/<id>  one draft: open, overwrite, delete (its author only)
+    GET  /skribl/api/papers               the signed-in artist's wrapping papers (id and tile)
+    POST /skribl/api/papers               keep a paper they drew with their account
+    GET|DELETE /skribl/api/papers/<id>    one paper: its picture and drawing, or delete it (its owner only)
 
 **`/library` is registered by the blueprint whether you want it or not**, like
 `/feed`. It is the profile's Skribls tab: what you posted, searchable by title,
@@ -1872,6 +1875,15 @@ needs nothing for its tiles; `/s/<id>/paper` serves the paper alone to the
 link page. Where the table is not there, a paper is not kept and the link
 page shows the drawing at rest, as before.
 
+**The artist's own papers.** A paper an artist draws (Draw on it, on the
+Post sheet) and keeps with "Save to your papers" is theirs, on every
+device: `skribl_papers` (`skribl/yourpapers.py`, `/api/papers`), its owner
+only, as a draft is; signed out the editors keep it in the browser and join
+it to the account at sign-in. A host needs nothing for it but the
+`current_user_id` it already gives; `SKRIBL_MAX_PAPERS` (30) and
+`SKRIBL_MAX_PAPER_BYTES` (60 MB) bound one person's. Where the table is not
+there, the list is empty and a save is refused kindly.
+
 **The small one.** The editors post the card at half its size beside it
 (`thumbnailSmall`, 600x315, `lib/postedcard.js` `buildPair`): an image,
 capped and externalised as the card is, and in no envelope.
@@ -2356,9 +2368,9 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own ten tables (`skribl_posts`,
+Skribl ships Alembic migrations for its own eleven tables (`skribl_posts`,
 `skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_rate_events`, `skribl_idempotency`,
-`skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`). Two supported
+`skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
 
 * **You own migrations.** Call `attach_to_metadata(db.metadata)` and let your

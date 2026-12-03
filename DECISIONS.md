@@ -56672,3 +56672,18 @@ The owner, Dec 3: "start Wrap step 2 second half". The first piece is the gap th
 PAD AND FLIP: shared (lib/wrappaper.js's restore and none); each editor's draft writer and reader names it once.
 
 CHECK: verify_wrappaper.py's drafts row, in the Pad and in Flip: Stars at 40%, kept, a new drawing (unwrapped), the draft opened again (Stars, 40%, the shelf ringed on Stars); and a plain draft opens with no paper. Red with each editor's old code.
+
+## After v330 -- Wrap, step 2: Yours, New and Draw on it (the owner, Dec 3)
+
+The rest of "start Wrap step 2 second half": "Wrap, mocked" answers 2 and 3 (the shelf the owner OK'd, light and dark, phone and desk).
+
+- THE SHELF IS NEW, YOURS, READY-MADE. New holds + and the paper just drawn; Yours, the papers kept; Ready-made, the shipped ones.
+- DRAW ON IT. + (a blank paper) or Draw on it (the paper chosen) opens the Pad in a layer that rises over either editor (`lib/drawpaper.js`, the Pad at `?compose=1&paper=1`, opened as a host's composer opens it). The drawing being wrapped is faint under the pen (`lib/drawback.js` with `paper`): its corner button says "Your drawing" (faint, full, hidden), the eraser and the background are the artist's own, and the drawing is never painted into the paper's picture. A ready-made paper goes under the pen as the Pad's photo, so drawing on it makes a new paper and leaves the ready-made one as it was. "Use this paper" brings the paper back under New; closing the layer changes nothing.
+- SAVE TO YOUR PAPERS keeps it under Yours. Signed in, with the account on every device: `skribl_papers` (migration e4d1b7a2c935, `skribl/yourpapers.py`, `/api/papers`), its owner only, as a draft is, bounded by `SKRIBL_MAX_PAPERS` (30) and `SKRIBL_MAX_PAPER_BYTES` (60 MB). Signed out, in this browser (`SkriblDraftStore`, `paper:<id>`), joined to the account and taken off the device at sign-in. Skribl's own, never a host's.
+- A DRAFT NAMES ITS PAPER (`keep()`): a ready-made one by name, one of yours by id, a new one whole. A post carries only { see, ready } as before: a paper of yours is posted as its picture, kept beside the post as any wrapped post's is.
+
+NOT IN THE MOCK, AND SHOWN TO THE OWNER IN SCREENSHOTS: the layer itself (the Pad over the sheet, "Wrapping paper · your drawing is faint under it", Done then "Use this paper"). Not built yet: deleting one of Yours (the server and the module can; nothing on screen asks yet), and the three new ready-made papers (Blooby stars, Hearts, Kraft with string), waiting on the owner's OK.
+
+PAD AND FLIP: shared. One shelf (`lib/postsheet.js`), one module for the layer and both sides of its frame; Flip's drawing goes under the pen as its poster page.
+
+CHECKS: verify_wrappaper.py's yours part (+ makes a paper with none of the drawing in it; Save keeps it on the device and a draft names it; Draw on a ready-made makes a New one; Yours comes back after a reload and posts; Flip's +) and its account part (a device paper joins the account at sign-in; CSRF, a picture that is not one, the cap, and another person's paper refused). Each row red with its own mutation.
