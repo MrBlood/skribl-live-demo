@@ -5032,11 +5032,12 @@ print("PLAN " + json.dumps(out))
                             sheet23[scheme] = cpg.evaluate(SHEET23)
                         if screen == "phone" and name == "a post":
                             # SINCE THE OWNER'S C (Nov 28) a balloon's line is drawn by hand (comments.js): the balloon
-                            # itself casts nothing, and its line is the drawing behind it, nothing round it.
+                            # itself casts nothing, and its line is the drawing behind it, nothing round it (since the
+                            # Pen Loop, Dec 3, a pen's line: its own shape, filled, no stroke).
                             heights[scheme].update({"a balloon": cpg.evaluate(OF23, ".cm-bubble"),
                                                     "drawn": cpg.evaluate("""() => { const m = document.querySelector('.cm-main.is-hand'),
                                                         s = m && m.querySelector(':scope > svg.cm-hand'), l = s && s.querySelector('.cm-hand-line');
-                                                        return !!l && getComputedStyle(l).strokeWidth === '2px' && getComputedStyle(s).filter === 'none'
+                                                        return !!l && getComputedStyle(l).stroke === 'none' && getComputedStyle(l).fill !== 'none' && getComputedStyle(s).filter === 'none'
                                                           && getComputedStyle(s).boxShadow === 'none'; }"""),
                                                     "in a balloon": cpg.evaluate(OF23, ".cm-bubble .skribl-inline, .cm-main > .cm-art .skribl-inline"),
                                                     "on the page": cpg.evaluate(OF23, ".post-page > .post-art .skribl-inline")})

@@ -1290,25 +1290,23 @@ LINKED15 = """(id) => { const li = document.getElementById('c-' + id); if (!li) 
   const bub = li.querySelector(':scope > .cm-main > .cm-bubble'), art = li.querySelector(':scope > .cm-main > .cm-art');
   if (!bub || !art) return { why: 'not linked' };
   const b = bub.getBoundingClientRect(), a = art.getBoundingClientRect();
-  // The tail as drawn by hand (since the owner's C): where its two sides cross 5px out from the balloon.
-  const main = li.querySelector(':scope > .cm-main'), m = main.getBoundingClientRect(), hl = main.querySelector(':scope > svg.cm-hand .cm-hand-line');
-  const pts = ((hl && hl.getAttribute('d')) || '').match(/-?[\\d.]+ -?[\\d.]+/g) || [], X = b.left - 5 - m.left, ys = [];
-  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1].split(' ').map(Number), [x1, y1] = pts[i].split(' ').map(Number);
-    if ((x0 - X) * (x1 - X) <= 0 && x0 !== x1) ys.push(y0 + (y1 - y0) * (X - x0) / (x1 - x0) + m.top); }
-  return { vw: innerWidth, b: [b.left, b.top, b.right, b.bottom], a: [a.left, a.top, a.right, a.bottom], tail: ys.sort((p, q) => p - q) }; }"""
+  const face = li.querySelector(':scope > .face-ring').getBoundingClientRect();
+  return { vw: innerWidth, b: [b.left, b.top, b.right, b.bottom], a: [a.left, a.top, a.right, a.bottom],
+           faceY: face.top + face.height / 2, faceR: face.right }; }"""
 
 
 def linked_paint(pg, cid):
-    """A linked comment's neck and its words' tail read off a screenshot at
-    named points (CSS px, scaled to the shot), each against the card, the ink
-    and the page as sampled beside the drawing's balloon on the same shot: the
-    card inside its 7px, the ink on its left line, the page 6px out from it.
-    THE INK IS FOUND ACROSS THE LINE, NOT AT ONE POINT: the line is drawn by
-    hand (C, Nov 28) and wavers up to half a pixel, seeded by the comment's
-    id, so one point beside its box landed on its soft edge for some ids and
-    not others (main red after #1139: the ink read 143,141,150 where it is
-    80,77,92). It is the pixel farthest from the card on a run across the
-    left line, 2px either side of it."""
+    """A drawing with words, THE PEN LOOP AS PAINTED (Dec 3; a rect is not a
+    paint), read off a screenshot at named points (CSS px, scaled to the
+    shot), each against the card, the ink and the page as sampled on the same
+    shot: the card in the words' balloon under its words, the page out beside
+    the drawing's side (toward the face), the ink across the line down the
+    drawing's side (the pixel farthest from the card on a run 2px either side
+    of it: the line wavers, seeded by the comment, so one point can land on its
+    soft edge). The loop's eye open to the page and its line at the face; the
+    line down the drawing's side with the card between it and the drawing; a
+    strip of the page between the words' foot and the drawing's top, the
+    words' foot itself ink."""
     from PIL import Image
     import io
     g = pg.evaluate(LINKED15, cid)
@@ -1318,33 +1316,24 @@ def linked_paint(pg, cid):
     g = pg.evaluate(LINKED15, cid)
     im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
     k = im.size[0] / g["vw"]
-    bl, bt, _br, bb = g["b"]
-    al, at_, _ar, _ab = g["a"]
+    bl, _bt, _br, bb = g["b"]
+    al, at_, _ar, ab = g["a"]
+    kx, ky = g["faceR"] + 21, g["faceY"]          # where the loop crosses itself (comments.js)
 
     def px(x, y, dx=0, dy=0):
         return im.getpixel((min(max(round(x * k) + dx, 0), im.size[0] - 1), min(max(round(y * k) + dy, 0), im.size[1] - 1)))
-    mid = (bb + at_) / 2
-    card = px(al + 3.5, at_ + 40)
-    run = [px(al - 1, at_ + 40, dx=d) for d in range(-round(2 * k), round(2 * k) + 1)]
+    side = (at_ + ab) / 2                           # halfway down the drawing: the line is upright there
+    card = px(bl + 60, bb - 6)
+    run = [px(al - 5, side, dx=d) for d in range(-round(2 * k), round(2 * k) + 1)]
     ink = max(run, key=lambda c: max(abs(x - y) for x, y in zip(c, card)))
-    ref = {"card": card, "ink": ink, "page": px(al - 6, at_ + 40)}
-    # A STROKE IS FOUND WITHIN A SCREEN PIXEL OF ITS PLACE: a box's edges are
-    # put on whole screen pixels as it is painted, so a line's middle can sit a
-    # pixel from where its box's rect says (a line 4.5 pixels wide read one
-    # pixel low lands on its soft edge). Each stroke is read at its place and
-    # one screen pixel either side across it (`across`: 'y' for a line along
-    # the page, 'x' for one down it); a card or the page is read where it is.
-    want = {"the neck's middle": ("card", al + 37.75, mid, None),
-            "the gap beside it": ("page", al + 10, mid, None),
-            "the neck's stroke": ("ink", al + 28.75, mid, "x"),
-            "the words' line, open into the neck": ("card", al + 37.75, bb + 0.75, None),
-            "the words' line, past the neck": ("ink", al + 70, bb + 0.75, "y"),
-            "the drawing's line, open into the neck": ("card", al + 37.75, at_ - 0.75, None),
-            "the drawing's line, past the neck": ("ink", al + 70, at_ - 0.75, "y"),
-            **({"the tail's middle": ("card", bl - 5, (g["tail"][0] + g["tail"][1]) / 2, None),
-                "the tail's stroke": ("ink", bl - 5, g["tail"][1], "y"),
-                "above the tail": ("page", bl - 5, g["tail"][0] - 3, None)} if len(g.get("tail") or []) == 2
-               else {"the tail, drawn": ("ink", bl - 5, bt + 18, None)})}
+    ref = {"card": card, "ink": ink, "page": px(al - 12, side)}
+    # A STROKE IS FOUND WITHIN A SCREEN PIXEL OF ITS PLACE (`across`: 'y' for a
+    # line along the page, 'x' for one down it); a card or the page where it is.
+    want = {"the loop's eye, open": ("page", kx - 8.5, ky + 1, None),
+            "the loop's line at the face": ("ink", kx - 17, ky + 1, "x"),
+            "the card between the line and the drawing": ("card", al - 2.2, side, None),
+            "the strip of page under the words": ("page", al + 60, (bb + at_) / 2 + 0.5, None),
+            "the words' foot": ("ink", al + 60, bb, "y")}
 
     def near(c, r):
         return max(abs(x - y) for x, y in zip(c, r)) <= 4
@@ -1451,12 +1440,13 @@ LOOK = """([cid, rid]) => { """ + TOKEN_JS + """
     if (!b) { bad.push(id + ': no bubble'); return; }
     const cs = getComputedStyle(b), room = b.parentElement.getBoundingClientRect().width, w = b.getBoundingClientRect().width;
     // DRAWN BY HAND since the owner's C (Nov 28; section 51 reads its line): the one line behind the comment,
-    // the card inside it and its ink 2px; the CSS ground and line, the still tail and the neck stepped aside.
+    // the card inside it; since the Pen Loop (Dec 3) the line is a pen's, its own shape filled with the ink and
+    // no stroke round it; the CSS ground and line, the still loop and the join stepped aside.
     const main = b.parentElement, svg = main.querySelector(':scope > svg.cm-hand');
     const hc = svg && svg.querySelector('.cm-hand-card'), hl = svg && svg.querySelector('.cm-hand-line');
-    if (!main.classList.contains('is-hand') || !hc || !hl || getComputedStyle(hc).fill !== want.bg || getComputedStyle(hl).stroke !== want.ink
-        || getComputedStyle(hl).strokeWidth !== '2px')
-      bad.push(id + ' not drawn by hand: ' + (hl ? [getComputedStyle(hc).fill, getComputedStyle(hl).stroke, getComputedStyle(hl).strokeWidth].join(' ') : 'no line'));
+    if (!main.classList.contains('is-hand') || !hc || !hl || getComputedStyle(hc).fill !== want.bg || getComputedStyle(hl).fill !== want.ink
+        || getComputedStyle(hl).stroke !== 'none')
+      bad.push(id + ' not drawn by hand: ' + (hl ? [getComputedStyle(hc).fill, getComputedStyle(hl).fill, getComputedStyle(hl).stroke].join(' ') : 'no line'));
     if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.boxShadow !== 'none') bad.push(id + ' its CSS ground or line still there: ' + cs.backgroundColor + ' ' + cs.boxShadow);
     const tail = b.querySelector(':scope > svg.cm-tail');
     if (!tail || getComputedStyle(tail).display !== 'none' || getComputedStyle(b, '::before').content !== 'none' || getComputedStyle(b, '::after').content !== 'none')
@@ -1517,8 +1507,11 @@ BARE = """(id) => { const li = document.getElementById('c-' + id); if (!li) retu
   return { line: cs.content !== 'none' && cs.borderLeftStyle !== 'none', more: !!li.querySelector(':scope > .cm-answers .cm-rm') }; }"""
 
 # The words' room: each one's column beside its face.
-ROOM = """(ids) => ids.map(id => { const m = document.querySelector('#c-' + id + ' > .cm-main');
-  return m ? Math.round(m.getBoundingClientRect().width) : null; })"""
+# THE ROOM IS THE COMMENT'S COLUMN (the grid's second track), not its .cm-main:
+# since the Pen Loop (Dec 3) a drawing's comment is as wide as its words, its
+# .cm-main fitted to them.
+ROOM = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id);
+  return li ? Math.round(parseFloat(getComputedStyle(li).gridTemplateColumns.split(' ')[1])) : null; })"""
 
 # A comment's time, the way to its own page: its tap's height, where it goes,
 # its ink on the page.
@@ -1576,22 +1569,30 @@ HAND_OF = """(id) => { """ + TOKEN_JS + """
   const m = main.getBoundingClientRect(), b = bub.getBoundingClientRect(), f = face ? face.getBoundingClientRect() : null;
   const d = line ? line.getAttribute('d') || '' : '';
   const pts = (d.match(/-?[\\d.]+ -?[\\d.]+/g) || []).map(p => p.split(' ').map(Number));
-  const bx = b.left - m.left, by = b.top - m.top, top = pts.filter(p => p[0] > bx + 40 && p[0] < bx + b.width - 40 && Math.abs(p[1] - by + 1) < 3);
-  const tip = pts.reduce((a, p) => (!a || p[0] < a[0]) ? p : a, null);
+  // THE PEN'S MIDDLE (the card's edge: the line's middle, the loop's eye left out) for the waver; the line's
+  // own shape (the ink, a ribbon round that middle) for the loop's tip and how far the line reaches.
+  const cd = card ? card.getAttribute('d') || '' : '', mid = (cd.match(/-?[\\d.]+ -?[\\d.]+/g) || []).map(p => p.split(' ').map(Number));
+  const bx = b.left - m.left, by = b.top - m.top, top = mid.filter(p => p[0] > bx + 40 && p[0] < bx + b.width - 60 && Math.abs(p[1] - by) < 3);
+  // the loop's tip: the line's leftmost point beside the words (a drawing's side reaches further out, lower down)
+  const tip = pts.filter(p => p[1] <= b.bottom - m.top).reduce((a, p) => (!a || p[0] < a[0]) ? p : a, null);
   const cs = getComputedStyle(bub), tail = bub.querySelector(':scope > svg.cm-tail'), a = art ? art.getBoundingClientRect() : null;
   const lc = line ? getComputedStyle(line) : null, cc = card ? getComputedStyle(card) : null;
+  // A drawing with words: the line's reach beside the drawing, from a third of the way down it (the S has
+  // settled onto its side by then), against the drawing's own box.
+  const low3 = a ? pts.filter(p => p[1] > a.top - m.top + (a.height / 3)) : [];
+  const side = a && low3.length ? { left: Math.round((a.left - m.left - Math.min(...low3.map(p => p[0]))) * 100) / 100,
+                                    right: Math.round((Math.max(...low3.map(p => p[0])) - (a.right - m.left)) * 100) / 100 } : null;
   return { drawn: main.classList.contains('is-hand'), subpaths: (d.match(/M/g) || []).length, closed: /Z$/.test(d), n: pts.length,
-           ink: !!lc && lc.stroke === tok(main, 'color', 'var(--balloon-ink)'), width: lc ? lc.strokeWidth : null,
-           fill: !!cc && cc.fill === tok(main, 'color', 'var(--card)'), same: !!card && card.getAttribute('d') === d,
+           ink: !!lc && lc.fill === tok(main, 'color', 'var(--balloon-ink)') && lc.stroke === 'none',
+           fill: !!cc && cc.fill === tok(main, 'color', 'var(--card)'),
            ring: cs.boxShadow, ground: cs.backgroundColor, tail: tail ? getComputedStyle(tail).display : null,
            tipY: tip && f ? Math.round((tip[1] - (f.top + f.height / 2 - m.top)) * 100) / 100 : null,
            tipGap: tip && f ? Math.round((tip[0] - (f.right - m.left)) * 100) / 100 : null,
            room: f ? Math.round((b.left - f.right) * 100) / 100 : null,
-           waver: top.length ? Math.round(Math.max(...top.map(p => Math.abs(p[1] - by + 1))) * 1000) / 1000 : null, topN: top.length,
-           profile: top.map(p => Math.round((p[1] - by + 1) * 100) / 100).slice(0, 40),
+           waver: top.length ? Math.round(Math.max(...top.map(p => Math.abs(p[1] - by))) * 1000) / 1000 : null, topN: top.length,
+           profile: top.map(p => Math.round((p[1] - by) * 100) / 100).slice(0, 40),
            low: pts.length ? Math.round(Math.max(...pts.map(p => p[1])) * 100) / 100 : null,
-           artLow: a ? Math.round((a.bottom - m.top) * 100) / 100 : null, neck: a && !bub.classList.contains('is-pic')
-             ? pts.filter(p => p[1] > b.bottom - m.top + 3 && p[1] < a.top - m.top - 3).length : null, d }; }"""
+           artLow: a ? Math.round((a.bottom - m.top) * 100) / 100 : null, side, d }; }"""
 # Every balloon on the page: how many, how many drawn, and any not drawn as the
 # rule says (the CSS line, tail and neck stepped aside, one closed path).
 HAND_ALL = """() => { const out = { all: 0, drawn: 0, bad: [] };
@@ -1601,7 +1602,7 @@ HAND_ALL = """() => { const out = { all: 0, drawn: 0, bad: [] };
       && (!bub.querySelector(':scope > svg.cm-tail') || getComputedStyle(bub.querySelector(':scope > svg.cm-tail')).display === 'none');
     if (ok) out.drawn++; else out.bad.push(main.parentElement.dataset.comment); });
   return out; }"""
-# A drawing with words, played (the drawing grows to its room in 0.3s): on every
+# A drawing with words, played (since the Pen Loop it plays where it sits): on every
 # frame, the drawn line's lowest point and its right against the drawing's
 # balloon, AS PAINTED: read in a ResizeObserver made after comments.js's, so
 # each reading comes after the line was drawn again for that frame and before
@@ -1612,15 +1613,17 @@ HAND_GLIDE = """async ([id, most]) => { const li = document.getElementById('c-' 
   const read = () => { const m = main.getBoundingClientRect(), a = art.getBoundingClientRect();
     const pts = ((line.getAttribute('d') || '').match(/-?[\\d.]+ -?[\\d.]+/g) || []).map(p => p.split(' ').map(Number));
     return [Math.round((Math.max(...pts.map(p => p[1])) - (a.bottom - m.top)) * 100) / 100,
-            Math.round((Math.max(...pts.map(p => p[0])) - (a.right - m.left)) * 100) / 100, Math.round(a.width * 100) / 100]; };
+            Math.round((Math.max(...pts.filter(p => p[1] > a.top - m.top + 1).map(p => p[0])) - (a.right - m.left)) * 100) / 100, Math.round(a.width * 100) / 100]; };
   const frames = [read()];
   const ro = new ResizeObserver(() => frames.push(read()));
   ro.observe(art);
   const r0 = box.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r0.left + r0.width / 2, clientY: r0.top + r0.height / 2, view: window };
   const at = document.elementFromPoint(o.clientX, o.clientY) || box;
   at.dispatchEvent(new PointerEvent('pointerdown', o)); at.dispatchEvent(new PointerEvent('pointerup', o)); at.dispatchEvent(new MouseEvent('click', o));
+  // since the Pen Loop the drawing plays where it sits: what resizes is its line opening under it, read as above
   await new Promise(res => setTimeout(res, most));
   ro.disconnect();
+  frames.push(read());
   return frames; }"""
 # With no script: the CSS balloon, its line, its corner and its still tail, its
 # point (the drawing's -17.5, 18 in the balloon's own measure) against the face.
@@ -1729,13 +1732,17 @@ PAST_AND_WATCH = """async (id) => { """ + TOKEN_JS + """
 # and its 7px each side within its room, and whether it waits still.
 ARTS = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id), a = li && li.querySelector(':scope > .cm-main .cm-art');
   if (!a) return { w: null, where: null, fits: false, still: false };
-  const main = li.querySelector(':scope > .cm-main'), bub = main.querySelector(':scope > .cm-bubble'), room = main.getBoundingClientRect().width;
+  const main = li.querySelector(':scope > .cm-main'), bub = main.querySelector(':scope > .cm-bubble');
+  const room = parseFloat(getComputedStyle(li).gridTemplateColumns.split(' ')[1]), bw = bub.getBoundingClientRect().width;
   const box = a.querySelector('.skribl-inline'), w = box ? box.getBoundingClientRect().width : 0;
   const where = a.parentElement === bub ? (bub.classList.contains('is-pic') && !bub.querySelector('.cm-words') ? 'alone' : 'in the words')
               : a.parentElement === main && a.previousElementSibling === bub ? 'linked' : 'elsewhere';
   const hw = (where === 'linked' ? a : bub).getBoundingClientRect().width;
   const st = window.SkriblInline && box ? (SkriblInline.players().find(p => p.el === box) || null) : null;
-  return { w: Math.round(w), where, fits: Math.abs(hw - (w + 14)) <= 1 && hw + 3 <= room + 0.5,
+  // THE PEN LOOP (Dec 3): a linked drawing is its words' balloon's width and 4px, the balloon within its room;
+  // a drawing alone keeps its balloon of it and 7px each side.
+  return { w: Math.round(w), where, bw: Math.round(bw), fits: where === 'linked' ? Math.abs(w - (bw + 4)) <= 1 && bw <= room + 0.5
+                                                         : Math.abs(hw - (w + 14)) <= 1 && hw + 3 <= room + 0.5,
            still: !st || (st.state().state !== 'playing' && !st.state().loaded) }; })"""
 
 # A drawn reply's own page: its drawing's box against the page's column, which
@@ -2933,10 +2940,8 @@ with sync_playwright() as p:
             post_sid = db("select skribl_id from social_posts where public_id = ?", (post,))[0][0]
             mine = states.get(sid) or {}
             pg.evaluate("(id) => document.getElementById('c-' + id).scrollIntoView({ block: 'center' })", got["id"])
-            # NO TALLER THAN THE POST'S DRAWING UNTIL IT PLAYS (the walkthrough's
-            # mocks, choice 4, the owner's "all yes", Nov 19). Drawn on a phone it
-            # stood 294 by 523 with its line under it, under a post's drawing of
-            # 370 by 278. Read at rest, then on every frame as a tap plays it.
+            # Read at rest, then on every frame as a tap plays it (its size, its
+            # words' balloon's, its top; the Pen Loop, below).
             rest15 = pg.evaluate(REST15, got["id"])
             grow15 = pg.evaluate(GROW15, [got["id"], 10000])
             pg.wait_for_timeout(300)
@@ -2948,36 +2953,33 @@ with sync_playwright() as p:
                   own.get("loaded") and own.get("ms", 0) > 0 and mine.get("state") == "idle" and not mine.get("loaded")
                   and tapped.get("loaded") and tapped.get("ms", 0) > 0,
                   f"post {own}; comment's before {mine}, tapped {tapped}")
-            tall = rest15["ar"] and (rest15["room"] - 28) / rest15["ar"] > rest15["postH"] + 1
-            check("at rest a drawn comment is no taller than the post's own drawing: one drawn on a phone exactly as tall"
-                  " (to a pixel), in its own shape; with words, the drawing in its own balloon under the words' (the"
-                  " owner's \"All yes (my row)\", Nov 27), the drawing and its 7px each side, linked 13px below, each"
-                  " balloon no wider than its room; its line waits (no room for it yet), and its play button says how"
-                  " long it took, painted inside the drawing at its foot",
-                  tall and abs(rest15["h"] - rest15["postH"]) <= 1 and abs(rest15["w"] - rest15["h"] * rest15["ar"]) <= 1
-                  and rest15["linked"] and abs(rest15["artBox"] - (rest15["w"] + 14)) <= 1 and abs(rest15["gap"] - 13) <= 0.5
-                  and rest15["artBox"] + 3 <= rest15["room"] + 0.5 and rest15["bubble"] <= rest15["room"] + 0.5
-                  and rest15["line"] == [True, 0]
+            # THE PEN LOOP (Dec 3): a drawing with words is one balloon with them, the drawing its words' balloon's
+            # width and 4px at its own shape (the owner, of the artist's fixed width: "It should adjust to the space it
+            # has"), 10px under the words; so it no longer waits smaller than the post's drawing and grows as it
+            # plays (the walkthrough's choice 4, Nov 19): it plays where it sits, nothing moving.
+            check("at rest a drawing with words is one balloon with them (the Pen Loop, Dec 3): the drawing its words'"
+                  " balloon's width and 4px, in its own shape, 10px under the words, the balloon within its room; its"
+                  " line waits (no room for it yet), and its play button says how long it took, painted inside the"
+                  " drawing at its foot",
+                  rest15["linked"] and abs(rest15["w"] - (rest15["bubble"] + 4)) <= 1 and abs(rest15["w"] - rest15["h"] * rest15["ar"]) <= 1
+                  and abs(rest15["artBox"] - rest15["w"]) <= 0.5 and abs(rest15["gap"] - 10) <= 0.5
+                  and rest15["bubble"] <= rest15["room"] + 0.5 and rest15["line"] == [True, 0]
                   and rest15["says"].endswith("sec") and rest15["playPainted"] and rest15["playInside"] and rest15["playFoot"] >= 11,
                   json.dumps(rest15))
-            g15 = grew15(grow15, rest15["room"] - 28 - rest15["w"])
-            check("a tap plays it and it grows to its room, gliding: its width read on every frame from the tap until it"
-                  " has played and come to rest, all the way and never back, its own transition running its 0.3 s; its top"
-                  " holds still on the screen; then its line is open under it and it is as wide as the bubble's room, as"
-                  " before",
-                  g15["ok"] and abs(after15["w"] - (after15["room"] - 28)) <= 1
+            ws15 = [f[0] for f in grow15["frames"]]
+            check("a tap plays it where it sits: its width and its top the same on every frame from the tap until it has"
+                  " played and come to rest; then its line is open under it",
+                  len(ws15) > 3 and still_(ws15) and still_([f[2] for f in grow15["frames"]]) and grow15["opened"] is not None
+                  and abs(after15["w"] - rest15["w"]) <= 0.5
                   and after15["line"] and after15["line"][0] is False and after15["line"][1] > 20,
-                  f"{g15}; top {min(f[2] for f in grow15['frames'])} to {max(f[2] for f in grow15['frames'])}; after {after15}")
-            # ITS BALLOON GROWS WITH IT, never a step behind (Kind transitions): the
-            # drawing's balloon is the drawing and its 7px, so on every frame of the
-            # glide it is 14px wider than the drawing, and the neck's 13px between
-            # it and the words' balloon holds.
-            pads = [round(f[3] - f[0], 2) for f in grow15["frames"]]
+                  f"width {min(ws15)} to {max(ws15)}; top {min(f[2] for f in grow15['frames'])} to"
+                  f" {max(f[2] for f in grow15['frames'])}; opened {grow15['opened']}; after {after15}")
+            bws = [f[1] for f in grow15["frames"]]
             gaps = [f[4] for f in grow15["frames"]]
-            check("as it grows its balloon grows with it: on every frame of the glide the drawing and its 7px each side,"
-                  " and the neck's 13px between its balloon and the words' held, never a step behind",
-                  g15["frames"] > 3 and all(abs(x - 14) <= 0.5 for x in pads) and all(abs(x - 13) <= 0.5 for x in gaps),
-                  f"14px over: {min(pads)} to {max(pads)}; the neck's room {min(gaps)} to {max(gaps)}; {g15['frames']} frames moved")
+            check("as it plays the words' balloon and the strip under them hold: the balloon's width and the 10px between"
+                  " it and the drawing the same on every frame",
+                  len(bws) > 3 and still_(bws) and all(abs(x - 10) <= 0.5 for x in gaps),
+                  f"balloon {min(bws)} to {max(bws)}; strip {min(gaps)} to {max(gaps)}")
             # ONE DRAWN WIDE is in its room from the start, as before; and under
             # Reduce Motion nothing grows: it plays where it sits.
             wc = mira.client()
@@ -3010,9 +3012,8 @@ with sync_playwright() as p:
             open_post(dpg, post)
             desk15 = dpg.evaluate(REST15, got["id"])
             close_ctx(dctx, dpg)
-            check("on a desk too it is never taller than the post's drawing (and within 14px of it: the page's width there"
-                  " may or may not count a scrollbar)",
-                  desk15["h"] <= desk15["postH"] + 0.5 and desk15["h"] >= min(desk15["postH"], (desk15["room"] - 28) / desk15["ar"]) - 14
+            check("on a desk too the drawing is its words' balloon's width and 4px, in its own shape, its line waiting",
+                  abs(desk15["w"] - (desk15["bubble"] + 4)) <= 1 and abs(desk15["w"] - desk15["h"] * desk15["ar"]) <= 1
                   and desk15["line"] == [True, 0], json.dumps(desk15))
             # THE NECK AND THE TAIL AS PAINTED, at a phone's three pixels to one and
             # a desk's two, light and dark: a rect is not a paint, so the shot is read.
@@ -3024,10 +3025,9 @@ with sync_playwright() as p:
                     paint15[f"{screen15} {scheme15}"] = linked_paint(ppg, got["id"])
                     close_ctx(pctx, ppg)
             bad15 = {k: v for k, v in paint15.items() if not v.get("ok")}
-            check("the neck and the tail as painted: between the two balloons the neck is the card, the ink's stroke at its"
-                  " side and the page beside it; the words' line and the drawing's open into the neck and go on past it;"
-                  " the tail's middle is the card, its stroke the ink, the page above it; on a phone (3 to 1) and a desk"
-                  " (2 to 1), light and dark",
+            check("THE PEN LOOP AS PAINTED: the loop's eye open to the page and its line at the face; the line down the"
+                  " drawing's side with the card between them; a strip of the page between the words' inked foot and the"
+                  " drawing; on a phone (3 to 1) and a desk (2 to 1), light and dark",
                   len(paint15) == 4 and not bad15, json.dumps(bad15)[:900])
             listed = [i["id"] for i in json.loads(urllib.request.urlopen(BASE + "/api/skribls?limit=100", timeout=20)
                                                   .read().decode())["items"]]
@@ -4824,18 +4824,13 @@ with sync_playwright() as p:
                   " every density, as near 1.5px as each allows (1, 1.25 and 1.5x two pixels; 1.75 and 2x three; 2.625x four;"
                   " 3x five), its one ring",
                   len(dens38) == 7 and all(whole38(v) for v in dens38.values()), json.dumps({str(k): v for k, v in dens38.items()}))
-            # ITS TAIL IS ONE LINE WITH IT (the owner, Nov 27, from a phone, the tail's two ends circled: "Fix this part
-            # ... so it looks uniform and connected. It's off"): the tail's line is the balloon's own width at every
-            # density (the masks drew 1.5px, the line 1.67 at three to one). Since the owner's C (Nov 28, "Start the
-            # bubble in the middle of the avatar circle") its point is at the face's middle, 18px down: it leaves the
-            # corner's curve (13px down) along the curve's own way, and runs back into the straight edge below the
-            # corner's 24px.
-            check("a balloon's still tail is one line with it at every density: its line the balloon's own width (1 to 3x),"
-                  " its point at the face's middle (18px down), its upper end on the corner's curve and its lower end on"
-                  " the straight edge below the corner's 24px",
-                  len(dens38) == 7 and all(v and v["tail"] is not None and abs(v["tail"] - v["w"]) < 0.01 and v["corner"] == 24
-                                           and 0 < v["joins"][0] < v["corner"] and v["corner"] <= v["joins"][1] <= v["h"] - v["corner"]
-                                           and abs(v["tip"] - 18) <= 0.5 for v in dens38.values()),
+            check("the fallback pen loop meets itself at one crossing and uses the balloon's line width"
+                  " at every density, extending to the middle of the avatar",
+                  len(dens38) == 7 and all(v and v["tail"] is not None and abs(v["tail"] - v["w"]) < 0.01
+                                           and v["corner"] == 24 and abs(v["joins"][0] - v["joins"][1]) < 0.1
+                                           # 27: the face's middle below the balloon's top since the Pen Loop
+                                           # lifted the balloon 9px (section 51 reads it against the face itself)
+                                           and abs(v["tip"] - 27) <= 0.5 for v in dens38.values()),
                   json.dumps({str(k): {x: v[x] for x in ("w", "tail", "joins", "tip", "corner", "h")} if v else None for k, v in dens38.items()}))
             faces = {" ".join(k): v["faces"] for k, v in seen.items()}
             check("a face not drawn yet shows its initial: the name's first letter, in the small violet words' ink"
@@ -5362,15 +5357,16 @@ with sync_playwright() as p:
                         got += cpg.evaluate(ARTS, [one])
                     seen[(screen, scheme)] = got
                     close_ctx(cctx, cpg)
-            want = {"phone": [286, 286, 286], "desk": [256, 256, 256]}   # 294 and 264 until the tail's 20px (Nov 28)
+            want = {"phone": 286, "desk": 256}   # a drawing alone; 294 and 264 until the tail's 20px (Nov 28)
             widths = {" ".join(k): [a["w"] for a in v] for k, v in seen.items()}
             wheres = {" ".join(k): [a["where"] for a in v] for k, v in seen.items()}
             check("a drawn comment or reply (the owner's \"All yes (my row)\", Nov 27): a drawing alone sits in the one"
-                  " balloon under its name, a drawing with words in its own balloon linked under the words'; the drawing as"
-                  " wide as its room (286px on a phone, 256 on a desk), the balloon that holds it the drawing and its 7px"
-                  " each side, in every list (one level, everywhere: Dora's on the post's page, Aria's on Elio's"
-                  " comment's, Elio's on Aria's); still until tapped, with its line",
-                  all(widths[k] == want[k.split()[0]] for k in widths)
+                  " balloon under its name, as wide as its room (286px on a phone, 256 on a desk), the balloon that holds"
+                  " it the drawing and its 7px each side; a drawing with words under the words, one balloon with them"
+                  " since the Pen Loop (Dec 3), the drawing the words' balloon's width and 4px; in every list (one level,"
+                  " everywhere: Dora's on the post's page, Aria's on Elio's comment's, Elio's on Aria's); still until"
+                  " tapped, with its line",
+                  all(widths[k][0] == want[k.split()[0]] for k in widths)
                   and all(w_ == ["alone", "linked", "linked"] for w_ in wheres.values())
                   and all(a["fits"] and a["still"] for v in seen.values() for a in v),
                   f"{widths}; {wheres}; {[(a['fits'], a['still']) for v in seen.values() for a in v][:6]}")
@@ -5977,48 +5973,59 @@ with sync_playwright() as p:
                     seen[f"{screen} {scheme}"] = {"all": cpg.evaluate(HAND_ALL), **{k: cpg.evaluate(HAND_OF, v) for k, v in kinds.items()}}
                     close_ctx(cctx, cpg)
             one = seen["phone light"]
-            check("THE BALLOON, DRAWN BY HAND (the owner's \"I like C. It looks imperfect like I want\", Nov 28): every"
-                  " balloon on the page is drawn, one closed line of 2px --balloon-ink round --card, the CSS line, tail and"
-                  " neck stepped aside and the balloon's own ground clear (nothing moves): words, a reply, a drawing with"
-                  " words and a drawing alone, phone and desk, light and dark",
+            check("THE BALLOON, DRAWN BY HAND (the owner's \"I like C. It looks imperfect like I want\", Nov 28), A PEN'S"
+                  " LINE since the Pen Loop (Dec 3): every balloon on the page is drawn, its line one closed shape filled"
+                  " with --balloon-ink and no stroke round it, the card --card inside it, the CSS line, the still loop and"
+                  " the join stepped aside and the balloon's own ground clear (nothing moves): words, a reply, a drawing"
+                  " with words and a drawing alone, phone and desk, light and dark",
                   all(v["all"]["all"] >= 4 and v["all"]["drawn"] == v["all"]["all"]
                       and all(v[k] and v[k]["drawn"] and v[k]["subpaths"] == 1 and v[k]["closed"] and v[k]["ink"]
-                              and v[k]["width"] == "2px" and v[k]["fill"] and v[k]["same"] and v[k]["ring"] == "none"
+                              and v[k]["fill"] and v[k]["ring"] == "none"
                               and v[k]["ground"] == "rgba(0, 0, 0, 0)" and v[k]["tail"] == "none" for k in kinds)
                       for v in seen.values()),
-                  f"{ {k: v['all'] for k, v in seen.items()} }; long {({x: one['long'][x] for x in ('drawn', 'subpaths', 'closed', 'ink', 'width', 'fill', 'same', 'ring', 'ground', 'tail')} if one['long'] else None)}")
+                  f"{ {k: v['all'] for k, v in seen.items()} }; long {({x: one['long'][x] for x in ('drawn', 'subpaths', 'closed', 'ink', 'fill', 'ring', 'ground', 'tail')} if one['long'] else None)}")
             again_ctx, again_pg = browser_as(b, nell, screen="phone", scale=3)
             open_post(again_pg, post)
             again_pg.wait_for_timeout(500)
             again = again_pg.evaluate(HAND_OF, long_c)
             close_ctx(again_ctx, again_pg)
+            # The Pen Loop's top is a slow bow (under a pixel) with the pen's slow waver on it (under half a pixel),
+            # the artist's "gentle bow" with no small ripples: so 0.15 to 1.2px from its straight top.
             check("...never ruler-straight and never much: along its top, between the corners, the long comment's line"
-                  " wavers 0.15 to 0.6px from straight; the same comment is drawn the same on another visit, and another"
-                  " comment's line wavers its own way",
-                  one["long"]["topN"] >= 20 and 0.15 <= one["long"]["waver"] <= 0.6
+                  " (its middle) bows and wavers 0.15 to 1.2px from straight; the same comment is drawn the same on"
+                  " another visit, and another comment's line wavers its own way",
+                  one["long"]["topN"] >= 20 and 0.15 <= one["long"]["waver"] <= 1.2
                   and again["d"] == one["long"]["d"] and one["reply"]["profile"][:8] != one["long"]["profile"][:8],
                   f"waver {one['long']['waver']} over {one['long']['topN']} points; again the same {again['d'] == one['long']['d']};"
                   f" long {one['long']['profile'][:8]}, reply {one['reply']['profile'][:8]}")
-            check("ITS TAIL'S POINT AT THE MIDDLE OF THE FACE (\"Start the bubble in the middle of the avatar circle\"), 2.5px"
-                  " short of it, with 20px between a face and its balloon: every kind, phone and desk, light and dark",
-                  all(v[k] and abs(v[k]["tipY"]) <= 0.5 and abs(v[k]["tipGap"] - 2.5) <= 0.5 and abs(v[k]["room"] - 20) <= 0.5
+            # The loop crosses itself level with the face's middle and swells a pixel below it: its tip, the line's
+            # outer edge, 1px below the middle and 2.9px short of the face (its 4px of air less the pen's half).
+            check("THE OPEN LOOP AT THE MIDDLE OF THE FACE (\"Start the bubble in the middle of the avatar circle\"): its"
+                  " tip within a pixel and a half of it, about 3px short of it, with 20px between a face and its"
+                  " balloon: every kind, phone and desk, light and dark",
+                  all(v[k] and abs(v[k]["tipY"]) <= 1.5 and abs(v[k]["tipGap"] - 2.9) <= 0.7 and abs(v[k]["room"] - 20) <= 0.5
                       for v in seen.values() for k in kinds),
                   f"{ {k: (one[k]['tipY'], one[k]['tipGap'], one[k]['room']) for k in kinds} }")
-            check("a drawing with words is one line, neck and all: the line runs down between the two balloons and round"
-                  " the drawing's, a pixel outside it (the line's own half)",
-                  all(v["linked"]["subpaths"] == 1 and v["linked"]["neck"] and v["linked"]["neck"] >= 6
-                      and abs(v["linked"]["low"] - v["linked"]["artLow"] - 1) <= 0.6 for v in seen.values()),
-                  f"{ {k: (v['linked']['neck'], v['linked']['low'], v['linked']['artLow']) for k, v in seen.items()} }")
+            # The line's middle 5px off the drawing, its outer edge the pen's half (1.1px) further, its waver under half
+            # a pixel and its bottom's bow under one: so 5.6 to 7.4px out at the foot and either side.
+            check("a drawing with words is one line, the S and all (the Pen Loop, Dec 3): from the loop down an S and"
+                  " round the drawing, its outer edge 5.6 to 7.4px off it at its foot and either side (the line 5px off"
+                  " it, and the pen's half)",
+                  all(v["linked"]["subpaths"] == 1 and v["linked"]["side"]
+                      and 5.6 <= v["linked"]["low"] - v["linked"]["artLow"] <= 7.4
+                      and 5.6 <= v["linked"]["side"]["left"] <= 7.4 and 5.6 <= v["linked"]["side"]["right"] <= 7.4
+                      for v in seen.values()),
+                  f"{ {k: (v['linked']['side'], round(v['linked']['low'] - v['linked']['artLow'], 2)) for k, v in seen.items()} }")
             gctx, gpg = browser_as(b, nell, screen="phone", scale=3)
             open_post(gpg, post)
             gpg.evaluate("(id) => document.getElementById('c-' + id).scrollIntoView({ block: 'center' })", linked)
             gpg.wait_for_timeout(400)
             frames = gpg.evaluate(HAND_GLIDE, [linked, 1600])
             close_ctx(gctx, gpg)
-            grew = frames[-1][2] - frames[0][2] if frames else 0
-            check("AS THE DRAWING GROWS TO ITS ROOM, its line goes with it on every frame, never a step behind: the line's"
-                  " foot and its right a pixel outside the drawing's balloon all the way",
-                  len(frames) > 10 and grew > 20 and all(abs(f[0] - 1) <= 0.6 and abs(f[1] - 1) <= 0.6 for f in frames),
+            grew = max(f[2] for f in frames) - min(f[2] for f in frames) if frames else 0
+            check("AS THE DRAWING PLAYS its line holds round it on every frame (it plays where it sits since the Pen Loop):"
+                  " the line's foot and its right 5.6 to 7.4px outside the drawing all the way, the drawing's width the same",
+                  len(frames) >= 3 and grew <= 0.5 and all(5.6 <= f[0] <= 7.4 and 5.6 <= f[1] <= 7.4 for f in frames),
                   f"{len(frames)} frames, grew {round(grew, 2)}px; foot {min(f[0] for f in frames) if frames else None} to"
                   f" {max(f[0] for f in frames) if frames else None}; right {min(f[1] for f in frames) if frames else None} to"
                   f" {max(f[1] for f in frames) if frames else None}")
@@ -6031,7 +6038,7 @@ with sync_playwright() as p:
                 document.body.appendChild(d); const v = getComputedStyle(d).boxShadow; d.remove(); return v; }""")
             close_ctx(nctx, npg)
             check("WITH NO SCRIPT (or until it draws): the CSS balloon, its line --balloon-line of --balloon-ink, 24px round,"
-                  " its still tail's point at the face's middle and 2.5px short of it, the same 20px of room",
+                  " its still pen loop at the face's middle and 2.5px short of it, the same 20px of room",
                   not bare["drawn"] and bare["ring"] == ring_want and bare["corner"] == "24px" and bare["tail"] != "none"
                   and abs(bare["tipY"]) <= 0.5 and abs(bare["tipGap"] - 2.5) <= 0.5 and abs(bare["room"] - 20) <= 0.5,
                   json.dumps(bare))
