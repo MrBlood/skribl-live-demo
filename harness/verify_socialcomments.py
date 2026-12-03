@@ -1759,7 +1759,9 @@ ARTS = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id)
       if (!card.isPointInFill(P(x, y))) out++;
     }
   }
-  return { w: Math.round(w), where, bw: Math.round(bw), room: Math.round(room), cross, out,
+  // the words' balloon as wide as what it holds would make it, read by asking it (max-content) and putting it back
+  const was = bub.style.width; bub.style.width = 'max-content'; const nat = bub.getBoundingClientRect().width; bub.style.width = was;
+  return { w: Math.round(w), where, bw: Math.round(bw), nat: Math.round(Math.min(nat, room)), room: Math.round(room), cross, out,
            fits: where === 'linked' ? Math.abs(w - (room + 4)) <= 1 && Math.abs(mw - room) <= 0.5 && bw <= room + 0.5
                                     : Math.abs(hw - (w + 14)) <= 1 && Math.abs(hw - room) <= 0.5,
            still: !st || (st.state().state !== 'playing' && !st.state().loaded) }; })"""
@@ -5408,10 +5410,12 @@ with sync_playwright() as p:
                   and all(w_ == ["alone", "linked", "linked"] for w_ in wheres.values())
                   and all(a["fits"] and a["still"] for v in seen.values() for a in v),
                   f"{widths}; {wheres}; {[(a['fits'], a['still'], a['bw'], a['room']) for v in seen.values() for a in v][:6]}")
-            check("the words' balloon fits its words, under a drawing that is the whole row: Aria's short words, a"
-                  " balloon narrower than her drawing by 16px or more, on a phone and a desk",
-                  all(v[1]["bw"] + 16 <= v[1]["w"] for v in seen.values()),
-                  f"{[(v[1]['bw'], v[1]['w']) for v in seen.values()]}")
+            # A RULE, NOT A FONT'S FACT (main red after #1209: "narrower by 16px" held in Inter and was 11 in CI's
+            # DejaVu Sans): the balloon is what its words make it, up to the row, whatever the face draws them at.
+            check("the words' balloon fits its words, under a drawing that is the whole row: each drawn reply's balloon"
+                  " as wide as its own words make it (up to the row), never the drawing's width, on a phone and a desk",
+                  all(abs(a["bw"] - a["nat"]) <= 1 for v in seen.values() for a in v[1:]),
+                  f"{[(a['bw'], a['nat'], a['w']) for v in seen.values() for a in v[1:]]}")
             check("the line never crosses a drawing (the owner, Dec 3: \"the image only comments still don't fit in the"
                   " container\"): along every drawing's edge, alone or under words, its round corners aside, no point is"
                   " on the line's ink and none is outside the card it draws, phone and desk, light and dark",
