@@ -267,36 +267,34 @@
     if (chain.querySelectorAll(':scope > .cm').length >= CHAIN_MAX) return null;
     return { parent: chain, before: null };
   }
-  /* ---- THE BALLOON, DRAWN BY HAND (the owner's "I like C. It looks
-     imperfect like I want", Nov 28, to the Speech Bubbles mock; and "make
-     sure the lines on the speech bubble are not perfectly straight") --------
-     Every comment's balloon is one line in the balloon's ink, drawn as a hand
-     draws it: its sides waver a little (under half a pixel, in long waves),
-     never ruler-straight, and always the same for the same comment (its id
-     is the seed); its corners round (24px); its tail a point at the middle of
-     the face, 2.5px short of it; and a drawing with words joined to its own
-     balloon by the neck, in the same line, so the tail and the neck can never
-     come apart from the balloon. Drawn behind the comment (an SVG in its
-     .cm-main, social.css THE BALLOON, DRAWN BY HAND) from the boxes as laid
-     out, and drawn again whenever they change size (a drawing growing as it
-     plays, words wrapping on a turned phone): each side's waver is measured
-     from its fixed end (the top or the left), so a balloon that grows
-     stretches and never shimmers, and fades to nothing where the side meets
-     a corner, the tail or the neck, so every join is smooth. Until it is
-     drawn, or with no script, the balloon is its CSS line and tail. */
+  /* ---- THE PEN LOOP (the owner's Pen Loop screenshot and their written
+     directions, Dec 2; built on their friend's patch, Dec 3: "I want it to
+     look exactly like this ... add the little wobbles that make it look like
+     a confident hand-drawn quick drawing") -------------------------------
+     Every comment's balloon is one quick pen line, measured from the owner's
+     screenshot (their 60px faces scaled to our 36px): along the top, round a
+     big top-left corner, down to the crossing level with the middle of the
+     face, a small sideways teardrop out toward the face (its eye open, the
+     page showing through), back across itself, down and round into the
+     bottom, and a generous half-ellipse at the right end that stays round
+     however tall the words get. A comment with a drawing does not close: the
+     line comes down from the loop, in under the words, out again in an S and
+     round the drawing an even 7px off it, curling in under the words at its
+     top right; the words' bottom line starts free, just right of the S.
+     THE HAND: the line wobbles a little along its whole length, slow waves
+     under half a pixel, the same for the same comment (its id is the seed),
+     and its weight follows a pen: a touch heavier on the long sweeps, lighter
+     through the loop, tapering where the pen lifts. Drawn behind the comment
+     (svg.cm-hand) from the boxes as laid out, and again whenever they change
+     size. Until it is drawn, or with no script, the balloon is its CSS line. */
   var SVGNS = 'http://www.w3.org/2000/svg';
-  var HAND = { r: 24, line: 2, a: [0.32, 0.16], waves: [[110, 40], [46, 12]], ramp: 12, step: 2, gap: 2.5,
-               half: 5, neck: [28.75, 46.75], fillet: 5 };
+  var PEN = { w: 2, step: 1.5, wob: [[0.42, 88], [0.2, 31]], press: [0.13, 140], loopW: 0.7, taper: 10,
+              gap: 7, frameR: 26, ring: 4 };
   function seeded(id) {
     var h = 2166136261;
     for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     if (!h) h = 1;
     return function () { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
-  }
-  function waverOf(rnd) {
-    var l1 = HAND.waves[0][0] + rnd() * HAND.waves[0][1], l2 = HAND.waves[1][0] + rnd() * HAND.waves[1][1];
-    var p1 = rnd() * 6.2832, p2 = rnd() * 6.2832;
-    return function (t) { return HAND.a[0] * Math.sin(6.2832 * t / l1 + p1) + HAND.a[1] * Math.sin(6.2832 * t / l2 + p2); };
   }
   function outline(main) {
     var li = main.parentNode, bub = main.querySelector(':scope > .cm-bubble');
@@ -306,90 +304,103 @@
     var face = li.querySelector(':scope > .face-ring, :scope > .cm-gone-face');
     var m = main.getBoundingClientRect(), b = bub.getBoundingClientRect();
     if (!b.width || !b.height || !m.width) return null;
-    var h = HAND.line / 2, R = Math.max(4, Math.min(HAND.r, b.height / 2 - 1, b.width / 2 - 1)), Rr = R + h;
-    var X0 = b.left - m.left - h, Y0 = b.top - m.top - h, X1 = b.right - m.left + h, Y1 = b.bottom - m.top + h;
-    var rnd = seeded(li.getAttribute('data-comment') || 'balloon');
-    var wv = [waverOf(rnd), waverOf(rnd), waverOf(rnd), waverOf(rnd)];
-    var pts = [];
-    function put(x, y) { pts.push((Math.round(x * 100) / 100) + ' ' + (Math.round(y * 100) / 100)); }
-    /* A straight run from (x0, y0) to (x1, y1), pushed out along (nx, ny) by
-       `w` of its side's own measure, t0 to t1 (from the side's fixed end), to
-       nothing at both of the run's ends. */
-    function run(x0, y0, x1, y1, nx, ny, w, t0, t1) {
-      var len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / HAND.step)), lo = Math.min(t0, t1), hi = Math.max(t0, t1);
+    var X0 = b.left - m.left, Y0 = b.top - m.top, X1 = b.right - m.left, Y1 = b.bottom - m.top, H = Y1 - Y0;
+    var fr = face && face.getBoundingClientRect();
+    // the crossing: 21px out from the face (the loop's 17 and 4 of air), level with its middle
+    var kx = X0 + 0.5, ky = Y0 + Math.min(27, H / 2);
+    if (fr && fr.width) { kx = fr.right - m.left + 21; ky = Math.max(Y0 + 14, Math.min(Y1 - 14, fr.top + fr.height / 2 - m.top)); }
+    var up = ky - Y0, down = Y1 - ky;
+    var rx = Math.max(12, Math.min(45, (X1 - kx) * 0.3)), mid = (Y0 + Y1) / 2, e = 0.552;
+    var P = [];                                  // the pen's path: [x, y, kind], kind 'loop' or ''
+    var cur = null;
+    function at(x, y, k) { cur = [x, y]; P.push([x, y, k || '']); }
+    function bez(c1x, c1y, c2x, c2y, x, y, k) {
+      var x0 = cur[0], y0 = cur[1], n = Math.max(4, Math.ceil(Math.hypot(x - x0, y - y0) / PEN.step));
       for (var i = 1; i <= n; i++) {
-        var f = i / n, t = t0 + (t1 - t0) * f, k = Math.min(1, (t - lo) / HAND.ramp, (hi - t) / HAND.ramp);
-        var o = w && k > 0 ? w(t) * k * k * (3 - 2 * k) : 0;
-        put(x0 + (x1 - x0) * f + nx * o, y0 + (y1 - y0) * f + ny * o);
+        var t = i / n, u = 1 - t;
+        P.push([u * u * u * x0 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * x,
+                u * u * u * y0 + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * y, k || '']);
       }
+      cur = [x, y];
     }
-    function arc(cx, cy, r, a0, a1) {
-      var n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / HAND.step));
-      for (var i = 1; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; put(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+    function line(x, y) { bez(cur[0] + (x - cur[0]) / 3, cur[1] + (y - cur[1]) / 3, cur[0] + (x - cur[0]) * 2 / 3, cur[1] + (y - cur[1]) * 2 / 3, x, y); }
+    var topX = kx + Math.min(42, (X1 - rx - kx) * 0.45), botX = kx + Math.min(30, (X1 - rx - kx) * 0.4);
+    function rightEnd() {                      // the bottom run's end, round the half-ellipse, along the top
+      bez(X1 - rx + rx * e, Y1, X1, mid + (Y1 - mid) * e, X1, mid);
+      bez(X1, mid - (mid - Y0) * e, X1 - rx + rx * e, Y0, X1 - rx, Y0);
+      bez(X1 - rx - (X1 - rx - topX) * 0.35, Y0 - 0.8, topX + (X1 - rx - topX) * 0.3, Y0 - 0.4, topX, Y0);
     }
-    function bez(p0, c1, c2, p1) {
-      for (var i = 1; i <= 16; i++) {
-        var t = i / 16, u = 1 - t;
-        put(u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0],
-            u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]);
-      }
+    function topLeftAndLoop() {                // the big top-left corner down to the crossing, then the loop
+      bez(kx + 12, Y0, kx + 1.5, ky - up * 0.45, kx, ky);
+      bez(kx - 2, ky + 3, kx - 6, ky + 6, kx - 10, ky + 6, 'loop');
+      bez(kx - 14.5, ky + 6, kx - 17, ky + 3.5, kx - 17, ky + 1, 'loop');
+      bez(kx - 17, ky - 2, kx - 13.5, ky - 4, kx - 9.5, ky - 4, 'loop');
+      bez(kx - 5.5, ky - 4, kx - 2, ky - 2, kx, ky, 'loop');
     }
-    function quad(p0, c, p1) { bez(p0, [p0[0] + (c[0] - p0[0]) * 2 / 3, p0[1] + (c[1] - p0[1]) * 2 / 3], [p1[0] + (c[0] - p1[0]) * 2 / 3, p1[1] + (c[1] - p1[1]) * 2 / 3], p1); }
-    var Q = Math.PI / 2;
-    put(X0 + Rr, Y0);
-    run(X0 + Rr, Y0, X1 - Rr, Y0, 0, -1, wv[0], 0, X1 - X0 - 2 * Rr);
-    arc(X1 - Rr, Y0 + Rr, Rr, -Q, 0);
-    run(X1, Y0 + Rr, X1, Y1 - Rr, 1, 0, wv[1], 0, Y1 - Y0 - 2 * Rr);
-    arc(X1 - Rr, Y1 - Rr, Rr, 0, Q);
-    var bottom = X1 - X0 - 2 * Rr;
+    var A = null, open = [false, false];
+    if (!linked) {
+      at(topX, Y0);
+      topLeftAndLoop();
+      // down and a little out from the crossing, then round into the bottom
+      var sx = kx + 7.5, sy = ky + Math.min(14, down * 0.33), ey = Math.max(sy, Y1 - 21);
+      bez(kx + 3, ky + 4.5, kx + 6.5, ky + Math.min(9.5, down * 0.22), sx, sy);
+      if (ey > sy + 1) line(sx + 1.2, ey);
+      bez(sx + (ey > sy + 1 ? 1.2 : 0) + 4, Y1 - 5, kx + 22, Y1, botX + 6, Y1);
+      bez(botX + (X1 - rx - botX) * 0.35, Y1 + 1.4, botX + (X1 - rx - botX) * 0.7, Y1 + 0.8, X1 - rx, Y1);
+      rightEnd();
+    } else {
+      var a = art.getBoundingClientRect(), g = PEN.gap, R = PEN.frameR;
+      A = { x0: a.left - m.left, y0: a.top - m.top, x1: a.right - m.left, y1: a.bottom - m.top };
+      var L = A.x0 - g, Rr = A.x1 + g, B = A.y1 + g, bx = kx + 11;
+      open = [true, true];
+      // the words' bottom line starts free, just right of the S
+      at(bx, Y1 + 0.3);
+      bez(bx + (X1 - rx - bx) * 0.35, Y1 + 1.4, bx + (X1 - rx - bx) * 0.7, Y1 + 0.8, X1 - rx, Y1);
+      rightEnd();
+      topLeftAndLoop();
+      // down from the loop, in under the words, out again in an S to the drawing's left
+      var py = ky + Math.min(20, Math.max(8, down - 20));
+      bez(kx + 3.5, ky + 4.5, kx + 8, ky + 6, kx + 8, py);
+      if (Y1 - 20 > py + 1) line(kx + 8, Y1 - 20);
+      bez(kx + 8, Y1 - 13, kx + 3.5, Y1 - 10, kx + 0.6, Y1 - 8);
+      bez(kx - 8, Y1 - 2, L, A.y0 + 5, L, A.y0 + 19);
+      // round the drawing, an even 7px off it, curling in at its top right
+      line(L - 0.3, B - R);
+      bez(L, B - R * 0.45, L + R * 0.45, B, L + R, B);
+      line(Rr - R, B);
+      bez(Rr - R * 0.45, B, Rr, B - R * 0.45, Rr, B - R);
+      line(Rr + 0.3, A.y0 + 14);
+      bez(Rr, A.y0 + 3, Rr - 5, A.y0 - 2, Rr - 18, A.y0 - 2);
+    }
+    // THE HAND: a slow wobble across the line and a pen's weight along it
+    var rnd = seeded(li.getAttribute('data-comment') || 'balloon');
+    var ph = [rnd() * 6.2832, rnd() * 6.2832, rnd() * 6.2832], n = P.length, S = [0], i;
+    for (i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    var total = S[n - 1], Lf = [], Rt = [], C = [];
+    for (i = 0; i < n; i++) {
+      var p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(n - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], dl = Math.hypot(dx, dy) || 1;
+      var nx = -dy / dl, ny = dx / dl, s = S[i];
+      var o = P[i][2] === 'loop' ? 0 : PEN.wob[0][0] * Math.sin(6.2832 * s / PEN.wob[0][1] + ph[0]) + PEN.wob[1][0] * Math.sin(6.2832 * s / PEN.wob[1][1] + ph[1]);
+      var w = PEN.w * (1 + PEN.press[0] * Math.sin(6.2832 * s / PEN.press[1] + ph[2]));
+      if (P[i][2] === 'loop') w *= PEN.loopW;
+      if (open[0]) w *= Math.min(1, 0.35 + 0.65 * s / PEN.taper);
+      if (open[1]) w *= Math.min(1, 0.35 + 0.65 * (total - s) / PEN.taper);
+      var x = P[i][0] + nx * o, y = P[i][1] + ny * o;
+      C.push([x, y, P[i][2]]);
+      Lf.push([x + nx * w / 2, y + ny * w / 2]); Rt.push([x - nx * w / 2, y - ny * w / 2]);
+    }
+    function pt(q) { return (Math.round(q[0] * 100) / 100) + ' ' + (Math.round(q[1] * 100) / 100); }
+    var ink = 'M' + Lf.map(pt).join('L') + 'L' + Rt.reverse().map(pt).join('L') + 'Z';
+    // the card: inside the line, the loop's eye left open
+    var cardPts = C.filter(function (q) { return q[2] !== 'loop'; });
     if (linked) {
-      var a = art.getBoundingClientRect();
-      var AX0 = a.left - m.left - h, AY0 = a.top - m.top - h, AX1 = a.right - m.left + h, AY1 = a.bottom - m.top + h;
-      var ARr = Math.max(4, Math.min(HAND.r, a.height / 2 - 1, a.width / 2 - 1)) + h;
-      var NL = a.left - m.left + HAND.neck[0], NR = a.left - m.left + HAND.neck[1];
-      var f = Math.max(1, Math.min(HAND.fillet, (AY0 - Y1) / 2));
-      var wa = [waverOf(rnd), waverOf(rnd), waverOf(rnd), waverOf(rnd)];
-      run(X1 - Rr, Y1, NR + f, Y1, 0, 1, wv[2], bottom, NR + f - X0 - Rr);
-      quad([NR + f, Y1], [NR, Y1], [NR, Y1 + f]);
-      put(NR, AY0 - f);
-      quad([NR, AY0 - f], [NR, AY0], [NR + f, AY0]);
-      run(NR + f, AY0, AX1 - ARr, AY0, 0, -1, wa[0], NR + f - AX0 - ARr, AX1 - AX0 - 2 * ARr);
-      arc(AX1 - ARr, AY0 + ARr, ARr, -Q, 0);
-      run(AX1, AY0 + ARr, AX1, AY1 - ARr, 1, 0, wa[1], 0, AY1 - AY0 - 2 * ARr);
-      arc(AX1 - ARr, AY1 - ARr, ARr, 0, Q);
-      run(AX1 - ARr, AY1, AX0 + ARr, AY1, 0, 1, wa[2], AX1 - AX0 - 2 * ARr, 0);
-      arc(AX0 + ARr, AY1 - ARr, ARr, Q, 2 * Q);
-      run(AX0, AY1 - ARr, AX0, AY0 + ARr, -1, 0, wa[3], AY1 - AY0 - 2 * ARr, 0);
-      arc(AX0 + ARr, AY0 + ARr, ARr, 2 * Q, 3 * Q);
-      run(AX0 + ARr, AY0, NL - f, AY0, 0, -1, wa[0], 0, NL - f - AX0 - ARr);
-      quad([NL - f, AY0], [NL, AY0], [NL, AY0 - f]);
-      put(NL, Y1 + f);
-      quad([NL, Y1 + f], [NL, Y1], [NL - f, Y1]);
-      run(NL - f, Y1, X0 + Rr, Y1, 0, 1, wv[2], NL - f - X0 - Rr, 0);
-    } else {
-      run(X1 - Rr, Y1, X0 + Rr, Y1, 0, 1, wv[2], bottom, 0);
+      // only the words' part, and down the S to where it meets the drawing's side
+      var stop = cardPts.length;
+      for (i = 0; i < cardPts.length; i++) if (cardPts[i][1] > A.y0 + 19 && cardPts[i][0] <= A.x0 - PEN.gap + 0.5) { stop = i; break; }
+      cardPts = cardPts.slice(0, stop + 1);
+      cardPts.push([A.x0 - PEN.ring, A.y0 + 19], [A.x0 - PEN.ring, Y1 + 1]);
     }
-    arc(X0 + Rr, Y1 - Rr, Rr, Q, 2 * Q);
-    var side = Y1 - Y0 - 2 * Rr, tip = null;
-    if (face) {
-      var fr = face.getBoundingClientRect();
-      if (fr.width) tip = [fr.right - m.left + HAND.gap, fr.top + fr.height / 2 - m.top];
-    }
-    if (tip && tip[0] < X0 - 4 && tip[1] > Y0 && tip[1] < Y1 - Rr) {
-      var arcY = Y0 + Rr, uy = tip[1] - HAND.half, wy = Math.min(Y1 - Rr, Math.max(tip[1] + HAND.half, arcY + 1));
-      var th = uy < arcY ? Math.asin(Math.min(1, (arcY - uy) / Rr)) : 0;
-      var ux = uy < arcY ? X0 + Rr - Rr * Math.cos(th) : X0;
-      var len = X0 - tip[0], ud = [Math.sin(th), -Math.cos(th)];
-      run(X0, Y1 - Rr, X0, wy, -1, 0, wv[3], side, wy - arcY);
-      bez([X0, wy], [X0, wy - 2.5], [tip[0] + len * 0.42, tip[1] + 1.4], tip);
-      bez(tip, [tip[0] + len * 0.42, tip[1] - 1.4], [ux - ud[0] * 2.5, uy - ud[1] * 2.5], [ux, uy]);
-      if (uy < arcY) arc(X0 + Rr, Y0 + Rr, Rr, Math.PI + th, 3 * Q);
-      else { run(X0, uy, X0, arcY, -1, 0, wv[3], uy - arcY, 0); arc(X0 + Rr, Y0 + Rr, Rr, 2 * Q, 3 * Q); }
-    } else {
-      run(X0, Y1 - Rr, X0, Y0 + Rr, -1, 0, wv[3], side, 0);
-      arc(X0 + Rr, Y0 + Rr, Rr, 2 * Q, 3 * Q);
-    }
-    return { d: 'M' + pts.join('L') + 'Z', tip: tip };
+    return { card: 'M' + cardPts.map(pt).join('L') + 'Z', ink: ink, ring: A && { x: A.x0 - PEN.ring, y: Math.max(Y1 + 2.5, A.y0 - PEN.ring), w: A.x1 - A.x0 + 2 * PEN.ring, h: A.y1 - Math.max(Y1 + 2.5, A.y0 - PEN.ring) + PEN.ring } };
   }
   function handDraw(main) {
     var got = outline(main);
@@ -400,16 +411,24 @@
       svg.setAttribute('class', 'cm-hand');
       svg.setAttribute('aria-hidden', 'true');
       svg.setAttribute('focusable', 'false');
-      ['cm-hand-card', 'cm-hand-line'].forEach(function (k) {
-        var p = doc.createElementNS(SVGNS, 'path');
-        p.setAttribute('class', k);
+      [['path', 'cm-hand-card'], ['rect', 'cm-hand-ring'], ['path', 'cm-hand-line']].forEach(function (k) {
+        var p = doc.createElementNS(SVGNS, k[0]);
+        p.setAttribute('class', k[1]);
         svg.appendChild(p);
       });
       main.insertBefore(svg, main.firstChild);
     }
     svg.setAttribute('width', String(main.offsetWidth));
     svg.setAttribute('height', String(main.offsetHeight));
-    Array.prototype.forEach.call(svg.childNodes, function (p) { p.setAttribute('d', got.d); });
+    svg.querySelector('.cm-hand-card').setAttribute('d', got.card);
+    svg.querySelector('.cm-hand-line').setAttribute('d', got.ink);
+    var ring = svg.querySelector('.cm-hand-ring');
+    if (got.ring) {
+      ring.removeAttribute('hidden');
+      ring.setAttribute('x', got.ring.x); ring.setAttribute('y', got.ring.y);
+      ring.setAttribute('width', Math.max(0, got.ring.w)); ring.setAttribute('height', Math.max(0, got.ring.h));
+      ring.setAttribute('rx', 22);
+    } else ring.setAttribute('hidden', '');
     if (!main.classList.contains('is-hand')) main.classList.add('is-hand');
   }
   var handWatch = window.ResizeObserver ? new ResizeObserver(function (es) {

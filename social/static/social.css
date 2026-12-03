@@ -221,7 +221,7 @@
      while soft shadows did the work. The editors' --menu-card-line is the same step (styles.css). */
   --card-line: rgba(167, 146, 255, 0.26);
   --card-edge: color-mix(in srgb, rgb(167 146 255) 26%, var(--card));
-  --balloon-ink: color-mix(in srgb, rgb(238 241 246) 62%, var(--card));   /* the mock's, on the card: 7.3:1 on the page, 6.2:1 on the card */
+  --balloon-ink: #cebde2;
   --card-drop: 0 1px 0 rgba(255, 255, 255, 0.07) inset;
   --float-drop: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
   --sheet-top: rgba(255, 255, 255, 0.10);
@@ -283,7 +283,7 @@
     --card: #231e3b;
     --card-line: rgba(167, 146, 255, 0.26);
     --card-edge: color-mix(in srgb, rgb(167 146 255) 26%, var(--card));
-    --balloon-ink: color-mix(in srgb, rgb(238 241 246) 62%, var(--card));
+    --balloon-ink: #cebde2;
     --card-drop: 0 1px 0 rgba(255, 255, 255, 0.07) inset;
     --float-drop: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
     --sheet-top: rgba(255, 255, 255, 0.10);
@@ -2853,67 +2853,34 @@ a.post-face { text-decoration: none; }
   .cm-act .cm-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .cm-chain { grid-column: 1 / -1; }
-/* THE BALLOON (the owner's "All yes (my row)", Nov 27, to the Linked
-   Balloons mock, after "The drawn balloons looks cool but with image needs to
-   look more connected"): every comment a speech balloon drawn in ink, its
-   tail at the face. It was the site's card (the owner's "I like B, bubbles",
-   Nov 17), its lilac edge one screen pixel and its lift; its line is now the
-   balloon's own ink, the mock's 1.5px in whole screen pixels (--balloon-line,
-   above), outside it where the edge was (so nothing in it moves), and no
-   lift: a drawn line needs no shadow (crisp). 24px round since the
-   owner's C (Nov 28; it was 18) and
-   as wide as its words; the name, when and the words in it. No lines between
-   comments: the balloons set them apart. A comment that is a drawing and
-   words is two balloons, the words' and the drawing's, joined by a neck
-   (below); a drawing with no words rides in the one balloon, under its name.
-   The row under it is the owner's (Nov 17 and 18), as it was. */
+/* Pen Loop. Keep the avatar gutter as space for the unfilled pen stroke.
+   CSS paints the first frame before the measured SVG is available. */
 .cm-bubble {
-  position: relative; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 7px 14px 9px; border-radius: 24px;
+  position: relative; box-sizing: border-box; width: fit-content; max-width: 100%; margin-top: -9px; padding: 9px 18px 10px 22px; border-radius: 24px 40px 40px 24px;
   background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink);
 }
 .cm-bubble .cm-words { margin-top: 1px; }
-/* ITS TAIL, pointing at the middle of the face: a small drawing in the
-   balloon (_comments.html), its line the balloon's own (--balloon-line of
-   --balloon-ink) on every screen, so the two are one width (the owner, Nov
-   27, of the tail as masks: "Fix this part ... so it looks uniform and
-   connected. It's off"). Since the owner's C (Nov 28) it is the drawn
-   balloon's own tail, held still: from the corner's curve (13px down, along
-   the curve's own direction) and the straight edge below it (25px) to its
-   point at the face's middle (18px), 2.5px short of the face. Its card
-   covers the balloon's line between its two ends, reaching into the
-   balloon so no hairline of it shows. It shows only until comments.js has
-   drawn the balloon by hand (or with no script). A tap on the tail is a tap
-   on nothing (the balloon's is its own page's way). */
-.cm-tail { position: absolute; left: -20px; top: 0; width: 22px; height: 26px;
+.cm-tail { position: absolute; left: -20px; top: 7px; width: 22px; height: 26px;
            overflow: visible; pointer-events: none; }
-.cm-tail-card { fill: var(--card); }
 .cm-tail-line { fill: none; stroke: var(--balloon-ink); stroke-width: var(--balloon-line); stroke-linecap: round; stroke-linejoin: round; }
-/* A DRAWING AND WORDS: THE DRAWING'S OWN BALLOON, LINKED (the owner's pick,
-   "I like the linked look"): under the words' balloon, 13px down, the drawing
-   on 7px of the card inside its own line, 24px round (18 until the owner's C), and a neck 18px wide
-   joining the two, 22px in from their left, as a comic joins two balloons one
-   person says. The drawing keeps its size and its glide (above: no taller
-   than the post's drawing until it plays, then its room), and its balloon is
-   it and its 7px, so the balloon grows with it in the same 0.3s. Its line is
-   its own one screen pixel and no lift (in a card, the edge alone). The neck
-   is the same two layers as the tail: the card over both lines where they
-   open, and the neck's strokes curving into them. The words' balloon is at
-   least wide enough for the neck to land on its straight foot. */
+/* The picture extends toward the avatar. Its original player dimensions
+   and its reflow during playback are measured by comments.js. */
 .cm-main > .cm-art {
-  position: relative; box-sizing: content-box; max-width: calc(100% - 17px); margin: 13px 0 3px; padding: 7px;
-  border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink); --radius: 10px;
+  position: relative; box-sizing: content-box; max-width: calc(100% - 17px); margin: 8px 0 3px -15px; padding: 7px;
+  border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink); --radius: 18px;
 }
 .cm-main:has(> .cm-art) > .cm-bubble { min-width: 76px; }
-.cm-main > .cm-art::before, .cm-main > .cm-art::after {
-  content: ""; position: absolute; left: 22px; top: -13px; width: 31.5px; height: 13px; pointer-events: none;
-  -webkit-mask: no-repeat 0 0 / 100% 100%; mask: no-repeat 0 0 / 100% 100%;
+/* Fallback join: a sloping stroke between the rounded boxes. The measured
+   SVG takes over both edges as soon as the comment is laid out. */
+.cm-main > .cm-art::before {
+  content: ""; position: absolute; left: 11px; top: -10px; width: 21px; height: 11px;
+  background: var(--card); border-inline: var(--balloon-line) solid var(--balloon-ink);
+  transform: skewX(-36deg); pointer-events: none;
 }
-.cm-main > .cm-art::before { background: var(--card); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 31.5 13'%3E%3Cpath d='M1.75 0H29.75V.75Q24.75 .75 24.75 5.75V7.25Q24.75 12.25 29.75 12.25V13H1.75V12.25Q6.75 12.25 6.75 7.25V5.75Q6.75 .75 1.75 .75Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 31.5 13'%3E%3Cpath d='M1.75 0H29.75V.75Q24.75 .75 24.75 5.75V7.25Q24.75 12.25 29.75 12.25V13H1.75V12.25Q6.75 12.25 6.75 7.25V5.75Q6.75 .75 1.75 .75Z'/%3E%3C/svg%3E"); }
-.cm-main > .cm-art::after { background: var(--balloon-ink); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 31.5 13'%3E%3Cpath d='M1.75 .75Q6.75 .75 6.75 5.75V7.25Q6.75 12.25 1.75 12.25M29.75 .75Q24.75 .75 24.75 5.75V7.25Q24.75 12.25 29.75 12.25' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 31.5 13'%3E%3Cpath d='M1.75 .75Q6.75 .75 6.75 5.75V7.25Q6.75 12.25 1.75 12.25M29.75 .75Q24.75 .75 24.75 5.75V7.25Q24.75 12.25 29.75 12.25' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 /* A DRAWING ALONE: under its name in the one balloon, on the same 7px of the
    card each side and under it, as round as the linked drawing's. */
-.cm-bubble.is-pic { padding-bottom: 7px; }
-.cm-bubble > .cm-art { margin: 6px -7px 0; max-width: calc(100% + 14px); --radius: 10px; }
+.cm-bubble.is-pic { padding: 9px 14px 7px; }
+.cm-bubble > .cm-art { margin: 6px -7px 0; max-width: calc(100% + 14px); --radius: 18px; }
 /* HIGH CONTRAST (Windows' forced colours) paints no ring and no mask's
    colour: each balloon is its outline in the mode's own ink instead, and the
    tail and the neck step aside rather than show as gaps. */
@@ -2921,20 +2888,16 @@ a.post-face { text-decoration: none; }
   .cm-bubble, .cm-main > .cm-art { outline: 1.5px solid CanvasText; }
   .cm-tail, .cm-main > .cm-art::before, .cm-main > .cm-art::after, .cm-hand { display: none; }
 }
-/* THE BALLOON, DRAWN BY HAND (the owner's "I like C. It looks imperfect like
-   I want", Nov 28, to the Speech Bubbles mock): once comments.js has drawn a
-   comment's balloon (.is-hand), its one line is the SVG behind the comment
-   (.cm-hand): the balloon, its tail and, for a drawing with words, the neck
-   and the drawing's own balloon, each side wavering a little, never
-   ruler-straight, the line 2px of the balloon's ink, the inside the card.
-   The CSS line, the tail and the neck step aside for it; the comment's own
-   parts stay where they were, so nothing moves when it is drawn. */
+/* One filled silhouette for the caption and any linked drawing. The loop
+   is a separate unfilled stroke so the page shows through its centre. */
 .cm-main.is-hand { position: relative; isolation: isolate; }
 .cm-main.is-hand > .cm-bubble, .cm-main.is-hand > .cm-art { background: transparent; box-shadow: none; }
 .cm-main.is-hand .cm-tail, .cm-main.is-hand > .cm-art::before, .cm-main.is-hand > .cm-art::after { display: none; }
 .cm-hand { position: absolute; left: 0; top: 0; z-index: -1; overflow: visible; pointer-events: none; }
 .cm-hand-card { fill: var(--card); }
-.cm-hand-line { fill: none; stroke: var(--balloon-ink); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
+.cm-hand-line { fill: var(--balloon-ink); stroke: none; }   /* the pen's line, its own shape: it carries the pen's weight */
+.cm-hand-ring { fill: var(--page); }                         /* the narrow strip of page between the S and a drawing */
+.cm-hand-ring[hidden] { display: none; }
 /* A FACE NOT DRAWN YET shows its initial on the site's disc, the letter in
    the small violet words' ink (6.5:1 light, 6.9:1 dark). */
 .face-blank.has-initial { background: var(--tint); color: var(--accent-ink); font-size: 16px; font-weight: 700; line-height: 1; }

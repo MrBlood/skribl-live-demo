@@ -142,9 +142,9 @@
         rides in the one balloon, under its name (.is-pic). #}
     {%- set linked = c.skribl_id and c.words %}
     <div class="cm-bubble{% if c.skribl_id and not c.words %} is-pic{% endif %}">
-      {#- ITS TAIL (social.css, THE BALLOON): drawn here so its line can be the
-          balloon's own line's width on every screen (--balloon-line). #}
-      <svg class="cm-tail" viewBox="-20 0 22 26" aria-hidden="true" focusable="false"><path class="cm-tail-card" d="M-0.83 25C-0.83 22.5 -10.5 19.4 -17.5 18C-10.5 16.6 0.63 15.24 1.74 13H6V25Z"/><path class="cm-tail-line" d="M-0.83 25C-0.83 22.5 -10.5 19.4 -17.5 18C-10.5 16.6 0.63 15.24 1.74 13"/></svg>
+      {#- The open loop is also the no-script pointer. comments.js reuses this
+          exact pen stroke when it draws the measured outline. #}
+      <svg class="cm-tail" viewBox="-20 0 22 26" aria-hidden="true" focusable="false"><path class="cm-tail-line" transform="translate(.5 16.5)" d="M0 0C-6 -5 -18 -6 -18 1.5C-18 8 -7 10 0 0Z"/></svg>
       {#- "ARTIST" (the owner's "All yes", Nov 28, to the mock): beside the
           name of whoever the post or the drawing is, in its own comments. #}
       <div class="cm-head"><b class="cm-name">{{ who.display_name }}</b>{% if c.person_id == c.owner_id %}<span class="cm-artist">Artist</span>{% endif %}<a class="cm-when" href="{{ url }}"><time datetime="{{ when_iso(c.created_at) }}" data-when="ago">{{ when_day(c.created_at) }}</time></a></div>
