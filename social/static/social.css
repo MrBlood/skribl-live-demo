@@ -2878,15 +2878,15 @@ a.post-face { text-decoration: none; }
    of the page shows between the words and the drawing's top. */
 .cm > .cm-main:has(> .cm-art) { width: fit-content; max-width: 100%; }
 .cm > .cm-main:has(> .cm-art) > .cm-bubble { width: auto; min-width: min(var(--cm-pic-w), 100%); padding-right: 16px; padding-bottom: 16px; }
-/* the words wrap to the width; only the name's line may widen it */
-.cm > .cm-main:has(> .cm-art) > .cm-bubble .cm-words { margin-top: 4px; contain: inline-size; }
+.cm > .cm-main:has(> .cm-art) > .cm-bubble .cm-words { margin-top: 4px; }
 .cm > .cm-main > .cm-art {
   box-sizing: border-box; width: calc(100% + 4px); max-width: none; margin: 10px 0 9px -12px;
   padding: 0; --radius: 16px 16px 22px 22px; contain: inline-size;
 }
-/* A drawing's comment is narrow (the owner's reference, Dec 3: its frame
-   about 222px at a 36px face): the words wrap to it, and only the name's
-   line may widen it. */
+/* A drawing's comment is as wide as its words, as any comment is, up to the
+   whole row ("It should adjust to the space it has", the owner, Dec 3), and
+   never narrower than the reference's frame (about 222px at a 36px face);
+   the drawing takes the balloon's width at its own shape. */
 .cm { --cm-pic-w: 206px; }
 /* Fallback join: a sloping stroke between the rounded boxes. The measured
    SVG takes over both edges as soon as the comment is laid out. */
