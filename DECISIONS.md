@@ -57024,3 +57024,111 @@ same on every screen.
 
 Not tested on Safari (there is no WebKit here); the iPhone's full screen
 was read through its stand-in (the page without the Fullscreen API).
+
+## After v330 -- Wrap, step 3, third part: a card opens the same way (the owner's "Keep going with the next step after", Dec 4)
+
+The owner, Dec 4: "Keep going with the next step after". Step 3's third
+part is "Wrap, mocked" answer 7, "On a card, the tag does what Play does
+today", for the players it named: "the link page, Home's cards, the
+Gallery's chip". The link page opened in the first part; this is the card.
+
+BUILT:
+- THE SERVER TELLS A CARD ABOUT ITS PAPER (skribl/describing.py: a post's
+  `wrap`), never its picture: {} for a Still paper, its ground, see and
+  ready for one that draws itself, nothing for a drawing in no paper. A
+  card shows its drawing without fetching it, and fetching it is a play
+  (GET /api/skribls/<id> counts one), so the paper's row keeps its `see`
+  and `ready` beside it (revision ed582434aaa9, two nullable columns),
+  written at post time and at Wrap it again. Every row from before, and
+  any site that has not run the revision, rests finished on a card.
+- THE MACRO (skribl_inline's `wrap=`, docs/INTEGRATION.md): a wrapped box
+  is called "Open ...", has no Play and no controls, and carries the Open
+  tag in its bottom-left corner, 10px in: the link page's bow and word, in
+  the face the box's Play pill wears. Its sheet (wrapopen.css) is linked
+  for a wrapped box alone; an unwrapped box is as it was.
+- THE IN-POST PLAYER (inlineplayer.js, lib/wrapopen.js card()): a tap
+  anywhere on the card takes the paper off the artist's way, the drawing
+  beginning a third of the way in; a scrub takes it off in a moment; full
+  screen keeps the paper on the drawing's own box. Then it is open for good
+  on the page: the picture that wore the paper goes and Play is Play.
+  lib/wrapopen.js is fetched once, for a wrapped box alone; where it does
+  not come, the card plays at a tap as any card does.
+- A PAPER THAT DRAWS ITSELF, ON A CARD: a solid one is a canvas on its
+  ground and draws itself once, when half of it is in view, over about
+  four seconds, through the in-post player's own pieces
+  (SkriblInline.engine; app.js's on the link page): one renderer, never a
+  third. Reduce Motion: there finished, faded in. Opened, it comes off as
+  it stands. A see-through one rests finished on a card: its drawing is
+  not on the card to show through until it plays (the link page draws it
+  either way).
+- PAGES THAT START A DRAWING BY THEMSELVES leave a wrapped one for a tap:
+  a post's own page, Flows, a comment's drawing landed on from a link, a
+  letter's first draw (and it stays new until it is opened), and the first
+  steps (the artist's wrapped drawing is passed by, the next plays in its
+  place).
+
+PAD AND FLIP: the editors are not touched. A Flip's card opens the same
+way (checked).
+
+THE COST: +842 B on every page that shows a post, all inlineplayer.js
+(the embed ratchet, raised and named in verify_inline), after spending 37
+B on one loader for the player's two optional modules. The rest is fetched
+only by a page with a wrapped post: lib/wrapopen.js +1,636 B (8,310),
+wrapopen.css +307 (1,580), lib/paperdraws.js +577 (4,777), each pin raised
+and named in verify_jsstrip.
+
+CHECKS: verify_socialposts 32, eighteen rows, and a row in
+verify_socialfirst 4. Each part broken alone turned its own row red, and
+restored, green (23 breaks): no tag in the macro (the section cannot run);
+the Play pill left showing; another bow; the box called Play; the tag in
+the box's monospace; the tag 30px in; no lead (the drawing at once, the
+Flip's too); the picture left on; the label left "Open"; the paper
+stretched in full screen; no opening without the module; a card that never
+draws one; one shown whole, not drawn; Reduce Motion not heard; the paper
+coming off from its picture, not as it stands; a see-through one drawn on a
+card; see and ready not read, and not kept; and a wrapped one played by the
+post's page, by Flows, by a landed comment, by a letter, and by the first
+steps.
+
+THE AFFECTED SUITES, side by side on fresh servers (harness/run_parallel.py
+-j 3), the 42 that read a file this touches: verify_socialposts 199/199,
+verify_socialfirst 33/33, verify_socialcomments 180/180,
+verify_socialletters 46/46, verify_inline 229/229, verify_player_isolation
+85/85, verify_wrapopen 28/28, verify_migrations 86/86, verify_docs 144/144,
+verify_hostseams 148/148, verify_createpost 91/91, verify_seam 543/543,
+verify_rewrap 7/7, verify_wrappaper 25/25, verify_a11y 478/478,
+verify_socialdrawback 216/216, verify_socialfollow 87/87, verify_jsstrip
+37/37, verify_surfaces 16/16, verify_library 248/248, verify_identity
+140/140, verify_viewedges 19/19, verify_onefull 57/57, verify_socialactivity
+51/51, verify_gallery 234/234, verify_letters 97/97, verify_icons 76/76,
+verify_socialsafety 40/40, verify_sharecard 36/36, verify_social 55/55,
+verify_audiosession 41/41, verify_compose 92/92, verify_deletion 67/67,
+verify_sweepjob 68/68, verify_example 59/59, verify_flipmeta 70/70,
+verify_flipnib 17/17, verify_ux 491/491, verify_helpdemos 137/137,
+verify_sharedrules 106/106, verify_soundfade 25/25, and verify_hello, below.
+Nothing intermittent.
+- RED IN THE FIRST RUN, AND IT WAS THIS CHANGE, NOT LOAD: verify_docs
+  143/144 (START-HERE's module index, generated, not yet saying
+  lib/wrapopen.js and lib/paperdraws.js serve the in-post player),
+  verify_createpost 90/91 (describe_posts' item, read key by key, now has
+  its paper, `wrap`, None for a drawing in no paper) and verify_seam 542/543
+  (the box found by its name, a set value now, `said`, so that a wrapped box
+  is called "Open ..."). Fixed: the two rows red with describe_posts giving
+  no `wrap`, or {} for no paper, and with the macro's marks written without
+  a line, no longer a parameter, or off the box; green restored.
+- verify_hello 49/50 HERE, AND THE SAME ON MAIN'S OWN TREE HERE: one row
+  reads the Pad's header at the two addresses to a quarter of a pixel, and
+  in this box's Inter the buttons right of Post sit 0.735px apart. Read as
+  CI does (a fontconfig without Inter: DejaVu Sans for the site, Liberation
+  Sans for the editors), 50/50, as main's CI had it after #1215. Not this
+  change.
+
+The full battery was not run here; main's full run after the merge is the
+rest.
+
+Not tested on Safari (there is no WebKit here); the iPhone's full screen
+was read through its stand-in (the page without the Fullscreen API).
+
+ASKED, NOT BUILT: the Gallery's chip. A Gallery tile shows the wrapped
+picture and its chip says "▸ 15 sec"; a bow there, or the chip kept as it
+is, is the owner's to say.
