@@ -57123,6 +57123,17 @@ Nothing intermittent.
   Sans for the editors), 50/50, as main's CI had it after #1215. Not this
   change.
 
+A SITE WITH ONLY THE PAPER TABLE'S OWN REVISION (step 3b's finding, Dec
+4, carried here): the paper's row is written as statements naming only the
+columns the site keeps (skribl/papers.py), and a card there rests finished:
+describe_posts asks for `see` and `ready` only where their revision has run
+(paper_rest_ready). verify_createpost 14 has a row for the card: with see
+and ready read unasked it is red (the listing fails, "no such column"), and
+restored, green. Run again after it, on fresh servers side by side:
+verify_createpost 95/95, verify_socialposts 199/199, verify_socialfirst
+33/33, verify_socialcomments 180/180, verify_socialletters 46/46,
+verify_rewrap 7/7, verify_wrappaper 25/25, verify_wrapopen 28/28.
+
 The full battery was not run here; main's full run after the merge is the
 rest.
 
