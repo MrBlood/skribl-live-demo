@@ -7312,15 +7312,17 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
     return d;
   },
   // WRAP, A PAGE (wrapFrame): the strip of pages on the sheet, one tap each.
+  // One page is wrapped too (the Pad's ONE LINE IS WRAPPED TOO, editor_post.js):
+  // the row is there for its wrapping paper, the strip stepping aside.
   wrap: {
-    kind: () => (frames.length >= 2 ? 'page' : null),
+    kind: () => (frames.length >= 1 ? 'page' : null),
     steps: () => frames.length,
     at: () => Math.max(0, frames.indexOf(posterPage())),
     set: (i) => {
       const H = window.SkriblHold, plain = H && H.posterOf ? H.posterOf(frames, docUnder) : 0;
       wrapFrame = (i === plain) ? null : frames[i] || null;
     },
-    say: (i) => 'Page ' + (i + 1) + ' of ' + frames.length + '. Tap the page people see first.',
+    say: (i) => 'Page ' + (i + 1) + ' of ' + frames.length + '.' + (frames.length > 1 ? ' Tap the page people see first.' : ''),
     tile: (i, c) => { if(frames[i]) drawThumb(c, frames[i]); }
   }
 }) : null;

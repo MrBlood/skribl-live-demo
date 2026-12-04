@@ -867,6 +867,12 @@
        its controls step aside for the shelf and See-through; the picture
        above is the paper on the drawing. "A moment" takes the paper off. */
     function paperOn() { return !!(WP && wrapPaper && !wrapPaper.hidden); }
+    /* ONE LINE, OR ONE PAGE, IS NOTHING TO MOVE THROUGH (the owner's "Where",
+       Dec 4: a one-line drawing showed no Wrap row, so no wrapping paper). The
+       row is there for its paper; the slider or the strip steps aside, the
+       picture standing on the finished drawing (each editor's say() asks
+       nothing then). */
+    function wrapMany() { return cfg.wrap.steps() > 1; }
     function paperSay() {
       var st = WP.state();
       if (!st.name) return 'Pick a paper.';
@@ -880,9 +886,9 @@
         b.classList.toggle('on', (b.dataset.mode === 'paper') === paper);
       });
       wrapPaper.hidden = !paper;
-      var k = cfg.wrap && cfg.wrap.kind ? cfg.wrap.kind() : null;
-      wrapScrub.hidden = paper || k !== 'moment';
-      wrapPages.hidden = paper || k !== 'page';
+      var k = cfg.wrap && cfg.wrap.kind ? cfg.wrap.kind() : null, many = k && wrapMany();
+      wrapScrub.hidden = paper || k !== 'moment' || !many;
+      wrapPages.hidden = paper || k !== 'page' || !many;
       shelfShow();
       Array.prototype.forEach.call(wrapPaper.querySelectorAll('.post-wrap-tile[data-paper]'), function (b) {
         b.setAttribute('aria-pressed', b.dataset.paper === st.name ? 'true' : 'false');
@@ -997,8 +1003,8 @@
       wrapRow.hidden = !k;
       if (!k) return;
       var n = W.steps(), at = W.at();
-      wrapScrub.hidden = k !== 'moment';
-      wrapPages.hidden = k !== 'page';
+      wrapScrub.hidden = k !== 'moment' || n < 2;
+      wrapPages.hidden = k !== 'page' || n < 2;
       if (k === 'moment') {
         wrapRange.max = String(n);
         wrapRange.value = String(at);
