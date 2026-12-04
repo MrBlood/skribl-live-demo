@@ -56672,3 +56672,57 @@ The owner, Dec 3: "start Wrap step 2 second half". The first piece is the gap th
 PAD AND FLIP: shared (lib/wrappaper.js's restore and none); each editor's draft writer and reader names it once.
 
 CHECK: verify_wrappaper.py's drafts row, in the Pad and in Flip: Stars at 40%, kept, a new drawing (unwrapped), the draft opened again (Stars, 40%, the shelf ringed on Stars); and a plain draft opens with no paper. Red with each editor's old code.
+
+## After v330 -- Wrap, step 2: Yours, New and Draw on it (the owner, Dec 3)
+
+The rest of "start Wrap step 2 second half": "Wrap, mocked" answers 2 and 3 (the shelf the owner OK'd, light and dark, phone and desk).
+
+- THE SHELF IS NEW, YOURS, READY-MADE. New holds + and the paper just drawn; Yours, the papers kept; Ready-made, the shipped ones.
+- DRAW ON IT. + (a blank paper) or Draw on it (the paper chosen) opens the Pad in a layer that rises over either editor (`lib/drawpaper.js`, the Pad at `?compose=1&paper=1`, opened as a host's composer opens it). The drawing being wrapped is faint under the pen (`lib/drawback.js` with `paper`): its corner button says "Your drawing" (faint, full, hidden), the eraser and the background are the artist's own, and the drawing is never painted into the paper's picture. A ready-made paper goes under the pen as the Pad's photo, so drawing on it makes a new paper and leaves the ready-made one as it was. "Use this paper" brings the paper back under New; closing the layer changes nothing.
+- SAVE TO YOUR PAPERS keeps it under Yours. Signed in, with the account on every device: `skribl_papers` (migration e4d1b7a2c935, `skribl/yourpapers.py`, `/api/papers`), its owner only, as a draft is, bounded by `SKRIBL_MAX_PAPERS` (30) and `SKRIBL_MAX_PAPER_BYTES` (60 MB). Signed out, in this browser (`SkriblDraftStore`, `paper:<id>`), joined to the account and taken off the device at sign-in. Skribl's own, never a host's.
+- A DRAFT NAMES ITS PAPER (`keep()`): a ready-made one by name, one of yours by id, a new one whole. A post carries only { see, ready } as before: a paper of yours is posted as its picture, kept beside the post as any wrapped post's is.
+
+NOT IN THE MOCK, AND SHOWN TO THE OWNER IN SCREENSHOTS: the layer itself (the Pad over the sheet, "Wrapping paper · your drawing is faint under it", Done then "Use this paper"). Not built yet: deleting one of Yours (the server and the module can; nothing on screen asks yet), and the three new ready-made papers (Blooby stars, Hearts, Kraft with string), waiting on the owner's OK.
+
+PAD AND FLIP: shared. One shelf (`lib/postsheet.js`), one module for the layer and both sides of its frame; Flip's drawing goes under the pen as its poster page.
+
+CHECKS: verify_wrappaper.py's yours part (+ makes a paper with none of the drawing in it; Save keeps it on the device and a draft names it; Draw on a ready-made makes a New one; Yours comes back after a reload and posts; Flip's +) and its account part (a device paper joins the account at sign-in; CSRF, a picture that is not one, the cap, and another person's paper refused). Each row red with its own mutation.
+
+## After v330 -- Wrap, step 2: a paper in one tap, Delete for Yours, three more papers (the owner's "I like your choices", Dec 3)
+
+THE ASK. Three mocks, each with Cal's pick: how a paper drawn in the Draw on it layer is finished; how one of Yours is deleted; and the three proposed ready-made papers, with two small faults they showed up on the Post sheet. The owner, Dec 3, evening: "I like your choices. Maybe some redesigned wrappers later" (the second half is noted in FUTURE.md 6as, item 4). Two extras offered beside the mocks were not chosen and are not built: Close asking once before a drawn paper is lost, and a deeper red for dark's asking Delete.
+
+WHAT IS BUILT.
+- A PAPER IN ONE TAP (mock 1, A). In the layer the take's own button wears the Post button's face, "✓ Use this paper", and one tap hands the paper back.
+  - The Pad's own Post sheet never opens on the way (it only showed the paper a second time). No "Saved" toast shows. The take ends quietly once the layer has gone (lib/drawpaper.js, `skribl:paper:gone`).
+  - If a take ended another way (the text tool, a draft), the header's "Use this paper" does the same.
+  - The pill says "Wrapping paper", whole. It was "Wrapping paper · your dra…", cut on a phone; `.da-pill` is now as wide as its words, up to the screen less 24px. "Your drawing" beside it says the rest.
+  - While a paper is drawn on a phone, "plays 0:08" steps aside (a paper is not watched; the clock stays). On a 320 phone the level bars step aside too, so the close button keeps its 12px. With them, the readout ran 9.6px under the close button, found while building it.
+  - Before a line is drawn, from 375 down, the mark steps aside before "Use this paper" loses its words (app.js `fit()`: in the layer, Post's words are kept before the mark).
+- DELETE FOR ONE OF YOURS (mock 2, A). It sits beside Draw on it, only for a paper of yours. A new one has Save instead, and the ready-made ones are Skribl's.
+  - It asks once, on itself, as a draft's Delete does. The first tap turns it red, and the line above says "Tap Delete again to delete this paper." (a live region). The button keeps its word, its box and its place. A tap anywhere else, focus leaving it, or 20 s puts it back.
+  - The second tap deletes the paper: signed in, from the account (`DELETE /api/papers/<id>`); signed out, from this browser. The shelf goes back to Confetti, focus goes with it, and the line says "Deleted. Anything you posted in it keeps its paper."
+  - Its ink and its red are the drafts sheet's Delete: `--row-danger-ink`, now shared with the sheet's paper row, and #9e0b39 with white. That is 9.6:1 in light and 10.3:1 in dark at rest, and 8.2:1 asking in both.
+  - A CORRECTION TO THE MOCK. Its page said white on the asking red is 3.8:1 in dark, "the same red a draft's Delete turns in dark today". That is the site's posted list (posted.css, `--danger`). The editors' drafts sheet, whose Delete this one copies, turns #9e0b39 in both themes (8.2:1). That is what is built, so dark's asking red needed no extra.
+- THREE MORE PAPERS (mock 3, yes). Blooby stars, Hearts and Kraft with string come after Plaid, six in all (skribl/static/papers/).
+  - There is one list: skribl/wrapping.py's READY_PAPERS, now with the words. It makes the sheet's tiles (`skribl_papers`) and is what the server takes. lib/wrappaper.js's READY is the same, and the suite holds the two together.
+  - A paper's name that is not a string is now refused with a 400. It was a 500 once the list became a dict.
+- THE STRIPS. The sheet's picture keeps the drawing's shape past its height limit (240 on a phone, 300 or less on a desk), centred. Before, it kept the sheet's width with the drawing's own ground at the sides, which showed on Kraft as 15px each side on a phone and 10 on a desk. The shape is the content box's, so the 1px edge takes nothing from it. The post itself was always edge to edge.
+- THE SHELF'S NAMES. A group's name keeps to the shelf's edge while its papers are in view (`position: sticky`), so "Ready-made" stays whole as the six scroll.
+
+PAD AND FLIP: shared. Both use one sheet (lib/postsheet.js, _skribl_post.html) and one layer (lib/drawpaper.js). The one tap is the Pad's, and the Pad is the layer in both.
+
+CHECKS: verify_wrappaper.py.
+- The yours part reads:
+  - the layer's pill;
+  - the take's header (at 402 and 320), and the header before a line is drawn at 320;
+  - the way back: no sheet, no toast, the take over;
+  - the second way to finish;
+  - Delete: shown only for Yours; its box, words and paint against the drafts sheet's own; asking, put back, deleted; focus; the post's paper kept.
+- The account part deletes on the sheet, signed in.
+- A new shelf part checks:
+  - the six papers, in one order with one set of words, in the server, the sheet and the module;
+  - the names at seven scrolls;
+  - the picture's strips and height on a phone and a desk.
+- The server part takes Kraft by name and refuses a list for a name.
+- Each new row was shown red by its own mutation.

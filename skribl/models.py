@@ -1426,3 +1426,34 @@ def attach_to_metadata(metadata):
     for name, table in SkriblBase.metadata.tables.items():
         if name not in metadata.tables:
             table.to_metadata(metadata)
+
+
+class SkriblPaper(SkriblBase):
+    """A wrapping paper the artist drew and kept: Yours, on the Post sheet's
+    shelf (Wrap, step 2; DECISIONS.md, "Wrap, mocked", answers 2 and 3;
+    skribl/yourpapers.py).
+
+    KEPT WITH THE ACCOUNT, every device (answer 3: "Skribl's own, never a
+    host's"); signed out, the editors keep it on the device and join it to
+    the account at sign-in. Read and written by its owner only, as a draft
+    is: anybody else's is the same 404 as one that is not there.
+
+    `picture` is the paper as drawn, a data: URL, stretched to each drawing it
+    wraps; `thumbnail` the shelf's small tile; `drawing` the paper's own
+    recording (the Pad's serializeSkribl), so Draw on it can go on drawing it.
+    """
+    __tablename__ = "skribl_papers"
+
+    id = Column(Integer, primary_key=True)
+    public_id = Column(String(32), unique=True, nullable=False, index=True)
+    user_id = Column(UserId, nullable=False, index=True)
+    picture = Column(Text, nullable=False)
+    thumbnail = Column(Text, nullable=False)
+    drawing_json = Column(JSON, nullable=True)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime(timezone=True),
+                        default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    __table_args__ = (
+        Index("ix_skribl_papers_user_created", "user_id", "created_at"),
+    )

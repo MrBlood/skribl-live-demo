@@ -193,7 +193,9 @@
      rested as an empty box until played (the owner, Nov 19: "there's no
      image on the drawbacks"). `w`: the drawing's own pixels across. */
   function paintUnder(ctx, w) {
-    if (!run || !ctx || !w) return false;
+    // A WRAPPING PAPER is the paper alone: the drawing it was drawn over
+    // was only a guide, never part of it.
+    if (!run || run.paper || !ctx || !w) return false;
     lay(ctx, w, w * run.size.h / run.size.w);
     ink(ctx, w / run.size.w);
     return true;
@@ -301,9 +303,10 @@
   function say() {
     if (!run) return;
     var st = STATES[run.state];
-    run.btn.setAttribute('aria-label', st.word);
+    var word = run.paper ? st.word.replace('Theirs', 'Your drawing') : st.word;
+    run.btn.setAttribute('aria-label', word);
     run.btn.setAttribute('data-state', st.key);
-    run.btn.title = st.word;
+    run.btn.title = word;
     document.body.setAttribute('data-drawback', st.key);
   }
 
@@ -370,7 +373,7 @@
     if (typeof window.setTool === 'function') {
       var real = window.setTool;
       window.setTool = function (t) {
-        if (run && t === 'eraser') {
+        if (run && !run.paper && t === 'eraser') {
           tell('The eraser is off while drawing back. Undo takes back your last line.',
                document.getElementById('eraserToolBtn'));
           return;
@@ -380,7 +383,7 @@
     }
     ['click', 'input', 'pointerdown'].forEach(function (type) {
       document.addEventListener(type, function (e) {
-        if (!run || !e.target || !e.target.closest) return;
+        if (!run || run.paper || !e.target || !e.target.closest) return;
         for (var i = 0; i < ASIDE.length; i++) {
           var hit = e.target.closest(ASIDE[i].sel);
           if (!hit) continue;
@@ -410,9 +413,10 @@
     run = null;
   }
 
-  /* take({ payload, first, own }): `payload` the original, as its player is
-     handed it; `first` its maker's first name, for the pill; `own` when it is
-     the person's own drawing ("Drawing back on your own drawing"). */
+  /* take({ payload, first, own, paper }): `payload` the original, as its
+     player is handed it; `first` its maker's first name, for the pill; `own`
+     when it is the person's own drawing ("Drawing back on your own drawing");
+     `paper` when what is drawn over it is its wrapping paper. */
   function take(o) {
     var payload = o && o.payload;
     var cv = target();
@@ -454,18 +458,23 @@
     // On your own drawing: "Drawing back on your own drawing" (the owner,
     // Nov 19: "it's Mr. Blood's drawing (mine)").
     words.appendChild(document.createTextNode(o && o.own ? ' on your own drawing' : first ? ' on ' + first + '’s' : ''));
+    // A WRAPPING PAPER (Wrap, step 2; lib/drawpaper.js): the paper is drawn
+    // over the person's own drawing, faint under the pen, and is never part
+    // of it. Its button says whose it is ("Your drawing"), and nothing steps
+    // aside: the paper is all theirs, its eraser and its background too.
+    if (o && o.paper) { b.textContent = 'Wrapping paper'; words.lastChild.textContent = ' · your drawing is faint under it'; }
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'da-skip db-theirs';
     btn.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">'
       + '<circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-      + '<path class="db-half" d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Theirs</span>';
+      + '<path class="db-half" d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>' + (o && o.paper ? 'Your drawing' : 'Theirs') + '</span>';
     pill.appendChild(words);
     pill.appendChild(btn);
     document.body.appendChild(pill);
     document.body.classList.add('drawback');
     run = { pages: pagesOf(payload), page: 0, size: size, guide: guide, pill: pill, btn: btn, state: 0, off: null,
-            first: first, own: !!(o && o.own), folded: false, host: host,
+            first: first, own: !!(o && o.own), paper: !!(o && o.paper), folded: false, host: host,
             onResize: function () { place(); paint(); paintPhoto(); }, onScroll: function () { corner(); } };
     // THE FIRST STROKE folds the pill (fold, above): down on the drawing and
     // up after moving, as Draw along counts one (lib/drawalong.js); a pinch

@@ -2595,8 +2595,13 @@ made on the real Post sheet, one question at a time):
    device while signed out and joined to the account at sign-in. Skribl's
    own, never a host's.
 4. READY-MADE PAPERS: A, six to start, drawn by Cal through the real Pad,
-   each one OK'd by the owner, more over time. Drawn so far: Confetti,
-   Stars, Plaid; proposed: Blooby stars, Hearts, Kraft with string.
+   each one OK'd by the owner, more over time. All six are on the shelf:
+   Confetti, Stars, Plaid, then Blooby stars, Hearts and Kraft with string
+   (the owner, Dec 3: "I like your choices"). AND LATER, the owner, the same
+   evening: "Maybe some redesigned wrappers later." Cal's reading, until the
+   owner says otherwise: new designs for the ready-made papers, drawn through
+   the real Pad and mocked on the sheet before any goes on the shelf; ask
+   which first.
 5. COMES OFF: yes to four, Lift, Slide, Peel, Unwrap, with Peel picked
    until the artist chooses; a "Comes off" pill under See-through, shown
    only with Wrapping paper. Round two at the owner's word ("peel does not

@@ -115,6 +115,10 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `DELETE /api/drafts/<draft_id>` | Delete one of your saved drafts. |
 | `GET /api/drafts/<draft_id>` | Open one of your saved drafts, with its payload. |
 | `PUT /api/drafts/<draft_id>` | Overwrite one of your saved drafts; 409 with conflict:true if it changed since `baseUpdatedAt`, or busy:true if another write held the database. |
+| `GET /api/papers` | The signed-in artist's wrapping papers: id and tile, newest first. |
+| `POST /api/papers` | Keep a paper you drew with your account. |
+| `DELETE /api/papers/<paper_id>` | Delete one of your papers. |
+| `GET /api/papers/<paper_id>` | One of your papers: its picture and its drawing. |
 | `GET /api/skribls` | Feed-shaped listing: metadata only, cursor-paginated. |
 | `POST /api/skribls` | Create a post. |
 | `DELETE /api/skribls/<id>` | Take a post down — by its author, or with the revocation key issued at post time. |

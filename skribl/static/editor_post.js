@@ -45,6 +45,9 @@
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing, unwrapped
     },
     onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
+    // Draw on it (Wrap, step 2; lib/drawpaper.js): the drawing, faint under
+    // a wrapping paper's pen.
+    under: () => serializeSkribl(),
     // Wrap it again: closing the sheet is the way back (lib/rewrap.js).
     rewrapClosed: () => { if (window.SkriblRewrap) SkriblRewrap.back(); },
     // Mirror the pad's shape so the snapshot shows whole (no crop), and match
@@ -565,6 +568,7 @@
     // these two arrays. The server still decides; this only answers sooner.
     const B = window.SkriblPointBudget;
     if (B && !B.padFits(strokes.length, strokeGroups.length)) {
+      if (!ui.isOpen()) ui.open();   // a paper is used without the sheet: it opens to say why
       ui.offerBackup(SkriblPostSheet.failure('long'));
       return;
     }
@@ -586,7 +590,7 @@
       // sheet left open is then sitting over the canvas they came back to
       // draw on. (Found exactly that way: the second edit could not draw.)
       ui.setState('idle');
-      ui.close();
+      if (ui.isOpen()) ui.close();   // a paper is handed back without it (the Draw on it layer)
       return;
     }
     try {
@@ -689,8 +693,11 @@
     }
   }
 
-  // The Post button in the header opens the composer.
-  postBtn.addEventListener('click', ui.open);
+  // The Post button in the header opens the composer. In the Draw on it layer
+  // it is "Use this paper" and hands the paper straight back: the editor's own
+  // sheet shows it on the drawing the moment the layer goes, so this one
+  // would only show it twice (the owner's A, Dec 3: one tap, not three).
+  postBtn.addEventListener('click', window.SKRIBL_PAPER ? () => submit() : ui.open);
 
   /* WRAP IT AGAIN (lib/rewrap.js): the posted drawing laid on the Pad and the
      sheet opened wrap-only; Save sends the wrap and the pictures a post would

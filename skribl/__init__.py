@@ -25,10 +25,10 @@ What the host does NOT need to give up: its own CSP (Skribl's is attached to the
 blueprint, not the app), its own error handlers, its own template namespace
 (everything lives under templates/skribl/), or its own static route.
 
-Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's ten
+Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's eleven
 tables (posts, rate events, post-media associations, the pictures kept beside
-each post, the wrapping paper kept beside a wrapped one, idempotency keys, pending-media claims, reports, views, and saved
-drafts), so the host can migrate them with
+each post, the wrapping paper kept beside a wrapped one, idempotency keys, pending-media claims, reports, views, saved
+drafts, and the wrapping papers an artist keeps), so the host can migrate them with
 its own Alembic setup.
 """
 import hashlib
@@ -531,7 +531,11 @@ def create_blueprint(session=None, url_prefix=None,
         # being typed into the HTML and drifting (they had, to 60/280 against
         # an 80/300 column — outside review, low severity).
         from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, THEME_GROUND
+        from .wrapping import READY_PAPERS
         return {"skribl_asset": lambda filename: asset_url(bp, filename),
+                # The ready-made wrapping papers, name: words, in the shelf's
+                # order (the Post sheet's tiles; wrapping.py).
+                "skribl_papers": READY_PAPERS,
                 # The page's build, for lib/offline.js's "new version" check.
                 "skribl_build": build_id(bp),
                 "skribl_limits": {"title": MAX_TITLE_CHARS,

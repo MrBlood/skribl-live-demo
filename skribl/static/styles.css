@@ -956,6 +956,14 @@ body.stroking .rec-bars i { animation-play-state: running; }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* THE PAPER'S TAKE (the Draw on it layer, body.paper-mode): on a phone "plays
+   0:08" steps aside, so the clock and "Use this paper" sit whole beside the
+   close button (the owner's A, Dec 3). A paper is not watched; the clock
+   stays. Below 360 (a 320 iPhone) the level bars step aside too: the
+   breathing dot still says the take is running, and the close button keeps
+   its 12px of air (with the bars, the readout ran 9.6px under it). */
+@media (max-width: 640px) { body.paper-mode .rec-plays { display: none; } }
+@media (max-width: 359px) { body.paper-mode .rec-bars { display: none; } }
 
 .duration-badge {
   display: inline-flex;
@@ -4500,14 +4508,14 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   #postSheet .export-head { font-size: 17px; padding: 8px 16px 4px; }
   #postSheet .export-sub { padding: 0 16px 12px; }
   #postSheet .post-body { padding: 4px 16px 12px; }
-  #postSheet .post-preview { max-height: 300px; }
+  #postSheet .post-preview { --post-cap: 300px; }
   /* The Pad's sheet carries "Viewers start at" (about 96px), and the preview
      gives that height back on a short desk window, so the sheet still fits a
      1280x800 screen without scrolling (verify_sheetfit). 569 is everything
      else in the sheet (545 since its words went up to the menu's sizes) and
      the 24px it keeps clear of the window; 160 is as small as a preview stays
      readable. */
-  #postSheet:has(.post-speed) .post-preview { max-height: max(160px, min(300px, calc(100dvh - 569px))); }
+  #postSheet:has(.post-speed) .post-preview { --post-cap: max(160px, min(300px, calc(100dvh - 569px))); }
   #postSheet .post-submit { padding: 14px; font-size: 15px; margin: 4px 12px 8px; }
 }
 
@@ -4529,10 +4537,21 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   transition: opacity 0.2s ease;
 }
 
+/* THE PICTURE KEEPS THE DRAWING'S SHAPE (the owner's "I like your choices",
+   Dec 3). It is shaped like the drawing (lib/postsheet.js gives the shape,
+   --post-ratio) up to the height it may have (--post-cap: 240 on a phone,
+   300 or less on a desk); past that it narrows, centred. It used to keep the
+   sheet's width there, the drawing's own ground filling the sides, and a
+   paper over the drawing (Kraft, or one drawn dark) showed a strip of that
+   ground down each side: 15px on a phone, 10px on a desk. The shape is the
+   content box's, so the 1px edge (2px across) takes nothing from it. */
 .post-preview {
-  width: 100%;
+  --post-cap: 240px;
+  box-sizing: content-box;
+  width: min(calc(100% - 2px), calc((var(--post-cap) - 2px) * var(--post-ratio, 1.6)));
+  margin-inline: auto;
   aspect-ratio: 16 / 10;
-  max-height: 240px;
+  max-height: calc(var(--post-cap) - 2px);
   border-radius: var(--r-card);
   overflow: hidden;
   background: #0d0f14;
@@ -4609,7 +4628,11 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-wrap-shelf { display: flex; gap: 14px; overflow-x: auto; padding: 3px 3px 6px; scrollbar-width: none; }
 .post-wrap-shelf::-webkit-scrollbar { display: none; }
 .post-wrap-group { display: flex; flex-direction: column; gap: 4px; flex: none; }
-.post-wrap-cap { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+/* A GROUP'S NAME STAYS WHOLE AS THE SHELF SCROLLS (the owner's "I like your
+   choices", Dec 3): it keeps to the shelf's edge while its papers are in
+   view, and leaves with them. Six ready-made papers made the shelf scroll,
+   and "Ready-made" was cut at its edge. */
+.post-wrap-cap { position: sticky; left: 0; align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .post-wrap-tiles { display: flex; gap: 6px; }
 .post-wrap-tile { flex: none; width: 66px; height: 50px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: none;
   box-shadow: 0 0 0 1px var(--hairline-strong); cursor: pointer; }
@@ -4619,6 +4642,33 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-wrap-see label { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
 .post-wrap-see .slider { flex: 1 1 auto; min-width: 0; }
 .post-wrap-see output { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 3.2em; text-align: right; }
+/* YOURS AND NEW (Wrap, step 2): the shelf's New (+, and a paper just drawn)
+   and Yours before Ready-made; under the words, Draw on it and Save to your
+   papers, the sheet's quiet round buttons (the step buttons' surface and
+   edge), the accent's ink. */
+.post-wrap-plus { display: grid; place-items: center; background: rgb(var(--surface-control-rgb)); color: var(--accent-ink); }
+.post-wrap-plus svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.post-wrap-group[hidden], .post-wrap-tile[hidden], .post-wrap-acts[hidden], .post-wrap-act[hidden] { display: none; }
+.post-wrap-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.post-wrap-act { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 22px;
+  border: 1px solid var(--hairline-strong); background: rgb(var(--surface-control-rgb)); color: var(--accent-ink);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.post-wrap-act svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.post-wrap-act:disabled { opacity: 0.5; cursor: default; }
+/* DELETE, for one of Yours (lib/postsheet.js; the owner's A, Dec 3): the
+   drafts sheet's Delete, its ink and its red. Both are that sheet's own
+   rules, below (--row-danger-ink, and white on the deep red when asking,
+   8.2:1 in both themes), so the two cannot drift. Asked once, on itself,
+   the line above asking, the same box in the same place. */
+.post-wrap-del { color: var(--row-danger-ink); }
+.post-wrap-del.armed { border-color: transparent; }
+/* DRAW ON IT (lib/drawpaper.js): the Pad in a layer over the editor, rising
+   as a sheet does; Reduce Motion keeps it still. */
+.drawpaper-layer { position: fixed; inset: 0; z-index: 2147483000; background: var(--surface-deep);
+  transform: translateY(100%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.drawpaper-layer.is-up { transform: none; }
+.drawpaper-layer[hidden] { display: none; }
+.drawpaper-frame { display: block; width: 100%; height: 100%; border: 0; }
 /* WRAP IT AGAIN (lib/rewrap.js): the sheet is the picture, the Wrap row and
    Save the wrap; what a post asks and a wrap does not change is not on it. */
 #postSheet.is-rewrap .post-fields > :not(.post-wrap),
@@ -8268,15 +8318,18 @@ body.playing .flip-grid { display: none; }
    its word the question, white on the deep red (lib/savedrafts.js). Its ink is
    the Library's for the same row (skribl_library.html --danger-soft), set on
    the row rather than the root: the player wears styles.css's root tokens, and
-   a token only this sheet reads would grow the player's CSS for nothing. */
-.sdrafts-row { --row-danger-ink: #ffb3c6; }
-:root[data-theme="light"] .sdrafts-row { --row-danger-ink: #7a0a2d; }
+   a token only this sheet reads would grow the player's CSS for nothing. The
+   Post sheet's Delete for a paper of yours (.post-wrap-del) is this one: its
+   ink and its asking red are these rules, not a copy of them. */
+.sdrafts-row, .post-wrap-acts { --row-danger-ink: #ffb3c6; }
+:root[data-theme="light"] :is(.sdrafts-row, .post-wrap-acts) { --row-danger-ink: #7a0a2d; }
 .sdrafts-row .draft-del { margin-top: 13px; color: var(--row-danger-ink); }
 .sdrafts-row .draft-del::after { content: ''; position: absolute; left: 8px; right: 8px; top: -7px;
   height: 1px; background: var(--menu-card-line); }
 .sdrafts-row .draft-del .draft-ico { color: var(--row-danger-ink); }
 .sdrafts-row .draft-del.armed,
-.sdrafts-row .draft-del.armed .draft-ico { background: #9e0b39; color: #fff; }
+.sdrafts-row .draft-del.armed .draft-ico,
+.post-wrap-del.armed { background: #9e0b39; color: #fff; }
 /* ...under a pointer too: the row's hover tint outranks .armed, and white on
    the tint was the Library's first build's 1:1. Behind the guard, as every
    hover rule is (A11Y 17b). */
@@ -10198,6 +10251,11 @@ body.drawalong .canvas-empty-hint { display: none; }
 .da-pill { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
   max-width: calc(100vw - 24px); padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--menu-card);
   border: 1px solid transparent; box-shadow: var(--card-ring), var(--chip-lift); color: var(--text-primary); }
+/* As wide as its words, up to the screen: a fixed box at left: 50% is fitted
+   to the half of the screen right of its middle, so on a phone the words were
+   cut at about 200px with room either side ("Wrapping paper · your dra…", the
+   Draw on it mock, Dec 3). Folded, it is its button alone. */
+.da-pill:not(.db-folded) { width: max-content; }
 .da-pill b { font-size: 14px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
 .da-where { font-size: 14px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .da-pill button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }

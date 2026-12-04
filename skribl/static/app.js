@@ -1751,8 +1751,11 @@ function beginRecording(continueTake) {
   updateCanvasLockCue();
   if (typeof exitReposition === 'function') { exitReposition(); updateRepositionUI(); }
   if (typeof pickingColor !== 'undefined' && pickingColor) stopPicking();
-  recordBtn.innerHTML = ICON_STOP + LABEL_STOP;
-  recordBtn.title = 'Finish this take';
+  // A PAPER'S TAKE ENDS ON "USE THIS PAPER" (lib/drawpaper.js; the owner's A,
+  // Dec 3): in the Draw on it layer Done wears the Post button's face, the
+  // check and the layer's words, and finishes the paper (the click below).
+  recordBtn.innerHTML = window.SKRIBL_PAPER ? postBtn.innerHTML : ICON_STOP + LABEL_STOP;
+  recordBtn.title = window.SKRIBL_PAPER ? postBtn.title : 'Finish this take';
   recordBtn.classList.add('active');
   syncRecordBtn();
   canvasWrap.classList.add('recording');
@@ -1787,7 +1790,8 @@ function beginRecording(continueTake) {
   }, 200);
 }
 
-function endRecordingTake() {
+// `quiet`: no "Saved" toast (a paper's take, ended once its layer has gone).
+function endRecordingTake(quiet) {
   // Guarded, not assumed: commitActiveStroke lives in editor_draw.js, which
   // the player does not load. The player never reaches Stop, but a bare
   // call would be a ReferenceError waiting for the first path that does.
@@ -1819,12 +1823,22 @@ function endRecordingTake() {
     // this take; the on-canvas Keep drawing pill (or Record) appends another take.
     // The words are the owner's (plain words, the posting mock): what to do
     // next, so nobody has to learn what a take is.
-    showToast('Saved. Play to watch it, or Keep drawing to add more', recordBtn);
+    if (!quiet) showToast('Saved. Play to watch it, or Keep drawing to add more', recordBtn);
   }
   updateClearVisibility();
 }
 
 recordBtn.addEventListener('click', () => {
+  // A PAPER GOES BACK AS IT STANDS, IN ONE TAP: the take's header is left as
+  // it is while the layer goes, so nothing changes under the finger, and the
+  // take ends once it has gone (lib/drawpaper.js). The Post button hands it
+  // back (editor_post.js), or says what is missing (editor_compose.js).
+  if (recording && window.SKRIBL_PAPER) {
+    if (window.SkriblCapture) window.SkriblCapture.commitActiveStroke();
+    postBtn.disabled = !strokes.length;
+    postBtn.click();
+    return;
+  }
   if (recording) { endRecordingTake(); return; }
   // Leaving a preview to record: stop the preview first. stopPlayback restores
   // the complete drawing, so the new take appends onto the finished frame — not
@@ -2312,11 +2326,16 @@ if (playScrub) {
     // The MODE tag ('tag-collapsed') sheds right after the current action's
     // cheapest word: the sticker still says SKRIBL without it, and its ~55px
     // is worth more than any remaining label.
+    // IN THE DRAW ON IT LAYER POST'S WORDS ARE KEPT BEFORE THE MARK (the
+    // owner's A, Dec 3): "Use this paper" is the only thing saying how the
+    // paper is finished, and the layer's pill names the surface under the
+    // header. So Post's word is shed only after the mark, in the second pass.
     const pb = document.getElementById('postBtn');
-    const steps = (pb && pb.disabled)
+    const keepPost = !!window.SKRIBL_PAPER;
+    const steps = (pb && pb.disabled && !keepPost)
       ? ['post-collapsed', 'tag-collapsed', 'rec-collapsed', 'gap-collapsed']
       : ['rec-collapsed', 'tag-collapsed', 'gap-collapsed', 'post-collapsed'];
-    for (const s of steps) if (collides()) header.classList.add(s);
+    for (const s of steps) if (collides() && !(keepPost && s === 'post-collapsed')) header.classList.add(s);
     if (collides()) {
       header.classList.remove('rec-collapsed');
       header.classList.remove('gap-collapsed');

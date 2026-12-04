@@ -51,7 +51,14 @@ def _is_int(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-READY_PAPERS = ("confetti", "stars", "plaid")
+# SKRIBL'S OWN PAPERS, in the shelf's order, by the names the sheet says
+# (skribl/static/papers/<name>.webp, each drawn through the real Pad and shown
+# to the owner; Blooby stars, Hearts and Kraft with string joined the shelf
+# on Dec 3: "I like your choices"). The Post sheet's tiles are made from this
+# (the `skribl_papers` the templates see); lib/wrappaper.js's READY is the
+# same list, and verify_wrappaper holds the two together.
+READY_PAPERS = {"confetti": "Confetti", "stars": "Stars", "plaid": "Plaid",
+                "blooby": "Blooby stars", "hearts": "Hearts", "kraft": "Kraft with string"}
 
 
 def check_paper(paper):
@@ -59,7 +66,8 @@ def check_paper(paper):
     it is one of Skribl's own; SkriblRefused for anything else."""
     if (not isinstance(paper, dict) or not paper or not set(paper) <= {"see", "ready"}
             or not _is_int(paper.get("see", 0)) or not 0 <= paper.get("see", 0) <= 100
-            or ("ready" in paper and paper["ready"] not in READY_PAPERS)):
+            or ("ready" in paper and (not isinstance(paper["ready"], str)
+                                      or paper["ready"] not in READY_PAPERS))):
         raise SkriblRefused("A wrap's paper says how see-through it is (0 to 100).")
     out = {"see": paper.get("see", 0)}
     if "ready" in paper:
