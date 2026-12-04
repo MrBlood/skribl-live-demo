@@ -36,6 +36,7 @@ MUTATION-TESTED, and one of the three mutations taught something.
     mutation was redone with a literal IP. Then the assertion fails at 1
     reservation, which is what section 5 is for.
 """
+import json
 import os
 import pathlib
 import re
@@ -816,6 +817,69 @@ check("...and the endpoint the Pad and Flip post through writes the same two, fr
       " create_post: one place for both editors)",
       all(_epcols[k] is not None and _epcols[k][0] == _painted[k][1] and bool(_epcols[k][1]) == _painted[k][2]
           for k in _epids), str(_epcols))
+
+print("\n14 — A SITE THAT HAS RUN ONLY THE PAPER TABLE'S OWN REVISION")
+# skribl/papers.py: a host that took this code keeps skribl_post_papers as Wrap,
+# step 2 made it (a post's id, the paper's picture, when) until it runs the
+# revisions after it, and a paper is kept there, Still. The row was written as
+# a model object, and the ORM names every column the model maps in its INSERT
+# (NULL where unset), so every drawing wrapped in paper posted there was a 500
+# (Dec 4). Last, because it takes the newer columns away from this database.
+import weakref as _weakref
+import skribl.papers as _papers
+_PNG_B = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLv"
+          "AAAAAElFTkSuQmCC")
+with host.app_context():
+    _later = [c["name"] for c in sa.inspect(db.engine).get_columns("skribl_post_papers")
+              if c["name"] not in ("post_id", "picture", "created_at")]
+    for _c in _later:
+        db.session.execute(sa.text(f"ALTER TABLE skribl_post_papers DROP COLUMN {_c}"))
+    db.session.commit()
+    # What papers.py asked of this engine is asked again.
+    for _cache in vars(_papers).values():
+        if isinstance(_cache, _weakref.WeakKeyDictionary):
+            _cache.clear()
+    _ep = host.test_client()
+    _r = _ep.post("/api/skribls", json=payload(visibility="public", wrapPaper=_PNG,
+                                               wrap={"paper": {"see": 0, "ready": "stars", "before": "draws"}}))
+    _old = (_r.get_json(silent=True) or {}) if _r.status_code == 201 else {}
+    _opid = _old.get("id")
+
+    def _kept(pid):
+        return db.session.execute(sa.text(
+            "SELECT p.picture FROM skribl_post_papers p JOIN skribl_posts s ON s.id = p.post_id"
+            " WHERE s.public_id = :p"), {"p": pid}).scalar()
+
+    def _wrap_of(pid):
+        raw = db.session.execute(sa.text("SELECT payload_json FROM skribl_posts WHERE public_id = :p"),
+                                 {"p": pid}).scalar()
+        return (json.loads(raw) if isinstance(raw, str) else raw or {}).get("wrap")
+    _o_kept, _o_wrap = (_kept(_opid), _wrap_of(_opid)) if _opid else (None, None)
+    _o_paper = _ep.get(f"/s/{_opid}/paper") if _opid else None
+    _o_rec = _ep.get(f"/s/{_opid}/paper.json").status_code if _opid else None
+    db.session.commit()
+    # Wrap it again there: a new paper, then none.
+    _again = _ep.put(f"/api/skribls/{_opid}/wrap", json={"wrap": {"paper": {"see": 30}}, "thumbnail": _PNG,
+                                                         "paper": _PNG_B, "deleteToken": _old.get("deleteToken")})
+    _a_kept, _a_wrap = (_kept(_opid), _wrap_of(_opid)) if _opid else (None, None)
+    db.session.commit()
+    _none = _ep.put(f"/api/skribls/{_opid}/wrap", json={"wrap": None, "thumbnail": _PNG,
+                                                        "deleteToken": _old.get("deleteToken")})
+    _n_rows = db.session.execute(sa.text("SELECT count(*) FROM skribl_post_papers")).scalar()
+    db.session.commit()
+check("the paper table here is as Wrap, step 2 made it (the newer columns taken away)",
+      bool(_later), f"took away {_later}")
+check("...and a drawing wrapped in a paper that draws itself is posted there, its paper kept, Still: the picture in"
+      " its row, `before` left out of the wrap as stored, the picture served at /s/<id>/paper and no recording",
+      _r.status_code == 201 and _o_kept == _PNG and _o_wrap == {"paper": {"see": 0, "ready": "stars"}}
+      and _o_paper is not None and _o_paper.status_code == 200 and _o_paper.mimetype == "image/png" and _o_rec == 404,
+      f"post {_r.status_code} {_r.get_data(as_text=True)[:120]!r}; kept {(_o_kept or '')[:30]!r}; wrap {_o_wrap};"
+      f" paper {_o_paper.status_code if _o_paper is not None else None}; recording {_o_rec}")
+check("...and Wrap it again there changes its paper, then takes it away, its row with it",
+      _again.status_code == 200 and _a_kept == _PNG_B and _a_wrap == {"paper": {"see": 30}}
+      and _none.status_code == 200 and _n_rows == 0,
+      f"again {_again.status_code} {_again.get_data(as_text=True)[:120]!r}, kept {(_a_kept or '')[:30]!r},"
+      f" wrap {_a_wrap}; none {_none.status_code}, rows {_n_rows}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)
