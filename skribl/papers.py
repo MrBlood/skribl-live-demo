@@ -40,7 +40,8 @@ revision), nothing here touches it, asked once per engine as pictures.py asks
 a drawing posted there keeps its paper in its pictures only, and the link page
 shows the drawing at rest, as before Wrap. Where the table is there and the
 revision that adds the ground and the recording has not run
-(paper_draws_ready), a paper is kept and is Still.
+(paper_draws_ready), a paper is kept and is Still: the row is written naming
+only the columns the site keeps (verify_createpost 14).
 """
 import re
 import weakref
@@ -110,36 +111,40 @@ def paper_draws_ready():
     return bool(hit)
 
 
-def _row(post_id, picture, ground, drawing):
+def _values(picture, ground, drawing):
+    # The row's values, naming only the columns this site keeps. Written as
+    # statements, never as a model object: the ORM names every column the
+    # model maps in its INSERT (NULL where unset) and in what it loads, and a
+    # site that has run only the table's own revision has no `ground`, so
+    # every paper posted there was a 500.
+    out = {"picture": picture}
     if paper_draws_ready():
-        return SkriblPostPaper(post_id=post_id, picture=picture, ground=ground, drawing_json=drawing)
-    return SkriblPostPaper(post_id=post_id, picture=picture)
+        out["ground"], out["drawing_json"] = ground, drawing
+    return out
 
 
 def keep_paper(post_id, picture, *, ground=None, drawing=None):
     """Add the row for a post being made, when it is wrapped in paper: its
     picture, and for a paper that draws itself its ground and (one of the
-    artist's own) its recording. Flushed with the post by the caller's
-    savepoint."""
+    artist's own) its recording. In the caller's savepoint, after the post
+    is flushed (the row names it)."""
     if picture and papers_ready():
-        session().add(_row(post_id, picture, ground, drawing))
+        session().execute(sa.insert(SkriblPostPaper.__table__)
+                          .values(post_id=post_id, **_values(picture, ground, drawing)))
 
 
 def set_paper(post_id, picture, *, ground=None, drawing=None):
     """Wrap it again: the drawing's new paper, or none (the row goes)."""
     if not papers_ready():
         return
-    s = session()
-    row = s.get(SkriblPostPaper, post_id)
+    s, t = session(), SkriblPostPaper.__table__
+    mine = t.c.post_id == post_id
     if not picture:
-        if row is not None:
-            s.delete(row)
-    elif row is None:
-        s.add(_row(post_id, picture, ground, drawing))
+        s.execute(sa.delete(t).where(mine))
+    elif s.execute(sa.select(t.c.post_id).where(mine)).first() is None:
+        s.execute(sa.insert(t).values(post_id=post_id, **_values(picture, ground, drawing)))
     else:
-        row.picture = picture
-        if paper_draws_ready():
-            row.ground, row.drawing_json = ground, drawing
+        s.execute(sa.update(t).where(mine).values(**_values(picture, ground, drawing)))
 
 
 def paper_for(public_id):
