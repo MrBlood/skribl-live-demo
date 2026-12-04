@@ -4159,22 +4159,69 @@ print("PLAN " + json.dumps(out))
             pg.evaluate("(s) => document.querySelector(s + ' [data-skribl-inline]').scrollIntoView({ block: 'center' })", card18)
             pg.wait_for_timeout(400)
             pg.click(card18 + " [data-skribl-inline]")
-            pg.wait_for_timeout(900)
+            # Played to its end, as the owner's had been: its Watch again and
+            # Draw back up over it (posts.js, at the drawing's foot).
+            pg.wait_for_selector(card18 + " .db-end.is-up", timeout=15000)
+            pg.wait_for_timeout(400)
             pg.evaluate("(s) => { const b = document.querySelector(s + ' .skribl-inline-full'); if (b) b.scrollIntoView({ block: 'center' }); }", card18)
             pg.wait_for_timeout(400)
-            home = {"under": pg.evaluate("(s) => !!document.querySelector(s).parentElement.querySelector(s + ' ~ article.post-card')", card18)}
+            # The drawing's own end pills: how many are painted (on top at
+            # their middles), whether they are shown at all, and how far their
+            # foot is above the drawing's.
+            PILLS = """(s) => { const box = document.querySelector(s + ' [data-skribl-inline]'), e = box && box.querySelector('.db-end');
+                if (!e) return null;
+                const bs = [...e.querySelectorAll('button')], cv = box.querySelector('.skribl-inline-canvas');
+                const hit = b => { const r = b.getBoundingClientRect(); if (!r.width) return false;
+                  const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); };
+                const r = e.getBoundingClientRect(), d = cv ? cv.getBoundingClientRect() : null;
+                return { n: bs.length, painted: bs.filter(hit).length, shown: e.getClientRects().length > 0,
+                         above: d && r.height ? Math.round(d.bottom - r.bottom) : null }; }"""
+            # The full screen's own buttons, each on top at its middle.
+            BANDTOP = """(s) => [...document.querySelectorAll(s + ' .player-bar .player-controls .player-btn')].filter(b => b.getClientRects().length).map(b => {
+                const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return !!h && (h === b || b.contains(h)); })"""
+            home = {"under": pg.evaluate("(s) => !!document.querySelector(s).parentElement.querySelector(s + ' ~ article.post-card')", card18),
+                    "card": pg.evaluate(PILLS, card18)}
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(900)
             home["on"] = pg.evaluate("(s) => document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page')", card18)
             home["paint"] = pg.evaluate(PAINT, card18 + " .skribl-post-stage")
+            home["full"] = pg.evaluate(PILLS, card18)
+            home["band"] = pg.evaluate(BANDTOP, card18 + " .skribl-post-stage")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
+            home["left"] = pg.evaluate(PILLS, card18)
+            # ...and a drawing that ends IN the full screen: open it again and
+            # play it there, from its start, to its end; then leave.
+            pg.click(card18 + " .skribl-inline-full")
+            pg.wait_for_timeout(700)
+            pg.evaluate("(s) => { const p = document.querySelector(s + ' [data-skribl-inline]')._skriblInline; p.seek(0); p.play(); }", card18)
+            pg.wait_for_function("""(s) => { const b = document.querySelector(s + ' [data-skribl-inline]');
+                return b._skriblInline.state().state !== 'playing' && !!b.querySelector('.db-end.is-up'); }""", arg=card18, timeout=15000)
+            pg.wait_for_timeout(400)
+            home["fullEnd"] = pg.evaluate(PILLS, card18)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            home["leftEnd"] = pg.evaluate(PILLS, card18)
             home["back"] = pg.evaluate("""(s) => ({ on: document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page'),
                 lifted: document.querySelectorAll('.skribl-unstack').length, art: getComputedStyle(document.querySelector(s + ' .post-art')).zIndex })""", card18)
             hp = home["paint"]
             check("FROM HOME, ON A CARD, on an iPhone's terms (the owner's screenshots, Dec 4): the whole screen as painted,"
                   " nothing over it: not the tab bar, a post's ⋯ or its time, nor the drawing of the post under it",
                   home["under"] and home["on"] and bool(hp) and hp["n"] > 300 and hp["ours"] == hp["n"], json.dumps(home)[:500])
+            hc, hf, hb = home["card"] or {}, home["full"] or {}, home["band"] or []
+            check("...its drawing played to its end first, as the owner's had been: in the full screen its own buttons are on"
+                  " top, none of the drawing's Watch again or Draw back over them",
+                  hc.get("n") == 2 and hc.get("painted") == 2 and hf.get("painted") == 0 and len(hb) >= 3 and all(hb),
+                  f"card {hc} full {hf} band {hb}")
+            check("...and the drawing's end pills are gone while it is full screen, out of a keyboard's way too (not shown,"
+                  " not merely off the screen): when it ended before, and when it ends there",
+                  hf.get("shown") is False and (home["fullEnd"] or {}).get("shown") is False, f"{hf} {home['fullEnd']}")
+            hl, he = home["left"] or {}, home["leftEnd"] or {}
+            check("...and leaving, they are back over the card's drawing, 12px above its foot, as on a card: after a full"
+                  " screen they were up for, and after one the drawing ended in",
+                  hl.get("painted") == 2 and abs((hl.get("above") or 0) - 12) <= 2 and he.get("painted") == 2
+                  and abs((he.get("above") or 0) - 12) <= 2, f"{hl} {he}")
             check("...and leaving puts the card back as it was: its drawing on its own layer again (z-index 1), nothing left lifted",
                   not home["back"]["on"] and home["back"]["lifted"] == 0 and home["back"]["art"] == "1", str(home["back"]))
             close_ctx(ctx, pg)
