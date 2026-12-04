@@ -62,11 +62,14 @@
 
   /* `wrap`: { at } / { page } / null; `cards`: { full, small } as a post's;
      `paper`: the wrapping paper's picture, with a wrap in paper (Wrap, step
-     2). Answers a promise of null, or the reason it did not go. */
-  function save(wrap, cards, paper) {
+     2); `drawing`: its recording, for one of the artist's own papers that
+     draws itself (step 3). Answers a promise of null, or the reason it did
+     not go. */
+  function save(wrap, cards, paper, drawing) {
     if (!cards || !cards.full) return Promise.resolve('Couldn’t make the wrap’s picture. Try again.');
     var body = { wrap: wrap || null, thumbnail: cards.full };
     if (paper) body.paper = paper;
+    if (paper && drawing) body.paperDrawing = drawing;
     if (cards.small) body.thumbnailSmall = cards.small;
     var k = key();
     if (k) body.deleteToken = k;

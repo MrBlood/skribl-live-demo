@@ -6752,7 +6752,7 @@ async function saveFlipRewrap(){
   if(!postUI) return;
   postUI.rewrapSaving(true);
   const paper = flipPaperOut(), wrap = Object.assign({}, wrapRaw() || {}, paper ? { paper: paper.json } : {});
-  const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, _shareCardPair(), paper && paper.picture);
+  const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, _shareCardPair(), paper && paper.picture, paper && paper.drawing);
   if(why){ postUI.rewrapSaving(false, why); return; }
   postUI.rewrapDone();
   chip('Wrapped. That\u2019s what everyone sees now.');
@@ -7037,6 +7037,7 @@ function buildSharePayload(){
      wrap, the paper alone beside it (`wrapPaper`, kept beside the post). */
   const _paper = _db ? null : flipPaperOut();
   if (_paper){ _payload.wrap = Object.assign({}, _payload.wrap || {}, { paper: _paper.json }); _payload.wrapPaper = _paper.picture; }
+  if (_paper && _paper.drawing) _payload.wrapPaperDrawing = _paper.drawing;
   /* DRAWING BACK, the second picture: his lines alone on her paper, for a
      host that keeps a draw-back as two hands (the Pad's thumbnailOwn). */
   if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
@@ -7069,12 +7070,14 @@ function posterPage(){
   if (H && H.posterOf) return frames[H.posterOf(frames, docUnder)];
   return frames.find(f => f && f.strokes && f.strokes.length) || frames[0];
 }
-/* The wrapping paper a post carries (lib/wrappaper.js): { json, picture } or null. */
+/* The wrapping paper a post carries (lib/wrappaper.js): { json, picture,
+   drawing } or null, as the Pad's (`drawing`: one of the artist's own papers'
+   recording, when it draws itself). */
 function flipPaperOut(){
   const WP = window.SkriblWrapPaper;
   if(!WP || !WP.on()) return null;
   const picture = WP.picture(CW, CH);
-  return picture ? { json: WP.json(), picture } : null;
+  return picture ? { json: WP.json(), picture, drawing: WP.recording ? WP.recording() : null } : null;
 }
 /* The card and its small one, { full, small } (lib/postedcard.js buildPair),
    as the Pad's buildShareCardPair: a post's `thumbnail` and `thumbnailSmall`. */

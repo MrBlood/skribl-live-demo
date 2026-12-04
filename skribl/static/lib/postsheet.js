@@ -835,7 +835,8 @@
         wrapBack = $('postWrapBack'), wrapOn = $('postWrapOn'), wrapPages = $('postWrapPages'),
         wrapHint = $('postWrapHint'), wrapFrame = 0,
         wrapMode = $('postWrapMode'), wrapPaper = $('postWrapPaper'), wrapSee = $('postWrapSee'),
-        wrapSeeN = $('postWrapSeeN'), wrapOff = $('postWrapOff'), WP = window.SkriblWrapPaper,
+        wrapSeeN = $('postWrapSeeN'), wrapOff = $('postWrapOff'), wrapBefore = $('postWrapBefore'),
+        WP = window.SkriblWrapPaper,
         wrapPlus = $('postWrapPlus'), wrapFresh = $('postWrapFresh'), wrapNewGroup = $('postWrapNewGroup'),
         wrapMineGroup = $('postWrapMineGroup'), wrapMine = $('postWrapMine'), wrapActs = $('postWrapActs'),
         wrapDraw = $('postWrapDraw'), wrapSave = $('postWrapSave'), wrapDel = $('postWrapDel'),
@@ -877,6 +878,8 @@
       var st = WP.state();
       if (!st.name) return 'Pick a paper.';
       return st.label + '. ' + (st.see ? 'Your drawing shows through at ' + st.see + '%.' : 'Solid: nothing shows until Play.')
+        + (st.before === 'draws' ? ' It draws itself in about 4 seconds as it comes into view.' : '')
+        + (st.draws === false ? ' Only a picture of this paper was kept, so it can\u2019t draw itself.' : '')
         + (st.name === 'new' ? ' Save it to wrap other drawings with it.' : '');
     }
     function paperShow() {
@@ -903,6 +906,13 @@
       wrapSeeN.textContent = st.see + '%';
       if (wrapOff) Array.prototype.forEach.call(wrapOff.querySelectorAll('button'), function (b) {
         b.classList.toggle('on', b.dataset.off === (st.off || 'peel'));
+      });
+      // BEFORE PLAY: Draws itself only for a paper with a recording to draw
+      // from (lib/wrappaper.js); one kept as a picture alone is still, and
+      // the line under the row says why.
+      if (wrapBefore) Array.prototype.forEach.call(wrapBefore.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', b.dataset.before === (st.before || 'still'));
+        if (b.dataset.before === 'draws') b.disabled = st.draws === false;
       });
       if (paper) wrapHint.textContent = paperSay();
       else if (k) wrapHint.textContent = cfg.wrap.say(cfg.wrap.at());
@@ -1078,6 +1088,12 @@
         if (wrapOff && WP.off) wrapOff.addEventListener('click', function (e) {
           var b = e.target.closest ? e.target.closest('button[data-off]') : null;
           if (b) { WP.off(b.dataset.off); paperShow(); }
+        });
+        // BEFORE PLAY (Wrap, step 3): kept with the paper, played when the
+        // link page first shows it.
+        if (wrapBefore && WP.before) wrapBefore.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('button[data-before]') : null;
+          if (b && !b.disabled) { WP.before(b.dataset.before); paperShow(); }
         });
       }
     }
