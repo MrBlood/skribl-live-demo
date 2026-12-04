@@ -663,6 +663,15 @@ def surfaces(name, ids, q, canvas, btn):
             raise RuntimeError(f"Post stayed disabled (the stroke began on {under}; then {q.evaluate(HELD)})") from None
         q.click("#postBtn"); q.wait_for_timeout(900)
 
+    # POST, ONE SHORT SCROLL DOWN ("Wrap, mocked", answer 1: on a phone's Pad
+    # sheet the Wrap row puts the Post button one short scroll down, and a
+    # drawing of one line has the row too since the owner's "Where", Dec 4).
+    # So the button's words are read where they are: the sheet at its end.
+    def post_end():
+        post()
+        q.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTo({ top: s.scrollHeight, behavior: 'instant' }); }")
+        q.wait_for_timeout(300)
+
     # POSTED!, THE MOMENT (lib/postsheet.js): the band, the card, what to do
     # with it and where to go next, the site's home named so its Back is
     # read too, and the delete key's row. Read once all of it has risen in
@@ -929,7 +938,8 @@ def surfaces(name, ids, q, canvas, btn):
     return ((("the menu", menu, m), ("New", page("new"), m), ("Settings", page("settings"), m),
              ("Your drafts", via("openCloudDraftItem"), "#savedDraftsSheet"),
              ("Export", via(ids["export"]), "#exportSheet"), ("Report a problem", via(ids["report"]), "#reportSheet"),
-             ("Post", post, "#postSheet"), ("Post, posted", posted, "#postSheet"),
+             ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"),
+             ("Post, posted", posted, "#postSheet"),
              ("Post, the reason", refused, "#postSheet"),
              ("Ask", via(ids["help"], 1500), "#helpDrawer .help-drawer-inner"),
              ("Ask, its answers", answers, "#helpDrawer .help-drawer-inner"),
@@ -1065,9 +1075,10 @@ with sync_playwright() as p:
                         crisp[(name, scheme, dev, label)] = q.evaluate(CRISP)
                     except Exception as e:  # noqa: BLE001 -- an unread surface is the row's red, never a stop
                         crisp[(name, scheme, dev, label)] = {"unread": repr(e)[:120]}
-                    if label in ("New", "Your drafts", "Post"):
+                    if label in ("New", "Your drafts", "Post, at its end"):
                         # BIG WORDS ON THE PURPLE (owner, after v324, B): the big
-                        # purple buttons carry large words, 19px bold.
+                        # purple buttons carry large words, 19px bold. Post's
+                        # are read at the sheet's end, where the button is.
                         _fw = [w for w in words if w.get("fill")]
                         check(f"{where}: the big purple button's words are large (bold, 18.66px and up)",
                               bool(_fw) and all(w["px"] >= 18.66 and w["w"] >= 700 for w in _fw),
