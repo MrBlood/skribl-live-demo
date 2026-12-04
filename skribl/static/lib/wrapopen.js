@@ -14,9 +14,13 @@
  * its own few rules (wrapopen.css, the page's SKRIBL_WRAPOPEN_CSS), so a
  * drawing without a paper pays nothing for either.
  *
- *   SkriblWrapOpen.cover(img, way, tap, next, under)  -> { open(quick) }
- *     img    the paper's picture over the drawing; its box is the drawing's
- *     way    'lift' | 'slide' | 'peel' | 'unwrap' (anything else is Peel)
+ *   SkriblWrapOpen.cover(img, p, tap, next, under)  -> { open(quick) }
+ *     img    the paper's picture over the drawing; its box is the drawing's.
+ *            A canvas for one that draws itself (Before Play), on its ground:
+ *            lib/paperdraws.js, fetched for it alone (the page's
+ *            SKRIBL_PAPERDRAWS), draws it, and it comes off as it stands
+ *     p      the wrap's paper as stored: its `off`, 'lift' | 'slide' |
+ *            'peel' | 'unwrap' (anything else is Peel)
  *     tap    what a tap on the paper does: the player's Play, which opens it
  *     next   where the keyboard goes once the paper is opened from it (the
  *            player's Play, now Pause), so focus is never left on nothing
@@ -148,15 +152,20 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  function cover(img, way, tap, next, under) {
-    way = MS[way] ? way : 'peel';
-    var host = img.parentNode, done = false, btn = document.createElement('button');
+  function cover(img, p, tap, next, under) {
+    var way = MS[p.off] ? p.off : 'peel', host = img.parentNode, done = false, btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'wrap-open';
     styled(btn);
     btn.innerHTML = '<span class="wrap-open-tag">' + BOW + '<span>Open</span></span>';
     btn.addEventListener('click', function (ev) { ev.stopPropagation(); if (!done) tap(); });
     host.insertBefore(btn, img.nextSibling);
+    if (img.getContext && global.SKRIBL_PAPERDRAWS) {
+      var s = document.createElement('script');
+      s.src = global.SKRIBL_PAPERDRAWS;
+      s.onload = function () { if (!done && global.SkriblPaperDraws) global.SkriblPaperDraws.draw(img, p); };
+      document.head.appendChild(s);
+    }
 
     function open(quick) {
       if (done) return 0;
@@ -166,7 +175,7 @@
       if (under) under.style.zIndex = '1';
       var r = img.getBoundingClientRect(), end = function () { btn.remove(); if (under) under.style.zIndex = ''; };
       // A paper still on its way shows nothing yet, so there is nothing to take off.
-      if (!(img.complete && img.naturalWidth > 0) || r.width < 2 || r.height < 2) { img.remove(); end(); return 0; }
+      if (!(img.getContext || img.complete && img.naturalWidth > 0) || r.width < 2 || r.height < 2) { img.remove(); end(); return 0; }
       var dpr = Math.min(global.devicePixelRatio || 1, 2),
           W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr)),
           cv = document.createElement('canvas'), P = document.createElement('canvas'),
@@ -175,7 +184,10 @@
       cv.width = P.width = W; cv.height = P.height = H;
       cv.className = 'wrap-off';
       cv.style.opacity = img.style.opacity;   // as see-through as the artist made it
-      P.getContext('2d').drawImage(img, 0, 0, W, H);
+      g = P.getContext('2d');
+      // One that draws itself, as it stands: its ground, then what is drawn.
+      if (img.getContext) { g.fillStyle = img.style.backgroundColor; g.fillRect(0, 0, W, H); }
+      g.drawImage(img, 0, 0, W, H);
       g = cv.getContext('2d');
       paint(g, P, W, H, how, 0);
       host.insertBefore(cv, img);
