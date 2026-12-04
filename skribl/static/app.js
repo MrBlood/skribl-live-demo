@@ -3481,6 +3481,10 @@ function showPlayerError(msg, canRetry) {
     canvasWrap.style.height = dispH + 'px';
     canvas.style.width = dispW + 'px';
     canvas.style.height = dispH + 'px';
+    // The drawing's box, which its wrapping paper takes (in full screen the
+    // wrapper is the screen, and the drawing sits in the middle of it).
+    canvasWrap.style.setProperty('--dw', dispW + 'px');
+    canvasWrap.style.setProperty('--dh', dispH + 'px');
   }
   /* THE PAGE AT ONCE (the posting mock's 2b, B). A Pad post's size, line,
      title and caption come with the page (routes.py, pre; the title and
@@ -3807,8 +3811,9 @@ function showPlayerError(msg, canRetry) {
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
   // ITS WRAPPING PAPER (Wrap, step 2: skribl/papers.py) over the drawing,
   // as see-through as the artist said, until it plays or is scrubbed.
-  // Styled here, not in player.css: above the canvas (z-index 1), its box,
-  // taps going through. One that draws itself (step 3, Before Play: the
+  // Styled here, not in player.css: above the canvas (z-index 1), its box
+  // (--dw, --dh: in full screen too, never stretched to the screen), taps
+  // going through. One that draws itself (step 3, Before Play: the
   // page says its ground) is a canvas on that ground, which
   // lib/paperdraws.js draws it into.
   const G = window.SKRIBL_PAPER_GROUND;
@@ -3816,7 +3821,7 @@ function showPlayerError(msg, canRetry) {
   if (paper) {
     paper.alt = '';
     paper.className = 'wrap-paper';
-    paper.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:' + (1 - (data.wrap.paper.see | 0) / 100);
+    paper.style.cssText = 'position:absolute;inset:0;margin:auto;width:var(--dw,100%);height:var(--dh,100%);pointer-events:none;z-index:2;opacity:' + (1 - (data.wrap.paper.see | 0) / 100);
     if (G) paper.style.background = G;
     else paper.src = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper';
     canvasWrap.appendChild(paper);
