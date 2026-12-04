@@ -552,13 +552,18 @@ with host.app_context():
           f"anyone {sorted(_anyone)}; author {sorted(_author)}; another {sorted(_other)}")
     _row = db.session.query(skribl.models.SkriblPost).filter_by(public_id=_pub.public_id).one()
     _item = _anyone.get(_pub.public_id) or {}
-    check("...each item is the listing's own (feed_dict), the drawing's ground and whether it is on a picture,"
-          " with no payload in it",
-          {k: v for k, v in _item.items() if k not in ("ground", "on_photo")} == _row.feed_dict()
+    # Its paper (Wrap, step 3: a card opens a wrap as the link page does) is
+    # `wrap`, None for a drawing in no paper, as this one is; a wrapped one's
+    # is read on Home's cards by verify_socialposts 32.
+    check("...each item is the listing's own (feed_dict), the drawing's ground, whether it is on a picture and"
+          " its paper (none here), with no payload in it",
+          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap")} == _row.feed_dict()
           and _item.get("ground") == "#101418" and _item.get("on_photo") is False
+          and "wrap" in _item and _item["wrap"] is None
           and "payload" not in _item and "payload_json" not in _item
           and {"canvas_w", "canvas_h", "line", "views", "title", "caption"} <= set(_item),
-          f"keys {sorted(_item)}; ground {_item.get('ground')!r}; on_photo {_item.get('on_photo')!r}")
+          f"keys {sorted(_item)}; ground {_item.get('ground')!r}; on_photo {_item.get('on_photo')!r};"
+          f" wrap {_item.get('wrap', 'absent')!r}")
     # THE GROUND (Nov 14, the Skribl site's tiles: a tall drawing made on the
     # Pad's dark canvas sat in a tile of cream paper): the colour the drawing
     # is painted on, as the player paints its first page (inlineplayer.js:

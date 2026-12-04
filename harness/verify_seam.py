@@ -716,7 +716,9 @@ def _fn(name, src=None):
     return src[m.end():i - 1]
 
 
-_box = re.search(r'<div class="skribl-inline is-muted is-silent\{% if line %\}.*?aria-label="\{\{ label or \'Play this Skribl\' \}\}">', _macro_code, re.S)
+# The box's opening tag, from its class to its name (the name a set value since
+# Wrap, step 3: "Open ..." for a wrapped box, the macro's `said`).
+_box = re.search(r'<div class="skribl-inline is-muted is-silent\{% if line %\}.*?aria-label="[^"]*">', _macro_code, re.S)
 check("skribl_inline() takes marks (none unless given) and writes them onto the box as JSON, only when there is a"
       " line",
       bool(_sig) and re.search(r"\bmarks=None\b", _sig.group(1)) is not None and bool(_box)
