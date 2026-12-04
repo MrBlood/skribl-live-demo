@@ -307,6 +307,55 @@ try:
         check("...while a whole PNG thumbnail saves", st == 201, str(st))
         if st == 201 and (_whole_made or {}).get("id"):
             api(pa, "DELETE", "/" + _whole_made["id"])
+        # A DRAFT WRAPPED IN A NEW PAPER SAVES (found Dec 4). A draft keeps a
+        # paper the artist drew whole (lib/wrappaper.js keep(): its picture,
+        # the shelf's tile of it and its recording), and every byte of it was
+        # counted as what no check bounds (SV.MAX_PAYLOAD_EXTRA_BYTES), so
+        # "Save draft" with one was refused. Made as the Pad makes one: a
+        # JPEG of a busy paper, its tile, and a drawing of one page.
+        _paper = pa.evaluate("""() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1200;
+          const x = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          x.fillStyle = '#fff6e8'; x.fillRect(0, 0, 900, 1200);
+          for (let i = 0; i < 6000; i++) { x.fillStyle = 'hsl(' + Math.round(r() * 360) + ',80%,' + Math.round(40 + r() * 30) + '%)';
+            x.fillRect(r() * 900, r() * 1200, 3 + r() * 16, 3 + r() * 16); }
+          const t = document.createElement('canvas'); t.width = 240; t.height = 320; t.getContext('2d').drawImage(c, 0, 0, 240, 320);
+          return { picture: c.toDataURL('image/jpeg', 0.9), thumb: t.toDataURL('image/jpeg', 0.85) }; }""")
+        _wrapped = dict(payload, wrap={"paper": {"see": 20, "fresh": dict(_paper, drawing=payload)}})
+        _wsize = len(json.dumps(_wrapped["wrap"], separators=(",", ":")))
+        st, _w = api(pa, "POST", "", {"kind": "pad", "title": "Wrapped", "payload": _wrapped})
+        st2, _back = api(pa, "GET", "/" + ((_w or {}).get("id") or "none"))
+        check("a draft wrapped in a new paper of the artist's own, kept whole (its picture, its tile and its"
+              " recording, more than the measure of what no check bounds allows), saves and comes back as it went",
+              st == 201 and st2 == 200 and (_back or {}).get("payload") == _wrapped
+              and _wsize > SV.MAX_PAYLOAD_EXTRA_BYTES,
+              f"save {st} {str((_w or {}).get('error', ''))[:140]!r}; read {st2}; the wrap {_wsize} characters")
+        if st == 201 and (_w or {}).get("id"):
+            api(pa, "DELETE", "/" + _w["id"])
+        # ...and each part of it is still checked as what it is, and anything
+        # else beside it still measured.
+        _refused = {}
+        for _label, _wrap in (
+                ("its picture not a picture", {"paper": {"see": 20, "fresh": dict(_paper, picture="data:audio/wav;base64,AAAA")}}),
+                ("its picture an SVG", {"paper": {"see": 20, "fresh": dict(_paper, picture=_svg)}}),
+                ("no picture", {"paper": {"see": 20, "fresh": {"thumb": _paper["thumb"]}}}),
+                ("its tile not a picture", {"paper": {"see": 20, "fresh": dict(_paper, thumb="a tile")}}),
+                ("its recording two pages", {"paper": {"see": 20, "fresh": dict(_paper, drawing=dict(payload, frames=payload["frames"] * 2))}}),
+                ("its recording carrying 300 KB no check knows", {"paper": {"see": 20, "fresh": dict(_paper, drawing=dict(payload, junk="A" * 300_000))}}),
+                ("300 KB no check knows beside the paper", {"paper": {"see": 20, "fresh": dict(_paper), "junk": "A" * 300_000}})):
+            st, _bad = api(pa, "POST", "", {"kind": "pad", "title": "Bad paper", "payload": dict(payload, wrap=_wrap)})
+            _refused[_label] = [st, str((_bad or {}).get("error", ""))[:90]]
+            if st == 201 and (_bad or {}).get("id"):
+                api(pa, "DELETE", "/" + _bad["id"])   # a broken build's save, so the next row meets its own cause
+        check("...while a new paper whose picture is not a picture (or an SVG, or none), whose tile is not one, whose"
+              " recording is two pages or carries what no check knows, or with what no check knows beside it, is"
+              " refused (400), in words that name the wrapping paper where the paper is the cause",
+              all(v[0] == 400 for v in _refused.values())
+              and all(_refused[k][1].startswith("The wrapping paper") for k in
+                      ("its picture not a picture", "its picture an SVG", "no picture", "its tile not a picture",
+                       "its recording two pages"))
+              and all("extra content" in _refused[k][1] for k in
+                      ("its recording carrying 300 KB no check knows", "300 KB no check knows beside the paper")),
+              _refused)
         # A body nested past the parser's recursion was a 500 on every JSON route.
         _tok = pa.evaluate("() => window.SKRIBL_CSRF_TOKEN || ''")
         _deep = pa.request.fetch(BASE + "/skribl/api/drafts", method="POST",

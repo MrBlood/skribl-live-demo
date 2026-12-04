@@ -1122,7 +1122,8 @@ def _validate_payload_media(payload):
 # Flip with a big screenshot. media_refusal() says it in plain words and hands
 # the field's version back as the detail, for an API caller to match on.
 _MEDIA_SLOT = (("music", "The music"), ("photo", "The photo"),
-               ("baseSnapshot", "The drawing's picture"), ("thumbnail", "The card's picture"))
+               ("baseSnapshot", "The drawing's picture"), ("thumbnail", "The card's picture"),
+               ("wrap.paper", "The wrapping paper"))
 
 
 def _media_words(label, err, verb="post"):
