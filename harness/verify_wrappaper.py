@@ -466,9 +466,9 @@ with sync_playwright() as p:
                "at the end": got["names"][max(got["names"])]})
         ph, dk = got["phone"], got["desk"]
         check("the sheet's picture is the drawing's shape, centred: no strip of the drawing's ground at its sides"
-              " (Kraft showed 15px on a phone, 10 on a desk), and no taller than it was (240 on a phone, 300 on"
-              " a desk)",
-              ph["strip"] <= 0.5 and dk["strip"] <= 0.5 and ph["h"] <= 240 and dk["h"] <= 300
+              " (Kraft showed 15px on a phone, 10 on a desk), and as tall as it was (240 on a phone, 300 on a"
+              " desk), its edge taking nothing from it",
+              ph["strip"] <= 0.1 and dk["strip"] <= 0.1 and abs(ph["h"] - 240) <= 0.5 and abs(dk["h"] - 300) <= 0.5
               and abs(ph["sides"][0] - ph["sides"][1]) <= 1 and abs(dk["sides"][0] - dk["sides"][1]) <= 1,
               {"phone": ph, "desk": dk})
 
@@ -696,9 +696,15 @@ with sync_playwright() as p:
             pg.click("#postWrapDel")
             pg.wait_for_timeout(200)
             d1 = pg.evaluate(DEL)
-            pg.click("#postWrapHint")             # a tap anywhere else
+            # A tap anywhere else, as an iPhone makes it: the finger comes down,
+            # and focus stays where it was (Safari does not focus a button tapped).
+            pg.evaluate("() => postWrapHint.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))")
             pg.wait_for_timeout(200)
             d2 = pg.evaluate(DEL)
+            pg.click("#postWrapDel")              # asking again; focus leaving it puts it back too
+            pg.keyboard.press("Tab")
+            pg.wait_for_timeout(200)
+            d2["tabbed"] = pg.evaluate("() => postWrapDel.classList.contains('armed')")
             pg.click("#postWrapDel")
             pg.click("#postWrapDel")
             pg.wait_for_function("() => SkriblWrapPaper.state().name === 'confetti' && postWrapDel.hidden", timeout=10000)
@@ -717,13 +723,15 @@ with sync_playwright() as p:
                    and d0["row"] and d0["box"][3] == 44 and ink and min(ink["ratio"].values()) >= 4.5 and ink["same"]),
               {"ready": at0["del"], "new": at1["del"], "yours": at2["del"], "Delete": d0, "contrast": ink})
         check("asked once, on itself: the first tap turns it red and the line above asks, the button keeping its word,"
-              " its box and its place; a tap anywhere else puts it back; the second tap deletes it: gone from Yours"
+              " its box and its place; a tap anywhere else (focus staying, as on an iPhone) puts it back, and so"
+              " does focus leaving it; the second tap deletes it: gone from Yours"
               " and this browser, the shelf back on Confetti (focus with it), the line saying a post made in it"
               " keeps its paper, which it does",
               bool(d1 and d1["armed"] and d1["words"] == "Delete" and d1["box"] == d0["box"]
                    and d1["hint"] == "Tap Delete again to delete this paper."
                    and d1["label"] == "Tap again to delete this paper"
                    and d2 and not d2["armed"] and d2["hint"] == d0["hint"] and d2["label"] == "Delete this paper"
+                   and d2["focus"] == "postWrapDel" and d2["tabbed"] is False
                    and d3 and not d3["shown"] and d3["hint"] == "Deleted. Anything you posted in it keeps its paper."
                    and d3["focus"] == "confetti" and gone.get("st", {}).get("name") == "confetti"
                    and gone.get("pressed") == ["confetti"] and gone.get("list", {}).get("mine") == []
@@ -851,9 +859,32 @@ with sync_playwright() as p:
                 left = [i["id"] for i in pg.evaluate(API, ["GET", "", None])[1]["items"]]
             except Exception as exc:          # red, not a crash
                 left = str(exc)[:160]
+            # Left asking, it puts itself back after 20 s (the drafts' safety
+            # net): the page's clock is made Playwright's for this, last, as
+            # nothing in this page runs after it.
+            waits = None
+            try:
+                pg.click("#postWrapMine .post-wrap-tile")
+                pg.wait_for_function("() => !postWrapDel.hidden", timeout=10000)
+                pg.clock.install()
+                pg.click("#postWrapDel")
+                pg.wait_for_timeout(200)
+                waits = [pg.evaluate("() => postWrapDel.classList.contains('armed')")]
+                pg.clock.fast_forward(19000)
+                pg.wait_for_timeout(100)
+                waits.append(pg.evaluate("() => postWrapDel.classList.contains('armed')"))
+                pg.clock.fast_forward(1500)
+                pg.wait_for_timeout(100)
+                waits.append(pg.evaluate("() => [postWrapDel.classList.contains('armed'), postWrapHint.textContent]"))
+            except Exception as exc:          # red, not a crash
+                waits = str(exc)[:160]
             ctx.close()
-            check("signed in, Delete on the sheet takes the paper off the account; the other stays",
-                  isinstance(left, list) and pid not in left and len(left) == 1, {"deleted": pid, "left": left})
+            check("signed in, Delete on the sheet takes the paper off the account; the other stays; and left asking,"
+                  " Delete puts itself back after 20 s (still asking at 19)",
+                  isinstance(left, list) and pid not in left and len(left) == 1
+                  and isinstance(waits, list) and waits[:2] == [True, True] and waits[2][0] is False
+                  and waits[2][1].startswith("Yours."),
+                  {"deleted": pid, "left": left, "asking at 0, 19 and 20.5 s": waits})
         finally:
             proc.terminate()
             proc.wait(timeout=10)
