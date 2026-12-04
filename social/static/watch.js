@@ -118,7 +118,9 @@
     }
     s._wtRate = pl.rate();
     pl.seek(0);
-    pl.play();
+    /* A drawing wrapped in paper waits for the tap that opens it (Wrap,
+       step 3): its paper and Open tag, as on its link page. */
+    if (!pl.el.classList.contains('is-wrapped')) pl.play();
     quietSoon();
   }
   var io = new IntersectionObserver(function (es) {

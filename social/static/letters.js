@@ -187,7 +187,8 @@
         var box = fresh[0].querySelector('[data-skribl-inline]');
         var p = box ? window.SkriblInline.find(box.getAttribute('data-skribl-id')) : null;
         var after = window.BloobySplash ? window.BloobySplash.after : function (fn) { fn(); };
-        if (p && p.play) after(function () { fresh[0].scrollIntoView({ block: 'nearest' }); p.play(); });
+        /* One wrapped in paper waits to be opened, with a tap (Wrap, step 3). */
+        if (p && p.play && !box.classList.contains('is-wrapped')) after(function () { fresh[0].scrollIntoView({ block: 'nearest' }); p.play(); });
       }
     }
 

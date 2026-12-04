@@ -480,6 +480,33 @@ def share_card(w, h):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+PAPER_A, PAPER_B = (16, 192, 96), (255, 224, 0)   # a wrapping paper's two stripes, worn by nothing else
+
+
+def paper_png(w, h):
+    """A wrapping paper's picture (Wrap, step 2: the paper alone, stretched to the drawing's shape), in stripes of
+    two colours nothing else on a page wears, as a data URL."""
+    im = Image.new("RGB", (w, h), PAPER_A)
+    d = ImageDraw.Draw(im)
+    for x in range(-h, w, 48):
+        d.polygon([(x, h), (x + 24, h), (x + 24 + h, 0), (x + h, 0)], fill=PAPER_B)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def wrapped_card(w, h):
+    """The share card of a drawing wrapped in that paper, solid: its plate is the paper, as the editors make it."""
+    x, y, dw, dh = plate_of(w, h)
+    im = Image.new("RGB", (1200, 630), CARD_GROUND)
+    ImageDraw.Draw(im).rectangle([0, 546, 1199, 629], fill=CARD_FOOT)
+    p = Image.open(io.BytesIO(base64.b64decode(paper_png(w, h).split(",", 1)[1]))).resize((dw, dh))
+    im.paste(p, (x, y))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def stopped(n, exc):
     """A section that could not run to its end is its own red row."""
     check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {str(exc).splitlines()[0][:200] if str(exc) else ''}")
@@ -6300,6 +6327,106 @@ print("PLAN " + json.dumps(out))
                   json.dumps({"tab": tab31, "page": meta31}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(31, exc)
+
+    if part(32, "a drawing wrapped in paper, on its card: the Open tag where Play was, the paper comes off, open for good"):
+        # WRAP, STEP 3 (DECISIONS.md, "Wrap, mocked", answer 7: "On a card, the tag does what Play does today"): a
+        # wrapped drawing's card shows its paper (its picture wears it) with the Open tag in the corner, a bow and the
+        # word, and no Play; it is called "Open ..."; a tap anywhere on it takes the paper off the artist's way, the
+        # drawing beginning a third of the way in; and then it is open for good on the page: no paper at rest again.
+        try:
+            wr = someone(b, "wrapper", "Wren Apper")
+            st32, j32 = make_post(wr, "Section 32, plain", seed=3200)
+            plain32 = j32.get("post") if st32 == 200 and isinstance(j32, dict) else None
+            body = drawing(seed=3201)
+            body["wrap"] = {"paper": {"see": 0, "off": "lift"}}
+            body["wrapPaper"] = paper_png(816, 612)
+            body["thumbnail"] = wrapped_card(816, 612)
+            c32 = wr.client()
+            c32.get("/social/")
+            st32, j32 = c32.post_json("/social/posts", {"words": "Section 32, wrapped", "payload": body})
+            post32 = j32.get("post") if st32 == 200 and isinstance(j32, dict) else None
+            sk32 = post_row(post32)[1] if post32 else None
+            print("posted", st32, post32, sk32, str(j32)[:200])
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_timeout(1500)
+            READ32 = """(id) => { const a = document.querySelector('[data-post="' + id + '"] [data-skribl-inline]'); if (!a) return null;
+              const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10); };
+              const tag = a.querySelector('.wrap-open-tag'), veil = a.querySelector('.skribl-inline-veil');
+              return { cls: a.className, label: a.getAttribute('aria-label'), wrap: a.getAttribute('data-skribl-wrap'),
+                       veil: veil ? getComputedStyle(veil).display : null, box: R(a), tag: R(tag),
+                       font: tag ? getComputedStyle(tag).fontFamily : null, paper: R(a.querySelector('.wrap-paper')),
+                       paperOk: !!(a.querySelector('.wrap-paper') || {}).naturalWidth, opening: !!(a._skriblInline || {}).opening }; }"""
+            print("plain", pg.evaluate(READ32, plain32))
+            print("wrapped", pg.evaluate(READ32, post32))
+            pg.screenshot(path="/tmp/claude-0/-home-user-skribl-live-demo/c1afefe2-10b5-5595-8881-8ebcee7fd604/scratchpad/wrap/c32-rest.png")
+            REC32 = """(id) => { const a = document.querySelector('[data-post="' + id + '"] [data-skribl-inline]'), pl = a._skriblInline, out = [], t0 = performance.now();
+              window.__rec32 = out;
+              (function f(now) { const s = pl.state();
+                out.push({ t: Math.round(now - t0), off: !!a.querySelector('.wrap-off'), tag: !!a.querySelector('.wrap-open'),
+                           going: !!a.querySelector('.wrap-open.going'), poster: !!a.querySelector('.skribl-inline-poster'),
+                           paper: !!a.querySelector('.wrap-paper'), state: s.state, ms: Math.round(s.elapsedMs), playing: a.classList.contains('is-playing'),
+                           wrapped: a.classList.contains('is-wrapped'), label: a.getAttribute('aria-label') });
+                if (now - t0 < 3500) requestAnimationFrame(f); })(t0);
+              return true; }"""
+            box = pg.evaluate("(id) => { const r = document.querySelector('[data-post=\"' + id + '\"] [data-skribl-inline]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", post32)
+            pg.evaluate(REC32, post32)
+            pg.mouse.click(box[0], box[1])
+            pg.wait_for_timeout(400)
+            pg.screenshot(path="/tmp/claude-0/-home-user-skribl-live-demo/c1afefe2-10b5-5595-8881-8ebcee7fd604/scratchpad/wrap/c32-going.png")
+            pg.wait_for_timeout(3300)
+            rec = pg.evaluate("() => window.__rec32")
+            keys = None
+            for r in rec:
+                k = {x: r[x] for x in r if x not in ("t", "ms")}
+                if k != keys:
+                    print("  ", r)
+                    keys = k
+            print("after", pg.evaluate(READ32, post32))
+            pg.screenshot(path="/tmp/claude-0/-home-user-skribl-live-demo/c1afefe2-10b5-5595-8881-8ebcee7fd604/scratchpad/wrap/c32-after.png")
+            close_ctx(ctx, pg)
+            # ITS OWN PAGE: the line there from the start; a scrub takes the paper off in a moment.
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + f"/social/p/{post32}")
+            pg.wait_for_timeout(1500)
+            print("page", pg.evaluate(READ32.replace("'[data-post=\"' + id + '\"] [data-skribl-inline]'", "'[data-skribl-inline]'"), post32))
+            bar = pg.evaluate("() => { const r = document.querySelector('.skribl-inline-line .skribl-inline-scrub').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+            pg.evaluate(REC32.replace("'[data-post=\"' + id + '\"] [data-skribl-inline]'", "'[data-skribl-inline]'"), post32)
+            pg.mouse.move(bar[0] + bar[2] * 0.2, bar[1] + bar[3] / 2)
+            pg.mouse.down()
+            pg.mouse.move(bar[0] + bar[2] * 0.6, bar[1] + bar[3] / 2, steps=5)
+            pg.mouse.up()
+            pg.wait_for_timeout(1200)
+            rec = pg.evaluate("() => window.__rec32")
+            keys = None
+            for r in rec:
+                k = {x: r[x] for x in r if x not in ("t", "ms")}
+                if k != keys:
+                    print("  ", r)
+                    keys = k
+            pg.screenshot(path="/tmp/claude-0/-home-user-skribl-live-demo/c1afefe2-10b5-5595-8881-8ebcee7fd604/scratchpad/wrap/c32-page-scrub.png")
+            close_ctx(ctx, pg)
+            # FULL SCREEN FROM ITS PAGE, AT REST (the iPhone's stand-in: the page without the Fullscreen API).
+            ctx, pg = browser_as(b, wr)
+            pg.add_init_script("delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen;"
+                               " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
+            pg.goto(BASE + f"/social/p/{post32}")
+            pg.wait_for_timeout(1500)
+            pg.click(".skribl-inline-line .skribl-inline-full")
+            samples = []
+            for i in range(8):
+                pg.wait_for_timeout(110)
+                samples.append(pg.evaluate("""() => { const a = document.querySelector('[data-skribl-inline]'), off = a.querySelector('.wrap-off'), cv = a.querySelector('.skribl-inline-canvas');
+                  const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v)); };
+                  return { box: R(a), off: R(off), canvas: R(cv), cw: cv.width, ch: cv.height, dw: a.style.getPropertyValue('--dw'), dh: a.style.getPropertyValue('--dh'),
+                           imm: a.classList.contains('is-immersive') }; }"""))
+                if i == 2:
+                    pg.screenshot(path="/tmp/claude-0/-home-user-skribl-live-demo/c1afefe2-10b5-5595-8881-8ebcee7fd604/scratchpad/wrap/c32-full.png")
+            for s_ in samples:
+                print("  full", s_)
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(32, exc)
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):

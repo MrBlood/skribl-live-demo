@@ -50,7 +50,8 @@ from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
-from .models import SkriblPost, SkriblView, apply_feed_filter, normalise_user_id, session
+from .models import SkriblPost, SkriblPostPaper, SkriblView, apply_feed_filter, normalise_user_id, session
+from .papers import GROUND_RE, paper_draws_ready, papers_ready
 # The one spelling of a ground a page may use, the rule creation.py writes the
 # column by (validation.py, beside the payload's other columns).
 from .validation import _ground, _payload_line
@@ -63,8 +64,16 @@ def describe_posts(public_ids, *, viewer_id=None):
     """{public_id: item} for the skribls in `public_ids` that `viewer_id` may
     see, the listing's own item for each (id, title, caption, kind, pages,
     canvas_w, canvas_h, line, views, user_id, visibility, created_at), its
-    `ground`: the colour the drawing is painted on, "#rrggbb", or None, and
-    `on_photo`: whether it is made on a picture, True or False.
+    `ground`: the colour the drawing is painted on, "#rrggbb", or None,
+    `on_photo`: whether it is made on a picture, True or False, and `wrap`:
+    its wrapping paper, for skribl_inline(wrap=...).
+
+    wrap        None where the drawing is wrapped in no paper (or the paper's
+                table is not there); {} for a Still paper; and for one that
+                draws itself as it comes into view (Wrap, step 3, Before
+                Play) {"ground": "#rrggbb"}, the colour it is drawn on, which
+                the card lays at once. Read from the paper's own row, never
+                its picture or its recording.
 
     ground      as the player paints a drawing's first page (inlineplayer.js:
                 frames[0]'s background colour, else the payload's own, the
@@ -121,10 +130,28 @@ def describe_posts(public_ids, *, viewer_id=None):
                         sa.func.coalesce(at("frames", 0, "photo", "data"), at("frames", 0, "baseSnapshot"),
                                          at("photo", "data"), at("baseSnapshot")).is_not(None)),
                        else_=SkriblPost.on_photo)
-    rows = (session().query(SkriblPost, ground, on_photo).options(sa.orm.defer(SkriblPost.payload_json))
-            .filter(SkriblPost.public_id.in_(ids)).all())
-    return {p.public_id: dict(p.feed_dict(), ground=_ground(g), on_photo=bool(o))
-            for p, g, o in rows if p.visible_to(viewer_id)}
+    # ITS WRAPPING PAPER (Wrap, step 3: a card opens a wrap as the link page
+    # does), from the paper's own row beside it: whether there is one, and
+    # the ground of one that draws itself. Its picture and its recording are
+    # never read here; the card asks for the picture alone (/s/<id>/paper).
+    q = session().query(SkriblPost, ground, on_photo)
+    paper, draws = papers_ready(), paper_draws_ready()
+    if paper:
+        q = q.add_columns(SkriblPostPaper.post_id, SkriblPostPaper.ground if draws else sa.null()).outerjoin(
+            SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
+    rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
+    return {r[0].public_id: dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
+                                 wrap=_wrap(r[3:]) if paper else None)
+            for r in rows if r[0].visible_to(viewer_id)}
+
+
+def _wrap(row):
+    """A card's say of its paper: None for none, {} for a Still one, and for
+    one that draws itself {"ground": "#rrggbb"}, the colour it is drawn on."""
+    kept, g = row
+    if kept is None:
+        return None
+    return {"ground": g} if isinstance(g, str) and GROUND_RE.match(g) else {}
 
 
 

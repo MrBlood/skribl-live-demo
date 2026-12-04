@@ -97,8 +97,11 @@
    changing colour when it was changed (the owner's pick R2), the rule the Pad,
    /s/<id> and the exports share. inlineplayer.js fetches it only for a post
    that has recolours, which most never will, so a page of posts pays nothing
-   for it. Absent, a post plays in its finished colours, as it did before. #}
-<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" defer></script>
+   for it. Absent, a post plays in its finished colours, as it did before.
+   data-wrapopen: lib/wrapopen.js, which takes a wrapped drawing's paper off
+   (Wrap, step 3), fetched the same way, only for a box the macro wrapped
+   (skribl_inline's `wrap`). #}
+<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" defer></script>
 {%- endmacro %}
 
 {#  A POST'S FULL SCREEN (the owner's "yes to A", Nov 16): what a page that
@@ -186,7 +189,7 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -255,8 +258,25 @@
    listing endpoint, and reads Skribl's envelope, {"skribl": ...}), `poster`
    the picture it rests on. Leave them out and both are Skribl's, as before.
    The player is the same player: nothing it runs or downloads changes. #}
+{#  `wrap` (Dec 4, Wrap, step 3: "On a card, the tag does what Play does
+    today") is the drawing's wrapping paper as describe_posts says it: {}
+    for a paper that rests as it is, {"ground": "#rrggbb"} for one that
+    draws itself as it first comes into view, on that colour. The box shows
+    the paper (its picture, which already wears it) with the Open tag in its
+    corner, a bow and the word, where Play was, and is called "Open ..."
+    where it was "Play ...". The tag is drawn here, so it is there from the
+    first paint, and its sheet (wrapopen.css) is linked here, for a wrapped
+    box alone; lib/wrapopen.js, which takes the paper off (fetched by
+    inlineplayer.js for a wrapped box alone), is told the paper's own
+    picture, /s/<id>/paper. Anything but a mapping (none, or a host's key
+    that is not there) is no paper: the box as it always was. #}
 {%- set shaped = line and canvas_w and canvas_h %}
-<div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}"
+{%- set wrapped = wrap is mapping %}
+{%- set said = label or 'Play this Skribl' %}
+{%- if wrapped %}{% if said.startswith('Play') %}{% set said = 'Open' ~ said[4:] %}{% endif %}
+<link rel="stylesheet" href="{{ skribl_asset('wrapopen.css') }}">
+{%- endif %}
+<div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}{% if wrapped %} is-wrapped{% endif %}"
      data-skribl-inline
      data-skribl-id="{{ public_id }}"
 {%- if canvas_w and canvas_h %}
@@ -276,9 +296,12 @@
      data-skribl-full='{{ full_meta|tojson }}'
 {%- endif %}
      data-skribl-api="{{ api or url_for(bp ~ '.create_skribl') }}"
+{%- if wrapped %}
+     data-skribl-wrap='{{ dict(wrap, src=url_for(bp ~ '.skribl_paper', public_id=public_id))|tojson }}'
+{%- endif %}
      role="button"
      tabindex="0"
-     aria-label="{{ label or 'Play this Skribl' }}">
+     aria-label="{{ said }}">
   {# The idle state. /s/<id>/poster is visibility-checked server-side and
      falls back to a blank canvas (NOT the branded share card, which cropped
      to the drawing's band is a fragment of a wordmark — v287 audit
@@ -287,6 +310,9 @@
   <img class="skribl-inline-poster"
        src="{{ poster or url_for(bp ~ '.skribl_poster', public_id=public_id) }}"
        alt="{{ alt }}" loading="lazy" decoding="async">
+{%- if wrapped %}
+  <span class="wrap-open" aria-hidden="true"><span class="wrap-open-tag"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8.5C8 5 4 4.5 4 7s4 2.5 6 1.5zM10 8.5c2-3.5 6-4 6-1.5s-4 2.5-6 1.5zM10 8.5l-3 6M10 8.5l3 6"/></svg><span>Open</span></span></span>
+{%- endif %}
 {# `progress` reaches the insides the same way the draft macro passes it. A
    host whose own surface draws a scrubber over the drawing wants one progress
    indicator, not two; the gallery's card transport is the first caller to say

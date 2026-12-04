@@ -1144,7 +1144,9 @@
     var players = window.SkriblInline.mount(page.querySelector('.post-art') || page);
     /* Not under the Blooby app's splash (splash.js): it plays as that goes. */
     var after = window.BloobySplash ? window.BloobySplash.after : function (fn) { fn(); };
-    if (players && players[0] && players[0].play) after(function () { players[0].play(); });
+    /* A DRAWING WRAPPED IN PAPER WAITS TO BE OPENED (Wrap, step 3): its
+       paper and Open tag stay until a tap, as on its link page. */
+    if (players && players[0] && players[0].play && !players[0].el.classList.contains('is-wrapped')) after(function () { players[0].play(); });
   }
   /* OPENED AT A COMMENT (#c-<id>: a row in Activity, notifications), the
      comment decides (comments.js, window.SocialPlayOwn): a drawing answer
