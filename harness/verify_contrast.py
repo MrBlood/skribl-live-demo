@@ -672,6 +672,21 @@ def surfaces(name, ids, q, canvas, btn):
         q.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTo({ top: s.scrollHeight, behavior: 'instant' }); }")
         q.wait_for_timeout(300)
 
+    # POST, WRAPPED (Wrap, steps 2 and 3): Wrapping paper chosen and a
+    # ready-made paper picked, read where the paper's own rows are (the
+    # shelf, See-through, Comes off). With paper the row is about 504px on a
+    # phone, so Comes off is scrolled to the middle of the sheet's view.
+    # Until step 3 no surface here chose a paper, so none of those words
+    # was read.
+    def post_wrapped():
+        post()
+        q.click("#postWrapMode button[data-mode=paper]")
+        q.wait_for_timeout(700)
+        q.click(".post-wrap-tile[data-paper=hearts]")
+        q.wait_for_timeout(600)
+        q.evaluate("() => document.getElementById('postWrapOff').scrollIntoView({ block: 'center', behavior: 'instant' })")
+        q.wait_for_timeout(300)
+
     # POSTED!, THE MOMENT (lib/postsheet.js): the band, the card, what to do
     # with it and where to go next, the site's home named so its Back is
     # read too, and the delete key's row. Read once all of it has risen in
@@ -939,7 +954,7 @@ def surfaces(name, ids, q, canvas, btn):
              ("Your drafts", via("openCloudDraftItem"), "#savedDraftsSheet"),
              ("Export", via(ids["export"]), "#exportSheet"), ("Report a problem", via(ids["report"]), "#reportSheet"),
              ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"),
-             ("Post, posted", posted, "#postSheet"),
+             ("Post, wrapped", post_wrapped, "#postSheet"), ("Post, posted", posted, "#postSheet"),
              ("Post, the reason", refused, "#postSheet"),
              ("Ask", via(ids["help"], 1500), "#helpDrawer .help-drawer-inner"),
              ("Ask, its answers", answers, "#helpDrawer .help-drawer-inner"),
