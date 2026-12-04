@@ -4656,11 +4656,12 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-wrap-act svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .post-wrap-act:disabled { opacity: 0.5; cursor: default; }
 /* DELETE, for one of Yours (lib/postsheet.js; the owner's A, Dec 3): the
-   drafts sheet's Delete, its ink and its red (--row-danger-ink, below, and
-   #9e0b39 with white, 8.2:1 in both themes); asked once, on itself, the
-   line above asking, the same box in the same place. */
+   drafts sheet's Delete, its ink and its red. Both are that sheet's own
+   rules, below (--row-danger-ink, and white on the deep red when asking,
+   8.2:1 in both themes), so the two cannot drift. Asked once, on itself,
+   the line above asking, the same box in the same place. */
 .post-wrap-del { color: var(--row-danger-ink); }
-.post-wrap-del.armed { background: #9e0b39; border-color: transparent; color: #fff; }
+.post-wrap-del.armed { border-color: transparent; }
 /* DRAW ON IT (lib/drawpaper.js): the Pad in a layer over the editor, rising
    as a sheet does; Reduce Motion keeps it still. */
 .drawpaper-layer { position: fixed; inset: 0; z-index: 2147483000; background: var(--surface-deep);
@@ -8318,7 +8319,8 @@ body.playing .flip-grid { display: none; }
    the Library's for the same row (skribl_library.html --danger-soft), set on
    the row rather than the root: the player wears styles.css's root tokens, and
    a token only this sheet reads would grow the player's CSS for nothing. The
-   Post sheet's Delete for a paper of yours (.post-wrap-del) is this one. */
+   Post sheet's Delete for a paper of yours (.post-wrap-del) is this one: its
+   ink and its asking red are these rules, not a copy of them. */
 .sdrafts-row, .post-wrap-acts { --row-danger-ink: #ffb3c6; }
 :root[data-theme="light"] :is(.sdrafts-row, .post-wrap-acts) { --row-danger-ink: #7a0a2d; }
 .sdrafts-row .draft-del { margin-top: 13px; color: var(--row-danger-ink); }
@@ -8326,7 +8328,8 @@ body.playing .flip-grid { display: none; }
   height: 1px; background: var(--menu-card-line); }
 .sdrafts-row .draft-del .draft-ico { color: var(--row-danger-ink); }
 .sdrafts-row .draft-del.armed,
-.sdrafts-row .draft-del.armed .draft-ico { background: #9e0b39; color: #fff; }
+.sdrafts-row .draft-del.armed .draft-ico,
+.post-wrap-del.armed { background: #9e0b39; color: #fff; }
 /* ...under a pointer too: the row's hover tint outranks .armed, and white on
    the tint was the Library's first build's 1:1. Behind the guard, as every
    hover rule is (A11Y 17b). */

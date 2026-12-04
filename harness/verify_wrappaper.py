@@ -42,14 +42,32 @@ WHAT IS ASKED, AND HOW IT IS READ
     on it on a ready-made paper puts that paper under the pen and makes a
     new one; after a reload it is on the shelf, and a post in it carries
     it. Flip: the same.
+  * DELETE (the owner's A, Dec 3): only for one of Yours, after Draw on it,
+    painted as the drafts sheet's Delete (read against one made here). It
+    asks once, on itself; a tap elsewhere puts it back (dispatched as an
+    iPhone makes it, focus staying: Chromium's click would move focus and
+    put it back anyway), and so does focus leaving it; the second tap
+    deletes it, the shelf back on Confetti, and a post made in it keeps
+    its paper.
+  * THE SHELF (the owner's yes, Dec 3): six ready-made papers, Blooby
+    stars, Hearts and Kraft with string after Plaid, the same six in the
+    server's READY_PAPERS (wrapping.py), the sheet's tiles and the module,
+    each chosen; each group's name whole at seven scrolls wherever its
+    group has room; the sheet's picture the drawing's shape past its cap,
+    centred, no strip of the drawing's ground at a side, on a phone and a
+    desk.
   * YOURS WITH THE ACCOUNT (a real host with sign-in, examples/host_app):
     a paper kept on the device while signed out is joined to the account at
     sign-in and taken off the device; /api/papers refuses a write without
     CSRF, a picture that is not one, a paper past the cap (409, kindly); its
     owner reads it whole, anybody else's is the same 404 to read and delete.
+    Delete on the sheet, signed in, takes it off the account; left asking,
+    it puts itself back after 20 seconds (the page's own clock, run
+    forward: still asking at 19).
   * THE SERVER: a wrap in paper without its picture, a picture without a
     wrap in paper, a see-through past 100 and a paper that is not one of
-    Skribl's are refused, and nothing changes.
+    Skribl's (a list for a name too: a 400, never a 500) are refused, and
+    nothing changes; Kraft, one of the new papers, is taken by its name.
 """
 import json
 import os
