@@ -70,8 +70,8 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
 from .deletion import hash_delete_token
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
-from .papers import keep_paper
-from .wrapping import check_paper
+from .papers import keep_paper, paper_draws_ready
+from .wrapping import check_paper, paper_recording
 from .pictures import keep_pictures
 from .storage import claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
@@ -207,18 +207,26 @@ CLIENT_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
 
 
 def _take_wrap_paper(payload):
-    """(payload without `wrapPaper`, the paper's picture or None): Wrap, step 2.
+    """(payload without `wrapPaper` and `wrapPaperDrawing`, the paper's
+    picture or None, its ground, its recording): Wrap, steps 2 and 3.
 
     The picture is checked as any image a drawing carries; `wrap.paper` is
     checked by wrapping.check_paper. A paper without its picture, or a
     picture without `wrap.paper`, is no paper: the wrap keeps its moment or
-    page and nothing more, so a post is never refused for it."""
+    page and nothing more, so a post is never refused for it. A paper that
+    draws itself (Before Play) keeps its ground and, one of the artist's own,
+    the recording sent beside it as `wrapPaperDrawing`, checked as any
+    drawing is (wrapping.paper_recording); with none to draw from, or on a
+    site that keeps neither, it is Still."""
     picture = payload.get("wrapPaper")
+    drawing = payload.get("wrapPaperDrawing")
     wrap = payload.get("wrap")
-    if "wrapPaper" not in payload and not (isinstance(wrap, dict) and "paper" in wrap):
-        return payload, None
+    if ("wrapPaper" not in payload and "wrapPaperDrawing" not in payload
+            and not (isinstance(wrap, dict) and "paper" in wrap)):
+        return payload, None, None, None
     payload = dict(payload)
     payload.pop("wrapPaper", None)
+    payload.pop("wrapPaperDrawing", None)
     paper = wrap.get("paper") if isinstance(wrap, dict) else None
     if paper is not None and picture:
         err = _validate_media_data_url(picture, "image", MAX_IMAGE_BYTES, "wrapPaper")
@@ -226,17 +234,21 @@ def _take_wrap_paper(payload):
             raise SkriblRejected(err)
         try:
             paper = check_paper(paper)
+            ground, recording = paper_recording(paper, drawing)
         except SkriblRefused as exc:
             raise SkriblRejected(exc.message)
+        if paper.get("before") and (not ground or not paper_draws_ready()):
+            paper = {k: v for k, v in paper.items() if k != "before"}
+            ground = recording = None
         payload["wrap"] = {**wrap, "paper": paper}
-        return payload, picture
+        return payload, picture, ground, recording
     if isinstance(wrap, dict) and "paper" in wrap:
         rest = {k: v for k, v in wrap.items() if k != "paper"}
         if rest:
             payload["wrap"] = rest
         else:
             payload.pop("wrap", None)
-    return payload, None
+    return payload, None, None, None
 
 def create_post(payload, *, author_id=None, media_store=None,
                 idempotency=None, delete_token=None):
@@ -280,7 +292,7 @@ def create_post(payload, *, author_id=None, media_store=None,
     # the post as `wrapPaper` and is kept beside it, never in the drawing, so
     # it is taken out before anything measures the drawing. `wrap.paper` says
     # how see-through it is; a paper without its picture is no paper.
-    payload, wrap_paper = _take_wrap_paper(payload)
+    payload, wrap_paper, paper_ground, paper_drawing = _take_wrap_paper(payload)
     for key in ("strokes", "strokeGroups"):
         if key in payload and not isinstance(payload[key], list):
             raise SkriblRejected(f"'{key}' must be a list.")
@@ -502,7 +514,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # as stored, under the same savepoint: the poster reads them
                 # without the drawing, and a failed attempt leaves neither.
                 keep_pictures(post.id, stored_payload)
-                keep_paper(post.id, wrap_paper)
+                keep_paper(post.id, wrap_paper, ground=paper_ground, drawing=paper_drawing)
                 # The pending-media claim has done its job the moment the
                 # association is in this transaction: from here the association
                 # is what protects the object, so drop the claim IN THE SAME

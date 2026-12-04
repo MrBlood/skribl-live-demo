@@ -107,8 +107,12 @@
     {#- THE POST'S OWN PICTURE, AT ONCE (the posting mock's 2b, B): the card
         made when it was posted, cropped back to the drawing where the canvas
         is, while the drawing itself arrives and paints. app.js places it and
-        lets it go. A Pad post whose size is known only (routes.py, pre). -#}
-    {%- if pre %}<div class="player-poster" id="playerPoster" hidden><img src="{{ url_for('.skribl_poster', public_id=public_id) }}" alt=""></div>{% endif %}
+        lets it go. A Pad post whose size is known only (routes.py, pre).
+        Wrapped in a paper that draws itself (Wrap, step 3, Before Play), the
+        picture is the paper's ground alone: the post's picture was made with
+        the paper finished, and the paper is never seen finished before it
+        draws. -#}
+    {%- if pre %}<div class="player-poster" id="playerPoster" hidden><img src="{% if paper_ground %}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3Crect width='1200' height='630' fill='%23{{ paper_ground[1:] }}'/%3E%3C/svg%3E{% else %}{{ url_for('.skribl_poster', public_id=public_id) }}{% endif %}" alt=""></div>{% endif %}
     {#- THE WAY BACK OUT, and it has to live INSIDE the element that goes full
         screen: only that subtree renders, so the transport row -- including
         the button that got you here -- is not on screen at all. Without this
@@ -232,6 +236,9 @@
     window.SKRIBL_MODE = "player";
     window.SKRIBL_PLAYER_ID = {{ public_id | tojson }};
     window.SKRIBL_PLAYER_PRE = {{ pre | tojson }};
+    {%- if paper_ground %}
+    window.SKRIBL_PAPER_GROUND = {{ paper_ground | tojson }};
+    {%- endif %}
     window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
     window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
