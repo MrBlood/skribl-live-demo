@@ -3980,6 +3980,8 @@ print("PLAN " + json.dumps(out))
             NO_FS = ("Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get() { return false; } });"
                      "Object.defineProperty(Document.prototype, 'webkitFullscreenEnabled', { get() { return false; } });")
             fs = someone(b, "fulla", "Fulla Screen")
+            # An older post first, so on Home the full screen's post has a card under it.
+            make_post(fs, "An older one, under it.", seed=17, card=True)
             st18, j18 = make_post(fs, "A slow snail, full screen.", seed=18, card=True)
             pid18 = j18.get("post") if isinstance(j18, dict) else None
             c18 = fs.client()
@@ -4022,13 +4024,31 @@ print("PLAN " + json.dumps(out))
                          who: who ? [who.querySelector('b').textContent, who.querySelector('span').textContent] : null,
                          at: box._skriblInline.state().elapsedMs, playing: box._skriblInline.state().state,
                          still: getComputedStyle(document.documentElement).overflowY === 'hidden' && getComputedStyle(document.body).overflowY === 'hidden' }; }"""
+            # THE WHOLE SCREEN AS PAINTED, NOT AS A RECT: what is on top at
+            # every point of a grid over the screen is the full screen's own.
+            # The rect below was [0, 0, 402, 874] on Home while the tab bar,
+            # every post's ⋯ and time and the next post's drawing were painted
+            # over it (the owner's screenshots, Dec 4): a card's art is a
+            # layer of its own (z-index 1), and the stand-in's z-index counted
+            # only inside it.
+            PAINT = """(sel) => { const st = document.querySelector(sel); if (!st) return null;
+                const name = e => e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : '');
+                const over = {}; let n = 0, ours = 0;
+                for (let y = 3; y < innerHeight; y += 21) for (let x = 3; x < innerWidth; x += 21) {
+                  n++; const h = document.elementFromPoint(x, y);
+                  if (h && st.contains(h)) { ours++; continue; }
+                  const k = h ? name(h) : 'nothing'; over[k] = (over[k] || 0) + 1; }
+                return { n, ours, over }; }"""
             f1 = pg.evaluate(FULL)
+            p1 = pg.evaluate(PAINT, ".post-page .skribl-post-stage")
             check("...a press opens the link page's full screen around the post's player, over the whole screen, the page"
                   " behind held still: Restart, Play, Loop and Leave, the x, and the post's line lent to it (its scrubber"
                   " painted with the drawing, its words with the speed)",
                   f1["on"] and f1["rect"] == [0, 0, 402, 874] and f1["still"] and f1["immersive"] and f1["band"] and f1["x"]
                   and f1["names"][:2] == ["Restart", "Play"] and "Loop" in f1["names"] and "Leave full screen" in f1["names"]
                   and f1["ink"] > 50 and "watching at" in f1["words"], json.dumps(f1)[:600])
+            check("...and it is the whole screen as painted: every point of it the full screen's, nothing of the page over it",
+                  bool(p1) and p1["n"] > 300 and p1["ours"] == p1["n"], json.dumps(p1)[:400])
             check("...who drew it, in the corner: the post's words over 'Name · @handle'",
                   f1["who"] == ["A slow snail, full screen.", "Fulla Screen · @fulla"], str(f1["who"]))
             check("...and the drawing carries on from where it was: paused at 40%, still there",
@@ -4118,12 +4138,45 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_timeout(900)
                 cmf = pg.evaluate("""() => { const st = document.querySelector('.cm .skribl-post-stage'), who = st && st.querySelector('.fb-who');
                     return { on: !!st && st.classList.contains('is-immersive-page'), who: who ? [who.querySelector('b').textContent, who.querySelector('span').textContent] : null }; }""")
+                cmf["paint"] = pg.evaluate(PAINT, ".cm .skribl-post-stage")
                 pg.keyboard.press("Escape")
                 pg.wait_for_timeout(400)
             check("...and a comment's drawing, once played (its line waits till then), ends its line in the same button,"
                   " which opens the same full screen, its own words over its maker",
                   stc == 200 and waited18 and bool(cm) and cm["shown"] and cm["w"] == 32 and cm["reach"] and bool(cmf) and cmf["on"]
                   and cmf["who"] == ["And an answer, drawn.", "Fulla Screen · @fulla"], f"{cm} {cmf}")
+            cmp18 = (cmf or {}).get("paint")
+            check("...the whole screen as painted there too: nothing of the page over a comment's full screen",
+                  bool(cmp18) and cmp18["n"] > 300 and cmp18["ours"] == cmp18["n"], json.dumps(cmp18)[:400])
+            # FROM HOME, ON A CARD (the owner's screenshots, Dec 4, an iPhone):
+            # the card's full screen painted under the tab bar, every post's ⋯
+            # and time, and the next post's drawing. Played first, as a card's
+            # line waits for that; then its full-screen button.
+            card18 = f'article.post-card[data-post="{pid18}"]'
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(s) => { const b = document.querySelector(s + ' [data-skribl-inline]'); return !!(b && b._skriblInline); }",
+                                 arg=card18, timeout=20000)
+            pg.evaluate("(s) => document.querySelector(s + ' [data-skribl-inline]').scrollIntoView({ block: 'center' })", card18)
+            pg.wait_for_timeout(400)
+            pg.click(card18 + " [data-skribl-inline]")
+            pg.wait_for_timeout(900)
+            pg.evaluate("(s) => { const b = document.querySelector(s + ' .skribl-inline-full'); if (b) b.scrollIntoView({ block: 'center' }); }", card18)
+            pg.wait_for_timeout(400)
+            home = {"under": pg.evaluate("(s) => !!document.querySelector(s).parentElement.querySelector(s + ' ~ article.post-card')", card18)}
+            pg.click(card18 + " .skribl-inline-full")
+            pg.wait_for_timeout(900)
+            home["on"] = pg.evaluate("(s) => document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page')", card18)
+            home["paint"] = pg.evaluate(PAINT, card18 + " .skribl-post-stage")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            home["back"] = pg.evaluate("""(s) => ({ on: document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page'),
+                lifted: document.querySelectorAll('.skribl-unstack').length, art: getComputedStyle(document.querySelector(s + ' .post-art')).zIndex })""", card18)
+            hp = home["paint"]
+            check("FROM HOME, ON A CARD, on an iPhone's terms (the owner's screenshots, Dec 4): the whole screen as painted,"
+                  " nothing over it: not the tab bar, a post's ⋯ or its time, nor the drawing of the post under it",
+                  home["under"] and home["on"] and bool(hp) and hp["n"] > 300 and hp["ours"] == hp["n"], json.dumps(home)[:500])
+            check("...and leaving puts the card back as it was: its drawing on its own layer again (z-index 1), nothing left lifted",
+                  not home["back"]["on"] and home["back"]["lifted"] == 0 and home["back"]["art"] == "1", str(home["back"]))
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             check("section 18 ran to its end", False, str(exc).splitlines()[0][:200])
