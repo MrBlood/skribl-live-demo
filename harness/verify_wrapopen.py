@@ -43,11 +43,40 @@ WHAT IS ASKED, AND HOW IT IS READ
     and the keyboard goes on to Play, which now says Pause.
   * FLIP: posted in Unwrap from Flip's sheet; its link page opens the same.
 
-WRAPOPEN_PART=sheet,server,rest,ways,again,scrub,reduce,keys,flip runs
-some parts (a calibration's trimmed run).
+BEFORE PLAY ("Wrap, mocked", answer 6): "Still, picked first, and Draws
+itself (once, when it first comes into view, fitted to about four seconds,
+never a loop; Reduce Motion shows it finished); a "Before Play" pill above
+"Comes off". ONCE OPEN, IT STAYS OPEN".
+  * THE SHEET: "Before Play", the one pill (Still, Draws itself), only with
+    Wrapping paper, above Comes off, Still chosen at first; posted with
+    Draws itself the drawing carries `before: "draws"`, Still carries none.
+    One of the artist's own, drawn on dark, posts its recording beside it:
+    kept without its sound, served alone at /s/<id>/paper.json, its page
+    saying its ground.
+  * THE SERVER: a `before` that is not Still or Draws itself, or a
+    recording that is not one page, is refused (400); one of the artist's
+    own with no recording is kept Still; a Still paper keeps no recording.
+  * THE LINK PAGE, READ ON EVERY FRAME: below the fold, and with less than
+    half of it in view, nothing is drawn; once half of it is, it draws
+    itself from its bare ground, its ink only growing, finished in about
+    four seconds, and ends as its picture; shown again, it is not drawn
+    again. Reduce Motion: finished at once, faded in. Opened while it
+    draws, it comes off as it stands. One of the artist's own: its dark
+    ground from the first paint, as see-through as they said. A recording
+    that does not come: its picture, exactly. A Still paper: its picture,
+    and the module never fetched.
+  * FULL SCREEN: the paper, its button and the paper coming off keep the
+    drawing's own box (never the screen's shape), on a phone and a desk,
+    and in the iPhone's stand-in; the Open tag is painted, at the paper's
+    top corner, where the player's controls do not cover it.
+
+WRAPOPEN_PART=sheet,server,rest,ways,again,scrub,reduce,keys,flip,before,
+draws,drawsreduce,drawsopen,drawsown,drawsfail,drawsstill,full runs some
+parts (a calibration's trimmed run).
 """
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -61,6 +90,10 @@ BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
 check = make_check(results, with_detail=True)
 PART = [p for p in (os.environ.get("WRAPOPEN_PART") or "").split(",") if p]
+# The link page's parts for a paper that draws itself (each its own, so a
+# calibration runs one): in view, Reduce Motion, opened mid-draw, one of the
+# artist's own, a recording that does not come, a Still paper.
+DRAWS_PARTS = ("draws", "drawsreduce", "drawsopen", "drawsown", "drawsfail", "drawsstill")
 
 
 def part(name):
@@ -98,6 +131,14 @@ SHEET = """() => { const row = document.getElementById('postWrapOff'), bs = [...
     pressed: bs.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.off),
     whole: bs.every(b => b.scrollWidth <= b.clientWidth + 0.5),
     state: window.SkriblWrapPaper ? SkriblWrapPaper.state().off : null }; }"""
+# Before Play's row on the sheet, as SHEET reads Comes off.
+BEFORE_ROW = """() => { const row = document.getElementById('postWrapBefore'), bs = [...row.querySelectorAll('button')];
+  const r = row.getBoundingClientRect(), off = document.getElementById('postWrapOff').getBoundingClientRect();
+  return { shown: !!(row.offsetParent) && r.height > 0,
+    label: document.getElementById('postWrapBeforeLabel').textContent.trim(),
+    words: bs.map(b => b.textContent.trim()), on: bs.filter(b => b.classList.contains('on')).map(b => b.dataset.before),
+    above: r.bottom <= off.top + 0.5, whole: bs.every(b => b.scrollWidth <= b.clientWidth + 0.5),
+    state: window.SkriblWrapPaper ? SkriblWrapPaper.state().before : null }; }"""
 
 # What is painted at rest: the button, the tag and what they wear.
 REST = """() => { const w = document.querySelector('.canvas-wrap'), btn = w && w.querySelector('.wrap-open');
@@ -150,6 +191,92 @@ WATCH = """(ms) => { const w = document.querySelector('.canvas-wrap'), nib = w.q
     requestAnimationFrame(read);
   };
   requestAnimationFrame(read); }"""
+
+
+# BEFORE PLAY. A recording on a dark ground, the paper's own (cat.json, a real
+# Pad payload, its background made dark).
+REC = json.loads(json.dumps(CAT))
+REC["frames"][0]["background"] = {"color": "#203040"}
+DRAWS_MS = 4000
+# Every frame of the paper that draws itself, from the page's start: the
+# canvas read small (96 x 72), how much of it is ink (off its own ground,
+# opaque enough to see), how opaque it is, and a sum of every byte, which
+# changes while anything does (a dark line on a dark ground is no ink to the
+# eye at 96 x 72, and still a change). Nothing is pushed until the canvas is
+# sized, which is the drawing's start.
+DRAWS = """(() => { const S = window.__S = []; const t0 = performance.now(), k = document.createElement('canvas');
+  k.width = 96; k.height = 72; const x = k.getContext('2d', { willReadFrequently: true });
+  const step = () => { const c = document.querySelector('canvas.wrap-paper');
+    if (c && c.width !== 300) { x.clearRect(0, 0, 96, 72); x.drawImage(c, 0, 0, 96, 72);
+      const d = x.getImageData(0, 0, 96, 72).data, m = (/(\\d+), (\\d+), (\\d+)/.exec(c.style.backgroundColor) || [0, 0, 0, 0]).slice(1).map(Number);
+      let ink = 0, a = 0, h = 0;
+      for (let i = 0; i < d.length; i += 4) { a += d[i + 3]; h = (h * 31 + d[i] + 7 * d[i + 1] + 13 * d[i + 2] + 17 * d[i + 3]) | 0;
+        if (d[i + 3] > 128 && Math.abs(d[i] - m[0]) + Math.abs(d[i + 1] - m[1]) + Math.abs(d[i + 2] - m[2]) > 60) ink++; }
+      S.push([Math.round(performance.now() - t0), ink / 6912, a / (255 * 6912), h]); }
+    if (performance.now() - t0 < 30000) requestAnimationFrame(step); };
+  requestAnimationFrame(step); })();"""
+# The paper as it rests, against its own picture (/s/<id>/paper), both read
+# at 200 wide: how far apart, and how much of it is far apart.
+VS_PICTURE = """async (src) => { const c = document.querySelector('canvas.wrap-paper'), im = new Image(); im.src = src; await im.decode();
+  const W = 200, H = Math.round(200 * c.height / c.width), a = document.createElement('canvas'), b = document.createElement('canvas');
+  a.width = b.width = W; a.height = b.height = H; const x = a.getContext('2d'), y = b.getContext('2d');
+  x.fillStyle = c.style.backgroundColor; x.fillRect(0, 0, W, H); x.drawImage(c, 0, 0, W, H); y.drawImage(im, 0, 0, W, H);
+  const p = x.getImageData(0, 0, W, H).data, q = y.getImageData(0, 0, W, H).data; let n = 0, s = 0;
+  for (let i = 0; i < p.length; i += 4) { const e = Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); s += e; if (e > 90) n++; }
+  return { mean: +(s / (p.length / 4)).toFixed(2), far: +(n / (p.length / 4)).toFixed(4) }; }"""
+# Pixel for pixel, at the canvas's own size: the paper is its picture.
+EXACT = """async (src) => { const c = document.querySelector('canvas.wrap-paper'); if (!c || !c.getContext) return null;
+  const im = new Image(); im.src = src; await im.decode();
+  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const y = k.getContext('2d'); y.drawImage(im, 0, 0);
+  const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, q = y.getImageData(0, 0, c.width, c.height).data; let s = 0;
+  for (let i = 0; i < p.length; i++) s += Math.abs(p[i] - q[i]); return +(s / p.length).toFixed(3); }"""
+# Opened while it draws: the paper as it stood and then, in the same task,
+# the canvas it comes off on, both read as DRAWS reads.
+OPEN_NOW = """() => { const c = document.querySelector('canvas.wrap-paper');
+  const m = (/(\\d+), (\\d+), (\\d+)/.exec(c.style.backgroundColor) || [0, 0, 0, 0]).slice(1).map(Number);
+  const flat = (src, bg) => { const k = document.createElement('canvas'); k.width = 96; k.height = 72; const g = k.getContext('2d');
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 96, 72); } g.drawImage(src, 0, 0, 96, 72); return g.getImageData(0, 0, 96, 72).data; };
+  const inkOf = (d) => { let n = 0; for (let i = 0; i < d.length; i += 4)
+    if (d[i + 3] > 128 && Math.abs(d[i] - m[0]) + Math.abs(d[i + 1] - m[1]) + Math.abs(d[i + 2] - m[2]) > 60) n++; return n / 6912; };
+  const before = flat(c, c.style.backgroundColor);
+  document.querySelector('.wrap-open').click();
+  const off = document.querySelector('canvas.wrap-off');
+  if (!off) return { opened: false };
+  const after = flat(off, null); let s = 0;
+  for (let i = 0; i < before.length; i += 4) s += Math.abs(before[i] - after[i]) + Math.abs(before[i + 1] - after[i + 1]) + Math.abs(before[i + 2] - after[i + 2]);
+  return { opened: true, paperGone: !document.querySelector('canvas.wrap-paper'), ink: inkOf(before), inkOff: inkOf(after), mean: +(s / 6912).toFixed(2) }; }"""
+# Where the paper and what goes with it are, against the drawing's own box.
+BOXES = """() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10); };
+  const t = document.querySelector('.wrap-open-tag'), r = t && t.getBoundingClientRect(), c = document.getElementById('canvas').getBoundingClientRect();
+  const e = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { canvas: q('#canvas'), paper: q('.wrap-paper'), button: q('.wrap-open'), off: q('.wrap-off'),
+    tagHit: e ? !!e.closest('.wrap-open') : null, tagTop: r ? Math.round(r.top - c.top) : null, tagFoot: r ? Math.round(c.bottom - r.bottom) : null,
+    full: !!document.fullscreenElement, standin: document.querySelector('.canvas-wrap').classList.contains('is-immersive-page') }; }"""
+# The iPhone has no Fullscreen API for a page: the player's stand-in.
+NO_FULLSCREEN = ("delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen;"
+                 " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
+
+
+def drawn(S):
+    """What one drawing of the paper did, from its frames."""
+    if not S:
+        return {"frames": 0}
+    fin = S[-1][1]
+    t0 = S[0][0]
+    first = next((r for r in S if r[1] > 0.002), None)
+    done = next((r[0] for r in S if r[1] >= fin * 0.98), None)
+    changed = [S[i][0] for i in range(1, len(S)) if S[i][3] != S[i - 1][3]]
+    return {"frames": len(S), "ground first": S[0][1] == 0, "final": round(fin, 4),
+            "first ink share": round(first[1] / fin, 3) if first and fin else None,
+            "took": done - t0 if done is not None else None,
+            "settled": changed[-1] - t0 if changed else 0, "last": S[-1][3],
+            "dips": sum(1 for a, c in zip(S, S[1:]) if c[1] < a[1] - 0.003),
+            "opacity": [round(S[0][2], 2), round(S[-1][2], 2)]}
+
+
+def same_box(a, c, tol=0.6):
+    return a is not None and c is not None and all(abs(x - y) <= tol for x, y in zip(a, c))
 
 
 def http(method, url, body=None):
@@ -568,6 +695,288 @@ with sync_playwright() as p:
               and g.get("began") is not None and LEAD * ms - 40 <= g["began"] <= LEAD * ms + 220
               and g.get("pace") is not None and g["pace"] <= PACE and g.get("part_way", 0) >= 6,
               {"sheet": fs, "wrap": fpay.get("wrap"), "opening": {k: v for k, v in g.items() if k != "first"}})
+
+    before = {}
+    if part("before") or part("full") or any(part(x) for x in DRAWS_PARTS):
+        print("\nBEFORE PLAY ON THE SHEET: Still, or Draws itself; posted, the drawing carries it")
+        ctx, pg = pad(b)
+        open_sheet(pg)
+        row0 = pg.evaluate(BEFORE_ROW)
+        wrapped(pg, "blooby")
+        row1 = pg.evaluate(BEFORE_ROW)
+        pg.click("#postWrapBefore button[data-before=draws]")
+        pg.wait_for_timeout(300)
+        row2 = pg.evaluate(BEFORE_ROW)
+        before["draws"] = post(pg, "Blooby stars that draw themselves")
+        ctx.close()
+        ctx, pg = pad(b)
+        open_sheet(pg)
+        wrapped(pg, "blooby")
+        before["still"] = post(pg, "Blooby stars, still")
+        ctx.close()
+        # One of the artist's own, its picture the Pad's own of its recording.
+        ctx, pg = pad(b)
+        pg.evaluate("(d) => loadSkribl(d)", REC)
+        pg.wait_for_timeout(1200)
+        own_pic = pg.evaluate("() => window.skriblPreviewCanvas().toDataURL('image/png')")
+        pg.evaluate("(d) => loadSkribl(d)", CAT)
+        pg.wait_for_timeout(1200)
+        open_sheet(pg)
+        pg.click("#postWrapMode button[data-mode=paper]")
+        pg.wait_for_timeout(700)
+        pg.evaluate("([pic, rec]) => SkriblWrapPaper.fresh({ picture: pic, drawing: rec })", [own_pic, REC])
+        pg.wait_for_timeout(300)
+        pg.click(".post-wrap-tile[data-paper=confetti]")
+        pg.wait_for_timeout(500)
+        pg.click(".post-wrap-tile[data-paper=new]")
+        pg.wait_for_timeout(700)
+        pg.evaluate("() => { const r = document.getElementById('postWrapSee'); r.value = '20';"
+                    " r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        pg.wait_for_timeout(300)
+        pg.click("#postWrapBefore button[data-before=draws]", force=True)
+        pg.wait_for_timeout(300)
+        before["own"] = post(pg, "My own paper that draws itself")
+        ctx.close()
+
+    def page_says(pid):
+        st, html = http("GET", f"{BASE}/s/{pid}")
+        html = html.decode()
+        g = re.search(r'window\.SKRIBL_PAPER_GROUND = "([^"]*)"', html)
+        return {"ground": g and g.group(1), "module": "SKRIBL_PAPERDRAWS" in html}
+
+    def recording(pid):
+        st, text = http("GET", f"{BASE}/s/{pid}/paper.json")
+        if st != 200:
+            return st
+        j = json.loads(text)
+        return {"ground": (j["frames"][0].get("background") or {}).get("color"), "sound": "music" in j,
+                "strokes": len(j["frames"][0].get("strokes") or [])}
+
+    if part("before") and before.get("own"):
+        pays = {k: (payload_of(v).get("wrap") or {}).get("paper") for k, v in before.items()}
+        says = {k: page_says(v) for k, v in before.items()}
+        rec = {k: recording(v) for k, v in before.items()}
+        check("Before Play is the one pill, only with Wrapping paper, above Comes off: Still, Draws itself, Still"
+              " chosen at first; Draws itself chosen is pressed; posted, the drawing carries it, Still carries none",
+              not row0["shown"] and row1["shown"] and row1["label"] == "Before Play"
+              and row1["words"] == ["Still", "Draws itself"] and row1["on"] == ["still"] and row1["above"]
+              and row1["whole"] and row2["on"] == ["draws"] and row2["state"] == "draws"
+              and pays["draws"] == {"see": 0, "ready": "blooby", "before": "draws"}
+              and pays["still"] == {"see": 0, "ready": "blooby"},
+              {"A moment": row0["shown"], "paper": row1, "Draws itself": row2, "posted": pays})
+        check("its page says a paper that draws itself, and its ground (a ready-made one's cream; one of the"
+              " artist's own, the colour it was drawn on), and only then; one of their own keeps its recording,"
+              " without its sound, served alone; a ready-made one's is Skribl's own, a Still one keeps none",
+              says["draws"] == {"ground": "#f6f2ea", "module": True} and says["own"] == {"ground": "#203040", "module": True}
+              and says["still"] == {"ground": None, "module": False}
+              and pays["own"] == {"see": 20, "before": "draws"}
+              and isinstance(rec["own"], dict) and rec["own"]["ground"] == "#203040" and not rec["own"]["sound"]
+              and rec["own"]["strokes"] == len(REC["frames"][0]["strokes"])
+              and rec["draws"] == 404 and rec["still"] == 404,
+              {"pages": says, "own": pays["own"], "recordings": rec})
+
+        print("\nTHE SERVER: Before Play is Still or Draws itself, and a recording is one page")
+        pic = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQ"
+               "AAAABJRU5ErkJggg==")
+        two = json.loads(json.dumps(REC))
+        two["frames"] = [REC["frames"][0], REC["frames"][0]]
+        sounding = dict(json.loads(json.dumps(REC)), music={"data": "data:audio/mpeg;base64,AAAA"})
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        goto(pg, "/")
+        api = """(b) => fetch(SKRIBL_API_BASE, { method: 'POST', credentials: 'same-origin',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
+          body: JSON.stringify(b) }).then(async r => [r.status, await r.json().catch(() => null)])"""
+        made = {}
+        for name, paper, drawing in (("sometimes", {"see": 0, "ready": "kraft", "before": "sometimes"}, None),
+                                     ("two pages", {"see": 0, "before": "draws"}, two),
+                                     ("no recording", {"see": 0, "before": "draws"}, None),
+                                     ("with a sound", {"see": 0, "before": "draws"}, sounding),
+                                     ("still, a recording sent", {"see": 0, "before": "still"}, REC)):
+            body = dict(CAT, title="Before " + name, wrap={"paper": paper}, wrapPaper=pic)
+            if drawing is not None:
+                body["wrapPaperDrawing"] = drawing
+            st, got = pg.evaluate(api, body)
+            pid = got.get("id") if st == 201 and got else None
+            made[name] = [st, (payload_of(pid).get("wrap") or {}).get("paper") if pid else (got or {}).get("error"),
+                          recording(pid) if pid else None, page_says(pid)["ground"] if pid else None]
+        ctx.close()
+        check("a Before Play that is not Still or Draws itself, or a recording that is not one page, is refused"
+              " (400, never 500); one of the artist's own with no recording is kept Still, its page no ground; a"
+              " recording's sound is not kept; Still sent with a recording keeps none",
+              made["sometimes"][0] == 400 and made["two pages"][0] == 400
+              and made["no recording"][:2] == [201, {"see": 0}] and made["no recording"][2] == 404
+              and made["no recording"][3] is None
+              and made["with a sound"][:2] == [201, {"see": 0, "before": "draws"}]
+              and isinstance(made["with a sound"][2], dict) and not made["with a sound"][2]["sound"]
+              and made["still, a recording sent"][:2] == [201, {"see": 0}] and made["still, a recording sent"][2] == 404,
+              made)
+
+    def drawing_page(rm=None, init=None, route=None, opts=PHONE):
+        ctx = b.new_context(**opts, **({"reduced_motion": rm} if rm else {}))
+        pg = ctx.new_page()
+        errs, reqs = [], []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("request", lambda r: reqs.append(r.url))
+        pg.add_init_script(DRAWS)
+        if init:
+            pg.add_init_script(init)
+        if route:
+            pg.route(route, lambda r: r.abort())
+        return ctx, pg, errs, reqs
+
+    final = None
+    if part("draws") and before.get("draws"):
+        print("\nTHE PAPER DRAWS ITSELF: once, when half of it is first in view, in about four seconds")
+        away = ("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
+                " s.id = 'away'; s.textContent = '.canvas-wrap{transform:translateY(3000px)!important}';"
+                " document.head.appendChild(s); });")
+        ctx, pg, errs, _ = drawing_page(init=away)
+        pg.goto(f"{BASE}/s/{before['draws']}")
+        pg.wait_for_timeout(2500)
+        waited = {"below": pg.evaluate("() => window.__S.length")}
+        # Less than half of it in view: its box moved up by 60% of its height.
+        pg.evaluate("""() => { const a = document.getElementById('away'), r = document.querySelector('.canvas-wrap').getBoundingClientRect();
+          a.textContent = '.canvas-wrap{transform:translateY(' + Math.round(-(r.top - 3000 + 0.6 * r.height)) + 'px)!important}'; }""")
+        pg.wait_for_timeout(1500)
+        waited["40% in view"] = pg.evaluate("() => window.__S.length")
+        pg.evaluate("() => document.getElementById('away').remove()")
+        pg.wait_for_timeout(DRAWS_MS + 1800)
+        S = pg.evaluate("window.__S")
+        d = drawn(S)
+        final = d["final"]
+        vs = pg.evaluate(VS_PICTURE, f"{BASE}/s/{before['draws']}/paper")
+        other = pg.evaluate(VS_PICTURE, f"{BASE}/static/skribl/papers/hearts.webp")
+        # Shown again: out of view and back.
+        pg.evaluate("() => { const s = document.createElement('style'); s.id = 'away';"
+                    " s.textContent = '.canvas-wrap{transform:translateY(3000px)!important}'; document.head.appendChild(s); }")
+        pg.wait_for_timeout(600)
+        pg.evaluate("() => document.getElementById('away').remove()")
+        pg.wait_for_timeout(1500)
+        S2 = pg.evaluate("window.__S")
+        ctx.close()
+        check("below the fold, and with less than half of it in view, nothing is drawn; once half of it is, it draws"
+              " itself from its bare ground, its ink only growing, finished in about four seconds",
+              waited == {"below": 0, "40% in view": 0} and d["frames"] >= 60 and d["ground first"]
+              and d["first ink share"] is not None and d["first ink share"] < 0.35 and d["dips"] == 0
+              and DRAWS_MS - 300 <= d["settled"] <= DRAWS_MS + 500 and final > 0.02,
+              {"waited": waited, "drawn": d, "errors": errs})
+        check("it ends as its picture (its own, not another paper's), and shown again it is not drawn again",
+              vs["mean"] <= 15 and vs["far"] <= 0.05 and other["far"] > 0.08
+              and len(S2) > len(S) and all(r[3] == d["last"] for r in S2[len(S):]),
+              {"its picture": vs, "another paper's": other, "after": S2[len(S):][:3]})
+
+    if part("drawsreduce") and before.get("draws"):
+        print("\nREDUCE MOTION: the paper finished at once, faded in")
+        ctx, pg, errs, _ = drawing_page(rm="reduce")
+        pg.goto(f"{BASE}/s/{before['draws']}")
+        pg.wait_for_timeout(2500)
+        S = pg.evaluate("window.__S")
+        d = drawn(S)
+        vs = pg.evaluate(VS_PICTURE, f"{BASE}/s/{before['draws']}/paper")
+        ctx.close()
+        ramp = [round(r[2], 2) for r in S if r[0] - S[0][0] <= 500] if S else []
+        check("with Reduce Motion it is there finished, faded in over about 0.4 s, never drawn stroke by stroke",
+              d["frames"] > 0 and d["first ink share"] is not None and d["first ink share"] >= 0.5
+              and d["settled"] <= 600 and ramp and ramp[0] < 0.5 and ramp[-1] >= 0.99
+              and vs["mean"] <= 15 and vs["far"] <= 0.05,
+              {"drawn": d, "opacity ramp": ramp[:8], "its picture": vs, "errors": errs})
+
+    if part("drawsopen") and before.get("draws"):
+        print("\nOPENED WHILE IT DRAWS: it comes off as it stands")
+        ctx, pg, errs, _ = drawing_page()
+        pg.goto(f"{BASE}/s/{before['draws']}")
+        pg.wait_for_function("() => window.__S.length && window.__S[window.__S.length - 1][0] - window.__S[0][0] > 1500",
+                             timeout=30000)
+        o = pg.evaluate(OPEN_NOW)
+        pg.wait_for_timeout(MS["peel"] + 600)
+        left = pg.evaluate("() => !!document.querySelector('.wrap-paper, .wrap-off, .wrap-open')")
+        ctx.close()
+        fin = final or 0.08
+        check("opened while it draws, it comes off as it stands: the paper coming off is the paper as it was"
+              " (part drawn, not finished), and then nothing of it is left",
+              o.get("opened") and o["paperGone"] and 0.1 * fin <= o["ink"] <= 0.85 * fin
+              and o["mean"] <= 3 and abs(o["inkOff"] - o["ink"]) <= 0.01 and not left,
+              {"opened": o, "final": fin, "left": left, "errors": errs})
+
+    if part("drawsown") and before.get("own"):
+        print("\nONE OF THE ARTIST'S OWN: its dark ground at once, as see-through as they said")
+        ctx, pg, errs, reqs = drawing_page()
+        pg.goto(f"{BASE}/s/{before['own']}")
+        pg.wait_for_selector("canvas.wrap-paper", state="attached", timeout=20000)
+        first = pg.evaluate("() => { const c = document.querySelector('canvas.wrap-paper');"
+                            " return [c.style.backgroundColor, c.style.opacity, c.width]; }")
+        pg.wait_for_timeout(DRAWS_MS + 2500)
+        d = drawn(pg.evaluate("window.__S"))
+        vs = pg.evaluate(VS_PICTURE, f"{BASE}/s/{before['own']}/paper")
+        ctx.close()
+        check("one of the artist's own draws itself on its own dark ground, there from the first paint, as"
+              " see-through as they said (20), from its kept recording, and ends as its picture",
+              first[:2] == ["rgb(32, 48, 64)", "0.8"] and d["ground first"] and d["dips"] == 0
+              and DRAWS_MS - 300 <= d["settled"] <= DRAWS_MS + 500
+              and any(u.endswith(f"/s/{before['own']}/paper.json") for u in reqs)
+              and vs["mean"] <= 15 and vs["far"] <= 0.05,
+              {"first paint": first, "drawn": d, "its picture": vs, "errors": errs})
+
+    if part("drawsfail") and before.get("own"):
+        print("\nA RECORDING THAT DOES NOT COME: the paper's picture, never a bare ground")
+        got = {}
+        for name, pat in (("own", "**/paper.json"), ("draws", "**/papers/blooby.json")):
+            ctx, pg, errs, _ = drawing_page(route=pat)
+            pg.goto(f"{BASE}/s/{before[name]}")
+            pg.wait_for_timeout(3000)
+            got[name] = {"exact": pg.evaluate(EXACT, f"{BASE}/s/{before[name]}/paper"), "errors": errs}
+            ctx.close()
+        check("a recording that does not come shows the paper's picture, pixel for pixel (one of their own, and a"
+              " ready-made one)",
+              all(g["exact"] == 0 and not g["errors"] for g in got.values()), got)
+
+    if part("drawsstill") and before.get("still"):
+        print("\nA STILL PAPER: its picture, as before")
+        ctx, pg, errs, reqs = drawing_page()
+        pg.goto(f"{BASE}/s/{before['still']}")
+        pg.wait_for_timeout(2500)
+        st = pg.evaluate("() => [!!document.querySelector('img.wrap-paper'), !!document.querySelector('canvas.wrap-paper'),"
+                         " !!window.SkriblPaperDraws]")
+        ctx.close()
+        check("a Still paper is its picture, as before: no canvas, and the module that draws a paper never fetched",
+              st == [True, False, False] and not any("paperdraws" in u or u.endswith("paper.json") for u in reqs) and not errs,
+              {"img, canvas, module": st, "fetched": [u for u in reqs if "paper" in u], "errors": errs})
+
+    if part("full") and before.get("draws"):
+        print("\nFULL SCREEN: the paper stays on the drawing, its Open tag where nothing covers it")
+        got = {}
+        for name, opts, init in (("phone", PHONE, None), ("desk", DESK, None), ("phone, the stand-in", PHONE, NO_FULLSCREEN)):
+            for kind in ("still", "draws"):
+                ctx = b.new_context(**opts)
+                pg = ctx.new_page()
+                if init:
+                    pg.add_init_script(init)
+                link(pg, before[kind])
+                if kind == "draws":
+                    pg.wait_for_timeout(DRAWS_MS + 800)
+                rest = pg.evaluate(BOXES)
+                pg.click("#playerFullBtn")
+                pg.wait_for_timeout(1200)
+                full = pg.evaluate(BOXES)
+                pg.evaluate("() => document.querySelector('.wrap-open').click()")
+                pg.wait_for_timeout(120)
+                going = pg.evaluate(BOXES)
+                ctx.close()
+                got[f"{name}, {kind}"] = {"rest": rest, "full": full, "going": going}
+        ok = all(same_box(g["rest"]["paper"], g["rest"]["canvas"]) and same_box(g["rest"]["button"], g["rest"]["canvas"])
+                 and g["rest"]["tagHit"] and g["rest"]["tagFoot"] == 10
+                 and (g["full"]["full"] or g["full"]["standin"])
+                 and same_box(g["full"]["paper"], g["full"]["canvas"]) and same_box(g["full"]["button"], g["full"]["canvas"])
+                 and g["full"]["tagHit"] and g["full"]["tagTop"] == 10
+                 and same_box(g["going"]["off"], g["going"]["canvas"])
+                 for g in got.values())
+        check("in full screen the paper, its button and the paper coming off keep the drawing's own box, never the"
+              " screen's shape, Still or drawing itself, on a phone, a desk and the iPhone's stand-in; the Open tag"
+              " is painted at the paper's top corner there (at rest, its foot, as before)",
+              ok and len(got) == 6 and got["phone, the stand-in, still"]["full"]["standin"],
+              {k: {m: {f: v[m][f] for f in ("canvas", "paper", "off", "tagHit", "tagTop", "tagFoot", "full", "standin")}
+                   for m in v} for k, v in got.items()})
 
     b.close()
 

@@ -94,7 +94,9 @@
         u.fillRect(0, 0, W, H);
         return Promise.all([load(ph && ph.data), load(f.baseSnapshot || d.baseSnapshot)]).then(function (im) {
           if (!cv.isConnected) return;
-          if (im[0]) {   // the photo where the player lays it, as faint and as soft
+          if (im[0]) {   // the photo where the player lays it, as faint, and as
+            // soft in the drawing's own units, as its lines are (a canvas
+            // filter does not take the scale; lib/drawback.js lays one so)
             var PF = global.SkriblPhotoFit, o = ph.offset || {},
                 q = PF ? PF.rect(im[0].naturalWidth, im[0].naturalHeight, lw, lh,
                                  { fit: ph.fit, offX: o.x == null ? 0.5 : o.x, offY: o.y == null ? 0.5 : o.y, zoom: ph.zoom })
@@ -102,7 +104,7 @@
             u.save();
             u.scale(k, k);
             u.globalAlpha = ph.opacity == null ? 1 : ph.opacity;
-            if (ph.blur > 0) u.filter = 'blur(' + ph.blur + 'px)';
+            if (ph.blur > 0) u.filter = 'blur(' + ph.blur * k + 'px)';
             u.drawImage(im[0], q.x, q.y, q.w, q.h);
             u.restore();
           }
