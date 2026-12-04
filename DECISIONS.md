@@ -56985,6 +56985,31 @@ verify_createpost 94/94, and verify_wrapopen, verify_wrappaper and
 verify_rewrap again, the same. The full battery was not run here; main's
 full run after the merge is the rest.
 
+WHAT A NEW PAPER WEIGHS (found while building step 4, Dec 4): measured as
+the Pad makes one, a New paper in a draft is 760,963 characters, its
+picture 333,775 and its recording 413,639. Two fixes came of it.
+A PAPER'S RECORDING KEEPS NONE OF THE PICTURES THE PAD MADE TO POST IT. The
+Draw on it layer hands back what the Pad would post, its two cards and the
+two pictures a draw-back sends with them (the layer is one), and those four
+were 233,252 of the recording's characters: kept in every draft, posted
+with every paper that draws itself, and the draw-back's two kept by the
+server and served with /s/<id>/paper.json on every view. The editors keep
+the recording without them or its sound (lib/drawpaper.js recordingOf),
+and the server keeps none of them (wrapping.py paper_recording);
+verify_wrapopen and verify_wrappaper, a row each, red without its fix.
+A DRAFT WRAPPED IN A NEW PAPER SAVES TO AN ACCOUNT. A site with accounts
+refuses a draft carrying more than 256,000 characters that no check knows,
+and the new paper was all of that, so Save draft with one was refused,
+"Drawing data carries too much extra content": there since step 2. Each
+part is checked as what it is now (skribl/drafts.py), the picture and its
+tile as pictures, the recording as a drawing of one page, and left out of
+that measure; anything else beside them is still measured, and a refusal
+names the wrapping paper. verify_clouddrafts, two rows, red with the fix
+out and each half of it red alone. Affected suites side by side, all
+green: verify_clouddrafts 118/118, verify_wrapopen 29/29, verify_wrappaper
+26/26, verify_createpost 94/94, verify_draftrace 4/4, verify_hostseams
+148/148, verify_mediameta 61/61, verify_docs 144/144.
+
 FOUND, NOT FIXED (on the list for the owner): ONE BLUR, THREE SOFTNESSES.
 The Pad blurs a photo in the screen's pixels, so on a phone, where the
 drawing shows at about half its own size, it looks twice as soft as on a
