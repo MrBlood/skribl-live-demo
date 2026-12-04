@@ -375,7 +375,7 @@ with sync_playwright() as p:
         goto(pg, "/")
         api = """(b) => fetch(SKRIBL_API_BASE, { method: 'POST', credentials: 'same-origin',
           headers: Object.assign({ 'Content-Type': 'application/json' }, window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
-          body: JSON.stringify(b) }).then(async r => [r.status, await r.json()])"""
+          body: JSON.stringify(b) }).then(async r => [r.status, await r.json().catch(() => null)])"""
         made = {}
         for name, extra in (("see 101", {"wrap": {"paper": {"see": 101}}, "wrapPaper": pic}),
                             ("not Skribl's", {"wrap": {"paper": {"see": 0, "ready": "lace"}}, "wrapPaper": pic}),
@@ -385,7 +385,7 @@ with sync_playwright() as p:
                             ("no picture", {"wrap": {"paper": {"see": 0}}}),
                             ("no wrap in paper", {"wrapPaper": pic})):
             st, body = pg.evaluate(api, dict(CAT, title="Paper " + name, **extra))
-            made[name] = [st, (payload_of(body["id"]).get("wrap") if st == 201 else body.get("error"))]
+            made[name] = [st, (payload_of(body["id"]).get("wrap") if st == 201 else (body or {}).get("error"))]
         ctx.close()
         check("posting, a see-through past 100, a paper not Skribl's (or a name that is not a name) and a picture"
               " that is not one are refused; a paper without its picture, or a picture without a paper, is no paper"
@@ -447,7 +447,10 @@ with sync_playwright() as p:
                 most = pg.evaluate("() => { const s = document.querySelector('.post-wrap-shelf'); return s.scrollWidth - s.clientWidth; }")
                 got["names"] = {x: pg.evaluate(NAMES, x) for x in sorted({0, 20, 60, 90, most // 2, most - 40, most})}
                 got["scrolls"] = most
-            pg.click(".post-wrap-tile[data-paper=kraft]")
+            try:
+                pg.click(".post-wrap-tile[data-paper=kraft]", timeout=5000)
+            except Exception:
+                pass                          # no Kraft on the shelf: the tiles row says so, red, not a crash
             pg.wait_for_timeout(900)
             got[where] = pg.evaluate(PIC)
             ctx.close()
