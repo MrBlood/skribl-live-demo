@@ -75,11 +75,15 @@
             cv.getContext('2d').drawImage(im, 0, 0);
           });
         }
-        // At the box's own sharpness, the paper's shape (the box stretches it
-        // to the drawing's, as it does the paper's picture).
+        // Sharp for the biggest box the drawing gets on this screen (its full
+        // screen, either way up), in the paper's own shape: the box stretches
+        // it to the drawing's, as it does the paper's picture.
         var cs = d.canvasSize || {}, lw = cs.cssWidth || 816, lh = cs.cssHeight || 612,
-            r = cv.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 2),
-            k = Math.min(Math.max(r.width / lw, r.height / lh) * dpr || 1, 2048 / Math.max(lw, lh)),
+            r = cv.getBoundingClientRect(), a = r.width / r.height || lw / lh,
+            sc = global.screen || {}, sw = sc.width || r.width, sh = sc.height || r.height,
+            fh = Math.max(r.height, Math.min(sw / a, sh), Math.min(sh / a, sw)),
+            dpr = Math.min(global.devicePixelRatio || 1, 2),
+            k = Math.min(Math.max(fh * a / lw, fh / lh) * dpr || 1, 2048 / Math.max(lw, lh)),
             W = Math.max(1, Math.round(lw * k)), H = Math.max(1, Math.round(lh * k)),
             under = document.createElement('canvas'), ink = document.createElement('canvas'),
             ph = f.photo && f.photo.data ? f.photo : null;
