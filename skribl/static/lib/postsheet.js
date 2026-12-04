@@ -623,6 +623,9 @@
         previewImg.src = preview.src;
         if (previewFrame) {
           previewFrame.style.aspectRatio = (preview.ratio || 1.6).toFixed(4);
+          // ...and its width: the drawing's shape at the height it may have
+          // (styles.css, THE PICTURE KEEPS THE DRAWING'S SHAPE).
+          previewFrame.style.setProperty('--post-ratio', (preview.ratio || 1.6).toFixed(4));
           previewFrame.style.background = preview.bg || '#0d0f14';
           previewFrame.style.display = '';
         }
@@ -835,7 +838,8 @@
         wrapSeeN = $('postWrapSeeN'), WP = window.SkriblWrapPaper,
         wrapPlus = $('postWrapPlus'), wrapFresh = $('postWrapFresh'), wrapNewGroup = $('postWrapNewGroup'),
         wrapMineGroup = $('postWrapMineGroup'), wrapMine = $('postWrapMine'), wrapActs = $('postWrapActs'),
-        wrapDraw = $('postWrapDraw'), wrapSave = $('postWrapSave'), DP = window.SkriblDrawPaper;
+        wrapDraw = $('postWrapDraw'), wrapSave = $('postWrapSave'), wrapDel = $('postWrapDel'),
+        DP = window.SkriblDrawPaper;
     function wrapRepaint() {
       if (wrapFrame) return;
       wrapFrame = requestAnimationFrame(function () {
@@ -887,6 +891,7 @@
         wrapActs.hidden = !paper;
         wrapDraw.hidden = !canDraw();
         wrapSave.hidden = st.name !== 'new';
+        if (wrapDel) wrapDel.hidden = !mineChosen(st);
       }
       wrapSee.value = String(st.see);
       wrapSeeN.textContent = st.see + '%';
@@ -925,6 +930,60 @@
         });
       }
       wrapMineGroup.hidden = !l.mine.length;
+    }
+    /* DELETE, FOR ONE OF YOURS (the owner's A, Dec 3: "I like your
+       choices"): beside Draw on it, and only while one of Yours is chosen (a
+       new paper has Save instead; the ready-made ones are Skribl's). ASKED
+       ONCE, ON ITSELF, as a draft's Delete is (lib/savedrafts.js): the first
+       tap turns it red and the line above asks, the button keeping its word
+       and its place; a tap anywhere else, focus leaving it, or 20 s puts it
+       back. The second tap deletes the paper (signed in, from the account;
+       signed out, from this browser) and the shelf goes back to Confetti,
+       its first. A post made in it keeps its own copy of the paper. */
+    function mineChosen(st) { return !!(st.name && st.name.indexOf('mine:') === 0); }
+    var delArmed = false, delT = 0;
+    function delOutside(e) { if (!wrapDel.contains(e.target)) delDisarm(); }
+    function delDisarm() {
+      if (!delArmed) return;
+      delArmed = false;
+      clearTimeout(delT);
+      document.removeEventListener('pointerdown', delOutside, true);
+      wrapDel.classList.remove('armed');
+      wrapDel.setAttribute('aria-label', 'Delete this paper');
+      if (paperOn()) wrapHint.textContent = paperSay();
+    }
+    function delPaper() {
+      var st = WP.state();
+      if (!mineChosen(st)) return;
+      if (!delArmed) {
+        delArmed = true;
+        wrapDel.classList.add('armed');
+        wrapDel.setAttribute('aria-label', 'Tap again to delete this paper');
+        wrapHint.textContent = 'Tap Delete again to delete this paper.';   // a live region: said as shown
+        delT = setTimeout(delDisarm, 20000);
+        document.addEventListener('pointerdown', delOutside, true);
+        return;
+      }
+      delDisarm();
+      // Asked first: a disabled button drops the focus it holds.
+      var had = document.activeElement === wrapDel;
+      wrapDel.disabled = true;
+      WP.remove(st.name.slice(5)).then(function (why) {
+        wrapDel.disabled = false;
+        if (why) {
+          wrapHint.textContent = why;
+          if (had) wrapDel.focus();
+          return;
+        }
+        // Confetti is chosen at once (its name; its picture follows), so the
+        // shelf is shown once, as it now is, and its words stay said.
+        var back = (WP.pick || WP.choose)('confetti');
+        paperShow();
+        wrapHint.textContent = 'Deleted. Anything you posted in it keeps its paper.';
+        back.then(function (ok) { if (!ok) paperShow(); wrapRepaint(); });
+        var tile = wrapPaper.querySelector('.post-wrap-tile[data-paper="confetti"]');
+        if (had && tile) tile.focus();
+      });
     }
     function drawPaper(from) {
       if (!canDraw()) return;
@@ -987,6 +1046,10 @@
         });
         if (wrapPlus) wrapPlus.addEventListener('click', function () { drawPaper(null); });
         if (wrapDraw) wrapDraw.addEventListener('click', function () { drawPaper(WP.drawing()); });
+        if (wrapDel && WP.remove) {
+          wrapDel.addEventListener('click', delPaper);
+          wrapDel.addEventListener('focusout', delDisarm);
+        }
         if (wrapSave) wrapSave.addEventListener('click', function () {
           wrapSave.disabled = true;
           WP.save().then(function (why) {

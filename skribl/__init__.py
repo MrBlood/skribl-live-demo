@@ -531,7 +531,11 @@ def create_blueprint(session=None, url_prefix=None,
         # being typed into the HTML and drifting (they had, to 60/280 against
         # an 80/300 column — outside review, low severity).
         from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, THEME_GROUND
+        from .wrapping import READY_PAPERS
         return {"skribl_asset": lambda filename: asset_url(bp, filename),
+                # The ready-made wrapping papers, name: words, in the shelf's
+                # order (the Post sheet's tiles; wrapping.py).
+                "skribl_papers": READY_PAPERS,
                 # The page's build, for lib/offline.js's "new version" check.
                 "skribl_build": build_id(bp),
                 "skribl_limits": {"title": MAX_TITLE_CHARS,

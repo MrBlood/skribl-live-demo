@@ -8,8 +8,10 @@
  * drawing's own pictures of itself or its file: it lies over the drawing and
  * leaves.
  *
- *   choose(name)     a ready-made paper (Confetti, Stars, Plaid), by name;
- *                    resolves once its picture is there
+ *   choose(name)     a ready-made paper (READY: Confetti, Stars, Plaid,
+ *                    Blooby stars, Hearts, Kraft with string; the server's
+ *                    READY_PAPERS, skribl/wrapping.py, is the same list),
+ *                    by name; resolves once its picture is there
  *   restore(p, src)  a wrap's paper as stored ({ see, ready }), its picture
  *                    from `src` when it is not a ready-made one (Wrap it
  *                    again: the post's own paper, /s/<id>/paper)
@@ -42,13 +44,15 @@
  *   remove(id)       one of yours, gone
  *
  * The ready-made papers were drawn through the real Pad with the pen
- * (skribl/static/papers/), each one shown to the owner.
+ * (skribl/static/papers/), each one shown to the owner; the last three
+ * joined the shelf on Dec 3 ("I like your choices").
  */
 (function () {
   'use strict';
   var me = document.currentScript && document.currentScript.src;
   var BASE = me ? me.replace(/lib\/wrappaper\.js(\?.*)?$/, 'papers/') : '/static/skribl/papers/';
-  var READY = { confetti: 'Confetti', stars: 'Stars', plaid: 'Plaid' };
+  var READY = { confetti: 'Confetti', stars: 'Stars', plaid: 'Plaid',
+                blooby: 'Blooby stars', hearts: 'Hearts', kraft: 'Kraft with string' };
   var cur = null;     // { name, img, ready: bool }
   var seeN = 0;
 

@@ -379,21 +379,104 @@ with sync_playwright() as p:
         made = {}
         for name, extra in (("see 101", {"wrap": {"paper": {"see": 101}}, "wrapPaper": pic}),
                             ("not Skribl's", {"wrap": {"paper": {"see": 0, "ready": "lace"}}, "wrapPaper": pic}),
+                            ("a list for a name", {"wrap": {"paper": {"see": 0, "ready": ["kraft"]}}, "wrapPaper": pic}),
+                            ("Kraft", {"wrap": {"paper": {"see": 0, "ready": "kraft"}}, "wrapPaper": pic}),
                             ("not a picture", {"wrap": {"paper": {"see": 0}}, "wrapPaper": "data:text/plain;base64,aGk="}),
                             ("no picture", {"wrap": {"paper": {"see": 0}}}),
                             ("no wrap in paper", {"wrapPaper": pic})):
             st, body = pg.evaluate(api, dict(CAT, title="Paper " + name, **extra))
             made[name] = [st, (payload_of(body["id"]).get("wrap") if st == 201 else body.get("error"))]
         ctx.close()
-        check("posting, a see-through past 100, a paper not Skribl's and a picture that is not one are refused; a"
-              " paper without its picture, or a picture without a paper, is no paper (the post goes, unwrapped)",
-              made["see 101"][0] == 400 and made["not Skribl's"][0] == 400 and made["not a picture"][0] == 400
-              and made["no picture"] == [201, None] and made["no wrap in paper"] == [201, None], made)
+        check("posting, a see-through past 100, a paper not Skribl's (or a name that is not a name) and a picture"
+              " that is not one are refused; a paper without its picture, or a picture without a paper, is no paper"
+              " (the post goes, unwrapped); one of the new ready-made papers is taken by its name",
+              made["see 101"][0] == 400 and made["not Skribl's"][0] == 400 and made["a list for a name"][0] == 400
+              and made["not a picture"][0] == 400
+              and made["no picture"] == [201, None] and made["no wrap in paper"] == [201, None]
+              and made["Kraft"] == [201, {"paper": {"see": 0, "ready": "kraft"}}], made)
+
+    if part("shelf"):
+        print("\nTHE SHELF: six ready-made papers, their names whole as it scrolls, the picture the drawing's shape")
+        import ast                            # the server's list, read without starting the app
+        READY_PAPERS = next(ast.literal_eval(n.value) for n in ast.parse((ROOT / "skribl" / "wrapping.py").read_text()).body
+                            if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "READY_PAPERS" for t in n.targets))
+        TILES = """() => Promise.all([...document.querySelectorAll('#postWrapReady .post-wrap-tile')].map(b => new Promise(res => {
+            const im = new Image(); im.onload = () => res([b.dataset.paper, b.getAttribute('aria-label'), im.naturalWidth > 0]);
+            im.onerror = () => res([b.dataset.paper, b.getAttribute('aria-label'), false]); im.src = b.querySelector('img').src; })))
+          .then(t => ({ tiles: t, module: Object.entries(SkriblWrapPaper.READY) }))"""
+        # Each group's name as painted at a scroll of the shelf: its words whole
+        # (their own box inside the shelf and the name on top there), cut, or
+        # out, beside how much of its group is in view.
+        NAMES = """(x) => { const s = document.querySelector('.post-wrap-shelf');
+          s.scrollTo({ left: x, behavior: 'instant' }); const sr = s.getBoundingClientRect();
+          return [...s.querySelectorAll('.post-wrap-group')].filter(g => !g.hidden).map(g => {
+            const c = g.querySelector('.post-wrap-cap'), rg = document.createRange(); rg.selectNodeContents(c);
+            const r = rg.getBoundingClientRect(), gr = g.getBoundingClientRect();
+            const vis = Math.min(r.right, sr.right) - Math.max(r.left, sr.left);
+            const room = Math.min(gr.right, sr.right) - Math.max(gr.left, sr.left);
+            let state = 'out';
+            if (vis > 0) { const e = document.elementFromPoint((Math.max(r.left, sr.left) + Math.min(r.right, sr.right)) / 2, r.top + r.height / 2);
+              state = vis >= r.width - 0.5 && e && (e === c || c.contains(e)) ? 'whole' : 'cut'; }
+            return { name: c.textContent, state, words: Math.round(r.width), room: Math.round(room) }; }); }"""
+        # The sheet's picture: the drawing's own width in it (its shape at the
+        # height it has) against the picture's, the strip of the drawing's
+        # ground left at each side, its height, and centred in its row.
+        PIC = """() => { const f = document.getElementById('postPreview'), i = document.getElementById('postPreviewImg');
+          const r = f.getBoundingClientRect(), ir = i.getBoundingClientRect(), p = f.parentElement, ps = getComputedStyle(p), pr = p.getBoundingClientRect();
+          const drawn = Math.min(ir.width, ir.height * i.naturalWidth / i.naturalHeight);
+          const l = r.left - (pr.left + parseFloat(ps.paddingLeft)), rt = (pr.right - parseFloat(ps.paddingRight)) - r.right;
+          return { strip: Math.round((ir.width - drawn) / 2 * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,
+                   sides: [Math.round(l * 10) / 10, Math.round(rt * 10) / 10] }; }"""
+        DESK = dict(viewport={"width": 1280, "height": 900})
+        got = {}
+        for where, dev in (("phone", PHONE), ("desk", DESK)):
+            ctx = b.new_context(**dev)
+            pg = ctx.new_page()
+            goto(pg, "/")
+            pg.evaluate("(d) => loadSkribl(d)", CAT)
+            pg.wait_for_timeout(1200)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            if where == "phone":
+                got["tiles"] = pg.evaluate(TILES)
+                got["choose"] = pg.evaluate("async () => { const out = []; for (const n of ['blooby', 'hearts', 'kraft'])"
+                                            " out.push(await SkriblWrapPaper.choose(n)); return out; }")
+                pg.click(".post-wrap-tile[data-paper=confetti]")
+                pg.wait_for_timeout(500)
+                most = pg.evaluate("() => { const s = document.querySelector('.post-wrap-shelf'); return s.scrollWidth - s.clientWidth; }")
+                got["names"] = {x: pg.evaluate(NAMES, x) for x in sorted({0, 20, 60, 90, most // 2, most - 40, most})}
+                got["scrolls"] = most
+            pg.click(".post-wrap-tile[data-paper=kraft]")
+            pg.wait_for_timeout(900)
+            got[where] = pg.evaluate(PIC)
+            ctx.close()
+        want = [[n, l] for n, l in READY_PAPERS.items()]
+        t = got["tiles"]
+        check("six ready-made papers on the shelf after Plaid (Blooby stars, Hearts, Kraft with string), in the"
+              " server's order and words (wrapping.py), the module's the same; each one's picture drawn, and chosen",
+              [x[:2] for x in t["tiles"]] == want and t["module"] == want and len(want) == 6
+              and all(x[2] for x in t["tiles"]) and got["choose"] == [True, True, True],
+              {"tiles": t["tiles"], "module": t["module"], "chosen": got["choose"]})
+        cut = {x: [n for n in names if n["room"] >= n["words"] and n["state"] != "whole"] for x, names in got["names"].items()}
+        check("the shelf scrolls (six papers), and as it does each group's name is whole wherever its group has room"
+              " for it: it keeps to the shelf's edge while its papers are in view",
+              got["scrolls"] > 100 and not any(cut.values()),
+              {"scrolls": got["scrolls"], "cut": {x: c for x, c in cut.items() if c},
+               "at the end": got["names"][max(got["names"])]})
+        ph, dk = got["phone"], got["desk"]
+        check("the sheet's picture is the drawing's shape, centred: no strip of the drawing's ground at its sides"
+              " (Kraft showed 15px on a phone, 10 on a desk), and no taller than it was (240 on a phone, 300 on"
+              " a desk)",
+              ph["strip"] <= 0.5 and dk["strip"] <= 0.5 and ph["h"] <= 240 and dk["h"] <= 300
+              and abs(ph["sides"][0] - ph["sides"][1]) <= 1 and abs(dk["sides"][0] - dk["sides"][1]) <= 1,
+              {"phone": ph, "desk": dk})
 
     if part("yours"):
         print("\nYOURS AND NEW: Draw on it, Use this paper, Save to your papers (signed out: this device)")
         PAPER = """() => ({ st: SkriblWrapPaper.state(), list: SkriblWrapPaper.list(), keep: SkriblWrapPaper.keep(),
           acts: !postWrapActs.hidden, save: !postWrapSave.hidden, draw: !postWrapDraw.hidden, plus: !postWrapPlus.hidden,
+          del: !postWrapDel.hidden,
           fresh: !postWrapFresh.hidden, mine: !postWrapMineGroup.hidden,
           pressed: [...document.querySelectorAll('.post-wrap-tile[data-paper]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.paper) })"""
         # Dark ink in a picture: the cat's lines are near black; a paper's
@@ -424,12 +507,21 @@ with sync_playwright() as p:
           new MutationObserver(() => { if (!t.hidden && t.textContent) window.__seen.toasts.push(t.textContent); })
             .observe(t, { attributes: true, childList: true, characterData: true, subtree: true }); }"""
 
+        # Before a line is drawn, at 320: the header keeps "Use this paper" (the
+        # mark steps aside first), nothing overlapping, nothing spilling.
+        OPEN = """() => { const q = s => document.querySelector(s);
+          const box = el => { if (!el || el.hidden || getComputedStyle(el).display === 'none') return null;
+            const r = el.getBoundingClientRect(); return r.width ? r : null; };
+          const l = q('#postBtn .btn-label'), row = ['#composeCloseBtn', '#postBtn', '#tuneBtn', '#menuBtn'].map(s => box(q(s))).filter(Boolean);
+          return { words: box(l) ? l.textContent.trim() : null, mark: !!box(q('.brand > span')),
+            apart: row.every((r, i) => !i || row[i - 1].right <= r.left + 0.5), spill: q('.header').scrollWidth - q('.header').clientWidth }; }"""
+
         def layer_draw(pg, start, seed, finish="take", narrow=False):
             try:
                 return drawn(pg, start, seed, finish, narrow)
             except Exception as exc:          # a button not there, a layer that never rose: red, not a crash
                 return {"under": None, "photo": None, "label": None, "gone": None, "pill": None, "take": None,
-                        "small": None, "seen": None, "error": str(exc)[:200]}
+                        "small": None, "open": None, "seen": None, "error": str(exc)[:200]}
 
         def drawn(pg, start, seed, finish, narrow):
             pg.click(start, timeout=8000)
@@ -439,7 +531,14 @@ with sync_playwright() as p:
             f = [x for x in pg.frames if "paper=1" in x.url][-1]
             under = f.evaluate("() => SkriblDrawBack.state()")
             photo = f.evaluate("() => document.getElementById('photoUploadBtn').classList.contains('loaded')")
-            pill = f.evaluate(PILL)
+            pill, at320 = f.evaluate(PILL), None
+            if narrow:
+                vp = pg.viewport_size
+                pg.set_viewport_size({"width": 320, "height": vp["height"]})
+                pg.wait_for_timeout(600)
+                at320 = f.evaluate(OPEN)
+                pg.set_viewport_size(vp)
+                pg.wait_for_timeout(600)
             bx = f.locator("#canvas").bounding_box()
             cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
             pg.mouse.move(cx - 80, cy)
@@ -470,7 +569,7 @@ with sync_playwright() as p:
             pg.wait_for_function("() => SkriblWrapPaper.state().name === 'new'", timeout=15000)  # noqa
             pg.wait_for_timeout(600)          # the layer's glide, then the take ends out of sight
             return {"under": under, "photo": photo, "label": label, "pill": pill, "take": take, "small": small,
-                    "seen": f.evaluate("() => Object.assign({ recording }, window.__seen)"),
+                    "open": at320, "seen": f.evaluate("() => Object.assign({ recording }, window.__seen)"),
                     "gone": pg.evaluate("() => document.querySelector('.drawpaper-layer').hidden")}
 
         ctx, pg = pad(b)
@@ -503,8 +602,16 @@ with sync_playwright() as p:
                    and small["spill"] <= 0 and seen and not seen["sheet"] and not seen["recording"]
                    and not any("Saved" in t for t in seen["toasts"])),
               {"take": take, "at 320": small, "on the way back": seen})
-        pg.click("#postWrapSave")
-        pg.wait_for_function("() => SkriblWrapPaper.state().mine > 0", timeout=15000)
+        check("the words stay: at 320, before a line is drawn, the header keeps \"Use this paper\" (the mark steps"
+              " aside first), nothing overlapping and nothing spilling",
+              bool(made["open"] and made["open"]["words"] == "Use this paper" and not made["open"]["mark"]
+                   and made["open"]["apart"] and made["open"]["spill"] <= 0),
+              made["open"])
+        try:
+            pg.click("#postWrapSave", timeout=8000)
+            pg.wait_for_function("() => SkriblWrapPaper.state().mine > 0", timeout=15000)
+        except Exception:
+            pass                              # read below: red, not a crash
         at2 = pg.evaluate(PAPER)
         kept = pg.evaluate("() => SkriblDraftStore.keys().then(k => k.filter(x => x.indexOf('paper:') === 0).length)")
         draft = pg.evaluate("() => serializeSkribl().wrap")
@@ -544,6 +651,86 @@ with sync_playwright() as p:
               " its see-through alone) with its picture kept beside it",
               pid and payload_of(pid).get("wrap") == {"paper": {"see": 0}} and st == 200,
               {"id": pid, "wrap": pid and payload_of(pid).get("wrap"), "/paper": st})
+        # DELETE, FOR ONE OF YOURS (the owner's A, Dec 3): beside Draw on it,
+        # asked once on itself with the line above asking; a tap elsewhere puts
+        # it back; the second tap deletes it and the shelf goes back to
+        # Confetti; the post made in it keeps its paper.
+        DEL = """() => { const d = postWrapDel, r = d.getBoundingClientRect(), w = postWrapDraw.getBoundingClientRect(), a = document.activeElement;
+          return { shown: !d.hidden, armed: d.classList.contains('armed'), label: d.getAttribute('aria-label'), words: d.textContent.trim(),
+            hint: postWrapHint.textContent, box: [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10),
+            after: Math.round((r.left - w.right) * 10) / 10, row: Math.abs(r.top - w.top) < 1,
+            focus: a ? (a.id || (a.dataset && a.dataset.paper) || a.tagName) : null }; }"""
+        # Ink on ground, as painted (the button's own ground is opaque), at rest
+        # and asking, in both themes; and the paint itself beside the drafts
+        # sheet's Delete (same role, same token), read off one made for it.
+        INK = """() => { const lum = c => { const m = c.match(/[\\d.]+/g).map(Number);
+            const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+          const d = postWrapDel, root = document.documentElement, was = root.getAttribute('data-theme');
+          const row = document.createElement('div'), dd = document.createElement('button');
+          row.className = 'sdrafts-row'; dd.className = 'draft-act draft-del'; row.appendChild(dd); document.body.appendChild(row);
+          const ratio = {}, paint = {}, drafts = {};
+          for (const t of ['light', 'dark']) { root.setAttribute('data-theme', t);
+            for (const armed of [false, true]) { d.classList.toggle('armed', armed); dd.classList.toggle('armed', armed);
+              const cs = getComputedStyle(d), ds = getComputedStyle(dd), k = t + (armed ? ' asking' : '');
+              const a = lum(cs.color), b = lum(cs.backgroundColor);
+              ratio[k] = Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 10) / 10;
+              paint[k] = armed ? [cs.color, cs.backgroundColor] : [cs.color]; drafts[k] = armed ? [ds.color, ds.backgroundColor] : [ds.color]; } }
+          d.classList.remove('armed'); row.remove(); if (was) root.setAttribute('data-theme', was);
+          return { ratio, same: JSON.stringify(paint) === JSON.stringify(drafts), paint }; }"""
+        pg.reload()
+        pg.wait_for_timeout(1500)
+        pg.evaluate("(d) => loadSkribl(d)", CAT)
+        pg.wait_for_timeout(1000)
+        open_sheet(pg)
+        pg.click("#postWrapMode button[data-mode=paper]")
+        d0 = d1 = d2 = d3 = ink = gone = left = None
+        posted = None
+        try:
+            pg.wait_for_function("() => SkriblWrapPaper.list().mine.length > 0", timeout=10000)
+            pg.click("#postWrapMine .post-wrap-tile")
+            pg.wait_for_function("() => SkriblWrapPaper.on()", timeout=10000)
+            pg.wait_for_timeout(300)
+            d0 = pg.evaluate(DEL)
+            ink = pg.evaluate(INK)
+            pg.click("#postWrapDel")
+            pg.wait_for_timeout(200)
+            d1 = pg.evaluate(DEL)
+            pg.click("#postWrapHint")             # a tap anywhere else
+            pg.wait_for_timeout(200)
+            d2 = pg.evaluate(DEL)
+            pg.click("#postWrapDel")
+            pg.click("#postWrapDel")
+            pg.wait_for_function("() => SkriblWrapPaper.state().name === 'confetti' && postWrapDel.hidden", timeout=10000)
+            pg.wait_for_timeout(400)
+            d3 = pg.evaluate(DEL)
+            gone = pg.evaluate(PAPER)
+            left = pg.evaluate("() => SkriblDraftStore.keys().then(k => k.filter(x => x.indexOf('paper:') === 0).length)")
+            posted = http("GET", BASE + "/s/" + str(pid) + "/paper")[0] if pid else None
+        except Exception as exc:              # nothing to delete, or it never went: red, not a crash
+            gone = {"error": str(exc)[:200]}
+        check("Delete shows only for one of Yours (not for a ready-made paper, nor a new one, which has Save), 8px"
+              " after Draw on it in its row, the sheet's 44px button, in the drafts sheet's Delete ink and red:"
+              " at least 4.5:1 at rest and asking, light and dark",
+              bool(not at0["del"] and not at1["del"] and at2["del"] and d0 and d0["shown"] and not d0["armed"]
+                   and d0["words"] == "Delete" and d0["label"] == "Delete this paper" and d0["after"] == 8
+                   and d0["row"] and d0["box"][3] == 44 and ink and min(ink["ratio"].values()) >= 4.5 and ink["same"]),
+              {"ready": at0["del"], "new": at1["del"], "yours": at2["del"], "Delete": d0, "contrast": ink})
+        check("asked once, on itself: the first tap turns it red and the line above asks, the button keeping its word,"
+              " its box and its place; a tap anywhere else puts it back; the second tap deletes it: gone from Yours"
+              " and this browser, the shelf back on Confetti (focus with it), the line saying a post made in it"
+              " keeps its paper, which it does",
+              bool(d1 and d1["armed"] and d1["words"] == "Delete" and d1["box"] == d0["box"]
+                   and d1["hint"] == "Tap Delete again to delete this paper."
+                   and d1["label"] == "Tap again to delete this paper"
+                   and d2 and not d2["armed"] and d2["hint"] == d0["hint"] and d2["label"] == "Delete this paper"
+                   and d3 and not d3["shown"] and d3["hint"] == "Deleted. Anything you posted in it keeps its paper."
+                   and d3["focus"] == "confetti" and gone.get("st", {}).get("name") == "confetti"
+                   and gone.get("pressed") == ["confetti"] and gone.get("list", {}).get("mine") == []
+                   and not gone.get("mine") and left == 0 and posted == 200),
+              {"asking": d1, "put back": d2, "deleted": d3,
+               "after": {k: gone.get(k) for k in ("st", "pressed", "mine", "error")} if gone else None,
+               "on the device": left, "the post's paper": posted})
         ctx.close()
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
@@ -649,6 +836,24 @@ with sync_playwright() as p:
                   nocsrf == 403 and svg == 400 and second == 201 and third[0] == 409 and "Delete one" in (third[1] or {}).get("error", "")
                   and mine[0] == 200 and mine[1]["picture"].startswith("data:image/jpeg") and theirs == [404, 404, 0],
                   {"no CSRF": nocsrf, "svg": svg, "second": second, "third": third, "owner": mine[0], "another": theirs})
+            # Delete on the sheet, signed in: the paper goes from the account.
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            sign_in(pg, 0)
+            sheet(pg)
+            try:
+                pg.wait_for_function("() => SkriblWrapPaper.list().mine.length > 1", timeout=15000)
+                pg.click(f"#postWrapMine .post-wrap-tile[data-paper='mine:{pid}']")
+                pg.wait_for_function("() => !postWrapDel.hidden", timeout=10000)
+                pg.click("#postWrapDel")
+                pg.click("#postWrapDel")
+                pg.wait_for_function("() => SkriblWrapPaper.state().name === 'confetti'", timeout=10000)
+                left = [i["id"] for i in pg.evaluate(API, ["GET", "", None])[1]["items"]]
+            except Exception as exc:          # red, not a crash
+                left = str(exc)[:160]
+            ctx.close()
+            check("signed in, Delete on the sheet takes the paper off the account; the other stays",
+                  isinstance(left, list) and pid not in left and len(left) == 1, {"deleted": pid, "left": left})
         finally:
             proc.terminate()
             proc.wait(timeout=10)
