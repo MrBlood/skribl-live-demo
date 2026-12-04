@@ -750,7 +750,8 @@ with sync_playwright() as p:
             return st
         j = json.loads(text)
         return {"ground": (j["frames"][0].get("background") or {}).get("color"), "sound": "music" in j,
-                "strokes": len(j["frames"][0].get("strokes") or [])}
+                "strokes": len(j["frames"][0].get("strokes") or []),
+                "pictures": sorted(k for k in j if k.startswith("thumbnail"))}
 
     if part("before") and before.get("own"):
         pays = {k: (payload_of(v).get("wrap") or {}).get("paper") for k, v in before.items()}
@@ -781,6 +782,10 @@ with sync_playwright() as p:
         two = json.loads(json.dumps(REC))
         two["frames"] = [REC["frames"][0], REC["frames"][0]]
         sounding = dict(json.loads(json.dumps(REC)), music={"data": "data:audio/mpeg;base64,AAAA"})
+        # As the Pad hands one back (found Dec 4): its two cards, and the two
+        # pictures a draw-back sends, the Draw on it layer being one.
+        pictured = dict(json.loads(json.dumps(REC)), thumbnail=pic, thumbnailSmall=pic, thumbnailOwn=pic,
+                        thumbnailTile=pic)
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
         goto(pg, "/")
@@ -792,6 +797,7 @@ with sync_playwright() as p:
                                      ("two pages", {"see": 0, "before": "draws"}, two),
                                      ("no recording", {"see": 0, "before": "draws"}, None),
                                      ("with a sound", {"see": 0, "before": "draws"}, sounding),
+                                     ("with its pictures", {"see": 0, "before": "draws"}, pictured),
                                      ("still, a recording sent", {"see": 0, "before": "still"}, REC)):
             body = dict(CAT, title="Before " + name, wrap={"paper": paper}, wrapPaper=pic)
             if drawing is not None:
@@ -811,6 +817,12 @@ with sync_playwright() as p:
               and isinstance(made["with a sound"][2], dict) and not made["with a sound"][2]["sound"]
               and made["still, a recording sent"][:2] == [201, {"see": 0}] and made["still, a recording sent"][2] == 404,
               made)
+        check("...and none of the pictures the Pad made to post it (its two cards, and a draw-back's two) is kept"
+              " with a recording or served with it: a paper's pictures are the post's",
+              made["with its pictures"][:2] == [201, {"see": 0, "before": "draws"}]
+              and isinstance(made["with its pictures"][2], dict) and made["with its pictures"][2]["pictures"] == []
+              and made["with its pictures"][2]["strokes"] == len(REC["frames"][0]["strokes"]),
+              made["with its pictures"])
 
     def drawing_page(rm=None, init=None, route=None, opts=PHONE):
         ctx = b.new_context(**opts, **({"reduced_motion": rm} if rm else {}))

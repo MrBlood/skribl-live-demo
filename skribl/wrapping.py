@@ -127,8 +127,11 @@ def paper_recording(paper, drawing):
             or not isinstance(frames, list) or len(frames) != 1 or not isinstance(frames[0], dict)):
         raise SkriblRefused("A paper that draws itself comes with its recording, one page.")
     # What the paper never plays is not kept: a paper has no sound, and its
-    # pictures are the post's.
-    drawing = {k: v for k, v in drawing.items() if k not in ("music", "thumbnail", "thumbnailSmall")}
+    # pictures are the post's. All of them: the Pad that drew it sends the
+    # two a draw-back sends (thumbnailOwn, thumbnailTile; the layer is one,
+    # the drawing faint under the pen), and those were kept here and served
+    # with the recording until Dec 4 (lib/drawpaper.js recordingOf says so).
+    drawing = {k: v for k, v in drawing.items() if k != "music" and not k.startswith("thumbnail")}
     drawing["frames"] = frames = [{k: v for k, v in frames[0].items() if k != "music"}]
     error = _validate_payload_complexity(drawing)
     if not error:

@@ -685,6 +685,18 @@ with sync_playwright() as p:
               and (at1["keep"].get("fresh") or {}).get("drawing") and dark == 0,
               {"before": {k: at0[k] for k in ("plus", "draw", "fresh", "save")}, "layer": made,
                "after": {k: at1[k] for k in ("st", "fresh", "save", "pressed")}, "dark pixels": dark})
+        # WHAT IT KEEPS OF ITS RECORDING (found Dec 4): the Pad hands back
+        # what it would post, its two cards and a draw-back's two pictures
+        # with it (this layer is one), and all four were kept with the paper:
+        # 233,252 of its recording's 413,639 characters, in every draft and
+        # posted with every paper that draws itself.
+        _rec = (at1["keep"].get("fresh") or {}).get("drawing") or {}
+        _rec_extra = sorted(k for k in _rec if k.startswith("thumbnail") or k == "music") + [
+            f"frames[{i}].music" for i, fr in enumerate(_rec.get("frames") or []) if isinstance(fr, dict) and "music" in fr]
+        check("...and what it keeps of its recording is the drawing: none of the pictures the Pad made to post it"
+              " (its two cards, a draw-back's two) and no sound, in a draft as in a post",
+              bool(_rec.get("frames")) and _rec_extra == [],
+              {"kept": sorted(_rec), "not to keep": _rec_extra})
         take, small, seen = made["take"], made["small"], made["seen"]
         check("ONE TAP (the owner's A, Dec 3): mid-take the take's button is \"Use this paper\" with the check,"
               " \"plays\" steps aside on a phone, the close button keeps its 12px of air (at 320 too, the level bars"
