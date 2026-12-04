@@ -383,18 +383,34 @@ with sync_playwright() as sp:
     # fetches lib/paperdraws.js for it and open() lays its ground under what
     # is drawn, so it comes off as it stands (6,674 measured); and the sheet
     # by the paper on the drawing's own box in full screen, its Open tag in
-    # the top corner there, +173 B (1,273 measured).
+    # the top corner there, +173 B (1,273 measured). RAISED by a card that
+    # opens the same way (Wrap, step 3, third part; "Wrap, mocked", answer
+    # 7), +1,636 B: card(), fetched by the in-post player for a wrapped box
+    # alone, lays the paper on the box (the paper's picture, or for a solid
+    # one that draws itself a canvas on its ground, fetching
+    # lib/paperdraws.js once for the page), keeps it on the drawing's own box
+    # while the box changes (--dw and --dh, until the paper has gone), and
+    # takes the macro's own tag off with it (cover()'s `own`) (8,310
+    # measured); and the sheet by the card's own rules, +307 B: no Play and
+    # no controls while wrapped, the tag the box's look and not a button, in
+    # the face the box's Play pill wears, and gone with the picture where the
+    # module did not come (1,580 measured).
     _wo = len(strip_bytes((STATIC / "lib" / "wrapopen.js").read_bytes(), "lib/wrapopen.js"))
     _woc = len(strip_css_bytes((STATIC / "wrapopen.css").read_bytes()))
     check("the module a wrapped drawing fetches to open, and its sheet, stay under their own ratchets",
-          _wo <= 6_674 and _woc <= 1_273, f"{_wo:,} B parsed; its sheet {_woc:,} B")
+          _wo <= 8_310 and _woc <= 1_580, f"{_wo:,} B parsed; its sheet {_woc:,} B")
     # THE MODULE ONLY A PAPER THAT DRAWS ITSELF FETCHES (lib/paperdraws.js,
     # by lib/wrapopen.js where the page says SKRIBL_PAPERDRAWS: Wrap step 3,
     # Before Play), pinned the same way. 4,200 measured (its photo's blur in
-    # the drawing's own units, as its lines are, +4).
+    # the drawing's own units, as its lines are, +4). RAISED by a card (Wrap,
+    # step 3, third part; fetched there at the address the macro says, its
+    # `draws`), +577 B: on a card it draws through the in-post player's own
+    # pieces (SkriblInline.engine) where app.js's are not on the page, one
+    # engine either way and never a third, and finds the paper at the
+    # address the card gives it (its `src`) (4,777 measured).
     _pd = len(strip_bytes((STATIC / "lib" / "paperdraws.js").read_bytes(), "lib/paperdraws.js"))
     check("the module a paper that draws itself fetches stays under its own ratchet",
-          _pd <= 4_200, f"{_pd:,} B parsed")
+          _pd <= 4_777, f"{_pd:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite

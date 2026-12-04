@@ -1931,7 +1931,24 @@ with sync_playwright() as sp:
     #   declaration is the whole of it; putting it in overflow's place would
     #   leave the line's unseen controls spilling past a box with no height.
     #   82,589 B measured, against 82,571 before it.
-    EMBED_RATCHET = 82_589
+    # RAISED (Wrap, step 3, third part, the owner's "Keep going with the next
+    #   step after", Dec 4: "Wrap, mocked", answer 7, "On a card, the tag does
+    #   what Play does today"), for one named cost: +842 B, all inlineplayer.js
+    #   -- a box the macro wrapped (data-skribl-wrap, docs/INTEGRATION.md)
+    #   fetches lib/wrapopen.js once and opens at its first Play or scrub
+    #   (unwrap: the picture that wears the paper goes, the box is called Play,
+    #   and the drawing waits the lead the opening answers); where the module
+    #   does not come it opens as any box plays; and the replay's own pieces
+    #   lent to lib/paperdraws.js (SkriblInline.engine), so a paper that draws
+    #   itself on a card is drawn by this player's renderer, never a third. The
+    #   module, its sheet and the paper that draws itself are NOT here: only a
+    #   page with a wrapped post fetches them (verify_jsstrip pins each). WHICH
+    #   CALLER PAYS: every page that shows a post, for the box any host's
+    #   wrapped drawing needs. Spent first: one loader for the two modules this
+    #   player fetches for some posts alone, the recolours' and the paper's
+    #   (-37 B), and the module's address read off this script's own tag, as
+    #   the recolours' is. 83,431 B measured, against 82,589 before it.
+    EMBED_RATCHET = 83_431
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
