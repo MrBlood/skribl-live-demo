@@ -23,12 +23,18 @@ page asks for alone (/s/<id>/paper.json). A ready-made paper's recording is
 Skribl's own (static/papers/<name>.json). `"before": "draws"` in the stored
 wrap says which it is (wrapping.check_paper).
 
+WHAT A CARD KNOWS OF IT AT REST (Wrap, step 3, on a card): its `see` and
+`ready`, copied from the drawing's `wrap.paper` as stored, so a card, which
+shows its drawing without fetching it, can draw a solid paper that draws
+itself on its ground, and let one the drawing shows through rest finished
+(describing.describe_posts hands them over).
+
 ONE WRITER AT POST TIME, ONE AT WRAP IT AGAIN, THREE READERS:
 
-  * keep_paper(post_id, picture, ground, drawing) -- creation.py, in the
-    post's own savepoint.
-  * set_paper(post_id, picture, ground, drawing) -- wrapping.py: a new paper,
-    or none.
+  * keep_paper(post_id, picture, ground, drawing, stored) -- creation.py, in
+    the post's own savepoint.
+  * set_paper(post_id, picture, ground, drawing, stored) -- wrapping.py: a new
+    paper, or none.
   * paper_for(public_id) -- /s/<id>/paper's one statement;
     paper_recording_for(public_id) -- /s/<id>/paper.json's; the link page's
     own statement reads the ground.
@@ -40,8 +46,9 @@ revision), nothing here touches it, asked once per engine as pictures.py asks
 a drawing posted there keeps its paper in its pictures only, and the link page
 shows the drawing at rest, as before Wrap. Where the table is there and the
 revision that adds the ground and the recording has not run
-(paper_draws_ready), a paper is kept and is Still: the row is written naming
-only the columns the site keeps (verify_createpost 14).
+(paper_draws_ready), a paper is kept and is Still; where the one after it has
+not (paper_rest_ready), every paper rests finished on a card. The row is
+written naming only the columns the site keeps (verify_createpost 14).
 """
 import re
 import weakref
@@ -53,6 +60,7 @@ from .models import SkriblPost, SkriblPostPaper, session
 
 _ready = weakref.WeakKeyDictionary()
 _draws = weakref.WeakKeyDictionary()
+_rests = weakref.WeakKeyDictionary()
 
 # A paper's ground as kept and as the link page is handed it: one colour,
 # #rrggbb, so it can go straight into the page's first paint.
@@ -83,10 +91,9 @@ def papers_ready():
     return bool(hit)
 
 
-def paper_draws_ready():
-    """Whether skribl_post_papers keeps a paper's ground and recording (the
-    revision after Wrap, step 3's Before Play), asked once per engine as
-    papers_ready asks for the table. Where it does not, a paper is Still."""
+def _columns(cache, names):
+    # Whether the table has these columns, asked once per engine as
+    # papers_ready asks for the table.
     if not papers_ready():
         return False
     try:
@@ -95,23 +102,47 @@ def paper_draws_ready():
     except Exception:
         return False
     try:
-        hit = _draws.get(engine)
+        hit = cache.get(engine)
     except TypeError:
         hit = None
     if hit is None:
         try:
             cols = {c["name"] for c in sa.inspect(conn).get_columns(SkriblPostPaper.__tablename__)}
-            hit = {"ground", "drawing_json"} <= cols
+            hit = set(names) <= cols
         except Exception:
             hit = False
         try:
-            _draws[engine] = hit
+            cache[engine] = hit
         except TypeError:
             pass
     return bool(hit)
 
 
-def _values(picture, ground, drawing):
+def paper_draws_ready():
+    """Whether skribl_post_papers keeps a paper's ground and recording (the
+    revision after Wrap, step 3's Before Play), asked once per engine as
+    papers_ready asks for the table. Where it does not, a paper is Still."""
+    return _columns(_draws, ("ground", "drawing_json"))
+
+
+def paper_rest_ready():
+    """Whether skribl_post_papers keeps what a card knows of a paper at rest,
+    its `see` and `ready` (the revision after paper_draws_ready's), asked the
+    same way. Where it does not, every paper rests finished on a card."""
+    return _columns(_rests, ("see", "ready"))
+
+
+def _rest(paper):
+    # The stored wrap.paper's see and ready (wrapping.check_paper made them),
+    # or None for either that is not there.
+    if not isinstance(paper, dict):
+        return None, None
+    see, ready = paper.get("see", 0), paper.get("ready")
+    return (see if type(see) is int and 0 <= see <= 100 else None,
+            ready if isinstance(ready, str) and 0 < len(ready) <= 16 else None)
+
+
+def _values(picture, ground, drawing, stored):
     # The row's values, naming only the columns this site keeps. Written as
     # statements, never as a model object: the ORM names every column the
     # model maps in its INSERT (NULL where unset) and in what it loads, and a
@@ -120,20 +151,23 @@ def _values(picture, ground, drawing):
     out = {"picture": picture}
     if paper_draws_ready():
         out["ground"], out["drawing_json"] = ground, drawing
+    if paper_rest_ready():
+        out["see"], out["ready"] = _rest(stored)
     return out
 
 
-def keep_paper(post_id, picture, *, ground=None, drawing=None):
+def keep_paper(post_id, picture, *, ground=None, drawing=None, stored=None):
     """Add the row for a post being made, when it is wrapped in paper: its
-    picture, and for a paper that draws itself its ground and (one of the
-    artist's own) its recording. In the caller's savepoint, after the post
-    is flushed (the row names it)."""
+    picture, for a paper that draws itself its ground and (one of the
+    artist's own) its recording, and what a card knows of it at rest, from
+    `stored`, the drawing's wrap.paper as stored. In the caller's savepoint,
+    after the post is flushed (the row names it)."""
     if picture and papers_ready():
         session().execute(sa.insert(SkriblPostPaper.__table__)
-                          .values(post_id=post_id, **_values(picture, ground, drawing)))
+                          .values(post_id=post_id, **_values(picture, ground, drawing, stored)))
 
 
-def set_paper(post_id, picture, *, ground=None, drawing=None):
+def set_paper(post_id, picture, *, ground=None, drawing=None, stored=None):
     """Wrap it again: the drawing's new paper, or none (the row goes)."""
     if not papers_ready():
         return
@@ -142,9 +176,9 @@ def set_paper(post_id, picture, *, ground=None, drawing=None):
     if not picture:
         s.execute(sa.delete(t).where(mine))
     elif s.execute(sa.select(t.c.post_id).where(mine)).first() is None:
-        s.execute(sa.insert(t).values(post_id=post_id, **_values(picture, ground, drawing)))
+        s.execute(sa.insert(t).values(post_id=post_id, **_values(picture, ground, drawing, stored)))
     else:
-        s.execute(sa.update(t).where(mine).values(**_values(picture, ground, drawing)))
+        s.execute(sa.update(t).where(mine).values(**_values(picture, ground, drawing, stored)))
 
 
 def paper_for(public_id):

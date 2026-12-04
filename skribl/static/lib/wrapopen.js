@@ -215,25 +215,44 @@
     return { open: open, button: btn };
   }
 
+  var drawsLoad = null;   // lib/paperdraws.js, fetched once for the page's cards
   /* ON A CARD (the in-post player, inlineplayer.js: Home's cards, a post's
      own page, a drawn comment, a letter). The box is the button, so the
      macro draws the tag as the box's look (aria-hidden, its sheet linked
      beside it) and a tap anywhere on the box is its Play, which opens it.
      Here: the paper's own picture over the drawing, unseen at rest (the
      box's picture already wears the paper, as see-through as the artist
-     made it), and me.opening, which the player calls once, with the
-     drawing's wrap once it has it: the paper shows as see-through as it is
-     and comes off from there. */
+     made it), or a solid one drawing itself, and me.opening, which the
+     player calls once, with the drawing's wrap once it has it: the paper
+     shows as see-through as it is and comes off from there, as it stands. */
   function card(el, me, raw) {
-    var w, img = new Image(), tag = el.querySelector('.wrap-open'), ro = null,
+    var w, img, tag = el.querySelector('.wrap-open'), ro = null, draws,
         a = el.getAttribute('data-skribl-w') / el.getAttribute('data-skribl-h');
     try { w = JSON.parse(raw); } catch (e) { return; }
-    if (!w || !w.src || !tag) return;
-    img.alt = '';
+    // Opened already (a tap before this was here): nothing to lay.
+    if (!w || !w.src || !tag || !el.classList.contains('is-wrapped')) return;
+    /* A SOLID PAPER THAT DRAWS ITSELF draws itself here too, as on the link
+       page (lib/paperdraws.js, once, when half of it is in view): a canvas on
+       its ground, seen from the start, so the paper is never seen finished
+       first. One the drawing shows through rests finished on a card: the
+       drawing is not here to show through it until it plays. */
+    draws = w.see === 0 && w.draws && /^#[0-9a-f]{6}$/i.test(w.ground);
+    img = document.createElement(draws ? 'canvas' : 'img');
     img.className = 'wrap-paper';
-    img.loading = 'lazy';
-    img.style.cssText = 'position:absolute;inset:0;margin:auto;width:var(--dw,100%);height:var(--dh,100%);pointer-events:none;z-index:2;opacity:0';
-    img.src = w.src;
+    img.style.cssText = 'position:absolute;inset:0;margin:auto;width:var(--dw,100%);height:var(--dh,100%);pointer-events:none;z-index:2;opacity:' + (draws ? 1 : 0);
+    if (draws) {
+      img.style.background = w.ground;
+      (drawsLoad = drawsLoad || new Promise(function (ok) {
+        var s = document.createElement('script');
+        s.src = w.draws;
+        s.onload = s.onerror = ok;
+        document.head.appendChild(s);
+      })).then(function () { if (global.SkriblPaperDraws) global.SkriblPaperDraws.draw(img, { ready: w.ready, src: w.src }); });
+    } else {
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = w.src;
+    }
     el.insertBefore(img, tag);
     /* THE DRAWING'S BOX: in full screen the box is the screen, and the
        paper, its tag and the paper coming off stay on the drawing in the
@@ -251,7 +270,6 @@
     me.opening = function (q, wr) {
       var p = (wr && wr.paper) || {};
       img.style.opacity = 1 - (p.see | 0) / 100;
-      el.classList.remove('is-wrapped');
       box();
       return cover(img, p, null, null, el.querySelector('.skribl-inline-nib'), tag).open(q);
     };

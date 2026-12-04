@@ -514,7 +514,9 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # as stored, under the same savepoint: the poster reads them
                 # without the drawing, and a failed attempt leaves neither.
                 keep_pictures(post.id, stored_payload)
-                keep_paper(post.id, wrap_paper, ground=paper_ground, drawing=paper_drawing)
+                _wrap = stored_payload.get("wrap")
+                keep_paper(post.id, wrap_paper, ground=paper_ground, drawing=paper_drawing,
+                           stored=_wrap.get("paper") if isinstance(_wrap, dict) else None)
                 # The pending-media claim has done its job the moment the
                 # association is in this transaction: from here the association
                 # is what protects the object, so drop the claim IN THE SAME

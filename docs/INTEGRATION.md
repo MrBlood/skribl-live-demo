@@ -377,8 +377,11 @@ and that a row with its columns is described with its payload unreadable.
 **A drawing wrapped in paper** (Dec 4, Wrap, step 3: "On a card, the tag
 does what Play does today"). An artist can wrap a drawing in paper, which
 lies over it until it is opened. `wrap` says so: `None` for no paper, `{}`
-for one that rests as it is, and `{"ground": "#rrggbb"}` for one that draws
-itself as it first comes into view, on that colour. Hand it to the player:
+for one that rests as it is, and `{"ground": "#rrggbb", "see": n, "ready":
+name}` for one that draws itself as it first comes into view: on that
+colour, `see` how see-through it is (0 solid, to 100), `ready` the name of
+one of Skribl's own papers (none for the artist's own). Hand it to the
+player:
 
 ```jinja
 {{ skribl_inline(post.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h,
@@ -390,9 +393,14 @@ the word) where its Play was, and is called "Open …" where it was "Play …".
 A tap anywhere on it takes the paper off the artist's way, and the drawing
 begins a third of the way in; Reduce Motion fades it. Once open it stays
 open on that page: a replay, a loop or a scrub plays the drawing alone.
-The page fetches `lib/wrapopen.js` and its sheet only where a box is
-wrapped (the paper's own picture from `/s/<id>/paper`, never in a listing),
-so a page with no wrapped drawing pays nothing for it. A page that starts
+A solid paper that draws itself draws itself in the box too, once, when
+half of it comes into view (`lib/paperdraws.js`, on the player's own
+engine); one the drawing shows through rests finished in a box, because
+the drawing is not in the box to show through it until it plays (the link
+page draws either). The page fetches `lib/wrapopen.js` and its sheet only
+where a box is wrapped (the paper's own picture from `/s/<id>/paper`, its
+recording from `/s/<id>/paper.json`, never in a listing), so a page with no
+wrapped drawing pays nothing for it. A page that starts
 drawings by itself should leave a wrapped one for its viewer to open: the
 box wears `is-wrapped` until it is opened (the Skribl site's post page,
 Flows, a fresh comment or letter and the first visit all do; a tap, Play

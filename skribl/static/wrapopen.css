@@ -67,5 +67,8 @@
    it is in the page's on the link page (the box's own is monospace). */
 .skribl-inline.is-wrapped :is(.skribl-inline-veil, .skribl-inline-controls) { display: none; }
 .skribl-inline .wrap-open { pointer-events: none; }
+/* Opened without lib/wrapopen.js (not there, or not yet): the tag goes with
+   the paper's picture. With it, the tag fades as the paper comes off. */
+.skribl-inline:not(.is-wrapped) .wrap-open:not(.going) { display: none; }
 .skribl-inline .wrap-open-tag { font-family: var(--font-ui, system-ui, sans-serif); }
 .wrap-off { position: absolute; inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; pointer-events: none; }

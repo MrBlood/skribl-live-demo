@@ -1,5 +1,5 @@
 /* A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap,
- * mocked", answer 6), on the link page.
+ * mocked", answer 6), on the link page and on a card (the in-post player).
  *
  * The artist picked Draws itself, so the paper over the drawing draws itself
  * once, when it first comes into view (half of it on the screen): its own
@@ -8,8 +8,8 @@
  * it stands (lib/wrapopen.js takes its pixels as they are).
  *
  * Fetched by lib/wrapopen.js for a paper that draws itself and nothing else
- * (the page's SKRIBL_PAPERDRAWS, which the server names only then), so no
- * other page pays for it.
+ * (the page's SKRIBL_PAPERDRAWS, which the server names only then; a card's
+ * data-skribl-wrap `draws`), so no other page pays for it.
  *
  *   SkriblPaperDraws.draw(cv, p)
  *     cv  the paper: a canvas over the drawing, its box the drawing's, its
@@ -17,13 +17,15 @@
  *         there before anything is drawn
  *     p   the wrap's paper as stored: `ready` names one of Skribl's own,
  *         whose recording is papers/<name>.json; else it is the artist's
- *         own, /s/<id>/paper.json (skribl/papers.py)
+ *         own, /s/<id>/paper.json (skribl/papers.py); `src` the paper's
+ *         picture, /s/<id>/paper, where the page names no post (a card)
  *
- * ONE ENGINE: the replay's own pieces, app.js's, never a third renderer. The
- * stroke compositor (its see-through layering, at the paper's own scale), the
- * replay step, and the timeline's pauses as the recording's pauseMode says
- * (PAUSE_CAPS), its bundles untied as every replay unties them
- * (lib/holdtiming.js). Laid as the player lays a drawing: under the ink the
+ * ONE ENGINE: the replay's own pieces, app.js's, never a third renderer; on
+ * a card, where app.js is not, the in-post player's (SkriblInline.engine,
+ * the same pieces ported). The stroke compositor (its see-through layering,
+ * at the paper's own scale), the replay step, and the timeline's pauses as
+ * the recording's pauseMode says (PAUSE_CAPS), its bundles untied as every
+ * replay unties them (lib/holdtiming.js). Laid as the player lays a drawing: under the ink the
  * ground, then the recording's photo (lib/photofit.js); its base snapshot is
  * ink, as on the player's canvas, so an eraser cuts it. A photo or a base
  * fades in as the paper begins, so nothing arrives with a jump.
@@ -60,8 +62,29 @@
     return out;
   }
 
+  // The engine for a recording: app.js's where the page has it (the link
+  // page), else the in-post player's. Its to(i, t) draws to the moment t and
+  // says where to go on from.
+  function engine(x, ink, k, f, mode) {
+    var c, E, tl;
+    if (typeof makeStrokeCompositor == 'function') {
+      c = makeStrokeCompositor(x, ink, k);
+      tl = timeline(f.strokes, mode);
+      return { end: tl.length ? tl[tl.length - 1].playT : 0,
+               to: function (i, t) { return replayTimelineToCanvas(tl, i, t, c.dotFn, c.lineFn); },
+               finish: function () { c.finish(); }, present: function () { c.present(); } };
+    }
+    E = global.SkriblInline.engine;
+    tl = E.timeline(f.strokes, mode);
+    x.setTransform(k, 0, 0, k, 0, 0);   // its direct path draws in the drawing's units
+    c = E.comp(x, ink, tl, k);
+    return { end: tl.length ? tl[tl.length - 1].playT : 0,
+             to: function (i, t) { return E.replay(x, tl, i, t, c); },
+             finish: function () { if (c) c.finish(); }, present: function () { if (c) c.present(); } };
+  }
+
   function draw(cv, p) {
-    var post = global.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(global.SKRIBL_PLAYER_ID) + '/paper';
+    var post = p.src || global.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(global.SKRIBL_PLAYER_ID) + '/paper';
     fetch(p.ready ? BASE + p.ready + '.json' : post + '.json', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
@@ -110,19 +133,18 @@
           }
           var x = ink.getContext('2d');
           if (im[1]) x.drawImage(im[1], 0, 0, W, H);
-          var comp = makeStrokeCompositor(x, ink, k), tl = timeline(f.strokes, d.pauseMode),
-              end = tl.length ? tl[tl.length - 1].playT : 0, soft = !!(im[0] || im[1]), g, i = 0;
+          var comp = engine(x, ink, k, f, d.pauseMode), end = comp.end, soft = !!(im[0] || im[1]), g, i = 0;
 
           function run() {
             var t0 = performance.now(), whole = !end || !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
             cv.width = W; cv.height = H;
             g = cv.getContext('2d');
-            if (whole) { replayTimelineToCanvas(tl, 0, Infinity, comp.dotFn, comp.lineFn); comp.finish(); comp.present(); }
+            if (whole) { comp.to(0, Infinity); comp.finish(); comp.present(); }
             requestAnimationFrame(function step(now) {
               if (!cv.isConnected) return;
               var el = Math.max(0, now - t0);
               if (!whole) {
-                i = replayTimelineToCanvas(tl, i, Math.min(end, el / MS * end), comp.dotFn, comp.lineFn);
+                i = comp.to(i, Math.min(end, el / MS * end));
                 if (el >= MS) comp.finish();
                 comp.present();
               }

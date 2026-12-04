@@ -21,7 +21,8 @@ authenticator for the site's people.
      without the script.
   4. THE DRAWINGS PLAY ONE AFTER ANOTHER: the artists' from the top, each as
      the one before ends; a step left stops its own; under Reduce Motion none
-     starts.
+     starts; one wrapped in paper (Wrap it again, by its artist) waits for a
+     tap, and the next plays in its place.
   5. BLOOBY'S OWN ACCOUNT: made once, by the site (his handle, no passkey,
      his line), with one post, his card, whose drawing rests on the card the
      Pad paints (its still), and can be drawn back on; step 3 plays it and
@@ -43,7 +44,8 @@ authenticator for the site's people.
 
 SOCIALFIRST_PART=<n>[,<m>] runs those sections only (calibration). Every row
 was shown red by breaking one part and green as built: DECISIONS.md, "First
-steps".
+steps", and "Wrap, step 3, third part: a card opens the same way" for the
+wrapped one in 4.
 """
 import base64
 import json
@@ -396,6 +398,20 @@ FRAMES = """([sel, ms]) => new Promise(res => { const out = [], t0 = performance
 
 STATES = """() => [...document.querySelectorAll('[data-fs-step]:not([hidden]) [data-skribl-inline]')]
   .map(e => e._skriblInline ? e._skriblInline.state().state : null)"""
+# Wrap it again, as a post's own menu sends it (Skribl's own PUT, its CSRF token echoed from its cookie): the card's
+# picture always, and the paper's picture with a wrap in paper, both plain fills drawn here.
+WRAP4 = """async ([id, wrap, paper]) => {
+  await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
+  const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
+  const pic = (w, h, c) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, w, h); return cv.toDataURL('image/png'); };
+  const body = { wrap, thumbnail: pic(1200, 630, '#7c5cff') };
+  if (paper) body.paper = pic(816, 612, '#10c060');
+  const r = await fetch('/api/skribls/' + encodeURIComponent(id) + '/wrap', { method: 'PUT', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) }, body: JSON.stringify(body) });
+  return r.status; }"""
+WRAPPED4 = """() => [...document.querySelectorAll('[data-fs-step]:not([hidden]) [data-skribl-inline]')]
+  .map(e => e.classList.contains('is-wrapped'))"""
 
 
 def expected_three(pool_ids, public_id):
@@ -671,6 +687,36 @@ with sync_playwright() as p:
             still = pg.evaluate(STATES)
             close_ctx(ctx, pg)
             check("under Reduce Motion none starts by itself", "playing" not in still, json.dumps(still))
+            # A DRAWING WRAPPED IN PAPER WAITS FOR A TAP (Wrap, step 3; first.js): the first of Nell's three, wrapped
+            # again by its artist, is passed by and the next two play in its place. Then its artist takes the paper
+            # off again, so what follows sees the steps as they were.
+            first4 = expected_three(POOL, person("nell")[1])[0]
+            artist4 = {"juno": juno, "theo": theo, "ana": ana, "bochen": bo, "olddraw": old}[first4]
+            sk4 = post_row(art[first4])[2]
+            actx, apg = browser_as(b, artist4)
+            go(apg, "/social/", wait=300)
+            put_on = apg.evaluate(WRAP4, [sk4, {"paper": {"see": 0}}, True])
+            ctx, pg = browser_as(b, nell)
+            pg.goto(BASE + "/social/first?step=2", wait_until="domcontentloaded")
+            seq4 = []
+            t0 = time.time()
+            while time.time() - t0 < 7:
+                seq4.append(pg.evaluate(STATES))
+                pg.wait_for_timeout(100)
+            wrapped4 = pg.evaluate(WRAPPED4)
+            close_ctx(ctx, pg)
+            put_off = apg.evaluate(WRAP4, [sk4, None, False])
+            close_ctx(actx, apg)
+            order4 = []
+            for s in seq4:
+                on = [i for i, x in enumerate(s) if x == "playing"]
+                if on and (not order4 or order4[-1] != on[0]):
+                    order4.append(on[0])
+            check("a drawing wrapped in paper waits for a tap: the first of the three, wrapped by its artist, is passed by"
+                  " and never starts, the other two playing one after another in its place",
+                  put_on == 200 and put_off == 200 and wrapped4[:1] == [True] and order4[:2] == [1, 2]
+                  and all(s and s[0] == "idle" for s in seq4),
+                  json.dumps({"order": order4, "wrapped": wrapped4, "put": [put_on, put_off]}))
         except Exception as exc:  # noqa: BLE001
             stopped(4, exc)
 
