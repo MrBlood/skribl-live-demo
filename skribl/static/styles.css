@@ -956,6 +956,14 @@ body.stroking .rec-bars i { animation-play-state: running; }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* THE PAPER'S TAKE (the Draw on it layer, body.paper-mode): on a phone "plays
+   0:08" steps aside, so the clock and "Use this paper" sit whole beside the
+   close button (the owner's A, Dec 3). A paper is not watched; the clock
+   stays. Below 360 (a 320 iPhone) the level bars step aside too: the
+   breathing dot still says the take is running, and the close button keeps
+   its 12px of air (with the bars, the readout ran 9.6px under it). */
+@media (max-width: 640px) { body.paper-mode .rec-plays { display: none; } }
+@media (max-width: 359px) { body.paper-mode .rec-bars { display: none; } }
 
 .duration-badge {
   display: inline-flex;
@@ -10218,6 +10226,11 @@ body.drawalong .canvas-empty-hint { display: none; }
 .da-pill { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
   max-width: calc(100vw - 24px); padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--menu-card);
   border: 1px solid transparent; box-shadow: var(--card-ring), var(--chip-lift); color: var(--text-primary); }
+/* As wide as its words, up to the screen: a fixed box at left: 50% is fitted
+   to the half of the screen right of its middle, so on a phone the words were
+   cut at about 200px with room either side ("Wrapping paper · your dra…", the
+   Draw on it mock, Dec 3). Folded, it is its button alone. */
+.da-pill:not(.db-folded) { width: max-content; }
 .da-pill b { font-size: 14px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
 .da-where { font-size: 14px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .da-pill button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }

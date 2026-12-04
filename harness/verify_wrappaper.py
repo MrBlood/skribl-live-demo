@@ -30,9 +30,15 @@ WHAT IS ASKED, AND HOW IT IS READ
     paper by name and see-through, never its picture; a new drawing starts
     unwrapped; reopened, the paper and its number are back on the sheet.
   * YOURS AND NEW (signed out, this device): + opens the Pad in a layer over
-    the sheet, the drawing faint under the pen; Use this paper brings back
-    New, the paper alone (none of the drawing's dark lines in its picture);
-    Save to your papers keeps it on the device and a draft names it; Draw
+    the sheet, the drawing faint under the pen, its pill "Wrapping paper",
+    whole; Use this paper brings back New, the paper alone (none of the
+    drawing's dark lines in its picture), in ONE TAP (the owner's A, Dec 3):
+    mid-take the take's button is Use this paper with the check, "plays"
+    steps aside on a phone, the close button keeps its air at 402 and at
+    320, and the Pad's own Post sheet never opens, no "Saved" toast, the
+    take over once the layer has gone; a take ended another way, the
+    header's Use this paper does the same. Save to your papers keeps it on
+    the device and a draft names it; Draw
     on it on a ready-made paper puts that paper under the pen and makes a
     new one; after a reload it is on the shelf, and a post in it carries
     it. Flip: the same.
@@ -397,13 +403,35 @@ with sync_playwright() as p:
           const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
           for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 180) n++; res(n); }; im.onerror = () => res(-1); im.src = src; })"""
 
-        def layer_draw(pg, start, seed):
-            try:
-                return drawn(pg, start, seed)
-            except Exception as exc:          # a button not there, a layer that never rose: red, not a crash
-                return {"under": None, "photo": None, "label": None, "gone": None, "error": str(exc)[:200]}
+        # THE LAYER'S PILL AND THE TAKE'S HEADER (the owner's A, Dec 3): the
+        # pill says "Wrapping paper", whole; mid-take the take's button is "Use
+        # this paper" with the check, "plays" steps aside on a phone, and the
+        # close button keeps its air (the header's own 12px), nothing spilling.
+        PILL = """() => { const w = document.querySelector('.db-pill .db-where');
+          return w ? { words: w.textContent.trim(), whole: w.clientWidth > 0 && w.scrollWidth <= w.clientWidth + 0.5 } : null; }"""
+        TAKE = """() => { const q = s => document.querySelector(s);
+          const box = el => { if (!el || el.hidden || getComputedStyle(el).display === 'none') return null;
+            const r = el.getBoundingClientRect(); return r.width ? r : null; };
+          const x = box(q('#composeCloseBtn')), ind = box(q('#recIndicator')), h = q('.header');
+          return { recording, words: q('#recordBtn').textContent.trim(),
+            check: !!q('#recordBtn svg path[d="M5 12.5l4.5 4.5L19 7"]'), plays: !!box(q('#recPlays')),
+            air: x && ind ? Math.round(ind.left - x.right) : null, spill: h.scrollWidth - h.clientWidth }; }"""
+        # What the layer's own Pad does on the way back: its Post sheet opening
+        # (it never should: the editor's sheet shows the paper) and its toasts.
+        WATCH = """() => { const o = document.getElementById('postOverlay'), t = document.getElementById('toast');
+          window.__seen = { sheet: false, toasts: [] };
+          new MutationObserver(() => { if (!o.hidden) window.__seen.sheet = true; }).observe(o, { attributes: true });
+          new MutationObserver(() => { if (!t.hidden && t.textContent) window.__seen.toasts.push(t.textContent); })
+            .observe(t, { attributes: true, childList: true, characterData: true, subtree: true }); }"""
 
-        def drawn(pg, start, seed):
+        def layer_draw(pg, start, seed, finish="take", narrow=False):
+            try:
+                return drawn(pg, start, seed, finish, narrow)
+            except Exception as exc:          # a button not there, a layer that never rose: red, not a crash
+                return {"under": None, "photo": None, "label": None, "gone": None, "pill": None, "take": None,
+                        "small": None, "seen": None, "error": str(exc)[:200]}
+
+        def drawn(pg, start, seed, finish, narrow):
             pg.click(start, timeout=8000)
             pg.wait_for_function("() => [...document.querySelectorAll('iframe.drawpaper-frame')].some(f => f.contentWindow"
                                  " && f.contentWindow.SkriblDrawBack && f.contentWindow.SkriblDrawBack.state())", timeout=20000)
@@ -411,6 +439,7 @@ with sync_playwright() as p:
             f = [x for x in pg.frames if "paper=1" in x.url][-1]
             under = f.evaluate("() => SkriblDrawBack.state()")
             photo = f.evaluate("() => document.getElementById('photoUploadBtn').classList.contains('loaded')")
+            pill = f.evaluate(PILL)
             bx = f.locator("#canvas").bounding_box()
             cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
             pg.mouse.move(cx - 80, cy)
@@ -419,16 +448,29 @@ with sync_playwright() as p:
                 pg.mouse.move(cx - 80 + i * 5, cy + 40 * __import__("math").sin(i / 4 + seed))
                 pg.wait_for_timeout(8)
             pg.mouse.up()
-            pg.wait_for_timeout(300)
-            f.locator("button:visible", has_text="Done").first.click()
             pg.wait_for_timeout(500)
-            f.click("#postBtn")
-            pg.wait_for_timeout(700)
-            label = f.inner_text("#postSubmitLabel")
-            f.click("#postSubmitBtn")
+            take, small = f.evaluate(TAKE), None
+            if narrow:                        # the smallest phone, 320: the level bars step aside
+                vp = pg.viewport_size
+                pg.set_viewport_size({"width": 320, "height": vp["height"]})
+                pg.wait_for_timeout(600)
+                small = f.evaluate(TAKE)
+                pg.set_viewport_size(vp)
+                pg.wait_for_timeout(600)
+            if finish == "take":              # one tap, mid-take
+                label = take["words"]
+                f.evaluate(WATCH)
+                f.click("#recordBtn")
+            else:                             # the take ended another way first (the text tool's stop, a draft)
+                f.evaluate("() => endRecordingTake()")
+                pg.wait_for_timeout(500)
+                label = f.inner_text("#postBtn").strip()
+                f.evaluate(WATCH)
+                f.click("#postBtn")
             pg.wait_for_function("() => SkriblWrapPaper.state().name === 'new'", timeout=15000)  # noqa
-            pg.wait_for_timeout(400)
-            return {"under": under, "photo": photo, "label": label,
+            pg.wait_for_timeout(600)          # the layer's glide, then the take ends out of sight
+            return {"under": under, "photo": photo, "label": label, "pill": pill, "take": take, "small": small,
+                    "seen": f.evaluate("() => Object.assign({ recording }, window.__seen)"),
                     "gone": pg.evaluate("() => document.querySelector('.drawpaper-layer').hidden")}
 
         ctx, pg = pad(b)
@@ -436,19 +478,31 @@ with sync_playwright() as p:
         pg.click("#postWrapMode button[data-mode=paper]")
         pg.wait_for_timeout(800)
         at0 = pg.evaluate(PAPER)
-        made = layer_draw(pg, "#postWrapPlus", 0)
+        made = layer_draw(pg, "#postWrapPlus", 0, narrow=True)
         at1 = pg.evaluate(PAPER)
-        dark = pg.evaluate(DARK, at1["keep"]["fresh"]["picture"])
-        check("+ opens the Pad over the sheet with the drawing faint under the pen (Your drawing); Use this paper"
-              " brings it back as New, chosen, with Save to your papers; the paper is the paper alone, none of"
-              " the drawing's dark lines in it",
+        dark = pg.evaluate(DARK, (at1["keep"].get("fresh") or {}).get("picture") or "")
+        check("+ opens the Pad over the sheet with the drawing faint under the pen (Your drawing), the pill saying"
+              " \"Wrapping paper\", whole; Use this paper brings it back as New, chosen, with Save to your papers;"
+              " the paper is the paper alone, none of the drawing's dark lines in it",
               at0["plus"] and at0["draw"] and not at0["fresh"] and not at0["save"]
               and made["under"] and made["under"]["theirs"] == "faint" and made["under"]["strokes"] > 10
+              and made["pill"] == {"words": "Wrapping paper", "whole": True}
               and made["label"] == "Use this paper" and made["gone"]
               and at1["st"]["name"] == "new" and at1["fresh"] and at1["save"] and at1["pressed"] == ["new"]
               and (at1["keep"].get("fresh") or {}).get("drawing") and dark == 0,
               {"before": {k: at0[k] for k in ("plus", "draw", "fresh", "save")}, "layer": made,
                "after": {k: at1[k] for k in ("st", "fresh", "save", "pressed")}, "dark pixels": dark})
+        take, small, seen = made["take"], made["small"], made["seen"]
+        check("ONE TAP (the owner's A, Dec 3): mid-take the take's button is \"Use this paper\" with the check,"
+              " \"plays\" steps aside on a phone, the close button keeps its 12px of air (at 320 too, the level bars"
+              " stepping aside) and nothing spills; tapped, the paper goes back with the Pad's own sheet never"
+              " opened and no \"Saved\" toast, and the take is over once the layer has gone",
+              bool(take and take["recording"] and take["words"] == "Use this paper" and take["check"]
+                   and not take["plays"] and take["air"] is not None and take["air"] >= 12 and take["spill"] <= 0
+                   and small and small["recording"] and small["air"] is not None and small["air"] >= 12
+                   and small["spill"] <= 0 and seen and not seen["sheet"] and not seen["recording"]
+                   and not any("Saved" in t for t in seen["toasts"])),
+              {"take": take, "at 320": small, "on the way back": seen})
         pg.click("#postWrapSave")
         pg.wait_for_function("() => SkriblWrapPaper.state().mine > 0", timeout=15000)
         at2 = pg.evaluate(PAPER)
@@ -462,11 +516,14 @@ with sync_playwright() as p:
               {"state": at2["st"], "pressed": at2["pressed"], "on the device": kept, "draft": draft})
         pg.click(".post-wrap-tile[data-paper=stars]")
         pg.wait_for_timeout(500)
-        ready = layer_draw(pg, "#postWrapDraw", 2)
+        ready = layer_draw(pg, "#postWrapDraw", 2, finish="post")
         at3 = pg.evaluate(PAPER)
         check("Draw on it, on a ready-made paper: the paper under the pen (the Pad's photo), and what comes back"
-              " is a new paper (New), Stars left as it was",
-              ready["photo"] and at3["st"]["name"] == "new" and at3["list"]["mine"] and len(at3["list"]["mine"]) == 1,
+              " is a new paper (New), Stars left as it was; the take ended another way first, the header's Use"
+              " this paper hands it straight back, the Pad's own sheet never opened",
+              bool(ready["photo"] and ready["label"] == "Use this paper" and ready["seen"]
+                   and not ready["seen"]["sheet"] and at3["st"]["name"] == "new" and at3["list"]["mine"]
+                   and len(at3["list"]["mine"]) == 1),
               {"layer": ready, "state": at3["st"]})
         pg.reload()
         pg.wait_for_timeout(1500)

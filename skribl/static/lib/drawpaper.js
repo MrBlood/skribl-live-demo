@@ -37,6 +37,13 @@
     global.addEventListener('message', function (e) {
       if (e.origin !== global.location.origin) return;
       var d = e.data;
+      /* THE LAYER HAS GONE (shut(), below): a take "Use this paper" left
+         recording, so its header did not change while the layer went
+         (app.js), ends now, out of sight, without its "Saved" toast. */
+      if (d && d.type === 'skribl:paper:gone') {
+        if (typeof recording !== 'undefined' && recording && typeof endRecordingTake === 'function') endRecordingTake(true);
+        return;
+      }
       if (!d || d.type !== 'skribl:compose:guide' || !d.file) return;
       var input = doc.getElementById('photoInput');
       if (!input) return;
@@ -89,7 +96,12 @@
     if (!layer || layer.hidden) return;
     layer.style.transition = still() ? 'none' : '';
     layer.classList.remove('is-up');
-    var gone = function () { layer.hidden = true; if (back && back.focus) back.focus(); back = null; };
+    var gone = function () {
+      layer.hidden = true;
+      if (back && back.focus) back.focus();
+      back = null;
+      try { frame.contentWindow.postMessage({ type: 'skribl:paper:gone' }, global.location.origin); } catch (e) {}
+    };
     if (still()) gone();
     else setTimeout(gone, 220);
     doc.documentElement.classList.remove('drawpaper-open');
@@ -117,7 +129,10 @@
     cb = o.done || null;
     back = doc.activeElement;
     var from = o.from || null;
-    host.say({ button: 'Use this paper', lead: 'Wrapping paper', rest: ' · your drawing is faint under it' });
+    /* The pill says what this is in two words, whole on a phone beside its
+       Your drawing button (the owner's A, Dec 3: "Wrapping paper · your
+       dra…" was cut); Your drawing says the rest. */
+    host.say({ button: 'Use this paper', lead: 'Wrapping paper' });
     host.underlay({ payload: lines(o.under), own: true, paper: true });
     if (from && from.drawing) host.setPayload(from.drawing, 'pad');
     else if (from && from.picture) fileOf(from.picture).then(function (f) { host.guide(f); }, function () {});

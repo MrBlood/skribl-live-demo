@@ -35,7 +35,9 @@
   {# Not on the letter sheet: a page with a job of its own, opened on purpose. #}
   {% if not letters %}{% include 'skribl/_skribl_hello_boot.html' %}{% endif %}
 </head>
-<body{% if letters %} class="letters-mode"{% endif %}>
+{# paper-mode: the Draw on it layer (?paper=1, lib/drawpaper.js), for the few
+   rules that are its own (styles.css, THE PAPER'S TAKE). #}
+<body{% if letters or paper %} class="{{ 'letters-mode' if letters else 'paper-mode' }}"{% endif %}>
   {# THE APP'S TOP EDGE: a strip of the page's own ground, shown from the Home
      Screen alone, so iOS 26 lays no glass blur over the top of the page
      (styles.css, THE APP'S TOP EDGE; _skribl_app_boot.html). #}
@@ -115,12 +117,17 @@
          OUT HERE). #}
       {# Post's plane is drawn at 2.4, Tune's line beside it at its smaller size
          (the icon check, Nov 27: at 2 it was 1.33px to Tune's 1.65). #}
+      {# A PAPER (?paper=1, the Draw on it layer) is finished here in one tap
+         (the owner's A, Dec 3): a check and its whole words, "Use this paper",
+         on a phone too, from the first frame (the layer's say sends the same
+         words); the take's button wears this face while a take records
+         (app.js beginRecording). #}
       <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% endif %}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        {% if paper %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>{% endif %}
         {# In compose mode nothing is published here: the drawing goes back to
            the host's post, and THEIR Post button publishes it. #}
         {# A FACE (?face=1) is not added to a post: it is kept as your face. #}
-        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use<span class="post-long"> this paper</span>{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
+        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use this paper{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
       </button>
       {# Tune (the tune drawer; "Canvas settings" until after v323, a name the canvas shape was never in) — in the header, mirroring Flip exactly,
          so the drawer slides down FROM the bar that opens it. It sits AFTER
