@@ -22,7 +22,7 @@ import sqlalchemy as sa
 from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    MAX_CARD_BYTES,
                    THEME_GROUND, _og_meta, _valid_public_id)
-from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblReport, SkriblView,
+from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostPaper, SkriblReport, SkriblView,
                      _visibility_policy, as_utc, normalise_user_id,
                      session, apply_feed_filter, author_dict, sources_for, visibility_held)
 from .views import count_view, purge_views
@@ -42,7 +42,7 @@ from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, 
                          max_papers, save_paper)
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
-from .papers import paper_for
+from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for
 from .wrapping import set_post_wrap
 
 
@@ -607,6 +607,7 @@ def register_routes(bp, *, index_route=False):
         title = caption = None
         found = None            # True: the post is here; False: it is not; None: could not tell
         pre = None              # what the page can lay out before the drawing arrives
+        ground = None           # the ground of a paper that draws itself
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -624,9 +625,22 @@ def register_routes(bp, *, index_route=False):
                     # loading it here pulled the whole drawing and its base64
                     # media over the database connection for every view of
                     # every shared link, to discard it.
-                    post = (session().query(SkriblPost)
-                            .options(sa.orm.defer(SkriblPost.payload_json))
-                            .filter_by(public_id=public_id).first())
+                    q = (session().query(SkriblPost)
+                         .options(sa.orm.defer(SkriblPost.payload_json))
+                         .filter(SkriblPost.public_id == public_id))
+                    if paper_draws_ready():
+                        # A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before
+                        # Play) is never seen finished before it draws: the
+                        # page shows its ground, the colour it was drawn on,
+                        # where the post's picture (made with the paper on)
+                        # would be. Read in the same statement, and only where
+                        # the site keeps it (skribl/papers.py).
+                        got = (q.add_columns(SkriblPostPaper.ground)
+                               .outerjoin(SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
+                               .first())
+                        post, ground = got if got is not None else (None, None)
+                    else:
+                        post = q.first()
                 # Treat a post the viewer may not read as absent: the shell
                 # still renders (this route is render-always by design), the
                 # client's fetch 404s, and the visitor gets the standard error
@@ -636,6 +650,8 @@ def register_routes(bp, *, index_route=False):
                 if post is not None and not post.visible_to(bp.skribl_current_user_id()):
                     post = None
                 found = post is not None
+                if post is None or not (isinstance(ground, str) and GROUND_RE.match(ground)):
+                    ground = None
                 if post is not None:
                     title, caption = post.title, post.caption
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
@@ -666,7 +682,7 @@ def register_routes(bp, *, index_route=False):
             # The savepoint has already unwound; the outer transaction — and
             # anything the host had pending on it — is untouched and remains
             # the host's to finish.
-            pass
+            ground = None
         og_title, og_description = _og_meta(title, caption)
         return render_template(
             "skribl/skribl_player.html",
@@ -679,7 +695,7 @@ def register_routes(bp, *, index_route=False):
             # stops every shared link from unfurling with the same generic image.
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
-            pre=pre, pre_title=title, pre_caption=caption,
+            pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
         ), (404 if found is False else 200)
 
     def _thumbnail_response(public_id, small=False):
@@ -866,6 +882,32 @@ def register_routes(bp, *, index_route=False):
         except Exception:
             pass
         return jsonify({"error": "No paper here."}), 404
+
+    @bp.get("/s/<public_id>/paper.json")
+    def skribl_paper_recording(public_id):
+        """The recording one of the artist's own papers draws itself from
+        (Wrap, step 3, Before Play; skribl/papers.py), which the link page
+        plays into the paper when it first comes into view. A ready-made
+        paper's is Skribl's own (skribl/static/papers/<name>.json). 404 where
+        there is none, and for a drawing this viewer may not see; kept as
+        /s/<id>/paper is."""
+        try:
+            with session().begin_nested():
+                post = recording = None
+                if _valid_public_id(public_id):
+                    post, recording = paper_recording_for(public_id)
+                viewer = bp.skribl_current_user_id()
+                if post is not None and isinstance(recording, dict) and post.visible_to(viewer):
+                    resp = jsonify(recording)
+                    if viewer is None or post.visible_to(None):
+                        resp.headers["Cache-Control"] = PICTURE_KEPT
+                        resp.add_etag()
+                        return resp.make_conditional(request)
+                    resp.headers["Cache-Control"] = "private, no-store"
+                    return resp
+        except Exception:
+            pass
+        return jsonify({"error": "No recording here."}), 404
 
     @bp.post("/api/skribls")
     def create_skribl():
@@ -1984,12 +2026,13 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": "Too many requests. Try again in a little while."}), 429
         body = request.get_json(silent=True)
         if (not isinstance(body, dict) or "wrap" not in body or "thumbnail" not in body
-                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "paper", "deleteToken"}):
+                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "paper", "paperDrawing", "deleteToken"}):
             return jsonify({"error": "Send the wrap and its picture, and nothing else."}), 400
         token = body.get("deleteToken")
         try:
             stored = set_post_wrap(public_id, body["wrap"], body["thumbnail"], body.get("thumbnailSmall"),
-                                   paper=body.get("paper"), author_id=bp.skribl_current_user_id(),
+                                   paper=body.get("paper"), paper_drawing=body.get("paperDrawing"),
+                                   author_id=bp.skribl_current_user_id(),
                                    delete_token=token if isinstance(token, str) and token else None)
         except SkriblRefused as exc:
             return jsonify({"error": exc.message}), 400

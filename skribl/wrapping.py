@@ -13,7 +13,11 @@ WHAT CHANGES, AND WHERE IT IS KEPT
     `wrap` at all (the end, or the poster page). Since Wrap, step 2, either may
     come with `"paper": { "see": 0..100, "ready": <name> }` (or the paper
     alone, over the end or the poster page): the drawing's wrapping paper,
-    whose picture is kept beside it (skribl/papers.py), sent as `paper`. Checked against the drawing
+    whose picture is kept beside it (skribl/papers.py), sent as `paper`.
+    Since step 3 the paper may say how it comes off (`"off"`) and that it
+    draws itself before Play (`"before": "draws"`); one of the artist's own
+    that draws itself comes with its recording, sent as `paperDrawing` and
+    kept beside it too. Checked against the drawing
     as stored, so a wrap that is not a moment or a page of THIS drawing is
     refused. The link page reads it from the drawing it plays.
   * The two pictures, in the drawing's row of skribl_post_pictures (#1202,
@@ -33,9 +37,11 @@ Flushes; never commits (the host commits, as for every route of Skribl's).
 from .core import MAX_CARD_BYTES
 from .deletion import SkriblRefused, _authorised_post
 from .models import SkriblPost, SkriblPostPicture, session
-from .papers import papers_ready, set_paper
+from .papers import GROUND_RE, paper_draws_ready, papers_ready, set_paper
 from .pictures import pictures_ready
-from .validation import MAX_IMAGE_BYTES, _validate_media_data_url
+from .validation import (MAX_IMAGE_BYTES, _validate_media_data_url,
+                         _validate_payload_complexity, _validate_payload_extra,
+                         media_refusal)
 
 
 def _strokes(payload):
@@ -66,23 +72,73 @@ READY_PAPERS = {"confetti": "Confetti", "stars": "Stars", "plaid": "Plaid",
 # page's lib/wrapopen.js plays it).
 PAPER_OFF = ("lift", "slide", "peel", "unwrap")
 
+# BEFORE PLAY ("Wrap, mocked", 6): Still until the artist picks Draws itself,
+# so a paper carries `before` only for that one. A paper that draws itself is
+# drawn from its own recording when it first comes into view (lib/wrapopen.js):
+# a ready-made one from skribl/static/papers/<name>.json, one of the artist's
+# own from the recording kept beside the post (skribl/papers.py), on its
+# ground, the colour it was drawn on, which the link page shows at once.
+PAPER_BEFORE = ("still", "draws")
+# The cream every ready-made paper was drawn on (their recordings' own
+# background), so the six share one ground.
+READY_GROUND = "#f6f2ea"
+
 
 def check_paper(paper):
     """A wrap's paper as it will be stored: `{ "see": n }` with `"ready"` when
-    it is one of Skribl's own, and `"off"` when it comes off other than by
-    peeling; SkriblRefused for anything else."""
-    if (not isinstance(paper, dict) or not paper or not set(paper) <= {"see", "ready", "off"}
+    it is one of Skribl's own, `"off"` when it comes off other than by
+    peeling, and `"before": "draws"` when it draws itself before Play;
+    SkriblRefused for anything else."""
+    if (not isinstance(paper, dict) or not paper or not set(paper) <= {"see", "ready", "off", "before"}
             or not _is_int(paper.get("see", 0)) or not 0 <= paper.get("see", 0) <= 100
             or ("ready" in paper and (not isinstance(paper["ready"], str)
                                       or paper["ready"] not in READY_PAPERS))
-            or ("off" in paper and paper["off"] not in PAPER_OFF)):
-        raise SkriblRefused("A wrap's paper says how see-through it is (0 to 100), and how it comes off.")
+            or ("off" in paper and paper["off"] not in PAPER_OFF)
+            or ("before" in paper and paper["before"] not in PAPER_BEFORE)):
+        raise SkriblRefused("A wrap's paper says how see-through it is (0 to 100), how it comes off,"
+                            " and whether it draws itself.")
     out = {"see": paper.get("see", 0)}
     if "ready" in paper:
         out["ready"] = paper["ready"]
     if paper.get("off", "peel") != "peel":
         out["off"] = paper["off"]
+    if paper.get("before") == "draws":
+        out["before"] = "draws"
     return out
+
+
+def paper_recording(paper, drawing):
+    """(the paper's ground, its recording to keep) for a paper, as stored
+    (check_paper), that draws itself: a ready-made one's ground and no
+    recording (its own is skribl/static/papers/<name>.json); one of the
+    artist's own, its recording as the Pad made it, one page, checked as any
+    drawing is, and the colour it was drawn on (white where it says none).
+    (None, None) for a paper that is Still. SkriblRefused for a recording
+    that is not one; one that is missing makes the paper Still (the caller
+    drops `before`), so a post is never refused for it."""
+    if not isinstance(paper, dict) or paper.get("before") != "draws":
+        return None, None
+    if paper.get("ready"):
+        return READY_GROUND, None
+    if drawing is None:
+        return None, None
+    frames = drawing.get("frames") if isinstance(drawing, dict) else None
+    if (not isinstance(drawing, dict) or drawing.get("playbackMode") == "flip"
+            or not isinstance(frames, list) or len(frames) != 1 or not isinstance(frames[0], dict)):
+        raise SkriblRefused("A paper that draws itself comes with its recording, one page.")
+    # What the paper never plays is not kept: a paper has no sound, and its
+    # pictures are the post's.
+    drawing = {k: v for k, v in drawing.items() if k not in ("music", "thumbnail", "thumbnailSmall")}
+    drawing["frames"] = frames = [{k: v for k, v in frames[0].items() if k != "music"}]
+    error = _validate_payload_complexity(drawing)
+    if not error:
+        media = media_refusal(drawing)
+        error = media[0] if media else _validate_payload_extra(drawing)
+    if error:
+        raise SkriblRefused(error)
+    bg = frames[0].get("background")
+    color = bg.get("color") if isinstance(bg, dict) else None
+    return (color if isinstance(color, str) and GROUND_RE.match(color) else "#ffffff"), drawing
 
 
 def check_wrap(payload, wrap):
@@ -111,10 +167,12 @@ def check_wrap(payload, wrap):
     return out
 
 
-def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, author_id=None, delete_token=None):
+def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, paper_drawing=None,
+                  author_id=None, delete_token=None):
     """Change a posted drawing's wrap and its two pictures, and its paper's
-    picture (`paper`, with a wrap in paper; none without). Returns the wrap as
-    stored (None: no wrap)."""
+    picture (`paper`, with a wrap in paper; none without) and, for one of the
+    artist's own papers that draws itself, its recording (`paper_drawing`).
+    Returns the wrap as stored (None: no wrap)."""
     # The pictures are checked before the lookup, as set_post_visibility checks
     # its value: a bad request fails the same way whether or not the post is there.
     for value, label in ((card, "thumbnail"), (small, "thumbnailSmall")):
@@ -140,6 +198,12 @@ def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, author_id=No
         raise SkriblRefused("A wrap in paper comes with the paper's picture, and only then.")
     if stored and "paper" in stored and not papers_ready():
         raise SkriblRefused("This site keeps no wrapping paper beside its drawings yet.")
+    ground, recording = paper_recording(stored and stored.get("paper"), paper_drawing)
+    if stored and "paper" in stored and stored["paper"].get("before") and (not ground or not paper_draws_ready()):
+        # Nothing to draw it from here (no recording came, or this site keeps
+        # none): it is Still.
+        stored = {**stored, "paper": {k: v for k, v in stored["paper"].items() if k != "before"}}
+        ground = recording = None
     if stored != payload.get("wrap"):
         changed = dict(payload)      # a new object, so the JSON column knows it changed
         if stored is None:
@@ -153,6 +217,6 @@ def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, author_id=No
         s.add(SkriblPostPicture(post_id=post.id, card=card, small=small or None))
     else:
         row.card, row.small = card, small or None
-    set_paper(post.id, paper)
+    set_paper(post.id, paper, ground=ground, drawing=recording)
     s.flush()
     return stored
