@@ -114,12 +114,17 @@ check = make_check(results)
 #                     comment in that file claimed it stays in app.js because
 #                     replayTimelineToCanvas hands drawLine/drawDot to the
 #                     player -- true of those two, never of this one. Corrected
-#                     there.
+#                     there, and MOVED there by the eighth carve (Wrap step 3,
+#                     for the link page's opening): gone from the player.
 #   setTool           editor_draw, editor_shapes, editor_tune, lib/eyedropper,
 #                     lib/toolshelf
 #   saveDraft         editor_menu, editor_post
 #   addRecent         lib/recentcolors
 #   attachSegSlider   editor_export, editor_music, editor_shapes, editor_tools
+#
+# saveDraft and pressureSize have since moved, each when a feature on the link
+# page needed the room (the sixth and eighth carves), each to the home named
+# below; the rest stay, for the reasons below.
 #
 # NOT MOVED, AND THAT IS A DECISION. Every call site is inside a function --
 # there is not one load-time caller, which was the thing that could have made
@@ -588,7 +593,10 @@ with sync_playwright() as sp:
     # player is not believed to reach; "not believed to reach" is exactly the
     # claim that was wrong before, so they are counted, not excused.
     DOM_DEREF_RATCHET, DOM_DEREF_TARGET = 9, 0
-    GLOBALS_RATCHET, GLOBALS_TARGET = 5, 0
+    # LOWERED to the three left (setTool, addRecent, attachSegSlider) when
+    # pressureSize left for editor_draw.js (the eighth carve, Wrap step 3);
+    # saveDraft and openHelpDrawer had already gone. The ratchet follows.
+    GLOBALS_RATCHET, GLOBALS_TARGET = 3, 0
 
     ROOT = pathlib.Path(__file__).resolve().parent.parent
     _player_tpl = (ROOT / "skribl" / "templates" / "skribl" /
@@ -1085,7 +1093,17 @@ with sync_playwright() as sp:
     #   resting on the wrap (app.js wrapAt and the rest it paints, +436 with
     #   the carve's own; lib/holdtiming.js posterOf's wrap, +101). 160,456
     #   measured; verify_jsstrip's line moves with it.
-    BYTES_RATCHET, BYTES_TARGET = 160_458, 153_800
+    # LOWERED (Wrap step 3, the paper comes off: DECISIONS.md, "Wrap,
+    #   mocked", answers 5, 7 and 8), by the eighth carve: pressureSize() and
+    #   its floor, editor-only (its only callers are in editor_draw.js), left
+    #   app.js for editor_draw.js (-694 B), which paid for the opening
+    #   (app.js: lib/wrapopen.js's loader, the lead Play waits while the
+    #   paper comes off, the music waiting with it, +651 B). lib/wrapopen.js
+    #   itself is fetched only for a wrapped drawing, as lib/recolorplay.js is
+    #   for a recoloured one, and has its own pin in verify_jsstrip. 160,227
+    #   measured, 43 B under where step 3 began; the ratchet follows it down,
+    #   and verify_jsstrip's line with it.
+    BYTES_RATCHET, BYTES_TARGET = 160_227, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1144,7 +1162,13 @@ with sync_playwright() as sp:
     # strip's element. Spent first: the boot's own guard for a browser with
     # no matchMedia, which its try already catches (-39 B, on every page that
     # carries it). 14,410 measured.
-    HTML_RATCHET = 14_411
+    # LOWERED (Wrap step 3, the paper comes off): the page names
+    # lib/wrapopen.js for app.js to fetch for a wrapped drawing (+74 B), and
+    # the script comment beside it, which every page carried, became a
+    # template comment, which no page does (-190 B, less the 5 B of the line
+    # it leaves blank). 14,290 measured, 111 B under where step 3 began; the
+    # ratchet follows it down.
+    HTML_RATCHET = 14_290
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",

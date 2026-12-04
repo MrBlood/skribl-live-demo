@@ -15,19 +15,23 @@
  *   restore(p, src)  a wrap's paper as stored ({ see, ready }), its picture
  *                    from `src` when it is not a ready-made one (Wrap it
  *                    again: the post's own paper, /s/<id>/paper)
- *   none()           no paper
+ *   none()           no paper, and so none of its see-through or its way
+ *                    off: the next paper starts solid, on Peel
  *   see(n)           how see-through, 0..100
+ *   off(way)         how it comes off on Play (OFF: Lift, Slide, Peel,
+ *                    Unwrap; step 3, answer 5): Peel until the artist picks,
+ *                    so a paper carries `off` only for the other three
  *   on()             whether a paper is chosen and its picture is there
  *   over(canvas)     lays the paper over a canvas holding the drawing, in
  *                    place: the editors' picture of what is posted
  *   picture(w, h)    the paper alone at the drawing's shape, a data: URL
  *                    (posted as `wrapPaper`; kept beside the post)
- *   json()           the wrap's `paper` ({ see, ready? }), or null: what a
- *                    post carries (the server takes nothing else)
+ *   json()           the wrap's `paper` ({ see, ready?, off? }), or null:
+ *                    what a post carries (the server takes nothing else)
  *   keep()           the same for a draft, which also names which paper of
  *                    yours ({ see, mine }) or holds a new one whole
  *                    ({ see, fresh: { picture, thumb, drawing } })
- *   state()          { name, label, see, fresh, mine } for the sheet
+ *   state()          { name, label, see, off, fresh, mine } for the sheet
  *
  * YOURS (answers 2 and 3): the papers the artist drew and kept, on the shelf
  * between New and Ready-made.
@@ -53,8 +57,11 @@
   var BASE = me ? me.replace(/lib\/wrappaper\.js(\?.*)?$/, 'papers/') : '/static/skribl/papers/';
   var READY = { confetti: 'Confetti', stars: 'Stars', plaid: 'Plaid',
                 blooby: 'Blooby stars', hearts: 'Hearts', kraft: 'Kraft with string' };
+  var OFF = { lift: 'Lift', slide: 'Slide', peel: 'Peel', unwrap: 'Unwrap' };
   var cur = null;     // { name, img, ready: bool }
   var seeN = 0;
+  var offW = 'peel';
+  function offOf(p) { return p && OFF[p.off] ? p.off : 'peel'; }
 
   function load(src) {
     return new Promise(function (res) {
@@ -77,8 +84,9 @@
     });
   }
   function restore(p, src) {
-    if (!p || typeof p !== 'object') { cur = null; seeN = 0; return Promise.resolve(false); }
+    if (!p || typeof p !== 'object') { cur = null; seeN = 0; offW = 'peel'; return Promise.resolve(false); }
     seeN = Math.max(0, Math.min(100, p.see | 0));
+    offW = offOf(p);
     if (p.ready && READY[p.ready]) return choose(p.ready);
     if (!src) { cur = null; return Promise.resolve(false); }
     var pick = { name: 'yours', img: null, ready: false };
@@ -120,6 +128,7 @@
     if (!on()) return null;
     var p = { see: seeN };
     if (cur.ready) p.ready = cur.name;
+    if (offW !== 'peel') p.off = offW;
     return p;
   }
 
@@ -309,6 +318,7 @@
   }
   function restoreKept(p) {
     seeN = Math.max(0, Math.min(100, p.see | 0));
+    offW = offOf(p);
     if (p.fresh && p.fresh.picture) return fresh(p.fresh);
     if (typeof p.mine === 'string') return pickMine(p.mine);
     return null;
@@ -316,13 +326,15 @@
 
   window.SkriblWrapPaper = {
     READY: READY,
+    OFF: OFF,
     choose: choose,
     restore: function (p, src) {
       var r = (p && typeof p === 'object') ? restoreKept(p) : null;
       return r || restore(p, src);
     },
-    none: function () { cur = null; },
+    none: function () { cur = null; seeN = 0; offW = 'peel'; },
     see: function (n) { seeN = Math.max(0, Math.min(100, Math.round(+n) || 0)); },
+    off: function (w) { offW = OFF[w] ? w : 'peel'; },
     on: on,
     over: over,
     picture: picture,
@@ -337,7 +349,7 @@
     list: function () { return { fresh: freshP ? freshP.thumb : null, mine: mine.slice() }; },
     state: function () {
       var name = cur ? cur.name : null;
-      return { name: name, label: !cur ? '' : READY[name] || (name === 'new' ? 'New' : 'Yours'), see: seeN,
+      return { name: name, label: !cur ? '' : READY[name] || (name === 'new' ? 'New' : 'Yours'), see: seeN, off: offW,
                fresh: !!freshP, mine: mine.length, where: where };
     }
   };

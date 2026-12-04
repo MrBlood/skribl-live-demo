@@ -60,18 +60,28 @@ def _is_int(v):
 READY_PAPERS = {"confetti": "Confetti", "stars": "Stars", "plaid": "Plaid",
                 "blooby": "Blooby stars", "hearts": "Hearts", "kraft": "Kraft with string"}
 
+# HOW THE PAPER COMES OFF ("Wrap, mocked", 5): the artist's pick, Peel until
+# they choose, so a paper that names none comes off by peeling and a post
+# carries `off` only for the other three (lib/wrappaper.js json(); the link
+# page's lib/wrapopen.js plays it).
+PAPER_OFF = ("lift", "slide", "peel", "unwrap")
+
 
 def check_paper(paper):
     """A wrap's paper as it will be stored: `{ "see": n }` with `"ready"` when
-    it is one of Skribl's own; SkriblRefused for anything else."""
-    if (not isinstance(paper, dict) or not paper or not set(paper) <= {"see", "ready"}
+    it is one of Skribl's own, and `"off"` when it comes off other than by
+    peeling; SkriblRefused for anything else."""
+    if (not isinstance(paper, dict) or not paper or not set(paper) <= {"see", "ready", "off"}
             or not _is_int(paper.get("see", 0)) or not 0 <= paper.get("see", 0) <= 100
             or ("ready" in paper and (not isinstance(paper["ready"], str)
-                                      or paper["ready"] not in READY_PAPERS))):
-        raise SkriblRefused("A wrap's paper says how see-through it is (0 to 100).")
+                                      or paper["ready"] not in READY_PAPERS))
+            or ("off" in paper and paper["off"] not in PAPER_OFF)):
+        raise SkriblRefused("A wrap's paper says how see-through it is (0 to 100), and how it comes off.")
     out = {"see": paper.get("see", 0)}
     if "ready" in paper:
         out["ready"] = paper["ready"]
+    if paper.get("off", "peel") != "peel":
+        out["off"] = paper["off"]
     return out
 
 

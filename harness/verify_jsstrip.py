@@ -356,9 +356,13 @@ with sync_playwright() as sp:
     # the last four), +346 B: lib/smartfade.js +329, the drawing's head read
     # by the foot's own reader, app.js +17 (161,209 measured). And LOWERED by
     # Wrap's sixth carve: serializeSkribl() and saveDraft() to editor_draft.js,
-    # net of the link page resting on the wrap (160,456 measured).
+    # net of the link page resting on the wrap (160,456 measured). And
+    # LOWERED, in both places together, by Wrap's eighth carve: pressureSize()
+    # to editor_draw.js, -694 B, net of the link page's opening (the paper
+    # coming off: its loader, the lead and the music waiting with it, app.js
+    # +651), 160,227 measured.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 160_458,
+          lean_total <= 160_227,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -366,6 +370,12 @@ with sync_playwright() as sp:
     _rc = len(strip_bytes((STATIC / "lib" / "recolorplay.js").read_bytes(), "lib/recolorplay.js"))
     check("the recolour module a recoloured drawing fetches stays under its own ratchet",
           _rc <= 10_120, f"{_rc:,} B parsed")
+    # THE MODULE ONLY A WRAPPED DRAWING FETCHES (lib/wrapopen.js, by app.js on
+    # the link page: the paper coming off, Wrap step 3), pinned the same way.
+    # 6,881 measured.
+    _wo = len(strip_bytes((STATIC / "lib" / "wrapopen.js").read_bytes(), "lib/wrapopen.js"))
+    check("the module a wrapped drawing fetches to open stays under its own ratchet",
+          _wo <= 6_881, f"{_wo:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite

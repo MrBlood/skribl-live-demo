@@ -4622,8 +4622,8 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    the speed row's pill; with paper, the shelf (a tile a paper, ringed in the
    accent when chosen, as Flip's pages are) and See-through, an exact slider
    with its number. */
-.post-wrap-mode { display: flex; width: 100%; --seg-h: 44px; }
-.post-wrap-mode > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
+.post-wrap-mode, .post-wrap-offs { display: flex; width: 100%; --seg-h: 44px; }
+.post-wrap-mode > button, .post-wrap-offs > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
 .post-wrap-paper { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .post-wrap-paper[hidden] { display: none; }
 .post-wrap-shelf { display: flex; gap: 14px; overflow-x: auto; padding: 3px 3px 6px; scrollbar-width: none; }
@@ -4643,6 +4643,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-wrap-see label { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
 .post-wrap-see .slider { flex: 1 1 auto; min-width: 0; }
 .post-wrap-see output { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 3.2em; text-align: right; }
+/* HOW IT COMES OFF (Wrap, step 3; lib/wrapopen.js): its name over the same
+   pill, Lift | Slide | Peel | Unwrap, as the mock had it under See-through. */
+.post-wrap-off { display: grid; gap: 6px; }
 /* YOURS AND NEW (Wrap, step 2): the shelf's New (+, and a paper just drawn)
    and Yours before Ready-made; under the words, Draw on it and Save to your
    papers, the sheet's quiet round buttons (the step buttons' surface and

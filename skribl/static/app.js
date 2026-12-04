@@ -1083,26 +1083,9 @@ function seekCanvas(cache, timeline, ms, at, comp, done, step) {
   });
 }
 let lockToastShown = false;
-/* ---- stylus pressure ------------------------------------------------------
-   Pressure scales the existing per-point `size` rather than adding a field, so
-   the player, the replay path, every exporter and every already-released
-   client honour it without changing, and an old payload stays a valid new one.
-
-   PAD DRAWS ON POINTER EVENTS SINCE v315, as Flip does (SK312-002; the
-   bindings are at the end of editor_draw.js). A stylus is `pointerType
-   'pen'` and its `e.pressure` is read here; a finger is `'touch'` and a mouse
-   `'mouse'`, and neither is read -- force is also reported for FINGERS on
-   force-capable screens, so an ungated read would make ordinary touch drawing
-   vary in width, a change to how every existing user's lines look. The
-   `Touch.force`/`touchType === 'stylus'` branch below is what Pad read while
-   it was on touch events (the first draft here checked pointerType on a
-   TouchEvent and silently never fired); it is kept for a caller that still
-   passes one. An Android stylus, which touch events never identified, now
-   gets pressure too.
-
-   PRESSURE_MIN keeps the lightest touch visible instead of vanishing. Erasing
-   is exempt — a variable-width eraser leaves streaks you cannot see. */
-const PRESSURE_MIN = 0.35;
+// Stylus pressure, pressureSize() and its floor, is the editor's: it moved
+// to editor_draw.js, where its only callers are (the eighth carve, Wrap
+// step 3: the player pays nothing for the paper coming off).
 // Eraser width: the pen size times a shared multiplier (lib/erasersize.js).
 // This 3 used to be written out seven times across the two editors, including
 // in the two eraser-CURSOR sites, where a drifted copy would leave the ring
@@ -1126,39 +1109,6 @@ function _eraserSize(size, erase) {
     : (erase ? size * 3 : size);
 }
 
-function pressureSize(e, base, erase) {
-  if (erase || !e) return base;
-  let raw = 0;
-  if (e.pointerType === 'pen' && typeof e.pressure === 'number') {
-    raw = e.pressure;                       // Pointer Events: how Pad draws since v315
-  } else if (e.targetTouches || e.touches) {
-    // targetTouches first, for the reason given at the pinch guard in
-    // editor_draw.js: `touches` counts contacts that never touched the canvas,
-    // so a palm resting on an iPad made `length === 1` false and quietly
-    // dropped Apple Pencil pressure back to constant width. The length check
-    // stays — with two fingers ON the canvas this is a pinch, not a stroke.
-    const list = (e.targetTouches && e.targetTouches.length) ? e.targetTouches : e.touches;
-    if (list && list.length === 1) {
-      const t = list[0];
-      if (t && t.touchType === 'stylus' && typeof t.force === 'number') raw = t.force;
-    }
-  }
-  // A stylus commonly reports 0 on the first event of a stroke. Treat that as
-  // "no reading yet" rather than as a feather touch, or every line would start
-  // at minimum width.
-  // Curve, floor and on/off live in lib/pressure.js (shared with Flip). Reading
-  // `raw` stays here: both editors are on Pointer Events since v315, but Pad
-  // gates on pointerType 'pen' and keeps the Touch.force branch above, so the
-  // two extractions are not the same code. Fall back to the shipped curve if
-  // the lib is absent.
-  return (typeof SkriblPressure !== 'undefined' && SkriblPressure)
-    ? SkriblPressure.sizeFrom(base, raw)
-    : (raw > 0 ? base * (PRESSURE_MIN + (1 - PRESSURE_MIN) * Math.min(1, raw)) : base);
-}
-// Exposed for the harness: the stylus path cannot be synthesised in Chromium
-// (touchType is an iOS extension with no constructor support), so the mapping
-// is asserted directly. This is a measurement seam, not an API.
-window.__skriblPressureSize = pressureSize;
 
 /* Bind an event without letting a missing element abort the rest of the file.
  * A null from getElementById throws at the top level and every binding written
@@ -3876,7 +3826,25 @@ function showPlayerError(msg, canRetry) {
     paper.src = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper';
     canvasWrap.appendChild(paper);
   }
-  const unwrap = () => { if (paper) { paper.remove(); paper = null; } };
+  // THE PAPER IS THE BUTTON, AND IT COMES OFF THE ARTIST'S WAY (Wrap, step 3:
+  // lib/wrapopen.js, fetched only for a wrapped drawing). Play waits the lead
+  // open() gives, so the drawing begins a third of the way in; a scrub lets
+  // it go at once. Until the module is here, the paper just goes.
+  let opener = null;
+  if (paper && window.SKRIBL_WRAPOPEN) {
+    const s = document.createElement('script');
+    s.src = window.SKRIBL_WRAPOPEN;
+    // The nib rides the drawing, so it is what stays under the paper.
+    s.onload = () => { if (paper && window.SkriblWrapOpen) opener = SkriblWrapOpen.cover(paper, data.wrap.paper.off, () => play(), pPlay, nib); };
+    document.head.appendChild(s);
+  }
+  const unwrap = (quick) => {
+    let lead = 0;
+    if (opener) lead = opener.open(quick);
+    else if (paper) paper.remove();
+    paper = opener = null;
+    return lead;
+  };
 
   const pPlay = document.getElementById('playerPlayBtn');
   const pRestart = document.getElementById('playerRestartBtn');
@@ -3910,6 +3878,7 @@ function showPlayerError(msg, canRetry) {
   let rafId = null;
   let elapsedBase = 0;   // ms elapsed before the current run segment
   let segStart = 0;      // performance.now() at the current segment's start
+  let waitAudio = false; // the paper still coming off: the music starts with the drawing (frame)
   let idx = 0;           // next timeline index to draw
   // OFF to start, like every other player of a Skribl since Nov 15 (the
   // owner: "Start with it off by default"): it plays once and rests on the
@@ -4065,7 +4034,7 @@ function showPlayerError(msg, canRetry) {
   // a second Play during the wait must win), and only a confirmed 'running'
   // context gets a source. paSource now means "started on a running context".
   function paStartAtElapsed(drawAt) {
-    if (!audioCtx) return false;
+    if (!audioCtx || waitAudio) return false;   // the paper still coming off: the music waits for the drawing
     let elapsedMs = drawAt / replayRate * musicRate();   // where the CLIP is: see musicRate()
     const buf = paLoopBuffer();
     if (!buf) return false;
@@ -4151,7 +4120,7 @@ function showPlayerError(msg, canRetry) {
   // so the music follows the scrubber instead of restarting or lagging behind.
   let wasRunning = false;
   function seekTo(frac) {
-    unwrap();
+    unwrap(true);
     frac = Math.max(0, Math.min(1, frac));
     const targetMs = totalMs * frac;
     cancelAnimationFrame(rafId);
@@ -4220,6 +4189,10 @@ function showPlayerError(msg, canRetry) {
 
   function frame() {
     let elapsed = elapsedBase + segElapsed();
+    // THE PAPER IS STILL COMING OFF (unwrap's lead): the clock reads before
+    // zero, nothing is drawn, and the drawing and its music begin at zero.
+    if (elapsed < 0) { rafId = requestAnimationFrame(frame); return; }
+    if (waitAudio) { waitAudio = false; audioStart(); }
     if (songClk) { const t = songClk.at(elapsed); elapsedBase += t - elapsed; elapsed = t; }
     if (isFlip) {
       const cycT = flipDurMs ? (elapsed % flipDurMs) : 0;
@@ -4255,7 +4228,7 @@ function showPlayerError(msg, canRetry) {
 
   function play() {
     if (running || (!timeline.length && !isFlip)) return;
-    unwrap();
+    const lead = unwrap();
     document.body.classList.remove('playback-paused');
     // Unlock the AudioContext inside the click gesture — and AWAIT it (v202
     // review amendment, A1): resume() is promise-returning, and iOS Safari can
@@ -4278,7 +4251,8 @@ function showPlayerError(msg, canRetry) {
     const begin = () => {
       running = true;
       if (fresh) strokeComp = strokeLayersOn() ? makeStrokeCompositor(ctx, canvas) : null;
-      segStart = performance.now();
+      segStart = performance.now() + lead;
+      waitAudio = elapsedBase + segElapsed() < 0;
       audioStart();
       rafId = requestAnimationFrame(frame);
       setPlayIcon();
@@ -4333,7 +4307,7 @@ function showPlayerError(msg, canRetry) {
     if (!running) return;
     running = false;
     cancelAnimationFrame(rafId);
-    elapsedBase += segElapsed();
+    elapsedBase = Math.max(0, elapsedBase + segElapsed());   // paused while the paper comes off: no lead left
     audioPause();
     setPlayIcon();
     syncAudioSession();
@@ -4529,7 +4503,8 @@ function showPlayerError(msg, canRetry) {
     pick: (c) => {
       const at = running ? elapsedBase + segElapsed() : elapsedBase;
       setReplayRate(c, totalMs);
-      if (running) {
+      // While the paper comes off (at < 0) its lead is real time: left be.
+      if (running && at >= 0) {
         elapsedBase = at;
         segStart = performance.now();
         paStartAtElapsed(at);

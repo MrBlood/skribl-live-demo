@@ -1246,6 +1246,20 @@ stays a sleep.
   a see-through past 100, a paper not Skribl's and a picture that is not one
   are refused; a paper without its picture is no paper. Each row was shown
   red by its own break.
+- `verify_wrapopen.py` — Wrap, the paper comes off (DECISIONS.md, "Wrap,
+  mocked", answers 5, 7 and 8): "Comes off" (Lift, Slide, Peel, Unwrap) only
+  with Wrapping paper, Peel first, words whole; posted, `wrap.paper.off`, none
+  for Peel; a draft keeps it, a new drawing starts solid on Peel, Wrap it
+  again opens on it; the server refuses any other way. On the link page, at
+  rest: the paper is the button (its box, a tap anywhere lands on it), the
+  Open tag painted in its corner, its name, 14px 600, its ink and its edge
+  clear, no shadow, the same in dark, on a phone and a desk. A tap, read on
+  every frame for each way: the paper's time, a glide (no step past the
+  way's own pace), the drawing a third of the way in, the nib under the
+  paper until it has gone. Once open it stays open; wrapped every visit; a
+  scrub lets it go at once; Reduce Motion a fade; Tab, its ring, Enter, and
+  the keyboard on to Pause; a Flip in Unwrap. Fourteen breaks, each red by its
+  own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left
