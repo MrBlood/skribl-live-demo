@@ -239,9 +239,11 @@
        most pages never do: lib/recolorplay.js for a drawing with recolours
        (a line recoloured on the Pad changes colour in the replay when it was
        changed), and lib/wrapopen.js for a wrapped one (the paper comes off,
-       Wrap step 3). Said here, not in the script, so no page carries it. #}
+       Wrap step 3), which fetches its own sheet, wrapopen.css. Said here,
+       not in the script, so no page carries it. #}
     window.SKRIBL_RECOLORPLAY = {{ skribl_asset('lib/recolorplay.js') | tojson }};
     window.SKRIBL_WRAPOPEN = {{ skribl_asset('lib/wrapopen.js') | tojson }};
+    window.SKRIBL_WRAPOPEN_CSS = {{ skribl_asset('wrapopen.css') | tojson }};
   </script>
   {# lib/media_validation.js is NOT loaded here. Its only callers are the photo
      and music drop/change handlers, and both upload buttons and both file

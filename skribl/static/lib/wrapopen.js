@@ -10,8 +10,9 @@
  * drawing alone. Nothing remembers who opened what; it is wrapped every visit.
  *
  * Fetched only for a wrapped post (the link page's SKRIBL_WRAPOPEN, as
- * lib/recolorplay.js is only for a drawing with recolours), and it brings its
- * own few rules, so a drawing without a paper pays nothing for it.
+ * lib/recolorplay.js is only for a drawing with recolours), and it fetches
+ * its own few rules (wrapopen.css, the page's SKRIBL_WRAPOPEN_CSS), so a
+ * drawing without a paper pays nothing for either.
  *
  *   SkriblWrapOpen.cover(img, way, tap, next, under)  -> { open(quick) }
  *     img    the paper's picture over the drawing; its box is the drawing's
@@ -36,27 +37,29 @@
   'use strict';
   var MS = { lift: 800, slide: 900, peel: 1500, unwrap: 2200 }, FADE = 400, QUICK = 180, LEAD = 0.35;
   var BOW = '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8.5C8 5 4 4.5 4 7s4 2.5 6 1.5zM10 8.5c2-3.5 6-4 6-1.5s-4 2.5-6 1.5zM10 8.5l-3 6M10 8.5l3 6"/></svg>';
-  /* Its own rules, once. Over the paper (z-index 2, and after it), under the
-     full screen's way out (3). The tag belongs to the paper, not the page, so
-     it wears the same warm white and dark ink in both themes (16:1). */
-  var CSS = '.wrap-open{position:absolute;inset:0;z-index:2;margin:0;padding:0;border:0;border-radius:inherit;background:none;' +
-      'cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;-webkit-user-select:none;user-select:none}' +
-    '.wrap-open:focus-visible{outline:3px solid #5b3fd6;outline-offset:-3px}' +
-    '.wrap-open.going{pointer-events:none}' +
-    '.wrap-open-tag{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;' +
-      'min-height:36px;padding:0 12px 0 10px;border-radius:999px;background:#fffdf8;border:1px solid rgba(31,27,46,.22);' +
-      'color:#1f1b2e;font-size:14px;font-weight:600;line-height:1;transition:opacity .25s}' +
-    '.wrap-open.going .wrap-open-tag{opacity:0}' +
-    '.wrap-off{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}';
 
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function still() { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-  function styled() {
-    if (document.getElementById('wrapOpenCss')) return;
-    var s = document.createElement('style');
-    s.id = 'wrapOpenCss';
-    s.textContent = CSS;
-    document.head.appendChild(s);
+  /* ITS RULES ARE A SHEET (wrapopen.css), fetched once, the first time a
+     paper is covered: CSS in a script's string is CSS no colour audit reads
+     (verify_surfaces). Until the sheet is here the button stays hidden, so
+     the tag is never seen unstyled; the paper is the plain picture meanwhile,
+     and Play still opens it. */
+  var sheet = null;
+  function styled(btn) {
+    if (!sheet) {
+      var href = global.SKRIBL_WRAPOPEN_CSS;
+      sheet = { ready: href ? new Promise(function (ok) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = href;
+        l.onload = function () { ok(true); };
+        l.onerror = function () { ok(false); };
+        document.head.appendChild(l);
+      }) : Promise.resolve(false) };
+    }
+    btn.hidden = true;
+    sheet.ready.then(function (ok) { if (ok) btn.hidden = false; });
   }
 
   /* The part of polygon R on one side of a line: where (p - c).u is past d
@@ -146,11 +149,11 @@
   }
 
   function cover(img, way, tap, next, under) {
-    styled();
     way = MS[way] ? way : 'peel';
     var host = img.parentNode, done = false, btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'wrap-open';
+    styled(btn);
     btn.innerHTML = '<span class="wrap-open-tag">' + BOW + '<span>Open</span></span>';
     btn.addEventListener('click', function (ev) { ev.stopPropagation(); if (!done) tap(); });
     host.insertBefore(btn, img.nextSibling);

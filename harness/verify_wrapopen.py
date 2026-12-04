@@ -503,26 +503,32 @@ with sync_playwright() as p:
             if pg.evaluate("() => document.activeElement && document.activeElement.classList.contains('wrap-open')"):
                 on = True
                 break
+        # The ring is the page's own focus ring (--focus-ring, the accent in
+        # both themes: same role, same token), read off the page, not typed in.
         ring = pg.evaluate("""() => { const s = getComputedStyle(document.activeElement);
-          return [s.outlineStyle, s.outlineWidth, s.outlineColor]; }""") if on else None
+          const i = document.createElement('i'); i.style.color = 'var(--focus-ring)'; document.body.appendChild(i);
+          const own = getComputedStyle(i).color; i.remove();
+          return [s.outlineStyle, s.outlineWidth, s.outlineColor, own]; }""") if on else None
+        rgb = [int(v) for v in ring[3][ring[3].index("(") + 1:ring[3].index(")")].split(",")[:3]] if ring else [0, 0, 0]
         shot = None
         if on:
             bx = pg.locator(".wrap-open").bounding_box()
             png = pg.screenshot(clip={"x": bx["x"], "y": bx["y"], "width": bx["width"], "height": 6})
-            shot = pg.evaluate("""(b64) => new Promise(res => { const im = new Image(); im.onload = () => {
+            shot = pg.evaluate("""([b64, rgb]) => new Promise(res => { const im = new Image(); im.onload = () => {
               const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d');
               x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
-              for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 91) < 30 && Math.abs(d[i + 1] - 63) < 30 && Math.abs(d[i + 2] - 214) < 30) n++;
+              const [r, g, b] = rgb;
+              for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 30 && Math.abs(d[i + 1] - g) < 30 && Math.abs(d[i + 2] - b) < 30) n++;
               res(n / (c.width * c.height)); }; im.src = 'data:image/png;base64,' + b64; })""",
-                               __import__("base64").b64encode(png).decode())
+                               [__import__("base64").b64encode(png).decode(), rgb])
         o = watch(pg, MS["peel"] + 500, lambda: pg.keyboard.press("Enter")) if on else None
         after = pg.evaluate("""() => { const a = document.activeElement, p = document.getElementById('playerPlayBtn');
           return [a === p, (p.getAttribute('aria-label') || p.textContent).trim()]; }""") if on else None
         ctx.close()
         g = opening(o, MS["peel"]) if o else {}
-        check("Tab reaches the paper and its ring is painted (3px, the accent); Enter opens it, and the keyboard goes"
-              " on to Play, which now says Pause",
-              on and ring == ["solid", "3px", "rgb(91, 63, 214)"] and shot is not None and shot >= 0.3
+        check("Tab reaches the paper and its ring is painted (3px, the page's focus ring); Enter opens it, and the"
+              " keyboard goes on to Play, which now says Pause",
+              on and ring[:2] == ["solid", "3px"] and ring[2] == ring[3] and shot is not None and shot >= 0.3
               and g.get("life") is not None and abs(g["life"] - MS["peel"]) <= 300
               and after and after[0] and after[1].lower().startswith("pause"),
               {"reached": on, "ring": ring, "ring painted": shot, "life": g.get("life"), "after": after})

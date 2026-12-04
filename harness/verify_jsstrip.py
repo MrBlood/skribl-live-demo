@@ -371,11 +371,14 @@ with sync_playwright() as sp:
     check("the recolour module a recoloured drawing fetches stays under its own ratchet",
           _rc <= 10_120, f"{_rc:,} B parsed")
     # THE MODULE ONLY A WRAPPED DRAWING FETCHES (lib/wrapopen.js, by app.js on
-    # the link page: the paper coming off, Wrap step 3), pinned the same way.
-    # 6,881 measured.
+    # the link page: the paper coming off, Wrap step 3), pinned the same way,
+    # and the sheet it fetches with it (wrapopen.css, its rules: CSS in a
+    # script's string is CSS no audit reads, verify_surfaces). 6,296 and
+    # 1,100 measured.
     _wo = len(strip_bytes((STATIC / "lib" / "wrapopen.js").read_bytes(), "lib/wrapopen.js"))
-    check("the module a wrapped drawing fetches to open stays under its own ratchet",
-          _wo <= 6_881, f"{_wo:,} B parsed")
+    _woc = len(strip_css_bytes((STATIC / "wrapopen.css").read_bytes()))
+    check("the module a wrapped drawing fetches to open, and its sheet, stay under their own ratchets",
+          _wo <= 6_296 and _woc <= 1_100, f"{_wo:,} B parsed; its sheet {_woc:,} B")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite

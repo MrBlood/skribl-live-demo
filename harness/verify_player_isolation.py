@@ -1163,12 +1163,13 @@ with sync_playwright() as sp:
     # no matchMedia, which its try already catches (-39 B, on every page that
     # carries it). 14,410 measured.
     # LOWERED (Wrap step 3, the paper comes off): the page names
-    # lib/wrapopen.js for app.js to fetch for a wrapped drawing (+74 B), and
-    # the script comment beside it, which every page carried, became a
+    # lib/wrapopen.js for app.js to fetch for a wrapped drawing (+74 B) and
+    # the sheet the module fetches with it, wrapopen.css (+75 B), and the
+    # script comment beside them, which every page carried, became a
     # template comment, which no page does (-190 B, less the 5 B of the line
-    # it leaves blank). 14,290 measured, 111 B under where step 3 began; the
+    # it leaves blank). 14,365 measured, 36 B under where step 3 began; the
     # ratchet follows it down.
-    HTML_RATCHET = 14_290
+    HTML_RATCHET = 14_365
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",
