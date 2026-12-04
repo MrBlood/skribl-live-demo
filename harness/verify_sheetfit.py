@@ -32,6 +32,13 @@ on every sheet it can open, at four viewports, rather than checking that one
 button is 414 pixels wide. Vertical overflow is NOT asserted the same way: a
 sheet taller than a short window is supposed to scroll. What is asserted there is
 that the tallest sheet fits in a window it comfortably should.
+
+  THE WRAP ROW IS THE EXCEPTION, BY DECISION. Under the picture, the Wrap row
+  puts Post "one short scroll down" (DECISIONS, "Wrap, mocked", 1). This suite
+  draws one line, and until Dec 4 a drawing of one line had no Wrap row, so the
+  fit rows read a sheet nobody with two lines ever saw. Now every drawing has
+  the row: the desk row reads the sheet with the Wrap row set aside, and the
+  Home Screen row reads Post at the sheet's end, where a thumb stops.
 """
 import math
 import os
@@ -182,13 +189,28 @@ try:
         author(pg)
         pg.click("#postBtn")
         pg.wait_for_timeout(700)
-        m = pg.evaluate(FIT, "postSheet")
         # Not "never scrolls vertically" — a short window SHOULD scroll. The
         # claim is that the centred modal stops reserving the corner dropdown's
-        # 64px of `top`, which is what made it scroll early.
-        check("the post composer does not scroll vertically at 1280x800",
+        # 64px of `top`, which is what made it scroll early, and that the
+        # preview's reserve (styles.css, 569) adds up for everything else.
+        #
+        # THE WRAP ROW IS THE ONE SHORT SCROLL. It sits under the picture on
+        # every drawing (from two lines at step 1, from the first line since the
+        # owner's "Where", Dec 4), and the owner took it with Post "one short
+        # scroll down" (DECISIONS, "Wrap, mocked", 1). This row read 776 in 776
+        # until then only because its drawing is one line and had no Wrap row.
+        # So the row is set aside to read the rest, and put straight back.
+        m = pg.evaluate("""() => { const s = document.getElementById('postSheet'), w = document.getElementById('postWrap');
+            if (!s) return null;
+            const aside = !!(w && !w.hidden), was = aside ? w.style.display : '';
+            if (aside) w.style.display = 'none';
+            const r = { scrollH: s.scrollHeight, clientH: s.clientHeight, aside };
+            if (aside) w.style.display = was;
+            return r; }""")
+        check("the post composer, its Wrap row set aside, does not scroll vertically at 1280x800",
               m and m["scrollH"] <= m["clientH"],
-              f"content {m and m['scrollH']} in {m and m['clientH']}")
+              f"content {m and m['scrollH']} in {m and m['clientH']}"
+              + (" (Wrap row set aside)" if m and m["aside"] else ""))
         pg.close()
 
         # FROM THE HOME SCREEN, THE SHEET CLEARS THE HOME BAR (owner's iPhone:
@@ -205,12 +227,18 @@ try:
             browsing.goto(pg, BASE, "/")
             author(pg)
             pg.click("#postBtn"); pg.wait_for_timeout(700)
+            # Read at the sheet's end, where a thumb scrolling to Post stops:
+            # the Wrap row puts Post one short scroll down (above), and the
+            # owner's bug was a last row that nothing scrolled clear of.
+            pg.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTo({ top: s.scrollHeight, behavior: 'instant' }); }")
+            pg.wait_for_timeout(150)
             m = pg.evaluate("""() => { const s = document.getElementById('postSheet'), b = document.getElementById('postSubmitBtn');
                 return { pad: parseFloat(getComputedStyle(s).paddingBottom), gap: innerHeight - b.getBoundingClientRect().bottom,
-                         fits: s.getBoundingClientRect().bottom <= innerHeight + 0.5 }; }""")
+                         fits: s.getBoundingClientRect().bottom <= innerHeight + 0.5,
+                         end: Math.abs(s.scrollTop + s.clientHeight - s.scrollHeight) <= 1 }; }""")
             if _app:
                 check("402x874 from the Home Screen: the sheet reserves the home bar (34px) under its last row, and Post sits above it",
-                      m["pad"] >= 16 + 34 and m["gap"] >= 34 + 16 - 1 and m["fits"], str(m))
+                      m["pad"] >= 16 + 34 and m["gap"] >= 34 + 16 - 1 and m["fits"] and m["end"], str(m))
             else:
                 check("...and in a browser tab it reserves only its own 16px (Safari's bar is the home bar's room there)",
                       m["pad"] < 34 and m["fits"], str(m))
