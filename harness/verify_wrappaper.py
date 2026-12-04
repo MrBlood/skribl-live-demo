@@ -26,6 +26,12 @@ WHAT IS ASKED, AND HOW IT IS READ
   * WRAP IT AGAIN: ?wrap= opens on the post's paper as it is (the tile and
     the number); another paper saved is what the drawing carries; "A moment"
     saved takes the paper and /s/<id>/paper away.
+  * ONE LINE, ONE PAGE (the owner's "Where", Dec 4: a one-line drawing and a
+    sheet with no Wrap row, so no wrapping paper): a drawing of one line,
+    drawn with the pen as the owner drew it, has the row on the Pad, on the
+    Pad as the site's Draw opens it (compose) and on a Flip of one page, its
+    Wrapping paper painted; the slider or the strip steps aside and the
+    words ask nothing; Hearts is chosen, and posted, it is carried.
   * DRAFTS: a draft (a backup, Undo's snapshot: one document) keeps its
     paper by name and see-through, never its picture; a new drawing starts
     unwrapped; reopened, the paper and its number are back on the sheet.
@@ -412,6 +418,73 @@ with sync_playwright() as p:
               and made["not a picture"][0] == 400
               and made["no picture"] == [201, None] and made["no wrap in paper"] == [201, None]
               and made["Kraft"] == [201, {"paper": {"see": 0, "ready": "kraft"}}], made)
+
+    if part("one"):
+        print("\nONE LINE, ONE PAGE: the Wrap row is there for its paper (the owner's \"Where\", Dec 4)")
+        import math
+        # What the owner saw: a drawing of one line, drawn with the pen once,
+        # and a sheet with no Wrap row at all. Asked of what is painted: the
+        # Wrapping paper button found at its own middle.
+        ROW = """() => { const m = document.querySelector('#postWrapMode button[data-mode=paper]');
+          const r = m.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { shown: !postWrap.hidden, painted: !!(e && m.contains(e)), scrub: !postWrapScrub.hidden,
+                   pages: !postWrapPages.hidden, hint: postWrapHint.textContent }; }"""
+
+        def one_line(pg, sel):
+            bx = pg.locator(sel).bounding_box()
+            cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
+            pg.mouse.move(cx - 70, cy - 50)
+            pg.mouse.down()
+            for i in range(26):
+                pg.mouse.move(cx - 70 + i * 5, cy - 50 + 40 * math.sin(i / 3))
+                pg.wait_for_timeout(8)
+            pg.mouse.up()
+            pg.wait_for_timeout(500)
+
+        def one(path, sel, count):
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            goto(pg, path)
+            one_line(pg, sel)
+            n = pg.evaluate(count)
+            if pg.is_hidden("#postBtn"):      # a line drawn is a take: its Done first, as the owner taps it
+                pg.click("#recordBtn")
+                pg.wait_for_timeout(900)
+            open_sheet(pg)
+            row = pg.evaluate(ROW)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(700)
+            pg.click(".post-wrap-tile[data-paper=hearts]")
+            pg.wait_for_timeout(900)
+            row["paper"] = pg.evaluate(SHEET)
+            row["n"] = n
+            return ctx, pg, row
+
+        got = {}
+        for name, path, sel, count in (("pad", "/", "#canvas", "() => strokes.filter((s, i) => i === 0 || s.start).length"),
+                                       ("compose", "/?compose=1", "#canvas", "() => strokes.filter((s, i) => i === 0 || s.start).length"),
+                                       ("flip", "/flip", "#pad", "() => frames.length")):
+            try:
+                ctx, pg, got[name] = one(path, sel, count)
+                if name == "pad":             # posted, it carries its paper
+                    oid = post(pg, "One line, in Hearts")
+                    got[name]["wrap"] = payload_of(oid).get("wrap") if oid else None
+                ctx.close()
+            except Exception as exc:          # a row that never showed: red, not a crash
+                got[name] = {"error": str(exc)[:200]}
+        fine = {k: bool(r.get("shown") and r.get("painted") and r.get("n") == 1 and not r.get("scrub") and not r.get("pages")
+                        and (r.get("paper") or {}).get("paper") and (r.get("paper") or {}).get("pressed") == ["hearts"])
+                for k, r in got.items()}
+        check("a drawing of one line has the Wrap row too, for its wrapping paper (the owner's \"Where\", Dec 4): on the"
+              " Pad, the Pad as the site's Draw opens it (compose) and a Flip of one page, painted, the slider or the"
+              " strip stepping aside (nothing to move through) and the words asking nothing; Wrapping paper opens the"
+              " shelf and Hearts is chosen; posted, the drawing carries its paper",
+              all(fine.values()) and len(fine) == 3
+              and got["pad"].get("hint") == "The finished drawing." and got["compose"].get("hint") == "The finished drawing."
+              and got["flip"].get("hint") == "Page 1 of 1."
+              and got["pad"].get("wrap") == {"paper": {"see": 0, "ready": "hearts"}},
+              {k: {x: y for x, y in r.items() if x != "paper"} | {"pressed": (r.get("paper") or {}).get("pressed")}
+               for k, r in got.items()})
 
     if part("shelf"):
         print("\nTHE SHELF: six ready-made papers, their names whole as it scrolls, the picture the drawing's shape")

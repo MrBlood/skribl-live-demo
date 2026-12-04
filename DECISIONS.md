@@ -56726,3 +56726,18 @@ CHECKS: verify_wrappaper.py.
   - the picture's strips and height on a phone and a desk.
 - The server part takes Kraft by name and refuses a list for a name.
 - Each new row was shown red by its own mutation.
+
+## After v330 -- Wrap: a drawing of one line has the Wrap row too (the owner's "Where", Dec 4)
+
+THE ASK. The owner, Dec 4 (Mountain Time), with two screenshots of a one-line drawing, on the Pad's Post sheet and in the site's composer: "Where". The sheet had no Wrap row, so there was no wrapping paper to pick.
+
+WHY. The row showed only from two lines on the Pad, or two pages on Flip: step 1's rule while "A moment" was the row's only choice, since one line has no moment to pick. Wrapping paper asks for no lines to choose between, so the rule hid it for every one-line drawing; the owner's test drawings were one line each. Wrap it again on a one-line post opened a sheet with nothing to wrap, for the same reason.
+
+WHAT CHANGED.
+- The row is there from the first line: the Pad, the Pad as the site's Draw opens it (compose), and Flip from the first page.
+- With one line (or one page), the slider (or the page strip) steps aside, and the words ask nothing: "The finished drawing." and "Page 1 of 1."
+- On a phone's Pad sheet, Post is then one short scroll down under the row, as "Wrap, mocked" answer 1 decided for every drawing with the row.
+
+PAD AND FLIP: shared (lib/postsheet.js's one rule; each editor says what a step is).
+
+CHECKS: verify_wrappaper.py's one part (one line drawn with the pen, as the owner drew it, on the Pad, the Pad in compose and a one-page Flip; five breaks, each red). Two instruments had measured the sheet without the row, and now read it as decided: verify_sheetfit's desk row sets the Wrap row aside and its phone row scrolls to the sheet's end; verify_contrast reads the Post button's words at the sheet's end ("Post, at its end").

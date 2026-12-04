@@ -4510,8 +4510,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   #postSheet .post-body { padding: 4px 16px 12px; }
   #postSheet .post-preview { --post-cap: 300px; }
   /* The Pad's sheet carries "Viewers start at" (about 96px), and the preview
-     gives that height back on a short desk window, so the sheet still fits a
-     1280x800 screen without scrolling (verify_sheetfit). 569 is everything
+     gives that height back on a short desk window, so everything but the Wrap
+     row fits a 1280x800 screen without scrolling (verify_sheetfit); the Wrap
+     row is the one short scroll to Post ("Wrap, mocked", 1). 569 is everything
      else in the sheet (545 since its words went up to the menu's sizes) and
      the 24px it keeps clear of the window; 160 is as small as a preview stays
      readable. */

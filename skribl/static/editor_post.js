@@ -60,14 +60,18 @@
     // WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): a step is one
     // line; line k shows the drawing as it stood when its k-th line ended, the
     // last the finished drawing. app.js keeps it as a count of points (wrapAt).
+    // ONE LINE IS WRAPPED TOO (the owner's "Where", Dec 4, a one-line drawing
+    // on the sheet with no Wrap row): wrapping paper asks for no lines to
+    // choose between, so the row is there from the first line; with one, the
+    // slider steps aside (lib/postsheet.js) and the words ask nothing.
     wrap: {
-      kind: () => (wrapLineStarts().length >= 2 ? 'moment' : null),
+      kind: () => (wrapLineStarts().length >= 1 ? 'moment' : null),
       steps: () => wrapLineStarts().length,
       at: () => { const st = wrapLineStarts(), n = wrapPoints(); const k = n ? st.indexOf(n) : -1; return k > 0 ? k : st.length; },
       set: (k) => { const st = wrapLineStarts(); wrapAt = k >= st.length ? 0 : st[k]; },
       say: (k) => {
         const st = wrapLineStarts(), C = window.SkriblReplayLine, t0 = strokes[0].t || 0;
-        if (k >= st.length) return 'The finished drawing. Drag to any moment, or step a line at a time.';
+        if (k >= st.length) return 'The finished drawing.' + (st.length > 1 ? ' Drag to any moment, or step a line at a time.' : '');
         const at = (strokes[st[k] - 1].t || 0) - t0, all = (strokes[strokes.length - 1].t || 0) - t0;
         return C ? C.clock(at) + ' of ' + C.clock(all) + '. Play starts it from the first line.' : '';
       }
