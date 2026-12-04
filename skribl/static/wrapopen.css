@@ -60,4 +60,12 @@
    corner, where nothing covers it. */
 :is(:fullscreen, .is-immersive-page) .wrap-open-tag { top: 10px; bottom: auto; }
 .wrap-open.going .wrap-open-tag { opacity: 0; }
+/* ON A CARD (the in-post player; "On a card, the tag does what Play does
+   today"): the box is the button, so the tag is only its look and a tap on
+   it is the box's; no Play on a wrapped box, and its own small controls
+   wait until it is open. The tag in the face the box's Play pill wears, as
+   it is in the page's on the link page (the box's own is monospace). */
+.skribl-inline.is-wrapped :is(.skribl-inline-veil, .skribl-inline-controls) { display: none; }
+.skribl-inline .wrap-open { pointer-events: none; }
+.skribl-inline .wrap-open-tag { font-family: var(--font-ui, system-ui, sans-serif); }
 .wrap-off { position: absolute; inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; pointer-events: none; }

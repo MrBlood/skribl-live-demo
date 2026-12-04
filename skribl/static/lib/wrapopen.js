@@ -14,7 +14,7 @@
  * its own few rules (wrapopen.css, the page's SKRIBL_WRAPOPEN_CSS), so a
  * drawing without a paper pays nothing for either.
  *
- *   SkriblWrapOpen.cover(img, p, tap, next, under)  -> { open(quick) }
+ *   SkriblWrapOpen.cover(img, p, tap, next, under, own)  -> { open(quick) }
  *     img    the paper's picture over the drawing; its box is the drawing's.
  *            A canvas for one that draws itself (Before Play), on its ground:
  *            lib/paperdraws.js, fetched for it alone (the page's
@@ -27,8 +27,17 @@
  *     under  what rides the drawing (the player's nib): it stays under the
  *            paper (z-index 1; the paper is 2) until the paper has gone, so
  *            it shows only where the paper has left
+ *     own    a tag the page drew itself (the in-post player's, in its macro,
+ *            aria-hidden): there the player's box is the button, so this is
+ *            only the paper's look, and needs no tap or next
  *   open()       takes the paper off and says how long the drawing waits (ms)
  *   open(true)   for a scrub: the paper goes in a moment, and nothing waits
+ *
+ *   SkriblWrapOpen.card(el, me, wrap)
+ *     the in-post player (inlineplayer.js), for a box that says
+ *     data-skribl-wrap (the paper's address, and its ground for one that
+ *     draws itself): the paper over the drawing, and me.opening, which the
+ *     player calls at the tap or a scrub and which says how long it waits
  *
  * The four ways are the mock's own, in the owner's rounds: Peel a page curl,
  * the crease moving from the bottom right corner, the paper's back with its
@@ -152,14 +161,16 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  function cover(img, p, tap, next, under) {
-    var way = MS[p.off] ? p.off : 'peel', host = img.parentNode, done = false, btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'wrap-open';
-    styled(btn);
-    btn.innerHTML = '<span class="wrap-open-tag">' + BOW + '<span>Open</span></span>';
-    btn.addEventListener('click', function (ev) { ev.stopPropagation(); if (!done) tap(); });
-    host.insertBefore(btn, img.nextSibling);
+  function cover(img, p, tap, next, under, own) {
+    var way = MS[p.off] ? p.off : 'peel', host = img.parentNode, done = false, btn = own || document.createElement('button');
+    if (!own) {
+      btn.type = 'button';
+      btn.className = 'wrap-open';
+      styled(btn);
+      btn.innerHTML = '<span class="wrap-open-tag">' + BOW + '<span>Open</span></span>';
+      btn.addEventListener('click', function (ev) { ev.stopPropagation(); if (!done) tap(); });
+      host.insertBefore(btn, img.nextSibling);
+    }
     if (img.getContext && global.SKRIBL_PAPERDRAWS) {
       var s = document.createElement('script');
       s.src = global.SKRIBL_PAPERDRAWS;
@@ -204,5 +215,47 @@
     return { open: open, button: btn };
   }
 
-  global.SkriblWrapOpen = { cover: cover, MS: MS, LEAD: LEAD };
+  /* ON A CARD (the in-post player, inlineplayer.js: Home's cards, a post's
+     own page, a drawn comment, a letter). The box is the button, so the
+     macro draws the tag as the box's look (aria-hidden, its sheet linked
+     beside it) and a tap anywhere on the box is its Play, which opens it.
+     Here: the paper's own picture over the drawing, unseen at rest (the
+     box's picture already wears the paper, as see-through as the artist
+     made it), and me.opening, which the player calls once, with the
+     drawing's wrap once it has it: the paper shows as see-through as it is
+     and comes off from there. */
+  function card(el, me, raw) {
+    var w, img = new Image(), tag = el.querySelector('.wrap-open'), ro = null,
+        a = el.getAttribute('data-skribl-w') / el.getAttribute('data-skribl-h');
+    try { w = JSON.parse(raw); } catch (e) { return; }
+    if (!w || !w.src || !tag) return;
+    img.alt = '';
+    img.className = 'wrap-paper';
+    img.loading = 'lazy';
+    img.style.cssText = 'position:absolute;inset:0;margin:auto;width:var(--dw,100%);height:var(--dh,100%);pointer-events:none;z-index:2;opacity:0';
+    img.src = w.src;
+    el.insertBefore(img, tag);
+    /* THE DRAWING'S BOX: in full screen the box is the screen, and the
+       paper, its tag and the paper coming off stay on the drawing in the
+       middle of it (the link page's --dw and --dh). Without a size, the box
+       is the drawing's. */
+    function box() {
+      var W = el.clientWidth, H = el.clientHeight, d = Math.min(W, H * a);
+      if (!tag.isConnected) return ro && ro.disconnect();   // the paper has gone
+      if (!(a > 0) || !H) return;
+      el.style.setProperty('--dw', d + 'px');
+      el.style.setProperty('--dh', d / a + 'px');
+    }
+    box();
+    if (global.ResizeObserver) (ro = new ResizeObserver(box)).observe(el);
+    me.opening = function (q, wr) {
+      var p = (wr && wr.paper) || {};
+      img.style.opacity = 1 - (p.see | 0) / 100;
+      el.classList.remove('is-wrapped');
+      box();
+      return cover(img, p, null, null, el.querySelector('.skribl-inline-nib'), tag).open(q);
+    };
+  }
+
+  global.SkriblWrapOpen = { cover: cover, card: card, MS: MS, LEAD: LEAD };
 })(window);

@@ -54,7 +54,9 @@
       if (s._fsRun !== run || current() !== s || i >= list.length) return;
       /* A post's player fetches its drawing when it is asked to play (as
          Flows asks, watch.js): nothing loads before. */
-      list[i++].play();
+      /* One wrapped in paper waits for a tap that opens it (Wrap, step 3). */
+      var pl = list[i++];
+      if (pl.el.classList.contains('is-wrapped')) next(); else pl.play();
     }
     s._fsNext = next;
     next();

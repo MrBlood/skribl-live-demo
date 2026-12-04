@@ -377,6 +377,17 @@
   var RECOLOR_SRC = (global.document && global.document.currentScript &&
                      global.document.currentScript.getAttribute('data-recolorplay')) || null;
   var recolorLoad = null;
+  /* THE PAPER COMES OFF, ONLY FOR A WRAPPED BOX (Wrap, step 3; DECISIONS.md,
+   * "Wrap, mocked", answer 7: "On a card, the tag does what Play does
+   * today"). lib/wrapopen.js, named on this script's tag as the recolour
+   * module is, is fetched once, the first time a box the macro wrapped
+   * (data-skribl-wrap) is attached: it lays the paper's own picture over the
+   * drawing and sets me.opening, which unwrap() calls once. Not there, a
+   * wrapped box plays as any does: its picture wears the paper, and it goes
+   * at Play. */
+  var WRAP_SRC = (global.document && global.document.currentScript &&
+                  global.document.currentScript.getAttribute('data-wrapopen')) || null;
+  var wrapLoad = null;
   function recolorFor(p) {
     var f = framesOf(p || {})[0];
     if (global.SkriblRecolorPlay || !RECOLOR_SRC || !f || !Array.isArray(f.recolors) || !f.recolors.length) {
@@ -1630,6 +1641,7 @@
     function scrubTo(f) {
       if (!payload) { pendingF = f; return; }
       pendingF = null;
+      unwrap(1);
       if (state === 'playing') pause();
       if (state === 'idle') { state = 'paused'; el.classList.add('is-paused'); }
       elapsed = msAt(f); lap = 0;
@@ -1946,6 +1958,11 @@
         return;
       }
       if (state === 'playing') return;
+      /* A WRAPPED BOX OPENS FIRST: the paper starts to come off, the box
+       * says it plays, and the drawing begins a third of the way in (the
+       * lead unwrap() answers). A tap meanwhile begins it at once. */
+      var l = unwrap();
+      if (l) { look(true); global.setTimeout(play, l); return; }
       /* One post plays at a time. An AMBIENT player (How it works' silent
        * examples, attach(el, p, { ambient: true })) is outside that rule both
        * ways: it stops nothing when it starts, and a post starting does not
@@ -1975,6 +1992,25 @@
       markWall = t0 = now();
       raf = global.requestAnimationFrame(frame);
       startAudio();
+    }
+
+    /* THE PAPER COMES OFF, ONCE (a wrapped box: lib/wrapopen.js's
+     * me.opening), the artist's way, or in a moment for a scrub (q), and
+     * answers how long the drawing waits. The box is then open for good on
+     * this page, as the link page is (answer 6, "once open, it stays open"):
+     * its picture, which wears the paper, goes, so at rest it is the
+     * finished drawing, as a box with no picture is, and Play is Play. */
+    function unwrap(q) {
+      var o = me.opening, l = 0;
+      if (o) {
+        me.opening = null;
+        l = o(q, payload.wrap);
+        hasPoster = false;
+        if (poster) poster.remove();
+        poster = null;
+        if (label) el.setAttribute('aria-label', label = label.replace(/^Open/, 'Play'));
+      }
+      return l;
     }
 
     function pause() {
@@ -2227,6 +2263,16 @@
         if (fit0) fit0.hidden = pagesN > 1 || !!flipFrames;
       }
     }
+
+    /* A WRAPPED BOX (the macro's data-skribl-wrap): lib/wrapopen.js lays
+     * its paper and sets me.opening (above, WRAP_SRC). */
+    var wr = el.getAttribute('data-skribl-wrap');
+    if (wr && WRAP_SRC) (wrapLoad || (wrapLoad = new Promise(function (ok) {
+      var sc = doc.createElement('script');
+      sc.src = WRAP_SRC;
+      sc.onload = sc.onerror = ok;
+      doc.head.appendChild(sc);
+    }))).then(function () { if (global.SkriblWrapOpen) global.SkriblWrapOpen.card(el, me, wr); });
 
     applySound();
     applyLoop();

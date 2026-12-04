@@ -84,7 +84,7 @@
 {%- set sk = it.sk -%}
 {%- set fm = {'title': it.c.words or it.who.display_name, 'name': it.who.display_name if it.c.words else '', 'handle': '@' ~ it.who.handle} -%}
 {%- set lbl = play_label(it.who.display_name, sk)|trim -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(it.c.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm, label=lbl) }}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(it.c.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm, label=lbl, wrap=sk.wrap) }}
 {%- else %}{{ skribl_inline(it.c.skribl_id, bp=skribl_bp, line_waits=waits, full=true, full_meta=fm, label=lbl) }}{% endif %}
 {%- endmacro %}
 
