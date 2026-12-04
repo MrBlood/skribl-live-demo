@@ -360,9 +360,13 @@ with sync_playwright() as sp:
     # LOWERED, in both places together, by Wrap's eighth carve: pressureSize()
     # to editor_draw.js, -694 B, net of the link page's opening (the paper
     # coming off: its loader, the lead and the music waiting with it, app.js
-    # +651), 160,227 measured.
+    # +651), 160,227 measured. And LOWERED, in both places together, by
+    # Wrap's ninth carve: beginWetStroke() to editor_draw.js, -373 B, net of
+    # a paper that draws itself (app.js: the paper a canvas on its ground,
+    # +133) and of the paper on the drawing's own box in full screen (the
+    # box said once, --dw and --dh, +136), 160,123 measured.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 160_227,
+          lean_total <= 160_123,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -374,11 +378,23 @@ with sync_playwright() as sp:
     # the link page: the paper coming off, Wrap step 3), pinned the same way,
     # and the sheet it fetches with it (wrapopen.css, its rules: CSS in a
     # script's string is CSS no audit reads, verify_surfaces). 6,296 and
-    # 1,100 measured.
+    # 1,100 measured. RAISED by Before Play (Wrap step 3, "Wrap, mocked",
+    # answer 6), +378 B: a paper that draws itself is a canvas, so cover()
+    # fetches lib/paperdraws.js for it and open() lays its ground under what
+    # is drawn, so it comes off as it stands (6,674 measured); and the sheet
+    # by the paper on the drawing's own box in full screen, its Open tag in
+    # the top corner there, +173 B (1,273 measured).
     _wo = len(strip_bytes((STATIC / "lib" / "wrapopen.js").read_bytes(), "lib/wrapopen.js"))
     _woc = len(strip_css_bytes((STATIC / "wrapopen.css").read_bytes()))
     check("the module a wrapped drawing fetches to open, and its sheet, stay under their own ratchets",
-          _wo <= 6_296 and _woc <= 1_100, f"{_wo:,} B parsed; its sheet {_woc:,} B")
+          _wo <= 6_674 and _woc <= 1_273, f"{_wo:,} B parsed; its sheet {_woc:,} B")
+    # THE MODULE ONLY A PAPER THAT DRAWS ITSELF FETCHES (lib/paperdraws.js,
+    # by lib/wrapopen.js where the page says SKRIBL_PAPERDRAWS: Wrap step 3,
+    # Before Play), pinned the same way. 4,200 measured (its photo's blur in
+    # the drawing's own units, as its lines are, +4).
+    _pd = len(strip_bytes((STATIC / "lib" / "paperdraws.js").read_bytes(), "lib/paperdraws.js"))
+    check("the module a paper that draws itself fetches stays under its own ratchet",
+          _pd <= 4_200, f"{_pd:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite

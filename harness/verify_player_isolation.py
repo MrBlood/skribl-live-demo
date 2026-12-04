@@ -1103,7 +1103,16 @@ with sync_playwright() as sp:
     #   for a recoloured one, and has its own pin in verify_jsstrip. 160,227
     #   measured, 43 B under where step 3 began; the ratchet follows it down,
     #   and verify_jsstrip's line with it.
-    BYTES_RATCHET, BYTES_TARGET = 160_227, 153_800
+    # LOWERED (Wrap step 3, Before Play: "Wrap, mocked", answer 6), by the
+    #   ninth carve: beginWetStroke(), editor-only (its one caller is in
+    #   editor_draw.js), left app.js for editor_draw.js (-373 B), which paid
+    #   for a paper that draws itself (app.js: the paper a canvas on its
+    #   ground, +133 B) and for the paper on the drawing's own box in full
+    #   screen (layoutPlayerCanvas says the box, --dw and --dh, +136 B).
+    #   lib/paperdraws.js itself is fetched only for such a paper and has its
+    #   own pin in verify_jsstrip. 160,123 measured; verify_jsstrip's line
+    #   moves with it.
+    BYTES_RATCHET, BYTES_TARGET = 160_123, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
