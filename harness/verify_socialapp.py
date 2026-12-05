@@ -1395,13 +1395,15 @@ with sync_playwright() as pw:
             pg.goto(BASE + "/social/?splash=again")
             pg.evaluate(WATCH_SPLASH, dict(DOT, until=7800))
             r_cls = pg.evaluate(CLS)
-            pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')", timeout=6000)
-            t_on = time.time()
-            r_ink = []
-            for at in (200, 1600):
-                pg.wait_for_timeout(max(0, at - (time.time() - t_on) * 1000))
-                r_ink.append(pg.evaluate(INK, [brand, blush]))
-            pg.wait_for_timeout(max(0, 7600 - (time.time() - t_on) * 1000))
+            r_ink = [None, None]
+            if "is-splashing" in r_cls.split():     # no splash at all is this row's red, not the section's stop
+                pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')", timeout=6000)
+                t_on = time.time()
+                r_ink = []
+                for at in (200, 1600):
+                    pg.wait_for_timeout(max(0, at - (time.time() - t_on) * 1000))
+                    r_ink.append(pg.evaluate(INK, [brand, blush]))
+                pg.wait_for_timeout(max(0, 7600 - (time.time() - t_on) * 1000))
             fr = pg.evaluate("() => window.__sp")
             r_after = pg.evaluate(CLS)
             pg.reload()
