@@ -57822,3 +57822,197 @@ RUN HERE, on this tree (Dec 5):
   there; the tile's colours are read by section 34); verify_postgres (CI's
   postgres job; the backfill was run by hand, above); the full battery
   (main's run after the merge).
+
+## After v330 -- Post stays on the screen, the caption folds, and the tune's Fade on the Wrap card (the owner's "B", Dec 5)
+
+THE ANSWERS. Two questions, each asked in plain words under its pictures.
+The first, about 9:11 AM, the owner's own "Maybe an option for how music
+fades?": A, a Fade button in the tune's drawer, or B, a Fade row on the
+Post sheet under the tune, shaped like See-through. Cal's pick was A (heard
+in the drawer before posting). The owner, about 9:45 AM: B, with a question:
+"Maybe make some accordions like caption and...? Will that be enough to keep
+post on page. I like the wrapping functions to all be on the card. It just
+makes sense". Measured, the caption alone would not do it (Post's foot about
+418px under a phone's screen on the Pad with Wrapping paper and a tune,
+about 305px on Flip). The second question, about 10:45 AM, under the fold
+mock (now beside A and B, light and dark, phone and desk, Pad and Flip): A,
+the caption and the paper's settings each folded to one line (Post on a
+phone's screen, 32px short on a 1280x860 desk, and about 484px under it
+again once the settings open), or B, Post pinned at the sheet's foot on its
+own band of the sheet's paper, and the caption folded to "Add a caption".
+Cal's pick: B. The owner, about 10:52 AM: "B". Built together, one pull
+request, as asked.
+
+WHAT IT IS (skribl/templates/skribl/_skribl_post.html, lib/postsheet.js,
+styles.css; one template and one module, so the Pad and Flip both):
+- POST ON ITS BAND. Post, and the line under it ("Posting…", a reason), sit
+  on `.post-foot`, pinned to the sheet's foot (`position: sticky`) on the
+  sheet's own paper (--menu-paper), edge to edge. The band carries the
+  sheet's room under Post (16px on a phone, plus the home bar's 34px from
+  the Home Screen; 10px on a desk), and the sheet's own padding under it is
+  0 while the band is pinned: Chromium keeps a sticky box inside its
+  scroller's padding, so the room has to be the band's. While anything is
+  under the band, one screen pixel of the paper's edge above it
+  (--menu-paper-edge, --edge, an inset: no shadow; 1.52:1 on the paper in
+  light, 1.60:1 in dark), none at the sheet's end. The sheet's
+  scroll-padding is the band's height, so a field that takes the focus (Tab,
+  a screen reader, the caption's glide) is shown above the band, never under
+  it.
+- WHEN IT IS NOT PINNED: once a post has come back (Posted!, the band goes
+  with the form), and while Watch shows under a drawing saved on this device
+  (the server or the network refused it: the band is where Post was, and the
+  sheet has its own room again). A reason's card still sits right above Try
+  again (its `order`, as before).
+- THE CAPTION FOLDS to "Add a caption", Add a tune's own shape (the Wrap
+  card's action button, a lines glyph), the row's width. Tapped, the field
+  glides open where the button was (its height and fade over 260ms, the
+  sheet's ease), the caret in it, then shown whole above the band; Reduce
+  Motion, it is simply open. Opened again with words, it is open; emptied
+  and opened again, it folds. While posting it is disabled with the field.
+  Not on a post added to a host's gallery (compose): there the caption is
+  the gallery's, opening with its tick, as before.
+- THE FADE ROW, on the Wrap card under the tune's card: "Fade", an exact
+  slider 0 to 4 s in tenths, its number ("1.8s"; to a screen reader "1.8
+  seconds"), See-through's shape: the same subgrid, so its slider lines up
+  with See-through's to the pixel, the same ink and size. Only with a tune:
+  without one there is nothing to fade, and the cross takes the row with the
+  tune. 1.8 s until the artist moves it.
+- WHAT THE FADE DOES (lib/gifttune.js): with music of the drawing's own, the
+  tune falls over the Fade from the hand over (three quarters of the way
+  through the paper coming off) while the music rises over the same time;
+  with none, the tune's last Fade fades. A Fade of 0 is as short as a fade
+  goes without a click (30ms). A post made before it says none, and keeps
+  1.8 s and 1.2 s, as before. The link page (app.js) and a card
+  (inlineplayer.js) both hand the paper's `fade` to the module.
+- KEPT: `wrap.paper.fade`, whole ms, 0 to 4000, sent only with a tune
+  (lib/wrappaper.js json(); a draft keeps it, Wrap it again opens on it).
+  The server refuses a fade past 4 s, below 0, in seconds, as words or as
+  yes (skribl/wrapping.py check_paper: a 400, never a 500), and drops one
+  with no tune to fade (creation.py at post time, set_post_wrap at Wrap it
+  again; wrapping.without_fade). No migration: it rides in the drawing's
+  own wrap.
+
+A BUG FOUND BUILDING IT, fixed with it: See-through's track was all accent
+at any value, 0% included (the slider's fill, --slider-fill, was never set,
+and the stylesheet's fallback is the whole track). lib/postsheet.js fill()
+sets it from the value for See-through, the moment's range and Fade.
+
+FOUND BY THE RUN, FIXED BEFORE THE MERGE: NOTHING YOU WRITE GOES UNDER
+THE BAND. verify_ux's grip row went red on Flip's desk (1280x860): the
+caption's grip, dragged 60px down, was let go under the band, where a press
+to take it again lands on the band, or, let go a little lower, on Post (on
+the Pad the grip's middle was 2.5px above the band). Probing it found its
+twin: written at its end, each new line eased the box's foot under the
+band, up to 23px, until the next key brought the caret back (the browser
+keeps the caret above the band itself, by the sheet's scroll-padding, but
+it does so before the box's ease, where the box was).
+Now (lib/postsheet.js capWriting, capLetGo): written at its end, the sheet
+moves with the box on every frame of its ease, so the box's foot never goes
+under the band; let go under the band, the grip glides back above it (the
+fold's 260ms, easing out), where a press takes it again; at once under
+Reduce Motion. Only while the band is pinned, and the writing only at the
+caption's end: with the caret higher up, the browser keeps it in view.
+
+FLIP: shared. One template and one module: Flip's Post sheet has the band,
+the fold and the Fade row, and posts the fade the same way (verify_wrappaper
+reads it on Flip).
+
+THE FOUR PILLARS: powerful (Post is always one tap away, every wrapping
+setting in view on its card, the fade exact), playful (the tune's fade is
+the artist's to shape), simple ("Add a caption" says what it does; the
+fold has no chevron to learn; Fade looks like See-through), kind (nothing is
+lost: words typed stay, the caption opens with them; a post made before
+keeps its sound). Never busy: an empty caption is one quiet line. Crisp: one
+screen pixel of edge, no shadow under the band.
+
+CHECKS, CALIBRATED (each break red, then put back):
+- verify_sheetfit, sixteen new rows, read on a phone (402x874, touch) and a
+  short desk (1280x700), the sheet first shown to be longer than its room
+  (a fixture gate: 384px and 480px). Post painted (elementFromPoint) at four
+  scrolls; the band edge to edge carrying the room; the edge while anything
+  is under it, none at the end; Tab's every stop above the band; the fold
+  (first look, the glide read on every frame, words kept, emptied, Reduce
+  Motion, compose); the home bar under the band at the top and the end.
+  Nine breaks, each red on its own row: the sticky taken off (Post 38px and
+  47px under the screen), the band's margin (12px short of each edge), the
+  home bar, the edge never drawn, the edge drawn at the end too, the
+  scroll-padding (Tab under the band), the glide (one frame), the fold
+  always open, the caret not put in. ITS FIRST EDGE ROW WAS WRONG: it wanted
+  an rgb() colour and the paper's edge computes as color(srgb ...) in
+  light; it reads the paper's edge as the sheet computes it now.
+- verify_sheetfit, six rows more for the caption's foot (a short desk with
+  Wrapping paper, and again under Reduce Motion): written at its end, a line
+  at a time from 30px above the band, its foot never under the band on any
+  frame the box grows (read as painted, in a ResizeObserver's turn, just
+  before the paint); its grip let go 40px under the band, glided back above
+  (frames between; at once under Reduce Motion), painted where a press takes
+  it. Five breaks, each red on its own row: capWriting never called (both
+  writing rows), the Reduce Motion path's call alone taken out (that row
+  alone), the follow stopped after its first step, capLetGo never called
+  (the grip left 39.5px under the band, both let-go rows), the let-go a
+  jump (no frame between).
+- verify_ux's TICK BOX row was red as well, and that one was the
+  instrument: its scroll (this change's, to bring the box out from under
+  the band) came after its picture, so it read the box's new place on the
+  old picture (1.0 to 1.16 on all four). The picture comes after the scroll.
+- verify_wrappaper's Delete row was red for the band's sake too, also the
+  instrument: it read Delete where it first lay, under the band (825px on a
+  phone), and the click that followed scrolled it up to be tapped (441px),
+  so "it keeps its box when it asks" compared two places. It reads Delete
+  above the band now, where a finger reaches it.
+- verify_wrappaper, part tune:fade (new) and two more rows: the See-through
+  fill, read where the track is painted (red with fill() skipping it); the
+  row only with a tune, under its card, lined up, the same ink, 1.8s
+  filled to 45% (red with the row always shown); moved by the keyboard to
+  3.2, posted 3200 and kept (red with json() leaving it out); Wrap it again
+  opens on it; the cross; Flip. A draft keeps it, on a paper of its own and
+  on one of Skribl's (red with restoreKept leaving it out; its copy in
+  restore() cannot be broken alone, as its See-through and Comes off
+  neighbours cannot: restoreKept always sets them first). The server rows:
+  red with the range check taken out, and with the drop taken out.
+- verify_wrapopen, two heard rows on the link page: a Fade of 3 s handed
+  over (the tune falling over 3.0 s from 1,683ms, the music rising over 3.0
+  s), and 0.6 s at a tune's own end (614ms). Red with the module ignoring
+  the fade (1.8 s and 1.2 s), and red with the link page not handing it on.
+- verify_socialposts section 33, one heard row on a card: 0.6 s at a tune's
+  own end.
+- The suites that type a caption tap "Add a caption" first
+  (browsing.fill_caption); verify_a11y reads the fold as a button named "Add
+  a caption"; verify_ux compares the Pad's and Flip's fold and, opened,
+  their caption field; verify_rewrap reads no caption and no fold on the
+  Wrap it again sheet.
+- Sizes: the player's JS +28 B (161,363, both ratchets), lib/gifttune.js
+  +132 B (3,042), the in-post player +75 B (84,895 served, verify_inline's
+  pin, measured).
+
+RUN HERE, on this tree (Dec 5), three suites at a time, each on its own
+server (run_parallel):
+- Thirty suites at the Fade's and the fold's checks (7607bc5), 32.8 min:
+  verify_socialposts2 136/136, verify_a11y 478/478, verify_contrast
+  361/361, verify_contrastdark 361/361, verify_wrapopen 42/42,
+  verify_sheetfit 30/30, verify_createpost 106/106, verify_inline 229/229
+  (84,895 B served, at its pin), verify_a11ypages 162/162, verify_posted
+  163/163, verify_compose 92/92, verify_example 59/59, verify_captions
+  76/76, verify_firstlook 43/43, verify_report 43/43, verify_postmoment
+  82/82, verify_flipmeta 70/70, verify_rewrap 7/7, verify_standin 22/22,
+  verify_hostseams 148/148, verify_seam 546/546, verify_wrap 9/9,
+  verify_player_isolation 85/85, verify_surfaces 16/16, verify_docs
+  144/144, verify_audiosession 41/41, verify_jsstrip 38/38. Three red:
+  verify_ux 489/491 (the grip, above, and the tick box's read),
+  verify_wrappaper 42/43 (Delete's read), and verify_gallery 233/234:
+  Flip's gallery caption opened with one frame of 96ms in it (73 of 126px
+  in one step) while a browser of Cal's, probing the grip, ran beside the
+  three. Not this change's: compose mode has no fold, and nothing here
+  touches that glide. With the fix, beside two suites and nothing of
+  Cal's: 234/234 (below).
+- After the fix (717df4e), the nine suites that type a caption or read
+  the sheet's foot, 10.8 min: verify_ux 491/491, verify_sheetfit 36/36,
+  verify_wrappaper 43/43, verify_gallery 234/234, verify_captions 76/76,
+  verify_flipmeta 70/70, verify_firstlook 43/43, verify_report 43/43,
+  verify_postmoment 82/82. The pull request's smoke job green on it.
+- Not run again after the fix: verify_contrast, verify_contrastdark and
+  verify_a11y (their captions are one line, and the fix acts only when the
+  box grows or its grip is let go).
+- Not run: the full battery (main's run after the merge); verify_postgres
+  (CI's postgres job); WebKit and Segoe UI (not on this box): the band,
+  the glide and the follow on an iPhone are not tested here.
