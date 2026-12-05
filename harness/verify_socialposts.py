@@ -6742,9 +6742,11 @@ print("PLAN " + json.dumps(out))
                     b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, ch, rate, rate * 2 * ch, 2 * ch, 16)
                     + b"data" + struct.pack("<I", len(pcm)) + pcm).decode()
 
-            def gift33(words, seed, off, n=40, music=None, tune=None):
+            def gift33(words, seed, off, n=40, music=None, tune=None, fade=None):
                 body = drawing(n=n, seed=seed)
                 body["wrap"] = {"paper": {"see": 0, "off": off}}
+                if fade is not None:
+                    body["wrap"]["paper"]["fade"] = fade      # the artist's Fade, ms (the Post sheet's Wrap card)
                 body["wrapPaper"] = paper_png(816, 612)
                 body["thumbnail"] = wrapped_card(816, 612)
                 if music:
@@ -6758,7 +6760,9 @@ print("PLAN " + json.dumps(out))
             # the phone's own rate (lib/audioloop.js encodeWavFromChannels), so six seconds of stereo at 48 kHz is
             # 1.15 MB.
             BIG33 = wav33(6, 880, rate=48000, ch=2)
-            # Lowest on Home first.
+            # Lowest on Home first. THE ARTIST'S FADE (the owner's B, Dec 5, a Fade row on the Wrap card): a quick one,
+            # 0.6 s, at a tune's own end.
+            quick33 = gift33("Section 33, a tune that ends quickly", 3304, "lift", tune=TUNE33, fade=600)
             slow33 = gift33("Section 33, a tune on a phone's connection", 3303, "lift", n=220, music=MUSIC33, tune=BIG33)
             alone33 = gift33("Section 33, a tune alone", 3301, "lift", tune=TUNE33)
             both33 = gift33("Section 33, a tune and music", 3302, "unwrap", n=220, music=MUSIC33, tune=TUNE33)
@@ -7108,6 +7112,23 @@ registerProcessor('skr-rec', SkrRec);"""
                   and 3800 - 250 <= fade + fade_ms - start <= 4000 + 150 and 1000 <= fade_ms <= 1400,
                   json.dumps({"switch": sw, "tune from": start, "drawing over at": round(ended), "fades from": fade,
                               "over": fade_ms, "gaps": gaps, "takes": got["takes"]}))
+            # 3b. THE ARTIST'S FADE on a card: a Fade of 0.6 s, its tune's last 0.6 s fading (the card hands the paper's
+            # fade to the same module the link page does: verify_wrapopen hears a slow one handed over there).
+            def s33_quick():
+                ctx, pg, asked, before = opened33(quick33)
+                pg.wait_for_timeout(4800)
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps)
+            got = retake33(s33_quick)
+            rows, gaps = got["rows"], got["gaps"]
+            start = cross33(rows, 1, 0.5, True)
+            fade, fade_ms = glide33(rows, 1, False, after=(start or 0) + 400)
+            check("THE ARTIST'S FADE on a card: a Fade of 0.6 s, and the tune plays to its own end, its last 0.6 s fading",
+                  None not in (start, fade) and not any(gaps) and start <= 600
+                  and nil33(least33(rows, 1, start + 100, fade - 50), 0) >= 0.95
+                  and 3800 - 250 <= fade + fade_ms - start <= 4000 + 150 and 400 <= fade_ms <= 800,
+                  json.dumps({"tune from": start, "fades from": fade, "over": fade_ms, "gaps": gaps, "takes": got["takes"]}))
             # 4. WHILE IT PLAYS: a pause; the card's mute and back; Watch again; scrolled past once the drawing is over.
             def s33_pause():
                 ctx, pg, asked, before = opened33(both33)

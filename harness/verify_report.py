@@ -27,6 +27,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from skribl.core import SKRIBL_VERSION  # noqa: E402
 from assertions import make_check
+import browsing  # noqa: E402  (fill_caption: the caption folds)
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 SECRET_TITLE = "Zqx-private-working-title-42"
@@ -197,7 +198,7 @@ with sync_playwright() as p:
     pg.click("#postBtn")
     pg.wait_for_timeout(350)
     pg.fill("#postTitleInput", SECRET_TITLE)
-    pg.fill("#postCaptionInput", "a caption nobody should see in a bug report")
+    browsing.fill_caption(pg, "a caption nobody should see in a bug report")
     pg.wait_for_timeout(150)
 
     text = pg.evaluate("() => window.SkriblReport.collect()")

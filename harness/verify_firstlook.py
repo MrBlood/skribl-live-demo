@@ -64,6 +64,7 @@ import sys
 import urllib.request
 
 from assertions import make_check
+import browsing  # noqa: E402  (fill_caption: the caption folds)
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 CAPTION = "Every cat I drew this week, all in one sitting."
@@ -165,7 +166,7 @@ def post_long(b, n=40000):
     pg.wait_for_selector("#postSheet", state="visible")
     pg.wait_for_timeout(450)
     pg.fill("#postTitleInput", "Two hours")
-    pg.fill("#postCaptionInput", CAPTION)
+    browsing.fill_caption(pg, CAPTION)
     pg.click("#postSubmitBtn")
     pg.wait_for_selector("#postDone:not([hidden])", timeout=120000)
     pid = pg.evaluate("() => JSON.parse(localStorage.getItem('skribl_posted_v1') || '[]')[0].id")

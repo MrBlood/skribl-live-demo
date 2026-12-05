@@ -169,7 +169,7 @@ def post(pg, title="Window cat", caption=CAPTION, public=True, wait=True):
     pg.wait_for_selector("#postSheet", state="visible")
     pg.wait_for_timeout(450)
     pg.fill("#postTitleInput", title)
-    pg.fill("#postCaptionInput", caption)
+    browsing.fill_caption(pg, caption)
     if public != pg.is_checked("#postPublicInput"):
         pg.locator("#postSheet .post-check").click()
     pg.click("#postSubmitBtn")
