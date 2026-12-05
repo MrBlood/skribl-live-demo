@@ -35,6 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _layout import STATIC_DIR, template  # noqa: E402
 from assertions import make_check
+import browsing  # noqa: E402  (fill_caption: the caption folds)
 
 sys.path.insert(0, ROOT)
 from skribl.core import MAX_CAPTION_CHARS  # noqa: E402
@@ -161,7 +162,7 @@ with sync_playwright() as p:
           f"{len(posted_bodies)} post(s) fired before the user typed anything")
 
     pg.fill("#postTitleInput", TITLE)
-    pg.fill("#postCaptionInput", CAPTION)
+    browsing.fill_caption(pg, CAPTION)
     pg.wait_for_timeout(100)
     check("the caption counter tracks what was typed",
           pg.inner_text("#postCharCount").startswith(str(len(CAPTION))),
@@ -264,7 +265,7 @@ with sync_playwright() as p:
     _maxlen3 = pg3.get_attribute("#postCaptionInput", "maxlength")
     check("the Pad's caption field enforces the configured limit",
           _maxlen3 == str(MAX_CAPTION_CHARS), repr(_maxlen3))
-    pg3.fill("#postCaptionInput", "x" * MAX_CAPTION_CHARS)
+    browsing.fill_caption(pg3, "x" * MAX_CAPTION_CHARS)
     pg3.wait_for_timeout(100)
     check("a full caption reads N / N on the Pad, never N / less-than-N",
           pg3.inner_text("#postCharCount") == f"{MAX_CAPTION_CHARS} / {_maxlen3}",

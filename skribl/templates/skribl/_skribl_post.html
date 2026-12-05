@@ -97,7 +97,13 @@
                  touched); chosen, the song, its length of the song's, Change and
                  a cross. The tune belongs to the wrap, as See-through does
                  (lib/wrappaper.js); the gift plays it as its paper comes off. #}
-              <span class="post-wrap-off post-wrap-tune" id="postWrapTune" hidden><span class="post-field-label" id="postWrapTuneLabel">Opening music</span><button type="button" class="post-wrap-act post-tune-add" id="postTuneAdd" aria-describedby="postWrapTuneLabel">{{ music_glyph() }}Add a tune</button><span class="post-tune-card" id="postTuneCard" role="group" aria-labelledby="postWrapTuneLabel" hidden><span class="post-tune-tile" aria-hidden="true">{{ music_glyph() }}</span><span class="post-tune-words"><span class="post-tune-name" id="postTuneName"></span><span class="post-tune-meta" id="postTuneMeta"></span></span><button type="button" class="post-tune-change" id="postTuneChange" aria-label="Change the tune">Change</button><button type="button" class="post-tune-x" id="postTuneX" aria-label="Take the tune off">{{ mark('close') }}</button></span></span>
+              <span class="post-wrap-off post-wrap-tune" id="postWrapTune" hidden><span class="post-field-label" id="postWrapTuneLabel">Opening music</span><button type="button" class="post-wrap-act post-tune-add" id="postTuneAdd" aria-describedby="postWrapTuneLabel">{{ music_glyph() }}Add a tune</button><span class="post-tune-card" id="postTuneCard" role="group" aria-labelledby="postWrapTuneLabel" hidden><span class="post-tune-tile" aria-hidden="true">{{ music_glyph() }}</span><span class="post-tune-words"><span class="post-tune-name" id="postTuneName"></span><span class="post-tune-meta" id="postTuneMeta"></span></span><button type="button" class="post-tune-change" id="postTuneChange" aria-label="Change the tune">Change</button><button type="button" class="post-tune-x" id="postTuneX" aria-label="Take the tune off">{{ mark('close') }}</button></span>{#
+              THE TUNE'S FADE (the owner's B, Dec 5: "I like the wrapping
+              functions to all be on the card"): under the tune, See-through's
+              shape, its slider in line with See-through's (styles.css), 0 to 4
+              seconds: how long the tune glides into the drawing's own music,
+              or with none, how long its end fades (lib/gifttune.js). Only
+              with a tune: without one there is nothing to fade. #}<span class="post-wrap-see post-wrap-fade" id="postWrapFadeRow" hidden><label for="postWrapFade">Fade</label><input type="range" class="slider" id="postWrapFade" min="0" max="4" step="0.1" value="1.8" aria-valuetext="1.8 seconds"><output id="postWrapFadeN" for="postWrapFade">1.8s</output></span></span>
             </span>
             <span class="post-wrap-scrub" id="postWrapScrub" hidden><button type="button" class="post-wrap-nudge" id="postWrapBack" aria-label="One line back"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button><input type="range" class="slider post-wrap-range" id="postWrapRange" min="1" max="1" step="1" value="1" aria-labelledby="postWrapLabel" aria-describedby="postWrapHint"><button type="button" class="post-wrap-nudge" id="postWrapOn" aria-label="One line on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button></span>
             <span class="post-wrap-pages" id="postWrapPages" role="group" aria-labelledby="postWrapLabel" hidden></span>
@@ -110,7 +116,15 @@
             <input type="text" id="postTitleInput" class="post-input" maxlength="{{ skribl_limits.title }}" placeholder="Untitled Skribl" autocomplete="off">
           </label>
           {% if compose and gallery_choice %}{{ gallery_tick("Show in the Skribls gallery", "Off, it shows in your post only", "On, it shows in your post and in the Skribls gallery") }}{% endif %}
-          <label class="post-field" id="postCaptionField"{% if compose %} hidden{% endif %}>
+          {# THE CAPTION FOLDS (the owner's B, Dec 5, with Post pinned below):
+             "Add a caption", in Add a tune's shape, until it is tapped or the
+             caption has words; tapped, the field glides open and the caret is
+             in it (lib/postsheet.js, THE CAPTION FOLDS). Folded from the
+             first paint, so the sheet never shows a field it then takes
+             away. Added to a post (compose mode) the caption is the gallery's
+             and opens with the tick, as before: no fold. #}
+          {% if not compose %}<button type="button" class="post-wrap-act post-cap-add" id="postCaptionAdd"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Add a caption</button>{% endif %}
+          <label class="post-field" id="postCaptionField" hidden>
             <span class="post-field-label">{{ "Gallery caption" if compose else "Caption" }} <span class="post-field-optional">optional</span></span>
             {# The box fits its words, and the grip in its corner sets its height by
                hand (lib/postsheet.js, THE CAPTION SHOWS WHAT YOU WROTE). #}
@@ -149,6 +163,14 @@
           {% if not compose %}{{ gallery_tick("Show in the public gallery", "Off, it is shared by its link only", 'On, anyone can find it in the gallery' if skribl_signed_in else 'Public. You’ll get a key to delete it from anywhere') }}{% endif %}
         </div>
       </div>
+      {# POST STAYS ON THE SCREEN (the owner's B, Dec 5: "Will that be enough
+         to keep post on page"): Post, and what it says as it goes (the line
+         under it, or a reason in a card right above it), on a band of the
+         sheet's own paper pinned to the sheet's foot, an edge of one screen
+         pixel above it while anything is under it (styles.css .post-foot;
+         lib/postsheet.js footEdge). Once posted, or saved on this device
+         with Watch under it, the band is simply where Post was. #}
+      <div class="post-foot" id="postFoot">
       {# A drawing too long to post turns this into Save as a file, with the ⋯
          menu's own icon (lib/postsheet.js offerBackup); opening the sheet
          puts Post back. #}
@@ -157,6 +179,17 @@
         <svg aria-hidden="true" id="postBackupIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         <span id="postSubmitLabel">{{ "Use this face" if face else "Use this paper" if paper else "Add to post" if compose else "Post to " ~ _bn }}</span>
       </button>
+      {# Posting is the one flow where "did that work?" has a real cost, and
+         it announced nothing: started, succeeded and failed were all silent.
+         Under the button that started it, on the band, so "Posting…" is on
+         the screen with it; a reason why it did not post is ordered up into
+         a card right above Try again (styles.css, THE REASON). #}
+      <div class="post-status" id="postStatus" role="status"
+           aria-live="polite" aria-atomic="true" hidden>
+        <div class="export-progress-bar"><div class="export-progress-fill" id="postProgressFill"></div></div>
+        <span class="export-progress-label" id="postStatusLabel">Posting…</span>
+      </div>
+      </div>
       {# POSTED!, THE MOMENT (the owner, of the old one: "you don't really
          notice the top changing ... maybe think about a way to make it more of
          a moment"; then A from the mock, "all yes"). Once a real post comes
@@ -250,15 +283,5 @@
         <button type="button" class="post-key-btn" id="postKeyBtn">Copy delete key</button>
       </div>
       {% endif %}
-      {# Posting is the one flow where "did that work?" has a real cost, and
-         it announced nothing: started, succeeded and failed were all silent.
-         Last in the markup, so "Posting…" sits under the button that started
-         it; a reason why it did not post is ordered up into a card right above
-         Try again (styles.css, THE REASON). #}
-      <div class="post-status" id="postStatus" role="status"
-           aria-live="polite" aria-atomic="true" hidden>
-        <div class="export-progress-bar"><div class="export-progress-fill" id="postProgressFill"></div></div>
-        <span class="export-progress-label" id="postStatusLabel">Posting…</span>
-      </div>
     </div>
   </div>

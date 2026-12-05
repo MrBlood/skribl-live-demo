@@ -1950,7 +1950,8 @@ with sync_playwright() as p:
         for n in ax.get("nodes", []):
             if not n.get("ignored"):
                 return {"name": (n.get("name") or {}).get("value", ""),
-                        "description": (n.get("description") or {}).get("value", "")}
+                        "description": (n.get("description") or {}).get("value", ""),
+                        "role": (n.get("role") or {}).get("value", "")}
         return None
 
     # Flip has the same three buttons. Its shelf shows the tools last used
@@ -1987,10 +1988,16 @@ with sync_playwright() as p:
     browsing.goto(_pg, BASE, "/")
     _pg.wait_for_timeout(1000)
     _drive(_pg, "draw|click:#recordBtn|click:#postBtn")
+    # The caption folds to "Add a caption" (the owner's B, Dec 5): a button that says what it does, and once
+    # tapped, the field it opens.
+    _add = _ax_node(_ctx, _pg, "#postCaptionAdd") or {}
+    _drive(_pg, "click:#postCaptionAdd")
     _cap = _ax_node(_ctx, _pg, "#postCaptionInput") or {}
-    check("the Caption is named by its label, and its count is its description",
-          _cap.get("name", "").strip() == "Caption optional" and "0 / 300" in _cap.get("description", ""),
-          f"name {_cap.get('name')!r}, description {_cap.get('description')!r}")
+    check("the caption folds to a button named \"Add a caption\"; tapped, the Caption is named by its label, and its"
+          " count is its description",
+          _add.get("role") == "button" and _add.get("name", "").strip() == "Add a caption"
+          and _cap.get("name", "").strip() == "Caption optional" and "0 / 300" in _cap.get("description", ""),
+          f"the fold {_add.get('role')!r} {_add.get('name')!r}; name {_cap.get('name')!r}, description {_cap.get('description')!r}")
     _ctx.close()
 
     # The first Tab after an editor opens lands in its header, on both. Flip

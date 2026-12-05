@@ -50,6 +50,9 @@
     var statusLabel = $('postStatusLabel');
     var progressFill = $('postProgressFill');
     var body = $('postBody');
+    var foot = $('postFoot');            // the band Post is on (POST STAYS ON THE SCREEN)
+    var capAdd = $('postCaptionAdd');    // "Add a caption" (THE CAPTION FOLDS); absent in compose mode
+    var capField = $('postCaptionField');
     var toast = cfg.toast || function () {};
     var lastPostUrl = null, lastPostTitle = '';
     // POSTED!, THE MOMENT (_skribl_post.html): the band, the card, and where
@@ -93,6 +96,9 @@
        save never calls setState() at all. */
     function revealStatus() {
       if (!sheet || status.hidden || overlay.hidden) return;
+      // On the band pinned to the sheet's foot it is on the screen already
+      // (POST STAYS ON THE SCREEN): nothing to scroll.
+      if (pinned()) return;
       // A reason is a card right above Try again (styles.css), so the button
       // under it comes into view too: the press that fixes it, not half of it.
       var last = status;
@@ -104,6 +110,32 @@
       // A layout where something other than the sheet scrolls: the browser's own way.
       if (last.getBoundingClientRect().bottom > window.innerHeight) last.scrollIntoView({ block: 'nearest' });
     }
+    /* POST STAYS ON THE SCREEN (the owner's B, Dec 5; styles.css .post-foot):
+     * the band keeps to the sheet's foot while the sheet scrolls, and while
+     * anything is under it, one screen pixel of the paper's edge shows above
+     * it (.is-under). What scrolls into view, a field taking the focus
+     * included, stops above the band (scroll-padding), so nothing is shown
+     * to you under it. Asked again as the sheet scrolls and as anything in
+     * it or the band changes size. */
+    function pinned() { return !!(foot && foot.getClientRects().length && getComputedStyle(foot).position === 'sticky'); }
+    function footEdge() {
+      if (!foot || !sheet || overlay.hidden) return;
+      var pin = pinned();
+      foot.classList.toggle('is-under', pin && sheet.scrollHeight - sheet.scrollTop - sheet.clientHeight > 1);
+      sheet.style.scrollPaddingBottom = pin ? foot.offsetHeight + 'px' : '';
+    }
+    if (foot && sheet) {
+      sheet.addEventListener('scroll', footEdge, { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        var footSize = new ResizeObserver(footEdge);
+        footSize.observe(sheet);
+        footSize.observe(body);
+        footSize.observe(foot);
+      } else {
+        addEventListener('resize', footEdge);
+      }
+    }
+
     if (status && typeof MutationObserver === 'function') {
       var revealFrame = 0;
       new MutationObserver(function () {
@@ -147,6 +179,7 @@
         body.style.opacity = '';
         titleInput.disabled = false;
         captionInput.disabled = false;
+        if (capAdd) capAdd.disabled = false;
         if (publicInput) publicInput.disabled = false;
         submitBtn.disabled = false;
         submitBtn.hidden = false;
@@ -170,6 +203,7 @@
         body.style.opacity = '0.5';
         titleInput.disabled = true;
         captionInput.disabled = true;
+        if (capAdd) capAdd.disabled = true;
         if (publicInput) publicInput.disabled = true;
         submitBtn.disabled = true;
         // The card plays the post in the in-post player: asked for now, so it
@@ -193,6 +227,7 @@
         body.style.opacity = '';
         titleInput.disabled = false;
         captionInput.disabled = false;
+        if (capAdd) capAdd.disabled = false;
         if (publicInput) publicInput.disabled = false;
         submitBtn.disabled = false;
         submitBtn.hidden = false;
@@ -564,10 +599,46 @@
         captionInput.style.height = want + 'px';
         void captionInput.offsetHeight;
         captionInput.style.transition = '';
+        if (want > was) capWriting();
         return;
       }
       captionInput.style.transition = '';
       captionInput.style.height = want + 'px';
+      if (want > was) capWriting();
+    }
+    /* NOTHING YOU WRITE GOES UNDER POST'S BAND (the owner's B, Dec 5): the
+     * sheet keeps the caption's foot above the band. Written at its end, the
+     * box grows down (its ease) and the sheet moves with it on every frame
+     * of the ease, so the line being written stays where you are looking;
+     * the box's grip let go under the band, the sheet glides (the fold's
+     * 260ms) until the grip is above it again, where a press takes it and
+     * not Post. Only while the band is pinned, and only for writing
+     * at the end: with the caret higher up, the browser keeps the caret in
+     * view itself (above the band too: scroll-padding). */
+    var capFollow = 0;
+    function capOver() { return captionInput.getBoundingClientRect().bottom - foot.getBoundingClientRect().top; }
+    function capWriting() {
+      if (!sheet || !pinned() || document.activeElement !== captionInput
+          || captionInput.selectionEnd !== captionInput.value.length) return;
+      cancelAnimationFrame(capFollow);
+      var until = performance.now() + 400;   // the ease (styles.css .post-textarea, 0.18s) and a margin
+      (function step() {
+        var over = capOver();
+        if (over >= 1) sheet.scrollTop += Math.ceil(over);
+        if (performance.now() < until) capFollow = requestAnimationFrame(step);
+      })();
+    }
+    function capLetGo() {
+      if (!sheet || !pinned()) return;
+      var over = Math.ceil(capOver()), from = sheet.scrollTop, t0 = performance.now();
+      if (over < 1) return;
+      cancelAnimationFrame(capFollow);
+      if (capStill.matches) { sheet.scrollTop = from + over; return; }
+      (function step(now) {   // the fold's own 260ms, easing out
+        var k = Math.max(0, Math.min(1, ((now || t0) - t0) / 260));
+        sheet.scrollTop = from + over * (1 - Math.pow(1 - k, 3));
+        if (k < 1) capFollow = requestAnimationFrame(step);
+      })();
     }
     captionInput.addEventListener('input', fitCaption);
     window.addEventListener('resize', function () { if (!overlay.hidden) fitCaption(true); });
@@ -589,6 +660,7 @@
         capGrip.removeEventListener('pointerup', up);
         capGrip.removeEventListener('pointercancel', up);
         captionInput.style.transition = '';
+        capLetGo();
       }
       capGrip.addEventListener('pointermove', move);
       capGrip.addEventListener('pointerup', up);
@@ -611,6 +683,7 @@
       // drawing's name, never over words typed in the box (fillTitle).
       fillTitle();
       updateCharCount();
+      foldCaption();
       syncWrap();
       // The editor's own picture of what is being posted: the Pad flattens its
       // canvas, Flip its poster page. Shaped like the drawing so it shows whole
@@ -635,9 +708,11 @@
       clearTimeout(closeTimer);
       overlay.hidden = false;
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again
+      footEdge();
       requestAnimationFrame(function () {
         overlay.classList.add('open');
         applyKeyboardInset();
+        footEdge();
         if (window.SkriblModal) window.SkriblModal.open(sheet || overlay, cfg.opener || null);
       });
     }
@@ -757,6 +832,40 @@
     }
     if (galleryCaption) publicInput.addEventListener('change', function () { unfoldGalleryCaption(true); });
 
+    /* THE CAPTION FOLDS (the owner's B, Dec 5, with Post pinned below it):
+     * posting for itself, the caption is "Add a caption" (Add a tune's
+     * shape) until it has words. Tapped, the field glides open where the
+     * button was, the caret in it (in the tap, so a phone's keyboard comes
+     * up), and the sheet brings the whole field into view above the band;
+     * straight there under Reduce Motion. Each opening of the sheet folds it
+     * again unless the caption has words, which stay as written either way.
+     * Added to a post (compose mode) the caption is the gallery's: no fold. */
+    function foldCaption() {
+      if (!capAdd || !capField) return;
+      var open = !!(captionInput.value || '').trim();
+      if (capField.__fold) { capField.__fold.cancel(); capField.__fold = null; }
+      capAdd.hidden = open;
+      capField.hidden = !open;
+    }
+    function unfoldCaption() {
+      var f = capField, still = !f.animate || capStill.matches;
+      var fromH = capAdd.getBoundingClientRect().height;
+      capAdd.hidden = true;
+      f.hidden = false;
+      fitCaption(true);
+      captionInput.focus({ preventScroll: true });
+      function show() { f.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }
+      if (still) { show(); return; }
+      var h = f.offsetHeight;
+      f.style.overflow = 'hidden';
+      var a = f.animate([{ height: fromH + 'px', opacity: 0 }, { height: h + 'px', opacity: 1 }],
+                        { duration: 260, easing: EASE });
+      f.__fold = a;
+      a.onfinish = function () { f.style.overflow = ''; if (f.__fold === a) f.__fold = null; show(); };
+      a.oncancel = function () { f.style.overflow = ''; if (f.__fold === a) f.__fold = null; };
+    }
+    if (capAdd && capField) capAdd.addEventListener('click', unfoldCaption);
+
     if (copyBtn) copyBtn.addEventListener('click', async function () {
       if (!lastPostUrl) return;
       var abs = new URL(lastPostUrl, location.href).href;
@@ -843,7 +952,16 @@
         wrapTune = $('postWrapTune'), tuneAdd = $('postTuneAdd'), tuneCard = $('postTuneCard'),
         tuneName = $('postTuneName'), tuneMeta = $('postTuneMeta'), tuneChange = $('postTuneChange'),
         tuneX = $('postTuneX'),
+        fadeRow = $('postWrapFadeRow'), fadeIn = $('postWrapFade'), fadeN = $('postWrapFadeN'),
         DP = window.SkriblDrawPaper;
+    /* A SLIDER'S FILL FOLLOWS ITS THUMB (styles.css .slider: the track is
+       the accent up to --slider-fill, and all of it where nothing says how
+       far): See-through at 0% showed a full track. */
+    function fill(r) {
+      if (!r) return;
+      var lo = +r.min || 0, hi = +r.max || 100;
+      r.style.setProperty('--slider-fill', (hi > lo ? (+r.value - lo) / (hi - lo) * 100 : 0) + '%');
+    }
     function wrapRepaint() {
       if (wrapFrame) return;
       wrapFrame = requestAnimationFrame(function () {
@@ -858,6 +976,7 @@
       W.set(i);
       if (k === 'moment') {
         wrapRange.value = String(i);
+        fill(wrapRange);
         wrapBack.disabled = i <= 1;
         wrapOn.disabled = i >= n;
       } else {
@@ -906,6 +1025,7 @@
         if (wrapDel) wrapDel.hidden = !mineChosen(st);
       }
       wrapSee.value = String(st.see);
+      fill(wrapSee);
       wrapSeeN.textContent = st.see + '%';
       if (wrapOff) Array.prototype.forEach.call(wrapOff.querySelectorAll('button'), function (b) {
         b.classList.toggle('on', b.dataset.off === (st.off || 'peel'));
@@ -918,6 +1038,7 @@
         if (b.dataset.before === 'draws') b.disabled = st.draws === false;
       });
       tuneShow(st);
+      fadeShow(st);
       if (paper) wrapHint.textContent = paperSay();
       else if (k) wrapHint.textContent = cfg.wrap.say(cfg.wrap.at());
     }
@@ -1034,6 +1155,18 @@
       tuneMeta.textContent = t.of - t.seconds >= 0.5 ? mss(t.seconds) + ' of ' + mss(t.of) : mss(t.seconds);
       tuneChange.hidden = !can;
     }
+    /* THE TUNE'S FADE (the owner's B, Dec 5; lib/wrappaper.js fade()): under
+       the tune, in seconds to a tenth, 0 to 4, said as it is ("1.8s"). */
+    function fadeSay(ms) { return (ms / 1000).toFixed(1); }
+    function fadeShow(st) {
+      if (!fadeRow) return;
+      fadeRow.hidden = !st.tune;
+      var v = fadeSay(typeof st.fade === 'number' ? st.fade : 1800);
+      fadeIn.value = v;
+      fill(fadeIn);
+      fadeN.textContent = v + 's';
+      fadeIn.setAttribute('aria-valuetext', v + ' seconds');
+    }
     function tunePick(from) {
       if (!DP || !DP.tune) return;
       DP.tune({ from: from, done: function (t) {
@@ -1112,9 +1245,15 @@
         });
         wrapSee.addEventListener('input', function () {
           WP.see(wrapSee.value);
+          fill(wrapSee);
           wrapSeeN.textContent = WP.state().see + '%';
           wrapHint.textContent = paperSay();
           wrapRepaint();
+        });
+        // THE TUNE'S FADE: kept with the tune, played as the paper comes off.
+        if (fadeIn && WP.fade) fadeIn.addEventListener('input', function () {
+          WP.fade(Math.round(+fadeIn.value * 10) * 100);
+          fadeShow(WP.state());
         });
         // HOW IT COMES OFF (Wrap, step 3): kept with the paper, played on Play.
         if (wrapOff && WP.off) wrapOff.addEventListener('click', function (e) {

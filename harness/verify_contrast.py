@@ -730,7 +730,7 @@ def surfaces(name, ids, q, canvas, btn):
         q.evaluate("() => { window.SKRIBL_HOME = { url: '/gallery', label: 'skribls.net' }; }")
         post()
         q.fill("#postTitleInput", "A drawing to read")
-        q.fill("#postCaptionInput", "Its caption, in full on the card under the band.")
+        browsing.fill_caption(q, "Its caption, in full on the card under the band.")
         if not q.is_checked("#postPublicInput"):
             q.locator("#postSheet .post-check").click()
         q.click("#postSubmitBtn")

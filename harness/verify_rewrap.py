@@ -83,7 +83,7 @@ CANVAS_INK = """(sel) => { const cv = document.querySelector(sel); const c = doc
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] < 420) n++; return n; }"""
 SHEET = """() => ({ cls: postSheet.className, head: document.querySelector('#postSheet .export-head').textContent.trim(),
   sub: postSub.textContent, label: postSubmitLabel.textContent, plane: !!postSubmitIcon && !postSubmitIcon.hasAttribute('hidden'),
-  wrap: !postWrap.hidden, title: postTitleInput.getClientRects().length > 0, caption: postCaptionInput.getClientRects().length > 0,
+  wrap: !postWrap.hidden, title: postTitleInput.getClientRects().length > 0, caption: postCaptionInput.getClientRects().length > 0 || postCaptionAdd.getClientRects().length > 0,
   open: !postOverlay.hidden })"""
 
 

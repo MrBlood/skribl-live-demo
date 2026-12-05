@@ -2333,6 +2333,11 @@ def _sheet(pg, path):
         pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         draw(pg, "#pad", 200, 200, n=16); pg.wait_for_timeout(300)
     pg.click("#postBtn"); pg.wait_for_timeout(800)
+    # The caption folds to "Add a caption" (the owner's B, Dec 5): opened as a person opens it, its caret put
+    # away, so what is read below starts from the caption as it opens.
+    if pg.is_visible("#postCaptionAdd"):
+        pg.click("#postCaptionAdd"); pg.wait_for_timeout(450)
+        pg.evaluate("() => document.activeElement && document.activeElement.blur()")
 
 
 with _sp204() as _ps:
@@ -2343,6 +2348,10 @@ with _sp204() as _ps:
             _c = _psb.new_context(viewport={"width": 1280, "height": 860}, device_scale_factor=2)
             _pg = _c.new_page(); browsing.goto(_pg, BASE, f"{_path}?theme={_th}"); waits.settle(_pg, 500)
             _sheet(_pg, _path)
+            # In view, above Post's band (the sheet scrolls under it), THEN the picture: a picture taken before the
+            # scroll reads the box's new place on the old picture (1.0 to 1.16, the box never measured).
+            _pg.evaluate("() => document.querySelector('#postSheet .post-check-box').scrollIntoView({ block: 'center' })")
+            _pg.wait_for_timeout(250)
             _im = _PImg.open(_pio.BytesIO(_pg.screenshot())).convert("RGB")
             _k = _pg.evaluate("() => { const r = document.querySelector('#postSheet .post-check-box').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
             _edge = _im.getpixel((int(_k[0] * 2) + 1, int((_k[1] + _k[3] / 2) * 2)))
@@ -3281,7 +3290,7 @@ print("\nPOST SHEET — Flip posts through the Pad's own sheet, so the two look 
 # The first field SHOWN: Wrap's row (after v330) leads the fields and is hidden
 # on a drawing of one line or one page, as here, and a hidden label reads as none.
 _SIG = r"""() => { const o = {};
-  for (const sel of ['#postSheet', '#postTitleInput', '#postCaptionInput', '#postSheet .post-field:not([hidden]) .post-field-label',
+  for (const sel of ['#postSheet', '#postTitleInput', '#postCaptionAdd', '#postCaptionInput', '#postSheet .post-field:not([hidden]) .post-field-label',
                      '#postSubmitBtn', '#postCharCount', '#postSheet .post-check-text']) {
     const e = document.querySelector(sel);
     if (!e || !e.getClientRects().length) { o[sel] = null; continue; }
@@ -3306,6 +3315,12 @@ with _sp() as _ps:
                 _pg.click("#recordBtn"); _pg.wait_for_timeout(500)
             _pg.click("#postBtn"); _pg.wait_for_timeout(900)
             _sigs[_name] = _pg.evaluate(_SIG)
+            # The caption folds to "Add a caption" (the owner's B, Dec 5), read above; opened, the field and its
+            # counter are read too.
+            _pg.click("#postCaptionAdd"); _pg.wait_for_timeout(450)
+            _open = _pg.evaluate(_SIG)
+            for _k2 in ("#postCaptionInput", "#postCharCount"):
+                _sigs[_name][_k2] = _open[_k2]
             _ctx.close()
         _diff = {k: (_sigs["Pad"].get(k), _sigs["Flip"].get(k)) for k in _sigs["Pad"]
                  if _sigs["Pad"].get(k) != _sigs["Flip"].get(k)}

@@ -3860,7 +3860,7 @@ function showPlayerError(msg, canRetry) {
     if (paper && !quick && giftTune && !muted && window.SkriblGiftTune) {   // muted, it is not played
       gift = SkriblGiftTune.start({
         ctx: audioCtx, on: !muted, music: !!(audioCtx && post.hasAudio),
-        src: giftSrc,
+        src: giftSrc, fade: data.wrap.paper.fade,
         ms: window.SkriblWrapOpen ? lead / SkriblWrapOpen.LEAD : 0,
         ended: () => syncAudioSession() });
       if (gift && gift.at) { musicAt = gift.at; musicXf = gift.xf; }

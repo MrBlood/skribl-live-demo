@@ -83,6 +83,11 @@ steady 330 Hz, each read by its own frequency in every tenth of a second.
     music rises over the same 1.8 s (CAL'S CALL, the owner's to undo).
   * A TUNE ALONE: the sound switch is offered; the tune plays to its own end,
     past a doodle's end, its last 1.2 s fading (CAL'S CALL).
+  * THE ARTIST'S FADE (the owner's B, Dec 5: a Fade row on the Wrap card, 0
+    to 4 s; a post made before it says none, and keeps the two above): a
+    Fade of 3 s hands over over 3 s, the tune falling as the music rises,
+    from the same moment; a Fade of 0.6 s on a tune alone fades its last
+    0.6 s.
   * While it plays: the sound switch silences it and brings it back; a
     pause, a scrub or Watch again ends it in a moment; a loop's lap does not.
   The card's own (inlineplayer.js) are verify_socialposts part 33.
@@ -1037,9 +1042,11 @@ with sync_playwright() as p:
             return {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
                     "frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#f6f2ea"}}]}
 
-        def gift(title, body, off, music=None, tune=None):
-            body = dict(body, title=title, wrap={"paper": {"see": 0, "ready": "hearts", "off": off}},
-                        wrapPaper=flat_png(816, 612), wrapPaperTune=tune or TUNE)
+        def gift(title, body, off, music=None, tune=None, fade=None):
+            paper = {"see": 0, "ready": "hearts", "off": off}
+            if fade is not None:
+                paper["fade"] = fade          # the artist's Fade, ms (the Post sheet's; none on a post made before it)
+            body = dict(body, title=title, wrap={"paper": paper}, wrapPaper=flat_png(816, 612), wrapPaperTune=tune or TUNE)
             if music:
                 body["music"] = {"data": music, "name": "steady.wav"}
             st, text = http("POST", f"{BASE}/api/skribls", body)
@@ -1051,6 +1058,10 @@ with sync_playwright() as p:
         # phone's own rate (lib/audioloop.js encodeWavFromChannels), so six seconds of stereo at 48 kHz is 1.15 MB.
         BIG = wav(6, 880, rate=48000, ch=2)
         slow = gift("A tune on a phone's connection", CAT, "lift", music=wav(9, 330), tune=BIG)
+        # THE ARTIST'S FADE (the owner's B, Dec 5, a Fade row on the Wrap card): a slow one handed over (3 s, the
+        # tune 6 s so it lasts past the hand over and its fade), and a quick one at a tune's own end (0.6 s).
+        faded = gift("A tune that fades slowly", CAT, "unwrap", music=wav(9, 330), tune=wav(6, 880), fade=3000)
+        quick = gift("A tune alone that ends quickly", doodle(), "lift", fade=600)
         # A phone's connection, middling: 9 Mbps down, 60 ms each way (the page's own network, through the DevTools
         # protocol's throttle, so every request the page makes is slowed and nothing else is).
         SLOW = {"offline": False, "latency": 60, "downloadThroughput": 9_000_000 / 8, "uploadThroughput": 1_500_000 / 8}
@@ -1243,6 +1254,27 @@ registerProcessor('skr-rec', SkrRec);"""
               {"tune falls from": fall, "over": fall_ms, "music rises from": rise_, "over ": rise_ms, "hand over due": hand,
                "gaps": gaps, "takes": got["takes"], "tune held": least(rows, 1, 400, (fall or 0) - 50),
                "music before": most(rows, 2, 0, (rise_ or 0) - 50)})
+        # 1b. THE ARTIST'S FADE, handed over: from the same moment, the tune falls over the 3 s they chose while the
+        # drawing's music rises over the same 3 s.
+        def s_faded():
+            ctx, pg, asked, before, errs = heard(faded)
+            pg.wait_for_timeout(5900)
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, errs=errs)
+        got = retake(s_faded)
+        rows, gaps = got["rows"], got["gaps"]
+        fall, fall_ms = glide(rows, 1, False, after=400)
+        rise_, rise_ms = glide(rows, 2, True)
+        check("THE ARTIST'S FADE, handed over: a Fade of 3 s, and from three quarters of the way through the paper"
+              " coming off the tune falls over 3 s while the drawing's music rises over the same 3 s; then the music"
+              " alone",
+              None not in (fall, rise_) and not any(gaps) and not got["errs"] and least(rows, 1, 400, fall - 50) >= 0.95
+              and hand - 100 <= fall <= hand + 300 and abs(fall - rise_) <= 100
+              and 2700 <= fall_ms <= 3300 and 2700 <= rise_ms <= 3300
+              and most(rows, 1, fall + 3200, 5900) <= 0.02 and least(rows, 2, rise_ + 3200, 5900) >= 0.95,
+              {"tune falls from": fall, "over": fall_ms, "music rises from": rise_, "over ": rise_ms, "hand over due": hand,
+               "gaps": gaps, "takes": got["takes"], "errors": got["errs"]})
         # 2. ON A PHONE'S CONNECTION (SLOW), a tune as a phone's drawer makes it (BIG, 1.15 MB) and the quickest way
         # off (Lift, 0.8 s: the hand over 0.6 s after the tap). Asked for in the tap, it could not come in time
         # and would not play at all (a late tune never holds the drawing's music); asked for with the page, it is
@@ -1334,6 +1366,24 @@ registerProcessor('skr-rec', SkrRec);"""
               and 3800 - 250 <= fade + fade_ms - start <= 4000 + 150 and 1000 <= fade_ms <= 1400,
               {"switch": sw, "tune from": start, "drawing over at": round(ended), "fades from": fade, "over": fade_ms,
                "gaps": gaps, "takes": got["takes"]})
+        # 4b. THE ARTIST'S FADE at a tune's own end: a Fade of 0.6 s, its last 0.6 s fading.
+        def s_quick():
+            ctx, pg, asked, before, errs = heard(quick)
+            pg.wait_for_timeout(4800)
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, errs=errs)
+        got = retake(s_quick)
+        rows, gaps = got["rows"], got["gaps"]
+        start = cross(rows, 1, 0.5, True)
+        fade, fade_ms = glide(rows, 1, False, after=(start or 0) + 400)
+        check("THE ARTIST'S FADE at a tune's own end: a Fade of 0.6 s, and with no music of the drawing's own the tune"
+              " plays to its end, its last 0.6 s fading",
+              None not in (start, fade) and not any(gaps) and not got["errs"] and start <= 600
+              and least(rows, 1, start + 100, fade - 50) >= 0.95
+              and 3800 - 250 <= fade + fade_ms - start <= 4000 + 150 and 400 <= fade_ms <= 800,
+              {"tune from": start, "fades from": fade, "over": fade_ms, "gaps": gaps, "takes": got["takes"],
+               "errors": got["errs"]})
         # ...AND THE PHONE'S AUDIO SESSION (lib/audiosession.js: on an iPhone, what keeps Web Audio playing with
         # the ringer switch off): held while the tune plays on past the drawing's end, let go once it is over.
         ctx, pg, asked, before, errs = heard(alone, iphone=True)

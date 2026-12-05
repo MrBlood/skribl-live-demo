@@ -148,6 +148,20 @@ def goto(page, base, path, *, settle=150, boot_timeout=5000, require_boot=None):
     return page
 
 
+def fill_caption(page, text):
+    """Type a caption on the Post sheet as a person does.
+
+    THE CAPTION FOLDS (the owner's B, Dec 5, so Post stays on the screen):
+    "Add a caption" until it is tapped or has words, the field not laid out
+    (verify_sheetfit). A person taps it first, so a suite does too; Playwright
+    would wait out its whole timeout on a field it cannot see. A post added to
+    a host's gallery (compose) has no fold. `page` is a page or a frame."""
+    add = page.locator("#postCaptionAdd")
+    if add.count() and add.is_visible():
+        add.click()
+    page.fill("#postCaptionInput", text)
+
+
 def submit_post(page, *, timeout_ms=20000, step_ms=200):
     """Press the Pad's Post button and wait for the sheet to say what happened.
 

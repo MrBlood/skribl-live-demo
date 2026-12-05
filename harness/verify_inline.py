@@ -1964,7 +1964,14 @@ with sync_playwright() as sp:
     #   tune needs. Spent first: nothing new to spend; its loader is the one
     #   the recolours' and the paper's already share. 84,820 B measured,
     #   against 83,431 before it.
-    EMBED_RATCHET = 84_820
+    # RAISED (the artist's Fade: the owner's B, Dec 5, a Fade row on the Wrap
+    #   card), for one named cost: +75 B, all inlineplayer.js -- the box hands
+    #   its paper's `fade` to lib/gifttune.js (its own pin, in verify_jsstrip),
+    #   so a card's tune hands over and ends as its artist chose. WHICH CALLER
+    #   PAYS: every page that shows a post, for a box whose paper plays a tune.
+    #   Spent first: nothing to spend; it is one property read. 84,895 B
+    #   measured, against 84,820 before it.
+    EMBED_RATCHET = 84_895
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

@@ -92,8 +92,23 @@ WHAT IS ASKED, AND HOW IT IS READ
     song's name or the song), kept and served at /s/<id>/paper/tune. Wrap it
     again opens with it (and not before it has come), keeps it, and the
     cross saved takes it off. A draft keeps it whole, in the Pad and Flip;
+    A draft keeps its Fade too (the Pad's on a paper of its own, Flip's on
+    one of Skribl's: the two ways a draft's paper opens), a new drawing
+    starting at 1.8 s again.
     Flip's quick autosave keeps it, and a new paper, in IndexedDB and never
     in localStorage, and both are back after a reload.
+  * THE TUNE'S FADE (the owner's B, Dec 5: "I like the wrapping functions to
+    all be on the card"): a Fade row under the tune's card, See-through's
+    shape, 0 to 4 s. None on the paper alone; with a tune, under its card,
+    painted, its slider lined up with See-through's, the same ink, 1.8s and
+    filled to its thumb; moved by the keyboard's arrows to 3.2 it says so
+    (and to a screen reader, "3.2 seconds"), posted the drawing carries fade
+    3200 (ms) and keeps it; Wrap it again opens on it and keeps it; the
+    cross takes the row with the tune, and a post carries no fade; Flip has
+    the same row and posts it the same. See-through's fill follows its thumb
+    (a bug found building this: its track was all accent at any value),
+    read where the track is painted. The server refuses a fade past 4 s,
+    below 0, in seconds, as words or as yes, and drops one with no tune.
 """
 import gzip
 import json
@@ -705,23 +720,38 @@ with sync_playwright() as p:
                 open_sheet(pg)
                 pg.click("#postWrapMode button[data-mode=paper]")
                 pg.wait_for_timeout(800)
+                if ed == "pad":
+                    # The Pad's on a paper of its own (a draft keeps it whole, and opens it by another way than one of
+                    # Skribl's papers: lib/wrappaper.js restoreKept), Flip's on Confetti.
+                    pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 120; c.height = 90; const x = c.getContext('2d');
+                      x.fillStyle = '#ffd6e8'; x.fillRect(0, 0, 120, 90); x.fillStyle = '#7c5cff'; x.fillRect(20, 20, 40, 30);
+                      return SkriblWrapPaper.fresh({ picture: c.toDataURL('image/png'), drawing: { version: 2, frames: [{ strokes: [] }] } }); }""")
+                    pg.wait_for_timeout(600)
                 add_tune(pg)
+                # ...and its Fade, moved to 2.4 s (six steps of the keyboard's arrow).
+                pg.focus("#postWrapFade")
+                for _ in range(6):
+                    pg.keyboard.press("ArrowRight")
+                pg.wait_for_timeout(200)
                 pg.keyboard.press("Escape")
                 pg.wait_for_timeout(500)
                 doc = pg.evaluate(f"""() => {{ const d = {ser}; window.__doc = d; const t = d.wrap && d.wrap.paper && d.wrap.paper.tune;
                   return t ? {{ keys: Object.keys(t).sort(), data: t.data.slice(0, 22), song: (t.song || '').slice(0, 22), name: t.name,
-                                start: t.start, end: t.end }} : null; }}""")
+                                start: t.start, end: t.end, fade: d.wrap.paper.fade }} : null; }}""")
                 pg.evaluate(f"() => {new}")
                 pg.wait_for_timeout(600)
                 fresh = pg.evaluate(TUNE_STATE)
+                fresh_fade = pg.evaluate("() => SkriblWrapPaper.state().fade")
                 pg.evaluate(f"() => {{ const d = window.__doc; {load}; }}")
                 pg.wait_for_timeout(1200)
                 back = pg.evaluate(TUNE_STATE)
-                got[ed] = {"doc": doc, "new": fresh, "back": back}
+                back_fade = pg.evaluate("() => SkriblWrapPaper.state().fade")
+                got[ed] = {"doc": doc, "new": fresh, "back": back, "fades": [doc and doc.get("fade"), fresh_fade, back_fade]}
                 ctx.close()
             check("a draft keeps the tune whole, in the Pad and in Flip: the stretch, the song it was cut from and where,"
-                  " and the name; a new drawing has none; the draft opened again has it",
-                  len(got) == 2 and all(
+                  " and the name, and its Fade (2.4 s); a new drawing has none, its Fade 1.8 s again; the draft opened"
+                  " again has them",
+                  len(got) == 2 and all(v["fades"] == [2400, 1800, 2400] for v in got.values()) and all(
                       v["doc"] and {"data", "song", "name", "seconds", "of", "start", "end"} <= set(v["doc"]["keys"])
                       and v["doc"]["data"].startswith("data:audio/wav") and v["doc"]["song"].startswith("data:audio/")
                       and v["doc"]["name"] == TUNE_NAME and abs(v["doc"]["start"] - 1) < 0.01 and abs(v["doc"]["end"] - 4.5) < 0.01
@@ -766,6 +796,148 @@ with sync_playwright() as p:
                   and idb == {"tune": True, "fresh": True}
                   and after["name"] == "new" and (after["tune"] or {}).get("name") == TUNE_NAME,
                   {"localStorage": slot, "IndexedDB": idb, "after a reload": after})
+
+        if tune_part("fade"):
+            # THE TUNE'S FADE (the owner's B, Dec 5: "I like the wrapping functions to all be on the card"): a Fade row
+            # under the tune's card, See-through's own shape, 0 to 4 s; only with a tune, since without one there is
+            # nothing to fade. Read on the Pad, posted, Wrap it again, and Flip.
+            FADE = """() => { const row = document.getElementById('postWrapFadeRow'), i = document.getElementById('postWrapFade'),
+                s = document.getElementById('postWrapSee'), card = document.getElementById('postTuneCard');
+              const box = e => e.getClientRects().length ? e.getBoundingClientRect() : null;
+              let painted = false;
+              if (box(i)) { i.scrollIntoView({ block: 'center' }); const q = i.getBoundingClientRect();
+                const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); painted = !!h && (h === i || i.contains(h)); }
+              const a = box(i), z = box(s), k = box(card), fill = e => parseFloat(e.style.getPropertyValue('--slider-fill'));
+              const look = e => { const c = getComputedStyle(e); return [c.color, c.fontSize, c.fontWeight]; };
+              const fr = row.querySelector('label'), fo = document.getElementById('postWrapFadeN');
+              const sr = s.closest('.post-wrap-see').querySelector('label'), so = document.getElementById('postWrapSeeN');
+              return { shown: !row.hidden && !!a, painted, n: fo.textContent, value: i.value, said: i.getAttribute('aria-valuetext'),
+                       fill: fill(i), see: +s.value, see_fill: fill(s), state: SkriblWrapPaper.state().fade,
+                       left: a && z ? Math.round((a.left - z.left) * 10) / 10 : null,
+                       width: a && z ? Math.round((a.width - z.width) * 10) / 10 : null,
+                       under_card: a && k ? a.top >= k.bottom - 0.5 : null,
+                       words: fr.textContent.trim(), same_ink: JSON.stringify([look(fr), look(fo)]) === JSON.stringify([look(sr), look(so)]) }; }"""
+
+            def track(pg, sel):
+                """The slider's track as painted, at a fifth and at nine tenths of its width, on its middle row."""
+                from io import BytesIO
+                from PIL import Image
+                pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", sel)
+                pg.wait_for_timeout(200)
+                im = Image.open(BytesIO(pg.locator(sel).screenshot())).convert("RGB")
+                y = im.height // 2
+                return [im.getpixel((round(im.width * f), y)) for f in (0.2, 0.9)]
+
+            def apart(c1, c2):
+                return sum(abs(x - y) for x, y in zip(c1, c2))
+
+            ctx, pg = pad(b)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            # The See-through slider's fill follows its thumb (a bug found building this: its track was all accent,
+            # whatever its value): at 0% the track is one colour, under the thumb's left and right; at 60% it is the
+            # accent where the thumb has been.
+            none = pg.evaluate(FADE)
+            t0 = track(pg, "#postWrapSee")
+            see(pg, 60)
+            t60 = track(pg, "#postWrapSee")
+            f60 = pg.evaluate(FADE)
+            see(pg, 0)
+            check("See-through's fill follows its thumb: at 0% the track is one colour from end to end (no accent), at 60% the"
+                  " accent is painted where the thumb has been and not past it",
+                  none["see_fill"] == 0 and f60["see_fill"] == 60 and apart(t0[0], t0[1]) <= 12
+                  and apart(t60[0], t60[1]) >= 60 and apart(t60[1], t0[1]) <= 12,
+                  {"0%": [none["see_fill"], t0], "60%": [f60["see_fill"], t60]})
+            add_tune(pg)
+            on = pg.evaluate(FADE)
+            tr = track(pg, "#postWrapFade")
+            # Moved as a person moves it: the keyboard's arrows, 14 steps of 0.1 s.
+            pg.focus("#postWrapFade")
+            for _ in range(14):
+                pg.keyboard.press("ArrowRight")
+            pg.wait_for_timeout(300)
+            moved = pg.evaluate(FADE)
+            check("Fade is a row only with a tune: none on the paper alone; with one, under its card, painted, See-through's"
+                  " shape (its slider lined up with See-through's, the same ink and size), 1.8s at first and filled to its"
+                  " thumb (45%)",
+                  not none["shown"] and on["shown"] and on["painted"] and on["under_card"] and on["words"] == "Fade"
+                  and abs(on["left"]) <= 0.5 and abs(on["width"]) <= 0.5 and on["same_ink"]
+                  and on["n"] == "1.8s" and on["said"] == "1.8 seconds" and abs(on["fill"] - 45) < 0.01 and on["state"] == 1800
+                  and apart(tr[0], tr[1]) >= 60,
+                  {"without a tune": {k: none[k] for k in ("shown", "state")}, "with one": on, "track": tr})
+            tid, body = posted_body(pg, "A gift that fades slowly")
+            sent = json.loads(body) if body.startswith("{") else {}
+            tpay = payload_of(tid) if tid else {}
+            check("moved to 3.2 s it says so (\"3.2s\", \"3.2 seconds\", filled to 80%); posted, the drawing carries"
+                  " fade 3200 (ms) beside its tune, and keeps it",
+                  moved["n"] == "3.2s" and moved["said"] == "3.2 seconds" and abs(moved["fill"] - 80) < 0.01
+                  and moved["state"] == 3200
+                  and ((sent.get("wrap") or {}).get("paper") or {}).get("fade") == 3200
+                  and ((tpay.get("wrap") or {}).get("paper") or {}).get("fade") == 3200
+                  and ((tpay.get("wrap") or {}).get("paper") or {}).get("tune") is True,
+                  {"moved": {k: moved[k] for k in ("n", "said", "fill", "state")},
+                   "sent": (sent.get("wrap") or {}).get("paper"), "kept": (tpay.get("wrap") or {}).get("paper")})
+            # Wrap it again (the author's own browser) opens on its fade; saved, it is kept.
+            again = {}
+            if tid:
+                pg3 = ctx.new_page()
+                goto(pg3, f"/skribl-pad?wrap={tid}")
+                pg3.wait_for_selector("#postSheet.is-rewrap", state="visible", timeout=20000)
+                pg3.wait_for_function("() => !document.getElementById('postTuneCard').hidden", timeout=20000)
+                pg3.wait_for_timeout(500)
+                again["opened"] = pg3.evaluate(FADE)
+                with pg3.expect_response(lambda r: r.request.method == "PUT" and "/wrap" in r.url, timeout=30000):
+                    pg3.click("#postSubmitBtn")
+                pg3.wait_for_timeout(500)
+                again["kept"] = (payload_of(tid).get("wrap") or {}).get("paper")
+            check("Wrap it again opens on the drawing's fade (3.2s) and Save keeps it",
+                  bool(again) and again["opened"]["shown"] and again["opened"]["n"] == "3.2s" and again["opened"]["state"] == 3200
+                  and (again["kept"] or {}).get("fade") == 3200 and (again["kept"] or {}).get("tune") is True,
+                  {"opened": again.get("opened") and {k: again["opened"][k] for k in ("shown", "n", "state")},
+                   "kept": again.get("kept")})
+            ctx.close()
+            # The cross: the tune off, its row goes with it, and a post carries no fade.
+            ctx, pg = pad(b)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            add_tune(pg)
+            pg.focus("#postWrapFade")
+            pg.keyboard.press("ArrowRight")
+            pg.click("#postTuneX")
+            pg.wait_for_timeout(400)
+            crossed = pg.evaluate(FADE)
+            xid, xbody = posted_body(pg, "A gift with no tune")
+            ctx.close()
+            xsent = json.loads(xbody) if xbody.startswith("{") else {}
+            xpay = payload_of(xid) if xid else {}
+            check("the cross takes the tune off and its Fade row with it; posted, the paper carries no fade",
+                  not crossed["shown"]
+                  and "fade" not in (((xsent.get("wrap") or {}).get("paper")) or {"fade": "no paper"})
+                  and "fade" not in (((xpay.get("wrap") or {}).get("paper")) or {"fade": "no paper"}),
+                  {"row": crossed["shown"], "sent": (xsent.get("wrap") or {}).get("paper"), "kept": (xpay.get("wrap") or {}).get("paper")})
+            # Flip: the same row, lined up the same, posted the same.
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            goto(pg, "/flip")
+            pg.set_input_files("#draftInput", str(WAVE))
+            pg.wait_for_timeout(1200)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            fnone = pg.evaluate(FADE)
+            add_tune(pg)
+            fon = pg.evaluate(FADE)
+            fid, fbody = posted_body(pg, "A Flip that fades")
+            ctx.close()
+            fsent = json.loads(fbody) if fbody.startswith("{") else {}
+            check("Flip has the same Fade row: none without a tune; with one, under its card, painted, lined up with"
+                  " See-through, 1.8s; posted, fade 1800",
+                  not fnone["shown"] and fon["shown"] and fon["painted"] and fon["under_card"] and abs(fon["left"]) <= 0.5
+                  and abs(fon["width"]) <= 0.5 and fon["same_ink"] and fon["n"] == "1.8s"
+                  and ((fsent.get("wrap") or {}).get("paper") or {}).get("fade") == 1800,
+                  {"without a tune": fnone["shown"], "with one": fon, "sent": (fsent.get("wrap") or {}).get("paper")})
 
     if part("again") and pid:
         print("\nWRAP IT AGAIN: opens on the paper, saves another, and A moment takes it off")
@@ -826,7 +998,14 @@ with sync_playwright() as p:
                             ("Kraft", {"wrap": {"paper": {"see": 0, "ready": "kraft"}}, "wrapPaper": pic}),
                             ("not a picture", {"wrap": {"paper": {"see": 0}}, "wrapPaper": "data:text/plain;base64,aGk="}),
                             ("no picture", {"wrap": {"paper": {"see": 0}}}),
-                            ("no wrap in paper", {"wrapPaper": pic})):
+                            ("no wrap in paper", {"wrapPaper": pic}),
+                            # The tune's fade: a whole number of ms, 0 to 4000; with no tune to fade it is dropped.
+                            ("fade past 4 s", {"wrap": {"paper": {"see": 0, "ready": "kraft", "fade": 4001}}, "wrapPaper": pic}),
+                            ("fade below 0", {"wrap": {"paper": {"see": 0, "ready": "kraft", "fade": -1}}, "wrapPaper": pic}),
+                            ("fade in seconds", {"wrap": {"paper": {"see": 0, "ready": "kraft", "fade": 1.5}}, "wrapPaper": pic}),
+                            ("fade as words", {"wrap": {"paper": {"see": 0, "ready": "kraft", "fade": "1800"}}, "wrapPaper": pic}),
+                            ("fade as yes", {"wrap": {"paper": {"see": 0, "ready": "kraft", "fade": True}}, "wrapPaper": pic}),
+                            ("fade, no tune", {"wrap": {"paper": {"see": 0, "ready": "kraft", "fade": 2000}}, "wrapPaper": pic})):
             st, body = pg.evaluate(api, dict(CAT, title="Paper " + name, **extra))
             made[name] = [st, (payload_of(body["id"]).get("wrap") if st == 201 else (body or {}).get("error"))]
         ctx.close()
@@ -837,6 +1016,11 @@ with sync_playwright() as p:
               and made["not a picture"][0] == 400
               and made["no picture"] == [201, None] and made["no wrap in paper"] == [201, None]
               and made["Kraft"] == [201, {"paper": {"see": 0, "ready": "kraft"}}], made)
+        check("posting, a tune's fade past 4 s, below 0, in seconds, as words or as yes is refused (a 400, never a 500);"
+              " a fade with no tune to fade is dropped and the post goes",
+              all(made[k][0] == 400 for k in ("fade past 4 s", "fade below 0", "fade in seconds", "fade as words", "fade as yes"))
+              and made["fade, no tune"] == [201, {"paper": {"see": 0, "ready": "kraft"}}],
+              {k: v for k, v in made.items() if k.startswith("fade")})
 
     if part("one"):
         print("\nONE LINE, ONE PAGE: the Wrap row is there for its paper (the owner's \"Where\", Dec 4)")
@@ -1215,6 +1399,11 @@ with sync_playwright() as p:
             pg.wait_for_function("() => SkriblWrapPaper.list().mine.length > 0", timeout=10000)
             pg.click("#postWrapMine .post-wrap-tile")
             pg.wait_for_function("() => SkriblWrapPaper.on()", timeout=10000)
+            pg.wait_for_timeout(300)
+            # Where a finger can reach it, above Post's band (the sheet scrolls under the band, the owner's B): read
+            # there, so the tap below measures the button asking, not the click's own scroll to find it (it lay
+            # under the band at 825px, and the click scrolled it to 441px).
+            pg.evaluate("() => postWrapDel.scrollIntoView({ block: 'center' })")
             pg.wait_for_timeout(300)
             d0 = pg.evaluate(DEL)
             ink = pg.evaluate(INK)
