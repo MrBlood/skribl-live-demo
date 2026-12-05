@@ -186,6 +186,18 @@ photo keeps its photo at its sides" for 15, "One card for a list of
 choices, and the menu's equal lines" for 16, "Plays in the Gallery's
 chip" for 31, and "Wrap, step 3, third part: a card opens the same way"
 for 32.
+
+TWO HALVES (Dec 5): this file, run as itself, runs the sections FIRST_HALF
+names, and verify_socialposts2.py runs it again with SOCIALPOSTS_HALF=2 and
+runs every other one; 8 (no page errors, through everything above it) runs
+in both. Whole, it took 862 s on CI's sqlite shard and ran past its 900 s on
+the postgresql one (main after #1220, every row it had read green), and its
+limit had been raised once already (600 to 900, after #1029), which
+run_harness.sh says is the last time. Every section makes the people and
+the posts it needs, so none leans on another and any half can hold any
+section. A new section runs in the second half unless FIRST_HALF names it.
+SOCIALPOSTS_PART runs the sections it names, from either file. THE HALF RUNS
+ITS OWN SECTIONS, a row at the end, holds each file to its half.
 """
 import base64
 import json
@@ -212,13 +224,25 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("SOCIALPOSTS_PART", "")
+# The sections this file runs as itself, 1 to 16; verify_socialposts2.py runs
+# every other one (TWO HALVES, above). Weighed by their time, the whole run
+# alone on the build box (Dec 5, 953 s): 1 to 16 took 503 s, 17 to 34 450.
+FIRST_HALF = frozenset(range(1, 17))
+HALF = os.environ.get("SOCIALPOSTS_HALF", "1")
+if HALF not in ("1", "2"):
+    sys.exit('SOCIALPOSTS_HALF names no half: "1" or "2"')
+RAN = []      # the sections this run ran, for THE HALF RUNS ITS OWN SECTIONS
 results = []
 check = make_check(results, with_detail=True)
 
 
 def part(n, label):
-    if PART and str(n) not in PART.split(","):
+    if PART:
+        if str(n) not in PART.split(","):
+            return False
+    elif n != 8 and (n in FIRST_HALF) != (HALF == "1"):
         return False
+    RAN.append(n)
     print(f"\nSOCIALPOSTS {n} — {label}")
     return True
 
@@ -7307,6 +7331,25 @@ registerProcessor('skr-rec', SkrRec);"""
               " page and its sheets, through everything above",
               not ERRS, "; ".join(ERRS[:4]))
     b.close()
+
+# THE HALF RUNS ITS OWN SECTIONS (TWO HALVES, above): run as
+# verify_socialposts2.py it runs every section FIRST_HALF does not name, as
+# verify_socialposts.py the ones it does, 8 in both; and every number
+# FIRST_HALF names is a section of this file. Without this row, a second half
+# that lost its SOCIALPOSTS_HALF would run the first half again, green, and
+# the second would go unrun. Which file ran is read off the process's own
+# command line: runpy renames sys.argv[0] to this file (verify_contrast's
+# lesson, Dec 5). Not asked of a run that names its sections (SOCIALPOSTS_PART).
+if not PART:
+    _ran = os.path.basename(next((a for a in getattr(sys, "orig_argv", [])[1:] if a.endswith(".py")), sys.argv[0]))
+    _all = sorted({int(m) for m in re.findall(r"^\s*if part\((\d+),", Path(__file__).read_text(encoding="utf-8"),
+                                               re.M)})
+    _first = _ran != "verify_socialposts2.py"
+    _want = [n for n in _all if n == 8 or (n in FIRST_HALF) == _first]
+    check(f"the half runs its own sections: run as {_ran}, it ran {len(RAN)} of this file's {len(_all)} (8 in both"
+          f" halves), and FIRST_HALF names sections of this file",
+          sorted(RAN) == _want and FIRST_HALF <= set(_all) and len(_all) > len(FIRST_HALF) > 1,
+          f"expected {_want}; ran {sorted(RAN)}; FIRST_HALF beyond the file {sorted(FIRST_HALF - set(_all))}")
 
 passed = sum(1 for r in results if r[0])
 bad = [r for r in results if not r[0]]

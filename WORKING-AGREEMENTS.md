@@ -257,7 +257,7 @@ floats"; nothing casts a shadow onto the card it sits in; no glow under a
 button; and a new surface asks first whether an edge will do. Count the
 soft shadows on a screen before adding one (`DECISIONS.md`, "The crisp
 quotient, mocked": Home had seventeen, the Pad one; on the site the count
-at rest is none now, and `verify_socialposts` 23 holds it there; in the Pad
+at rest is none now, and `verify_socialposts2` 23 holds it there; in the Pad
 and Flip `verify_contrast` holds what the mock covered and names what is
 still the owner's to say). AND NOT TOO FAR (the owner, Nov 21, once crisp
 had reached the Pad and Flip: "I feel like you may have overdone it with

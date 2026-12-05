@@ -332,12 +332,19 @@ for suite in "$@"; do
   # lane and cut off at 600 on the postgresql one, in section 22 with every
   # row it had read green (main after #1029, Nov 21; harness/shard.py still
   # weighs it 500). 900s for it alone. A hang still ends here. ITS NEXT
-  # SECTION BELONGS IN A SUITE OF ITS OWN: a budget is raised once.
+  # SECTION BELONGS IN A SUITE OF ITS OWN: a budget is raised once. Ten more
+  # came in it all the same, until it took 862s on sqlite and was cut off at
+  # 900 on postgresql in section 33 with every row it had read green (main
+  # after #1220, Dec 5). Not raised again: SPLIT, the first half in
+  # verify_socialposts and the rest in verify_socialposts2 (the same file,
+  # SOCIALPOSTS_HALF=2; its FIRST_HALF says which is which). 900s each leaves
+  # room to grow; a hang still ends here.
   budget=600
   [ "$suite" = "verify_contrast.py" ] && budget=1500
   [ "$suite" = "verify_contrastdark.py" ] && budget=1500
   [ "$suite" = "verify_musictimeline.py" ] && budget=900
   [ "$suite" = "verify_socialposts.py" ] && budget=900
+  [ "$suite" = "verify_socialposts2.py" ] && budget=900
   t0="$(date +%s%N)"
   setsid timeout -k 15 "$budget" python3 "$suite" >"$log" 2>&1 &
   suite_pid=$!
