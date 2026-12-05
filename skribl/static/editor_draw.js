@@ -96,6 +96,24 @@ function pressureSize(e, base, erase) {
 // is asserted directly. This is a measurement seam, not an API.
 window.__skriblPressureSize = pressureSize;
 
+/* ---- a see-through stroke under the pen ---------------------------------
+   Begin a wet/dry stroke: snapshot the canvas as "dry", clear "wet", stamp the
+   first dot opaque. Its layers, presentWet() and the replay's own compositor
+   stay in app.js; this one is reached only from startDraw below, so it came
+   here in Wrap's ninth carve (Wrap step 3, Before Play: the link page's paper
+   that draws itself needed the room in app.js), as pressureSize did in the
+   eighth. It writes app.js's _wetAlpha, as startDraw writes _slActive. */
+function beginWetStroke(x, y, drawColor, drawSize) {
+  ensureStrokeLayers();
+  _wetAlpha = parseStrokeAlpha(drawColor);
+  _dryCtx.clearRect(0, 0, _dryCanvas.width, _dryCanvas.height);
+  _dryCtx.drawImage(canvas, 0, 0);                       // 1:1 copy of current canvas
+  const lg = getCanvasLogicalSize();
+  _wetCtx.clearRect(0, 0, lg.width, lg.height);          // dpr-scaled → clears full layer
+  drawDotOn(_wetCtx, x, y, solidStrokeColor(drawColor), drawSize);
+  presentWet();
+}
+
 
 // ---- A take with nothing in it ------------------------------------------------
 // A TAKE WITH NOTHING IN IT, OVER AN EMPTY CANVAS, ENDS AS IF IT NEVER BEGAN:
@@ -673,7 +691,7 @@ function padUndoRestore(state) {
 //   the whole drawing's count decides, and past the budget they are painted
 //   with the layers off, as the repaint paints them.
 // - OPAQUE INK paints the same through the layers or straight onto the canvas
-//   ("byte-identical", app.js, above beginWetStroke), and straight costs
+//   ("byte-identical", app.js, above makeStrokeCompositor), and straight costs
 //   nothing to set up, where the layers are two more canvases the size of this
 //   one, made and seeded for each paint: about 200 ms of a 260 ms Undo with the
 //   CPU 4x slower. So strokes with no see-through ink are painted with them off.

@@ -29,9 +29,10 @@ from datetime import datetime, timezone
 
 import sqlalchemy as sa
 
-from .core import MAX_TITLE_CHARS, _env_int
+from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .models import SkriblDraft, normalise_user_id, session
-from .validation import (_validate_payload_complexity, _validate_payload_extra,
+from .validation import (MAX_IMAGE_BYTES, _media_words, _validate_media_data_url,
+                         _validate_payload_complexity, _validate_payload_extra,
                          media_refusal)
 
 DRAFT_KINDS = ("pad", "flip")
@@ -162,10 +163,75 @@ def _validate(payload, kind, title, thumbnail):
     media = media_refusal(payload, verb="save")
     if media:
         raise DraftRejected(media[0], detail=media[1])
-    error = _validate_payload_extra(payload)
+    refused = _wrap_refusal(payload)
+    if refused:
+        raise DraftRejected(refused[0], detail=refused[1])
+    error = _validate_payload_extra(_without_kept_wrap(payload))
     if error:
         raise DraftRejected(error)
     return title
+
+
+# A DRAFT WRAPPED IN A NEW PAPER (Wrap, step 2; found Dec 4). A draft keeps a
+# paper the artist drew and has not kept with Yours whole, as
+# lib/wrappaper.js keep() writes it: the wrap's paper { fresh: { picture,
+# thumb, drawing } }, its picture, the shelf's tile of it and its recording.
+# One New paper, as the Pad makes it, measured 760,963 characters (the
+# picture 333,775, the recording 413,639), and every one of them counted as
+# what no check bounds (validation.py, MAX_PAYLOAD_EXTRA_BYTES, 256,000): on a
+# site with accounts, "Save draft" with a new paper was refused, in words
+# nobody should read. Each part is checked as what it is instead, as a
+# drawing's own photo is, and left out of that measure: the picture and its
+# tile as pictures, the recording as a drawing of one page (all of it, its
+# pictures included: the draft is kept as it came).
+_KEPT_FRESH = ("picture", "thumb", "drawing")
+
+
+def _fresh_paper(payload):
+    wrap = payload.get("wrap")
+    paper = wrap.get("paper") if isinstance(wrap, dict) else None
+    fresh = paper.get("fresh") if isinstance(paper, dict) else None
+    return fresh if isinstance(fresh, dict) else None
+
+
+def _wrap_refusal(payload):
+    """(words for the person, detail) for a kept wrap that is not one, or None."""
+    fresh = _fresh_paper(payload)
+    if fresh is None:
+        return None
+    for key, cap in (("picture", MAX_IMAGE_BYTES), ("thumb", MAX_CARD_BYTES)):
+        label = f"wrap.paper.fresh.{key}"
+        err = _validate_media_data_url(fresh.get(key), "image", cap, label)
+        if err is None and key == "picture" and fresh.get(key) is None:
+            err = f"'{label}' must be a data URL string."
+        if err:
+            return _media_words(label, err, "save"), err
+    drawing = fresh.get("drawing")
+    if drawing is None:
+        return None
+    frames = drawing.get("frames") if isinstance(drawing, dict) else None
+    if not isinstance(frames, list) or len(frames) != 1 or not isinstance(frames[0], dict):
+        err = "'wrap.paper.fresh.drawing' must be a drawing of one page."
+        return "The wrapping paper's drawing couldn't be read.", err
+    err = _validate_payload_complexity(drawing)
+    if err:
+        return err, err
+    media = media_refusal(drawing, verb="save")
+    if media:
+        return media
+    err = _validate_payload_extra(drawing)
+    return (err, err) if err else None
+
+
+def _without_kept_wrap(payload):
+    """The payload as the measure of what no check bounds reads it: a new
+    paper's picture, tile and recording left out, checked above."""
+    fresh = _fresh_paper(payload)
+    if fresh is None:
+        return payload
+    wrap, paper = payload["wrap"], payload["wrap"]["paper"]
+    return {**payload, "wrap": {**wrap, "paper": {
+        **paper, "fresh": {k: ("" if k in _KEPT_FRESH else v) for k, v in fresh.items()}}}}
 
 
 def _summary(d):

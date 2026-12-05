@@ -738,18 +738,8 @@ function presentWet() {
   ctx.drawImage(_wetCanvas, 0, 0);
   ctx.restore();
 }
-// Begin a wet/dry stroke: snapshot the canvas as "dry", clear "wet", stamp the
-// first dot opaque. Returns true if this stroke is taking the layered path.
-function beginWetStroke(x, y, drawColor, drawSize) {
-  ensureStrokeLayers();
-  _wetAlpha = parseStrokeAlpha(drawColor);
-  _dryCtx.clearRect(0, 0, _dryCanvas.width, _dryCanvas.height);
-  _dryCtx.drawImage(canvas, 0, 0);                       // 1:1 copy of current canvas
-  const lg = getCanvasLogicalSize();
-  _wetCtx.clearRect(0, 0, lg.width, lg.height);          // dpr-scaled → clears full layer
-  drawDotOn(_wetCtx, x, y, solidStrokeColor(drawColor), drawSize);
-  presentWet();
-}
+// beginWetStroke(), which starts a see-through stroke under the pen, is in
+// editor_draw.js since Wrap's ninth carve: only the live pen reaches it.
 
 // Replay compositor: the same wet/dry idea as live drawing, but driven by
 // replayTimelineToCanvas's own dot/line callbacks — so the ONE timing loop is
@@ -775,10 +765,11 @@ function beginWetStroke(x, y, drawColor, drawSize) {
 // where it lies over ink, so the screen was no longer the composite
 // (verify_beading caught it). The spans here are counted against the
 // player's reachable ceiling (verify_seam), which is why this sits above.
-function makeStrokeCompositor(visCtx, visCanvas) {
+function makeStrokeCompositor(visCtx, visCanvas, ratio) {
   // The canvas's own ratio for the canvas (it may have grown); an export's
-  // layer is made at the drawing's own size, the screen's ratio.
-  const dpr = visCanvas === canvas ? canvasRatio() : (window.devicePixelRatio || 1);
+  // layer is made at the drawing's own size, the screen's ratio; a paper that
+  // draws itself (lib/paperdraws.js) says its own.
+  const dpr = ratio || (visCanvas === canvas ? canvasRatio() : (window.devicePixelRatio || 1));
   const dry = document.createElement('canvas');
   const wet = document.createElement('canvas');
   dry.width = wet.width = visCanvas.width;
@@ -3490,6 +3481,10 @@ function showPlayerError(msg, canRetry) {
     canvasWrap.style.height = dispH + 'px';
     canvas.style.width = dispW + 'px';
     canvas.style.height = dispH + 'px';
+    // The drawing's box, which its wrapping paper takes (in full screen the
+    // wrapper is the screen, and the drawing sits in the middle of it).
+    canvasWrap.style.setProperty('--dw', dispW + 'px');
+    canvasWrap.style.setProperty('--dh', dispH + 'px');
   }
   /* THE PAGE AT ONCE (the posting mock's 2b, B). A Pad post's size, line,
      title and caption come with the page (routes.py, pre; the title and
@@ -3816,14 +3811,19 @@ function showPlayerError(msg, canRetry) {
   const totalMs = isFlip ? flipDurMs : (timeline.length ? timeline[timeline.length - 1].playT : 0);
   // ITS WRAPPING PAPER (Wrap, step 2: skribl/papers.py) over the drawing,
   // as see-through as the artist said, until it plays or is scrubbed.
-  // Styled here, not in player.css: above the canvas (z-index 1), its box,
-  // taps going through.
-  let paper = window.SKRIBL_PLAYER_ID && data.wrap && data.wrap.paper && new Image();
+  // Styled here, not in player.css: above the canvas (z-index 1), its box
+  // (--dw, --dh: in full screen too, never stretched to the screen), taps
+  // going through. One that draws itself (step 3, Before Play: the
+  // page says its ground) is a canvas on that ground, which
+  // lib/paperdraws.js draws it into.
+  const G = window.SKRIBL_PAPER_GROUND;
+  let paper = window.SKRIBL_PLAYER_ID && data.wrap && data.wrap.paper && (G ? document.createElement('canvas') : new Image());
   if (paper) {
     paper.alt = '';
     paper.className = 'wrap-paper';
-    paper.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:' + (1 - (data.wrap.paper.see | 0) / 100);
-    paper.src = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper';
+    paper.style.cssText = 'position:absolute;inset:0;margin:auto;width:var(--dw,100%);height:var(--dh,100%);pointer-events:none;z-index:2;opacity:' + (1 - (data.wrap.paper.see | 0) / 100);
+    if (G) paper.style.background = G;
+    else paper.src = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper';
     canvasWrap.appendChild(paper);
   }
   // THE PAPER IS THE BUTTON, AND IT COMES OFF THE ARTIST'S WAY (Wrap, step 3:
@@ -3835,7 +3835,7 @@ function showPlayerError(msg, canRetry) {
     const s = document.createElement('script');
     s.src = window.SKRIBL_WRAPOPEN;
     // The nib rides the drawing, so it is what stays under the paper.
-    s.onload = () => { if (paper && window.SkriblWrapOpen) opener = SkriblWrapOpen.cover(paper, data.wrap.paper.off, () => play(), pPlay, nib); };
+    s.onload = () => { if (paper && window.SkriblWrapOpen) opener = SkriblWrapOpen.cover(paper, data.wrap.paper, () => play(), pPlay, nib); };
     document.head.appendChild(s);
   }
   const unwrap = (quick) => {

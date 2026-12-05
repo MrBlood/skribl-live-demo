@@ -1055,11 +1055,20 @@ class SkriblPostPaper(SkriblBase):
 
     It goes with its post: deletion.py deletes it explicitly, and the ON
     DELETE CASCADE is the net. A drawing wrapped in no paper has no row.
+
+    A PAPER THAT DRAWS ITSELF (Wrap, step 3: "Before Play", answer 6) keeps
+    `ground`, the colour it was drawn on, which the link page shows at once
+    and reads in the statement it already makes for the post; and, one of the
+    artist's own, `drawing_json`, the recording it draws itself from
+    (/s/<id>/paper.json). A ready-made one keeps no recording: its own is
+    skribl/static/papers/<name>.json. A Still paper keeps neither.
     """
     __tablename__ = "skribl_post_papers"
 
     post_id = Column(Integer, primary_key=True, autoincrement=False)
     picture = Column(Text, nullable=False)
+    ground = Column(String(7), nullable=True)
+    drawing_json = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

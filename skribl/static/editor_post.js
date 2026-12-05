@@ -393,13 +393,15 @@
     return out;
   }
 
-  // The wrapping paper a post carries: { json, picture } or null. Never on a
-  // face (its picture is the face) or a draw-back's own hand.
+  // The wrapping paper a post carries: { json, picture, drawing } or null
+  // (`drawing`: the recording one of the artist's own papers draws itself
+  // from, Before Play). Never on a face (its picture is the face) or a
+  // draw-back's own hand.
   function wrapPaperOut() {
     const WP = window.SkriblWrapPaper;
     if (!WP || !WP.on() || window.SKRIBL_FACE) return null;
     const px = drawingPixels(), picture = WP.picture(px.width, px.height);
-    return picture ? { json: WP.json(), picture } : null;
+    return picture ? { json: WP.json(), picture, drawing: WP.recording ? WP.recording() : null } : null;
   }
 
   // Saved drafts' list picture (lib/savedrafts.js) is the same flattening.
@@ -499,9 +501,11 @@
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
     // ITS WRAPPING PAPER (Wrap, step 2): how see-through in the wrap, and the
     // paper alone at the drawing's shape beside it (`wrapPaper`), which the
-    // server keeps beside the post and never in the drawing.
+    // server keeps beside the post and never in the drawing; and one that
+    // draws itself (step 3), its recording beside it (`wrapPaperDrawing`).
     const paper = wrapPaperOut();
     if (paper) { payload.wrap = Object.assign({}, payload.wrap || {}, { paper: paper.json }); payload.wrapPaper = paper.picture; }
+    if (paper && paper.drawing) payload.wrapPaperDrawing = paper.drawing;
     /* DRAWING BACK, the second picture: his lines alone on her paper, for a
        host that keeps a draw-back as two hands (the Skribl site, behind its
        owner's switch: social/drawback.py), whose post's own drawing is his
@@ -710,7 +714,7 @@
     ui.rewrapSaving(true);
     const n = wrapPoints(), paper = wrapPaperOut();
     const wrap = Object.assign({}, n ? { at: n } : {}, paper ? { paper: paper.json } : {});
-    const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, buildShareCardPair(), paper && paper.picture);
+    const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, buildShareCardPair(), paper && paper.picture, paper && paper.drawing);
     if (why) { ui.rewrapSaving(false, why); return; }
     ui.rewrapDone();
     showToast('Wrapped. That\u2019s what everyone sees now.');

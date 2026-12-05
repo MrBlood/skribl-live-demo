@@ -1,0 +1,151 @@
+/* A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap,
+ * mocked", answer 6), on the link page.
+ *
+ * The artist picked Draws itself, so the paper over the drawing draws itself
+ * once, when it first comes into view (half of it on the screen): its own
+ * recording, fitted to four seconds, and then it rests. Never a loop. Reduce
+ * Motion shows it finished, faded in. Opened while it draws, it comes off as
+ * it stands (lib/wrapopen.js takes its pixels as they are).
+ *
+ * Fetched by lib/wrapopen.js for a paper that draws itself and nothing else
+ * (the page's SKRIBL_PAPERDRAWS, which the server names only then), so no
+ * other page pays for it.
+ *
+ *   SkriblPaperDraws.draw(cv, p)
+ *     cv  the paper: a canvas over the drawing, its box the drawing's, its
+ *         background the paper's ground (app.js), so the paper's colour is
+ *         there before anything is drawn
+ *     p   the wrap's paper as stored: `ready` names one of Skribl's own,
+ *         whose recording is papers/<name>.json; else it is the artist's
+ *         own, /s/<id>/paper.json (skribl/papers.py)
+ *
+ * ONE ENGINE: the replay's own pieces, app.js's, never a third renderer. The
+ * stroke compositor (its see-through layering, at the paper's own scale), the
+ * replay step, and the timeline's pauses as the recording's pauseMode says
+ * (PAUSE_CAPS), its bundles untied as every replay unties them
+ * (lib/holdtiming.js). Laid as the player lays a drawing: under the ink the
+ * ground, then the recording's photo (lib/photofit.js); its base snapshot is
+ * ink, as on the player's canvas, so an eraser cuts it. A photo or a base
+ * fades in as the paper begins, so nothing arrives with a jump.
+ *
+ * A recording that does not come shows the paper's picture (/s/<id>/paper),
+ * as a still paper does: never a bare ground where a paper should be.
+ */
+(function (global) {
+  'use strict';
+  var me = document.currentScript && document.currentScript.src;
+  var BASE = me ? me.replace(/lib\/paperdraws\.js(\?.*)?$/, 'papers/') : '/static/skribl/papers/';
+  var MS = 4000, FADE = 400;
+
+  function load(src) {
+    return new Promise(function (ok) {
+      if (!src) return ok(null);
+      var im = new Image();
+      im.onload = function () { ok(im); };
+      im.onerror = function () { ok(null); };
+      im.src = src;
+    });
+  }
+  // The recording's points on the replay's clock: each gap capped as its
+  // pauseMode says, as the player's buildPlaybackTimeline caps a drawing's.
+  function timeline(pts, mode) {
+    var cap = PAUSE_CAPS.hasOwnProperty(mode) ? PAUSE_CAPS[mode] : PAUSE_CAPS.tight, t = 0, out = [], i, a, gap;
+    for (i = 0; i < pts.length; i++) {
+      a = pts[i];
+      gap = i ? a.t - pts[i - 1].t : 0;
+      if (gap > 0) t += Math.min(gap, cap);
+      out.push({ x: a.x, y: a.y, color: a.color, size: a.size, erase: a.erase, start: a.start, playT: t });
+    }
+    if (global.SkriblHold) global.SkriblHold.untie(out);
+    return out;
+  }
+
+  function draw(cv, p) {
+    var post = global.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(global.SKRIBL_PLAYER_ID) + '/paper';
+    fetch(p.ready ? BASE + p.ready + '.json' : post + '.json', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        var f = d && d.frames && d.frames[0];
+        if (!cv.isConnected) return;
+        if (!f || !Array.isArray(f.strokes)) {
+          return load(post).then(function (im) {
+            if (!im || !cv.isConnected) return;
+            cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+            cv.getContext('2d').drawImage(im, 0, 0);
+          });
+        }
+        // Sharp for the biggest box the drawing gets on this screen (its full
+        // screen, either way up), in the paper's own shape: the box stretches
+        // it to the drawing's, as it does the paper's picture.
+        var cs = d.canvasSize || {}, lw = cs.cssWidth || 816, lh = cs.cssHeight || 612,
+            r = cv.getBoundingClientRect(), a = r.width / r.height || lw / lh,
+            sc = global.screen || {}, sw = sc.width || r.width, sh = sc.height || r.height,
+            fh = Math.max(r.height, Math.min(sw / a, sh), Math.min(sh / a, sw)),
+            dpr = Math.min(global.devicePixelRatio || 1, 2),
+            k = Math.min(Math.max(fh * a / lw, fh / lh) * dpr || 1, 2048 / Math.max(lw, lh)),
+            W = Math.max(1, Math.round(lw * k)), H = Math.max(1, Math.round(lh * k)),
+            under = document.createElement('canvas'), ink = document.createElement('canvas'),
+            ph = f.photo && f.photo.data ? f.photo : null;
+        under.width = ink.width = W;
+        under.height = ink.height = H;
+        var u = under.getContext('2d');
+        u.fillStyle = cv.style.backgroundColor;
+        u.fillRect(0, 0, W, H);
+        return Promise.all([load(ph && ph.data), load(f.baseSnapshot || d.baseSnapshot)]).then(function (im) {
+          if (!cv.isConnected) return;
+          if (im[0]) {   // the photo where the player lays it, as faint, and as
+            // soft in the drawing's own units, as its lines are (a canvas
+            // filter does not take the scale; lib/drawback.js lays one so)
+            var PF = global.SkriblPhotoFit, o = ph.offset || {},
+                q = PF ? PF.rect(im[0].naturalWidth, im[0].naturalHeight, lw, lh,
+                                 { fit: ph.fit, offX: o.x == null ? 0.5 : o.x, offY: o.y == null ? 0.5 : o.y, zoom: ph.zoom })
+                   : { x: 0, y: 0, w: lw, h: lh };
+            u.save();
+            u.scale(k, k);
+            u.globalAlpha = ph.opacity == null ? 1 : ph.opacity;
+            if (ph.blur > 0) u.filter = 'blur(' + ph.blur * k + 'px)';
+            u.drawImage(im[0], q.x, q.y, q.w, q.h);
+            u.restore();
+          }
+          var x = ink.getContext('2d');
+          if (im[1]) x.drawImage(im[1], 0, 0, W, H);
+          var comp = makeStrokeCompositor(x, ink, k), tl = timeline(f.strokes, d.pauseMode),
+              end = tl.length ? tl[tl.length - 1].playT : 0, soft = !!(im[0] || im[1]), g, i = 0;
+
+          function run() {
+            var t0 = performance.now(), whole = !end || !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            cv.width = W; cv.height = H;
+            g = cv.getContext('2d');
+            if (whole) { replayTimelineToCanvas(tl, 0, Infinity, comp.dotFn, comp.lineFn); comp.finish(); comp.present(); }
+            requestAnimationFrame(function step(now) {
+              if (!cv.isConnected) return;
+              var el = Math.max(0, now - t0);
+              if (!whole) {
+                i = replayTimelineToCanvas(tl, i, Math.min(end, el / MS * end), comp.dotFn, comp.lineFn);
+                if (el >= MS) comp.finish();
+                comp.present();
+              }
+              g.clearRect(0, 0, W, H);
+              g.globalAlpha = whole || soft ? Math.min(1, el / FADE) : 1;
+              g.drawImage(under, 0, 0);
+              g.drawImage(ink, 0, 0);
+              g.globalAlpha = 1;
+              if (el < (whole ? FADE : MS)) requestAnimationFrame(step);
+            });
+          }
+          // ONCE, WHEN IT FIRST COMES INTO VIEW: half of it on the screen.
+          if (!global.IntersectionObserver) return run();
+          var io = new IntersectionObserver(function (es) {
+            if (!cv.isConnected) return io.disconnect();
+            if (es[es.length - 1].intersectionRatio < 0.5) return;
+            io.disconnect();
+            run();
+          }, { threshold: 0.5 });
+          io.observe(cv);
+        });
+      });
+  }
+
+  global.SkriblPaperDraws = { draw: draw, MS: MS };
+})(window);

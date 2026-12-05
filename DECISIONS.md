@@ -56870,3 +56870,167 @@ over the card's drawing, 12px above its foot, after both. Red as it was
 (the band's four buttons under the pills; shown; left 886px up). Red with the
 rule gone (shown, off the screen, which only that row can see) and red with
 the re-measure gone (886px up after leaving). Green with both, 18/18.
+
+## After v330 -- Wrap, step 3, second part: Before Play, Still or Draws itself (the owner's "Keep going with the next step after", Dec 4)
+
+The owner, Dec 4: "Keep going with the next step after". Step 3's second
+part is "Wrap, mocked" answer 6: "BEFORE PLAY: Still, picked first, and
+Draws itself (once, when it first comes into view, fitted to about four
+seconds, never a loop; Reduce Motion shows it finished); a "Before Play"
+pill above "Comes off". ONCE OPEN, IT STAYS OPEN".
+
+THE OWNER SAW IT FIRST: Before Play on the real Post sheet, then the
+link page at a phone's size: a ready-made paper and one of the artist's
+own drawing themselves, one opened while it draws, Reduce Motion, and
+full screen, with full screen before and now beside it (the film sent
+Dec 5, about 5:46 AM); the owner, Dec 5, about 5:50 AM: "Yes, Before
+Play looks right". Before that, at 5:40 AM, before the film: "I like
+the option of still or draws itself."
+
+BUILT:
+- THE SIX READY-MADE PAPERS' OWN RECORDINGS (skribl/static/papers/<name>.json):
+  Confetti, Stars and Plaid as recorded on Dec 3; Blooby stars, Hearts and
+  Kraft with string drawn again through the Pad by the same seeded strokes,
+  their pictures identical to Dec 3's to the pixel. A ready-made paper
+  drawing itself ends as its picture.
+- ON THE SHEET (lib/postsheet.js, lib/wrappaper.js, _skribl_post.html):
+  "Before Play", the one pill, Still and Draws itself, Still chosen at
+  first, above Comes off, only with Wrapping paper. With Draws itself the
+  drawing carries `wrap.paper.before: "draws"`; Still carries nothing, the
+  post it always was. Its line says "It draws itself in about 4 seconds as
+  it comes into view." One of the artist's own sends its recording beside
+  its picture (`wrapPaperDrawing`), from New or from Yours; a draft keeps it.
+- ONLY A PICTURE OF A STILL ONE IS KEPT: a Still paper keeps its picture and
+  nothing else, so one of the artist's own posted (or wrapped again) Still
+  can't draw itself when Wrap it again opens on it: Draws itself is dimmed
+  there and the line says "Only a picture of this paper was kept, so it
+  can't draw itself." Picking it from Yours brings its recording back.
+- THE SERVER (skribl/papers.py, wrapping.py, creation.py, routes.py,
+  revision f5b8d2a7c914): the paper's row keeps its `ground`, the colour it
+  was drawn on, and for one of the artist's own its recording
+  (`drawing_json`): one page, checked as any drawing is, without its sound or
+  its pictures, served alone at /s/<id>/paper.json (kept by a browser as the
+  paper's picture is, for a post everybody may see). A Before Play that is
+  not Still or Draws itself, or a recording of more than one page, is a 400.
+  With no recording, or on a site that has not run the revision, the paper
+  is kept Still. The link page reads the ground in the statement it already
+  makes for the post, and says it and the module's address only for such a
+  page; an unwrapped page is byte for byte what it was.
+- ON THE LINK PAGE (lib/paperdraws.js, fetched by lib/wrapopen.js only for a
+  paper that draws itself): the paper is a canvas on its ground, there from
+  the first paint, and it draws itself once, when half of it is first in
+  view: its own recording fitted to four seconds through the replay's own
+  pieces (the stroke compositor, the timeline's pauses as its pauseMode
+  says, its bundles untied), laid as the player lays a drawing (the ground,
+  its photo as faint as the artist made it and as soft in the drawing's own
+  units, as its lines are and as lib/drawback.js lays one, its base snapshot
+  as ink). Never a loop: shown again, it rests. Reduce Motion: there finished,
+  faded in over 0.4 s. Opened while it draws, it comes off as it stands. A
+  recording that does not come shows the paper's picture, never a bare
+  ground.
+- FOUND ON THE WAY, A BUG FIX: in full screen the paper filled the wrapper,
+  and in full screen the wrapper is the screen, so the paper was stretched
+  to the screen's shape (Blooby stars to tall ovals on a phone), Still
+  papers too, since step 2. The player now says the drawing's box once
+  (layoutPlayerCanvas, `--dw` and `--dh`), and the paper, its Open button
+  and the paper coming off all take it, at rest and in full screen. In full
+  screen on a desk, or a phone on its side, the player's controls lie over
+  the drawing's foot, where they covered the Open tag (it could not be
+  tapped there), so in full screen the tag sits at the paper's top corner. A
+  paper that draws itself is drawn sharp for the biggest box the drawing
+  gets on the screen, its full screen included.
+
+PAD AND FLIP: shared. One sheet row and one module (lib/wrappaper.js); both
+editors send the recording (editor_post.js wrapPaperOut, flip.js
+flipPaperOut), and Wrap it again the same (lib/rewrap.js).
+
+THE PLAYER PAYS NOTHING: app.js's part (the paper a canvas on its ground,
++133 B; the drawing's box said once, +136) is paid by the ninth carve:
+beginWetStroke(), editor-only (its one caller is startDraw in
+editor_draw.js), moved unchanged to editor_draw.js (-373 B). The link
+page's JavaScript is 160,123 B, 104 lighter than before this part, and the
+ratchets follow it down (verify_player_isolation, verify_jsstrip).
+lib/paperdraws.js (4,200 B) is fetched only for such a paper and has its own
+pin; lib/wrapopen.js grew 378 B (6,674: fetching it, and a drawn paper's
+ground under it as it comes off) and its sheet 173 B (1,273: the drawing's
+box, and the tag's corner in full screen); both pins raised, named there.
+
+CHECKS: verify_wrapopen gains eight parts (before, draws, drawsreduce,
+drawsopen, drawsown, drawsfail, drawsstill, full), through the real sheet
+and the real link page. When a paper has settled is read from a checksum of
+its pixels on every frame, not from an ink count: a dark line on a dark
+paper is invisible at 96x72, and the count said 2,983 ms for the artist's
+own paper where it settled at 4,016. Each mechanism broken alone turned its
+own check red, and restored, green: the wait for half in view taken out (it
+drew below the fold); fitted to 1.5 s, not 4; drawn again when shown again;
+Reduce Motion ignored (drawn stroke by stroke); the paper coming off taken
+from its picture, not as it stands; no ground at the first paint (its first
+paint '' where it should be rgb(32, 48, 64)); a recording that does not
+come left bare (its picture not laid, both for one of the artist's own and
+a ready-made one); a Still paper made a canvas; in full screen the paper
+stretched to the screen, the tag left at the foot under the controls, and
+the paper coming off stretched (402x874, the screen's box); and the sheet's
+Draws itself not carried (the post Still).
+
+A SITE WITH ONLY THE PAPER TABLE'S OWN REVISION (found while building step
+4, Dec 4): the paper's row was written as a model object, and the ORM names
+every column the model maps in its INSERT (NULL where unset) and in what it
+loads, so on a site that had not run this revision every drawing wrapped in
+paper was a 500, and so was Wrap it again: not the Still paper this entry
+says. The row is written as statements now, naming only the columns the
+site keeps (skribl/papers.py). verify_createpost 14 takes the table back to
+step 2's columns, posts a paper that draws itself there (kept, Still), then
+wraps it again and unwraps it: red with either writer as it was, the post's
+row with the post's, the Wrap it again row alone with Wrap it again's.
+
+THE AFFECTED SUITES, side by side on fresh servers (harness/run_parallel.py
+-j 3), all green, nothing intermittent: verify_wrapopen 28/28,
+verify_wrappaper 25/25, verify_rewrap 7/7, verify_migrations 86/86,
+verify_player_isolation 85/85, verify_parity 436/436, verify_jsstrip 37/37,
+verify_docs 144/144, verify_sheetfit 16/16, verify_beading 37/37,
+verify_linkpage 61/61, verify_onefull 57/57, verify_seam 543/543,
+verify_surfaces 16/16, verify_tools 142/142, verify_drafts 101/101,
+verify_a11y 478/478, verify_contrast 709/709; after the fix above,
+verify_createpost 94/94, and verify_wrapopen, verify_wrappaper and
+verify_rewrap again, the same. The full battery was not run here; main's
+full run after the merge is the rest.
+
+WHAT A NEW PAPER WEIGHS (found while building step 4, Dec 4): measured as
+the Pad makes one, a New paper in a draft is 760,963 characters, its
+picture 333,775 and its recording 413,639. Two fixes came of it.
+A PAPER'S RECORDING KEEPS NONE OF THE PICTURES THE PAD MADE TO POST IT. The
+Draw on it layer hands back what the Pad would post, its two cards and the
+two pictures a draw-back sends with them (the layer is one), and those four
+were 233,252 of the recording's characters: kept in every draft, posted
+with every paper that draws itself, and the draw-back's two kept by the
+server and served with /s/<id>/paper.json on every view. The editors keep
+the recording without them or its sound (lib/drawpaper.js recordingOf),
+and the server keeps none of them (wrapping.py paper_recording);
+verify_wrapopen and verify_wrappaper, a row each, red without its fix.
+A DRAFT WRAPPED IN A NEW PAPER SAVES TO AN ACCOUNT. A site with accounts
+refuses a draft carrying more than 256,000 characters that no check knows,
+and the new paper was all of that, so Save draft with one was refused,
+"Drawing data carries too much extra content": there since step 2. Each
+part is checked as what it is now (skribl/drafts.py), the picture and its
+tile as pictures, the recording as a drawing of one page, and left out of
+that measure; anything else beside them is still measured, and a refusal
+names the wrapping paper. verify_clouddrafts, two rows, red with the fix
+out and each half of it red alone. Affected suites side by side, all
+green: verify_clouddrafts 118/118, verify_wrapopen 29/29, verify_wrappaper
+26/26, verify_createpost 94/94, verify_draftrace 4/4, verify_hostseams
+148/148, verify_mediameta 61/61, verify_docs 144/144.
+
+FOUND, NOT FIXED (on the list for the owner): ONE BLUR, THREE SOFTNESSES.
+The Pad blurs a photo in the screen's pixels, so on a phone, where the
+drawing shows at about half its own size, it looks twice as soft as on a
+desk; the posted picture blurs it in its own pixels, which on a 2x screen
+are half the drawing's, so it keeps half the softness the number says (the
+exports blur in theirs too, each at its own size: editor_export.js).
+Measured at blur 6 on a 402-wide phone, the edge of a photo's square rises
+over 4.4% of the drawing's width in the Pad, 2.0% in a paper drawing
+itself, and 1.1% in the posted picture. lib/drawback.js and now
+lib/paperdraws.js use the drawing's own units, the one measure that is the
+same on every screen.
+
+Not tested on Safari (there is no WebKit here); the iPhone's full screen
+was read through its stand-in (the page without the Fullscreen API).

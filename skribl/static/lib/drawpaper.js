@@ -82,7 +82,7 @@
       onDone: function (payload, preview) {
         var f = cb;
         shut();
-        if (f && preview) f({ picture: preview, drawing: payload || null });
+        if (f && preview) f({ picture: preview, drawing: recordingOf(payload) });
       },
       onCancel: function () { shut(); }
     });
@@ -110,6 +110,26 @@
   function fileOf(src) {
     return fetch(src).then(function (r) { return r.blob(); })
       .then(function (b) { return new File([b], 'paper', { type: b.type || 'image/webp' }); });
+  }
+  /* WHAT A PAPER KEEPS OF ITS RECORDING (Dec 4): the drawing as it was
+     made, with its photo (a ready-made paper drawn on is one), and nothing
+     the Pad made to post it: not its two cards, nor the two pictures a
+     draw-back sends (this layer is one: the drawing faint under the pen),
+     nor its sound, which a paper never plays. Measured on a New paper,
+     those four pictures were 233,252 of its recording's 413,639
+     characters, kept in every draft and posted with every paper that draws
+     itself (the server keeps none of them either: skribl/wrapping.py
+     paper_recording). */
+  function recordingOf(p) {
+    if (!p || typeof p !== 'object') return null;
+    var q = {};
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k) && k.indexOf('thumbnail') !== 0 && k !== 'music') q[k] = p[k];
+    if (Array.isArray(p.frames)) q.frames = p.frames.map(function (f) {
+      var g = {};
+      for (var j in f) if (Object.prototype.hasOwnProperty.call(f, j) && j !== 'music') g[j] = f[j];
+      return g;
+    });
+    return q;
   }
   /* The drawing's lines only: its photo and music stay where they are (the
      faint layer draws lines, and the paper goes on its own ground). */

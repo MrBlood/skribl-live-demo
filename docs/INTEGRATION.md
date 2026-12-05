@@ -1875,6 +1875,16 @@ needs nothing for its tiles; `/s/<id>/paper` serves the paper alone to the
 link page. Where the table is not there, a paper is not kept and the link
 page shows the drawing at rest, as before.
 
+A paper can draw itself before Play (Wrap, step 3: `wrap.paper.before` is
+`"draws"`). Its row then keeps the colour it was drawn on (`ground`), which
+the link page shows at once in place of the post's picture, so the paper is
+never seen finished first, and, for one of the artist's own papers, its
+recording (`drawing_json`, sent with the post as `wrapPaperDrawing`, or with
+Wrap it again as `paperDrawing`, and checked as any drawing is), which
+`/s/<id>/paper.json` serves to the link page. A ready-made paper's
+recording is Skribl's own (`static/papers/<name>.json`). Where the revision
+that adds the two columns has not run, a paper is kept and is still.
+
 **The artist's own papers.** A paper an artist draws (Draw on it, on the
 Post sheet) and keeps with "Save to your papers" is theirs, on every
 device: `skribl_papers` (`skribl/yourpapers.py`, `/api/papers`), its owner

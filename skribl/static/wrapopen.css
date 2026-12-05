@@ -9,7 +9,10 @@
    shadow: "crisp, an edge, no shadow". Its colours are named here, as tokens
    (the ink is Blooby's own, which the link page's sheet does not carry), and
    the ring is the page's focus ring, the accent in both themes. .wrap-off is
-   the paper's picture while it comes off, drawn on a canvas by the module. */
+   the paper's picture while it comes off, drawn on a canvas by the module.
+   All three take the drawing's box (the player's --dw and --dh, its own box
+   where a host says none): in full screen the wrapper is the screen, and the
+   paper stays on the drawing in the middle of it, never stretched to it. */
 .wrap-open {
   --wrap-tag-paper: #fffdf8;
   --wrap-tag-ink: #1f1b2e;
@@ -17,7 +20,9 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  margin: 0;
+  width: var(--dw, 100%);
+  height: var(--dh, 100%);
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: inherit;
@@ -50,5 +55,9 @@
   line-height: 1;
   transition: opacity .25s;
 }
+/* In full screen the player's controls lie over the drawing's foot (on a
+   desk, or a phone on its side), so there the tag sits in the paper's top
+   corner, where nothing covers it. */
+:is(:fullscreen, .is-immersive-page) .wrap-open-tag { top: 10px; bottom: auto; }
 .wrap-open.going .wrap-open-tag { opacity: 0; }
-.wrap-off { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.wrap-off { position: absolute; inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; pointer-events: none; }
