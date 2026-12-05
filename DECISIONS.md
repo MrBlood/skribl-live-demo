@@ -58062,3 +58062,99 @@ main's newest run and anything open; then ask the owner what is next.
 FUTURE.md 6at (a new drawing told apart from a draw-back), 6au (one photo
 blur, three softnesses) and 6av (wrapping ideas) are each waiting for the
 owner, and each is mocked before anything is built.
+
+## After v330 -- The splash's spotlight without stripes: its night and its light painted with a speckle (bug fix, the owner, Dec 5)
+
+The owner, Dec 5, with a screenshot of the Blooby app's splash from their
+iPhone: "What's going on with the spotlight?" Stripes: the light, and the
+night behind it, laid down in bands of one shade.
+
+THE CAUSE. The light fades so gently that an 8-bit screen has only a few
+dozen shades for it, and WebKit paints a CSS gradient as it is, each pixel
+rounded to its nearest shade, so each shade lay flat in a band across the
+light. Read off the owner's screenshot: a shade held flat for up to 38px
+down the beam and up to 100px down the night, with red, green and blue
+stepping at different heights. Chromium speckles a plain gradient to hide
+its steps, so the night is smooth here, but not one under a blur, so the
+beam is striped here too (36px down it, at 3x). Not a design question: the
+splash the owner said yes to (Nov 15, "B with the stage spotlight") was
+never meant to have stripes, and the look is not changed.
+
+THE FIX, in splash.js (stage()) and the splash's block of social.css (THE
+STAGE, PAINTED): the page paints the night and the light itself, the same
+paint as social.css's, with a speckle of about one shade added to every
+pixel before it is rounded (a triangular dither: two even random draws
+added), which the eye cannot see and which leaves no flat band.
+- The night on a canvas under everything (.splash-night), in the screen's
+  own pixels: painted as one strip 64 pixels wide, then laid across.
+- The light on a canvas in the show (.splash-lit), so it still comes up
+  with Blooby and the word: clear outside the light, and painted at half
+  the screen's pixels on a sharp screen (it is soft all over, and a
+  quarter of the pixels is a quarter of the time). The beam is drawn as
+  the browser draws social.css's: its gradient inside its slanting sides,
+  on a grid of four cells to the blur's sigma, blurred by the same
+  Gaussian, then read back smoothly; the pool over it.
+- Once both are up (is-painted), social.css's own gradients are put away;
+  they stay for a browser that cannot paint here. Painted again if the
+  screen turns while it shows; emptied and taken away with the splash (a
+  phone keeps a canvas's pixels until it is emptied).
+- The paint takes about 40 to 50 ms in Chromium here, while the pictures
+  load, so the show comes up no later. Not timed on an iPhone.
+
+The same light: with social.css's gradients put back and both blurred a
+little to set the speckle aside, half a shade apart on average and 5 at
+most. Blooby's outline against it at every pose, as before: 6.0:1 and more
+for nearly all of it, 5.1:1 at its faintest.
+
+NOT FOR PAD OR FLIP: the splash is the Blooby app's alone; neither editor
+has one.
+
+CHECKS, CALIBRATED (each break written into splash.js, red, then put
+back), verify_socialapp 8, held at his last pose on a phone at the
+owner's 3x and on a desk:
+- The stage painted, and no stripe: is-painted, the two canvases (the
+  night 1206x2622 and the light 603x1311 on the phone, both 1280x860 on
+  the desk), social.css's gradients hidden; and no row of the light above
+  him, of the night beside it or of the night under the stage one shade
+  from side to side (a stripe's row): none, on both. Read the same way on
+  social.css's gradients alone, beside it and not asserted: 53% of the
+  light's rows (in Chromium; on an iPhone, all of them). Red with no
+  speckle (every row of the light one shade, on both; the night's 86% and
+  100%), and with the stage never painted (not is-painted, no canvases).
+- The same light as social.css's: 0.53 shades apart on average, 3 for all
+  but the last hundredth, 5 at most on the phone (0.4, 2 and 4 on the
+  desk). Red with a wrong stop in the beam (0.64 at 24% made 0.5: 2.24
+  apart on average, 28, 31 at most), with no blur (2.52, 41, 80) and with
+  no pool (4.02, 131, 181; and his outline at his crouch then 2.56:1 at
+  its faintest, red on its own row).
+- Painted again when the phone turns on its side while it shows (the
+  night 2622x1206, the light 1311x603). Red with the resize listener taken
+  out (still 1206x2622 and 603x1311).
+- The fade's row: its painted stage gone with it (no canvas left,
+  is-painted off). Red with the canvases left behind (two in the page).
+- And the instruments the stage moved: the word's ink is read off the
+  word's own canvas (#splashBox canvas), since the first canvas in the
+  splash is the night's now; and Blooby alone on white hides the two
+  canvases as well, or the white is never seen.
+
+RUN HERE, on this tree (Dec 5), side by side on fresh servers
+(run_parallel -j 3), 4.0 min: verify_socialapp 110/110, verify_docs
+144/144, verify_surfaces 16/16. The splash's section alone first, 20/20
+in 41 s, and once with each break above. The pull request's smoke job
+green on the code and its checks (5095233).
+
+Not run: the full battery (main's run after the merge); verify_postgres
+(CI's). WebKit, so not on an iPhone: there is no iPhone engine here, so the
+stripes' going is shown in Chromium, by the pixels the page paints; the
+owner's phone is the test of the rest.
+
+THE LOOK, ASKED, NOT BUILT: with two pictures from another generator (a
+soft violet glow; a lamp at the top with mist), the owner asked "Can we do
+more like this? Use the real blooby though" and "Also with the light
+source and mist". Mocked with the real Blooby and the real word, on the
+same night, beside now: A, a lamp and mist in Skribl's lilac (Cal's pick),
+and B, the same in white light; his outline 6.1:1 in A and 6.6:1 in B (4.6
+and 4.9 at its faintest), against 5.9:1 now (5.1). The glow alone was left
+out: at the top of his jump his outline falls to 4.3:1 (2.8 at its
+faintest). Asked at 1:15 PM; waiting for the owner. Whichever is chosen is
+painted with the same speckle.

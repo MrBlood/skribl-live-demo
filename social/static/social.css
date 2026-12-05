@@ -610,6 +610,13 @@ html.is-splashing body { overflow: hidden; }
   margin: calc(-42 * var(--u)) 0 0 calc(-160 * var(--u)); border-radius: 50%;
   background: radial-gradient(closest-side, rgb(var(--splash-light)) 0%, rgb(var(--splash-light) / 0.95) 55%, rgb(var(--splash-light) / 0) 100%);
 }
+/* THE STAGE, PAINTED (the owner, Dec 5: "What's going on with the spotlight?", of stripes across the light on
+   their iPhone): the night and the light above, as splash.js paints them, pixel by pixel with a speckle too
+   fine to see, so no shade holds long enough to make a stripe. The night under everything, the light in the
+   show (it comes up with it); once both are up (is-painted), the gradients above are put away, and they stay
+   for a browser that cannot paint them. */
+.splash-night, .splash-lit { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+.splash.is-painted .splash-beam, .splash.is-painted .splash-pool { visibility: hidden; }
 .splash-shadow {
   position: absolute; left: 50%; top: calc(40% + 92 * var(--u)); width: calc(120 * var(--u)); height: calc(16 * var(--u));
   margin-left: calc(-60 * var(--u)); border-radius: 50%;
