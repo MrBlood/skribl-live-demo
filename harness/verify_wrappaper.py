@@ -1400,6 +1400,11 @@ with sync_playwright() as p:
             pg.click("#postWrapMine .post-wrap-tile")
             pg.wait_for_function("() => SkriblWrapPaper.on()", timeout=10000)
             pg.wait_for_timeout(300)
+            # Where a finger can reach it, above Post's band (the sheet scrolls under the band, the owner's B): read
+            # there, so the tap below measures the button asking, not the click's own scroll to find it (it lay
+            # under the band at 825px, and the click scrolled it to 441px).
+            pg.evaluate("() => postWrapDel.scrollIntoView({ block: 'center' })")
+            pg.wait_for_timeout(300)
             d0 = pg.evaluate(DEL)
             ink = pg.evaluate(INK)
             pg.click("#postWrapDel")

@@ -2348,10 +2348,12 @@ with _sp204() as _ps:
             _c = _psb.new_context(viewport={"width": 1280, "height": 860}, device_scale_factor=2)
             _pg = _c.new_page(); browsing.goto(_pg, BASE, f"{_path}?theme={_th}"); waits.settle(_pg, 500)
             _sheet(_pg, _path)
+            # In view, above Post's band (the sheet scrolls under it), THEN the picture: a picture taken before the
+            # scroll reads the box's new place on the old picture (1.0 to 1.16, the box never measured).
+            _pg.evaluate("() => document.querySelector('#postSheet .post-check-box').scrollIntoView({ block: 'center' })")
+            _pg.wait_for_timeout(250)
             _im = _PImg.open(_pio.BytesIO(_pg.screenshot())).convert("RGB")
-            # In view, above Post's band (the sheet scrolls under it): read where it is painted.
-            _k = _pg.evaluate("() => { const b = document.querySelector('#postSheet .post-check-box'); b.scrollIntoView({ block: 'center' });"
-                              " const r = b.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+            _k = _pg.evaluate("() => { const r = document.querySelector('#postSheet .post-check-box').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
             _edge = _im.getpixel((int(_k[0] * 2) + 1, int((_k[1] + _k[3] / 2) * 2)))
             _ground = _im.getpixel((int((_k[0] - 6) * 2), int((_k[1] + _k[3] / 2) * 2)))
             _box[(_name, _th)] = round(_pr(_edge, _ground), 2)

@@ -599,10 +599,46 @@
         captionInput.style.height = want + 'px';
         void captionInput.offsetHeight;
         captionInput.style.transition = '';
+        if (want > was) capWriting();
         return;
       }
       captionInput.style.transition = '';
       captionInput.style.height = want + 'px';
+      if (want > was) capWriting();
+    }
+    /* NOTHING YOU WRITE GOES UNDER POST'S BAND (the owner's B, Dec 5): the
+     * sheet keeps the caption's foot above the band. Written at its end, the
+     * box grows down (its ease) and the sheet moves with it on every frame
+     * of the ease, so the line being written stays where you are looking;
+     * the box's grip let go under the band, the sheet glides (the fold's
+     * 260ms) until the grip is above it again, where a press takes it and
+     * not Post. Only while the band is pinned, and only for writing
+     * at the end: with the caret higher up, the browser keeps the caret in
+     * view itself (above the band too: scroll-padding). */
+    var capFollow = 0;
+    function capOver() { return captionInput.getBoundingClientRect().bottom - foot.getBoundingClientRect().top; }
+    function capWriting() {
+      if (!sheet || !pinned() || document.activeElement !== captionInput
+          || captionInput.selectionEnd !== captionInput.value.length) return;
+      cancelAnimationFrame(capFollow);
+      var until = performance.now() + 400;   // the ease (styles.css .post-textarea, 0.18s) and a margin
+      (function step() {
+        var over = capOver();
+        if (over >= 1) sheet.scrollTop += Math.ceil(over);
+        if (performance.now() < until) capFollow = requestAnimationFrame(step);
+      })();
+    }
+    function capLetGo() {
+      if (!sheet || !pinned()) return;
+      var over = Math.ceil(capOver()), from = sheet.scrollTop, t0 = performance.now();
+      if (over < 1) return;
+      cancelAnimationFrame(capFollow);
+      if (capStill.matches) { sheet.scrollTop = from + over; return; }
+      (function step(now) {   // the fold's own 260ms, easing out
+        var k = Math.max(0, Math.min(1, ((now || t0) - t0) / 260));
+        sheet.scrollTop = from + over * (1 - Math.pow(1 - k, 3));
+        if (k < 1) capFollow = requestAnimationFrame(step);
+      })();
     }
     captionInput.addEventListener('input', fitCaption);
     window.addEventListener('resize', function () { if (!overlay.hidden) fitCaption(true); });
@@ -624,6 +660,7 @@
         capGrip.removeEventListener('pointerup', up);
         capGrip.removeEventListener('pointercancel', up);
         captionInput.style.transition = '';
+        capLetGo();
       }
       capGrip.addEventListener('pointermove', move);
       capGrip.addEventListener('pointerup', up);

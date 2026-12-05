@@ -60,6 +60,12 @@ and a short desk (1280x700), the sheet first shown to be longer than its room:
     is simply open; opened again with words it is open, emptied it folds
     again. Added to a post (compose mode) there is no fold: the caption is
     the gallery's and opens with its tick (verify_gallery).
+  * NOTHING YOU WRITE GOES UNDER THE BAND (a short desk, and again under
+    Reduce Motion): written at its end, a line at a time from 30px above the
+    band, the caption's foot is never under it on any frame the box grows
+    (read as painted, in a ResizeObserver's turn); its grip let go 40px under
+    the band, the sheet glides it back above (frames between; at once under
+    Reduce Motion), painted where a press takes it again, never Post's.
   * FROM THE HOME SCREEN the band reserves the home bar (34px) under Post at
     the sheet's top and at its end; in a browser tab, only its own 16px.
 """
@@ -350,6 +356,70 @@ try:
         composed = urllib.request.urlopen(BASE + "/skribl-pad?compose=1", timeout=20).read().decode()
         check("added to a post (compose mode) there is no fold: the caption is the gallery's, and opens with its tick",
               'id="postCaptionAdd"' not in composed and 'id="postCaptionField"' in composed, "")
+
+        # NOTHING YOU WRITE GOES UNDER POST'S BAND (the owner's B, Dec 5). verify_ux's grip row found it: on Flip's
+        # desk the caption's grip, let go 60px lower, sat under the band, and a press to take it again was Post's.
+        # And written at its end, each new line eased the box's foot under the band (up to 23px) until the next key.
+        print("\nSHEET FIT — the caption's foot stays above the band, as you write and as you let go of its grip")
+        OVER = "() => { const t = document.getElementById('postCaptionInput'), f = document.getElementById('postFoot'); return Math.round((t.getBoundingClientRect().bottom - f.getBoundingClientRect().top) * 10) / 10; }"
+        NEAR = "(gap) => { const t = document.getElementById('postCaptionInput'), f = document.getElementById('postFoot'), s = document.getElementById('postSheet'); s.scrollTop += t.getBoundingClientRect().bottom - f.getBoundingClientRect().top + gap; }"
+        # Every frame the box changes size, read after that frame's own work and its layout (a ResizeObserver's
+        # turn comes just before the paint): how far the box's foot is past the band's top, as painted.
+        SIZES = """() => { const t = document.getElementById('postCaptionInput'), f = document.getElementById('postFoot'); window.__seen = [];
+          new ResizeObserver(() => window.__seen.push(Math.round((t.getBoundingClientRect().bottom - f.getBoundingClientRect().top) * 10) / 10)).observe(t); }"""
+        # Every frame from the let-go, read after it is painted: the foot past the band's top, and the sheet's scroll.
+        FRAMES = """(ms) => new Promise(done => { const t = document.getElementById('postCaptionInput'), f = document.getElementById('postFoot'),
+            s = document.getElementById('postSheet'), out = [], t0 = performance.now();
+          (function tick() { requestAnimationFrame(() => setTimeout(() => { out.push([Math.round((t.getBoundingClientRect().bottom - f.getBoundingClientRect().top) * 10) / 10, Math.round(s.scrollTop * 10) / 10]);
+            if (performance.now() - t0 < ms) tick(); else done(out); }, 0)); })(); })"""
+        GRIP = """() => { const g = document.getElementById('postCaptionGrip'), r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const hit = document.elementFromPoint(x, y); return { x, y, painted: !!hit && (hit === g || g.contains(hit)), by: hit ? (hit.id || hit.className) : null }; }"""
+        for reduce in (False, True):
+            how = "Reduce Motion: " if reduce else ""
+            ctx = b.new_context(viewport={"width": 1280, "height": 700}, reduced_motion="reduce" if reduce else "no-preference")
+            pg = ctx.new_page()
+            browsing.goto(pg, BASE, "/")
+            author(pg)
+            pg.click("#postBtn"); pg.wait_for_timeout(700)
+            pg.click("#postWrapMode button[data-mode=paper]"); pg.wait_for_timeout(900)
+            pg.click("#postCaptionAdd"); pg.wait_for_timeout(700)
+            # Written at its end, a line at a time, from 30px above the band: the box grows down past where the band is.
+            pg.evaluate(NEAR, 30); pg.wait_for_timeout(250)
+            o0, h0 = pg.evaluate(OVER), pg.evaluate("() => document.getElementById('postCaptionInput').offsetHeight")
+            top0 = pg.evaluate("() => document.getElementById('postSheet').scrollTop")
+            pg.evaluate(SIZES)
+            for i in range(6):
+                pg.keyboard.type(f"Line {i + 1}, written at its end"); pg.keyboard.press("Enter"); pg.wait_for_timeout(350)
+            seen = pg.evaluate("() => window.__seen")
+            grew = pg.evaluate("() => document.getElementById('postCaptionInput').offsetHeight") - h0
+            moved = round(pg.evaluate("() => document.getElementById('postSheet').scrollTop") - top0)
+            check(f"{how}FIXTURE GATE: on a short desk (1280x700) with Wrapping paper, the caption's foot 30px above the band,"
+                  f" and the lines written grow the box by more than that ({grew}px)",
+                  abs(o0 + 30) <= 1 and grew > 60 and len(seen) >= 3, f"foot {o0}px past the band; grew {grew}px; {len(seen)} sizes")
+            check(f"{how}WRITTEN AT ITS END, the caption's foot is never under Post's band: every frame the box grows, as painted"
+                  f" (the sheet moved {moved}px with it)",
+                  seen and max(seen) <= 1 and moved >= grew - 30 - 2, f"past the band's top: worst {max(seen or [0])}px; {seen[:30]}")
+            # Let go under the band: the foot 20px above it, the grip dragged 60px down (40px under it), then let go.
+            pg.evaluate("() => document.activeElement && document.activeElement.blur()")
+            pg.evaluate(NEAR, 20); pg.wait_for_timeout(250)
+            g = pg.evaluate(GRIP)
+            pg.mouse.move(g["x"], g["y"]); pg.mouse.down(); pg.mouse.move(g["x"], g["y"] + 60, steps=8)
+            under, s0 = pg.evaluate(OVER), pg.evaluate("() => document.getElementById('postSheet').scrollTop")
+            pg.mouse.up()
+            fr = pg.evaluate(FRAMES, 700)
+            after = pg.evaluate(GRIP)
+            end = fr[-1][1] if fr else s0
+            between = sorted(set(y for _, y in fr if min(s0, end) + 0.5 < y < max(s0, end) - 0.5))
+            if not reduce:
+                check("LET GO UNDER THE BAND, the caption's grip glides back above it (read on every frame: frames between),"
+                      " painted where a press takes it again, never Post's",
+                      under >= 30 and fr and fr[-1][0] <= 0.5 and len(between) >= 1 and after["painted"],
+                      f"let go {under}px under; frames {fr[:16]}; between {between}; the grip's place painted by {after['by']}")
+            else:
+                check("Reduce Motion: let go under the band, the grip is above it at once, painted",
+                      under >= 30 and fr and fr[0][0] <= 0.5 and not between and after["painted"],
+                      f"let go {under}px under; frames {fr[:8]}; the grip's place painted by {after['by']}")
+            ctx.close()
 
         # FROM THE HOME SCREEN, THE SHEET CLEARS THE HOME BAR (owner's iPhone:
         # the Post sheet's last row sat under the home bar and nothing scrolled
