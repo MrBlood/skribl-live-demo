@@ -1067,7 +1067,11 @@ stays a sleep.
   of its line says what it was read against and where, what the same point
   reads 0.6s later, every layer painted there, and the photograph under it as
   rows of # and . (how CI's Tune "2" turned out to be the autosave pill).
-  `CONTRAST_ONLY="Export|Post"` reads only those.
+  `CONTRAST_ONLY="Export|Post"` reads only those. It reads the light theme;
+  `CONTRAST_SCHEME="light dark"` reads both in one run (the TWO HALVES in its
+  docstring: whole, it ran past its 1,800 s on CI, main after #1216).
+- `verify_contrastdark.py` — `verify_contrast.py`'s dark half: the same file,
+  run with `CONTRAST_SCHEME=dark`, so each half has a shard's room.
 - `verify_menu.py` — the ⋯ menu, one for both editors (_skribl_menu.html,
   lib/menupages.js): on a phone and a desk, light and dark, it fits without
   scrolling, every target 44px, names 16px over 14px; Pad's and Flip's are

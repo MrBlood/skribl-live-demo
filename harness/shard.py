@@ -33,6 +33,11 @@ four days old and wants measuring again the next time a shard runs long.
 Suites go slowest first to the shard with the least so far, and the split is
 deterministic, so a re-run of a shard runs the same suites.
 
+Dec 5, THE CONTRAST CENSUS IN TWO: verify_contrast.py took 1,670 s on sqlite
+and ran past its 1,800 s budget on postgresql (main after #1216), so it reads
+the light theme and verify_contrastdark.py the dark, each weighed at half the
+whole (850 s; 1,694 s on postgresql on #1218's run), each to its own shard.
+
 WHEN A SHARD RUNS LONG, re-measure: run_harness.sh ends every run with the
 seconds each suite took (console only), so the last lines of each shard's log
 are the new table. A new suite counts as SMALL until it is measured.
@@ -61,7 +66,8 @@ MEASURED = {
     "verify_audio.py": 50, "verify_audiosession.py": 100, "verify_audiostate.py": 80,
     "verify_bigcanvas.py": 130, "verify_book.py": 120, "verify_captions.py": 50,
     "verify_cardfade.py": 40, "verify_clouddrafts.py": 180, "verify_compose.py": 90,
-    "verify_composer.py": 180, "verify_contrast.py": 1560, "verify_cssplit.py": 90,
+    "verify_composer.py": 180, "verify_contrast.py": 850, "verify_contrastdark.py": 850,
+    "verify_cssplit.py": 90,
     "verify_dots.py": 40, "verify_drafts.py": 180, "verify_drawerreveal.py": 340,
     "verify_drawfull.py": 60, "verify_drawtiles.py": 120, "verify_emptytake.py": 70,
     "verify_example.py": 40, "verify_exportui.py": 40, "verify_firstlook.py": 30,

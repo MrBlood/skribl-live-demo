@@ -242,7 +242,8 @@ BATCHES = [
     ["verify_drawerside.py"],              # measures — the drawing's slide read on every frame, drawers beside it
     ["verify_recolorplay.py"],             # measures — every replay read on every frame, the exports decoded
     ["verify_menu.py"],                    # measures — painted targets, waits out each page and Undo
-    ["verify_contrast.py"],                # measures — painted grounds, photographed with the words hidden
+    ["verify_contrast.py"],                # measures — painted grounds, photographed with the words hidden (light)
+    ["verify_contrastdark.py"],            # measures — the same, in dark (verify_contrast.py's other half)
     ["verify_learncard.py"],               # measures — real touch holds and mouse rests, timed
     ["verify_ask.py"],                     # measures — real touch, painted cards, timed steps
     ["verify_book.py"],                    # measures — real touch strokes, painted pages, canvas pixels

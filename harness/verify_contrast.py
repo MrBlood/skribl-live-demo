@@ -40,6 +40,15 @@ rows on it with nothing of their own, touching, the menu's rule between two;
 the card's white read off the screen in each row's margin; a key's ring on a
 row drawn inside it. Shown red by a break of each part and green as built:
 DECISIONS.md, "One card for a list of choices, and the menu's equal lines".
+
+TWO HALVES (Dec 5): this file reads the light theme, and verify_contrastdark.py
+runs it again with CONTRAST_SCHEME=dark. Whole, it took 1,670 s on CI's sqlite
+shard and ran past its 1,800 s on the postgresql one (main after #1216, every
+row it had read green), and its limit had already been raised twice. Split by
+theme, every comparison it makes still has both of its sides in one run: Pad
+beside Flip, phone beside desk, a sheet beside the menu's paper, all within a
+theme. The rows that add up both themes ("light and dark") say the theme they
+read. CONTRAST_SCHEME="light dark" reads both in one run, as it was.
 """
 import io
 import json
@@ -66,6 +75,16 @@ except ImportError:
 PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
 DESK = dict(viewport={"width": 1333, "height": 906}, device_scale_factor=1)
 ONLY = [s for s in os.environ.get("CONTRAST_ONLY", "").split("|") if s]   # labels, "|" between
+# The theme this run reads: light, or dark for verify_contrastdark.py (TWO HALVES, above).
+SCHEMES = tuple(t for t in ("light", "dark") if t in os.environ.get("CONTRAST_SCHEME", "light").split())
+if not SCHEMES:
+    sys.exit('CONTRAST_SCHEME names no theme: "light", "dark" or "light dark"')
+THEMES = " and ".join(SCHEMES)
+print(f"THEMES: {THEMES}")
+# The theme each page read was painted in (lib/theme.js marks light on the
+# root, anything else is dark), for THE HALF READS ITS OWN THEME at the end.
+PAINTED_THEME = "() => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'"
+painted = []
 
 # (editor, route, menu button, canvas, ids that differ by editor)
 EDITORS = (
@@ -1061,7 +1080,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for name, route, btn, canvas, ids in EDITORS:
         print(f"\n{name.upper()}")
-        for scheme in ("light", "dark"):
+        for scheme in SCHEMES:
             for dev, opts in (("phone", PHONE), ("desk", DESK)):
                 c = b.new_context(color_scheme=scheme, **opts)
                 c.add_init_script("window.__skriblLearnForce = true;"
@@ -1090,6 +1109,7 @@ with sync_playwright() as p:
                         opener()
                         q.evaluate("() => document.activeElement && document.activeElement.blur()")
                         words, low = measure(q, root, opts.get("device_scale_factor", 1))
+                        painted.append((scheme, q.evaluate(PAINTED_THEME)))
                     except Exception as e:
                         check(f"{where} opened and was read", False, repr(e)[:320])
                         continue
@@ -1183,7 +1203,7 @@ print("\nTHE DRAWERS' EDGE")
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, route, btn, canvas, ids in EDITORS:
-        for scheme in ("light", "dark"):
+        for scheme in SCHEMES:
             c = b.new_context(color_scheme=scheme, **PHONE)
             q = c.new_page()
             for what, root in (("draw", "#drawPanel"), ("photo", "#mediaCard")):
@@ -1246,7 +1266,7 @@ if not ONLY or "edges" in ONLY:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, route, btn, canvas, ids in EDITORS:
-            for scheme in ("light", "dark"):
+            for scheme in SCHEMES:
                 c = b.new_context(color_scheme=scheme, **dict(PHONE, device_scale_factor=3))
                 c.add_init_script("try { localStorage.setItem('skribl.learncard.note.v1', '1'); } catch (e) {}")
                 q = c.new_page()
@@ -1278,8 +1298,8 @@ if not ONLY or "edges" in ONLY:
                         widths[(name, scheme, label)] = {"stopped": repr(e)[:160]}
                 c.close()
         b.close()
-    want = len(EDITORS) * 2 * sum(len(v) for _, v in EDGED)
-    check(f"a card's edge on the editors' sheets is one screen pixel at 3x, light and dark, Pad and Flip: the menu's list "
+    want = len(EDITORS) * len(SCHEMES) * sum(len(v) for _, v in EDGED)
+    check(f"a card's edge on the editors' sheets is one screen pixel at 3x, {THEMES}, Pad and Flip: the menu's list "
           f"and a tile, Export's formats and its name, Your drafts' As a file, the draw drawer's paper on the page and a "
           f"button on it ({len(widths)} read)",
           len(widths) == want and all(v and v.get("n") == 1 for v in widths.values()),
@@ -1293,7 +1313,7 @@ if not ONLY or "edges" in ONLY:
                 off.append(f"{n} {s_} {ring}: {t[ring]} where the line over the {ground} is {[round(v, 1) for v in want_px]}")
     check(f"...and its ink is the card's line laid over the card (or, for a drawer's paper, over the paper), as the page "
           f"resolves them ({len(inks) * 2} read)",
-          len(inks) == len(EDITORS) * 2 and not off, "; ".join(off) or json.dumps({" ".join(k): v for k, v in inks.items()})[:300])
+          len(inks) == len(EDITORS) * len(SCHEMES) and not off, "; ".join(off) or json.dumps({" ".join(k): v for k, v in inks.items()})[:300])
 
 # A LIST OF CHOICES IS ONE CARD (the owner's "B, equal lines", Nov 14: "Do we
 # need everything to be in a pill?"), on the editors' sheets as on the menu:
@@ -1358,12 +1378,12 @@ if not ONLY or set(ONECARD) & set(ONLY):
             if not (fr["fv"] and fr["style"] != "none" and len(fr.get("sides", [])) == 4
                     and all(_near(px, _rgb(fr["ring"]), 40) for px in fr["sides"])):
                 bad_ring.append(f"{tag} list {i}: {fr}")
-    want = len(EDITORS) * 2 * 2 * len([s for s in ONECARD if not ONLY or s in ONLY])
+    want = len(EDITORS) * len(SCHEMES) * 2 * len([s for s in ONECARD if not ONLY or s in ONLY])
     check(f"a list of choices on the editors' sheets is ONE CARD, as the menu's own list draws it: the menu's white card,"
           f" its lilac edge (one screen pixel, the line laid over the card, outside a transparent border) and drop, 16 round; its rows on it with nothing of their own behind them (How it works keeps"
           f" its tint), as wide as the card's inside and touching, the menu's rule between two that show, each what is"
           f" painted at its middle: the menu's list, Export's formats, Your drafts and As a file, Ask's People often ask"
-          f" ({len(onecard)} sheets read, Pad and Flip, phone and desk, light and dark)",
+          f" ({len(onecard)} sheets read, Pad and Flip, phone and desk, {THEMES})",
           len(onecard) == want and not bad_card
           and (bool(ONLY) or kinds == {"menu-list", "export-list", "sdrafts-card", "sdrafts-files", "ask-list"}),
           "; ".join(bad_card)[:1500] or f"{len(onecard)} of {want} read; lists {sorted(kinds)}")
@@ -1378,7 +1398,7 @@ if not ONLY or set(ONECARD) & set(ONLY):
 # wear the same sheet and the same cards (one product, two editors: any
 # difference is drift), and every sheet the menu opens is the menu's paper.
 print("\nCONSISTENCY")
-for scheme in ("light", "dark"):
+for scheme in SCHEMES:
     labels = sorted({k[2] for k in census if k[1] == scheme})
     for label in labels:
         pad, flip = census.get(("Pad", scheme, label)), census.get(("Flip", scheme, label))
@@ -1571,7 +1591,7 @@ _jlow = sorted({f"{k[0]} {k[1]} {k[2]}, {k[3]}: {role} {r['apart']}:1" for k, ro
 _jline = sorted({f"{k[0]} {k[1]} {k[2]}, {k[3]}: {r['shadow'][:40]} / {r['border']}" for k, role, r in _jrows
                  if role == "a tip" and not (r["shadow"] == "none" and r["border"] in ("rgba(0, 0, 0, 0)", "transparent"))})
 check(f"just a border, the editors (the owner's \"Yes to all\", Nov 16): every tip, second button and switch the mock "
-      f"named, on Pad and Flip, light and dark, phone and desk, set apart from what it sits on by its own fill "
+      f"named, on Pad and Flip, {THEMES}, phone and desk, set apart from what it sits on by its own fill "
       f"(1.08:1 or more), a tip a well with no line ({len(_jrows)} read, every role seen)",
       bool(_jrows) and (bool(ONLY) or set(JUST_SEEN) <= _jseen) and not _jlow and not _jline,
       f"least apart by role {json.dumps({r: min(x['apart'] for _, rr, x in _jrows if rr == r) for r in sorted(_jseen)})}; "
@@ -1596,7 +1616,7 @@ _dingy = sorted({f"{k[0]} {k[1]} {k[2]}, {k[3]}: {role} alpha {r['alpha']} chrom
                  if r["alpha"] < 0.99 or r["chroma"] < _DFLOOR.get(role, (0.038, 0.07))[0 if k[1] == "light" else 1]})
 check(f"no dinge (the owner's \"All yes\", Nov 16): every tip, second button and switch above wears one chosen colour,"
       f" solid, and reads as lilac (chroma 0.038 and up, a tip's well 0.02; 0.07 and 0.045 in dark), on Pad and Flip,"
-      f" light and dark, phone and desk ({len(_djb)} read)",
+      f" {THEMES}, phone and desk ({len(_djb)} read)",
       bool(_djb) and not _dingy, f"dingy {_dingy[:6]}; the paper's own card, not asked for lilac: {_dcard}")
 
 # CRISP, THE EDITORS: the rows. THREE HEIGHTS, as the site wears them
@@ -1630,8 +1650,8 @@ _cnew = sorted({f"{k[0]} {k[1]} {k[2]}, {k[3]}: {x['el']} {x['kind']} {x['layers
                 if not _left(x["el"]) and x["layers"] != [FLOAT]})
 _cseen = {_left(x["el"]) for _, x in _csoft if _left(x["el"])}
 _cgone = sorted(set(CRISP_KEPT) - _cseen)
-check(f"crisp, the editors (the owner's \"All yes\", Nov 20 and Nov 22): on every surface of the Pad and Flip, light and "
-      f"dark, phone and desk, nothing painted casts a soft shadow (over 2.5px of blur) but what floats, its one close "
+check(f"crisp, the editors (the owner's \"All yes\", Nov 20 and Nov 22): on every surface of the Pad and Flip, {THEMES}, "
+      f"phone and desk, nothing painted casts a soft shadow (over 2.5px of blur) but what floats, its one close "
       f"shadow, and what the owner kept (a knob's tiny shadow, the canvas's inner shade, a replay pen's light), a list "
       f"that only shrinks ({len(_cread)} surfaces read, {len(_csoft)} soft things, {len(_cseen & set(CRISP_KEPT))} kinds kept)",
       bool(_cread) and len(_cread) == len(crisp) and not _cnew and (bool(ONLY) or not _cgone),
@@ -1722,6 +1742,19 @@ check(f"...and Post: its white words carry no shadow, lit or not, and lit it is 
       f"this suite does not reach, so read off its rule)",
       bool(_cpost) and (bool(ONLY) or bool(_clit)) and not _cshadowed and not _cglow and not _crec,
       f"a text shadow {_cshadowed[:4]}; a glow {_cglow[:4]}; Record {_crec[:2]}")
+
+# THE HALF READS ITS OWN THEME (TWO HALVES, above): run as
+# verify_contrastdark.py it reads dark, as verify_contrast.py light (unless
+# CONTRAST_SCHEME asks for more), and every page it read was painted in the
+# theme it asked for. Without this row, a dark half that lost its
+# CONTRAST_SCHEME would read light again, green, and dark would go unread.
+_ran = os.path.basename(sys.argv[0])
+_expect = ("dark",) if _ran == "verify_contrastdark.py" else (SCHEMES if "CONTRAST_SCHEME" in os.environ else ("light",))
+_off = sorted({f"asked {a}, painted {t}" for a, t in painted if a != t})
+check(f"the half reads its own theme: run as {_ran}, it read {THEMES}, and every page it read was painted in the theme "
+      f"it asked for ({len(painted)} read)",
+      SCHEMES == _expect and bool(painted) and not _off and {a for a, _ in painted} == set(SCHEMES),
+      f"expected {_expect}; read {sorted({a for a, _ in painted})}; {_off[:4]}")
 
 print("\nEach surface's own colours, for reading side by side")
 for (name, scheme, label), cz in sorted(census.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
