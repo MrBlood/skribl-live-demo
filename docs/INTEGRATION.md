@@ -397,7 +397,14 @@ A solid paper that draws itself draws itself in the box too, once, when
 half of it comes into view (`lib/paperdraws.js`, on the player's own
 engine); one the drawing shows through rests finished in a box, because
 the drawing is not in the box to show through it until it plays (the link
-page draws either). The page fetches `lib/wrapopen.js` and its sheet only
+page draws either). A paper that plays the gift's tune plays it in the box
+too, from the tap that opens it, handing over to the drawing's own music
+(`lib/gifttune.js`, fetched for such a box alone), and only where the
+box's sound is on: a page whose sound starts off, as the Skribl site's feed
+does, opens the gift without its tune. The song's bytes are asked for
+before the tap, once the box is in view with its sound on (a phone's
+connection would not bring them by the hand over from the tap), and once
+a page; nothing of it plays before the tap. The page fetches `lib/wrapopen.js` and its sheet only
 where a box is wrapped (the paper's own picture from `/s/<id>/paper`, its
 recording from `/s/<id>/paper.json`, never in a listing), so a page with no
 wrapped drawing pays nothing for it. A page that starts
@@ -1919,6 +1926,16 @@ Wrap it again as `paperDrawing`, and checked as any drawing is), which
 `/s/<id>/paper.json` serves to the link page. A ready-made paper's
 recording is Skribl's own (`static/papers/<name>.json`). Where the revision
 that adds the two columns has not run, a paper is kept and is still.
+
+A paper can play the gift's tune as it comes off (Wrap, step 4:
+`wrap.paper.tune` is `true`). The song rides the post as `wrapPaperTune`
+(Wrap it again's `paperTune`), is checked as any song is (at most four
+megabytes, and a WAV at most twenty seconds), loses its tags as a drawing's
+music does, and is kept in the paper's row (`tune`), never in the drawing;
+`/s/<id>/paper/tune` serves it alone, kept as the paper's picture is. The
+server writes `tune` only when it keeps one, and `describe_posts` says
+`"tune": true` for a box whose paper plays one. Where the revision that adds
+the column has not run, a paper plays no tune.
 
 **The artist's own papers.** A paper an artist draws (Draw on it, on the
 Post sheet) and keeps with "Save to your papers" is theirs, on every

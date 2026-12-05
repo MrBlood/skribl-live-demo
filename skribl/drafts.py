@@ -31,9 +31,10 @@ import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .models import SkriblDraft, normalise_user_id, session
-from .validation import (MAX_IMAGE_BYTES, _media_words, _validate_media_data_url,
+from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _validate_media_data_url,
                          _validate_payload_complexity, _validate_payload_extra,
                          media_refusal)
+from .wrapping import MAX_TUNE_BYTES
 
 DRAFT_KINDS = ("pad", "flip")
 # A list thumbnail, not a picture: a JPEG data URL a few kilobytes long. The
@@ -184,18 +185,38 @@ def _validate(payload, kind, title, thumbnail):
 # drawing's own photo is, and left out of that measure: the picture and its
 # tile as pictures, the recording as a drawing of one page (all of it, its
 # pictures included: the draft is kept as it came).
+#
+# AND THE GIFT'S TUNE (Wrap, step 4), kept with the wrap as See-through is
+# ({ tune: { data, seconds, name, of, song?, start?, end?, tempo? } }): the
+# stretch that plays, a song checked as a posted tune is (MAX_TUNE_BYTES),
+# and the whole song it was cut from, so Change opens it again as it was,
+# checked as a drawing's own music is (MAX_AUDIO_BYTES). A draft is the
+# author's own, and the song's name with it; a post carries neither.
 _KEPT_FRESH = ("picture", "thumb", "drawing")
+_KEPT_TUNE = (("data", MAX_TUNE_BYTES), ("song", MAX_AUDIO_BYTES))
+
+
+def _kept(payload, key):
+    wrap = payload.get("wrap")
+    paper = wrap.get("paper") if isinstance(wrap, dict) else None
+    part = paper.get(key) if isinstance(paper, dict) else None
+    return part if isinstance(part, dict) else None
 
 
 def _fresh_paper(payload):
-    wrap = payload.get("wrap")
-    paper = wrap.get("paper") if isinstance(wrap, dict) else None
-    fresh = paper.get("fresh") if isinstance(paper, dict) else None
-    return fresh if isinstance(fresh, dict) else None
+    return _kept(payload, "fresh")
 
 
 def _wrap_refusal(payload):
     """(words for the person, detail) for a kept wrap that is not one, or None."""
+    tune = _kept(payload, "tune")
+    for key, cap in (_KEPT_TUNE if tune is not None else ()):
+        label = f"wrap.paper.tune.{key}"
+        err = _validate_media_data_url(tune.get(key), "audio", cap, label)
+        if err is None and key == "data" and tune.get(key) is None:
+            err = f"'{label}' must be a data URL string."
+        if err:
+            return _media_words(label, err, "save"), err
     fresh = _fresh_paper(payload)
     if fresh is None:
         return None
@@ -225,13 +246,17 @@ def _wrap_refusal(payload):
 
 def _without_kept_wrap(payload):
     """The payload as the measure of what no check bounds reads it: a new
-    paper's picture, tile and recording left out, checked above."""
-    fresh = _fresh_paper(payload)
-    if fresh is None:
+    paper's picture, tile and recording, and the tune's two songs, left out,
+    checked above."""
+    fresh, tune = _fresh_paper(payload), _kept(payload, "tune")
+    if fresh is None and tune is None:
         return payload
-    wrap, paper = payload["wrap"], payload["wrap"]["paper"]
-    return {**payload, "wrap": {**wrap, "paper": {
-        **paper, "fresh": {k: ("" if k in _KEPT_FRESH else v) for k, v in fresh.items()}}}}
+    wrap, paper = payload["wrap"], dict(payload["wrap"]["paper"])
+    if fresh is not None:
+        paper["fresh"] = {k: ("" if k in _KEPT_FRESH else v) for k, v in fresh.items()}
+    if tune is not None:
+        paper["tune"] = {k: ("" if k in dict(_KEPT_TUNE) else v) for k, v in tune.items()}
+    return {**payload, "wrap": {**wrap, "paper": paper}}
 
 
 def _summary(d):

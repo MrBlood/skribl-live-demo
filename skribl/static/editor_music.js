@@ -20,13 +20,20 @@
 // LOAD ORDER: classic script reading globals app.js declares. Keep it after
 // app.js and lib/musicdrawer.js, and out of skribl_player.html.
 let padDrawer = null;
+// A GIFT'S TUNE (?tune=1, the Add a tune layer; lib/drawpaper.js): it plays
+// once, so it never restarts: no smooth restart and no cut, whatever Skribl's
+// pick would say for a loop, so what Hear the tune plays is what the gift
+// gets (editor_post.js useTune builds it with neither), and the timeline has
+// no drawing's lane (lib/musictimeline.js).
+const _giftTune = !!window.SKRIBL_TUNE;
 if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   trim: () => ({ start: trimStart, end: trimEnd, duration: audioDuration }),
   setTrim: (start, end) => { trimStart = start; trimEnd = end; },
   crossfade: () => loopCrossfadeMs,
-  setCrossfade: (ms) => { loopCrossfadeMs = ms; },
+  setCrossfade: (ms) => { loopCrossfadeMs = _giftTune ? 0 : ms; },
   cut: () => loopCutOnSilence,
-  setCut: (on) => { loopCutOnSilence = !!on; },
+  setCut: (on) => { loopCutOnSilence = !_giftTune && !!on; },
+  laneHeight: _giftTune ? () => 0 : undefined,
   hasTrack: () => !!audioEl && Number.isFinite(audioDuration) && audioDuration > 0,
   refresh: updateTrimUI,
   dock: () => document.getElementById('toolBar'),
@@ -46,8 +53,9 @@ if (window.SkriblMusicDrawer) padDrawer = window.SkriblMusicDrawer.wire({
   changed: () => { if (typeof scheduleAutosave === 'function') scheduleAutosave(); },
   // The replay's length at 1x, pauses as Pauses replays them.
   drawingSeconds: () => strokes.length ? getPlaybackDuration() / 1000 : 0,
-  // A new song's loop is as long as the drawing already there, as it was.
-  fitsByDefault: true,
+  // A new song's loop is as long as the drawing already there, as it was
+  // (a gift's tune has no drawing in its layer).
+  fitsByDefault: !_giftTune,
   // Skribl has listened and the loop it started on is as long as the drawing
   // (a song with no steady beat): said once it is true, not before.
   fitted: () => showToast('Loop set to your drawing length', document.getElementById('musicUploadBtn')),
@@ -146,7 +154,9 @@ musicInput.addEventListener('change', async (e) => {
     // levels are one tap away. Skipped while restoring saved trim from an
     // autosave/draft, so a user's chosen loop is never overwritten.
     const _restoringTrim = (typeof pendingMusicMeta !== 'undefined' && pendingMusicMeta);
-    if (!_restoringTrim) { musicTempo = null; loopCutOnSilence = true; }   // a new song's beat is its own: tapped again; and it is cut on silence
+    // A new song's beat is its own: tapped again; and it is cut on silence,
+    // but for a gift's tune, which plays once (setCut, above).
+    if (!_restoringTrim) { musicTempo = null; loopCutOnSilence = !_giftTune; }
     const _pick = !_restoringTrim && padDrawer ? padDrawer.applyPick() : null;
     if (_pick && _pick.fits) showToast('Loop set to your drawing length', musicUploadBtn);
     // Reapply any pending trim from an autosave restore, from THIS path so it

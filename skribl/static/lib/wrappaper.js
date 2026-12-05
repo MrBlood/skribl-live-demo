@@ -42,9 +42,28 @@
  *   keep()           the same for a draft, which also names which paper of
  *                    yours ({ see, mine }) or holds a new one whole
  *                    ({ see, fresh: { picture, thumb, drawing } })
- *   state()          { name, label, see, off, before, draws, fresh, mine }
- *                    for the sheet (draws: whether this paper can draw
- *                    itself; null while its picture is still coming)
+ *   state()          { name, label, see, off, before, draws, fresh, mine,
+ *                    tune } for the sheet (draws: whether this paper can
+ *                    draw itself; null while its picture is still coming;
+ *                    tune: { name, seconds, of } or null)
+ *
+ * THE GIFT'S TUNE (Wrap, step 4; answers 9 and 10): kept with the wrap, as
+ * See-through is, so a paper picked after it keeps it, and none() (A moment)
+ * takes it off with the paper.
+ *
+ *   tune()           the tune, or null: { data, seconds, name, of, and,
+ *                    chosen in this browser, song, start, end, tempo }:
+ *                    the stretch played, a WAV data: URL (posted as
+ *                    `wrapPaperTune`; Wrap it again's `paperTune`), its
+ *                    length, the song's name and whole length (said on the
+ *                    sheet and kept in drafts, never posted: a song's name
+ *                    is the person's own), and the whole song with where
+ *                    the stretch sits in it, so Change opens it as it was
+ *   setTune(t)       a tune from Add a tune or Change (lib/drawpaper.js),
+ *                    or null: the cross
+ *   keep()/restore() carry it in a draft whole; restore(p, src) of a posted
+ *                    wrap whose paper says `tune: true` asks for its stretch
+ *                    (src + '/tune', /s/<id>/paper/tune), named "Your tune"
  *
  * YOURS (answers 2 and 3): the papers the artist drew and kept, on the shelf
  * between New and Ready-made.
@@ -74,9 +93,54 @@
   var BEFORE = { still: 'Still', draws: 'Draws itself' };
   var cur = null;     // { name, img, ready: bool }
   var seeN = 0;
+  var tuneT = null;   // the gift's tune (tuneOf), or null
   var offW = 'peel';
   var beforeW = 'still';
   function offOf(p) { return p && OFF[p.off] ? p.off : 'peel'; }
+  /* A tune as kept: anything else is none. */
+  function tuneOf(t) {
+    if (!t || typeof t !== 'object' || typeof t.data !== 'string' || t.data.indexOf('data:audio/') !== 0) return null;
+    var secs = +t.seconds;
+    if (!(secs > 0)) return null;
+    var o = { data: t.data, seconds: secs, name: typeof t.name === 'string' ? t.name.slice(0, 200) : '',
+              of: +t.of >= secs ? +t.of : secs };
+    if (typeof t.song === 'string' && t.song.indexOf('data:audio/') === 0) {
+      o.song = t.song;
+      o.start = Math.max(0, +t.start || 0);
+      o.end = Math.max(o.start, +t.end || 0);
+      if (t.tempo && typeof t.tempo === 'object') o.tempo = t.tempo;
+    }
+    return o;
+  }
+  /* A posted wrap's tune, its stretch alone: a WAV's length is its data
+     chunk over its bytes a second (the server keeps the stretch as it was
+     baked, lib/postedaudio.js, its tags taken out). */
+  function wavSeconds(buf) {
+    var v = new DataView(buf), rate = 0, i = 12;
+    while (i + 8 <= v.byteLength) {
+      var id = String.fromCharCode(v.getUint8(i), v.getUint8(i + 1), v.getUint8(i + 2), v.getUint8(i + 3));
+      var n = v.getUint32(i + 4, true);
+      if (id === 'fmt ' && i + 20 <= v.byteLength) rate = v.getUint32(i + 16, true);
+      if (id === 'data') return rate > 0 ? Math.min(n, v.byteLength - i - 8) / rate : 0;
+      i += 8 + n + (n & 1);
+    }
+    return 0;
+  }
+  function fetchTune(src) {
+    return fetch(src, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.blob() : null; })
+      .then(function (b) {
+        if (!b || !b.size) return null;
+        return Promise.all([b.arrayBuffer(), new Promise(function (res) {
+          var fr = new FileReader();
+          fr.onload = function () { res(fr.result); };
+          fr.onerror = function () { res(null); };
+          fr.readAsDataURL(b.type ? b : new Blob([b], { type: 'audio/wav' }));
+        })]);
+      })
+      .then(function (got) {
+        return got ? tuneOf({ data: got[1], seconds: wavSeconds(got[0]), name: 'Your tune' }) : null;
+      }, function () { return null; });
+  }
   function beforeOf(p) { return p && p.before === 'draws' ? 'draws' : 'still'; }
 
   function load(src) {
@@ -100,24 +164,33 @@
     });
   }
   function restore(p, src) {
-    if (!p || typeof p !== 'object') { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; return Promise.resolve(false); }
+    if (!p || typeof p !== 'object') { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; tuneT = null; return Promise.resolve(false); }
     seeN = Math.max(0, Math.min(100, p.see | 0));
     offW = offOf(p);
     beforeW = beforeOf(p);
-    if (p.ready && READY[p.ready]) return choose(p.ready);
+    // Its tune: a draft's, whole; a post's, kept beside it (skribl/papers.py),
+    // asked for as the paper is, unless one was chosen meanwhile. THE WRAP IS
+    // BACK ONCE ITS TUNE IS (Wrap it again, lib/rewrap.js, opens the sheet
+    // then): Save sends what came back, and a wrap saved before the tune had
+    // come would have been saved without it, and the tune cleared.
+    tuneT = tuneOf(p.tune);
+    var tuneBack = p.tune === true && src
+      ? fetchTune(src + '/tune').then(function (t) { if (t && !tuneT) tuneT = t; if (onTune) onTune(); }) : null;
+    var both = function (pp) { return tuneBack ? Promise.all([pp, tuneBack]).then(function (r) { return r[0]; }) : pp; };
+    if (p.ready && READY[p.ready]) return both(choose(p.ready));
     if (!src) { cur = null; return Promise.resolve(false); }
     var pick = { name: 'yours', img: null, ready: false, drawing: null };
     cur = pick;
     // One that draws itself was kept with its recording (skribl/papers.py).
     var rec = beforeW !== 'draws' ? null : fetch(src + '.json', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    return Promise.all([load(src), rec]).then(function (got) {
+    return both(Promise.all([load(src), rec]).then(function (got) {
       if (cur !== pick) return false;
       if (!got[0]) { cur = null; return false; }
       pick.img = got[0];
       if (got[1] && typeof got[1] === 'object') pick.drawing = got[1];
       return true;
-    });
+    }));
   }
   function on() { return !!(cur && cur.img); }
   function over(canvas) {
@@ -341,53 +414,99 @@
     var p = cur.name === 'new' ? freshP : (cur.id ? got[cur.id] : null);
     return { drawing: (p && p.drawing) || cur.drawing || null, picture: p ? p.picture : cur.img.src };
   }
-  function keep() {
+  /* What a draft keeps (keep(), above). keep({ media: false }) is a quick
+     autosave's (Flip's, in localStorage, whose rule is that media bytes never
+     go there, flip.js): a new paper's picture and recording and the tune are
+     left out, and `left` says which bytes, by their lengths, so the record
+     beside it in IndexedDB that has them can be told for the same (merge). */
+  function bytesOf(p) {
+    var f = p && p.fresh && typeof p.fresh.picture === 'string' ? p.fresh.picture.length : 0;
+    var t = p && p.tune && typeof p.tune.data === 'string' ? p.tune.data.length : 0;
+    return f || t ? f + ':' + t : '';
+  }
+  function keep(o) {
     var p = json();
     if (!p) return null;
     if (cur.name === 'new' && freshP) p.fresh = { picture: freshP.picture, thumb: freshP.thumb, drawing: freshP.drawing };
     else if (cur.id) p.mine = cur.id;
+    if (tuneT) p.tune = tuneT;
+    if (o && o.media === false && bytesOf(p)) {
+      p.left = bytesOf(p);
+      delete p.fresh;
+      delete p.tune;
+    }
     return p;
   }
   function restoreKept(p) {
     seeN = Math.max(0, Math.min(100, p.see | 0));
     offW = offOf(p);
     beforeW = beforeOf(p);
+    tuneT = tuneOf(p.tune);
     if (p.fresh && p.fresh.picture) return fresh(p.fresh);
     if (typeof p.mine === 'string') return pickMine(p.mine);
     return null;
   }
 
+  /* Told when a posted wrap's tune comes (it is asked for after the sheet
+     shows the paper): the sheet shows it then. */
+  var onTune = null;
+
+  /* Every change to the wrap made here counts one (gen()): a quick
+     autosave's merge (flip.js) lays the paper it kept in IndexedDB only over
+     the one it restored, never over one chosen since. */
+  var gen = 0;
+  function changes(f) { return function () { gen++; return f.apply(null, arguments); }; }
+
   window.SkriblWrapPaper = {
     READY: READY,
     OFF: OFF,
     BEFORE: BEFORE,
-    choose: choose,
-    restore: function (p, src) {
+    choose: changes(choose),
+    restore: changes(function (p, src) {
       var r = (p && typeof p === 'object') ? restoreKept(p) : null;
       return r || restore(p, src);
-    },
-    none: function () { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; },
-    see: function (n) { seeN = Math.max(0, Math.min(100, Math.round(+n) || 0)); },
-    off: function (w) { offW = OFF[w] ? w : 'peel'; },
-    before: function (w) { beforeW = BEFORE[w] ? w : 'still'; },
+    }),
+    none: changes(function () { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; tuneT = null; }),
+    see: changes(function (n) { seeN = Math.max(0, Math.min(100, Math.round(+n) || 0)); }),
+    off: changes(function (w) { offW = OFF[w] ? w : 'peel'; }),
+    before: changes(function (w) { beforeW = BEFORE[w] ? w : 'still'; }),
     recording: function () { var p = json(); return p && p.before ? recOf() : null; },
+    tune: function () { return on() ? tuneT : null; },
+    setTune: changes(function (t) { tuneT = tuneOf(t); return !!tuneT; }),
+    onTune: function (f) { onTune = typeof f === 'function' ? f : null; },
     on: on,
     over: over,
     picture: picture,
     json: json,
     keep: keep,
+    /* Whether a draft of the wrap carries bytes (a new paper's, the tune's):
+       a quick autosave then keeps them in IndexedDB (flip.js). */
+    heavy: function () { return !!bytesOf(keep()); },
+    /* A quick autosave's paper (keep({ media: false })), and the full one
+       kept beside it: the full one restored when the bytes the quick one
+       left out are those, and the wrap is as the quick one restored it
+       (`at`, gen() then). True when it was. */
+    merge: function (lite, full, at) {
+      if (!lite || !lite.left || !full || bytesOf(full) !== lite.left || gen !== at) return false;
+      gen++;
+      var r = restoreKept(full);
+      if (!r) restore(full);
+      return true;
+    },
+    gen: function () { return gen; },
     shelf: shelf,
-    pick: pick,
-    fresh: fresh,
+    pick: changes(pick),
+    fresh: changes(fresh),
     save: save,
-    remove: remove,
+    remove: changes(remove),
     drawing: drawing,
     list: function () { return { fresh: freshP ? freshP.thumb : null, mine: mine.slice() }; },
     state: function () {
       var name = cur ? cur.name : null, can = on() ? draws() : null;
       return { name: name, label: !cur ? '' : READY[name] || (name === 'new' ? 'New' : 'Yours'), see: seeN, off: offW,
                before: beforeW === 'draws' && can !== false ? 'draws' : 'still', draws: can,
-               fresh: !!freshP, mine: mine.length, where: where };
+               fresh: !!freshP, mine: mine.length, where: where,
+               tune: tuneT ? { name: tuneT.name, seconds: tuneT.seconds, of: tuneT.of } : null };
     }
   };
 })();

@@ -32,7 +32,7 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
-from .validation import _decode_data_url_image
+from .validation import _decode_data_url_audio, _decode_data_url_image
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post)
 from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, delete_draft, get_draft,
@@ -42,7 +42,7 @@ from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, 
                          max_papers, save_paper)
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
-from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for
+from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for, paper_tune_for
 from .wrapping import set_post_wrap
 
 
@@ -437,6 +437,11 @@ def register_routes(bp, *, index_route=False):
         # the Pad over the Post sheet's own editor, the drawing faint under
         # the pen, handing back the paper and posting nothing, as a face does.
         paper = compose and not face and request.args.get("paper") == "1"
+        # A GIFT'S TUNE (Wrap, step 4: "Add a tune", lib/drawpaper.js): the
+        # Pad's own music drawer in the same layer, handing back the stretch
+        # of a song chosen there and posting nothing. The drawing's own music,
+        # in the editor under the layer, is never touched.
+        tune = compose and not face and not paper and request.args.get("tune") == "1"
         letters = not compose and request.args.get("letters") == "1"
         # YOUR HAND, OVER AN EDITOR. ?over=1 (with letters=1) is Your hand
         # opened in a layer over the Pad or Flip inside a host's post
@@ -448,9 +453,9 @@ def register_routes(bp, *, index_route=False):
         over = request.args.get("over")
         return render_template("skribl/skribl_editor.html", compose=compose,
                                skribl_brand=page_brand(), rewrap=_rewrap_id(compose or face or letters),
-                               gallery_choice=(compose and not face and not paper
+                               gallery_choice=(compose and not face and not paper and not tune
                                                and request.args.get("gallery") == "1"),
-                               face=face, paper=paper,
+                               face=face, paper=paper, tune=tune,
                                letters=letters,
                                letters_over=(letters and {"1": "post", "face": "face"}.get(over)) or None)
 
@@ -908,6 +913,32 @@ def register_routes(bp, *, index_route=False):
         except Exception:
             pass
         return jsonify({"error": "No recording here."}), 404
+
+    @bp.get("/s/<public_id>/paper/tune")
+    def skribl_paper_tune(public_id):
+        """The gift's tune alone (Wrap, step 4; skribl/papers.py), which the
+        players ask for when the gift is opened and play as its paper comes
+        off. 404 for a drawing whose paper plays none, and for one this viewer
+        may not see; kept as /s/<id>/paper is."""
+        try:
+            with session().begin_nested():
+                post = tune = None
+                if _valid_public_id(public_id):
+                    post, tune = paper_tune_for(public_id)
+                viewer = bp.skribl_current_user_id()
+                if post is not None and post.visible_to(viewer):
+                    decoded = _decode_data_url_audio(tune)
+                    if decoded is not None:
+                        resp = current_app.response_class(decoded[0], mimetype=decoded[1])
+                        if viewer is None or post.visible_to(None):
+                            resp.headers["Cache-Control"] = PICTURE_KEPT
+                            resp.add_etag()
+                            return resp.make_conditional(request)
+                        resp.headers["Cache-Control"] = "private, no-store"
+                        return resp
+        except Exception:
+            pass
+        return jsonify({"error": "No tune here."}), 404
 
     @bp.post("/api/skribls")
     def create_skribl():
@@ -2026,12 +2057,14 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": "Too many requests. Try again in a little while."}), 429
         body = request.get_json(silent=True)
         if (not isinstance(body, dict) or "wrap" not in body or "thumbnail" not in body
-                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "paper", "paperDrawing", "deleteToken"}):
+                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "paper", "paperDrawing", "paperTune",
+                                     "deleteToken"}):
             return jsonify({"error": "Send the wrap and its picture, and nothing else."}), 400
         token = body.get("deleteToken")
         try:
             stored = set_post_wrap(public_id, body["wrap"], body["thumbnail"], body.get("thumbnailSmall"),
                                    paper=body.get("paper"), paper_drawing=body.get("paperDrawing"),
+                                   paper_tune=body.get("paperTune"),
                                    author_id=bp.skribl_current_user_id(),
                                    delete_token=token if isinstance(token, str) and token else None)
         except SkriblRefused as exc:

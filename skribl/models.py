@@ -1070,6 +1070,13 @@ class SkriblPostPaper(SkriblBase):
     here: a solid paper that draws itself draws itself on its ground there,
     and one the drawing shows through rests finished. NULL for a row from
     before them, which a card reads as resting finished.
+
+    THE GIFT'S TUNE (Wrap, step 4: "Wrap, mocked", answers 9 and 10): `tune`,
+    a data: URL as the picture is, the song the gift plays as its paper comes
+    off. It belongs to this wrap, not to the paper, so the same paper can play
+    different songs on different drawings. The players ask for it alone
+    (/s/<id>/paper/tune) when the gift is opened. NULL for a paper that plays
+    no tune.
     """
     __tablename__ = "skribl_post_papers"
 
@@ -1079,6 +1086,7 @@ class SkriblPostPaper(SkriblBase):
     drawing_json = Column(JSON, nullable=True)
     see = Column(SmallInteger, nullable=True)
     ready = Column(String(16), nullable=True)
+    tune = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

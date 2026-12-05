@@ -393,15 +393,18 @@
     return out;
   }
 
-  // The wrapping paper a post carries: { json, picture, drawing } or null
-  // (`drawing`: the recording one of the artist's own papers draws itself
-  // from, Before Play). Never on a face (its picture is the face) or a
-  // draw-back's own hand.
+  // The wrapping paper a post carries: { json, picture, drawing, tune } or
+  // null (`drawing`: the recording one of the artist's own papers draws
+  // itself from, Before Play; `tune`: the gift's tune, step 4, its stretch
+  // alone: never its name or the song it came from). Never on a face (its
+  // picture is the face) or a draw-back's own hand.
   function wrapPaperOut() {
     const WP = window.SkriblWrapPaper;
     if (!WP || !WP.on() || window.SKRIBL_FACE) return null;
     const px = drawingPixels(), picture = WP.picture(px.width, px.height);
-    return picture ? { json: WP.json(), picture, drawing: WP.recording ? WP.recording() : null } : null;
+    const t = WP.tune ? WP.tune() : null;
+    return picture ? { json: WP.json(), picture, drawing: WP.recording ? WP.recording() : null,
+                       tune: t && typeof t.data === 'string' ? t.data : null } : null;
   }
 
   // Saved drafts' list picture (lib/savedrafts.js) is the same flattening.
@@ -501,11 +504,13 @@
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
     // ITS WRAPPING PAPER (Wrap, step 2): how see-through in the wrap, and the
     // paper alone at the drawing's shape beside it (`wrapPaper`), which the
-    // server keeps beside the post and never in the drawing; and one that
-    // draws itself (step 3), its recording beside it (`wrapPaperDrawing`).
+    // server keeps beside the post and never in the drawing; one that draws
+    // itself (step 3), its recording beside it (`wrapPaperDrawing`); and the
+    // gift's tune (step 4), its stretch beside it (`wrapPaperTune`).
     const paper = wrapPaperOut();
     if (paper) { payload.wrap = Object.assign({}, payload.wrap || {}, { paper: paper.json }); payload.wrapPaper = paper.picture; }
     if (paper && paper.drawing) payload.wrapPaperDrawing = paper.drawing;
+    if (paper && paper.tune) payload.wrapPaperTune = paper.tune;
     /* DRAWING BACK, the second picture: his lines alone on her paper, for a
        host that keeps a draw-back as two hands (the Skribl site, behind its
        owner's switch: social/drawback.py), whose post's own drawing is his
@@ -566,7 +571,37 @@
     return payload;
   }
 
+  /* A GIFT'S TUNE (Wrap, step 4; ?tune=1, the Add a tune layer,
+     lib/drawpaper.js): "Use this tune" hands back the stretch of the song
+     chosen in the music drawer, baked once as a post bakes its loop
+     (lib/postedaudio.js: mono, at the song's own rate), without the loop's
+     smooth restart or its cut on silence: a tune plays once, as the paper
+     comes off, never round. With it, the song itself and where the stretch
+     sits in it, so Change opens it again as it was. Nothing is posted, and
+     nothing drawn here goes with it. */
+  const TUNE_MAX = 4000000;   // skribl/wrapping.py MAX_TUNE_BYTES
+  async function useTune() {
+    if (mediaBusy > 0) { showToast('Preparing the song — try again in a moment', postBtn); return; }
+    if (window._skriblDecodePending) { try { await window._skriblDecodePending; } catch (e) {} }
+    if (!audioEl || !currentAudioBuffer) { showToast('Add a song first', postBtn); return; }
+    let clip = null;
+    try {
+      clip = window.SkriblPostedAudio.buildPostedLoopWav({ currentAudioBuffer, trimStart, trimEnd,
+                                                           loopCrossfadeMs: 0, cut: false });
+    } catch (e) { clip = null; }
+    if (!clip) { showToast('That song couldn’t be used. Try another.', postBtn); return; }
+    if ((clip.dataUrl.length - clip.dataUrl.indexOf(',') - 1) * 3 / 4 > TUNE_MAX) {
+      showToast('That’s too much song for a gift. Try a shorter stretch.', postBtn);
+      return;
+    }
+    window.SkriblCompose.deliver({ tune: {
+      data: clip.dataUrl, seconds: clip.duration, name: audioEl._fileName || '',
+      song: audioEl._draftData || null, of: audioDuration, start: trimStart, end: trimEnd,
+      tempo: musicTempo || null } }, null);
+  }
+
   async function submit() {
+    if (window.SKRIBL_TUNE) return useTune();
     if (window.SkriblRewrap) return saveRewrap();
     // TOO LONG FOR A POST, SAID BEFORE ANYTHING IS BUILT OR SENT (the Pad plan,
     // step 2). A drawing past the server's ceiling for a Pad frame
@@ -705,7 +740,8 @@
   // it is "Use this paper" and hands the paper straight back: the editor's own
   // sheet shows it on the drawing the moment the layer goes, so this one
   // would only show it twice (the owner's A, Dec 3: one tap, not three).
-  postBtn.addEventListener('click', window.SKRIBL_PAPER ? () => submit() : ui.open);
+  // Add a tune's "Use this tune" the same (useTune).
+  postBtn.addEventListener('click', (window.SKRIBL_PAPER || window.SKRIBL_TUNE) ? () => submit() : ui.open);
 
   /* WRAP IT AGAIN (lib/rewrap.js): the posted drawing laid on the Pad and the
      sheet opened wrap-only; Save sends the wrap and the pictures a post would
@@ -714,7 +750,8 @@
     ui.rewrapSaving(true);
     const n = wrapPoints(), paper = wrapPaperOut();
     const wrap = Object.assign({}, n ? { at: n } : {}, paper ? { paper: paper.json } : {});
-    const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, buildShareCardPair(), paper && paper.picture, paper && paper.drawing);
+    const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, buildShareCardPair(), paper && paper.picture, paper && paper.drawing,
+                                        paper && paper.tune);
     if (why) { ui.rewrapSaving(false, why); return; }
     ui.rewrapDone();
     showToast('Wrapped. That\u2019s what everyone sees now.');

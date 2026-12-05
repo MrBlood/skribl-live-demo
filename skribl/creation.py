@@ -70,8 +70,8 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
 from .deletion import hash_delete_token
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
-from .papers import keep_paper, paper_draws_ready
-from .wrapping import check_paper, paper_recording
+from .papers import keep_paper, paper_draws_ready, paper_tune_ready
+from .wrapping import check_paper, check_tune, paper_recording
 from .pictures import keep_pictures
 from .storage import claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
@@ -207,8 +207,9 @@ CLIENT_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
 
 
 def _take_wrap_paper(payload):
-    """(payload without `wrapPaper` and `wrapPaperDrawing`, the paper's
-    picture or None, its ground, its recording): Wrap, steps 2 and 3.
+    """(payload without `wrapPaper`, `wrapPaperDrawing` and `wrapPaperTune`,
+    the paper's picture or None, its ground, its recording, the gift's tune):
+    Wrap, steps 2, 3 and 4.
 
     The picture is checked as any image a drawing carries; `wrap.paper` is
     checked by wrapping.check_paper. A paper without its picture, or a
@@ -217,16 +218,21 @@ def _take_wrap_paper(payload):
     draws itself (Before Play) keeps its ground and, one of the artist's own,
     the recording sent beside it as `wrapPaperDrawing`, checked as any
     drawing is (wrapping.paper_recording); with none to draw from, or on a
-    site that keeps neither, it is Still."""
+    site that keeps neither, it is Still. The gift's tune (step 4) rides
+    beside it as `wrapPaperTune`, checked as any song is (wrapping.check_tune),
+    and the paper as stored says it plays one (`"tune": true`) where it is
+    kept; on a site that keeps none, the paper plays none."""
     picture = payload.get("wrapPaper")
     drawing = payload.get("wrapPaperDrawing")
+    tune = payload.get("wrapPaperTune")
     wrap = payload.get("wrap")
-    if ("wrapPaper" not in payload and "wrapPaperDrawing" not in payload
+    if ("wrapPaper" not in payload and "wrapPaperDrawing" not in payload and "wrapPaperTune" not in payload
             and not (isinstance(wrap, dict) and "paper" in wrap)):
-        return payload, None, None, None
+        return payload, None, None, None, None
     payload = dict(payload)
     payload.pop("wrapPaper", None)
     payload.pop("wrapPaperDrawing", None)
+    payload.pop("wrapPaperTune", None)
     paper = wrap.get("paper") if isinstance(wrap, dict) else None
     if paper is not None and picture:
         err = _validate_media_data_url(picture, "image", MAX_IMAGE_BYTES, "wrapPaper")
@@ -235,20 +241,25 @@ def _take_wrap_paper(payload):
         try:
             paper = check_paper(paper)
             ground, recording = paper_recording(paper, drawing)
+            tune = check_tune(tune, "wrapPaperTune") if tune is not None else None
         except SkriblRefused as exc:
             raise SkriblRejected(exc.message)
         if paper.get("before") and (not ground or not paper_draws_ready()):
             paper = {k: v for k, v in paper.items() if k != "before"}
             ground = recording = None
+        if tune and paper_tune_ready():
+            paper["tune"] = True
+        else:
+            tune = None
         payload["wrap"] = {**wrap, "paper": paper}
-        return payload, picture, ground, recording
+        return payload, picture, ground, recording, tune
     if isinstance(wrap, dict) and "paper" in wrap:
         rest = {k: v for k, v in wrap.items() if k != "paper"}
         if rest:
             payload["wrap"] = rest
         else:
             payload.pop("wrap", None)
-    return payload, None, None, None
+    return payload, None, None, None, None
 
 def create_post(payload, *, author_id=None, media_store=None,
                 idempotency=None, delete_token=None):
@@ -291,8 +302,9 @@ def create_post(payload, *, author_id=None, media_store=None,
     # ITS WRAPPING PAPER (papers.py; Wrap, step 2): the paper's picture rides
     # the post as `wrapPaper` and is kept beside it, never in the drawing, so
     # it is taken out before anything measures the drawing. `wrap.paper` says
-    # how see-through it is; a paper without its picture is no paper.
-    payload, wrap_paper, paper_ground, paper_drawing = _take_wrap_paper(payload)
+    # how see-through it is; a paper without its picture is no paper. The
+    # gift's tune (step 4) rides beside it the same way, `wrapPaperTune`.
+    payload, wrap_paper, paper_ground, paper_drawing, paper_tune = _take_wrap_paper(payload)
     for key in ("strokes", "strokeGroups"):
         if key in payload and not isinstance(payload[key], list):
             raise SkriblRejected(f"'{key}' must be a list.")
@@ -516,7 +528,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 keep_pictures(post.id, stored_payload)
                 _wrap = stored_payload.get("wrap")
                 keep_paper(post.id, wrap_paper, ground=paper_ground, drawing=paper_drawing,
-                           stored=_wrap.get("paper") if isinstance(_wrap, dict) else None)
+                           stored=_wrap.get("paper") if isinstance(_wrap, dict) else None, tune=paper_tune)
                 # The pending-media claim has done its job the moment the
                 # association is in this transaction: from here the association
                 # is what protects the object, so drop the claim IN THE SAME

@@ -36,12 +36,17 @@ MUTATION-TESTED, and one of the three mutations taught something.
     mutation was redone with a literal IP. Then the assertion fails at 1
     reservation, which is what section 5 is for.
 """
+import base64
+import io
 import json
+import math
 import os
 import pathlib
 import re
+import struct
 import sys
 import tempfile
+import wave
 from assertions import make_check
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -829,11 +834,39 @@ print("\n14 — A SITE THAT HAS RUN ONLY THE PAPER TABLE'S OWN REVISION")
 # revisions after it, and a paper is kept there, Still. The row was written as
 # a model object, and the ORM names every column the model maps in its INSERT
 # (NULL where unset), so every drawing wrapped in paper posted there was a 500
-# (Dec 4). Last, because it takes the newer columns away from this database.
+# (Dec 4). Near the end, because it takes the newer columns away from this
+# database; 15 gives them back.
 import weakref as _weakref
 import skribl.papers as _papers
 _PNG_B = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLv"
           "AAAAAElFTkSuQmCC")
+
+
+def _wav(seconds, rate=22050, tag=None):
+    # A song as the editors post one (lib/postedaudio.js: one channel, 16-bit),
+    # a sine; with `tag`, a LIST INFO chunk naming it, as a phone's recorder
+    # writes one, after its data.
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(i / rate * 2 * math.pi * 440)))
+                               for i in range(int(seconds * rate))))
+    raw = buf.getvalue()
+    if tag:
+        name = tag + b"\0" + (b"\0" if (len(tag) + 1) % 2 else b"")
+        info = b"INFO" + b"INAM" + struct.pack("<I", len(tag) + 1) + name
+        body = raw[12:] + b"LIST" + struct.pack("<I", len(info)) + info
+        raw = b"RIFF" + struct.pack("<I", 4 + len(body)) + b"WAVE" + body
+    return raw
+
+
+def _song(raw):
+    return "data:audio/wav;base64," + base64.b64encode(raw).decode()
+
+
+_TUNE = _song(_wav(2, tag=b"Main Street voice memo"))
 with host.app_context():
     _later = [c["name"] for c in sa.inspect(db.engine).get_columns("skribl_post_papers")
               if c["name"] not in ("post_id", "picture", "created_at")]
@@ -845,7 +878,7 @@ with host.app_context():
         if isinstance(_cache, _weakref.WeakKeyDictionary):
             _cache.clear()
     _ep = host.test_client()
-    _r = _ep.post("/api/skribls", json=payload(visibility="public", wrapPaper=_PNG,
+    _r = _ep.post("/api/skribls", json=payload(visibility="public", wrapPaper=_PNG, wrapPaperTune=_TUNE,
                                                wrap={"paper": {"see": 0, "ready": "stars", "before": "draws"}}))
     _old = (_r.get_json(silent=True) or {}) if _r.status_code == 201 else {}
     _opid = _old.get("id")
@@ -862,6 +895,7 @@ with host.app_context():
     _o_kept, _o_wrap = (_kept(_opid), _wrap_of(_opid)) if _opid else (None, None)
     _o_paper = _ep.get(f"/s/{_opid}/paper") if _opid else None
     _o_rec = _ep.get(f"/s/{_opid}/paper.json").status_code if _opid else None
+    _o_tune = _ep.get(f"/s/{_opid}/paper/tune").status_code if _opid else None
     try:
         with db.session.begin_nested():
             _o_card = skribl.describe_posts([_opid]).get(_opid, {}).get("wrap", "absent") if _opid else "absent"
@@ -879,12 +913,14 @@ with host.app_context():
     db.session.commit()
 check("the paper table here is as Wrap, step 2 made it (the newer columns taken away)",
       bool(_later), f"took away {_later}")
-check("...and a drawing wrapped in a paper that draws itself is posted there, its paper kept, Still: the picture in"
-      " its row, `before` left out of the wrap as stored, the picture served at /s/<id>/paper and no recording",
+check("...and a drawing wrapped in a paper that draws itself, with a tune, is posted there, its paper kept, Still and"
+      " silent: the picture in its row, `before` left out of the wrap as stored and no `tune` in it, the picture"
+      " served at /s/<id>/paper, and no recording and no tune",
       _r.status_code == 201 and _o_kept == _PNG and _o_wrap == {"paper": {"see": 0, "ready": "stars"}}
-      and _o_paper is not None and _o_paper.status_code == 200 and _o_paper.mimetype == "image/png" and _o_rec == 404,
+      and _o_paper is not None and _o_paper.status_code == 200 and _o_paper.mimetype == "image/png"
+      and _o_rec == 404 and _o_tune == 404,
       f"post {_r.status_code} {_r.get_data(as_text=True)[:120]!r}; kept {(_o_kept or '')[:30]!r}; wrap {_o_wrap};"
-      f" paper {_o_paper.status_code if _o_paper is not None else None}; recording {_o_rec}")
+      f" paper {_o_paper.status_code if _o_paper is not None else None}; recording {_o_rec}; tune {_o_tune}")
 check("...and its card there knows it is wrapped and nothing of it at rest ({}), so it rests finished",
       _o_card == {}, f"the card's wrap {_o_card!r}")
 check("...and Wrap it again there changes its paper, then takes it away, its row with it",
@@ -892,6 +928,123 @@ check("...and Wrap it again there changes its paper, then takes it away, its row
       and _none.status_code == 200 and _n_rows == 0,
       f"again {_again.status_code} {_again.get_data(as_text=True)[:120]!r}, kept {(_a_kept or '')[:30]!r},"
       f" wrap {_a_wrap}; none {_none.status_code}, rows {_n_rows}")
+
+print("\n15 — THE GIFT'S TUNE, KEPT BESIDE ITS PAPER (Wrap, step 4)")
+# DECISIONS.md, "Wrap, mocked", answers 9 and 10: a wrap in paper may play a
+# tune as its paper comes off, chosen on the Post sheet as a drawing's music
+# is. It rides the post as `wrapPaperTune` (Wrap it again's `paperTune`), is
+# kept in the paper's row (skribl/papers.py) and served alone at
+# /s/<id>/paper/tune; the drawing's wrap.paper says `"tune": true` where it is
+# kept, and a card knows it from describe_posts. First the columns 14 took
+# away come back, as the revisions make them.
+from skribl.routes import PICTURE_KEPT as _KEPT
+_TYPES = {"ground": "VARCHAR(7)", "drawing_json": "JSON", "see": "SMALLINT", "ready": "VARCHAR(16)", "tune": "TEXT"}
+_TUNE_B = _song(_wav(1, rate=16000))
+with host.app_context():
+    for _c in _later:
+        db.session.execute(sa.text(f"ALTER TABLE skribl_post_papers ADD COLUMN {_c} {_TYPES[_c]}"))
+    db.session.commit()
+    for _cache in vars(_papers).values():
+        if isinstance(_cache, _weakref.WeakKeyDictionary):
+            _cache.clear()
+    _ep = host.test_client()
+
+    def _post(**over):
+        r = _ep.post("/api/skribls", json=payload(**{"visibility": "public", **over}))
+        return r.status_code, (r.get_json(silent=True) or {})
+
+    def _tune_of(pid):
+        return db.session.execute(sa.text(
+            "SELECT p.tune FROM skribl_post_papers p JOIN skribl_posts s ON s.id = p.post_id"
+            " WHERE s.public_id = :p"), {"p": pid}).scalar()
+    _st, _tj = _post(wrapPaper=_PNG, wrapPaperTune=_TUNE, wrap={"paper": {"see": 0, "ready": "stars"}})
+    _tpid = _tj.get("id")
+    _t_row, _t_wrap = (_tune_of(_tpid), _wrap_of(_tpid)) if _tpid else (None, None)
+    _t_get = _ep.get(f"/s/{_tpid}/paper/tune")
+    _t_api = (_ep.get(f"/api/skribls/{_tpid}").get_json(silent=True) or {}).get("skribl") or {}
+    _t_card = skribl.describe_posts([_tpid]).get(_tpid, {}).get("wrap", "absent")
+    # What is refused, and what plays nowhere.
+    _no = {name: _post(**extra)[0] for name, extra in (
+        ("not a song", {"wrapPaper": _PNG, "wrapPaperTune": _PNG, "wrap": {"paper": {"see": 0}}}),
+        ("longer than twenty seconds", {"wrapPaper": _PNG, "wrapPaperTune": _song(_wav(25)), "wrap": {"paper": {"see": 0}}}),
+        ("past four megabytes", {"wrapPaper": _PNG, "wrapPaperTune": "data:audio/wav;base64,UklGR" + "A" * 5_600_000,
+                                 "wrap": {"paper": {"see": 0}}}),
+        ("a tune said in other words", {"wrapPaper": _PNG, "wrapPaperTune": _TUNE, "wrap": {"paper": {"see": 0, "tune": "yes"}}}))}
+    _alone = {}
+    for name, extra in (("a tune with no paper", {"wrapPaperTune": _TUNE}),
+                        ("a tune and a paper with no picture", {"wrapPaperTune": _TUNE, "wrap": {"paper": {"see": 0}}}),
+                        ("a paper that says it plays one, with none", {"wrapPaper": _PNG, "wrap": {"paper": {"see": 0, "tune": True}}})):
+        st, j = _post(**extra)
+        pid = j.get("id")
+        _alone[name] = (st, _wrap_of(pid) if pid else None, _ep.get(f"/s/{pid}/paper/tune").status_code if pid else None)
+    db.session.commit()
+    # Wrap it again: a new tune; then the paper without one; then a tune with no paper, and one too long.
+    _tok = _tj.get("deleteToken")
+    _a1 = _ep.put(f"/api/skribls/{_tpid}/wrap", json={"wrap": {"paper": {"see": 20, "tune": True}}, "thumbnail": _PNG,
+                                                      "paper": _PNG_B, "paperTune": _TUNE_B, "deleteToken": _tok})
+    _a1_wrap, _a1_get = _wrap_of(_tpid), _ep.get(f"/s/{_tpid}/paper/tune")
+    db.session.commit()
+    _a2 = _ep.put(f"/api/skribls/{_tpid}/wrap", json={"wrap": {"paper": {"see": 20, "tune": True}}, "thumbnail": _PNG,
+                                                      "paper": _PNG_B, "deleteToken": _tok})
+    _a2_wrap, _a2_row, _a2_get = _wrap_of(_tpid), _tune_of(_tpid), _ep.get(f"/s/{_tpid}/paper/tune").status_code
+    db.session.commit()
+    _a3 = _ep.put(f"/api/skribls/{_tpid}/wrap", json={"wrap": None, "thumbnail": _PNG, "paperTune": _TUNE_B,
+                                                      "deleteToken": _tok}).status_code
+    _a4 = _ep.put(f"/api/skribls/{_tpid}/wrap", json={"wrap": {"paper": {"see": 0}}, "thumbnail": _PNG, "paper": _PNG_B,
+                                                      "paperTune": _song(_wav(25)), "deleteToken": _tok}).status_code
+    db.session.commit()
+    # Who may hear it: a private drawing's tune is its author's alone, kept by nobody.
+    _CURRENT_USER[0] = 515
+    _pst, _pj = _post(wrapPaper=_PNG, wrapPaperTune=_TUNE, wrap={"paper": {"see": 0}}, visibility="private")
+    _ppid = _pj.get("id")
+    _p_mine = _ep.get(f"/s/{_ppid}/paper/tune")
+    _CURRENT_USER[0] = None
+    _p_theirs = _ep.get(f"/s/{_ppid}/paper/tune").status_code
+    db.session.commit()
+    # And it goes with its drawing.
+    _st2, _dj = _post(wrapPaper=_PNG, wrapPaperTune=_TUNE, wrap={"paper": {"see": 0}})
+    _dpid = _dj.get("id")
+    _d_before = _ep.get(f"/s/{_dpid}/paper/tune").status_code
+    _d_del = _ep.delete(f"/api/skribls/{_dpid}", json={"deleteToken": _dj.get("deleteToken")}).status_code
+    _d_after = _ep.get(f"/s/{_dpid}/paper/tune").status_code
+    db.session.commit()
+check("a drawing wrapped in paper with a tune is posted, the tune kept in its paper's row and not in the drawing, and"
+      " the wrap as stored says the paper plays it (`\"tune\": true`)",
+      _st == 201 and isinstance(_t_row, str) and _t_row.startswith("data:audio/wav;base64,")
+      and _t_wrap == {"paper": {"see": 0, "ready": "stars", "tune": True}}
+      and "wrapPaperTune" not in _t_api and (_t_api.get("wrap") or {}).get("paper", {}).get("tune") is True,
+      f"post {_st}; row {(_t_row or '')[:30]!r}; wrap {_t_wrap}; served drawing's keys {sorted(_t_api)[:12]}")
+check("...served alone at /s/<id>/paper/tune, the song as it was sent less what it said of where it was made (the"
+      " file's tags, as a drawing's music loses them), kept as a public drawing's paper is",
+      _t_get.status_code == 200 and _t_get.mimetype == "audio/wav" and _t_get.data == _wav(2)
+      and b"Main Street" not in _t_get.data and _t_get.headers.get("Cache-Control") == _KEPT,
+      f"{_t_get.status_code} {_t_get.mimetype} {len(_t_get.data)} bytes (want {len(_wav(2))}),"
+      f" tag gone {b'Main Street' not in _t_get.data}, cache {_t_get.headers.get('Cache-Control')!r}")
+check("...and a card knows the paper plays one, and nothing more of it (describe_posts: {\"tune\": true})",
+      _t_card == {"tune": True}, f"the card's wrap {_t_card!r}")
+check("a tune that is not a song, one longer than twenty seconds, one past four megabytes, and a paper that says it plays"
+      " one in other words than `true`, are refused",
+      all(v == 400 for v in _no.values()), _no)
+check("...and a tune with no paper, or a paper with no picture, plays nowhere (the post goes, unwrapped), and a paper"
+      " that says it plays one, sent with none, plays none: the server writes `tune` only when it keeps one",
+      _alone["a tune with no paper"][:2] == (201, None) and _alone["a tune and a paper with no picture"][:2] == (201, None)
+      and _alone["a paper that says it plays one, with none"] == (201, {"paper": {"see": 0}}, 404), _alone)
+check("Wrap it again keeps a new tune (`paperTune`) with the new paper, and one saved without a tune plays none (its"
+      " row's tune cleared)",
+      _a1.status_code == 200 and _a1_wrap == {"paper": {"see": 20, "tune": True}} and _a1_get.status_code == 200
+      and _a1_get.data == _wav(1, rate=16000)
+      and _a2.status_code == 200 and _a2_wrap == {"paper": {"see": 20}} and _a2_row is None and _a2_get == 404,
+      f"new: {_a1.status_code} {_a1_wrap} {_a1_get.status_code} {len(_a1_get.data)}B; none: {_a2.status_code}"
+      f" {_a2_wrap} row {(_a2_row or '')[:20]!r} {_a2_get}")
+check("...and refuses a tune with no paper, and one too long",
+      _a3 == 400 and _a4 == 400, f"no paper {_a3}, too long {_a4}")
+check("a private drawing's tune is its author's alone: theirs, kept by nobody (private, no-store); anyone else, 404",
+      _pst == 201 and _p_mine.status_code == 200 and _p_mine.headers.get("Cache-Control") == "private, no-store"
+      and _p_theirs == 404,
+      f"post {_pst}; author {_p_mine.status_code} {_p_mine.headers.get('Cache-Control')!r}; anyone {_p_theirs}")
+check("...and a drawing's tune goes with it",
+      _st2 == 201 and _d_before == 200 and _d_del == 204 and _d_after == 404,
+      f"before {_d_before}, delete {_d_del}, after {_d_after}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)

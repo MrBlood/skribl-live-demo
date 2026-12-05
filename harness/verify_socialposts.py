@@ -195,6 +195,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import struct
 import subprocess
 import sys
 import tempfile
@@ -6697,6 +6698,470 @@ print("PLAN " + json.dumps(out))
                               "after": fafter and fafter["cls"]}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(32, exc)
+
+    if part(33, "a wrapped drawing's tune on its card: asked for once in view, heard from the Open tap, handed over to the drawing's music"):
+        # WRAP, STEP 4 (DECISIONS.md, "Wrap, mocked", answer 9, the owner's A, "hand over"): "silent until the Open
+        # tap; the gift's tune plays as the paper comes off and glides into the drawing's own music; with none, it
+        # plays to its end and fades. Watch again plays the drawing's music only. A post's mute is respected
+        # throughout." On a card the feed's sound switch is the mute: off, the tune is not even asked for.
+        # ASKED OF WHAT REACHES THE SPEAKERS (verify_soundfade's recorder, per context): the tune a steady 880 Hz,
+        # the drawing's music a steady 330 Hz, each read by its own frequency in every tenth of a second.
+        try:
+            gv = someone(b, "giver", "Gia Ver")
+            c33 = gv.client()
+            c33.get("/social/")
+
+            def wav33(secs, hz, rate=22050, amp=9000, ch=1):
+                n = int(secs * rate)
+                pcm = struct.pack(f"<{n * ch}h", *(v for i in range(n) for v in (int(amp * math.sin(2 * math.pi * hz * i / rate)),) * ch))
+                return "data:audio/wav;base64," + base64.b64encode(
+                    b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, ch, rate, rate * 2 * ch, 2 * ch, 16)
+                    + b"data" + struct.pack("<I", len(pcm)) + pcm).decode()
+
+            def gift33(words, seed, off, n=40, music=None, tune=None):
+                body = drawing(n=n, seed=seed)
+                body["wrap"] = {"paper": {"see": 0, "off": off}}
+                body["wrapPaper"] = paper_png(816, 612)
+                body["thumbnail"] = wrapped_card(816, 612)
+                if music:
+                    body["music"] = {"data": music, "name": "steady.wav"}
+                if tune:
+                    body["wrapPaperTune"] = tune
+                st, j = c33.post_json("/social/posts", {"words": words, "payload": body})
+                return j.get("post") if st == 200 and isinstance(j, dict) else None
+            TUNE33, MUSIC33 = wav33(4, 880), wav33(9, 330)
+            # A TUNE AS A PHONE'S DRAWER MAKES IT: the stretch is posted as 16-bit WAV in the song's own channels at
+            # the phone's own rate (lib/audioloop.js encodeWavFromChannels), so six seconds of stereo at 48 kHz is
+            # 1.15 MB.
+            BIG33 = wav33(6, 880, rate=48000, ch=2)
+            # Lowest on Home first.
+            slow33 = gift33("Section 33, a tune on a phone's connection", 3303, "lift", n=220, music=MUSIC33, tune=BIG33)
+            alone33 = gift33("Section 33, a tune alone", 3301, "lift", tune=TUNE33)
+            both33 = gift33("Section 33, a tune and music", 3302, "unwrap", n=220, music=MUSIC33, tune=TUNE33)
+            ON33 = "document.querySelector('[data-post=\"' + id + '\"] [data-skribl-inline]')"
+            REC33 = """class SkrRec extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = []; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    this.buf.push(ch ? new Float32Array(ch) : new Float32Array(128));
+    if (this.buf.length >= 8) { this.port.postMessage({ f: currentFrame - 128 * (this.buf.length - 1), d: this.buf }); this.buf = []; }
+    return true;
+  }
+}
+registerProcessor('skr-rec', SkrRec);"""
+            TAP33 = """(() => {
+  const oc = AudioNode.prototype.connect, buses = new Map();
+  const url = URL.createObjectURL(new Blob([""" + json.dumps(REC33) + """], { type: 'application/javascript' }));
+  const R = window.__rec33 = { ctxs: [], taps: [], starts: [] };
+  // Every sound the page starts, and when: what played before the tap is read here, whether or not the page's
+  // context was let run without a gesture.
+  const st = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...a) { R.starts.push(performance.now()); return st.apply(this, a); };
+  function bus(ctx) {
+    let g = buses.get(ctx);
+    if (g) return g;
+    const me = { sr: ctx.sampleRate, chunks: [], map: [] };
+    R.ctxs.push(me);
+    g = ctx.createGain(); buses.set(ctx, g);
+    oc.call(g, ctx.destination);
+    ctx.audioWorklet.addModule(url).then(() => {
+      const w = new AudioWorkletNode(ctx, 'skr-rec'), sink = ctx.createGain();
+      sink.gain.value = 0;
+      w.port.onmessage = (e) => { me.chunks.push(e.data); me.map.push(performance.now() - ctx.currentTime * 1000); };
+      oc.call(g, w); oc.call(w, sink); oc.call(sink, ctx.destination);
+    });
+    return g;
+  }
+  AudioNode.prototype.connect = function (d, ...rest) {
+    if (typeof AudioDestinationNode !== 'undefined' && d instanceof AudioDestinationNode)
+      return oc.call(this, bus(this.context), ...rest);
+    return oc.call(this, d, ...rest);
+  };
+  const Orig = window.AudioContext || window.webkitAudioContext;
+  if (Orig) {
+    const Rec = function (...a) { const c = new Orig(...a); bus(c); return c; };
+    Rec.prototype = Orig.prototype;
+    window.AudioContext = Rec; if (window.webkitAudioContext) window.webkitAudioContext = Rec;
+  }
+  addEventListener('pointerdown', () => R.taps.push(performance.now()), true);
+  // Each context's record, placed by the audio thread's own frame count, read in windows of `win` ms on a grid
+  // from the page's moment `t0` (the first tap), by two frequencies (Goertzel: the amplitude of each); every
+  // context on the same grid, so their windows add.
+  window.__bands33 = (fa, fb, win, t0) => R.ctxs.filter(c => c.chunks.length).map(c => {
+    const f0 = c.chunks[0].f, z = c.chunks[c.chunks.length - 1], n = z.f + z.d.length * 128 - f0;
+    const x = new Float32Array(n); let gaps = 0, at = f0;
+    for (const ch of c.chunks) { if (ch.f !== at) gaps++; let o = ch.f - f0; for (const blk of ch.d) { x.set(blk, o); o += blk.length; } at = ch.f + ch.d.length * 128; }
+    const m = c.map.slice().sort((p, q) => p - q), off = m[m.length >> 1], W = Math.round(win / 1000 * c.sr);
+    const idx = (ms) => Math.round((t0 + ms - off) / 1000 * c.sr) - f0;
+    const amp = (s, f) => { const k = 2 * Math.cos(2 * Math.PI * f / c.sr); let p = 0, q = 0;
+      for (let i = s; i < s + W; i++) { const v = x[i] + k * p - q; q = p; p = v; }
+      return 2 * Math.sqrt(Math.max(0, p * p + q * q - k * p * q)) / W; };
+    const K = [], A = [], B = [];
+    for (let k = Math.ceil((off + f0 / c.sr * 1000 - t0) / win); idx(k * win) + W <= n; k++) {
+      const s = idx(k * win); K.push(k * win); A.push(+amp(s, fa).toFixed(4)); B.push(+amp(s, fb).toFixed(4)); }
+    return { K, A, B, gaps };
+  });
+})();"""
+
+            # A phone's connection, middling: 9 Mbps down, 60 ms each way (the page's own network, through the DevTools
+            # protocol's throttle, so every request the page makes is slowed and nothing else is).
+            SLOW33 = {"offline": False, "latency": 60, "downloadThroughput": 9_000_000 / 8, "uploadThroughput": 1_500_000 / 8}
+
+            def heard33(sound, slow=False, gone=False, below=False):
+                """A phone that records what reaches its speakers (the recorder's worklet is a blob, which the page's
+                script-src refuses: so this context bypasses the page's CSP; verify_csp pins the policy), the feed's
+                sound switch on or off, and every request for a tune it makes (any card's: mine33 picks one card's
+                out). `slow`: on a phone's connection (SLOW33). `gone`: the server answers 404 for every tune.
+                `below`: room above Home's cards from the page's first byte (its body's own style), so that every
+                card is below the screen from the first frame."""
+                ctx = b.new_context(color_scheme="light", extra_http_headers={"X-Forwarded-For": gv.xff},
+                                    bypass_csp=True, **PHONE)
+                ctx.add_init_script(TAP33)
+                ctx.add_init_script("try { sessionStorage.setItem('skribl.inline.sound', '%s'); } catch (e) {}" % ("1" if sound else "0"))
+                ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly",
+                                                                     "sameSite", "secure", "expires")}
+                                 for c in gv.ctx.cookies(BASE)])
+                pg = ctx.new_page()
+                if slow:
+                    cdp = ctx.new_cdp_session(pg)
+                    cdp.send("Network.enable")
+                    cdp.send("Network.emulateNetworkConditions", SLOW33)
+                asked = []
+                pg.on("request", lambda r: asked.append(r.url) if "/paper/tune" in r.url else None)
+                pg.on("pageerror", lambda e: ERRS.append(f"33 pageerror: {e} @ {pg.url}"))
+                pg.on("console", lambda m: ERRS.append(f"33 console {m.type}: {m.text[:160]}")
+                      if m.type == "error" and "Failed to load resource" not in m.text else None)
+                if gone:
+                    pg.route("**/paper/tune", lambda r: r.fulfill(status=404, body="gone"))
+                if below:
+                    def room(route):
+                        res = route.fetch()
+                        route.fulfill(response=res, body=re.sub(r"(?m)^<body(?=[\s>])", '<body style="padding-top:4000px"',
+                                                                res.text(), count=1))
+                    pg.route(BASE + "/social/", room)
+                pg.goto(BASE + "/social/")
+                return ctx, pg, asked
+
+            def tap33(pg, pid):
+                pg.evaluate("(id) => ON33.scrollIntoView({ block: 'center' })".replace("ON33", ON33), pid)
+                pg.wait_for_timeout(400)
+                mid = pg.evaluate("(id) => { const r = ON33.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+                                  .replace("ON33", ON33), pid)
+                pg.touchscreen.tap(mid[0], mid[1])
+                return pg.evaluate("() => { const T = window.__rec33.taps; return T[T.length - 1] - T[0]; }")
+
+            def bands33(pg):
+                """[(ms from the first tap, tune, music)] for every tenth of a second from it, the page's contexts added."""
+                got = pg.evaluate("() => window.__bands33(880, 330, 100, window.__rec33.taps[0] || 0)")
+                rows = {}
+                for c in got:
+                    for k, a, m in zip(c["K"], c["A"], c["B"]):
+                        ra = rows.setdefault(k, [0.0, 0.0])
+                        ra[0] += a
+                        ra[1] += m
+                return sorted((k, round(v[0], 4), round(v[1], 4)) for k, v in rows.items()), [c["gaps"] for c in got]
+
+            FULL33 = 9000 / 32768                  # the steady level both songs were made at
+
+            def cross33(rows, col, frac, rising, after=0):
+                """When a band (1 the tune, 2 the drawing's music) first reaches `frac` of full, rising or falling, after
+                `after` ms: by the windows' middles, interpolated (a window's mean on a straight ramp is the ramp at its
+                middle, so a glide's own length reads straight off)."""
+                lv, prev = frac * FULL33, None
+                for row in rows:
+                    if row[0] < after:
+                        continue
+                    t_, v_ = row[0] + 50, row[col]
+                    if (v_ >= lv) if rising else (v_ <= lv):
+                        if prev is None:
+                            return t_
+                        return round(prev[0] + (t_ - prev[0]) * (lv - prev[1]) / ((v_ - prev[1]) or 1e-9))
+                    prev = (t_, v_)
+                return None
+
+            def glide33(rows, col, rising, after=0):
+                """(where a straight glide began, how long it took), from its 10% and 90% crossings."""
+                a_ = cross33(rows, col, 0.1 if rising else 0.9, rising, after)
+                z_ = cross33(rows, col, 0.9 if rising else 0.1, rising, after)
+                if None in (a_, z_):
+                    return None, None
+                d_ = round((z_ - a_) / 0.8)
+                return round(a_ - 0.1 * d_), d_
+
+            def nil33(v_, d_):
+                return d_ if v_ is None else v_
+
+            def most33(rows, col, a_, z_):
+                v_ = [r[col] for r in rows if a_ <= r[0] and r[0] + 100 <= z_]
+                return round(max(v_) / FULL33, 3) if v_ else None
+
+            def least33(rows, col, a_, z_):
+                v_ = [r[col] for r in rows if a_ <= r[0] and r[0] + 100 <= z_]
+                return round(min(v_) / FULL33, 3) if v_ else None
+
+            def opened33(pid, sound=True, slow=False, wait=1500, gone=False):
+                """Home on a phone, the card scrolled into view and left there `wait` ms, then tapped. `before`: the
+                tune requests made by then (a list: mine33 picks out this card's)."""
+                ctx, pg, asked = heard33(sound, slow, gone)
+                pg.wait_for_function("(id) => { const a = ON33; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON33", ON33),
+                                     arg=pid, timeout=30000 if slow else 15000)
+                pg.evaluate("(id) => ON33.scrollIntoView({ block: 'center' })".replace("ON33", ON33), pid)
+                pg.wait_for_timeout(wait)
+                before = list(asked)
+                tap33(pg, pid)
+                return ctx, pg, asked, before
+
+            def mine33(pg, pid, asked):
+                """The requests among `asked` for this card's own tune (its box's wrap names its paper's address)."""
+                src = pg.evaluate("(id) => { const w = JSON.parse(ON33.getAttribute('data-skribl-wrap') || 'null');"
+                                  " return w && w.src ? w.src + '/tune' : null; }".replace("ON33", ON33), pid)
+                return [u for u in asked if src and u.endswith(src)]
+
+            def early33(pg):
+                """How many sounds the page started before its first tap."""
+                return pg.evaluate("() => window.__rec33.starts.filter(t => t < window.__rec33.taps[0]).length")
+
+            OVER33 = ("(id) => { const s = ON33._skriblInline.state(); return s.state === 'paused' && s.totalMs > 0"
+                      " && s.elapsedMs >= s.totalMs; }").replace("ON33", ON33)
+
+            def since33(pg):
+                return pg.evaluate("() => performance.now() - window.__rec33.taps[0]")
+            def retake33(session):
+                """A RECORD WITH A HOLE IN IT IS NO RECORD: the box's audio thread missed its deadline and a stretch
+                of what played was never recorded, so a window over it would read a silence that was not there (a
+                row that wants quiet passing on nothing; one that wants sound failing on nothing). The take is taken
+                again, three times at most; every row below wants a whole record, and says how many takes it was."""
+                for n in (1, 2, 3):
+                    got = session()
+                    if not any(got["gaps"]):
+                        break
+                got["takes"] = n
+                return got
+            # 1. A TUNE AND MUSIC, THE SOUND ON: asked for once the card is in view, once, and nothing of it before the
+            # tap; the hand over, as heard; then, the drawing over, Watch again plays the drawing's music only, at once.
+            def s33_hand():
+                ctx, pg, asked, before = opened33(both33)
+                pg.wait_for_function(OVER33, arg=both33, timeout=15000)
+                ended = since33(pg)
+                again = tap33(pg, both33)
+                pg.wait_for_timeout(1200)
+                rows, gaps = bands33(pg)
+                mine_before, mine_all, early = len(mine33(pg, both33, before)), len(mine33(pg, both33, asked)), early33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, before=mine_before, asked_all=mine_all, ended=ended, again=again, early=early)
+            got = retake33(s33_hand)
+            rows, gaps, before, asked_all, ended, again = (got[k] for k in ("rows", "gaps", "before", "asked_all", "ended", "again"))
+            fall, fall_ms = glide33(rows, 1, False, after=400)
+            rise_, rise_ms = glide33(rows, 2, True)
+            hand = 0.75 * 2200                     # Unwrap takes 2.2 s; the hand over begins three quarters through
+            check("a wrapped card's tune is asked for once its card is in view with the sound on, so that a phone's"
+                  " connection has it by the Open tap: once, and nothing of it plays before the tap (its card in view"
+                  " for 1.5 s first)",
+                  before == 1 and asked_all == 1 and got["early"] == 0,
+                  json.dumps({"before the tap": before, "after": asked_all - before, "played before the tap": got["early"]}))
+            check("THE HAND OVER, as heard on a card: the tune from the tap, alone; from three quarters of the way through"
+                  " the paper coming off (Unwrap, 2.2 s) it falls over 1.8 s while the drawing's music rises over the same"
+                  " 1.8 s, the two together; then the music alone",
+                  None not in (fall, rise_) and not any(gaps) and nil33(least33(rows, 1, 400, fall - 50), 0) >= 0.95
+                  and nil33(most33(rows, 2, 0, rise_ - 50), 1) <= 0.03 and hand - 100 <= fall <= hand + 300
+                  and abs(fall - rise_) <= 100 and 1600 <= fall_ms <= 2000 and 1600 <= rise_ms <= 2000
+                  and nil33(most33(rows, 1, fall + 2000, ended - 200), 1) <= 0.02 and nil33(least33(rows, 2, rise_ + 2000, ended - 200), 0) >= 0.95,
+                  json.dumps({"tune falls from": fall, "over": fall_ms, "music rises from": rise_, "over ": rise_ms,
+                              "hand over due": hand, "gaps": gaps, "takes": got["takes"],
+                              "tune held": least33(rows, 1, 400, (fall or 0) - 50),
+                              "music before": most33(rows, 2, 0, (rise_ or 0) - 50)}))
+            back = cross33(rows, 2, 0.9, True, after=again)
+            check("Watch again plays the drawing's music only, at once: a tap on the finished drawing, and the music is"
+                  " back within 0.3 s with no tune, and the tune is not asked for again",
+                  back is not None and back - again <= 300 and not any(gaps)
+                  and nil33(most33(rows, 1, again, again + 1200), 1) <= 0.02 and asked_all == 1,
+                  json.dumps({"music back after": back and back - again, "asked": asked_all,
+                              "tune": most33(rows, 1, again, again + 1200), "gaps": gaps, "takes": got["takes"]}))
+            # 1b. BELOW THE SCREEN, a card has not asked for its tune: it asks once a tenth of it is on the screen (the
+            # box's observer), so a feed of gifts does not fetch the tune of every gift it holds.
+            def s33_below():
+                ctx, pg, asked = heard33(True, below=True)
+                pg.wait_for_function("(id) => { const a = ON33; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON33", ON33),
+                                     arg=both33, timeout=15000)
+                pg.wait_for_timeout(1500)
+                under = pg.evaluate("(id) => Math.round(ON33.getBoundingClientRect().top - innerHeight)".replace("ON33", ON33), both33)
+                early = len(asked)
+                pg.evaluate("(id) => ON33.scrollIntoView({ block: 'center' })".replace("ON33", ON33), both33)
+                pg.wait_for_timeout(1500)
+                seen = len(mine33(pg, both33, asked))
+                close_ctx(ctx, pg)
+                return dict(under=under, early=early, seen=seen)
+            got = s33_below()
+            check("a wrapped card below the screen has not asked for its tune (Home ready 1.5 s, every card below the"
+                  " screen: no tune asked for at all); scrolled into view, it asks, once",
+                  got["under"] > 0 and got["early"] == 0 and got["seen"] == 1,
+                  json.dumps({"below the screen by": got["under"], "asked below": got["early"], "asked in view": got["seen"]}))
+            # 2. THE SOUND OFF (the feed's own way to start): a tap opens it, and its tune is never asked for.
+            def s33_off():
+                ctx, pg, asked, before = opened33(both33, sound=False)
+                pg.wait_for_timeout(3000)
+                rows, gaps = bands33(pg)
+                off = pg.evaluate("(id) => { const a = ON33; return { cls: a.className, state: a._skriblInline.state().state }; }"
+                                  .replace("ON33", ON33), both33)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, asked=asked, off=off)
+            got = retake33(s33_off)
+            rows, asked, off = got["rows"], got["asked"], got["off"]
+            check("the feed's sound off, a tap opens the card and its tune is not even asked for: nothing heard, nothing"
+                  " fetched, and the drawing plays",
+                  len(asked) == 0 and not any(got["gaps"]) and nil33(most33(rows, 1, 0, 3000), 0) <= 0.01
+                  and "is-wrapped" not in off["cls"] and off["state"] in ("playing", "paused"),
+                  json.dumps({"asked": len(asked), "off": off, "gaps": got["gaps"], "takes": got["takes"]}))
+            # 2b. ON A PHONE'S CONNECTION (SLOW33), a tune as a phone's drawer makes it (BIG33, 1.15 MB), music of the
+            # drawing's own, and the quickest way off (Lift, 0.8 s: the hand over 0.6 s after the paper starts to come
+            # off, once the drawing itself has come). Asked for at the tap, the tune came after the hand over and did
+            # not play at all; asked for once its card is in view, it is here.
+            def s33_slow():
+                ctx, pg, asked, before = opened33(slow33, slow=True, wait=2000)
+                pg.wait_for_timeout(3500)
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps)
+            got = retake33(s33_slow)
+            rows = got["rows"]
+            start = cross33(rows, 1, 0.5, True)
+            fall, _ = glide33(rows, 1, False, after=(start or 0) + 100)
+            hand_l = 0.75 * 800
+            check("ON A PHONE'S CONNECTION (9 Mbps, 60 ms), a tune as a phone's drawer makes it (six seconds of stereo at"
+                  " 48 kHz, 1.15 MB) is heard on a card, its card in view 2 s before the Open tap: from the paper starting"
+                  " to come off until three quarters of the quickest way off (Lift, 0.8 s)",
+                  None not in (start, fall) and not any(got["gaps"]) and start <= 1500
+                  and hand_l - 200 <= fall - start <= hand_l + 300
+                  and nil33(least33(rows, 1, start + 100, fall - 50), 0) >= 0.9,
+                  json.dumps({"tune from": start, "falls from": fall, "hand over due after it": hand_l,
+                              "tune held": least33(rows, 1, (start or 0) + 100, (fall or 0) - 50),
+                              "gaps": got["gaps"], "takes": got["takes"]}))
+            # 2c. A TUNE THAT CANNOT BE HAD (the server answers 404): asked for once its card is in view, with nobody
+            # waiting for the answer then, so nothing may be left uncaught (an error on the page); a tap still opens
+            # the card, and the drawing's music plays.
+            def s33_gone():
+                n0 = len(ERRS)
+                ctx, pg, asked, before = opened33(both33, gone=True)
+                pg.wait_for_timeout(4600)
+                rows, gaps = bands33(pg)
+                cls, mine = pg.evaluate("(id) => ON33.className".replace("ON33", ON33), both33), len(mine33(pg, both33, asked))
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, cls=cls, asked=mine, errs=ERRS[n0:])
+            got = retake33(s33_gone)
+            rows = got["rows"]
+            check("a tune that cannot be had (the server answers 404): no error on the page, though it was asked for"
+                  " once its card was in view and nobody waited for the answer; a tap opens the card, and the"
+                  " drawing's music plays, with no tune",
+                  not got["errs"] and "is-wrapped" not in got["cls"] and not any(got["gaps"])
+                  and nil33(most33(rows, 1, 0, 4600), 0) <= 0.02 and nil33(least33(rows, 2, hand + 2300, 4600), 0) >= 0.9,
+                  json.dumps({"errors": got["errs"][:2], "opened": "is-wrapped" not in got["cls"], "asked": got["asked"],
+                              "tune": most33(rows, 1, 0, 4600), "music": least33(rows, 2, hand + 2300, 4600),
+                              "gaps": got["gaps"], "takes": got["takes"]}))
+            # 3. A TUNE ALONE: once open, the card offers its sound switch (wrapped, a card shows no controls), and
+            # the tune plays to its end past the drawing's own end (a 1.2 s doodle), its last 1.2 s fading.
+            def s33_alone():
+                ctx, pg, asked, before = opened33(alone33)
+                pg.wait_for_timeout(1000)          # the paper off (Lift, 0.8 s), the drawing playing
+                sw = pg.evaluate("""(id) => { const a = ON33, m = document.querySelector('[data-post="' + id + '"] .skribl-inline-mute');
+                  if (!m) return null; const r = m.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+                  const hit = document.elementFromPoint(x, y);
+                  return { silent: a.classList.contains('is-silent'), painted: !!hit && (hit === m || m.contains(hit)) }; }"""
+                                 .replace("ON33", ON33), alone33)
+                pg.wait_for_function(OVER33, arg=alone33, timeout=8000)
+                ended = since33(pg)
+                pg.wait_for_timeout(max(0, 4600 - int(ended)))
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, sw=sw, ended=ended)
+            got = retake33(s33_alone)
+            rows, gaps, sw, ended = got["rows"], got["gaps"], got["sw"], got["ended"]
+            start = cross33(rows, 1, 0.5, True)
+            fade, fade_ms = glide33(rows, 1, False, after=(start or 0) + 400)
+            check("a drawing with no music of its own and a tune: open, its card offers its sound switch (painted), and"
+                  " the tune plays to its own end, past the drawing's end, its last 1.2 s fading",
+                  bool(sw) and not sw["silent"] and sw["painted"] and None not in (start, fade) and not any(gaps)
+                  and start <= 600 and ended < fade - 500 and nil33(least33(rows, 1, start + 100, fade - 50), 0) >= 0.95
+                  and 3800 - 250 <= fade + fade_ms - start <= 4000 + 150 and 1000 <= fade_ms <= 1400,
+                  json.dumps({"switch": sw, "tune from": start, "drawing over at": round(ended), "fades from": fade,
+                              "over": fade_ms, "gaps": gaps, "takes": got["takes"]}))
+            # 4. WHILE IT PLAYS: a pause; the card's mute and back; Watch again; scrolled past once the drawing is over.
+            def s33_pause():
+                ctx, pg, asked, before = opened33(both33)
+                pg.wait_for_timeout(600)
+                paused_at = tap33(pg, both33)
+                pg.wait_for_timeout(1500)
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, paused_at=paused_at)
+            got = retake33(s33_pause)
+            rows, paused_at = got["rows"], got["paused_at"]
+            check("a tap that pauses the drawing while the tune plays takes the tune too, in a moment (silent within"
+                  " 0.3 s), and the drawing's music it was handing over to is not heard",
+                  not any(got["gaps"]) and nil33(least33(rows, 1, 400, paused_at - 100), 0) >= 0.95
+                  and nil33(most33(rows, 1, paused_at + 300, paused_at + 1400), 1) <= 0.02
+                  and nil33(most33(rows, 2, 0, paused_at + 1400), 1) <= 0.02,
+                  json.dumps({"paused at": round(paused_at), "tune before": least33(rows, 1, 400, paused_at - 100),
+                              "tune after": most33(rows, 1, paused_at + 300, paused_at + 1400),
+                              "music": most33(rows, 2, 0, paused_at + 1400), "gaps": got["gaps"], "takes": got["takes"]}))
+            MUTE33 = "(id) => { document.querySelector('[data-post=\"' + id + '\"] .skribl-inline-mute').click(); return performance.now() - window.__rec33.taps[0]; }"
+            def s33_mute():
+                ctx, pg, asked, before = opened33(alone33)
+                pg.wait_for_timeout(900)
+                muted_at = pg.evaluate(MUTE33, alone33)
+                pg.wait_for_timeout(700)
+                unmuted_at = pg.evaluate(MUTE33, alone33)
+                pg.wait_for_timeout(900)
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, muted_at=muted_at, unmuted_at=unmuted_at)
+            got = retake33(s33_mute)
+            rows, muted_at, unmuted_at = got["rows"], got["muted_at"], got["unmuted_at"]
+            check("the card's sound switch while the tune plays: off, the tune is silent at once; on again, it is back,"
+                  " where it had got to",
+                  not any(got["gaps"]) and nil33(most33(rows, 1, muted_at + 100, unmuted_at), 1) <= 0.02
+                  and nil33(least33(rows, 1, unmuted_at + 100, unmuted_at + 800), 0) >= 0.95,
+                  json.dumps({"muted at": round(muted_at), "unmuted at": round(unmuted_at),
+                              "muted": most33(rows, 1, muted_at + 100, unmuted_at),
+                              "back": least33(rows, 1, unmuted_at + 100, unmuted_at + 800),
+                              "gaps": got["gaps"], "takes": got["takes"]}))
+            def s33_again():
+                ctx, pg, asked, before = opened33(alone33)
+                pg.wait_for_function(OVER33, arg=alone33, timeout=8000)
+                again = tap33(pg, alone33)
+                pg.wait_for_timeout(1000)
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, again=again)
+            got = retake33(s33_again)
+            rows, again = got["rows"], got["again"]
+            check("Watch again while a finished drawing's tune plays on: the drawing starts again and the tune is over"
+                  " in a moment (silent within 0.3 s)",
+                  not any(got["gaps"]) and nil33(least33(rows, 1, again - 600, again - 100), 0) >= 0.95
+                  and nil33(most33(rows, 1, again + 300, again + 1000), 1) <= 0.02,
+                  json.dumps({"again at": round(again), "tune before": least33(rows, 1, again - 600, again - 100),
+                              "after": most33(rows, 1, again + 300, again + 1000), "gaps": got["gaps"], "takes": got["takes"]}))
+            def s33_away():
+                ctx, pg, asked, before = opened33(alone33)
+                pg.wait_for_function(OVER33, arg=alone33, timeout=8000)
+                pg.wait_for_timeout(400)
+                # Room below, so the card can go wholly above the screen whatever else is on Home.
+                away = pg.evaluate("(id) => { document.body.style.paddingBottom = '2000px'; window.scrollBy(0, ON33.getBoundingClientRect().bottom + 40);"
+                                   " return performance.now() - window.__rec33.taps[0]; }".replace("ON33", ON33), alone33)
+                pg.wait_for_timeout(900)
+                gone = pg.evaluate("(id) => { const r = ON33.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; }"
+                                   .replace("ON33", ON33), alone33)
+                rows, gaps = bands33(pg)
+                close_ctx(ctx, pg)
+                return dict(rows=rows, gaps=gaps, away=away, gone=gone)
+            got = retake33(s33_away)
+            rows, away, gone = got["rows"], got["away"], got["gone"]
+            check("scrolled past once its drawing is over, a card's tune playing on goes quiet (within 0.4 s)",
+                  gone and not any(got["gaps"]) and nil33(least33(rows, 1, away - 600, away - 100), 0) >= 0.95
+                  and nil33(most33(rows, 1, away + 400, away + 900), 1) <= 0.02,
+                  json.dumps({"away at": round(away), "out of view": gone, "tune before": least33(rows, 1, away - 600, away - 100),
+                              "after": most33(rows, 1, away + 400, away + 900), "gaps": got["gaps"], "takes": got["takes"]}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(33, exc)
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):

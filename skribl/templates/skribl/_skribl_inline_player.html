@@ -301,6 +301,9 @@
 {%- if wrapped %}
 {%- set wrap_say = dict(wrap, src=url_for(bp ~ '.skribl_paper', public_id=public_id)) %}
 {%- if wrap.ground %}{% set wrap_say = dict(wrap_say, draws=skribl_asset('lib/paperdraws.js')) %}{% endif %}
+{#- A paper that plays the gift's tune (Wrap, step 4): lib/gifttune.js, which
+    inlineplayer.js fetches for such a box alone, plays it at the Open tap. #}
+{%- if wrap.tune %}{% set wrap_say = dict(wrap_say, gift=skribl_asset('lib/gifttune.js')) %}{% endif %}
      data-skribl-wrap='{{ wrap_say|tojson }}'
 {%- endif %}
      role="button"

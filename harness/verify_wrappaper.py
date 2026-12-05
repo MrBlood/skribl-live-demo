@@ -74,9 +74,31 @@ WHAT IS ASKED, AND HOW IT IS READ
     wrap in paper, a see-through past 100 and a paper that is not one of
     Skribl's (a list for a name too: a 400, never a 500) are refused, and
     nothing changes; Kraft, one of the new papers, is taken by its name.
+  * THE GIFT'S TUNE (Wrap, step 4; "Wrap, mocked", answer 10: a "Gift
+    music" line under Comes off, "Add a tune" opening the editors' own music
+    drawer; chosen, the song, its length, Change and a cross): the line only
+    with Wrapping paper; Add a tune's layer is the music drawer alone, what
+    is painted read, not where it sits (no canvas, dock, tabs, menu or the
+    canvas's Tune; "Gift music" over it; no switch, Play with my drawing,
+    Fit my drawing, Restart door or drawing's lane; the row "Plays once");
+    Hear the tune plays its stretch once and stops by itself, where the
+    Pad's Hear the loop goes round; no smooth restart is set there for a
+    song that gets one on the Pad. Use this tune: the card, its name and
+    "0:04 of 0:08", the focus on Change; Change opens the song whole with
+    its stretch; the cross takes it off, the focus on Add a tune. Posted
+    from the Pad and from Flip: `wrapPaperTune` the stretch alone (never the
+    song's name or the song), kept and served at /s/<id>/paper/tune. Wrap it
+    again opens with it (and not before it has come), keeps it, and the
+    cross saved takes it off. A draft keeps it whole, in the Pad and Flip;
+    Flip's quick autosave keeps it, and a new paper, in IndexedDB and never
+    in localStorage, and both are back after a reload.
 """
+import gzip
 import json
+import math
 import os
+import re
+import struct
 import sys
 import urllib.error
 import urllib.request
@@ -93,7 +115,12 @@ PART = [p for p in (os.environ.get("WRAPPAPER_PART") or "").split(",") if p]
 
 
 def part(name):
-    return not PART or name in PART
+    """A part by its name; "tune" is also asked for by one of its own ("tune:post"), for calibrating."""
+    return not PART or name in PART or any(x.startswith(name + ":") for x in PART)
+
+
+def tune_part(name):
+    return part("tune") and (not PART or "tune" in PART or "tune:" + name in PART)
 
 
 try:
@@ -189,6 +216,98 @@ def link_page(pg, pid):
       return { there: true, loaded: i.complete && i.naturalWidth > 0, op: +getComputedStyle(i).opacity,
                box: [a.left - r.left, a.top - r.top, a.width - r.width, a.height - r.height].map(v => Math.round(v * 10) / 10),
                onTop: hit.indexOf(i) >= 0 && hit.indexOf(i) < hit.indexOf(c) }; }""")
+
+
+def song(secs, rate=22050, melody=True):
+    """A WAV of `secs` seconds: a little melody (two notes a second), which
+    Skribl's pick gives a beat and, on the Pad, a smooth restart."""
+    notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.0]
+    out = bytearray()
+    for i in range(int(secs * rate)):
+        t = i / rate
+        f = notes[int(t * 2) % len(notes)] if melody else 440.0
+        env = 0.6 + 0.4 * math.sin(math.pi * ((t * 2) % 1))
+        out += struct.pack("<h", int(9000 * env * math.sin(2 * math.pi * f * t)))
+    return (b"RIFF" + struct.pack("<I", 36 + len(out)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+            + b"data" + struct.pack("<I", len(out)) + bytes(out))
+
+
+def wav_seconds(raw):
+    if raw[:4] != b"RIFF":
+        return None
+    per, i = 0, 12
+    while i + 8 <= len(raw):
+        cid, n = raw[i:i + 4], struct.unpack("<I", raw[i + 4:i + 8])[0]
+        if cid == b"fmt " and i + 20 <= len(raw):
+            per = struct.unpack("<I", raw[i + 16:i + 20])[0]
+        if cid == b"data":
+            return min(n, len(raw) - i - 8) / per if per else None
+        i += 8 + n + (n & 1)
+    return None
+
+
+TUNE_NAME = "Grandma's song.wav"
+
+
+def tune_layer(pg):
+    """Add a tune (or Change): the layer's frame once its page is in."""
+    pg.wait_for_function("() => [...document.querySelectorAll('iframe.drawpaper-frame')].some(f => { try {"
+                         " return /tune=1/.test(f.contentWindow.location.href) && f.contentWindow.document.readyState === 'complete'"
+                         " && !!f.contentWindow.SKRIBL_TUNE && !f.closest('.drawpaper-layer').hidden; } catch (e) { return false; } })",
+                         timeout=20000)
+    pg.wait_for_timeout(1000)
+    return [x for x in pg.frames if "tune=1" in x.url][-1]
+
+
+def choose_song(f, data, start=None, end=None):
+    f.set_input_files("#musicInput", {"name": TUNE_NAME, "mimeType": "audio/wav", "buffer": data})
+    f.wait_for_function("() => typeof currentAudioBuffer !== 'undefined' && !!currentAudioBuffer", timeout=20000)
+    f.wait_for_timeout(1500)
+    if start is not None:
+        f.evaluate("([a, z]) => { trimStart = a; trimEnd = z; if (typeof updateTrimUI === 'function') updateTrimUI(); }", [start, end])
+        f.wait_for_timeout(300)
+
+
+def use_tune(pg, f):
+    try:
+        f.click("#postBtn", timeout=10000)
+        pg.wait_for_function("() => !document.querySelector('.drawpaper-layer:not([hidden])')", timeout=20000)
+    except Exception:
+        # It did not go (no song in it): closed, and the rows say what was not there.
+        pg.evaluate("() => SkriblDrawPaper.close()")
+        pg.wait_for_timeout(400)
+    pg.wait_for_timeout(500)
+
+
+def add_tune(pg, secs=8, start=1, end=4.5):
+    pg.click("#postTuneAdd")
+    f = tune_layer(pg)
+    choose_song(f, song(secs), start, end)
+    use_tune(pg, f)
+
+
+def posted_body(pg, title):
+    """Post, and the body the browser sent (the Pad gzips it)."""
+    bodies = []
+
+    def grab(r):
+        if r.method == "POST" and "/api/skribls" in r.url:
+            raw = r.post_data_buffer or b""
+            bodies.append((gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode("utf-8", "replace"))
+    pg.on("request", grab)
+    pid = post(pg, title)
+    pg.remove_listener("request", grab)
+    return pid, (bodies[-1] if bodies else "")
+
+
+# What the layer paints, read where it is painted: a part counts when its box
+# has room and the point at its middle, scrolled to, is it or inside it.
+PAINTED = """(sels) => Object.fromEntries(sels.map(sel => { const e = document.querySelector(sel); if (!e) return [sel, false];
+  e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return [sel, false];
+  const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [sel, !!h && (h === e || e.contains(h))]; }))"""
+TUNE_CARD = """() => ({ line: !postWrapTune.hidden, add: !postTuneAdd.hidden, card: !postTuneCard.hidden, name: postTuneName.textContent,
+  meta: postTuneMeta.textContent, focus: document.activeElement && document.activeElement.id,
+  tune: SkriblWrapPaper.state().tune })"""
 
 
 with sync_playwright() as p:
@@ -347,6 +466,304 @@ with sync_playwright() as p:
                   and v["back"] == ["stars", 40, True] and v["pressed"] == ["stars"] and v["n"] == "40%"
                   and v["plain"][0] is None for v in got.values()) and len(got) == 2,
               got)
+
+    if part("tune"):
+        print("\nTHE GIFT'S TUNE: the line, Add a tune's layer, Hear the tune, posted, Wrap it again, drafts")
+        # Hear: whether the loop plays, read every 100 ms for 7 s, and what its button says.
+        HEAR = """() => new Promise(res => { const t0 = performance.now(), on = [];
+          const tick = () => { const t = performance.now() - t0;
+            on.push([Math.round(t), _waLoop.playing(), document.getElementById('musicHearLabel').textContent.trim()]);
+            if (t < 7000) setTimeout(tick, 100); else res(on); }; tick(); })"""
+
+        def heard(samples):
+            on = [t for t, playing, _ in samples if playing]
+            return {"first on": on[0] if on else None, "last on": on[-1] if on else None, "at the end": samples[-1][2]}
+
+        if tune_part("layer"):
+            ctx, pg = pad(b)
+            open_sheet(pg)
+            moment = pg.evaluate("() => !postWrapTune.hidden")
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            line = pg.evaluate(PAINTED, ["#postWrapTuneLabel", "#postTuneAdd"])
+            line_words = pg.evaluate("() => [postWrapTuneLabel.textContent.trim(), postTuneAdd.textContent.trim()]")
+            pg.click("#postTuneAdd")
+            f = tune_layer(pg)
+            LAYER = [".tune-lead-title", "#musicUploadBtn", ".canvas-area", "#toolBar", "#mediaTabs", "#tuneBtn", "#menuBtn"]
+            bare = f.evaluate(PAINTED, LAYER)
+            lead = f.evaluate("() => [document.querySelector('.tune-lead-title').textContent.trim(), document.querySelector('.tune-lead-sub').textContent.trim()]")
+            choose_song(f, song(8), 1, 4.5)
+            CHOSEN = ["#previewLoopBtn", "#postBtn", "#musicToggle", "#musicPlayBtn", "#matchDrawingBtn", "#musicDoors .dp-tile[data-dp=restart]"]
+            chosen = f.evaluate(PAINTED, CHOSEN)
+            said = f.evaluate("""() => ({ meta: musicBtnMeta.textContent.trim(), hint: document.querySelector('#musicPanel .dz-hint').textContent.trim(),
+              hear: musicHearLabel.textContent.trim(), use: postBtn.innerText.trim(), lane: musicTimeline._painted ? musicTimeline._painted.lane : null })""")
+            check("Gift music is a line only with Wrapping paper, and Add a tune opens the music drawer alone: \"Gift music\""
+                  " over it, the drop and the song, no canvas, dock, tabs, menu or Tune; chosen, Hear the tune and Use this"
+                  " tune, and no switch, Play with my drawing, Fit my drawing, Restart door or drawing's lane; the row says"
+                  " Plays once (what is painted, read where it is painted)",
+                  not moment and all(line.values()) and line_words == ["Gift music", "Add a tune"]
+                  and bare[".tune-lead-title"] and bare["#musicUploadBtn"]
+                  and not any(bare[k] for k in LAYER[2:]) and lead == ["Gift music", "It plays once, as the paper comes off."]
+                  and chosen["#previewLoopBtn"] and chosen["#postBtn"] and not any(chosen[k] for k in CHOSEN[2:])
+                  and said == {"meta": "Plays once · 0:08", "hint": "MP3, WAV, M4A or OGG", "hear": "Hear the tune",
+                               "use": "Use this tune", "lane": 0},
+                  {"with A moment": moment, "line": line, "words": line_words, "layer": bare, "lead": lead, "chosen": chosen, "said": said})
+
+            # Hear the tune plays its stretch (1 to 4.5 s, 3.5 s) once and stops by itself; the Pad's Hear the loop goes
+            # round. And no smooth restart or cut there, for a song the Pad's own pick gives a smooth restart.
+            f.click("#previewLoopBtn")
+            once = heard(f.evaluate(HEAR))
+            layer_fade = f.evaluate("() => [loopCrossfadeMs, loopCutOnSilence]")
+            ctx2, pg2 = pad(b)
+            pg2.evaluate("() => openDrawer('music')")
+            pg2.wait_for_timeout(500)
+            choose_song(pg2, song(8), 1, 4.5)
+            pad_fade = pg2.evaluate("() => [loopCrossfadeMs, loopCutOnSilence]")
+            pg2.click("#previewLoopBtn")
+            round_ = heard(pg2.evaluate(HEAR))
+            ctx2.close()
+            check("Hear the tune plays its stretch once and stops by itself, saying Hear again; the Pad's Hear the loop"
+                  " goes round",
+                  once["first on"] is not None and once["first on"] <= 600 and once["last on"] is not None
+                  and 3000 <= once["last on"] <= 4800 and once["at the end"] == "Hear the tune"
+                  and round_["first on"] is not None and round_["last on"] is not None and round_["last on"] >= 6800
+                  and round_["at the end"] == "Stop the loop",
+                  {"the tune": once, "the Pad's loop": round_})
+            check("a gift's tune has no smooth restart and no cut (it never goes round): the same song is given one on the"
+                  " Pad",
+                  layer_fade == [0, False] and pad_fade[0] > 0,
+                  {"the layer": layer_fade, "the Pad": pad_fade})
+            # The drawer's one line, words following what it does: a tune with no beat to count (a steady tone, the
+            # ears done listening) says how long it plays and that it plays once; the Pad's own line, with no drawing
+            # to measure it against, says loop. The layer's page at the address the Pad gives its layer.
+            LINE = "() => (document.getElementById('musicPickText') || {}).textContent || ''"
+            DONE = "() => !!currentAudioBuffer && !document.querySelector('#musicPickText .mt-pick-listen')"
+            ctx3 = b.new_context(**PHONE)
+            pg3 = ctx3.new_page()
+            goto(pg3, "/")
+            src3 = pg3.evaluate("() => document.querySelector('script[data-tune]').getAttribute('data-tune')")
+            goto(pg3, src3)
+            once3 = pg3.evaluate("() => document.getElementById('musicPanel').hasAttribute('data-once')")
+            choose_song(pg3, song(4, melody=False))
+            pg3.wait_for_function(DONE, timeout=20000)
+            tune_line = pg3.evaluate(LINE)
+            goto(pg3, "/")
+            pg3.evaluate("() => openDrawer('music')")
+            pg3.wait_for_timeout(500)
+            choose_song(pg3, song(4, melody=False))
+            pg3.wait_for_function(DONE, timeout=20000)
+            pad_line = pg3.evaluate(LINE)
+            ctx3.close()
+            check("the drawer's one line says how long a gift's tune plays and that it plays once, never loop; the Pad's"
+                  " says loop (a steady tone: no beat to count)",
+                  once3 and re.fullmatch(r"\d+\.\d\ds · plays once", tune_line) is not None and "loop" not in tune_line
+                  and pad_line.endswith(" loop"),
+                  {"the layer's page": src3, "data-once": once3, "the tune": tune_line, "the Pad": pad_line})
+
+            # Use this tune: the card; Change opens the song whole with its stretch; the cross takes it off.
+            use_tune(pg, f)
+            card = pg.evaluate(TUNE_CARD)
+            pg.click("#postTuneChange")
+            f = tune_layer(pg)
+            try:
+                f.wait_for_function("() => typeof audioDuration !== 'undefined' && audioDuration > 7", timeout=15000)
+            except Exception:
+                pass   # opened without the song: read below
+            f.wait_for_timeout(600)
+            reopened = f.evaluate("() => ({ name: audioEl && audioEl._fileName, dur: Math.round(audioDuration * 10) / 10,"
+                                  " a: Math.round(trimStart * 100) / 100, z: Math.round(trimEnd * 100) / 100 })")
+            use_tune(pg, f)
+            kept = pg.evaluate(TUNE_CARD)
+            pg.click("#postTuneX")
+            pg.wait_for_timeout(400)
+            off = pg.evaluate(TUNE_CARD)
+            tn = card["tune"] or {}
+            check("Use this tune shows the card: the song's name, \"0:04 of 0:08\", Change and the cross, the focus on"
+                  " Change; Change opens the song whole with its stretch and keeps it; the cross takes it off, the focus"
+                  " on Add a tune",
+                  card["line"] and card["card"] and not card["add"] and card["name"] == TUNE_NAME
+                  and card["meta"] == "0:04 of 0:08" and card["focus"] == "postTuneChange"
+                  and abs((tn.get("seconds") or 0) - 3.5) < 0.05 and abs((tn.get("of") or 0) - 8) < 0.05
+                  and reopened == {"name": TUNE_NAME, "dur": 8.0, "a": 1.0, "z": 4.5}
+                  and kept["card"] and kept["meta"] == "0:04 of 0:08"
+                  and off["line"] and off["add"] and not off["card"] and off["focus"] == "postTuneAdd" and off["tune"] is None,
+                  {"card": card, "Change": reopened, "kept": kept, "the cross": off})
+            ctx.close()
+
+        if tune_part("post"):
+            # Posted from the Pad: the stretch alone, by itself; kept and served.
+            ctx, pg = pad(b)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            add_tune(pg)
+            tid, body = posted_body(pg, "A gift with a tune")
+            sent = json.loads(body) if body.startswith("{") else {}
+            tpay = payload_of(tid) if tid else {}
+            st_t, raw_t = http("GET", f"{BASE}/s/{tid}/paper/tune")
+            check("posted from the Pad, `wrapPaperTune` is the stretch, the one sound in the post, never the song's name;"
+                  " the drawing keeps tune: true and /s/<id>/paper/tune plays 3.5 s",
+                  (sent.get("wrapPaperTune") or "").startswith("data:audio/wav;base64,") and body.count("data:audio") == 1
+                  and "Grandma" not in body and "tune" not in ((sent.get("wrap") or {}).get("paper") or {})
+                  and ((tpay.get("wrap") or {}).get("paper") or {}).get("tune") is True
+                  and st_t == 200 and abs((wav_seconds(raw_t) or 0) - 3.5) < 0.05,
+                  {"sent": len(sent.get("wrapPaperTune") or ""), "sounds": body.count("data:audio"), "name": "Grandma" in body,
+                   "kept": (tpay.get("wrap") or {}).get("paper"), "tune": [st_t, wav_seconds(raw_t)]})
+
+            # Wrap it again opens with it, and not before it has come: its stretch is held back 2.5 s here.
+            if tid:
+                pg3 = ctx.new_page()
+                pg3.add_init_script("""(() => { const seen = window.__first = {}; const look = () => {
+                  const s = document.getElementById('postSheet'), r = s && s.getBoundingClientRect();
+                  if (r && r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden') {
+                    const c = document.getElementById('postTuneCard'); seen.card = !!c && !c.hidden;
+                    seen.name = (document.getElementById('postTuneName') || {}).textContent; return; }
+                  requestAnimationFrame(look); }; requestAnimationFrame(look); })()""")
+                held = []
+
+                def slow(route):
+                    held.append(route.request.url)
+                    import time
+                    time.sleep(2.5)
+                    route.continue_()
+                pg3.route("**/paper/tune", slow)
+                goto(pg3, f"/skribl-pad?wrap={tid}")
+                pg3.wait_for_selector("#postSheet.is-rewrap", state="visible", timeout=20000)
+                pg3.wait_for_timeout(900)
+                first = pg3.evaluate("() => window.__first")
+                ag = pg3.evaluate(TUNE_CARD)
+                with pg3.expect_response(lambda r: r.request.method == "PUT" and "/wrap" in r.url, timeout=30000):
+                    pg3.click("#postSubmitBtn")
+                pg3.wait_for_timeout(500)
+                st_k, raw_k = http("GET", f"{BASE}/s/{tid}/paper/tune")
+                goto(pg3, f"/skribl-pad?wrap={tid}")
+                pg3.wait_for_selector("#postSheet.is-rewrap", state="visible", timeout=20000)
+                pg3.wait_for_timeout(900)
+                crossed = pg3.is_visible("#postTuneX")   # no tune to take off: read below, and said
+                if crossed:
+                    pg3.click("#postTuneX")
+                    pg3.wait_for_timeout(300)
+                with pg3.expect_response(lambda r: r.request.method == "PUT" and "/wrap" in r.url, timeout=30000):
+                    pg3.click("#postSubmitBtn")
+                pg3.wait_for_timeout(500)
+                xpay = payload_of(tid)
+                st_x, _ = http("GET", f"{BASE}/s/{tid}/paper/tune")
+                check("Wrap it again opens with the tune, shown the moment the sheet is (its stretch held back 2.5 s): \"Your"
+                      " tune\", 0:04; Save keeps the same stretch; the cross saved takes it off, the paper staying",
+                      len(held) >= 1 and first == {"card": True, "name": "Your tune"} and ag["meta"] == "0:04"
+                      and st_k == 200 and raw_k == raw_t and crossed
+                      and ((xpay.get("wrap") or {}).get("paper") or {}).get("ready")
+                      and "tune" not in ((xpay.get("wrap") or {}).get("paper") or {}) and st_x == 404,
+                      {"held": len(held), "first seen": first, "opened": ag, "kept": [st_k, raw_k == raw_t],
+                       "after the cross": [crossed, (xpay.get("wrap") or {}).get("paper"), st_x]})
+            ctx.close()
+
+        if tune_part("flip"):
+            # Flip: the same line, posted the same way.
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            goto(pg, "/flip")
+            pg.set_input_files("#draftInput", str(WAVE))
+            pg.wait_for_timeout(1200)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(900)
+            fline = pg.evaluate(PAINTED, ["#postTuneAdd"])
+            add_tune(pg)
+            fcard = pg.evaluate(TUNE_CARD)
+            fid, fbody = posted_body(pg, "A Flip with a tune")
+            ctx.close()
+            fsent = json.loads(fbody) if fbody.startswith("{") else {}
+            fpay = payload_of(fid) if fid else {}
+            st_f, raw_f = http("GET", f"{BASE}/s/{fid}/paper/tune")
+            check("Flip has the same line and card, and posts the stretch the same way: kept, served, never the name",
+                  fline["#postTuneAdd"] and fcard["name"] == TUNE_NAME and fcard["meta"] == "0:04 of 0:08"
+                  and (fsent.get("wrapPaperTune") or "").startswith("data:audio/wav;base64,") and "Grandma" not in fbody
+                  and ((fpay.get("wrap") or {}).get("paper") or {}).get("tune") is True
+                  and st_f == 200 and abs((wav_seconds(raw_f) or 0) - 3.5) < 0.05,
+                  {"line": fline, "card": {k: fcard[k] for k in ("name", "meta")}, "sent": len(fsent.get("wrapPaperTune") or ""),
+                   "name": "Grandma" in fbody, "kept": (fpay.get("wrap") or {}).get("paper"), "tune": [st_f, wav_seconds(raw_f)]})
+
+        if tune_part("drafts"):
+            # A draft keeps it whole (the stretch, the song, where the stretch sits, the name), in the Pad and in Flip.
+            TUNE_STATE = "() => SkriblWrapPaper.state().tune"
+            got = {}
+            for ed in ("pad", "flip"):
+                if ed == "pad":
+                    ctx, pg = pad(b)
+                else:
+                    ctx = b.new_context(**PHONE)
+                    pg = ctx.new_page()
+                    goto(pg, "/flip")
+                    pg.set_input_files("#draftInput", str(WAVE))
+                    pg.wait_for_timeout(1200)
+                ser = "serializeSkribl()" if ed == "pad" else "serializeFlip({ recipes: true })"
+                new = "resetAll()" if ed == "pad" else "clearAllPages()"
+                load = "loadSkribl(d)" if ed == "pad" else "applyFlipDraftObject(d)"
+                open_sheet(pg)
+                pg.click("#postWrapMode button[data-mode=paper]")
+                pg.wait_for_timeout(800)
+                add_tune(pg)
+                pg.keyboard.press("Escape")
+                pg.wait_for_timeout(500)
+                doc = pg.evaluate(f"""() => {{ const d = {ser}; window.__doc = d; const t = d.wrap && d.wrap.paper && d.wrap.paper.tune;
+                  return t ? {{ keys: Object.keys(t).sort(), data: t.data.slice(0, 22), song: (t.song || '').slice(0, 22), name: t.name,
+                                start: t.start, end: t.end }} : null; }}""")
+                pg.evaluate(f"() => {new}")
+                pg.wait_for_timeout(600)
+                fresh = pg.evaluate(TUNE_STATE)
+                pg.evaluate(f"() => {{ const d = window.__doc; {load}; }}")
+                pg.wait_for_timeout(1200)
+                back = pg.evaluate(TUNE_STATE)
+                got[ed] = {"doc": doc, "new": fresh, "back": back}
+                ctx.close()
+            check("a draft keeps the tune whole, in the Pad and in Flip: the stretch, the song it was cut from and where,"
+                  " and the name; a new drawing has none; the draft opened again has it",
+                  len(got) == 2 and all(
+                      v["doc"] and {"data", "song", "name", "seconds", "of", "start", "end"} <= set(v["doc"]["keys"])
+                      and v["doc"]["data"].startswith("data:audio/wav") and v["doc"]["song"].startswith("data:audio/")
+                      and v["doc"]["name"] == TUNE_NAME and abs(v["doc"]["start"] - 1) < 0.01 and abs(v["doc"]["end"] - 4.5) < 0.01
+                      and v["new"] is None and v["back"] and v["back"]["name"] == TUNE_NAME
+                      and abs(v["back"]["seconds"] - 3.5) < 0.05 for v in got.values()),
+                  got)
+
+        if tune_part("auto"):
+            # Flip's quick autosave: the tune and a new paper in IndexedDB, never in localStorage; back after a reload.
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            goto(pg, "/flip")
+            pg.set_input_files("#draftInput", str(WAVE))
+            pg.wait_for_timeout(1200)
+            open_sheet(pg)
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(800)
+            pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 120; c.height = 90; const x = c.getContext('2d');
+              x.fillStyle = '#ffd6e8'; x.fillRect(0, 0, 120, 90); x.fillStyle = '#7c5cff'; x.fillRect(20, 20, 40, 30);
+              return SkriblWrapPaper.fresh({ picture: c.toDataURL('image/png'), drawing: { version: 2, frames: [{ strokes: [] }] } }); }""")
+            pg.wait_for_timeout(600)
+            add_tune(pg)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            pg.evaluate("() => scheduleSave()")
+            pg.wait_for_timeout(3500)
+            # Every key the slot keeps (lib/othertab.js: the drawing, its owner, one waiting); the drawing's own says
+            # which bytes it left, by their lengths (lib/wrappaper.js keep).
+            slot = pg.evaluate("""() => Object.fromEntries(Object.keys(localStorage).filter(k => /flip_autosave/.test(k)).map(k => {
+              const v = localStorage.getItem(k); let p = null; try { const d = JSON.parse(v); p = d && d.wrap && d.wrap.paper; } catch (e) {}
+              return [k, { audio: /data:audio/.test(v), fresh: !!(p && p.fresh), tune: !!(p && p.tune), left: (p && p.left) || null }]; }))""")
+            idb = pg.evaluate("""() => SkriblDraftStore.get('flip:draft').then(r => { if (!r) return null; const d = JSON.parse(r.json);
+              const p = d.wrap && d.wrap.paper; return { tune: !!(p && p.tune && p.tune.data), fresh: !!(p && p.fresh && p.fresh.picture) }; })""")
+            pg.reload()
+            pg.wait_for_timeout(3500)
+            after = pg.evaluate("() => { const s = SkriblWrapPaper.state(); return { name: s.name, tune: s.tune }; }")
+            ctx.close()
+            check("Flip's quick autosave keeps the tune and a new paper in IndexedDB, never in localStorage (its slot says"
+                  " which bytes it left), and both are back after a reload",
+                  all(not v["audio"] and not v["fresh"] and not v["tune"] for v in slot.values())
+                  and all(int(n) > 0 for n in ((slot.get("skribl_flip_autosave_v1") or {}).get("left") or "0:0").split(":"))
+                  and idb == {"tune": True, "fresh": True}
+                  and after["name"] == "new" and (after["tune"] or {}).get("name") == TUNE_NAME,
+                  {"localStorage": slot, "IndexedDB": idb, "after a reload": after})
 
     if part("again") and pid:
         print("\nWRAP IT AGAIN: opens on the paper, saves another, and A moment takes it off")

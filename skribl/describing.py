@@ -51,7 +51,7 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
 from .models import SkriblPost, SkriblPostPaper, SkriblView, apply_feed_filter, normalise_user_id, session
-from .papers import GROUND_RE, paper_draws_ready, paper_rest_ready, papers_ready
+from .papers import GROUND_RE, paper_draws_ready, paper_rest_ready, paper_tune_ready, papers_ready
 from .wrapping import READY_PAPERS
 # The one spelling of a ground a page may use, the rule creation.py writes the
 # column by (validation.py, beside the payload's other columns).
@@ -140,14 +140,17 @@ def describe_posts(public_ids, *, viewer_id=None):
     # ITS WRAPPING PAPER (Wrap, step 3: a card opens a wrap as the link page
     # does), from the paper's own row beside it: whether there is one, and
     # for one that draws itself its ground, how see-through it is and which
-    # of Skribl's own it is. Its picture and its recording are never read
-    # here; the card asks for each alone (/s/<id>/paper, /s/<id>/paper.json).
+    # of Skribl's own it is, and whether it plays the gift's tune (step 4).
+    # Its picture, its recording and its tune are never read here; the card
+    # asks for each alone (/s/<id>/paper, /s/<id>/paper.json,
+    # /s/<id>/paper/tune).
     q = session().query(SkriblPost, ground, on_photo)
-    paper, draws, rests = papers_ready(), paper_draws_ready(), paper_rest_ready()
+    paper, draws, rests, tunes = papers_ready(), paper_draws_ready(), paper_rest_ready(), paper_tune_ready()
     if paper:
         q = q.add_columns(SkriblPostPaper.post_id, SkriblPostPaper.ground if draws else sa.null(),
                           SkriblPostPaper.see if rests else sa.null(),
-                          SkriblPostPaper.ready if rests else sa.null()).outerjoin(
+                          SkriblPostPaper.ready if rests else sa.null(),
+                          SkriblPostPaper.tune.is_not(None) if tunes else sa.null()).outerjoin(
             SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     return {r[0].public_id: dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
@@ -157,13 +160,15 @@ def describe_posts(public_ids, *, viewer_id=None):
 
 def _wrap(row):
     """A card's say of its paper: None for none, {} for a Still one, and for
-    one that draws itself {"ground": "#rrggbb", "see": n, "ready": name}."""
-    kept, g, see, ready = row
+    one that draws itself {"ground": "#rrggbb", "see": n, "ready": name};
+    either with "tune": True when it plays the gift's tune (Wrap, step 4)."""
+    kept, g, see, ready, tune = row
     if kept is None:
         return None
+    out = {"tune": True} if tune else {}
     if not (isinstance(g, str) and GROUND_RE.match(g)):
-        return {}
-    out = {"ground": g}
+        return out
+    out["ground"] = g
     if type(see) is int and 0 <= see <= 100:
         out["see"] = see
     if ready in READY_PAPERS:

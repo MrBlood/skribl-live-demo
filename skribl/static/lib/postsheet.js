@@ -840,6 +840,9 @@
         wrapPlus = $('postWrapPlus'), wrapFresh = $('postWrapFresh'), wrapNewGroup = $('postWrapNewGroup'),
         wrapMineGroup = $('postWrapMineGroup'), wrapMine = $('postWrapMine'), wrapActs = $('postWrapActs'),
         wrapDraw = $('postWrapDraw'), wrapSave = $('postWrapSave'), wrapDel = $('postWrapDel'),
+        wrapTune = $('postWrapTune'), tuneAdd = $('postTuneAdd'), tuneCard = $('postTuneCard'),
+        tuneName = $('postTuneName'), tuneMeta = $('postTuneMeta'), tuneChange = $('postTuneChange'),
+        tuneX = $('postTuneX'),
         DP = window.SkriblDrawPaper;
     function wrapRepaint() {
       if (wrapFrame) return;
@@ -914,6 +917,7 @@
         b.classList.toggle('on', b.dataset.before === (st.before || 'still'));
         if (b.dataset.before === 'draws') b.disabled = st.draws === false;
       });
+      tuneShow(st);
       if (paper) wrapHint.textContent = paperSay();
       else if (k) wrapHint.textContent = cfg.wrap.say(cfg.wrap.at());
     }
@@ -1010,6 +1014,34 @@
         WP.fresh(r).then(function () { paperShow(); wrapRepaint(); });
       } });
     }
+    /* GIFT MUSIC (Wrap, step 4; DECISIONS.md, "Wrap, mocked", answer 10):
+       under Comes off, "Add a tune" opens the editors' own music drawer
+       (lib/drawpaper.js tune: the Pad, in the layer Draw on it rises in);
+       chosen, the line is the song, how much of it plays, Change and a
+       cross. The tune belongs to the wrap, as See-through does
+       (lib/wrappaper.js): a paper picked after it keeps it, and A moment
+       takes it off with the paper. */
+    function mss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    function tuneShow(st) {
+      if (!wrapTune) return;
+      var t = st.tune, can = !!(DP && DP.canTune && DP.canTune());
+      wrapTune.hidden = !st.name || !(t || can);
+      tuneAdd.hidden = !!t || !can;
+      tuneCard.hidden = !t;
+      if (!t) return;
+      tuneName.textContent = t.name || 'Your tune';
+      // The stretch that plays, of the whole song; a whole song, its length.
+      tuneMeta.textContent = t.of - t.seconds >= 0.5 ? mss(t.seconds) + ' of ' + mss(t.of) : mss(t.seconds);
+      tuneChange.hidden = !can;
+    }
+    function tunePick(from) {
+      if (!DP || !DP.tune) return;
+      DP.tune({ from: from, done: function (t) {
+        if (!WP.setTune(t)) return null;
+        paperShow();
+        return tuneChange;   // where the focus lands as the layer goes (Add has gone)
+      } });
+    }
     function syncWrap() {
       if (!wrapRow) return;
       var W = cfg.wrap, k = W && W.kind ? W.kind() : null;
@@ -1095,6 +1127,19 @@
           var b = e.target.closest ? e.target.closest('button[data-before]') : null;
           if (b && !b.disabled) { WP.before(b.dataset.before); paperShow(); }
         });
+        // GIFT MUSIC (Wrap, step 4): Add a tune and Change open the music
+        // drawer; the cross takes the tune off, the focus going to Add.
+        if (tuneAdd && WP.setTune) {
+          tuneAdd.addEventListener('click', function () { tunePick(null); });
+          tuneChange.addEventListener('click', function () { tunePick(WP.tune()); });
+          tuneX.addEventListener('click', function () {
+            WP.setTune(null);
+            paperShow();
+            if (!tuneAdd.hidden) tuneAdd.focus();
+          });
+          // A posted wrap's tune comes after its paper (Wrap it again).
+          if (WP.onTune) WP.onTune(function () { paperShow(); });
+        }
       }
     }
 
