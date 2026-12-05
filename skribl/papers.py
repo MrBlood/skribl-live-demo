@@ -70,6 +70,14 @@ from sqlalchemy.orm import defer
 
 from .models import SkriblPost, SkriblPostPaper, session
 
+# HOW THE PAPER COMES OFF ("Wrap, mocked", 5): the artist's pick, Peel until
+# they choose, so a paper that names none comes off by peeling and a post
+# carries `off` only for the other three (lib/wrappaper.js json(); the link
+# page's lib/wrapopen.js plays it). Here, beside the store that keeps it
+# (`comes_off`), so this module reads it without importing wrapping.py, which
+# imports this one; wrapping.check_paper holds a post to it.
+PAPER_OFF = ("lift", "slide", "peel", "unwrap")
+
 _ready = weakref.WeakKeyDictionary()
 _draws = weakref.WeakKeyDictionary()
 _rests = weakref.WeakKeyDictionary()
@@ -172,8 +180,6 @@ def _rest(paper):
 def _off(paper):
     # How the stored wrap.paper comes off: its `off`, Peel where it names
     # none (wrapping.check_paper keeps `off` for the other three alone).
-    # Asked here, not at the top: wrapping.py imports this module.
-    from .wrapping import PAPER_OFF
     off = paper.get("off") if isinstance(paper, dict) else None
     return off if off in PAPER_OFF else "peel"
 

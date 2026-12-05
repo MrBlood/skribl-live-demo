@@ -51,8 +51,9 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
 from .models import SkriblPost, SkriblPostPaper, SkriblView, apply_feed_filter, normalise_user_id, session
-from .papers import GROUND_RE, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready, papers_ready
-from .wrapping import PAPER_OFF, READY_PAPERS
+from .papers import (GROUND_RE, PAPER_OFF, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready,
+                     papers_ready)
+from .wrapping import READY_PAPERS
 # The one spelling of a ground a page may use, the rule creation.py writes the
 # column by (validation.py, beside the payload's other columns).
 from .validation import _ground, _payload_line
