@@ -2690,6 +2690,47 @@ tool does what its number says. Which softness the number means is the
 owner's to choose, from a mock: the Pad, the posted picture and an export
 side by side, phone and desk, light and dark, now beside each option.
 
+## 6av. Wrapping, not only a present (owner, Dec 5: "Wrapping does not necessarily imply Christmas present... Are any of these worth considering? Maybe? Maybe later?")
+
+The owner, Dec 5, about 8:15 AM, after the Gallery's bow mocks: "You have
+treated wrapping paper like it's Christmas presents. Wrapping does not
+necessarily imply Christmas present. Think about these ideas and what do you
+think? Are any of these worth considering? Maybe? Maybe later?" Their list:
+- Wrapper styles: kraft and twine with a tag; frosted glass or vellum; foil
+  and blind box; newspaper or blueprint.
+- Ways to unwrap: scratch-off foil; a peel-back corner; a tear strip or
+  zipper; a wax seal to tap.
+- Teasers: one shape for every wrapped drawing; misleading shipping labels;
+  "blind date" notes listing mood, palette and tools.
+
+WHAT CAME OF IT THAT DAY: "Gift music" became "Opening music" (#1220), and
+a Peel wrap's tile in the Gallery turns its corner back (#1222, the owner's
+"D is nice if it's peel"), the resting half of the peel-back corner. No bow,
+and no "gift" in the words on the screen.
+
+CAL'S VIEW, which the owner has not answered beyond the question:
+1. WORTH DOING: the peel-back corner's other half, a finger pulling the
+   corner (a tap still opens); blueprint and newspaper among the ready-made
+   papers, drawn in the Pad like the first six (kraft with string is one
+   already); the blind date made honest, one quiet line on the paper from
+   what only Skribl knows ("drawn in 47 min · 3 colours"), the artist
+   choosing whether it shows.
+2. MAYBE LATER: a wax seal, for drawn letters (an envelope is where a seal
+   belongs), flat and crisp; a tear strip, a fifth way the paper comes off;
+   a tag with a clue (the Post sheet is long already, and Draw on it lets an
+   artist write one by hand).
+3. NOT FOR US: frosted glass (a blur, against "crisp, not blurry", and the
+   phone would have to be sent the art to blur it, so anyone could peek;
+   See-through is the crisp one); foil and blind boxes (shine reads cheap,
+   and collecting packs does not help people talk in drawings); scratch-off
+   (what is scratched away shows the finished picture, which spoils the
+   replay); misleading labels (not quite kind); one shape for every wrapped
+   drawing (the Gallery's tiles are one shape already, and a card on Home
+   that changed shape as it opened would jump).
+
+Each, when the owner picks it up: mocked first, light and dark, phone and
+desk, now beside it, and weighed against the four pillars.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
