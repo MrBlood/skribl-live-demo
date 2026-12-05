@@ -57624,3 +57624,104 @@ this tree: verify_contrast 361/361 (light) and verify_contrastdark 361/361
 painted as asked. Before the row, 360/360 each (15.8 and 16.0 minutes).
 722 rows in the two against 709 whole: the rows that added up both themes
 are one in each half now, and the new row is in both.
+
+## After v330 -- The Gallery's turned corner: a wrapped drawing's tile, where its paper peels (the owner's "D is nice if it's peel", Dec 5)
+
+THE ANSWER. Asked in plain words under its pictures (Dec 5, about 8:50 AM;
+up close, now beside D in light and dark, then the whole Gallery): in the
+Gallery a wrapped drawing's tile shows its paper and its chip ("▸ 15 sec"),
+like any drawing; D turns the paper's bottom-right corner back, exactly the
+way Peel starts, so the tile says there is something under this paper
+without a bow. Cal's pick was D: it is the paper's own Peel, so the hint is
+true to what happens when the drawing is opened; no new mark or word; the
+chip keeps the time. (The bows, B and C, were left out of the question after
+the owner's "Wrapping does not necessarily imply Christmas present".) The
+owner, about 9:00 AM: "D is nice if it's peel". Cal's reading of it, until
+the owner says otherwise: the corner turns only where the paper comes off by
+peeling; a paper that lifts, slides or unwraps keeps its tile as it was,
+because a corner turned back would promise a way it does not open. It is the
+resting half of the owner's own "peel-back corner" (their list of wrapper
+ideas, the same morning); a finger pulling it is the other half, not built.
+
+WHAT IT IS (social/gallery.py peel_corner, _gallery.html turned_corner, three
+rules in social.css):
+- On a Gallery tile (the Gallery, a profile's drawings, the composer's pick:
+  one macro, gallery_tile), where the paper peels, a picture the size of the
+  plate over its picture: the crease across the bottom-right corner at Peel's
+  angle; what it uncovers painted the box's own ground (--plate-ground),
+  never the drawing, which a tile does not have (the listing defers it, and
+  a wrapped drawing's poster is its paper); on that ground the crease's own
+  shading, a twentieth of the plate's height, as Peel draws it; across the
+  crease the paper's back turned over, warm white (#fffdf8) with the paper
+  faint in it (.28) and mirrored, light along the fold, and one screen pixel
+  of edge (rgba(31,27,46,.42), --edge), as Peel draws its flap.
+- Its sums are lib/wrapopen.js peel()'s and peelPart()'s, in Python: the
+  crease toward the top left at Peel's angle, the part it reaches turned
+  over across it, a reflection stretched by Peel's k (0.78). One moment,
+  fixed: the fold's foot along the bottom edge a fifth of the plate's
+  shorter side, 26px on a phone's tile (175 by 131) and 47px on a desk's
+  (312 by 233); up the right edge 43px and 76px. The mock's numbers.
+- In the plate's own pixels of the poster (plate_frame's sums), so it is one
+  picture the size of the plate, whatever the tile's size; each corner's
+  shading and clip have names of their own (a page can show one drawing
+  twice).
+- The chip comes after the plate, so it paints over the corner where a long
+  one reaches it (it sits at the other corner, bottom left), and the corner
+  dims with the plate. No words, no control, no new colour token; nothing
+  casts a shadow outside the tile.
+- None for a paper that lifts, slides or unwraps, a drawing in no paper, or
+  a tile that shows a picture of the site's own (`poster`).
+
+HOW A TILE KNOWS (skribl/papers.py, skribl/describing.py, revision
+6b5f7f94da7a): a tile does not open its drawing, so how the paper comes off
+is kept beside the paper, as See-through and the tune are:
+skribl_post_papers.comes_off, "peel", "lift", "slide" or "unwrap", the
+drawing's wrap.paper.off, Peel where it names none, as the players read it.
+Written at post time and at Wrap it again. The revision fills every paper
+from before from its drawing in one UPDATE (SQLite's json_extract,
+PostgreSQL's #>>), anything but the three other ways read as Peel.
+describe_posts says it as `comes_off` (None for a drawing in no paper, and
+everywhere until the revision has run: papers.paper_off_ready()), and
+docs/INTEGRATION.md names it for a host. The cards' data-skribl-wrap is as
+it was.
+
+FLIP: shared. A Flip's tile is the same tile and its paper comes off the
+same four ways, so a wrapped Flip that peels turns its corner as a drawing
+does (part 34 posts one). Neither editor changes.
+
+THE FOUR PILLARS: powerful (the tile says how the drawing will open before
+anyone taps it), playful (the paper's own first move, caught at rest),
+simple (no new word, mark or control; the chip keeps the time), kind (it
+never shows the drawing early: what it uncovers is the ground; and a tile
+whose paper lifts makes no promise it does not keep). Crisp: one screen
+pixel of edge and Peel's short shading inside the tile, no box shadow.
+
+CHECKS, CALIBRATED (each break red, then green put back):
+- verify_socialposts 34 (new), five rows, read on the Gallery on a phone in
+  light and dark and a desk in light, from what is painted. A, the writer
+  keeping Peel for every paper and the fold a quarter of the shorter side:
+  the server, corners, crease and paint rows red (the lift kept "peel" and
+  turned a corner; the foot 32.7px against 26.2), the order row green. B and
+  D, what it uncovers left unpainted and the corner drawn after the chip,
+  outside the plate: the paint row red (the uncovered spot read the paper,
+  [14,191,96], against the ground [246,242,234]) and the order row. C, the
+  paper's back without its warm white: the paint row alone ([90,202,79], the
+  paper itself). E, the corner taken out: every row but the server's.
+  F-CALIBRATION. ITS FIRST READER COULD NOT TELL B FROM D: it looked for the
+  corner in the plate only, so a corner moved out of the plate read as none
+  and the crease and paint rows read nothing; it looks in the whole tile
+  now, and maps the points by the corner's own box.
+- verify_createpost 16 (new): kept at post time (Peel, Slide, none) and at
+  Wrap it again (Unwrap, then Peel), in the table and in describe_posts.
+  Red with the writer keeping Peel for every paper (Slide kept "peel",
+  Unwrap kept "peel"); red with describe_posts saying None (kept right,
+  told None). Its keys row names `comes_off`.
+- verify_migrations (new section): the revision on a database at
+  262fb84dfd18 with papers that peel, lift, slide, unwrap and say "fold",
+  and a drawing in no paper: filled peel, lift, slide, unwrap, peel; down
+  again without the column. Red with Peel left unfilled (NULL); that break
+  also turned the released-digest rows red, as an edited released file
+  should. Put back byte for byte, its digest as pinned in RELEASED.txt.
+PG-CHECK
+
+RUN-HERE

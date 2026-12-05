@@ -7178,8 +7178,8 @@ registerProcessor('skr-rec', SkrRec);"""
             c34 = pe.client()
             c34.get("/social/")
 
-            def post34(words, seed, paper):
-                body = drawing(seed=seed)
+            def post34(words, seed, paper, flip=False):
+                body = drawing(seed=seed, flip=flip)
                 if paper is not None:
                     body["wrap"] = {"paper": paper}
                     body["wrapPaper"] = paper_png(816, 612)
@@ -7188,16 +7188,18 @@ registerProcessor('skr-rec', SkrRec);"""
                 return j.get("post") if st == 200 and isinstance(j, dict) else None
             ids34 = {"peel": post34("Section 34, it peels", 3401, {"see": 0}),
                      "lift": post34("Section 34, it lifts", 3402, {"see": 0, "off": "lift"}),
-                     "plain": post34("Section 34, in no paper", 3403, None)}
+                     "plain": post34("Section 34, in no paper", 3403, None),
+                     "flip": post34("Section 34, a Flip that peels", 3404, {"see": 0}, flip=True)}
             kept34 = {}
             for k, pid in ids34.items():
                 sk = post_row(pid)[1] if pid and post_row(pid) else None
                 got = db("select pp.comes_off from skribl_post_papers pp join skribl_posts p on p.id = pp.post_id"
                          " where p.public_id = ?", (sk,)) if sk else []
                 kept34[k] = got[0][0] if got else None
-            check("the server keeps how a paper comes off beside it, Peel where the drawing names none"
-                  " (a drawing in no paper has no paper to keep)",
-                  kept34 == {"peel": "peel", "lift": "lift", "plain": None}, json.dumps({"ids": ids34, "kept": kept34}))
+            check("the server keeps how a paper comes off beside it, Peel where the drawing names none, a Flip's as a"
+                  " drawing's (a drawing in no paper has no paper to keep)",
+                  kept34 == {"peel": "peel", "lift": "lift", "plain": None, "flip": "peel"},
+                  json.dumps({"ids": ids34, "kept": kept34}))
             READ34 = """(id) => { const a = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!a) return null;
               a.scrollIntoView({ block: 'center' });
               const plate = a.querySelector('.gal-plate'), svg = a.querySelector('svg.gal-peel'), pic = a.querySelector('.gal-pic'),
@@ -7243,7 +7245,7 @@ registerProcessor('skr-rec', SkrRec);"""
                 pg.goto(BASE + "/social/explore")
                 pg.wait_for_timeout(1200)
                 tiles = {}
-                for k in ("peel", "lift", "plain"):
+                for k in ("peel", "lift", "plain", "flip"):
                     t = pg.evaluate(READ34, ids34[k]) if ids34[k] else None
                     pg.wait_for_timeout(500)
                     tiles[k] = (t, pg.screenshot()) if t else (None, None)
@@ -7272,9 +7274,11 @@ registerProcessor('skr-rec', SkrRec);"""
             def back_ok(px):
                 # the paper's back: warm white with the paper faint in it, never a stripe of the paper itself
                 return px is not None and min(px) >= 150 and far34(px, PAPER_A, 100) and far34(px, PAPER_B, 100)
-            check("on the Gallery, the tile whose paper peels has its corner turned back, and the tiles of a paper that"
-                  " lifts and of a drawing in no paper have none (a phone in light and dark, a desk)",
-                  all(r["corners"] == {"peel": 1, "lift": 0, "plain": 0} for r in rows34.values()) and len(rows34) == 3,
+            check("on the Gallery, the tile whose paper peels has its corner turned back, a Flip's as a drawing's (one"
+                  " tile for both), and the tiles of a paper that lifts and of a drawing in no paper have none (a phone"
+                  " in light and dark, a desk)",
+                  all(r["corners"] == {"peel": 1, "lift": 0, "plain": 0, "flip": 1} for r in rows34.values())
+                  and len(rows34) == 3,
                   json.dumps({k: r["corners"] for k, r in rows34.items()}))
             check("its crease is Peel's: the fold's foot along the bottom edge a fifth of the plate's shorter side, its"
                   " side up the right edge as Peel's angle makes it (26px and 42px on a phone's tile)",
