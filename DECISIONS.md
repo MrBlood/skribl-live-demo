@@ -56746,6 +56746,8 @@ CHECKS: verify_wrappaper.py's one part (one line drawn with the pen, as the owne
 
 The owner, Dec 4, after the one-line fix: "Keep going with the next step after". Step 3 is the opening, "Wrap, mocked" answers 5 to 8; this first part is how the paper comes off, on the link page. Before Play (Still or Draws itself, answer 6) and the site's cards and the Gallery's chip (answer 7's "On a card, the tag does what Play does today") come next.
 
+THE OWNER SAW IT FIRST: the paper coming off on the real link page at a phone's size, all four ways, then dark and Reduce Motion (the film sent Dec 4, 7:46 AM); the owner, Dec 5, about 5:40 AM: "The wrap comes off ok, we can work on it later if we need to tweak it a little."
+
 BUILT:
 - COMES OFF, ON THE SHEET (answer 5; lib/postsheet.js, _skribl_post.html): under See-through, "Comes off": Lift, Slide, Peel, Unwrap, the one pill, only with Wrapping paper. Peel until the artist picks, so a drawing carries `wrap.paper.off` only for the other three (lib/wrappaper.js json()); the server takes only the four (skribl/wrapping.py PAPER_OFF; anything else, a list included, is a 400). A draft keeps it; Wrap it again opens on it.
 - THE PAPER IS THE BUTTON (answer 7): on the link page, a button the paper's box; a tap anywhere on it opens it, and its Open tag sits in the corner: a bow and the word, 14px 600, the paper's own warm white (#fffdf8) and dark ink (#1f1b2e, 16.5:1) in both themes, a 1px edge (1.6:1 on its ground), no shadow. Its name is Open. Tab reaches it, with the accent's 3px ring inside its edge; Enter opens it and the keyboard goes on to Play, which then says Pause.
