@@ -298,9 +298,9 @@ stores a skribl's public id on each; `skribl.describe_posts(ids,
 viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
-`on_photo` and its `wrap`, so a page of your feed reads its drawings' sizes,
-lines, plays, grounds, pictures and papers in one query without importing
-Skribl's models:
+`on_photo`, its `wrap` and its `comes_off`, so a page of your feed reads its
+drawings' sizes, lines, plays, grounds, pictures and papers in one query
+without importing Skribl's models:
 
 ```python
 drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
@@ -414,6 +414,15 @@ Flows, a fresh comment or letter and the first visit all do; a tap, Play
 or full screen opens it). Leave `wrap` out and
 the box is as it always was: the paper is in its picture, and simply goes
 at Play. It is read from the paper's own row, in the same one query.
+
+**How its paper comes off** (Dec 5). `comes_off` is `"peel"`, `"lift"`,
+`"slide"` or `"unwrap"` for a drawing wrapped in paper (the artist's pick,
+Peel until they choose), and `None` for one in no paper, or where the
+revision that keeps it (6b5f7f94da7a) has not run. It is read from the
+paper's own row too. The Skribl site's tiles turn a paper's bottom-right
+corner back where it is `"peel"`, Peel's first moment
+(`social/gallery.py` `peel_corner`): a tile is a picture, so it says how
+the drawing opens without playing it.
 
 **What it costs and when.** `skribl_inline_assets()` pulls
 `inlineplayer.css`, `inlineplayer.js`, and the shared rule modules

@@ -7200,16 +7200,16 @@ registerProcessor('skr-rec', SkrRec);"""
                   kept34 == {"peel": "peel", "lift": "lift", "plain": None}, json.dumps({"ids": ids34, "kept": kept34}))
             READ34 = """(id) => { const a = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!a) return null;
               a.scrollIntoView({ block: 'center' });
-              const plate = a.querySelector('.gal-plate'), svg = plate.querySelector('svg.gal-peel'), pic = a.querySelector('.gal-pic'),
+              const plate = a.querySelector('.gal-plate'), svg = a.querySelector('svg.gal-peel'), pic = a.querySelector('.gal-pic'),
                     chip = a.querySelector('.gal-dur'), pr = plate.getBoundingClientRect();
               const out = { plate: [pr.left, pr.top, pr.width, pr.height], ground: getComputedStyle(pic).backgroundColor,
                             corners: a.querySelectorAll('svg.gal-peel').length };
               if (!svg) return out;
               out.after_picture = !!svg.previousElementSibling && svg.previousElementSibling.tagName === 'IMG' && svg.parentElement === plate;
               out.chip_after = !!(plate.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING);
-              const vb = svg.viewBox.baseVal, k = pr.width / vb.width;
+              const vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect(), k = sr.width / vb.width;
               const P = s => s.getAttribute('points').trim().split(/\\s+/).map(q => q.split(',').map(Number))
-                              .map(q => [pr.left + q[0] * k, pr.top + q[1] * k]);
+                              .map(q => [sr.left + q[0] * k, sr.top + q[1] * k]);
               out.gone = P(svg.querySelector('.gal-peel-under')); out.flap = P(svg.querySelector('.gal-peel-edge'));
               return out; }"""
 
