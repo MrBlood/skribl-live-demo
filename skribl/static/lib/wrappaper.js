@@ -37,15 +37,16 @@
  *                    place: the editors' picture of what is posted
  *   picture(w, h)    the paper alone at the drawing's shape, a data: URL
  *                    (posted as `wrapPaper`; kept beside the post)
- *   json()           the wrap's `paper` ({ see, ready?, off?, before? }), or
- *                    null: what a post carries (the server takes nothing else)
+ *   json()           the wrap's `paper` ({ see, ready?, off?, before?, fade? }),
+ *                    or null: what a post carries (the server takes nothing
+ *                    else)
  *   keep()           the same for a draft, which also names which paper of
  *                    yours ({ see, mine }) or holds a new one whole
  *                    ({ see, fresh: { picture, thumb, drawing } })
  *   state()          { name, label, see, off, before, draws, fresh, mine,
- *                    tune } for the sheet (draws: whether this paper can
- *                    draw itself; null while its picture is still coming;
- *                    tune: { name, seconds, of } or null)
+ *                    tune, fade } for the sheet (draws: whether this paper
+ *                    can draw itself; null while its picture is still
+ *                    coming; tune: { name, seconds, of } or null)
  *
  * THE GIFT'S TUNE (Wrap, step 4; answers 9 and 10): kept with the wrap, as
  * See-through is, so a paper picked after it keeps it, and none() (A moment)
@@ -61,6 +62,12 @@
  *                    the stretch sits in it, so Change opens it as it was
  *   setTune(t)       a tune from Add a tune or Change (lib/drawpaper.js),
  *                    or null: the cross
+ *   fade(ms)         how long the tune fades, 0..4000 ms (the sheet's Fade,
+ *                    under the tune; the owner's B, Dec 5): how long it
+ *                    glides into the drawing's own music, or with none, how
+ *                    long its end fades (lib/gifttune.js). 1.8 s until the
+ *                    artist moves it; a post carries it (`fade`) only with a
+ *                    tune, since without one there is nothing to fade
  *   keep()/restore() carry it in a draft whole; restore(p, src) of a posted
  *                    wrap whose paper says `tune: true` asks for its stretch
  *                    (src + '/tune', /s/<id>/paper/tune), named "Your tune"
@@ -96,7 +103,12 @@
   var tuneT = null;   // the gift's tune (tuneOf), or null
   var offW = 'peel';
   var beforeW = 'still';
+  var FADE = 1800, fadeMs = FADE;   // the tune's fade (fade()), ms
   function offOf(p) { return p && OFF[p.off] ? p.off : 'peel'; }
+  function fadeOf(p) {
+    var f = p ? p.fade : null;
+    return typeof f === 'number' && f >= 0 && f <= 4000 ? Math.round(f) : FADE;
+  }
   /* A tune as kept: anything else is none. */
   function tuneOf(t) {
     if (!t || typeof t !== 'object' || typeof t.data !== 'string' || t.data.indexOf('data:audio/') !== 0) return null;
@@ -164,10 +176,11 @@
     });
   }
   function restore(p, src) {
-    if (!p || typeof p !== 'object') { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; tuneT = null; return Promise.resolve(false); }
+    if (!p || typeof p !== 'object') { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; tuneT = null; fadeMs = FADE; return Promise.resolve(false); }
     seeN = Math.max(0, Math.min(100, p.see | 0));
     offW = offOf(p);
     beforeW = beforeOf(p);
+    fadeMs = fadeOf(p);
     // Its tune: a draft's, whole; a post's, kept beside it (skribl/papers.py),
     // asked for as the paper is, unless one was chosen meanwhile. THE WRAP IS
     // BACK ONCE ITS TUNE IS (Wrap it again, lib/rewrap.js, opens the sheet
@@ -234,6 +247,7 @@
     if (cur.ready) p.ready = cur.name;
     if (offW !== 'peel') p.off = offW;
     if (beforeW === 'draws' && draws()) p.before = 'draws';
+    if (tuneT) p.fade = fadeMs;
     return p;
   }
 
@@ -441,6 +455,7 @@
     seeN = Math.max(0, Math.min(100, p.see | 0));
     offW = offOf(p);
     beforeW = beforeOf(p);
+    fadeMs = fadeOf(p);
     tuneT = tuneOf(p.tune);
     if (p.fresh && p.fresh.picture) return fresh(p.fresh);
     if (typeof p.mine === 'string') return pickMine(p.mine);
@@ -466,13 +481,14 @@
       var r = (p && typeof p === 'object') ? restoreKept(p) : null;
       return r || restore(p, src);
     }),
-    none: changes(function () { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; tuneT = null; }),
+    none: changes(function () { cur = null; seeN = 0; offW = 'peel'; beforeW = 'still'; tuneT = null; fadeMs = FADE; }),
     see: changes(function (n) { seeN = Math.max(0, Math.min(100, Math.round(+n) || 0)); }),
     off: changes(function (w) { offW = OFF[w] ? w : 'peel'; }),
     before: changes(function (w) { beforeW = BEFORE[w] ? w : 'still'; }),
     recording: function () { var p = json(); return p && p.before ? recOf() : null; },
     tune: function () { return on() ? tuneT : null; },
     setTune: changes(function (t) { tuneT = tuneOf(t); return !!tuneT; }),
+    fade: changes(function (ms) { fadeMs = Math.max(0, Math.min(4000, Math.round(+ms) || 0)); }),
     onTune: function (f) { onTune = typeof f === 'function' ? f : null; },
     on: on,
     over: over,
@@ -506,7 +522,7 @@
       return { name: name, label: !cur ? '' : READY[name] || (name === 'new' ? 'New' : 'Yours'), see: seeN, off: offW,
                before: beforeW === 'draws' && can !== false ? 'draws' : 'still', draws: can,
                fresh: !!freshP, mine: mine.length, where: where,
-               tune: tuneT ? { name: tuneT.name, seconds: tuneT.seconds, of: tuneT.of } : null };
+               tune: tuneT ? { name: tuneT.name, seconds: tuneT.seconds, of: tuneT.of } : null, fade: fadeMs };
     }
   };
 })();

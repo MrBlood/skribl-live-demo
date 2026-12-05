@@ -26,6 +26,10 @@
  *     o.on      whether the player's sound is on (its mute)
  *     o.ms      how long the paper takes to come off
  *     o.music   whether the drawing has music of its own to hand over to
+ *     o.fade    the artist's Fade (the wrap's paper's `fade`, ms; the Post
+ *               sheet's, under the tune): how long the hand over takes, or
+ *               with no music, how long the tune's end fades. A post made
+ *               before it says none: 1.8 s over, 1.2 s at its end
  *     o.ended   told once, when the tune is over (the link page lets go of
  *               the phone's audio session then)
  *   at, xf      with music of its own: when the drawing's music begins
@@ -42,10 +46,12 @@
  *     so a mute or a stop meanwhile starts from where the rise has got to
  *
  * CAL'S CALL, the owner's to undo: the hand over begins three quarters of
- * the way through the paper coming off and takes 1.8 s; with no music of
- * the drawing's own, the tune's last 1.2 s fade; a tune not here by the
- * hand over (a slow phone) does not play, so the drawing's music is never
- * held for it, and one with nothing to hand over to waits at most 3 s.
+ * the way through the paper coming off and takes the artist's Fade (1.8 s
+ * until they move it); with no music of the drawing's own, the tune's end
+ * fades over it; a tune not here by the hand over (a slow phone) does not
+ * play, so the drawing's music is never held for it, and one with nothing to
+ * hand over to waits at most 3 s. A Fade of 0 is as short as a fade goes
+ * without a click (IN).
  */
 (function (global) {
   'use strict';
@@ -78,12 +84,14 @@
 
   function start(o) {
     var AC = global.AudioContext || global.webkitAudioContext, ctx = o.ctx, t0 = now(),
-        done = false, src = null, env = null, sw, hand, me;
+        done = false, src = null, env = null, sw, hand, me,
+        set = typeof o.fade === 'number' && o.fade >= 0,
+        xf = set ? Math.max(IN * 1000, Math.min(4000, o.fade)) : XF, end = set ? xf : END;
     if (!ctx && AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
     if (!ctx || !o.src) return null;
     if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
     hand = o.music ? t0 + Math.max(0, o.ms || 0) * HAND : 0;
-    me = { at: hand, xf: o.music ? XF : 0 };
+    me = { at: hand, xf: o.music ? xf : 0 };
     function over() {
       if (done) return;
       done = true;
@@ -111,13 +119,13 @@
         p.linearRampToValueAtTime(1, t + IN);   // from silence: no click where it begins
         if (o.music) {
           // THE HAND OVER: the tune falls as the drawing's music rises.
-          h = Math.max(t + IN, Math.min(t + (hand - late) / 1000, t + D - XF / 1000));
+          h = Math.max(t + IN, Math.min(t + (hand - late) / 1000, t + D - xf / 1000));
           p.setValueAtTime(1, h);
-          p.linearRampToValueAtTime(0, h + XF / 1000);
-          D = Math.min(D, h - t + XF / 1000);
+          p.linearRampToValueAtTime(0, h + xf / 1000);
+          D = Math.min(D, h - t + xf / 1000);
         } else {
           // NOTHING TO HAND OVER TO: it plays to its end, the end fading.
-          p.setValueAtTime(1, Math.max(t + IN, t + D - END / 1000));
+          p.setValueAtTime(1, Math.max(t + IN, t + D - end / 1000));
           p.linearRampToValueAtTime(0, t + D);
         }
         src.connect(env);

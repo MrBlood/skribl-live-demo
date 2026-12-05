@@ -86,24 +86,35 @@ PAPER_BEFORE = ("still", "draws")
 # background), so the six share one ground.
 READY_GROUND = "#f6f2ea"
 
+# THE TUNE'S FADE (the owner's B, Dec 5: "I like the wrapping functions to all
+# be on the card"): how long the gift's tune takes to glide into the drawing's
+# own music, or with none, how long its end fades, in milliseconds, 0 to 4 s
+# (the Post sheet's Fade, under the tune). Kept only with a tune that plays:
+# a paper without one has nothing to fade. A post made before it says none,
+# and plays as it always did (lib/gifttune.js: 1.8 s over, 1.2 s at its end).
+PAPER_FADE_MAX = 4000
+
 
 def check_paper(paper):
     """A wrap's paper as it will be stored: `{ "see": n }` with `"ready"` when
     it is one of Skribl's own, `"off"` when it comes off other than by
-    peeling, and `"before": "draws"` when it draws itself before Play;
+    peeling, `"before": "draws"` when it draws itself before Play, and
+    `"fade"` (ms, PAPER_FADE_MAX at most) for how its tune fades;
     SkriblRefused for anything else. A paper may say it plays the gift's tune
     (`"tune": true`, as the link page was handed it); that is the caller's to
-    write, and only when the tune itself came and is kept (check_tune)."""
+    write, and only when the tune itself came and is kept (check_tune), and
+    the caller drops `fade` where no tune plays (without_fade)."""
     if (not isinstance(paper, dict) or not paper
-            or not set(paper) <= {"see", "ready", "off", "before", "tune"}
+            or not set(paper) <= {"see", "ready", "off", "before", "tune", "fade"}
             or ("tune" in paper and paper["tune"] is not True)
             or not _is_int(paper.get("see", 0)) or not 0 <= paper.get("see", 0) <= 100
             or ("ready" in paper and (not isinstance(paper["ready"], str)
                                       or paper["ready"] not in READY_PAPERS))
             or ("off" in paper and paper["off"] not in PAPER_OFF)
-            or ("before" in paper and paper["before"] not in PAPER_BEFORE)):
+            or ("before" in paper and paper["before"] not in PAPER_BEFORE)
+            or ("fade" in paper and (not _is_int(paper["fade"]) or not 0 <= paper["fade"] <= PAPER_FADE_MAX))):
         raise SkriblRefused("A wrap's paper says how see-through it is (0 to 100), how it comes off,"
-                            " whether it draws itself, and whether it plays a tune.")
+                            " whether it draws itself, and whether it plays a tune and how it fades (0 to 4 s).")
     out = {"see": paper.get("see", 0)}
     if "ready" in paper:
         out["ready"] = paper["ready"]
@@ -111,7 +122,15 @@ def check_paper(paper):
         out["off"] = paper["off"]
     if paper.get("before") == "draws":
         out["before"] = "draws"
+    if "fade" in paper:
+        out["fade"] = paper["fade"]
     return out
+
+
+def without_fade(paper):
+    """A paper as stored (check_paper) that plays no tune: its `fade` dropped,
+    since there is nothing to fade."""
+    return {k: v for k, v in paper.items() if k != "fade"}
 
 
 def paper_recording(paper, drawing):
@@ -252,9 +271,12 @@ def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, paper_drawin
         # none): it is Still.
         stored = {**stored, "paper": {k: v for k, v in stored["paper"].items() if k != "before"}}
         ground = recording = None
-    # The gift's tune: the paper plays it where it came and this site keeps it.
+    # The gift's tune: the paper plays it where it came and this site keeps it;
+    # its fade goes with it.
     if not (paper_tune and paper_tune_ready()):
         paper_tune = None
+        if stored and "paper" in stored and "fade" in stored["paper"]:
+            stored = {**stored, "paper": without_fade(stored["paper"])}
     else:
         stored = {**stored, "paper": {**stored["paper"], "tune": True}}
     if stored != payload.get("wrap"):

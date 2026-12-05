@@ -71,7 +71,7 @@ from .deletion import hash_delete_token
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
 from .papers import keep_paper, paper_draws_ready, paper_tune_ready
-from .wrapping import check_paper, check_tune, paper_recording
+from .wrapping import check_paper, check_tune, paper_recording, without_fade
 from .pictures import keep_pictures
 from .storage import claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
@@ -221,7 +221,8 @@ def _take_wrap_paper(payload):
     site that keeps neither, it is Still. The gift's tune (step 4) rides
     beside it as `wrapPaperTune`, checked as any song is (wrapping.check_tune),
     and the paper as stored says it plays one (`"tune": true`) where it is
-    kept; on a site that keeps none, the paper plays none."""
+    kept, with how it fades (`"fade"`); on a site that keeps none, the paper
+    plays none and keeps no fade."""
     picture = payload.get("wrapPaper")
     drawing = payload.get("wrapPaperDrawing")
     tune = payload.get("wrapPaperTune")
@@ -251,6 +252,7 @@ def _take_wrap_paper(payload):
             paper["tune"] = True
         else:
             tune = None
+            paper = without_fade(paper)   # nothing to fade
         payload["wrap"] = {**wrap, "paper": paper}
         return payload, picture, ground, recording, tune
     if isinstance(wrap, dict) and "paper" in wrap:

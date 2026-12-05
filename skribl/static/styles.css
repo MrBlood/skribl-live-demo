@@ -4624,7 +4624,14 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    with its number. */
 .post-wrap-mode, .post-wrap-offs, .post-wrap-befores { display: flex; width: 100%; --seg-h: 44px; }
 .post-wrap-mode > button, .post-wrap-offs > button, .post-wrap-befores > button { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; }
-.post-wrap-paper { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+/* THE CARD'S SLIDERS IN ONE LINE (the owner's B, Dec 5: the tune's Fade on
+   the card under it, its slider lined up with See-through's). The paper's
+   grid has three columns, a label's, a slider's and a number's, and every
+   row but the two sliders' spans them; those two take them as their own
+   (subgrid), so each slider starts where the widest label ends and ends
+   where the widest number starts, in any face. */
+.post-wrap-paper { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px; min-width: 0; }
+.post-wrap-paper > *, .post-wrap-tune > * { grid-column: 1 / -1; }
 .post-wrap-paper[hidden] { display: none; }
 .post-wrap-shelf { display: flex; gap: 14px; overflow-x: auto; padding: 3px 3px 6px; scrollbar-width: none; }
 .post-wrap-shelf::-webkit-scrollbar { display: none; }
@@ -4639,9 +4646,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   box-shadow: 0 0 0 1px var(--hairline-strong); cursor: pointer; }
 .post-wrap-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .post-wrap-tile[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--accent); }
-.post-wrap-see { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.post-wrap-see { display: grid; grid-template-columns: subgrid; align-items: center; min-height: 44px; }
 .post-wrap-see label { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
-.post-wrap-see .slider { flex: 1 1 auto; min-width: 0; }
+.post-wrap-see .slider { width: 100%; min-width: 0; }
 .post-wrap-see output { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 3.2em; text-align: right; }
 /* HOW IT COMES OFF (Wrap, step 3; lib/wrapopen.js): its name over the same
    pill, Lift | Slide | Peel | Unwrap, as the mock had it under See-through.
@@ -4649,6 +4656,7 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    without its recording, Draws itself is dimmed, as a step button at its end
    is, and the line under the row says why. */
 .post-wrap-off { display: grid; gap: 6px; }
+.post-wrap-tune { grid-template-columns: subgrid; column-gap: normal; }   /* normal: the paper's own gap, so the Fade row's columns are See-through's */
 .post-wrap-befores > button:disabled { opacity: 0.4; cursor: default; }
 /* YOURS AND NEW (Wrap, step 2): the shelf's New (+, and a paper just drawn)
    and Yours before Ready-made; under the words, Draw on it and Save to your
@@ -4677,7 +4685,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    with an ellipsis and never wrapped, over its length of the song's; Change
    in the accent's ink, and the cross. */
 .post-wrap-tune[hidden], .post-tune-add[hidden], .post-tune-card[hidden] { display: none; }
-.post-tune-add { width: 100%; }
+/* THE CAPTION FOLDS (the owner's B, Dec 5): "Add a caption" is Add a tune's
+   button, the width of the row (_skribl_post.html; lib/postsheet.js). */
+.post-tune-add, .post-cap-add { width: 100%; }
 .post-tune-card { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 6px 6px 6px 12px;
   border-radius: 14px; border: 1px solid var(--hairline-strong); background: rgb(var(--surface-control-rgb)); }
 .post-tune-tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
@@ -4982,12 +4992,13 @@ body.tune-mode .media-card { margin-top: 12px; }
    sheet mock). A post that did not go said why in small pink words under the
    buttons, the sheet's last row, and on a short window under its edge. Now
    the reason is in the sheet's own ink on a card, with a small pink mark, and
-   it sits where the eye goes next: over the button that fixes it. The sheet is
-   a column, so the card is ORDERED up between the form and the button rather
-   than moved in the markup; "Posting…" keeps its place under the button the
-   press started it from. The mark is the danger red behind a white "!", an
-   icon (3:1 is its floor); the words say it all (content's alt is empty). */
-#postSubmitBtn, #postSubmitBtn ~ * { order: 2; }
+   it sits where the eye goes next: over the button that fixes it. The band
+   Post is on (.post-foot, below) is a column, so the card is ORDERED up above
+   the button rather than moved in the markup; "Posting…" keeps its place
+   under the button the press started it from. The mark is the danger red
+   behind a white "!", an icon (3:1 is its floor); the words say it all
+   (content's alt is empty). */
+#postSubmitBtn, #postSubmitBtn ~ * { order: 2; }   /* on the band (.post-foot): the button and the line under it */
 #postSheet .post-status.error { order: 1; display: flex; gap: 10px; align-items: flex-start;
   margin: 2px 10px 10px; padding: 12px 14px; border-radius: 14px;
   background: var(--menu-card); border: 1px solid transparent; box-shadow: var(--card-ring); }
@@ -5000,6 +5011,29 @@ body.tune-mode .media-card { margin-top: 12px; }
   text-align: center; }
 @media (min-width: 641px) { #postSheet .post-status.error { margin: 2px 12px 10px; } }
 
+/* POST STAYS ON THE SCREEN (the owner's B, Dec 5, of the mock: Post pinned
+   to the sheet's foot; _skribl_post.html .post-foot). Post, and the line
+   under it or the reason above it, on a band of the sheet's own paper that
+   keeps to the sheet's foot as the sheet scrolls: the band runs edge to
+   edge (the sheet's side room, 12px on a phone, 10px on a desk, taken back
+   by its margins) and carries the sheet's own room at its foot, the home
+   bar's included, so the sheet's is 0 while it is pinned (and Chromium,
+   which keeps a pinned box inside a scroller's padding, has none to keep it
+   from). While anything is under it, one screen pixel of the paper's edge
+   above it (lib/postsheet.js footEdge, .is-under), as every sheet's rim is
+   drawn. Not pinned once a post comes back (is-posted: the band goes with
+   the form), nor while Watch shows under a drawing saved on this device:
+   then the band is where Post was, and the sheet has its own room again. */
+.post-foot { display: flex; flex-direction: column; flex: none; }
+#postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) { padding-bottom: 0; }
+#postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot {
+  position: sticky; bottom: 0; z-index: 2; margin: 0 -12px;
+  padding: 8px 12px calc(16px + var(--home-bar, env(safe-area-inset-bottom, 0px))); background: var(--menu-paper); }
+@media (min-width: 641px) {
+  #postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot { margin: 0 -10px; padding: 8px 10px 10px; }
+}
+#postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot.is-under { box-shadow: inset 0 var(--edge) 0 var(--menu-paper-edge); }
+
 /* POSTED!, THE MOMENT (_skribl_post.html; the owner's A from the mock). Once a
    real post comes back the sheet is .is-posted: the form folds away, and the
    band, the card, what to do with it and where to go next rise in, one after
@@ -5007,6 +5041,7 @@ body.tune-mode .media-card { margin-top: 12px; }
    Reduce Motion it is all simply there. */
 #postSheet.is-posted { gap: 12px; }
 #postSheet.is-posted :is(.post-top, .post-body, #postSubmitBtn) { display: none; }
+#postSheet.is-posted .post-foot:not(:has(.post-status:not([hidden]))) { display: none; }   /* nothing on it then: no gap for it */
 .post-done { display: grid; gap: 12px; }
 .post-done[hidden], .post-next[hidden] { display: none; }
 /* The band: Skribl purple, deepening down, with a light where Blooby stands.
