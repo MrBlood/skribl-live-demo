@@ -883,7 +883,9 @@ def draw_jump(out, base="http://127.0.0.1:5001"):
 # clear ground, at one place and one scale (one box around every pose's ink, so
 # each frame keeps its place and only he moves), the settled pose without the
 # cheer's four sparks. The splash lifts him further and lays his shadow on its
-# own light (social.css and splash.js, THE SPLASH).
+# own light (social.css and splash.js, THE SPLASH), and its lamp's light lies on
+# him, drawn into each pose here (lamplight.py: the owner, Dec 5, "The light
+# effect on him?").
 SPLASH_JUMP_FRAME = 540      # 3x the 180 CSS px a frame shows at on the owner's phone
 SPLASH_JUMP_PAD = 6          # canvas px of clear ground around every pose's ink (24 of the drawing at 4x)
 
@@ -914,16 +916,18 @@ def splash_jump_compose(raws):
 
 
 def draw_splash_jump(out, base="http://127.0.0.1:5001"):
-    """Draw the splash's seven poses and write OUT/blooby-splash-jump.webp,
-    the strip splash.js steps through. Needs the local server."""
+    """Draw the splash's seven poses, light each by the splash's lamp
+    (lamplight.py), and write OUT/blooby-splash-jump.webp, the strip splash.js
+    steps through. Needs the local server, and numpy and scipy for the light."""
     from playwright.sync_api import sync_playwright
+    from lamplight import light
     poses = splash_jump_poses()
     with sync_playwright() as p:
         b = p.chromium.launch()
         raws = [_pad_draws(b, base, 4, _posed(st, sx, sy, lift)) for _, st, sx, sy, lift, _ in poses]
         b.close()
     path = pathlib.Path(out) / "blooby-splash-jump.webp"
-    splash_jump_compose(raws).save(path, "WEBP", quality=85, method=6)   # its outline (the alpha) kept whole
+    light(splash_jump_compose(raws)).save(path, "WEBP", quality=85, method=6)   # its outline (the alpha) kept whole
     return path
 
 

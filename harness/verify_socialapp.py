@@ -40,22 +40,28 @@ Chromium's virtual authenticator for the site's people.
   8. THE SPLASH (the owner, Nov 15: "make a splash screen load first and show
      blooby ... Fall the same way and compress then pop back the exact same
      way", on the dark ground "with no stars", then Blooby jumping, "All yes,
-     B with the stage spotlight"): its pictures, the site's hello and his
-     strip, the last pose without its sparks; never in a browser tab, his
-     strip never downloaded there; in the app, over the page from the first
-     paint, the night ground and the bar the same; the spotlight in the
-     icon's lilac, still, coming up once the pictures are here; his jump read
-     on every frame (the floor, the top, the poses in order, his shadow, and
-     it glides); his outline against the light at every pose; the stage
-     painted with a speckle too fine to see (the owner, Dec 5: "What's going
-     on with the spotlight?", of stripes on their iPhone): no row of the
-     light or the night one shade from side to side, on a phone at 3x and a
-     desk, the same light as social.css's, painted again when the screen
-     turns, and gone with the splash; the word writes itself, then the
-     blush; once a launch; a later launch quick; a tap lets it go; still
-     under Reduce Motion; never held for a picture that does not come; the
-     page's own drawing waits for it; it fades out on several frames and the
-     bar comes back; the word and its period read off the paint.
+     B with the stage spotlight"; and its dark opening, Dec 5: "the word
+     "blooby." draws the word, then the light goes on revealing blooby
+     standing there. He jumps and lands. The pink blush period after the word
+     blooby winks."): its pictures, the site's hello and his strip, the last
+     pose without its sparks, the lamp's light on the top of him in every
+     pose; never in a browser tab, his strip never downloaded there; in the
+     app, over the page from the first paint, the night ground and the bar
+     the same; read on every frame, the dark while the word draws itself and
+     its period falls, then the lamp warming up, then its light coming up with
+     him in it, once the pictures are here; his jump (he stands first; the
+     floor, the top, the poses in order, his shadow, and it glides); the
+     period's wink as he lands, and a later launch's blink; his outline
+     against the light at every pose; the stage painted with a speckle too
+     fine to see (the owner, Dec 5: "What's going on with the spotlight?", of
+     stripes on their iPhone): no row of the light or the night one shade from
+     side to side, on a phone at 3x and a desk, the light the owner drew in
+     the icon's lilac, painted again when the screen turns, and gone with the
+     splash; once a launch; a later launch quicker; a tap lets it go; the
+     light coming up on him still under Reduce Motion; never held for a
+     picture that does not come; the page's own drawing waits for it; it fades
+     out on several frames and the bar comes back; the word and its period
+     read off the paint.
   9. THE APP'S TOP EDGE (the owner, Nov 15, from the Home Screen app: "the
      top bar is fuzzy on top"): in the app, every page's top 6px are its own
      ground over whatever scrolls under them, light and dark, so iOS 26 lays
@@ -129,6 +135,7 @@ green as built: DECISIONS.md, "Blooby on the Home Screen".
 import ast
 import io
 import json
+import math
 import os
 import re
 import secrets
@@ -829,7 +836,8 @@ with sync_playwright() as pw:
             stopped(7, exc)
 
     # ------------------------------------------------------------------ 8
-    if part(8, "the splash: the app's first paint, Blooby's jump in a stage spotlight, the word and its blush, kind"):
+    if part(8, "the splash: the app's first paint, its dark opening (the word, the lamp, the light on Blooby, his jump, "
+               "the period's wink), kind"):
         try:
             sys.path.insert(0, str(ROOT / "harness" / "tools"))
             import importlib
@@ -871,6 +879,20 @@ with sync_playwright() as pw:
                   and hello.get("under") == {"page": 0, "from": 1, "to": len(hello["frames"]) - 1},
                   json.dumps({"names": names, "inks": inks[:3]}))
 
+            # THE HELLO'S MOMENTS, read off its file: the word is drawn over its first page's own time, then a page
+            # each at its fps, the period falling and then at rest where its last page has it; splash.js adds its
+            # wink's pages (or its blink's) after them.
+            page = 1000 / hello["fps"]
+            ts = [q["t"] for q in hello["frames"][0]["strokes"]]
+            span0 = ts[-1] - ts[0]
+            spot = lambda f: (round(sum(q["x"] for q in f["strokes"]) / len(f["strokes"]), 2),
+                              round(sum(q["y"] for q in f["strokes"]) / len(f["strokes"]), 2), f["strokes"][0]["size"])
+            rest_k = next(k for k in range(1, len(hello["frames"]))
+                          if all(spot(f) == spot(hello["frames"][-1]) for f in hello["frames"][k:]))
+            landed = span0 + (rest_k - 1) * page            # the period has come to rest
+            added_at = span0 + (len(hello["frames"]) - 1) * page   # where the pages splash.js adds begin
+            dot_x, dot_y, dot_size = spot(hello["frames"][-1])
+
             # HIS STRIP: seven poses on a clear ground; the last Blooby alone, arms up (the owner: "lose the little
             # motion lines on the last frame by his hand balls"), the poses at the top with their sparks.
             strip = Image.open(ROOT / "social" / "static" / "brand" / "blooby-splash-jump.webp").convert("RGBA")
@@ -905,6 +927,28 @@ with sync_playwright() as pw:
                   and parts[6] == 1 and parts[3] >= 3,
                   json.dumps({"size": strip.size, "shapes": parts, "corners": max(corners)}))
 
+            # THE LAMP'S LIGHT ON HIM (the owner, Dec 5, of their picture of a figure under a lamp: "Look at the top of
+            # blooby in the second image. The light effect on him?"; harness/tools/lamplight.py): in every pose some of
+            # his purple is lit to lavender, and it lies on the top of him, where he faces the lamp. Calibrated: the
+            # strip before the light has none in any pose, and the same light from below lies under his middle.
+            spx, lit_on = strip.load(), []
+            for k in range(7):
+                n = lit_n = y_all = y_lit = 0
+                for y in range(0, strip.height, 2):
+                    for x in range(k * fw, (k + 1) * fw, 2):
+                        r_, g_, b_, a_ = spx[x, y]
+                        if a_ >= 250 and b_ >= 200:
+                            n += 1
+                            y_all += y
+                            if r_ >= 180 and g_ >= 160:
+                                lit_n += 1
+                                y_lit += y
+                lit_on.append({"share": round(lit_n / max(1, n), 3),
+                               "high": round((y_lit / lit_n) / (y_all / n), 2) if lit_n and n else None})
+            check("...and the lamp's light on him in every pose: some of his purple lit to lavender (1% and more), on the "
+                  "top of him (its middle well above the middle of his purple: the lamp is above him)",
+                  all(v["share"] >= 0.01 and v["high"] is not None and v["high"] <= 0.7 for v in lit_on), json.dumps(lit_on))
+
             # THE SPLASH'S OWN CLASSES, read off what splash-boot.js puts on the page (its classList.add calls).
             # The page wears others that are none of the splash's business (lib/postfull.js's skribl-postfull,
             # since #939), so a row about the splash asks about these, never the whole class list. The three it
@@ -932,22 +976,38 @@ with sync_playwright() as pw:
                   and all(not ours(v["cls"]) and v["shown"] == "none" for v in tab.values()) and not asked,
                   json.dumps({"tab": tab, "asked": asked, "the splash's": sorted(SPLASH_CLS)}))
 
-            # IN THE APP: from the first paint, then every frame until it has gone: the splash, the show, his box
-            # (lift and squash), the strip's pose, his shadow, and where the light is.
-            WATCH_SPLASH = """() => { window.__sp = []; const t0 = performance.now(); const el = document.getElementById('bloobySplash');
+            # IN THE APP: from the first paint, then every frame until it has gone: the splash, the show, the lamp,
+            # the light, him and his box (lift and squash), the strip's pose, his shadow, where the light is, where
+            # the word has got to (its player's playhead), and the period: its blush on the word's own canvas, round
+            # where it rests, its width and height against the dot's own.
+            WATCH_SPLASH = """(D) => { window.__sp = []; const t0 = performance.now(); const el = document.getElementById('bloobySplash');
               const show = el.querySelector('.splash-show'), j = el.querySelector('.splash-jump'), im = j.querySelector('img'),
                     sh = el.querySelector('.splash-shadow'), beam = el.querySelector('.splash-beam'), pool = el.querySelector('.splash-pool');
               const first = { cls: document.documentElement.className, shown: getComputedStyle(el).display,
                               bar: document.querySelector('meta[name=theme-color]').content };
               const r = e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(v => Math.round(v * 10) / 10).join(','); };
+              const op = s => { const e = el.querySelector(s); return e ? +getComputedStyle(e).opacity : 0; };
+              const B = [1, 3, 5].map(i => parseInt(D.blush.slice(i, i + 2), 16));
+              const period = () => { const c = document.querySelector('#splashBox canvas'); if (!c || !c.width) return null;
+                const k = c.width / D.w, R = D.size * k, x0 = Math.max(0, Math.round((D.x - 1.2 * D.size) * k)), y0 = Math.max(0, Math.round((D.y - 1.2 * D.size) * k));
+                const w = Math.min(c.width - x0, Math.round(2.4 * R)), h = Math.min(c.height - y0, Math.round(2.4 * R));
+                const px = c.getContext('2d').getImageData(x0, y0, w, h).data; let a = w, b = -1, top = h, foot = -1;
+                for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (px[i + 3] < 128) continue;
+                  if (Math.abs(px[i] - B[0]) + Math.abs(px[i + 1] - B[1]) + Math.abs(px[i + 2] - B[2]) > 90) continue;
+                  if (x < a) a = x; if (x > b) b = x; if (y < top) top = y; if (y > foot) foot = y; }
+                return b < 0 ? [0, 0] : [Math.round((b - a + 1) / R * 100) / 100, Math.round((foot - top + 1) / R * 100) / 100]; };
               const step = () => { const cs = getComputedStyle(el), m = new DOMMatrix(getComputedStyle(j).transform),
                   s = new DOMMatrix(getComputedStyle(im).transform), w = im.offsetWidth / 7;
+                const p = (window.SkriblInline && SkriblInline.players ? SkriblInline.players() : []).find(x => x.el && x.el.id === 'splashBox');
                 window.__sp.push({ t: performance.now() - t0, shown: cs.display !== 'none', o: +cs.opacity,
                   show: +getComputedStyle(show).opacity, on: el.classList.contains('is-on'), pic: im.complete && im.naturalWidth > 0,
+                  lamp: op('.splash-lamp'), lit: op('.splash-lit'), him: +getComputedStyle(j).opacity,
                   lift: Math.round(m.m42 * 10) / 10, sx: m.m11, sy: m.m22, pose: w ? Math.round(-s.m41 / w) : -1,
-                  shade: +getComputedStyle(sh).opacity, light: r(beam) + '|' + r(pool) });
-                if (performance.now() - t0 < 5200) requestAnimationFrame(step); };
+                  shade: +getComputedStyle(sh).opacity, light: r(beam) + '|' + r(pool),
+                  at: p ? Math.round(p.playhead().ms) : -1, dot: period() });
+                if (performance.now() - t0 < D.until) requestAnimationFrame(step); };
               requestAnimationFrame(step); return first; }"""
+            DOT = {"x": dot_x, "y": dot_y, "size": dot_size, "w": hello["canvasSize"]["cssWidth"], "blush": blush}
             # Read as the page is parsed, before any deferred script runs (Skribl's lib/theme.js among them, which
             # stamps the bar again): what the first paint shows is the head's own work.
             # The moment the show comes up, caught as it happens (from before the page's scripts run): are both its
@@ -959,7 +1019,7 @@ with sync_playwright() as pw:
                      ".observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });")
             FIRST_PAINT = "document.addEventListener('readystatechange', () => { if (document.readyState !== 'interactive') return; const el = document.getElementById('bloobySplash'); window.__dcl = { cls: document.documentElement.className, shown: el && getComputedStyle(el).display, bar: (document.querySelector('meta[name=theme-color]') || {}).content }; });"
             # The word's ink, read off the word's own canvas (the player's, in #splashBox): the splash paints its
-            # stage on two canvases of its own too (splash.js stage(), since Dec 5).
+            # stage on canvases of its own too (splash.js stage()).
             INK = """([word, blush]) => { const c = document.querySelector('#splashBox canvas'); if (!c) return null;
               const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
               const T = hx(word), B = hx(blush); let w = 0, p = 0;
@@ -967,23 +1027,26 @@ with sync_playwright() as pw:
                 const d = (a) => Math.abs(x[i] - a[0]) + Math.abs(x[i + 1] - a[1]) + Math.abs(x[i + 2] - a[2]);
                 if (d(T) < 60) w++; else if (d(B) < 60) p++; }
               return [w, p]; }"""
+            SEEN = "try { localStorage.setItem('blooby.splash.v1', '1'); } catch (e) {}"
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, FIRST_PAINT, ON_AT))
             pg.goto(BASE + "/social/")
-            pg.evaluate(WATCH_SPLASH)
-            # the word's moments, from when the show comes up (once its pictures are here)
+            pg.evaluate(WATCH_SPLASH, dict(DOT, until=8000))
+            # the word's moments, from when the show comes up (once its pictures are here): the dark, the word
+            # drawing itself, its period falling, the period at rest; then a look once he has landed
             pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')", timeout=6000)
             t_on = time.time()
             ink = []
-            for at in (400, 1200, 1750, 2600):
+            for at in (200, 800, 1600, 2150, 3000):
                 pg.wait_for_timeout(max(0, at - (time.time() - t_on) * 1000))
                 ink.append((at, pg.evaluate(INK, [brand, blush])))
+            pg.wait_for_timeout(max(0, 5250 - (time.time() - t_on) * 1000))
             shot = pg.screenshot()
             jump_foot = pg.evaluate("() => document.querySelector('#bloobySplash .splash-jump').getBoundingClientRect().bottom")
-            pg.wait_for_timeout(2400)
+            pg.wait_for_timeout(max(0, 7900 - (time.time() - t_on) * 1000))
             fr = pg.evaluate("() => window.__sp")
             after = pg.evaluate("""() => ({ cls: document.documentElement.className, bar: document.querySelector('meta[name=theme-color]').content,
               seen: localStorage.getItem('blooby.splash.v1'), launch: sessionStorage.getItem('blooby.splash.launch'),
-              stage: document.querySelectorAll('#bloobySplash .splash-night, #bloobySplash .splash-lit').length,
+              stage: document.querySelectorAll('#bloobySplash .splash-night, #bloobySplash .splash-lit, #bloobySplash .splash-lamp').length,
               painted: document.getElementById('bloobySplash').classList.contains('is-painted') })""")
             dcl = pg.evaluate("() => window.__dcl")
             on_at = pg.evaluate("() => window.__onAt || null")
@@ -1007,24 +1070,39 @@ with sync_playwright() as pw:
                   and max(abs(a - c) for a, c in zip(foot, (0x2e, 0x21, 0x78))) <= 10 and stars == 0,
                   json.dumps({"dcl": dcl, "top": top, "foot": foot, "stars": stars}))
 
-            # THE STAGE SPOTLIGHT: in the icon's lilac, still, coming up with Blooby and the word, and only once both
-            # pictures are here.
+            # THE DARK OPENING (the owner, Dec 5: "the word "blooby." draws the word, then the light goes on revealing
+            # blooby standing there"), read on every frame: nothing of the lamp, its light, Blooby or his shadow while
+            # the word draws itself and its period falls; then the lamp's lens warms up, never a flash (several frames,
+            # none more than a third at once); then, once it has begun, its light comes up the same way with him and
+            # his shadow in it; and the show came up only once his strip and the word's drawing were here.
             shown = [f for f in fr if f["shown"]]
-            up = [f["show"] for f in shown if f["on"]]
-            rise = [o for o in up if 0.05 < o < 0.95]
-            rsteps = [c - a for a, c in zip(up, up[1:])]
-            lights = {f["light"] for f in shown if f["show"] > 0.99 and f["o"] > 0.99}
-            check("the stage spotlight: in the icon's lilac (blooby.py's ICON_TILE), still while he jumps (the beam and the "
-                  "pool where they were on every frame), coming up with him and the word on several frames (none more "
-                  "than a third at once), and only once his strip and the word's drawing are here",
-                  tuple(int(v) for v in light_css.split()) == hx(tile) and len(lights) == 1 and len(rise) >= 4
-                  and max(rsteps or [1]) <= 0.34 and on_at == {"pic": True, "word": True},
-                  json.dumps({"light": light_css, "tile": tile, "places": len(lights), "rise": len(rise),
-                              "step": round(max(rsteps or [1]), 2), "up with": on_at}))
+            idx = lambda pred: next((i for i, f in enumerate(shown) if pred(f)), None)
+            i_lamp, i_lit = idx(lambda f: f["lamp"] > 0.002), idx(lambda f: f["lit"] > 0.002)
+            i_jump = idx(lambda f: f["sx"] != 1 or f["lift"] < -0.5 or f["pose"] != 0)
+            unlit = [f for f in shown if f["at"] < landed]
+            darkness = max((max(f["lamp"], f["lit"], f["him"], f["shade"]) for f in unlit), default=1)
+            drew = sorted({f["at"] for f in unlit if f["at"] > 0})
+            glide = lambda key: (len([f for f in shown if 0.05 < f[key] < 0.95]),
+                                 round(max((c[key] - a[key] for a, c in zip(shown, shown[1:])), default=1), 2))
+            g_lamp, g_lit = glide("lamp"), glide("lit")
+            withit = max((max(abs(f["him"] - f["lit"]), abs(f["shade"] - f["lit"])) for f in shown[:i_jump or 0]), default=1)
+            check("the dark opening: in the dark the word draws itself and its period falls (nothing of the lamp, its light, "
+                  "Blooby or his shadow on any frame until the period has come to rest); then the lamp's lens warms up on "
+                  "several frames (none more than a third at once); then its light comes up the same way, after the lamp "
+                  "began, with him and his shadow in it; and the show came up only once his strip and the word's drawing "
+                  "were here",
+                  bool(unlit) and darkness < 0.002 and len(drew) >= 20 and drew[-1] > 0.9 * span0
+                  and i_lamp is not None and i_lit is not None and i_jump is not None and i_lamp < i_lit < i_jump
+                  and shown[i_lamp]["at"] >= landed and g_lamp[0] >= 3 and g_lamp[1] <= 0.34
+                  and g_lit[0] >= 4 and g_lit[1] <= 0.34 and withit <= 0.02 and on_at == {"pic": True, "word": True},
+                  json.dumps({"dark until": landed, "darkest": darkness, "drawn in the dark": len(drew),
+                              "lamp at": shown[i_lamp]["at"] if i_lamp is not None else None, "lamp": g_lamp, "light": g_lit,
+                              "him with it": withit, "up with": on_at, "order": [i_lamp, i_lit, i_jump]}))
 
-            # HIS JUMP, read on every frame: he leaves the floor and lands, his poses in order, his shadow with him;
-            # it glides: no frame moves him faster than the jump is drawn to (1.8 px a ms at its fastest).
-            jumping = [f for f in shown if f["on"] and f["o"] > 0.99]
+            # HIS JUMP, read on every frame: he stands in the light first, then leaves the floor and lands, his poses
+            # in order, his shadow with him; it glides: no frame moves him faster than the jump is drawn to (1.8 px a
+            # ms at its fastest); and the light stays where it is.
+            jumping = [f for f in shown[max(0, (i_jump or 1) - 1):] if f["o"] > 0.99]
             lifts = [f["lift"] for f in jumping]
             poses = [f["pose"] for f in jumping]
             order = [p for i, p in enumerate(poses) if i == 0 or p != poses[i - 1]]
@@ -1035,45 +1113,91 @@ with sync_playwright() as pw:
             on_way_up = [v for v in lifts[:i_top] if -90 < v < -5]
             on_way_down = [v for v in lifts[i_top:] if -90 < v < -5]
             at_top = [f["shade"] for f in jumping if f["lift"] <= -90]
-            check("his jump, read on every frame: he crouches, leaves the floor 96px (the top of his jump) and lands back "
-                  "on it, his seven poses in order and the last held (arms up); his shadow smaller and fainter at the top "
-                  "and whole on the floor; and it glides (several frames between the floor and the top each way, none "
-                  "moving him faster than the jump is drawn to)",
-                  -97.5 <= peak <= -94.5 and abs(lifts[-1]) < 0.5 and order == [0, 1, 2, 3, 4, 5, 6]
+            i_up = idx(lambda f: f["lit"] >= 0.99)
+            stood = round(shown[i_jump]["t"] - shown[i_up]["t"]) if i_jump is not None and i_up is not None else -1
+            lights = {f["light"] for f in shown if f["lit"] > 0.99 and f["o"] > 0.99}
+            check("his jump, read on every frame: he stands in the light first (150 ms and more), then crouches, leaves "
+                  "the floor 96px (the top of his jump) and lands back on it, his seven poses in order and the last held "
+                  "(arms up); his shadow smaller and fainter at the top and whole on the floor; it glides (several frames "
+                  "between the floor and the top each way, none moving him faster than the jump is drawn to); and the "
+                  "light stays where it is",
+                  stood >= 150 and -97.5 <= peak <= -94.5 and abs(lifts[-1]) < 0.5 and order == [0, 1, 2, 3, 4, 5, 6]
                   and len(on_way_up) >= 6 and len(on_way_down) >= 4 and not fast
-                  and bool(at_top) and max(at_top) <= 0.45 and jumping[-1]["shade"] > 0.99,
-                  json.dumps({"peak": peak, "end": lifts[-1] if lifts else None, "order": order, "up": len(on_way_up),
-                              "down": len(on_way_down), "fast": fast[:4], "shade_top": max(at_top or [1])}))
+                  and bool(at_top) and max(at_top) <= 0.45 and jumping[-1]["shade"] > 0.99 and len(lights) == 1,
+                  json.dumps({"stood": stood, "peak": peak, "end": lifts[-1] if lifts else None, "order": order,
+                              "up": len(on_way_up), "down": len(on_way_down), "fast": fast[:4],
+                              "shade_top": max(at_top or [1]), "light places": len(lights)}))
 
-            check("...the word writes itself first, the blush only once it is written (it falls), then both whole",
-                  all(v is not None for _, v in ink) and ink[0][1][0] > 0 and ink[0][1][1] == 0
-                  and ink[1][1][0] > ink[0][1][0] and ink[1][1][1] == 0 and ink[2][1][1] > 0
-                  and ink[3][1][0] >= ink[1][1][0] and ink[3][1][1] > 0, json.dumps(ink))
+            check("...the word writes itself in the dark, the blush only once it is written (it falls), then both whole",
+                  all(v is not None for _, v in ink) and ink[0][1] == [0, 0] and ink[1][1][0] > 0 and ink[1][1][1] == 0
+                  and ink[2][1][0] > ink[1][1][0] and ink[2][1][1] == 0 and ink[3][1][1] > 0
+                  and ink[4][1][0] >= ink[2][1][0] and ink[4][1][1] > 0, json.dumps(ink))
+
+            # THE PERIOD'S WINK (the owner, Dec 5: "The pink blush period after the word blooby winks"), read on every
+            # frame after he has landed: at rest, then skribl's own wink (squashed shut, wide: half as wide again as
+            # the dot and a fifth as tall), soon after he lands, then at rest again; and held at rest, never moving,
+            # from the lamp to his landing.
+            i_down = (len(shown) - 1 - next((i for i, f in enumerate(reversed(shown)) if f["lift"] < -0.5), len(shown) - 1)) + 1
+
+            def gesture(frames, i_from):
+                dots = [(f["t"], f["dot"]) for f in frames[i_from:] if f["dot"] and f["dot"][0] > 0 and f["o"] > 0.99]
+                if not dots:
+                    return None
+                shut = min(dots, key=lambda d: d[1][1])
+                return {"rest": dots[0][1], "widest": max(d[1][0] for d in dots), "shut": shut[1],
+                        "after landing": round(shut[0] - frames[i_from]["t"]) if i_from < len(frames) else None,
+                        "last": dots[-1][1]}
+            wink = gesture(shown, i_down) if i_down < len(shown) else None
+            held = sorted({f["at"] for f in shown[i_lamp or 0:i_down]}) if i_lamp is not None else []
+            check("...and as he lands, the period winks: at rest, then shut and wide (half as wide again as the dot, a "
+                  "fifth as tall) within half a second of his landing, then at rest again; held at rest from the lamp to "
+                  "his landing",
+                  bool(wink) and 0.9 <= wink["rest"][0] <= 1.15 and 0.9 <= wink["rest"][1] <= 1.15 and wink["widest"] >= 1.3
+                  and wink["shut"][1] <= 0.35 and 0 < wink["after landing"] <= 500
+                  and 0.9 <= wink["last"][0] <= 1.15 and 0.9 <= wink["last"][1] <= 1.15
+                  and bool(held) and landed <= held[0] and held[-1] < added_at,
+                  json.dumps({"wink": wink, "held": [held[0], held[-1]] if held else None, "rest from": landed,
+                              "added from": round(added_at)}))
             fade = [f["o"] for f in shown if f["o"] < 0.999]
             gone_at = max((f["t"] for f in shown), default=0)
             steps = [abs(a - c) for a, c in zip([1.0] + fade, fade)]
             mids = [o for o in fade if 0.05 < o < 0.95]
-            check("...then it fades on several frames (no frame more than a third at once) and is gone by 4.6 s, the "
+            check("...then it fades on several frames (no frame more than a third at once) and is gone by 7.4 s, the "
                   "bar back in the page's ground, marked seen and this launch's, its painted stage gone with it",
-                  len(mids) >= 4 and (max(steps) if steps else 1) <= 0.34 and 2600 <= gone_at <= 4600
+                  len(mids) >= 4 and (max(steps) if steps else 1) <= 0.34 and 5600 <= gone_at <= 7400
                   and not {"is-splashing", "is-splash-first"} & set(after["cls"].split()) and after["bar"] == "#f7f5fa"
                   and after["seen"] == "1" and after["launch"] == "1" and after["stage"] == 0 and not after["painted"],
                   json.dumps({"fade": [round(v, 2) for v in fade[:8]], "gone": round(gone_at), "after": after}))
             check("...once a launch: the next page in the app has none (it is the app's still: is-app, not is-splashing)",
                   ours(next_page) == {"is-app"}, next_page)
 
-            # HIS OUTLINE AGAINST THE LIGHT (the owner: "you can't see his black outline"), at every pose: his
-            # dark ink against what is painted just outside him (2 to 4 px out), read off two shots, the splash as
-            # it is and Blooby alone on white, which says where he and his ink are. The word is held still so the
-            # splash stays while it is read.
-            FREEZE = """(ms) => { const el = document.getElementById('bloobySplash');
-              const p = (SkriblInline.players ? SkriblInline.players() : []).find(x => x.el && x.el.id === 'splashBox'); if (p) p.seek(0);
-              const a = ['.splash-jump', '.splash-jump img', '.splash-shadow'].flatMap(s => el.querySelector(s).getAnimations());
-              a.forEach(x => { x.pause(); x.currentTime = ms; }); return a.length; }"""
+            # HELD STILL TO BE READ: a later launch, its page's clock stopped as he begins his jump, so no beat of the
+            # show comes while it is read (the page's clock alone: his jump is set by hand, pose by pose).
+            # His jump's own animations (splash.js's, not the light's fade on his box, which is a CSS transition).
+            JUMPS = ("['.splash-jump', '.splash-jump img', '.splash-shadow'].flatMap(s => document.querySelector('#bloobySplash ' + s)"
+                     ".getAnimations()).filter(a => !(window.CSSTransition && a instanceof CSSTransition))")
+            FREEZE = "(ms) => { const a = " + JUMPS + "; a.forEach(x => { x.pause(); x.currentTime = ms; }); return a.length; }"
+            HOLD = [266, 384, 523, 853, 974, 1151, 1220]     # each pose, held (splash.js POSES)
+
+            def held_still(screen, scale=None):
+                c2, p2 = browser_as(b, mira, screen=screen, scale=scale, ua=IPHONE_UA, init=(STANDALONE, SEEN))
+                p2.clock.install()
+                p2.goto(BASE + "/social/")
+                p2.wait_for_function("() => " + JUMPS + ".length === 3", timeout=8000, polling=50)
+                # a tenth of a second on (by then the clock has moved past now; no beat of the show falls in it),
+                # in seconds, as Playwright's Python takes it
+                p2.clock.pause_at((p2.evaluate("() => Date.now()") + 100) / 1000)
+                return c2, p2
+
+            # HIS OUTLINE AGAINST THE LIGHT (the owner: "you can't see his black outline"), at every pose: his dark
+            # ink against what is painted just outside him (2 to 4 px out), read off two shots, the splash as it is
+            # and Blooby alone on white, which says where he and his ink are. In the lamp's narrow cone the owner
+            # chose (Dec 5, D in lilac), his hands at the top of his jump reach its soft edge, where the light is
+            # dimmer: standing (his first pose and his last) it is as before, 4.5:1 for nearly all of it and 3:1 at
+            # its faintest; in the air, nearly all of it 1.8:1 and more (DECISIONS.md, "The dark opening").
             ALONE = """(on) => { const el = document.getElementById('bloobySplash'); el.style.background = on ? '#fff' : '';
               for (const s of ['.splash-beam', '.splash-pool', '.splash-shadow', '.splash-word']) el.querySelector(s).style.visibility = on ? 'hidden' : '';
-              el.querySelectorAll('.splash-night, .splash-lit').forEach(c => { c.style.visibility = on ? 'hidden' : ''; }); }"""
-            HOLD = [266, 384, 523, 853, 974, 1151, 1220]     # each pose, held (splash.js POSES)
+              el.querySelectorAll('.splash-night, .splash-lit, .splash-lamp').forEach(c => { c.style.visibility = on ? 'hidden' : ''; }); }"""
 
             def outline(s_png, w_png):
                 S = Image.open(io.BytesIO(s_png)).convert("RGB")
@@ -1091,10 +1215,7 @@ with sync_playwright() as pw:
                 return {"p10": rs[len(rs) // 10], "min": rs[0]}
 
             def read_poses(screen, which):
-                c2, p2 = browser_as(b, mira, screen=screen, ua=IPHONE_UA, init=(STANDALONE,))
-                p2.goto(BASE + "/social/")
-                p2.wait_for_function("() => document.querySelector('#bloobySplash .splash-jump').getAnimations().length > 0", timeout=8000)
-                p2.wait_for_timeout(450)
+                c2, p2 = held_still(screen)
                 got = {}
                 for k in which:
                     p2.evaluate(FREEZE, HOLD[k])
@@ -1108,30 +1229,36 @@ with sync_playwright() as pw:
                 close_ctx(c2, p2)
                 return got
             phone = read_poses("phone", range(7))
-            desk = read_poses("desk", (3,))
-            every = list(phone.values()) + list(desk.values())
-            check("his outline shows against the light at every pose: his ink against what is painted just outside him, "
-                  "4.5:1 and more for nearly all of it and 3:1 at its faintest, on a phone at each of his seven poses "
-                  "and on a desk at the top of his jump (on the night alone it is 1.1:1)",
-                  all(v and v["p10"] >= 4.5 and v["min"] >= 3.0 for v in every),
+            desk = read_poses("desk", (0, 3))
+            standing = [phone[0], phone[6], desk[0]]
+            in_air = [phone[k] for k in range(1, 6)] + [desk[3]]
+            check("his outline shows against the light at every pose: his ink against what is painted just outside him; "
+                  "standing (his first pose and his last), 4.5:1 and more for nearly all of it and 3:1 at its faintest; "
+                  "in the air, where his hands reach the narrow cone's soft edge, 1.8:1 and more for nearly all of it; on "
+                  "a phone at each of his seven poses and on a desk standing and at the top of his jump (on the night "
+                  "alone it is 1.1:1)",
+                  all(v and v["p10"] >= 4.5 and v["min"] >= 3.0 for v in standing)
+                  and all(v and v["p10"] >= 1.8 for v in in_air),
                   json.dumps({"phone": phone, "desk": desk}))
 
             # THE STAGE, PAINTED (the owner, Dec 5, of stripes across the light on their iPhone: "What's going on
             # with the spotlight?"). WebKit paints a CSS gradient as it is, so each of the few dozen shades of a
-            # gentle light lies flat in a band across it; splash.js paints the night and the light itself, with a
-            # speckle of about a shade, too fine to see. A stripe is a row of one shade from side to side: read in
-            # the light above him and in the night, held at his last pose, on a phone at the owner's 3x (the light
-            # painted at half that and drawn up) and on a desk. Then social.css's own gradients put back and read
-            # the same way, which says the painted light is theirs: both blurred a little to set the speckle aside.
-            # Calibrated: on social.css's gradients alone half the light's rows here are one shade (in Chromium; on
-            # an iPhone, all of them), and so is every row of a paint with no speckle; a wrong stop in the beam, no
-            # blur or no pool are 20 shades apart and more.
+            # gentle light lies flat in a band across it; splash.js paints the night, the lamp and its light itself,
+            # with a speckle of about a shade, too fine to see. A stripe is a row of one shade from side to side: read
+            # in the light above him (below the lamp's lens) and in the night, held at his last pose, on a phone at
+            # the owner's 3x and on a desk. Calibrated: on social.css's gradients alone (put back, as a browser that
+            # cannot paint sees them) half the light's rows here are one shade, and so is every row of a paint with
+            # no speckle.
             UNPAINT = """() => { const el = document.getElementById('bloobySplash'); el.classList.remove('is-painted');
-              el.querySelectorAll('.splash-night, .splash-lit').forEach(c => { c.style.visibility = 'hidden'; }); }"""
+              el.querySelectorAll('.splash-night, .splash-lit, .splash-lamp').forEach(c => { c.style.visibility = 'hidden'; }); }"""
             STAGED = """() => { const el = document.getElementById('bloobySplash');
               return { painted: el.classList.contains('is-painted'), on: el.classList.contains('is-on'),
-                canvases: [...el.querySelectorAll('.splash-night, .splash-lit')].map(c => [c.className, c.width, c.height]),
+                canvases: [...el.querySelectorAll('.splash-night, .splash-lit, .splash-lamp')].map(c => [c.className, c.width, c.height]),
+                lamp: (b => [b.x, b.y, b.width, b.height].map(v => Math.round(v * 100) / 100))(el.querySelector('.splash-lamp').getBoundingClientRect()),
                 css: ['.splash-beam', '.splash-pool'].map(s => getComputedStyle(el.querySelector(s)).visibility) }; }"""
+            # him, his shadow and the word put out of sight: the light alone
+            LIGHT_ALONE = """() => { const el = document.getElementById('bloobySplash');
+              for (const s of ['.splash-jump', '.splash-shadow', '.splash-word']) el.querySelector(s).style.visibility = 'hidden'; }"""
 
             def flat_rows(im, s, box):
                 """The share of BOX's rows (in points) that are one shade from side to side: a stripe's rows."""
@@ -1140,81 +1267,126 @@ with sync_playwright() as pw:
                 return round(sum(1 for y in range(y0, y1) if len({px[x, y] for x in range(x0, x1)}) == 1) / (y1 - y0), 3)
 
             def painted_for(vw, vh, s):
-                ls = s / 2 if s >= 2 else s
-                return [["splash-night", round(vw * s), round(vh * s)], ["splash-lit", round(vw * ls), round(vh * ls)]]
+                """The three canvases splash.js paints for a screen VW by VH points at S pixels a point: the night at
+                its pixels, the light at a point's, and the lamp round its lens (75 units down, 3.4 of its 25 by 5.6
+                each way) at the screen's pixels."""
+                u, cx = min(1, vh / 874), vw / 2
+                x0, x1 = max(0, math.floor((cx - 85 * u) * s)), min(round(vw * s), math.ceil((cx + 85 * u) * s))
+                y0, y1 = max(0, math.floor((75 - 19.04) * u * s)), math.ceil((75 + 19.04) * u * s)
+                ls = min(1, s)
+                return [["splash-night", round(vw * s), round(vh * s)], ["splash-lit", round(vw * ls), round(vh * ls)],
+                        ["splash-lamp", x1 - x0, y1 - y0]]
+
+            def same(got, want):
+                """The canvases as painted against painted_for's: the lamp's to a pixel (its unit is read off the
+                pool's laid-out width)."""
+                return (len(got) == len(want) and all(g[0] == w[0] for g, w in zip(got, want)) and got[:2] == want[:2]
+                        and abs(got[2][1] - want[2][1]) <= 1 and abs(got[2][2] - want[2][2]) <= 1)
 
             def stage_read(screen, scale):
-                c2, p2 = browser_as(b, mira, screen=screen, scale=scale, ua=IPHONE_UA, init=(STANDALONE,))
-                p2.goto(BASE + "/social/")
-                p2.wait_for_function("() => document.querySelector('#bloobySplash .splash-jump').getAnimations().length > 0", timeout=8000)
-                p2.wait_for_timeout(450)
+                c2, p2 = held_still(screen, scale)
                 p2.evaluate(FREEZE, HOLD[6])
                 p2.wait_for_timeout(40)
                 vw, vh = p2.viewport_size["width"], p2.viewport_size["height"]
                 staged = p2.evaluate(STAGED)
                 lit = Image.open(io.BytesIO(p2.screenshot())).convert("RGB")
+                p2.evaluate(LIGHT_ALONE)
+                p2.wait_for_timeout(40)
+                alone = Image.open(io.BytesIO(p2.screenshot())).convert("RGB")
                 p2.evaluate(UNPAINT)
                 p2.wait_for_timeout(40)
                 css = Image.open(io.BytesIO(p2.screenshot())).convert("RGB")
                 turned = None
                 if screen == "phone":
-                    # turned on its side while it shows
+                    # turned on its side while it shows (the page's clock let go a moment: a frame to paint again in)
                     p2.set_viewport_size({"width": vh, "height": vw})
-                    p2.wait_for_timeout(200)
+                    p2.wait_for_timeout(100)
+                    p2.clock.run_for(100)
+                    p2.wait_for_timeout(100)
                     turned = p2.evaluate(STAGED)
                 close_ctx(c2, p2)
                 u = min(1, vh / 874)
-                boxes = {"the light above him": (vw / 2 - 30 * u, 60 * u, vw / 2 + 30 * u, 0.4 * vh - 110 * u),
+                boxes = {"the light above him": (vw / 2 - 30 * u, 95 * u, vw / 2 + 30 * u, 0.4 * vh - 110 * u),
                          "the night beside it": (8, 40 * u, 48, 0.3 * vh), "the night under the stage": (8, 0.62 * vh, 48, vh - 14)}
-                # each a point a pixel, then blurred: the speckle set aside
-                ga, gc = [im.resize((vw, vh), Image.BOX).filter(ImageFilter.GaussianBlur(3)) for im in (lit, css)]
-                d = sorted(max(v) for v in ImageChops.difference(ga, gc).getdata())
                 return {"staged": staged, "want": painted_for(vw, vh, scale), "turned": turned,
-                        "want turned": painted_for(vh, vw, scale),
+                        "want turned": painted_for(vh, vw, scale), "alone": alone, "scale": scale, "u": u, "vw": vw, "vh": vh,
                         "flat": {k: flat_rows(lit, scale, bx) for k, bx in boxes.items()},
-                        "social.css's alone": {k: flat_rows(css, scale, bx) for k, bx in boxes.items()},
-                        "apart": {"mean": round(sum(d) / len(d), 2), "p99": d[int(len(d) * 0.99)], "most": d[-1]}}
+                        "social.css's alone": {k: flat_rows(css, scale, bx) for k, bx in boxes.items()}}
             stage = {"phone, 3x": stage_read("phone", 3), "desk": stage_read("desk", 1)}
             check("the stage is painted, with no stripes (the owner, Dec 5: \"What's going on with the spotlight?\"): the "
-                  "night and the light painted with a speckle too fine to see, social.css's gradients put away (the "
-                  "night in the screen's own pixels, the light in half of them on a sharp screen); and no row of the "
+                  "night, the lamp and its light painted with a speckle too fine to see, social.css's gradients put away "
+                  "(the night and the lamp in the screen's own pixels, the light in a pixel a point); and no row of the "
                   "light above him or of the night is one shade from side to side, on a phone at 3x and on a desk",
                   all(v["staged"]["painted"] and v["staged"]["on"] and v["staged"]["css"] == ["hidden", "hidden"]
-                      and v["staged"]["canvases"] == v["want"] and max(v["flat"].values()) <= 0.02 for v in stage.values()),
-                  json.dumps({k: {"staged": v["staged"], "flat": v["flat"], "social.css's alone": v["social.css's alone"]}
-                              for k, v in stage.items()}))
-            check("...the same light as social.css's (THE SPLASH: the beam's gradient, its slant and its blur, the pool): "
-                  "the painted stage and social.css's own gradients, put back, under a shade apart on average and a few "
-                  "at most, on the phone and the desk",
-                  all(v["apart"]["mean"] <= 1.0 and v["apart"]["p99"] <= 4 and v["apart"]["most"] <= 10 for v in stage.values()),
-                  json.dumps({k: v["apart"] for k, v in stage.items()}))
+                      and same(v["staged"]["canvases"], v["want"]) and max(v["flat"].values()) <= 0.02 for v in stage.values()),
+                  json.dumps({k: {"staged": v["staged"], "want": v["want"], "flat": v["flat"],
+                                  "social.css's alone": v["social.css's alone"]} for k, v in stage.items()}))
+
+            # THE LIGHT THE OWNER DREW (Dec 5: their picture of a lamp over a stage, "There's the light source", then
+            # "I like d, but the light could be more lilac", "Your pick"), read off the light alone (him, his shadow
+            # and the word out of sight), at points in units of the splash: the lens the brightest, near white; under
+            # it the cone white; down its body lilac (blue the most, then red, then green: lilac, not the white-blue
+            # of D); at its edge violet; the pool white with a lilac rim; and narrow at the top: dark a little beside
+            # the lens. Calibrated: D's own white-blue body, a cone as wide at the top as at the floor, and no lens,
+            # each go red here.
+            def light_at(v):
+                im, s, u, cx = v["alone"], v["scale"], v["u"], v["vw"] / 2
+                cy, ly = 0.4 * v["vh"] + 100 * u, 75 * u
+                half = lambda t: (22 + 123 * t ** 0.7) * u
+                pick = lambda x, y: im.getpixel((round(x * s), round(y * s)))
+                return {"lens": pick(cx, ly), "under it": pick(cx, ly + 0.12 * (cy - ly)),
+                        "its body": pick(cx, ly + 0.75 * (cy - ly)), "its edge": pick(cx + 0.95 * half(0.75), ly + 0.75 * (cy - ly)),
+                        "the pool": pick(cx, cy), "its rim": pick(cx + 0.8 * 148 * u, cy),
+                        "beside the lens": pick(cx + 62 * u, ly + 14 * u)}
+            looks = {k: light_at(v) for k, v in stage.items()}
+
+            def drawn(c):
+                return (min(c["lens"]) >= 245 and min(c["under it"]) >= 225
+                        and c["its body"][2] >= 200 and c["its body"][2] - c["its body"][0] >= 20 and c["its body"][0] - c["its body"][1] >= 5
+                        and c["its edge"][2] - c["its edge"][0] >= 45 and min(c["the pool"]) >= 225
+                        and c["its rim"][2] - c["its rim"][1] >= 30 and max(c["beside the lens"]) <= 120)
+            check("...the light the owner drew, in the icon's lilac: the lens the brightest, near white; the cone white "
+                  "under it, lilac down its body (not D's white-blue) and violet at its edge; the pool white with a lilac "
+                  "rim; narrow at the top (dark a little beside the lens); and social.css's own light, for a browser that "
+                  "cannot paint it, in the icon's lilac (blooby.py's ICON_TILE)",
+                  all(drawn(c) for c in looks.values()) and tuple(int(v) for v in light_css.split()) == hx(tile),
+                  json.dumps({"looks": looks, "social.css's": light_css, "tile": tile}))
             ph = stage["phone, 3x"]
-            check("...and painted again when the screen turns while it shows (the phone on its side: the night and the "
-                  "light for the screen it is now)",
-                  bool(ph["turned"]) and ph["turned"]["painted"] and ph["turned"]["canvases"] == ph["want turned"],
+            check("...and painted again when the screen turns while it shows (the phone on its side: the night, the light "
+                  "and the lamp for the screen it is now)",
+                  bool(ph["turned"]) and ph["turned"]["painted"] and same(ph["turned"]["canvases"], ph["want turned"]),
                   json.dumps({"turned": ph["turned"], "want": ph["want turned"]}))
 
-            # A LATER LAUNCH: the word there, he jumps as the blush falls, and it is quick.
-            ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, "try { localStorage.setItem('blooby.splash.v1', '1'); } catch (e) {}"))
+            # A LATER LAUNCH: the word there in the dark from the start, the lamp, the light, his jump, and as he lands
+            # the period blinks (the owner, Dec 5: "maybe on second film the blush period could just blink?"): shut
+            # and no wider than the dot. Quicker: gone by 4.4 s.
+            ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SEEN))
             pg.goto(BASE + "/social/")
-            pg.evaluate(WATCH_SPLASH)
+            pg.evaluate(WATCH_SPLASH, dict(DOT, until=4800))
             pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')")
             pg.wait_for_timeout(60)
             early = pg.evaluate(INK, [brand, blush])
-            pg.wait_for_timeout(3200)
+            pg.wait_for_timeout(4800)
             fr = pg.evaluate("() => window.__sp")
             close_ctx(ctx, pg)
-            gone_at = max((f["t"] for f in fr if f["shown"]), default=0)
-            top_later = min((f["lift"] for f in fr if f["shown"]), default=0)
-            check("a later launch: the word is there from the start, he jumps all the same (to the top) as the blush "
-                  "falls; gone by 2.9 s",
-                  early is not None and early[0] >= 0.9 * ink[3][1][0] and top_later <= -94.5 and gone_at <= 2900,
-                  json.dumps({"early": early, "whole": ink[3][1], "top": top_later, "gone": round(gone_at)}))
+            later = [f for f in fr if f["shown"]]
+            gone_at = max((f["t"] for f in later), default=0)
+            top_later = min((f["lift"] for f in later), default=0)
+            l_down = (len(later) - 1 - next((i for i, f in enumerate(reversed(later)) if f["lift"] < -0.5), len(later) - 1)) + 1
+            blink = gesture(later, l_down) if l_down < len(later) else None
+            l_lamp = next((f for f in later if f["lamp"] > 0.002), None)
+            check("a later launch: the word there in the dark from the start, the lamp after it, he jumps all the same "
+                  "(to the top), and as he lands the period blinks: shut (a fifth as tall as the dot and less) and no "
+                  "wider than it, within half a second, then at rest; gone by 4.4 s",
+                  early is not None and early[0] >= 0.9 * ink[4][1][0] and bool(l_lamp) and l_lamp["at"] >= landed
+                  and top_later <= -94.5 and bool(blink) and blink["widest"] <= 1.12 and blink["shut"][1] <= 0.3
+                  and 0 < blink["after landing"] <= 500 and 0.9 <= blink["last"][1] <= 1.15 and gone_at <= 4400,
+                  json.dumps({"early": early, "whole": ink[4][1], "top": top_later, "blink": blink, "gone": round(gone_at)}))
 
             # A TAP LETS IT GO AT ONCE, fading.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,))
             pg.goto(BASE + "/social/")
-            pg.evaluate(WATCH_SPLASH)
+            pg.evaluate(WATCH_SPLASH, dict(DOT, until=1600))
             pg.wait_for_timeout(500)
             pg.touchscreen.tap(201, 437)
             pg.wait_for_timeout(1000)
@@ -1225,44 +1397,46 @@ with sync_playwright() as pw:
             check("a tap lets it go at once: fading on several frames from the tap, gone within 0.6 s of it",
                   len(fading) >= 4 and gone_at <= 500 + 650, json.dumps({"gone": round(gone_at), "fading": len(fading)}))
 
-            # REDUCE MOTION: Blooby still in his last pose, the light on, the word whole, then the fade.
+            # REDUCE MOTION: the lamp and its light come up gently on Blooby still in his last pose and on the word
+            # whole, then the fade.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,), reduced=True)
             pg.goto(BASE + "/social/")
-            pg.evaluate(WATCH_SPLASH)
+            pg.evaluate(WATCH_SPLASH, dict(DOT, until=2600))
             pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')")
             pg.wait_for_timeout(150)
             a1 = pg.evaluate(INK, [brand, blush])
             pg.wait_for_timeout(300)
             a2 = pg.evaluate(INK, [brand, blush])
-            pg.wait_for_timeout(1700)
+            pg.wait_for_timeout(1900)
             fr = pg.evaluate("() => window.__sp")
             close_ctx(ctx, pg)
             on = [f for f in fr if f["shown"] and f["on"]]
             gone_at = max((f["t"] for f in fr if f["shown"]), default=0)
-            check("Reduce Motion: Blooby still in his last pose, arms up, on every frame (no lift, no squash), the light "
-                  "on, the word whole with its period and still (the same ink a moment later), then the fade; gone by "
-                  "2 s",
+            check("Reduce Motion: Blooby still in his last pose, arms up, on every frame (no lift, no squash), the lamp and "
+                  "its light come up (gliding, on several frames), the word whole with its period and still (the same ink "
+                  "a moment later), then the fade; gone by 2.2 s",
                   bool(on) and all(f["pose"] == 6 and f["lift"] == 0 and f["sx"] == 1 and f["sy"] == 1 for f in on)
-                  and max(f["show"] for f in on) > 0.99
-                  and a1 is not None and a1 == a2 and a1[1] > 0 and a1[0] >= 0.9 * ink[3][1][0] and gone_at <= 2000,
+                  and max(f["lit"] for f in on) > 0.99 and max(f["lamp"] for f in on) > 0.99
+                  and len([f for f in on if 0.05 < f["lit"] < 0.95]) >= 4
+                  and a1 is not None and a1 == a2 and a1[1] > 0 and a1[0] >= 0.9 * ink[4][1][0] and gone_at <= 2200,
                   json.dumps({"poses": sorted({f["pose"] for f in on}), "lifts": sorted({f["lift"] for f in on})[:4],
                               "a": a1, "b": a2, "gone": round(gone_at)}))
 
             # NEVER HELD FOR A PICTURE THAT DOES NOT COME: the word's drawing, or Blooby's strip.
-            held = {}
+            held_for = {}
             for what, pat in (("the word's drawing", "**/brand/blooby-hello.json*"), ("his strip", "**/brand/blooby-splash-jump.webp*")):
                 ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,))
                 pg.route(pat, lambda route: route.fulfill(status=404, body="no"))
                 pg.goto(BASE + "/social/")
-                pg.evaluate(WATCH_SPLASH)
+                pg.evaluate(WATCH_SPLASH, dict(DOT, until=1400))
                 pg.wait_for_timeout(1500)
                 fr = pg.evaluate("() => window.__sp")
                 close_ctx(ctx, pg)
-                held[what] = {"gone": round(max((f["t"] for f in fr if f["shown"]), default=0)),
-                              "show": max((f["show"] for f in fr), default=0)}
+                held_for[what] = {"gone": round(max((f["t"] for f in fr if f["shown"]), default=0)),
+                                  "show": max((f["show"] for f in fr), default=0)}
             check("either picture not there (the word's drawing, his strip): it goes at once, fading (gone within 0.7 s), "
                   "never holding the page, and the show never comes up without it",
-                  all(v["gone"] <= 700 and v["show"] == 0 for v in held.values()), json.dumps(held))
+                  all(v["gone"] <= 700 and v["show"] == 0 for v in held_for.values()), json.dumps(held_for))
 
             # THE PAGE'S OWN DRAWING WAITS: Home's first visit draws Blooby's card, signed out, not under the splash.
             ctx, pg = browser_as(b, None, ua=IPHONE_UA, init=(STANDALONE,))
@@ -1271,14 +1445,14 @@ with sync_playwright() as pw:
                 const sp = document.documentElement.classList.contains('is-splashing');
                 const p = (window.SkriblInline && SkriblInline.players ? SkriblInline.players() : []).find(x => x.el && x.el.id === 'helloCard');
                 window.__card.push({ t: performance.now() - t0, sp, playing: !!p && p.state().state === 'playing' });
-                if (performance.now() - t0 < 5500) requestAnimationFrame(step); }; requestAnimationFrame(step); }""")
-            pg.wait_for_timeout(5600)
+                if (performance.now() - t0 < 8500) requestAnimationFrame(step); }; requestAnimationFrame(step); }""")
+            pg.wait_for_timeout(8600)
             card = pg.evaluate("() => window.__card")
             close_ctx(ctx, pg)
             under = sum(1 for f in card if f["sp"] and f["playing"])
-            later = any(f["playing"] for f in card if not f["sp"])
+            later_card = any(f["playing"] for f in card if not f["sp"])
             check("the page's own drawing waits for it: Home's first visit draws Blooby's card once the splash has gone, "
-                  "never under it", under == 0 and later, json.dumps({"under": under, "after": later}))
+                  "never under it", under == 0 and later_card, json.dumps({"under": under, "after": later_card}))
 
             # THE WORD UNDER THE STAGE (the owner, of 83%, 76% and 70%: "70"): its ink read off the paint below
             # Blooby's feet (his purple is the word's), its middle at 70% of the splash, all of it below the light's

@@ -7,28 +7,35 @@
  * the stage spotlight"). splash-boot.js decided, before the first paint, that
  * this launch shows it (is-splashing on <html>); this plays it and lets it go.
  *
+ * THE DARK OPENING (the owner, Dec 5: "the word "blooby." draws the word,
+ * then the light goes on revealing blooby standing there. He jumps and lands.
+ * The pink blush period after the word blooby winks. Opens the apps
+ * homepage."; of the lamp they drew for it, "I like d, but the light could be
+ * more lilac" and "Your pick"; of every launch after the first, "maybe on
+ * second film the blush period could just blink?"; and "Yes" to the films).
  * THE SHOW waits for its two pictures: the word's drawing (brand/
  * blooby-hello.json, the site's hello, played by Skribl's in-post player as
  * a draft) and Blooby's strip (brand/blooby-splash-jump.webp, his seven poses
- * drawn by the real Pad), fetched only here, so a browser tab never
- * downloads it. Then the light, Blooby and the word come up together (is-on,
- * social.css), and:
- * - THE FIRST TIME EVER, the word writes itself as the light comes up. Once
- *   it is up, he jumps: the Posted! card's seven poses at 1.4x their times
- *   (lib/postsheet.js JUMP_MS), squashed as he crouches, lifted from the
- *   floor and back, squashed again as he lands, his shadow smaller and
- *   fainter the higher he is; he ends with his arms up. The blush falls once
- *   the word is written: about 2.7 s in all.
- * - AFTER THAT, the word is there; once the light is up he jumps and the
- *   blush falls with him: about 1.6 s.
+ * drawn by the real Pad, the lamp's light on each: harness/tools/
+ * lamplight.py), fetched only here, so a browser tab never downloads it.
+ * Then (is-on, is-lamp, is-lit: social.css):
+ * - THE FIRST TIME EVER, in the dark, "blooby." draws itself and its period
+ *   falls, as skribl's i-dot does. A beat, and the lamp over the stage warms
+ *   up; its light comes up on Blooby, standing there. A beat, and he jumps:
+ *   the Posted! card's seven poses at 1.4x their times (lib/postsheet.js
+ *   JUMP_MS), squashed as he crouches, lifted from the floor and back,
+ *   squashed again as he lands, his shadow smaller and fainter the higher he
+ *   is; he ends with his arms up. As he lands, the period winks: about 6 s.
+ * - EVERY TIME AFTER, the word is there in the dark; the lamp, the light on
+ *   him, his jump, and the period blinks: about 3.6 s.
  * Then a moment's rest, and the splash fades into the page.
  *
  * KIND: a tap, a click or a key lets it go at once (fading, never cut);
- * under Reduce Motion the show comes up still, Blooby in his last pose and
- * the word whole, a moment, then the fade; and it never holds up a page:
- * either picture not here within LATE, or the player not there at all, and
- * it fades at once (splash-boot.js lets it go at 6 s whatever happens here).
- * It puts the browser's bar back as it goes.
+ * under Reduce Motion the light comes up gently on him, still in his last
+ * pose, and on the word whole, a moment, then the fade; and it never holds up
+ * a page: either picture not here within LATE, or the player not there at
+ * all, and it fades at once (splash-boot.js lets it go at 9 s whatever
+ * happens here). It puts the browser's bar back as it goes.
  *
  * NOTHING ELSE PLAYS UNDER IT: one drawing plays at a time, and a drawing a
  * page starts by itself (Home's first visit, a post's own page, a drawing
@@ -37,7 +44,12 @@
  * splash has gone. */
 (function () {
   'use strict';
-  var LATE = 1500, REST = 250, STILL = 700, FADE = 480, LIGHT = 400;
+  var LATE = 1500, REST = 250, STILL = 700, FADE = 480;
+  // THE SHOW'S BEATS (ms), as the films the owner said yes to: the dark before the word draws itself (as long as
+  // the show's own fade, so no line of it is drawn half seen); from its period at rest to the lamp (the first
+  // time); from the show coming up to the lamp (every time after); the lamp's lens warming before its light comes
+  // up; the light coming up (social.css, is-lit); him standing in it before he jumps; his landing to the wink.
+  var DARK = 400, SETTLE = 120, WAIT = 300, LENS = 120, LIT = 480, BEAT = 200, MARK = 60;
   // HIS JUMP, pose by pose: [ms shown, lift (px of his box, which is BOX tall), squash across, squash up], as
   // the mock the owner said yes to: each pose is reached in nine tenths of its time (at least 60 ms), rising
   // easing out and coming down easing in, then held.
@@ -45,6 +57,15 @@
                [110, 46, 1.0, 1.02], [180, 0, 1.05, 0.94], [0, 0, 1.0, 1.0]];
   var BOX = 188, TOP = 96;
   var UP = 'cubic-bezier(.2,.7,.3,1)', DOWN = 'cubic-bezier(.6,0,.8,.4)';
+  // THE PERIOD'S WINK, AND ITS BLINK: pages added here after the hello's own (in which the period falls for
+  // FALL pages, then rests), the word kept under them as under the hello's. Each page is the period's dot as
+  // make_hello.py draws it (a pill along its long side, as thick as its short), [its drop, in the drawing's
+  // widths; its width and its height, against the dot's own], and then the dot at rest. The wink is skribl's
+  // own (make_hello.py's DOT_PAGES: half shut, shut, half open); the blink is an eye's: no squash across and no
+  // drop, shut at once and open a little slower.
+  var FALL = 6;
+  var WINK = [[0.003, 1.22, 0.55], [0.006, 1.5, 0.2], [0.002, 1.18, 0.62], [0, 1, 1], [0, 1, 1]];
+  var BLINK = [[0, 1.04, 0.12], [0, 1, 0.5], [0, 1, 1], [0, 1, 1], [0, 1, 1]];
   var root = document.documentElement;
   var waiting = [];
   var showing = root.classList.contains('is-splashing');
@@ -64,62 +85,90 @@
   try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* moving, then */ }
   var gone = false, late = 0;
 
-  // THE STAGE, PAINTED HERE (the owner, Dec 5, with a screenshot from the Home Screen app: "What's going on with
-  // the spotlight?"). Stripes across the light: it fades so gently that an 8-bit screen has only a few dozen
-  // shades for it, and WebKit paints a CSS gradient as it is, so each shade held flat for up to 38 px down the
-  // beam in the owner's screenshot, and up to 100 px down the night. (Chromium speckles a plain gradient to hide
-  // its steps, which is why the night is smooth here, but not one under a blur, which is why the beam is not: 36
-  // px.) So the night and the light are painted here, the same paint as social.css's (THE SPLASH), with a speckle
-  // of about one shade in every pixel (a triangular dither) that the eye cannot see and that leaves no stripe:
-  // the night at once, under everything (.splash-night), and the light in the show, so it comes up with Blooby
-  // and the word as it always has (.splash-lit, clear but where the light is). social.css's light stays under
-  // them for a browser that cannot paint here (is-painted puts it away once these are up), and both go with the
-  // splash. verify_socialapp 8 reads it: no row of the light or the night one shade from side to side, the same
-  // light as social.css's, painted again when the screen turns.
-  var BEAM = [[0, 0], [0.24, 0.64], [0.5, 0.86], [1, 0.95]];   // .splash-beam i: the light down its box
-  var POOL = [[0, 1], [0.55, 0.95], [1, 0]];                     // .splash-pool: from its middle out to its rim
-  var SLANT = 0.31;                                             // .splash-beam i's clip-path: its top, 31% to 69%
-  var GRAIN = 64;                                               // the speckle, a tile this many pixels square
+  // THE STAGE, PAINTED HERE: the night, the lamp and its light. Painted, not a CSS gradient (the owner, Dec 5,
+  // with a screenshot from the Home Screen app: "What's going on with the spotlight?"): a light that fades as
+  // gently as this has only a few dozen shades on an 8-bit screen, and WebKit paints a gradient as it is, so each
+  // shade held flat for up to 38 px: stripes. So every pixel is painted here, with a speckle of about one shade (a
+  // triangular dither) that the eye cannot see and that leaves no stripe. The light is the one the owner drew for
+  // it (their picture of a lamp hung over a stage: "There's the light source", then "I like d, but the light could
+  // be more lilac", "Your pick"):
+  // - THE NIGHT, at once, under everything (.splash-night): --splash-top to --splash-mid to --splash-foot.
+  // - THE LAMP (.splash-lamp): its lens hung over the stage and the glow round it. It warms up first (is-lamp).
+  // - ITS LIGHT (.splash-lit): a narrow cone from the lens to the floor, brightest under the lens, white at its
+  //   core, lilac through its body and violet at its edges, in the icon's lilac; a lilac mist where its sides
+  //   catch it; the pool on the floor where he stands, white with a lilac rim; and a faint light round it all in
+  //   the dark. It comes up on him (is-lit).
+  // social.css's light (the cone and the pool as gradients) stays under it for a browser that cannot paint here
+  // (is-painted puts it away once these are up), and all of it goes with the splash. verify_socialapp 8 reads it.
+  // Every size is in the splash's unit (--u, a pixel of the owner's phone: the pool is 296 of them wide).
+  var GRAIN = 64;                       // the speckle, a tile this many pixels square
+  // the lens: how far down, its half width and half height, its colour; the glow round it, how strong, how far it
+  // reaches (in the lens's own size) and how much of it goes up
+  var LAMP = { y: 75, rx: 25, ry: 5.6, lens: [253, 251, 255], glow: 0.45, reach: 0.8, up: 0.4 };
+  // the cone: its half width under the lens and at the floor, and how soon it opens; its colours under the lens,
+  // down its body and at its edges, how far down it is white and how violet its edges; its edges' softness at the
+  // lens and how much softer at the floor; its core's width and how much of it is flat across; the light round it
+  var CONE = { top: 22, foot: 145, open: 0.7, core: [246, 243, 255], body: [208, 196, 255], edge: [134, 114, 240],
+               white: 0.5, tint: 0.5, soft: 0.38, softer: 0.12, coreW: 0.3, flat: 0.72, round: 0.42 };
+  // the mist: how much, its colour, its billows across and down, how far out from the cone it reaches (more the
+  // lower it is), between which depths of the light (0 the lens, 1 the floor), and how much it stirs the cone
+  var MIST = { a: 0.42, col: [150, 126, 255], sx: 150, sy: 95, reach: 60, grow: 1.2, band: [0.28, 0.72, 1.06, 1.32], stir: 0.06 };
+  // the pool: its half width and half height, its white middle, its lilac rim and the violet halo round it
+  var POOL = { rx: 148, ry: 24, core: 0.95, ring: 0.55, halo: 0.5, col: [242, 236, 255], rim: [204, 188, 255], round: [128, 104, 240] };
   var canvases = null, again = 0;
 
-  function ramp(stops, t) {
-    if (t <= stops[0][0]) return stops[0][1];
-    for (var i = 1; i < stops.length; i++) {
-      var a = stops[i - 1], b = stops[i];
-      if (t <= b[0]) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
-    }
-    return stops[stops.length - 1][1];
-  }
   function hex(s) {
     var m = /^#([0-9a-f]{6})$/i.exec(String(s).trim());
     return m ? [0, 2, 4].map(function (i) { return parseInt(m[1].slice(i, i + 2), 16); }) : null;
   }
-  // Paint the night and the light for the splash as it is now (again if the screen turns), in the screen's own
-  // pixels (no more than 8 million of them: a big desk's window is painted a little coarser and drawn up). The
-  // work is done a row at a time by small functions, which a browser makes fast after a few rows.
+  function sm(a, b, x) {
+    var t = (x - a) / (b - a);
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return t * t * (3 - 2 * t);
+  }
+  // The mist's billows: value noise, four octaves of it.
+  function hash(i, j) {
+    var h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function noise(x, y) {
+    var i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    var a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), e = hash(i + 1, j + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + e) * sx * sy;
+  }
+  function billows(x, y) {
+    var s = 0, amp = 0.5, f = 1, n = 0;
+    for (var o = 0; o < 4; o++) { s += amp * noise(x * f + o * 17.3, y * f - o * 9.1); n += amp; f *= 2.07; amp *= 0.5; }
+    return s / n;
+  }
+
+  // Paint the night, the lamp and its light for the splash as it is now (again if the screen turns), in the
+  // screen's own pixels (no more than 8 million of them: a big desk's window is painted a little coarser and drawn
+  // up). The work is done a row at a time by small functions, which a browser makes fast after a few rows.
   function stage() {
-    var beam = el.querySelector('.splash-beam'), pool = el.querySelector('.splash-pool');
-    var show = el.querySelector('.splash-show'), cs = window.getComputedStyle(el);
+    var pool = el.querySelector('.splash-pool'), show = el.querySelector('.splash-show'), cs = window.getComputedStyle(el);
     var c0 = hex(cs.getPropertyValue('--splash-top')), c1 = hex(cs.getPropertyValue('--splash-mid'));
     var c2 = hex(cs.getPropertyValue('--splash-foot'));
-    var L = cs.getPropertyValue('--splash-light').trim().split(/\s+/).map(Number);
-    if (!beam || !pool || !show || !c0 || !c1 || !c2 || L.length !== 3 || L.some(isNaN) || !window.Float32Array) return;
-    var at = el.getBoundingClientRect();
+    if (!pool || !show || !c0 || !c1 || !c2 || !window.Float32Array || !Math.imul) return;
+    var at = el.getBoundingClientRect(), P = pool.getBoundingClientRect();
     var dpr = Math.min(3, window.devicePixelRatio || 1, Math.sqrt(8e6 / Math.max(1, at.width * at.height)));
     var W = Math.round(at.width * dpr), H = Math.round(at.height * dpr);
-    if (!W || !H) return;
+    if (!W || !H || !P.width) return;
     if (!canvases) {
-      var made = [document.createElement('canvas'), document.createElement('canvas')];
-      if (!made[0].getContext || !made[0].getContext('2d') || !made[1].getContext('2d')) return;
+      var made = [document.createElement('canvas'), document.createElement('canvas'), document.createElement('canvas')];
+      if (!made[0].getContext || !made[0].getContext('2d') || !made[1].getContext('2d') || !made[2].getContext('2d')) return;
       made[0].className = 'splash-night';
       made[1].className = 'splash-lit';
-      made[0].setAttribute('aria-hidden', 'true');
-      made[1].setAttribute('aria-hidden', 'true');
+      made[2].className = 'splash-lamp';
+      for (var m = 0; m < 3; m++) made[m].setAttribute('aria-hidden', 'true');
       el.insertBefore(made[0], show);
       show.insertBefore(made[1], pool.nextSibling);
+      show.insertBefore(made[2], made[1].nextSibling);
       canvases = made;
     }
-    var night = canvases[0], lit = canvases[1], LR = L[0], LG = L[1], LB = L[2], i, j, x, y;
+    var night = canvases[0], lit = canvases[1], lamp = canvases[2], i, j, x, y;
     // A pixel as a canvas keeps it (red, green, blue, opaque), in the machine's own byte order.
     var LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
     function pixel(r, g, b) {
@@ -164,105 +213,133 @@
     strip.width = 0;
     strip.height = 0;
 
-    // The light, where social.css puts it: the beam's box and its blur, the pool's box. It is soft all over (its
-    // sides fade across 9 points), so on a sharp screen it is painted at half the screen's pixels and drawn up,
-    // which no eye can tell and which takes a quarter of the time; the night under it is the night's own colour.
-    var ls = dpr >= 2 ? dpr / 2 : dpr, LW = Math.round(at.width * ls), LH = Math.round(at.height * ls);
-    var lrow = new Float32Array(LH * 3);
-    for (y = 0; y < LH; y++) {
-      var u = (y + 0.5) / LH, ulo = u < 0.5 ? c0 : c1, uhi = u < 0.5 ? c1 : c2, uf = u < 0.5 ? u * 2 : u * 2 - 1;
-      lrow[y * 3] = ulo[0] + (uhi[0] - ulo[0]) * uf;
-      lrow[y * 3 + 1] = ulo[1] + (uhi[1] - ulo[1]) * uf;
-      lrow[y * 3 + 2] = ulo[2] + (uhi[2] - ulo[2]) * uf;
-    }
-    var B = beam.getBoundingClientRect(), P = pool.getBoundingClientRect();
-    var soft = /blur\(([\d.]+)px\)/.exec(window.getComputedStyle(beam).filter || '');
-    var sig = Math.max(0.5, (soft ? parseFloat(soft[1]) : B.width * 9 / 340) * ls);
-    var bx = B.left * ls, bw = B.width * ls, by = B.top * ls, bh = B.height * ls;
-    var px = (P.left + P.width / 2) * ls, py = (P.top + P.height / 2) * ls, rx = P.width / 2 * ls, ry = P.height / 2 * ls;
-    var reach = Math.ceil(4 * sig);
-    var x0 = Math.max(0, Math.floor(bx - reach)), x1 = Math.min(LW, Math.ceil(bx + bw + reach));
-    var y0 = Math.max(0, Math.floor(by - reach)), y1 = Math.min(LH, Math.ceil(Math.max(by + bh + reach, py + ry)));
-    var w = x1 - x0, h = y1 - y0;
+    // Where the light is: the splash's unit, the cone's axis (the pool's middle, across) and its lens over it, the
+    // pool's middle, and the light's depth, from the lens to the floor.
+    var u = P.width / (2 * POOL.rx), cx = P.left - at.left + P.width / 2, cy = P.top - at.top + P.height / 2;
+    var ly = LAMP.y * u, drop = cy - ly, K = CONE.core;
+    var ls = Math.min(1, dpr), LW = Math.round(at.width * ls), LH = Math.round(at.height * ls);
     lit.width = LW;
     lit.height = LH;
-    if (w <= 0 || h <= 0) { el.classList.add('is-painted'); return; }
+    if (!(drop > 0)) return;
 
-    // The beam as social.css draws it, then softens it: its light (BEAM down its box, inside its slanting sides)
-    // laid on a coarse grid, four cells to the blur's sigma, with room around it, then blurred by the same
-    // Gaussian, across and then down.
-    var F = Math.max(1, sig / 4), fw = Math.ceil(w / F) + 1, fh = Math.ceil(h / F) + 1;
-    var sf = sig / F, rad = Math.ceil(4 * sf), span = 2 * rad + 1, gw = fw + 2 * rad;
-    var cells = new Float32Array(gw * (fh + 2 * rad)), tmp = new Float32Array(cells.length), field = new Float32Array(fw * fh);
-    for (j = 0; j < fh; j++) {
-      var top = y0 + j * F, tj = (top + F / 2 - by) / bh;
-      var tall = (Math.min(top + F, by + bh) - Math.max(top, by)) / F;   // the share of the cell inside the box
-      if (tall <= 0) continue;
-      var aj = ramp(BEAM, Math.min(1, Math.max(0, tj))) * Math.min(1, tall);
-      var inset = SLANT * bw * (1 - tj), lj = bx + inset, rj = bx + bw - inset;
-      for (i = 0; i < fw; i++) {
-        var left = x0 + i * F, wide = (Math.min(left + F, rj) - Math.max(left, lj)) / F;
-        if (wide > 0) cells[(j + rad) * gw + i + rad] = aj * Math.min(1, wide);
-      }
-    }
-    var ker = new Float32Array(span), sum = 0;
-    for (i = 0; i < span; i++) { ker[i] = Math.exp(-(i - rad) * (i - rad) / (2 * sf * sf)); sum += ker[i]; }
-    for (i = 0; i < span; i++) ker[i] /= sum;
-    function across(j) {
-      var o = (j + rad) * gw;
-      for (var i = 0; i < fw; i++) {
-        var acc = 0;
-        for (var k = 0; k < span; k++) acc += ker[k] * cells[o + i + k];
-        tmp[o + rad + i] = acc;
-      }
-    }
-    function down(j) {
-      var o = j * gw + rad;
-      for (var i = 0; i < fw; i++) {
-        var acc = 0;
-        for (var k = 0; k < span; k++) acc += ker[k] * tmp[o + i + k * gw];
-        field[j * fw + i] = acc;
-      }
-    }
-    for (j = 0; j < fh; j++) across(j);
-    for (j = 0; j < fh; j++) down(j);
-    // Where on each row of the grid there is light at all.
-    var first = new Int32Array(fh), last = new Int32Array(fh);
-    for (j = 0; j < fh; j++) {
-      first[j] = fw; last[j] = -1;
-      for (i = 0; i < fw; i++) if (field[j * fw + i] >= 1e-4) { if (first[j] === fw) first[j] = i; last[j] = i; }
-    }
-
-    // Every pixel the light or the pool reaches: the grid read back smoothly, the pool over it, the speckle;
-    // the rest left clear, where the night under it shows.
-    var lc = lit.getContext('2d'), li = lc.createImageData(w, h), q = new Uint32Array(li.data.buffer), per = 1 / F;
-    function litRow(y) {
-      var Y = y0 + y, yc = Y + 0.5, fy = Math.max(0, (y + 0.5) * per - 0.5);
-      var j0 = fy | 0, j1 = Math.min(fh - 1, j0 + 1), wy = fy - j0, o0 = j0 * fw, o1 = j1 * fw;
-      var dy = (yc - py) / ry, dy2 = dy * dy, half = dy2 < 1 ? rx * Math.sqrt(1 - dy2) : -1;
-      var lo = Math.min(first[j0], first[j1]), hi = Math.max(last[j0], last[j1]);
-      var xa = w, xb = 0;
-      if (hi >= lo) { xa = Math.max(0, Math.floor((lo - 1) * F)); xb = Math.min(w, Math.ceil((hi + 2) * F)); }
-      if (half > 0) { xa = Math.max(0, Math.min(xa, Math.floor(px - half - x0))); xb = Math.min(w, Math.max(xb, Math.ceil(px + half - x0))); }
-      var r = lrow[Y * 3], g = lrow[Y * 3 + 1], b = lrow[Y * 3 + 2], z = (Y & (GRAIN - 1)) * GRAIN, o = y * w;
-      for (var x = xa; x < xb; x++) {
-        var X = x0 + x, xc = X + 0.5, fx = Math.max(0, (x + 0.5) * per - 0.5);
-        var i0 = fx | 0, i1 = i0 + 1 < fw ? i0 + 1 : i0, wx = fx - i0;
-        var a0 = field[o0 + i0], a1 = field[o1 + i0];
-        var a = (a0 + (field[o0 + i1] - a0) * wx) * (1 - wy) + (a1 + (field[o1 + i1] - a1) * wx) * wy, pa = 0;
-        if (half > 0 && xc > px - half && xc < px + half) {
-          var dx = (xc - px) / rx;
-          pa = ramp(POOL, Math.sqrt(dx * dx + dy2));
+    // THE LIGHT. It is soft all over (the lamp's crisp lens is on a canvas of its own, over it), so it is painted
+    // at a pixel a point and drawn up to a sharp screen's pixels, which no eye can tell (on a phone at 3x, a shade
+    // apart from it painted at half the screen's pixels, and a third of the work): its rows from the top of the
+    // screen (the faint light round the lens) down to where it, its mist and the pool's halo have all faded out,
+    // and its columns as far as the faint light round the cone reaches; the night under it is the night's own
+    // colour, and the rest is left clear, where the night shows.
+    var yEnd = Math.min(LH, Math.ceil(Math.max(ly + MIST.band[3] * drop, cy + 1.8 * POOL.ry * u) * ls));
+    var wide = 3 * (CONE.foot + 120) * u;
+    var xa = Math.max(0, Math.floor((cx - wide) * ls)), xb = Math.min(LW, Math.ceil((cx + wide) * ls));
+    var w = xb - xa, h = yEnd;
+    if (w > 0 && h > 0) {
+      // The mist's billows, read on a grid G pixels apart and smoothly between: their finest are about 17 points
+      // across, so no eye can tell them from every pixel's own, and it takes a sixteenth of the time.
+      var G = 4, gw = Math.ceil(w / G) + 2, gh = Math.ceil(h / G) + 2, mist = new Float32Array(gw * gh);
+      var mx = 1 / (MIST.sx * u * ls), my = 1 / (MIST.sy * u * ls);
+      for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) mist[j * gw + i] = billows((xa + i * G + 0.5) * mx, (j * G + 0.5) * my);
+      var E = CONE.edge, B = CONE.body, M = MIST.col, PC = POOL.col, PR = POOL.rim, PH = POOL.round;
+      var prx = 1 / (POOL.rx * u), pry = 1 / (POOL.ry * u), pxs = 1.8 * POOL.rx * u, coreW = 1 / CONE.coreW;
+      var lc = lit.getContext('2d'), li = lc.createImageData(w, h), q = new Uint32Array(li.data.buffer);
+      var litRow = function (Y) {
+        var y = (Y + 0.5) / ls, t = (y - ly) / drop, t1 = t < 0 ? 0 : t > 1 ? 1 : t;
+        // the night here
+        var n = y / at.height, lo = n < 0.5 ? c0 : c1, hi = n < 0.5 ? c1 : c2, f = n < 0.5 ? n * 2 : n * 2 - 1;
+        var r0 = lo[0] + (hi[0] - lo[0]) * f, g0 = lo[1] + (hi[1] - lo[1]) * f, b0 = lo[2] + (hi[2] - lo[2]) * f;
+        // the cone's half width here, how bright it is (most under the lens, and gone a little past the floor),
+        // its colour here and its edges' softness
+        var half = (CONE.top + (CONE.foot - CONE.top) * Math.pow(t1, CONE.open)) * u, hn = 1 / Math.max(1, half);
+        var on = t > 0 && t < 1.3;
+        var I = on ? (1 - 0.22 * t1 + 0.22 * Math.exp(-t / 0.05)) * (t > 1 ? 1 - sm(1, 1.12, t) : 1) : 0;
+        var k = sm(0, CONE.white, t), kr = K[0] + (B[0] - K[0]) * k, kg = K[1] + (B[1] - K[1]) * k, kb = K[2] + (B[2] - K[2]) * k;
+        var soft = CONE.soft + CONE.softer * t1, reachCone = 1 + soft;
+        // the faint light round it, and the mist
+        var round = CONE.round * sm(-0.2, 0.7, t) * (1 - sm(1.0, 1.3, t)), rw = 1 / (half + 120 * u);
+        var band = MIST.a * sm(MIST.band[0], MIST.band[1], t) * (1 - sm(MIST.band[2], MIST.band[3], t));
+        var reach = 1 / (MIST.reach * u * (0.5 + MIST.grow * (t < 0 ? 0 : t > 1.2 ? 1.2 : t)));
+        // the pool
+        var dy = (y - cy) * pry, dy2 = dy * dy, inPool = dy2 < 3.24;
+        var gy = Y / G, j0 = gy | 0, wy = gy - j0, o0 = j0 * gw, o1 = o0 + gw, z = (Y & (GRAIN - 1)) * GRAIN, o = Y * w - xa;
+        for (var X = xa; X < xb; X++) {
+          var dx = (X + 0.5) / ls - cx, ax = dx < 0 ? -dx : dx, r = r0, g = g0, b = b0, a, d;
+          if (round > 0) {
+            d = ax * rw;
+            a = round * Math.exp(-d * d);
+            r += (E[0] - r) * a; g += (E[1] - g) * a; b += (E[2] - b) * a;
+          }
+          var dn = ax * hn, cone = on && dn < reachCone, N = 0.5;
+          if (band > 0 || cone) {
+            var gx = (X - xa) / G, i0 = gx | 0, wx = gx - i0, m0 = mist[o0 + i0], m1 = mist[o1 + i0];
+            N = (m0 + (mist[o0 + i0 + 1] - m0) * wx) * (1 - wy) + (m1 + (mist[o1 + i0 + 1] - m1) * wx) * wy;
+          }
+          if (band > 0) {
+            d = ax - 0.85 * half;
+            d = d > 0 ? d * reach : 0;
+            a = band * sm(0.46, 0.86, N) * Math.exp(-d * d);
+            r += (M[0] - r) * a; g += (M[1] - g) * a; b += (M[2] - b) * a;
+          }
+          if (cone) {
+            a = I * (1 - sm(1 - soft, reachCone, dn)) * (CONE.flat + (1 - CONE.flat) * Math.exp(-dn * dn * coreW))
+              * (1 - MIST.stir + 2 * MIST.stir * sm(0.3, 0.8, N));
+            if (a > 1) a = 1;
+            var e = sm(0.35, 1.0, dn) * CONE.tint;
+            r += (kr + (E[0] - kr) * e - r) * a; g += (kg + (E[1] - kg) * e - g) * a; b += (kb + (E[2] - kb) * e - b) * a;
+          }
+          if (inPool && ax < pxs) {
+            d = dx * prx;
+            var pe = Math.sqrt(d * d + dy2);
+            if (pe < 1.8) {
+              d = pe > 0.7 ? (pe - 0.7) / 0.38 : 0;
+              a = POOL.halo * Math.exp(-d * d);
+              r += (PH[0] - r) * a; g += (PH[1] - g) * a; b += (PH[2] - b) * a;
+              if (pe < 1) {
+                a = POOL.core * (pe < 0.55 ? 1 : 1 - sm(0.55, 1, pe));
+                r += (PC[0] - r) * a; g += (PC[1] - g) * a; b += (PC[2] - b) * a;
+              }
+              d = (pe - 0.8) / 0.13;
+              a = POOL.ring * Math.exp(-d * d);
+              r += (PR[0] - r) * a; g += (PR[1] - g) * a; b += (PR[2] - b) * a;
+            }
+          }
+          var sp = grain[z + (X & (GRAIN - 1))];
+          q[o + X] = pixel(r + sp, g + sp, b + sp);
         }
-        if (a < 1e-4 && pa === 0) continue;
-        var rr = r + (LR - r) * a, gg = g + (LG - g) * a, bb = b + (LB - b) * a;
-        if (pa > 0) { rr += (LR - rr) * pa; gg += (LG - gg) * pa; bb += (LB - bb) * pa; }
-        var e = grain[z + (X & (GRAIN - 1))];
-        q[o + x] = pixel(rr + e, gg + e, bb + e);
-      }
+      };
+      for (y = 0; y < h; y++) litRow(y);
+      lc.putImageData(li, xa, 0);
     }
-    for (y = 0; y < h; y++) litRow(y);
-    lc.putImageData(li, x0, y0);
+
+    // THE LAMP, at the screen's own pixels (its lens has a crisp edge), over the light: its lens and the glow
+    // round it (less of it above the lens), as one colour and how much of what is under it that covers, the light
+    // or, before the light, the night.
+    var lrx = LAMP.rx * u, lry = LAMP.ry * u;
+    var X0 = Math.max(0, Math.floor((cx - 3.4 * lrx) * dpr)), X1 = Math.min(W, Math.ceil((cx + 3.4 * lrx) * dpr));
+    var Y0 = Math.max(0, Math.floor((ly - 3.4 * lry) * dpr)), Y1 = Math.min(H, Math.ceil((ly + 3.4 * lry) * dpr));
+    var lw = X1 - X0, lh = Y1 - Y0;
+    lamp.width = Math.max(0, lw);
+    lamp.height = Math.max(0, lh);
+    lamp.style.left = X0 / dpr + 'px';
+    lamp.style.top = Y0 / dpr + 'px';
+    lamp.style.width = Math.max(0, lw) / dpr + 'px';
+    lamp.style.height = Math.max(0, lh) / dpr + 'px';
+    if (lw > 0 && lh > 0) {
+      var mc = lamp.getContext('2d'), mi = mc.createImageData(lw, lh), md = mi.data, L = LAMP.lens;
+      var lampRow = function (Y) {
+        var yy = (Y + 0.5) / dpr, ey = (yy - ly) / lry, up = yy > ly ? 1 : LAMP.up, z = (Y & (GRAIN - 1)) * GRAIN;
+        for (var X = X0; X < X1; X++) {
+          var ex = ((X + 0.5) / dpr - cx) / lrx, le = Math.sqrt(ex * ex + ey * ey), d = le > 1 ? (le - 1) / LAMP.reach : 0;
+          var lens = 1 - sm(0.85, 1.05, le), glow = LAMP.glow * Math.exp(-d * d) * up * (1 - lens), A = lens + glow;
+          if (A < 0.002) continue;
+          var sp = grain[z + (X & (GRAIN - 1))], p = ((Y - Y0) * lw + X - X0) * 4;
+          md[p] = (L[0] * lens + K[0] * glow) / A + sp;
+          md[p + 1] = (L[1] * lens + K[1] * glow) / A + sp;
+          md[p + 2] = (L[2] * lens + K[2] * glow) / A + sp;
+          md[p + 3] = A * 255 + sp;
+        }
+      };
+      for (y = Y0; y < Y1; y++) lampRow(y);
+      mc.putImageData(mi, 0, 0);
+    }
     el.classList.add('is-painted');
   }
   function restage() {
@@ -335,46 +412,95 @@
     return { total: total, him: him, shade: shade, strip: strip };
   }
 
-  function play(player, payload) {
+  // The wink's pages (or the blink's) after the hello's own, as WINK says: each a copy of its last page (the
+  // period at rest) with the dot drawn again, and the word under them all. How many were added (none, if the
+  // drawing is not the hello this knows).
+  function marks(payload, rows) {
+    var fr = payload.frames, n0 = fr && fr.length, last = n0 && fr[n0 - 1], pts = last && last.strokes;
+    var cw = payload.canvasSize && payload.canvasSize.cssWidth, under = payload.under;
+    if (!pts || pts.length < 2 || !(cw > 0) || !under || under.to !== n0 - 1) return 0;
+    var n = pts.length, cx = 0, cy = 0, dot = pts[0].size;
+    for (var i = 0; i < n; i++) { cx += pts[i].x / n; cy += pts[i].y / n; }
+    rows.forEach(function (w) {
+      var Wd = dot * w[1], Ht = dot * w[2], y = cy + w[0] * cw, across = Wd >= Ht;
+      var half = Math.max(0.4, (Math.max(Wd, Ht) - Math.min(Wd, Ht)) / 2);
+      var page = JSON.parse(JSON.stringify(last));
+      page.strokes = pts.map(function (q, k) {
+        var o = {}, at = k / (n - 1);
+        for (var key in q) if (Object.prototype.hasOwnProperty.call(q, key)) o[key] = q[key];
+        o.x = across ? cx - half + 2 * half * at : cx;
+        o.y = across ? y : y - half + 2 * half * at;
+        o.size = Math.min(Wd, Ht);
+        return o;
+      });
+      fr.push(page);
+    });
+    payload.under = { page: under.page, from: under.from, to: fr.length - 1 };
+    return rows.length;
+  }
+
+  function play(player, payload, added) {
     window.clearTimeout(late);
-    var total = player.state().totalMs;
+    var page = 1000 / (payload.fps || 12), total = player.state().totalMs;
+    // The hello's moments: its period at rest (the middle of its rest, after it falls), and where the pages added
+    // here begin.
+    var word = total - (payload.frames.length - 1) * page;
+    var rest = word + (FALL + 1.5) * page, mark = total - added * page;
     if (still || !jump.animate) {
-      // Still: Blooby in his last pose, the word whole, a moment, then the fade.
+      // Still: the light comes up on him in his last pose and on the word whole, a moment, then the fade.
       el.classList.add('is-still');
-      player.seek(total);
-      el.classList.add('is-on');
-      window.setTimeout(leave, LIGHT + STILL);
+      player.seek(rest);
+      el.classList.add('is-on', 'is-lamp', 'is-lit');
+      window.setTimeout(leave, LIT + STILL);
       return;
     }
-    // After the first time, the word is there and only the blush falls: the drawing from where its pages after
-    // the word begin.
-    var dot = (payload.frames.length - 1) * 1000 / (payload.fps || 12);
-    if (!first) player.seek(Math.max(0, total - dot));
-    el.classList.add('is-on');
-    if (first) player.play();
-    var wordDone = false, jumpDone = false, ending = false;
-    function maybe() {
-      if (wordDone && jumpDone && !ending && !gone) { ending = true; window.setTimeout(leave, REST); }
+    function after(ms, fn) { window.setTimeout(function () { if (!gone) fn(); }, ms); }
+    // The lamp warms up, its light comes up on him, and a beat later he jumps.
+    function lamp() {
+      el.classList.add('is-lamp');
+      after(LENS, function () { el.classList.add('is-lit'); after(LIT + BEAT, hop); });
     }
-    window.setTimeout(function () {
-      if (gone) return;
-      if (!first) player.play();
-      var tr = tracks(), opts = { duration: tr.total, fill: 'both' };
+    function hop() {
+      var tr = tracks(), opts = { duration: tr.total, fill: 'both' }, down = false;
       var a = jump.animate(tr.him, opts);
       img.animate(tr.strip, opts);
       shadow.animate(tr.shade, opts);
-      var landed = function () { jumpDone = true; maybe(); };
+      var landed = function () { if (down) return; down = true; after(MARK, wink); };
       if (a.finished) a.finished.then(landed, landed);
       window.setTimeout(landed, tr.total + 100);   // whatever becomes of the promise
-    }, LIGHT);
-    // Where the word has got to, through the player's own seam (docs/INTEGRATION.md, "Where the playhead
-    // is"): played through, and stopped there.
-    (function watch() {
-      if (gone) return;
-      var h = player.playhead();
-      if (!h.playing && h.ms >= total - 1) { wordDone = true; maybe(); return; }
-      window.requestAnimationFrame(watch);
-    })();
+    }
+    // As he lands, the period winks (or blinks): the drawing played from just before its added pages to its end,
+    // and then a moment's rest. Where the word has got to, through the player's own seam (docs/INTEGRATION.md,
+    // "Where the playhead is"): played through, and stopped there.
+    function wink() {
+      player.seek(mark - 1.5 * page);
+      player.play();
+      (function watch() {
+        if (gone) return;
+        var h = player.playhead();
+        if (!h.playing && h.ms >= total - 1) { after(REST, leave); return; }
+        window.requestAnimationFrame(watch);
+      })();
+    }
+    if (!first) {
+      // After the first time: the word there in the dark, and a moment later the lamp.
+      player.seek(rest);
+      el.classList.add('is-on');
+      after(WAIT, lamp);
+      return;
+    }
+    // The first time: in the dark, the word draws itself and its period falls; it is held there at rest, and a
+    // beat later the lamp.
+    player.seek(0);
+    el.classList.add('is-on');
+    after(DARK, function () {
+      player.play();
+      (function watch() {
+        if (gone) return;
+        if (player.playhead().ms >= rest) { player.seek(rest); after(SETTLE, lamp); return; }
+        window.requestAnimationFrame(watch);
+      })();
+    });
   }
 
   if (!el || !box || !img || !shadow || !window.SkriblInline || !window.fetch || !window.Promise) { leave(); return; }
@@ -396,13 +522,13 @@
   Promise.all([drawing, picture])
     .then(function (got) {
       if (gone) return;
-      var payload = got[0];
+      var payload = got[0], added = marks(payload, first ? WINK : BLINK);
       var player = window.SkriblInline.attach(box, payload);
       if (!player) throw new Error('not the player\'s markup');
       (function ready() {
         if (gone) return;
         if (!player.state().loaded) { window.requestAnimationFrame(ready); return; }
-        play(player, payload);
+        play(player, payload, added);
       })();
     })
     .catch(leave);

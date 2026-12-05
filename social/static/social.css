@@ -563,23 +563,33 @@ a.post-act { text-decoration: none; }
    it fades as it goes (is-leaving), an opacity alone, so Reduce Motion fades
    it too.
 
-   ON IT, THE SHOW, which comes up together once its pictures are here
-   (is-on, splash.js), an opacity again:
-   - THE STAGE SPOTLIGHT, still, in the icon's lilac (blooby.py's ICON_TILE):
-     a beam from above, clear at the top and brightest at the floor, softened
-     at its edges, and a bright pool where he stands. His outline (his dark
-     ink) is dark against the night; the light behind him is what lets it
-     show: 5.6:1 and more at every pose, as the mock measured (1.1:1 on the
-     night alone).
-   - BLOOBY, a strip of his seven jump poses drawn by the real Pad
-     (brand/blooby-splash-jump.webp, blooby.py splash-jump), one frame shown;
-     splash.js steps through them and lifts him. His shadow lies on the pool.
+   ON IT, THE SHOW, which comes up once its pictures are here (is-on,
+   splash.js), an opacity again, and in it THE DARK OPENING (the owner, Dec 5:
+   "the word "blooby." draws the word, then the light goes on revealing
+   blooby standing there. He jumps and lands. The pink blush period after the
+   word blooby winks."): in the dark, only the word; then the lamp, then its
+   light with him in it, each an opacity gliding up (is-lamp, is-lit, when
+   splash.js says):
+   - THE LAMP AND ITS LIGHT, the one the owner drew for it in the icon's lilac
+     ("I like d, but the light could be more lilac", "Your pick"): a lens hung
+     over the stage, and from it a narrow cone, white under the lens and lilac
+     down to a pool on the floor where he stands, white with a lilac rim, a
+     lilac mist where its sides catch it. splash.js paints it (THE STAGE);
+     the beam and the pool here are the same light as gradients, for a
+     browser that cannot paint it. His outline (his dark ink) is dark against
+     the night; the light behind him is what lets it show (verify_socialapp
+     8 reads it at every pose).
+   - BLOOBY, a strip of his seven jump poses drawn by the real Pad, the
+     lamp's light on each (brand/blooby-splash-jump.webp, blooby.py
+     splash-jump), one frame shown; splash.js steps through them and lifts
+     him. His shadow lies on the pool.
    - "blooby." UNDER THE STAGE, its middle at 70% of the splash (the owner,
      Nov 15, of 83%, 76% and 70%: "70"; at 83% it sat low, 77px above the
      phone's foot, far from the stage), the site's hello (brand/
      blooby-hello.json): the word in the site's purple and its blush period
      falling as skribl's i-dot does, by Skribl's player as a draft (no
-     frame, ground, chip or Play).
+     frame, ground, chip or Play); the period winks, or blinks, as he lands
+     (splash.js).
 
    ITS UNIT, --u, is a pixel of the owner's phone (874 tall), smaller on a
    shorter screen, so the whole show keeps its proportions and his jump stays
@@ -596,27 +606,40 @@ html.is-splashing .splash.is-leaving { opacity: 0; }
 html.is-splashing body { overflow: hidden; }
 .splash-show { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease-out; }
 .splash.is-on .splash-show { opacity: 1; }
+/* The cone from the lens (75 units down) to the floor, 44 units wide there and 290 at the floor, brightest
+   under the lens; the pool on the floor, 296 by 48, white with a lilac rim (splash.js measures its unit off
+   the pool's width). */
 .splash-beam {
-  position: absolute; left: 50%; top: 0; width: calc(340 * var(--u)); height: calc(40% + 100 * var(--u));
-  margin-left: calc(-170 * var(--u)); filter: blur(calc(9 * var(--u)));
+  position: absolute; left: 50%; top: calc(75 * var(--u)); width: calc(290 * var(--u)); height: calc(40% + 25 * var(--u));
+  margin-left: calc(-145 * var(--u)); filter: blur(calc(9 * var(--u)));
 }
 .splash-beam i {
-  position: absolute; inset: 0; clip-path: polygon(31% 0, 69% 0, 100% 100%, 0 100%);
-  background: linear-gradient(180deg, rgb(var(--splash-light) / 0) 0%, rgb(var(--splash-light) / 0.64) 24%,
-                              rgb(var(--splash-light) / 0.86) 50%, rgb(var(--splash-light) / 0.95) 100%);
+  position: absolute; inset: 0; clip-path: polygon(42.4% 0, 57.6% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgb(var(--splash-light) / 0.95) 0%, rgb(var(--splash-light) / 0.8) 100%);
 }
 .splash-pool {
-  position: absolute; left: 50%; top: calc(40% + 100 * var(--u)); width: calc(320 * var(--u)); height: calc(84 * var(--u));
-  margin: calc(-42 * var(--u)) 0 0 calc(-160 * var(--u)); border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(var(--splash-light)) 0%, rgb(var(--splash-light) / 0.95) 55%, rgb(var(--splash-light) / 0) 100%);
+  position: absolute; left: 50%; top: calc(40% + 100 * var(--u)); width: calc(296 * var(--u)); height: calc(48 * var(--u));
+  margin: calc(-24 * var(--u)) 0 0 calc(-148 * var(--u)); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(242 236 255) 0%, rgb(242 236 255 / 0.95) 55%, rgb(204 188 255 / 0.8) 80%,
+                              rgb(var(--splash-light) / 0) 100%);
 }
 /* THE STAGE, PAINTED (the owner, Dec 5: "What's going on with the spotlight?", of stripes across the light on
-   their iPhone): the night and the light above, as splash.js paints them, pixel by pixel with a speckle too
-   fine to see, so no shade holds long enough to make a stripe. The night under everything, the light in the
-   show (it comes up with it); once both are up (is-painted), the gradients above are put away, and they stay
-   for a browser that cannot paint them. */
+   their iPhone): the night, the lamp and its light, as splash.js paints them, pixel by pixel with a speckle
+   too fine to see, so no shade holds long enough to make a stripe. The night under everything; the light in
+   the show, and the lamp over it, round its lens (splash.js places it); once all are up (is-painted), the
+   gradients above are put away, and they stay for a browser that cannot paint them. */
 .splash-night, .splash-lit { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+.splash-lamp { position: absolute; display: block; }
 .splash.is-painted .splash-beam, .splash.is-painted .splash-pool { visibility: hidden; }
+/* THE LIGHT GOES ON: in the dark only the word shows; the lamp's lens warms up (is-lamp), and then its light
+   comes up with him and his shadow in it (is-lit), each gliding, never a flash. His shadow's own animation
+   takes over its opacity once he jumps, after the light is up. */
+.splash-lamp, .splash-lit, .splash-beam, .splash-pool, .splash-shadow, .splash-jump {
+  opacity: 0; transition: opacity 0.48s ease-in-out;
+}
+.splash-lamp { transition-duration: 0.24s; }
+.splash.is-lamp .splash-lamp, .splash.is-lit .splash-lit, .splash.is-lit .splash-beam, .splash.is-lit .splash-pool,
+.splash.is-lit .splash-shadow, .splash.is-lit .splash-jump { opacity: 1; }
 .splash-shadow {
   position: absolute; left: 50%; top: calc(40% + 92 * var(--u)); width: calc(120 * var(--u)); height: calc(16 * var(--u));
   margin-left: calc(-60 * var(--u)); border-radius: 50%;
