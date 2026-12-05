@@ -37,8 +37,31 @@ that the tallest sheet fits in a window it comfortably should.
   puts Post "one short scroll down" (DECISIONS, "Wrap, mocked", 1). This suite
   draws one line, and until Dec 4 a drawing of one line had no Wrap row, so the
   fit rows read a sheet nobody with two lines ever saw. Now every drawing has
-  the row: the desk row reads the sheet with the Wrap row set aside, and the
-  Home Screen row reads Post at the sheet's end, where a thumb stops.
+  the row: the desk row reads the sheet with the Wrap row set aside.
+
+POST STAYS ON THE SCREEN (the owner's B, Dec 5, of the fold mock: "Will that be
+enough to keep post on page"). Wrapping paper and its settings made the sheet
+far longer than a phone, and Post sat 400px and more under the screen. Now Post
+is on a band of the sheet's paper pinned to its foot, and the caption folds to
+"Add a caption". Read with Wrapping paper chosen, on a phone (402x874, touch)
+and a short desk (1280x700), the sheet first shown to be longer than its room:
+  * Post is PAINTED on the screen (elementFromPoint, never a rect) as the sheet
+    opens and at every scroll down to its end.
+  * The band runs edge to edge and sits on the sheet's foot, carrying the
+    sheet's own room under Post (16px; 10px on a desk; the sheet's is 0).
+  * One screen pixel of the paper's edge above it while anything is under it,
+    and none at the sheet's end.
+  * Whatever takes the focus as Tab goes through the sheet is shown above the
+    band, never under it.
+  * THE CAPTION FOLDS: "Add a caption", the row's width, and no field laid out
+    as the sheet opens; tapped, the field glides open where the button was
+    (read on every frame: several of them, none more than 40% of the way), the
+    caret in it, the whole field shown above the band; under Reduce Motion it
+    is simply open; opened again with words it is open, emptied it folds
+    again. Added to a post (compose mode) there is no fold: the caption is
+    the gallery's and opens with its tick (verify_gallery).
+  * FROM THE HOME SCREEN the band reserves the home bar (34px) under Post at
+    the sheet's top and at its end; in a browser tab, only its own 16px.
 """
 import math
 import os
@@ -213,6 +236,121 @@ try:
               + (" (Wrap row set aside)" if m and m["aside"] else ""))
         pg.close()
 
+        # POST STAYS ON THE SCREEN (the owner's B, Dec 5). Read with Wrapping paper chosen: the sheet is longer than
+        # its room first (the fixture's own gate), so a Post that was not pinned would be under the screen.
+        print("\nSHEET FIT — Post stays on the screen, on its band at the sheet's foot")
+        BAND = """() => { const s = document.getElementById('postSheet'), f = document.getElementById('postFoot'),
+            b = document.getElementById('postSubmitBtn'), r = b.getBoundingClientRect(), fr = f.getBoundingClientRect(),
+            sr = s.getBoundingClientRect(), cs = getComputedStyle(s), fs = getComputedStyle(f);
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          // the paper's edge at one screen pixel, as the sheet computes it (the edge's colour is a color() in light)
+          const want = (s) => { const t = document.createElement('div'); s.appendChild(t);
+            t.style.boxShadow = 'inset 0 var(--edge) 0 var(--menu-paper-edge)'; const v = getComputedStyle(t).boxShadow; t.remove(); return v; };
+          return { painted: !!hit && (hit === b || b.contains(hit)) && r.bottom <= innerHeight,
+                   left: Math.round((fr.left - sr.left - parseFloat(cs.borderLeftWidth)) * 10) / 10,
+                   right: Math.round((sr.right - parseFloat(cs.borderRightWidth) - fr.right) * 10) / 10,
+                   foot: Math.round((sr.bottom - parseFloat(cs.borderBottomWidth) - fr.bottom) * 10) / 10,
+                   room: fs.paddingBottom, sheet_room: cs.paddingBottom, under: f.classList.contains('is-under'),
+                   edge: fs.boxShadow, want: want(s), top: Math.round(s.scrollTop), long: s.scrollHeight - s.clientHeight }; }"""
+        SCROLL = "(k) => { const s = document.getElementById('postSheet'); s.scrollTo({ top: (s.scrollHeight - s.clientHeight) * k, behavior: 'instant' }); }"
+        for label, opts, room in (("a phone (402x874)", dict(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True), "16px"),
+                                  ("a short desk (1280x700)", dict(viewport={"width": 1280, "height": 700}), "10px")):
+            pg = b.new_page(**opts)
+            browsing.goto(pg, BASE, "/")
+            author(pg)
+            pg.click("#postBtn"); pg.wait_for_timeout(700)
+            pg.click("#postWrapMode button[data-mode=paper]"); pg.wait_for_timeout(900)
+            at = []
+            for k in (0, 1 / 3, 2 / 3, 1):
+                pg.evaluate(SCROLL, k); pg.wait_for_timeout(150)
+                at.append(pg.evaluate(BAND))
+            check(f"FIXTURE GATE: on {label}, with Wrapping paper the sheet is longer than its room (by {at[0]['long']}px), so Post"
+                  " would be under the screen without its band", at[0]["long"] >= 120, str(at[0]["long"]))
+            check(f"POST STAYS ON THE SCREEN on {label}: painted (elementFromPoint) as the sheet opens and at every scroll down"
+                  " to its end", all(m["painted"] for m in at), str([(m["top"], m["painted"]) for m in at]))
+            check(f"...on its band, edge to edge on the sheet's foot, the sheet's own room under Post ({room}; the sheet's 0)",
+                  all(abs(m["left"]) <= 0.5 and abs(m["right"]) <= 0.5 and abs(m["foot"]) <= 0.5 and m["room"] == room
+                      and m["sheet_room"] == "0px" for m in at),
+                  str([{k: m[k] for k in ("left", "right", "foot", "room", "sheet_room")} for m in at]))
+            check(f"...one screen pixel of the paper's edge above it while anything is under it, and none at the sheet's end ({label})",
+                  all(m["under"] and m["edge"] == m["want"] and m["want"] not in ("", "none") for m in at[:3])
+                  and not at[3]["under"] and at[3]["edge"] == "none",
+                  str([(m["top"], m["under"], m["edge"]) for m in at]) + f"; the paper's edge: {at[0]['want']}")
+            if "desk" in label:
+                # Tab from the sheet's top: every stop shown above the band (scroll-padding), never under it.
+                pg.evaluate(SCROLL, 0); pg.wait_for_timeout(150)
+                pg.focus("#postSheet .post-wrap-mode button.on"); pg.wait_for_timeout(100)
+                stops = []
+                for _ in range(24):
+                    pg.keyboard.press("Tab"); pg.wait_for_timeout(120)
+                    stops.append(pg.evaluate("""() => { const a = document.activeElement, f = document.getElementById('postFoot');
+                      if (!a || !document.getElementById('postSheet').contains(a) || f.contains(a)) return null;
+                      return [a.id || a.className, Math.round(a.getBoundingClientRect().bottom - f.getBoundingClientRect().top)]; }"""))
+                stops = [x for x in stops if x]
+                check("whatever takes the focus as Tab goes through the sheet is shown above the band, never under it (a short desk)",
+                      len(stops) >= 8 and all(o <= 0.5 for _, o in stops),
+                      f"{len(stops)} stops; past the band's top: {[x for x in stops if x[1] > 0.5]}")
+            pg.close()
+
+        # THE CAPTION FOLDS (the owner's B, Dec 5): "Add a caption" until it is tapped or has words.
+        print("\nSHEET FIT — the caption folds to \"Add a caption\"")
+        HEIGHTS = """(ms) => new Promise(done => { const f = document.getElementById('postCaptionField'), out = [];
+          document.getElementById('postCaptionAdd').click(); const t0 = performance.now();
+          (function step() { out.push(f.getClientRects().length ? Math.round(f.getBoundingClientRect().height * 10) / 10 : 0);
+            if (performance.now() - t0 < ms) requestAnimationFrame(step); else done(out); })(); })"""
+        FOLD = """() => { const a = document.getElementById('postCaptionAdd'), f = document.getElementById('postCaptionField'),
+            t = document.getElementById('postTitleInput'), foot = document.getElementById('postFoot');
+          const r = a.getClientRects().length ? a.getBoundingClientRect() : null;
+          const hit = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { add: !!r && !!hit && (hit === a || a.contains(hit)), field: !!f.getClientRects().length,
+                   width: r ? Math.abs(r.width - t.getBoundingClientRect().width) : null,
+                   words: a.textContent.trim(), focus: document.activeElement && document.activeElement.id,
+                   below: f.getClientRects().length ? Math.round(f.getBoundingClientRect().bottom - foot.getBoundingClientRect().top) : null }; }"""
+        for reduce in (False, True):
+            ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
+                                reduced_motion="reduce" if reduce else "no-preference")
+            pg = ctx.new_page()
+            browsing.goto(pg, BASE, "/")
+            author(pg)
+            pg.click("#postBtn"); pg.wait_for_timeout(700)
+            pg.click("#postWrapMode button[data-mode=paper]"); pg.wait_for_timeout(900)
+            pg.evaluate("() => document.getElementById('postCaptionAdd').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(250)
+            first = pg.evaluate(FOLD)
+            hs = pg.evaluate(HEIGHTS, 700)
+            pg.wait_for_timeout(700)
+            after = pg.evaluate(FOLD)
+            if not reduce:
+                end = hs[-1] if hs else 0
+                steps = [max(0, y - x) / ((end - hs[0]) or 1) for x, y in zip(hs, hs[1:])]
+                check("as the sheet opens the caption is \"Add a caption\", painted, the row's width, and no field is laid out",
+                      first["add"] and not first["field"] and first["width"] is not None and first["width"] <= 1
+                      and first["words"] == "Add a caption", str(first))
+                check("tapped, the field glides open where the button was (several frames, none more than 40% of the way),"
+                      " the caret in it, the whole field shown above the band",
+                      len(set(hs)) >= 5 and max(steps or [1]) <= 0.4 and hs[0] < end and after["field"] and not after["add"]
+                      and after["focus"] == "postCaptionInput" and after["below"] is not None and after["below"] <= 0.5,
+                      f"heights {hs[:24]}; after {after}")
+                # Words stay: opened again it is open; emptied, it folds again.
+                pg.keyboard.type("Three whiskers on each side.")
+                pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
+                pg.click("#postBtn"); pg.wait_for_timeout(900)
+                kept = pg.evaluate(FOLD)
+                pg.evaluate("() => { const t = document.getElementById('postCaptionInput'); t.value = ''; t.dispatchEvent(new Event('input')); }")
+                pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
+                pg.click("#postBtn"); pg.wait_for_timeout(900)
+                emptied = pg.evaluate(FOLD)
+                check("opened again with words the caption is open; emptied, it folds again",
+                      kept["field"] and not kept["add"] and not emptied["field"] and emptied["add"],
+                      f"with words {kept}; emptied {emptied}")
+            else:
+                check("Reduce Motion: tapped, the field is simply open, at its height from the first frame, the caret in it",
+                      hs and hs[0] > 60 and len(set(hs)) == 1 and after["focus"] == "postCaptionInput", f"heights {hs[:8]}; after {after}")
+            ctx.close()
+        import urllib.request
+        composed = urllib.request.urlopen(BASE + "/skribl-pad?compose=1", timeout=20).read().decode()
+        check("added to a post (compose mode) there is no fold: the caption is the gallery's, and opens with its tick",
+              'id="postCaptionAdd"' not in composed and 'id="postCaptionField"' in composed, "")
+
         # FROM THE HOME SCREEN, THE SHEET CLEARS THE HOME BAR (owner's iPhone:
         # the Post sheet's last row sat under the home bar and nothing scrolled
         # to it). iOS reports the inset as 0 there (no viewport-fit=cover), so
@@ -227,21 +365,23 @@ try:
             browsing.goto(pg, BASE, "/")
             author(pg)
             pg.click("#postBtn"); pg.wait_for_timeout(700)
-            # Read at the sheet's end, where a thumb scrolling to Post stops:
-            # the Wrap row puts Post one short scroll down (above), and the
-            # owner's bug was a last row that nothing scrolled clear of.
-            pg.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTo({ top: s.scrollHeight, behavior: 'instant' }); }")
-            pg.wait_for_timeout(150)
-            m = pg.evaluate("""() => { const s = document.getElementById('postSheet'), b = document.getElementById('postSubmitBtn');
-                return { pad: parseFloat(getComputedStyle(s).paddingBottom), gap: innerHeight - b.getBoundingClientRect().bottom,
-                         fits: s.getBoundingClientRect().bottom <= innerHeight + 0.5,
-                         end: Math.abs(s.scrollTop + s.clientHeight - s.scrollHeight) <= 1 }; }""")
+            # Read at the sheet's top and at its end: Post is pinned to the sheet's foot on its band (POST STAYS ON THE
+            # SCREEN, above), which carries the sheet's room under it, the home bar's included; the owner's bug was a
+            # last row that nothing scrolled clear of.
+            ms = []
+            for k in (0, 1):
+                pg.evaluate("(k) => { const s = document.getElementById('postSheet'); s.scrollTo({ top: s.scrollHeight * k, behavior: 'instant' }); }", k)
+                pg.wait_for_timeout(150)
+                ms.append(pg.evaluate("""() => { const s = document.getElementById('postSheet'), b = document.getElementById('postSubmitBtn');
+                    return { pad: parseFloat(getComputedStyle(document.getElementById('postFoot')).paddingBottom),
+                             gap: innerHeight - b.getBoundingClientRect().bottom,
+                             fits: s.getBoundingClientRect().bottom <= innerHeight + 0.5 }; }"""))
             if _app:
-                check("402x874 from the Home Screen: the sheet reserves the home bar (34px) under its last row, and Post sits above it",
-                      m["pad"] >= 16 + 34 and m["gap"] >= 34 + 16 - 1 and m["fits"] and m["end"], str(m))
+                check("402x874 from the Home Screen: Post's band reserves the home bar (34px) under it, at the sheet's top and at its end",
+                      all(m["pad"] >= 16 + 34 and m["gap"] >= 34 + 16 - 1 and m["fits"] for m in ms), str(ms))
             else:
                 check("...and in a browser tab it reserves only its own 16px (Safari's bar is the home bar's room there)",
-                      m["pad"] < 34 and m["fits"], str(m))
+                      all(m["pad"] < 34 and m["fits"] for m in ms), str(ms))
             pg.close()
         b.close()
 finally:
