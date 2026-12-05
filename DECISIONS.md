@@ -56879,6 +56879,14 @@ Draws itself (once, when it first comes into view, fitted to about four
 seconds, never a loop; Reduce Motion shows it finished); a "Before Play"
 pill above "Comes off". ONCE OPEN, IT STAYS OPEN".
 
+THE OWNER SAW IT FIRST: Before Play on the real Post sheet, then the
+link page at a phone's size: a ready-made paper and one of the artist's
+own drawing themselves, one opened while it draws, Reduce Motion, and
+full screen, with full screen before and now beside it (the film sent
+Dec 5, about 5:46 AM); the owner, Dec 5, about 5:50 AM: "Yes, Before
+Play looks right". Before that, at 5:40 AM, before the film: "I like
+the option of still or draws itself."
+
 BUILT:
 - THE SIX READY-MADE PAPERS' OWN RECORDINGS (skribl/static/papers/<name>.json):
   Confetti, Stars and Plaid as recorded on Dec 3; Blooby stars, Hearts and
