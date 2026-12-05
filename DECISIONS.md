@@ -57548,3 +57548,66 @@ THE NEW SESSION'S FIRST MESSAGE, as handed to the owner to paste (also in handof
     2. Read docs/MISSION.md, then the last entry of DECISIONS.md on that branch ("Handoff, Dec 5"), then handoff/README.md there. Main's newest handoff (Dec 1) is out of date.
     3. Tell me in a few plain sentences where things stand, then ask me the one question that's waiting.
     You may push to claude/new-session-xgaf7l (PR #1216's branch) to record my answer there before it merges, and delete claude/new-session-xgaf7l-handoff once Wrap step 4 has merged.
+
+## After v330 -- Main's red after #1216: the contrast census in two halves, light and dark (bug fix, Dec 5)
+
+THE RED. Main's full run after #1216 (47521331749, Dec 5) was red in one place:
+harness (postgresql 2/7), where verify_contrast ran past its 1,800 s budget
+and was cut off, in "Flip, dark, phone", every row it had read green. The same
+run's sqlite shard read it whole in 1,670 s, and #1218's run on its branch in
+1,694 s on postgresql: a suite at the edge of its budget, red or green by the
+runner. On CI it took 1,516 to 1,573 s on Dec 4 (681 rows), 1,640 to 1,671 s
+after #1215 (695), and 1,670 to over 1,800 after #1216 (709): every sheet it
+learns to open adds a page load per editor, theme and screen.
+
+WHY SPLIT, NOT RAISE. Its budget had been raised twice (600 to 1,500 after
+v324, 1,500 to 1,800 after #814), and run_harness.sh says of the next suite
+to outgrow one: a budget is raised once, the next section belongs in a suite
+of its own. Here nothing new needs a home; the same census is too big for one
+run.
+
+HOW. By theme. Every comparison the suite makes has both its sides inside one
+theme: Pad beside Flip (CONSISTENCY), phone beside desk, every sheet the
+menu's one paper, a drawer's edge against its page. Split by editor, Pad and
+Flip could no longer be compared; split by theme, nothing it compares is
+parted.
+- verify_contrast.py reads light. verify_contrastdark.py is a few lines: it
+  sets CONTRAST_SCHEME=dark and runs verify_contrast.py, so there is one census
+  and one place to change it. CONTRAST_SCHEME="light dark" reads both in one
+  run, as it was. CONTRAST_ONLY works in both.
+- The rows that added up both themes ("light and dark": a card's edge one
+  screen pixel, one card, just a border, no dinge, crisp) say the theme they
+  read, and their counts follow it (len(SCHEMES) where a 2 stood).
+- THE HALF READS ITS OWN THEME, a new row: run as verify_contrastdark.py it
+  reads dark, as verify_contrast.py light (unless CONTRAST_SCHEME asks for
+  more), and every page it read was painted in the theme it asked for, read
+  off the root's data-theme (lib/theme.js marks light; anything else is dark).
+  Without it, a dark half that lost its CONTRAST_SCHEME would read light
+  again, green, and dark would go unread.
+- Registered: each half its own batch in release_run.py (measures); 850 s
+  each in shard.py (half of the whole), which moves most suites to another
+  shard, the shards still 48 minutes each by the table; 1,500 s each in
+  run_harness.sh (each half about 850 to 975 s on CI, so room to grow, and a
+  hang still ends there); harness/README.md; the six rows of START-HERE's
+  table that name it; and WORKING-AGREEMENTS' rule, which now runs both.
+
+CALIBRATED (CONTRAST_ONLY=Export, about a minute a run): the row green in
+both halves as built; red with the dark half's CONTRAST_SCHEME line taken out
+("expected ('dark',); read ['light']"); red with phase 1's pages opened
+without the theme they ask for ("asked dark, painted light"); green again,
+put back. Six rows that compare against surfaces the Export subset never
+opens read nothing and were red in every one of those runs, good or broken;
+beside them the first break turned only this row red, and the second this
+row and two that read dark's own colours (no dinge, and a card's lift in
+dark a line of light). ITS FIRST BUILD COULD NOT TELL: it
+read which file ran from sys.argv[0], and runpy, which the dark half runs
+the census through, renames that to the file it runs, so both halves said
+verify_contrast.py and the first break went green. It reads the process's
+own command line now (sys.orig_argv), and the break is red.
+
+RUN HERE: both halves side by side on fresh servers (run_parallel -j 2), on
+this tree: verify_contrast 361/361 (light) and verify_contrastdark 361/361
+(dark), 15.6 minutes each; the new row read 175 pages in each, every one
+painted as asked. Before the row, 360/360 each (15.8 and 16.0 minutes).
+722 rows in the two against 709 whole: the rows that added up both themes
+are one in each half now, and the new row is in both.
