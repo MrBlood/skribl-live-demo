@@ -912,6 +912,13 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
   position: absolute; left: var(--plate-x); top: var(--plate-y);
   display: block; width: var(--plate-w); max-width: none; height: auto;
 }
+/* THE TURNED CORNER (the owner's "D is nice if it's peel", Dec 5; _gallery.html turned_corner, its numbers
+   gallery.peel_corner's): a paper that comes off by peeling has its bottom-right corner turned back, Peel's first
+   moment, over the plate at the plate's own size, after its picture, so the chip paints over it and it dims with
+   the plate. What it uncovers is the box's own ground; its edge one screen pixel (--edge), as Peel draws it. */
+.gal-peel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gal-peel-under { fill: var(--plate-ground, var(--blooby-paper)); }
+.gal-peel-edge { fill: none; stroke: rgba(31, 27, 46, 0.42); stroke-width: var(--edge); vector-effect: non-scaling-stroke; }
 /* A DRAWING ON A PICTURE KEEPS ITS PICTURE AT ITS SIDES (the owner's "Yes to
  * both, build them", Nov 14; the pick's mock, value for value). Where the
  * drawing is made on a photo, or on the picture the Pad began on (Skribl's

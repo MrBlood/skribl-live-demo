@@ -7163,6 +7163,139 @@ registerProcessor('skr-rec', SkrRec);"""
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(33, exc)
 
+    if part(34, "a wrapped drawing's tile: its paper's corner turned back where it peels, and nowhere else"):
+        # THE TURNED CORNER (the owner's "D is nice if it's peel", Dec 5, of the mocks of a wrapped drawing's tile at
+        # rest): where its paper comes off by peeling, a tile turns the paper's bottom-right corner back, Peel's first
+        # moment by lib/wrapopen.js peel()'s sums (gallery.peel_corner): the crease at Peel's angle, its foot along the
+        # bottom edge a fifth of the plate's shorter side; what it uncovers is the drawing's ground, never the
+        # drawing; the paper's back is turned over it. A paper that comes off another way, and a drawing in no paper,
+        # keep their tile as it was. Skribl keeps how it comes off beside the paper (comes_off), from the drawing's
+        # wrap.paper at post time, so a tile knows it without opening the drawing. Read from what is painted: a
+        # probe at the uncovered corner and one on the turned-over paper, the same two probes on the tile that lifts
+        # (its paper there), so the probes are shown to tell the two apart.
+        try:
+            pe = someone(b, "peeler", "Pia Peel")
+            c34 = pe.client()
+            c34.get("/social/")
+
+            def post34(words, seed, paper):
+                body = drawing(seed=seed)
+                if paper is not None:
+                    body["wrap"] = {"paper": paper}
+                    body["wrapPaper"] = paper_png(816, 612)
+                    body["thumbnail"] = wrapped_card(816, 612)
+                st, j = c34.post_json("/social/posts", {"words": words, "payload": body})
+                return j.get("post") if st == 200 and isinstance(j, dict) else None
+            ids34 = {"peel": post34("Section 34, it peels", 3401, {"see": 0}),
+                     "lift": post34("Section 34, it lifts", 3402, {"see": 0, "off": "lift"}),
+                     "plain": post34("Section 34, in no paper", 3403, None)}
+            kept34 = {}
+            for k, pid in ids34.items():
+                sk = post_row(pid)[1] if pid and post_row(pid) else None
+                got = db("select pp.comes_off from skribl_post_papers pp join skribl_posts p on p.id = pp.post_id"
+                         " where p.public_id = ?", (sk,)) if sk else []
+                kept34[k] = got[0][0] if got else None
+            check("the server keeps how a paper comes off beside it, Peel where the drawing names none"
+                  " (a drawing in no paper has no paper to keep)",
+                  kept34 == {"peel": "peel", "lift": "lift", "plain": None}, json.dumps({"ids": ids34, "kept": kept34}))
+            READ34 = """(id) => { const a = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!a) return null;
+              a.scrollIntoView({ block: 'center' });
+              const plate = a.querySelector('.gal-plate'), svg = plate.querySelector('svg.gal-peel'), pic = a.querySelector('.gal-pic'),
+                    chip = a.querySelector('.gal-dur'), pr = plate.getBoundingClientRect();
+              const out = { plate: [pr.left, pr.top, pr.width, pr.height], ground: getComputedStyle(pic).backgroundColor,
+                            corners: a.querySelectorAll('svg.gal-peel').length };
+              if (!svg) return out;
+              out.after_picture = !!svg.previousElementSibling && svg.previousElementSibling.tagName === 'IMG' && svg.parentElement === plate;
+              out.chip_after = !!(plate.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING);
+              const vb = svg.viewBox.baseVal, k = pr.width / vb.width;
+              const P = s => s.getAttribute('points').trim().split(/\\s+/).map(q => q.split(',').map(Number))
+                              .map(q => [pr.left + q[0] * k, pr.top + q[1] * k]);
+              out.gone = P(svg.querySelector('.gal-peel-under')); out.flap = P(svg.querySelector('.gal-peel-edge'));
+              return out; }"""
+
+            def rgb34(css):
+                m = re.findall(r"[\d.]+", css or "")
+                return tuple(round(float(v)) for v in m[:3]) if len(m) >= 3 else None
+
+            def probes34(t):
+                # On a tile with a corner: the uncovered corner, halfway from the plate's corner to the crease (past
+                # the crease's shadow, inside the tile's rounding), and the middle of the turned-over paper; both
+                # relative to the plate, so the same spots can be read on a tile without one.
+                x, y, w, h = t["plate"]
+                c = (x + w, y + h)
+                rest = [q for q in t["gone"] if abs(q[0] - c[0]) + abs(q[1] - c[1]) > 0.5]
+                m = (sum(q[0] for q in rest) / len(rest), sum(q[1] for q in rest) / len(rest))
+                bare = (c[0] + (m[0] - c[0]) * 0.5, c[1] + (m[1] - c[1]) * 0.5)
+                back = (sum(q[0] for q in t["flap"]) / 3, sum(q[1] for q in t["flap"]) / 3)
+                return [((px - x) / w, (py - y) / h) for px, py in (bare, back)]
+
+            def at34(png, t, rel):
+                x, y, w, h = t["plate"]
+                im = Image.open(io.BytesIO(png)).convert("RGB")
+                return [im.getpixel((int(x + fx * w), int(y + fy * h))) for fx, fy in rel]
+
+            def far34(a, b_, n):
+                return a is not None and b_ is not None and max(abs(p - q) for p, q in zip(a, b_)) > n
+
+            seen34 = {}
+            for screen, scheme in (("phone", "light"), ("phone", "dark"), ("desk", "light")):
+                ctx, pg = browser_as(b, pe, screen, scheme)
+                pg.goto(BASE + "/social/explore")
+                pg.wait_for_timeout(1200)
+                tiles = {}
+                for k in ("peel", "lift", "plain"):
+                    t = pg.evaluate(READ34, ids34[k]) if ids34[k] else None
+                    pg.wait_for_timeout(500)
+                    tiles[k] = (t, pg.screenshot()) if t else (None, None)
+                close_ctx(ctx, pg)
+                seen34[f"{screen}/{scheme}"] = tiles
+            rows34 = {}
+            for key, tiles in seen34.items():
+                (tp, pngp), (tl, pngl), (tn, _) = tiles["peel"], tiles["lift"], tiles["plain"]
+                row = {"corners": {k: (v[0] or {}).get("corners") for k, v in tiles.items()}}
+                if tp and tp.get("gone") and tl:
+                    x, y, w, h = tp["plate"]
+                    foot = [q[0] for q in tp["gone"] if abs(q[1] - (y + h)) < 0.5]
+                    side = [q[1] for q in tp["gone"] if abs(q[0] - (x + w)) < 0.5]
+                    row["foot"] = round(max(foot) - min(foot), 2) if len(foot) >= 2 else None
+                    row["side"] = round(max(side) - min(side), 2) if len(side) >= 2 else None
+                    row["want"] = [round(0.2 * min(w, h), 2), round(0.2 * min(w, h) * (w / h) / 0.82, 2)]
+                    rel = probes34(tp)
+                    row["peel_px"], row["lift_px"] = at34(pngp, tp, rel), at34(pngl, tl, rel)
+                    row["ground"] = rgb34(tp["ground"])
+                    row["order"] = [tp.get("after_picture"), tp.get("chip_after")]
+                rows34[key] = row
+
+            def bare_ok(px, ground):
+                return px is not None and ground is not None and not far34(px, ground, 8)
+
+            def back_ok(px):
+                # the paper's back: warm white with the paper faint in it, never a stripe of the paper itself
+                return px is not None and min(px) >= 150 and far34(px, PAPER_A, 100) and far34(px, PAPER_B, 100)
+            check("on the Gallery, the tile whose paper peels has its corner turned back, and the tiles of a paper that"
+                  " lifts and of a drawing in no paper have none (a phone in light and dark, a desk)",
+                  all(r["corners"] == {"peel": 1, "lift": 0, "plain": 0} for r in rows34.values()) and len(rows34) == 3,
+                  json.dumps({k: r["corners"] for k, r in rows34.items()}))
+            check("its crease is Peel's: the fold's foot along the bottom edge a fifth of the plate's shorter side, its"
+                  " side up the right edge as Peel's angle makes it (26px and 42px on a phone's tile)",
+                  all(r.get("foot") is not None and r.get("side") is not None
+                      and abs(r["foot"] - r["want"][0]) <= 0.6 and abs(r["side"] - r["want"][1]) <= 0.6
+                      for r in rows34.values()),
+                  json.dumps({k: [r.get("foot"), r.get("side"), r.get("want")] for k, r in rows34.items()}))
+            check("what it uncovers is painted the drawing's ground, and the paper turned over is its back, warm white with"
+                  " the paper faint in it; the same spots on the tile that lifts are its paper (the probes tell them apart)",
+                  all(bare_ok(r["peel_px"][0], r["ground"]) and back_ok(r["peel_px"][1])
+                      and not bare_ok(r["lift_px"][0], r["ground"]) and not back_ok(r["lift_px"][1])
+                      for r in rows34.values() if "peel_px" in r) and all("peel_px" in r for r in rows34.values()),
+                  json.dumps({k: {"peel": r.get("peel_px"), "lift": r.get("lift_px"), "ground": r.get("ground")}
+                              for k, r in rows34.items()}))
+            check("the corner is drawn in the plate after its picture, and the chip comes after the plate, so the chip"
+                  " paints over it and it dims with the plate",
+                  all(r.get("order") == [True, True] for r in rows34.values()),
+                  json.dumps({k: r.get("order") for k, r in rows34.items()}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(34, exc)
+
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
             ERRS.extend(f"csp: {v}" for v in who.csp())

@@ -57,8 +57,10 @@ shows the drawing at rest, as before Wrap. Where the table is there and the
 revision that adds the ground and the recording has not run
 (paper_draws_ready), a paper is kept and is Still; where the one after it has
 not (paper_rest_ready), every paper rests finished on a card; and where the
-one that adds the tune has not (paper_tune_ready), a paper plays no tune. The
-row is written naming only the columns the site keeps (verify_createpost 14).
+one that adds the tune has not (paper_tune_ready), a paper plays no tune; and
+where the one that keeps how it comes off has not (paper_off_ready), no
+Gallery tile turns its paper's corner back. The row is written naming only
+the columns the site keeps (verify_createpost 14).
 """
 import re
 import weakref
@@ -72,6 +74,7 @@ _ready = weakref.WeakKeyDictionary()
 _draws = weakref.WeakKeyDictionary()
 _rests = weakref.WeakKeyDictionary()
 _tunes = weakref.WeakKeyDictionary()
+_offs = weakref.WeakKeyDictionary()
 
 # A paper's ground as kept and as the link page is handed it: one colour,
 # #rrggbb, so it can go straight into the page's first paint.
@@ -149,6 +152,13 @@ def paper_tune_ready():
     return _columns(_tunes, ("tune",))
 
 
+def paper_off_ready():
+    """Whether skribl_post_papers keeps how a paper comes off (the revision
+    after the tune's: the Gallery's turned corner), asked the same way. Where
+    it does not, no tile turns its paper's corner back."""
+    return _columns(_offs, ("comes_off",))
+
+
 def _rest(paper):
     # The stored wrap.paper's see and ready (wrapping.check_paper made them),
     # or None for either that is not there.
@@ -157,6 +167,15 @@ def _rest(paper):
     see, ready = paper.get("see", 0), paper.get("ready")
     return (see if type(see) is int and 0 <= see <= 100 else None,
             ready if isinstance(ready, str) and 0 < len(ready) <= 16 else None)
+
+
+def _off(paper):
+    # How the stored wrap.paper comes off: its `off`, Peel where it names
+    # none (wrapping.check_paper keeps `off` for the other three alone).
+    # Asked here, not at the top: wrapping.py imports this module.
+    from .wrapping import PAPER_OFF
+    off = paper.get("off") if isinstance(paper, dict) else None
+    return off if off in PAPER_OFF else "peel"
 
 
 def _values(picture, ground, drawing, stored, tune):
@@ -172,15 +191,18 @@ def _values(picture, ground, drawing, stored, tune):
         out["see"], out["ready"] = _rest(stored)
     if paper_tune_ready():
         out["tune"] = tune or None
+    if paper_off_ready():
+        out["comes_off"] = _off(stored)
     return out
 
 
 def keep_paper(post_id, picture, *, ground=None, drawing=None, stored=None, tune=None):
     """Add the row for a post being made, when it is wrapped in paper: its
     picture, for a paper that draws itself its ground and (one of the
-    artist's own) its recording, what a card knows of it at rest, from
-    `stored`, the drawing's wrap.paper as stored, and the gift's tune. In the
-    caller's savepoint, after the post is flushed (the row names it)."""
+    artist's own) its recording, what a card knows of it at rest and how it
+    comes off, from `stored`, the drawing's wrap.paper as stored, and the
+    gift's tune. In the caller's savepoint, after the post is flushed (the
+    row names it)."""
     if picture and papers_ready():
         session().execute(sa.insert(SkriblPostPaper.__table__)
                           .values(post_id=post_id, **_values(picture, ground, drawing, stored, tune)))
