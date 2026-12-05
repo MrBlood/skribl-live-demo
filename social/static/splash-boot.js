@@ -11,15 +11,18 @@
  * not yet this launch (sessionStorage, which the app keeps from page to page
  * and loses when it is closed): <html> gets is-splashing, which shows the
  * splash (social.css, THE SPLASH), and is-splash-first the first time ever
- * (localStorage), when the word writes itself; after that only the blush
- * falls. A browser tab never shows it. Storage that throws shows nothing.
+ * (localStorage), when the word writes itself in the dark and the period
+ * winks; after that the word is there and the period blinks. A browser tab
+ * never shows it. Storage that throws shows nothing.
  *
  * THE BROWSER'S BAR in the splash's ground while it shows: both theme-color
  * metas say it, and so do the grounds they carry for the theme to stamp
  * (data-light, data-dark), so Skribl's lib/theme.js, which stamps them as
  * the page loads, says it too; the grounds are kept (data-splash-light,
  * data-splash-dark) and splash.js puts them back as it goes. And never longer
- * than LONGEST, whatever becomes of splash.js.
+ * than LONGEST, whatever becomes of splash.js: its first show is about 6 s
+ * from when its pictures are here (splash.js, THE DARK OPENING), so 9 s
+ * leaves room for them to come.
  *
  * THE SHOW'S TWO PICTURES, asked for here for a splash alone (the word's
  * drawing and Blooby's strip, named on this script's tag), so they are on
@@ -34,7 +37,7 @@
  * as Skribl's hello is asked for: every suite's browser is a tab. */
 (function () {
   'use strict';
-  var LONGEST = 6000;
+  var LONGEST = 9000;
   var me = document.currentScript;
   var root = document.documentElement, nav = window.navigator;
   var app = nav.standalone === true || window.__bloobySplashForce === true;

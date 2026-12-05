@@ -2302,18 +2302,26 @@ The Pad's and Flip's own steps say iOS 26's too. THE SPLASH (the owner, Nov 15,
 with Bluesky's: "make a splash screen load first and show blooby", on the dark
 ground "with no stars", then "All yes, B with the stage spotlight"): the app,
 once a launch, opens on the night ground (the site's dark ground deepening to
-a deep purple), where a still spotlight of the icon's lilac comes up on
-Blooby, who jumps with his hands thrown up (the Posted! card's seven poses,
-drawn by the real Pad without the badge, the last just him with his arms up)
-and lands back in its pool, while "blooby." in the site's purple writes itself
-under the stage (its middle at 70% of the screen) the first time and its blush period falls, squashes and pops back
-as skribl's i-dot does; later launches have the word already there; then it
-fades into the page (`splash-boot.js` decides before the first paint and asks
-for the show's two pictures, `splash.js` plays it, the word with Skribl's
-player; a tap skips it, Reduce Motion keeps it still, a picture that does not
-come never holds the page, and the page's own drawings wait for it). The
-light is what lets his dark outline show (5:1 and more at every pose; 1.1:1 on
-the night alone). The Pad's and Flip's hello at blooby.app falls the same way
+a deep purple). Since Dec 5 it opens in the dark (the owner: "the word
+"blooby." draws the word, then the light goes on revealing blooby standing
+there. He jumps and lands. The pink blush period after the word blooby
+winks. Opens the apps homepage."): the first time, "blooby." in the site's
+purple writes itself under the stage (its middle at 70% of the screen) and
+its blush period falls, squashes and pops back as skribl's i-dot does; then a
+lamp over the stage warms up and its narrow cone in the icon's lilac comes up
+on Blooby, standing in its pool; he jumps with his hands thrown up (the
+Posted! card's seven poses, drawn by the real Pad without the badge, the last
+just him with his arms up, each lit by the lamp from above) and lands back in
+it; and as he lands the period winks. Later launches have the word already
+there in the dark, and the period blinks. Then it fades into the page
+(`splash-boot.js` decides before the first paint and asks for the show's two
+pictures, `splash.js` paints the night, the lamp and its light, with a speckle
+so no stripes, and plays the show, the word with Skribl's player; a tap skips
+it, under Reduce Motion the light comes up on him still, a picture that does
+not come never holds the page, and the page's own drawings wait for it). The
+light is what lets his dark outline show (standing, 4.5:1 and more for
+nearly all of it; in the air, where his hands reach the cone's soft edge,
+1.8:1 and more for nearly all of it; 1.1:1 on the night alone). The Pad's and Flip's hello at blooby.app falls the same way
 now. THE APP'S TOP EDGE (the owner, Nov 15: "the top bar is fuzzy on top"):
 iOS 26 lays a glass blur over the top of a Home Screen web app; in the app
 (`is-app` on <html>, from `splash-boot.js`) every page has a 6px strip of its
