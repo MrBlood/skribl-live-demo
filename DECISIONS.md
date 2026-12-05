@@ -57158,3 +57158,212 @@ was read through its stand-in (the page without the Fullscreen API).
 ASKED, NOT BUILT: the Gallery's chip. A Gallery tile shows the wrapped
 picture and its chip says "▸ 15 sec"; a bow there, or the chip kept as it
 is, is the owner's to say.
+
+## After v330 -- Wrap, step 4: the gift's music (the owner's "Keep going with the next step after", Dec 4)
+
+The owner, Dec 4: "Keep going with the next step after". Step 4 is "Wrap,
+mocked" answers 9 and 10, both A: "9. THE GIFT'S MUSIC (A, hand over):
+silent until the Open tap; the gift's tune plays as the paper comes off and
+glides into the drawing's own music; with none, it plays to its end and
+fades. Watch again plays the drawing's music only. A post's mute is
+respected throughout." "10. WHERE THE TUNE IS CHOSEN (A): a "Gift music"
+line on the Post sheet under Comes off: "Add a tune" opens the editors' own
+music drawer; chosen, the song, its length, Change and a cross. The tune
+belongs to the wrap, as See-through does. With Wrapping paper chosen the
+Wrap row is about 504px on a phone; Post stays on screen."
+
+BUILT:
+- THE SHEET (both editors, lib/postsheet.js): "Gift music" under Comes off,
+  only with Wrapping paper. "Add a tune" opens the Pad's own music drawer in
+  a layer over either editor (lib/drawpaper.js tune(), the Pad at
+  `?compose=1&tune=1`: the drawer alone, its Post button "Use this tune").
+  Chosen, the line is a card: the song's name, its stretch ("0:04 of
+  0:08"), Change (the drawer again, on the same song and stretch) and a
+  cross (the tune off; Add a tune back, and the keyboard with it).
+- THE TUNE BELONGS TO THE WRAP: a post carries the chosen stretch alone,
+  beside the paper (`wrapPaperTune`), kept with it (skribl_post_papers'
+  `tune`, revision 262fb84dfd18, skribl/papers.py) and served alone at
+  /s/<id>/paper/tune; the drawing's `wrap.paper` says `"tune": true`. The
+  song's name is never posted: it is kept on the sheet and in drafts only,
+  and Wrap it again calls a posted one "Your tune". A draft keeps the tune
+  whole (the song, its stretch, its name), so Change can trim it again;
+  Flip's quick save keeps none of its bytes (they go to IndexedDB with the
+  full save, as a new paper's do). Wrap it again opens with the tune (the
+  sheet waits for it), Save keeps it, and the cross takes it off.
+- THE PLAYERS (lib/gifttune.js, one module for the link page and a card,
+  fetched only for a wrap with a tune): the tune's bytes are asked for
+  before the tap, with the sound on (the link page with the page, a card
+  once it is in view), once a page; nothing of it plays before the tap. It
+  plays as the paper comes off; with music of the drawing's own, the music
+  waits and the two hand over; with none, the tune plays to its own end,
+  past the drawing's if it is shorter, and fades. A pause, a scrub, Restart
+  or Watch again ends it in a moment and the drawing's music is the
+  player's again, at once; a loop's lap does not end it. The sound switch
+  silences it and brings it back where it had got to. The link page holds
+  the phone's audio session while it plays. A tune the server no longer
+  has says nothing: the paper comes off, and the drawing's music plays.
+- FOUND ON THE WAY: a card stopped its tune when its drawing ended (the
+  card's "when the drawing stops, the music stops"). The tune is the
+  wrap's, not the drawing's music: it plays on to its own end, and a card
+  scrolled past once its drawing is over is hushed.
+- FOUND ON THE WAY, AND MEASURED: A TUNE ASKED FOR IN THE TAP CAME TOO LATE
+  ON A PHONE. It was first built to be asked for in the Open tap. A tune is
+  posted as WAV in the song's own channels at the phone's own rate, so six
+  seconds of stereo is 1.15 MB, and it has until the hand over to come and
+  be decoded: 0.6 s after the tap with Lift, 1.1 s with Peel. This box
+  fetches from itself, so no row could see it; on a middling phone
+  connection (9 Mbps, 60 ms: the page's own network slowed through the
+  DevTools protocol), with Lift, the tune never played at all (heard at 0.0
+  of full; a late tune never holds the drawing's music). Now its bytes come
+  before the tap, and it plays.
+
+CAL'S CALL, the owner's to undo:
+- THE HAND OVER begins three quarters of the way through the paper coming
+  off and takes 1.8 s, the tune falling as the drawing's music rises.
+- WITH NO MUSIC of the drawing's own, the tune's last 1.2 s fade.
+- THE TUNE'S BYTES BEFORE THE TAP: the link page asks for them with the
+  page (its sound starts on, and a gift's link is opened to be opened); a
+  card once it is in view with the feed's sound on, as its tap fetches its
+  drawing, and when its sound is switched on. Someone who never opens the
+  gift has fetched its tune all the same: about 1.15 MB for six seconds,
+  four megabytes at most.
+- A TUNE LATE (tapped before its bytes have come) is not played once the
+  hand over has passed, so the drawing's music is never held for it; with
+  nothing to hand over to, it waits 3 s at most.
+- THE SOUND OFF AT THE TAP, the tune is not played (the link page's sound
+  switch; a card's, which is off as the feed starts, the feed's own rule,
+  and with it off a card does not even ask for the tune): turning the
+  sound on after the tap brings the drawing's music, not the tune. So on
+  Home a gift's tune is heard by someone who has the feed's sound on; the
+  link page, which a gift is sent as, starts with it on.
+- A gift's tune plays once, so in the drawer it is never cut on silence nor
+  smoothed round, and Hear plays its stretch once.
+- The drawer's own row says the song's whole length ("Plays once · 0:31"),
+  as it does for any song; the sheet's card says the stretch.
+
+MEASURED, ANSWER 10, NOT QUITE AS THE MOCK SAID: on a touch phone (402 x
+874), with Wrapping paper the Wrap row is 514.5px on both editors' sheets
+(the mock: about 504), the Gift music line 66px of it; with a tune chosen
+the line is its card, 80px, and the row 528.5px. Post is one scroll down
+on both: on the Pad's sheet it has been since step 1 ("the Post button
+one short scroll down"; 37px below the screen with no paper at all), and on
+Flip's since Wrapping paper (step 2: without the Gift music line the row
+would still put Post about 210px below the screen). Scrolled to its end,
+each sheet shows Post whole and painted (804.7 on the Pad, 804.6 on Flip).
+So "Post stays on screen" holds once the sheet is scrolled, not at its
+first sight; keeping Post in view without a scroll would be a change to the
+sheet itself, and that is the owner's to choose.
+
+PAD AND FLIP: shared, one line on the one sheet, one layer (the Pad's music
+drawer serves both), one wrap state (lib/wrappaper.js).
+
+THE COST: every page that shows a post +1,389 B, all inlineplayer.js (the
+embed ratchet, verify_inline); the link page +1,212 B, all app.js, and
++74 B of HTML (verify_player_isolation and verify_jsstrip together, 210 B
+under the target line; no carve paid for it this time); lib/gifttune.js,
+2,910 B, fetched only for a wrap with a tune (its own pin). Of these, the
+tune's bytes before the tap are +113 B of app.js, +183 B of
+inlineplayer.js and +193 B of the module. The server: one
+nullable column; a tune at most four megabytes, a WAV at most twenty
+seconds.
+
+FOUND ON THE WAY, TOO: the tune drawer's one line said "6.00s loop" of a
+tune that plays once (seen in the film, not by a check). It says "6.00s ·
+plays once" now, the Pad's still loop; verify_wrappaper's layer rows read
+it with a steady tone (no beat to count), red with the old words.
+
+CHECKS: verify_wrappaper's tune part (ten rows: the sheet, the layer, the
+drawer's words, posting from the Pad and Flip, Wrap it again, drafts,
+Flip's quick save; sixteen breaks, each its own row red), verify_wrapopen's
+tune part (the link page, eleven rows) and verify_socialposts 33 (a card,
+twelve rows). The players' rows are read from what reaches the speakers: a
+recorder on the page's own audio, placed by the audio thread's frame count,
+the tune a steady 880 Hz and the drawing's music 330 Hz, each read by its
+own frequency in every tenth of a second from the tap. Each part broken
+alone turned its own row red, and restored, green:
+- ON THE LINK PAGE, nineteen breaks: the tune asked for only in the tap
+  (the phone's connection row: never heard), asked for twice, played with
+  the page, played with the sound off, never started; the music not held,
+  or not risen; the tune not handed over; the hand over kept past its tune;
+  no sound switch for a tune alone; no fade at its end; the phone's audio
+  session not held for it, or held after it; the sound switch, a pause, a
+  scrub or Watch again leaving it; a loop's lap ending it; and a tune that
+  cannot be had (the server's 404) leaving an error on the page, red on the
+  build before the fix below.
+- ON A CARD, eighteen: the tune asked for only in the tap (never heard on a
+  phone's connection), with the sound off, not once in view, or at once
+  for every card, in view or not; never started; the music not held, or not
+  risen, or risen again after a pause; the tune not handed over; started
+  with the sound off; a tune alone not counted as sound; the drawing's end
+  stopping it; no fade at its end; a pause, the sound switch or Watch again
+  leaving it; scrolled past keeping it; and the 404 leaving an error.
+- Twenty-four of these were broken on the first build, which asked for the
+  tune in the tap; the rows they turned red read the same things now. The
+  rest were broken on this build, two of them once more at the end: the
+  ask twice on the module's last form, the ask only in the tap on its
+  row's.
+- FOUND BY THE ROW FOR IT: a page that asked for the tune before the tap
+  and then had no tune (the server's 404) left the failure uncaught, an
+  error on the page; the module catches it now, and the tap asks again.
+
+A RECORD WITH A HOLE IN IT IS NO RECORD: this box's audio thread now and
+then misses its deadline, and a stretch that played is never recorded, so
+a window over it reads a silence that was not there. Such a take is taken
+again, three times at most, and every row wants a whole record. Broken
+(the recorder made to drop a moment in every take), every row that reads
+the record went red after three takes, on both pages; the two that read
+none (what was asked for, and the session) stayed green. That was before
+the rows for a phone's connection and a missing tune were written (they
+want a whole record in the same words), and the row for a card below the
+screen (it reads none). In the first two runs with it, one record in
+sixteen needed a second take.
+
+THE AFFECTED SUITES, side by side on fresh servers
+(harness/run_parallel.py -j 3), the 73 that read a file this touches, in
+77.9 min: verify_wrapopen 40/40 alone (39/40 beside the others, below),
+verify_wrappaper 36/36, verify_rewrap 7/7, verify_createpost 104/104,
+verify_wrap 9/9, verify_clouddrafts 120/120, verify_draftrace 4/4,
+verify_drafts 101/101, verify_sheetfit 16/16, verify_player_isolation
+85/85, verify_jsstrip 38/38, verify_inline 229/229, verify_soundfade
+25/25, verify_audiosession 41/41, verify_audiostate 33/33, verify_audio
+11/11, verify_viewedges 19/19, verify_onefull 57/57, verify_socialposts
+211/211, verify_linkpage 61/61, verify_framecache 23/23,
+verify_replayspeed 192/192, verify_gallery 234/234, verify_music 37/37,
+verify_musicclick 28/28, verify_musicbeat 66/66, verify_musicears 109/109,
+verify_musictall 72/72, verify_musicdoors 118/118, verify_musicsnap 54/54,
+verify_musictempo 56/56, verify_musicthree 49/49, verify_musiclane 44/44,
+verify_loopcap 22/22, verify_seam 546/546, verify_musicundo 106/106,
+verify_songoff 17/17, verify_padrepeat 26/26, verify_musictimeline
+184/184, verify_a11ypages 162/162, verify_a11y 478/478, verify_parity
+436/436, verify_surfaces 16/16, verify_ux 491/491, verify_tools 142/142,
+verify_sheetswipe 247/247, verify_drawerside 78/78 alone (76/78 beside the
+others, below), verify_drawerreveal 217/217, verify_posttitle 18/18,
+verify_delivery 28/28, verify_posted 163/163, verify_flipmeta 70/70,
+verify_compose 92/92 (91/92 first, below), verify_composer 51/51,
+verify_contrast 709/709, verify_review 292/292, verify_icons 76/76,
+verify_amber 112/112, verify_sharecard 36/36, verify_migrations 86/86,
+verify_deletion 67/67, verify_takedown 56/56, verify_media 25/25,
+verify_medialimits 76/76, verify_mediaauthz 52/52, verify_mimeparity
+26/26, verify_apiedges 70/70, verify_hostseams 148/148, verify_theme
+127/127, verify_docs 144/144, verify_helpclaims 47/47, verify_csp 34/34,
+verify_socialauth 77/77.
+- RED IN THE FIRST RUN, AND IT WAS THIS CHANGE, NOT LOAD: verify_compose
+  91/92, beside the others and alone. It counts the music note's callers,
+  so that every note is the one macro's, and the Gift music line draws it
+  twice (on Add a tune, and on its tune's tile). The row counts four now
+  and names them: 92/92, and red with Add a tune's note drawn without the
+  macro.
+- INTERMITTENT, AND IT WAS LOAD: verify_wrapopen 39/40 beside the others,
+  40/40 alone. The phone's-connection row read the tune from a tenth of a
+  second after the tap, and with three suites running, decoding it took
+  that tenth (held 0.636 of full there); it had been asked for before the
+  tap, and it was handed over on time. The row reads the tune from its own
+  start now (within 0.4 s of the tap), as a card's row does: the tune part
+  11/11, and red with the tune asked for only in the tap.
+- INTERMITTENT, AND IT WAS LOAD: verify_drawerside 76/78 beside the others,
+  78/78 alone. Two glides as a drawer comes (the Pad's 16:9 drawing,
+  Flip's strip) each went too far in one frame; this change adds no
+  transition (styles.css's diff has none), and alone both are whole.
+
+Not tested on Safari or an iPhone (there is no WebKit here): an iPhone's
+Web Audio, and the tune on a phone set to silent.
