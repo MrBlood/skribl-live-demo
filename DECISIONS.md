@@ -57042,6 +57042,11 @@ part is "Wrap, mocked" answer 7, "On a card, the tag does what Play does
 today", for the players it named: "the link page, Home's cards, the
 Gallery's chip". The link page opened in the first part; this is the card.
 
+THE OWNER SAW IT FIRST: Home at a phone's size, a wrapped card with its
+Open tag, a tap taking the paper off, and a paper that draws itself on
+its card, light then dark (the film sent Dec 5, about 5:52 AM); the
+owner, Dec 5, about 5:54 AM: "Yes, the wrapped card opens right".
+
 BUILT:
 - THE SERVER TELLS A CARD ABOUT ITS PAPER (skribl/describing.py: a post's
   `wrap`), never its picture: {} for a Still paper, its ground, see and
