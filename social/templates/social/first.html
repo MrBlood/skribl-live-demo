@@ -26,7 +26,8 @@
     drawing and its time, as a Gallery tile shows one. #}
 {% macro art(c) -%}
 {{ skribl_inline(c.post.skribl_id, canvas_w=c.sk.canvas_w, canvas_h=c.sk.canvas_h, bp=skribl_bp, line=false, progress=false,
-                 api=c.sk.api, poster=c.sk.poster, label=play_label(c.who.display_name, c.sk)|trim) }}
+                 api=c.sk.api, poster=c.sk.poster, label=play_label(c.who.display_name, c.sk)|trim,
+                 wrap=c.sk.wrap if not c.sk.api else none) }}
 {%- endmacro %}
 
 {% block main %}

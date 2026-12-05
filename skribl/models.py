@@ -26,7 +26,7 @@ from flask import current_app
 from .core import MAX_CAPTION_CHARS, MAX_REPORT_NOTE_CHARS, MAX_TITLE_CHARS
 from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime,
                         ForeignKey, ForeignKeyConstraint, Index, Integer, JSON,
-                        String, Text)
+                        SmallInteger, String, Text)
 from sqlalchemy import event
 from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import DeclarativeBase
@@ -1062,6 +1062,14 @@ class SkriblPostPaper(SkriblBase):
     artist's own, `drawing_json`, the recording it draws itself from
     (/s/<id>/paper.json). A ready-made one keeps no recording: its own is
     skribl/static/papers/<name>.json. A Still paper keeps neither.
+
+    WHAT A CARD KNOWS OF IT AT REST (Wrap, step 3, on a card): `see`, how
+    see-through it is (0 solid, to 100), and `ready`, the name of one of
+    Skribl's own papers, both from the drawing's `wrap.paper` as stored. A
+    card shows its drawing without fetching it, so describe_posts reads them
+    here: a solid paper that draws itself draws itself on its ground there,
+    and one the drawing shows through rests finished. NULL for a row from
+    before them, which a card reads as resting finished.
     """
     __tablename__ = "skribl_post_papers"
 
@@ -1069,6 +1077,8 @@ class SkriblPostPaper(SkriblBase):
     picture = Column(Text, nullable=False)
     ground = Column(String(7), nullable=True)
     drawing_json = Column(JSON, nullable=True)
+    see = Column(SmallInteger, nullable=True)
+    ready = Column(String(16), nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

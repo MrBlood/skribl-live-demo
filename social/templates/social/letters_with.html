@@ -58,7 +58,7 @@
               aria-expanded="false" aria-label="More for this letter" title="More">{{ ic.dots() }}</button>
     </div>
     <div class="lt-art post-art">
-      {%- if s.sk and s.sk.canvas_w %}{{ skribl_inline(l.skribl_id, canvas_w=s.sk.canvas_w, canvas_h=s.sk.canvas_h, line_info=s.sk.line, bp=skribl_bp, marks=s.marks, full=true, label=('Play ' ~ first ~ '’s letter' if s.to_me else 'Play your letter')) }}
+      {%- if s.sk and s.sk.canvas_w %}{{ skribl_inline(l.skribl_id, canvas_w=s.sk.canvas_w, canvas_h=s.sk.canvas_h, line_info=s.sk.line, bp=skribl_bp, marks=s.marks, full=true, label=('Play ' ~ first ~ '’s letter' if s.to_me else 'Play your letter'), wrap=s.sk.wrap) }}
       {%- else %}<p class="lt-gone">This letter isn’t shown anymore.</p>{% endif %}
     </div>
     {% if s.back and s.hands %}<p class="lt-hands">{{ s.hands }}</p>{% endif %}

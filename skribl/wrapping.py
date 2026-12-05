@@ -220,6 +220,6 @@ def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, paper_drawin
         s.add(SkriblPostPicture(post_id=post.id, card=card, small=small or None))
     else:
         row.card, row.small = card, small or None
-    set_paper(post.id, paper, ground=ground, drawing=recording)
+    set_paper(post.id, paper, ground=ground, drawing=recording, stored=stored and stored.get("paper"))
     s.flush()
     return stored

@@ -159,6 +159,21 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      a first load (every painted frame read), and a tile a page adds read
      before its first frame; the plays' words at 4.5:1 off the pixels, light
      and dark.
+ 32. A DRAWING WRAPPED IN PAPER, ON ITS CARD (Wrap, step 3; "Wrap, mocked",
+     answer 7, "On a card, the tag does what Play does today"): at rest its
+     picture wears the paper and the Open tag sits in its bottom-left corner,
+     10px in, the link page's bow and the word in the face the Play pill
+     wears, no Play and no controls, the box called "Open ..."; a tap takes
+     the paper off the artist's way, the drawing beginning a third of the way
+     in, and it is open for good (a scrub opens it in a moment; full screen
+     keeps the paper on the drawing's own box; without lib/wrapopen.js it
+     plays as any card does). A solid paper that draws itself draws itself on
+     the card once, half in view, and comes off as it stands; Reduce Motion,
+     finished; a see-through one rests finished. The server keeps a paper's
+     see and ready beside it and tells the card. Pages that start a drawing
+     by themselves leave a wrapped one for a tap: a post's own page, Flows, a
+     comment's drawing landed on, a letter's first draw. A Flip opens the
+     same way.
 
 SOCIALPOSTS_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
@@ -168,8 +183,9 @@ for 12, "Explore becomes the Gallery of everyone" for 13, "Six small
 yeses" for 14 and the rows of 3, 12 and 13 it changed, "The Gallery of
 every skribl" for the rows of 9, 13 and 14 it changed, "A drawing on a
 photo keeps its photo at its sides" for 15, "One card for a list of
-choices, and the menu's equal lines" for 16, and "Plays in the Gallery's
-chip" for 31.
+choices, and the menu's equal lines" for 16, "Plays in the Gallery's
+chip" for 31, and "Wrap, step 3, third part: a card opens the same way"
+for 32.
 """
 import base64
 import json
@@ -475,6 +491,33 @@ def share_card(w, h):
     d.rectangle([x, y, x + dw - 1, y + dh - 1], fill=(246, 242, 234), outline=CARD_LINE, width=3)
     for mx, my in ((x + 14, y + 14), (x + dw - 54, y + 14), (x + 14, y + dh - 54), (x + dw - 54, y + dh - 54)):
         d.rectangle([mx, my, mx + 39, my + 39], fill=CARD_MARK)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+PAPER_A, PAPER_B = (16, 192, 96), (255, 224, 0)   # a wrapping paper's two stripes, worn by nothing else
+
+
+def paper_png(w, h):
+    """A wrapping paper's picture (Wrap, step 2: the paper alone, stretched to the drawing's shape), in stripes of
+    two colours nothing else on a page wears, as a data URL."""
+    im = Image.new("RGB", (w, h), PAPER_A)
+    d = ImageDraw.Draw(im)
+    for x in range(-h, w, 48):
+        d.polygon([(x, h), (x + 24, h), (x + 24 + h, 0), (x + h, 0)], fill=PAPER_B)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def wrapped_card(w, h):
+    """The share card of a drawing wrapped in that paper, solid: its plate is the paper, as the editors make it."""
+    x, y, dw, dh = plate_of(w, h)
+    im = Image.new("RGB", (1200, 630), CARD_GROUND)
+    ImageDraw.Draw(im).rectangle([0, 546, 1199, 629], fill=CARD_FOOT)
+    p = Image.open(io.BytesIO(base64.b64decode(paper_png(w, h).split(",", 1)[1]))).resize((dw, dh))
+    im.paste(p, (x, y))
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
@@ -6300,6 +6343,360 @@ print("PLAN " + json.dumps(out))
                   json.dumps({"tab": tab31, "page": meta31}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(31, exc)
+
+    if part(32, "a drawing wrapped in paper, on its card: the Open tag where Play was, the paper comes off, open for good"):
+        # WRAP, STEP 3 (DECISIONS.md, "Wrap, mocked", answer 7: "On a card, the tag does what Play does today"; and 6,
+        # Before Play): a wrapped drawing's card shows its paper (its picture wears it) with the Open tag in the corner,
+        # a bow and the word, and no Play; it is called "Open ..."; a tap anywhere on it takes the paper off the
+        # artist's way, the drawing beginning a third of the way in; and then it is open for good on the page. A solid
+        # paper that draws itself draws itself on the card, once, when half of it is in view; one the drawing shows
+        # through rests finished there. Pages that start drawings by themselves leave a wrapped one for a tap.
+        try:
+            wr = someone(b, "wrapper", "Wren Apper")
+            c32 = wr.client()
+            c32.get("/social/")
+
+            def wrapped32(words, seed, paper, flip=False):
+                body = drawing(seed=seed, flip=flip)
+                body["wrap"] = {"paper": paper}
+                body["wrapPaper"] = paper_png(816, 612)
+                body["thumbnail"] = wrapped_card(816, 612)
+                st, j = c32.post_json("/social/posts", {"words": words, "payload": body})
+                return j.get("post") if st == 200 and isinstance(j, dict) else None
+            # Lowest on Home first: the paper that draws itself waits below the fold until it is scrolled to.
+            draws32 = wrapped32("Section 32, it draws itself", 3202,
+                                {"see": 0, "off": "lift", "ready": "stars", "before": "draws"})
+            thru32 = wrapped32("Section 32, see-through", 3203, {"see": 40, "ready": "stars", "before": "draws"})
+            st32, j32 = make_post(wr, "Section 32, plain", seed=3200)
+            plain32 = j32.get("post") if st32 == 200 and isinstance(j32, dict) else None
+            post32 = wrapped32("Section 32, wrapped", 3201, {"see": 0, "off": "lift"})
+            ON32 = "document.querySelector('[data-post=\"' + id + '\"] [data-skribl-inline]')"
+            READ32 = """(id) => { const a = ON32; if (!a) return null;
+              const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10); };
+              const tag = a.querySelector('.wrap-open-tag'), veil = a.querySelector('.skribl-inline-veil'),
+                    ctl = a.querySelector('.skribl-inline-controls'), pill = a.querySelector('.skribl-inline-play'),
+                    paper = a.querySelector('.wrap-paper'), open = a.querySelector('.wrap-open');
+              return { cls: a.className, label: a.getAttribute('aria-label'), wrap: JSON.parse(a.getAttribute('data-skribl-wrap') || 'null'),
+                       veil: veil ? getComputedStyle(veil).display : null, controls: ctl ? getComputedStyle(ctl).display : null,
+                       box: R(a), tag: R(tag), tagShown: !!(open && getComputedStyle(open).display !== 'none'),
+                       words: tag ? tag.textContent.trim() : null, font: tag ? getComputedStyle(tag).fontFamily : null,
+                       pillFont: pill ? getComputedStyle(pill).fontFamily : null, bow: (a.querySelector('.wrap-open-tag path') || {}).outerHTML || null,
+                       paper: paper ? paper.tagName : null, ground: paper ? paper.style.backgroundColor : null,
+                       poster: !!a.querySelector('.skribl-inline-poster'), state: a._skriblInline ? a._skriblInline.state().state : null }; }""".replace("ON32", ON32)
+            # 1. AT REST ON HOME: the plain card as it was, the wrapped one with its paper and tag.
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
+                                 arg=post32, timeout=15000)
+            plain = pg.evaluate(READ32, plain32)
+            rest = pg.evaluate(READ32, post32)
+            check("a drawing in no paper keeps its card as it was: called Play ..., its Play showing, no Open tag",
+                  bool(plain) and plain["label"].startswith("Play ") and plain["veil"] not in (None, "none")
+                  and plain["tag"] is None and "is-wrapped" not in plain["cls"], json.dumps(plain))
+            box, tag = (rest or {}).get("box"), (rest or {}).get("tag")
+            check("a wrapped drawing's card shows its paper with the Open tag where Play was: called Open ..., no Play"
+                  " and no controls, the tag (a bow and the word) in its bottom-left corner, 10px in, in the face the"
+                  " Play pill wears",
+                  bool(rest) and "is-wrapped" in rest["cls"] and rest["label"].startswith("Open ") and rest["veil"] == "none"
+                  and rest["controls"] in (None, "none") and bool(tag) and rest["tagShown"] and rest["words"] == "Open"
+                  and 9 <= tag[0] - box[0] <= 12 and 9 <= box[1] + box[3] - tag[1] - tag[3] <= 12
+                  and rest["font"] == plain["pillFont"] and rest["poster"], json.dumps(rest))
+            # 2. THE SAME BOW the link page's tag wears (lib/wrapopen.js's BOW): the macro draws it on a card.
+            bow_js = re.search(r'<path d="([^"]+)"', (ROOT / "skribl" / "static" / "lib" / "wrapopen.js").read_text())
+            bow_card = re.search(r'd="([^"]+)"', (rest or {}).get("bow") or "")
+            check("the card's tag wears the link page's bow, the same drawn path (lib/wrapopen.js BOW)",
+                  bool(bow_js and bow_card) and bow_js.group(1) == bow_card.group(1),
+                  json.dumps([bow_js and bow_js.group(1), bow_card and bow_card.group(1)]))
+            # 3. THE TAP: every frame from just before it to 3.5 s on.
+            REC32 = """(id) => { const a = ON32, pl = a._skriblInline, out = [], t0 = performance.now();
+              window.__rec32 = out;
+              (function f(now) { const s = pl.state();
+                out.push({ t: Math.round(now - t0), off: !!a.querySelector('.wrap-off'), tag: !!a.querySelector('.wrap-open'),
+                           poster: !!a.querySelector('.skribl-inline-poster'), paper: !!a.querySelector('.wrap-paper'),
+                           state: s.state, ms: Math.round(s.elapsedMs), wrapped: a.classList.contains('is-wrapped'),
+                           label: a.getAttribute('aria-label') });
+                if (now - t0 < 3500) requestAnimationFrame(f); })(t0);
+              return true; }""".replace("ON32", ON32)
+            mid = pg.evaluate("(id) => { const a = ON32; a.scrollIntoView({ block: 'center' }); const r = a.getBoundingClientRect();"
+                              " return [r.left + r.width / 2, r.top + r.height / 2]; }".replace("ON32", ON32), post32)
+            pg.wait_for_timeout(300)
+            mid = pg.evaluate("(id) => { const r = ON32.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+                              .replace("ON32", ON32), post32)
+            pg.evaluate(REC32, post32)
+            pg.touchscreen.tap(mid[0], mid[1])
+            pg.wait_for_timeout(3700)
+            rec = pg.evaluate("() => window.__rec32")
+            t_tap = next((r["t"] for r in rec if r["off"] or not r["wrapped"]), None)
+            t_ink = next((r["t"] for r in rec if r["ms"] > 0), None)
+            t_gone = next((r["t"] for r in rec if t_tap is not None and r["t"] > t_tap and not r["off"] and not r["tag"]), None)
+            said = sorted({r["label"].split(" ")[0] for r in rec if r["label"]})
+            check("a tap on the card takes its paper off the artist's way (Lift, 0.8 s): the drawing begins about a third"
+                  " of the way in (after 0.2 s, by 0.5 s), the paper is gone by 1.2 s, and the box says Pause meanwhile",
+                  None not in (t_tap, t_ink, t_gone) and 200 <= t_ink - t_tap <= 500 and t_gone - t_tap <= 1200
+                  and any(r["off"] for r in rec) and "Pause" in said,
+                  json.dumps({"tap": t_tap, "ink": t_ink, "gone": t_gone, "said": said}))
+            after = pg.evaluate(READ32, post32)
+            check("then it is open for good: at its end no paper, no tag and no picture wearing it, its Play back, and it"
+                  " is called Play ...",
+                  bool(after) and not after["poster"] and after["paper"] is None and after["tag"] is None
+                  and "is-wrapped" not in after["cls"] and after["veil"] not in (None, "none")
+                  and after["label"].startswith("Play ") and after["state"] in ("paused", "idle"), json.dumps(after))
+            close_ctx(ctx, pg)
+            # 4. A POST'S OWN PAGE plays its drawing by itself: a plain one plays, a wrapped one waits for its viewer.
+            ON_PAGE = "document.querySelector('[data-skribl-inline]')"
+            page = {}
+            for name, pid in (("plain", plain32), ("wrapped", post32)):
+                ctx, pg = browser_as(b, wr)
+                pg.goto(BASE + f"/social/p/{pid}")
+                pg.wait_for_timeout(1500)
+                page[name] = pg.evaluate(READ32.replace(ON32, ON_PAGE), pid)
+                if name == "wrapped":
+                    # 5. A SCRUB opens it in a moment, at the moment scrubbed to.
+                    bar = pg.evaluate("() => { const r = document.querySelector('.skribl-inline-line .skribl-inline-scrub')"
+                                      ".getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                    pg.evaluate(REC32.replace(ON32, ON_PAGE), pid)
+                    pg.mouse.move(bar[0] + bar[2] * 0.2, bar[1] + bar[3] / 2)
+                    pg.mouse.down()
+                    pg.mouse.move(bar[0] + bar[2] * 0.6, bar[1] + bar[3] / 2, steps=5)
+                    pg.mouse.up()
+                    pg.wait_for_timeout(900)
+                    rec = pg.evaluate("() => window.__rec32")
+                    page["scrub"] = {"start": next((r["t"] for r in rec if r["off"] or not r["wrapped"]), None),
+                                     "gone": next((r["t"] for r in rec if not r["wrapped"] and not r["off"] and not r["tag"]), None),
+                                     "ms": rec[-1]["ms"] if rec else None, "label": rec[-1]["label"] if rec else None,
+                                     "state": rec[-1]["state"] if rec else None}
+                close_ctx(ctx, pg)
+            pw, pp = page.get("wrapped") or {}, page.get("plain") or {}
+            check("a post's own page plays its drawing by itself and leaves a wrapped one for its viewer: 1.5 s in, the"
+                  " plain one is playing and the wrapped one is still wrapped and at rest, its tag showing",
+                  pp.get("state") in ("playing", "paused") and "is-wrapped" in (pw.get("cls") or "")
+                  and pw.get("state") == "idle" and pw.get("tagShown"), json.dumps({"plain": pp.get("state"), "wrapped": pw}))
+            sc = page.get("scrub") or {}
+            check("a scrub on its page takes the paper off in a moment (gone within 0.3 s of the press), shows the moment"
+                  " it was taken to, and the box is called Play ... from then on",
+                  None not in (sc.get("start"), sc.get("gone")) and sc["gone"] - sc["start"] <= 300
+                  and (sc.get("ms") or 0) > 0 and (sc.get("label") or "").startswith("Play ") and sc.get("state") == "paused",
+                  json.dumps(sc))
+            # 6. FULL SCREEN AT REST (an iPhone's, the page's stand-in for the Fullscreen API): it opens there, and the
+            # paper comes off over the drawing's own box in the middle of the screen, never stretched to the screen.
+            ctx, pg = browser_as(b, wr)
+            pg.add_init_script("delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen;"
+                               " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
+            pg.goto(BASE + f"/social/p/{post32}")
+            pg.wait_for_timeout(1500)
+            pg.click(".skribl-inline-line .skribl-inline-full")
+            seen = []
+            for _ in range(8):
+                pg.wait_for_timeout(60)
+                s_ = pg.evaluate("""() => { const a = document.querySelector('[data-skribl-inline]'), off = a.querySelector('.wrap-off');
+                  const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10); };
+                  return { box: R(a), off: R(off) }; }""")
+                if s_["off"]:
+                    seen.append(s_)
+            close_ctx(ctx, pg)
+            fit = []
+            for s_ in seen:
+                W, H = s_["box"][2], s_["box"][3]
+                d = min(W, H * 816 / 612)
+                fit.append([round(s_["box"][0] + (W - d) / 2, 1), round(s_["box"][1] + (H - d * 612 / 816) / 2, 1),
+                            round(d, 1), round(d * 612 / 816, 1)])
+            check("full screen from its page at rest opens it, and the paper comes off over the drawing's own box in the"
+                  " middle of the screen (the stand-in an iPhone gets), not stretched to the screen",
+                  bool(seen) and all(abs(a_ - b_) <= 1.5 for s_, f_ in zip(seen, fit) for a_, b_ in zip(s_["off"], f_)),
+                  json.dumps({"seen": seen[:2], "fit": fit[:1]}))
+            # 7. WITHOUT lib/wrapopen.js (it does not come): a wrapped card still plays at a tap, as any card does.
+            ctx, pg = browser_as(b, wr)
+            pg.route(lambda u: "/lib/wrapopen.js" in u, lambda r: r.abort())
+            pg.goto(BASE + "/social/")
+            pg.wait_for_timeout(1500)
+            mid = pg.evaluate("(id) => { const a = ON32; a.scrollIntoView({ block: 'center' }); return true; }".replace("ON32", ON32), post32)
+            pg.wait_for_timeout(300)
+            mid = pg.evaluate("(id) => { const r = ON32.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+                              .replace("ON32", ON32), post32)
+            pg.touchscreen.tap(mid[0], mid[1])
+            pg.wait_for_timeout(450)
+            bare = pg.evaluate(READ32, post32)
+            close_ctx(ctx, pg)
+            check("where the module that takes the paper off does not come, a wrapped card still plays at a tap: its"
+                  " picture goes, no tag is left over the drawing, and it says Pause",
+                  bool(bare) and bare["state"] == "playing" and not bare["poster"] and not bare["tagShown"]
+                  and "is-wrapped" not in bare["cls"] and bare["label"].startswith("Pause "), json.dumps(bare))
+            # 8. A SOLID PAPER THAT DRAWS ITSELF, on its card: a canvas on its ground at rest; scrolled half into view,
+            # its ink grows over about four seconds (the stars' own recording), then rests.
+            INK32 = """(id) => { const a = ON32, cv = a && a.querySelector('canvas.wrap-paper'); if (!cv) return null;
+              const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+              for (let i = 0; i < d.length; i += 4)
+                if (d[i + 3] > 200 && Math.abs(d[i] - 246) + Math.abs(d[i + 1] - 242) + Math.abs(d[i + 2] - 234) > 30) n++;
+              return n / Math.max(1, cv.width * cv.height); }""".replace("ON32", ON32)
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
+                                 arg=draws32, timeout=15000)
+            pg.wait_for_timeout(1200)
+            low = pg.evaluate(READ32, draws32)
+            low_ink = pg.evaluate(INK32, draws32)
+            pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), draws32)
+            grew = []
+            for _ in range(11):
+                pg.wait_for_timeout(500)
+                grew.append(pg.evaluate(INK32, draws32))
+            check("a solid paper that draws itself draws itself on its card: at rest below the fold a canvas on its ground"
+                  " with nothing drawn; scrolled half into view, its ink grows over about four seconds, then rests",
+                  bool(low) and low["paper"] == "CANVAS" and low["ground"] == "rgb(246, 242, 234)" and not low_ink
+                  and None not in grew and grew[-1] > 0.02 and grew[1] < grew[4] < grew[7] <= grew[-1] * 1.01
+                  and grew[1] < grew[-1] * 0.6 and abs(grew[-1] - grew[-2]) <= grew[-1] * 0.01,
+                  json.dumps({"rest": low and {k: low[k] for k in ("paper", "ground", "label")}, "before": low_ink,
+                              "every 0.5 s": [round(g_, 4) for g_ in grew if g_ is not None]}))
+            # 9. OPENED, IT COMES OFF AS IT STANDS: the first frame of the paper coming off is the drawn paper.
+            pg.evaluate(REC32, draws32)
+            OFF32 = INK32.replace("canvas.wrap-paper", ".wrap-off")
+            mid = pg.evaluate("(id) => { const r = ON32.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+                              .replace("ON32", ON32), draws32)
+            pg.touchscreen.tap(mid[0], mid[1])
+            pg.wait_for_function("(id) => !!ON32.querySelector('.wrap-off')".replace("ON32", ON32), arg=draws32, timeout=8000)
+            off = pg.evaluate(OFF32, draws32)
+            close_ctx(ctx, pg)
+            check("opened, a paper that drew itself comes off as it stands: the paper coming off is the drawn paper, its"
+                  " ink as much as the card's canvas held (the paper's picture is stripes from edge to edge)",
+                  off is not None and bool(grew[-1]) and 0.6 <= off / grew[-1] <= 1.5,
+                  json.dumps({"coming off": off, "drawn": grew[-1]}))
+            # 10. UNDER REDUCE MOTION it is there finished, faded in, within a second of coming into view.
+            ctx, pg = browser_as(b, wr, reduced=True)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
+                                 arg=draws32, timeout=15000)
+            pg.wait_for_timeout(1200)
+            pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), draws32)
+            pg.wait_for_timeout(900)
+            still_ink = pg.evaluate(INK32, draws32)
+            close_ctx(ctx, pg)
+            check("under Reduce Motion a paper that draws itself is there finished on its card within a second of coming"
+                  " into view, faded in rather than drawn",
+                  still_ink is not None and bool(grew[-1]) and abs(still_ink - grew[-1]) <= grew[-1] * 0.03,
+                  json.dumps({"reduced": still_ink, "drawn": grew[-1]}))
+            # 11. A SEE-THROUGH ONE rests finished on a card: its drawing is not there to show through until it plays.
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
+                                 arg=thru32, timeout=15000)
+            pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), thru32)
+            pg.wait_for_timeout(1500)
+            thru = pg.evaluate(READ32, thru32)
+            still = pg.evaluate(READ32, post32)
+            close_ctx(ctx, pg)
+            check("a see-through paper that draws itself rests finished on its card, in view as out of it (its picture,"
+                  " no canvas): the drawing under it is not on the card to show through until it plays",
+                  bool(thru) and thru["paper"] == "IMG" and "is-wrapped" in thru["cls"] and thru["tagShown"]
+                  and (thru.get("wrap") or {}).get("see") == 40, json.dumps(thru))
+            # 12. WHAT THE CARD IS TOLD, and what the server keeps beside the paper (its see and ready).
+            kept = {}
+            for name, pid in (("still", post32), ("draws", draws32), ("thru", thru32)):
+                sk = post_row(pid)[1] if pid and post_row(pid) else None
+                got = db("select pp.see, pp.ready, pp.ground from skribl_post_papers pp join skribl_posts p on p.id = pp.post_id"
+                         " where p.public_id = ?", (sk,)) if sk else []
+                kept[name] = list(got[0]) if got else None
+            told = {k: {x: y for x, y in (v or {}).get("wrap", {}).items() if x not in ("src", "draws")}
+                    for k, v in (("still", still), ("draws", low), ("thru", thru))}
+            check("the server keeps a paper's see and ready beside it, and tells a card the ground, see and ready of one"
+                  " that draws itself (a Still one's card is told none)",
+                  kept == {"still": [0, None, None], "draws": [0, "stars", "#f6f2ea"], "thru": [40, "stars", "#f6f2ea"]}
+                  and told == {"still": {}, "draws": {"ground": "#f6f2ea", "see": 0, "ready": "stars"},
+                               "thru": {"ground": "#f6f2ea", "see": 40, "ready": "stars"}}
+                  and "draws" in ((low or {}).get("wrap") or {}) and "draws" not in ((still or {}).get("wrap") or {}),
+                  json.dumps({"kept": kept, "told": told}))
+            # 13. FLOWS plays each drawing as it comes, and leaves a wrapped one for its viewer.
+            flows = {}
+            for name, pid in (("plain", plain32), ("wrapped", post32)):
+                ctx, pg = browser_as(b, wr)
+                pg.goto(BASE + f"/social/flows?show=everyone&start={pid}")
+                pg.wait_for_timeout(1800)
+                flows[name] = pg.evaluate("""(id) => { const a = document.querySelector('.is-on [data-skribl-inline]')
+                  || document.querySelector('[data-skribl-inline]'); if (!a || !a._skriblInline) return null;
+                  return { cls: a.className, state: a._skriblInline.state().state }; }""", pid)
+                close_ctx(ctx, pg)
+            check("Flows plays each drawing as it comes and leaves a wrapped one for its viewer: 1.8 s in, the plain one"
+                  " is playing and the wrapped one is still wrapped and at rest",
+                  (flows.get("plain") or {}).get("state") in ("playing", "paused")
+                  and "is-wrapped" in ((flows.get("wrapped") or {}).get("cls") or "")
+                  and (flows.get("wrapped") or {}).get("state") == "idle", json.dumps(flows))
+            # 14. A COMMENT'S DRAWING, LANDED ON (comments.js: a link to a comment draws its drawing once): a plain
+            # one draws, a wrapped one waits for its viewer. 15. A LETTER'S FIRST DRAW (letters.js: the newest one
+            # waiting draws itself the first time it is seen): a wrapped one waits, and stays new until it is opened.
+            def wrapped_body32(seed):
+                body = drawing(seed=seed)
+                body["wrap"] = {"paper": {"see": 0, "off": "lift"}}
+                body["wrapPaper"] = paper_png(816, 612)
+                body["thumbnail"] = wrapped_card(816, 612)
+                return body
+            BOX32 = """(sel) => { const a = document.querySelector(sel); if (!a || !a._skriblInline) return null;
+              const o = a.querySelector('.wrap-open');
+              return { cls: a.className, state: a._skriblInline.state().state,
+                       tagShown: !!(o && getComputedStyle(o).display !== 'none') }; }"""
+            landed = {}
+            for name, body in (("plain", drawing(seed=3205)), ("wrapped", wrapped_body32(3204))):
+                stc, jc = c32.post_json(f"/social/p/{plain32}/comments", {"words": "", "payload": body})
+                cid = jc.get("comment") if stc == 200 and isinstance(jc, dict) else None
+                ctx, pg = browser_as(b, wr)
+                pg.goto(BASE + f"/social/p/{plain32}#c-{cid}")
+                pg.wait_for_timeout(2000)
+                landed[name] = pg.evaluate(BOX32, f"#c-{cid} > .cm-main .cm-art [data-skribl-inline]") if cid else None
+                close_ctx(ctx, pg)
+            lp, lw = landed.get("plain") or {}, landed.get("wrapped") or {}
+            check("a comment's drawing, landed on from a link to it, draws itself once and leaves a wrapped one for its"
+                  " viewer: 2 s in, the plain one has played and the wrapped one is still wrapped and at rest, its tag"
+                  " showing",
+                  lp.get("state") in ("playing", "paused") and "is-wrapped" in (lw.get("cls") or "")
+                  and lw.get("state") == "idle" and lw.get("tagShown"), json.dumps(landed))
+            reader = someone(b, "wrapreader", "Rita Reader")
+            for x_, y_ in ((wr, reader), (reader, wr)):
+                cx = x_.client()
+                cx.get(f"/social/@{y_.handle}")
+                cx.post_json(f"/social/@{y_.handle}/follow", {"following": True})
+            stl, jl = c32.post_json("/social/letters", {"to": reader.handle, "payload": wrapped_body32(3206)})
+            lid = jl.get("letter") if stl == 200 and isinstance(jl, dict) else None
+            ctx, pg = browser_as(b, reader)
+            pg.goto(BASE + f"/social/letters/@{wr.handle}")
+            pg.wait_for_timeout(2000)
+            sel = f'.lt-sheet[data-letter="{lid}"]'
+            lt = pg.evaluate(BOX32, sel + " [data-skribl-inline]") if lid else None
+            lt_new = pg.evaluate("(sel) => { const s = document.querySelector(sel); return s ? s.hasAttribute('data-new') : null; }",
+                                 sel) if lid else None
+            close_ctx(ctx, pg)
+            check("a letter wrapped in paper waits for its reader: 2 s after its page opens it is still wrapped and at"
+                  " rest, its tag showing, and still new (a letter is opened as it starts to play)",
+                  bool(lt) and "is-wrapped" in lt["cls"] and lt["state"] == "idle" and lt["tagShown"] and lt_new is True,
+                  json.dumps({"letter": lt, "new": lt_new, "sent": stl}))
+            # 16. A FLIP wrapped in paper opens the same way on its card (posted last, so it tops Home and moves no row
+            # above): a tap takes the paper off, its pages begin a third of the way in, and it is open for good.
+            flip32 = wrapped32("Section 32, a Flip", 3207, {"see": 0, "off": "lift"}, flip=True)
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
+                                 arg=flip32, timeout=15000)
+            frest = pg.evaluate(READ32, flip32)
+            pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), flip32)
+            pg.wait_for_timeout(300)
+            mid = pg.evaluate("(id) => { const r = ON32.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+                              .replace("ON32", ON32), flip32)
+            pg.evaluate(REC32, flip32)
+            pg.touchscreen.tap(mid[0], mid[1])
+            pg.wait_for_timeout(3700)
+            rec = pg.evaluate("() => window.__rec32")
+            fafter = pg.evaluate(READ32, flip32)
+            close_ctx(ctx, pg)
+            f_tap = next((r["t"] for r in rec if r["off"] or not r["wrapped"]), None)
+            f_ink = next((r["t"] for r in rec if r["ms"] > 0), None)
+            f_gone = next((r["t"] for r in rec if f_tap is not None and r["t"] > f_tap and not r["off"] and not r["tag"]), None)
+            check("a Flip wrapped in paper opens the same way on its card: called Open ... with its tag at rest; a tap takes"
+                  " the paper off (Lift), its pages begin about a third of the way in, the paper is gone by 1.2 s, and"
+                  " then it is open for good",
+                  bool(frest) and frest["label"].startswith("Open ") and frest["tagShown"]
+                  and None not in (f_tap, f_ink, f_gone) and 200 <= f_ink - f_tap <= 500 and f_gone - f_tap <= 1200
+                  and bool(fafter) and "is-wrapped" not in fafter["cls"] and not fafter["poster"] and fafter["tag"] is None,
+                  json.dumps({"rest": frest and frest["label"], "tap": f_tap, "ink": f_ink, "gone": f_gone,
+                              "after": fafter and fafter["cls"]}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(32, exc)
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):

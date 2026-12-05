@@ -949,7 +949,7 @@ rather than a shared rule.
 | `pagespan.js` | Flip | Page spans — a contiguous run of Flip pages, and the operations on it. |
 | `painttarget.js` | Pad+Flip | The draw drawer's paint-target seg (Pen or Background): wired once for both editors (SK312-003, v315). |
 | `palette.js` | Pad+Flip | The pen palette — one list, both editors. |
-| `paperdraws.js` | player | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page. |
+| `paperdraws.js` | player+in-post | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page and on a card (the in-post player). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
 | `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
 | `photofit.js` | Pad+Flip+library+in-post | Photo fit geometry — the part both editors and the player must agree on. |
@@ -996,7 +996,7 @@ rather than a shared rule.
 | `tooltip.js` | Pad+Flip+library+gallery+host gallery | Styled tooltips, replacing the browser's. |
 | `videorecord.js` | Pad+Flip | The video both editors make where WebCodecs cannot make an MP4: ONE exporter. |
 | `watchfull.js` | Pad+Flip | Full screen in the editors: the drawing as big as the screen goes, while it plays. |
-| `wrapopen.js` | player | THE PAPER COMES OFF (Wrap, step 3; DECISIONS.md, "Wrap, mocked", answers 5, 7 and 8), one module for every player that shows a wrapped drawing. |
+| `wrapopen.js` | player+in-post | THE PAPER COMES OFF (Wrap, step 3; DECISIONS.md, "Wrap, mocked", answers 5, 7 and 8), one module for every player that shows a wrapped drawing. |
 | `wrappaper.js` | Pad+Flip | WRAPPING PAPER (Wrap, step 2; DECISIONS.md, "Wrap, mocked", answer 2), one module for both editors. |
 <!-- /GEN:MODULE-INDEX -->
 

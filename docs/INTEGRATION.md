@@ -297,9 +297,10 @@ Home does this: `social/static/posts.js`).
 stores a skribl's public id on each; `skribl.describe_posts(ids,
 viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
-`views`, `user_id`, `visibility`, `created_at`), its `ground` and its
-`on_photo`, so a page of your feed reads its drawings' sizes, lines, plays,
-grounds and pictures in one query without importing Skribl's models:
+`views`, `user_id`, `visibility`, `created_at`), its `ground`, its
+`on_photo` and its `wrap`, so a page of your feed reads its drawings' sizes,
+lines, plays, grounds, pictures and papers in one query without importing
+Skribl's models:
 
 ```python
 drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
@@ -372,6 +373,40 @@ colours it takes and refuses, the columns written at post time and the one
 query; `verify_hostseams.py` ("What a drawing is painted on") that a column
 answers where it disagrees with the drawing, that a `NULL` reads the drawing,
 and that a row with its columns is described with its payload unreadable.
+
+**A drawing wrapped in paper** (Dec 4, Wrap, step 3: "On a card, the tag
+does what Play does today"). An artist can wrap a drawing in paper, which
+lies over it until it is opened. `wrap` says so: `None` for no paper, `{}`
+for one that rests as it is, and `{"ground": "#rrggbb", "see": n, "ready":
+name}` for one that draws itself as it first comes into view: on that
+colour, `see` how see-through it is (0 solid, to 100), `ready` the name of
+one of Skribl's own papers (none for the artist's own). Hand it to the
+player:
+
+```jinja
+{{ skribl_inline(post.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h,
+                 line_info=sk.line, wrap=sk.wrap) }}
+```
+
+The box then shows the paper with a small Open tag in its corner (a bow and
+the word) where its Play was, and is called "Open …" where it was "Play …".
+A tap anywhere on it takes the paper off the artist's way, and the drawing
+begins a third of the way in; Reduce Motion fades it. Once open it stays
+open on that page: a replay, a loop or a scrub plays the drawing alone.
+A solid paper that draws itself draws itself in the box too, once, when
+half of it comes into view (`lib/paperdraws.js`, on the player's own
+engine); one the drawing shows through rests finished in a box, because
+the drawing is not in the box to show through it until it plays (the link
+page draws either). The page fetches `lib/wrapopen.js` and its sheet only
+where a box is wrapped (the paper's own picture from `/s/<id>/paper`, its
+recording from `/s/<id>/paper.json`, never in a listing), so a page with no
+wrapped drawing pays nothing for it. A page that starts
+drawings by itself should leave a wrapped one for its viewer to open: the
+box wears `is-wrapped` until it is opened (the Skribl site's post page,
+Flows, a fresh comment or letter and the first visit all do; a tap, Play
+or full screen opens it). Leave `wrap` out and
+the box is as it always was: the paper is in its picture, and simply goes
+at Play. It is read from the paper's own row, in the same one query.
 
 **What it costs and when.** `skribl_inline_assets()` pulls
 `inlineplayer.css`, `inlineplayer.js`, and the shared rule modules
