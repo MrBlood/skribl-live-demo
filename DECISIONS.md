@@ -57624,3 +57624,201 @@ this tree: verify_contrast 361/361 (light) and verify_contrastdark 361/361
 painted as asked. Before the row, 360/360 each (15.8 and 16.0 minutes).
 722 rows in the two against 709 whole: the rows that added up both themes
 are one in each half now, and the new row is in both.
+
+## After v330 -- Main's red after #1220: the posts suite in two halves (bug fix, Dec 5)
+
+THE RED. Main's full run after #1220 (47538003593, Dec 5) was red in one
+place: harness (postgresql 5/7), where verify_socialposts ran past its 900 s
+budget and was cut off in section 33 (a wrapped drawing's tune on its
+card), every row it had read green. The same run's sqlite shard read it
+whole in 862 s. Over main's last six runs it took 750 to 874 s on either
+database: a suite at its limit, red or green by the runner, and #1220's
+section 33 tipped it.
+
+WHY SPLIT, NOT RAISE. Its budget was raised once, 600 to 900 after #1029
+(Nov 21), and run_harness.sh said then: "ITS NEXT SECTION BELONGS IN A
+SUITE OF ITS OWN: a budget is raised once." Ten sections came into it all
+the same (24 to 33); the turned corner's would have been the eleventh.
+
+HOW. By section, as the contrast census was split by theme this morning.
+Every section makes the people and posts it needs (the suite's own rule, so
+SOCIALPOSTS_PART can run any one alone), so nothing one section reads is
+another's, and any half can hold any section.
+- verify_socialposts.py runs sections 1 to 16 (FIRST_HALF).
+  verify_socialposts2.py is a few lines: it sets SOCIALPOSTS_HALF=2 and runs
+  verify_socialposts.py, which then runs every other section; 8 (no page,
+  console or CSP errors, through everything above it) runs in both. One
+  file, one place to change a section, and a section keeps its number. A
+  new section runs in the second half unless FIRST_HALF names it.
+- WHERE IT SPLITS, by time: the whole run alone on this box, 953 s, 216/216
+  (with the turned corner's section 34): sections 1 to 16 took 503 s, 17 to
+  34 took 450. The heaviest: 12 (the tap map, 152 s), 16 (one card for a
+  list of choices, 122 s), 33 (the wrapped drawing's tune, 64 s).
+- THE HALF RUNS ITS OWN SECTIONS, a new row: run as verify_socialposts2.py
+  it runs every section FIRST_HALF does not name, as verify_socialposts.py
+  the ones it does, 8 in both, and FIRST_HALF names only sections the file
+  has. Which file ran is read off the process's own command line
+  (sys.orig_argv), the contrast census's lesson: runpy renames sys.argv[0].
+  Not asked where SOCIALPOSTS_PART names the sections.
+- Registered: its own batch in release_run.py (measures); shard.py weighs
+  the halves 460 s and 415 s (the run here, scaled to CI's 862), which puts
+  them on shards 7 and 6; 900 s each in run_harness.sh (room to grow; a hang
+  still ends there); harness/README.md, which named neither until now; the
+  ten rows of START-HERE's table that name a section from 17 on; and
+  WORKING-AGREEMENTS' crisp rule, which names 23.
+
+CALIBRATED on a trimmed copy (every section's body taken out, so the
+selector and the row run in seconds; the row reads the copy's own `if
+part(` lines, which are the file's): green run as each file; red with the
+second half's SOCIALPOSTS_HALF line taken out (it ran the first half again:
+"expected [8, 17, ... 34]; ran [1, ... 16]"); red with FIRST_HALF naming 1
+to 39, sections the file does not have; red in both with part() ignoring
+the halves (each ran all 34); green again, as built.
+
+RUN HERE, on this tree (Dec 5, about 10:23 AM, the two side by side, each on
+a server of its own): verify_socialposts.py 84/84 in 9.0 min,
+verify_socialposts2.py 135/135 in 8.0 min. 84 and 135 are 219: the whole's
+216, section 8's one row in both halves, and each half's own row. The whole
+took 17.1 min beside two other suites this morning; the halves, side by
+side, end in 9.
+
+## After v330 -- The Gallery's turned corner: a wrapped drawing's tile, where its paper peels (the owner's "D is nice if it's peel", Dec 5)
+
+THE ANSWER. Asked in plain words under its pictures (Dec 5, about 8:50 AM;
+up close, now beside D in light and dark, then the whole Gallery): in the
+Gallery a wrapped drawing's tile shows its paper and its chip ("▸ 15 sec"),
+like any drawing; D turns the paper's bottom-right corner back, exactly the
+way Peel starts, so the tile says there is something under this paper
+without a bow. Cal's pick was D: it is the paper's own Peel, so the hint is
+true to what happens when the drawing is opened; no new mark or word; the
+chip keeps the time. (The bows, B and C, were left out of the question after
+the owner's "Wrapping does not necessarily imply Christmas present".) The
+owner, about 9:00 AM: "D is nice if it's peel". Cal's reading of it, until
+the owner says otherwise: the corner turns only where the paper comes off by
+peeling; a paper that lifts, slides or unwraps keeps its tile as it was,
+because a corner turned back would promise a way it does not open. It is the
+resting half of the owner's own "peel-back corner" (their list of wrapper
+ideas, the same morning); a finger pulling it is the other half, not built.
+
+WHAT IT IS (social/gallery.py peel_corner, _gallery.html turned_corner, three
+rules in social.css):
+- On a Gallery tile (the Gallery, a profile's drawings, the composer's pick:
+  one macro, gallery_tile), where the paper peels, a picture the size of the
+  plate over its picture: the crease across the bottom-right corner at Peel's
+  angle; what it uncovers painted the box's own ground (--plate-ground),
+  never the drawing, which a tile does not have (the listing defers it, and
+  a wrapped drawing's poster is its paper); on that ground the crease's own
+  shading, a twentieth of the plate's height, as Peel draws it; across the
+  crease the paper's back turned over, warm white (#fffdf8) with the paper
+  faint in it (.28) and mirrored, light along the fold, and one screen pixel
+  of edge, the Pad's ink at .42 (--blooby-ink, mixed; --edge), as Peel
+  draws its flap.
+- Its sums are lib/wrapopen.js peel()'s and peelPart()'s, in Python: the
+  crease toward the top left at Peel's angle, the part it reaches turned
+  over across it, a reflection stretched by Peel's k (0.78). One moment,
+  fixed: the fold's foot along the bottom edge a fifth of the plate's
+  shorter side, 26px on a phone's tile (175 by 131) and 47px on a desk's
+  (312 by 233); up the right edge 43px and 76px. The mock's numbers.
+- In the plate's own pixels of the poster (plate_frame's sums), so it is one
+  picture the size of the plate, whatever the tile's size; each corner's
+  shading and clip have names of their own (a page can show one drawing
+  twice).
+- The chip comes after the plate, so it paints over the corner where a long
+  one reaches it (it sits at the other corner, bottom left), and the corner
+  dims with the plate. No words, no control, no new colour token; nothing
+  casts a shadow outside the tile.
+- None for a paper that lifts, slides or unwraps, a drawing in no paper, or
+  a tile that shows a picture of the site's own (`poster`).
+
+HOW A TILE KNOWS (skribl/papers.py, skribl/describing.py, revision
+6b5f7f94da7a): a tile does not open its drawing, so how the paper comes off
+is kept beside the paper, as See-through and the tune are:
+skribl_post_papers.comes_off, "peel", "lift", "slide" or "unwrap", the
+drawing's wrap.paper.off, Peel where it names none, as the players read it.
+Written at post time and at Wrap it again. The revision fills every paper
+from before from its drawing in one UPDATE (SQLite's json_extract,
+PostgreSQL's #>>), anything but the three other ways read as Peel.
+describe_posts says it as `comes_off` (None for a drawing in no paper, and
+everywhere until the revision has run: papers.paper_off_ready()), and
+docs/INTEGRATION.md names it for a host. The cards' data-skribl-wrap is as
+it was.
+
+FLIP: shared. A Flip's tile is the same tile and its paper comes off the
+same four ways, so a wrapped Flip that peels turns its corner as a drawing
+does (part 34 posts one). Neither editor changes.
+
+THE FOUR PILLARS: powerful (the tile says how the drawing will open before
+anyone taps it), playful (the paper's own first move, caught at rest),
+simple (no new word, mark or control; the chip keeps the time), kind (it
+never shows the drawing early: what it uncovers is the ground; and a tile
+whose paper lifts makes no promise it does not keep). Crisp: one screen
+pixel of edge and Peel's short shading inside the tile, no box shadow.
+
+CHECKS, CALIBRATED (each break red, then green put back):
+- Section 34 of verify_socialposts.py (new; verify_socialposts2.py runs
+  it), five rows, read on the Gallery on a phone in light and dark and a
+  desk in light, from what is painted; a drawing that peels, one that
+  lifts, one in no paper, and a Flip that peels. A, the writer
+  keeping Peel for every paper and the fold a quarter of the shorter side:
+  the server, corners, crease and paint rows red (the lift kept "peel" and
+  turned a corner; the foot 32.7px against 26.2), the order row green. B and
+  D, what it uncovers left unpainted and the corner drawn after the chip,
+  outside the plate: the paint row red (the uncovered spot read the paper,
+  [14,191,96], against the ground [246,242,234]) and the order row. C, the
+  paper's back without its warm white: the paint row alone ([90,202,79], the
+  paper itself). E, the corner taken out: every row but the server's.
+  F, a Flip's tile skipped (a break no drawing can see): the corners row
+  alone ("flip": 0 on every screen; the server kept "peel" for it). ITS
+  FIRST READER COULD NOT TELL B FROM D: it looked for the
+  corner in the plate only, so a corner moved out of the plate read as none
+  and the crease and paint rows read nothing; it looks in the whole tile
+  now, and maps the points by the corner's own box.
+- verify_createpost 16 (new): kept at post time (Peel, Slide, none) and at
+  Wrap it again (Unwrap, then Peel), in the table and in describe_posts.
+  Red with the writer keeping Peel for every paper (Slide kept "peel",
+  Unwrap kept "peel"); red with describe_posts saying None (kept right,
+  told None). Its keys row names `comes_off`.
+- verify_migrations (new section): the revision on a database at
+  262fb84dfd18 with papers that peel, lift, slide, unwrap and say "fold",
+  and a drawing in no paper: filled peel, lift, slide, unwrap, peel; down
+  again without the column. Red with Peel left unfilled (NULL); that break
+  also turned the released-digest rows red, as an edited released file
+  should. Put back byte for byte, its digest as pinned in RELEASED.txt.
+- By hand on PostgreSQL 16 here, once (CI's postgres job runs the chain on
+  an empty database only): a throwaway cluster at 262fb84dfd18 with the
+  same six posts, five in paper (peel, lift, slide, unwrap, "fold") and one
+  in none; up to head: filled peel, lift, slide, unwrap, peel, the column
+  character varying(8), and no row for the drawing in no paper; down again,
+  the column gone; up again, and alembic check: no new upgrade operations.
+
+RUN HERE, on this tree (Dec 5):
+- Fifteen suites side by side (three at a time, each on its own server),
+  at the corner's checks (30ed97d): verify_socialposts 216/216 (whole, 17.1
+  min), verify_socialprofile 109/109, verify_socialcomments 180/180,
+  verify_composer 51/51, verify_gallery 234/234, verify_socialsearch 48/48,
+  verify_createpost 106/106, verify_socialapp 107/107, verify_hostseams
+  148/148, verify_migrations 88/88, verify_rewrap 7/7, verify_wrap 9/9,
+  verify_wrapopen 40/40, verify_wrappaper 36/36. And verify_seam 544/546,
+  red: skribl/papers.py read PAPER_OFF by importing it from wrapping.py
+  inside a function (wrapping.py imports papers.py), and verify_seam's
+  reader sees no name bound there. Fixed forward: PAPER_OFF lives in
+  papers.py, beside the store that keeps it, and wrapping.py and
+  describing.py import it from there. Then the six suites that read those
+  files: verify_seam 546/546, verify_createpost 106/106, verify_hostseams
+  148/148, verify_rewrap 7/7, verify_wrap 9/9, verify_wrappaper 36/36.
+- Section 34 alone, with its Flip, 5/5; the whole file alone, 216/216 in
+  953 s (the run the split was weighed by); then the two halves, above.
+- verify_docs 144/144.
+- THE PULL REQUEST'S SMOKE JOB WAS RED, in verify_surfaces, which no list
+  above named: social.css wrote 14 colours straight into its rules, its
+  ceiling 13 (Nov 22). The corner's edge was the fourteenth, written in.
+  It is mixed from --blooby-ink now (the Pad's ink, the same colour: the
+  page computes it as before, in both themes), and the sheet is at 13
+  again. Then the smoke job's 23 suites here, all green (verify_surfaces
+  16/16), and section 34 again, 5/5. A change to a stylesheet runs
+  verify_surfaces with its own suites: it is source-only, and fast.
+- Not run: verify_contrast and verify_contrastdark (they read the editors'
+  sheets, never a /social page, and this adds no word, sheet or token
+  there; the tile's colours are read by section 34); verify_postgres (CI's
+  postgres job; the backfill was run by hand, above); the full battery
+  (main's run after the merge).

@@ -1077,6 +1077,12 @@ class SkriblPostPaper(SkriblBase):
     different songs on different drawings. The players ask for it alone
     (/s/<id>/paper/tune) when the gift is opened. NULL for a paper that plays
     no tune.
+
+    HOW IT COMES OFF (the Gallery's turned corner: the owner's "D is nice if
+    it's peel", Dec 5): `comes_off`, "peel", "lift", "slide" or "unwrap", the
+    drawing's `wrap.paper.off` as stored (Peel where it names none), so a tile
+    turns its paper's corner back where it peels, without opening the
+    drawing. Its revision fills every row from before.
     """
     __tablename__ = "skribl_post_papers"
 
@@ -1087,6 +1093,7 @@ class SkriblPostPaper(SkriblBase):
     see = Column(SmallInteger, nullable=True)
     ready = Column(String(16), nullable=True)
     tune = Column(Text, nullable=True)
+    comes_off = Column(String(8), nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

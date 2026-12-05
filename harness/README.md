@@ -1616,6 +1616,19 @@ stays a sleep.
   fields; an account's deletion taking its face; no page or CSP errors.
   `SOCIALPROFILE_PART=<n>` runs one section.
 
+### After v330 — posts, in two halves
+
+- `verify_socialposts.py` — posts on the site (docs/SOCIAL-SITE.md section 9,
+  piece 4) and the screens round them, through the demo's own server, with
+  Chromium's virtual authenticator and a real pen in the real Pad: a section
+  for each build, each making the people and posts it needs. Run as itself it
+  runs the first half (`FIRST_HALF`); `SOCIALPOSTS_PART=<n>[,<m>]` runs the
+  sections it names (the TWO HALVES in its docstring: whole, it ran past its
+  900 s on CI, main after #1220).
+- `verify_socialposts2.py` — its second half: the same file, run with
+  `SOCIALPOSTS_HALF=2`, every section `FIRST_HALF` does not name. Section 8
+  (no page, console or CSP errors) runs in both.
+
 ### After v330 — Activity: notifications
 
 - `verify_socialactivity.py` — Activity at `/social/activity` and the bell

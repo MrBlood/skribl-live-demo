@@ -130,12 +130,31 @@
 {%- if sk and sk.on_photo %}<span class="plate-fill" aria-hidden="true"><span style="{{ plate_frame(sk) }}"><img src="{{ url_for(skribl_bp ~ '.skribl_poster', public_id=sk.id) }}" alt="" loading="lazy" decoding="async"></span></span>{% endif -%}
 {%- endmacro %}
 
+{#  THE TURNED CORNER (the owner's "D is nice if it's peel", Dec 5): a tile
+    whose paper comes off by peeling turns its bottom-right corner back,
+    Peel's first moment, drawn over the plate in the plate's own pixels
+    (gallery.peel_corner, which says why each number is what it is): what it
+    uncovers, the drawing's ground and the crease's short shadow; the paper's
+    back turned over, warm white with its pattern faint and mirrored, light
+    on the fold, a thin edge. In the plate, after its picture, so the chip
+    and the eye paint over it, and it dims with the plate. #}
+{% macro turned_corner(t) -%}
+{%- set p = t.peel -%}
+<svg class="gal-peel" viewBox="{{ p.view }}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="{{ p.id }}s" gradientUnits="userSpaceOnUse" x1="{{ p.shade.x1 }}" y1="{{ p.shade.y1 }}" x2="{{ p.shade.x2 }}" y2="{{ p.shade.y2 }}"><stop stop-color="#1f1b2e" stop-opacity=".22"/><stop offset="1" stop-color="#1f1b2e" stop-opacity="0"/></linearGradient>
+<linearGradient id="{{ p.id }}l" gradientUnits="userSpaceOnUse" x1="{{ p.light.x1 }}" y1="{{ p.light.y1 }}" x2="{{ p.light.x2 }}" y2="{{ p.light.y2 }}"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#967850" stop-opacity=".3"/></linearGradient>
+<clipPath id="{{ p.id }}c"><polygon points="{{ p.gone }}"/></clipPath></defs>
+<polygon class="gal-peel-under" points="{{ p.gone }}"/><polygon points="{{ p.gone }}" fill="url(#{{ p.id }}s)"/>
+<g transform="matrix({{ p.matrix }})"><g clip-path="url(#{{ p.id }}c)"><rect width="{{ p.w }}" height="{{ p.h }}" fill="#fffdf8"/><image href="{{ poster_src(t.sk) }}" x="{{ p.x }}" y="{{ p.y }}" width="1200" height="630" preserveAspectRatio="none" opacity=".28"/></g></g>
+<polygon points="{{ p.flap }}" fill="url(#{{ p.id }}l)"/><polygon class="gal-peel-edge" points="{{ p.flap }}"/></svg>
+{%- endmacro %}
+
 {% macro gallery_tile(t, pick=false) -%}
 {%- if t.eye %}<div class="gal-cell{% if t.hidden %} is-hidden{% endif %}" data-eye-cell>{% endif -%}
 {%- if pick %}<button class="gal-tile is-pick" type="button" data-pick-drawing="{{ t.sk.id }}" aria-label="Post {{ t.label }}">{% else -%}
 <a class="gal-tile" href="{{ t.url }}" {% if t.kind == 's' %}data-drawing="{{ t.sk.id }}"{% else %}data-post="{{ t.post }}"{% endif %} data-handle="{{ t.who.handle }}" aria-label="{{ t.label }}"
    {%- if t.eye %} data-label-shown="{{ t.shown_label }}" data-label-hidden="{{ t.hidden_label }}"{% endif %}>{% endif %}
-  <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async"></span>
+  <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async">{% if t.peel %}{{ turned_corner(t) }}{% endif %}</span>
     {#- ITS PLAYS IN THE CHIP (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays",
         on every tab; gallery.tiles): after the time, nothing at none; where
         the words are wider than the picture leaves them, social.js folds the

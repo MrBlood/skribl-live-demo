@@ -559,16 +559,17 @@ with host.app_context():
     _item = _anyone.get(_pub.public_id) or {}
     # Its paper (Wrap, step 3: a card opens a wrap as the link page does) is
     # `wrap`, None for a drawing in no paper, as this one is; a wrapped one's
-    # is read on Home's cards by verify_socialposts 32.
-    check("...each item is the listing's own (feed_dict), the drawing's ground, whether it is on a picture and"
-          " its paper (none here), with no payload in it",
-          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap")} == _row.feed_dict()
+    # is read on Home's cards by verify_socialposts 32. How that paper comes
+    # off is `comes_off`, None here too (16; the Gallery's tile, 34 there).
+    check("...each item is the listing's own (feed_dict), the drawing's ground, whether it is on a picture,"
+          " its paper and how that comes off (none here), with no payload in it",
+          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap", "comes_off")} == _row.feed_dict()
           and _item.get("ground") == "#101418" and _item.get("on_photo") is False
-          and "wrap" in _item and _item["wrap"] is None
+          and "wrap" in _item and _item["wrap"] is None and "comes_off" in _item and _item["comes_off"] is None
           and "payload" not in _item and "payload_json" not in _item
           and {"canvas_w", "canvas_h", "line", "views", "title", "caption"} <= set(_item),
           f"keys {sorted(_item)}; ground {_item.get('ground')!r}; on_photo {_item.get('on_photo')!r};"
-          f" wrap {_item.get('wrap', 'absent')!r}")
+          f" wrap {_item.get('wrap', 'absent')!r}; comes_off {_item.get('comes_off', 'absent')!r}")
     # THE GROUND (Nov 14, the Skribl site's tiles: a tall drawing made on the
     # Pad's dark canvas sat in a tile of cream paper): the colour the drawing
     # is painted on, as the player paints its first page (inlineplayer.js:
@@ -938,7 +939,8 @@ print("\n15 — THE GIFT'S TUNE, KEPT BESIDE ITS PAPER (Wrap, step 4)")
 # kept, and a card knows it from describe_posts. First the columns 14 took
 # away come back, as the revisions make them.
 from skribl.routes import PICTURE_KEPT as _KEPT
-_TYPES = {"ground": "VARCHAR(7)", "drawing_json": "JSON", "see": "SMALLINT", "ready": "VARCHAR(16)", "tune": "TEXT"}
+_TYPES = {"ground": "VARCHAR(7)", "drawing_json": "JSON", "see": "SMALLINT", "ready": "VARCHAR(16)", "tune": "TEXT",
+          "comes_off": "VARCHAR(8)"}
 _TUNE_B = _song(_wav(1, rate=16000))
 with host.app_context():
     for _c in _later:
@@ -1045,6 +1047,41 @@ check("a private drawing's tune is its author's alone: theirs, kept by nobody (p
 check("...and a drawing's tune goes with it",
       _st2 == 201 and _d_before == 200 and _d_del == 204 and _d_after == 404,
       f"before {_d_before}, delete {_d_del}, after {_d_after}")
+
+print("\n16 — HOW A PAPER COMES OFF, KEPT BESIDE IT")
+# THE GALLERY'S TURNED CORNER (the owner's "D is nice if it's peel", Dec 5): a tile turns its paper's corner back
+# where it peels, and a tile shows its drawing without opening it, so Skribl keeps how the paper comes off in the
+# paper's row (`comes_off`), from the drawing's wrap.paper as stored, at post time and at Wrap it again, Peel where
+# it names none; describe_posts says it, None for a drawing in no paper.
+with host.app_context():
+    def _off_of(pid):
+        return db.session.execute(sa.text(
+            "SELECT p.comes_off FROM skribl_post_papers p JOIN skribl_posts s ON s.id = p.post_id"
+            " WHERE s.public_id = :p"), {"p": pid}).scalar()
+
+    def _said_off(pid):
+        return skribl.describe_posts([pid]).get(pid, {}).get("comes_off", "absent")
+    _st16 = {}
+    _st16["peel"], _j16p = _post(wrapPaper=_PNG, wrap={"paper": {"see": 0}})
+    _st16["slide"], _j16s = _post(wrapPaper=_PNG, wrap={"paper": {"see": 0, "off": "slide"}})
+    _st16["none"], _j16n = _post()
+    _p16 = {"peel": _j16p.get("id"), "slide": _j16s.get("id"), "none": _j16n.get("id")}
+    _o16 = {k: (_off_of(v), _said_off(v)) if v else None for k, v in _p16.items()}
+    _tok16 = _j16p.get("deleteToken")
+    _r16a = _ep.put(f"/api/skribls/{_p16['peel']}/wrap", json={"wrap": {"paper": {"see": 0, "off": "unwrap"}},
+                                                               "thumbnail": _PNG, "paper": _PNG_B, "deleteToken": _tok16})
+    _o16a = (_r16a.status_code, _off_of(_p16["peel"]), _said_off(_p16["peel"]))
+    _r16b = _ep.put(f"/api/skribls/{_p16['peel']}/wrap", json={"wrap": {"paper": {"see": 0}}, "thumbnail": _PNG,
+                                                               "paper": _PNG_B, "deleteToken": _tok16})
+    _o16b = (_r16b.status_code, _off_of(_p16["peel"]), _said_off(_p16["peel"]))
+    db.session.commit()
+check("a paper's way off is kept beside it at post time, Peel where the drawing names none, and a card is told it"
+      " (describe_posts `comes_off`; None for a drawing in no paper)",
+      all(v == 201 for v in _st16.values())
+      and _o16 == {"peel": ("peel", "peel"), "slide": ("slide", "slide"), "none": (None, None)},
+      f"posted {_st16}; kept and told {_o16}")
+check("...and Wrap it again keeps the new one: Unwrap, and then Peel again",
+      _o16a == (200, "unwrap", "unwrap") and _o16b == (200, "peel", "peel"), f"unwrap {_o16a}; peel {_o16b}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)

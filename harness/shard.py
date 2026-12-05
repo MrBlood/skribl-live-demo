@@ -37,6 +37,11 @@ Dec 5, THE CONTRAST CENSUS IN TWO: verify_contrast.py took 1,670 s on sqlite
 and ran past its 1,800 s budget on postgresql (main after #1216), so it reads
 the light theme and verify_contrastdark.py the dark, each weighed at half the
 whole (850 s; 1,694 s on postgresql on #1218's run), each to its own shard.
+The same day, THE POSTS SUITE IN TWO: verify_socialposts.py took 862 s on
+sqlite and ran past its 900 s on postgresql (main after #1220), so it runs
+its sections 1 to 16 and verify_socialposts2.py the rest, weighed from one
+run of the whole alone (953 s; 503 s to 16, 450 after, with section 34)
+and scaled to CI's 862.
 
 WHEN A SHARD RUNS LONG, re-measure: run_harness.sh ends every run with the
 seconds each suite took (console only), so the last lines of each shard's log
@@ -94,7 +99,8 @@ MEASURED = {
     "verify_smudgeblur.py": 60, "verify_social.py": 100, "verify_socialactivity.py": 120,
     "verify_socialapp.py": 80, "verify_socialauth.py": 100, "verify_socialbookmarks.py": 100,
     "verify_socialcomments.py": 330, "verify_socialfollow.py": 220, "verify_sociallikes.py": 230,
-    "verify_socialmentions.py": 100, "verify_socialmute.py": 200, "verify_socialposts.py": 500,
+    "verify_socialmentions.py": 100, "verify_socialmute.py": 200, "verify_socialposts.py": 460,
+    "verify_socialposts2.py": 415,
     "verify_socialprofile.py": 390, "verify_socialpush.py": 330, "verify_socialreposts.py": 120,
     "verify_socialsafety.py": 110, "verify_socialletters.py": 150,
     "verify_socialsearch.py": 50, "verify_socialsettings.py": 170, "verify_songoff.py": 50,

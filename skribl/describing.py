@@ -51,7 +51,8 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
 from .models import SkriblPost, SkriblPostPaper, SkriblView, apply_feed_filter, normalise_user_id, session
-from .papers import GROUND_RE, paper_draws_ready, paper_rest_ready, paper_tune_ready, papers_ready
+from .papers import (GROUND_RE, PAPER_OFF, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready,
+                     papers_ready)
 from .wrapping import READY_PAPERS
 # The one spelling of a ground a page may use, the rule creation.py writes the
 # column by (validation.py, beside the payload's other columns).
@@ -66,8 +67,9 @@ def describe_posts(public_ids, *, viewer_id=None):
     see, the listing's own item for each (id, title, caption, kind, pages,
     canvas_w, canvas_h, line, views, user_id, visibility, created_at), its
     `ground`: the colour the drawing is painted on, "#rrggbb", or None,
-    `on_photo`: whether it is made on a picture, True or False, and `wrap`:
-    its wrapping paper, for skribl_inline(wrap=...).
+    `on_photo`: whether it is made on a picture, True or False, `wrap`: its
+    wrapping paper, for skribl_inline(wrap=...), and `comes_off`: how that
+    paper comes off.
 
     wrap        None where the drawing is wrapped in no paper (or the paper's
                 table is not there); {} for a Still paper; and for one that
@@ -81,6 +83,13 @@ def describe_posts(public_ids, *, viewer_id=None):
                 plays), as does one without `see` (a row from before it).
                 Read from the paper's own row, never its picture or its
                 recording.
+
+    comes_off   None where the drawing is wrapped in no paper (or this site
+                does not keep it: papers.paper_off_ready), else "peel",
+                "lift", "slide" or "unwrap", from the same row: how the
+                paper comes off when the drawing is opened. The Skribl
+                site's tiles turn a paper's corner back where it peels
+                (the owner's "D is nice if it's peel", Dec 5).
 
     ground      as the player paints a drawing's first page (inlineplayer.js:
                 frames[0]'s background colour, else the payload's own, the
@@ -146,15 +155,18 @@ def describe_posts(public_ids, *, viewer_id=None):
     # /s/<id>/paper/tune).
     q = session().query(SkriblPost, ground, on_photo)
     paper, draws, rests, tunes = papers_ready(), paper_draws_ready(), paper_rest_ready(), paper_tune_ready()
+    offs = paper and paper_off_ready()
     if paper:
         q = q.add_columns(SkriblPostPaper.post_id, SkriblPostPaper.ground if draws else sa.null(),
                           SkriblPostPaper.see if rests else sa.null(),
                           SkriblPostPaper.ready if rests else sa.null(),
-                          SkriblPostPaper.tune.is_not(None) if tunes else sa.null()).outerjoin(
+                          SkriblPostPaper.tune.is_not(None) if tunes else sa.null(),
+                          SkriblPostPaper.comes_off if offs else sa.null()).outerjoin(
             SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     return {r[0].public_id: dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
-                                 wrap=_wrap(r[3:]) if paper else None)
+                                 wrap=_wrap(r[3:8]) if paper else None,
+                                 comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None)
             for r in rows if r[0].visible_to(viewer_id)}
 
 

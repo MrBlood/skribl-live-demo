@@ -43,7 +43,7 @@ from .core import MAX_CARD_BYTES
 from .deletion import SkriblRefused, _authorised_post
 from .mediameta import _strip_data_url
 from .models import SkriblPost, SkriblPostPicture, session
-from .papers import GROUND_RE, paper_draws_ready, paper_tune_ready, papers_ready, set_paper
+from .papers import GROUND_RE, PAPER_OFF, paper_draws_ready, paper_tune_ready, papers_ready, set_paper
 from .pictures import pictures_ready
 from .validation import (_MEDIA_DATA_URL_RE, MAX_IMAGE_BYTES, _audio_duration_seconds,
                          _validate_media_data_url, _validate_payload_complexity,
@@ -72,11 +72,8 @@ def _is_int(v):
 READY_PAPERS = {"confetti": "Confetti", "stars": "Stars", "plaid": "Plaid",
                 "blooby": "Blooby stars", "hearts": "Hearts", "kraft": "Kraft with string"}
 
-# HOW THE PAPER COMES OFF ("Wrap, mocked", 5): the artist's pick, Peel until
-# they choose, so a paper that names none comes off by peeling and a post
-# carries `off` only for the other three (lib/wrappaper.js json(); the link
-# page's lib/wrapopen.js plays it).
-PAPER_OFF = ("lift", "slide", "peel", "unwrap")
+# HOW THE PAPER COMES OFF ("Wrap, mocked", 5): PAPER_OFF, imported above from
+# skribl/papers.py, which keeps it beside the paper (`comes_off`).
 
 # BEFORE PLAY ("Wrap, mocked", 6): Still until the artist picks Draws itself,
 # so a paper carries `before` only for that one. A paper that draws itself is

@@ -66,6 +66,8 @@ face player's macro. Reads only: nothing here writes (the eye's routes are
 posts.py's).
 """
 import base64
+import itertools
+import math
 from datetime import datetime, timezone
 
 import sqlalchemy as sa
@@ -372,6 +374,82 @@ def says(sk):
     return "", None
 
 
+# Each turned corner's own names for its shading and its clip (one page can
+# show the same drawing twice; a name met twice is the first one's).
+_peel_ids = itertools.count(1)
+
+
+def _cut(R, c, u, d, near):
+    # lib/wrapopen.js cut(): the part of polygon R on one side of a line,
+    # where (p - c).u is past d (near False), or short of it (near True).
+    out = []
+    for i, a in enumerate(R):
+        b = R[(i + 1) % len(R)]
+        sa_ = (a[0] - c[0]) * u[0] + (a[1] - c[1]) * u[1] - d
+        sb = (b[0] - c[0]) * u[0] + (b[1] - c[1]) * u[1] - d
+        ia, ib = (sa_ < 0, sb < 0) if near else (sa_ >= 0, sb >= 0)
+        if ia:
+            out.append(a)
+        if ia != ib:
+            k = sa_ / (sa_ - sb)
+            out.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+    return out
+
+
+def peel_corner(sk):
+    """THE TURNED CORNER (the owner's "D is nice if it's peel", Dec 5, of the
+    mocks of a wrapped drawing's tile at rest): where its paper comes off by
+    peeling (Skribl's `comes_off`), the tile turns the paper's bottom-right
+    corner back, Peel's own first moment, by lib/wrapopen.js peel()'s sums:
+    the crease across the corner at Peel's angle, the paper's back turned
+    over across it (warm white, its pattern faint and mirrored, light on the
+    fold, a thin edge), and on what it uncovers a short, close shadow of the
+    crease. What it uncovers is the drawing's ground, never the drawing. The
+    fold's foot along the bottom edge is a fifth of the plate's shorter side
+    (the mock's: 26px on a phone's tile, 47px on a desk's). Its numbers are
+    in the plate's own pixels of the poster (_gallery.html plate_frame's
+    sums), so it is one picture the size of the plate, whatever the tile's.
+    None for a drawing whose paper comes off another way, or that has none,
+    or whose tile shows a picture of the site's own (`poster`)."""
+    if not sk or sk.get("comes_off") != "peel" or sk.get("poster"):
+        return None
+    w, h = int(sk.get("canvas_w") or 0), int(sk.get("canvas_h") or 0)
+    if not (0 < w <= 8192 and 0 < h <= 8192):
+        w, h = 1092, 492
+    sc = min(1092 / w, 492 / h)
+    dw, dh = math.floor(w * sc + 0.5), math.floor(h * sc + 0.5)
+    if min(dw, dh) < 13:
+        dw, dh = 1092, 492
+    x, y = math.floor((1200 - dw) / 2 + 0.5) + 3, math.floor((546 - dh) / 2 + 0.5) + 3
+    W, H = dw - 6, dh - 6
+    # peel(): from the bottom right corner c, toward the top left (u), the
+    # crease d along u; peelPart(): the part reached turns over across the
+    # crease, a reflection stretched by k (0.78).
+    L = math.sqrt(W * W + H * H * 0.6724)
+    u, c, k = (-W / L, -H * 0.82 / L), (W, H), 0.78
+    d = 0.2 * min(W, H) * W / L
+    gone = _cut([(0, 0), (W, 0), (W, H), (0, H)], c, u, d, True)
+    m = 1 + k
+    a, b, e = 1 - m * u[0] * u[0], -m * u[0] * u[1], 1 - m * u[1] * u[1]
+    q = m * (d + c[0] * u[0] + c[1] * u[1])
+    tx, ty = q * u[0], q * u[1]
+    flap = [(a * px + b * py + tx, b * px + e * py + ty) for px, py in gone]
+    f0 = (c[0] + u[0] * d, c[1] + u[1] * d)
+
+    def pts(P):
+        return " ".join(f"{px:.2f},{py:.2f}" for px, py in P)
+
+    def line(p0, p1):
+        return {"x1": f"{p0[0]:.2f}", "y1": f"{p0[1]:.2f}", "x2": f"{p1[0]:.2f}", "y2": f"{p1[1]:.2f}"}
+    return {"id": f"pk{next(_peel_ids)}", "view": f"0 0 {W} {H}", "gone": pts(gone), "flap": pts(flap),
+            "matrix": " ".join(f"{v:.5f}" for v in (a, b, b, e, tx, ty)),
+            # the crease's shadow on what it uncovers, a twentieth of the
+            # height toward the corner; the light on the fold, across it
+            "shade": line(f0, (f0[0] - u[0] * H * 0.05, f0[1] - u[1] * H * 0.05)),
+            "light": line(f0, (f0[0] + u[0] * d * k, f0[1] + u[1] * d * k)),
+            "x": -x, "y": -y, "w": W, "h": H}
+
+
 def tiles(entries, viewer, eye=False):
     """What each tile shows: the post's drawing (Skribl's description, for its
     shape, its poster and its ground), what its ▶ says and its plays (the
@@ -424,7 +502,8 @@ def tiles(entries, viewer, eye=False):
         if backs:
             label += f", {backs} {'draw-back' if backs == 1 else 'draw-backs'}"
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
-                "sk": sk, "says": said, "plays": plays, "likes": likes, "comments": comments, "backs": backs, "label": label}
+                "sk": sk, "says": said, "plays": plays, "likes": likes, "comments": comments, "backs": backs, "label": label,
+                "peel": peel_corner(sk)}
         if eye and c["mine"]:
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"
                       else sk.get("visibility") != "public")

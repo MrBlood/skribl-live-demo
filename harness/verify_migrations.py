@@ -993,6 +993,46 @@ check("...and its exit codes say what happened: 2 it could not run (a batch of 0
       f"batch 0: {_c_batch0[0]} {_c_batch0[2][:80]!r}; no app: {_c_noapp.returncode}; before the columns: {_c_old[:2]}")
 shutil.rmtree(_gdir, ignore_errors=True)
 
+print("\nHOW A PAPER COMES OFF — its revision fills every paper from before, from its drawing")
+# THE GALLERY'S TURNED CORNER (the owner's "D is nice if it's peel", Dec 5): 6b5f7f94da7a keeps how a paper comes off
+# beside it (`comes_off`), and fills every row from before from its drawing's wrap.paper.off, Peel where it names
+# none or names anything but the other three ways, so a paper posted before the revision turns its corner as one
+# posted after it does.
+_odir = tempfile.mkdtemp()
+_odb = os.path.join(_odir, "off.db")
+_o_up1 = alembic(_odb, "upgrade", "262fb84dfd18")        # the revision before it
+_o_said = {"peels": {"see": 0}, "lifts": {"see": 0, "off": "lift"}, "slides": {"see": 0, "off": "slide"},
+           "unwraps": {"see": 10, "ready": "stars", "off": "unwrap"}, "odd": {"see": 0, "off": "fold"}}
+_ocon = sqlite3.connect(_odb)
+for _i, (_k, _paper) in enumerate(list(_o_said.items()) + [("bare", None)]):
+    _ocon.execute("insert into skribl_posts (public_id,user_id,title,payload_json,has_audio,created_at,visibility)"
+                  " values (?,1,?,?,0,?,'public')",
+                  (f"off{_i}", _k, json.dumps({"wrap": {"paper": _paper}} if _paper else {}), datetime.now().isoformat()))
+    if _paper:
+        _ocon.execute("insert into skribl_post_papers (post_id, picture, created_at) values"
+                      " ((select id from skribl_posts where public_id = ?), 'data:image/png;base64,AA==', ?)",
+                      (f"off{_i}", datetime.now().isoformat()))
+_ocon.commit()
+_ocon.close()
+_o_up2 = alembic(_odb, "upgrade", "head")
+_ocon = sqlite3.connect(_odb)
+_o_after = dict(_ocon.execute("select s.title, p.comes_off from skribl_post_papers p"
+                              " join skribl_posts s on s.id = p.post_id").fetchall())
+_ocon.close()
+_o_down = alembic(_odb, "downgrade", "262fb84dfd18")
+_ocon = sqlite3.connect(_odb)
+_o_cols = [c[1] for c in _ocon.execute("pragma table_info(skribl_post_papers)").fetchall()]
+_ocon.close()
+check("6b5f7f94da7a fills how every paper from before comes off, from its drawing: Lift, Slide and Unwrap as it says,"
+      " Peel where it names none or anything else; a drawing in no paper has no row to fill",
+      _o_up1.returncode == 0 and _o_up2.returncode == 0
+      and _o_after == {"peels": "peel", "lifts": "lift", "slides": "slide", "unwraps": "unwrap", "odd": "peel"},
+      f"up {_o_up1.returncode}/{_o_up2.returncode} {(_o_up2.stderr or '').strip()[-160:]!r}; {_o_after}")
+check("...and goes back down cleanly, the column with it",
+      _o_down.returncode == 0 and "comes_off" not in _o_cols and "tune" in _o_cols,
+      f"down {_o_down.returncode}; columns {_o_cols}")
+shutil.rmtree(_odir, ignore_errors=True)
+
 print("\nA '%' IN DATABASE_URL — migrations run, and the URL is not printed (v321 preflight, PF-021)")
 # alembic's Config is a ConfigParser: a '%' in the URL (a percent-encoded
 # password) raised an interpolation error carrying the WHOLE URL, password and
