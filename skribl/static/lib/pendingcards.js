@@ -111,6 +111,8 @@
     // on the Pad (it said "drawing" on both until the owner's "Flip it is").
     var d = st.dur, t = (typeof d === 'number' && isFinite(d) && d > 0) ? fmt(d) : '';
     var panel = $('musicPanel'), work = (panel && panel.dataset.work) || 'drawing';
+    // A gift's tune (the Pad's ?tune=1) plays once and has no switch.
+    if (panel && panel.hasAttribute('data-once')) return 'Plays once' + (t ? ' · ' + t : '');
     return (on ? 'Loops under the ' + work : 'Muted') + (t ? ' · ' + t : '');
   }
 

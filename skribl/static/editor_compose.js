@@ -347,8 +347,11 @@
       set: show
     });
     show(waiting);
+    /* A GIFT'S TUNE (?tune=1) waits for a song, not a line: nothing is drawn
+       in that layer (editor_post.js useTune). */
+    function wait() { return global.SKRIBL_TUNE ? !(typeof audioEl !== 'undefined' && audioEl) : waiting; }
     global.addEventListener('click', function (e) {
-      if (!waiting || !e.target || !e.target.closest || e.target.closest('#postBtn') !== btn) return;
+      if (!wait() || !e.target || !e.target.closest || e.target.closest('#postBtn') !== btn) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (typeof global.showToast === 'function') global.showToast(said, btn);

@@ -365,9 +365,11 @@ with sync_playwright() as sp:
     # and drift the first time one of the two is redrawn — which is exactly how
     # the in-post player's markup ended up written three times.
     # The macro has its own file since the tab strip became a partial both
-    # editors include (the dock redesign): the sheet's caller is the post
+    # editors include (the dock redesign): the sheet's callers are in the post
     # sheet's own partial (_skribl_post.html, on both editors since Flip posts
-    # through it), the Music tab's in _skribl_media_tabs.html.
+    # through it): its sound line and, since Wrap step 4, the Opening music
+    # line's Add a tune and its chosen tune's tile; the Music tab's in
+    # _skribl_media_tabs.html.
     _T = ROOT / "skribl" / "templates" / "skribl"
     _glyph = (_T / "_skribl_music_glyph.html").read_text(encoding="utf-8")
     tmpl = (_T / "_skribl_post.html").read_text(encoding="utf-8")
@@ -378,8 +380,9 @@ with sync_playwright() as sp:
           f"{_copies} copies — a second one is a redraw waiting to disagree "
           f"with the first")
     _calls = tmpl.count("{{ music_glyph() }}") + _tabs.count("{{ music_glyph() }}")
-    check("...and both callers reach it through the macro",
-          _calls == 2 and tmpl.count("{{ music_glyph() }}") == 1,
+    check("...and every caller reaches it through the macro (the sheet's sound line, its Opening music line's Add a"
+          " tune and its tune's tile, the Music tab)",
+          _calls == 4 and tmpl.count("{{ music_glyph() }}") == 3,
           f"{_calls} call(s)")
     # The music drawer draws the note three times (the empty drop area, the
     # loaded row's tile, the re-add card) and held two raw copies of its path

@@ -57158,3 +57158,469 @@ was read through its stand-in (the page without the Fullscreen API).
 ASKED, NOT BUILT: the Gallery's chip. A Gallery tile shows the wrapped
 picture and its chip says "▸ 15 sec"; a bow there, or the chip kept as it
 is, is the owner's to say.
+
+## After v330 -- Wrap, step 4: the gift's music (the owner's "Keep going with the next step after", Dec 4)
+
+The owner, Dec 4: "Keep going with the next step after". Step 4 is "Wrap,
+mocked" answers 9 and 10, both A: "9. THE GIFT'S MUSIC (A, hand over):
+silent until the Open tap; the gift's tune plays as the paper comes off and
+glides into the drawing's own music; with none, it plays to its end and
+fades. Watch again plays the drawing's music only. A post's mute is
+respected throughout." "10. WHERE THE TUNE IS CHOSEN (A): a "Gift music"
+line on the Post sheet under Comes off: "Add a tune" opens the editors' own
+music drawer; chosen, the song, its length, Change and a cross. The tune
+belongs to the wrap, as See-through does. With Wrapping paper chosen the
+Wrap row is about 504px on a phone; Post stays on screen."
+
+THE OWNER HEARD IT FIRST: the Gift music line chosen on the real Post
+sheet, then the gift opened on its link page with the sound on, the tune
+as the paper comes off handing over to the drawing's music (the films sent
+Dec 5, about 5:56 AM). The owner: "Maybe an option for how music fades?"
+Asked again, the fade aside, whether it sounds the way they pictured:
+"Yes". So it goes in with this fade, and a fade control follows as its own
+piece once the owner has picked from a mock (Cal's two: a Fade slider in
+seconds in the music drawer, or the same on the Post sheet's Gift music
+card).
+
+OPENING MUSIC, NOT GIFT MUSIC (the owner, Dec 5, after the Gallery's mocks
+with a bow): "You have treated wrapping paper like it's Christmas presents.
+Wrapping does not necessarily imply Christmas present." Their first words
+for Wrap were "choose the art that shows on the page before play is
+pushed": a cover, not a present. Cal offered "Opening music"; the owner
+asked "Wrapped music?"; Cal's view, that it reads as music wrapped up and,
+in December, as Spotify's year-in-review; the owner: "Opening music". So
+the sheet's line and the drawer's heading say Opening music, and the
+drawer's Post button's tip says "Play this tune as the paper comes off"
+(it said "Give your gift this tune"). Still saying present, each the
+owner's to say: the Open tag's bow (answer 7) and Wrap it again's gift-box
+icon.
+
+BUILT:
+- THE SHEET (both editors, lib/postsheet.js): "Gift music" under Comes off,
+  only with Wrapping paper. "Add a tune" opens the Pad's own music drawer in
+  a layer over either editor (lib/drawpaper.js tune(), the Pad at
+  `?compose=1&tune=1`: the drawer alone, its Post button "Use this tune").
+  Chosen, the line is a card: the song's name, its stretch ("0:04 of
+  0:08"), Change (the drawer again, on the same song and stretch) and a
+  cross (the tune off; Add a tune back, and the keyboard with it).
+- THE TUNE BELONGS TO THE WRAP: a post carries the chosen stretch alone,
+  beside the paper (`wrapPaperTune`), kept with it (skribl_post_papers'
+  `tune`, revision 262fb84dfd18, skribl/papers.py) and served alone at
+  /s/<id>/paper/tune; the drawing's `wrap.paper` says `"tune": true`. The
+  song's name is never posted: it is kept on the sheet and in drafts only,
+  and Wrap it again calls a posted one "Your tune". A draft keeps the tune
+  whole (the song, its stretch, its name), so Change can trim it again;
+  Flip's quick save keeps none of its bytes (they go to IndexedDB with the
+  full save, as a new paper's do). Wrap it again opens with the tune (the
+  sheet waits for it), Save keeps it, and the cross takes it off.
+- THE PLAYERS (lib/gifttune.js, one module for the link page and a card,
+  fetched only for a wrap with a tune): the tune's bytes are asked for
+  before the tap, with the sound on (the link page with the page, a card
+  once it is in view), once a page; nothing of it plays before the tap. It
+  plays as the paper comes off; with music of the drawing's own, the music
+  waits and the two hand over; with none, the tune plays to its own end,
+  past the drawing's if it is shorter, and fades. A pause, a scrub, Restart
+  or Watch again ends it in a moment and the drawing's music is the
+  player's again, at once; a loop's lap does not end it. The sound switch
+  silences it and brings it back where it had got to. The link page holds
+  the phone's audio session while it plays. A tune the server no longer
+  has says nothing: the paper comes off, and the drawing's music plays.
+- FOUND ON THE WAY: a card stopped its tune when its drawing ended (the
+  card's "when the drawing stops, the music stops"). The tune is the
+  wrap's, not the drawing's music: it plays on to its own end, and a card
+  scrolled past once its drawing is over is hushed.
+- FOUND ON THE WAY, AND MEASURED: A TUNE ASKED FOR IN THE TAP CAME TOO LATE
+  ON A PHONE. It was first built to be asked for in the Open tap. A tune is
+  posted as WAV in the song's own channels at the phone's own rate, so six
+  seconds of stereo is 1.15 MB, and it has until the hand over to come and
+  be decoded: 0.6 s after the tap with Lift, 1.1 s with Peel. This box
+  fetches from itself, so no row could see it; on a middling phone
+  connection (9 Mbps, 60 ms: the page's own network slowed through the
+  DevTools protocol), with Lift, the tune never played at all (heard at 0.0
+  of full; a late tune never holds the drawing's music). Now its bytes come
+  before the tap, and it plays.
+
+CAL'S CALL, the owner's to undo:
+- THE HAND OVER begins three quarters of the way through the paper coming
+  off and takes 1.8 s, the tune falling as the drawing's music rises.
+- WITH NO MUSIC of the drawing's own, the tune's last 1.2 s fade.
+- THE TUNE'S BYTES BEFORE THE TAP: the link page asks for them with the
+  page (its sound starts on, and a gift's link is opened to be opened); a
+  card once it is in view with the feed's sound on, as its tap fetches its
+  drawing, and when its sound is switched on. Someone who never opens the
+  gift has fetched its tune all the same: about 1.15 MB for six seconds,
+  four megabytes at most.
+- A TUNE LATE (tapped before its bytes have come) is not played once the
+  hand over has passed, so the drawing's music is never held for it; with
+  nothing to hand over to, it waits 3 s at most.
+- THE SOUND OFF AT THE TAP, the tune is not played (the link page's sound
+  switch; a card's, which is off as the feed starts, the feed's own rule,
+  and with it off a card does not even ask for the tune): turning the
+  sound on after the tap brings the drawing's music, not the tune. So on
+  Home a gift's tune is heard by someone who has the feed's sound on; the
+  link page, which a gift is sent as, starts with it on.
+- A gift's tune plays once, so in the drawer it is never cut on silence nor
+  smoothed round, and Hear plays its stretch once.
+- The drawer's own row says the song's whole length ("Plays once · 0:31"),
+  as it does for any song; the sheet's card says the stretch.
+
+MEASURED, ANSWER 10, NOT QUITE AS THE MOCK SAID: on a touch phone (402 x
+874), with Wrapping paper the Wrap row is 514.5px on both editors' sheets
+(the mock: about 504), the Gift music line 66px of it; with a tune chosen
+the line is its card, 80px, and the row 528.5px. Post is one scroll down
+on both: on the Pad's sheet it has been since step 1 ("the Post button
+one short scroll down"; 37px below the screen with no paper at all), and on
+Flip's since Wrapping paper (step 2: without the Gift music line the row
+would still put Post about 210px below the screen). Scrolled to its end,
+each sheet shows Post whole and painted (804.7 on the Pad, 804.6 on Flip).
+So "Post stays on screen" holds once the sheet is scrolled, not at its
+first sight; keeping Post in view without a scroll would be a change to the
+sheet itself, and that is the owner's to choose. THE OWNER KEPT IT (Dec 5):
+"Yes, keep it", and, after a correction (Cal had said "one short scroll")
+and a picture of both sheets as they are, with Wrapping paper: Post's foot
+436px below the screen's on the Pad and 323px on Flip (a scroll that long
+shows it whole), measured on a touch phone, 402 x 874: "Yes keep going".
+
+PAD AND FLIP: shared, one line on the one sheet, one layer (the Pad's music
+drawer serves both), one wrap state (lib/wrappaper.js).
+
+THE COST: every page that shows a post +1,389 B, all inlineplayer.js (the
+embed ratchet, verify_inline); the link page +1,212 B, all app.js, and
++74 B of HTML (verify_player_isolation and verify_jsstrip together, 210 B
+under the target line; no carve paid for it this time); lib/gifttune.js,
+2,910 B, fetched only for a wrap with a tune (its own pin). Of these, the
+tune's bytes before the tap are +113 B of app.js, +183 B of
+inlineplayer.js and +193 B of the module. The server: one
+nullable column; a tune at most four megabytes, a WAV at most twenty
+seconds.
+
+FOUND ON THE WAY, TOO: the tune drawer's one line said "6.00s loop" of a
+tune that plays once (seen in the film, not by a check). It says "6.00s ·
+plays once" now, the Pad's still loop; verify_wrappaper's layer rows read
+it with a steady tone (no beat to count), red with the old words.
+
+CHECKS: verify_wrappaper's tune part (ten rows: the sheet, the layer, the
+drawer's words, posting from the Pad and Flip, Wrap it again, drafts,
+Flip's quick save; sixteen breaks, each its own row red), verify_wrapopen's
+tune part (the link page, eleven rows) and verify_socialposts 33 (a card,
+twelve rows). The players' rows are read from what reaches the speakers: a
+recorder on the page's own audio, placed by the audio thread's frame count,
+the tune a steady 880 Hz and the drawing's music 330 Hz, each read by its
+own frequency in every tenth of a second from the tap. Each part broken
+alone turned its own row red, and restored, green:
+- ON THE LINK PAGE, nineteen breaks: the tune asked for only in the tap
+  (the phone's connection row: never heard), asked for twice, played with
+  the page, played with the sound off, never started; the music not held,
+  or not risen; the tune not handed over; the hand over kept past its tune;
+  no sound switch for a tune alone; no fade at its end; the phone's audio
+  session not held for it, or held after it; the sound switch, a pause, a
+  scrub or Watch again leaving it; a loop's lap ending it; and a tune that
+  cannot be had (the server's 404) leaving an error on the page, red on the
+  build before the fix below.
+- ON A CARD, eighteen: the tune asked for only in the tap (never heard on a
+  phone's connection), with the sound off, not once in view, or at once
+  for every card, in view or not; never started; the music not held, or not
+  risen, or risen again after a pause; the tune not handed over; started
+  with the sound off; a tune alone not counted as sound; the drawing's end
+  stopping it; no fade at its end; a pause, the sound switch or Watch again
+  leaving it; scrolled past keeping it; and the 404 leaving an error.
+- Twenty-four of these were broken on the first build, which asked for the
+  tune in the tap; the rows they turned red read the same things now. The
+  rest were broken on this build, two of them once more at the end: the
+  ask twice on the module's last form, the ask only in the tap on its
+  row's.
+- FOUND BY THE ROW FOR IT: a page that asked for the tune before the tap
+  and then had no tune (the server's 404) left the failure uncaught, an
+  error on the page; the module catches it now, and the tap asks again.
+
+A RECORD WITH A HOLE IN IT IS NO RECORD: this box's audio thread now and
+then misses its deadline, and a stretch that played is never recorded, so
+a window over it reads a silence that was not there. Such a take is taken
+again, three times at most, and every row wants a whole record. Broken
+(the recorder made to drop a moment in every take), every row that reads
+the record went red after three takes, on both pages; the two that read
+none (what was asked for, and the session) stayed green. That was before
+the rows for a phone's connection and a missing tune were written (they
+want a whole record in the same words), and the row for a card below the
+screen (it reads none). In the first two runs with it, one record in
+sixteen needed a second take.
+
+THE AFFECTED SUITES, side by side on fresh servers
+(harness/run_parallel.py -j 3), the 73 that read a file this touches, in
+77.9 min: verify_wrapopen 40/40 alone (39/40 beside the others, below),
+verify_wrappaper 36/36, verify_rewrap 7/7, verify_createpost 104/104,
+verify_wrap 9/9, verify_clouddrafts 120/120, verify_draftrace 4/4,
+verify_drafts 101/101, verify_sheetfit 16/16, verify_player_isolation
+85/85, verify_jsstrip 38/38, verify_inline 229/229, verify_soundfade
+25/25, verify_audiosession 41/41, verify_audiostate 33/33, verify_audio
+11/11, verify_viewedges 19/19, verify_onefull 57/57, verify_socialposts
+211/211, verify_linkpage 61/61, verify_framecache 23/23,
+verify_replayspeed 192/192, verify_gallery 234/234, verify_music 37/37,
+verify_musicclick 28/28, verify_musicbeat 66/66, verify_musicears 109/109,
+verify_musictall 72/72, verify_musicdoors 118/118, verify_musicsnap 54/54,
+verify_musictempo 56/56, verify_musicthree 49/49, verify_musiclane 44/44,
+verify_loopcap 22/22, verify_seam 546/546, verify_musicundo 106/106,
+verify_songoff 17/17, verify_padrepeat 26/26, verify_musictimeline
+184/184, verify_a11ypages 162/162, verify_a11y 478/478, verify_parity
+436/436, verify_surfaces 16/16, verify_ux 491/491, verify_tools 142/142,
+verify_sheetswipe 247/247, verify_drawerside 78/78 alone (76/78 beside the
+others, below), verify_drawerreveal 217/217, verify_posttitle 18/18,
+verify_delivery 28/28, verify_posted 163/163, verify_flipmeta 70/70,
+verify_compose 92/92 (91/92 first, below), verify_composer 51/51,
+verify_contrast 709/709, verify_review 292/292, verify_icons 76/76,
+verify_amber 112/112, verify_sharecard 36/36, verify_migrations 86/86,
+verify_deletion 67/67, verify_takedown 56/56, verify_media 25/25,
+verify_medialimits 76/76, verify_mediaauthz 52/52, verify_mimeparity
+26/26, verify_apiedges 70/70, verify_hostseams 148/148, verify_theme
+127/127, verify_docs 144/144, verify_helpclaims 47/47, verify_csp 34/34,
+verify_socialauth 77/77.
+- RED IN THE FIRST RUN, AND IT WAS THIS CHANGE, NOT LOAD: verify_compose
+  91/92, beside the others and alone. It counts the music note's callers,
+  so that every note is the one macro's, and the Gift music line draws it
+  twice (on Add a tune, and on its tune's tile). The row counts four now
+  and names them: 92/92, and red with Add a tune's note drawn without the
+  macro.
+- INTERMITTENT, AND IT WAS LOAD: verify_wrapopen 39/40 beside the others,
+  40/40 alone. The phone's-connection row read the tune from a tenth of a
+  second after the tap, and with three suites running, decoding it took
+  that tenth (held 0.636 of full there); it had been asked for before the
+  tap, and it was handed over on time. The row reads the tune from its own
+  start now (within 0.4 s of the tap), as a card's row does: the tune part
+  11/11, and red with the tune asked for only in the tap.
+- INTERMITTENT, AND IT WAS LOAD: verify_drawerside 76/78 beside the others,
+  78/78 alone. Two glides as a drawer comes (the Pad's 16:9 drawing,
+  Flip's strip) each went too far in one frame; this change adds no
+  transition (styles.css's diff has none), and alone both are whole.
+
+Not tested on Safari or an iPhone (there is no WebKit here): an iPhone's
+Web Audio, and the tune on a phone set to silent.
+
+## After v330 -- Handoff, Dec 5 morning: Wrap is built; #1216 is up, and three parts wait behind it on a backup branch
+
+The owner, Dec 4 at 8:47 PM: "Set up a handoff to a new session. Be precise and comprehensive". Asked whether Cal wanted to finish here or start a new session (Dec 5, 5:07 AM), Cal said a new session. The agreements prefer a fresh session reading these files over a long one carrying a compacted summary, and this one had been compacted once. What is left is the owner's answers, one at a time, and steps this entry spells out. A fresh session costs less of the owner's allowance each turn. And the unmerged work had to leave this box either way, because the box restarted overnight. The owner, 5:08 AM: "Yes", to pushing it to one backup branch. Not sealed since v330, and that is fine.
+
+WHAT WE'RE DOING HERE, in one breath: Skribl makes drawing a performance people can watch and answer (docs/MISSION.md, read first). Wrap (FUTURE.md 6as, and "Wrap, mocked" above, eleven answers) lets an artist wrap a drawing as a gift: what shows before Play, wrapping paper (ready-made, their own, drawn in the Pad), how it comes off, whether the paper draws itself first, and a tune as it opens. All eleven answers are built. Steps 1 and 2 are merged. Step 3 is in three parts: the first is up as #1216, and the second and third are on the backup branch with step 4.
+
+MERGED SINCE THE DEC 1 HANDOFF (Mountain Time): #1204 that handoff (Dec 1, 9:13 PM); #1205 Wrap, mocked, the owner's eleven answers (Dec 2, 9:52 AM); #1206 Wrap step 1, a moment on the Post sheet and Wrap it again (2:15 PM); #1207 comments, the Pen Loop (Dec 3, 10:11 AM); #1209 a post's page, comment drawings the whole row (12:48 PM); #1208 Wrap step 2's first half, ready-made wrapping paper (1:37 PM); #1210 a balloon's line meets itself (1:48 PM); #1212 main's red after #1209, a balloon fits its words as a rule (2:30 PM); #1213 a draft keeps its wrapping paper (3:46 PM); #1214 Wrap step 2, Yours, New, Draw on it, Delete and six papers (9:17 PM); #1215 a drawing of one line has the Wrap row too (Dec 4, 8:20 AM). Each has its entry above.
+
+MAIN: red since #1215. Its run on d5fb91e3 (47363661089, Dec 4, 8:20 AM) failed in harness (sqlite 2/7) and harness (postgresql 2/7): verify_contrast read the Post sheet's first line where the sheet, scrolled to its end in CI's face, had cut it off ("Main red after #1215" above, on #1216's branch). That opened issue #1217, "main is red at d5fb91e" (9:16 AM). The fix (112d63b4) rides in #1216, so main goes green when #1216 merges, and #1217 closes itself (harness.yml's main-watch job). Main has not moved since: #1216's base is main's head.
+
+UP: #1216, "Wrap, step 3 (first part): the paper comes off", on branch claude/new-session-xgaf7l, head e8944d75. Its pull-request check is green (run 47384363596), with no comments and no reviews. Seven commits:
+- 67e85e89 the paper comes off;
+- fb8e439f verify_contrast reads the Post sheet with wrapping paper chosen;
+- dca90d00 the Open tag's rules as a sheet (wrapopen.css);
+- 112d63b4 main's red, fixed;
+- 61fe9675 a post's full screen over the whole page on an iPhone, from Home too (the owner's screenshots, Dec 4, 9:35 AM);
+- d0e39ad3 the end pills step aside in a post's full screen;
+- e8944d75 the DECISIONS entries for the last two fixes.
+Its squash message is written (the kit, below). THE ONE QUESTION WAITING, asked Dec 4 at 7:46 AM with the film of the paper coming off all four ways on the real link page, then dark and Reduce Motion, and again at 10:16 AM, 1:48 PM, 7:26 PM and 7:29 PM: "Does the paper come off the way you pictured?" No answer yet. It is a design change, so it waits for a plain yes.
+
+ON THE BACKUP BRANCH, claude/new-session-xgaf7l-handoff: no pull request, and nothing runs on it (harness.yml runs for main, pull requests and dispatch). It sits on top of #1216's head, in this order:
+- 3b, Before Play, Still or Draws itself ("Wrap, mocked" answer 6), eleven commits:
+  - 619eee21 the six ready-made papers' own recordings;
+  - 1dc300dc the server keeps a paper that draws itself (revision f5b8d2a7c914);
+  - 1aa18ee4 Before Play on the Post sheet;
+  - 95d825b4 on the link page, the paper draws itself;
+  - a246271b in full screen, the paper stays on the drawing (a bug fix, there since step 2);
+  - 56717c0c the checks, and a paper's photo soft in its own units;
+  - c14643cf a site with only the paper table's own revision keeps a paper, Still (a bug fix);
+  - de8f9863 its DECISIONS entry;
+  - 569e0fc2 a paper's recording keeps none of the pictures the Pad made to post it;
+  - f3d7875d a draft wrapped in a new paper saves to an account (a bug fix, there since step 2);
+  - 9fac6183 DECISIONS, what a new paper weighs.
+- 3c, a card opens the same way (answer 7's "On a card, the tag does what Play does today"), six commits:
+  - 6a3c644d a wrapped drawing's card opens the same way;
+  - 6919b9c8 a paper that draws itself on a card (revision ed582434aaa9);
+  - b1dd8d4f a host's item names its paper, the seam finds the box by its tag, and the module index;
+  - 314c5c61 on a site with only the paper table's own revision, a card rests finished;
+  - c457516b and 37720df8 its DECISIONS entries.
+- Step 4, the gift's music (answers 9 and 10), two commits: 6c38b9f5 the code (revision 262fb84dfd18), and 01d1a7d1 its DECISIONS entry.
+- 2c55f11e FUTURE.md 6au, one photo blur, three softnesses (found building 3b; it goes with 3b's pull request).
+- This entry, which goes with step 4's pull request after step 4's own entry; then the kit, which never goes to main.
+The three revisions chain from main's head: e4d1b7a2c935, then f5b8d2a7c914, ed582434aaa9 and 262fb84dfd18. Each adds nullable columns to the paper table and no new table, so verify_socialauth's list of tables is untouched. If another revision lands on main first, the next one's down_revision moves to it. What each part builds, measures and checks is its own entry above ("Wrap, step 3, second part", "third part" and "Wrap, step 4"), and its pull request's text is in the kit.
+
+THE KIT, handoff/ on the backup branch, never for main:
+- README.md: what each file is, and the new session's first message.
+- pr/1216-squash.md: #1216's squash message, with no AI trailers.
+- pr/3b.md, pr/3c.md and pr/4.md: the three pull requests' descriptions as written. Each ends at "🩸 Built with help from Cal."; add the Claude Code lines your session supplies.
+- films/:
+  - 3a-wrap-comes-off.mp4: the film the owner saw Dec 4.
+  - 1216-full-screen-before-after.png: sent Dec 4, 9:58 AM.
+  - 3b-before-play.mp4 (48 s) and 3b-full-screen-before-now.png.
+  - 3c-card-opens.mp4 (29.5 s).
+  - 4-1-sheet.mp4 (7.6 s) and 4-2-open.mp4 (11.4 s, with sound).
+  - Contact sheets: frames laid out, for a look without playing.
+- scripts/: what made the 3b, 3c and 4 films. They name the old box's paths and ports, so read them before running.
+Only the first two films have been shown to the owner.
+
+FIRST, IN A NEW SESSION:
+1. `git fetch origin claude/new-session-xgaf7l-handoff && git branch handoff FETCH_HEAD`. Then read docs/MISSION.md, then this entry and handoff/README.md from that branch (`git show handoff:DECISIONS.md`, `git show handoff:handoff/README.md`). Main's newest Handoff is Dec 1's, and out of date.
+2. Name the branches the rest uses: `git branch wrap-3b 9fac6183`, `git branch wrap-3c 37720df8`, `git branch wrap-4 01d1a7d1`. Take the kit out into the scratchpad: `git archive handoff handoff | tar -x -C <scratchpad>`.
+3. Look before saying anything: #1216 (still open? a comment? a review?), main's newest run, issue #1217, and anything else open.
+4. Say back to the owner, in a few plain sentences, what we're doing and where it stands. Then ask the one question waiting (#1216's), alone. If they want to see it again, it is films/3a-wrap-comes-off.mp4.
+5. For a server, use harness/bootstrap.sh (docs/SESSION-CONTEXT.md): one per tree, with a worktree for each branch when they run side by side.
+
+ON THE OWNER'S YES TO #1216:
+1. Record it. In "Wrap, step 3, first part: the paper comes off", on #1216's branch, after its opening paragraph, add: "THE OWNER SAW IT FIRST: the paper coming off on the real link page at a phone's size, all four ways, then dark and Reduce Motion (the film sent Dec 4, 7:46 AM); the owner, <date and time>: "<their words>"." Commit and push to claude/new-session-xgaf7l (the first message gives leave to push there), then wait for the pull-request check, about a minute.
+2. Squash-merge with the message from pr/1216-squash.md and no AI trailers: `gh api -X PUT repos/MrBlood/skribl-live-demo/pulls/1216/merge -f merge_method=squash -f sha=<head> -f commit_title="Wrap, step 3 (first part): the paper comes off (#1216)" -f commit_message="$(cat <kit>/pr/1216-squash.md)"`.
+3. Tell the owner it has merged, with the tells, once the site has redeployed (about three minutes):
+   - A drawing posted in wrapping paper opens on its link page with no Play over the paper, and the Open tag (a bow and the word) in its corner. A tap takes the paper off (Peel, unless the artist picked another way).
+   - Full screen from a card on Home has no tab bar along the bottom.
+   "It doesn't show" means a stale page first: close the Home Screen app and open it again.
+4. Main's full run after it: green is the expectation, and #1217 closes itself. For a red of one frame or one shard, re-run the failed jobs (`gh api -X POST repos/MrBlood/skribl-live-demo/actions/runs/<id>/rerun-failed-jobs`). For a defect, fix forward.
+
+THEN EACH PART IN TURN, one pull request at a time, each on the new session's own branch (WORKING-AGREEMENTS: "All work goes on the branch the session names; it is reused across PRs"):
+- 3b:
+  - `git checkout -B <your branch> origin/main`, then `git cherry-pick e8944d75..9fac6183` (the eleven) and `git cherry-pick 2c55f11e`.
+  - The tree is then wrap-3b's plus #1216's owner's line and 6au, and `git diff wrap-3b` shows only those. This was checked on the old box: #1216's tree squashed onto main, every part picked in order, with no conflict.
+  - Run verify_docs (6au is in FUTURE.md, a current document), then push.
+  - Open the pull request "Wrap, step 3 (second part): Before Play, Still or Draws itself" with pr/3b.md, and dispatch the full run for its PostgreSQL shards (`gh api -X POST repos/MrBlood/skribl-live-demo/actions/workflows/harness.yml/dispatches -f ref=<your branch>`; it adds a revision).
+  - Send films/3b-before-play.mp4 and films/3b-full-screen-before-now.png, with one question in plain words under them, never in a question card. Tell the owner about the blur found on the way (6au), and that it was not tested on Safari.
+- 3c, after 3b merges:
+  - Restart the branch from main and `git cherry-pick 9fac6183..37720df8`.
+  - RUN 3C'S BATTERY AGAIN on that tree first. Its 42 suites are pr/3c.md's table, run before 3b gained its last three commits. (verify_hello reads 49/50 in this box's Inter and whole in CI's fonts; 3c's text says why.)
+  - Open the pull request "Wrap, step 3 (third part): a card opens the same way" with pr/3c.md (counts updated if they moved), and dispatch the full run (it adds a revision).
+  - Only after 3b's question is answered, send films/3c-card-opens.mp4 with its question.
+- Step 4, after 3c merges:
+  - `git cherry-pick 37720df8..01d1a7d1`, plus this entry's commit (handoff/README.md names it).
+  - Its 73 suites ran on wrap-4's tree, which is this tree but for the owner's lines, 6au and this entry.
+  - Open the pull request "Wrap, step 4: the gift's music" with pr/4.md, and dispatch the full run (it adds a revision).
+  - Send films/4-1-sheet.mp4 and films/4-2-open.mp4, and tell the owner to turn the sound on.
+- On each yes:
+  - Add the same owner's line to that part's own entry.
+  - Write a squash message the way pr/1216-squash.md is written: the owner's words, what it does, what it costs, the checks, and no AI trailers.
+  - Merge, and give the owner the tell:
+    - 3b: on the Post sheet with Wrapping paper, Before Play (Still | Draws itself) sits above Comes off.
+    - 3c: a wrapped card on Home wears the Open tag where Play was.
+    - Step 4: Gift music sits under Comes off, with Add a tune.
+  - Watch main's run after it.
+- Once step 4 has merged, delete the backup branch (the owner's yes covered it): `gh api -X DELETE repos/MrBlood/skribl-live-demo/git/refs/heads/claude/new-session-xgaf7l-handoff`.
+
+WAITING ON THE OWNER, one at a time, in this order:
+1. #1216: "Does the paper come off the way you pictured?" (already asked).
+2. 3b, under its film: does Before Play look the way they pictured? Still is picked first, and Draws itself draws the paper once, in about four seconds, as it comes into view.
+3. 3c, under its film: does a wrapped card open the way they pictured? The Open tag sits where Play was, and a tap anywhere takes the paper off.
+4. 3c's ASKED, NOT BUILT, the Gallery's chip: a wrapped drawing's tile shows its paper, with the chip "▸ 15 sec". Add a bow there, or keep the chip as it is? Mock both first: light and dark, phone and desk. Cal's lean is the bow in the chip, beside the time: it says "a gift" where a tile already speaks, and adds nothing new.
+5. Step 4, under its films: does the gift's music sound the way they pictured?
+6. Step 4's NOT QUITE AS THE MOCK SAID: with Wrapping paper, Post is one scroll down on both sheets, where the mock said it would stay on screen. Keep it, or change the sheet so Post stays in view? Cal's lean is to keep it: the Pad's sheet has had Post one scroll down since step 1, and changing the sheet is a design of its own.
+7. Step 4's CAL'S CALL list, offered as one list with "keep them all" as the default:
+   - the hand over starts three quarters of the way through the paper coming off, and takes 1.8 s;
+   - a tune with no music of the drawing's own fades over its last 1.2 s;
+   - the tune's bytes are fetched before the tap;
+   - a tune that arrives late is not played past the hand over;
+   - with the sound off at the tap, there is no tune;
+   - a gift's tune plays once;
+   - the drawer's row says the song's whole length.
+
+OFFERED ON DEC 4, NOT ANSWERED (each is the owner's to pick up; none to push):
+- The splash's spotlight (the owner's "How does the spotlight look to you?", 1:42 PM). Cal liked it and named three soft things, offering a mock beside the current one on the owner's word: a crisp edge with the light still fading softly inside it; a colour that stays clear all the way up, deepening to violet instead of grey; and the beam ending in its pool.
+- A picture alone as a wrapping paper, with no mark needed (the owner's PNG question, 9:32 AM): a small change, on the owner's say. Today a picture alone needs one mark, and a clear part of a PNG turns the Pad's cream.
+- Draw back in the full screen at a drawing's end: a design change, to mock if wanted.
+- "Ship it alone" for the full-screen fix: moot once #1216 merges.
+
+STILL OPEN FROM BEFORE (from Dec 1's handoff; nothing since says otherwise):
+- the name if Skribl goes alone (A keep Skribl, B Blooby only, Cal's pick, or C a new name);
+- the morning review's 1, 2, 3, 5 and 6 (default yes);
+- the letters list's limits (BUG-012, BUG-013);
+- Render's Health Check Path set to /healthz (the owner's own step; not known whether it was done);
+- what comes after Wrap: Blooby's daily doodle, or everyone in a draw-back chain hearing about it (FUTURE.md 6ar);
+- a new drawing told apart from a draw-back (6at, "later let's address it");
+- "Maybe some redesigned wrappers later" (6as);
+- drafts kept with the account (Spending first).
+
+LEARNED IN THIS STRETCH, so a new session doesn't learn it again:
+- A paper in a film has to be a JPEG or a PNG. The server serves a paper as one of those, never WebP. The first 3c film's papers were WebP, and the paper vanished instead of lifting. The editors post a paper as JPEG (lib/wrappaper.js).
+- Sound is checked by what reaches the speakers: a recorder on the page's own audio, with the tune a steady 880 Hz and the drawing's music 330 Hz, each read in every tenth of a second from the tap. A take with a hole in it is taken again (verify_wrapopen's tune part, verify_socialposts 33), because this box's audio thread misses deadlines now and then.
+- This box fetches from itself, so nothing slow shows unless it is made slow. Slowing the page's network through the DevTools protocol (9 Mbps, 60 ms) is how the tune fetched at the tap was found never to play on a phone.
+- A site that hasn't run a revision: write a row naming only the columns the site keeps, and read a new column only where it is kept (skribl/papers.py; verify_createpost 14).
+- Red beside others and green alone is load. Say so, with both counts. verify_wrapopen's tune rows and verify_drawerside did this in step 4's run.
+- One run_parallel battery at a time (they share ports 5101 to 5103), and no PostgreSQL here: dispatch the full run for its shards.
+- The box restarts. It did overnight before 5 AM Dec 5, and kept its files that time. Work that waits hours for an answer goes somewhere it can't be lost.
+- Stacking: three finished parts and main's red have waited a day behind one question. Show each film as soon as it exists. When a bug fix has to wait behind a design, ask for a second branch so the fix merges on green (the owner said yes to one on Dec 3, for #1209).
+
+CAL'S HONEST READ:
+- What went well: Wrap went from the owner's idea (Dec 1 evening) to all eleven answers built in three days, mocked first, with every part broken on purpose to see its check go red. Two real faults were found by measuring, not by luck: a tune fetched at the tap never played on a phone's connection, and a draft wrapped in a new paper could not be saved to an account (there since step 2).
+- What a drawing that isn't wrapped pays is measured and pinned: nothing through 3b, where carves paid for it; then +842 B (3c) and +1,389 B (step 4) on every page that shows a post, and +1,212 B of app.js on the link page (step 4).
+- Where it is off:
+  - The work ran a day ahead of the owner's eye.
+  - Main has been red since 8:20 AM Dec 4, with its fix inside a design pull request.
+  - The Post sheet keeps growing: with Wrapping paper, Post is one scroll down on both editors.
+  - The gift's music has never been heard on an iPhone. That is the biggest unknown, so once step 4 is live, the first thing to ask is for the owner to open a gift on their phone with the sound on.
+  - Dec 1's two gaps, people and Pad's next step, have not been looked at since.
+
+THE TREE, AS LEFT:
+- On GitHub: main at d5fb91e3 (red), #1216 open, the backup branch as above, and #1209's merged branch claude/new-session-xgaf7l-postpage still there.
+- On the old box: local branches wrap-3b, wrap-3c, wrap-4, wrap-4-wip (wrap-4 before its DECISIONS commit) and handoff, with their worktrees and scratch. All of it goes with the session, and nothing on it is needed that isn't on the backup branch.
+- No server is running (the box restarted).
+- No check-in is scheduled: the hourly one was deleted Dec 4, about 7:26 PM, once step 4 was done and reported. The new session sets its own when long work starts (WORKING-AGREEMENTS, "come back and finish").
+
+THE NEW SESSION'S FIRST MESSAGE, as handed to the owner to paste (also in handoff/README.md):
+
+    You're Cal, picking up where the last session left off. Its handoff is on GitHub, not on main:
+    1. git fetch origin claude/new-session-xgaf7l-handoff
+    2. Read docs/MISSION.md, then the last entry of DECISIONS.md on that branch ("Handoff, Dec 5"), then handoff/README.md there. Main's newest handoff (Dec 1) is out of date.
+    3. Tell me in a few plain sentences where things stand, then ask me the one question that's waiting.
+    You may push to claude/new-session-xgaf7l (PR #1216's branch) to record my answer there before it merges, and delete claude/new-session-xgaf7l-handoff once Wrap step 4 has merged.
+
+## After v330 -- Main's red after #1216: the contrast census in two halves, light and dark (bug fix, Dec 5)
+
+THE RED. Main's full run after #1216 (47521331749, Dec 5) was red in one place:
+harness (postgresql 2/7), where verify_contrast ran past its 1,800 s budget
+and was cut off, in "Flip, dark, phone", every row it had read green. The same
+run's sqlite shard read it whole in 1,670 s, and #1218's run on its branch in
+1,694 s on postgresql: a suite at the edge of its budget, red or green by the
+runner. On CI it took 1,516 to 1,573 s on Dec 4 (681 rows), 1,640 to 1,671 s
+after #1215 (695), and 1,670 to over 1,800 after #1216 (709): every sheet it
+learns to open adds a page load per editor, theme and screen.
+
+WHY SPLIT, NOT RAISE. Its budget had been raised twice (600 to 1,500 after
+v324, 1,500 to 1,800 after #814), and run_harness.sh says of the next suite
+to outgrow one: a budget is raised once, the next section belongs in a suite
+of its own. Here nothing new needs a home; the same census is too big for one
+run.
+
+HOW. By theme. Every comparison the suite makes has both its sides inside one
+theme: Pad beside Flip (CONSISTENCY), phone beside desk, every sheet the
+menu's one paper, a drawer's edge against its page. Split by editor, Pad and
+Flip could no longer be compared; split by theme, nothing it compares is
+parted.
+- verify_contrast.py reads light. verify_contrastdark.py is a few lines: it
+  sets CONTRAST_SCHEME=dark and runs verify_contrast.py, so there is one census
+  and one place to change it. CONTRAST_SCHEME="light dark" reads both in one
+  run, as it was. CONTRAST_ONLY works in both.
+- The rows that added up both themes ("light and dark": a card's edge one
+  screen pixel, one card, just a border, no dinge, crisp) say the theme they
+  read, and their counts follow it (len(SCHEMES) where a 2 stood).
+- THE HALF READS ITS OWN THEME, a new row: run as verify_contrastdark.py it
+  reads dark, as verify_contrast.py light (unless CONTRAST_SCHEME asks for
+  more), and every page it read was painted in the theme it asked for, read
+  off the root's data-theme (lib/theme.js marks light; anything else is dark).
+  Without it, a dark half that lost its CONTRAST_SCHEME would read light
+  again, green, and dark would go unread.
+- Registered: each half its own batch in release_run.py (measures); 850 s
+  each in shard.py (half of the whole), which moves most suites to another
+  shard, the shards still 48 minutes each by the table; 1,500 s each in
+  run_harness.sh (each half about 850 to 975 s on CI, so room to grow, and a
+  hang still ends there); harness/README.md; the six rows of START-HERE's
+  table that name it; and WORKING-AGREEMENTS' rule, which now runs both.
+
+CALIBRATED (CONTRAST_ONLY=Export, about a minute a run): the row green in
+both halves as built; red with the dark half's CONTRAST_SCHEME line taken out
+("expected ('dark',); read ['light']"); red with phase 1's pages opened
+without the theme they ask for ("asked dark, painted light"); green again,
+put back. Six rows that compare against surfaces the Export subset never
+opens read nothing and were red in every one of those runs, good or broken;
+beside them the first break turned only this row red, and the second this
+row and two that read dark's own colours (no dinge, and a card's lift in
+dark a line of light). ITS FIRST BUILD COULD NOT TELL: it
+read which file ran from sys.argv[0], and runpy, which the dark half runs
+the census through, renames that to the file it runs, so both halves said
+verify_contrast.py and the first break went green. It reads the process's
+own command line now (sys.orig_argv), and the break is red.
+
+RUN HERE: both halves side by side on fresh servers (run_parallel -j 2), on
+this tree: verify_contrast 361/361 (light) and verify_contrastdark 361/361
+(dark), 15.6 minutes each; the new row read 175 pages in each, every one
+painted as asked. Before the row, 360/360 each (15.8 and 16.0 minutes).
+722 rows in the two against 709 whole: the rows that added up both themes
+are one in each half now, and the new row is in both.

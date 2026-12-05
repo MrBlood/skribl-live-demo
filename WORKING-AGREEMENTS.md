@@ -445,7 +445,8 @@ blank page as full, imports that parsed but did not import.)
 The owner, after v323: "I think we are drifting. We need to check contrasts
 and consistency on all our changes, and future changes."
 
-- **A CHANGE TO A SHEET, A COLOUR OR A TOKEN RUNS `verify_contrast`**: every
+- **A CHANGE TO A SHEET, A COLOUR OR A TOKEN RUNS `verify_contrast` AND
+  `verify_contrastdark`** (light and dark, one half each since Dec 5): every
   word on every sheet (the menu and its pages, Your drafts, Export, Report,
   Post, How it works, Tune), Pad and Flip, light and dark, phone and desk,
   read against what is painted behind it; then each surface the same on Pad

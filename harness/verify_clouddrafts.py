@@ -356,6 +356,48 @@ try:
               and all("extra content" in _refused[k][1] for k in
                       ("its recording carrying 300 KB no check knows", "300 KB no check knows beside the paper")),
               _refused)
+        # AND ITS GIFT'S TUNE (Wrap, step 4): kept with the wrap, the stretch
+        # that plays and the whole song it was cut from (so Change opens it as
+        # it was), each checked as a song, and left out of the measure.
+        def _wav(secs, rate=22050):
+            import struct
+            n = int(secs * rate)
+            data = b"".join(struct.pack("<h", int(8000 * (((i // 40) % 2) * 2 - 1))) for i in range(n))
+            return ("data:audio/wav;base64," + base64.b64encode(
+                b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+                + b"data" + struct.pack("<I", len(data)) + data).decode())
+        _tune = {"data": _wav(3), "seconds": 3, "name": "Our song.mp3", "of": 12, "song": _wav(12), "start": 4.5, "end": 7.5}
+        _tuned = dict(payload, wrap={"paper": {"see": 0, "ready": "stars", "tune": _tune}})
+        _tsize = len(json.dumps(_tuned["wrap"], separators=(",", ":")))
+        st, _t = api(pa, "POST", "", {"kind": "pad", "title": "With a tune", "payload": _tuned})
+        st2, _tback = api(pa, "GET", "/" + ((_t or {}).get("id") or "none"))
+        check("a draft wrapped with its gift's tune (the stretch that plays, the song it was cut from, its name and"
+              " where the stretch sits) saves and comes back as it went",
+              st == 201 and st2 == 200 and (_tback or {}).get("payload") == _tuned and _tsize > SV.MAX_PAYLOAD_EXTRA_BYTES,
+              f"save {st} {str((_t or {}).get('error', ''))[:140]!r}; read {st2}; the wrap {_tsize} characters")
+        if st == 201 and (_t or {}).get("id"):
+            api(pa, "DELETE", "/" + _t["id"])
+        from skribl.wrapping import MAX_TUNE_BYTES as _TUNE_CAP
+        _over = "data:audio/wav;base64," + "A" * ((_TUNE_CAP + 400_000) * 4 // 3)
+        _trefused = {}
+        for _label, _bad in (("its stretch a picture", dict(_tune, data=_paper["thumb"])),
+                             ("no stretch", {k: v for k, v in _tune.items() if k != "data"}),
+                             ("its song not a song", dict(_tune, song="data:text/plain;base64,aGk=")),
+                             ("its stretch over four megabytes", dict(_tune, data=_over)),
+                             ("300 KB no check knows beside it", dict(_tune, junk="A" * 300_000))):
+            st, _bad_made = api(pa, "POST", "", {"kind": "pad", "title": "Bad tune",
+                                                 "payload": dict(payload, wrap={"paper": {"see": 0, "ready": "stars", "tune": _bad}})})
+            _trefused[_label] = [st, str((_bad_made or {}).get("error", ""))[:100]]
+            if st == 201 and (_bad_made or {}).get("id"):
+                api(pa, "DELETE", "/" + _bad_made["id"])
+        check("...while a tune whose stretch is not a song (or is missing, or is over four megabytes), whose song is not"
+              " one, or with what no check knows beside it, is refused (400), in words that name the gift's music"
+              " where the tune is the cause",
+              all(v[0] == 400 for v in _trefused.values())
+              and all(_trefused[k][1].startswith("The gift's music") for k in
+                      ("its stretch a picture", "no stretch", "its song not a song", "its stretch over four megabytes"))
+              and "extra content" in _trefused["300 KB no check knows beside it"][1],
+              _trefused)
         # A body nested past the parser's recursion was a 500 on every JSON route.
         _tok = pa.evaluate("() => window.SKRIBL_CSRF_TOKEN || ''")
         _deep = pa.request.fetch(BASE + "/skribl/api/drafts", method="POST",

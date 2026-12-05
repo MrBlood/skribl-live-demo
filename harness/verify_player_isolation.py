@@ -1112,7 +1112,19 @@ with sync_playwright() as sp:
     #   lib/paperdraws.js itself is fetched only for such a paper and has its
     #   own pin in verify_jsstrip. 160,123 measured; verify_jsstrip's line
     #   moves with it.
-    BYTES_RATCHET, BYTES_TARGET = 160_123, 153_800
+    # RAISED (Wrap step 4, the gift's music: "Wrap, mocked", answers 9 and
+    #   10, both A), for one named cost: +1,212 B, all app.js -- the tune's
+    #   bytes asked for with the page, its sound on (asked for in the tap, a
+    #   phone's connection brought them after the hand over and the tune did
+    #   not play), the tune played from the tap that opens the paper
+    #   (lib/gifttune.js, fetched only for a wrap that plays one, with its own
+    #   pin in verify_jsstrip),
+    #   the drawing's music held for it and risen as it falls, a pause, a
+    #   scrub, Restart or Watch again ending it and a loop's lap not, and the
+    #   sound switch and the phone's audio session knowing it. No carve paid
+    #   for it this time: 161,335 measured, 210 B under verify_jsstrip's
+    #   target line, and that line's ratchet moves with this one.
+    BYTES_RATCHET, BYTES_TARGET = 161_335, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1178,7 +1190,11 @@ with sync_playwright() as sp:
     # template comment, which no page does (-190 B, less the 5 B of the line
     # it leaves blank). 14,365 measured, 36 B under where step 3 began; the
     # ratchet follows it down.
-    HTML_RATCHET = 14_365
+    # RAISED (Wrap step 4, the gift's music), for one named cost: +74 B --
+    # the page names lib/gifttune.js for app.js to fetch for a wrap that
+    # plays a tune, its note beside the other two in the template comment
+    # no page carries. 14,439 measured.
+    HTML_RATCHET = 14_439
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",

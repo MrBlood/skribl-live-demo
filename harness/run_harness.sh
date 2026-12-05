@@ -319,6 +319,11 @@ for suite in "$@"; do
   # every tile and door it opens began to glide to what it opened (after
   # v330): 1429s on CI before, 1488s after, and one run cut off at 1500 with
   # every row it had read green (main after #814). A hang still ends here.
+  # Then 1800s, until it took 1670s on sqlite and was cut off at 1800 on
+  # postgresql with every row it had read green (main after #1216, Dec 5). Not
+  # raised a third time: SPLIT, the light theme in verify_contrast and the dark
+  # in verify_contrastdark (the same file, CONTRAST_SCHEME=dark), about 850 to
+  # 975s each on CI. 1500s each leaves room to grow; a hang still ends here.
   # verify_musictimeline measured 570s on CI (harness/shard.py) against the
   # 600s every suite has, and a busy runner cut it off mid-run, its last rows
   # green (main after #865): 900s for it alone. A hang still ends here.
@@ -329,7 +334,8 @@ for suite in "$@"; do
   # weighs it 500). 900s for it alone. A hang still ends here. ITS NEXT
   # SECTION BELONGS IN A SUITE OF ITS OWN: a budget is raised once.
   budget=600
-  [ "$suite" = "verify_contrast.py" ] && budget=1800
+  [ "$suite" = "verify_contrast.py" ] && budget=1500
+  [ "$suite" = "verify_contrastdark.py" ] && budget=1500
   [ "$suite" = "verify_musictimeline.py" ] && budget=900
   [ "$suite" = "verify_socialposts.py" ] && budget=900
   t0="$(date +%s%N)"

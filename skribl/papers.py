@@ -29,6 +29,14 @@ shows its drawing without fetching it, can draw a solid paper that draws
 itself on its ground, and let one the drawing shows through rest finished
 (describing.describe_posts hands them over).
 
+THE GIFT'S TUNE (Wrap, step 4; "Wrap, mocked", answers 9 and 10): the song
+the gift plays as its paper comes off, a data: URL in its `tune`, checked by
+wrapping.check_tune; NULL for a paper that plays none. It belongs to this
+wrap, so the same paper plays different songs on different drawings, and the
+drawing's `wrap.paper` says `"tune": true` where it is kept. The players ask
+for it alone (/s/<id>/paper/tune) when the gift is opened; a card knows it is
+there from describe_posts.
+
 ONE WRITER AT POST TIME, ONE AT WRAP IT AGAIN, THREE READERS:
 
   * keep_paper(post_id, picture, ground, drawing, stored) -- creation.py, in
@@ -36,8 +44,9 @@ ONE WRITER AT POST TIME, ONE AT WRAP IT AGAIN, THREE READERS:
   * set_paper(post_id, picture, ground, drawing, stored) -- wrapping.py: a new
     paper, or none.
   * paper_for(public_id) -- /s/<id>/paper's one statement;
-    paper_recording_for(public_id) -- /s/<id>/paper.json's; the link page's
-    own statement reads the ground.
+    paper_recording_for(public_id) -- /s/<id>/paper.json's;
+    paper_tune_for(public_id) -- /s/<id>/paper/tune's; the link page's own
+    statement reads the ground.
   * drop_paper(post_id) -- deletion.py, beside the pictures.
 
 WHERE THE TABLE IS NOT THERE (a host that took this code and has not run the
@@ -47,8 +56,9 @@ a drawing posted there keeps its paper in its pictures only, and the link page
 shows the drawing at rest, as before Wrap. Where the table is there and the
 revision that adds the ground and the recording has not run
 (paper_draws_ready), a paper is kept and is Still; where the one after it has
-not (paper_rest_ready), every paper rests finished on a card. The row is
-written naming only the columns the site keeps (verify_createpost 14).
+not (paper_rest_ready), every paper rests finished on a card; and where the
+one that adds the tune has not (paper_tune_ready), a paper plays no tune. The
+row is written naming only the columns the site keeps (verify_createpost 14).
 """
 import re
 import weakref
@@ -61,6 +71,7 @@ from .models import SkriblPost, SkriblPostPaper, session
 _ready = weakref.WeakKeyDictionary()
 _draws = weakref.WeakKeyDictionary()
 _rests = weakref.WeakKeyDictionary()
+_tunes = weakref.WeakKeyDictionary()
 
 # A paper's ground as kept and as the link page is handed it: one colour,
 # #rrggbb, so it can go straight into the page's first paint.
@@ -132,6 +143,12 @@ def paper_rest_ready():
     return _columns(_rests, ("see", "ready"))
 
 
+def paper_tune_ready():
+    """Whether skribl_post_papers keeps the gift's tune (Wrap, step 4's
+    revision), asked the same way. Where it does not, a paper plays none."""
+    return _columns(_tunes, ("tune",))
+
+
 def _rest(paper):
     # The stored wrap.paper's see and ready (wrapping.check_paper made them),
     # or None for either that is not there.
@@ -142,7 +159,7 @@ def _rest(paper):
             ready if isinstance(ready, str) and 0 < len(ready) <= 16 else None)
 
 
-def _values(picture, ground, drawing, stored):
+def _values(picture, ground, drawing, stored, tune):
     # The row's values, naming only the columns this site keeps. Written as
     # statements, never as a model object: the ORM names every column the
     # model maps in its INSERT (NULL where unset) and in what it loads, and a
@@ -153,22 +170,25 @@ def _values(picture, ground, drawing, stored):
         out["ground"], out["drawing_json"] = ground, drawing
     if paper_rest_ready():
         out["see"], out["ready"] = _rest(stored)
+    if paper_tune_ready():
+        out["tune"] = tune or None
     return out
 
 
-def keep_paper(post_id, picture, *, ground=None, drawing=None, stored=None):
+def keep_paper(post_id, picture, *, ground=None, drawing=None, stored=None, tune=None):
     """Add the row for a post being made, when it is wrapped in paper: its
     picture, for a paper that draws itself its ground and (one of the
-    artist's own) its recording, and what a card knows of it at rest, from
-    `stored`, the drawing's wrap.paper as stored. In the caller's savepoint,
-    after the post is flushed (the row names it)."""
+    artist's own) its recording, what a card knows of it at rest, from
+    `stored`, the drawing's wrap.paper as stored, and the gift's tune. In the
+    caller's savepoint, after the post is flushed (the row names it)."""
     if picture and papers_ready():
         session().execute(sa.insert(SkriblPostPaper.__table__)
-                          .values(post_id=post_id, **_values(picture, ground, drawing, stored)))
+                          .values(post_id=post_id, **_values(picture, ground, drawing, stored, tune)))
 
 
-def set_paper(post_id, picture, *, ground=None, drawing=None, stored=None):
-    """Wrap it again: the drawing's new paper, or none (the row goes)."""
+def set_paper(post_id, picture, *, ground=None, drawing=None, stored=None, tune=None):
+    """Wrap it again: the drawing's new paper and its tune, or none (the row
+    goes)."""
     if not papers_ready():
         return
     s, t = session(), SkriblPostPaper.__table__
@@ -176,9 +196,9 @@ def set_paper(post_id, picture, *, ground=None, drawing=None, stored=None):
     if not picture:
         s.execute(sa.delete(t).where(mine))
     elif s.execute(sa.select(t.c.post_id).where(mine)).first() is None:
-        s.execute(sa.insert(t).values(post_id=post_id, **_values(picture, ground, drawing, stored)))
+        s.execute(sa.insert(t).values(post_id=post_id, **_values(picture, ground, drawing, stored, tune)))
     else:
-        s.execute(sa.update(t).where(mine).values(**_values(picture, ground, drawing, stored)))
+        s.execute(sa.update(t).where(mine).values(**_values(picture, ground, drawing, stored, tune)))
 
 
 def paper_for(public_id):
@@ -209,6 +229,24 @@ def paper_recording_for(public_id):
                 .filter(SkriblPost.public_id == public_id).first())
         return post, None
     got = (s.query(SkriblPost, SkriblPostPaper.drawing_json)
+           .outerjoin(SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
+           .options(defer(SkriblPost.payload_json))
+           .filter(SkriblPost.public_id == public_id).first())
+    if got is None:
+        return None, None
+    return got[0], got[1]
+
+
+def paper_tune_for(public_id):
+    """(post, tune) for /s/<id>/paper/tune, the drawing's own payload left in
+    the database: the gift's tune, or None where the paper plays none (or
+    this site keeps none). (None, None) for a post not there."""
+    s = session()
+    if not paper_tune_ready():
+        post = (s.query(SkriblPost).options(defer(SkriblPost.payload_json))
+                .filter(SkriblPost.public_id == public_id).first())
+        return post, None
+    got = (s.query(SkriblPost, SkriblPostPaper.tune)
            .outerjoin(SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
            .options(defer(SkriblPost.payload_json))
            .filter(SkriblPost.public_id == public_id).first())

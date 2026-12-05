@@ -4670,6 +4670,26 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    the line above asking, the same box in the same place. */
 .post-wrap-del { color: var(--row-danger-ink); }
 .post-wrap-del.armed { border-color: transparent; }
+/* GIFT MUSIC (Wrap, step 4; "Wrap, mocked", answer 10; lib/postsheet.js):
+   under Comes off, its name over Add a tune, the sheet's quiet round button
+   the width of the row; chosen, a card in the same ground and edge (the
+   mock's): the note on the chosen pill's tint, the song's name, cut short
+   with an ellipsis and never wrapped, over its length of the song's; Change
+   in the accent's ink, and the cross. */
+.post-wrap-tune[hidden], .post-tune-add[hidden], .post-tune-card[hidden] { display: none; }
+.post-tune-add { width: 100%; }
+.post-tune-card { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 6px 6px 6px 12px;
+  border-radius: 14px; border: 1px solid var(--hairline-strong); background: rgb(var(--surface-control-rgb)); }
+.post-tune-tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--seg-on-fill); color: var(--seg-on-ink); }
+.post-tune-tile svg { width: 18px; height: 18px; }
+.post-tune-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.post-tune-name { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post-tune-meta { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.post-tune-change { flex: none; min-height: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 15px;
+  font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.post-tune-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none;
+  font-size: 22px; color: var(--text-muted); cursor: pointer; }
 /* DRAW ON IT (lib/drawpaper.js): the Pad in a layer over the editor, rising
    as a sheet does; Reduce Motion keeps it still. */
 .drawpaper-layer { position: fixed; inset: 0; z-index: 2147483000; background: var(--surface-deep);
@@ -4677,6 +4697,27 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .drawpaper-layer.is-up { transform: none; }
 .drawpaper-layer[hidden] { display: none; }
 .drawpaper-frame { display: block; width: 100%; height: 100%; border: 0; }
+/* A GIFT'S TUNE (the Add a tune layer, body.tune-mode: the Pad at ?tune=1,
+   lib/drawpaper.js tune; "Wrap, mocked", answer 10: "'Add a tune' opens the
+   editors' own music drawer"). CAL'S CALL, the owner's to undo: the page is
+   the music drawer alone, under its heading. Nothing is drawn there, so the
+   canvas, the dock, the canvas's Tune and the Photo tab step aside; and the
+   tune plays once, as the paper comes off, so what is about a loop under a
+   drawing does too: the switch (the sheet's cross takes the tune off), Play
+   with my drawing, Fit my drawing and the Restart door. Hear the tune has
+   the pair's row to itself. The menu goes too: what it offers is the
+   drawing's (Pad, Flip, New, Save, Export, Your drafts), and the cross is
+   the way back to it. The heading sits in the tabs' place in the card, so
+   its words line up with the drawer's. */
+body.tune-mode :is(.canvas-area, #toolBar, #mediaTabs, #tuneBtn, #menuBtn, #musicToggle, #musicPlayBtn, #matchDrawingBtn,
+  #musicDoors .dp-tile[data-dp="restart"]) { display: none !important; }
+body.tune-mode #musicDoors .dp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.tune-mode .mt-lengths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.tune-mode .mt-transport { grid-template-columns: minmax(0, 1fr); }
+body.tune-mode .media-card { margin-top: 12px; }
+.media-card > .tune-lead { margin: 18px 16px 0; }
+.tune-lead-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--text-primary); }
+.tune-lead-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--text-secondary); }
 /* WRAP IT AGAIN (lib/rewrap.js): the sheet is the picture, the Wrap row and
    Save the wrap; what a post asks and a wrap does not change is not on it. */
 #postSheet.is-rewrap .post-fields > :not(.post-wrap),

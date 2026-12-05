@@ -26,6 +26,22 @@
  * sent as the frame's `guide`, goes into the photo drawer as a photo picked
  * there does, at its full strength; the drawer stays the person's.
  *
+ * ADD A TUNE (Wrap, step 4; "Wrap, mocked", answer 10: "'Add a tune' opens
+ * the editors' own music drawer"), the same layer for the gift's music:
+ *   SkriblDrawPaper.tune({ from, done })
+ *     from    the tune as it is, for Change ({ data, name, seconds, song?,
+ *             start?, end?, tempo? }), or null for Add a tune
+ *     done    called with the tune when "Use this tune" is pressed: { data
+ *             (the stretch, a WAV data: URL), seconds, name, song (the whole
+ *             song, or null), of (its length), start, end, tempo }
+ *   It opens the Pad at ?compose=1&tune=1 (data-tune), its music drawer
+ *   open and nothing else asked of it: the one music drawer both editors
+ *   share, in a page of its own, so the drawing's own music, in the editor
+ *   under the layer, is never touched. Nothing drawn there goes with it.
+ * The Pad's side (window.SKRIBL_TUNE): the drawer opens as the page does,
+ * and Change's tune comes back into it as a draft's song does, its stretch
+ * kept (editor_draft.js); editor_post.js useTune hands the tune back.
+ *
  * Never on the player (verify_player_isolation): the editors load it.
  */
 (function (global) {
@@ -57,30 +73,74 @@
     return;
   }
 
+  /* ---- a gift's tune, in the layer ------------------------------------ */
+  if (global.SKRIBL_TUNE) {
+    /* CHANGE: the tune as it was, back in the music drawer, its stretch kept
+       as a draft's song keeps its loop (app.js applyPendingMusicSettings):
+       the whole song when it came with it, else the stretch alone. */
+    global.SkriblComposeLoad = function (p) {
+      var t = p && p.tune, input = doc.getElementById('musicInput');
+      var src = t && (typeof t.song === 'string' ? t.song : t.data);
+      if (!input || typeof src !== 'string' || src.indexOf('data:audio/') !== 0) return;
+      fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+        var whole = typeof t.song === 'string', name = t.name || 'Your tune';
+        if (typeof pendingMusicMeta !== 'undefined') pendingMusicMeta = {
+          name: name, enabled: true, crossfadeMs: 0, cut: false,
+          trimStart: whole ? +t.start || 0 : 0, trimEnd: whole ? +t.end || 0 : +t.seconds || 0,
+          tempo: whole && t.tempo ? t.tempo : null };
+        var dt = new DataTransfer();
+        dt.items.add(new File([b], name, { type: b.type || 'audio/wav' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }, function () {});
+    };
+    /* The music drawer, open as the page is: it is what this layer is for. */
+    var up = function () { if (typeof openDrawer === 'function') openDrawer('music'); };
+    if (doc.readyState === 'complete') up();
+    else global.addEventListener('load', up);
+    return;
+  }
+
   /* ---- the editor's side ---------------------------------------------- */
   var me = doc.currentScript;
-  var SRC = (me && me.getAttribute('data-pad')) || '';
-  var layer = null, frame = null, host = null, cb = null, back = null;
+  /* One layer for each, made the first time it is asked for: Draw on it
+     (`paper`) and Add a tune (`tune`). */
+  var KINDS = {
+    paper: { src: (me && me.getAttribute('data-pad')) || '', label: 'Draw your wrapping paper' },
+    tune: { src: (me && me.getAttribute('data-tune')) || '', label: 'Choose your gift\u2019s music' }
+  };
+  var SRC = KINDS.paper.src;
+  var layer = null, frame = null, host = null, cb = null, back = null, kind = null;
 
-  function make() {
-    if (layer) return;
-    layer = doc.createElement('div');
+  function make(k) {
+    var K = KINDS[k];
+    kind = k;
+    if (K.layer) { layer = K.layer; frame = K.frame; host = K.host; return; }
+    layer = K.layer = doc.createElement('div');
     layer.className = 'drawpaper-layer';
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
-    layer.setAttribute('aria-label', 'Draw your wrapping paper');
+    layer.setAttribute('aria-label', K.label);
     layer.hidden = true;
-    frame = doc.createElement('iframe');
+    frame = K.frame = doc.createElement('iframe');
     frame.className = 'drawpaper-frame';
-    frame.title = 'Draw your wrapping paper';
+    frame.title = K.label;
     frame.setAttribute('allow', 'clipboard-write');
     layer.appendChild(frame);
     doc.body.appendChild(layer);
-    host = global.SkriblComposeHost.create({
+    host = K.host = global.SkriblComposeHost.create({
       frame: frame,
-      src: SRC,
+      src: K.src,
       onDone: function (payload, preview) {
         var f = cb;
+        if (k === 'tune') {
+          // The sheet shows the tune before the layer goes, and says where
+          // the focus lands then (Add a tune, which opened it, has gone).
+          var to = f && payload && payload.tune && payload.tune.data ? f(payload.tune) : null;
+          if (to && to.focus) back = to;
+          shut();
+          return;
+        }
         shut();
         if (f && preview) f({ picture: preview, drawing: recordingOf(payload) });
       },
@@ -96,11 +156,15 @@
     if (!layer || layer.hidden) return;
     layer.style.transition = still() ? 'none' : '';
     layer.classList.remove('is-up');
+    var L = layer, F = frame, H = host, k = kind;
     var gone = function () {
-      layer.hidden = true;
+      L.hidden = true;
       if (back && back.focus) back.focus();
       back = null;
-      try { frame.contentWindow.postMessage({ type: 'skribl:paper:gone' }, global.location.origin); } catch (e) {}
+      /* A tune's page goes with its layer: nothing it was playing plays on,
+         and the next Add a tune starts afresh (Change brings its tune). */
+      if (k === 'tune') { H.clear(); return; }
+      try { F.contentWindow.postMessage({ type: 'skribl:paper:gone' }, global.location.origin); } catch (e) {}
     };
     if (still()) gone();
     else setTimeout(gone, 220);
@@ -145,7 +209,7 @@
   }
   function open(o) {
     if (!SRC || !global.SkriblComposeHost || !o || !o.under) return false;
-    make();
+    make('paper');
     cb = o.done || null;
     back = doc.activeElement;
     var from = o.from || null;
@@ -163,6 +227,27 @@
     global.requestAnimationFrame(function () { layer.classList.add('is-up'); });
     return true;
   }
+  /* ADD A TUNE, OR CHANGE IT: the Pad's music drawer in the layer. What the
+     music is for is the page's own heading there (skribl_editor.html, A
+     GIFT'S TUNE), not a pill: that page has no canvas for one to float over,
+     and it scrolls. */
+  function tune(o) {
+    if (!KINDS.tune.src || !global.SkriblComposeHost || !o) return false;
+    make('tune');
+    cb = o.done || null;
+    back = doc.activeElement;
+    host.clear();
+    host.say({ button: 'Use this tune' });
+    host.setPayload(o.from && o.from.data ? { tune: o.from } : null, 'pad');
+    host.open();
+    layer.style.transition = still() ? 'none' : '';
+    layer.hidden = false;
+    doc.documentElement.classList.add('drawpaper-open');
+    global.requestAnimationFrame(function () { layer.classList.add('is-up'); });
+    return true;
+  }
 
-  global.SkriblDrawPaper = { open: open, close: shut, can: function () { return !!(SRC && global.SkriblComposeHost); } };
+  global.SkriblDrawPaper = { open: open, tune: tune, close: shut,
+    can: function () { return !!(SRC && global.SkriblComposeHost); },
+    canTune: function () { return !!(KINDS.tune.src && global.SkriblComposeHost); } };
 })(window);

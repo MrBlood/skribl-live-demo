@@ -843,6 +843,8 @@ function genPrint(f){
 }
 function genSame(a, b){ return !!a && !!b && a === b; }
 
+// Whether the wrap's paper carries bytes a quick record leaves out.
+function wrapHeavy(){ return !!(window.SkriblWrapPaper && window.SkriblWrapPaper.heavy && window.SkriblWrapPaper.heavy()); }
 function serializeFlip(opts){
   const withMedia = !opts || opts.media !== false;
   // Opt-in: the autosave asks, saveDraft()'s .skribl file never does.
@@ -857,10 +859,13 @@ function serializeFlip(opts){
     ...(_validUnder() ? { under: docUnder } : {}),
     // The artist's wrap, the page shown before Play (wrapFrame), and its
     // wrapping paper (lib/wrappaper.js keep(): a ready-made one by name, one
-    // of yours by id, a new one whole), so a draft reopens wrapped.
+    // of yours by id, a new one whole, and the gift's tune), so a draft
+    // reopens wrapped. Without media, the autosave's quick record, the
+    // paper's bytes (a new one's picture and recording, the tune) are left
+    // out, as a photo's and a song's are: kept in IndexedDB with them (saveNow).
     ...((w) => (w.page != null || w.paper) ? { wrap: w } : {})({
       ...(wrapRaw() || {}),
-      ...(window.SkriblWrapPaper && window.SkriblWrapPaper.keep() ? { paper: window.SkriblWrapPaper.keep() } : {}) }),
+      ...((k) => k ? { paper: k } : {})(window.SkriblWrapPaper && window.SkriblWrapPaper.keep(withMedia ? undefined : { media: false })) }),
     // Timing does not need this -- fps and hold decide it -- but the SPEED
     // CONTROL does, or a reopened draft lights the wrong button. Omitted at the
     // default so an unsubdivided document writes what it always wrote.
@@ -872,7 +877,7 @@ function serializeFlip(opts){
     title: (window.SkriblName && window.SkriblName.get()) || 'Untitled Skribl',
     savedAt: new Date().toISOString(),
     editIdx: idx,
-    mediaOmitted: ((!withMedia && !!(bgImage || musicData)) || !!(pendingPhotoMeta || pendingMusicMeta)) || undefined,
+    mediaOmitted: ((!withMedia && !!(bgImage || musicData || wrapHeavy())) || !!(pendingPhotoMeta || pendingMusicMeta)) || undefined,
     bgImage: withMedia ? (bgImage || null) : null,
     // songText:false, the autosave's: the song's bytes are kept beside the
     // draft in the store ('flip:music', saveNow), so the draft leaves its text out.
@@ -1031,7 +1036,9 @@ function saveNow(){
   // app.js's serializeAutosave() stores "metadata only -- no bytes" for the
   // same reason. This is the same rule with the bytes kept rather than
   // dropped.
-  const hasMedia = !!(bgImage || musicData);
+  // ...and the wrap's: a new paper's picture and recording, the gift's tune
+  // (lib/wrappaper.js heavy(); a tune alone can be four megabytes).
+  const hasMedia = !!(bgImage || musicData || wrapHeavy());
   // BOTH, not just the library. lib/draftstore.js loads and defines its API
   // whether or not IndexedDB exists — it reports the absence by rejecting, which
   // is asynchronous and far too late to choose a strategy. Testing only for the
@@ -1439,10 +1446,12 @@ function applyPayload(d){
   beatRefit();
   return frames.some(f => f.strokes.length);
 }
+let _wrapGen = -1;
 // Media the autosave had to drop (too big for localStorage). Mirrors the Pad:
 // the settings survive, the bytes don't, and the drawers show a "Re-add" card.
 function tryRestore(){
   if (FLIP_NO_DRAFT) return false;   // compose starts blank; the host holds the work (and Wrap it again lays the post)
+  _wrapGen = -1;   // the wrap as the restore below leaves it (lib/wrappaper.js gen()); none yet
   try {
     const raw = localStorage.getItem(AUTOSAVE_KEY);
     if (!raw) return false;
@@ -1535,6 +1544,12 @@ function tryRestore(){
               bgImage = full.bgImage;
               pendingPhotoMeta = null; touched = true;
             }
+            // The wrap's paper with its bytes (a new one's picture, the tune),
+            // when they are the ones the quick record left out and the wrap is
+            // as it was restored (lib/wrappaper.js merge): nothing else here
+            // depends on it.
+            if (window.SkriblWrapPaper && window.SkriblWrapPaper.merge && d.wrap && full.wrap)
+              window.SkriblWrapPaper.merge(d.wrap.paper, full.wrap.paper, _wrapGen);
             if (!touched) return;
             // Mirror the draft-FILE load tail (loadDraftFile below): restore the
             // image OBJECT and DECODE the audio — without the decode a restored
@@ -1551,6 +1566,7 @@ function tryRestore(){
       }
     }
     const ok = applyPayload(d);
+    _wrapGen = window.SkriblWrapPaper && window.SkriblWrapPaper.gen ? window.SkriblWrapPaper.gen() : 0;
     // A successful restore is taking OWNERSHIP of the slot: the session now
     // holds its content, so clearing everything and flushing empty is a
     // deliberate clear and may remove the key — even inside the first save's
@@ -6752,7 +6768,7 @@ async function saveFlipRewrap(){
   if(!postUI) return;
   postUI.rewrapSaving(true);
   const paper = flipPaperOut(), wrap = Object.assign({}, wrapRaw() || {}, paper ? { paper: paper.json } : {});
-  const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, _shareCardPair(), paper && paper.picture, paper && paper.drawing);
+  const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, _shareCardPair(), paper && paper.picture, paper && paper.drawing, paper && paper.tune);
   if(why){ postUI.rewrapSaving(false, why); return; }
   postUI.rewrapDone();
   chip('Wrapped. That\u2019s what everyone sees now.');
@@ -7034,10 +7050,12 @@ function buildSharePayload(){
   if (_cards && _cards.full) _payload.thumbnail = _cards.full;
   if (_cards && _cards.full && _cards.small) _payload.thumbnailSmall = _cards.small;
   /* ITS WRAPPING PAPER (Wrap, step 2), as the Pad's: how see-through in the
-     wrap, the paper alone beside it (`wrapPaper`, kept beside the post). */
+     wrap, the paper alone beside it (`wrapPaper`, kept beside the post), and
+     the gift's tune beside it (`wrapPaperTune`, step 4). */
   const _paper = _db ? null : flipPaperOut();
   if (_paper){ _payload.wrap = Object.assign({}, _payload.wrap || {}, { paper: _paper.json }); _payload.wrapPaper = _paper.picture; }
   if (_paper && _paper.drawing) _payload.wrapPaperDrawing = _paper.drawing;
+  if (_paper && _paper.tune) _payload.wrapPaperTune = _paper.tune;
   /* DRAWING BACK, the second picture: his lines alone on her paper, for a
      host that keeps a draw-back as two hands (the Pad's thumbnailOwn). */
   if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
@@ -7077,7 +7095,10 @@ function flipPaperOut(){
   const WP = window.SkriblWrapPaper;
   if(!WP || !WP.on()) return null;
   const picture = WP.picture(CW, CH);
-  return picture ? { json: WP.json(), picture, drawing: WP.recording ? WP.recording() : null } : null;
+  // The gift's tune (step 4), its stretch alone, as the Pad's wrapPaperOut.
+  const t = WP.tune ? WP.tune() : null;
+  return picture ? { json: WP.json(), picture, drawing: WP.recording ? WP.recording() : null,
+                     tune: t && typeof t.data === 'string' ? t.data : null } : null;
 }
 /* The card and its small one, { full, small } (lib/postedcard.js buildPair),
    as the Pad's buildShareCardPair: a post's `thumbnail` and `thumbnailSmall`. */
