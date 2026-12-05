@@ -55,6 +55,29 @@
     try { return JSON.parse(box.getAttribute('data-skribl-full') || 'null') || {}; } catch (e) { return {}; }
   }
 
+  /* OVER THE WHOLE PAGE, AS PAINTED (the owner's screenshots from Home, an
+     iPhone, Dec 4: a card's full screen with the tab bar, every post's ⋯ and
+     time and the next post's drawing painted over it). The stand-in pins the
+     stage with a z-index, and a z-index counts only inside the nearest
+     ancestor that is a layer of its own: a card's drawing is one (z-index 1,
+     over its words, social.css), a comment's too (isolation). So while the
+     stand-in is up, each ancestor that makes a layer stops making one
+     (.skribl-unstack, postfull.css), and leaving puts every one back. The
+     real API needs none of it: its element is in the top layer, over all. */
+  function traps(s) {
+    return s.zIndex !== 'auto' || s.isolation === 'isolate' || +s.opacity < 1 || s.transform !== 'none'
+      || s.filter !== 'none' || (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none'
+      || s.willChange !== 'auto' || (s.contain || 'none') !== 'none' || s.mixBlendMode !== 'normal'
+      || s.perspective !== 'none' || s.clipPath !== 'none' || (s.maskImage || s.webkitMaskImage || 'none') !== 'none'
+      || (s.contentVisibility || 'visible') !== 'visible';
+  }
+  function lift(st, on) {
+    for (var a = st.parentElement; a && a !== doc.body; a = a.parentElement) {
+      if (!on) a.classList.remove('skribl-unstack');
+      else if (traps(global.getComputedStyle(a))) a.classList.add('skribl-unstack');
+    }
+  }
+
   function make(st, box, pl) {
     var big = false, m = meta(box), it = {};
     /* The band sees the player only while full screen is up, so it borrows
@@ -87,6 +110,7 @@
     }
     it.imm = global.SkriblImmersive.attach(st, { onChange: function (on) {
       big = !!on;
+      lift(st, big && st.classList.contains('is-immersive-page'));
       box.classList.toggle('is-immersive', big);
       box.classList.toggle('is-bare', big);
       if (big) {

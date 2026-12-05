@@ -1,0 +1,54 @@
+/* THE PAPER COMES OFF (Wrap, step 3; DECISIONS.md, "Wrap, mocked", answers
+   5, 7 and 8): the rules of lib/wrapopen.js, which fetches this sheet itself,
+   so only a wrapped drawing loads it and a page without a paper pays nothing.
+
+   The paper is the button (.wrap-open, over the paper at z-index 2 and after
+   it in the page, under the full screen's way out at 3), and its Open tag sits
+   in the corner. The tag belongs to the paper, not the page, so it wears the
+   same warm white and dark ink in both themes (16.5:1), with a 1px edge and no
+   shadow: "crisp, an edge, no shadow". Its colours are named here, as tokens
+   (the ink is Blooby's own, which the link page's sheet does not carry), and
+   the ring is the page's focus ring, the accent in both themes. .wrap-off is
+   the paper's picture while it comes off, drawn on a canvas by the module. */
+.wrap-open {
+  --wrap-tag-paper: #fffdf8;
+  --wrap-tag-ink: #1f1b2e;
+  --wrap-tag-edge: rgba(31, 27, 46, .22);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wrap-open:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.wrap-open.going { pointer-events: none; }
+.wrap-open-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--wrap-tag-paper);
+  border: 1px solid var(--wrap-tag-edge);
+  color: var(--wrap-tag-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: opacity .25s;
+}
+.wrap-open.going .wrap-open-tag { opacity: 0; }
+.wrap-off { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }

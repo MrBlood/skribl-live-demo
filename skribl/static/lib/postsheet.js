@@ -835,7 +835,7 @@
         wrapBack = $('postWrapBack'), wrapOn = $('postWrapOn'), wrapPages = $('postWrapPages'),
         wrapHint = $('postWrapHint'), wrapFrame = 0,
         wrapMode = $('postWrapMode'), wrapPaper = $('postWrapPaper'), wrapSee = $('postWrapSee'),
-        wrapSeeN = $('postWrapSeeN'), WP = window.SkriblWrapPaper,
+        wrapSeeN = $('postWrapSeeN'), wrapOff = $('postWrapOff'), WP = window.SkriblWrapPaper,
         wrapPlus = $('postWrapPlus'), wrapFresh = $('postWrapFresh'), wrapNewGroup = $('postWrapNewGroup'),
         wrapMineGroup = $('postWrapMineGroup'), wrapMine = $('postWrapMine'), wrapActs = $('postWrapActs'),
         wrapDraw = $('postWrapDraw'), wrapSave = $('postWrapSave'), wrapDel = $('postWrapDel'),
@@ -901,6 +901,9 @@
       }
       wrapSee.value = String(st.see);
       wrapSeeN.textContent = st.see + '%';
+      if (wrapOff) Array.prototype.forEach.call(wrapOff.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', b.dataset.off === (st.off || 'peel'));
+      });
       if (paper) wrapHint.textContent = paperSay();
       else if (k) wrapHint.textContent = cfg.wrap.say(cfg.wrap.at());
     }
@@ -1070,6 +1073,11 @@
           wrapSeeN.textContent = WP.state().see + '%';
           wrapHint.textContent = paperSay();
           wrapRepaint();
+        });
+        // HOW IT COMES OFF (Wrap, step 3): kept with the paper, played on Play.
+        if (wrapOff && WP.off) wrapOff.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('button[data-off]') : null;
+          if (b) { WP.off(b.dataset.off); paperShow(); }
         });
       }
     }

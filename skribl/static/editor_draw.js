@@ -13,20 +13,17 @@
 // v213 ratchet raises came from.
 //
 // WHAT STAYS BEHIND, and this is the line that matters: drawLine(), drawDot(),
-// getPos(), pressureSize(), _eraserSize() and _brushWidth() are all still in
-// app.js, because replayTimelineToCanvas hands drawLine/drawDot to the PLAYER
-// as its painters.
+// getPos(), _eraserSize() and _brushWidth() are all still in app.js, because
+// replayTimelineToCanvas hands drawLine/drawDot to the PLAYER as its painters.
 //
-// THAT REASON COVERS drawLine AND drawDot, AND NOT pressureSize, which this
-// sentence has been grouping with them since v213. Measured: pressureSize has
-// no caller in app.js at all and is unreachable from the player's entry point.
-// Its only call sites are the two below, in this file; `window
-// .__skriblPressureSize` beside its definition is a harness seam, not a
-// reader. It stayed behind by association with the painters it sits near, not
-// because anything replaying a drawing needs it — and the player has carried
-// it ever since. Corrected rather than moved: see the note at
-// verify_player_isolation's EDITOR_GLOBALS for the measurement and for why the
-// move is a decision rather than a tidy-up.
+// THAT REASON COVERS drawLine AND drawDot, AND NEVER COVERED pressureSize,
+// which this sentence grouped with them from v213: it had no caller in app.js
+// at all and was unreachable from the player's entry point, its only call
+// sites the two below. So it is HERE now, with its floor and its harness seam
+// (`window.__skriblPressureSize`), unchanged: the eighth carve, Wrap step 3,
+// which the link page's opening (lib/wrapopen.js's loader and lead in app.js)
+// needed the room for. verify_player_isolation's EDITOR_GLOBALS had named this
+// file as its home.
 //
 // Only the code that turns a gesture into points moved. The
 // rule from editor_music.js applies — a binding declared here does not exist
@@ -41,8 +38,63 @@
 //
 // LOAD ORDER: classic script reading globals app.js declares (canvas, ctx,
 // tool, size, color, strokes, strokeGroups, currentStroke, recording, drawing,
-// drawLine, drawDot, getPos, pressureSize). After app.js, and out of
-// skribl_player.html.
+// drawLine, drawDot, getPos). After app.js, and out of skribl_player.html.
+
+
+/* ---- stylus pressure ------------------------------------------------------
+   Pressure scales the existing per-point `size` rather than adding a field, so
+   the player, the replay path, every exporter and every already-released
+   client honour it without changing, and an old payload stays a valid new one.
+
+   PAD DRAWS ON POINTER EVENTS SINCE v315, as Flip does (SK312-002; the
+   bindings are at the end of this file). A stylus is `pointerType
+   'pen'` and its `e.pressure` is read here; a finger is `'touch'` and a mouse
+   `'mouse'`, and neither is read -- force is also reported for FINGERS on
+   force-capable screens, so an ungated read would make ordinary touch drawing
+   vary in width, a change to how every existing user's lines look. The
+   `Touch.force`/`touchType === 'stylus'` branch below is what Pad read while
+   it was on touch events (the first draft here checked pointerType on a
+   TouchEvent and silently never fired); it is kept for a caller that still
+   passes one. An Android stylus, which touch events never identified, now
+   gets pressure too.
+
+   PRESSURE_MIN keeps the lightest touch visible instead of vanishing. Erasing
+   is exempt — a variable-width eraser leaves streaks you cannot see. */
+const PRESSURE_MIN = 0.35;
+
+function pressureSize(e, base, erase) {
+  if (erase || !e) return base;
+  let raw = 0;
+  if (e.pointerType === 'pen' && typeof e.pressure === 'number') {
+    raw = e.pressure;                       // Pointer Events: how Pad draws since v315
+  } else if (e.targetTouches || e.touches) {
+    // targetTouches first, for the reason given at the pinch guard in
+    // editor_draw.js: `touches` counts contacts that never touched the canvas,
+    // so a palm resting on an iPad made `length === 1` false and quietly
+    // dropped Apple Pencil pressure back to constant width. The length check
+    // stays — with two fingers ON the canvas this is a pinch, not a stroke.
+    const list = (e.targetTouches && e.targetTouches.length) ? e.targetTouches : e.touches;
+    if (list && list.length === 1) {
+      const t = list[0];
+      if (t && t.touchType === 'stylus' && typeof t.force === 'number') raw = t.force;
+    }
+  }
+  // A stylus commonly reports 0 on the first event of a stroke. Treat that as
+  // "no reading yet" rather than as a feather touch, or every line would start
+  // at minimum width.
+  // Curve, floor and on/off live in lib/pressure.js (shared with Flip). Reading
+  // `raw` stays here: both editors are on Pointer Events since v315, but Pad
+  // gates on pointerType 'pen' and keeps the Touch.force branch above, so the
+  // two extractions are not the same code. Fall back to the shipped curve if
+  // the lib is absent.
+  return (typeof SkriblPressure !== 'undefined' && SkriblPressure)
+    ? SkriblPressure.sizeFrom(base, raw)
+    : (raw > 0 ? base * (PRESSURE_MIN + (1 - PRESSURE_MIN) * Math.min(1, raw)) : base);
+}
+// Exposed for the harness: the stylus path cannot be synthesised in Chromium
+// (touchType is an iOS extension with no constructor support), so the mapping
+// is asserted directly. This is a measurement seam, not an API.
+window.__skriblPressureSize = pressureSize;
 
 
 // ---- A take with nothing in it ------------------------------------------------

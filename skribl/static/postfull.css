@@ -34,3 +34,18 @@ html.skribl-postfull .skribl-inline-line .skribl-inline-full {
    page (100dvh). What the site's pages lack is the page held still behind
    the stand-in, which each of Skribl's own pages says for itself. */
 html.skribl-immersive, html.skribl-immersive body { overflow: hidden; }
+
+/* NOTHING OF THE PAGE OVER IT (the owner's screenshots from Home, Dec 4): the
+   stand-in's z-index counts only inside the nearest layer of its own, and a
+   card's drawing is one (z-index 1), a comment's too (isolation). While the
+   stand-in is up, lib/postfull.js puts this on each ancestor of the stage that
+   makes a layer, and takes it off on leaving: none makes one then, so the
+   stage is over the whole page. Behind the stage, so nobody sees it. */
+.skribl-unstack {
+  z-index: auto !important; isolation: auto !important; opacity: 1 !important;
+  transform: none !important; filter: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  will-change: auto !important; contain: none !important; mix-blend-mode: normal !important;
+  perspective: none !important; clip-path: none !important;
+  -webkit-mask: none !important; mask: none !important; content-visibility: visible !important;
+}

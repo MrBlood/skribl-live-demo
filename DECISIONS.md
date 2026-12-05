@@ -56741,3 +56741,132 @@ WHAT CHANGED.
 PAD AND FLIP: shared (lib/postsheet.js's one rule; each editor says what a step is).
 
 CHECKS: verify_wrappaper.py's one part (one line drawn with the pen, as the owner drew it, on the Pad, the Pad in compose and a one-page Flip; five breaks, each red). Two instruments had measured the sheet without the row, and now read it as decided: verify_sheetfit's desk row sets the Wrap row aside and its phone row scrolls to the sheet's end; verify_contrast reads the Post button's words at the sheet's end ("Post, at its end").
+
+## After v330 -- Wrap, step 3, first part: the paper comes off (the owner's "Keep going with the next step after", Dec 4)
+
+The owner, Dec 4, after the one-line fix: "Keep going with the next step after". Step 3 is the opening, "Wrap, mocked" answers 5 to 8; this first part is how the paper comes off, on the link page. Before Play (Still or Draws itself, answer 6) and the site's cards and the Gallery's chip (answer 7's "On a card, the tag does what Play does today") come next.
+
+THE OWNER SAW IT FIRST: the paper coming off on the real link page at a phone's size, all four ways, then dark and Reduce Motion (the film sent Dec 4, 7:46 AM); the owner, Dec 5, about 5:40 AM: "The wrap comes off ok, we can work on it later if we need to tweak it a little."
+
+BUILT:
+- COMES OFF, ON THE SHEET (answer 5; lib/postsheet.js, _skribl_post.html): under See-through, "Comes off": Lift, Slide, Peel, Unwrap, the one pill, only with Wrapping paper. Peel until the artist picks, so a drawing carries `wrap.paper.off` only for the other three (lib/wrappaper.js json()); the server takes only the four (skribl/wrapping.py PAPER_OFF; anything else, a list included, is a 400). A draft keeps it; Wrap it again opens on it.
+- THE PAPER IS THE BUTTON (answer 7): on the link page, a button the paper's box; a tap anywhere on it opens it, and its Open tag sits in the corner: a bow and the word, 14px 600, the paper's own warm white (#fffdf8) and dark ink (#1f1b2e, 16.5:1) in both themes, a 1px edge (1.6:1 on its ground), no shadow. Its name is Open. Tab reaches it, with the accent's 3px ring inside its edge; Enter opens it and the keyboard goes on to Play, which then says Pause.
+- IT COMES OFF THE ARTIST'S WAY (answer 5; lib/wrapopen.js, one module, fetched by app.js only for a wrapped drawing, and its sheet, wrapopen.css, which the module fetches): Lift rises, grows a touch and fades (0.8 s); Slide glides off to the side, turning a touch (0.9 s); Peel is the page curl from the bottom right corner, the paper's back faint and mirrored, light on the fold, a thin crease shadow (1.5 s); Unwrap is the four folds peeled back from the bow, left, right, bottom, top (2.2 s): the mock's own, in the owner's rounds. The drawing and its music begin 0.35 of the way in (Play's lead; a speed changed in it leaves it in real time). The nib stays under the paper until it has gone. Reduce Motion: every way a 0.4 s fade. A scrub lets it go in a moment and nothing waits.
+- ONCE OPEN, IT STAYS OPEN (answer 6's): Watch again, a loop and a scrub play the drawing alone. WRAPPED EVERY VISIT (answer 8): nothing remembers who opened what.
+- A NEW DRAWING STARTS SOLID, ON PEEL: taking the paper off (A moment, or a new drawing) now also puts See-through back to solid and the way back to Peel. Before, a new drawing kept the last paper's see-through for the next paper picked; the new suite found it with the way.
+
+PAD AND FLIP: shared. One sheet row for both (lib/postsheet.js), one module for the opening (lib/wrapopen.js), which the cards and the Gallery's chip will use too (the next part).
+
+THE PLAYER PAYS NOTHING: the opening's part in app.js (the module's loader, the lead, the music waiting with it) is 651 B. Paid by the eighth carve, not a raise: pressureSize() and its floor, editor-only (its only callers are in editor_draw.js), moved unchanged to editor_draw.js (694 B), the home verify_player_isolation's note had named for it. The page's script comment became a template comment, which no page carries. The link page is now 43 B of JavaScript (160,227) and 36 B of page (14,365, the two modules' addresses in it) lighter than before step 3, and the ratchets follow it down (verify_player_isolation, verify_jsstrip); the editor globals on the player are three. lib/wrapopen.js itself (6,296 B) and its sheet (1,100 B) are fetched only for a wrapped drawing, as lib/recolorplay.js is for a recoloured one, and have their own pins beside that one's.
+
+CHECKS: verify_wrapopen.py, new (sheet, server, rest, ways, again, scrub, reduce, keys, flip). The paper's coming off is read on every frame: how long it is on the page, the most of it that leaves in one frame against the way's own pace (measured 3.2 to 6.4; a step is 15 and up), the frame the drawing begins, and the order of what is painted at the nib. Fourteen breaks, each red by its own row: the way not posted, the server taking any way, a new drawing keeping the last way, a shadow on the tag, the tag following the page's dark, no lead, a step for a glide, the nib over the paper, the paper hidden rather than gone, an opened paper remembered, a scrub waiting for the paper, Reduce Motion ignored, the keyboard left on nothing, no ring. One instrument was wrong first: a page whose paper never came crashed the suite instead of reading red. verify_jsstrip's new pin on lib/wrapopen.js went red on a module grown by 55 B. The pull request's own check found the tag's rules in a script's string, where no colour audit reads them (verify_surfaces, "no editor script builds a stylesheet at runtime"): they are a sheet now, wrapopen.css, its colours named as tokens, and the ring is the page's own focus ring, the accent (it was a darker violet, a new value for a role that has a token). The three breaks that touched the rules (a shadow on the tag, the tag following the page's dark, no ring) were aimed at the sheet and went red again. And verify_pressure read the Pad's pen reader in app.js, by the file's name and by its words: red at the carve, where the reader had gone, and green before it on every break below, since the reader's comments say the words and the Pad's points are built in editor_draw.js. It reads editor_draw.js now, without its comments (the server's own stripper): the pen gate gone, the stylus gate gone, a pressure field on a point, PointerEvent.pressure never read, each red. And verify_contrast had never chosen a paper, so no surface read the shelf, See-through or Comes off since step 2: "Post, wrapped" reads them (Wrapping paper, Hearts, Comes off in the middle of the sheet's view), Pad and Flip, light and dark, phone and desk; green, and red with Comes off's words made pale (Lift 1.45:1 on its card).
+
+## After v330 -- Main red after #1215: a word is read only where it is painted (bug fix)
+
+Main's full run after the Wrap row for a drawing of one line (#1215, run
+47363661089) was red in one row, on both databases: verify_contrast
+694/695, "Pad, light, desk: Post, at its end", the sheet's first line ("Add
+a title and share it to") at 3.04 on rgb(142, 140, 150). The main watch
+opened #1217. Here the suite was green (709/709).
+
+THE CAUSE, the instrument and not the sheet. The suite's Post opener draws
+one line, so since #1215 the sheet it opens has the Wrap row. In CI's face
+(the editors draw in Liberation Sans there) the Pad's Post sheet on a desk
+holds 940px in its 882, so at its end it is scrolled 58px, and its first
+line starts 16px above the sheet's edge: cut off by the sheet, as a sheet
+scrolled down cuts any line. The words' reader asks what is on top at a
+word's middle, and took a box that holds the word as the word painted there
+(a word whose element takes no pointer events hits the box it sits in). On
+top at that line's middle was the dim veil behind the sheet, which holds the
+sheet, so the veil's grey was read as the line's ground. In dark the same
+line was read on the veil and passed by luck. In this box's face the sheet
+is scrolled 67px and the line's middle lay above the window, where nothing
+is hit, so it was skipped, by luck too.
+
+THE FIX, in the suite's reader of words (paints, in WORDS): a box that holds
+the word counts as the word painted there only where every box between them
+that clips (here the sheet's own scroll box) leaves the point inside. The
+word's own element, or anything inside it, on top counts as before. A line
+cut off at its middle is not read, as a word under a menu is not; the same
+line is read at the sheet's top ("Post"), where it is whole. The sheet is as
+it should be: a sheet that holds more than the screen scrolls, and Post is
+at its end ("Wrap, mocked", answer 1).
+
+SHOWN in CI's face here (a fonts.conf that leaves Inter out; CDP's platform
+fonts say the Pad draws in Liberation Sans, as there): as it was, red to the
+digit (3.04 at 462,-4); with the fix, green, 18 read where 19 were, the cut
+line skipped; with that line made pale (#c9c4d6), red again wherever it is
+painted (1.52 at the sheet's top on a phone and a desk, and at its end on a
+phone, where it is whole).
+
+The whole suite with the fix: 709/709 in this box's face, 709/709 in CI's.
+Thirty rows read fewer words than before, and none of those words was
+painted where it was read. The rest of a tip that How it works clamps to
+two lines (44px of up to 174), which was read against the tip under it.
+The last lines of Report a problem's details box (208px of 310), whose
+lines above, the same ink on the same ground, are read. And in a drawer
+scrolled down to a lower part (Music's Restart, Beat and Exact times on a
+desk, the draw drawer's Feel on Flip), its top words, which the same
+drawer unscrolled reads. A probe listed each one with what cut it off.
+
+## After v330 -- A post's full screen from Home: over the whole screen on an iPhone, the end pills out of its way (bug fix, the owner, Dec 4)
+
+The owner, Dec 4, with screenshots from an iPhone: "When I push full screen
+from feed (screenshot 1). I get screenshot 2." The second showed the card's
+full screen with the tab bar over its bottom, every post's ⋯ and time on
+top of it, and the drawing of the post under it painted across it.
+
+THE CAUSE. An iPhone has the Fullscreen API for a video and nothing else, so
+a post's full screen there is the stand-in (lib/immersive.js): the stage
+pinned over the page, `position: fixed` with a z-index of 2147483000. A
+z-index counts only inside the nearest ancestor that makes a layer of its
+own (a stacking context), and on a card the drawing makes one:
+`.post-card .post-art` has z-index 1, to lie over its words' link. So the
+stage was the top of a layer that sat at 1 in the page, under the tab bar
+and under every card after it. A comment's drawing was trapped the same way
+(`isolation: isolate`), which nobody had seen yet. The post's own page was
+not: nothing above its drawing makes a layer. Section 18 read only the
+stage's rectangle, which was the whole screen while the page was painted
+over it.
+
+THE FIX, in the site's module and its sheet, so the player pays nothing:
+while the stand-in is up, lib/postfull.js puts `.skribl-unstack` on each
+ancestor of the stage that makes a layer (a z-index, isolation, opacity, a
+transform, a filter and the rest), and postfull.css makes it stop making
+one; leaving takes every one off. The page behind is under the stage then,
+so nobody sees it change. With the real API (a desk, Android) nothing
+changes: its element is in the browser's top layer, over everything.
+
+SHOWN. verify_socialposts 18 now reads the whole screen as painted: what is
+on top at each point of a 21px grid, every one the full screen's. On the
+post page, on a comment's drawing, and from Home on a card with a card under
+it, the iPhone's way (no Fullscreen API); and leaving puts the card's layer
+back. Red without the fix (from Home 236 of 798 points the page's: the tab
+bar, the ⋯, the time and the next post's drawing; on the comment 122), red
+with the restore left out, red with the rule gone; green with all of it
+(15/15 then). Reproduced here in Chromium with the iPhone's stand-in; not tested on
+Safari (there is no WebKit here).
+
+AND THE DRAWING'S END PILLS, found in the picture after the fix. A card
+played to its end raises Watch again and Draw back at the drawing's foot
+(posts.js), measured once, when it ends. Opened full screen after that, they
+sat on all four of the band's buttons. A drawing that ended in the full
+screen raised them 886px up, off the top of the screen (the measure took the
+poster, hidden there, for the drawing). And once it was a card again they
+stayed there, so the card showed neither them nor its play button, which
+steps aside while they are up. In a post's full screen the band speaks: its
+Restart and Play are the end's Watch again, and the full screen the owner
+said yes to (Nov 16) has no Draw back of its own. So the pills step aside
+there (social.css, `.skribl-inline.is-immersive .db-end`), out of a
+keyboard's way too. And while they are up they are measured again whenever
+the box changes size (a ResizeObserver), so they are back 12px above the
+drawing's foot once it is a card again. Draw back in the full screen at a
+drawing's end would be a design change, for the owner to say.
+
+SHOWN, the same section, from Home: played to its end, then full screen, the
+band's buttons on top at their middles and none of the pills painted; the
+pills not shown there, when it ended before and when it ends there; back
+over the card's drawing, 12px above its foot, after both. Red as it was
+(the band's four buttons under the pills; shown; left 886px up). Red with the
+rule gone (shown, off the screen, which only that row can see) and red with
+the re-measure gone (886px up after leaving). Green with both, 18/18.

@@ -150,6 +150,25 @@ WORDS = r"""(root) => {
       if (s.clipPath === 'inset(50%)' || /^rect\(0px,? 0px,? 0px,? 0px\)$/.test(s.clip)
           || (s.overflow === 'hidden' && b.width <= 1 && b.height <= 1)) return true; }
     return false; };
+  // PAINTED THERE: what is on top at the point is the word's element, inside
+  // it, or a box that holds it (a word whose element takes no pointer events
+  // hits what it sits in). A box that holds it counts only where every box
+  // between them that clips leaves the point inside: a sheet scrolled to its
+  // end cuts its top line off at its own edge, and there the box on top is
+  // whatever lies behind the sheet. Main's CI, after #1215: the Pad's Post
+  // sheet on a desk scrolled 58px in CI's face, its first line ran 16px above
+  // the sheet's edge, and the dim veil behind the sheet, which holds it, was
+  // read as that line's ground (3.04, light; in dark it passed by luck).
+  const paints = (el, x, y) => { const h = document.elementFromPoint(x, y);
+    if (!h) return false;
+    if (el === h || el.contains(h)) return true;
+    if (!h.contains(el)) return false;
+    for (let a = el; a && a !== h; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const b = a.getBoundingClientRect(), x0 = b.left + a.clientLeft, y0 = b.top + a.clientTop;
+      if (x < x0 || x >= x0 + a.clientWidth || y < y0 || y >= y0 + a.clientHeight) return false; }
+    return true; };
   const out = [];
   for (const el of R.querySelectorAll('*')) {
     const texts = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
@@ -175,9 +194,8 @@ WORDS = r"""(root) => {
       for (const q of r.getClientRects()) { if (!q.width || !q.height) continue;
         const box = {l: q.left, t: q.top, r: q.right, b: q.bottom};
         if (box.r <= 0 || box.b <= 0 || box.l >= innerWidth || box.t >= innerHeight || box.b > floor) continue;
-        // painted, not merely laid out: what is on top at the box's centre is this or inside it
-        const at = document.elementFromPoint((box.l + box.r) / 2, (box.t + box.b) / 2);
-        if (!at || !(el === at || el.contains(at) || at.contains(el))) continue;
+        // painted, not merely laid out: the word is painted at its box's centre (paints)
+        if (!paints(el, (box.l + box.r) / 2, (box.t + box.b) / 2)) continue;
         // ...AND AT EVERY POINT THE WORD IS READ AT, the same question. The
         // grid below reads nine points across the box; a word half under a
         // menu was read where the menu lay over it (Your drafts with a row's
@@ -187,9 +205,7 @@ WORDS = r"""(root) => {
         // luck). Nobody reads the part of a word that something lies over.
         // The points are the grid's own (_measure), in the page's pixels.
         const L = Math.max(0, box.l) + 1, T = Math.max(0, box.t) + 1, Rr = Math.min(box.r, innerWidth) - 1, B = Math.min(box.b, innerHeight) - 1;
-        const vis = [0, 1, 2].map(i => [0, 1, 2].map(j => {
-          const h = document.elementFromPoint(L + (Rr - L) * (i + .5) / 3, T + (B - T) * (j + .5) / 3);
-          return !!h && (el === h || el.contains(h) || h.contains(el)); }));
+        const vis = [0, 1, 2].map(i => [0, 1, 2].map(j => paints(el, L + (Rr - L) * (i + .5) / 3, T + (B - T) * (j + .5) / 3)));
         out.push({ name, text: t.textContent.trim().slice(0, 28), box, vis, fill: onFill(el),
                    ink: [c[0], c[1], c[2], c[3] * op], px: parseFloat(cs.fontSize), w: parseInt(cs.fontWeight, 10) });
       } }
@@ -672,6 +688,21 @@ def surfaces(name, ids, q, canvas, btn):
         q.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTo({ top: s.scrollHeight, behavior: 'instant' }); }")
         q.wait_for_timeout(300)
 
+    # POST, WRAPPED (Wrap, steps 2 and 3): Wrapping paper chosen and a
+    # ready-made paper picked, read where the paper's own rows are (the
+    # shelf, See-through, Comes off). With paper the row is about 504px on a
+    # phone, so Comes off is scrolled to the middle of the sheet's view.
+    # Until step 3 no surface here chose a paper, so none of those words
+    # was read.
+    def post_wrapped():
+        post()
+        q.click("#postWrapMode button[data-mode=paper]")
+        q.wait_for_timeout(700)
+        q.click(".post-wrap-tile[data-paper=hearts]")
+        q.wait_for_timeout(600)
+        q.evaluate("() => document.getElementById('postWrapOff').scrollIntoView({ block: 'center', behavior: 'instant' })")
+        q.wait_for_timeout(300)
+
     # POSTED!, THE MOMENT (lib/postsheet.js): the band, the card, what to do
     # with it and where to go next, the site's home named so its Back is
     # read too, and the delete key's row. Read once all of it has risen in
@@ -939,7 +970,7 @@ def surfaces(name, ids, q, canvas, btn):
              ("Your drafts", via("openCloudDraftItem"), "#savedDraftsSheet"),
              ("Export", via(ids["export"]), "#exportSheet"), ("Report a problem", via(ids["report"]), "#reportSheet"),
              ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"),
-             ("Post, posted", posted, "#postSheet"),
+             ("Post, wrapped", post_wrapped, "#postSheet"), ("Post, posted", posted, "#postSheet"),
              ("Post, the reason", refused, "#postSheet"),
              ("Ask", via(ids["help"], 1500), "#helpDrawer .help-drawer-inner"),
              ("Ask, its answers", answers, "#helpDrawer .help-drawer-inner"),

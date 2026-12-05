@@ -806,15 +806,24 @@
        steps aside while they are up (they say it in words). */
     box.appendChild(end);
     /* The box can run taller than the drawing (room for its line): the pills
-       stand 12px above the drawing's own foot, measured. */
-    var cv = box.querySelector('canvas, img'), br = box.getBoundingClientRect(), cr = cv ? cv.getBoundingClientRect() : br;
-    end.style.bottom = Math.max(12, br.bottom - cr.bottom + 12) + 'px';
+       stand 12px above the drawing's own foot, measured, AND MEASURED AGAIN
+       whenever the box changes size: a drawing that ended in a post's full
+       screen left them 886px up once it was a card again (Dec 4). While it
+       is full screen they step aside (social.css): its band speaks then. */
+    function place() {
+      var cv = box.querySelector('canvas, img'), br = box.getBoundingClientRect(), cr = cv ? cv.getBoundingClientRect() : br;
+      end.style.bottom = Math.max(12, br.bottom - cr.bottom + 12) + 'px';
+    }
+    place();
+    var fit = window.ResizeObserver ? new ResizeObserver(place) : null;
+    if (fit) fit.observe(box);
     box.classList.add('db-ended');
     void end.offsetHeight;
     end.classList.add('is-up');
     function away() {
       if (!end.parentNode) return;
       watch.disconnect();
+      if (fit) fit.disconnect();
       end.remove();
       box.classList.remove('db-ended');
       if (lit) lit.classList.remove('is-go');

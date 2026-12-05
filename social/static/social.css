@@ -2475,6 +2475,11 @@ a.post-face { text-decoration: none; }
 .db-end button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .db-ended .skribl-inline-play { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .db-end { transform: none; } }
+/* IN A POST'S FULL SCREEN THE BAND SPEAKS (lib/postfull.js puts the box in
+   .is-immersive): its Restart and Play are the end's Watch again, so the pills
+   step aside, and out of a keyboard's way, until it is a card again. They sat
+   on the band's four buttons (Dec 4, from Home). */
+.skribl-inline.is-immersive .db-end { display: none; }
 
 /* DRAW-BACKS ON IT (Draw back, step 2): a strip under the answer bar, its
    small quiet label ("3 draw-backs": .pp-label, above), then the draw-backs'

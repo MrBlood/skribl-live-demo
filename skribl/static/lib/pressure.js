@@ -13,7 +13,7 @@
  * editors draw on Pointer Events since v315 and read `e.pressure`, but Pad
  * reads it only for pointerType 'pen' and keeps a `touch.touchType ===
  * 'stylus'` / `touch.force` branch from when it bound touch events (see
- * pressureSize() in app.js). Each surface keeps its own extraction and passes
+ * pressureSize() in editor_draw.js). Each surface keeps its own extraction and passes
  * the number here. Only the curve and the setting are common.
  *
  * The toggle matters beyond taste: the stylus path is unverified on real

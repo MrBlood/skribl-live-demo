@@ -235,10 +235,15 @@
     window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
     window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
-    // lib/recolorplay.js, fetched by app.js only for a drawing with recolours
-    // (most have none): a line recoloured on the Pad changes colour in the
-    // replay when it was changed.
+    {# Two modules app.js fetches only for the drawing that needs one, so
+       most pages never do: lib/recolorplay.js for a drawing with recolours
+       (a line recoloured on the Pad changes colour in the replay when it was
+       changed), and lib/wrapopen.js for a wrapped one (the paper comes off,
+       Wrap step 3), which fetches its own sheet, wrapopen.css. Said here,
+       not in the script, so no page carries it. #}
     window.SKRIBL_RECOLORPLAY = {{ skribl_asset('lib/recolorplay.js') | tojson }};
+    window.SKRIBL_WRAPOPEN = {{ skribl_asset('lib/wrapopen.js') | tojson }};
+    window.SKRIBL_WRAPOPEN_CSS = {{ skribl_asset('wrapopen.css') | tojson }};
   </script>
   {# lib/media_validation.js is NOT loaded here. Its only callers are the photo
      and music drop/change handlers, and both upload buttons and both file

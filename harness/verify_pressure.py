@@ -23,11 +23,14 @@ Input.dispatchTouchEvent, so this is measured in a browser, not reasoned about.
 """
 import json
 import os
+import re
 import sys
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from _layout import STATIC_DIR  # noqa: E402
+from skribl.jsstrip import strip_comments  # noqa: E402
 from assertions import make_check
 
 results = []
@@ -46,9 +49,16 @@ def summarise_and_exit():
 # ---------------------------------------------------------------------------
 print("PRESSURE — section 1: the payload format did NOT change")
 
-for name in ("flip.js", "app.js"):
+# THE PAD DRAWS IN editor_draw.js: its points are built there, and its
+# pressure reader, pressureSize(), moved there from app.js with the eighth
+# carve (Wrap step 3), so its rows read it where it lives. app.js keeps the
+# replay's timeline, read for the payload alone.
+# READ WITHOUT ITS COMMENTS (skribl/jsstrip.py, the server's own stripper):
+# the reader's own comment says "gates on pointerType 'pen'", so a row that
+# read the words would stay green with the code gone. It did, until this.
+for name, reads in (("flip.js", True), ("editor_draw.js", True), ("app.js", False)):
     with open(os.path.join(STATIC_DIR, name), encoding="utf-8") as fh:
-        src = fh.read()
+        src = strip_comments(fh.read())
     # The point object literals are where a new field would appear. Scope this
     # to the lines that BUILD a point: a naive search for "pressure:" matches
     # the guard `typeof e.pressure === 'number' ? e.pressure : 0`, which is the
@@ -62,16 +72,18 @@ for name in ("flip.js", "app.js"):
           not any("pressure" in ln for ln in _point_lines),
           "a pressure key on the point would be invisible to the player")
     # Both editors bind Pointer Events since v315 (SK312-002), so both gate on
-    # a pen and read PointerEvent.pressure. app.js ALSO keeps its Touch.force
+    # a pen and read PointerEvent.pressure. The Pad ALSO keeps its Touch.force
     # reader, gated on touchType 'stylus', for a caller that passes a
     # TouchEvent -- the path Pad drew on before. That the pen reading actually
     # REACHES a stroke is verify_pointerpad's end-to-end row, driven by a CDP
-    # pen with force; a string here only says the reader exists.
-    check(f"{name} gates on pointerType 'pen'", "pointerType" in src and "'pen'" in src)
+    # pen with force; the code here only says the reader exists.
+    if not reads:
+        continue
+    check(f"{name} gates on pointerType 'pen'", bool(re.search(r"pointerType\s*[!=]==\s*'pen'", src)))
     check(f"{name} reads PointerEvent.pressure", "e.pressure" in src)
-    if name == "app.js":
-        check("app.js keeps the stylus-only gate on its Touch.force reader",
-              "touchType" in src and "'stylus'" in src and ".force" in src,
+    if name == "editor_draw.js":
+        check("editor_draw.js keeps the stylus-only gate on its Touch.force reader",
+              bool(re.search(r"touchType\s*===\s*'stylus'", src)) and ".force" in src,
               "an ungated force read would vary FINGER strokes on force screens")
 
 try:
