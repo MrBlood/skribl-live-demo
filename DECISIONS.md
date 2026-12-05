@@ -58282,3 +58282,21 @@ verify_socialapp 8:
   4.4 s. Red with the wink in its place and with it a second late.
 - Reduce Motion: the lamp and its light up, gliding, on him still. Red with
   no lamp.
+
+RUN HERE, on this tree (Dec 5), side by side on fresh servers
+(run_parallel -j 3), 6.5 min: verify_socialapp 112/112, verify_docs
+144/144, verify_surfaces 16/16, and verify_hello 49/50, beside the others
+and alone. Its red row, the Pad's header at the site's address ("nothing
+else in the header or the dock moved": the Post button's words measured
+7px wider), is this box's and not this change's: Inter is installed here,
+and the editors' fonts end in plain sans-serif, which CI draws in
+Liberation Sans. Main's own tree is red on the same row here, with the
+same numbers, and this tree is green in CI's fonts (a fontconfig that
+leaves Inter out): verify_hello 50/50 on a fresh server. The splash's
+section alone first, 22/22 in about 49 s, and once with each set of
+breaks above.
+
+Not run: the full battery (main's run after the merge); verify_postgres
+(CI's). WebKit, so not on an iPhone: there is no iPhone engine here, so
+the timing, the paint and the light are shown in Chromium; the owner's
+phone is the test of the rest.
