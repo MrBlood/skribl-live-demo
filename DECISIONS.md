@@ -58016,3 +58016,49 @@ server (run_parallel):
 - Not run: the full battery (main's run after the merge); verify_postgres
   (CI's postgres job); WebKit and Segoe UI (not on this box): the band,
   the glide and the follow on an iPhone are not tested here.
+
+## After v330 -- Handoff, Dec 5 afternoon: Wrap is in, with its Post sheet, and nothing waits on the owner
+
+WHERE IT STANDS (Mountain Time). Merged today, each with its entry above:
+#1216 Wrap step 3's first part, the paper comes off (5:45 AM); #1218 its
+second, Before Play, Still or Draws itself (6:45 AM); #1219 its third, a
+card opens the same way (7:43 AM); #1220 step 4, music as the paper comes
+off, "Opening music" (8:45 AM); #1222 a Peel wrap's tile turns its corner
+in the Gallery, and the posts suite in two halves (10:48 AM); #1223 Post
+stays on the screen, the caption folds, and the tune's Fade on the Wrap
+card, the owner's B (12:19 PM). Main was green after #1222 (run
+47550017777, 11:47 AM), which closed #1221; after #1223, run 47558905099
+was running as this was written: the next session reads it first. Not
+sealed since v330, and that is fine.
+
+THE OWNER'S ANSWERS TODAY, beyond those entries:
+- STEP 4'S FIVE SMALL CALLS (asked about 10:53 AM in plain words, and
+  listed again at the owner's "What are the five small choices from step
+  4?"): "Keep all five" (11:56 AM). As built in #1220: the tune loads early
+  (only with sound on; about 1 MB for six seconds, 4 MB at most, even for
+  someone who scrolls past); a late tune is skipped, so the drawing's own
+  music never waits (with none of its own, the tune is waited for up to
+  3 s); sound off at the tap means no tune (Home starts quiet; a wrapped
+  drawing's own page starts with sound on); the tune plays once and never
+  loops; the drawer shows the song's whole length ("Plays once · 0:31") and
+  the Post sheet's card the part picked ("0:04 of 0:08").
+- WRAPPING, NOT ONLY A PRESENT (about 8:15 AM): the owner's ideas and
+  Cal's view are FUTURE.md 6av (this entry's pull request). The owner has
+  not picked any of them yet.
+
+ASKED OF THE OWNER, NOT A DECISION: a look on the iPhone, with no WebKit
+here: a wrapped drawing with a tune, sound on (never heard on an iPhone);
+and the Post sheet's band, the caption's glide open and its follow while
+writing.
+
+LEFT OVER: the backup branch claude/new-session-xgaf7l-handoff. The owner
+gave leave to delete it once step 4 merged; this box's proxy refused the
+delete (403), so it is still there. Everything on it except the kit
+(handoff/, never for main) is on main. Delete it from GitHub's branches
+page, or in a session whose proxy allows it.
+
+NEXT, for a new session: read docs/MISSION.md and this entry; look at
+main's newest run and anything open; then ask the owner what is next.
+FUTURE.md 6at (a new drawing told apart from a draw-back), 6au (one photo
+blur, three softnesses) and 6av (wrapping ideas) are each waiting for the
+owner, and each is mocked before anything is built.
