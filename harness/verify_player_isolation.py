@@ -1124,7 +1124,12 @@ with sync_playwright() as sp:
     #   sound switch and the phone's audio session knowing it. No carve paid
     #   for it this time: 161,335 measured, 210 B under verify_jsstrip's
     #   target line, and that line's ratchet moves with this one.
-    BYTES_RATCHET, BYTES_TARGET = 161_335, 153_800
+    # RAISED (the artist's Fade: the owner's B, Dec 5, a Fade row on the
+    #   Wrap card), for one named cost: +28 B, all app.js -- the link page
+    #   hands the paper's `fade` to lib/gifttune.js (its own pin, in
+    #   verify_jsstrip, moves too). No carve paid for it: 161,363 measured,
+    #   182 B under verify_jsstrip's target line, which moves with this one.
+    BYTES_RATCHET, BYTES_TARGET = 161_363, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

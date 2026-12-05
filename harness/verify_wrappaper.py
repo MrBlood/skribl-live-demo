@@ -92,6 +92,9 @@ WHAT IS ASKED, AND HOW IT IS READ
     song's name or the song), kept and served at /s/<id>/paper/tune. Wrap it
     again opens with it (and not before it has come), keeps it, and the
     cross saved takes it off. A draft keeps it whole, in the Pad and Flip;
+    A draft keeps its Fade too (the Pad's on a paper of its own, Flip's on
+    one of Skribl's: the two ways a draft's paper opens), a new drawing
+    starting at 1.8 s again.
     Flip's quick autosave keeps it, and a new paper, in IndexedDB and never
     in localStorage, and both are back after a reload.
   * THE TUNE'S FADE (the owner's B, Dec 5: "I like the wrapping functions to
@@ -717,23 +720,38 @@ with sync_playwright() as p:
                 open_sheet(pg)
                 pg.click("#postWrapMode button[data-mode=paper]")
                 pg.wait_for_timeout(800)
+                if ed == "pad":
+                    # The Pad's on a paper of its own (a draft keeps it whole, and opens it by another way than one of
+                    # Skribl's papers: lib/wrappaper.js restoreKept), Flip's on Confetti.
+                    pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 120; c.height = 90; const x = c.getContext('2d');
+                      x.fillStyle = '#ffd6e8'; x.fillRect(0, 0, 120, 90); x.fillStyle = '#7c5cff'; x.fillRect(20, 20, 40, 30);
+                      return SkriblWrapPaper.fresh({ picture: c.toDataURL('image/png'), drawing: { version: 2, frames: [{ strokes: [] }] } }); }""")
+                    pg.wait_for_timeout(600)
                 add_tune(pg)
+                # ...and its Fade, moved to 2.4 s (six steps of the keyboard's arrow).
+                pg.focus("#postWrapFade")
+                for _ in range(6):
+                    pg.keyboard.press("ArrowRight")
+                pg.wait_for_timeout(200)
                 pg.keyboard.press("Escape")
                 pg.wait_for_timeout(500)
                 doc = pg.evaluate(f"""() => {{ const d = {ser}; window.__doc = d; const t = d.wrap && d.wrap.paper && d.wrap.paper.tune;
                   return t ? {{ keys: Object.keys(t).sort(), data: t.data.slice(0, 22), song: (t.song || '').slice(0, 22), name: t.name,
-                                start: t.start, end: t.end }} : null; }}""")
+                                start: t.start, end: t.end, fade: d.wrap.paper.fade }} : null; }}""")
                 pg.evaluate(f"() => {new}")
                 pg.wait_for_timeout(600)
                 fresh = pg.evaluate(TUNE_STATE)
+                fresh_fade = pg.evaluate("() => SkriblWrapPaper.state().fade")
                 pg.evaluate(f"() => {{ const d = window.__doc; {load}; }}")
                 pg.wait_for_timeout(1200)
                 back = pg.evaluate(TUNE_STATE)
-                got[ed] = {"doc": doc, "new": fresh, "back": back}
+                back_fade = pg.evaluate("() => SkriblWrapPaper.state().fade")
+                got[ed] = {"doc": doc, "new": fresh, "back": back, "fades": [doc and doc.get("fade"), fresh_fade, back_fade]}
                 ctx.close()
             check("a draft keeps the tune whole, in the Pad and in Flip: the stretch, the song it was cut from and where,"
-                  " and the name; a new drawing has none; the draft opened again has it",
-                  len(got) == 2 and all(
+                  " and the name, and its Fade (2.4 s); a new drawing has none, its Fade 1.8 s again; the draft opened"
+                  " again has them",
+                  len(got) == 2 and all(v["fades"] == [2400, 1800, 2400] for v in got.values()) and all(
                       v["doc"] and {"data", "song", "name", "seconds", "of", "start", "end"} <= set(v["doc"]["keys"])
                       and v["doc"]["data"].startswith("data:audio/wav") and v["doc"]["song"].startswith("data:audio/")
                       and v["doc"]["name"] == TUNE_NAME and abs(v["doc"]["start"] - 1) < 0.01 and abs(v["doc"]["end"] - 4.5) < 0.01

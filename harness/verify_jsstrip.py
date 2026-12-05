@@ -373,9 +373,12 @@ with sync_playwright() as sp:
     # for it and risen as it falls, a pause, a scrub, Restart or Watch again
     # ending it (a loop's lap not), the sound switch and the phone's session
     # knowing it; lib/gifttune.js itself has its own pin below (161,335
-    # measured, 210 B under the target line).
+    # measured, 210 B under the target line). And RAISED, in both places
+    # together, by the artist's Fade (the owner's B, Dec 5: a Fade row on the
+    # Wrap card), +28 B, all app.js: the link page hands the paper's `fade`
+    # to lib/gifttune.js (161,363 measured, 182 B under the target line).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 161_335,
+          lean_total <= 161_363,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -426,10 +429,14 @@ with sync_playwright() as sp:
     # tune's bytes asked for once a page, before the tap, played from the Open
     # tap as the paper comes off, handed over to the drawing's own music or
     # faded at its own end; a tune that cannot be had, asked for early and
-    # caught there, never an error on the page. 2,910 measured.
+    # caught there, never an error on the page. 2,910 measured. RAISED by the
+    # artist's Fade (the owner's B, Dec 5: a Fade row on the Wrap card), +132
+    # B: start() takes the paper's `fade`, 0 to 4 s (as short as a fade goes
+    # without a click at 0), for both the hand over and a tune's own end,
+    # and a post made before it keeps 1.8 s and 1.2 s (3,042 measured).
     _gt = len(strip_bytes((STATIC / "lib" / "gifttune.js").read_bytes(), "lib/gifttune.js"))
     check("the module a wrap with a tune fetches stays under its own ratchet",
-          _gt <= 2_910, f"{_gt:,} B parsed")
+          _gt <= 3_042, f"{_gt:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite
