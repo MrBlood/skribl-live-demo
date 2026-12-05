@@ -2670,6 +2670,26 @@ Weigh each against "never busy" and the owner's Nov 29 words on a drawing's
 impact being known (WORKING-AGREEMENTS, "The art's impact is known"); look
 at Home, a person's page, the Gallery and Flows, empty and full.
 
+## 6au. One photo blur, three softnesses (found building Wrap, Dec 4; for the owner)
+
+FOUND, NOT FIXED: the same blur number shows three different softnesses.
+The Pad blurs a photo in the screen's pixels, so on a phone, where the
+drawing shows at about half its own size, it looks twice as soft as on a
+desk. The posted picture blurs it in its own pixels, which on a 2x screen
+are half the drawing's, so it keeps half the softness the number says. The
+exports blur in theirs, each at its own size (editor_export.js). Measured
+at blur 6 on a 402-wide phone, the edge of a photo's square rises over 4.4%
+of the drawing's width in the Pad, 2.0% in a paper drawing itself and 1.1%
+in the posted picture (DECISIONS.md, "Wrap, step 3, second part").
+
+WHAT IS RIGHT ALREADY: lib/drawback.js and lib/paperdraws.js blur in the
+drawing's own units, the one measure that is the same on every screen.
+
+FOR THE OWNER: the agreements' "Tools should feel like real tools" says a
+tool does what its number says. Which softness the number means is the
+owner's to choose, from a mock: the Pad, the posted picture and an export
+side by side, phone and desk, light and dark, now beside each option.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
