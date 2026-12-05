@@ -1748,7 +1748,11 @@ check(f"...and Post: its white words carry no shadow, lit or not, and lit it is 
 # CONTRAST_SCHEME asks for more), and every page it read was painted in the
 # theme it asked for. Without this row, a dark half that lost its
 # CONTRAST_SCHEME would read light again, green, and dark would go unread.
-_ran = os.path.basename(sys.argv[0])
+# Which file was run is read off the process's own command line: the dark
+# half runs this file through runpy, which renames sys.argv[0] to this file,
+# so argv[0] said verify_contrast.py in both halves and the row passed with
+# the dark half's CONTRAST_SCHEME line taken out (calibrating it, Dec 5).
+_ran = os.path.basename(next((a for a in getattr(sys, "orig_argv", [])[1:] if a.endswith(".py")), sys.argv[0]))
 _expect = ("dark",) if _ran == "verify_contrastdark.py" else (SCHEMES if "CONTRAST_SCHEME" in os.environ else ("light",))
 _off = sorted({f"asked {a}, painted {t}" for a, t in painted if a != t})
 check(f"the half reads its own theme: run as {_ran}, it read {THEMES}, and every page it read was painted in the theme "
