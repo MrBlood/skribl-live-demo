@@ -1384,6 +1384,50 @@ with sync_playwright() as pw:
                   and 0 < blink["after landing"] <= 500 and 0.9 <= blink["last"][1] <= 1.15 and gone_at <= 4400,
                   json.dumps({"early": early, "whole": ink[4][1], "top": top_later, "blink": blink, "gone": round(gone_at)}))
 
+            # THE REPLAY LINK (the owner's "Sure", Dec 5, as the editors' hello has ?hello=again): an address with
+            # ?splash=again plays the first-time show in a browser's tab, though this browser has seen it and this
+            # launch has had it: the word writes itself in the dark, and the period winks as he lands; then it goes;
+            # a reload plays it again; a tab is not the app (no is-app); a plain open after it, in the same tab, has
+            # none; and on a desk the same.
+            LAUNCHED = "try { sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}"
+            CLS = "() => document.documentElement.className"
+            ctx, pg = browser_as(b, None, ua=IPHONE_UA, init=(SEEN, LAUNCHED))
+            pg.goto(BASE + "/social/?splash=again")
+            pg.evaluate(WATCH_SPLASH, dict(DOT, until=7800))
+            r_cls = pg.evaluate(CLS)
+            pg.wait_for_function("() => document.getElementById('bloobySplash').classList.contains('is-on')", timeout=6000)
+            t_on = time.time()
+            r_ink = []
+            for at in (200, 1600):
+                pg.wait_for_timeout(max(0, at - (time.time() - t_on) * 1000))
+                r_ink.append(pg.evaluate(INK, [brand, blush]))
+            pg.wait_for_timeout(max(0, 7600 - (time.time() - t_on) * 1000))
+            fr = pg.evaluate("() => window.__sp")
+            r_after = pg.evaluate(CLS)
+            pg.reload()
+            r_reload = pg.evaluate(CLS)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_timeout(300)
+            r_plain = pg.evaluate(CLS)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, screen="desk", init=(SEEN,))
+            pg.goto(BASE + "/social/?splash=again")
+            r_desk = pg.evaluate(CLS)
+            close_ctx(ctx, pg)
+            replay = [f for f in fr if f["shown"]]
+            r_down = (len(replay) - 1 - next((i for i, f in enumerate(reversed(replay)) if f["lift"] < -0.5), len(replay) - 1)) + 1
+            r_wink = gesture(replay, r_down) if r_down < len(replay) else None
+            first_show = {"is-splashing", "is-splash-first"}
+            check("the replay link (the owner's \"Sure\", Dec 5): ?splash=again plays the first-time show in a browser's "
+                  "tab, though seen before and had this launch (the word writes itself in the dark, and the period winks "
+                  "as he lands), then goes; a reload plays it again; a tab is not the app (no is-app); a plain open after "
+                  "it has none; and on a desk the same",
+                  ours(r_cls) == first_show and r_ink[0] == [0, 0] and bool(r_ink[1]) and r_ink[1][0] > 0
+                  and r_ink[1][1] == 0 and bool(r_wink) and r_wink["widest"] >= 1.3 and not ours(r_after)
+                  and ours(r_reload) == first_show and not ours(r_plain) and ours(r_desk) == first_show,
+                  json.dumps({"tab": sorted(ours(r_cls)), "ink": r_ink, "wink": r_wink, "after": sorted(ours(r_after)),
+                              "reload": sorted(ours(r_reload)), "plain": sorted(ours(r_plain)), "desk": sorted(ours(r_desk))}))
+
             # A TAP LETS IT GO AT ONCE, fading.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE,))
             pg.goto(BASE + "/social/")

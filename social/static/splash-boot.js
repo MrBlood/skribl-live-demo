@@ -15,6 +15,16 @@
  * winks; after that the word is there and the period blinks. A browser tab
  * never shows it. Storage that throws shows nothing.
  *
+ * THE REPLAY LINK (the owner's "Sure", Dec 5, as the Pad's and Flip's hello
+ * has ?hello=again): an address with ?splash=again plays the first-time show
+ * on that load, the word writing itself in the dark and the period's wink,
+ * whether or not it has been seen or shown this launch, in the app or in any
+ * browser's tab, on a phone or a desk; every load that carries it plays it,
+ * so a reload plays it again, and a page without it is as before. A tab is
+ * not the app, so it is not marked is-app there. It counts as asking, as
+ * window.__bloobySplashForce does: automation that does not ask still never
+ * meets it.
+ *
  * THE BROWSER'S BAR in the splash's ground while it shows: both theme-color
  * metas say it, and so do the grounds they carry for the theme to stamp
  * (data-light, data-dark), so Skribl's lib/theme.js, which stamps them as
@@ -42,14 +52,19 @@
   var root = document.documentElement, nav = window.navigator;
   var app = nav.standalone === true || window.__bloobySplashForce === true;
   try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
-  if (!app) return;
-  root.classList.add('is-app');
+  var again = false;
+  try { again = /[?&]splash=again(&|$)/.test(window.location.search); } catch (e) { /* none, then */ }
+  if (!app && !again) return;
+  if (app) root.classList.add('is-app');
   try {
-    if (window.sessionStorage.getItem('blooby.splash.launch')) return;
+    var launched = window.sessionStorage.getItem('blooby.splash.launch');
     window.sessionStorage.setItem('blooby.splash.launch', '1');
-  } catch (e) { return; }
+    if (launched && !again) return;
+  } catch (e) { if (!again) return; }
   var first = true;
-  try { first = !window.localStorage.getItem('blooby.splash.v1'); } catch (e) { /* first, then */ }
+  if (!again) {
+    try { first = !window.localStorage.getItem('blooby.splash.v1'); } catch (e) { /* first, then */ }
+  }
   root.classList.add('is-splashing');
   if (first) root.classList.add('is-splash-first');
   var ask = function (href, as) {
