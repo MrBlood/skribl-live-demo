@@ -124,7 +124,7 @@
          words); the take's button wears this face while a take records
          (app.js beginRecording). A GIFT'S TUNE (?tune=1) the same, "Use this
          tune", waiting for a song rather than a line (editor_post.js useTune). #}
-      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Give your gift this tune' if tune else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% elif tune %} data-waiting-words="Add a song first"{% endif %}>
+      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Play this tune as the paper comes off' if tune else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% elif tune %} data-waiting-words="Add a song first"{% endif %}>
         {% if paper or tune %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>{% endif %}
         {# In compose mode nothing is published here: the drawing goes back to
            the host's post, and THEIR Post button publishes it. #}
@@ -426,7 +426,7 @@
        layer has its pill over the canvas. This page has no canvas and
        scrolls, so the words scroll with it rather than float over the drawer
        (styles.css, A GIFT'S TUNE). #}
-    {% if tune %}<div class="tune-lead"><h2 class="tune-lead-title">Gift music</h2><p class="tune-lead-sub">It plays once, as the paper comes off.</p></div>{% endif %}
+    {% if tune %}<div class="tune-lead"><h2 class="tune-lead-title">Opening music</h2><p class="tune-lead-sub">It plays once, as the paper comes off.</p></div>{% endif %}
     {% include 'skribl/_skribl_media_tabs.html' %}
     <!-- Music drawer (shared partial — Pad + Flip) -->
     {% with kind='pad' %}{% include 'skribl/_skribl_music_drawer.html' %}{% endwith %}

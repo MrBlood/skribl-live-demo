@@ -367,7 +367,7 @@ with sync_playwright() as sp:
     # The macro has its own file since the tab strip became a partial both
     # editors include (the dock redesign): the sheet's callers are in the post
     # sheet's own partial (_skribl_post.html, on both editors since Flip posts
-    # through it): its sound line and, since Wrap step 4, the Gift music
+    # through it): its sound line and, since Wrap step 4, the Opening music
     # line's Add a tune and its chosen tune's tile; the Music tab's in
     # _skribl_media_tabs.html.
     _T = ROOT / "skribl" / "templates" / "skribl"
@@ -380,7 +380,7 @@ with sync_playwright() as sp:
           f"{_copies} copies — a second one is a redraw waiting to disagree "
           f"with the first")
     _calls = tmpl.count("{{ music_glyph() }}") + _tabs.count("{{ music_glyph() }}")
-    check("...and every caller reaches it through the macro (the sheet's sound line, its Gift music line's Add a"
+    check("...and every caller reaches it through the macro (the sheet's sound line, its Opening music line's Add a"
           " tune and its tune's tile, the Music tab)",
           _calls == 4 and tmpl.count("{{ music_glyph() }}") == 3,
           f"{_calls} call(s)")

@@ -57182,6 +57182,19 @@ piece once the owner has picked from a mock (Cal's two: a Fade slider in
 seconds in the music drawer, or the same on the Post sheet's Gift music
 card).
 
+OPENING MUSIC, NOT GIFT MUSIC (the owner, Dec 5, after the Gallery's mocks
+with a bow): "You have treated wrapping paper like it's Christmas presents.
+Wrapping does not necessarily imply Christmas present." Their first words
+for Wrap were "choose the art that shows on the page before play is
+pushed": a cover, not a present. Cal offered "Opening music"; the owner
+asked "Wrapped music?"; Cal's view, that it reads as music wrapped up and,
+in December, as Spotify's year-in-review; the owner: "Opening music". So
+the sheet's line and the drawer's heading say Opening music, and the
+drawer's Post button's tip says "Play this tune as the paper comes off"
+(it said "Give your gift this tune"). Still saying present, each the
+owner's to say: the Open tag's bow (answer 7) and Wrap it again's gift-box
+icon.
+
 BUILT:
 - THE SHEET (both editors, lib/postsheet.js): "Gift music" under Comes off,
   only with Wrapping paper. "Add a tune" opens the Pad's own music drawer in

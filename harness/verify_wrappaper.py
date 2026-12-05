@@ -74,12 +74,14 @@ WHAT IS ASKED, AND HOW IT IS READ
     wrap in paper, a see-through past 100 and a paper that is not one of
     Skribl's (a list for a name too: a 400, never a 500) are refused, and
     nothing changes; Kraft, one of the new papers, is taken by its name.
-  * THE GIFT'S TUNE (Wrap, step 4; "Wrap, mocked", answer 10: a "Gift
-    music" line under Comes off, "Add a tune" opening the editors' own music
-    drawer; chosen, the song, its length, Change and a cross): the line only
+  * THE OPENING MUSIC (Wrap, step 4; "Wrap, mocked", answer 10, its line
+    named again on the owner's "Wrapping does not necessarily imply Christmas
+    present", Dec 5: an "Opening music" line under Comes off, "Add a tune"
+    opening the editors' own music drawer; chosen, the song, its length,
+    Change and a cross): the line only
     with Wrapping paper; Add a tune's layer is the music drawer alone, what
     is painted read, not where it sits (no canvas, dock, tabs, menu or the
-    canvas's Tune; "Gift music" over it; no switch, Play with my drawing,
+    canvas's Tune; "Opening music" over it; no switch, Play with my drawing,
     Fit my drawing, Restart door or drawing's lane; the row "Plays once");
     Hear the tune plays its stretch once and stops by itself, where the
     Pad's Hear the loop goes round; no smooth restart is set there for a
@@ -497,13 +499,13 @@ with sync_playwright() as p:
             chosen = f.evaluate(PAINTED, CHOSEN)
             said = f.evaluate("""() => ({ meta: musicBtnMeta.textContent.trim(), hint: document.querySelector('#musicPanel .dz-hint').textContent.trim(),
               hear: musicHearLabel.textContent.trim(), use: postBtn.innerText.trim(), lane: musicTimeline._painted ? musicTimeline._painted.lane : null })""")
-            check("Gift music is a line only with Wrapping paper, and Add a tune opens the music drawer alone: \"Gift music\""
+            check("Opening music is a line only with Wrapping paper, and Add a tune opens the music drawer alone: \"Opening music\""
                   " over it, the drop and the song, no canvas, dock, tabs, menu or Tune; chosen, Hear the tune and Use this"
                   " tune, and no switch, Play with my drawing, Fit my drawing, Restart door or drawing's lane; the row says"
                   " Plays once (what is painted, read where it is painted)",
-                  not moment and all(line.values()) and line_words == ["Gift music", "Add a tune"]
+                  not moment and all(line.values()) and line_words == ["Opening music", "Add a tune"]
                   and bare[".tune-lead-title"] and bare["#musicUploadBtn"]
-                  and not any(bare[k] for k in LAYER[2:]) and lead == ["Gift music", "It plays once, as the paper comes off."]
+                  and not any(bare[k] for k in LAYER[2:]) and lead == ["Opening music", "It plays once, as the paper comes off."]
                   and chosen["#previewLoopBtn"] and chosen["#postBtn"] and not any(chosen[k] for k in CHOSEN[2:])
                   and said == {"meta": "Plays once · 0:08", "hint": "MP3, WAV, M4A or OGG", "hear": "Hear the tune",
                                "use": "Use this tune", "lane": 0},
