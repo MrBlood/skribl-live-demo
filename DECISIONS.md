@@ -57172,6 +57172,16 @@ music drawer; chosen, the song, its length, Change and a cross. The tune
 belongs to the wrap, as See-through does. With Wrapping paper chosen the
 Wrap row is about 504px on a phone; Post stays on screen."
 
+THE OWNER HEARD IT FIRST: the Gift music line chosen on the real Post
+sheet, then the gift opened on its link page with the sound on, the tune
+as the paper comes off handing over to the drawing's music (the films sent
+Dec 5, about 5:56 AM). The owner: "Maybe an option for how music fades?"
+Asked again, the fade aside, whether it sounds the way they pictured:
+"Yes". So it goes in with this fade, and a fade control follows as its own
+piece once the owner has picked from a mock (Cal's two: a Fade slider in
+seconds in the music drawer, or the same on the Post sheet's Gift music
+card).
+
 BUILT:
 - THE SHEET (both editors, lib/postsheet.js): "Gift music" under Comes off,
   only with Wrapping paper. "Add a tune" opens the Pad's own music drawer in
@@ -57252,7 +57262,11 @@ would still put Post about 210px below the screen). Scrolled to its end,
 each sheet shows Post whole and painted (804.7 on the Pad, 804.6 on Flip).
 So "Post stays on screen" holds once the sheet is scrolled, not at its
 first sight; keeping Post in view without a scroll would be a change to the
-sheet itself, and that is the owner's to choose.
+sheet itself, and that is the owner's to choose. THE OWNER KEPT IT (Dec 5):
+"Yes, keep it", and, after a correction (Cal had said "one short scroll")
+and a picture of both sheets as they are, with Wrapping paper: Post starts
+436px below the screen on the Pad and 323px on Flip, measured on a touch
+phone, 402 x 874: "Yes keep going".
 
 PAD AND FLIP: shared, one line on the one sheet, one layer (the Pad's music
 drawer serves both), one wrap state (lib/wrappaper.js).
