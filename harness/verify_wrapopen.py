@@ -70,16 +70,37 @@ never a loop; Reduce Motion shows it finished); a "Before Play" pill above
     and in the iPhone's stand-in; the Open tag is painted, at the paper's
     top corner, where the player's controls do not cover it.
 
+THE GIFT'S TUNE ("Wrap, mocked", answer 9, the owner's A, "hand over"):
+"silent until the Open tap; the gift's tune plays as the paper comes off and
+glides into the drawing's own music; with none, it plays to its end and
+fades. Watch again plays the drawing's music only. A post's mute is
+respected throughout." ASKED OF WHAT REACHES THE SPEAKERS (verify_soundfade's
+recorder, per context): the tune a steady 880 Hz, the drawing's music a
+steady 330 Hz, each read by its own frequency in every tenth of a second.
+  * Asked for in the tap that opens it, never before; muted first, not at all.
+  * THE HAND OVER: the tune alone from the tap; from three quarters of the
+    way through the paper coming off it falls over 1.8 s as the drawing's
+    music rises over the same 1.8 s (CAL'S CALL, the owner's to undo).
+  * A TUNE ALONE: the sound switch is offered; the tune plays to its own end,
+    past a doodle's end, its last 1.2 s fading (CAL'S CALL).
+  * While it plays: the sound switch silences it and brings it back; a
+    pause, a scrub or Watch again ends it in a moment; a loop's lap does not.
+  The card's own (inlineplayer.js) are verify_socialposts part 33.
+
 WRAPOPEN_PART=sheet,server,rest,ways,again,scrub,reduce,keys,flip,before,
-draws,drawsreduce,drawsopen,drawsown,drawsfail,drawsstill,full runs some
+draws,drawsreduce,drawsopen,drawsown,drawsfail,drawsstill,full,tune runs some
 parts (a calibration's trimmed run).
 """
+import base64
 import json
+import math
 import os
 import re
+import struct
 import sys
 import urllib.error
 import urllib.request
+import zlib
 from pathlib import Path
 
 from assertions import make_check
@@ -989,6 +1010,428 @@ with sync_playwright() as p:
               ok and len(got) == 6 and got["phone, the stand-in, still"]["full"]["standin"],
               {k: {m: {f: v[m][f] for f in ("canvas", "paper", "off", "tagHit", "tagTop", "tagFoot", "full", "standin")}
                    for m in v} for k, v in got.items()})
+
+    if part("tune"):
+        print("\nTHE GIFT'S TUNE: asked for with the page, heard from the Open tap, handed over to the drawing's music")
+        # A steady 880 Hz tune, the drawing's music a steady 330 Hz, each read by its own frequency in every tenth of
+        # a second of what reaches the speakers (verify_soundfade's recorder, per context).
+        def wav(secs, hz, rate=22050, amp=9000, ch=1):
+            n = int(secs * rate)
+            pcm = struct.pack(f"<{n * ch}h", *(v for i in range(n) for v in (int(amp * math.sin(2 * math.pi * hz * i / rate)),) * ch))
+            return "data:audio/wav;base64," + base64.b64encode(
+                b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, ch, rate, rate * 2 * ch, 2 * ch, 16)
+                + b"data" + struct.pack("<I", len(pcm)) + pcm).decode()
+
+        def flat_png(w, h, rgb=(255, 214, 232)):
+            def chunk(t, d):
+                return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+            raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+            return "data:image/png;base64," + base64.b64encode(
+                b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")).decode()
+
+        def doodle(n=40):
+            """A 1.2 s doodle, so a tune outlasts it."""
+            pts = [{"x": round(408 + math.cos(i / 9) * (30 + i * 3), 1), "y": round(306 + math.sin(i / 9) * (30 + i * 3), 1),
+                    "color": "#7c5cff", "size": 6 + (i % 4), "t": i * 30, "start": i == 0} for i in range(n)]
+            return {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                    "frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#f6f2ea"}}]}
+
+        def gift(title, body, off, music=None, tune=None):
+            body = dict(body, title=title, wrap={"paper": {"see": 0, "ready": "hearts", "off": off}},
+                        wrapPaper=flat_png(816, 612), wrapPaperTune=tune or TUNE)
+            if music:
+                body["music"] = {"data": music, "name": "steady.wav"}
+            st, text = http("POST", f"{BASE}/api/skribls", body)
+            return json.loads(text).get("id") if st in (200, 201) else None
+        TUNE = wav(4, 880)
+        both = gift("A tune and music", CAT, "unwrap", music=wav(9, 330))
+        alone = gift("A tune alone", doodle(), "lift")
+        # A TUNE AS A PHONE'S DRAWER MAKES IT: the stretch is posted as 16-bit WAV in the song's own channels at the
+        # phone's own rate (lib/audioloop.js encodeWavFromChannels), so six seconds of stereo at 48 kHz is 1.15 MB.
+        BIG = wav(6, 880, rate=48000, ch=2)
+        slow = gift("A tune on a phone's connection", CAT, "lift", music=wav(9, 330), tune=BIG)
+        # A phone's connection, middling: 9 Mbps down, 60 ms each way (the page's own network, through the DevTools
+        # protocol's throttle, so every request the page makes is slowed and nothing else is).
+        SLOW = {"offline": False, "latency": 60, "downloadThroughput": 9_000_000 / 8, "uploadThroughput": 1_500_000 / 8}
+        REC_JS = """class SkrRec extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = []; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    this.buf.push(ch ? new Float32Array(ch) : new Float32Array(128));
+    if (this.buf.length >= 8) { this.port.postMessage({ f: currentFrame - 128 * (this.buf.length - 1), d: this.buf }); this.buf = []; }
+    return true;
+  }
+}
+registerProcessor('skr-rec', SkrRec);"""
+        TAP = """(() => {
+  const oc = AudioNode.prototype.connect, buses = new Map();
+  const url = URL.createObjectURL(new Blob([""" + json.dumps(REC_JS) + """], { type: 'application/javascript' }));
+  const R = window.__rec = { ctxs: [], taps: [], starts: [] };
+  // Every sound the page starts, and when: what played before the tap is read here, whether or not the page's
+  // context was let run without a gesture.
+  const st = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...a) { R.starts.push(performance.now()); return st.apply(this, a); };
+  function bus(ctx) {
+    let g = buses.get(ctx);
+    if (g) return g;
+    const me = { sr: ctx.sampleRate, chunks: [], map: [] };
+    R.ctxs.push(me);
+    g = ctx.createGain(); buses.set(ctx, g);
+    oc.call(g, ctx.destination);
+    ctx.audioWorklet.addModule(url).then(() => {
+      const w = new AudioWorkletNode(ctx, 'skr-rec'), sink = ctx.createGain();
+      sink.gain.value = 0;
+      w.port.onmessage = (e) => { me.chunks.push(e.data); me.map.push(performance.now() - ctx.currentTime * 1000); };
+      oc.call(g, w); oc.call(w, sink); oc.call(sink, ctx.destination);
+    });
+    return g;
+  }
+  AudioNode.prototype.connect = function (d, ...rest) {
+    if (typeof AudioDestinationNode !== 'undefined' && d instanceof AudioDestinationNode)
+      return oc.call(this, bus(this.context), ...rest);
+    return oc.call(this, d, ...rest);
+  };
+  const Orig = window.AudioContext || window.webkitAudioContext;
+  if (Orig) {
+    const Rec = function (...a) { const c = new Orig(...a); bus(c); return c; };
+    Rec.prototype = Orig.prototype;
+    window.AudioContext = Rec; if (window.webkitAudioContext) window.webkitAudioContext = Rec;
+  }
+  addEventListener('pointerdown', () => R.taps.push(performance.now()), true);
+  // Each context's record, placed by the audio thread's own frame count, read in windows of `win` ms on a grid
+  // from the page's moment `t0` (the first tap) by two frequencies (Goertzel: the amplitude of each); every
+  // context on the same grid, so their windows add.
+  window.__bands = (fa, fb, win, t0) => R.ctxs.filter(c => c.chunks.length).map(c => {
+    const f0 = c.chunks[0].f, z = c.chunks[c.chunks.length - 1], n = z.f + z.d.length * 128 - f0;
+    const x = new Float32Array(n); let gaps = 0, at = f0;
+    for (const ch of c.chunks) { if (ch.f !== at) gaps++; let o = ch.f - f0; for (const blk of ch.d) { x.set(blk, o); o += blk.length; } at = ch.f + ch.d.length * 128; }
+    const m = c.map.slice().sort((p, q) => p - q), off = m[m.length >> 1], W = Math.round(win / 1000 * c.sr);
+    const idx = (ms) => Math.round((t0 + ms - off) / 1000 * c.sr) - f0;
+    const amp = (s, f) => { const k = 2 * Math.cos(2 * Math.PI * f / c.sr); let p = 0, q = 0;
+      for (let i = s; i < s + W; i++) { const v = x[i] + k * p - q; q = p; p = v; }
+      return 2 * Math.sqrt(Math.max(0, p * p + q * q - k * p * q)) / W; };
+    const K = [], A = [], B = [];
+    for (let k = Math.ceil((off + f0 / c.sr * 1000 - t0) / win); idx(k * win) + W <= n; k++) {
+      const s = idx(k * win); K.push(k * win); A.push(+amp(s, fa).toFixed(4)); B.push(+amp(s, fb).toFixed(4)); }
+    return { K, A, B, gaps };
+  });
+})();"""
+        FULL = 9000 / 32768                   # the steady level both songs were made at
+
+        def heard(pid, mute=False, iphone=False, slow=False, wait=600, gone=False):
+            """The link page on a phone that records what reaches its speakers (the recorder's worklet is a blob,
+            which the page's script-src refuses: so this context bypasses the page's CSP; verify_csp pins the
+            policy), and every request for a tune it makes; its sound switch off first if asked. `iphone`: the
+            phone says it is one, as verify_audiosession's does, so lib/audiosession.js holds a session. `slow`:
+            on a phone's connection (SLOW). `gone`: the server answers 404 for the tune. The tap comes `wait` ms
+            after the page is ready."""
+            ctx = b.new_context(bypass_csp=True, **PHONE)
+            ctx.add_init_script(TAP)
+            if iphone:
+                ctx.add_init_script("Object.defineProperty(navigator, 'platform', { get: () => 'iPhone' });")
+            pg = ctx.new_page()
+            if slow:
+                cdp = ctx.new_cdp_session(pg)
+                cdp.send("Network.enable")
+                cdp.send("Network.emulateNetworkConditions", SLOW)
+            if gone:
+                pg.route("**/paper/tune", lambda r: r.fulfill(status=404, body="gone"))
+            asked = []
+            pg.on("request", lambda r: asked.append(r.url) if "/paper/tune" in r.url else None)
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            link(pg, pid)
+            pg.wait_for_timeout(wait)
+            if mute:
+                pg.click("#playerMuteBtn")
+                pg.wait_for_timeout(200)
+            before = len(asked)
+            tap_paper(pg)
+            return ctx, pg, asked, before, errs
+
+        def since(pg):
+            return pg.evaluate("() => performance.now() - window.__rec.taps[0]")
+
+        def bands(pg):
+            """[(ms from the first tap, tune, music)] for every tenth of a second from it, the page's contexts added."""
+            got = pg.evaluate("() => window.__bands(880, 330, 100, window.__rec.taps[0] || 0)")
+            rows = {}
+            for c in got:
+                for k, a, m in zip(c["K"], c["A"], c["B"]):
+                    ra = rows.setdefault(k, [0.0, 0.0])
+                    ra[0] += a
+                    ra[1] += m
+            return sorted((k, round(v[0], 4), round(v[1], 4)) for k, v in rows.items()), [c["gaps"] for c in got]
+
+        def cross(rows, col, frac, rising, after=0):
+            """When a band (1 the tune, 2 the drawing's music) first reaches `frac` of full, rising or falling, after
+            `after` ms: by the windows' middles, interpolated (a window's mean on a straight ramp is the ramp at its
+            middle, so a glide's own length reads straight off)."""
+            lv, prev = frac * FULL, None
+            for row in rows:
+                if row[0] < after:
+                    continue
+                t_, v_ = row[0] + 50, row[col]
+                if (v_ >= lv) if rising else (v_ <= lv):
+                    if prev is None:
+                        return t_
+                    return round(prev[0] + (t_ - prev[0]) * (lv - prev[1]) / ((v_ - prev[1]) or 1e-9))
+                prev = (t_, v_)
+            return None
+
+        def glide(rows, col, rising, after=0):
+            """(where a straight glide began, how long it took), from its 10% and 90% crossings."""
+            a_ = cross(rows, col, 0.1 if rising else 0.9, rising, after)
+            z_ = cross(rows, col, 0.9 if rising else 0.1, rising, after)
+            if None in (a_, z_):
+                return None, None
+            d_ = round((z_ - a_) / 0.8)
+            return round(a_ - 0.1 * d_), d_
+
+        def most(rows, col, a_, z_, none=1):
+            v_ = [r[col] for r in rows if a_ <= r[0] and r[0] + 100 <= z_]
+            return round(max(v_) / FULL, 3) if v_ else none
+
+        def least(rows, col, a_, z_, none=0):
+            v_ = [r[col] for r in rows if a_ <= r[0] and r[0] + 100 <= z_]
+            return round(min(v_) / FULL, 3) if v_ else none
+
+        SAYS = "(w) => (document.getElementById('playerPlayBtn').getAttribute('aria-label') || '') === w"
+
+        def finished(pg):
+            """The drawing played and is over: Play said Pause, and says Play again."""
+            pg.wait_for_function(SAYS, arg="Pause", timeout=8000)
+            pg.wait_for_function(SAYS, arg="Play", timeout=15000)
+        def retake(session):
+            """A RECORD WITH A HOLE IN IT IS NO RECORD: the box's audio thread missed its deadline and a stretch of
+            what played was never recorded, so a window over it would read a silence that was not there (a row
+            that wants quiet passing on nothing; one that wants sound failing on nothing). The take is taken
+            again, three times at most; every row below wants a whole record, and says how many takes it was."""
+            for n in (1, 2, 3):
+                got = session()
+                if not any(got["gaps"]):
+                    break
+            got["takes"] = n
+            return got
+
+        # 1. A TUNE AND MUSIC: asked for with the page, once, and nothing of it before the tap; the hand over, as heard.
+        def s_hand():
+            ctx, pg, asked, before, errs = heard(both)
+            pg.wait_for_timeout(4600)
+            rows, gaps = bands(pg)
+            early = pg.evaluate("() => window.__rec.starts.filter(t => t < window.__rec.taps[0]).length")
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, asked=asked, before=before, errs=errs, early=early)
+        got = retake(s_hand)
+        rows, gaps = got["rows"], got["gaps"]
+        fall, fall_ms = glide(rows, 1, False, after=400)
+        rise_, rise_ms = glide(rows, 2, True)
+        hand = 0.75 * MS["unwrap"]
+        check("the link page asks for a wrap's tune once, with the page and its sound on, so that a phone's connection"
+              " has it by the Open tap; nothing of it plays before the tap (the page open 1.5 s first)",
+              got["before"] == 1 and len(got["asked"]) == 1 and got["early"] == 0 and not got["errs"],
+              {"before the tap": got["before"], "after": len(got["asked"]) - got["before"],
+               "played before the tap": got["early"], "errors": got["errs"]})
+        check("THE HAND OVER, as heard on the link page: the tune from the tap, alone; from three quarters of the way"
+              " through the paper coming off (Unwrap, 2.2 s) it falls over 1.8 s while the drawing's music rises over"
+              " the same 1.8 s, the two together; then the music alone",
+              None not in (fall, rise_) and not any(gaps) and least(rows, 1, 400, fall - 50) >= 0.95
+              and most(rows, 2, 0, rise_ - 50) <= 0.03 and hand - 100 <= fall <= hand + 300 and abs(fall - rise_) <= 100
+              and 1600 <= fall_ms <= 2000 and 1600 <= rise_ms <= 2000
+              and most(rows, 1, fall + 2000, 4600) <= 0.02 and least(rows, 2, rise_ + 2000, 4600) >= 0.95,
+              {"tune falls from": fall, "over": fall_ms, "music rises from": rise_, "over ": rise_ms, "hand over due": hand,
+               "gaps": gaps, "takes": got["takes"], "tune held": least(rows, 1, 400, (fall or 0) - 50),
+               "music before": most(rows, 2, 0, (rise_ or 0) - 50)})
+        # 2. ON A PHONE'S CONNECTION (SLOW), a tune as a phone's drawer makes it (BIG, 1.15 MB) and the quickest way
+        # off (Lift, 0.8 s: the hand over 0.6 s after the tap). Asked for in the tap, it could not come in time
+        # and would not play at all (a late tune never holds the drawing's music); asked for with the page, it is
+        # here when the tap comes.
+        def s_slow():
+            ctx, pg, asked, before, errs = heard(slow, slow=True, wait=2000)
+            pg.wait_for_timeout(3000)
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, before=before, asked=len(asked), errs=errs)
+        got = retake(s_slow)
+        rows = got["rows"]
+        hand_l = 0.75 * MS["lift"]
+        # From the tune's own start, as a card's row reads it: its bytes are here before the tap, and decoding them
+        # is the tap's (on a box running three suites side by side it took the first tenth of a second).
+        start = cross(rows, 1, 0.5, True)
+        fall, _ = glide(rows, 1, False, after=(start or 0) + 100)
+        check("ON A PHONE'S CONNECTION (9 Mbps, 60 ms), a tune as a phone's drawer makes it (six seconds of stereo at"
+              " 48 kHz, 1.15 MB) is heard from the Open tap (within 0.4 s of it), tapped 2 s after the page is ready,"
+              " and held until three quarters of the quickest way off (Lift, 0.8 s), where it is handed over",
+              not any(got["gaps"]) and None not in (start, fall) and start <= 400
+              and least(rows, 1, start + 100, fall - 50) >= 0.9
+              and hand_l - 100 <= fall <= hand_l + 300 and not got["errs"],
+              {"tune from": start, "tune held": least(rows, 1, (start or 0) + 100, (fall or 0) - 50), "falls from": fall,
+               "hand over due": hand_l, "asked before the tap": got["before"], "asked": got["asked"],
+               "errors": got["errs"], "gaps": got["gaps"], "takes": got["takes"]})
+        # 2b. A TUNE THAT CANNOT BE HAD (the server answers 404): asked for with the page, with nobody waiting for
+        # the answer then, so nothing may be left uncaught (an error on the page); the paper still comes off at the
+        # tap, and the drawing's music plays.
+        def s_gone():
+            ctx, pg, asked, before, errs = heard(both, gone=True)
+            pg.wait_for_timeout(4600)
+            rows, gaps = bands(pg)
+            playing = pg.evaluate("() => !document.querySelector('.canvas-wrap > .wrap-paper, .canvas-wrap > .wrap-open')")
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, errs=errs, playing=playing, asked=len(asked))
+        got = retake(s_gone)
+        rows = got["rows"]
+        check("a tune that cannot be had (the server answers 404): no error on the page, though it was asked for"
+              " with the page and nobody waited for the answer; the paper comes off at the tap, and the drawing's"
+              " music plays, with no tune",
+              not got["errs"] and got["playing"] and not any(got["gaps"]) and most(rows, 1, 0, 4600, 0) <= 0.02
+              and least(rows, 2, hand + 2000, 4600) >= 0.9,
+              {"errors": got["errs"], "opened": got["playing"], "asked": got["asked"],
+               "tune": most(rows, 1, 0, 4600, 0), "music": least(rows, 2, hand + 2000, 4600),
+               "gaps": got["gaps"], "takes": got["takes"]})
+        # 3. MUTED BEFORE THE TAP: nothing of the tune is heard, then or once the sound is back on (the drawing's
+        # music comes back, not the tune: CAL'S CALL, the tune is the moment the paper comes off).
+        def s_muted():
+            ctx, pg, asked, before, errs = heard(both, mute=True)
+            pg.wait_for_timeout(1500)
+            on_at = pg.evaluate("() => { document.getElementById('playerMuteBtn').click(); return performance.now() - window.__rec.taps[0]; }")
+            pg.wait_for_timeout(1800)
+            rows, gaps = bands(pg)
+            playing = pg.evaluate("() => !document.querySelector('.canvas-wrap > .wrap-paper, .canvas-wrap > .wrap-open')")
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, asked=asked, playing=playing, on_at=on_at)
+        got = retake(s_muted)
+        rows, on_at = got["rows"], got["on_at"]
+        check("the link page's sound switched off before the tap: it opens, and nothing is heard; switched on again,"
+              " the drawing's music comes back and the tune does not",
+              not any(got["gaps"]) and most(rows, 1, 0, on_at, 0) <= 0.01 and most(rows, 2, 0, on_at, 0) <= 0.01
+              and got["playing"] and least(rows, 2, on_at + 300, on_at + 1700) >= 0.9
+              and most(rows, 1, on_at, on_at + 1700, 0) <= 0.02,
+              {"asked": len(got["asked"]), "on at": round(on_at), "tune off": most(rows, 1, 0, on_at, 0),
+               "music on": least(rows, 2, on_at + 300, on_at + 1700), "tune on": most(rows, 1, on_at, on_at + 1700, 0),
+               "opened": got["playing"], "gaps": got["gaps"], "takes": got["takes"]})
+        # 4. A TUNE ALONE, on a doodle: the sound switch is offered, and the tune plays to its own end past the
+        # drawing's end, its last 1.2 s fading.
+        def s_alone():
+            ctx, pg, asked, before, errs = heard(alone)
+            sw = pg.evaluate("""() => { const m = document.getElementById('playerMuteBtn'); if (!m || m.hidden) return { shown: false };
+              const r = m.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return { shown: true, painted: !!hit && (hit === m || m.contains(hit)) }; }""")
+            finished(pg)
+            ended = since(pg)
+            pg.wait_for_timeout(max(0, 4600 - int(ended)))
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, sw=sw, ended=ended)
+        got = retake(s_alone)
+        rows, gaps, sw, ended = got["rows"], got["gaps"], got["sw"], got["ended"]
+        start = cross(rows, 1, 0.5, True)
+        fade, fade_ms = glide(rows, 1, False, after=(start or 0) + 400)
+        check("a drawing with no music of its own and a tune: the link page offers its sound switch (painted), and"
+              " the tune plays to its own end, past the drawing's end, its last 1.2 s fading",
+              sw.get("shown") and sw.get("painted") and None not in (start, fade) and not any(gaps) and start <= 600
+              and ended < fade - 500 and least(rows, 1, start + 100, fade - 50) >= 0.95
+              and 3800 - 250 <= fade + fade_ms - start <= 4000 + 150 and 1000 <= fade_ms <= 1400,
+              {"switch": sw, "tune from": start, "drawing over at": round(ended), "fades from": fade, "over": fade_ms,
+               "gaps": gaps, "takes": got["takes"]})
+        # ...AND THE PHONE'S AUDIO SESSION (lib/audiosession.js: on an iPhone, what keeps Web Audio playing with
+        # the ringer switch off): held while the tune plays on past the drawing's end, let go once it is over.
+        ctx, pg, asked, before, errs = heard(alone, iphone=True)
+        finished(pg)
+        over = since(pg)
+        held_on = pg.evaluate("() => window.SkriblAudioSession.active()")
+        pg.wait_for_timeout(max(0, 5000 - int(over)))
+        held_after = pg.evaluate("() => window.SkriblAudioSession.active()")
+        ctx.close()
+        check("a tune alone holds the phone's audio session while it plays on past the drawing's end, and lets it go"
+              " once the tune is over",
+              held_on is True and held_after is False and over < 3500,
+              {"drawing over at": round(over), "held then": held_on, "held at 5 s": held_after})
+        # 5. WHILE IT PLAYS: the sound switch and back; a pause; a scrub; Watch again; a loop's lap.
+        def s_mute():
+            ctx, pg, asked, before, errs = heard(alone)
+            pg.wait_for_timeout(800)
+            muted_at = pg.evaluate("() => { document.getElementById('playerMuteBtn').click(); return performance.now() - window.__rec.taps[0]; }")
+            pg.wait_for_timeout(700)
+            unmuted_at = pg.evaluate("() => { document.getElementById('playerMuteBtn').click(); return performance.now() - window.__rec.taps[0]; }")
+            pg.wait_for_timeout(900)
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, muted_at=muted_at, unmuted_at=unmuted_at)
+        got = retake(s_mute)
+        rows, muted_at, unmuted_at = got["rows"], got["muted_at"], got["unmuted_at"]
+        check("the link page's sound switch while the tune plays: off, the tune is silent at once; on again, it is"
+              " back, where it had got to",
+              not any(got["gaps"]) and most(rows, 1, muted_at + 100, unmuted_at) <= 0.02
+              and least(rows, 1, unmuted_at + 100, unmuted_at + 800) >= 0.95,
+              {"muted at": round(muted_at), "unmuted at": round(unmuted_at), "muted": most(rows, 1, muted_at + 100, unmuted_at),
+               "back": least(rows, 1, unmuted_at + 100, unmuted_at + 800), "gaps": got["gaps"], "takes": got["takes"]})
+        acts = {}
+        for name, act in (("pause", "document.getElementById('playerPlayBtn').click()"),
+                          ("scrub", "window.__skriblPlayerSeek(0.5)")):
+            def s_act(act=act):
+                ctx, pg, asked, before, errs = heard(both)
+                pg.wait_for_timeout(1000)
+                at = pg.evaluate("() => { " + act + "; return performance.now() - window.__rec.taps[0]; }")
+                pg.wait_for_timeout(1500)
+                # ...and Play again: the drawing's music is its own again, at once and whole (held for nothing,
+                # and not risen from silence as a hand over would), and the tune is not asked for again.
+                again = pg.evaluate("() => { document.getElementById('playerPlayBtn').click(); return performance.now() - window.__rec.taps[0]; }")
+                pg.wait_for_timeout(1000)
+                rows, gaps = bands(pg)
+                ctx.close()
+                return dict(rows=rows, gaps=gaps, at=at, again=again, asked=asked)
+            got = retake(s_act)
+            rows, at, again = got["rows"], got["at"], got["again"]
+            acts[name] = {"at": round(at), "tune before": least(rows, 1, 400, at - 100),
+                          "tune after": most(rows, 1, at + 300, at + 1400), "music": most(rows, 2, 0, at + 1400),
+                          "again at": round(again), "music again": least(rows, 2, again + 200, again + 900),
+                          "tune again": most(rows, 1, again + 100, again + 900), "asked": len(got["asked"]),
+                          "gaps": got["gaps"], "takes": got["takes"]}
+        check("a pause or a scrub while the tune plays takes the tune too, in a moment (silent within 0.3 s), and the"
+              " drawing's music it was handing over to is not heard; Play again brings the drawing's music at once"
+              " and whole, and not the tune",
+              len(acts) == 2 and all(a["tune before"] >= 0.95 and a["tune after"] <= 0.02 and a["music"] <= 0.02
+                                     and a["music again"] >= 0.95 and a["tune again"] <= 0.02 and a["asked"] == 1
+                                     and not any(a["gaps"]) for a in acts.values()),
+              acts)
+        def s_again():
+            ctx, pg, asked, before, errs = heard(alone)
+            finished(pg)
+            pg.wait_for_timeout(300)
+            again = pg.evaluate("() => { document.getElementById('playerPlayBtn').click(); return performance.now() - window.__rec.taps[0]; }")
+            pg.wait_for_timeout(1000)
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, again=again, asked=asked)
+        got = retake(s_again)
+        rows, again = got["rows"], got["again"]
+        check("Watch again while a finished drawing's tune plays on: the drawing starts again and the tune is over in"
+              " a moment (silent within 0.3 s), not asked for again",
+              not any(got["gaps"]) and least(rows, 1, again - 500, again - 100) >= 0.95
+              and most(rows, 1, again + 300, again + 1000) <= 0.02 and len(got["asked"]) == 1,
+              {"again at": round(again), "tune before": least(rows, 1, again - 500, again - 100),
+               "after": most(rows, 1, again + 300, again + 1000), "asked": len(got["asked"]),
+               "gaps": got["gaps"], "takes": got["takes"]})
+        def s_loop():
+            ctx = b.new_context(bypass_csp=True, **PHONE)
+            ctx.add_init_script(TAP)
+            pg = ctx.new_page()
+            link(pg, alone)
+            pg.wait_for_timeout(600)
+            pg.evaluate("() => document.getElementById('playerLoopBtn').click()")
+            pg.wait_for_timeout(200)
+            tap_paper(pg)
+            pg.wait_for_timeout(3000)
+            laps = pg.evaluate("() => document.getElementById('playerLoopBtn').getAttribute('aria-pressed')")
+            rows, gaps = bands(pg)
+            ctx.close()
+            return dict(rows=rows, gaps=gaps, laps=laps)
+        got = retake(s_loop)
+        check("the drawing going round (its loop on) keeps the tune playing through each lap (a 1.2 s doodle laps"
+              " under a 4 s tune)",
+              got["laps"] == "true" and not any(got["gaps"]) and least(got["rows"], 1, 300, 2700) >= 0.95,
+              {"loop": got["laps"], "tune held": least(got["rows"], 1, 300, 2700), "gaps": got["gaps"], "takes": got["takes"]})
 
     b.close()
 

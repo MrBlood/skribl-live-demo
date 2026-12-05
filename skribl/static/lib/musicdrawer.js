@@ -275,6 +275,11 @@
     var T = global.SkriblLoopTrim, nudgers = global.addSliderNudgers;
     var detail = $('musicDetail');
     var panel = $('musicPanel'), work = (panel && panel.dataset.work) || 'drawing';
+    /* A GIFT'S TUNE (the Pad's ?tune=1, the template's data-once): it plays
+     * once, as the paper comes off, so Hear the tune plays it once, start to
+     * end, as the gift will, and the timeline has no drawing's lane (the
+     * drawing is under the layer, not in it). */
+    var once = !!(panel && panel.hasAttribute('data-once'));
 
     /* ---- THE FOUR DOORS: Length, Beat, Restart and Exact times, in place. --
      * One open at a time. A door unfolds joined to its tile and folds away
@@ -819,7 +824,8 @@
     }
     var tl = global.SkriblMusicTimeline ? global.SkriblMusicTimeline.create($('musicTimeline'), {
       trim: h.trim, buffer: h.buffer, hasTrack: h.hasTrack, crossfade: h.crossfade, tempo: tempo,
-      lane: h.lane, laneKey: h.laneKey, pageArt: h.pageArt, laneHeight: h.laneHeight, name: laneName, still: still,
+      lane: h.lane, laneKey: h.laneKey, pageArt: h.pageArt, laneHeight: h.laneHeight,
+      name: once ? function () { return ''; } : laneName, still: still,
       edge: function (which, t) { setEdge(which, t, 'constrain'); },
       slide: slideTo,
       // A tap on the whole song: the loop glides there, starting on a beat.
@@ -1185,7 +1191,9 @@
      * against the drawing once there is one. A loop that was the pick and is
      * not now, because the drawing changed, says only that: shorter or longer
      * than the drawing, and the Length door has the way back. Nobody is told
-     * they did something. `secs`: the drawing's length. */
+     * they did something. `secs`: the drawing's length. A gift's tune never
+     * goes round, so with nothing else to say the line says it plays once,
+     * where a loop's says loop: words follow what it does. */
     var pickLine = $('musicPickLine'), pickText = $('musicPickText');
     function against(len, secs) {
       if (!(secs > 0)) return '';
@@ -1207,7 +1215,7 @@
       // what it is against the drawing in a span of its own: on a narrow
       // phone it takes its own row, whatever it says (styles.css)
       var html = '<b>' + len.toFixed(2) + 's</b>' + (beats ? ' · ' + beats : listen ? ' · ' + listen : '')
-        + (vs ? '<span class="mt-pick-vs"><span class="mt-pick-sep"> · </span>' + vs + '</span>' : beats || listen ? '' : ' loop');
+        + (vs ? '<span class="mt-pick-vs"><span class="mt-pick-sep"> · </span>' + vs + '</span>' : beats || listen ? '' : once ? ' · plays once' : ' loop');
       if (pickText && pickText._html !== html) { pickText.innerHTML = html; pickText._html = html; }
     }
 
@@ -1511,7 +1519,7 @@
     function syncHear(secs) {
       var looping = pv.on && pv.mode === 'loop';
       if (previewBtn) {
-        twoLines(previewBtn, looping ? 'Stop' : 'Hear', 'the loop');
+        twoLines(previewBtn, looping ? 'Stop' : 'Hear', once ? 'the tune' : 'the loop');
         previewBtn.classList.toggle('playing', looping);
         previewBtn.disabled = !h.hasTrack();
       }
@@ -1537,7 +1545,8 @@
     // The baked clip `c` on its own element, from `at` seconds into it.
     function clipElement(c, at) {
       var a = new Audio(c.dataUrl);
-      a.loop = true;
+      a.loop = !once;
+      if (once) a.addEventListener('ended', function () { if (pv.el === a) stopPreview(); });
       // Before its metadata this sets where playback starts, which is the
       // point: play() has to be called inside the tap.
       if (at > 0) { try { a.currentTime = at; } catch (e) {} }
@@ -1561,7 +1570,10 @@
       a.play().catch(function () {});
       every(function () {
         var t = h.trim();
-        if (a.currentTime >= t.end - 0.05) { a.currentTime = t.start; a.play().catch(function () {}); }
+        if (a.currentTime >= t.end - 0.05) {
+          if (once) { stopPreview(); return; }
+          a.currentTime = t.start; a.play().catch(function () {});
+        }
         showAt(a.currentTime);
       });
     }
@@ -1576,7 +1588,14 @@
       };
       if (h.loop.start(fallback, offset || 0)) {
         pv.engine = 'wa';
-        every(function () { if (h.loop.playing()) { showAt(h.trim().start + h.loop.elapsed()); beats(); } });
+        var was = -1;
+        every(function () {
+          if (!h.loop.playing()) return;
+          var e = h.loop.elapsed(), d = h.loop.duration ? h.loop.duration() : 0;
+          if (once && d > 0 && (e > d - 0.06 || e + 0.25 < was)) { stopPreview(); return; }
+          was = e;
+          showAt(h.trim().start + e); beats();
+        });
         beatsAgain(offset);
         return;
       }

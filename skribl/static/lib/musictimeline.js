@@ -140,7 +140,7 @@
  *                       the Pad's; `again`, Flip's: { from, period } of the
  *                       part that goes round), computed when laneKey() moves
  *   laneHeight(box, base)  the lane's height in px for a box that tall
- *                       (optional; 26 without it)
+ *                       (optional; 26 without it; 0, no lane: the song alone)
  *   pageArt(n)          page n's own little picture, a canvas (optional)
  *   laneKey()           a cheap key that changes when the drawing does
  *   name(secs)          the words over the drawing's lane
@@ -564,7 +564,9 @@
         drawn.boxes.push([+bl.toFixed(2), +br.toFixed(2)]);
         return [bl, br];
       };
-      if (Dd > 0) {
+      // NO LANE (h.laneHeight 0: a gift's tune, which plays under no drawing,
+      // lib/musicdrawer.js once): the song alone, under the same air.
+      if (laneH > 0 && Dd > 0) {
         var first = laneBox(a0, Math.max(a1, a0 + 8));
         var marks = ln && ln.marks || [], again = ln && ln.again, numbered = marks.length && marks[0][2] != null;
         // The first turn, then (Flip) the next ones, fainter, until the loop has come round.
@@ -659,7 +661,7 @@
           x.beginPath(); x.moveTo(rx, 0); x.lineTo(rx, hh); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; lines++;
           drawn.lines.push(+rx.toFixed(2));
         }
-      } else {
+      } else if (laneH > 0) {
         x.setLineDash([4, 4]); rr(a0, 0.5, Math.max(40, w * 0.25), laneH - 1, 8); x.strokeStyle = line; x.stroke(); x.setLineDash([]);
       }
 

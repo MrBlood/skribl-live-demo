@@ -3838,13 +3838,44 @@ function showPlayerError(msg, canRetry) {
     s.onload = () => { if (paper && window.SkriblWrapOpen) opener = SkriblWrapOpen.cover(paper, data.wrap.paper, () => play(), pPlay, nib); };
     document.head.appendChild(s);
   }
+  // ITS TUNE (Wrap, step 4: lib/gifttune.js, fetched only for a wrap whose
+  // paper plays one): it plays as the paper comes off and hands over to the
+  // drawing's own music, which waits for it (musicAt) and rises as the tune
+  // falls (musicXf). Its bytes are asked for with the page, the sound on (it
+  // starts on), so a phone's connection has them by the tap; it plays from
+  // the tap, never before.
+  const giftTune = !!(paper && data.wrap.paper.tune === true && window.SKRIBL_GIFTTUNE);
+  const giftSrc = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper/tune';
+  if (giftTune) {
+    const s = document.createElement('script');
+    s.src = window.SKRIBL_GIFTTUNE;
+    s.onload = () => { if (!muted && window.SkriblGiftTune) SkriblGiftTune.ask(giftSrc); };
+    document.head.appendChild(s);
+  }
+  let gift = null, musicAt = 0, musicXf = 0;
   const unwrap = (quick) => {
     let lead = 0;
     if (opener) lead = opener.open(quick);
     else if (paper) paper.remove();
+    if (paper && !quick && giftTune && !muted && window.SkriblGiftTune) {   // muted, it is not played
+      gift = SkriblGiftTune.start({
+        ctx: audioCtx, on: !muted, music: !!(audioCtx && post.hasAudio),
+        src: giftSrc,
+        ms: window.SkriblWrapOpen ? lead / SkriblWrapOpen.LEAD : 0,
+        ended: () => syncAudioSession() });
+      if (gift && gift.at) { musicAt = gift.at; musicXf = gift.xf; }
+    }
     paper = opener = null;
     return lead;
   };
+  // A pause, a scrub, Restart or Watch again: the tune is over, and the
+  // drawing's music is its own again, held for nothing.
+  const giftOff = () => {
+    if (gift) gift.stop();
+    gift = null;
+    musicAt = musicXf = 0;
+  };
+  let lapping = false;   // a loop's lap (onEnded): the tune plays on through it
 
   const pPlay = document.getElementById('playerPlayBtn');
   const pRestart = document.getElementById('playerRestartBtn');
@@ -4062,6 +4093,8 @@ function showPlayerError(msg, canRetry) {
       try { src.playbackRate.value = musicRate(); } catch (e) {}
       // Begun from silence (lib/audioloop.js fadeIn), its own gain ahead of the switch.
       const fade = SkriblAudioLoop.fadeIn(audioCtx, src, paGain);
+      // Handed over from the gift's tune: rising as the tune falls.
+      if (musicXf && window.SkriblGiftTune) { SkriblGiftTune.rise(fade, musicXf); musicXf = 0; }
       // A moment ahead and as far into the clip (lib/audioloop.js LEAD).
       try { src.start(fade.at, dur > 0 ? (offset + SkriblAudioLoop.LEAD * musicRate()) % dur : 0); } catch (e) { fade.disconnect(); return false; }
       paSource = src; paFade = fade;
@@ -4121,6 +4154,7 @@ function showPlayerError(msg, canRetry) {
   let wasRunning = false;
   function seekTo(frac) {
     unwrap(true);
+    giftOff();
     frac = Math.max(0, Math.min(1, frac));
     const targetMs = totalMs * frac;
     cancelAnimationFrame(rafId);
@@ -4192,7 +4226,7 @@ function showPlayerError(msg, canRetry) {
     // THE PAPER IS STILL COMING OFF (unwrap's lead): the clock reads before
     // zero, nothing is drawn, and the drawing and its music begin at zero.
     if (elapsed < 0) { rafId = requestAnimationFrame(frame); return; }
-    if (waitAudio) { waitAudio = false; audioStart(); }
+    if (waitAudio && performance.now() >= musicAt) { waitAudio = false; audioStart(); }
     if (songClk) { const t = songClk.at(elapsed); elapsedBase += t - elapsed; elapsed = t; }
     if (isFlip) {
       const cycT = flipDurMs ? (elapsed % flipDurMs) : 0;
@@ -4228,6 +4262,7 @@ function showPlayerError(msg, canRetry) {
 
   function play() {
     if (running || (!timeline.length && !isFlip)) return;
+    if (!lapping) giftOff();   // Watch again or Restart: the drawing's music only
     const lead = unwrap();
     document.body.classList.remove('playback-paused');
     // Unlock the AudioContext inside the click gesture — and AWAIT it (v202
@@ -4252,7 +4287,7 @@ function showPlayerError(msg, canRetry) {
       running = true;
       if (fresh) strokeComp = strokeLayersOn() ? makeStrokeCompositor(ctx, canvas) : null;
       segStart = performance.now() + lead;
-      waitAudio = elapsedBase + segElapsed() < 0;
+      waitAudio = elapsedBase + segElapsed() < 0 || performance.now() < musicAt;
       audioStart();
       rafId = requestAnimationFrame(frame);
       setPlayIcon();
@@ -4295,7 +4330,7 @@ function showPlayerError(msg, canRetry) {
   // change — the frame loop and the scrub handler both read it — so the intent
   // is passed rather than the state being faked.
   const audibleNow = (willRun) =>
-    post.hasAudio && (willRun === undefined ? running : willRun) && !muted;
+    ((post.hasAudio && (willRun === undefined ? running : willRun)) || !!(gift && gift.playing())) && !muted;
   function syncAudioSession(willRun) {
     const s = window.SkriblAudioSession;
     if (!s) return;
@@ -4308,6 +4343,7 @@ function showPlayerError(msg, canRetry) {
     running = false;
     cancelAnimationFrame(rafId);
     elapsedBase = Math.max(0, elapsedBase + segElapsed());   // paused while the paper comes off: no lead left
+    giftOff();
     audioPause();
     setPlayIcon();
     syncAudioSession();
@@ -4337,7 +4373,7 @@ function showPlayerError(msg, canRetry) {
     // reclaiming inside restart() would drop and retake the session on every
     // lap, which is exactly the churn a held session should not produce. The
     // button likewise: a lap goes on saying Pause (restart's play sets it).
-    if (loop) restart(); else { setPlayIcon(); syncAudioSession(); }
+    if (loop) { lapping = true; restart(); lapping = false; } else { setPlayIcon(); syncAudioSession(); }
   }
 
   if (pPlay) pPlay.addEventListener('click', () => {
@@ -4444,11 +4480,13 @@ function showPlayerError(msg, canRetry) {
   // audioEl is created async by loadSkribl() and is still null here. audioStart()
   // applies the muted state whenever playback actually begins.
   if (pMute) {
-    if (post.hasAudio) {
+    // A gift's tune is sound too: its drawing has the switch, music or none.
+    if (post.hasAudio || giftTune) {
       pMute.hidden = false;
       pMute.addEventListener('click', () => {
         muted = !muted;
         if (paGain) SkriblAudioLoop.glide(audioCtx, paGain.gain, muted ? 0 : 1);   // over 5ms, no click
+        if (gift) gift.mute(muted);
         // Muting is an edge that stops wanting sound, and unmuting mid-play is
         // a gesture that asks for it — both belong to the session.
         syncAudioSession();

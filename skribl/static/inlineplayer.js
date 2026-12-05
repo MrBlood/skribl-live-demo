@@ -386,6 +386,10 @@
    * not yet, at a quick tap), a wrapped box plays as any does: its picture
    * wears the paper, and it goes at Play. */
   var WRAP_SRC = CUR && CUR.getAttribute('data-wrapopen'), wrapLoad = null;
+  /* AND ITS TUNE (Wrap, step 4): lib/gifttune.js, named in the box's own
+   * wrap (`gift`) by the macro for a paper that plays one, fetched once for
+   * the page, the first time such a box is attached. */
+  var giftLoad = null;
   function recolorFor(p) {
     var f = framesOf(p || {})[0];
     if (global.SkriblRecolorPlay || !RECOLOR_SRC || !f || !Array.isArray(f.recolors) || !f.recolors.length) {
@@ -836,6 +840,7 @@
     var choice = 1, picked = false, songPick = null;
     var RL = global.SkriblReplayLine, lineUI = null, scrubUI = null, bar = null, sayEl = null, lent = null;
     var info = null, pagesN = 0, shapeCols = null, drawnMs = null, held = false, pendingF = null;
+    var gift = null, giftSrc = null, musicAt = 0, musicXf = 0, musicT = 0;   // the gift's tune (unwrap)
     var clockFn = null;   // replay ms -> the artist's, for the scrubber's bubble
     /* MARKS ON THE LINE, a host's (docs/INTEGRATION.md): its moments on the
      * drawing's own clock, [{ ms, n }]; the dots they make (`dots`: each its
@@ -894,6 +899,8 @@
        * the host's, the clock is still this one. */
       play: play,
       pause: pause,
+      hush: giftOff,      // a finished drawing's gift tune, scrolled past (the observer, below)
+      want: want,         // its tune's bytes, the box in view (the observer)
       toggle: function () { if (state === 'playing' || queued) pause(); else play(); },
       /* Repeating, for this drawing: off to start (the owner, Nov 15); the
        * post's own ⟲ turns it on, and so can a page that offers its own
@@ -1137,7 +1144,7 @@
       var f0 = frames[0] || {};
       music = (f0.music && f0.music.data) ? f0.music : (payload.music || null);
       if (music && !music.data) music = null;
-      mark('is-silent', !music);
+      mark('is-silent', !music && !giftSrc);
       drawnMs = clockFn = null;
 
       /* The underlay: background colour, then a photo or base snapshot.
@@ -1645,6 +1652,7 @@
       if (!payload) { pendingF = f; return; }
       pendingF = null;
       unwrap(1);
+      giftOff();
       if (state === 'playing') pause();
       if (state === 'idle') { state = 'paused'; el.classList.add('is-paused'); }
       elapsed = msAt(f); lap = 0;
@@ -1803,6 +1811,11 @@
           .catch(function () { decoding = false; });
         return;
       }
+      // Held for the gift's tune: it begins at the hand over (unwrap).
+      if (musicAt && now() < musicAt) {
+        if (!musicT) musicT = global.setTimeout(function () { musicT = 0; if (state === 'playing') startAudio(); }, musicAt - now());
+        return;
+      }
       stopAudio();
       /* loop = true on the buffer source, NOT <audio loop>: the posted clip IS
        * the loop (editor_post.js bakes the trim and folds the crossfade in at
@@ -1823,6 +1836,7 @@
       var sr = RL ? RL.songRate(rate, songPick) : rate;
       try { srcNode.playbackRate.value = sr; } catch (e) {}
       gainNode = fadeIn(ac, srcNode, ac.destination, soundOn() ? 1 : 0);
+      if (musicXf && global.SkriblGiftTune) { global.SkriblGiftTune.rise(gainNode, musicXf); musicXf = 0; }   // as the tune falls
       /* Where the drawing is, not the clip's top: after a pause, a new speed
        * or a song decoded after Play, the song carries on in step. At its own
        * speed it is where it would be had it played from the start at that
@@ -1876,6 +1890,7 @@
         muteBtn.title = on ? 'Sound is on' : 'Sound is off';
       }
       if (gainNode) glide(gainNode.context, gainNode.gain, on ? 1 : 0);
+      if (gift) gift.mute(!on);
     }
 
     /* ---- transport ------------------------------------------------------ */
@@ -1925,8 +1940,12 @@
            * non-looping replay through it rather than just cancelling the rAF.
            * A loop still playing under a drawing that has finished is a post
            * that will not shut up, which is worse than one that never started.
+           * The gift's tune is the wrap's and not the drawing's music: it plays
+           * on to its own end (answer 9), quiet once scrolled past (hush).
            */
+          var g = gift; gift = null;
           pause();
+          gift = g;
           /* Settled at the END, not back at the start: someone who asked it not
            * to loop wants to look at the finished drawing. pause() computes
            * elapsed from the clock, so pin it after. */
@@ -1957,10 +1976,12 @@
       if (failed === 'retry') unfail();
       if (failed) return;
       if (!payload) {
+        want();                           // its tune's bytes beside its drawing's
         load().then(function (p) { if (p) play(); });
         return;
       }
       if (state === 'playing') return;
+      if (elapsed >= totalMs && totalMs) giftOff();   // Watch again: the drawing's music only
       /* A WRAPPED BOX OPENS FIRST: the paper starts to come off, the box
        * says it plays, and the drawing begins a third of the way in (the
        * lead unwrap() answers). A tap meanwhile begins it at once. */
@@ -2011,7 +2032,16 @@
       hasPoster = false;
       el.classList.remove('is-wrapped');
       if (label) el.setAttribute('aria-label', label = label.replace(/^Open/, 'Play'));
-      return o(q, payload.wrap);
+      var l = o(q, payload.wrap);
+      /* ITS TUNE (lib/gifttune.js), from the tap that opened it, the sound
+       * on: the drawing's music waits for the hand over and rises as the
+       * tune falls. The sound off, it is not asked for at all (want()). */
+      if (!q && giftSrc && soundOn() && global.SkriblGiftTune) {
+        gift = global.SkriblGiftTune.start({ ctx: ensureCtx(), src: giftSrc, on: true, music: !!music,
+          ms: global.SkriblWrapOpen ? l / global.SkriblWrapOpen.LEAD : 0 });
+        if (gift && gift.at) { musicAt = gift.at; musicXf = gift.xf; }
+      }
+      return l;
     }
 
     function pause() {
@@ -2024,12 +2054,32 @@
       look(false);
       setNib(null);
       stopAudio();
+      giftOff();
+    }
+
+    /* ITS TUNE'S BYTES BEFORE THE TAP, the sound on: asked for once the box
+     * is in view (the observer, below), as its tap fetches its drawing, and
+     * when its sound is switched on. Asked for in the tap that opened it, a
+     * phone's connection brought them after the hand over, and the tune did
+     * not play (lib/gifttune.js). The module asks once a page. */
+    function want() {
+      if (giftSrc && soundOn()) giftLoad.then(function () { if (global.SkriblGiftTune) global.SkriblGiftTune.ask(giftSrc); });
+    }
+
+    /* A pause, a scrub, a settle or Watch again: the tune is over, and the
+     * drawing's music is its own again, held for nothing. */
+    function giftOff() {
+      if (gift) gift.stop();
+      gift = null;
+      musicAt = musicXf = 0;
+      if (musicT) { global.clearTimeout(musicT); musicT = 0; }
     }
 
     /* Settle is not pause: a post the viewer scrolled past, or one displaced by
      * another, goes back to being a post — poster showing, progress at zero —
      * rather than sitting frozen mid-stroke behind a play button. */
     function settle() {
+      giftOff();
       if (state === 'idle') return;
       pause();
       state = 'idle';
@@ -2063,6 +2113,7 @@
       muteBtn.addEventListener('click', function (e) {
         e.stopPropagation();              /* not a play/pause tap */
         setSoundOn(!soundOn());
+        want();
       });
     }
 
@@ -2104,6 +2155,14 @@
      * bars under the thumb do not change at the first tap. */
     try { info = JSON.parse(el.getAttribute('data-skribl-line') || 'null'); } catch (e) { info = null; }
     if (!info || typeof info !== 'object') info = null;
+    /* A PAPER THAT PLAYS THE GIFT'S TUNE: its module now, the tune's own
+     * bytes once the box is in view with the sound on (want()); and a sound
+     * switch on its box, music of its own or none, since the tune is sound
+     * (is-silent, below). */
+    try {
+      var gw = JSON.parse(el.getAttribute('data-skribl-wrap') || 'null');
+      if (gw && gw.tune === true && gw.gift && gw.src) { giftSrc = gw.src + '/tune'; giftLoad = giftLoad || script(gw.gift); }
+    } catch (e) {}
     /* No line under it (the Gallery's cards), or one that waits: the play
      * button says it, and so does its name, which the words in the pill are
      * not part of. */
@@ -2208,7 +2267,7 @@
       shapeCols = info && shapeOf(info.shape);
       /* The listing knows whether there is sound, so mute holds its place
        * from the first paint and the row does not change at the first tap. */
-      if (info && typeof info.sound === 'boolean') mark('is-silent', !info.sound);
+      if (info && typeof info.sound === 'boolean') mark('is-silent', !info.sound && !giftSrc);
       if (info) { choice = RL.fromPost(info.speed, info.drawn); rate = RL.rate(choice, info.play); }
       /* A host's marks, given with the post (skribl_inline marks=...), so
        * they are on the line from its first paint. */
@@ -2299,9 +2358,13 @@
         if (!p) continue;
         if (!entries[i].isIntersecting) {
           if (p.state().state === 'playing') { p.pause(); p.away = 1; }
-        } else if (p.away) {
-          p.away = 0;
-          if (p.state().state === 'paused') p.play();
+          else p.hush();
+        } else {
+          p.want();                       // a gift's tune: its bytes before the tap
+          if (p.away) {
+            p.away = 0;
+            if (p.state().state === 'paused') p.play();
+          }
         }
       }
     }, { threshold: 0.1 });

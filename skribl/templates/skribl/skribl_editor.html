@@ -36,8 +36,9 @@
   {% if not letters %}{% include 'skribl/_skribl_hello_boot.html' %}{% endif %}
 </head>
 {# paper-mode: the Draw on it layer (?paper=1, lib/drawpaper.js), for the few
-   rules that are its own (styles.css, THE PAPER'S TAKE). #}
-<body{% if letters or paper %} class="{{ 'letters-mode' if letters else 'paper-mode' }}"{% endif %}>
+   rules that are its own (styles.css, THE PAPER'S TAKE); tune-mode, Add a
+   tune's (?tune=1), the music drawer's alone (styles.css, A GIFT'S TUNE). #}
+<body{% if letters or paper or tune %} class="{{ 'letters-mode' if letters else 'paper-mode' if paper else 'tune-mode' }}"{% endif %}>
   {# THE APP'S TOP EDGE: a strip of the page's own ground, shown from the Home
      Screen alone, so iOS 26 lays no glass blur over the top of the page
      (styles.css, THE APP'S TOP EDGE; _skribl_app_boot.html). #}
@@ -121,13 +122,14 @@
          (the owner's A, Dec 3): a check and its whole words, "Use this paper",
          on a phone too, from the first frame (the layer's say sends the same
          words); the take's button wears this face while a take records
-         (app.js beginRecording). #}
-      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% endif %}>
-        {% if paper %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>{% endif %}
+         (app.js beginRecording). A GIFT'S TUNE (?tune=1) the same, "Use this
+         tune", waiting for a song rather than a line (editor_post.js useTune). #}
+      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Give your gift this tune' if tune else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% elif tune %} data-waiting-words="Add a song first"{% endif %}>
+        {% if paper or tune %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>{% endif %}
         {# In compose mode nothing is published here: the drawing goes back to
            the host's post, and THEIR Post button publishes it. #}
         {# A FACE (?face=1) is not added to a post: it is kept as your face. #}
-        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use this paper{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
+        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use this paper{% elif tune %}Use this tune{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
       </button>
       {# Tune (the tune drawer; "Canvas settings" until after v323, a name the canvas shape was never in) — in the header, mirroring Flip exactly,
          so the drawer slides down FROM the bar that opens it. It sits AFTER
@@ -189,7 +191,7 @@
 
   <!-- Post composer sheet (shared partial — the one sheet for Pad + Flip) -->
   {# A face plays at its host's speed (the face player's), so it asks none. #}
-  {% with speed_row=not (face or paper), wrap_row=not (face or paper) %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune) %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area" role="main">
   <div class="canvas-wrap">
@@ -419,6 +421,12 @@
      card while either panel is open (a :has() rule in styles.css), so the
      drawers do not depend on lib/mediatabs.js to be seen. #}
   <div class="media-card" id="mediaCard">
+    {# A GIFT'S TUNE (?tune=1, Add a tune's layer): what it is for, at the
+       head of the card in the Photo | Music tabs' place, where the Draw on it
+       layer has its pill over the canvas. This page has no canvas and
+       scrolls, so the words scroll with it rather than float over the drawer
+       (styles.css, A GIFT'S TUNE). #}
+    {% if tune %}<div class="tune-lead"><h2 class="tune-lead-title">Gift music</h2><p class="tune-lead-sub">It plays once, as the paper comes off.</p></div>{% endif %}
     {% include 'skribl/_skribl_media_tabs.html' %}
     <!-- Music drawer (shared partial — Pad + Flip) -->
     {% with kind='pad' %}{% include 'skribl/_skribl_music_drawer.html' %}{% endwith %}
@@ -445,6 +453,8 @@
     {% if face %}window.SKRIBL_FACE = true;{% endif %}
     {# ...and a wrapping paper (?paper=1) hands back its picture (lib/drawpaper.js). #}
     {% if paper %}window.SKRIBL_PAPER = true;{% endif %}
+    {# ...and a gift's tune (?tune=1) hands back the stretch of a song (lib/drawpaper.js). #}
+    {% if tune %}window.SKRIBL_TUNE = true;{% endif %}
     {# The letter sheet (editor_letters.js). editor_draft.js reads it to keep
        no Pad draft there, as compose keeps none. #}
     {% if letters %}window.SKRIBL_LETTERS = true;{% endif %}
@@ -485,9 +495,10 @@
   {# lib/wrappaper.js: the Wrap row's wrapping paper (Wrap, step 2), before the sheet that shows it. #}
   <script src="{{ skribl_asset('lib/wrappaper.js') }}" defer></script>
   {# lib/drawpaper.js: Draw on it, a wrapping paper drawn in the Pad in a layer over
-     this editor (lib/composehost.js opens it), the drawing faint under the pen. #}
-  {% if not paper %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>{% endif %}
-  <script src="{{ skribl_asset('lib/drawpaper.js') }}"{% if not paper %} data-pad="{{ url_for('.skribl_editor', compose=1, paper=1) }}"{% endif %} defer></script>
+     this editor (lib/composehost.js opens it), the drawing faint under the pen;
+     and Add a tune, the Pad's music drawer in the same layer. #}
+  {% if not (paper or tune) %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>{% endif %}
+  <script src="{{ skribl_asset('lib/drawpaper.js') }}"{% if not (paper or tune) %} data-pad="{{ url_for('.skribl_editor', compose=1, paper=1) }}" data-tune="{{ url_for('.skribl_editor', compose=1, tune=1) }}"{% endif %} defer></script>
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
   {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
   {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}

@@ -364,9 +364,18 @@ with sync_playwright() as sp:
     # Wrap's ninth carve: beginWetStroke() to editor_draw.js, -373 B, net of
     # a paper that draws itself (app.js: the paper a canvas on its ground,
     # +133) and of the paper on the drawing's own box in full screen (the
-    # box said once, --dw and --dh, +136), 160,123 measured.
+    # box said once, --dw and --dh, +136), 160,123 measured. And RAISED, in
+    # both places together, by the gift's music (Wrap, step 4; "Wrap,
+    # mocked", answers 9 and 10, both A), +1,212 B, all app.js: the tune's
+    # bytes asked for with the page (asked for in the tap, a phone's
+    # connection brought them too late to play) and the tune played from the
+    # tap that opens the paper, the drawing's music held
+    # for it and risen as it falls, a pause, a scrub, Restart or Watch again
+    # ending it (a loop's lap not), the sound switch and the phone's session
+    # knowing it; lib/gifttune.js itself has its own pin below (161,335
+    # measured, 210 B under the target line).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 160_123,
+          lean_total <= 161_335,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -411,6 +420,16 @@ with sync_playwright() as sp:
     _pd = len(strip_bytes((STATIC / "lib" / "paperdraws.js").read_bytes(), "lib/paperdraws.js"))
     check("the module a paper that draws itself fetches stays under its own ratchet",
           _pd <= 4_777, f"{_pd:,} B parsed")
+    # THE MODULE ONLY A WRAP WITH A TUNE FETCHES (lib/gifttune.js, by app.js
+    # on the link page and by inlineplayer.js on a card, where the paper says
+    # `"tune": true`: Wrap step 4, the gift's music), pinned the same way: the
+    # tune's bytes asked for once a page, before the tap, played from the Open
+    # tap as the paper comes off, handed over to the drawing's own music or
+    # faded at its own end; a tune that cannot be had, asked for early and
+    # caught there, never an error on the page. 2,910 measured.
+    _gt = len(strip_bytes((STATIC / "lib" / "gifttune.js").read_bytes(), "lib/gifttune.js"))
+    check("the module a wrap with a tune fetches stays under its own ratchet",
+          _gt <= 2_910, f"{_gt:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite

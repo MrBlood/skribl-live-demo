@@ -27,13 +27,19 @@
 {% if kind == 'flip' -%}
 <div class="tab-panel draw-popout" id="musicPanel" role="dialog" aria-label="Music loop" data-work="{{ work }}" hidden>
 {%- else -%}
-<div class="tab-panel" id="musicPanel" data-work="{{ work }}" hidden>
+{#- A GIFT'S TUNE (the Pad's ?tune=1, the Add a tune layer; lib/drawpaper.js
+    tune): a tune that plays once, as the paper comes off, never a loop under
+    a drawing. data-once tells the drawer (lib/musicdrawer.js: Hear the tune
+    plays it once; no drawing's lane) and the row (lib/pendingcards.js: "Plays
+    once"); styles.css, A GIFT'S TUNE, leaves out what is about a drawing or a
+    loop. -#}
+<div class="tab-panel" id="musicPanel" data-work="{{ work }}"{% if tune %} data-once{% endif %} hidden>
 {%- endif %}
   <div class="music-dropzone" id="musicUploadBtn">
     <button type="button" class="dz-add" id="musicAddBtn">
       {{ music_glyph() }}
       <span class="dz-title">Add music</span>
-      <span class="dz-hint">MP3, WAV, M4A or OGG · {% if kind == 'flip' %}it loops under every page{% else %}it loops under your drawing{% endif %}</span>
+      <span class="dz-hint">MP3, WAV, M4A or OGG{% if tune %}{% elif kind == 'flip' %} · it loops under every page{% else %} · it loops under your drawing{% endif %}</span>
     </button>
     <span class="dz-lead dz-tile" aria-hidden="true">{{ music_glyph() }}</span>
     <div class="dz-file"><span class="dz-name" id="musicBtnLabel"></span><span class="dz-meta" id="musicBtnMeta"></span><span class="dz-ask">Tap the bin again to remove</span></div>
@@ -153,14 +159,15 @@
           show me drawing?"): Play with my drawing, the editor's own Play, and
           Hear the loop, the music alone, round and round. Under the strip, so
           an end dragged is an end heard. Each is its verb over what it plays;
-          lib/musicdrawer.js swaps the verb for Stop. -#}
+          lib/musicdrawer.js swaps the verb for Stop. A GIFT'S TUNE (?tune=1)
+          has Hear the tune alone, under the play mark: it plays once. -#}
       <div class="mt-transport">
         <button type="button" id="musicPlayBtn" class="mt-play"><svg class="mt-play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg><svg class="mt-stop-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="tp" id="musicPlayLabel"><span class="tp-k">Play</span> <span class="tp-v">with my {{ work }}</span></span></button>
         {#- THE CLICK, in one pill with Hear the loop (the owner's pick in the
             whole-drawer mock): a soft tick on each beat while Hear the loop plays,
             off at first, there once there is a beat. lib/musicdrawer.js. -#}
         <div class="mt-hear">
-          <button type="button" id="previewLoopBtn" class="mt-play mt-loop"><svg class="mt-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><svg class="mt-stop-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="tp" id="musicHearLabel"><span class="tp-k">Hear</span> <span class="tp-v">the loop</span></span></button>
+          <button type="button" id="previewLoopBtn" class="mt-play mt-loop">{% if tune %}<svg class="mt-play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>{% else %}<svg class="mt-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>{% endif %}<svg class="mt-stop-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="tp" id="musicHearLabel"><span class="tp-k">Hear</span> <span class="tp-v">the {{ 'tune' if tune else 'loop' }}</span></span></button>
           <button type="button" id="musicClickBtn" class="mt-click" aria-pressed="false" aria-label="Click on each beat" title="A soft click on each beat while Hear the loop plays" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20.5h7L13.3 4.5h-2.6z"/><path d="M12 15l5.5-8.5"/></svg></button>
         </div>
       </div>

@@ -25,6 +25,22 @@ def _decode_data_url_image(data_url):
     return raw, "image/" + m.group(1)
 
 
+def _decode_data_url_audio(data_url):
+    # Returns (raw_bytes, mimetype) for a song kept as a data URL (the gift's
+    # tune, skribl/papers.py), of a type a post may carry, or None for anything
+    # else, so the caller answers 404.
+    if not isinstance(data_url, str):
+        return None
+    m = _MEDIA_DATA_URL_RE.match(data_url.strip())
+    if not m or m.group(1).lower() != "audio" or m.group(2).lower() not in ALLOWED_AUDIO_SUBTYPES:
+        return None
+    try:
+        raw = base64.b64decode(m.group(3), validate=True)
+    except Exception:
+        return None
+    return (raw, "audio/" + m.group(2).lower()) if raw else None
+
+
 def _payload_has_audio(payload):
     # Whether a posted Skribl carries actual audio bytes. Frame-aware: audio lives
     # at the top level on a legacy Skribl, or inside a frame on a frame-format one
@@ -1123,7 +1139,7 @@ def _validate_payload_media(payload):
 # the field's version back as the detail, for an API caller to match on.
 _MEDIA_SLOT = (("music", "The music"), ("photo", "The photo"),
                ("baseSnapshot", "The drawing's picture"), ("thumbnail", "The card's picture"),
-               ("wrap.paper", "The wrapping paper"))
+               ("wrap.paper.tune", "The gift's music"), ("wrap.paper", "The wrapping paper"))
 
 
 def _media_words(label, err, verb="post"):

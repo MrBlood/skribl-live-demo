@@ -1948,7 +1948,23 @@ with sync_playwright() as sp:
     #   player fetches for some posts alone, the recolours' and the paper's
     #   (-37 B), and the module's address read off this script's own tag, as
     #   the recolours' is. 83,431 B measured, against 82,589 before it.
-    EMBED_RATCHET = 83_431
+    # RAISED (Wrap, step 4, the gift's music: "Wrap, mocked", answers 9 and
+    #   10, both A), for one named cost: +1,389 B, all inlineplayer.js -- a
+    #   box whose paper plays a tune asks lib/gifttune.js for its bytes once
+    #   it is in view, as its tap fetches the drawing, and when its sound is
+    #   switched on, only with the box's sound on (asked for in the tap, a
+    #   phone's connection brought them after the hand over and the tune did
+    #   not play), and plays it from the tap that opens it; the drawing's music
+    #   waits for it and rises as it falls; a pause, the sound switch, Watch
+    #   again and a card scrolled past once its drawing is over each answer
+    #   for it, and the drawing's end does not stop it (the tune is the
+    #   wrap's, not the drawing's music). The module is NOT here: only a page
+    #   with such a box fetches it (verify_jsstrip pins it). WHICH CALLER
+    #   PAYS: every page that shows a post, for the box any host's gift with a
+    #   tune needs. Spent first: nothing new to spend; its loader is the one
+    #   the recolours' and the paper's already share. 84,820 B measured,
+    #   against 83,431 before it.
+    EMBED_RATCHET = 84_820
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
