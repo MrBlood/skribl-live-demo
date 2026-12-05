@@ -46,12 +46,16 @@ Chromium's virtual authenticator for the site's people.
      paint, the night ground and the bar the same; the spotlight in the
      icon's lilac, still, coming up once the pictures are here; his jump read
      on every frame (the floor, the top, the poses in order, his shadow, and
-     it glides); his outline against the light at every pose; the word
-     writes itself, then the blush; once a launch; a later launch quick; a
-     tap lets it go; still under Reduce Motion; never held for a picture that
-     does not come; the page's own drawing waits for it; it fades out on
-     several frames and the bar comes back; the word and its period read off
-     the paint.
+     it glides); his outline against the light at every pose; the stage
+     painted with a speckle too fine to see (the owner, Dec 5: "What's going
+     on with the spotlight?", of stripes on their iPhone): no row of the
+     light or the night one shade from side to side, on a phone at 3x and a
+     desk, the same light as social.css's, painted again when the screen
+     turns, and gone with the splash; the word writes itself, then the
+     blush; once a launch; a later launch quick; a tap lets it go; still
+     under Reduce Motion; never held for a picture that does not come; the
+     page's own drawing waits for it; it fades out on several frames and the
+     bar comes back; the word and its period read off the paint.
   9. THE APP'S TOP EDGE (the owner, Nov 15, from the Home Screen app: "the
      top bar is fuzzy on top"): in the app, every page's top 6px are its own
      ground over whatever scrolls under them, light and dark, so iOS 26 lays
@@ -318,9 +322,11 @@ def member(b, handle, name):
     return p
 
 
-def browser_as(b, who=None, screen="phone", scheme="light", ua=None, init=(), reduced=False):
-    """A fresh browser as WHO (their cookies) or nobody, on a phone or a desk."""
+def browser_as(b, who=None, screen="phone", scheme="light", ua=None, init=(), reduced=False, scale=None):
+    """A fresh browser as WHO (their cookies) or nobody, on a phone or a desk (SCALE: its pixels to a point)."""
     kw = dict(PHONE if screen == "phone" else DESK)
+    if scale:
+        kw["device_scale_factor"] = scale
     if ua:
         kw["user_agent"] = ua
     if reduced:
@@ -952,7 +958,9 @@ with sync_playwright() as pw:
                      "window.__onAt = { pic: !!im && im.complete && im.naturalWidth > 0, word: !!p && p.state().loaded }; ob.disconnect(); return; } })"
                      ".observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });")
             FIRST_PAINT = "document.addEventListener('readystatechange', () => { if (document.readyState !== 'interactive') return; const el = document.getElementById('bloobySplash'); window.__dcl = { cls: document.documentElement.className, shown: el && getComputedStyle(el).display, bar: (document.querySelector('meta[name=theme-color]') || {}).content }; });"
-            INK = """([word, blush]) => { const c = document.querySelector('#bloobySplash canvas'); if (!c) return null;
+            # The word's ink, read off the word's own canvas (the player's, in #splashBox): the splash paints its
+            # stage on two canvases of its own too (splash.js stage(), since Dec 5).
+            INK = """([word, blush]) => { const c = document.querySelector('#splashBox canvas'); if (!c) return null;
               const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
               const T = hx(word), B = hx(blush); let w = 0, p = 0;
               for (let i = 0; i < x.length; i += 16) { if (x[i + 3] < 128) continue;
@@ -974,7 +982,9 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(2400)
             fr = pg.evaluate("() => window.__sp")
             after = pg.evaluate("""() => ({ cls: document.documentElement.className, bar: document.querySelector('meta[name=theme-color]').content,
-              seen: localStorage.getItem('blooby.splash.v1'), launch: sessionStorage.getItem('blooby.splash.launch') })""")
+              seen: localStorage.getItem('blooby.splash.v1'), launch: sessionStorage.getItem('blooby.splash.launch'),
+              stage: document.querySelectorAll('#bloobySplash .splash-night, #bloobySplash .splash-lit').length,
+              painted: document.getElementById('bloobySplash').classList.contains('is-painted') })""")
             dcl = pg.evaluate("() => window.__dcl")
             on_at = pg.evaluate("() => window.__onAt || null")
             light_css = pg.evaluate("""() => { const el = document.getElementById('bloobySplash');
@@ -1044,10 +1054,10 @@ with sync_playwright() as pw:
             steps = [abs(a - c) for a, c in zip([1.0] + fade, fade)]
             mids = [o for o in fade if 0.05 < o < 0.95]
             check("...then it fades on several frames (no frame more than a third at once) and is gone by 4.6 s, the "
-                  "bar back in the page's ground, marked seen and this launch's",
+                  "bar back in the page's ground, marked seen and this launch's, its painted stage gone with it",
                   len(mids) >= 4 and (max(steps) if steps else 1) <= 0.34 and 2600 <= gone_at <= 4600
                   and not {"is-splashing", "is-splash-first"} & set(after["cls"].split()) and after["bar"] == "#f7f5fa"
-                  and after["seen"] == "1" and after["launch"] == "1",
+                  and after["seen"] == "1" and after["launch"] == "1" and after["stage"] == 0 and not after["painted"],
                   json.dumps({"fade": [round(v, 2) for v in fade[:8]], "gone": round(gone_at), "after": after}))
             check("...once a launch: the next page in the app has none (it is the app's still: is-app, not is-splashing)",
                   ours(next_page) == {"is-app"}, next_page)
@@ -1061,7 +1071,8 @@ with sync_playwright() as pw:
               const a = ['.splash-jump', '.splash-jump img', '.splash-shadow'].flatMap(s => el.querySelector(s).getAnimations());
               a.forEach(x => { x.pause(); x.currentTime = ms; }); return a.length; }"""
             ALONE = """(on) => { const el = document.getElementById('bloobySplash'); el.style.background = on ? '#fff' : '';
-              for (const s of ['.splash-beam', '.splash-pool', '.splash-shadow', '.splash-word']) el.querySelector(s).style.visibility = on ? 'hidden' : ''; }"""
+              for (const s of ['.splash-beam', '.splash-pool', '.splash-shadow', '.splash-word']) el.querySelector(s).style.visibility = on ? 'hidden' : '';
+              el.querySelectorAll('.splash-night, .splash-lit').forEach(c => { c.style.visibility = on ? 'hidden' : ''; }); }"""
             HOLD = [266, 384, 523, 853, 974, 1151, 1220]     # each pose, held (splash.js POSES)
 
             def outline(s_png, w_png):
@@ -1104,6 +1115,84 @@ with sync_playwright() as pw:
                   "and on a desk at the top of his jump (on the night alone it is 1.1:1)",
                   all(v and v["p10"] >= 4.5 and v["min"] >= 3.0 for v in every),
                   json.dumps({"phone": phone, "desk": desk}))
+
+            # THE STAGE, PAINTED (the owner, Dec 5, of stripes across the light on their iPhone: "What's going on
+            # with the spotlight?"). WebKit paints a CSS gradient as it is, so each of the few dozen shades of a
+            # gentle light lies flat in a band across it; splash.js paints the night and the light itself, with a
+            # speckle of about a shade, too fine to see. A stripe is a row of one shade from side to side: read in
+            # the light above him and in the night, held at his last pose, on a phone at the owner's 3x (the light
+            # painted at half that and drawn up) and on a desk. Then social.css's own gradients put back and read
+            # the same way, which says the painted light is theirs: both blurred a little to set the speckle aside.
+            # Calibrated: on social.css's gradients alone half the light's rows here are one shade (in Chromium; on
+            # an iPhone, all of them), and so is every row of a paint with no speckle; a wrong stop in the beam, no
+            # blur or no pool are 20 shades apart and more.
+            UNPAINT = """() => { const el = document.getElementById('bloobySplash'); el.classList.remove('is-painted');
+              el.querySelectorAll('.splash-night, .splash-lit').forEach(c => { c.style.visibility = 'hidden'; }); }"""
+            STAGED = """() => { const el = document.getElementById('bloobySplash');
+              return { painted: el.classList.contains('is-painted'), on: el.classList.contains('is-on'),
+                canvases: [...el.querySelectorAll('.splash-night, .splash-lit')].map(c => [c.className, c.width, c.height]),
+                css: ['.splash-beam', '.splash-pool'].map(s => getComputedStyle(el.querySelector(s)).visibility) }; }"""
+
+            def flat_rows(im, s, box):
+                """The share of BOX's rows (in points) that are one shade from side to side: a stripe's rows."""
+                x0, y0, x1, y1 = [round(v * s) for v in box]
+                px = im.load()
+                return round(sum(1 for y in range(y0, y1) if len({px[x, y] for x in range(x0, x1)}) == 1) / (y1 - y0), 3)
+
+            def painted_for(vw, vh, s):
+                ls = s / 2 if s >= 2 else s
+                return [["splash-night", round(vw * s), round(vh * s)], ["splash-lit", round(vw * ls), round(vh * ls)]]
+
+            def stage_read(screen, scale):
+                c2, p2 = browser_as(b, mira, screen=screen, scale=scale, ua=IPHONE_UA, init=(STANDALONE,))
+                p2.goto(BASE + "/social/")
+                p2.wait_for_function("() => document.querySelector('#bloobySplash .splash-jump').getAnimations().length > 0", timeout=8000)
+                p2.wait_for_timeout(450)
+                p2.evaluate(FREEZE, HOLD[6])
+                p2.wait_for_timeout(40)
+                vw, vh = p2.viewport_size["width"], p2.viewport_size["height"]
+                staged = p2.evaluate(STAGED)
+                lit = Image.open(io.BytesIO(p2.screenshot())).convert("RGB")
+                p2.evaluate(UNPAINT)
+                p2.wait_for_timeout(40)
+                css = Image.open(io.BytesIO(p2.screenshot())).convert("RGB")
+                turned = None
+                if screen == "phone":
+                    # turned on its side while it shows
+                    p2.set_viewport_size({"width": vh, "height": vw})
+                    p2.wait_for_timeout(200)
+                    turned = p2.evaluate(STAGED)
+                close_ctx(c2, p2)
+                u = min(1, vh / 874)
+                boxes = {"the light above him": (vw / 2 - 30 * u, 60 * u, vw / 2 + 30 * u, 0.4 * vh - 110 * u),
+                         "the night beside it": (8, 40 * u, 48, 0.3 * vh), "the night under the stage": (8, 0.62 * vh, 48, vh - 14)}
+                # each a point a pixel, then blurred: the speckle set aside
+                ga, gc = [im.resize((vw, vh), Image.BOX).filter(ImageFilter.GaussianBlur(3)) for im in (lit, css)]
+                d = sorted(max(v) for v in ImageChops.difference(ga, gc).getdata())
+                return {"staged": staged, "want": painted_for(vw, vh, scale), "turned": turned,
+                        "want turned": painted_for(vh, vw, scale),
+                        "flat": {k: flat_rows(lit, scale, bx) for k, bx in boxes.items()},
+                        "social.css's alone": {k: flat_rows(css, scale, bx) for k, bx in boxes.items()},
+                        "apart": {"mean": round(sum(d) / len(d), 2), "p99": d[int(len(d) * 0.99)], "most": d[-1]}}
+            stage = {"phone, 3x": stage_read("phone", 3), "desk": stage_read("desk", 1)}
+            check("the stage is painted, with no stripes (the owner, Dec 5: \"What's going on with the spotlight?\"): the "
+                  "night and the light painted with a speckle too fine to see, social.css's gradients put away (the "
+                  "night in the screen's own pixels, the light in half of them on a sharp screen); and no row of the "
+                  "light above him or of the night is one shade from side to side, on a phone at 3x and on a desk",
+                  all(v["staged"]["painted"] and v["staged"]["on"] and v["staged"]["css"] == ["hidden", "hidden"]
+                      and v["staged"]["canvases"] == v["want"] and max(v["flat"].values()) <= 0.02 for v in stage.values()),
+                  json.dumps({k: {"staged": v["staged"], "flat": v["flat"], "social.css's alone": v["social.css's alone"]}
+                              for k, v in stage.items()}))
+            check("...the same light as social.css's (THE SPLASH: the beam's gradient, its slant and its blur, the pool): "
+                  "the painted stage and social.css's own gradients, put back, under a shade apart on average and a few "
+                  "at most, on the phone and the desk",
+                  all(v["apart"]["mean"] <= 1.0 and v["apart"]["p99"] <= 4 and v["apart"]["most"] <= 10 for v in stage.values()),
+                  json.dumps({k: v["apart"] for k, v in stage.items()}))
+            ph = stage["phone, 3x"]
+            check("...and painted again when the screen turns while it shows (the phone on its side: the night and the "
+                  "light for the screen it is now)",
+                  bool(ph["turned"]) and ph["turned"]["painted"] and ph["turned"]["canvases"] == ph["want turned"],
+                  json.dumps({"turned": ph["turned"], "want": ph["want turned"]}))
 
             # A LATER LAUNCH: the word there, he jumps as the blush falls, and it is quick.
             ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, "try { localStorage.setItem('blooby.splash.v1', '1'); } catch (e) {}"))

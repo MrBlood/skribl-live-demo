@@ -72,9 +72,10 @@
   // px.) So the night and the light are painted here, the same paint as social.css's (THE SPLASH), with a speckle
   // of about one shade in every pixel (a triangular dither) that the eye cannot see and that leaves no stripe:
   // the night at once, under everything (.splash-night), and the light in the show, so it comes up with Blooby
-  // and the word as it always has (.splash-lit, opaque where the light is, its night the same night speckle for
-  // speckle). social.css's light stays under them for a browser that cannot paint here (is-painted puts it away
-  // once these are up), and both go with the splash.
+  // and the word as it always has (.splash-lit, clear but where the light is). social.css's light stays under
+  // them for a browser that cannot paint here (is-painted puts it away once these are up), and both go with the
+  // splash. verify_socialapp 8 reads it: no row of the light or the night one shade from side to side, the same
+  // light as social.css's, painted again when the screen turns.
   var BEAM = [[0, 0], [0.24, 0.64], [0.5, 0.86], [1, 0.95]];   // .splash-beam i: the light down its box
   var POOL = [[0, 1], [0.55, 0.95], [1, 0]];                     // .splash-pool: from its middle out to its rim
   var SLANT = 0.31;                                             // .splash-beam i's clip-path: its top, 31% to 69%
