@@ -57711,7 +57711,8 @@ rules in social.css):
   shading, a twentieth of the plate's height, as Peel draws it; across the
   crease the paper's back turned over, warm white (#fffdf8) with the paper
   faint in it (.28) and mirrored, light along the fold, and one screen pixel
-  of edge (rgba(31,27,46,.42), --edge), as Peel draws its flap.
+  of edge, the Pad's ink at .42 (--blooby-ink, mixed; --edge), as Peel
+  draws its flap.
 - Its sums are lib/wrapopen.js peel()'s and peelPart()'s, in Python: the
   crease toward the top left at Peel's angle, the part it reaches turned
   over across it, a reflection stretched by Peel's k (0.78). One moment,
@@ -57808,6 +57809,14 @@ RUN HERE, on this tree (Dec 5):
 - Section 34 alone, with its Flip, 5/5; the whole file alone, 216/216 in
   953 s (the run the split was weighed by); then the two halves, above.
 - verify_docs 144/144.
+- THE PULL REQUEST'S SMOKE JOB WAS RED, in verify_surfaces, which no list
+  above named: social.css wrote 14 colours straight into its rules, its
+  ceiling 13 (Nov 22). The corner's edge was the fourteenth, written in.
+  It is mixed from --blooby-ink now (the Pad's ink, the same colour: the
+  page computes it as before, in both themes), and the sheet is at 13
+  again. Then the smoke job's 23 suites here, all green (verify_surfaces
+  16/16), and section 34 again, 5/5. A change to a stylesheet runs
+  verify_surfaces with its own suites: it is source-only, and fast.
 - Not run: verify_contrast and verify_contrastdark (they read the editors'
   sheets, never a /social page, and this adds no word, sheet or token
   there; the tile's colours are read by section 34); verify_postgres (CI's
