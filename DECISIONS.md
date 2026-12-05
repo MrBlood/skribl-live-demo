@@ -57264,9 +57264,9 @@ So "Post stays on screen" holds once the sheet is scrolled, not at its
 first sight; keeping Post in view without a scroll would be a change to the
 sheet itself, and that is the owner's to choose. THE OWNER KEPT IT (Dec 5):
 "Yes, keep it", and, after a correction (Cal had said "one short scroll")
-and a picture of both sheets as they are, with Wrapping paper: Post starts
-436px below the screen on the Pad and 323px on Flip, measured on a touch
-phone, 402 x 874: "Yes keep going".
+and a picture of both sheets as they are, with Wrapping paper: Post's foot
+436px below the screen's on the Pad and 323px on Flip (a scroll that long
+shows it whole), measured on a touch phone, 402 x 874: "Yes keep going".
 
 PAD AND FLIP: shared, one line on the one sheet, one layer (the Pad's music
 drawer serves both), one wrap state (lib/wrappaper.js).
