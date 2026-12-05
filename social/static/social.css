@@ -594,7 +594,8 @@ a.post-act { text-decoration: none; }
    ITS UNIT, --u, is a pixel of the owner's phone (874 tall), smaller on a
    shorter screen, so the whole show keeps its proportions and his jump stays
    on the screen in a landscape phone or a short window. */
-:root { --splash-top: #0f1218; --splash-mid: #17143a; --splash-foot: #2e2178; --splash-light: 205 191 255; }
+:root { --splash-top: #0f1218; --splash-mid: #17143a; --splash-foot: #2e2178; --splash-light: 205 191 255;
+        --splash-white: 242 236 255; }
 .splash { display: none; }
 html.is-splashing .splash {
   position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden;
@@ -608,7 +609,7 @@ html.is-splashing body { overflow: hidden; }
 .splash.is-on .splash-show { opacity: 1; }
 /* The cone from the lens (75 units down) to the floor, 44 units wide there and 290 at the floor, brightest
    under the lens; the pool on the floor, 296 by 48, white with a lilac rim (splash.js measures its unit off
-   the pool's width). */
+   the pool's width). Its white is the pool's middle as splash.js paints it (POOL), its lilac the icon's. */
 .splash-beam {
   position: absolute; left: 50%; top: calc(75 * var(--u)); width: calc(290 * var(--u)); height: calc(40% + 25 * var(--u));
   margin-left: calc(-145 * var(--u)); filter: blur(calc(9 * var(--u)));
@@ -620,8 +621,8 @@ html.is-splashing body { overflow: hidden; }
 .splash-pool {
   position: absolute; left: 50%; top: calc(40% + 100 * var(--u)); width: calc(296 * var(--u)); height: calc(48 * var(--u));
   margin: calc(-24 * var(--u)) 0 0 calc(-148 * var(--u)); border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(242 236 255) 0%, rgb(242 236 255 / 0.95) 55%, rgb(204 188 255 / 0.8) 80%,
-                              rgb(var(--splash-light) / 0) 100%);
+  background: radial-gradient(closest-side, rgb(var(--splash-white)) 0%, rgb(var(--splash-white) / 0.95) 55%,
+                              rgb(var(--splash-light) / 0.8) 80%, rgb(var(--splash-light) / 0) 100%);
 }
 /* THE STAGE, PAINTED (the owner, Dec 5: "What's going on with the spotlight?", of stripes across the light on
    their iPhone): the night, the lamp and its light, as splash.js paints them, pixel by pixel with a speckle

@@ -58158,3 +58158,127 @@ and 4.9 at its faintest), against 5.9:1 now (5.1). The glow alone was left
 out: at the top of his jump his outline falls to 4.3:1 (2.8 at its
 faintest). Asked at 1:15 PM; waiting for the owner. Whichever is chosen is
 painted with the same speckle.
+
+## After v330 -- The dark opening: the word in the dark, a lamp comes up on Blooby, he jumps, the period winks (the owner's "Yes", Dec 5)
+
+The owner, Dec 5, after the stripes were fixed (the entry above), with two
+pictures from another generator: "Can we do more like this? Use the real
+blooby though", "Also with the light source and mist", then "There's the
+light source" (a lamp hung over a stage) and "Look at the top of blooby in
+the second image. The light effect on him?". Of the mocks, A to D: "I like
+d, but the light could be more lilac. Maybe start the screen dark, draw
+blooby. Then have light go on to reveal blooby who jumps?", and then what
+they meant: "I was saying the word "blooby." draws the word, then the light
+goes on revealing blooby standing there. He jumps and lands. The pink blush
+period after the word blooby winks. Opens the apps homepage." and "The word
+"blooby." Draws itself". Of the two films, the first launch and a later
+one: "I like d, maybe on second film the blush period could just blink?";
+of D in white or in the icon's lilac, "Your pick" (Cal's: the lilac). And
+"Yes" (about 3:18 PM) to building it the way the films show it.
+
+WHAT IT DOES, in the Home Screen app, once a launch, as before:
+- THE FIRST TIME EVER: dark, and "blooby." writes itself in the site's
+  purple, its blush period falling as skribl's i-dot does. A beat, and a
+  lamp over the stage warms up; its light, a narrow cone in the icon's
+  lilac, comes up on Blooby standing in its pool. A beat, and he jumps (the
+  Posted! card's seven poses, as before) and lands; as he lands, the period
+  winks (skribl's own wink, make_hello.py's DOT_PAGES). Then Home. About
+  6.1 s from the show coming up to Home, where it was 3.4 s.
+- EVERY TIME AFTER: the word there in the dark from the start, the lamp,
+  the light, his jump, and the period blinks (shut and open, no squash
+  across). About 3.7 s, where it was 2.4.
+- REDUCE MOTION: the lamp and its light come up gently on him in his last
+  pose, arms up, with the word whole; a moment, then Home. About 1.7 s.
+- As before: a tap lets it go at once, a picture that does not come never
+  holds the page, and the page's own drawings wait for it. splash-boot.js's
+  last resort moved from 6 s to 9 s, for the longer first show.
+
+HOW, in splash.js, social.css and the strip:
+- THE STAGE, painted with the speckle of the entry above, on three
+  canvases: the night, in the screen's pixels; the light (the cone, a lilac
+  mist where its sides catch it, the pool white with a lilac rim, and a
+  faint light round it all), at a pixel a point, since it is soft all over
+  (at 3x a third of a shade apart from it painted at every pixel, on
+  average, and 3 at most); and the lamp's lens and its glow, in the screen's pixels round
+  the lens, so its edge is crisp. The light's sums are the mock's, the one
+  the films were made with (0.37 of a shade apart from the film's frame, on
+  average). The paint takes 58 ms here at the owner's 3x, best of five page
+  loads (35 ms before), while the pictures load; not timed on an iPhone.
+- THE BEATS, as the films: 400 ms of dark before the word draws itself;
+  120 ms from the period at rest to the lamp (300 ms from the show coming
+  up, after the first time); the lens 120 ms before its light; the light
+  480 ms; him standing in it 200 ms; 60 ms from his landing to the wink.
+- THE WINK AND THE BLINK are pages splash.js adds after the hello's own as
+  it plays them: copies of its last page with the dot drawn again. The
+  site's hello (brand/blooby-hello.json) is unchanged, so the Pad's and
+  Flip's hello at blooby.app falls as it did, without a wink
+  (verify_hello).
+- HIS STRIP, LIT: brand/blooby-splash-jump.webp is drawn as before and lit
+  by harness/tools/lamplight.py (blooby.py splash-jump runs it): read off
+  the owner's picture, a white highlight just inside his line where he
+  faces the lamp (the top of his head, the tops of his hand balls), fading
+  through lavender to his own purple, and a faint halo just outside his
+  top. His drawn line is kept as it is; the light lies on his fill. The
+  tool needs numpy and scipy, for itself alone.
+- SOCIAL.CSS keeps a light for a browser that cannot paint (the cone
+  narrow at the lens, the pool white with the icon's lilac at its rim; its
+  white a token, --splash-white, so the sheet writes no new colour into a
+  rule), and brings each part up gliding: the lamp (is-lamp), then the
+  light with him and his shadow (is-lit).
+
+HIS OUTLINE, SAID PLAINLY. In the owner's narrow cone his raised hands, at
+the top of his jump, reach its soft edge, where the light is dimmer: there
+his outline against what is painted just outside him is 2.0:1 for nearly
+all of it on a phone (1.9 on a desk) and 1.2:1 at its faintest; before,
+under the wide spotlight, it was 6.0:1 and more for nearly all of it at
+every pose (5.1 at its faintest). Standing it is 5.1 to 5.6:1 for nearly all of it (4.1 at its
+faintest), and through the rest of the jump 3.7:1 and more. It shows in the
+films the owner said yes to, so it is built as they are; the row now holds
+standing at 4.5:1 (3:1 at its faintest) and the air at 1.8:1, so it cannot
+fall further unseen. A cone that opens a little sooner would light his
+hands at the top: the owner's to say, not built.
+
+THE FOUR: playful, the jump and the wink; simple, one thing at a time, the
+word, then the light, then him; kind, a tap lets it go, Reduce Motion
+keeps it still, every launch after the first is quicker, and it never
+holds the page; powerful, the first thing the app shows is a drawing
+drawing itself.
+
+NOT FOR PAD OR FLIP: the splash is the Blooby app's alone; neither editor
+has one, and the site's hello they share is unchanged.
+
+CHECKS, CALIBRATED (each break written into the code, red, then put back),
+verify_socialapp 8:
+- The lamp's light on his strip, in every pose: some of his purple lit to
+  lavender, on the top of him. Red on the strip before the light (none in
+  any pose) and on the lit strip turned upside down (the light under his
+  middle).
+- The dark opening, on every frame: nothing of the lamp, its light, him or
+  his shadow while the word draws itself and its period falls; then the
+  lamp, gliding; then its light, gliding, with him in it. Red with the
+  light up with the word (the first launch) and with the lamp in one frame.
+- His jump: he stands in the light first, 150 ms and more. Red with no beat
+  (50 ms).
+- The word's ink in the dark: none at 200 ms. Red with no dark before it.
+- The wink, as he lands: half as wide again as the dot and a fifth as tall,
+  within half a second, then at rest; and the period held at rest from the
+  lamp to his landing. Red with the blink in its place, with the wink a
+  second late, and with the period not held (the wink played before the
+  lamp).
+- The fade: the three canvases gone with it. Red with them left.
+- His outline, standing and in the air (above). Red with no light round
+  him (1.0:1 at every pose).
+- The stage: the three canvases at their sizes (the lamp's to a pixel) and
+  no row of the light or the night one shade across. Red with no speckle
+  (the night's rows one shade) and with the lamp's canvas a size too big.
+- The light the owner drew, read at points of the light alone: the lens
+  near white, the cone white under it, lilac down its body, violet at its
+  edge, the pool white with a lilac rim, and dark beside the lens. Red with
+  D's white-blue body, with the cone as wide at the top as at the floor,
+  and with no lens.
+- Painted again when the phone turns. Red with no repaint.
+- A later launch: the word there from the start, the lamp, the jump to the
+  top, and the blink, no wider than the dot, within half a second; gone by
+  4.4 s. Red with the wink in its place and with it a second late.
+- Reduce Motion: the lamp and its light up, gliding, on him still. Red with
+  no lamp.

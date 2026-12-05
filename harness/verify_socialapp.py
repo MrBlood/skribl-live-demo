@@ -1247,8 +1247,9 @@ with sync_playwright() as pw:
             # with a speckle of about a shade, too fine to see. A stripe is a row of one shade from side to side: read
             # in the light above him (below the lamp's lens) and in the night, held at his last pose, on a phone at
             # the owner's 3x and on a desk. Calibrated: on social.css's gradients alone (put back, as a browser that
-            # cannot paint sees them) half the light's rows here are one shade, and so is every row of a paint with
-            # no speckle.
+            # cannot paint sees them; read on every run, beside) a third of the light's rows here are one shade and a
+            # tenth of the night's; painted with no speckle, nearly every row of the night under the stage is (the
+            # light's own shape across keeps its rows from one shade, so its stripes are read on the gradients').
             UNPAINT = """() => { const el = document.getElementById('bloobySplash'); el.classList.remove('is-painted');
               el.querySelectorAll('.splash-night, .splash-lit, .splash-lamp').forEach(c => { c.style.visibility = 'hidden'; }); }"""
             STAGED = """() => { const el = document.getElementById('bloobySplash');
@@ -1420,7 +1421,8 @@ with sync_playwright() as pw:
                   and len([f for f in on if 0.05 < f["lit"] < 0.95]) >= 4
                   and a1 is not None and a1 == a2 and a1[1] > 0 and a1[0] >= 0.9 * ink[4][1][0] and gone_at <= 2200,
                   json.dumps({"poses": sorted({f["pose"] for f in on}), "lifts": sorted({f["lift"] for f in on})[:4],
-                              "a": a1, "b": a2, "gone": round(gone_at)}))
+                              "lamp": max((f["lamp"] for f in on), default=0), "lit": max((f["lit"] for f in on), default=0),
+                              "gliding": len([f for f in on if 0.05 < f["lit"] < 0.95]), "a": a1, "b": a2, "gone": round(gone_at)}))
 
             # NEVER HELD FOR A PICTURE THAT DOES NOT COME: the word's drawing, or Blooby's strip.
             held_for = {}
