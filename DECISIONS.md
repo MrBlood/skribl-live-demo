@@ -58880,3 +58880,70 @@ Cloudflare's own pricing page, and say so to the owner.
   disk is the other way, $0.25 a GB a month on the size chosen, which ties
   the service to one instance (not confirmed on Render's page from here).
   Cal's pick: R2, when the owner wants it; nothing bills until then.
+
+## After v330 -- Both names in the Gallery's chip (the owner's D, Dec 6)
+
+THE OWNER, Dec 6, of the four looks in the entry before: "I like D". A
+draw-back's tile says who drew it before its time, "Cyd + Ana · 42 sec",
+the words Home's play button says.
+
+- WHERE THE WORDS COME FROM: posts.said_line's "by" (hands_said), the one
+  Home's play button reads, so the two never differ: named only where every
+  hand can be named to the viewer (each still here, not taken down, no
+  block either way); nobody named on one person's own two sittings, or once
+  the drawing it answers is gone for the viewer. gallery.tiles reads it
+  (`by`); gallery.says is not touched, so a quote's small chip says what it
+  said ("drawn in 20 sec").
+- A FLIP DRAWN BACK ON SAYS ITS PAGES ("10 pages"), naming nobody, as
+  Home's play button does.
+- WHERE IT SHOWS: every Gallery tile (the Gallery's four pills, a person's
+  Gallery tab, search's tiles, the first visit's tiles on Home signed out).
+  Make's "Use one you made" lists only drawings shown outside a post, never
+  a draw-back, so nothing changes there (the mock's words said it would; it
+  cannot). Home, Pad and Flip are not touched.
+- ITS LINK SAYS THEM: "A drawing by Lu Park, Kit + Lu, drawn in 6 sec".
+- WHERE THEY DON'T FIT (the room: the picture less 8px each side). The
+  names are kept over one line: where the names, the time and the plays are
+  wider than the room, the plays go under first (the owner's B, Nov 30);
+  where even that is wider, the names go and the time stays, as Home's play
+  button keeps the time where its drawing is too narrow for the names
+  (inlineplayer.js fitSays). The names are their own span in the time's
+  (_gallery.html .gal-hands); social.js tries each chip's shapes fullest
+  first, one layout for every tile at each step, before the first paint and
+  again as the picture changes width; a chip that names hands is not
+  painted until it has been read (data-fold), so it never shows names it
+  has no room for.
+
+MEASURED ON A PHONE'S TILE, after it was built (402 wide, 159px of room, in
+this box's font: Inter as system-ui; the owner's iPhone draws SF, not
+measured here). Pairs of 116 common first names (13,572): 38% fit beside
+"42 sec", 58% beside "3 min", 6% beside "1 hr 5 min"; the rest show the time
+alone, which is how every tile looks today. The names alone fit on a line
+for 99.7% of the pairs. So on a phone D tells a draw-back apart less than
+half the time, which the mock's short names (Cyd, Ana, Ben, Mira, Theo) did
+not show. Mocked for the owner the same morning, on the real site with
+James + Olivia and Charlotte + Benjamin, phone light and dark, desk light
+(https://claude.ai/artifact/Nf2z1sFiT6cCvKTgj6HJoB): A, wherever a
+draw-back's chip takes two lines, the names keep the first line and the
+time, with the plays after it, goes under them (Cal's pick); B, the names
+cut short with "…", which can hide the second artist ("Charlotte +… · 13
+sec"); beside the build as it is. Waiting on the owner.
+
+CHECKS. verify_socialdrawback section 24 (new, nine rows): Home's play
+buttons read first, the words every tile is held to; on a touch phone, Kit
++ Lu on one line, 24px, painted, 8px or more inside the picture, its link
+naming them, a new drawing's tile its time alone; Lu + Kit with 312 plays,
+the names kept and the plays under them; Maximiliana + Bartholomew too long
+for a phone's tile, the time alone and the link still naming them, the
+names on a desk; every tile with names by the rule (shown only where a shape
+with them fits, hidden only where none does) on a phone, a desk, and as the
+window widens and narrows again; a first load read on every painted frame,
+never the names it has no room for; nobody named on Kit's own second
+sitting or to Rue, who blocked Kit; a Flip drawn back on, "10 pages"; Lu's
+Gallery tab and the first visit's tiles the same. Section 8's tile row in
+the new words ("Ana + Theo · 20 sec", its link "Ana + Theo, drawn in 20
+sec"). Seven breaks, each in a worktree of its own, each red on its rows:
+no names from the server (8's row and seven of 24's), no names span in the
+tile (the same), a chip with names alone left unread (four), names never
+hidden (three), names dropped before the plays fold (three), the link
+without the names (8's row and three), a Flip named too (one).

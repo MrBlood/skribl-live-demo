@@ -2681,6 +2681,15 @@ draw-back three ways, so B and D leave it as it is. Cal's pick, D. Waiting
 on the owner's pick (DECISIONS.md, "A new drawing told apart from a
 draw-back, mocked").
 
+BUILT, Dec 6 (the owner: "I like D"): every Gallery tile of a draw-back
+names its hands before its time, the words Home's play button says
+(DECISIONS.md, "Both names in the Gallery's chip"). OPEN: on a phone's tile
+two common first names fit beside the time less than half the time (38%
+beside "42 sec"), and those tiles show the time alone, as before; mocked
+the same morning (https://claude.ai/artifact/Nf2z1sFiT6cCvKTgj6HJoB), the
+names keeping the first line with the time under them (Cal's pick) or cut
+short, waiting on the owner.
+
 ## 6au. One photo blur, three softnesses (found building Wrap, Dec 4; for the owner)
 
 FOUND, NOT FIXED: the same blur number shows three different softnesses.
