@@ -95,7 +95,7 @@ MEASURED = {
     "verify_pillfit.py": 40, "verify_player_isolation.py": 50, "verify_pointerpad.py": 40,
     "verify_posted.py": 150, "verify_postgres.py": 50, "verify_postmoment.py": 310,
     "verify_recolor.py": 110, "verify_recolorplay.py": 40, "verify_replayspeed.py": 240,
-    "verify_review.py": 70, "verify_sheetfit.py": 40, "verify_sheetswipe.py": 170,
+    "verify_reveal.py": 30, "verify_review.py": 70, "verify_sheetfit.py": 40, "verify_sheetswipe.py": 170,
     "verify_smudgeblur.py": 60, "verify_social.py": 100, "verify_socialactivity.py": 120,
     "verify_socialapp.py": 80, "verify_socialauth.py": 100, "verify_socialbookmarks.py": 100,
     "verify_socialcomments.py": 330, "verify_socialfollow.py": 220, "verify_sociallikes.py": 230,

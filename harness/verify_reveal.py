@@ -166,6 +166,13 @@ def desk(br):
           str(pixel(page, *on_line)))
     page.evaluate("() => shelfSetTool('reveal')")
 
+    print("\nA RUB OVER NOTHING")
+    mouse_path(page, to, [(CW * 0.2, CH * 0.12), (CW * 0.35, CH * 0.12)])
+    miss = page.evaluate("() => { const c = document.getElementById('flipChip'); return c ? c.textContent : ''; }")
+    check("a rub where the page before has nothing brings nothing, and says where to rub",
+          page.evaluate("() => [frames[1].strokes.length, frames[1].strokeGroups.length]") == [0, 0]
+          and "Rub over the faint lines" in miss, repr(miss))
+
     print("\nA RUB BRINGS OVER EXACTLY WHAT LIES UNDER IT")
     r = page.evaluate("() => _eraserSize(size, true) / 2")
     # A mouse lands on whole screen pixels, each this many canvas units, and a
@@ -219,7 +226,9 @@ def desk(br):
 
     print("\nWHAT THE PAGE BEFORE'S ERASER TOOK STAYS GONE")
     page.evaluate("() => undoStroke()")
-    mouse_path(page, to, [(CW * 0.6, Y), (CW * 0.8, Y)])
+    # Right to left, against the line's own direction: the copies must still play
+    # in the order the hand uncovered them.
+    mouse_path(page, to, [(CW * 0.8, Y), (CW * 0.6, Y)])
     s3 = page.evaluate(PAGE2)
     er = page.evaluate("() => _eraserSize(size, true) / 2")
     gone = [q for q in s3["pts"] if abs(q["x"] - CW * 0.7) < er - 1.5]
@@ -264,6 +273,35 @@ def desk(br):
           f"{len(xm)} points, {sum(1 for x in xm if x > CW / 2)} on the right half")
     page.evaluate("() => { SkriblMirror.setMode('off'); undoStroke(); }")
 
+    print("\nA FULL PAGE")
+    # This page nearly at the stamps' room (STAMP_POINT_CAP): a long line of
+    # its own, in one group, far from the page before's lines.
+    page.evaluate("""() => { const f = frames[1], cap = STAMP_POINT_CAP, n = cap - 2 - f.strokes.length;
+        for (let i = 0; i < n; i++) f.strokes.push({ x: 5 + (i % 400) * 0.01, y: 5 + Math.floor(i / 400) * 0.01,
+          color: '#222222', size: 2, t: i, erase: false, start: i === 0 });
+        f.strokeGroups.push(n); render(); }""")
+    mouse_path(page, to, [(x0, Y), (x1, Y)])
+    full = page.evaluate("() => { const c = document.getElementById('flipChip'); return c ? c.textContent : ''; }")
+    check("a rub on a page nearly full brings only what fits, and says so",
+          page.evaluate("() => frames[1].strokes.length") <= page.evaluate("() => STAMP_POINT_CAP")
+          and "This page is full" in full,
+          f"{page.evaluate('() => frames[1].strokes.length')} points against "
+          f"{page.evaluate('() => STAMP_POINT_CAP')}; {full!r}")
+    page.evaluate("() => { const f = frames[1]; f.strokes.length = 0; f.strokeGroups.length = 0; actionLog.length = 0; redoStack.length = 0; render(); }")
+
+    print("\nAN EMPTY PAGE BEFORE")
+    page.evaluate("() => { go(1); document.getElementById('addblank').click(); }")
+    page.wait_for_timeout(300)
+    page.evaluate("() => { document.getElementById('addblank').click(); }")
+    page.wait_for_timeout(300)
+    mouse_path(page, to, [(x0, Y), (x1, Y)])
+    empty = page.evaluate("() => { const c = document.getElementById('flipChip'); return c ? c.textContent : ''; }")
+    check("on a page whose page before is empty, a rub does nothing and says why",
+          page.evaluate("() => [idx, frames[idx].strokes.length]") == [3, 0] and "page before is empty" in empty,
+          f"{page.evaluate('() => [idx, frames[idx].strokes.length]')} {empty!r}")
+    page.evaluate("() => go(1)")
+    page.wait_for_timeout(200)
+
     print("\nA PINCH TAKES THE RUB BACK")
     n_before = page.evaluate("() => frames[1].strokes.length")
     page.mouse.move(*to(x0, Y))
@@ -286,6 +324,10 @@ def phone(br):
     print("\nA PHONE: A FINGER RUBS")
     ctx = br.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=2,
                          is_mobile=True, has_touch=True)
+    # A lift the page never hears (verify_pointerpad's way: the end events swallowed).
+    ctx.add_init_script("""window.__dropLift = false;
+      for (const k of ['pointerup', 'pointercancel', 'lostpointercapture', 'touchend', 'touchcancel'])
+        window.addEventListener(k, (e) => { if (window.__dropLift) e.stopImmediatePropagation(); }, true);""")
     page = ctx.new_page()
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
@@ -296,15 +338,16 @@ def phone(br):
     Y = CH * 0.5
     cdp = ctx.new_cdp_session(page)
 
-    def finger(pts, steps=10):
+    def finger(pts, steps=10, tid=1, lift=True):
         a = to(*pts[0])
-        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": a[0], "y": a[1]}]})
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": a[0], "y": a[1], "id": tid}]})
         for u, v in zip(pts, pts[1:]):
             for i in range(1, steps + 1):
                 f = i / steps
                 q = to(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f)
-                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": q[0], "y": q[1]}]})
-        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": q[0], "y": q[1], "id": tid}]})
+        if lift:
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         page.wait_for_timeout(150)
 
     page.evaluate("() => { shelfSetTool('pen'); color = '#ff6f91'; size = 7; }")
@@ -319,6 +362,22 @@ def phone(br):
           f"{s['n']} points, groups {s['g']}")
     check("...and the dock's chrome comes back after it (the stroke class is let go)",
           not page.evaluate("() => document.body.classList.contains('stroking')"), "body still .stroking")
+
+    # A RUB WHOSE LIFT NEVER CAME (lib/lostlift.js, the owner's iPhone after
+    # v325): the finger lifts and the page never hears it. The next finger must
+    # rub, and the stuck rub is kept as it stands, one Undo of its own.
+    page.evaluate("() => { undoStroke(); }")
+    g0 = page.evaluate("() => frames[1].strokeGroups.length")
+    finger([(CW * 0.2, Y), (CW * 0.35, Y)], tid=2, lift=False)
+    page.evaluate("() => { window.__dropLift = true; }")
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.evaluate("() => { window.__dropLift = false; }")
+    page.wait_for_timeout(100)
+    finger([(CW * 0.6, Y), (CW * 0.75, Y)], tid=3)
+    after = page.evaluate("() => [frames[1].strokeGroups.length, actionLog.filter(m => m && m.label === 'Reveal').length]")
+    check("after a rub whose lift never came, the next finger rubs, and the stuck rub is kept",
+          after[0] == g0 + 2 and not page.evaluate("() => document.body.classList.contains('stroking')"),
+          f"groups {g0} -> {after[0]} (both rubs want theirs: +2); Reveal actions {after[1]}")
     check("no page error on the phone", not errs, "; ".join(errs[:2]))
     ctx.close()
 

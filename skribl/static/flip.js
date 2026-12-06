@@ -2725,9 +2725,11 @@ pad.addEventListener('pointerdown', _padDown);
 // iPhone) kept its stroke "down" and cost the next one; lib/lostlift.js,
 // shared with the Pad, ends the stuck stroke as it stands and lets the next
 // finger draw.
+// A rub with Reveal is a finger down too, and its lift can go missing the same
+// way: it ends as it stands, keeping what it brought, and the next finger rubs.
 if(window.SkriblLostLift) window.SkriblLostLift.watch(pad, {
-  owner: ()=>(drawing ? strokePointerId : null),
-  end: ()=>endStroke(),
+  owner: ()=>(drawing ? strokePointerId : (_rv ? _rv.id : null)),
+  end: ()=>{ if(drawing) endStroke(); else if(_rv) endRevealDrag(); },
   down: _padDown
 });
 // What the screen said (lib/inputlog.js, shared with the Pad): only with
