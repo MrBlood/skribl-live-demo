@@ -2670,6 +2670,17 @@ Weigh each against "never busy" and the owner's Nov 29 words on a drawing's
 impact being known (WORKING-AGREEMENTS, "The art's impact is known"); look
 at Home, a person's page, the Gallery and Flows, empty and full.
 
+MOCKED, Dec 6 (the owner: "I think we should mock some looks"): four looks
+on the real site, the Gallery and Home, phone and desk, light and dark, now
+beside each (https://claude.ai/artifact/LSf8gZe2Rj5GgeAGPe9gcW): A, the
+drawing it answers lying under it, its edge showing (idea 1 made quiet); B,
+the two faces on the tile's line, as Home's cards pair them; C, a "Drew
+back" tag on the picture (idea 2); D, the play chip naming both hands
+("Cyd + Ana · 42 sec"), as Home's chip already does. Home already tells a
+draw-back three ways, so B and D leave it as it is. Cal's pick, D. Waiting
+on the owner's pick (DECISIONS.md, "A new drawing told apart from a
+draw-back, mocked").
+
 ## 6au. One photo blur, three softnesses (found building Wrap, Dec 4; for the owner)
 
 FOUND, NOT FIXED: the same blur number shows three different softnesses.
