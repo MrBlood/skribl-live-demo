@@ -348,8 +348,18 @@
     });
     show(waiting);
     /* A GIFT'S TUNE (?tune=1) waits for a song, not a line: nothing is drawn
-       in that layer (editor_post.js useTune). */
-    function wait() { return global.SKRIBL_TUNE ? !(typeof audioEl !== 'undefined' && audioEl) : waiting; }
+       in that layer (editor_post.js useTune). A WRAPPING PAPER (?paper=1)
+       waits for a line OR a photo: a picture alone is a paper, with no mark
+       drawn on it (the owner's yes, Dec 6). The photo is the one the Pad
+       paints and posts (editor_post.js buildPreviewCanvas reads the same). */
+    function photoIn() {
+      return typeof photoBgImg !== 'undefined' && !!photoBgImg
+        && photoBgImg.style.display !== 'none' && !!photoBgImg.getAttribute('src');
+    }
+    function wait() {
+      if (global.SKRIBL_TUNE) return !(typeof audioEl !== 'undefined' && audioEl);
+      return waiting && !(global.SKRIBL_PAPER && photoIn());
+    }
     global.addEventListener('click', function (e) {
       if (!wait() || !e.target || !e.target.closest || e.target.closest('#postBtn') !== btn) return;
       e.preventDefault();

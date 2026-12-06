@@ -122,9 +122,11 @@
          (the owner's A, Dec 3): a check and its whole words, "Use this paper",
          on a phone too, from the first frame (the layer's say sends the same
          words); the take's button wears this face while a take records
-         (app.js beginRecording). A GIFT'S TUNE (?tune=1) the same, "Use this
+         (app.js beginRecording). A paper waits for a line or a photo: a
+         picture alone is a paper (the owner's yes, Dec 6; editor_compose.js
+         wait). A GIFT'S TUNE (?tune=1) the same, "Use this
          tune", waiting for a song rather than a line (editor_post.js useTune). #}
-      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Play this tune as the paper comes off' if tune else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper first"{% elif tune %} data-waiting-words="Add a song first"{% endif %}>
+      <button type="button" id="postBtn" class="btn post" disabled title="{{ 'Keep it as your face' if face else 'Wrap your drawing in it' if paper else 'Play this tune as the paper comes off' if tune else 'Post it and get a link anyone can open' }}"{% if face %} data-waiting-words="Draw your face first"{% elif paper %} data-waiting-words="Draw your paper or add a photo first"{% elif tune %} data-waiting-words="Add a song first"{% endif %}>
         {% if paper or tune %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>{% endif %}
         {# In compose mode nothing is published here: the drawing goes back to
            the host's post, and THEIR Post button publishes it. #}

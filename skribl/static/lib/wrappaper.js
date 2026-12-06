@@ -28,7 +28,8 @@
  *                    paper carries `before` only for Draws itself, and only
  *                    one with a recording to draw itself from (a ready-made
  *                    one's is papers/<name>.json; one kept as a picture
- *                    alone stays still)
+ *                    alone stays still, and so does a photo alone, with no
+ *                    lines in its recording to draw)
  *   recording()      the recording one of the artist's own papers that draws
  *                    itself is posted with (`wrapPaperDrawing`; Wrap it
  *                    again's `paperDrawing`), or null
@@ -43,10 +44,12 @@
  *   keep()           the same for a draft, which also names which paper of
  *                    yours ({ see, mine }) or holds a new one whole
  *                    ({ see, fresh: { picture, thumb, drawing } })
- *   state()          { name, label, see, off, before, draws, fresh, mine,
- *                    tune, fade } for the sheet (draws: whether this paper
- *                    can draw itself; null while its picture is still
- *                    coming; tune: { name, seconds, of } or null)
+ *   state()          { name, label, see, off, before, draws, photo, fresh,
+ *                    mine, tune, fade } for the sheet (draws: whether this
+ *                    paper can draw itself; null while its picture is still
+ *                    coming; photo: it can't because it is a photo alone,
+ *                    with no lines to draw; tune: { name, seconds, of } or
+ *                    null)
  *
  * THE GIFT'S TUNE (Wrap, step 4; answers 9 and 10): kept with the wrap, as
  * See-through is, so a paper picked after it keeps it, and none() (A moment)
@@ -240,7 +243,19 @@
     var p = cur.name === 'new' ? freshP : (cur.id ? got[cur.id] : cur);
     return (p && p.drawing) || null;
   }
-  function draws() { return on() && (cur.ready || !!recOf()); }
+  /* A PHOTO ALONE IS A PAPER (the owner's yes, Dec 6: "picture alone as
+     wrapping paper, with no drawn mark needed"), and it has nothing to draw:
+     its recording is the photo with no lines, so it stays still, as one kept
+     as a picture alone does. Draw on it still opens that recording, the
+     photo under the pen as it was chosen. */
+  function linesIn(rec) {
+    var f = rec && Array.isArray(rec.frames) ? rec.frames[0] : rec;
+    return !!(f && Array.isArray(f.strokes) && f.strokes.length);
+  }
+  function draws() { return on() && (cur.ready || linesIn(recOf())); }
+  /* Why a paper can't draw itself: false for one with a recording and no
+     lines (a photo alone), true for one kept as a picture alone. */
+  function picOnly() { return on() && !cur.ready && !!recOf() && !linesIn(recOf()); }
   function json() {
     if (!on()) return null;
     var p = { see: seeN };
@@ -521,6 +536,7 @@
       var name = cur ? cur.name : null, can = on() ? draws() : null;
       return { name: name, label: !cur ? '' : READY[name] || (name === 'new' ? 'New' : 'Yours'), see: seeN, off: offW,
                before: beforeW === 'draws' && can !== false ? 'draws' : 'still', draws: can,
+               photo: can === false && picOnly(),
                fresh: !!freshP, mine: mine.length, where: where,
                tune: tuneT ? { name: tuneT.name, seconds: tuneT.seconds, of: tuneT.of } : null, fade: fadeMs };
     }

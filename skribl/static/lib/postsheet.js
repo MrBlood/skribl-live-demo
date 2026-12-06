@@ -1001,7 +1001,8 @@
       if (!st.name) return 'Pick a paper.';
       return st.label + '. ' + (st.see ? 'Your drawing shows through at ' + st.see + '%.' : 'Solid: nothing shows until Play.')
         + (st.before === 'draws' ? ' It draws itself in about 4 seconds as it comes into view.' : '')
-        + (st.draws === false ? ' Only a picture of this paper was kept, so it can\u2019t draw itself.' : '')
+        + (st.draws === false ? (st.photo ? ' A photo alone has no lines to draw, so it stays still.'
+                                          : ' Only a picture of this paper was kept, so it can\u2019t draw itself.') : '')
         + (st.name === 'new' ? ' Save it to wrap other drawings with it.' : '');
     }
     function paperShow() {

@@ -62,6 +62,17 @@ WHAT IS ASKED, AND HOW IT IS READ
     group has room; the sheet's picture the drawing's shape past its cap,
     centred, no strip of the drawing's ground at a side, on a phone and a
     desk.
+  * A PHOTO ALONE (the owner's yes, Dec 6: "picture alone as wrapping
+    paper, with no drawn mark needed"): in the layer, Use this paper with
+    nothing on it says "Draw your paper or add a photo first" and hands
+    nothing back; a photo added in the Pad's own Photo drawer, no line
+    drawn, comes back as New, its picture the photo, its recording the
+    photo with no lines. It has nothing to draw, so Draws itself steps
+    aside and the sheet says why; Save keeps it, and posted, /s/<id>/paper
+    is the photo and no recording is kept (paper.json a 404), even with
+    Draws itself asked for. Draw on it puts the photo back under the pen,
+    and a line drawn on it makes a paper that can draw itself. Flip: the
+    same.
   * YOURS WITH THE ACCOUNT (a real host with sign-in, examples/host_app):
     a paper kept on the device while signed out is joined to the account at
     sign-in and taken off the device; /api/papers refuses a write without
@@ -119,6 +130,7 @@ import struct
 import sys
 import urllib.error
 import urllib.request
+import zlib
 from pathlib import Path
 
 from assertions import make_check
@@ -165,6 +177,20 @@ SHEET = """() => ({ mode: [...postWrapMode.querySelectorAll('button')].filter(b 
   paper: !postWrapPaper.hidden, scrub: !postWrapScrub.hidden, pages: !postWrapPages.hidden,
   pressed: [...document.querySelectorAll('.post-wrap-tile')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.paper),
   see: +postWrapSee.value, n: postWrapSeeN.textContent, hint: postWrapHint.textContent, src: postPreviewImg.src })"""
+
+
+# A photo for "a photo alone" (the owner's yes, Dec 6): two colours in
+# stripes, written here as a PNG so nothing else is needed to make it.
+TEAL, GOLD = (26, 163, 140), (240, 200, 40)
+
+
+def png(w, h, px):
+    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y)) for x in range(w)) for y in range(h))
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
 def http(method, url, body=None):
@@ -1468,6 +1494,173 @@ with sync_playwright() as p:
               flip["under"] and flip["under"]["strokes"] > 0 and pg.evaluate("() => SkriblWrapPaper.state().name") == "new",
               flip)
         ctx.close()
+
+    if part("picture"):
+        print("\nA PHOTO ALONE IS A PAPER (the owner's yes, Dec 6): no mark drawn on it")
+        # A photo of two colours in stripes, read back by its colours, added
+        # through the Pad's own Photo drawer as a person adds one.
+        STRIPES = png(120, 90, lambda x, y: TEAL if (x // 15) % 2 == 0 else GOLD)
+        COLOURS = """(src) => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas');
+          c.width = 60; c.height = 45; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 60, 45);
+          const d = x.getImageData(0, 0, 60, 45).data, n = d.length / 4; let teal = 0, gold = 0, dark = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            if (Math.abs(d[i] - 26) + Math.abs(d[i + 1] - 163) + Math.abs(d[i + 2] - 140) < 60) teal++;
+            if (Math.abs(d[i] - 240) + Math.abs(d[i + 1] - 200) + Math.abs(d[i + 2] - 40) < 60) gold++;
+            if (d[i] + d[i + 1] + d[i + 2] < 180) dark++; }
+          res({ teal: Math.round(teal / n * 100) / 100, gold: Math.round(gold / n * 100) / 100, dark }); };
+          im.onerror = () => res(null); im.src = src; })"""
+        TOASTS = """() => { const t = document.getElementById('toast'); window.__toasts = [];
+          new MutationObserver(() => { if (!t.hidden && t.textContent) window.__toasts.push(t.textContent.trim()); })
+            .observe(t, { attributes: true, childList: true, characterData: true, subtree: true }); }"""
+        STILL = """() => ({ st: SkriblWrapPaper.state(), hint: postWrapHint.textContent,
+          ways: [...document.querySelectorAll('#postWrapBefore button')].map(b => [b.dataset.before, b.disabled, b.classList.contains('on')]) })"""
+
+        def layer(pg, start):
+            pg.click(start, timeout=8000)
+            pg.wait_for_function("() => [...document.querySelectorAll('iframe.drawpaper-frame')].some(f => f.contentWindow"
+                                 " && f.contentWindow.SkriblDrawBack && f.contentWindow.SkriblDrawBack.state())", timeout=20000)
+            pg.wait_for_timeout(800)
+            return [x for x in pg.frames if "paper=1" in x.url][-1]
+
+        def fresh_of(pg):
+            fresh = pg.evaluate("() => SkriblWrapPaper.keep().fresh || {}")
+            fr = ((fresh.get("drawing") or {}).get("frames") or [{}])[0]
+            return fresh, {"lines": len(fr.get("strokes") or []), "photo": bool(fr.get("photo"))}
+
+        def photo_alone(pg):
+            """Wrapping paper, then + on the sheet: a tap with nothing on the paper, then a photo and a tap."""
+            try:
+                pg.click("#postWrapMode button[data-mode=paper]")
+                pg.wait_for_timeout(800)
+                f = layer(pg, "#postWrapPlus")
+                f.evaluate(TOASTS)
+                f.click("#postBtn")
+                pg.wait_for_timeout(900)
+                empty = {"toasts": f.evaluate("() => window.__toasts"),
+                         "name": pg.evaluate("() => SkriblWrapPaper.state().name")}
+                f.set_input_files("#photoInput", files=[{"name": "stripes.png", "mimeType": "image/png", "buffer": STRIPES}])
+                f.wait_for_function("() => document.getElementById('photoUploadBtn').classList.contains('loaded')",
+                                    timeout=15000)
+                pg.wait_for_timeout(600)
+                drawn_lines = f.evaluate("() => strokes.length")
+                f.click("#postBtn")
+                pg.wait_for_function("() => SkriblWrapPaper.state().name === 'new'", timeout=15000)
+                pg.wait_for_timeout(700)
+                fresh, rec = fresh_of(pg)
+                return {"empty": empty, "lines drawn": drawn_lines, "recording": rec,
+                        "colours": pg.evaluate(COLOURS, fresh.get("picture") or ""),
+                        "gone": pg.evaluate("() => document.querySelector('.drawpaper-layer').hidden")}
+            except Exception as exc:          # a layer that never came back: red, not a crash
+                return {"error": str(exc)[:200]}
+
+        def took(r):
+            c = r.get("colours") or {}
+            return ("error" not in r and "Draw your paper or add a photo first" in r["empty"]["toasts"]
+                    and r["empty"]["name"] != "new" and r["lines drawn"] == 0 and r["gone"]
+                    and c.get("teal", 0) > 0.3 and c.get("gold", 0) > 0.3 and c.get("dark") == 0
+                    and r["recording"] == {"lines": 0, "photo": True})
+
+        ctx, pg = pad(b)
+        open_sheet(pg)
+        got = photo_alone(pg)
+        check("A PHOTO ALONE IS A PAPER (the owner's yes, Dec 6): in the layer + opens, Use this paper with nothing"
+              " on it says \"Draw your paper or add a photo first\" and hands nothing back; a photo added in the"
+              " Pad's own Photo drawer, no line drawn, and Use this paper brings it back as New, its picture the"
+              " photo (both its colours, none of the drawing's dark lines), its recording the photo with no lines",
+              took(got), got)
+        still = pg.evaluate(STILL)
+        check("...and a photo alone has no lines to draw, so it stays still: Draws itself steps aside, Still is"
+              " on, and the sheet says why (\"A photo alone has no lines to draw, so it stays still.\"), not that"
+              " only a picture was kept",
+              still["st"]["draws"] is False and still["st"]["photo"] is True and still["st"]["before"] == "still"
+              and ["draws", True, False] in still["ways"] and ["still", False, True] in still["ways"]
+              and "A photo alone has no lines to draw, so it stays still." in still["hint"]
+              and "Only a picture" not in still["hint"],
+              still)
+        kept, ppid, served = None, None, {}
+        try:
+            pg.click("#postWrapSave", timeout=8000)
+            pg.wait_for_function("() => SkriblWrapPaper.state().mine > 0", timeout=15000)
+            kept = pg.evaluate("() => SkriblWrapPaper.state()")
+            # Draws itself asked for anyway (a stale tap, a draft from before) is not carried: it can't.
+            pg.evaluate("() => SkriblWrapPaper.before('draws')")
+            ppid = post(pg, "Wrapped in a photo")
+        except Exception as exc:              # red below, not a crash
+            served["error"] = str(exc)[:160]
+        if ppid:
+            served["paper"] = http("GET", f"{BASE}/s/{ppid}/paper")[0]
+            served["paper.json"] = http("GET", f"{BASE}/s/{ppid}/paper.json")[0]
+            served["colours"] = pg.evaluate(COLOURS, f"{BASE}/s/{ppid}/paper")
+            served["wrap"] = payload_of(ppid).get("wrap")
+        pg.close()
+        sc = served.get("colours") or {}
+        check("...Save to your papers keeps it with Yours (this device); posted in it, /s/<id>/paper is the photo"
+              " (both colours) and the drawing's wrap carries no Draws itself, so no recording is kept or served"
+              " (/s/<id>/paper.json a 404), even with Draws itself asked for",
+              bool(kept) and kept.get("where") == "device" and kept.get("mine") == 1
+              and str(kept.get("name", "")).startswith("mine:") and served.get("paper") == 200
+              and sc.get("teal", 0) > 0.3 and sc.get("gold", 0) > 0.3 and served.get("paper.json") == 404
+              and isinstance(served.get("wrap"), dict) and "before" not in (served["wrap"].get("paper") or {}),
+              {"kept": kept, "posted": ppid, "served": served})
+        # DRAW ON IT, on the photo kept: the photo is under the pen as it was
+        # chosen, and a line drawn on it makes a paper that can draw itself.
+        # A new page in the same browser, where Yours is kept (this device).
+        pg = ctx.new_page()
+        goto(pg, "/")
+        pg.evaluate("(d) => loadSkribl(d)", CAT)
+        pg.wait_for_timeout(1200)
+        open_sheet(pg)
+        drew = {}
+        try:
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_timeout(800)
+            pg.click(".post-wrap-tile[data-paper^='mine:']", timeout=8000)
+            pg.wait_for_timeout(800)
+            f = layer(pg, "#postWrapDraw")
+            f.wait_for_function("() => document.getElementById('photoUploadBtn').classList.contains('loaded')",
+                                timeout=15000)
+            drew["under the pen"] = {"photo": True, "lines": f.evaluate("() => strokes.length")}
+            bx = f.locator("#canvas").bounding_box()
+            cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
+            pg.mouse.move(cx - 60, cy)
+            pg.mouse.down()
+            for i in range(24):
+                pg.mouse.move(cx - 60 + i * 5, cy + 30 * math.sin(i / 4))
+                pg.wait_for_timeout(8)
+            pg.mouse.up()
+            pg.wait_for_timeout(500)
+            f.click("#recordBtn")
+            pg.wait_for_function("() => SkriblWrapPaper.state().name === 'new'", timeout=15000)
+            pg.wait_for_timeout(700)
+            drew["after"] = fresh_of(pg)[1]
+            drew["state"] = pg.evaluate(STILL)
+        except Exception as exc:              # red below, not a crash
+            drew["error"] = str(exc)[:200]
+        ctx.close()
+        st = (drew.get("state") or {}).get("st") or {}
+        check("...Draw on it, on the photo kept, puts the photo under the pen as it was chosen (no line on it);"
+              " a line drawn on it makes New a paper that can draw itself (Draws itself back, no photo-alone words)",
+              "error" not in drew and drew["under the pen"] == {"photo": True, "lines": 0}
+              and drew["after"]["photo"] and drew["after"]["lines"] > 0
+              and st.get("draws") is True and st.get("photo") is False
+              and ["draws", False, False] in drew["state"]["ways"]
+              and "A photo alone" not in drew["state"]["hint"],
+              drew)
+        # FLIP: the same layer (the Pad) and the same sheet.
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        goto(pg, "/flip")
+        pg.set_input_files("#draftInput", str(WAVE))
+        pg.wait_for_timeout(1200)
+        open_sheet(pg)
+        fgot = photo_alone(pg)
+        fstill = pg.evaluate(STILL) if "error" not in fgot else {}
+        ctx.close()
+        check("...and the same on Flip: + from its sheet, a photo alone, Use this paper brings it back as New, the"
+              " photo, staying still and saying why",
+              took(fgot) and (fstill.get("st") or {}).get("draws") is False
+              and "A photo alone has no lines to draw, so it stays still." in fstill.get("hint", ""),
+              {"layer": fgot, "sheet": fstill})
 
     if part("account"):
         print("\nYOURS WITH THE ACCOUNT: a real host with sign-in (examples/host_app), its own server")
