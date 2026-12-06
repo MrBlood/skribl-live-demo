@@ -58777,7 +58777,8 @@ the letters pages):
   newest first, the address breaking a tie. Load more shows only past a
   page: anybody with fewer sees what they saw.
 - THE DOT COUNTS IN THE DATABASE (dot) and loads no letter; push.py reads
-  the newest waiting letter alone, and the count.
+  the newest waiting letter alone, and the count (a path no suite read until
+  now: "Theo sent you a letter" and the number on the icon).
 - ONE MARKUP for a page and its next: the row and the sheet are macros in
   social/templates/social/_letters.html; _letter_rows.html and
   _letter_sheets.html are Load more's pages.
@@ -58793,20 +58794,32 @@ own Load more, as Home and the Gallery have it, under the list.
 PAD AND FLIP: not touched.
 
 CHECKS:
-- harness/verify_letterpages.py, new: six rows, in process on a temp SQLite
+- harness/verify_letterpages.py, new: seven rows, in process on a temp SQLite
   file (no server, no browser, about three seconds), so it joins the
   pull-request smoke job. Every sheet in reach (section 1's 90, none
   missing); a written-back sheet one row; Letters' pages (130 sheets: 100
   and Load more, then the 30, none twice or missed, a delete between pages
   moving nothing); the two of you (230 sheets: 20 and Load more, a page
   loading 21 letters, its pages walking every sheet in order); the dot
-  saying 98 and loading no letter. Ten breaks, each red on its own rows:
-  the block left out, the deleted side left out, a held letter shown on its
+  saying 98 and loading no letter; and push.py's nudge for a new letter,
+  "Theo sent you a letter", the number on the icon counting the 99
+  waiting, one letter read. Twelve breaks, each red on its own rows: the
+  block left out, the deleted side left out, a held letter shown on its
   own, no next page, the cursor's own letter read again, the two of you
-  whole, the dot reading every letter, no Load more on either page, and
-  Letters' next page empty. On the code before: 1/6.
+  whole, the dot reading every letter, no Load more on either page,
+  Letters' next page empty, the nudge reading every waiting letter (99),
+  and the number leaving the letters out. On the code before: 1/6 (the
+  nudge's row came after).
 - harness/verify_socialletters.py, part 16, on a touch phone: Letters with
   101 sheets, 100 and Load more (its words, 44px), then the 101st under them
   with its time said as the others'; the two of you with Rex's 55, 20 then
   40, every player mounted, Load more staying; a letter from the next page
-  not opened yet, opened as it plays.
+  not opened yet, opened as it plays. Five breaks in letters.js, each red
+  on its own row: Letters' Load more not wired, the times not said, the
+  players not mounted (two rows), an older page's new letters not watched,
+  Load more staying at the end.
+
+AFTER, the same measure on the fix: Letters shows the 90 Ana has (Mira's
+60, Theo's 30); the two of you is 119 KB with 200, 600 or 1,000 letters,
+twenty sheets and Load more; the dot takes 1 ms with 70, 270 or 470
+waiting.
