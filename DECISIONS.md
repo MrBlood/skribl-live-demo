@@ -59332,3 +59332,29 @@ repos/MrBlood/skribl-live-demo/actions/runs/<id>/rerun-failed-jobs`); read
 a shard's failures off its "verify_x.py: FAIL —" lines, never
 verify_runreport's staged example ("-- exit 1 --"). Then whatever the
 owner picks. The hosting plan waits for their word.
+
+## v331 -- the seal of everything since v330 (the owner's "Let's seal", Dec 6)
+
+Sealed for a reason: the owner asked, Dec 6, about 4:05 PM Mountain Time,
+right after the afternoon's handoff and with main green in every job on
+its two newest runs (47698321837 and 47703674013). About five hundred and
+fifty merges since the v330 seal (#693 to #1241) carry no sealed record
+until this one; what each did is written above, under "After v330", one
+entry each. In short:
+
+- The Pad and Flip: the letter sheet in the owner's own font, Text as a
+  drawer, the music and photo drawers' examples, replays that lay back only
+  what changed, the calm open, crisp edges and enamel, Recolor while drawing
+  back, Flip's Reveal, wrapping paper (Wrap, steps 1 to 3).
+- Blooby, the site where people talk in drawings, built from its first
+  mocks (Nov 10): sign-in by invitation and passkeys, profiles with drawn
+  faces, Home, posts, Activity, likes, follows, mute, the Gallery and its
+  search, comments as drawn balloons, Draw back on the Pad and Flip, drawn
+  letters, Flows, First steps, the lilac page, the crisp count of shadows,
+  the way back, and the Gallery's tiles.
+- Main's reds put right as they came, each with its own entry; CI's full
+  run in sixteen shards on both databases, then re-weighed (#1238).
+
+The run: `harness/release_run.py --hold-lanes 3600` in `--budget` slices,
+with `harness.yml` dispatched on this branch for the MP4 and PostgreSQL
+attestations. The totals are in `harness/RELEASE.md`, not here.
