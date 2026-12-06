@@ -59089,3 +59089,16 @@ the face's column (13); the fold never read (31: six rows); always folded
 changing, two lines, a first load, a tile a page adds); the plays not under
 the time, the ▸ not on the time's line (two lines); painted before it is
 read (a first load).
+
+RUN HERE, side by side (harness/run_parallel.py -j 3): verify_socialposts
+84/84, verify_icons 79/79 (ic.db in the set's line, its ink centred, no
+end poking out), verify_social 55/55, verify_socialsearch 48/48,
+verify_socialprofile 109/109, verify_composer 51/51; verify_socialdrawback
+224/225 beside the others (section 21's Reduce Motion pill on a person's
+page, a glide read under load; not touched here) and 225/225 alone;
+verify_socialposts2 131/133 beside the others, two real defects in its own
+checks (section 23's census still asked the Gallery for time chips to
+look at; section 34 read the chip over the turned corner), fixed, then
+136/136 alone and sections 23 and 34 9/9 on the commit, the corner's new
+row ("nothing is drawn over it") red with a chip put back. verify_docs
+144/144. Not run: the full battery (main's run after the merge).
