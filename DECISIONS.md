@@ -59102,3 +59102,87 @@ look at; section 34 read the chip over the turned corner), fixed, then
 136/136 alone and sections 23 and 34 9/9 on the commit, the corner's new
 row ("nothing is drawn over it") red with a chip put back. verify_docs
 144/144. Not run: the full battery (main's run after the merge).
+
+## After v330 -- The hosting plan: cheapest, easiest to grow, nothing kept only in a browser (the owner's question, Dec 6)
+
+THE OWNER, Dec 6, about 1 PM: "Can you tell me the optimal setup (cheapest
+and easiest to scale) for the app. Be comprehensive with step by step
+instructions for what to do. I want everything to be stored so nothing is
+lost on cache clearing."
+
+THE ANSWER, a page with every click
+(https://claude.ai/artifact/KrjKHjNb57f4nhBPBemTad): stay on Render; photos
+and songs to Cloudflare R2; the database copied every night away from
+Render; then the six things that live only in a browser moved to the
+account. About $13 a month today, the same as now; about $49 with hundreds
+of people a day; $150 to $230 with thousands.
+
+WHAT CHANGED SINCE THE NOV 10 ANSWER (docs/SOCIAL-SITE.md, "Where it
+runs"): Render's plans changed on Aug 1, 2026. The free Hobby workspace now
+includes 5 GB of outbound traffic a month (100 GB before), then $0.15 a GB;
+Pro is $25 a month flat (autoscaling, a 7-day rewind, 25 GB). Traffic is
+now the line that grows with visitors. Measured here on a copy of the site
+(a touch phone, bytes on the wire, a fresh browser then the same one
+again): the Pad 631 KB in 125 files the first time, Flip 652 KB, the
+Library 189 KB, Blooby's Home signed out 616 KB; 28 to 122 KB again; plus
+about 0.5 MB a drawing played (the live site's median, the cost check
+above). So 5 GB is about 2,000 visits a month, and each 1,000 more about
+40 cents.
+
+WHAT LIVES ONLY IN A BROWSER TODAY (read off the editors' and the site's
+storage): the drawing being worked on until it is saved as a draft (the
+Pad's and Flip's autosave, with its photo and music in IndexedDB,
+lib/draftstore.js); drafts saved signed out (lib/savedrafts.js); Flip's
+stamps (lib/stamps.js); the settings (theme, recent colours, brush and
+eraser sizes, pressure, grid, mirror, zoom, hints seen, the letters'
+choices, recent searches); a Blooby post being written (the composer's
+IndexedDB, 14 days); and the delete keys of drawings posted signed out
+(lib/posted.js). Safe on the server already: accounts, posts and their
+media, everything social, drafts saved signed in (v316; the site's people
+since SKRIBL_CSRF_PROTECT=1), the wrapping papers people keep. The sign-in
+is a passkey in the device's keychain: clearing the cache signs a person
+out, and the passkey signs them back in. WebKit also clears a site's
+script-written storage after seven days of Safari use without a visit (the
+Home Screen app counts its own days): one more reason.
+
+THE STEPS (the page says each click). 1, the owner: two-step sign-in on
+Cloudflare, Render and GitHub; blooby.app on auto-renew (every passkey
+belongs to it); Render's environment copied into the password manager; a
+database export kept off Render. 2, the owner: /healthz as the Health Check
+Path, the Start Command checked, the plan and the bandwidth line found. 3,
+the owner: R2 buckets blooby-media and blooby-backups (Standard, which the
+free part covers), a token for each, scoped to its bucket. 4, the owner:
+SKRIBL_S3_BUCKET, SKRIBL_S3_ENDPOINT, SKRIBL_S3_REGION=auto,
+AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY on Render, SKRIBL_MEDIA_BACKEND
+left alone. 5, Cal: a check that round-trips a file through the S3 store
+against R2; the one-time mover (what it would move first, then batches,
+each file read back before a post changes, safe to run again); media sent
+in pieces (FUTURE.md 6ad's note). 6, the owner: the check in Render's
+Shell, then SKRIBL_MEDIA_BACKEND=s3 and a test post. 7, the owner: the
+mover. 8, Cal builds and the owner adds five GitHub secrets: a nightly job
+that dumps the database, locks the copy with the owner's passphrase, puts
+it in blooby-backups, restores it into a scratch database to prove it
+opens, prints nothing about what is inside (the repository is public), and
+opens an issue when it fails, as the weekly package check does; 35 nights
+and one a month for a year, by two lifecycle rules on the bucket. GitHub
+pauses a public repository's schedules after 60 days without activity;
+Render could run the same job for about $1 a month instead. 9, Cal, one
+pull request each, a mock wherever the screen changes: the six with the
+account, in the order above, signed-out ones joined at sign-in as papers
+already are.
+
+NOT CHECKED FROM HERE, and said so on the page: Render's and Cloudflare's
+own pages (this box's network refuses them; the prices are their docs as
+quoted by search results and price trackers); the S3 store against R2
+itself (step 6's check is for that); Safari's seven days (no WebKit here);
+visit sizes on blooby.app itself. Render's current price for its 4 GB
+database plans was not found (older lists: $55 to $75).
+
+WAITING ON THE OWNER, asked under the page in plain words, "all yes" a
+complete answer: 1, stay on Render and add R2; 2, nightly backups made on
+GitHub and kept in R2, locked, 35 nights and monthly for a year; 3, Cal
+builds the check and the mover first, and the owner switches on once the
+check passes; 4, step 9's six in that order, with mocks; 5, Cloudflare's
+proxy off until traffic costs about $10 a month. Nothing bills until the
+owner says yes (WORKING-AGREEMENTS, "Spending"); R2 asks for a card even
+for its free part.
