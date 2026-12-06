@@ -6029,10 +6029,12 @@ with app.test_request_context("/social/"):
                   out.lilac = (er.top + (y / (n + 1)) * scale + l.getBoundingClientRect().bottom) / 2; } }
               return out; })"""
             DEJAVU = "() => { const s = document.createElement('style'); s.textContent = ':root { --font: \"DejaVu Sans\", sans-serif !important; }'; document.head.appendChild(s); }"
-            # THE OWNER'S WINDOWS FACE, AS ITS LINES STAND: Segoe UI is not here, and it is the face whose box sits
-            # furthest from its capitals (ascent 2210, descent 514, of 2048: its capitals 0.9px below a 14px line's
-            # middle untrimmed, where Inter's and DejaVu's are within 0.3). DejaVu's letters on Segoe UI's line
-            # metrics are the case the trimming is for.
+            # THE OWNER'S WINDOWS FACE, AS NEAR AS THIS BOX COMES: Segoe UI is not here; DejaVu's letters on its line
+            # metrics (ascent 2210, descent 514, of 2048), loaded before they are read (its ascent read back, 1079 of
+            # 1000px). Measured untrimmed on a page of its own, a tile's name sat where Inter's and DejaVu's do (0.23px
+            # above the face's middle: Blink rounds a line's ascent and descent to whole pixels), so it adds little
+            # here; CI's face is the one that shows what the trimming does (a count's number 1.21px off its icon
+            # without it). On Windows itself, not read here.
             SEGOELIKE = ("""() => { const s = document.createElement('style'); s.textContent =
               '@font-face { font-family: "Segoe-like"; src: local("DejaVu Sans"); ascent-override: 107.9%; descent-override: 25.1%; line-gap-override: 0%; }'
               + '@font-face { font-family: "Segoe-like"; src: local("DejaVu Sans Bold"); font-weight: 600 700; ascent-override: 107.9%; descent-override: 25.1%; line-gap-override: 0%; }'
