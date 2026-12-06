@@ -1279,9 +1279,14 @@
     fold(seen.map(function (e) { return e.target; }));
   });
   chips(doc.body).forEach(function (chip) { watch.observe(chip.parentNode); });
+  // A chip added and taken away again before this reads it (a copy laid out
+  // to be measured, a tab's tiles swapped twice in one go) has no picture
+  // left to watch: it is passed by, never observed.
   new MutationObserver(function (changes) {
     changes.forEach(function (c) {
-      Array.prototype.forEach.call(c.addedNodes, function (n) { chips(n).forEach(function (chip) { watch.observe(chip.parentNode); }); });
+      Array.prototype.forEach.call(c.addedNodes, function (n) {
+        chips(n).forEach(function (chip) { if (chip.parentNode) watch.observe(chip.parentNode); });
+      });
       Array.prototype.forEach.call(c.removedNodes, function (n) {
         chips(n).forEach(function (chip) { if (chip.parentNode) watch.unobserve(chip.parentNode); });
       });

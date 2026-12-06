@@ -58947,3 +58947,11 @@ no names from the server (8's row and seven of 24's), no names span in the
 tile (the same), a chip with names alone left unread (four), names never
 hidden (three), names dropped before the plays fold (three), the link
 without the names (8's row and three), a Flip named too (one).
+
+FOUND ON THE WAY, IN social.js: the chip's MutationObserver watched the
+picture of every chip a change added, and a chip added and taken away
+again before it read it (section 24's copies laid out to be measured, with
+data-fold="two") had none: "Failed to execute 'observe' on
+'ResizeObserver'", a page error, caught by the suite's no-errors row (10)
+in the full run. Such a chip is now passed by. Sections 24 and 10 alone:
+9/10 without the guard, 10/10 with it.
