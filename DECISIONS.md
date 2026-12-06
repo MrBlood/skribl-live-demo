@@ -58461,7 +58461,14 @@ little sooner; not answered).
 LEFT OVER: the backup branch claude/new-session-xgaf7l-handoff, as the
 afternoon's handoff says. This session's delete was refused too.
 
+IN THIS BOX: verify_hello's row "the line where skribl's was" is red
+here, where Inter is installed, on main's own tree too, and green in
+CI's fonts (a fontconfig that leaves Inter out reads the editors as CI
+does: WORKING-AGREEMENTS, "A row about words fitting"). It is the box's
+font, not a change's; #1226's entry has the numbers.
+
 NEXT, for a new session: read docs/MISSION.md and this entry; look at
-main's newest run and anything open; then ask the owner Reveal's seven,
-in plain words and one at a time if the owner asks for that, and build
-it on their plain yes.
+main's newest run and anything open; then, unless the owner's first
+message already answers them, ask the owner Reveal's seven, in plain
+words and one at a time if the owner asks for that, and build it on
+their plain yes.
