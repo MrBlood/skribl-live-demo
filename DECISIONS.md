@@ -58823,3 +58823,60 @@ AFTER, the same measure on the fix: Letters shows the 90 Ana has (Mira's
 60, Theo's 30); the two of you is 119 KB with 200, 600 or 1,000 letters,
 twenty sheets and Load more; the dot takes 1 ms with 70, 270 or 470
 waiting.
+
+## After v330 -- A new drawing told apart from a draw-back, mocked; and the cost check (the owner's answers, Dec 6)
+
+A NEW DRAWING TOLD APART FROM A DRAW-BACK (FUTURE.md 6at; the owner, Dec
+6: "I think we should mock some looks"). Shot on the real site with a tool
+of the scratchpad (mock_comments.py's fixture: six people who joined with
+passkeys, each with a drawn face; the owner's cat and pug and How it works'
+cottage and snail, each with the still picture its editor makes; three
+draw-backs on them, Theo's ball, Mira's sun, Ana's bow, posted as the
+composer posts one). Today the Gallery says nothing: Ana's bow on Cyd's pug
+reads as Ana's pug. Home already tells a draw-back three ways: "Drew back
+on Cyd's", Cyd's face tucked by Ana's, and the play chip naming both hands
+("Cyd + Ana · 42 sec"). Four looks, phone and desk, light and dark, now
+beside each (https://claude.ai/artifact/LSf8gZe2Rj5GgeAGPe9gcW):
+- A, STACKED: the original's own tile picture under the answer, tipped
+  2.4 degrees from its bottom-left corner, its edge 5px past the picture on
+  a phone and 9 on a desk; nothing over the drawing. Clearest in dark,
+  quiet in light.
+- B, TWO FACES: the first artist's face behind the maker's on the tile's
+  line (22px each). Quiet; it says it once you know the faces.
+- C, A SMALL TAG: "Drew back" and the draw-back pen, the play chip's own
+  glass and ink (about 10:1), at the picture's top corner. The plainest,
+  but on the drawing, and on Home it repeats "Drew back on Cyd's".
+- D, BOTH NAMES: the tile's play chip says "Cyd + Ana · 42 sec", as Home's
+  chip already does: no new piece, nothing new on the drawing; 142px of the
+  159 a phone's tile has. Added once Home's chip was seen in the first
+  shots; the owner's question pointed at a better option than the three
+  first offered (WORKING-AGREEMENTS: say so and add it).
+B and D leave Home as it is. Cal's pick, D: words already read on Home, the
+first artist named on every answer (their drawing's impact travels with
+it), nothing over the drawing. Asked in plain words under the pictures;
+waiting on the owner.
+
+THE COST CHECK (the owner: "Drafts kept with your account (cost check
+first)", and photos and songs in file storage marked important). Render's
+own price page could not be opened from here (its host is outside this
+box's network); the figures are from several current price round-ups and
+Cloudflare's own pricing page, and say so to the owner.
+- DRAFTS WITH THE ACCOUNT. Skribl's account drafts are built (v316: 25 a
+  person, 200 MB a person at most, in the database); the site keeps
+  wrapping papers the same way today. Render's database storage is $0.30 a
+  GB a month, raised by hand and never lowered. The live site's 31 public
+  drawings come to about 37 MB as served (the median 0.5 MB, the largest
+  about 7 MB), read once each from here. 20 people with ten 1 MB drafts:
+  0.2 GB, about 6 cents a month; 100 people at the cap: 20 GB, about $6.
+- PHOTOS AND SONGS IN FILE STORAGE (FUTURE.md 6, "If you do only one
+  thing"). Skribl's S3 store is built and tested (verify_s3) and takes an
+  endpoint (SKRIBL_S3_ENDPOINT), so Cloudflare R2 works: free up to 10 GB
+  stored, a million writes and ten million reads a month, then $0.015 a GB
+  a month, and no fee for downloads. Turning R2 on asks for a payment
+  method on the Cloudflare account even for the free part. Switching on
+  moves new posts only: the photos and songs already in the database need a
+  one-time move, not built yet, and media are read whole into memory to be
+  served (the PRE-331 review's note, 6ad), the next pass with it. A Render
+  disk is the other way, $0.25 a GB a month on the size chosen, which ties
+  the service to one instance (not confirmed on Render's page from here).
+  Cal's pick: R2, when the owner wants it; nothing bills until then.
