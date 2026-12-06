@@ -58962,3 +58962,37 @@ RUN HERE, side by side (harness/run_parallel.py): verify_socialprofile
 with the guard, verify_socialdrawback 225/225 and verify_socialposts
 84/84; verify_docs 144/144. Not run: the full battery (main's run after
 the merge).
+
+## After v330 -- Main's run cut at the hour again: the shards re-weighed, and eight of them
+
+Main's run after #1235 (47667615355, on 431017d) read failure, and neither
+part was the day's work going wrong:
+- postgresql 3/7: verify_gallery's "Flip, it opens in a glide, not a jump"
+  saw two heights on the way, its frames 78ms apart on that runner; green in
+  its twin, sqlite 3/7, on the same tree: load, not a defect.
+- sqlite 2/7: cancelled at its 60 minutes with verify_wrappaper unfinished;
+  postgresql 2/7, the same suites, took 58.5. A shard over its hour, not a
+  red row.
+The run before it (47665237997, after #1233) had three one-shard reds, each
+green in its twin on the other database: verify_socialcomments (sqlite 2/7,
+a click that timed out), verify_socialbookmarks (postgresql 2/7, a paint
+read), verify_socialfollow (postgresql 6/7, a Reduce Motion glide).
+
+WHY THE HOUR RAN OUT. harness/shard.py splits the battery by each suite's
+measured seconds, and a suite never measured counts as SMALL (11 s). Wrap's
+suites never had been (verify_wrappaper 322 s at its slowest, verify_wrapopen
+249), and verify_socialcomments had grown from 330 to 596. Re-weighed from
+both runs' own tables (each shard's log ends with its seconds per suite; the
+slowest of each suite's four, sqlite and postgresql), eighteen weights
+changed, six of them suites never measured. Seven shards then came to 53 to
+55 minutes at their slowest, a job's own steps a minute or two more: no room
+to grow. Eight come to 46 to 49 (by the new table, 46 each). Free: the
+repository is public and every job runs on ubuntu-latest, a standard runner;
+eight shards of two databases with the MP4, Firefox and WebKit jobs is 19 of
+the 20 jobs a free account runs at once. harness.yml's battery jobs are
+matrices of eight with I/8 in their run lines (verify_docs's CI SHARDS rows
+read both), and WORKING-AGREEMENTS says sixteen shards.
+
+Checked: shard.py --check 8, 216 of 216 suites each once; verify_docs
+144/144, its CI SHARDS rows reading eight. The next main run is the record of
+the eight.

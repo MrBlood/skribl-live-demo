@@ -43,6 +43,14 @@ its sections 1 to 16 and verify_socialposts2.py the rest, weighed from one
 run of the whole alone (953 s; 503 s to 16, 450 after, with section 34)
 and scaled to CI's 862.
 
+Dec 6, EIGHT SHARDS, AND THE TABLE RE-WEIGHED: sqlite 2/7 was cut at the
+hour on main after #1235 (run 47667615355), its last suite, verify_wrappaper,
+unfinished, and postgresql 2/7 took 58.5 of its 60 minutes. Wrap's suites had
+never been measured and counted as SMALL (verify_wrappaper 322 s, verify_wrapopen
+249), and verify_socialcomments had grown from 330 to 596. Re-weighed, seven
+shards came to 53 to 55 minutes at their slowest, a job's own steps a minute
+or two more: no room to grow. Eight come to 46 to 49.
+
 WHEN A SHARD RUNS LONG, re-measure: run_harness.sh ends every run with the
 seconds each suite took (console only), so the last lines of each shard's log
 are the new table. A new suite counts as SMALL until it is measured.
@@ -66,23 +74,26 @@ PINNED_FIRST = ("verify_postgres.py",)
 # hour twice, its last suite unfinished): verify_drawerside and
 # verify_socialdrawback had never been measured and counted as SMALL (260 and
 # 410 s), and verify_a11y, verify_socialprofile and verify_text had grown.
+# Dec 6, eighteen re-measured from main's runs 47665237997 and 47667615355
+# (the slowest of each suite's four, as above): sqlite 2/7 ran out at the
+# hour on the second, its suites 60.0 minutes by these, the others 49 to 56.
 MEASURED = {
     "verify_a11y.py": 310, "verify_a11ypages.py": 170, "verify_amber.py": 240, "verify_ask.py": 30,
     "verify_audio.py": 50, "verify_audiosession.py": 100, "verify_audiostate.py": 80,
     "verify_bigcanvas.py": 130, "verify_book.py": 120, "verify_captions.py": 50,
     "verify_cardfade.py": 40, "verify_clouddrafts.py": 180, "verify_compose.py": 90,
-    "verify_composer.py": 180, "verify_contrast.py": 850, "verify_contrastdark.py": 850,
+    "verify_composer.py": 230, "verify_contrast.py": 850, "verify_contrastdark.py": 850,
     "verify_cssplit.py": 90,
     "verify_dots.py": 40, "verify_drafts.py": 180, "verify_drawerreveal.py": 340,
     "verify_drawfull.py": 60, "verify_drawtiles.py": 120, "verify_emptytake.py": 70,
     "verify_example.py": 40, "verify_exportui.py": 40, "verify_firstlook.py": 30,
     "verify_fix.py": 50, "verify_flipbeat.py": 170, "verify_flipedges.py": 50,
     "verify_flipmeta.py": 80, "verify_flipopen.py": 40, "verify_flipspeed.py": 60,
-    "verify_fullfade.py": 180, "verify_fullsmart.py": 80, "verify_galib.py": 220,
+    "verify_fullfade.py": 180, "verify_fullsmart.py": 120, "verify_galib.py": 220,
     "verify_gallery.py": 170, "verify_hello.py": 140, "verify_help.py": 30,
-    "verify_helpclaims.py": 100, "verify_helpdemos.py": 150, "verify_hold.py": 50,
+    "verify_helpclaims.py": 100, "verify_helpdemos.py": 250, "verify_hold.py": 50,
     "verify_hostconfig.py": 50, "verify_identity.py": 200, "verify_inline.py": 200,
-    "verify_jsstrip.py": 110, "verify_layout.py": 190, "verify_learncard.py": 360,
+    "verify_jsstrip.py": 140, "verify_layout.py": 190, "verify_learncard.py": 360,
     "verify_letters.py": 100, "verify_library.py": 170, "verify_linkpage.py": 50,
     "verify_liquify.py": 30, "verify_menu.py": 130, "verify_motion.py": 30, "verify_move.py": 30,
     "verify_music.py": 150, "verify_musicbeat.py": 320, "verify_musicclick.py": 170,
@@ -95,15 +106,15 @@ MEASURED = {
     "verify_pillfit.py": 40, "verify_player_isolation.py": 50, "verify_pointerpad.py": 40,
     "verify_posted.py": 150, "verify_postgres.py": 50, "verify_postmoment.py": 310,
     "verify_recolor.py": 110, "verify_recolorplay.py": 40, "verify_replayspeed.py": 240,
-    "verify_reveal.py": 30, "verify_review.py": 70, "verify_sheetfit.py": 40, "verify_sheetswipe.py": 170,
+    "verify_reveal.py": 30, "verify_review.py": 70, "verify_sheetfit.py": 80, "verify_sheetswipe.py": 170,
     "verify_smudgeblur.py": 60, "verify_social.py": 100, "verify_socialactivity.py": 120,
-    "verify_socialapp.py": 80, "verify_socialauth.py": 100, "verify_socialbookmarks.py": 100,
-    "verify_socialcomments.py": 330, "verify_socialfollow.py": 220, "verify_sociallikes.py": 230,
+    "verify_socialapp.py": 260, "verify_socialauth.py": 100, "verify_socialbookmarks.py": 100,
+    "verify_socialcomments.py": 600, "verify_socialfollow.py": 220, "verify_sociallikes.py": 230,
     "verify_socialmentions.py": 100, "verify_socialmute.py": 200, "verify_socialposts.py": 460,
     "verify_socialposts2.py": 415,
-    "verify_socialprofile.py": 390, "verify_socialpush.py": 330, "verify_socialreposts.py": 120,
-    "verify_socialsafety.py": 110, "verify_socialletters.py": 150,
-    "verify_socialsearch.py": 50, "verify_socialsettings.py": 170, "verify_songoff.py": 50,
+    "verify_socialprofile.py": 390, "verify_socialpush.py": 100, "verify_socialreposts.py": 320,
+    "verify_socialsafety.py": 110, "verify_socialletters.py": 60,
+    "verify_socialsearch.py": 100, "verify_socialsettings.py": 210, "verify_songoff.py": 50,
     "verify_soundfade.py": 50, "verify_stamps.py": 50, "verify_standin.py": 60,
     "verify_tappause.py": 100, "verify_text.py": 310, "verify_theme.py": 100, "verify_tips.py": 90,
     "verify_tools.py": 180, "verify_tray.py": 60, "verify_undofast.py": 140, "verify_ux.py": 460,
@@ -111,6 +122,10 @@ MEASURED = {
     "verify_watchfull.py": 100,
     "verify_drawerside.py": 260,
     "verify_socialdrawback.py": 410,
+    # Dec 6, never measured until now (they counted as SMALL): Wrap's suites
+    # and three of the site's.
+    "verify_wrappaper.py": 320, "verify_wrapopen.py": 250, "verify_socialfirst.py": 90,
+    "verify_socialinput.py": 50, "verify_wrap.py": 40, "verify_rewrap.py": 40,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 
