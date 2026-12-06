@@ -139,6 +139,10 @@ jobs:
       # a temp SQLite file (on PostgreSQL where one is named) -- no server, no
       # browser. A 304 for a picture somebody may no longer see would be a
       # leak, so it is read before a merge.
+      # verify_letterpages joined after v330 (Dec 6): the letters lists a page
+      # at a time, every letter in reach (BUG-012, BUG-013), asked with the test
+      # client in process on a temp SQLite file -- no server, no browser, about
+      # three seconds.
       - name: Run the boot and source suites
         run: |
           ./harness/run_harness.sh \
@@ -149,7 +153,7 @@ jobs:
             verify_surfaces.py verify_integration.py verify_mediameta.py \
             verify_takedown.py verify_runreport.py verify_bootstrap.py \
             verify_draftrace.py verify_pagewide.py verify_health.py \
-            verify_socialinput.py verify_previewcache.py
+            verify_socialinput.py verify_previewcache.py verify_letterpages.py
       # run_harness.sh exits 0 on a skip, so a suite that quietly declined to
       # run would leave this job green having proved nothing. None of these is
       # designed to skip, so ANY skip is a failure -- the guard is generalised

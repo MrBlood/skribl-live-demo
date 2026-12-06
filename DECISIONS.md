@@ -58740,3 +58740,73 @@ drawing itself (Still's, the posted one's and Flip's); lines never
 counted (Draw on it's); state() never saying photo, and the sheet's old
 words (Still's and Flip's each); the template's old waiting words, the
 server restarted to read it (the first row and Flip's).
+
+## After v330 -- Letters, every letter in reach, a page at a time (bug fixes, BUG-012 and BUG-013; the owner's "measure, then fix", Dec 6)
+
+THE ASK. An outside review's deeper pass (Nov 29) found two limits in the
+letters lists, held then for the owner because they touch an approved
+experience (the Nov 29 handoff): BUG-012, Letters read the newest 200
+letters and only then left out what is not shown and what is inside a
+written-back sheet, showing up to 100, so older letters could drop out of
+reach, and past 100 sheets nothing reached the rest; BUG-013, the two of
+you read every letter between two people and drew every one, and the
+envelope's dot, asked on every page, read every waiting letter to count
+them. The owner, Dec 6, about 7:30 AM: "[measure, then fix]".
+
+MEASURED FIRST, on the code as it was (in process on SQLite, a scratch
+tool, the routes the pages use):
+- Ana with 60 letters with Mira, then 150 with Theo, the newest 120 of
+  those deleted from her side: Letters showed 80 rows where 100 fit, and
+  10 of Mira's 60 were nowhere.
+- A conversation of 200, 600 and 1,000 letters: the two of you was 334 KB,
+  1,073 KB and 1,517 KB of page, a player for every letter on it (66, 151
+  and 180 ms on this box, before a phone has drawn any of it).
+- The envelope's dot read every letter waiting: 1 ms at 70, 10 ms at 470,
+  on every page.
+
+WHAT CHANGED (social/letters.py, social/push.py, social/static/letters.js,
+the letters pages):
+- WHAT IS SHOWN IS ASKED OF THE DATABASE (_shown: shown_to() as SQL; _sheet:
+  a letter no letter shown to you was written back on), before a page is
+  cut, so nothing deleted from your side, taken down, across a block or held
+  inside a written-back sheet takes a place a letter could have had.
+- A PAGE AT A TIME: Letters shows 100 sheets (ROWS, as before) and the two
+  of you 20 (SHEETS, as a page of Home is twenty posts), each with Load
+  more for the rest (/letters/more, /letters/@<handle>/more: {html, next}),
+  by a cursor of time and address that names no internal id (posts.py's),
+  newest first, the address breaking a tie. Load more shows only past a
+  page: anybody with fewer sees what they saw.
+- THE DOT COUNTS IN THE DATABASE (dot) and loads no letter; push.py reads
+  the newest waiting letter alone, and the count.
+- ONE MARKUP for a page and its next: the row and the sheet are macros in
+  social/templates/social/_letters.html; _letter_rows.html and
+  _letter_sheets.html are Load more's pages.
+- letters.js: Load more, a copy of Home's (posts.js): the next page under
+  the last, its times said (SocialWhen), its players mounted; on the two of
+  you, a letter from an older page not opened yet is opened as it plays, as
+  the first page's are; a fetch that fails says the site's own network
+  words.
+
+WHAT IT LOOKS LIKE: as it was, until a list passes a page; then the site's
+own Load more, as Home and the Gallery have it, under the list.
+
+PAD AND FLIP: not touched.
+
+CHECKS:
+- harness/verify_letterpages.py, new: six rows, in process on a temp SQLite
+  file (no server, no browser, about three seconds), so it joins the
+  pull-request smoke job. Every sheet in reach (section 1's 90, none
+  missing); a written-back sheet one row; Letters' pages (130 sheets: 100
+  and Load more, then the 30, none twice or missed, a delete between pages
+  moving nothing); the two of you (230 sheets: 20 and Load more, a page
+  loading 21 letters, its pages walking every sheet in order); the dot
+  saying 98 and loading no letter. Ten breaks, each red on its own rows:
+  the block left out, the deleted side left out, a held letter shown on its
+  own, no next page, the cursor's own letter read again, the two of you
+  whole, the dot reading every letter, no Load more on either page, and
+  Letters' next page empty. On the code before: 1/6.
+- harness/verify_socialletters.py, part 16, on a touch phone: Letters with
+  101 sheets, 100 and Load more (its words, 44px), then the 101st under them
+  with its time said as the others'; the two of you with Rex's 55, 20 then
+  40, every player mounted, Load more staying; a letter from the next page
+  not opened yet, opened as it plays.

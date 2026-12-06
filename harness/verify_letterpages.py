@@ -30,6 +30,8 @@ every unopened letter to count them.
      missed.
   5. THE ENVELOPE'S DOT LOADS NO LETTER: it counts in the database, and
      leaves out what is deleted, taken down or across a block, as before.
+  6. THE NUDGE AND THE NUMBER (push.py): a new letter is the nudge, and the
+     number on the icon counts every letter waiting, the newest read alone.
 """
 import hashlib
 import hmac
@@ -297,6 +299,26 @@ check("THE ENVELOPE'S DOT LOADS NO LETTER: 100 unopened from Theo, one deleted a
       " across a block: it says 98, counted in the database",
       count == 98 and n[0] == 0,
       {"dot": count, "letters loaded": n[0]})
+
+# ------------------------------------------------------------------------ 6
+print("\n6 — THE NUDGE AND THE NUMBER")
+import social.push as push  # noqa: E402
+from social.activity import QUIET_KINDS, listing  # noqa: E402
+newest = send(THEO, {"to": "ana", "payload": PAD})
+with app.test_request_context("/"):
+    with app.app_context():
+        ana = db.session.get(Person, ana_id)
+        listed, _ = listing(ana, push._skribl_blueprint)
+        activity = sum(1 for r in listed if r["kind"] not in QUIET_KINDS or r.get("mentioned"))
+        with counting() as n:
+            got = push.nudges_for(ana, utcnow(), {"letters"})
+told = [p for p, sw, _w in got if "letters" in sw]
+check("THE NUDGE AND THE NUMBER: a new letter from Theo is the nudge (\"Theo sent you a letter\"), and the number"
+      " on the icon counts Activity's and the 99 letters waiting, the newest letter read alone",
+      bool(newest) and len(told) == 1 and told[0].get("title") == "Theo sent you a letter"
+      and told[0].get("badge") == activity + 99 and n[0] <= 1,
+      {"nudges": [(p.get("title"), p.get("badge")) for p, _s, _w in got], "activity": activity,
+       "letters loaded": n[0]})
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
