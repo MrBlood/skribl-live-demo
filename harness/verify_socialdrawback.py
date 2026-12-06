@@ -6020,6 +6020,7 @@ with app.test_request_context("/social/"):
               const out = { face: mid(by.querySelector('.face-ring').getBoundingClientRect()), name: cap(by.querySelector(':scope > b')), counts: [] };
               by.querySelectorAll('.gal-likes, .gal-comments, .db-n').forEach(c => {
                 out.counts.push([c.className, ink(c.querySelector('svg')), cap(c.querySelector(':scope > span'))]); });
+              if (!l) { out.mark = out.face + 99; out.words = null; return out; }
               if (l) { out.mark = ink(l.querySelector('.gal-mark svg')); const s = l.querySelector('.gal-said'); out.words = s ? cap(s) : null;
                 const e = l.querySelector('.gal-edge');
                 if (e) { const w = e.querySelector('.gal-edge-line'), n = 40, L = w.getTotalLength(); let y = 0;
@@ -6035,7 +6036,10 @@ with app.test_request_context("/social/"):
             SEGOELIKE = ("""() => { const s = document.createElement('style'); s.textContent =
               '@font-face { font-family: "Segoe-like"; src: local("DejaVu Sans"); ascent-override: 107.9%; descent-override: 25.1%; line-gap-override: 0%; }'
               + '@font-face { font-family: "Segoe-like"; src: local("DejaVu Sans Bold"); font-weight: 600 700; ascent-override: 107.9%; descent-override: 25.1%; line-gap-override: 0%; }'
-              + ':root { --font: "Segoe-like", sans-serif !important; }'; document.head.appendChild(s); }""")
+              + ':root { --font: "Segoe-like", sans-serif !important; }'; document.head.appendChild(s);
+              return Promise.all(['400 13px', '500 13px', '600 14px', '400 14px'].map(f => document.fonts.load(f + ' "Segoe-like"')))
+                .then(() => { const cv = document.createElement('canvas').getContext('2d'); cv.font = '600 1000px "Segoe-like"';
+                              return cv.measureText('H').fontBoundingBoxAscent; }); }""")
 
             def off24(c):
                 """How far each thing on a tile's two lines sits from its line's middle, in px: (name, the counts'
@@ -6063,11 +6067,11 @@ with app.test_request_context("/social/"):
                     ready(pg_)
                 pg_.wait_for_timeout(900)
                 if face in ("dejavu", "segoe-like"):
-                    pg_.evaluate(DEJAVU if face == "dejavu" else SEGOELIKE)
+                    loaded24[face] = pg_.evaluate(DEJAVU if face == "dejavu" else SEGOELIKE)
                     pg_.wait_for_timeout(600)
                 return ctx_, pg_
 
-            seen24, centre24 = {}, {}
+            seen24, centre24, loaded24 = {}, {}, {}
             for screen, scheme in (("phone", "light"), ("phone", "dark"), ("desk", "light")):
                 ctx, pg = page24(maxi, screen, scheme)
                 seen24[(screen, scheme)] = dict(zip(keys24, pg.evaluate(READ24, order24)))
@@ -6076,10 +6080,11 @@ with app.test_request_context("/social/"):
                     shots = []
                     for k in ("lu back", "kit"):
                         bx = pg.evaluate("""(id) => { const l = document.querySelector('.gal-tile[data-post="' + id + '"] > .gal-line');
-                          l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }""",
-                                         ids24[k])
+                          if (!l) return null; l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect();
+                          return [r.left, r.top, r.right, r.bottom]; }""", ids24[k])
                         pg.wait_for_timeout(150)
-                        shots.append(pg.screenshot(clip={"x": bx[0], "y": bx[1], "width": bx[2] - bx[0], "height": bx[3] - bx[1]}))
+                        shots.append(pg.screenshot(clip={"x": bx[0], "y": bx[1], "width": bx[2] - bx[0], "height": bx[3] - bx[1]})
+                                     if bx else None)
                     seen24[(screen, scheme, "shots")] = shots
                 close_ctx(ctx, pg)
             for screen, scheme, face in (("phone", "light", "dejavu"), ("desk", "dark", "dejavu"), ("phone", "light", "segoe-like")):
@@ -6128,7 +6133,11 @@ with app.test_request_context("/social/"):
                 return c[2] > 180 and c[2] - c[1] > 70 and c[0] < 200
             painted = {}
             for scheme, lilac, band in (("light", (231, 224, 255), (255, 255, 255)), ("dark", (51, 42, 88), (23, 23, 35))):
-                (g_back, top_back), (g_new, top_new) = (paint24(x) for x in seen24[("phone", scheme, "shots")])
+                shots_ = seen24[("phone", scheme, "shots")]
+                if not all(shots_):
+                    painted[scheme] = {"ok": False, "missing": [k for k, x in zip(("lu back", "kit"), shots_) if not x]}
+                    continue
+                (g_back, top_back), (g_new, top_new) = (paint24(x) for x in shots_)
                 painted[scheme] = {"foot": g_back, "wave": sum(1 for c in top_back if purple(c)), "new": g_new,
                                    "new wave": sum(1 for c in top_new if purple(c)),
                                    "ok": near(g_back, lilac) and near(g_new, band)
@@ -6144,9 +6153,10 @@ with app.test_request_context("/social/"):
             check("everything centred on its line, as painted, within half a pixel: the name, each count's icon and number"
                   " on the face's middle; the words on the ▸'s or the db's; a draw-back's line in the middle of its lilac;"
                   " phone and desk, light and dark, in this box's face, in CI's (DejaVu Sans) and on Segoe UI's line metrics",
-                  all(worst(v) <= 0.5 for v in centre24.values()),
-                  json.dumps({k: max(((n, i, x) for n, o in v.items() for i, x in o.items()), key=lambda q: abs(q[2]))
-                              for k, v in offs.items()}))
+                  all(worst(v) <= 0.5 for v in centre24.values()) and abs((loaded24.get("segoe-like") or 0) - 1079) < 6,
+                  json.dumps({"worst": {k: max(((n, i, x) for n, o in v.items() for i, x in o.items()), key=lambda q: abs(q[2]))
+                                        for k, v in offs.items()},
+                              "Segoe UI's ascent in use (1079 of 1000px)": loaded24.get("segoe-like")}))
             lab = {k: P[k]["label"] for k in keys24}
             ctx, pg = page24(rue)
             rue24 = dict(zip(keys24, pg.evaluate(READ24, order24)))
