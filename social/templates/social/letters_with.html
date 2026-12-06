@@ -23,6 +23,7 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_report.html' import report_sheet %}
 {% from 'social/_mute.html' import mute_parts %}
+{% from 'social/_letters.html' import sheet with context %}
 
 {% block title %}{{ who.display_name }} · Letters · Blooby{% endblock %}
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>
@@ -44,31 +45,12 @@
      data-delete="{{ url_for('social.letter_delete', public_id='__ID__') }}"
      data-report="{{ url_for('social.report') }}">
   <header class="page-head act-head lt-head"><h1 class="page-title">Letters with {{ who.display_name }}</h1></header>
-  {% for s in sheets %}
-  {%- set l = s.letter -%}
-  <article class="lt-sheet" id="l-{{ l.public_id }}" data-letter="{{ l.public_id }}"{% if s.new %} data-new{% endif %}
-           data-to-me="{{ 'yes' if s.to_me else 'no' }}"{% if s.take_back %} data-take-back-ok{% endif %}{% if s.report %} data-report-ok{% endif %}>
-    <div class="lt-line">
-      {{ face(who if s.to_me else me, initial=true) }}
-      <p class="lt-say">{% if s.to_me %}<b>{{ first }}</b> {{ 'wrote back on your letter' if s.back else 'drew you a letter' }}
-        {%- else %}You {{ 'wrote back to' if s.back else 'wrote to' }} <b>{{ first }}</b>{% endif %}
-        <time class="act-when" datetime="{{ when_iso(l.created_at) }}" data-when="ago">{{ when_day(l.created_at) }}</time>
-        {%- if not s.to_me and s.down %}<span class="lt-note"> · Taken down</span>{% elif s.take_back %}<span class="lt-note"> · Not opened yet</span>{% endif %}</p>
-      <button class="icon-btn lt-more" type="button" data-lt-more aria-haspopup="dialog" aria-controls="letterSheet"
-              aria-expanded="false" aria-label="More for this letter" title="More">{{ ic.dots() }}</button>
-    </div>
-    <div class="lt-art post-art">
-      {%- if s.sk and s.sk.canvas_w %}{{ skribl_inline(l.skribl_id, canvas_w=s.sk.canvas_w, canvas_h=s.sk.canvas_h, line_info=s.sk.line, bp=skribl_bp, marks=s.marks, full=true, label=('Play ' ~ first ~ '’s letter' if s.to_me else 'Play your letter'), wrap=s.sk.wrap) }}
-      {%- else %}<p class="lt-gone">This letter isn’t shown anymore.</p>{% endif %}
-    </div>
-    {% if s.back and s.hands %}<p class="lt-hands">{{ s.hands }}</p>{% endif %}
-    {% if loop.first and may %}
-    <div class="lt-acts">
-      {% if s.write_back %}<button class="btn btn-primary btn-big" type="button" data-lt-write-back data-id="{{ l.public_id }}" data-first="{{ first }}">{{ ic.pen() }}<span>Write back</span></button>{% endif %}
-      <button class="btn btn-big" type="button" data-lt-write data-handle="{{ who.handle }}" data-first="{{ first }}">{{ ic.envelope() }}<span>New letter</span></button>
-    </div>
-    {% endif %}
-  </article>
+  {% if sheets %}
+  {#- A PAGE AT A TIME (BUG-013): twenty sheets, then Load more (letters.js). #}
+  <div class="lt-sheets" data-lt-list data-more="{{ url_for('social.letters_with_more', handle=who.handle) }}">
+  {%- for s in sheets %}{{ sheet(s, may and loop.first) }}{% endfor -%}
+  </div>
+  {% if next %}<button class="btn btn-wide feed-more" type="button" data-lt-next="{{ next }}">Load more</button>{% endif %}
   {% else %}
   <section class="act-empty" aria-labelledby="ltNoneTitle">
     <h2 class="act-empty-title" id="ltNoneTitle">No letters between you yet</h2>
@@ -76,7 +58,7 @@
     <button class="btn btn-primary btn-big" type="button" data-lt-write data-handle="{{ who.handle }}" data-first="{{ first }}">{{ ic.envelope() }}<span>Write</span></button>
     {% else %}<p class="act-empty-words">Letters go between two people who follow each other.</p>{% endif %}
   </section>
-  {% endfor %}
+  {% endif %}
   {% if sheets %}<p class="lt-only">Only the two of you ever see a letter.</p>{% endif %}
 </div>
 {{ post_words() }}

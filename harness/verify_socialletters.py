@@ -1210,6 +1210,86 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(15, exc)
 
+    # ------------------------------------------------------------------ 16
+    # A PAGE AT A TIME (an outside review's deeper pass, BUG-012 and BUG-013;
+    # the owner, Dec 6: "measure, then fix"; verify_letterpages holds the
+    # server's half): Load more on Letters and on the two of you, in a phone.
+    if part(16, "a page at a time"):
+        try:
+            pia = someone(b, "pia", "Pia Laine")
+            rex = someone(b, "rex", "Rex Ono")
+            sol = someone(b, "sol", "Sol Vega")
+            friends(pia, rex)
+            friends(pia, sol)
+            # 101 sheets for Pia, from two (a person sends 60 an hour at most).
+            got = [sent(rex, "pia", drawing(n=12, seed=160 + k)) for k in range(55)]
+            got += [sent(sol, "pia", drawing(n=12, seed=260 + k)) for k in range(46)]
+            ctx, pg = browser_as(b, pia)
+            pg.goto(BASE + "/social/letters")
+            ready(pg)
+            ROWS16 = """() => { const rows = document.querySelectorAll('[data-lt-list] .lt-row'), more = document.querySelector('[data-lt-next]');
+              const r = more ? more.getBoundingClientRect() : null;
+              return { rows: rows.length, more: !!more && !more.hidden && !!r && r.height > 0,
+                       words: more ? more.textContent.trim() : null, h: r ? Math.round(r.height) : 0 }; }"""
+            before = pg.evaluate(ROWS16)
+            try:
+                pg.click("[data-lt-next]", timeout=8000)
+                pg.wait_for_function("() => document.querySelectorAll('[data-lt-list] .lt-row').length > 100", timeout=15000)
+            except Exception:
+                pass                          # read below: red on its own row, not a crash
+            pg.wait_for_timeout(300)
+            after = pg.evaluate(ROWS16)
+            # Its times said as the others': the site's own words, run again, change nothing.
+            said = pg.evaluate("""() => { const t = [...document.querySelectorAll('[data-lt-list] time[data-when]')];
+              const was = t.map(x => x.textContent); window.SocialWhen(document);
+              return t.length > 100 && t.every((x, i) => x.textContent === was[i]); }""")
+            close_ctx(ctx, pg)
+            check("LETTERS, A PAGE AT A TIME: with 101 sheets the page shows 100 and Load more, saying so, 44px tall; a"
+                  " tap brings the 101st under them, its time said as the others', and Load more goes",
+                  sum(1 for x in got if x) == 101 and before["rows"] == 100 and before["more"]
+                  and before["words"] == "Load more" and before["h"] >= 44
+                  and after["rows"] == 101 and not after["more"] and said,
+                  f"sent {sum(1 for x in got if x)}; before {before}; after {after}; times said {said}")
+            ctx, pg = browser_as(b, pia)
+            pg.goto(BASE + "/social/letters/@rex")
+            ready(pg)
+            pg.wait_for_timeout(900)
+            SHEETS16 = """() => { const s = [...document.querySelectorAll('[data-lt-list] .lt-sheet')], more = document.querySelector('[data-lt-next]');
+              return { sheets: s.length, more: !!more && !more.hidden,
+                       mounted: s.filter(x => { const box = x.querySelector('[data-skribl-inline]');
+                         return !!box && !!window.SkriblInline.find(box.getAttribute('data-skribl-id')); }).length }; }"""
+            first = pg.evaluate(SHEETS16)
+            try:
+                pg.click("[data-lt-next]", timeout=8000)
+                pg.wait_for_function("() => document.querySelectorAll('[data-lt-list] .lt-sheet').length > 20", timeout=15000)
+            except Exception:
+                pass                          # read below: red on its own row, not a crash
+            pg.wait_for_timeout(600)
+            second = pg.evaluate(SHEETS16)
+            check("THE TWO OF YOU, A PAGE AT A TIME: with Rex's 55, the page shows 20, every player mounted, and Load"
+                  " more; a tap brings the next 20 under them, their players mounted too, and Load more stays for the"
+                  " rest", first == {"sheets": 20, "more": True, "mounted": 20}
+                  and second == {"sheets": 40, "more": True, "mounted": 40}, f"{first} {second}")
+            # The 25th sheet: one of Rex's from the next page, not opened yet.
+            older = pg.evaluate("() => { const s = document.querySelectorAll('[data-lt-list] .lt-sheet')[24];"
+                                " return s ? s.getAttribute('data-letter') : null; }")
+            was = letter(older)
+            pg.evaluate("""(id) => { const s = document.getElementById('l-' + id), box = s.querySelector('[data-skribl-inline]');
+              const p = window.SkriblInline.find(box.getAttribute('data-skribl-id')); s.scrollIntoView(); if (p) p.play(); }""", older)
+            try:
+                pg.wait_for_function("(id) => !document.getElementById('l-' + id).hasAttribute('data-new')", arg=older,
+                                     timeout=15000)
+            except Exception:
+                pass                          # read below: red, not a crash
+            pg.wait_for_timeout(800)
+            now = letter(older)
+            close_ctx(ctx, pg)
+            check("...and a letter from the next page not opened yet is opened as it plays, as the first page's are",
+                  bool(was) and was["opened"] is None and bool(now) and now["opened"] is not None,
+                  f"{older}: before {was and was['opened']}, after {now and now['opened']}")
+        except Exception as exc:  # noqa: BLE001
+            stopped(16, exc)
+
     # ------------------------------------------------------------------ 12
     if part(12, "no page errors, no console errors and no CSP violations"):
         try:

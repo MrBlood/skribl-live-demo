@@ -1,0 +1,63 @@
+{#  A LETTER'S ROW AND ITS SHEET, said once (social/letters.py): Letters
+    and the two of you draw these, and so do their Load more pages
+    (/letters/more, /letters/@<handle>/more; an outside review's deeper
+    pass, BUG-012 and BUG-013), so a page and its next are the same
+    markup. Imported with context: `me`, `who` and `may` are the page's. #}
+{% from 'social/_post.html' import face with context %}
+{% from 'skribl/_skribl_inline_player.html' import skribl_inline %}
+{% import 'social/_icons.html' as ic %}
+
+{% macro sealed() -%}
+<svg class="lt-seal" viewBox="0 0 52 52" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M 11.2,15.6 C 21.0,15.1 31.0,15.1 40.8,15.6 C 42.4,15.7 43.2,16.6 43.2,18.2 C 43.4,23.4 43.4,28.6 43.2,33.8 C 43.2,35.4 42.4,36.3 40.8,36.4 C 31.0,36.9 21.0,36.9 11.2,36.4 C 9.6,36.3 8.8,35.4 8.8,33.8 C 8.6,28.6 8.6,23.4 8.8,18.2 C 8.8,16.6 9.6,15.7 11.2,15.6 Z" stroke-width="2.4"/>
+  <path d="M 10.0,17.2 C 15.4,21.2 20.4,24.8 26.0,28.0 C 31.6,24.8 36.6,21.2 42.0,17.2" stroke-width="2.4"/>
+  <circle class="lt-wax" cx="26" cy="28" r="3.4"/>
+</svg>
+{%- endmacro %}
+
+{% macro row(r) -%}
+{%- set first = r.who.display_name|first_name -%}
+<li><a class="act-row lt-row{% if r.new %} is-new{% endif %}" href="{{ r.href }}">
+  <span class="act-mark" aria-hidden="true"></span>
+  {{ face(r.who, initial=true) }}
+  <span class="act-text">{% if r.new %}<span class="sr">New: </span>{% endif %}<span class="act-say">
+    {%- if r.to_me %}<b>{{ first }}</b> {{ 'wrote back on yours' if r.back else 'drew you a letter' }}
+    {%- else %}You {{ 'wrote back to' if r.back else 'wrote to' }} <b>{{ first }}</b>{% endif %}</span>
+    <time class="act-when" datetime="{{ when_iso(r.letter.created_at) }}" data-when="ago">{{ when_day(r.letter.created_at) }}</time>
+    {%- if r.new %}<span class="act-peek lt-peek">It draws itself when you open it</span>
+    {%- elif not r.to_me and r.down %}<span class="act-peek lt-peek">Taken down</span>
+    {%- elif not r.to_me and not r.opened %}<span class="act-peek lt-peek">Not opened yet</span>{% endif %}</span>
+  {%- if r.new %}<span class="act-pic lt-pic is-sealed" aria-hidden="true">{{ sealed() }}</span>
+  {%- else %}<span class="act-pic lt-pic"{% if r.pic %} style="background-image: url('{{ r.pic.src }}'); background-size: {{ r.pic.size }}; background-position: {{ r.pic.at }}"{% endif %} aria-hidden="true"></span>{% endif %}
+</a></li>
+{%- endmacro %}
+
+{#  A sheet of the two of you; `acts`, Write back and New letter under it
+    (the first sheet of the page, where you may write). #}
+{% macro sheet(s, acts=false) -%}
+{%- set first = who.display_name|first_name -%}
+{%- set l = s.letter -%}
+<article class="lt-sheet" id="l-{{ l.public_id }}" data-letter="{{ l.public_id }}"{% if s.new %} data-new{% endif %}
+         data-to-me="{{ 'yes' if s.to_me else 'no' }}"{% if s.take_back %} data-take-back-ok{% endif %}{% if s.report %} data-report-ok{% endif %}>
+  <div class="lt-line">
+    {{ face(who if s.to_me else me, initial=true) }}
+    <p class="lt-say">{% if s.to_me %}<b>{{ first }}</b> {{ 'wrote back on your letter' if s.back else 'drew you a letter' }}
+      {%- else %}You {{ 'wrote back to' if s.back else 'wrote to' }} <b>{{ first }}</b>{% endif %}
+      <time class="act-when" datetime="{{ when_iso(l.created_at) }}" data-when="ago">{{ when_day(l.created_at) }}</time>
+      {%- if not s.to_me and s.down %}<span class="lt-note"> · Taken down</span>{% elif s.take_back %}<span class="lt-note"> · Not opened yet</span>{% endif %}</p>
+    <button class="icon-btn lt-more" type="button" data-lt-more aria-haspopup="dialog" aria-controls="letterSheet"
+            aria-expanded="false" aria-label="More for this letter" title="More">{{ ic.dots() }}</button>
+  </div>
+  <div class="lt-art post-art">
+    {%- if s.sk and s.sk.canvas_w %}{{ skribl_inline(l.skribl_id, canvas_w=s.sk.canvas_w, canvas_h=s.sk.canvas_h, line_info=s.sk.line, bp=skribl_bp, marks=s.marks, full=true, label=('Play ' ~ first ~ '’s letter' if s.to_me else 'Play your letter'), wrap=s.sk.wrap) }}
+    {%- else %}<p class="lt-gone">This letter isn’t shown anymore.</p>{% endif %}
+  </div>
+  {% if s.back and s.hands %}<p class="lt-hands">{{ s.hands }}</p>{% endif %}
+  {% if acts %}
+  <div class="lt-acts">
+    {% if s.write_back %}<button class="btn btn-primary btn-big" type="button" data-lt-write-back data-id="{{ l.public_id }}" data-first="{{ first }}">{{ ic.pen() }}<span>Write back</span></button>{% endif %}
+    <button class="btn btn-big" type="button" data-lt-write data-handle="{{ who.handle }}" data-first="{{ first }}">{{ ic.envelope() }}<span>New letter</span></button>
+  </div>
+  {% endif %}
+</article>
+{%- endmacro %}

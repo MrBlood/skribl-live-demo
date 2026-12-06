@@ -13,8 +13,10 @@ between the two of you.
     /letters/<id>/take-back         The sender, until it is opened: it goes
     /letters/<id>/delete            Gone from your side; from both, it goes
     /letters                        Letters: Activity's own rows (the pages)
+    /letters/more?before=           Load more's next page of them (JSON)
     /letters/write                  Write: the people you may write to
     /letters/@<handle>              The two of you
+    /letters/@<handle>/more?before= Load more's next page of it (JSON)
 
 WHO CAN WRITE (choice 1): two people who follow each other, and nobody
 across a block (pair_ok). Neither may be taken down. Writing back is
@@ -47,14 +49,26 @@ your side; once both have, it goes.
 
 NOT IN ACTIVITY (the envelope has its own dot: dot()), and NOT CHAT: no
 typing dots and no "seen".
+
+EVERY LETTER IN REACH, A PAGE AT A TIME (an outside review's deeper pass,
+Nov 29: BUG-012 and BUG-013; the owner, Dec 6: "measure, then fix"). The
+pages ask the database what is shown to you (_shown: shown_to() as SQL), so
+nothing deleted, taken down or across a block, and no letter inside a
+written-back sheet, takes a place a letter shown could have had; Letters
+shows ROWS sheets and the two of you SHEETS, each with Load more for the
+rest, by a cursor of time and address (no internal id, posts.py's way). The
+envelope's dot counts in the database and loads no letter. Measured first:
+DECISIONS.md, "Letters, every letter in reach, a page at a time".
 """
+import base64
 import json
+from datetime import datetime, timezone
 
 import sqlalchemy as sa
 from flask import jsonify, redirect, request, url_for
 
 from .accounts import _json_error, _rests
-from .models import PERSON_PREFIX, Letter, Person, new_public_id, utcnow
+from .models import PERSON_PREFIX, Letter, Person, as_utc, new_public_id, utcnow
 from .security import current_person, origin_ok, over, site, token_ok
 
 #: The visibility a letter's drawing has in Skribl: the site's own state.
@@ -165,35 +179,109 @@ def written_back_ids(ids):
         sa.select(t.c.written_on_id).where(t.c.written_on_id.in_(sorted(ids))).distinct())}
 
 
-def between_us(me, who):
-    """The sheets between `me` and `who`, newest first: every letter either
-    sent the other that is on `me`'s side, each sheet once (a letter written
-    back on is inside the one written on it, if that one is shown to them)."""
+def _shown(me, blocked, L=Letter):
+    """shown_to(), asked of the database, for `L` (Letter, or an alias of it
+    for a letter held inside another): on `me`'s side (theirs to send or to
+    have, not deleted from it), not taken down but to its sender, and nobody
+    across a block (`blocked`: safety.blocked_ids). What the pages leave out
+    is left out before a page is cut, so it never takes a place a letter
+    shown could have had (BUG-012)."""
+    cond = [sa.or_(sa.and_(L.sender_id == me.id, L.sender_deleted_at.is_(None)),
+                   sa.and_(L.recipient_id == me.id, L.recipient_deleted_at.is_(None))),
+            sa.or_(L.taken_down_at.is_(None), L.sender_id == me.id)]
+    if blocked:
+        other = sa.case((L.sender_id == me.id, L.recipient_id), else_=L.sender_id)
+        cond.append(other.notin_(sorted(blocked)))
+    return sa.and_(*cond)
+
+
+def _sheet(me):
+    """A SHEET: a letter shown to `me` that no letter shown to them was
+    written back on (that one holds it, and shows it inside)."""
+    from sqlalchemy.orm import aliased
+    from .safety import blocked_ids
+    blocked = blocked_ids(me)
+    held = aliased(Letter)
+    return sa.and_(_shown(me, blocked),
+                   ~sa.exists().where(held.written_on_id == Letter.id, _shown(me, blocked, held)))
+
+
+def _cursor(row):
+    """Where a page ended: its last letter's time and address, naming no
+    internal id (posts.py's cursor, for letters)."""
+    raw = f"{int(as_utc(row.created_at).timestamp() * 1_000_000)}.{row.public_id}"
+    return base64.urlsafe_b64encode(raw.encode()).rstrip(b"=").decode()
+
+
+def _after(text):
+    """What comes after a page that ended at `text` (_cursor), newest first:
+    an older letter, or one at that very time after it by address. True with
+    no cursor; None for one that is not ours (a bad request)."""
+    if not text:
+        return sa.true()
+    try:
+        raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4)).decode()
+        us, pid = raw.split(".", 1)
+        at = datetime.fromtimestamp(int(us) / 1_000_000, tz=timezone.utc)
+    except (ValueError, TypeError, UnicodeDecodeError, OverflowError, OSError):
+        return None
+    if not (0 < len(pid) <= 24):
+        return None
+    return sa.or_(Letter.created_at < at, sa.and_(Letter.created_at == at, Letter.public_id < pid))
+
+
+def _page(where, limit, before):
+    """A page of sheets, newest first, after `before`: (letters, the next
+    page's cursor or None), or None for a cursor that is not ours. One more
+    than the page is read, to know whether there is a next."""
+    after = _after(before)
+    if after is None:
+        return None
+    got = site().session().execute(
+        sa.select(Letter).where(where, after)
+        .order_by(Letter.created_at.desc(), Letter.public_id.desc()).limit(limit + 1)).scalars().all()
+    page = got[:limit]
+    return page, (_cursor(page[-1]) if len(got) > limit and page else None)
+
+
+def between_us(me, who, before=None):
+    """The sheets between `me` and `who` on `me`'s side, newest first, a
+    page (SHEETS) at a time: (letters, next cursor or None), or None for a
+    cursor that is not ours (BUG-013: it read every letter between them)."""
     if me is None or who is None or me.id == who.id:
-        return []
-    rows = site().session().execute(
-        sa.select(Letter).where(sa.or_(sa.and_(Letter.sender_id == me.id, Letter.recipient_id == who.id),
-                                       sa.and_(Letter.sender_id == who.id, Letter.recipient_id == me.id)))
-        .order_by(Letter.created_at.desc(), Letter.id.desc())).scalars().all()
-    shown = [r for r in rows if shown_to(r, me)]
-    inside = {r.written_on_id for r in shown if r.written_on_id is not None}
-    return [r for r in shown if r.id not in inside]
+        return [], None
+    pair = sa.or_(sa.and_(Letter.sender_id == me.id, Letter.recipient_id == who.id),
+                  sa.and_(Letter.sender_id == who.id, Letter.recipient_id == me.id))
+    return _page(sa.and_(pair, _sheet(me)), SHEETS, before)
 
 
-def unopened(me):
-    """Letters to `me` they have not opened, newest first."""
+def _waiting(me):
+    """Letters to `me` they have not opened, as shown_to() leaves them."""
+    from .safety import blocked_ids
+    return sa.and_(Letter.recipient_id == me.id, Letter.opened_at.is_(None),
+                   Letter.recipient_deleted_at.is_(None), Letter.taken_down_at.is_(None),
+                   _shown(me, blocked_ids(me)))
+
+
+def unopened(me, limit=None):
+    """Letters to `me` they have not opened, newest first: the newest
+    `limit` of them, or all."""
     if me is None:
         return []
-    rows = site().session().execute(
-        sa.select(Letter).where(Letter.recipient_id == me.id, Letter.opened_at.is_(None),
-                                Letter.recipient_deleted_at.is_(None), Letter.taken_down_at.is_(None))
-        .order_by(Letter.created_at.desc(), Letter.id.desc())).scalars().all()
-    return [r for r in rows if shown_to(r, me)]
+    q = sa.select(Letter).where(_waiting(me)).order_by(Letter.created_at.desc(), Letter.id.desc())
+    if limit:
+        q = q.limit(limit)
+    return site().session().execute(q).scalars().all()
 
 
 def dot(me):
-    """The envelope's dot: how many letters wait unopened for `me`."""
-    return len(unopened(me))
+    """The envelope's dot: how many letters wait unopened for `me`, counted
+    in the database. It is asked on every page, and loads no letter (BUG-013:
+    it read every one of them to count them)."""
+    if me is None:
+        return 0
+    return site().session().execute(
+        sa.select(sa.func.count()).select_from(Letter).where(_waiting(me))).scalar_one()
 
 
 def dot_for_request():
@@ -244,8 +332,11 @@ def friends(me):
     return [p for p in site().session().execute(q).scalars().all() if p.id not in hid]
 
 
-#: A page of Letters' rows, at most.
+#: A page of Letters' rows, the rest a Load more away.
 ROWS = 100
+#: A page of the two of you, the rest a Load more away: twenty sheets, as a
+#: page of Home is twenty posts (posts.PAGE), each with its player.
+SHEETS = 20
 
 
 def _people_of(ids):
@@ -254,22 +345,22 @@ def _people_of(ids):
     return {p.id: p for p in site().session().execute(sa.select(Person).where(Person.id.in_(sorted(ids)))).scalars()}
 
 
-def rows(me, skribl_blueprint="skribl"):
-    """LETTERS' ROWS (Activity's own, the mock's choice 3 and 4): every sheet
+def rows(me, skribl_blueprint="skribl", before=None):
+    """LETTERS' ROWS (Activity's own, the mock's choice 3 and 4): the sheets
     on `me`'s side, newest first, each sheet once (a letter written back on
-    is inside the one written on it). Each: the letter, the other person,
-    whether it is to me, `new` (to me and not opened: sealed, its dot), what
-    it says, and its small picture (never a sealed one's: the envelope)."""
+    is inside the one written on it), a page (ROWS) at a time: (rows, next
+    cursor or None), or None for a cursor that is not ours. Each row: the
+    letter, the other person, whether it is to me, `new` (to me and not
+    opened: sealed, its dot), what it says, and its small picture (never a
+    sealed one's: the envelope)."""
     from skribl import describe_posts
     from .activity import _pic
     if me is None:
-        return []
-    got = site().session().execute(
-        sa.select(Letter).where(sa.or_(Letter.sender_id == me.id, Letter.recipient_id == me.id))
-        .order_by(Letter.created_at.desc(), Letter.id.desc()).limit(ROWS * 2)).scalars().all()
-    shown = [r for r in got if shown_to(r, me)]
-    inside = {r.written_on_id for r in shown if r.written_on_id is not None}
-    sheets = [r for r in shown if r.id not in inside][:ROWS]
+        return [], None
+    got = _page(sa.and_(sa.or_(Letter.sender_id == me.id, Letter.recipient_id == me.id), _sheet(me)), ROWS, before)
+    if got is None:
+        return None
+    sheets, nxt = got
     people = _people_of({_other_id(r, me) for r in sheets})
     seen = describe_posts([r.skribl_id for r in sheets], viewer_id=me.public_id) if sheets else {}
     out = []
@@ -283,17 +374,22 @@ def rows(me, skribl_blueprint="skribl"):
                     "opened": r.opened_at is not None, "down": r.taken_down_at is not None,
                     "pic": None if new else _pic(r.skribl_id, seen.get(r.skribl_id), skribl_blueprint, inner=50),
                     "href": url_for("social.letters_with", handle=who.handle) + "#l-" + r.public_id})
-    return out
+    return out, nxt
 
 
-def sheets(me, who, skribl_blueprint="skribl"):
-    """THE TWO OF YOU: the sheets between `me` and `who`, newest first, each
-    with what its page shows: its drawing as Skribl describes it to `me`
-    (its shape and its line), the mark where the last hand starts, whose
-    hands in the order they play, and what `me` may do with it."""
+def sheets(me, who, skribl_blueprint="skribl", before=None):
+    """THE TWO OF YOU: the sheets between `me` and `who`, newest first, a
+    page (SHEETS) at a time: (sheets, next cursor or None), or None for a
+    cursor that is not ours. Each with what its page shows: its drawing as
+    Skribl describes it to `me` (its shape and its line), the mark where the
+    last hand starts, whose hands in the order they play, and what `me` may
+    do with it."""
     from skribl import describe_posts
     from .models import first_name
-    got = between_us(me, who)
+    page = between_us(me, who, before)
+    if page is None:
+        return None
+    got, nxt = page
     seen = describe_posts([r.skribl_id for r in got], viewer_id=me.public_id) if got else {}
     may = pair_ok(me, who)
     out = []
@@ -313,7 +409,7 @@ def sheets(me, who, skribl_blueprint="skribl"):
                     "write_back": to_me and may and r.taken_down_at is None,
                     "take_back": not to_me and r.opened_at is None,
                     "report": to_me and r.taken_down_at is None})
-    return out
+    return out, nxt
 
 
 # ---- going ------------------------------------------------------------------------
@@ -571,8 +667,23 @@ def register(bp, skribl_blueprint="skribl"):
         me = current_person()
         if me is None:
             return redirect(url_for("social.signin", next=url_for("social.letters_page")), 303)
-        return _page("letters.html", here="letters", rows=rows(me, skribl_blueprint), can_write=bool(friends(me)),
+        got, nxt = rows(me, skribl_blueprint)
+        return _page("letters.html", here="letters", rows=got, next=nxt, can_write=bool(friends(me)),
                      token=csrf_token())
+
+    @bp.get("/letters/more")
+    @_rests(json_answer=True)
+    def letters_more():
+        """LOAD MORE, ON LETTERS: the rows after `before` ({html, next}), as
+        Home's Load more answers (posts.feed_more)."""
+        from flask import render_template
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        got = rows(me, skribl_blueprint, request.args.get("before") or None)
+        if got is None:
+            return _json_error("bad", 400)
+        return jsonify({"html": render_template("social/_letter_rows.html", rows=got[0]), "next": got[1]})
 
     @bp.get("/letters/write")
     @_rests()
@@ -605,8 +716,28 @@ def register(bp, skribl_blueprint="skribl"):
         who = _person_by_handle(handle)
         if who is None or who.id == me.id or between(me, who) or (who.taken_down_at is not None):
             abort(404)
-        got = sheets(me, who, skribl_blueprint)
-        return _page("letters_with.html", here="letters", who=who, sheets=got, may=pair_ok(me, who),
+        got, nxt = sheets(me, who, skribl_blueprint)
+        return _page("letters_with.html", here="letters", who=who, sheets=got, next=nxt, may=pair_ok(me, who),
                      token=csrf_token())
+
+    @bp.get("/letters/@<handle>/more")
+    @_rests(json_answer=True)
+    def letters_with_more(handle):
+        """LOAD MORE, ON THE TWO OF YOU: the sheets after `before` ({html,
+        next}); nobody else's, as the page itself."""
+        from flask import render_template
+        from .safety import _person_by_handle, between
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        who = _person_by_handle(handle)
+        if who is None or who.id == me.id or between(me, who) or (who.taken_down_at is not None):
+            return _json_error("gone", 404)
+        got = sheets(me, who, skribl_blueprint, request.args.get("before") or None)
+        if got is None:
+            return _json_error("bad", 400)
+        html = render_template("social/_letter_sheets.html", sheets=got[0], who=who, me=me, may=pair_ok(me, who),
+                               acts=False, skribl_bp=skribl_blueprint)
+        return jsonify({"html": html, "next": got[1]})
 
     return bp

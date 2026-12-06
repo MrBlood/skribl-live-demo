@@ -364,11 +364,13 @@ def nudges_for(person, since, wanted):
     # the envelope has its own dot. Its nudge is the newest unopened letter,
     # as new as the request, and the number on the icon counts the waiting
     # letters too.
-    from .letters import unopened
-    waiting = unopened(person)
-    dot += len(waiting)
-    if "letters" in wanted and waiting and as_utc(waiting[0].created_at) >= since - FRESH:
-        picked.append(letter_row(waiting[0]))
+    # Counted in the database and the newest read alone (an outside review's
+    # deeper pass, BUG-013: every waiting letter was read to count them).
+    from .letters import dot as letters_waiting, unopened
+    newest = unopened(person, limit=1)
+    dot += letters_waiting(person)
+    if "letters" in wanted and newest and as_utc(newest[0].created_at) >= since - FRESH:
+        picked.append(letter_row(newest[0]))
     out = []
     for row in sorted(picked, key=lambda r: as_utc(r["when"])):
         out.append(({"title": row.get("title") or sentence(row), "body": body_of(row), "url": row["href"], "tag": tag_of(row),
