@@ -2242,8 +2242,11 @@ function liveBegin(fr){
 }
 function _liveUsable(){
   const L = _liveCache;
-  if(!L || !drawing || playing || _fieldIdx >= 0) return false;
-  if(L.fr !== frame() || L.fr !== strokeFrame) return false;
+  // A pen's stroke, or a Reveal rub (its copies are pen points, painted over
+  // what is there: revealDown says when the cache is safe for one).
+  const owner = drawing ? strokeFrame : (_rv ? _rv.tgt : null);
+  if(!L || !owner || playing || _fieldIdx >= 0) return false;
+  if(L.fr !== frame() || L.fr !== owner) return false;
   const s = L.fr.strokes;
   // The finished ink must be exactly what was cached: nothing removed, nothing
   // replaced (undo, clear and a page swap all fail one of these).
@@ -2953,6 +2956,7 @@ function revealNote(k, words){ if(_revealNoted[k]) return; _revealNoted[k] = tru
 function _revealRadius(){ return _eraserSize(size, true) / 2; }
 function revealDown(e){
   if(_rv) return;
+  if(!window.SkriblReveal){ revealNote('none', 'Reveal is unavailable'); return; }   // as Stamps says it
   // Page 1 has no page before it (the owner's yes: it does nothing, and a
   // quiet note says so the first time).
   if(idx < 1 || !frames[idx - 1]){ revealNote('first', 'Reveal brings back the page before. Page 1 has none.'); return; }
@@ -2968,6 +2972,17 @@ function revealDown(e){
           g: SkriblReveal.begin(_rvModel.m, tgt.strokes, tgt.strokeGroups), last: p, runs: [],
           seen: false, full: false };
   document.body.classList.add('stroking');   // the chrome recedes, as for a stroke
+  // THE LIVE-STROKE CACHE, AS THE PEN HAS IT (liveBegin): what lies under the
+  // page and its own ink painted once, at the press, and only the copies each
+  // frame after. At a phone's pace (402 wide, the CPU 4x slower), a rub on a
+  // page of 12,000 points over a page before of 15,000 held 233 ms a frame at
+  // the 90th percentile repainting the whole page each time, and 33 with
+  // this; on pages of 5,000 each, 16.7, the pen's own. Safe where painting
+  // over is all a copy does: when the page before has no see-through runs,
+  // every copy is opaque and the page's layer budget cannot change under the
+  // rub (or it is past the budget already).
+  _liveCache = null;
+  if(_overBudgetOf(tgt.strokes) || layerableCount(src.strokes, strokeAlphaOf) === 0) liveBegin(tgt);
   revealRub(p, p);
 }
 function revealMove(e){
@@ -3008,13 +3023,14 @@ function endRevealDrag(e){
   if(e && e.pointerId != null && e.pointerId !== _rv.id) return;
   if(_rvRaf){ cancelAnimationFrame(_rvRaf); _rvRaf = 0; }
   revealPaint();
-  const R = _rv; _rv = null;
+  const R = _rv; _rv = null; _liveCache = null;   // the lift repaints in full, as the pen's does
   document.body.classList.remove('stroking');
   if(R.full) revealNote('full', 'This page is full, so Reveal can’t bring more over');
   if(!R.runs.length){
     R.tgt.strokes.length = R.base;
-    // Nothing under the rub, and nothing that was already here: say where to rub, once.
-    if(!R.seen && !R.full) revealNote('miss', 'Rub over the faint lines of the page before to bring them back');
+    // Nothing under the rub, and nothing that was already here (R.g.met):
+    // say where to rub, once.
+    if(!R.seen && !R.g.met && !R.full) revealNote('miss', 'Rub over the faint lines of the page before to bring them back');
     render();
     return;
   }
@@ -3031,7 +3047,7 @@ function endRevealDrag(e){
 function abortReveal(){
   if(!_rv) return;
   if(_rvRaf){ cancelAnimationFrame(_rvRaf); _rvRaf = 0; }
-  _rv.tgt.strokes.length = _rv.base; _rv = null;
+  _rv.tgt.strokes.length = _rv.base; _rv = null; _liveCache = null;
   document.body.classList.remove('stroking');
   render();
 }

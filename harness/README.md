@@ -1338,6 +1338,19 @@ stays a sleep.
   byte ceiling refuses, a failed allocation closes the store), and that a blit
   REPLACES the frame's cost book entry — checked right after the FIRST blit,
   the only moment where replace and blend are provably far apart.
+- `verify_reveal.py` — Reveal, Flip's tool that rubs the page before back
+  onto this page (lib/reveal.js; the owner's idea and their yes to its seven,
+  Dec 5). Through the page's own pointer, a mouse on a desk and a finger on a
+  phone: the tool after Shape with its filmed icon; page 1 does nothing and
+  says so once; the page before shows faintly while Reveal is held, even with
+  the onion skin off, read off the canvas's pixels; a rub brings over exactly
+  the line under it, at the eraser's width, as ordinary pen points in the page
+  before's colour, never twice (asked of the page, so a rub after an Undo
+  brings it again, once); one rub is one Undo; what the page before's eraser
+  took stays gone; the copies stack as the page before's lines did (the
+  later on top where two cross), each timed as the rub uncovered it; a rub
+  paints from the pen's live cache and its lift does not jump; Mirror, a full
+  page, a pinch and a lost lift.
 - `verify_smudgeblur.py` — Smudge and Blur. Pins the falloff that separates
   Smudge from Liquify (equal, they are one tool shipped twice), that neither
   lays a stroke of its own, that blur recolours in place rather than splitting

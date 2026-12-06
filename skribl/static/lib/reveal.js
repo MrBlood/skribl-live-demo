@@ -14,7 +14,8 @@
  * ordinary run of pen points: a point cut where the stretch begins, the line's
  * own points inside it, a point cut where it ends; x, y and size interpolated
  * along the line, colour and every other field from the nearer point, `erase`
- * false, `t` the moment it was covered. Nothing is new in the saved format.
+ * false, `t` from the moments it was covered (THE ORDER IT KEEPS, below).
+ * Nothing is new in the saved format.
  *
  * NEVER TWICE (the owner's yes to "rubbing the same place twice never doubles
  * a line"). Asked of this page as it is, not of a memory of earlier rubs: a
@@ -25,9 +26,20 @@
  * a saved point is rounded to 0.01: lib/pointwrite.js) and far coarser than
  * that rounding.
  *
- * THE ORDER IT PLAYS. Each copied stretch is a run of its own, in the order
- * its first sample was covered, and its points' `t` never go back, so a
- * Draw-on page draws the rub the way the hand made it.
+ * THE ORDER IT KEEPS. The copies stack as the page before's lines did: each
+ * stretch a run of its own, in that page's order, so where two lines cross the
+ * later stays on top and a fill stays under the outline drawn over it (the
+ * owner's yes: "comes over as it looks"; sorted by the moment the rub reached
+ * them, they did not). Each runs along its line's own direction, as the line
+ * was drawn. Its points' `t` never go back along it: each point the moment the
+ * rub uncovered it, or later, counted from where the stretch begins. So a
+ * Draw-on page plays the stretches in the page before's order, each as the
+ * hand uncovered it; one rubbed against its line's direction comes back whole
+ * once the rub has crossed it, with no dot at its far end first.
+ *
+ * WHAT A RUB MET. `met` says the rub passed over a line that is already here,
+ * so the note on where to rub is not said to a hand that rubbed in the right
+ * place twice.
  *
  *   SkriblReveal.parse(points, groups)        -> model of the page before
  *   SkriblReveal.begin(model, points, groups) -> a gesture over this page
@@ -147,12 +159,13 @@
 
   /* One gesture: the page before's model, and this page as it stood at the
      press. `cov` per sample: 0 untouched, -1 already on this page, else the
-     moment it was covered. */
+     moment it was covered. `met`: the rub has passed over a line already here. */
   function begin(model, points, groups) {
     return {
       model: model,
       grid: fileSegments(points || [], groups || []),
-      cov: model.lines.map(function (ln) { return new Float64Array(ln.xs.length); })
+      cov: model.lines.map(function (ln) { return new Float64Array(ln.xs.length); }),
+      met: false
     };
   }
 
@@ -168,7 +181,7 @@
         var x = xs[s], y = ys[s];
         if (x < bx0 || x > bx1 || y < by0 || y > by1) continue;
         if (distSeg(x, y, a, b) > r) continue;
-        if (alreadyHere(g.grid, x, y)) { cov[s] = -1; continue; }
+        if (alreadyHere(g.grid, x, y)) { cov[s] = -1; g.met = true; continue; }
         cov[s] = now; any = true;
       }
     });
@@ -186,8 +199,8 @@
   }
 
   /* The gesture's copies: each covered stretch of each line, as a run of
-     points, in the order its first sample was covered. A stretch of one sample
-     on a longer line is not a line yet and waits for its neighbours. */
+     points, in the page before's order (THE ORDER IT KEEPS). A stretch of one
+     sample on a longer line is not a line yet and waits for its neighbours. */
   function runs(g) {
     var out = [];
     g.model.lines.forEach(function (ln, li) {
@@ -198,10 +211,8 @@
         while (s + 1 < n && cov[s + 1] > 0) s++;
         var s1 = s; s++;
         if (s1 === s0 && n > 1) continue;
-        var first = Infinity;
-        for (var q = s0; q <= s1; q++) if (cov[q] < first) first = cov[q];
-        var run = [], t = first;
-        run.push(pointAt(ln, s0, t, true));
+        // Counted from where the stretch begins, never going back along it.
+        var t = cov[s0], run = [pointAt(ln, s0, t, true)];
         // the line's own points strictly inside the stretch
         for (var k = ln.ks[s0] + 1; k < ln.pts.length; k++) {
           var fi = ln.at[k];
@@ -213,11 +224,10 @@
           }
         }
         if (s1 > s0) run.push(pointAt(ln, s1, Math.max(t, cov[s1]), false));
-        out.push({ first: first, pts: run });
+        out.push(run);
       }
     });
-    out.sort(function (x, y) { return x.first - y.first; });
-    return out.map(function (r) { return r.pts; });
+    return out;
   }
 
   var api = { parse: parse, begin: begin, cover: cover, runs: runs, runBounds: runBounds,

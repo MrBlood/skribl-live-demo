@@ -58518,20 +58518,46 @@ WHAT IT IS (lib/reveal.js has the rule; flip.js the wiring):
 BEYOND THE MOCK, as the handoff asked: Mirror on, the rub's reflections
 uncover the page before's own lines where they pass (the eraser mirrors, so
 the brush that reveals does too; nothing is reflected onto the page). A
-pinch mid-rub takes the rub back. A page before that changed between rubs is
-read again (kept while its ink, by _inkSig, is the same). A full page stops
-at the stamps' room (STAMP_POINT_CAP, STAMP_GROUP_CAP, under the server's)
-and says so once. Draw-on: each copied stretch is a run in the order its
-first bit was covered, its times never going back, so a Draw-on page plays
-the rub the way the hand made it. Nothing new in the saved format: the
-copies are pen points (x, y, color, size, t, erase, start).
+pinch mid-rub takes the rub back; a finger whose lift never arrives
+(lib/lostlift.js, as for the pen) ends the rub as it stands, kept, and the
+next finger rubs. A page before that changed between rubs is read again
+(kept while its ink, by _inkSig, is the same). A full page stops at the
+stamps' room (STAMP_POINT_CAP, STAMP_GROUP_CAP, under the server's) and says
+so once.
+
+THE ORDER THE COPIES KEEP, and Draw-on. The copies stack as the page
+before's lines did: each copied stretch is a run of its own, in that page's
+order, so where two lines cross the later stays on top, as "comes over as it
+looks" asks. The first build put the stretches in the order the rub reached
+them, for Draw-on's sake, and that stacked them wrong wherever the rub met
+the later line first (the crossing row has it red). Each stretch draws along
+its line's own direction, as that line was drawn, even where the rub went
+the other way: turning it round would keep its look only for a line of one
+width. Its times are the moments the rub uncovered it, never going back
+along it, counted from where it begins. So a Draw-on page plays the
+stretches in the page before's order, each as the hand uncovered it, and one
+rubbed against its line's direction comes back whole once the rub has
+crossed it, with no dot at its far end first. Nothing new in the saved
+format: the copies are pen points (x, y, color, size, t, erase, start).
+
+BUSY PAGES. A rub paints as the pen's stroke does, from the live-stroke
+cache (liveBegin): what lies under the page and its own ink painted once at
+the press, then only the copies each frame. At a phone's pace (402 wide, the
+CPU 4x slower), a rub on a page of 12,000 points over a page before of
+15,000 held 233 ms a frame at the 90th percentile repainting the whole page
+each frame, and 33 with the cache; on pages of 5,000 each, 16.7, the pen's
+own. It is used where a copy only paints over: when the page before has no
+see-through lines, or the page is past the layer budget already; otherwise
+the rub repaints in full, as before. The lift repaints in full and does not
+jump (the whole canvas read with the finger down and after: 1/255 at most).
 
 WORDS ON SCREEN THE FILMS DID NOT SHOW, said once a session each, in the
 toast under the header as Smudge's and Blur's notes are: "The page before is
 empty, so there is nothing to bring back"; "Rub over the faint lines of the
-page before to bring them back" (a rub that met nothing at all); "This page
-is full, so Reveal can't bring more over". The owner's to see; any can
-change.
+page before to bring them back" (a rub that met no line at all, not even
+one already brought over); "This page is full, so Reveal can't bring more
+over"; and, only if lib/reveal.js did not load, "Reveal is unavailable", as
+Stamps and Fill say theirs. The owner's to see; any can change.
 
 HOW IT WORKS: a card among Flip's tools, first of the tray's eight ("Rub the
 page before back onto this one, just where you rub."), with its clip in both
@@ -58542,5 +58568,12 @@ its claims tied to verify_reveal's checks (verify_helpclaims).
 
 NOT FOR PAD: Pad has no page before, and its tools stay as they are.
 
-CHECKS: verify_reveal, new, each row shown red on a broken copy first (the
-PR says which). The rosters in verify_tray and verify_select raised together.
+CHECKS: verify_reveal, new, 42 rows through the page's own pointer, a mouse
+on a desk and a finger on a phone, each shown red on a broken copy first: 28
+breaks on the first build, 9 more on the last (the order the rub reached the
+lines, a stretch timed from the rub's first touch, a point's own time, what
+the rub met not asked twice over, no live cache, the live paint wider than
+the full one, the note on where to rub not said, the chrome left faded), and
+the template without its script tag; each red on the row that pins it, the
+file put back byte for byte. The rosters in verify_tray and verify_select
+raised together, each with its ratchet note.
