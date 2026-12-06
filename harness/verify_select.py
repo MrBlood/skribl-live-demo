@@ -148,9 +148,13 @@ with sync_playwright() as p:
     # artmove is NOT a new capability. Move artwork has shipped since v124 and
     # lived in the PAGE BAR — the one control in a row about pages that moved
     # the DRAWING. Read it as a control moving house.
+    #
+    # ⚑ RATCHET RAISED, Dec 5 2026 — "reveal", after Shape: the page before
+    # rubbed back onto this one (lib/reveal.js), the owner's idea and yes. A
+    # new capability; both copies raised together (verify_tray.py).
     check("select is in Flip's tool registry",
           page.evaluate("() => window.SkriblFlipTools.list()")
-          == ["pen", "eraser", "shape", "select", "liquify", "smudge", "blur", "fill",
+          == ["pen", "eraser", "shape", "reveal", "select", "liquify", "smudge", "blur", "fill",
              "stamp", "artmove"],
           str(page.evaluate("() => window.SkriblFlipTools.list()")))
     check("a fourth tool pushed the shelf into overflow",

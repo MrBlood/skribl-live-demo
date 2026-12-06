@@ -974,6 +974,7 @@ rather than a shared rule.
 | `recoverykey.js` | Pad+Flip+library | Both ends of an anonymous author's revocation key: showing one, taking one back, and standing between a bulk clear and the keys it would discard. |
 | `replayline.js` | Pad+player+library+in-post | How fast a replay runs, and the line that says what you are watching. |
 | `report.js` | Pad+Flip+library+gallery | "Report a problem" — the context, collected once, for both editors. |
+| `reveal.js` | Flip | REVEAL, Flip's tool that rubs the page before back onto this page (the owner's idea, Dec 5: "a tool on flip like an eraser that allows you to erase the canvas and reveal the onion skin"; their pick, A: "A is it"). |
 | `rewrap.js` | Pad+Flip | WRAP IT AGAIN (DECISIONS.md, "Wrap, mocked", answer 11): the editor opened on a drawing its author has already posted, to change what shows before Play and nothing else. |
 | `savedrafts.js` | Pad+Flip+library | Saved drafts — ⋯ "Save draft" and "Open a draft…" on both editors (v316), and the Library's Drafts tab (v317). |
 | `scrubkeys.js` | Pad+Flip+player+library+in-post | Keyboard operation and live value for the three playback scrubbers. |

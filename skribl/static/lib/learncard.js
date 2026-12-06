@@ -65,7 +65,7 @@
   //
   // FLIP'S TRAY HOLDS EVERY TOOL (owner: "the tools on flip's ^ menu don't
   // have them"), so each tool's card opens from its place in the tray as well
-  // as from the bar (the seven past Shape take a place in the bar once used).
+  // as from the bar (the eight past Shape take a place in the bar once used).
   // In the tray a tap only picks the tool, so a row about the bar's own button
   // ("Tap again") is left out there: trayDo is the rows the tray's copy shows.
   // The Pad has no tray; its three tools all fit the bar.
@@ -79,7 +79,10 @@
     { sel: '#shapeToolBtn, .tool-tray-btn[data-tool="shape"]', name: 'Shape', tag: 'Shape', demo: 'shape', more: 'Shape',
       line: 'Straight lines, rectangles, ovals, polygons, and words that write themselves.',
       do: [['Tap', 'Pick line, box, oval, polygon or text']] },
-    // The tray's own seven (Flip), each with its How it works clip.
+    // The tray's own eight (Flip), each with its How it works clip.
+    { sel: '#revealToolBtn, .tool-tray-btn[data-tool="reveal"]', name: 'Reveal', tag: 'Reveal', clip: 'reveal',
+      line: 'Rub the page before back onto this one, just where you rub.',
+      do: [['Rub', 'Its lines come back as yours'], ['Size', 'The eraser’s, in the Draw menu']] },
     { sel: '#selectToolBtn, .tool-tray-btn[data-tool="select"]', name: 'Select', tag: 'Select', clip: 'select',
       line: 'Pick up part of a page to move it, flip it, copy it, or keep it as a stamp.',
       do: [['Drag', 'A box round what you want'], ['Drag inside', 'Move it']] },

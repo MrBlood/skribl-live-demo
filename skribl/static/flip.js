@@ -2101,11 +2101,13 @@ function drawArcGuides(c){
 function paintUnder(c){
   drawBackdrop(c);
   drawUnderPage(c, idx, !playing);
-  if(onion && !playing && idx>0){
+  // WHILE REVEAL IS IN HAND the page before shows faintly even with the onion
+  // skin off: what cannot be seen cannot be rubbed back (the owner's yes, Dec 5).
+  if((onion || flipTool === 'reveal') && !playing && idx>0){
     // Furthest frame first so nearer ones layer on top. Uses onionCv/octx, which
     // were scaffolded for exactly this in v98 and had sat unused ever since —
     // keeping frameCv free for the current frame below.
-    const depth = Math.min(onionDepth, idx);
+    const depth = onion ? Math.min(onionDepth, idx) : 1;
     // Tinted on a light ground, the ghosts take that ground's inks. Untinted,
     // a ghost is its own ink, as legible as the ink is on that ground.
     const lightTint = onionTint && groundIsLight() === true;
@@ -2240,8 +2242,11 @@ function liveBegin(fr){
 }
 function _liveUsable(){
   const L = _liveCache;
-  if(!L || !drawing || playing || _fieldIdx >= 0) return false;
-  if(L.fr !== frame() || L.fr !== strokeFrame) return false;
+  // A pen's stroke, or a Reveal rub (its copies are pen points, painted over
+  // what is there: revealDown says when the cache is safe for one).
+  const owner = drawing ? strokeFrame : (_rv ? _rv.tgt : null);
+  if(!L || !owner || playing || _fieldIdx >= 0) return false;
+  if(L.fr !== frame() || L.fr !== owner) return false;
   const s = L.fr.strokes;
   // The finished ink must be exactly what was cached: nothing removed, nothing
   // replaced (undo, clear and a page swap all fail one of these).
@@ -2665,6 +2670,9 @@ const _padDown = e=>{ if(playing) return; if(pinching) return;
     if(flipTool === 'blur'){ blurMove(pos(e)); render(); }
     return;
   }
+  // Reveal brings the page before's lines over where it rubs, and lays no ink
+  // of its own (lib/reveal.js; revealDown below).
+  if(flipTool === 'reveal'){ revealDown(e); return; }
   // Select intercepts BEFORE drawing, the same place moveMode does and for the
   // same reason: dragging a selection must not also lay a stroke through it.
   if(flipTool === 'select'){
@@ -2720,9 +2728,11 @@ pad.addEventListener('pointerdown', _padDown);
 // iPhone) kept its stroke "down" and cost the next one; lib/lostlift.js,
 // shared with the Pad, ends the stuck stroke as it stands and lets the next
 // finger draw.
+// A rub with Reveal is a finger down too, and its lift can go missing the same
+// way: it ends as it stands, keeping what it brought, and the next finger rubs.
 if(window.SkriblLostLift) window.SkriblLostLift.watch(pad, {
-  owner: ()=>(drawing ? strokePointerId : null),
-  end: ()=>endStroke(),
+  owner: ()=>(drawing ? strokePointerId : (_rv ? _rv.id : null)),
+  end: ()=>{ if(drawing) endStroke(); else if(_rv) endRevealDrag(); },
   down: _padDown
 });
 // What the screen said (lib/inputlog.js, shared with the Pad): only with
@@ -2740,6 +2750,7 @@ pad.addEventListener('pointermove', e=>{
     if(e.pointerId === liquifyPointerId){ e.preventDefault(); if(liquifyMove(pos(e))) render(); }
     return;
   }
+  if(_rv){ if(e.pointerId === _rv.id){ e.preventDefault(); revealMove(e); } return; }
   if(fieldActive){
     if(e.pointerId === fieldPointerId){
       e.preventDefault();
@@ -2933,6 +2944,116 @@ function endFieldDrag(e){
 window.addEventListener('pointerup', endFieldDrag);
 window.addEventListener('pointercancel', endFieldDrag);
 
+/* REVEAL (lib/reveal.js has the what and the why): the page before's lines
+   come onto this page exactly where the rub passes, at the eraser's width.
+   While the finger is down each move rebuilds this page's tail (the copies
+   so far, as runs of pen points) and repaints, once a frame; the lift makes
+   them one action, as a fill or a stamp is: one rub, one Undo. Bound to the
+   window and guarded on pointerId, as the other drags here are. */
+let _rv = null, _rvModel = null, _rvRaf = 0;
+const _revealNoted = Object.create(null);
+function revealNote(k, words){ if(_revealNoted[k]) return; _revealNoted[k] = true; chip(words); }
+function _revealRadius(){ return _eraserSize(size, true) / 2; }
+function revealDown(e){
+  if(_rv) return;
+  if(!window.SkriblReveal){ revealNote('none', 'Reveal is unavailable'); return; }   // as Stamps says it
+  // Page 1 has no page before it (the owner's yes: it does nothing, and a
+  // quiet note says so the first time).
+  if(idx < 1 || !frames[idx - 1]){ revealNote('first', 'Reveal brings back the page before. Page 1 has none.'); return; }
+  const src = frames[idx - 1], tgt = frame();
+  if(!src.strokes.length){ revealNote('empty', 'The page before is empty, so there is nothing to bring back'); return; }
+  try{ pad.setPointerCapture(e.pointerId); }catch(_){ }
+  // The page before, read once and kept while its ink is the same.
+  const sig = _inkSig(src);
+  if(!_rvModel || _rvModel.src !== src || _rvModel.sig !== sig)
+    _rvModel = { src: src, sig: sig, m: SkriblReveal.parse(src.strokes, src.strokeGroups) };
+  const p = pos(e);
+  _rv = { id: e.pointerId, tgt: tgt, at: idx, base: tgt.strokes.length, groups: tgt.strokeGroups.length,
+          g: SkriblReveal.begin(_rvModel.m, tgt.strokes, tgt.strokeGroups), last: p, runs: [],
+          seen: false, full: false };
+  document.body.classList.add('stroking');   // the chrome recedes, as for a stroke
+  // THE LIVE-STROKE CACHE, AS THE PEN HAS IT (liveBegin): what lies under the
+  // page and its own ink painted once, at the press, and only the copies each
+  // frame after. At a phone's pace (402 wide, the CPU 4x slower), a rub on a
+  // page of 12,000 points over a page before of 15,000 held 233 ms a frame at
+  // the 90th percentile repainting the whole page each time, and 33 with
+  // this; on pages of 5,000 each, 16.7, the pen's own. Safe where painting
+  // over is all a copy does: when the page before has no see-through runs,
+  // every copy is opaque and the page's layer budget cannot change under the
+  // rub (or it is past the budget already).
+  _liveCache = null;
+  if(_overBudgetOf(tgt.strokes) || layerableCount(src.strokes, strokeAlphaOf) === 0) liveBegin(tgt);
+  revealRub(p, p);
+}
+function revealMove(e){
+  const evs = (typeof SkriblInputSamples !== 'undefined') ? SkriblInputSamples.extract(e) : [e];
+  for(const ev of evs){ const p = pos(ev); revealRub(_rv.last, p); _rv.last = p; }
+}
+// The rub from a to b, and its reflections when Mirror is on: the eraser
+// mirrors, so the brush that reveals does too (each reflection uncovers the
+// page before's own lines where it passes; nothing is reflected onto the page).
+function revealRub(a, b){
+  const r = _revealRadius(), now = performance.now();
+  let any = SkriblReveal.cover(_rv.g, a, b, r, now);
+  if(window.SkriblMirror && SkriblMirror.active()){
+    const ra = SkriblMirror.reflect(a, CW, CH), rb = SkriblMirror.reflect(b, CW, CH);
+    for(let k = 0; k < ra.length; k++) if(SkriblReveal.cover(_rv.g, ra[k], rb[k], r, now)) any = true;
+  }
+  if(any){ _rv.seen = true; if(!_rvRaf) _rvRaf = requestAnimationFrame(revealPaint); }
+}
+function revealPaint(){
+  _rvRaf = 0;
+  if(!_rv) return;
+  const tgt = _rv.tgt;
+  let runs = SkriblReveal.runs(_rv.g), pts = 0, keep = 0;
+  // Within the page's room, as a stamp is (STAMP_POINT_CAP, under the server's).
+  for(; keep < runs.length; keep++){
+    if(_rv.base + pts + runs[keep].length > STAMP_POINT_CAP
+       || _rv.groups + keep + 1 > STAMP_GROUP_CAP){ _rv.full = true; break; }
+    pts += runs[keep].length;
+  }
+  runs = runs.slice(0, keep);
+  tgt.strokes.length = _rv.base;
+  for(const run of runs) for(const q of run) tgt.strokes.push(q);
+  _rv.runs = runs;
+  if(frame() === tgt) render();
+}
+function endRevealDrag(e){
+  if(!_rv) return;
+  if(e && e.pointerId != null && e.pointerId !== _rv.id) return;
+  if(_rvRaf){ cancelAnimationFrame(_rvRaf); _rvRaf = 0; }
+  revealPaint();
+  const R = _rv; _rv = null; _liveCache = null;   // the lift repaints in full, as the pen's does
+  document.body.classList.remove('stroking');
+  if(R.full) revealNote('full', 'This page is full, so Reveal can’t bring more over');
+  if(!R.runs.length){
+    R.tgt.strokes.length = R.base;
+    // Nothing under the rub, and nothing that was already here (R.g.met):
+    // say where to rub, once.
+    if(!R.seen && !R.g.met && !R.full) revealNote('miss', 'Rub over the faint lines of the page before to bring them back');
+    render();
+    return;
+  }
+  invalidateClearUndo();
+  for(const run of R.runs) R.tgt.strokeGroups.push(run.length);
+  redoStack.length = 0;
+  noteAction({ type:'fill', label:'Reveal', idx: frames.indexOf(R.tgt), groups: R.runs.length });
+  render(); flipKeep();
+  const at = frames.indexOf(R.tgt);
+  if(at >= 0) refreshThumb(at);
+  updateToolState(); scheduleSave();
+}
+// A pinch takes the rub back as if it never happened: nothing it brought stays.
+function abortReveal(){
+  if(!_rv) return;
+  if(_rvRaf){ cancelAnimationFrame(_rvRaf); _rvRaf = 0; }
+  _rv.tgt.strokes.length = _rv.base; _rv = null; _liveCache = null;
+  document.body.classList.remove('stroking');
+  render();
+}
+window.addEventListener('pointerup', endRevealDrag);
+window.addEventListener('pointercancel', endRevealDrag);
+
 function endSelDrag(e){
   if(!selecting) return;
   if(e && e.pointerId != null && e.pointerId !== selPointerId) return;
@@ -3067,7 +3188,7 @@ pad.addEventListener('pointermove', e=>{
   if(REACH_TOOLS.has(flipTool)){
     moveLiquifyCursor(e); eraserCursor.style.display='none'; brushCursor.style.display='none';
   }
-  else if(erasing){ moveEraserCursor(e); brushCursor.style.display='none'; liquifyCursor.style.display='none'; }
+  else if(erasing || flipTool === 'reveal'){ moveEraserCursor(e); brushCursor.style.display='none'; liquifyCursor.style.display='none'; }
   else { moveBrushCursor(e); eraserCursor.style.display='none'; liquifyCursor.style.display='none'; }
   // The badge is orthogonal to which ring is showing: every tool gets it, and
   // it is suppressed MID-STROKE rather than mid-tool. `drawing` alone, never
@@ -3075,7 +3196,7 @@ pad.addEventListener('pointermove', e=>{
   // === 'eraser'`), so including it hid the eraser's badge permanently rather
   // than for the length of a stroke -- caught by the assertion that every tool
   // shows one, which is why it is written over the whole roster.
-  if(drawing) toolBadge.style.display='none';
+  if(drawing || _rv) toolBadge.style.display='none';
   else moveToolBadge(e);
 });
 pad.addEventListener('pointerleave', hideCursors);
@@ -3085,6 +3206,7 @@ pad.addEventListener('pointerleave', hideCursors);
    keeps mapping touches correctly. Drawing is suspended during a pinch. ---- */
 function abortStrokeForPinch(){
   if(reposActive){ reposActive=false; return; }
+  abortReveal();
   if(!drawing) return;
   const s=(strokeFrame || frame()).strokes;
   if(curCount>0 && s.length>=curCount) s.splice(s.length-curCount, curCount);
@@ -5583,6 +5705,17 @@ const toolShelf = (typeof window !== 'undefined' && window.SkriblToolShelf)
               + 'stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>' },
         { id: 'eraser', label: 'Eraser', btn: 'eraserToolBtn' },
         { id: 'shape',  label: 'Shape',  btn: 'shapeToolBtn' },
+        // REVEAL (lib/reveal.js): rubs the page before back onto this one. The
+        // eraser, smaller, over a line dotted on one side and solid on the
+        // other: what was faint comes back as ink (the owner's yes, Dec 5).
+        { id: 'reveal', label: 'Reveal', btn: 'revealToolBtn',
+          // As filmed, drawn at 98% about its middle so its ink sits inside the
+          // set's area band (verify_icons: 452 against 260-450 at full size).
+          icon: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 12) scale(0.98) translate(-12 -12)">'
+              + '<g transform="translate(2.2 -1.2) scale(0.86)">'
+              + '<path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21"/>'
+              + '<path d="m5.3 11.3 8.7 8.7"/></g><path d="M2.5 21.5h1M6 21.5h1"/><path d="M13.6 21.5h7.9"/></g></svg>' },
         { id: 'select', label: 'Select', btn: 'selectToolBtn',
           icon: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
               + 'stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round">'
@@ -5726,6 +5859,7 @@ function setTool(t){
   // roster: a registered tool fell through to the pen and the tray looked
   // broken. The registry decides now, and the fallback still lands on the pen,
   // so an unknown id is a no-op rather than an undefined tool.
+  const _revealWas = (flipTool === 'reveal');
   flipTool = (toolShelf && toolShelf.has(t)) ? t : 'pen';
   erasing = (flipTool === 'eraser');
   // Leaving Select drops the selection: an invisible selection that a later
@@ -5764,13 +5898,16 @@ function setTool(t){
   // would leave the canvas with no cursor at all under them.
   pad.style.cursor = moveMode ? 'grab'
     : ((flipTool === 'fill' || flipTool === 'stamp') ? 'crosshair' : 'none');
-  if(typeof eraserCursor!=='undefined' && !erasing) eraserCursor.style.display='none';
+  if(typeof eraserCursor!=='undefined' && !erasing && flipTool !== 'reveal') eraserCursor.style.display='none';
   if(typeof brushCursor!=='undefined' && erasing) brushCursor.style.display='none';
   // Each ring belongs to one tool; leaving a tool must take its ring with it,
   // or the last one drawn hangs around over the canvas until the next move.
   if(typeof liquifyCursor!=='undefined' && !REACH_TOOLS.has(flipTool)) liquifyCursor.style.display='none';
   syncReachRow();
   if(picking) setPicking(false);
+  // Reveal shows the page before while it is held (paintUnder): taking it up
+  // or putting it down with the onion skin off brings the ghost or takes it.
+  if(_revealWas !== (flipTool === 'reveal') && !onion && !playing && idx > 0) render();
 }
 // Shared with Pad via lib/recentcolors.js. closePop() stays here: Flip's
 // colour popover sits over the canvas, so leaving it open after a pick would

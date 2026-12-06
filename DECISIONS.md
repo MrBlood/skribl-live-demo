@@ -58479,3 +58479,101 @@ as the seven say. The owner's yes is given, so it merges on green with
 its checks, as the dark opening did; anything on screen that neither
 the films nor the seven cover is the owner's to see first. Then tell the
 owner, with a one-glance tell for the new build.
+
+## After v330 -- Reveal, for Flip: the page before rubbed back onto this page (the owner's "My answers are all yes", Dec 5)
+
+The owner's idea (Dec 5, 4:32 PM): "How about a tool on flip like an eraser
+that allows you to erase the canvas and reveal the onion skin to reveal the
+onion layer? Is that doable?" Of two ways, "A is it" (5:05 PM): exactly what
+lies under the brush on the page before comes onto this page as real lines.
+Filmed in the real Flip with a working mock, and at 6 PM: "My answers are
+all yes" to the seven in the evening handoff above. Built as filmed, as the
+handoff said, the evening of Dec 5.
+
+WHAT IT IS (lib/reveal.js has the rule; flip.js the wiring):
+1. Its own tool in Flip's tray, the fourth cell, after Shape; once used it
+   takes a place on the shelf, as the tray's tools do.
+2. As wide as the eraser (2x, 3x or 5x the pen, the Draw menu's Eraser); a
+   mouse or a pen shows the eraser's ring at that width, a finger none.
+3. One rub is one Undo (a 'fill' entry labelled Reveal, as a fill or a stamp
+   is: each copied stretch its own line, all taken back together; "Reveal
+   undone"). Rubbing twice never doubles a line, and that is asked of the page
+   as it is, not of a memory of earlier rubs: a bit of the page before that
+   already lies on one of this page's lines (within 0.05 canvas units, far
+   finer than a hand and coarser than a save's 0.01 rounding) is left. So a
+   second rub, a rub after an Undo, after a smudge, after a reload or on a
+   Duplicate brings nothing twice.
+4. Everything on the page before that is not an eraser's comes over as it
+   looks: pen lines, shapes, fills, stamps, smudge and blur runs, each copied
+   point carrying the fields of the line's nearer point (colour, width
+   interpolated). What that page's own eraser took stays gone.
+5. While Reveal is held the page before shows faintly with the onion skin
+   off (the nearest page only, at the onion's own strength); with the onion
+   on, the onion shows as it is set. Putting Reveal down takes the ghost away.
+6. On page 1 it does nothing, and says once a session: "Reveal brings back
+   the page before. Page 1 has none."
+7. Its icon is the filmed first try, drawn at 98% about its middle: at full
+   size its ink was 452 against the set's band of 260 to 450 (verify_icons).
+
+BEYOND THE MOCK, as the handoff asked: Mirror on, the rub's reflections
+uncover the page before's own lines where they pass (the eraser mirrors, so
+the brush that reveals does too; nothing is reflected onto the page). A
+pinch mid-rub takes the rub back; a finger whose lift never arrives
+(lib/lostlift.js, as for the pen) ends the rub as it stands, kept, and the
+next finger rubs. A page before that changed between rubs is read again
+(kept while its ink, by _inkSig, is the same). A full page stops at the
+stamps' room (STAMP_POINT_CAP, STAMP_GROUP_CAP, under the server's) and says
+so once.
+
+THE ORDER THE COPIES KEEP, and Draw-on. The copies stack as the page
+before's lines did: each copied stretch is a run of its own, in that page's
+order, so where two lines cross the later stays on top, as "comes over as it
+looks" asks. The first build put the stretches in the order the rub reached
+them, for Draw-on's sake, and that stacked them wrong wherever the rub met
+the later line first (the crossing row has it red). Each stretch draws along
+its line's own direction, as that line was drawn, even where the rub went
+the other way: turning it round would keep its look only for a line of one
+width. Its times are the moments the rub uncovered it, never going back
+along it, counted from where it begins. So a Draw-on page plays the
+stretches in the page before's order, each as the hand uncovered it, and one
+rubbed against its line's direction comes back whole once the rub has
+crossed it, with no dot at its far end first. Nothing new in the saved
+format: the copies are pen points (x, y, color, size, t, erase, start).
+
+BUSY PAGES. A rub paints as the pen's stroke does, from the live-stroke
+cache (liveBegin): what lies under the page and its own ink painted once at
+the press, then only the copies each frame. At a phone's pace (402 wide, the
+CPU 4x slower), a rub on a page of 12,000 points over a page before of
+15,000 held 233 ms a frame at the 90th percentile repainting the whole page
+each frame, and 33 with the cache; on pages of 5,000 each, 16.7, the pen's
+own. It is used where a copy only paints over: when the page before has no
+see-through lines, or the page is past the layer budget already; otherwise
+the rub repaints in full, as before. The lift repaints in full and does not
+jump (the whole canvas read with the finger down and after: 1/255 at most).
+
+WORDS ON SCREEN THE FILMS DID NOT SHOW, said once a session each, in the
+toast under the header as Smudge's and Blur's notes are: "The page before is
+empty, so there is nothing to bring back"; "Rub over the faint lines of the
+page before to bring them back" (a rub that met no line at all, not even
+one already brought over); "This page is full, so Reveal can't bring more
+over"; and, only if lib/reveal.js did not load, "Reveal is unavailable", as
+Stamps and Fill say theirs. The owner's to see; any can change.
+
+HOW IT WORKS: a card among Flip's tools, first of the tray's eight ("Rub the
+page before back onto this one, just where you rub."), with its clip in both
+themes (make_help_clips "reveal": the How it works cat on page 1; on a blank
+page 2 her head and body rubbed back, the tail left faint and drawn again
+where it goes now; then Play, the tail wagging), its tip in the sheet, and
+its claims tied to verify_reveal's checks (verify_helpclaims).
+
+NOT FOR PAD: Pad has no page before, and its tools stay as they are.
+
+CHECKS: verify_reveal, new, 42 rows through the page's own pointer, a mouse
+on a desk and a finger on a phone, each shown red on a broken copy first: 28
+breaks on the first build, 9 more on the last (the order the rub reached the
+lines, a stretch timed from the rub's first touch, a point's own time, what
+the rub met not asked twice over, no live cache, the live paint wider than
+the full one, the note on where to rub not said, the chrome left faded), and
+the template without its script tag; each red on the row that pins it, the
+file put back byte for byte. The rosters in verify_tray and verify_select
+raised together, each with its ratchet note.

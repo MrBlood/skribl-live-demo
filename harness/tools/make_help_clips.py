@@ -289,6 +289,87 @@ def on_pad(page, logical):
     return to, (b["x"] + (b["width"] - w) / 2, b["y"] + (b["height"] - h) / 2, w, h)
 
 
+def clip_reveal(page, rec):
+    """Reveal on Flip, as the owner's film (Dec 5) showed it: the cat on page 1;
+    on a blank page 2 her head and body rubbed back from the page before, the
+    tail left faint and drawn again where it goes now; then Play, the tail
+    wagging."""
+    import math
+    import artworks
+    from artdraw import Stroke as S
+    logical = flip_ready(page)
+    CW, CH = logical
+    strokes = artworks.cat()
+    tail = strokes[5]   # cat.json's order: head, right cheek, left jaw, body left, body right, tail
+    assert tail.role == "contour" and len(tail.pts) == 44, (tail.role, len(tail.pts))
+    root = tail.pts[0]
+
+    def turned(pts, deg):
+        a = math.radians(deg); c, s_ = math.cos(a), math.sin(a)
+        return [(root[0] + (x - root[0]) * c - (y - root[1]) * s_, root[1] + (x - root[0]) * s_ + (y - root[1]) * c)
+                for x, y in pts]
+    alt = turned(tail.pts, 14)
+    xs = [x for st in strokes for x, _ in st.pts] + [x for x, _ in alt]
+    ys = [y for st in strokes for _, y in st.pts] + [y for _, y in alt]
+    x0, y0, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+    # Inside the clip's 4:3 frame (on_pad's, a window on the canvas), with room round her.
+    b = page.locator("#pad").bounding_box()
+    _, (fx, fy, fw, fh) = on_pad(page, logical)
+    u = CW / b["width"]
+    fx, fy, fw, fh = (fx - b["x"]) * u, (fy - b["y"]) * u, fw * u, fh * u
+    k = min(fw * 0.8 / w, fh * 0.84 / h)
+    ox, oy = fx + (fw - w * k) / 2, fy + (fh - h * k) / 2
+    fit = lambda st, pts: S([((x - x0) * k + ox, (y - y0) * k + oy) for x, y in pts], st.role, st.color,
+                            size=st.size * k * 1.05, taper=st.taper, weight=st.weight)
+    body = [fit(st, st.pts) for st in strokes if st is not tail]
+    flip_draw(page, body + [fit(tail, tail.pts)], logical)
+    # Two beats a page at 6 a second, so two pages wag rather than flicker.
+    page.evaluate("""() => { const f = document.querySelector('#fps [data-fps="6"]'); if (f) f.click();
+        document.getElementById('addblank').click(); }""")
+    page.wait_for_timeout(500)
+    page.evaluate("() => { frames.forEach(f => { f.hold = 2; }); buildStrip(); render(); }")
+    # The eraser at its widest (5x the pen), so a few passes rub her back.
+    page.evaluate("""() => { const b = document.querySelector('#eraserSeg [data-eraser="5"]'); if (b) b.click();
+        size = 10; shelfSetTool('reveal'); }""")
+    page.wait_for_timeout(400)
+    page.evaluate(PAD_WATCH)
+    to, crop = on_pad(page, logical)
+    r = page.evaluate("() => _eraserSize(size, true) / 2")
+
+    def bbox(sts):
+        a = [x for st in sts for x, _ in st.pts]; b_ = [y for st in sts for _, y in st.pts]
+        return min(a), min(b_), max(a), max(b_)
+    bx0, by0, bx1, by1 = bbox(body)
+    tx0 = bbox([fit(tail, tail.pts)])[0]
+    right = min(bx1, tx0 - r * 0.7)
+
+    def zig(xa, ya, xb, yb):
+        """Level passes back and forth, top to bottom, each a gentle bow and
+        closer than the brush is wide, so nothing between two passes is left."""
+        n = max(2, int(math.ceil((yb - ya) / (r * 1.5))) + 1)
+        pts = []
+        for i in range(n):
+            y = ya + (yb - ya) * i / (n - 1)
+            a, b_ = (xa, xb) if i % 2 == 0 else (xb, xa)
+            pts += [to(a, y), to((a + b_) / 2, y + (3 if i % 2 else -3)), to(b_, y)]
+        return pts
+    rec.start(); page.wait_for_timeout(500)
+    mid = by0 + (by1 - by0) * 0.45
+    sweep(page, zig(bx0 + r * 0.3, by0 + r * 0.4, bx1 - r * 0.3, mid), 1700)
+    sweep(page, zig(bx0 + r * 0.3, mid + r, right, by1 - r * 0.3), 1700)
+    page.wait_for_timeout(400)
+    page.evaluate("() => shelfSetTool('pen')")
+    import artdraw
+    artdraw.draw(page, [fit(tail, alt)], canvas="#pad", logical=logical, tempo=1.6,
+                 set_ink=lambda pg, c, s_: pg.evaluate("([c, s]) => { color = c; size = s; }", [c, s_]))
+    page.wait_for_timeout(500)
+    page.evaluate("() => document.getElementById('play').click()"); page.wait_for_timeout(2700)
+    page.evaluate("() => document.getElementById('play').click()"); page.wait_for_timeout(300)
+    page.evaluate("window.__fingerHide()"); page.wait_for_timeout(700)
+    rec.stop()
+    return follow_pad(page, crop)
+
+
 def clip_liquify(page, rec):
     import math
     from artdraw import INK, PURPLE, Stroke as S
@@ -1285,7 +1366,7 @@ def clip_photo_flip(page, rec):
     return whole(page)
 
 
-CLIPS = {"music": clip_music, "post": clip_post, "select": clip_select, "liquify": clip_liquify,
+CLIPS = {"music": clip_music, "post": clip_post, "reveal": clip_reveal, "select": clip_select, "liquify": clip_liquify,
          "smudge": clip_smudge, "blur": clip_blur, "fill": clip_fill, "stamp": clip_stamp,
          "artmove": clip_artmove, "inbetween": clip_inbetween, "smear": clip_smear, "onion": clip_onion,
          "hold": clip_hold, "guides": clip_guides, "takes": clip_takes, "speed": clip_speed,
@@ -1296,7 +1377,7 @@ CLIPS = {"music": clip_music, "post": clip_post, "select": clip_select, "liquify
          "hear": clip_hear, "click": clip_click, "snap": clip_snap, "length": clip_length, "beat": clip_beat,
          "restart": clip_restart, "exact": clip_exact, "photo-flip": clip_photo_flip}
 # The editor a clip is filmed in, when not Pad.
-ROUTE = {k: "/flip" for k in ("select", "liquify", "smudge", "blur", "fill", "stamp", "artmove",
+ROUTE = {k: "/flip" for k in ("reveal", "select", "liquify", "smudge", "blur", "fill", "stamp", "artmove",
                                "inbetween", "smear", "onion", "hold", "guides",
                                "grid-flip", "layers-flip", "fps", "watch", "photo-flip")}
 # Where a clip is recorded, when not the tall phone screen above.

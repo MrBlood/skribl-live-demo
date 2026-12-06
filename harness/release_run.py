@@ -272,6 +272,7 @@ BATCHES = [
     ["verify_waits.py"],                   # measures — how long settle holds a page
     ["verify_input.py"],                   # unrecorded
     ["verify_smudgeblur.py"],              # measures
+    ["verify_reveal.py"],                  # measures — canvas pixels: the page before, faint while Reveal is held
     ["verify_stamps.py"],                  # measures
     ["verify_icons.py"],                   # measures — rasterised ink boxes
     # After v326: the whole-app review's edges and words, and one music editor.
