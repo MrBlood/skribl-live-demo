@@ -3303,7 +3303,7 @@ with sync_playwright() as p_:
         g2 = more_of(pg, "[data-prof-list] > .gal-tile")
         tiles = pg.evaluate("""() => [...document.querySelectorAll('[data-prof-list] > .gal-tile')].map(a => ({
             id: a.getAttribute('data-post') || a.getAttribute('data-drawing'), post: a.hasAttribute('data-post'),
-            href: a.getAttribute('href'), says: ((a.querySelector('.gal-dur span') || {}).textContent || '').trim(),
+            href: a.getAttribute('href'), says: ((a.querySelector('.gal-line .gal-time') || {}).textContent || '').trim(),
             src: (a.querySelector('.gal-plate img') || { getAttribute: () => '' }).getAttribute('src'),
             name: ((a.querySelector('.gal-by b') || {}).textContent || '').trim() }))""")
         close_ctx(ctx, pg)
