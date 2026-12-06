@@ -58955,3 +58955,10 @@ data-fold="two") had none: "Failed to execute 'observe' on
 'ResizeObserver'", a page error, caught by the suite's no-errors row (10)
 in the full run. Such a chip is now passed by. Sections 24 and 10 alone:
 9/10 without the guard, 10/10 with it.
+
+RUN HERE, side by side (harness/run_parallel.py): verify_socialprofile
+109/109, verify_socialsearch 48/48, verify_social 55/55, verify_composer
+51/51 (before the guard, which changes nothing for a chip on the page);
+with the guard, verify_socialdrawback 225/225 and verify_socialposts
+84/84; verify_docs 144/144. Not run: the full battery (main's run after
+the merge).
