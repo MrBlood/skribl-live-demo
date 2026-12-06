@@ -154,8 +154,13 @@ with sync_playwright() as p:
         # multi-slot, tap-to-place clipboard. It adds nothing to the saved
         # format — a placed stamp is ordinary stroke groups — but it does add a
         # thing the product can do, so the edit is the cost this ratchet is for.
+        #
+        # ⚑ RATCHET RAISED, Dec 5 2026. Flip gains "reveal", after Shape: the
+        # page before rubbed back onto this one (lib/reveal.js), the owner's
+        # idea and yes. New, and like stamp it adds nothing to the format: what
+        # it brings over is ordinary pen points. Both copies raised together.
         expected = ["pen", "eraser", "shape"] if surface == "Pad" \
-            else ["pen", "eraser", "shape", "select", "liquify", "smudge", "blur", "fill",
+            else ["pen", "eraser", "shape", "reveal", "select", "liquify", "smudge", "blur", "fill",
             "stamp", "artmove"]
         check(f"{surface}: the roster is exactly what this surface ships",
               baseline == expected, f"{baseline} against {expected}")
