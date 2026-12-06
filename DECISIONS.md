@@ -58300,3 +58300,55 @@ Not run: the full battery (main's run after the merge); verify_postgres
 (CI's). WebKit, so not on an iPhone: there is no iPhone engine here, so
 the timing, the paint and the light are shown in Chromium; the owner's
 phone is the test of the rest.
+
+## After v330 -- The splash's replay link (the owner's "Sure", Dec 5)
+
+The owner, Dec 5, with two screenshots: the new splash on their phone at
+4:38 PM (the lamp, its light, Blooby at the top of his jump), and Home in a
+browser's tab with none: "It doesn't show me the first screen cuz my cache
+says I've already been here. When I go here
+"https://skribl-live-demo.onrender.com/social/" I get no spotlight blooby."
+Both as built: the splash plays in the Home Screen app alone, and its
+first-time show once an install. Offered, as the editors' hello has one
+(v327, "The hello's replay link"): a link that plays the first-time show
+again. "Sure".
+
+WHAT IT DOES (splash-boot.js): any of the site's pages opened with
+?splash=again plays the first-time show on that load: the word writes
+itself in the dark, the lamp comes up on Blooby, he jumps, the period
+winks, then the page. Whether or not it has been seen or shown this launch;
+in the app or in any browser's tab, on a phone or a desk; every load that
+carries it plays it, so a reload plays it again, and a page without it is
+as before. A tab is not the app, so it is not marked is-app there (the
+app's top edge and its frame stay the app's). It counts as asking, as
+window.__bloobySplashForce does, so automation that does not ask still
+never meets it. Nothing else reads the address.
+
+NOT LOOKED AT ON AN IPHONE'S TAB (no WebKit here): the stage takes its size
+from the window's full height, so with a browser's bars showing it sits a
+little larger in the room between them. The owner's phone is the test.
+
+NOT FOR PAD OR FLIP: they have their own, ?hello=again (v327).
+
+CHECKS, CALIBRATED (verify_socialapp 8): in a phone's tab that has seen the
+splash and had it this launch, /social/?splash=again shows is-splashing and
+is-splash-first, not is-app; none of the word's ink 200 ms after the show
+comes up, and the word's without its blush at 1.6 s (it writes itself in
+the dark); the period winks as he lands; it is gone by 7.6 s; a reload
+plays it again; a plain /social/ after it in the same tab has none; and a
+desk the same. Red, one break a run, with the boot as it was (no splash:
+the row says so, rather than stopping the section, so the rows after it
+still run), with the link heard but the show the later one (the word there
+from the start, the period blinking), with is-app in a tab, with the link
+remembered for the tab (the plain open after it played too), and with it
+played once a tab (the reload had none).
+
+RUN HERE, on this tree (Dec 5), side by side on fresh servers
+(run_parallel -j 2), 4.3 min: verify_socialapp 113/113 and verify_docs
+144/144. The splash's section alone first, 23/23, and once with each break
+above.
+
+Not run: the full battery (main's run after the merge); verify_postgres
+(CI's). WebKit, so not in an iPhone's tab: there is no iPhone engine here,
+so the owner's phone is the test of the stage's size between a browser's
+bars.

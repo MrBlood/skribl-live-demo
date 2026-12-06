@@ -2318,9 +2318,12 @@ there in the dark, and the period blinks. Then it fades into the page
 pictures, `splash.js` paints the night, the lamp and its light, with a speckle
 so no stripes, and plays the show, the word with Skribl's player; a tap skips
 it, under Reduce Motion the light comes up on him still, a picture that does
-not come never holds the page, and the page's own drawings wait for it). The
-light is what lets his dark outline show (standing, 4.5:1 and more for
-nearly all of it; in the air, where his hands reach the cone's soft edge,
+not come never holds the page, and the page's own drawings wait for it).
+The replay link (the owner's "Sure", Dec 5, as the editors' hello has
+`?hello=again`): any of the site's pages opened with `?splash=again` plays
+the first-time show, in the app or any browser's tab, on every load that
+carries it. The light is what lets his dark outline show (standing, 4.5:1
+and more for nearly all of it; in the air, where his hands reach the cone's soft edge,
 1.8:1 and more for nearly all of it; 1.1:1 on the night alone). The Pad's and Flip's hello at blooby.app falls the same way
 now. THE APP'S TOP EDGE (the owner, Nov 15: "the top bar is fuzzy on top"):
 iOS 26 lays a glass blur over the top of a Home Screen web app; in the app
