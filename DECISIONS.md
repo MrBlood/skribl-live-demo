@@ -59358,3 +59358,24 @@ entry each. In short:
 The run: `harness/release_run.py --hold-lanes 3600` in `--budget` slices,
 with `harness.yml` dispatched on this branch for the MP4 and PostgreSQL
 attestations. The totals are in `harness/RELEASE.md`, not here.
+
+THE FIRST START WAS STOPPED AT BATCH 18 OF 153, for a defect in the seal's
+own instrument. The dispatched run's PostgreSQL attestation named tree
+9ef0a76d..., not the frozen 3b46b571... its own shard's banner had printed
+at the start. The tree hash is taken over every file on disk, ignored or
+not, and verify_postgres gained a third host after v330, for drafts, whose
+log (`harness/.pg_drafts_gunicorn.log`) went into .gitignore and onto
+neither list that leaves a run's logs out of the hash (release_run.py's
+GENERATED, run_harness.sh's `_drop_generated`). So once the battery ran on
+the postgres job, the attestation it wrote named a tree no seal could
+freeze, and the seal would have reported PostgreSQL STALE. Nothing showed it
+between seals: only a seal compares the two hashes. The log is on both lists
+now, and verify_docs reads every log a suite's own path joins write into
+harness/ and asks that both lists carry it (red without the fix: 144/145,
+the drafts log missing from both; green with it, 145/145). The MP4
+attestation named the frozen tree, as its job runs only verify_mp4.
+
+The same dispatched run had one row red in one shard: verify_socialmute's
+"its words the size and weight of Report's and Block's ... on a phone and a
+desk" (sqlite 3/8, 69/70), its twin on PostgreSQL 70/70, on code main had
+run green twice that afternoon. Its failed job was run again.

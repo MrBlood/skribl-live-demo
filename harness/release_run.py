@@ -62,6 +62,9 @@ GENERATED = {"harness/LAST-RUN.txt", "SHA256SUMS", "README.md",
              # are run artefacts, not tree, and must not move the frozen hash
              # between batches (the F3 host log did exactly that once).
              "harness/.pg_gunicorn.log", "harness/.pg_f3_gunicorn.log",
+             # And the drafts host's, added after v330 and on neither list
+             # until the v331 seal's postgres attestation named another tree.
+             "harness/.pg_drafts_gunicorn.log",
              # The MP4 attestation NAMES a tree hash, so including it in that
              # hash would be circular: writing the evidence would change the
              # thing the evidence is about, and the file could never match.

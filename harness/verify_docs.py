@@ -357,6 +357,22 @@ check("run_harness.sh and release_run.py exclude the same generated files",
       _sh_names == _py_names,
       f"only in run_harness: {sorted(_sh_names - _py_names)}; "
       f"only in release_run: {sorted(_py_names - _sh_names)}")
+# AND EVERY LOG A SUITE LEAVES IN harness/ IS ON BOTH LISTS (v331's seal). The
+# tree hash is taken over every file on disk, ignored or not, so a log a suite
+# writes beside itself moves the hash of the tree it was run on. verify_postgres
+# gained a third host, for drafts, after v330, and its log was put in
+# .gitignore and on neither list: the postgres job's attestation, written after
+# the battery, named a tree no seal could freeze, and the v331 seal had to
+# start again. Read off the suites' own path joins, the mechanism that writes.
+_suite_logs = sorted({"harness/" + n
+                      for p in (ROOT / "harness").glob("verify_*.py")
+                      for n in re.findall(r'ROOT\s*/\s*"harness"\s*/\s*"([^"]+\.log)"',
+                                          p.read_text(encoding="utf-8"))})
+check("every log a suite writes into harness/ is left out of the tree hash by both lists",
+      bool(_suite_logs) and all(n in _py_names and n in _sh_names for n in _suite_logs),
+      f"suite logs {_suite_logs}; missing from release_run: "
+      f"{[n for n in _suite_logs if n not in _py_names]}; missing from run_harness: "
+      f"{[n for n in _suite_logs if n not in _sh_names]}")
 
 print("\nDOCS — every suite has its place in the seal")
 # release_run.py refuses to start while a suite on disk is in no batch, and
