@@ -58342,3 +58342,13 @@ still run), with the link heard but the show the later one (the word there
 from the start, the period blinking), with is-app in a tab, with the link
 remembered for the tab (the plain open after it played too), and with it
 played once a tab (the reload had none).
+
+RUN HERE, on this tree (Dec 5), side by side on fresh servers
+(run_parallel -j 2), 4.3 min: verify_socialapp 113/113 and verify_docs
+144/144. The splash's section alone first, 23/23, and once with each break
+above.
+
+Not run: the full battery (main's run after the merge); verify_postgres
+(CI's). WebKit, so not in an iPhone's tab: there is no iPhone engine here,
+so the owner's phone is the test of the stage's size between a browser's
+bars.
