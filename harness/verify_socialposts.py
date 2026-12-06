@@ -2704,17 +2704,18 @@ with sync_playwright() as p:
           out.rowGap = second.length ? Math.round((second[0].top - first[0].bottom) * 10) / 10 : null;
           out.tiles = {};
           ids.forEach(id => { const a = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!a) return;
-            const pic = a.querySelector('.gal-pic').getBoundingClientRect(), dur = a.querySelector('.gal-dur'), d = dur.getBoundingClientRect();
+            const pic = a.querySelector('.gal-pic').getBoundingClientRect(), line = a.querySelector(':scope > .gal-line');
             const ring = a.querySelector('.gal-by .face-ring'), f = ring.getBoundingClientRect(), nm = a.querySelector('.gal-by b'), ns = getComputedStyle(nm);
-            const n = a.querySelector('.gal-n'), tri = dur.querySelector('svg').getBoundingClientRect(), r = a.getBoundingClientRect();
+            const n = a.querySelector('.gal-n'), tri = line.querySelector('.gal-mark svg').getBoundingClientRect(), r = a.getBoundingClientRect();
             // The name's own width (a range round its words) and the room its row has left for it: the row less the
             // face, the counts and the gaps between. A NAME FITS OR NOT BY THESE TWO, in whatever face draws it.
             const by = a.querySelector('.gal-by'), rg = document.createRange(); rg.selectNodeContents(nm);
             const rest = [...by.children].filter(c => c !== nm), gap = parseFloat(getComputedStyle(by).columnGap) || 0;
             const room = by.getBoundingClientRect().width - rest.reduce((w, c) => w + c.getBoundingClientRect().width, 0) - gap * rest.length;
-            out.tiles[id] = { ratio: Math.round(pic.width / pic.height * 10000) / 10000, durL: Math.round((d.left - pic.left) * 10) / 10,
-              durB: Math.round((pic.bottom - d.bottom) * 10) / 10, durH: Math.round(d.height * 10) / 10, tri: Math.round(tri.width * 10) / 10,
-              words: (dur.querySelector('span') || { textContent: '' }).textContent.trim(),
+            out.tiles[id] = { ratio: Math.round(pic.width / pic.height * 10000) / 10000, chip: !!a.querySelector('.gal-pic .gal-dur'),
+              below: line.getBoundingClientRect().top >= a.querySelector(':scope > .gal-by').getBoundingClientRect().bottom - 0.5,
+              markX: Math.round(((tri.left + tri.right) / 2 - (f.left + f.right) / 2) * 10) / 10, tri: Math.round(tri.width * 10) / 10,
+              words: (line.querySelector('.gal-time') || { textContent: '' }).textContent.trim(),
               face: [Math.round(f.width * 10) / 10, Math.round(f.height * 10) / 10, getComputedStyle(ring).borderRadius,
                      !!ring.querySelector('img'), !!ring.querySelector('.face-blank'), ring.textContent.trim()],
               name: nm.textContent, weight: ns.fontWeight, ellipsis: ns.textOverflow + ' ' + ns.whiteSpace + ' ' + ns.overflowX,
@@ -2751,13 +2752,14 @@ with sync_playwright() as p:
                                    [p_a, p_flip, p_b, p_c])
         close_ctx(ctx, cpg)
         bare = {k: (v[9:] if (v or "").startswith("drawn in ") else v) for k, v in player_says.items()}
-        check("each tile's ▶ says what the player's play button says at rest, without \"drawn in\" (15 sec, 4 min,"
-              " 1 hr 5 min; a Flip its pages), 8px in from the box's bottom left, 24px tall, its ▶ 9px",
+        check("each tile's line says what the player's play button says at rest, without \"drawn in\" (15 sec, 4 min,"
+              " 1 hr 5 min; a Flip its pages): under the name, nothing on the drawing, its ▸ 8px in the middle of the"
+              " face's column (the owner's L3, Dec 6)",
               all(geo[s]["tiles"].get(k, {}).get("words") == w == bare.get(k) for s in geo for k, w in WANT_WORDS.items())
-              and all(t["durL"] == 8 and t["durB"] == 8 and t["durH"] == 24 and t["tri"] == 9
+              and all(not t["chip"] and t["below"] and abs(t["markX"]) <= 0.5 and t["tri"] == 8
                       for s in geo for t in geo[s]["tiles"].values()),
               f"tiles {[geo.get('phone', {}).get('tiles', {}).get(k, {}).get('words') for k in WANT_WORDS]};"
-              f" the player {player_says}; place {[(t['durL'], t['durB'], t['durH'], t['tri']) for t in geo.get('phone', {}).get('tiles', {}).values()]}")
+              f" the player {player_says}; place {[(t['chip'], t['below'], t['markX'], t['tri']) for t in geo.get('phone', {}).get('tiles', {}).values()]}")
         # CUT ONLY WHEN IT DOESN'T FIT, AND THEN ALWAYS, read as that rule: the name's own width against the room
         # its row has left, on every tile, a phone and a desk. (Main red after #1036, both databases, on
         # "Gwen Lark is whole beside two counts on a phone": true in this box's Inter, 72px in a room of 80, and not
@@ -2808,9 +2810,7 @@ with sync_playwright() as p:
                   const pl = t.querySelector('.gal-plate'), p = pl.getBoundingClientRect(), r = pl.querySelector('img').getBoundingClientRect(), k = r.width / 1200;
                   return { at: [(p.left - r.left) / k, (p.top - r.top) / k, p.width / k, p.height / k],
                            fill: [p.width - pic.width, p.height - pic.height], mid: (p.left + p.right) / 2 - (pic.left + pic.right) / 2 }; }""", sel)
-                cpg.evaluate("(s) => { document.querySelector(s + ' .gal-dur').style.visibility = 'hidden'; }", sel)
                 png = cpg.locator(sel + " .gal-pic").screenshot(timeout=5000) if Image else None
-                cpg.evaluate("(s) => { document.querySelector(s + ' .gal-dur').style.visibility = ''; }", sel)
             except Exception as exc:  # noqa: BLE001 -- a tile that cannot be read is the row's red
                 cut.append({"stopped": str(exc).splitlines()[0][:120]})
                 continue
@@ -2914,7 +2914,7 @@ with sync_playwright() as p:
           t.scrollIntoView({ block: 'center', behavior: 'instant' });
           const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
           const pic = t.querySelector('.gal-pic').getBoundingClientRect(), by = t.querySelector('.gal-by').getBoundingClientRect();
-          return { drawing: mid(t.querySelector('.gal-plate')), play: mid(t.querySelector('.gal-dur')), face: mid(t.querySelector('.gal-by .face-ring')),
+          return { drawing: mid(t.querySelector('.gal-plate')), line: mid(t.querySelector('.gal-line .gal-mark')), face: mid(t.querySelector('.gal-by .face-ring')),
                    name: mid(t.querySelector('.gal-by b')), counts: mid(t.querySelector('.gal-n')), corner: [pic.right - 4, pic.top + 4],
                    between: [pic.left + pic.width / 2, (pic.bottom + by.top) / 2] }; }"""
         tsel = f'.gal-tile[data-post="{p_a}"]'
@@ -2922,7 +2922,7 @@ with sync_playwright() as p:
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, quin, screen, "light")
             try:
-                for spot in ("drawing", "play", "face", "name", "counts", "corner", "between"):
+                for spot in ("drawing", "line", "face", "name", "counts", "corner", "between"):
                     cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
                     cpg.wait_for_selector(tsel, timeout=10000)
                     xy = cpg.evaluate(SPOTS, tsel)[spot]
@@ -2954,11 +2954,11 @@ with sync_playwright() as p:
                 taps[(screen, "stopped")] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, cpg)
         first_tile = walk(q_cl, "everyone", "new", G13)[0][:1]
-        check("a tap anywhere on a tile opens its post: a touch on a phone and a click on a desk, on the drawing, its ▶,"
+        check("a tap anywhere on a tile opens its post: a touch on a phone and a click on a desk, on the drawing, its line (the ▸),"
               " the face, the name, the counts, a corner and the room between the drawing and the name; every 4px of"
               " the tile is its one link; and from the search box Tab reaches the first tile and Enter opens it",
               all(taps.get((s, k)) == f"/social/p/{p_a}" for s in ("phone", "desk")
-                  for k in ("drawing", "play", "face", "name", "counts", "corner", "between"))
+                  for k in ("drawing", "line", "face", "name", "counts", "corner", "between"))
               and all(m and set(m) == {"own|a.gal-tile"} for m in tmaps.values()) and len(tmaps) == 2
               and taps.get(("desk", "keyboard")) == (["gal-tile", HREF13.get(first_tile[0])],
                                                      HREF13.get(first_tile[0])) if first_tile else False,
@@ -3087,10 +3087,9 @@ print("PLAN " + json.dumps(out))
               f"{plans or pr.stderr[-300:]}")
 
         # EVERY WORD AT 4.5:1, EVERY CONTROL 44px, THE BOX 16px (the suite's own
-        # reader), phone and desk, light and dark; and the ▶'s words read off the
-        # pixels under them (its glass over Ivy's drawing, dark paper).
+        # reader), phone and desk, light and dark; and the time's words on the tile's
+        # line read off the pixels under them (the owner's L3: the tile's own ground).
         seen13, glass = {}, {}
-        INK = (0x3a, 0x24, 0xa8)
 
         def lum(c):
             v = [x / 255 for x in c[:3]]
@@ -3105,17 +3104,15 @@ print("PLAN " + json.dumps(out))
                 dsel = f'.gal-tile[data-post="{p_c}"]'
                 try:
                     cpg.locator(dsel).scroll_into_view_if_needed(timeout=5000)
-                    cpg.wait_for_function("(s) => { const i = document.querySelector(s + ' .gal-plate img'); return i && i.complete && i.naturalWidth > 0; }",
-                                          arg=dsel, timeout=15000)
                     cpg.wait_for_timeout(200)
-                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-dur'), w = d.querySelector('span');
-                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(); w.style.color = 'transparent';
-                      return [r.left - a.left, r.top - a.top, r.width, r.height, getComputedStyle(w).color]; }""", dsel)
-                    png = cpg.locator(dsel + " .gal-dur").screenshot(timeout=5000)
+                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-line'), w = d.querySelector('.gal-time');
+                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(), c = getComputedStyle(w).color; w.style.color = 'transparent';
+                      return [r.left - a.left, r.top - a.top, r.width, r.height, c]; }""", dsel)
+                    png = cpg.locator(dsel + " .gal-line").screenshot(timeout=5000)
                     im = Image.open(io.BytesIO(png)).convert("RGB")
                     px = [im.getpixel((int(box[0] + i), int(box[1] + j))) for i in range(int(box[2])) for j in range(int(box[3]))
                           if int(box[0] + i) < im.size[0] and int(box[1] + j) < im.size[1]]
-                    ink = lum(INK)
+                    ink = lum([int(x) for x in re.findall(r"[\d.]+", box[4])[:3]])
                     glass[(screen, scheme)] = round(min((max(lum(p), ink) + 0.05) / (min(lum(p), ink) + 0.05) for p in px), 2) if px else None
                 except Exception as exc:  # noqa: BLE001 -- a picture that cannot be read is the row's red
                     glass[(screen, scheme)] = str(exc).splitlines()[0][:100]
@@ -3129,7 +3126,7 @@ print("PLAN " + json.dumps(out))
               all(v["read"] >= 12 for v in seen13.values()) and not low and not small and not fields and len(seen13) == 4,
               f"read {[(' '.join(k), v['read'], v['lowest']) for k, v in seen13.items()]}; under 4.5: {low[:4]};"
               f" small: {small[:4]}; fields: {fields[:3]}")
-        check("...and a tile's ▶ words read 4.5:1 or more off the pixels under them, its glass over a dark drawing:"
+        check("...and a tile's time on its line reads 4.5:1 or more off the pixels under it, the tile's own ground:"
               " phone and desk, light and dark",
               len(glass) == 4 and all(isinstance(v, float) and v >= 4.5 for v in glass.values()),
               f"{ {' '.join(k): v for k, v in glass.items()} }")
@@ -3478,7 +3475,8 @@ print("PLAN " + json.dumps(out))
               return miss; };
             const cell = t.closest('.gal-cell');
             out.push({ id: t.getAttribute('data-post') || t.getAttribute('data-drawing'), fill: !!t.querySelector('.plate-fill'),
-                       dur: probe(t.querySelector('.gal-dur'), 10), eye: cell ? probe(cell.querySelector('.gal-eye-chip'), 7) : null }); }
+                       dur: t.querySelector('.gal-pic .gal-dur') ? ['a chip on the drawing'] : [],
+                       eye: cell ? probe(cell.querySelector('.gal-eye-chip'), 7) : null }); }
           return out; }"""
         top15 = {}
         for screen in ("phone", "desk"):
@@ -3498,10 +3496,10 @@ print("PLAN " + json.dumps(out))
         missed = {f"{' '.join(k)} {t.get('id')}": (t.get("dur") or [])[:3] + (t.get("eye") or [])[:3]
                   for k, v in top15.items() for t in v if t.get("stopped") or t.get("dur") or t.get("eye")}
         photos_seen = {k: sum(1 for t in v if t.get("fill")) for k, v in top15.items()}
-        check("EVERY TILE'S ▶ IS PAINTED ON TOP, and on your own Gallery tab its eye: along the middle of each ▶ (and"
-              " each eye's chip) what is painted is the ▶ (the chip), never the drawing or its picture behind it, on"
-              " every tile: the Gallery, a profile's Gallery tab, its maker's own with the eye, the first visit; a touch"
-              " phone and a desk, light and dark",
+        check("ON YOUR OWN GALLERY TAB THE EYE IS PAINTED ON TOP, and nothing else is on a drawing (the owner's L3:"
+              " its ▸ is the tile's own line): along the middle of each eye's chip what is painted is the chip, never"
+              " the drawing or its picture behind it, and no chip on any tile's drawing: the Gallery, a profile's Gallery"
+              " tab, its maker's own with the eye, the first visit; a touch phone and a desk, light and dark",
               len(top15) == 16 and not missed and all(len(v) >= 4 for v in top15.values())
               and all(n == 2 for n in photos_seen.values())
               and all(t.get("eye") == [] for k, v in top15.items() if k[0] == "her own Gallery tab" for t in v),
@@ -3532,10 +3530,7 @@ print("PLAN " + json.dumps(out))
                     cpg.locator(sel).scroll_into_view_if_needed(timeout=5000)
                     cpg.wait_for_function(IMGS15, arg=sel, timeout=15000)
                     cpg.wait_for_timeout(250)
-                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-dur'), w = d.querySelector('span');
-                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(); w.style.color = 'transparent';
-                      return [r.left - a.left, r.top - a.top, r.width, r.height]; }""", sel)
-                    words_ = worst(cpg.locator(sel + " .gal-dur").screenshot(timeout=5000), box)
+                    words_ = None                      # no ▶ on the drawing since the owner's L3: the eye alone
                     ebox = cpg.evaluate("""(s) => { const c = document.querySelector(s).closest('.gal-cell').querySelector('.gal-eye-chip');
                       const ic = c.querySelector('.gal-eye-ics'), a = c.getBoundingClientRect(), r = ic.getBoundingClientRect();
                       ic.style.visibility = 'hidden'; return [r.left - a.left, r.top - a.top, r.width, r.height]; }""", sel)
@@ -3544,10 +3539,9 @@ print("PLAN " + json.dumps(out))
                 except Exception as exc:  # noqa: BLE001 -- a picture that cannot be read is the row's red
                     glass15[(screen, scheme)] = (str(exc).splitlines()[0][:100], None)
                 close_ctx(ctx, cpg)
-        check("...and the ▶'s words and the eye read 4.5:1 or more off the pixels under them, their glass over a"
-              " drawing's picture: a touch phone and a desk, light and dark (no colour or token added)",
-              len(glass15) == 4 and all(isinstance(w, float) and isinstance(e, float) and w >= 4.5 and e >= 4.5
-                                        for w, e in glass15.values()),
+        check("...and the eye reads 4.5:1 or more off the pixels under it, its glass over a drawing's picture: a touch"
+              " phone and a desk, light and dark (no colour or token added)",
+              len(glass15) == 4 and all(w is None and isinstance(e, float) and e >= 4.5 for w, e in glass15.values()),
               f"{ {' '.join(k): v for k, v in glass15.items()} }")
 
         # A HIDDEN ONE FADES WITH ITS PICTURE (your own Gallery tab, the eye):
