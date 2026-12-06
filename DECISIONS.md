@@ -58352,3 +58352,116 @@ Not run: the full battery (main's run after the merge); verify_postgres
 (CI's). WebKit, so not in an iPhone's tab: there is no iPhone engine here,
 so the owner's phone is the test of the stage's size between a browser's
 bars.
+
+## After v330 -- Handoff, Dec 5 evening: the splash's dark opening and its replay link are in; Flip's Reveal is filmed and waits for the owner's yes
+
+WHERE IT STANDS (Mountain Time). Merged since the afternoon's handoff
+(#1224, 12:26 PM), each with its entry above: #1225 the splash's
+spotlight without stripes, a bug fix from the owner's iPhone (1:39 PM);
+#1226 the dark opening, "blooby." writing itself in the dark, a lilac
+lamp coming up on Blooby, his jump, the period's wink (4:34 PM, the
+owner's "Yes"); #1227 the replay link, ?splash=again (5:04 PM, the
+owner's "Sure", live at 5:05 PM and sent to the owner). Main was green
+after #1224, #1225 and #1226 (runs 47559581633, 47566720818,
+47583179979); after #1227, run 47585783337 was running as this was
+written: the next session reads it first. Not sealed since v330, and
+that is fine.
+
+REVEAL, FOR FLIP: THE OWNER'S IDEA, PICKED, FILMED, NOT BUILT. The owner,
+4:32 PM: "How about a tool on flip like an eraser that allows you to
+erase the canvas and reveal the onion skin to reveal the onion layer?
+Is that doable?" Cal offered two: A, exactly what lies under the brush
+on the page before comes onto this page as real lines; B, whole lines
+(quicker, but it decides for you). "A is it." (5:05 PM). Filmed and sent
+at 5:34 PM, in the real Flip with a working mock of the tool: the
+owner's cat (How it works' cat) on page 1; page 2 blank, the onion skin
+showing her faintly; Reveal from the tray, her head and body rubbed
+back (a whisker on a rub's edge comes over by half, which is what A
+means), the tail left faint and drawn again where it goes now, then
+Play, the tail wagging; on a phone (402, touch) and a desk, light and
+dark; and now beside it, the eraser over the ghost bringing nothing
+back. Then the owner, 5:34 PM: "Before you build it, let's let
+everything finish and we'll start a new session". The owner means it
+to be built in the next session; the questions under the films were
+not answered when this was written.
+
+ASKED OF THE OWNER, under the films, with Cal's defaults (a plain yes,
+or "all yes", is the answer; a question back is not):
+1. WHERE IT LIVES: its own tool in Flip's tools tray, Cal's pick. Cal
+   first said a choice on the eraser; looking closer, Flip keeps its own
+   tools in the tray (Smudge, Blur, Fill and the rest) and the shelf
+   keeps the last tool used a tap away, so Reveal is easier to find and
+   to come back to there, and the eraser stays the same on Pad and
+   Flip. The other way, also shown: Erase and Reveal as a second row in
+   the eraser's panel of the draw drawer, on Flip only (as the Draw-on
+   switch is), the eraser's button reading Reveal while it is on. Both
+   as stills, light and dark, beside now.
+2. Its width is the eraser's (2x, 3x or 5x the pen), set where the
+   eraser's is.
+3. One rub is one Undo, and rubbing the same place twice never doubles
+   a line.
+4. Everything drawn on the page before comes over as it looks: lines,
+   shapes, fills and stamps (in this format all of them are points), and
+   what that page's own eraser took stays gone.
+5. While Reveal is held, the page before shows faintly even with the
+   onion skin off: what cannot be seen cannot be rubbed back.
+6. On page 1 it does nothing, as there is no page before; a quiet note
+   says so the first time.
+7. Its icon, a first try: the eraser, smaller, over a line dotted on one
+   side and solid on the other.
+
+HOW THE MOCK WORKED, for the build (its files were in this session's
+scratchpad and go with it):
+- The tool: one more entry in flip.js's toolShelf list, after Shape, so
+  the shelf starts as before (Pen, Eraser, the chevron) and Reveal is the
+  tray's fourth cell; toolShelf builds its button from the entry.
+- The rub. The page before's runs (a start to the next start), its erase
+  runs set apart; each line sampled every 0.75 canvas units; a sample is
+  hidden where an erase run after that line on that page covers it
+  (within half that run's size). While the finger is down, each sample
+  whose centre lies within the eraser's radius (_eraserSize(size, true)
+  / 2) of the path between two pointer positions is covered, with the
+  moment. This page then holds, after the points it had, each run of
+  covered samples as ordinary pen points: a point cut where the run
+  begins (start), the line's own points inside it, a point cut where it
+  ends; x, y and size interpolated, colour and every other field from
+  the nearer point, erase false, t the moment it was covered. Each move
+  rebuilt that tail of the page and painted it with render(); pen-up
+  pushed one strokeGroups count, with noteAction('stroke') taken at
+  pen-down, so Undo takes the rub back. Coverage was kept across rubs
+  while this page and the page before were unchanged, so a second rub
+  added only what was new.
+- With a mouse or a pen, the eraser's ring at Reveal's width
+  (moveEraserCursor); a finger has none, as for the eraser.
+- Nothing new in the saved format: the copies are pen points, so the
+  player, the Gallery and the server read them as any line.
+- Not in the mock, and for the build: page 1 and its note; a page before
+  that changed between rubs; the onion off (5); Mirror on; the field
+  tools' runs, copied as their points stand; Draw-on's order; How it
+  works' card and clip (every tool has one); the docs.
+- The suites that read Flip's tools and tray: verify_tray, verify_icons,
+  verify_learncard, verify_select, verify_smudgeblur, verify_undofast,
+  verify_book, verify_onepill, verify_drawerside, verify_flipedges,
+  verify_a11ypages, verify_motion, verify_stamps and verify_text. A new
+  tool runs the ones it touches, and each new row is shown red first.
+- Filmed with make_help_clips' Recorder, Touch and FINGER, flip.js served
+  with the entry added (a route) and the behaviour from an init script.
+  At a desk's 2x the screencast went as JPEG: as PNG it halved the
+  hand's pace.
+
+NOT FOR PAD: Pad has no page before, and its tools stay as they are.
+
+ASKED OF THE OWNER, NOT A DECISION: a look on the iPhone, with no WebKit
+here: the replay link in a browser's tab (the stage takes the window's
+full height, so with the browser's bars showing it sits a little larger
+between them); and the dark opening's raised hands at the top of the
+jump, dimmer at the narrow cone's edge (offered: a cone that opens a
+little sooner; not answered).
+
+LEFT OVER: the backup branch claude/new-session-xgaf7l-handoff, as the
+afternoon's handoff says. This session's delete was refused too.
+
+NEXT, for a new session: read docs/MISSION.md and this entry; look at
+main's newest run and anything open; then ask the owner Reveal's seven,
+in plain words and one at a time if the owner asks for that, and build
+it on their plain yes.
