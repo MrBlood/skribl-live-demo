@@ -143,6 +143,39 @@
   /* ---- THE TWO OF YOU ---------------------------------------------------- */
   var page = doc.querySelector('[data-letters-with]');
   if (page) twoOfYou(page);
+  else loadMore(null);
+
+  /* ---- LOAD MORE (an outside review's deeper pass, BUG-012 and BUG-013):
+     Letters' rows and the two of you come a page at a time, the rest a tap
+     away; the next page lands under the last, as Home's does (posts.js), its
+     times said and its players mounted. `added` is told what came. */
+  function loadMore(added) {
+    var list = doc.querySelector('[data-lt-list]'), more = doc.querySelector('[data-lt-next]');
+    if (!list || !more) return;
+    var net = doc.querySelector('[data-post-words] [data-word="network"]');
+    more.addEventListener('click', function () {
+      var next = more.getAttribute('data-lt-next');
+      if (!next || more.disabled) return;
+      more.disabled = true;
+      fetch(list.getAttribute('data-more') + '?before=' + encodeURIComponent(next), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+        .then(function (j) {
+          var box = doc.createElement(list.tagName === 'UL' ? 'ul' : 'div');
+          box.innerHTML = j.html || '';
+          var got = Array.prototype.slice.call(box.children);
+          got.forEach(function (c) { list.appendChild(c); });
+          if (window.SocialWhen) window.SocialWhen(list);
+          if (window.SkriblInline) window.SkriblInline.mount(list);
+          if (added) added(got);
+          if (j.next) more.setAttribute('data-lt-next', j.next);
+          else { more.removeAttribute('data-lt-next'); more.hidden = true; }
+          more.disabled = false;
+        }, function () {
+          more.disabled = false;
+          tell(net ? net.textContent : say('failed'));
+        });
+    });
+  }
 
   function post(url) {
     return fetch(url, { method: 'POST', credentials: 'same-origin',
@@ -178,6 +211,11 @@
     }
     var fresh = Array.prototype.slice.call(page.querySelectorAll('.lt-sheet[data-new]'));
     fresh.forEach(watchOpen);
+    /* An older page (Load more) can hold one not opened yet: opened as it
+       plays, the same way. */
+    loadMore(function (got) {
+      got.forEach(function (s) { if (s.matches && s.matches('.lt-sheet[data-new]')) watchOpen(s); });
+    });
     /* IT DRAWS ITSELF THE FIRST TIME: the newest one waiting, at the
        writer's pace; then it rests (the player's own end), Watch again any
        time. Not under Reduce Motion: a tap plays it. */
