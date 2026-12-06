@@ -979,28 +979,10 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
   color: var(--says-ink); font: 600 12px/1 var(--font);   /* CRISP: its glass is its edge (it wore 1px/4px at 12%) */
 }
 .gal-dur .ic-tri { width: 9px; height: 9px; }
-/* ITS PLAYS IN THE CHIP (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays", on
-   every tab; _gallery.html gallery_tile): after the time, a dot between with
-   the chip's own 4px each side of it (none where the time is not said). Where
-   the words are wider than the picture leaves them (its width less 8px each
-   side), the plays go under the time in the same chip, snug to its words
-   (social.js reads it and says data-fold="two": CSS cannot shrink a box to
-   lines it has wrapped): 24px tall becomes 39, the time's line keeps the ▸.
-   NEVER A JUMP: a chip with plays is not painted until its room has been
-   read (data-fold with no value), so it comes in its own shape; on a first
-   visit that is a few frames after the page, as a picture comes, and a tile
-   a page adds later is read before its first frame. The owner's "yes to
-   both" (two lines, and the drawing's whole count). */
+/* A draft's chip ("✎ Draft") and a quote's ("▸ drawn in 15 sec") keep the
+   chip; a Gallery tile's time and plays are its own line under the name now
+   (the owner's L3, Dec 6: THE TILE'S LINE, below). */
 .gal-dur > span { white-space: nowrap; }
-.gal-dur > .gal-plays::before { content: "·"; content: "·" / ""; padding-right: 4px; }
-.gal-dur > svg + .gal-plays::before { content: none; }
-.gal-dur[data-fold=""] { opacity: 0; }
-.gal-dur[data-fold="two"] {
-  display: inline-grid; grid-template-columns: auto auto; column-gap: 4px; row-gap: 3px;
-  height: auto; padding-top: 6px; padding-bottom: 6px;
-}
-.gal-dur[data-fold="two"] > .gal-plays { grid-column: 2; }
-.gal-dur[data-fold="two"] > .gal-plays::before { content: none; }
 .gal-by { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; line-height: 1.3; }
 .gal-by .face-ring { --skribl-face-size: 22px; width: 22px; height: 22px; }
 .gal-by b { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -1016,6 +998,58 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
    some, else where they would be. */
 .gal-by .db-n { padding-left: 6px; }
 .gal-by .gal-n + .db-n { margin-left: 0; padding-left: 8px; }
+/* THE TILE'S LINE (the owner's L3, Dec 6, the last of the mocks of telling a
+   new drawing from a draw-back at a glance: "I like L3, and make sure
+   everything is centered vertically on its line"). Nothing on the drawing:
+   under the name, the ▸ in the face's column and the time and plays in the
+   name's, "▸ 15 sec · 1.2k plays" (the owner's B, Nov 30), in the second ink.
+   Every tile keeps the same room for it, so a row of tiles stays one height,
+   and on a draw-back that room is its LILAC FOOT: the one pill's tint to the
+   tile's edge, 1px short of it so the tile's own edge stays drawn round it,
+   the words in the small violet ink at 500, the db mark (ic.db, 16px) in the
+   ▸'s place, and for its top edge Draw back's wave, the pen's line, 1px in
+   the brand's purple (gal-edge: a strip 9px tall whose fill is the lilac
+   under the wave; the tint below it is the line's own, from 8px down, so
+   the two meet under the wave's lowest point). CENTRED ON ITS LINE: the
+   words' box is cut to their capitals and given back as equal room above
+   and below (text-box; the Pad gallery's labels do the same), so the ▸,
+   the db and the words share one middle in any face; and the line's words
+   sit in the middle of the lilac, 8px from the wave's middle (4px down its
+   strip) and 8px from the foot's edge. Where the time and the plays don't
+   fit on one line, social.js says data-fold="two" and the plays go under the
+   time, the mark staying on the time's line; until it has read the line's
+   room (data-fold with no value) its words are not painted, so it never
+   jumps from one shape to the other. */
+.gal-line {
+  --line-wave: 4px; --line-pad: 8px;
+  position: relative; display: flex; align-items: center; gap: 7px; min-width: 0;
+  margin: -6px calc(var(--tile-line) - var(--tile-out)) calc(var(--tile-line) - 8px);
+  padding: calc(var(--line-pad) + var(--line-wave)) calc(var(--tile-out) - var(--tile-line)) var(--line-pad);
+  color: var(--ink-2); font-size: 13px; line-height: 18px;
+}
+.gal-mark { display: grid; flex: none; place-items: center; width: 22px; height: 18px; }
+.gal-mark .ic { width: 16px; height: 16px; }
+.gal-mark .ic-tri { width: 8px; height: 8px; }
+.gal-said { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gal-time + .gal-plays::before { content: "·"; content: "·" / ""; padding: 0 4px; }
+.gal-line[data-fold=""] .gal-said { opacity: 0; }
+.gal-line[data-fold="two"] { align-items: flex-start; }
+.gal-line[data-fold="two"] .gal-said { white-space: normal; }
+.gal-line[data-fold="two"] .gal-plays { display: block; }
+.gal-line[data-fold="two"] .gal-plays::before { content: none; }
+.gal-line.is-back {
+  border-radius: 0 0 calc(14px + var(--tile-out) - var(--tile-line)) calc(14px + var(--tile-out) - var(--tile-line));
+  background: linear-gradient(transparent 8px, var(--btn2-bg) 8px); color: var(--accent-ink);
+}
+.gal-line.is-back .gal-said { font-weight: 500; }
+.gal-edge { position: absolute; top: 0; left: 0; width: 100%; height: 9px; overflow: visible; }
+.gal-edge-fill { fill: var(--btn2-bg); }
+.gal-edge-line { fill: none; stroke: var(--brand); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+@supports (text-box: trim-both cap alphabetic) {
+  .gal-said, .gal-by b, .gal-n > span > span, .gal-by .db-n > span {
+    text-box: trim-both cap alphabetic; padding-block: calc((1lh - 1cap) / 2);
+  }
+}
 @media (min-width: 900px) {
   .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

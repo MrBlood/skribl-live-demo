@@ -498,6 +498,12 @@ Liberation Sans.
   here, so an iPhone engine bug cannot be reproduced; say so.
 - **NEVER CITE A RUN THAT DID NOT REPORT.** Killed, interrupted or still
   running is "not run".
+- **A SHARD'S LOG CARRIES A STAGED FAILURE.** `verify_runreport` prints its
+  own example of an intermittent suite (verify_videoexport, "beside others,
+  green alone") in the very words of a real one. Read a shard's failures off
+  its `verify_x.py: FAIL` lines, never off every "WHAT FAILED" block. (Dec
+  6: two shards' reds were blamed on it; they were a check of Cal's that
+  had not been read in CI's face.)
 - **RESTATE THE TARGET BEFORE MOCKING OPTIONS**, in one line naming the element.
 - **A MOCK MUST MEASURE WHAT THE OWNER SAW**: ink centres and computed weights,
   both themes, phone and desk, before and after.

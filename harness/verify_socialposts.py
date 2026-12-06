@@ -146,19 +146,19 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      post it opened on, sent again further on, is shown once. The server's
      answers are shaped for each case (the page and /social/flows/more
      intercepted); the client's own paging is what is read.
- 31. PLAYS IN THE CHIP (the owner's B, Nov 30, and "yes to both"): a tile's
-     chip says its time and its plays, "▸ 1 sec · 312 plays", nothing at
-     none, in the words a post's page says; the drawing's whole count, on
-     Hot too (where the order is this week's) and on a person's Gallery tab;
-     on one line where it fits, a dot between with 4px each side; where the
-     one-line chip is wider than the picture leaves it (its width less 8px
-     each side) the plays under the time in the same chip, snug to its
-     words, 39px tall, the ▸ on the time's line, the dot gone: the rule read
-     on every tile, at 402 and 320, and again as the window changes; on a
-     desk none folds; a chip with plays never painted in the other shape on
-     a first load (every painted frame read), and a tile a page adds read
-     before its first frame; the plays' words at 4.5:1 off the pixels, light
-     and dark.
+ 31. PLAYS ON THE TILE'S LINE (the owner's B, Nov 30, and "yes to both";
+     on the tile's own line under the name since the owner's L3, Dec 6):
+     "▸ 1 sec · 312 plays", nothing at none, in the words a post's page
+     says; the drawing's whole count, on Hot too (where the order is this
+     week's) and on a person's Gallery tab; nothing on the drawing; on one
+     line where it fits, a dot between with 4px each side; where the
+     one-line words are wider than the line leaves them, the plays under the
+     time, starting where it does, the ▸ on the time's line, the dot gone:
+     the rule read on every tile, at 402 and 320, and again as the window
+     changes; on a desk none folds; a line with plays never painted in the
+     other shape on a first load (every painted frame read), and a tile a
+     page adds read before its first frame; the plays' words at 4.5:1 off
+     the pixels, light and dark.
  32. A DRAWING WRAPPED IN PAPER, ON ITS CARD (Wrap, step 3; "Wrap, mocked",
      answer 7, "On a card, the tag does what Play does today"): at rest its
      picture wears the paper and the Open tag sits in its bottom-left corner,
@@ -2704,17 +2704,18 @@ with sync_playwright() as p:
           out.rowGap = second.length ? Math.round((second[0].top - first[0].bottom) * 10) / 10 : null;
           out.tiles = {};
           ids.forEach(id => { const a = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!a) return;
-            const pic = a.querySelector('.gal-pic').getBoundingClientRect(), dur = a.querySelector('.gal-dur'), d = dur.getBoundingClientRect();
+            const pic = a.querySelector('.gal-pic').getBoundingClientRect(), line = a.querySelector(':scope > .gal-line');
             const ring = a.querySelector('.gal-by .face-ring'), f = ring.getBoundingClientRect(), nm = a.querySelector('.gal-by b'), ns = getComputedStyle(nm);
-            const n = a.querySelector('.gal-n'), tri = dur.querySelector('svg').getBoundingClientRect(), r = a.getBoundingClientRect();
+            const n = a.querySelector('.gal-n'), tri = line.querySelector('.gal-mark svg').getBoundingClientRect(), r = a.getBoundingClientRect();
             // The name's own width (a range round its words) and the room its row has left for it: the row less the
             // face, the counts and the gaps between. A NAME FITS OR NOT BY THESE TWO, in whatever face draws it.
             const by = a.querySelector('.gal-by'), rg = document.createRange(); rg.selectNodeContents(nm);
             const rest = [...by.children].filter(c => c !== nm), gap = parseFloat(getComputedStyle(by).columnGap) || 0;
             const room = by.getBoundingClientRect().width - rest.reduce((w, c) => w + c.getBoundingClientRect().width, 0) - gap * rest.length;
-            out.tiles[id] = { ratio: Math.round(pic.width / pic.height * 10000) / 10000, durL: Math.round((d.left - pic.left) * 10) / 10,
-              durB: Math.round((pic.bottom - d.bottom) * 10) / 10, durH: Math.round(d.height * 10) / 10, tri: Math.round(tri.width * 10) / 10,
-              words: (dur.querySelector('span') || { textContent: '' }).textContent.trim(),
+            out.tiles[id] = { ratio: Math.round(pic.width / pic.height * 10000) / 10000, chip: !!a.querySelector('.gal-pic .gal-dur'),
+              below: line.getBoundingClientRect().top >= a.querySelector(':scope > .gal-by').getBoundingClientRect().bottom - 0.5,
+              markX: Math.round(((tri.left + tri.right) / 2 - (f.left + f.right) / 2) * 10) / 10, tri: Math.round(tri.width * 10) / 10,
+              words: (line.querySelector('.gal-time') || { textContent: '' }).textContent.trim(),
               face: [Math.round(f.width * 10) / 10, Math.round(f.height * 10) / 10, getComputedStyle(ring).borderRadius,
                      !!ring.querySelector('img'), !!ring.querySelector('.face-blank'), ring.textContent.trim()],
               name: nm.textContent, weight: ns.fontWeight, ellipsis: ns.textOverflow + ' ' + ns.whiteSpace + ' ' + ns.overflowX,
@@ -2751,13 +2752,14 @@ with sync_playwright() as p:
                                    [p_a, p_flip, p_b, p_c])
         close_ctx(ctx, cpg)
         bare = {k: (v[9:] if (v or "").startswith("drawn in ") else v) for k, v in player_says.items()}
-        check("each tile's ▶ says what the player's play button says at rest, without \"drawn in\" (15 sec, 4 min,"
-              " 1 hr 5 min; a Flip its pages), 8px in from the box's bottom left, 24px tall, its ▶ 9px",
+        check("each tile's line says what the player's play button says at rest, without \"drawn in\" (15 sec, 4 min,"
+              " 1 hr 5 min; a Flip its pages): under the name, nothing on the drawing, its ▸ 8px in the middle of the"
+              " face's column (the owner's L3, Dec 6)",
               all(geo[s]["tiles"].get(k, {}).get("words") == w == bare.get(k) for s in geo for k, w in WANT_WORDS.items())
-              and all(t["durL"] == 8 and t["durB"] == 8 and t["durH"] == 24 and t["tri"] == 9
+              and all(not t["chip"] and t["below"] and abs(t["markX"]) <= 0.5 and t["tri"] == 8
                       for s in geo for t in geo[s]["tiles"].values()),
               f"tiles {[geo.get('phone', {}).get('tiles', {}).get(k, {}).get('words') for k in WANT_WORDS]};"
-              f" the player {player_says}; place {[(t['durL'], t['durB'], t['durH'], t['tri']) for t in geo.get('phone', {}).get('tiles', {}).values()]}")
+              f" the player {player_says}; place {[(t['chip'], t['below'], t['markX'], t['tri']) for t in geo.get('phone', {}).get('tiles', {}).values()]}")
         # CUT ONLY WHEN IT DOESN'T FIT, AND THEN ALWAYS, read as that rule: the name's own width against the room
         # its row has left, on every tile, a phone and a desk. (Main red after #1036, both databases, on
         # "Gwen Lark is whole beside two counts on a phone": true in this box's Inter, 72px in a room of 80, and not
@@ -2808,9 +2810,7 @@ with sync_playwright() as p:
                   const pl = t.querySelector('.gal-plate'), p = pl.getBoundingClientRect(), r = pl.querySelector('img').getBoundingClientRect(), k = r.width / 1200;
                   return { at: [(p.left - r.left) / k, (p.top - r.top) / k, p.width / k, p.height / k],
                            fill: [p.width - pic.width, p.height - pic.height], mid: (p.left + p.right) / 2 - (pic.left + pic.right) / 2 }; }""", sel)
-                cpg.evaluate("(s) => { document.querySelector(s + ' .gal-dur').style.visibility = 'hidden'; }", sel)
                 png = cpg.locator(sel + " .gal-pic").screenshot(timeout=5000) if Image else None
-                cpg.evaluate("(s) => { document.querySelector(s + ' .gal-dur').style.visibility = ''; }", sel)
             except Exception as exc:  # noqa: BLE001 -- a tile that cannot be read is the row's red
                 cut.append({"stopped": str(exc).splitlines()[0][:120]})
                 continue
@@ -2914,7 +2914,7 @@ with sync_playwright() as p:
           t.scrollIntoView({ block: 'center', behavior: 'instant' });
           const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
           const pic = t.querySelector('.gal-pic').getBoundingClientRect(), by = t.querySelector('.gal-by').getBoundingClientRect();
-          return { drawing: mid(t.querySelector('.gal-plate')), play: mid(t.querySelector('.gal-dur')), face: mid(t.querySelector('.gal-by .face-ring')),
+          return { drawing: mid(t.querySelector('.gal-plate')), line: mid(t.querySelector('.gal-line .gal-mark')), face: mid(t.querySelector('.gal-by .face-ring')),
                    name: mid(t.querySelector('.gal-by b')), counts: mid(t.querySelector('.gal-n')), corner: [pic.right - 4, pic.top + 4],
                    between: [pic.left + pic.width / 2, (pic.bottom + by.top) / 2] }; }"""
         tsel = f'.gal-tile[data-post="{p_a}"]'
@@ -2922,7 +2922,7 @@ with sync_playwright() as p:
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, quin, screen, "light")
             try:
-                for spot in ("drawing", "play", "face", "name", "counts", "corner", "between"):
+                for spot in ("drawing", "line", "face", "name", "counts", "corner", "between"):
                     cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
                     cpg.wait_for_selector(tsel, timeout=10000)
                     xy = cpg.evaluate(SPOTS, tsel)[spot]
@@ -2954,11 +2954,11 @@ with sync_playwright() as p:
                 taps[(screen, "stopped")] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, cpg)
         first_tile = walk(q_cl, "everyone", "new", G13)[0][:1]
-        check("a tap anywhere on a tile opens its post: a touch on a phone and a click on a desk, on the drawing, its ▶,"
+        check("a tap anywhere on a tile opens its post: a touch on a phone and a click on a desk, on the drawing, its line (the ▸),"
               " the face, the name, the counts, a corner and the room between the drawing and the name; every 4px of"
               " the tile is its one link; and from the search box Tab reaches the first tile and Enter opens it",
               all(taps.get((s, k)) == f"/social/p/{p_a}" for s in ("phone", "desk")
-                  for k in ("drawing", "play", "face", "name", "counts", "corner", "between"))
+                  for k in ("drawing", "line", "face", "name", "counts", "corner", "between"))
               and all(m and set(m) == {"own|a.gal-tile"} for m in tmaps.values()) and len(tmaps) == 2
               and taps.get(("desk", "keyboard")) == (["gal-tile", HREF13.get(first_tile[0])],
                                                      HREF13.get(first_tile[0])) if first_tile else False,
@@ -3087,10 +3087,9 @@ print("PLAN " + json.dumps(out))
               f"{plans or pr.stderr[-300:]}")
 
         # EVERY WORD AT 4.5:1, EVERY CONTROL 44px, THE BOX 16px (the suite's own
-        # reader), phone and desk, light and dark; and the ▶'s words read off the
-        # pixels under them (its glass over Ivy's drawing, dark paper).
+        # reader), phone and desk, light and dark; and the time's words on the tile's
+        # line read off the pixels under them (the owner's L3: the tile's own ground).
         seen13, glass = {}, {}
-        INK = (0x3a, 0x24, 0xa8)
 
         def lum(c):
             v = [x / 255 for x in c[:3]]
@@ -3105,17 +3104,15 @@ print("PLAN " + json.dumps(out))
                 dsel = f'.gal-tile[data-post="{p_c}"]'
                 try:
                     cpg.locator(dsel).scroll_into_view_if_needed(timeout=5000)
-                    cpg.wait_for_function("(s) => { const i = document.querySelector(s + ' .gal-plate img'); return i && i.complete && i.naturalWidth > 0; }",
-                                          arg=dsel, timeout=15000)
                     cpg.wait_for_timeout(200)
-                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-dur'), w = d.querySelector('span');
-                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(); w.style.color = 'transparent';
-                      return [r.left - a.left, r.top - a.top, r.width, r.height, getComputedStyle(w).color]; }""", dsel)
-                    png = cpg.locator(dsel + " .gal-dur").screenshot(timeout=5000)
+                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-line'), w = d.querySelector('.gal-time');
+                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(), c = getComputedStyle(w).color; w.style.color = 'transparent';
+                      return [r.left - a.left, r.top - a.top, r.width, r.height, c]; }""", dsel)
+                    png = cpg.locator(dsel + " .gal-line").screenshot(timeout=5000)
                     im = Image.open(io.BytesIO(png)).convert("RGB")
                     px = [im.getpixel((int(box[0] + i), int(box[1] + j))) for i in range(int(box[2])) for j in range(int(box[3]))
                           if int(box[0] + i) < im.size[0] and int(box[1] + j) < im.size[1]]
-                    ink = lum(INK)
+                    ink = lum([int(x) for x in re.findall(r"[\d.]+", box[4])[:3]])
                     glass[(screen, scheme)] = round(min((max(lum(p), ink) + 0.05) / (min(lum(p), ink) + 0.05) for p in px), 2) if px else None
                 except Exception as exc:  # noqa: BLE001 -- a picture that cannot be read is the row's red
                     glass[(screen, scheme)] = str(exc).splitlines()[0][:100]
@@ -3129,7 +3126,7 @@ print("PLAN " + json.dumps(out))
               all(v["read"] >= 12 for v in seen13.values()) and not low and not small and not fields and len(seen13) == 4,
               f"read {[(' '.join(k), v['read'], v['lowest']) for k, v in seen13.items()]}; under 4.5: {low[:4]};"
               f" small: {small[:4]}; fields: {fields[:3]}")
-        check("...and a tile's ▶ words read 4.5:1 or more off the pixels under them, its glass over a dark drawing:"
+        check("...and a tile's time on its line reads 4.5:1 or more off the pixels under it, the tile's own ground:"
               " phone and desk, light and dark",
               len(glass) == 4 and all(isinstance(v, float) and v >= 4.5 for v in glass.values()),
               f"{ {' '.join(k): v for k, v in glass.items()} }")
@@ -3478,7 +3475,8 @@ print("PLAN " + json.dumps(out))
               return miss; };
             const cell = t.closest('.gal-cell');
             out.push({ id: t.getAttribute('data-post') || t.getAttribute('data-drawing'), fill: !!t.querySelector('.plate-fill'),
-                       dur: probe(t.querySelector('.gal-dur'), 10), eye: cell ? probe(cell.querySelector('.gal-eye-chip'), 7) : null }); }
+                       dur: t.querySelector('.gal-pic .gal-dur') ? ['a chip on the drawing'] : [],
+                       eye: cell ? probe(cell.querySelector('.gal-eye-chip'), 7) : null }); }
           return out; }"""
         top15 = {}
         for screen in ("phone", "desk"):
@@ -3498,10 +3496,10 @@ print("PLAN " + json.dumps(out))
         missed = {f"{' '.join(k)} {t.get('id')}": (t.get("dur") or [])[:3] + (t.get("eye") or [])[:3]
                   for k, v in top15.items() for t in v if t.get("stopped") or t.get("dur") or t.get("eye")}
         photos_seen = {k: sum(1 for t in v if t.get("fill")) for k, v in top15.items()}
-        check("EVERY TILE'S ▶ IS PAINTED ON TOP, and on your own Gallery tab its eye: along the middle of each ▶ (and"
-              " each eye's chip) what is painted is the ▶ (the chip), never the drawing or its picture behind it, on"
-              " every tile: the Gallery, a profile's Gallery tab, its maker's own with the eye, the first visit; a touch"
-              " phone and a desk, light and dark",
+        check("ON YOUR OWN GALLERY TAB THE EYE IS PAINTED ON TOP, and nothing else is on a drawing (the owner's L3:"
+              " its ▸ is the tile's own line): along the middle of each eye's chip what is painted is the chip, never"
+              " the drawing or its picture behind it, and no chip on any tile's drawing: the Gallery, a profile's Gallery"
+              " tab, its maker's own with the eye, the first visit; a touch phone and a desk, light and dark",
               len(top15) == 16 and not missed and all(len(v) >= 4 for v in top15.values())
               and all(n == 2 for n in photos_seen.values())
               and all(t.get("eye") == [] for k, v in top15.items() if k[0] == "her own Gallery tab" for t in v),
@@ -3532,10 +3530,7 @@ print("PLAN " + json.dumps(out))
                     cpg.locator(sel).scroll_into_view_if_needed(timeout=5000)
                     cpg.wait_for_function(IMGS15, arg=sel, timeout=15000)
                     cpg.wait_for_timeout(250)
-                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-dur'), w = d.querySelector('span');
-                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(); w.style.color = 'transparent';
-                      return [r.left - a.left, r.top - a.top, r.width, r.height]; }""", sel)
-                    words_ = worst(cpg.locator(sel + " .gal-dur").screenshot(timeout=5000), box)
+                    words_ = None                      # no ▶ on the drawing since the owner's L3: the eye alone
                     ebox = cpg.evaluate("""(s) => { const c = document.querySelector(s).closest('.gal-cell').querySelector('.gal-eye-chip');
                       const ic = c.querySelector('.gal-eye-ics'), a = c.getBoundingClientRect(), r = ic.getBoundingClientRect();
                       ic.style.visibility = 'hidden'; return [r.left - a.left, r.top - a.top, r.width, r.height]; }""", sel)
@@ -3544,10 +3539,9 @@ print("PLAN " + json.dumps(out))
                 except Exception as exc:  # noqa: BLE001 -- a picture that cannot be read is the row's red
                     glass15[(screen, scheme)] = (str(exc).splitlines()[0][:100], None)
                 close_ctx(ctx, cpg)
-        check("...and the ▶'s words and the eye read 4.5:1 or more off the pixels under them, their glass over a"
-              " drawing's picture: a touch phone and a desk, light and dark (no colour or token added)",
-              len(glass15) == 4 and all(isinstance(w, float) and isinstance(e, float) and w >= 4.5 and e >= 4.5
-                                        for w, e in glass15.values()),
+        check("...and the eye reads 4.5:1 or more off the pixels under it, its glass over a drawing's picture: a touch"
+              " phone and a desk, light and dark (no colour or token added)",
+              len(glass15) == 4 and all(w is None and isinstance(e, float) and e >= 4.5 for w, e in glass15.values()),
               f"{ {' '.join(k): v for k, v in glass15.items()} }")
 
         # A HIDDEN ONE FADES WITH ITS PICTURE (your own Gallery tab, the eye):
@@ -5228,14 +5222,15 @@ print("PLAN " + json.dumps(out))
                         cpg.wait_for_timeout(600)
                         floats[scheme]["a sheet"] = cpg.evaluate(OF23, "#composeSheet .make-sheet")
                     close_ctx(cctx, cpg)
-            floors = {"Home": {"cards": 1, "plates": 1, "pills": 1}, "a post": {"bubbles": 2, "plates": 1}, "the Gallery": {"tiles": 3, "durs": 3},
+            # (The Gallery's tiles have had no time chip since the owner's L3, Dec 6: their time is on their own line.)
+            floors = {"Home": {"cards": 1, "plates": 1, "pills": 1}, "a post": {"bubbles": 2, "plates": 1}, "the Gallery": {"tiles": 3},
                       "your profile": {"tiles": 3, "eyes": 3}, "Settings": {"panels": 2}}
             thin = [k for k, v in seen23.items() if v["fill"] < 1 or any(v[what] < n for what, n in floors[k.split(",")[0]].items())]
             softs = {k: v["soft"][:4] for k, v in seen23.items() if v["soft"]}
             check("AT REST NOTHING ON THE SCREEN CASTS A SOFT SHADOW (over 2.5px of blur; the replay's pen nib aside): Home, a"
                   " post's page at its comments, the Gallery, your own profile's grid and Settings, on a phone and a desk,"
                   " light and dark, each with the things that used to cast one on it (cards, drawings and their play pills,"
-                  " bubbles, tiles with their time and eye chips, panels, Make's button)",
+                  " bubbles, tiles and their eye chips, panels, Make's button)",
                   all(st == 200 for st in said23) and len(seen23) == 20 and not softs and not thin,
                   f"comments {said23}; soft {json.dumps(softs)[:600]}; too little on {thin}; e.g. Home {json.dumps(seen23.get('Home, phone light'))[:260]}")
 
@@ -6148,13 +6143,14 @@ print("PLAN " + json.dumps(out))
             stopped(30, exc)
 
     # ------------------------------------------------------------------ 31
-    if part(31, "plays in the chip: the whole count after the time, folded under it where it doesn't fit"):
-        # THE OWNER'S B (Nov 30: "I like this above", then "yes to both"): a tile's chip says its time and its plays on
-        # every tab, "▸ 1 sec · 312 plays"; nothing at none; the drawing's whole count, the number its own page says,
-        # on Hot too, where the order is this week's; where the words are wider than the picture leaves them (its
-        # width less 8px each side), the plays go under the time in the same chip, snug to its words (social.js says
-        # data-fold); a chip with plays is not painted until its room is read, so it never jumps from one shape to
-        # the other, and a tile a page adds is read before its first frame.
+    if part(31, "plays on the tile's line: the whole count after the time, folded under it where it doesn't fit"):
+        # THE OWNER'S B (Nov 30: "I like this above", then "yes to both"): a tile says its time and its plays on every
+        # tab, "▸ 1 sec · 312 plays"; nothing at none; the drawing's whole count, the number its own page says, on Hot
+        # too, where the order is this week's; where the words are wider than the line leaves them, the plays go under
+        # the time (social.js says data-fold); a line with plays is not painted until its room is read, so it never
+        # jumps from one shape to the other, and a tile a page adds is read before its first frame. SINCE THE OWNER'S
+        # L3 (Dec 6) on the tile's own line under the name, nothing on the drawing (_gallery.html, social.css THE
+        # TILE'S LINE; verify_socialdrawback 24 for a draw-back's foot and the centring).
         try:
             pl = someone(b, "playschip", "Pia Lays")
             views31 = {"none": 0, "one": 1, "some": 312, "lots": 1_234_567}
@@ -6179,22 +6175,24 @@ print("PLAN " + json.dumps(out))
                 con31.close()
             order31 = [ids31[k] for k in views31]
             READ31 = """(ids) => ids.map(id => { const t = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!t) return null;
-              const pic = t.querySelector('.gal-pic'), d = pic.querySelector(':scope > .gal-dur'), p = d.querySelector(':scope > .gal-plays');
-              const w = [...d.children].find(c => c.tagName === 'SPAN' && c !== p), tri = d.querySelector(':scope > svg');
+              const l = t.querySelector(':scope > .gal-line'), s = l && l.querySelector(':scope > .gal-said');
+              const w = s && s.querySelector('.gal-time'), p = s && s.querySelector('.gal-plays'), m = l && l.querySelector('.gal-mark svg');
               const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
-              // ITS ONE-LINE WIDTH, off a copy of the chip laid out on one line in the same picture (never read).
-              const c = d.cloneNode(true); c.removeAttribute('data-fold'); c.style.width = 'max-content'; c.style.visibility = 'hidden';
-              pic.appendChild(c); const one = c.getBoundingClientRect().width; c.remove();
-              // THE ROOM AFTER THE DOT: where the plays' words start, less the span's start and the dot's own width.
-              let after = null;
-              if (p) { const tn = [...p.childNodes].find(n => n.nodeType === 3), rg = document.createRange(); rg.selectNodeContents(tn);
-                       const cv = document.createElement('canvas').getContext('2d'); cv.font = getComputedStyle(p).font;
-                       after = rg.getBoundingClientRect().left - p.getBoundingClientRect().left - cv.measureText('·').width; }
-              return { fold: d.getAttribute('data-fold'), time: w ? w.textContent : '', plays: p ? p.textContent : null, after,
-                       dot: p ? getComputedStyle(p, '::before').content : null, label: t.getAttribute('aria-label'),
-                       opacity: getComputedStyle(d).opacity, chip: R(d), pic: R(pic), words: w ? R(w) : null,
-                       plays_box: p ? R(p) : null, tri: tri ? R(tri) : null, one,
-                       room: pic.getBoundingClientRect().width - 16 }; })"""
+              // ITS ONE-LINE WIDTH AND ITS ROOM, read with the line on one line for that read alone, then put back.
+              let one = null, room = null;
+              if (l && s) { const was = l.getAttribute('data-fold'); l.setAttribute('data-fold', 'one');
+                one = s.scrollWidth; room = s.clientWidth; if (was === null) l.removeAttribute('data-fold'); else l.setAttribute('data-fold', was); }
+              // THE ROOM AROUND THE DOT: where the plays' words start, from the time's end, less the dot's own width.
+              let around = null;
+              if (p && w) { const tn = [...p.childNodes].find(n => n.nodeType === 3), rg = document.createRange(); rg.selectNodeContents(tn);
+                const cv = document.createElement('canvas').getContext('2d'); cv.font = getComputedStyle(p).font;
+                around = rg.getBoundingClientRect().left - w.getBoundingClientRect().right - cv.measureText('·').width; }
+              let mark = null;
+              if (m) { let a = Infinity, z = -Infinity; m.querySelectorAll('path').forEach(q => { const r = q.getBoundingClientRect(); a = Math.min(a, r.top); z = Math.max(z, r.bottom); }); mark = (a + z) / 2; }
+              return { line: !!l, fold: l ? l.getAttribute('data-fold') : null, time: w ? w.textContent : '', plays: p ? p.textContent : null,
+                       dot: p ? getComputedStyle(p, '::before').content : null, around, label: t.getAttribute('aria-label'),
+                       opacity: s ? getComputedStyle(s).opacity : null, said: s ? R(s) : null, words: w ? R(w) : null,
+                       plays_box: p ? R(p) : null, mark, one, room, chip: !!t.querySelector('.gal-pic .gal-dur') }; })"""
 
             def page31(width, scheme="light", url="/social/explore", screen="phone"):
                 ctx_, pg_ = browser_as(b, pl, screen, scheme)
@@ -6205,37 +6203,31 @@ print("PLAN " + json.dumps(out))
                 return ctx_, pg_
 
             def ruled(seen):
-                """The tiles with plays off the rule: folded where the one-line chip is narrower than its room, or on
-                one line where it is wider (within half a pixel of the room, either is the rule)."""
+                """The tiles with plays off the rule: folded where the one-line words are narrower than their room, or
+                on one line where they are wider (within half a pixel of the room, either is the rule)."""
                 return [k for k, t in seen.items() if t and t["plays"]
                         and not ((t["fold"] == "two" and t["one"] > t["room"] - 0.5)
                                  or (t["fold"] == "one" and t["one"] < t["room"] + 0.5))]
 
-            def mid(box):
-                return (box[1] + box[3]) / 2
-
             # 1. THE WORDS, at your phone's width: the whole count after the time, nothing at none, and said to a
-            # screen reader after the time.
+            # screen reader after the time; nothing on the drawing.
             ctx, pg = page31(402)
             at402 = dict(zip(views31, pg.evaluate(READ31, order31)))
             words31 = {k: (t["time"], t["plays"], t["fold"]) if t else None for k, t in at402.items()}
-            check("a tile's chip says its time and then its plays, the whole count in a post's own words (\"1 play\","
-                  " \"312 plays\", \"1.2M plays\"); nothing at none, where the chip is as it was; and its link says the"
-                  " plays to a screen reader, after the time",
-                  all(t is not None for t in at402.values())
+            check("a tile's line says its time and then its plays, the whole count in a post's own words (\"1 play\","
+                  " \"312 plays\", \"1.2M plays\"); nothing at none, where the line is as it was; its link says the plays"
+                  " to a screen reader, after the time; nothing on the drawing",
+                  all(t is not None and t["line"] and not t["chip"] for t in at402.values())
                   and all(at402[k]["time"] and at402[k]["time"] == at402["none"]["time"] and at402[k]["plays"] == said31[k]
                           for k in views31)
-                  and at402["none"]["fold"] is None and abs(at402["none"]["chip"][3] - at402["none"]["chip"][1] - 24) < 0.5
-                  and "play" not in (at402["none"]["label"] or "")
+                  and at402["none"]["fold"] is None and "play" not in (at402["none"]["label"] or "")
                   and all(f"drawn in {at402[k]['time']}, {said31[k]}" in (at402[k]["label"] or "") for k in ("one", "some", "lots")),
                   json.dumps({"words": words31, "labels": {k: t and t["label"] for k, t in at402.items()}}))
             s_ = at402["some"]
-            check("on one line where it fits (312 plays, your phone): 24px tall, the plays on the time's middle, a dot"
-                  " between with 4px each side, the chip 8px or more inside the picture, painted",
-                  s_["fold"] == "one" and abs(s_["chip"][3] - s_["chip"][1] - 24) < 0.5
-                  and abs(mid(s_["plays_box"]) - mid(s_["words"])) < 0.5 and abs(s_["plays_box"][0] - s_["words"][2] - 4) < 0.5
-                  and "·" in (s_["dot"] or "") and abs(s_["after"] - 4) < 0.75
-                  and s_["pic"][2] - s_["chip"][2] >= 7.5 and s_["opacity"] == "1",
+            check("on one line where it fits (312 plays, your phone): the plays on the time's line, a dot between with 4px"
+                  " each side, painted",
+                  s_["fold"] == "one" and abs(s_["plays_box"][1] - s_["words"][1]) < 0.5
+                  and "·" in (s_["dot"] or "") and abs(s_["around"] - 8) < 0.75 and s_["opacity"] == "1",
                   json.dumps(s_))
 
             # 2. AGAIN AS THE WINDOW CHANGES: the same page, narrowed to 320 and widened back.
@@ -6258,30 +6250,26 @@ print("PLAN " + json.dumps(out))
             at320 = dict(zip(views31, pg.evaluate(READ31, order31)))
             close_ctx(ctx, pg)
             L = at320["lots"]
-            snug = max(L["words"][2] - L["words"][0], L["plays_box"][2] - L["plays_box"][0]) + 7 + 9 + 4 + 9
-            check("where the one-line chip is wider than the picture leaves it (320): the plays under the time, in the"
-                  " same chip, starting where the time does; the ▸ on the time's line; 39px tall; snug to its words;"
-                  " 8px or more inside the picture; no dot; every tile by the rule",
-                  L["fold"] == "two" and L["one"] > L["room"] and L["plays_box"][1] >= L["words"][3] + 2
-                  and abs(L["plays_box"][0] - L["words"][0]) < 0.5 and L["words"][1] <= mid(L["tri"]) <= L["words"][3]
-                  and abs(L["chip"][3] - L["chip"][1] - 39) < 1 and L["chip"][2] - L["chip"][0] <= snug + 1
-                  and L["pic"][2] - L["chip"][2] >= 7.5 and (L["dot"] or "none") == "none" and L["opacity"] == "1"
-                  and not ruled(at320),
-                  json.dumps({"lots": L, "snug": snug, "off the rule": ruled(at320)}))
+            check("where the one-line words are wider than the line leaves them (320): the plays under the time, starting"
+                  " where the time does; the ▸ on the time's line; no dot; painted; every tile by the rule",
+                  L["fold"] == "two" and L["one"] > L["room"] and L["plays_box"][1] >= L["words"][3] - 0.5
+                  and abs(L["plays_box"][0] - L["words"][0]) < 0.5 and L["words"][1] <= L["mark"] <= L["words"][3]
+                  and (L["dot"] or "none") == "none" and L["opacity"] == "1" and not ruled(at320),
+                  json.dumps({"lots": L, "off the rule": ruled(at320)}))
 
             # 4. A DESK: the tiles are wide; none folds.
             ctx, pg = page31(1280, screen="desk")
             desk31 = dict(zip(views31, pg.evaluate(READ31, order31)))
             close_ctx(ctx, pg)
-            check("on a desk none folds: every chip with plays on one line",
+            check("on a desk none folds: every line with plays on one line",
                   all(t and (t["fold"] == "one" if t["plays"] else t["fold"] is None) for t in desk31.values()),
                   json.dumps({k: t and t["fold"] for k, t in desk31.items()}))
 
             # 5. NEVER A JUMP, A FIRST LOAD: every painted frame from the start (read after each paint), at 320 where
-            # 1.2M plays folds: the chip is either not painted (unread) or in its own shape, never the other.
+            # 1.2M plays folds: the line's words are either not painted (unread) or in their own shape, never the other.
             FRAMES31 = """(id) => { window.__f31 = []; const tick = () => { setTimeout(() => {
-                const d = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-dur');
-                if (d) window.__f31.push([d.getAttribute('data-fold'), getComputedStyle(d).opacity]);
+                const l = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line'), s = l && l.querySelector('.gal-said');
+                if (s) window.__f31.push([l.getAttribute('data-fold'), getComputedStyle(s).opacity]);
                 if (window.__f31.length < 60) requestAnimationFrame(tick); }, 0); }; requestAnimationFrame(tick); }"""
             ctx, pg = browser_as(b, pl, "phone", "light")
             pg.set_viewport_size({"width": 320, "height": 874})
@@ -6291,18 +6279,18 @@ print("PLAN " + json.dumps(out))
             first31 = pg.evaluate("() => window.__f31 || []")
             # 6. A TILE A PAGE ADDS (Following, through the pill): read before its first frame.
             pg.evaluate("""(id) => { window.__f32 = []; let n = 0; const tick = () => {
-                const there = !!document.querySelector('.gal-tile[data-post="' + id + '"] .gal-dur:not(.__old)');
-                setTimeout(() => { const d = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-dur:not(.__old)');
-                  if (there && d) window.__f32.push([d.getAttribute('data-fold'), getComputedStyle(d).opacity]);
+                const there = !!document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)');
+                setTimeout(() => { const l = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)'), s = l && l.querySelector('.gal-said');
+                  if (there && s) window.__f32.push([l.getAttribute('data-fold'), getComputedStyle(s).opacity]);
                   if (++n < 90) requestAnimationFrame(tick); }, 0); };
-              const old = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-dur'); if (old) old.classList.add('__old');
+              const old = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line'); if (old) old.classList.add('__old');
               requestAnimationFrame(tick); }""", ids31["lots"])
             pg.click("[data-gal-pick] button:has-text('Following')")
             pg.wait_for_timeout(2200)
             added31 = pg.evaluate("() => window.__f32 || []")
             close_ctx(ctx, pg)
             painted = [f for f in first31 if f[1] != "0"]
-            check("a first load at 320, every painted frame read: the chip with 1.2M plays is never painted on one line;"
+            check("a first load at 320, every painted frame read: the line with 1.2M plays is never painted on one line;"
                   " it comes folded",
                   bool(first31) and bool(painted) and all(f[0] == "two" for f in painted) and first31[-1][0] == "two",
                   json.dumps({"frames": first31[:12], "painted": len(painted)}))
@@ -6320,39 +6308,35 @@ print("PLAN " + json.dumps(out))
                   hot31["some"] is not None and hot31["some"]["plays"] == "312 plays",
                   json.dumps(hot31["some"] and {k: hot31["some"][k] for k in ("plays", "fold", "label")}))
 
-            # 8. THE PLAYS' WORDS AT 4.5:1, off the pixels under them, light and dark (the chip is the same glass in
-            # both; read in both).
-            INK31 = (0x3a, 0x24, 0xa8)
-
+            # 8. THE PLAYS' WORDS AT 4.5:1, off the pixels under them, light and dark: the tile's own ground now.
             def lum31(c):
                 v = [x / 255 for x in c[:3]]
                 v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
                 return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
-            glass31 = {}
+            ground31 = {}
             for scheme in ("light", "dark"):
                 ctx, pg = page31(402, scheme)
                 sel = f'.gal-tile[data-post="{ids31["some"]}"]'
                 try:
                     pg.locator(sel).scroll_into_view_if_needed(timeout=5000)
-                    pg.wait_for_function("(s) => { const i = document.querySelector(s + ' .gal-plate img'); return i && i.complete && i.naturalWidth > 0; }",
-                                         arg=sel, timeout=15000)
                     pg.wait_for_timeout(200)
-                    box = pg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-dur'), w = d.querySelector('.gal-plays');
-                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(), ink = getComputedStyle(w).color;
+                    box = pg.evaluate("""(s) => { const l = document.querySelector(s + ' .gal-line'), w = l.querySelector('.gal-plays');
+                      const a = l.getBoundingClientRect(), r = w.getBoundingClientRect(), ink = getComputedStyle(w).color;
                       w.style.color = 'transparent'; return [r.left - a.left, r.top - a.top, r.width, r.height, ink]; }""", sel)
-                    im = Image.open(io.BytesIO(pg.locator(sel + " .gal-dur").screenshot(timeout=5000))).convert("RGB")
+                    im = Image.open(io.BytesIO(pg.locator(sel + " .gal-line").screenshot(timeout=5000))).convert("RGB")
                     px = [im.getpixel((int(box[0] + i), int(box[1] + j))) for i in range(int(box[2])) for j in range(int(box[3]))
                           if int(box[0] + i) < im.size[0] and int(box[1] + j) < im.size[1]]
-                    ink = lum31(INK31)
-                    glass31[scheme] = (round(min((max(lum31(p_), ink) + 0.05) / (min(lum31(p_), ink) + 0.05) for p_ in px), 2)
-                                       if px else None, box[4])
+                    ink = lum31([int(x) for x in re.findall(r"[\d.]+", box[4])[:3]])
+                    ground31[scheme] = (round(min((max(lum31(p_), ink) + 0.05) / (min(lum31(p_), ink) + 0.05) for p_ in px), 2)
+                                        if px else None, box[4])
                 except Exception as exc:  # noqa: BLE001 -- a picture that cannot be read is the row's red
-                    glass31[scheme] = (str(exc).splitlines()[0][:100], None)
+                    ground31[scheme] = (str(exc).splitlines()[0][:100], None)
                 close_ctx(ctx, pg)
-            check("the plays' words at 4.5:1 or more, read off the pixels under them on the chip's glass, light and dark;"
-                  " in the chip's own ink",
-                  all(isinstance(v[0], float) and v[0] >= 4.5 and v[1] == "rgb(58, 36, 168)" for v in glass31.values()),
-                  json.dumps(glass31))
+            check("the plays' words at 4.5:1 or more, read off the pixels under them on the tile's own ground, light and"
+                  " dark, in the line's second ink",
+                  all(isinstance(v[0], float) and v[0] >= 4.5 for v in ground31.values())
+                  and ground31["light"][1] == "rgb(75, 85, 99)",
+                  json.dumps(ground31))
 
             # 9. THE SAME NUMBER ELSEWHERE: the person's Gallery tab, and the post's own page (read last: opening it
             # plays the drawing, which is a play of its own).
@@ -7253,7 +7237,7 @@ registerProcessor('skr-rec', SkrRec);"""
                             corners: a.querySelectorAll('svg.gal-peel').length };
               if (!svg) return out;
               out.after_picture = !!svg.previousElementSibling && svg.previousElementSibling.tagName === 'IMG' && svg.parentElement === plate;
-              out.chip_after = !!(plate.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING);
+              out.chip_after = chip ? !!(plate.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING) : 'none';
               const vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect(), k = sr.width / vb.width;
               const P = s => s.getAttribute('points').trim().split(/\\s+/).map(q => q.split(',').map(Number))
                               .map(q => [sr.left + q[0] * k, sr.top + q[1] * k]);
@@ -7338,9 +7322,9 @@ registerProcessor('skr-rec', SkrRec);"""
                       for r in rows34.values() if "peel_px" in r) and all("peel_px" in r for r in rows34.values()),
                   json.dumps({k: {"peel": r.get("peel_px"), "lift": r.get("lift_px"), "ground": r.get("ground")}
                               for k, r in rows34.items()}))
-            check("the corner is drawn in the plate after its picture, and the chip comes after the plate, so the chip"
-                  " paints over it and it dims with the plate",
-                  all(r.get("order") == [True, True] for r in rows34.values()),
+            check("the corner is drawn in the plate after its picture, so it dims with the plate, and nothing is drawn"
+                  " over it (no chip on the drawing since the owner's L3: its time is the tile's own line)",
+                  all(r.get("order") == [True, "none"] for r in rows34.values()),
                   json.dumps({k: r.get("order") for k, r in rows34.items()}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(34, exc)

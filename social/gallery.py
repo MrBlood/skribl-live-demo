@@ -454,8 +454,9 @@ def tiles(entries, viewer, eye=False):
     """What each tile shows: the post's drawing (Skribl's description, for its
     shape, its poster and its ground), what its ▶ says and its plays (the
     owner's B, Nov 30: social.js folds them under the time where the chip
-    runs out of room) and, on a draw-back, who drew it (`by`, the owner's D,
-    Dec 6: "Cyd + Ana · 42 sec", as Home's play button), its maker's face and
+    runs out of room; since the owner's L3, Dec 6, on the tile's own line
+    under the name, not on the drawing), whether it is a draw-back (`back`:
+    its line on the lilac foot with the db mark), its maker's face and
     name (as they wrote it, "Mr. Blood", never its first word: the owner's
     "Your picks", Nov 14; social.css cuts it with … only when it doesn't
     fit), its likes and comments (each only when there are some: the
@@ -491,17 +492,23 @@ def tiles(entries, viewer, eye=False):
         # cards say (posts.plays_text), nothing at none. Hot orders by this
         # week's; the tile says the whole, as Moving's tiles say the pen's.
         plays = c.get("plays")
-        # A DRAW-BACK'S HANDS IN THE CHIP (the owner's D, Dec 6: "I like D",
-        # of the mocks of telling a draw-back from a new drawing at a glance):
-        # who drew it before its time, "Cyd + Ana · 42 sec", the words Home's
-        # play button says (posts.said_line's "by", named only where every
-        # hand can be named to this viewer); a Flip says its pages, as Home's
-        # does. social.js keeps the time alone where the names don't fit, as
-        # Home's play button does.
-        by = (sk.get("line") or {}).get("by") if said and not pages else None
-        label = f"{name}: {words}" if words else (f"A Flip by {name}" if pages else f"A drawing by {name}")
+        # A DRAW-BACK'S TILE (the owner's L3, Dec 6, of the mocks of telling a
+        # draw-back from a new drawing at a glance): its line wears the lilac
+        # foot, Draw back's wave for its edge and the db mark where a new
+        # drawing has its ▸ (_gallery.html). Every draw-back, whoever it may
+        # name: the drawing it answers as Home's card says it (posts.drawbacks
+        # `on`), named to a screen reader in Home's words, "on Kit's drawing",
+        # "on their own drawing", or "on a drawing" once that one is gone or
+        # behind a block.
+        on = c.get("drawn_on") if c["kind"] == "p" else None
+        if on is not None:
+            whose = ("a drawing" if on.get("gone") else "their own drawing" if on.get("own")
+                     else f"{on.get('first')}\u2019s drawing")
+            label = f"{name}: {words}, a draw-back on {whose}" if words else f"A draw-back by {name} on {whose}"
+        else:
+            label = f"{name}: {words}" if words else (f"A Flip by {name}" if pages else f"A drawing by {name}")
         if said:
-            label += ", " + (said if pages else (f"{by}, drawn in {said}" if by else "drawn in " + said))
+            label += ", " + (said if pages else "drawn in " + said)
         if plays:
             label += ", " + plays
         if likes:
@@ -511,7 +518,8 @@ def tiles(entries, viewer, eye=False):
         if backs:
             label += f", {backs} {'draw-back' if backs == 1 else 'draw-backs'}"
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
-                "sk": sk, "says": said, "by": by, "plays": plays, "likes": likes, "comments": comments, "backs": backs, "label": label,
+                "sk": sk, "says": said, "back": on is not None, "plays": plays, "likes": likes, "comments": comments,
+                "backs": backs, "label": label,
                 "peel": peel_corner(sk)}
         if eye and c["mine"]:
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"

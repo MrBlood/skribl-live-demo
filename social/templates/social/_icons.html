@@ -429,6 +429,17 @@
 <svg class="ic ic-tri" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor"/></svg>
 {%- endmacro %}
 
+{# A DRAW-BACK'S MARK, db (the owner's L3, Dec 6: "The letters.. they look
+   cool like mirror image like drawback", then K3, "nothing between", and
+   L3, "make db smaller"): a d and a b, each the other's mirror, standing a
+   little apart, in the set's line. Where a new drawing's tile has its ▸, a
+   draw-back's has this, on its lilac foot (_gallery.html gallery_tile). The
+   bowls are upright ovals meeting their stems at their widest; the ink is
+   centred in its box both ways, so on its line it sits where the words do. #}
+{% macro db() -%}
+{{ _svg('<path d="M10.6 16a3.3 3.9 0 1 1-6.6 0 3.3 3.9 0 1 1 6.6 0"/><path d="M10.6 4.1V19.9"/><path d="M13.4 16a3.3 3.9 0 1 0 6.6 0 3.3 3.9 0 1 0-6.6 0"/><path d="M13.4 4.1V19.9"/>') }}
+{%- endmacro %}
+
 {# A draft's chip on its tile (a profile's Drafts, the map's step 4), small
    where a Gallery tile's ▶ sits: a pen at work, the step 4 mock's own line,
    so at 11px it still reads as a pen. #}
