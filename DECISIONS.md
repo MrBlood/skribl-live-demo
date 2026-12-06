@@ -58577,3 +58577,73 @@ the full one, the note on where to rub not said, the chrome left faded), and
 the template without its script tag; each red on the row that pins it, the
 file put back byte for byte. The rosters in verify_tray and verify_select
 raised together, each with its ratchet note.
+
+## After v330 -- Handoff, Dec 6 early morning: Reveal is in and main is green; sessions on this repo compact at about 1M
+
+WHERE IT STANDS (Mountain Time). Reveal for Flip merged as #1230 at
+7:32 PM on Dec 5, its entry above. Main's full run after it,
+47598796785, was green in every shard and in the WebKit, Firefox and MP4
+jobs (done 9:20 PM). The run for the handoff before it (#1229,
+47591299035) had one red: verify_text's "flip: the page glides to show
+the drawer, never a jump" in sqlite 6/7, a 304px step in one frame where
+250 is the limit, on a merge that changed only DECISIONS.md. Its failed
+jobs were run again, as this record's habit is, and came back green
+(8:20 PM), so it was CI's load. Nothing is open. Not sealed since v330,
+and that is fine.
+
+THE OWNER ON THEIR PHONE (Dec 6, 4:42 AM, a picture of Flip): "Seems
+like it works". Page 1's line had its lower half rubbed onto page 2,
+with the top half still faint, and a new line drawn across it. "but top
+of menu is unavailable": the header sat under the phone's clock,
+blurred, because the page began at the very top of the screen instead
+of below the status bar. It was not Reveal. Nothing in Reveal touches
+the header or where the page sits, and body.stroking was not stuck: the
+pages drawer under it was at full strength, and the stroke class fades
+that too. Cal asked for one test, swiping the app away and opening it
+again. The owner: "I started app fresh and top bar is fine." So it was
+the iPhone's own fault from November (the entry on the bar that rode
+the page: it lasts until the app is opened again), seen this time at
+the top of Flip. Nothing was built for it. If it comes back, that
+entry's sure cure, the page scrolling inside the app's frame, is the
+owner's to decide.
+
+SESSIONS ON THIS REPO (the owner, Dec 6 morning: yes to compacting at a
+million tokens, and new code sessions on the model and the effort they
+named, max):
+- COMPACTING: `.claude/settings.json`, new, holds `autoCompactWindow`
+  at 1,000,000. A cloud session in one repository reads that repository's
+  committed project settings (Claude Code's docs, "Settings in cloud
+  sessions"), so a session here runs to about a million tokens before it
+  is summarized, where it was about 367K on a 1M model by default. It is
+  the top-level key, so it holds for every model; `/autocompact` in a
+  session still sets that session. No suite reads the file.
+- MODEL AND EFFORT: not in the repository. A cloud session's model is
+  the one picked in the app as it starts. Max effort cannot be a project
+  setting (the settings key stops at xhigh): the docs' one way to make it
+  the default is the environment's variable CLAUDE_CODE_EFFORT_LEVEL,
+  which a session is not allowed to set, so the owner adds it in the
+  environment's settings (the environment's menu in the session's title
+  bar, then Edit). Until then, `/effort max` sets it for one session, as
+  does starting a session at max.
+
+ASKED OF THE OWNER, NOT A DECISION:
+- Reveal's four notes, now that they have seen it on their phone. Any of
+  them can change (the entry above lists them).
+- From before: a look on the iPhone at the replay link in a browser's
+  tab; and the dark opening's raised hands, dimmer at the narrow cone's
+  edge (a cone that opens a little sooner was offered; not answered).
+- The effort variable above, in the environment's settings.
+- Sealing. Cal's view, asked Dec 6 morning: not yet, as nothing calls
+  for one (an outside audit, a release someone is handed, or the owner
+  simply wanting one). If the owner wants a sealed release with Reveal,
+  a fresh session does it: about three hours of the box running alone.
+
+LEFT OVER: the backup branch claude/new-session-xgaf7l-handoff. The
+owner deletes it from the repository's branches page; sessions cannot.
+
+IN THIS BOX: verify_hello's row "the line where skribl's was" is red
+here, where Inter is installed, and green in CI's fonts, as the
+handoff before this one says.
+
+NEXT, for a new session: read docs/MISSION.md and this entry; look at
+main's newest runs and anything open; then whatever the owner picks.
