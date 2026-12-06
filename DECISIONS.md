@@ -59186,3 +59186,149 @@ check passes; 4, step 9's six in that order, with mocks; 5, Cloudflare's
 proxy off until traffic costs about $10 a month. Nothing bills until the
 owner says yes (WORKING-AGREEMENTS, "Spending"); R2 asks for a card even
 for its free part.
+
+## After v330 -- Handoff, Dec 6 afternoon: the Gallery's tiles (L3) are in, the hosting plan is held, main's last runs to read
+
+The owner, Dec 6, about 2:15 PM: "I want to start a new session so tidy
+up Cal, and make a handoff." This session ran from about 5:15 AM (it read
+the early-morning handoff) and was compacted once. Not sealed since v330,
+and that is fine.
+
+WHAT WE'RE DOING HERE, in one breath: Skribl makes drawing a performance
+people can watch and answer (docs/MISSION.md, read first); Blooby is the
+site where people talk in drawings, and Draw back is its one new verb.
+
+MERGED TODAY (Mountain Time), each with its entry above:
+- #1232, the early-morning handoff (5:13 AM).
+- #1233, a photo alone is a wrapping paper (8:10 AM).
+- #1234, letters: every letter in reach, a page at a time (BUG-012 and
+  BUG-013, 8:28 AM).
+- #1235, a new drawing told apart from a draw-back, mocked; and the cost
+  check (8:33 AM).
+- #1236, the owner's D: the Gallery's chip names a draw-back's hands
+  (9:21 AM).
+- #1238, CI: the shards re-weighed, and eight of them (10:41 AM).
+- #1239, the owner's L3: nothing on the drawing; a draw-back's lilac foot
+  with the pen's wave and the db mark (12:52 PM). It took D's chip off the
+  picture, and with it D's names-fit rows, which had main red in CI's
+  DejaVu Sans.
+- #1240, the hosting plan in the record (1:32 PM).
+
+MAIN, at 2:20 PM:
+- Run 47694120442 (5d41d9a, L3): every job green but harness (sqlite 7/8),
+  where verify_hello's "Reduce Motion: the hello fades in and fades away"
+  saw one 139 ms frame on the way in (a step of 0.39); its twin,
+  postgresql 7/8, passed 50/50. Its failed jobs were run again at 1:43 PM
+  (attempt 2), queued behind the next run.
+- Run 47698321837 (9e25bfa, the hosting plan's record): the same code and
+  DECISIONS.md, the full battery, running; nothing red at 2:18 PM.
+- This handoff's own run queues after those.
+- Issue #1237, "main is red at 3193b98", opened by #1233's run at 9:07 AM
+  and commented on by each run since. It closes itself when a run is green
+  in every job. Main was last green in every job on #1232's run.
+- WHAT WAS RED TODAY. Real: D's names-fit rows in verify_socialdrawback
+  (d304925's and 8b70071's runs, both databases), gone with L3. Everything
+  else was one row in one shard, its twin on the other database green, a
+  different row each time, on a loaded runner: 3193b98 (verify_socialbookmarks'
+  ribbon read off the paint; verify_socialcomments' drawing answer on a
+  drawing; verify_socialfollow's Reduce Motion pill), 431017d
+  (verify_gallery's "Flip, it opens in a glide"), d304925 (verify_text's
+  "flip: the page glides to show the drawer"), 8b70071 (verify_socialposts2's
+  paper turned over, its back warm white), 5d41d9a (verify_hello's Reduce
+  Motion fade). verify_text's row was red on Dec 5 too (#1229's run): twice
+  in two days, each a big step in one slow frame. If it reds again, look at
+  how it judges a step on a loaded runner before running it again.
+
+THE OWNER'S ANSWERS AND QUESTIONS THIS AFTERNOON:
+- THE HOSTING PLAN (the entry before this one; the page
+  https://claude.ai/artifact/KrjKHjNb57f4nhBPBemTad): "I'm not ready to do
+  that yet. Hold that thought. We will make those decisions soon." Held:
+  nothing of it is built or switched on. Asked "What are the yeses for?",
+  Cal said what each starts: 1, R2 (a card on file at Cloudflare; photos and
+  songs live there); 2, nightly backups (a copy of everyone's data, letters
+  included, in a second place, locked with the owner's passphrase); 3, the
+  order (the check and the mover before any switch); 4, step 9's six (they
+  change how the app behaves, so mocks); 5, Cloudflare's cache stays off
+  (nothing changes).
+- "Can another session delete claude/new-session-xgaf7l-handoff": no. The
+  proxy refused two sessions' deletes (403, Dec 5), and this session's
+  auto mode refused it as destructive. The owner deletes it on
+  github.com/MrBlood/skribl-live-demo/branches. All three of that session's
+  branches can go: the backup (head 67b6fc38; beyond main it holds only
+  handoff/README.md and the Wrap films the owner has seen),
+  claude/new-session-xgaf7l (#1216, merged Dec 5) and
+  claude/new-session-xgaf7l-postpage (#1209, merged Dec 3).
+- "How clean is the tree": nothing uncommitted, no open pull requests, this
+  branch identical to main. 121 branches on GitHub: main; 117 whose last
+  pull request merged (two had commits after it, which reached main
+  another way: Mute, #889, and v317's menus); the backup above;
+  claude/seal-v323 (the v323 seal, in as #478); claude/make-centre (#391,
+  closed unmerged Oct 11). GitHub keeps a pull request's commits after its
+  branch is deleted.
+- "If I automatically delete head branches, will it delete all extra
+  branches?": no, only the branches of pull requests that merge from then
+  on. Offered, not built: a one-time cleanup the owner would start from
+  Actions, deleting only branches whose work is on main. The owner's call;
+  the branches cost nothing where they are.
+- "What is next?": Cal's pick, real people drawing: a five-minute look on
+  the iPhone first (the Gallery's new tiles; a wrapped drawing with its
+  music, sound on; the Post sheet's caption gliding open), then three to
+  five friends (Settings, Invites). To build instead: scratch to watch
+  (FUTURE.md, "Ideas, each to be mocked before it is built", 2; Cal's
+  pick, mocked first) or Flip letters ("next" since the Pad's letters,
+  Nov 26). Not answered before the owner asked for this handoff.
+
+ASKED OF THE OWNER, NOT A DECISION (each the owner's to pick up; none to
+push; defaults in brackets):
+- What's next: friends first, scratch to watch, or Flip letters [friends].
+- The hosting plan's five choices [held, "soon"; yes to each when asked].
+- The Nov 29 review's 1, 3, 5 and 6: the Gallery's line, "drawing" for
+  "skribl" where a person reads, Bookmark off your own post's menu, Reports
+  and Invites above Signing out [yes to each].
+- Reveal's four notes [keep]; the splash's spotlight opening a little
+  sooner [leave it].
+- STILL OPEN FROM THE MORNING'S WHOLE LIST (given in one message at
+  6:25 AM, gathered from FUTURE.md 6, the handoffs since Nov 29,
+  docs/NEXT-SESSION.md's parked three and START-HERE's known-open): the
+  replies tree (#1138, closed unmerged Nov 28; comments have changed
+  since); Flip letters; the owner's handwriting redrawn more slowly (c, s,
+  S, 8 and 9 so far); a faster first open (the owner's yes, Nov 8: a speed
+  check and fewer files per editor); Help's Draw along drawings, one a
+  tool, and across Flip's pages; the beat finder's ear test (ten of the
+  owner's songs with the click) and two waltz details; the Blooby Peeks
+  scripts kept in the repository [yes]; the name if Skribl goes alone
+  [Blooby only]; after Wrap, Blooby's daily doodle or a draw-back chain
+  hearing about it [the chain]; one photo blur number shown three ways;
+  the wrapping ideas (a peel corner pulled by a finger, blueprint and
+  newspaper papers, "drawn in 47 min · 3 colours", redesigned ready-made
+  papers "later"); Draw back from the full screen at a drawing's end; and
+  before Blooby opens to everyone, each needing money or outside help: a
+  lawyer's read of the Terms, Privacy and Community rules (the note is
+  written), an email service for sign-in links, photos and songs in file
+  storage (the hosting plan), and the iPhone and Windows device check.
+
+LEFT OVER: the three branches above, the owner's to delete. No scheduled
+task: the hourly check-in was deleted at 2:19 PM, so nothing wakes this
+session again.
+
+IN THIS BOX, so a new session doesn't learn it again:
+- The clone is shallow (57 commits of main). Ask GitHub about older
+  history (`gh api repos/MrBlood/skribl-live-demo/compare/A...B`) rather
+  than deepening it.
+- Sessions cannot delete branches (above).
+- render.com and developers.cloudflare.com are refused by this box's
+  network: prices come through web search, and the owner is told so.
+- verify_hello's "the line where skribl's was" is red here, where Inter is
+  installed, and green in CI's fonts, as before.
+- CLAUDE_CODE_EFFORT_LEVEL is not set in this environment (read at 2:18
+  PM). For max effort by default, the owner adds it in the environment's
+  settings, or starts the session at max.
+
+NEXT, for a new session: read docs/MISSION.md and this entry. Read main's
+runs: attempt 2 of 47694120442, 47698321837, and this handoff's own. A row
+red in one shard with its twin green on the other database gets its failed
+jobs run again (`gh api -X POST
+repos/MrBlood/skribl-live-demo/actions/runs/<id>/rerun-failed-jobs`); read
+a shard's failures off its "verify_x.py: FAIL —" lines, never
+verify_runreport's staged example ("-- exit 1 --"). Then whatever the
+owner picks. The hosting plan waits for their word.
