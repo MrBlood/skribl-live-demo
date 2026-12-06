@@ -5222,14 +5222,15 @@ print("PLAN " + json.dumps(out))
                         cpg.wait_for_timeout(600)
                         floats[scheme]["a sheet"] = cpg.evaluate(OF23, "#composeSheet .make-sheet")
                     close_ctx(cctx, cpg)
-            floors = {"Home": {"cards": 1, "plates": 1, "pills": 1}, "a post": {"bubbles": 2, "plates": 1}, "the Gallery": {"tiles": 3, "durs": 3},
+            # (The Gallery's tiles have had no time chip since the owner's L3, Dec 6: their time is on their own line.)
+            floors = {"Home": {"cards": 1, "plates": 1, "pills": 1}, "a post": {"bubbles": 2, "plates": 1}, "the Gallery": {"tiles": 3},
                       "your profile": {"tiles": 3, "eyes": 3}, "Settings": {"panels": 2}}
             thin = [k for k, v in seen23.items() if v["fill"] < 1 or any(v[what] < n for what, n in floors[k.split(",")[0]].items())]
             softs = {k: v["soft"][:4] for k, v in seen23.items() if v["soft"]}
             check("AT REST NOTHING ON THE SCREEN CASTS A SOFT SHADOW (over 2.5px of blur; the replay's pen nib aside): Home, a"
                   " post's page at its comments, the Gallery, your own profile's grid and Settings, on a phone and a desk,"
                   " light and dark, each with the things that used to cast one on it (cards, drawings and their play pills,"
-                  " bubbles, tiles with their time and eye chips, panels, Make's button)",
+                  " bubbles, tiles and their eye chips, panels, Make's button)",
                   all(st == 200 for st in said23) and len(seen23) == 20 and not softs and not thin,
                   f"comments {said23}; soft {json.dumps(softs)[:600]}; too little on {thin}; e.g. Home {json.dumps(seen23.get('Home, phone light'))[:260]}")
 
@@ -7236,7 +7237,7 @@ registerProcessor('skr-rec', SkrRec);"""
                             corners: a.querySelectorAll('svg.gal-peel').length };
               if (!svg) return out;
               out.after_picture = !!svg.previousElementSibling && svg.previousElementSibling.tagName === 'IMG' && svg.parentElement === plate;
-              out.chip_after = !!(plate.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING);
+              out.chip_after = chip ? !!(plate.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING) : 'none';
               const vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect(), k = sr.width / vb.width;
               const P = s => s.getAttribute('points').trim().split(/\\s+/).map(q => q.split(',').map(Number))
                               .map(q => [sr.left + q[0] * k, sr.top + q[1] * k]);
@@ -7321,9 +7322,9 @@ registerProcessor('skr-rec', SkrRec);"""
                       for r in rows34.values() if "peel_px" in r) and all("peel_px" in r for r in rows34.values()),
                   json.dumps({k: {"peel": r.get("peel_px"), "lift": r.get("lift_px"), "ground": r.get("ground")}
                               for k, r in rows34.items()}))
-            check("the corner is drawn in the plate after its picture, and the chip comes after the plate, so the chip"
-                  " paints over it and it dims with the plate",
-                  all(r.get("order") == [True, True] for r in rows34.values()),
+            check("the corner is drawn in the plate after its picture, so it dims with the plate, and nothing is drawn"
+                  " over it (no chip on the drawing since the owner's L3: its time is the tile's own line)",
+                  all(r.get("order") == [True, "none"] for r in rows34.values()),
                   json.dumps({k: r.get("order") for k, r in rows34.items()}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(34, exc)
