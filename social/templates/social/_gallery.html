@@ -9,8 +9,10 @@
                         drawing's own shape, so it fills it; another shape
                         sits whole in the middle, the box around it the
                         drawing's own ground: plate_ground), with a small "▶
-                        15 sec" (a Flip, "▶ 3 pages": what the player's play
-                        button says at rest, without "drawn in"); under it
+                        15 sec" (a Flip, "▶ 3 pages"; a draw-back, "▶ Cyd +
+                        Ana · 42 sec", the owner's D, Dec 6: what the
+                        player's play button says at rest, without "drawn
+                        in"); under it
                         the maker's face (the empty circle before they draw
                         one, never an initial) and name as they wrote it, cut
                         with … only when it doesn't fit, and the hearts and
@@ -160,7 +162,12 @@
         the words are wider than the picture leaves them, social.js folds the
         plays under the time, in the same chip (data-fold: unread until it has
         read the chip's room, then "one" or "two"). #}
-    <span class="gal-dur"{% if t.plays %} data-fold{% endif %}>{{ ic.tri() }}{% if t.says %}<span>{{ t.says }}</span>{% endif %}{% if t.plays %}<span class="gal-plays">{{ t.plays }}</span>{% endif %}</span></span>
+    {#- A DRAW-BACK'S HANDS BEFORE ITS TIME (the owner's D, Dec 6: "Cyd +
+        Ana · 42 sec", the words Home's play button says; gallery.tiles
+        `by`): its own span in the time's, which social.js hides where the
+        chip has no room for them, keeping the time, as Home's play button
+        does; so a chip that names them is read before it is painted too. #}
+    <span class="gal-dur"{% if t.plays or t.by %} data-fold{% endif %}>{{ ic.tri() }}{% if t.says %}<span>{% if t.by %}<span class="gal-hands">{{ t.by }} · </span>{% endif %}{{ t.says }}</span>{% endif %}{% if t.plays %}<span class="gal-plays">{{ t.plays }}</span>{% endif %}</span></span>
   <span class="gal-by">{{ face(t.who) }}<b>{{ t.name }}</b>
     {%- if t.likes or t.comments %}<span class="gal-n">
     {%- if t.likes %}<span class="gal-likes">{{ ic.heart() }}{{ t.likes }}</span>{% endif %}

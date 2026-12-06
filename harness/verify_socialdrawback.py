@@ -136,6 +136,15 @@ each in a browser with a virtual passkey.
      comments, the feed's pen line in the page's faint rule, 30px from the
      date (on a desk, the answer bar) to the label's line, the line at the
      middle, its pixels read off the screen; none where nothing answers it.
+ 24. THE GALLERY'S CHIP NAMES THE HANDS (the owner's D, Dec 6: "I like D"):
+     a draw-back's tile says who drew it before its time, the words Home's
+     play button says ("Kit + Lu · 6 sec"), on one line where they fit, the
+     plays under them where those don't, and the time alone where even the
+     names don't (as Home's play button keeps the time), by the chip's own
+     width against its room, read again as the window changes and never
+     painted with names it has no room for; its link says them; nobody
+     named where Home names nobody (one person's two sittings, a block); a
+     person's page and the first visit's tiles the same.
 
 SOCIALDRAWBACK_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
@@ -2149,9 +2158,11 @@ with app.test_request_context("/social/"):
                   card and card["words"] == f"Ana + Theo · {both}" and card["name"].endswith(f", Ana + Theo · {both}") and card["inside"],
                   json.dumps(card))
             check(f"on its own page its line says each hand's own time, \"Drawn in {c_s} sec + 5 sec\", and nothing about"
-                  " pauses skipped; and its Gallery tile says the whole",
+                  f" pauses skipped; and its Gallery tile says who and the whole, as its play button does (\"Ana + Theo ·"
+                  f" {both}\": the owner's D, Dec 6, section 24), its link too",
                   line["drawn"] == f"Drawn in {c_s} sec + 5 sec ·" and line["skip"] is False
-                  and tile and tile["says"].strip() == both and f"drawn in {both}" in (tile["label"] or ""),
+                  and tile and tile["says"].strip() == f"Ana + Theo · {both}"
+                  and f"Ana + Theo, drawn in {both}" in (tile["label"] or ""),
                   json.dumps({"line": line, "tile": tile}))
             # A JAM: a draw-back on a draw-back holds every hand before it.
             hers2 = slow(answer(n=31, seed=82), 300)                    # 30 gaps of 300ms: 9 sec
@@ -5922,6 +5933,235 @@ with app.test_request_context("/social/"):
                               if not k.endswith("bare")}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(23, exc)
+
+    # ----------------------------------------------------------------- 24
+    if part(24, "the Gallery's chip names the hands, as Home's play button: on one line where they fit, the plays under"
+                " them where those don't, the time alone where even the names don't; nobody named where Home names nobody"):
+        # The owner, Dec 6, of the mocks of telling a new drawing from a draw-back at a glance (FUTURE.md 6at): "I like
+        # D": a draw-back's tile chip names its hands before its time, "Cyd + Ana · 42 sec", as Home's play button
+        # already does (gallery.tiles `by`, _gallery.html .gal-hands, social.js's fold). Kit's drawing and Lu's
+        # draw-back on it; Lu's and Kit's on it, with 312 plays; Maximiliana's and Bartholomew's on it, two names too
+        # long for a phone's tile; Kit's own second sitting on Kit's drawing; and Rue, who blocked Kit. The words are
+        # Home's own play button's, read off Home; the room is the picture less 8px each side.
+        try:
+            kit = someone(b, "kit24", "Kit Mora")
+            lu = someone(b, "lu24", "Lu Park")
+            maxi = someone(b, "maxi24", "Maximiliana Quist")
+            bart = someone(b, "bart24", "Bartholomew Fenwick")
+            rue = someone(b, "rue24", "Rue Lind")
+
+            def posted24(r):
+                return (r[1] or {}).get("post") if r[0] == 200 and isinstance(r[1], dict) else None
+            # A FLIP DRAWN BACK ON says its pages, as Home's play button does, naming nobody: How it works' bouncing
+            # ball, and Lu's pages on it, a line on page 6 (section 16's way).
+            ball24 = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
+            ball24.pop("thumbnail", None)
+            f_new = post_payload(kit, "Section 24, Kit's Flip", ball24)
+            his24 = {"version": 2, "schemaVersion": 2, "playbackMode": "flip", "fps": ball24["fps"],
+                     "canvasSize": {"cssWidth": 816, "cssHeight": 612, "dpr": 1},
+                     "frames": [{"strokes": ([{"x": round(300 + i * 12, 1), "y": 540.0, "color": "#e5484d", "size": 5,
+                                               "t": 50000 + i * 30, "start": i == 0} for i in range(14)] if k == 5 else []),
+                                 "strokeGroups": [14] if k == 5 else [], "background": {"color": "#f6f2ea"},
+                                 "photo": None, "music": None} for k in range(len(ball24["frames"]))]}
+            r_flip = draw_back(lu, f_new, his24)
+            k_new = post_payload(kit, "Section 24, Kit's", drawing(seed=241))
+            r_lu = draw_back(lu, k_new, answer(n=12, seed=242))
+            l_new = post_payload(lu, "Section 24, Lu's", drawing(seed=243))
+            r_kit = draw_back(kit, l_new, answer(n=12, seed=244))
+            m_new = post_payload(maxi, "Section 24, Maximiliana's", drawing(seed=245))
+            r_bart = draw_back(bart, m_new, answer(n=12, seed=246))
+            r_own = draw_back(kit, k_new, answer(n=8, seed=247))
+            ids24 = {"kit": k_new, "lu back": posted24(r_lu), "lu": l_new, "kit back": posted24(r_kit), "maxi": m_new,
+                     "bart back": posted24(r_bart), "kit own": posted24(r_own), "flip": f_new, "flip back": posted24(r_flip)}
+            db_write("update skribl_posts set views_total = 312 where public_id ="
+                     " (select skribl_id from social_posts where public_id = ?)", (ids24["kit back"] or "",))
+            rc = rue.client()
+            rc.get("/social/")
+            bst24, _ = rc.post_json("/social/@kit24/block", {})
+            keys24 = list(ids24)
+            order24 = [ids24[k] for k in keys24]
+
+            # HOME'S PLAY BUTTONS, the words the tiles are to say: each card scrolled into view, so its player is mounted.
+            PLAY24 = r"""(id) => { const c = document.querySelector('.post-card[data-post="' + id + '"]'); if (!c) return null;
+              c.scrollIntoView({ block: 'center' }); return null; }"""
+            SAID24 = r"""(id) => { const c = document.querySelector('.post-card[data-post="' + id + '"]');
+              const p = c && c.querySelector('[data-skribl-inline] .skribl-inline-play');
+              return p ? p.textContent.replace(/\s+/g, ' ').trim() : null; }"""
+            ctx, pg = browser_as(b, maxi)
+            home(pg)
+            home24 = {}
+            for k in keys24:
+                if not k.endswith(("back", "own")):
+                    continue
+                pg.evaluate(PLAY24, ids24[k])
+                pg.wait_for_timeout(450)
+                home24[k] = pg.evaluate(SAID24, ids24[k])
+            close_ctx(ctx, pg)
+
+            def time_of(words):
+                """The time alone, as a tile says it: after the names (" · "), or after "drawn in"."""
+                w = words or ""
+                return w.split(" · ", 1)[1] if " · " in w else w.replace("drawn in ", "", 1)
+
+            READ24 = r"""(ids) => ids.map(id => { const t = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!t) return null;
+              const pic = t.querySelector('.gal-pic'), d = pic.querySelector(':scope > .gal-dur'), p = d.querySelector(':scope > .gal-plays');
+              const w = [...d.children].find(c => c.tagName === 'SPAN' && c !== p), h = d.querySelector('.gal-hands');
+              const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+              // ITS WIDTH WITH THE NAMES SHOWN, off a copy laid out on one line, and (with plays) folded (never read).
+              const wide = fold => { const c = d.cloneNode(true), ch = c.querySelector('.gal-hands'); if (ch) ch.hidden = false;
+                if (fold) c.setAttribute('data-fold', fold); else c.removeAttribute('data-fold');
+                c.style.width = 'max-content'; c.style.visibility = 'hidden'; pic.appendChild(c);
+                const v = c.getBoundingClientRect().width; c.remove(); return v; };
+              return { hands: !!h, shown: !!h && !h.hidden && h.getClientRects().length > 0, words: w ? w.textContent : '',
+                       seen: d.innerText.replace(/\s+/g, ' ').trim(), fold: d.getAttribute('data-fold'),
+                       opacity: getComputedStyle(d).opacity, plays: p ? p.textContent : null, chip: R(d), pic: R(pic),
+                       words_box: w ? R(w) : null, plays_box: p ? R(p) : null, room: pic.getBoundingClientRect().width - 16,
+                       one: wide(null), two: p ? wide('two') : null, label: t.getAttribute('aria-label') }; })"""
+
+            def tiles24(pg_):
+                return dict(zip(keys24, pg_.evaluate(READ24, order24)))
+
+            def inside(t):
+                return t["chip"][0] >= t["pic"][0] + 7.5 and t["chip"][2] <= t["pic"][2] - 7.5
+
+            def ruled24(seen):
+                """The tiles with names off the rule: shown where no shape with them fits its room, or hidden where one
+                does (within half a pixel either way); and on one line where a folded chip was wanted, or folded where
+                one line fits."""
+                off = []
+                for k, t in seen.items():
+                    if not t or not t["hands"]:
+                        continue
+                    can = t["one"] <= t["room"] + 0.5 or (t["two"] is not None and t["two"] <= t["room"] + 0.5)
+                    cant = t["one"] > t["room"] - 0.5 and (t["two"] is None or t["two"] > t["room"] - 0.5)
+                    if (t["shown"] and not can) or (not t["shown"] and not cant):
+                        off.append(k)
+                    elif t["shown"] and t["plays"] and ((t["fold"] == "two" and t["one"] <= t["room"] - 0.5)
+                                                        or (t["fold"] == "one" and t["one"] > t["room"] + 0.5)):
+                        off.append(k)
+                return off
+
+            ctx, pg = browser_as(b, maxi)
+            pg.goto(BASE + "/social/explore")
+            ready(pg)
+            pg.wait_for_timeout(900)
+            ph24 = tiles24(pg)
+            # AS THE WINDOW CHANGES: widened to a desk's width, then narrowed back to your phone's.
+            pg.set_viewport_size({"width": 1280, "height": 874})
+            pg.wait_for_timeout(500)
+            wide24 = tiles24(pg)
+            pg.set_viewport_size({"width": 402, "height": 874})
+            pg.wait_for_timeout(500)
+            back24 = tiles24(pg)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, maxi, screen="desk")
+            pg.goto(BASE + "/social/explore")
+            ready(pg)
+            pg.wait_for_timeout(900)
+            desk24 = tiles24(pg)
+            close_ctx(ctx, pg)
+            check("the instrument: three drawings and a Flip, five draw-backs and Rue's block sent; Home's play buttons say"
+                  " \"Kit + Lu · …\", \"Lu + Kit · …\", \"Maximiliana + Bartholomew · …\" and, on Kit's own second sitting,"
+                  " the time alone; every tile in the Gallery",
+                  all(ids24.values()) and [r[0] for r in (r_lu, r_kit, r_bart, r_own, r_flip)] == [200] * 5 and bst24 == 200
+                  and (home24.get("lu back") or "").startswith("Kit + Lu · ")
+                  and (home24.get("kit back") or "").startswith("Lu + Kit · ")
+                  and (home24.get("bart back") or "").startswith("Maximiliana + Bartholomew · ")
+                  and (home24.get("kit own") or "").startswith("drawn in ") and all(ph24.values()) and all(desk24.values()),
+                  json.dumps({"ids": ids24, "block": bst24, "home": home24, "tiles": {k: bool(v) for k, v in ph24.items()}}))
+            L, K = ph24["lu back"] or {}, ph24["kit"] or {}
+            check("on your phone a draw-back's tile names its hands before its time, the words Home's play button says"
+                  " (\"Kit + Lu · …\"), on one line where they fit: 24px tall, painted, 8px or more inside the picture; its"
+                  " link says them (\"Kit + Lu, drawn in …\"); a new drawing's tile says its time alone, as before",
+                  bool(L) and L["hands"] and L["shown"] and L["words"] == home24.get("lu back") and L["seen"] == home24.get("lu back")
+                  and L["fold"] == "one" and abs(L["chip"][3] - L["chip"][1] - 24) < 0.5 and L["opacity"] == "1" and inside(L)
+                  and f"Kit + Lu, drawn in {time_of(home24.get('lu back'))}" in (L["label"] or "")
+                  and bool(K) and not K["hands"] and K["words"] and " + " not in K["words"] and " + " not in (K["label"] or "")
+                  and f"drawn in {K['words']}" in (K["label"] or ""),
+                  json.dumps({"draw-back": L, "new": K}))
+            P = ph24["kit back"] or {}
+            check("names and plays wider than the room: the names kept, the plays under the names and the time in the same"
+                  " chip (\"Lu + Kit · …\" over \"312 plays\"), painted, inside the picture; its link says both",
+                  bool(P) and P["shown"] and P["fold"] == "two" and P["one"] > P["room"] and P["two"] <= P["room"] + 0.5
+                  and P["words"] == home24.get("kit back") and P["plays"] == "312 plays"
+                  and P["plays_box"][1] >= P["words_box"][3] + 2 and P["opacity"] == "1" and inside(P)
+                  and f"Lu + Kit, drawn in {time_of(home24.get('kit back'))}, 312 plays" in (P["label"] or ""),
+                  json.dumps(P))
+            M, Md = ph24["bart back"] or {}, desk24["bart back"] or {}
+            check("two names too long for a phone's tile: the time alone, as Home's play button keeps the time where its"
+                  " drawing is too narrow for the names, painted inside the picture; its link still names them; on a desk,"
+                  " where they fit, the names",
+                  bool(M) and M["hands"] and not M["shown"] and M["seen"] == time_of(home24.get("bart back"))
+                  and M["one"] > M["room"] and M["opacity"] == "1" and inside(M)
+                  and f"Maximiliana + Bartholomew, drawn in {time_of(home24.get('bart back'))}" in (M["label"] or "")
+                  and bool(Md) and Md["shown"] and Md["fold"] == "one" and Md["seen"] == home24.get("bart back") and inside(Md),
+                  json.dumps({"phone": M, "desk": Md}))
+            check("every tile that names hands by the rule, on a phone, a desk, and as the window widens and narrows again:"
+                  " Bartholomew's names in at a desk's width and out again at your phone's",
+                  not ruled24(ph24) and not ruled24(desk24) and not ruled24(wide24) and not ruled24(back24)
+                  and (wide24["bart back"] or {}).get("shown") is True and (back24["bart back"] or {}).get("shown") is False,
+                  json.dumps({"off the rule": [ruled24(ph24), ruled24(desk24), ruled24(wide24), ruled24(back24)],
+                              "bart": [(x["bart back"] or {}).get("shown") for x in (ph24, wide24, back24)]}))
+
+            # NEVER PAINTED WITH NAMES IT HAS NO ROOM FOR: a first load at your phone's width, every frame read after
+            # its paint.
+            FRAMES24 = """(id) => { window.__f24 = []; const tick = () => { setTimeout(() => {
+                const d = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-dur'), h = d && d.querySelector('.gal-hands');
+                if (d) window.__f24.push([!!h && !h.hidden && h.getClientRects().length > 0, getComputedStyle(d).opacity]);
+                if (window.__f24.length < 60) requestAnimationFrame(tick); }, 0); }; requestAnimationFrame(tick); }"""
+            ctx, pg = browser_as(b, maxi)
+            pg.add_init_script(f"({FRAMES24})({json.dumps(ids24['bart back'])})")
+            pg.goto(BASE + "/social/explore")
+            pg.wait_for_timeout(2000)
+            first24 = pg.evaluate("() => window.__f24 || []")
+            close_ctx(ctx, pg)
+            painted24 = [f for f in first24 if f[1] != "0"]
+            check("a first load at your phone's width, every painted frame read: Bartholomew's tile, which holds the names,"
+                  " is never painted with names it has no room for; it comes with its time alone",
+                  bool(first24) and bool(painted24) and not any(f[0] for f in painted24) and first24[-1] == [False, "1"]
+                  and (ph24.get("bart back") or {}).get("hands") is True,
+                  json.dumps({"frames": first24[:12], "painted": len(painted24)}))
+
+            # WHERE HOME NAMES NOBODY, NOR DOES THE TILE: Kit's own second sitting; and to Rue, who blocked Kit.
+            ctx, pg = browser_as(b, rue)
+            pg.goto(BASE + "/social/explore")
+            ready(pg)
+            pg.wait_for_timeout(900)
+            rue24 = tiles24(pg)
+            close_ctx(ctx, pg)
+            O, B_ = ph24["kit own"] or {}, rue24["lu back"] or {}
+            check("nobody named where Home names nobody: Kit's own second sitting says its time alone (\"drawn in …\" on"
+                  " Home); to Rue, who blocked Kit, Lu's draw-back says its time alone and its link names nobody",
+                  bool(O) and not O["hands"] and O["words"] == time_of(home24.get("kit own"))
+                  and bool(B_) and not B_["hands"] and " + " not in B_["words"] and "Kit" not in (B_["label"] or ""),
+                  json.dumps({"own": O, "to rue": B_}))
+
+            Fb = ph24["flip back"] or {}
+            check("a Flip drawn back on says its pages, as Home's play button does (\"10 pages\"), naming nobody",
+                  bool(Fb) and not Fb["hands"] and Fb["words"] == home24.get("flip back") and (Fb["words"] or "").endswith(" pages")
+                  and " + " not in (Fb["words"] or "+"),
+                  json.dumps({"tile": Fb, "home": home24.get("flip back")}))
+
+            # A PERSON'S PAGE (Lu's Gallery tab) and THE FIRST VISIT'S TILES (Home signed out: the Gallery's newest six).
+            ctx, pg = browser_as(b, maxi)
+            pg.goto(BASE + "/social/@lu24/gallery")
+            ready(pg)
+            pg.wait_for_timeout(900)
+            lu24 = tiles24(pg)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None)
+            pg.goto(BASE + "/social/")
+            pg.wait_for_timeout(1500)
+            out24 = tiles24(pg)
+            close_ctx(ctx, pg)
+            Lp, Ko = lu24["lu back"] or {}, out24["kit back"] or {}
+            check("the same on a person's page (Lu's Gallery tab: \"Kit + Lu · …\") and in the first visit's tiles, signed"
+                  " out (\"Lu + Kit · …\" over its plays)",
+                  bool(Lp) and Lp["shown"] and Lp["seen"] == home24.get("lu back") and inside(Lp)
+                  and bool(Ko) and Ko["shown"] and Ko["words"] == home24.get("kit back") and Ko["fold"] == "two" and inside(Ko),
+                  json.dumps({"profile": Lp, "signed out": Ko}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(24, exc)
 
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
