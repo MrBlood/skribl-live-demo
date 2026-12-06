@@ -6028,6 +6028,14 @@ with app.test_request_context("/social/"):
                   out.lilac = (er.top + (y / (n + 1)) * scale + l.getBoundingClientRect().bottom) / 2; } }
               return out; })"""
             DEJAVU = "() => { const s = document.createElement('style'); s.textContent = ':root { --font: \"DejaVu Sans\", sans-serif !important; }'; document.head.appendChild(s); }"
+            # THE OWNER'S WINDOWS FACE, AS ITS LINES STAND: Segoe UI is not here, and it is the face whose box sits
+            # furthest from its capitals (ascent 2210, descent 514, of 2048: its capitals 0.9px below a 14px line's
+            # middle untrimmed, where Inter's and DejaVu's are within 0.3). DejaVu's letters on Segoe UI's line
+            # metrics are the case the trimming is for.
+            SEGOELIKE = ("""() => { const s = document.createElement('style'); s.textContent =
+              '@font-face { font-family: "Segoe-like"; src: local("DejaVu Sans"); ascent-override: 107.9%; descent-override: 25.1%; line-gap-override: 0%; }'
+              + '@font-face { font-family: "Segoe-like"; src: local("DejaVu Sans Bold"); font-weight: 600 700; ascent-override: 107.9%; descent-override: 25.1%; line-gap-override: 0%; }'
+              + ':root { --font: "Segoe-like", sans-serif !important; }'; document.head.appendChild(s); }""")
 
             def off24(c):
                 """How far each thing on a tile's two lines sits from its line's middle, in px: (name, the counts'
@@ -6054,9 +6062,9 @@ with app.test_request_context("/social/"):
                 if who is not None:
                     ready(pg_)
                 pg_.wait_for_timeout(900)
-                if face == "dejavu":
-                    pg_.evaluate(DEJAVU)
-                    pg_.wait_for_timeout(400)
+                if face in ("dejavu", "segoe-like"):
+                    pg_.evaluate(DEJAVU if face == "dejavu" else SEGOELIKE)
+                    pg_.wait_for_timeout(600)
                 return ctx_, pg_
 
             seen24, centre24 = {}, {}
@@ -6074,9 +6082,9 @@ with app.test_request_context("/social/"):
                         shots.append(pg.screenshot(clip={"x": bx[0], "y": bx[1], "width": bx[2] - bx[0], "height": bx[3] - bx[1]}))
                     seen24[(screen, scheme, "shots")] = shots
                 close_ctx(ctx, pg)
-            for screen, scheme in (("phone", "light"), ("desk", "dark")):
-                ctx, pg = page24(maxi, screen, scheme, face="dejavu")
-                centre24[(screen, scheme, "dejavu")] = dict(zip(keys24, pg.evaluate(CENTRE24, order24)))
+            for screen, scheme, face in (("phone", "light", "dejavu"), ("desk", "dark", "dejavu"), ("phone", "light", "segoe-like")):
+                ctx, pg = page24(maxi, screen, scheme, face=face)
+                centre24[(screen, scheme, face)] = dict(zip(keys24, pg.evaluate(CENTRE24, order24)))
                 close_ctx(ctx, pg)
             P = seen24[("phone", "light")]
             check("the instrument: three drawings and a Flip, five draw-backs, two hearts, a comment and Rue's block sent;"
@@ -6135,7 +6143,7 @@ with app.test_request_context("/social/"):
             offs = {f"{k[0]} {k[1]} {k[2]}": {n: off24(c) for n, c in v.items()} for k, v in centre24.items()}
             check("everything centred on its line, as painted, within half a pixel: the name, each count's icon and number"
                   " on the face's middle; the words on the ▸'s or the db's; a draw-back's line in the middle of its lilac;"
-                  " phone and desk, light and dark, in this box's face and in CI's (DejaVu Sans)",
+                  " phone and desk, light and dark, in this box's face, in CI's (DejaVu Sans) and on Segoe UI's line metrics",
                   all(worst(v) <= 0.5 for v in centre24.values()),
                   json.dumps({k: max(((n, i, x) for n, o in v.items() for i, x in o.items()), key=lambda q: abs(q[2]))
                               for k, v in offs.items()}))
