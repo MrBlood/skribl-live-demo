@@ -1217,7 +1217,16 @@
  * comes before the paint), again when its picture changes width (a turned
  * phone, a wider window), for every tile a page adds (the next page, a tab,
  * Make's own drawings), and once the fonts are in. The owner's "yes to
- * both": two lines, and the drawing's whole count. */
+ * both": two lines, and the drawing's whole count.
+ *
+ * A DRAW-BACK'S HANDS (the owner's D, Dec 6: "▸ Cyd + Ana · 42 sec", the
+ * words Home's play button says; _gallery.html .gal-hands): the names are
+ * kept over one line, so where the names, the time and the plays are wider
+ * than the room, the plays go under first; where even that is wider, the
+ * names go and the time stays, as Home's play button keeps the time where
+ * its drawing is too narrow for the names, and the plays go after it or
+ * under it by the same rule. So a chip that names hands is read before it
+ * is painted too (data-fold), and never shows names it has no room for. */
 (function () {
   'use strict';
   var doc = document;
@@ -1235,20 +1244,49 @@
     var read = [];
     pics.forEach(function (pic) {
       var chip = pic.querySelector(':scope > .gal-dur[data-fold]');
-      if (chip && pic.clientWidth) read.push([pic, chip]);
+      if (!chip || !pic.clientWidth) return;
+      // Its shapes, fullest first: [names shown, one line or two].
+      var hands = chip.querySelector(':scope > span > .gal-hands'), plays = !!chip.querySelector(':scope > .gal-plays');
+      var ways = [];
+      (hands ? [true, false] : [false]).forEach(function (named) {
+        ways.push([named, 'one']);
+        if (plays) ways.push([named, 'two']);
+      });
+      read.push({ pic: pic, chip: chip, hands: hands, ways: ways, way: null });
     });
-    // One layout for them all: each on one line at its own width, read, then folded or not.
-    read.forEach(function (pc) { pc[1].setAttribute('data-fold', ''); pc[1].style.width = 'max-content'; });
-    var two = read.map(function (pc) { return pc[1].getBoundingClientRect().width > pc[0].getBoundingClientRect().width - 16; });
-    read.forEach(function (pc, i) { pc[1].style.width = ''; pc[1].setAttribute('data-fold', two[i] ? 'two' : 'one'); });
+    // One layout for them all at each step: every chip still choosing laid out
+    // in its next shape at its own width, read, and kept where it fits; a
+    // chip's last shape is kept unread.
+    for (var step = 0; step < 4; step++) {
+      var now = read.filter(function (r) { return !r.way && r.ways[step]; });
+      now.forEach(function (r) { if (step === r.ways.length - 1) r.way = r.ways[step]; });
+      now = now.filter(function (r) { return !r.way; });
+      if (!now.length) continue;
+      now.forEach(function (r) {
+        if (r.hands) r.hands.hidden = !r.ways[step][0];
+        r.chip.setAttribute('data-fold', r.ways[step][1] === 'two' ? 'two' : '');
+        r.chip.style.width = 'max-content';
+      });
+      var fits = now.map(function (r) { return r.chip.getBoundingClientRect().width <= r.pic.getBoundingClientRect().width - 16; });
+      now.forEach(function (r, i) { r.chip.style.width = ''; if (fits[i]) r.way = r.ways[step]; });
+    }
+    read.forEach(function (r) {
+      if (r.hands) r.hands.hidden = !r.way[0];
+      r.chip.setAttribute('data-fold', r.way[1]);
+    });
   }
   var watch = new ResizeObserver(function (seen) {
     fold(seen.map(function (e) { return e.target; }));
   });
   chips(doc.body).forEach(function (chip) { watch.observe(chip.parentNode); });
+  // A chip added and taken away again before this reads it (a copy laid out
+  // to be measured, a tab's tiles swapped twice in one go) has no picture
+  // left to watch: it is passed by, never observed.
   new MutationObserver(function (changes) {
     changes.forEach(function (c) {
-      Array.prototype.forEach.call(c.addedNodes, function (n) { chips(n).forEach(function (chip) { watch.observe(chip.parentNode); }); });
+      Array.prototype.forEach.call(c.addedNodes, function (n) {
+        chips(n).forEach(function (chip) { if (chip.parentNode) watch.observe(chip.parentNode); });
+      });
       Array.prototype.forEach.call(c.removedNodes, function (n) {
         chips(n).forEach(function (chip) { if (chip.parentNode) watch.unobserve(chip.parentNode); });
       });
