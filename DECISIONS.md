@@ -58647,3 +58647,96 @@ handoff before this one says.
 
 NEXT, for a new session: read docs/MISSION.md and this entry; look at
 main's newest runs and anything open; then whatever the owner picks.
+
+## After v330 -- The owner's answers, Dec 6 morning: the whole list, and what comes of it
+
+The owner, Dec 6, about 6:25 AM: "What is on the list todo? The entire
+list. What are the most important things? Is anything half finished?"
+The list was read from where the record keeps it (FUTURE.md 6, the
+handoffs since Nov 29, docs/NEXT-SESSION.md's parked three, START-HERE's
+known-open) and given in one message: what was half finished, what only
+the owner can do, the small calls and the bigger ones with Cal's
+defaults, what Blooby needs before it opens to everyone, and the ideas
+on file. Found while gathering it: #1138, "Replies as a tree, an option
+in Settings" (the owner's "All yes", Nov 28), built and checked, then
+put on hold and closed unmerged the same morning, just before the
+comments became hand-drawn balloons (#1139); the record does not say
+why. Its work is on its branch; comments have changed since, so it
+would need reworking to land.
+
+THE OWNER'S ANSWERS (about 7:30 AM, "These seem important."):
+- THE GALLERY'S SEARCH BOX STAYS: the Nov 29 review's 2 is a no. Its 1,
+  3, 5 and 6 still wait (the Gallery's line, "drawing" for "skribl",
+  Bookmark off your own post's menu, "Running Blooby" above Signing out).
+- THE SPLASH'S REPLAY LINK WORKS on the iPhone in a browser's tab (the
+  Dec 5 evening's ask).
+- A PHOTO ALONE AS WRAPPING PAPER: "picture alone as wrapping paper, with
+  no drawn mark needed [yes]". Built: the entry after this one.
+- THE LETTERS LIST'S TWO LIMITS (BUG-012, BUG-013): "[measure, then
+  fix]".
+- A NEW DRAWING TOLD APART FROM A DRAW-BACK (FUTURE.md 6at): "I think we
+  should mock some looks."
+- DRAFTS KEPT WITH THE ACCOUNT: "(cost check first)".
+- PHOTOS AND SONGS MOVED OUT OF THE DATABASE INTO FILE STORAGE (FUTURE.md
+  6, "If you do only one thing"; built, not switched on): marked
+  important. It can bill, so it is costed and asked before anything is
+  switched on (WORKING-AGREEMENTS, "Spending").
+
+COMPACTING, CHECKED (the owner's "Set compacting at 1 million tokens"):
+already set by #1232, and this session, started a second after the file
+reached its checkout, reads it; nothing overrides it here. The cloud
+sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` at 92 (the platform's, not the
+environment's), so a session here is summarized at about 920,000 tokens.
+
+## After v330 -- A photo alone is a wrapping paper (the owner's yes, Dec 6)
+
+THE ASK. The owner's PNG question, Dec 4 at 9:32 AM, was answered then:
+a picture alone needed one drawn mark to be a paper. Offered as a small
+change and answered Dec 6: "picture alone as wrapping paper, with no
+drawn mark needed [yes]".
+
+WHAT CHANGED, three small places:
+- IN THE DRAW ON IT LAYER (the Pad at ?compose=1&paper=1), Use this paper
+  waits for a line OR a photo (editor_compose.js wait, photoIn: the photo
+  the Pad paints and posts, read as buildPreviewCanvas reads it). With a
+  photo added in the Pad's own Photo drawer and no line drawn, the paper
+  comes back as New: its picture the photo, its recording the photo with
+  no lines. With neither, the words say what is missing as before, now
+  "Draw your paper or add a photo first" (the template's
+  data-waiting-words; "Add a photo" is the drawer's own name for it).
+- A PHOTO ALONE HAS NOTHING TO DRAW, so it stays still (lib/wrappaper.js
+  draws: a paper of the artist's own draws itself only when its recording
+  has lines). Draws itself steps aside, as it does for a paper kept as a
+  picture alone, and the sheet says why in its own words: "A photo alone
+  has no lines to draw, so it stays still." (state().photo, lib/postsheet.js
+  paperSay), where the other says "Only a picture of this paper was kept".
+  Asked for anyway (a stale tap, a draft from before), the wrap carries no
+  Draws itself, so no recording is posted or kept (/s/<id>/paper.json a
+  404).
+- DRAW ON IT still opens the photo's recording, the photo under the pen
+  as it was chosen; a line drawn on it makes New a paper that can draw
+  itself.
+
+WHAT STAYS: a clear part of a PNG still fills with the Pad's paper
+colour, as Dec 4's answer said (the paper is opaque; See-through is how
+the drawing shows through). Nothing on the server changed: it already
+took a recording with no lines, as it takes any drawing.
+
+PAD AND FLIP: shared. Both editors open the one layer (the Pad) and the
+one sheet (lib/postsheet.js, lib/wrappaper.js), so Flip's + takes a photo
+alone the same way; its row says so.
+
+CHECKS: verify_wrappaper's new part, "picture" (WRAPPAPER_PART=picture),
+five rows on a touch phone, the photo two colours in stripes read back by
+colour, put in through the Photo drawer's own input: the empty tap's
+words and nothing handed back, then the photo alone as New (its colours,
+none of the drawing's dark lines, its recording with no lines); Still,
+Draws itself stepped aside and the words; Save, posted, /s/<id>/paper
+the photo and paper.json a 404 with Draws itself asked for; Draw on it
+with the photo under the pen, a line making it draw itself; Flip the
+same. Each shown red on its own break, the file put back byte for byte:
+the layer ignoring the photo (all five red); a paper with no lines
+drawing itself (Still's, the posted one's and Flip's); lines never
+counted (Draw on it's); state() never saying photo, and the sheet's old
+words (Still's and Flip's each); the template's old waiting words, the
+server restarted to read it (the first row and Flip's).
