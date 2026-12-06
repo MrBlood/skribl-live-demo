@@ -58996,3 +58996,96 @@ read both), and WORKING-AGREEMENTS says sixteen shards.
 Checked: shard.py --check 8, 216 of 216 suites each once; verify_docs
 144/144, its CI SHARDS rows reading eight. The next main run is the record of
 the eight.
+
+## After v330 -- The Gallery's tiles: nothing on the drawing, a draw-back's lilac foot (the owner's L3, Dec 6)
+
+HOW IT CAME (all Dec 6, mocked on the real site each time, phone and desk,
+light and dark). D (the chip naming both hands) was built in the morning
+and merged (#1236); its names fit a phone's tile for 38% of common pairs.
+A, names over the time, "covers the artwork"; E, "Drew back on Charlotte's"
+under the name; F, nothing on any drawing, "not really as it sits"; four
+tidy F's, the owner asking for "some icon that symbolizes drawback"; G1-G3,
+the owner's own icons drawn for the site (a talk bubble with a pencil, a
+pencil U-turn, a reply tag); "I like the lilac foot, but the icon is still
+weak" (G2); H1-H3, "H2 is good but it looks bigger than the user avatar";
+J1, the foot's top edge the pen's own wave, no icon; "maybe db... the
+letters look cool like mirror image like drawback", K1-K5; K3, "make db
+smaller... the purple wave line... thinner"; L3, "I like L3, and make sure
+everything is centered vertically on its line". The mocks:
+https://claude.ai/artifact/66QzpFiDoway4nMCpFrroY and the pages before it.
+
+WHAT IS BUILT, every Gallery tile (the Gallery's four pills, a person's
+Gallery tab, search, the first visit's tiles, Make's "Use one you made"):
+- NOTHING ON THE DRAWING: the ▸ chip leaves the picture (a draft's "✎
+  Draft" and a quote's small card keep theirs).
+- TWO LINES under it: the face, the name and the counts; then the ▸ in the
+  face's column and the time and plays in the name's ("▸ 15 sec · 1.2k
+  plays", the owner's B, Nov 30), in the second ink. Where the time and the
+  plays don't fit, the plays go under the time (social.js data-fold, the
+  chip's rule moved to the line); never painted unread.
+- A DRAW-BACK'S LINE ON ITS LILAC FOOT: the one pill's tint (--btn2-bg) to
+  the tile's edge, 1px short of it so the tile's own edge stays drawn; its
+  words in the small violet ink (--accent-ink) at 500; the db mark (ic.db:
+  a d and a b, each the other's mirror, in the set's 2.1 line, 16px) in the
+  ▸'s place; and for its top edge Draw back's wave, 1px in --brand.
+  Every draw-back: a Flip's too, its own drawing gone or behind a block too.
+- ITS LINK in Home's words: "A draw-back by Lu Park on Kit's drawing", "on
+  their own drawing", "on a drawing" (gallery.tiles; D's names, which lived
+  in the chip, are gone with it).
+- EVERY TILE ONE HEIGHT: each keeps the same room for its line (193.8px on
+  a phone, 33px more than this morning; 296.3 on a desk).
+- CENTRED ON ITS LINE: the words' box cut to their capitals and given back
+  as equal room above and below (text-box, as the Pad gallery's labels);
+  the ▸ and the db centred in their 22px column; the line's words 8px from
+  the wave's middle and 8px from the foot's edge. Measured as painted (a
+  word's capitals' middle: its baseline less half its face's cap height; a
+  mark's drawn paths' middle; a face's ring), the worst thing anywhere sits
+  0.05px off its line's middle: phone and desk, light and dark, in this
+  box's face, in CI's (DejaVu Sans), and on Segoe UI's line metrics.
+
+TWO THINGS THE INSTRUMENT TAUGHT. A canvas rounds a glyph's ascent to whole
+pixels at the words' own size (Inter's capitals at 14px read 11 where they
+are 10.18), which read the name 0.41px high; the cap height is read at
+1000px and scaled. And Segoe UI's line metrics, put on DejaVu's letters
+(ascent-override 107.9%, descent-override 25.1%), did not move a line's
+capitals here as the sums said they would (0.9px untrimmed): Blink rounds a
+line's ascent and descent to whole pixels, and untrimmed every face sat at
+-0.23px. CI's face is the one that shows the trimming's work: a count's
+number 1.21px off its icon without it. Windows itself is not read here.
+
+MAIN WAS RED AFTER #1236, BY D'S OWN CHECK, AND I MISREAD IT FIRST. Section
+24 as D wrote it asserted that "Maximiliana + Bartholomew" fit a desk's
+tile, true in this box's Inter and not in CI's DejaVu Sans: red on both
+databases' shard (7/7, then 8/8). The rule it broke is in the agreements
+("A ROW ABOUT WORDS FITTING IS READ IN CI'S FACE BEFORE IT MERGES"). I first
+told the owner those shards were red for verify_videoexport, intermittent:
+those lines are verify_runreport's own staged example of an intermittent
+suite, printed in the shard's log with the real ones' words. L3's section
+24 replaces D's, and reads nothing about words fitting.
+
+CHECKS. verify_socialdrawback section 24 rewritten (nine rows): nothing on
+any drawing; a draw-back's foot, wave, db, violet words at 500, a new
+drawing's ▸ and second ink; as painted, light and dark; one height; centred
+on its line in three faces (the Segoe-like face proved loaded: its ascent
+read back, 1079 of 1000px); the link's words, to Rue across a block too; a
+line never painted before it is read; a person's page and the first
+visit's tiles. Section 8's tile row in the new words. verify_socialposts
+31 (the plays) moved to the line, ten rows; 13 (the Gallery) and 15 (a
+drawing on a picture) read the line and the eye where they read the chip.
+verify_socialprofile reads a tile's length off its line.
+Breaks, each in a worktree of its own, each red on its own rows: no
+trimming to the capitals (the centring row, -1.21px in CI's face); the db
+2 units off its middle (centring); the foot's words not below the wave
+(centring, the foot); a chip left on the picture (nothing on the drawing,
+the person's page and first visit; 13; 15); no lilac (as painted); no wave
+(the foot's parts, as painted); a draw-back with the ▸ (the foot's parts,
+the person's page); the link without the draw-back (the link; 8's row); a
+line on draw-backs only (nothing on the drawing, the foot's parts, as
+painted, one height); the fold never read (never painted unread); no foot
+where the drawing answered is gone (the link, to Rue). And in the posts
+suite: a chip left on the picture (13's line row, 15's eye row); the ▸ off
+the face's column (13); the fold never read (31: six rows); always folded
+(one line, the window changing, the desk); no dot (one line, the window
+changing, two lines, a first load, a tile a page adds); the plays not under
+the time, the ▸ not on the time's line (two lines); painted before it is
+read (a first load).

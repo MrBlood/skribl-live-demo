@@ -2688,7 +2688,12 @@ two common first names fit beside the time less than half the time (38%
 beside "42 sec"), and those tiles show the time alone, as before; mocked
 the same morning (https://claude.ai/artifact/Nf2z1sFiT6cCvKTgj6HJoB), the
 names keeping the first line with the time under them (Cal's pick) or cut
-short, waiting on the owner.
+short, waiting on the owner. Then, the same day, F (nothing on any drawing)
+and its variations to L3: BUILT, Dec 6 (the owner: "I like L3, and make
+sure everything is centered vertically on its line"): nothing on any
+drawing, the time and plays on every tile's own line under the name, a
+draw-back's on a lilac foot with the pen's wave for its edge and the db
+mark (DECISIONS.md, "The Gallery's tiles: nothing on the drawing").
 
 ## 6au. One photo blur, three softnesses (found building Wrap, Dec 4; for the owner)
 
