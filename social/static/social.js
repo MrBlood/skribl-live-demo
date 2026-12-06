@@ -1204,95 +1204,63 @@
   });
 })();
 
-/* ---- a tile's plays, folded where its chip runs out of room ---------------
- * ITS PLAYS IN THE CHIP (the owner's B, Nov 30: "▸ 15 sec · 1.2k plays", on
- * every tab; _gallery.html, social.css .gal-dur[data-fold]). Where the time
- * and the plays are wider than the picture leaves the chip (its width less
- * 8px each side), the plays go under the time, in the same chip, snug to its
- * words: CSS cannot shrink a box to lines it has wrapped, so the fold is read
- * here, the chip's own one-line width against its room, in whatever face the
- * device draws, and said as data-fold="one" or "two". Until it is read, the
- * chip is not painted (social.css), so it never jumps from one shape to the
- * other. Read before a tile's first frame (a ResizeObserver's first call
- * comes before the paint), again when its picture changes width (a turned
- * phone, a wider window), for every tile a page adds (the next page, a tab,
- * Make's own drawings), and once the fonts are in. The owner's "yes to
- * both": two lines, and the drawing's whole count.
- *
- * A DRAW-BACK'S HANDS (the owner's D, Dec 6: "▸ Cyd + Ana · 42 sec", the
- * words Home's play button says; _gallery.html .gal-hands): the names are
- * kept over one line, so where the names, the time and the plays are wider
- * than the room, the plays go under first; where even that is wider, the
- * names go and the time stays, as Home's play button keeps the time where
- * its drawing is too narrow for the names, and the plays go after it or
- * under it by the same rule. So a chip that names hands is read before it
- * is painted too (data-fold), and never shows names it has no room for. */
+/* ---- a tile's line, its plays folded under its time where it runs out of room
+ * THE TILE'S LINE (the owner's L3, Dec 6; _gallery.html gallery_tile,
+ * social.css .gal-line): "▸ 15 sec · 1.2k plays" under the name, nothing on
+ * the drawing, with the drawing's whole count (the owner's B, Nov 30, on
+ * every tab). Where the time and the plays are wider than the line leaves
+ * them, the plays go under the time and the mark stays on the time's line:
+ * the line's words read on one line at the line's own width, in whatever face
+ * the device draws, then said as data-fold="one" or "two" (the owner's "yes
+ * to both": two lines, and the whole count). Until it is read the line's
+ * words are not painted (social.css), so they never jump from one shape to
+ * the other. Read before a tile's first frame (a ResizeObserver's first call
+ * comes before the paint), again when the tile changes width (a turned phone,
+ * a wider window), for every tile a page adds (the next page, a tab, Make's
+ * own drawings), and once the fonts are in. The tile is what is watched: its
+ * width is the line's room, and the line's own height changes with the fold. */
 (function () {
   'use strict';
   var doc = document;
-  function chips(root) {
+  function lines(root) {
     if (root.nodeType !== 1) return [];
-    var out = Array.prototype.slice.call(root.querySelectorAll('.gal-dur[data-fold]'));
-    if (root.matches('.gal-dur[data-fold]')) out.push(root);
+    var out = Array.prototype.slice.call(root.querySelectorAll('.gal-line[data-fold]'));
+    if (root.matches('.gal-line[data-fold]')) out.push(root);
     return out;
   }
   if (!window.ResizeObserver || !window.MutationObserver) {
-    chips(doc.body).forEach(function (chip) { chip.setAttribute('data-fold', 'one'); });
+    lines(doc.body).forEach(function (l) { l.setAttribute('data-fold', 'one'); });
     return;
   }
-  function fold(pics) {
+  function fold(tiles) {
     var read = [];
-    pics.forEach(function (pic) {
-      var chip = pic.querySelector(':scope > .gal-dur[data-fold]');
-      if (!chip || !pic.clientWidth) return;
-      // Its shapes, fullest first: [names shown, one line or two].
-      var hands = chip.querySelector(':scope > span > .gal-hands'), plays = !!chip.querySelector(':scope > .gal-plays');
-      var ways = [];
-      (hands ? [true, false] : [false]).forEach(function (named) {
-        ways.push([named, 'one']);
-        if (plays) ways.push([named, 'two']);
-      });
-      read.push({ pic: pic, chip: chip, hands: hands, ways: ways, way: null });
+    tiles.forEach(function (t) {
+      var l = t.querySelector(':scope > .gal-line[data-fold]'), said = l && l.querySelector(':scope > .gal-said');
+      if (said && t.clientWidth) read.push([l, said]);
     });
-    // One layout for them all at each step: every chip still choosing laid out
-    // in its next shape at its own width, read, and kept where it fits; a
-    // chip's last shape is kept unread.
-    for (var step = 0; step < 4; step++) {
-      var now = read.filter(function (r) { return !r.way && r.ways[step]; });
-      now.forEach(function (r) { if (step === r.ways.length - 1) r.way = r.ways[step]; });
-      now = now.filter(function (r) { return !r.way; });
-      if (!now.length) continue;
-      now.forEach(function (r) {
-        if (r.hands) r.hands.hidden = !r.ways[step][0];
-        r.chip.setAttribute('data-fold', r.ways[step][1] === 'two' ? 'two' : '');
-        r.chip.style.width = 'max-content';
-      });
-      var fits = now.map(function (r) { return r.chip.getBoundingClientRect().width <= r.pic.getBoundingClientRect().width - 16; });
-      now.forEach(function (r, i) { r.chip.style.width = ''; if (fits[i]) r.way = r.ways[step]; });
-    }
-    read.forEach(function (r) {
-      if (r.hands) r.hands.hidden = !r.way[0];
-      r.chip.setAttribute('data-fold', r.way[1]);
-    });
+    // One layout for them all: each line's words on one line, read, then folded or not.
+    read.forEach(function (r) { r[0].setAttribute('data-fold', ''); });
+    var two = read.map(function (r) { return r[1].scrollWidth > r[1].clientWidth + 0.5; });
+    read.forEach(function (r, i) { r[0].setAttribute('data-fold', two[i] ? 'two' : 'one'); });
   }
   var watch = new ResizeObserver(function (seen) {
     fold(seen.map(function (e) { return e.target; }));
   });
-  chips(doc.body).forEach(function (chip) { watch.observe(chip.parentNode); });
-  // A chip added and taken away again before this reads it (a copy laid out
-  // to be measured, a tab's tiles swapped twice in one go) has no picture
-  // left to watch: it is passed by, never observed.
+  lines(doc.body).forEach(function (l) { watch.observe(l.parentNode); });
+  // A line added and taken away again before this reads it (a copy laid out
+  // to be measured, a tab's tiles swapped twice in one go) has no tile left
+  // to watch: it is passed by, never observed.
   new MutationObserver(function (changes) {
     changes.forEach(function (c) {
       Array.prototype.forEach.call(c.addedNodes, function (n) {
-        chips(n).forEach(function (chip) { if (chip.parentNode) watch.observe(chip.parentNode); });
+        lines(n).forEach(function (l) { if (l.parentNode) watch.observe(l.parentNode); });
       });
       Array.prototype.forEach.call(c.removedNodes, function (n) {
-        chips(n).forEach(function (chip) { if (chip.parentNode) watch.unobserve(chip.parentNode); });
+        lines(n).forEach(function (l) { if (l.parentNode) watch.unobserve(l.parentNode); });
       });
     });
   }).observe(doc.body, { childList: true, subtree: true });
   if (doc.fonts && doc.fonts.ready) {
-    doc.fonts.ready.then(function () { fold(chips(doc.body).map(function (chip) { return chip.parentNode; })); });
+    doc.fonts.ready.then(function () { fold(lines(doc.body).map(function (l) { return l.parentNode; })); });
   }
 })();
