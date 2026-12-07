@@ -59395,11 +59395,13 @@ run green twice that afternoon. Its failed job was run again, green.
 THE THIRD START (tree e815779c) WENT RED AT BATCH 60 on one row of
 verify_wrapopen: Peel's pace, the most of the paper gone in one frame,
 15.6 against its line of 10, the drawing's start 122 ms late. Alone three
-times straight after: 4.34, 4.49 and 4.57 (its measured 4.6), green. A
-start the box held: the paper's clock starts at the tap, so a first frame
-the box holds jumps to catch up. As at v330 (verify_helpdemos' rise), the
-row was not changed inside a seal; the fourth start ran the same tree
-again from the start, and passed Peel (42/42).
+times straight after: 4.34, 4.49 and 4.57 (its measured 4.6), green. It
+was put down then to a start the box held, the paper's clock starting at
+the tap. That was wrong: the paper eases in, so a first frame held 122 ms
+moves Peel's paper almost nothing. The sixth start found what explains it
+(below). As at v330 (verify_helpdemos' rise), the row was not changed
+inside a seal; the fourth start ran the same tree again from the start,
+and passed Peel (42/42).
 
 THE FOURTH START WAS STOPPED AT BATCH 96, on two rows that are this box's
 font, not the tree: verify_hello's "the line where skribl's was" (49/50)
@@ -59428,3 +59430,29 @@ suite runs above 85% of its budget, here or on CI (verify_parity 513 s,
 verify_socialdrawback 490 s, verify_ux 482 s, each of 600). That moved the
 tree, so the sixth start froze it afresh, in CI's face, with harness.yml
 dispatched on it for both attestations.
+
+THE SIXTH START (tree 431017fa) WENT RED AT BATCH 60 AGAIN, on another row
+of verify_wrapopen: the Flip's Unwrap, 10.38 against the same line, green
+alone (6.0). Twice red on one suite is the instrument's to answer, so its
+openings were read frame by frame. The watch ran first in every frame,
+before the paper's own, so each row held the paper of the frame before, at
+this frame's time, and a frame the box held long had its paper divided by
+the short frame after it: the most at once, read that way, is a long
+frame, not a step. The Flip's link page holds four frames of 33 to 50 ms
+while its pages play, even on an idle box, and a busy box more on any
+page. With the page's CPU slowed three times the Flip's Unwrap read 20.6
+and 15.3, red, as the seal read it; the same frames, each given its own
+paint, 5.0 and 5.2. Now the watch reads each frame after the paper has
+painted it (a MutationObserver moves its frame behind the paper's, in the
+tap's own task), and a pace not read that way is none, and red.
+Calibrated: green with the fix under the slowed CPU (5.2 and 4.9, every
+way read after the paper, 8/8 twice) and on the idle box (Lift 3.4, Slide
+3.1, Peel 4.5, Unwrap 6.3, the Flip's 5.5, the figures it was measured
+at); red where the paper really jumps, its own clock frozen from 0.4 to
+0.55 of the way and then jumping (16 to 52, all five rows) or a quarter of
+its time gone in one frame (23 to 65, each paper still in its own time);
+red with the reader left in front (no pace, four of four). The whole
+suite 42/42. Nothing in the paper changed: the clock from the paper's
+first frame, planned after the third start, answered a held start that
+was never the cause. The seventh start froze the tree with the fix, in
+CI's face, with harness.yml dispatched on it for both attestations.
