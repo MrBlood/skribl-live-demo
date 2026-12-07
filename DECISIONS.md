@@ -59390,4 +59390,41 @@ numbers. The third start froze the tree with that change in it.
 The same dispatched run had one row red in one shard: verify_socialmute's
 "its words the size and weight of Report's and Block's ... on a phone and a
 desk" (sqlite 3/8, 69/70), its twin on PostgreSQL 70/70, on code main had
-run green twice that afternoon. Its failed job was run again.
+run green twice that afternoon. Its failed job was run again, green.
+
+THE THIRD START (tree e815779c) WENT RED AT BATCH 60 on one row of
+verify_wrapopen: Peel's pace, the most of the paper gone in one frame,
+15.6 against its line of 10, the drawing's start 122 ms late. Alone three
+times straight after: 4.34, 4.49 and 4.57 (its measured 4.6), green. A
+start the box held: the paper's clock starts at the tap, so a first frame
+the box holds jumps to catch up. As at v330 (verify_helpdemos' rise), the
+row was not changed inside a seal; the fourth start ran the same tree
+again from the start, and passed Peel (42/42).
+
+THE FOURTH START WAS STOPPED AT BATCH 96, on two rows that are this box's
+font, not the tree: verify_hello's "the line where skribl's was" (49/50)
+and verify_recolor's "[320] the bar's words and buttons" (116/118), both
+on the record as red here in Inter and green in CI's face (#1226's entry
+and the drawers' side entry above). This box's image prefers Inter
+(/etc/fonts/conf.d/56-prefer-inter.conf sends system-ui, sans-serif, SF Pro
+and Segoe UI to it); GitHub's ubuntu-latest has none, and every row about
+words fitting is pinned in CI's faces (WORKING-AGREEMENTS, "A row about
+words fitting"). So the seal is run in CI's face: FONTCONFIG_FILE set to
+the system's own configuration with Inter rejected, the agreements' "a
+fontconfig that leaves Inter out". Under it CDP's platform fonts say the
+Pad paints in Liberation Sans and the site in DejaVu Sans, as there (Inter
+without it), and verify_recolor through run_harness.sh read 118/118,
+verify_hello 50/50. (A container restart at batch 87 of that start was
+resumed from its checkpoint, losing only the batch it was in.) The setting
+is by hand this time; the release run setting it itself is next.
+
+THE FIFTH START, in CI's face, cut verify_socialcomments off at its 600 s
+budget in its last section (53), every row it had read green: it had taken
+573 and 580 s in the starts before, and CI weighs it 600 (596 measured).
+Its budget is 900 s now, in run_harness.sh beside verify_musictimeline's
+and the two halves of verify_socialposts, with the same note: a hang still
+ends there, and its next section belongs in a suite of its own. No other
+suite runs above 85% of its budget, here or on CI (verify_parity 513 s,
+verify_socialdrawback 490 s, verify_ux 482 s, each of 600). That moved the
+tree, so the sixth start froze it afresh, in CI's face, with harness.yml
+dispatched on it for both attestations.

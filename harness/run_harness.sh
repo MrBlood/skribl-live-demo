@@ -340,12 +340,19 @@ for suite in "$@"; do
   # verify_socialposts and the rest in verify_socialposts2 (the same file,
   # SOCIALPOSTS_HALF=2; its FIRST_HALF says which is which). 900s each leaves
   # room to grow; a hang still ends here.
+  # verify_socialcomments measured 596s on CI (harness/shard.py weighs it 600)
+  # and 573 and 580s in the v331 seal's starts here, against the 600s every
+  # suite has; the fifth start cut it off at 600 in its last section, section
+  # 53, with every row it had read green. 900s for it alone. A hang still
+  # ends here. ITS NEXT SECTION BELONGS IN A SUITE OF ITS OWN: a budget is
+  # raised once.
   budget=600
   [ "$suite" = "verify_contrast.py" ] && budget=1500
   [ "$suite" = "verify_contrastdark.py" ] && budget=1500
   [ "$suite" = "verify_musictimeline.py" ] && budget=900
   [ "$suite" = "verify_socialposts.py" ] && budget=900
   [ "$suite" = "verify_socialposts2.py" ] && budget=900
+  [ "$suite" = "verify_socialcomments.py" ] && budget=900
   t0="$(date +%s%N)"
   setsid timeout -k 15 "$budget" python3 "$suite" >"$log" 2>&1 &
   suite_pid=$!
