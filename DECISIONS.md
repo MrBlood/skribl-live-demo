@@ -59375,6 +59375,18 @@ harness/ and asks that both lists carry it (red without the fix: 144/145,
 the drafts log missing from both; green with it, 145/145). The MP4
 attestation named the frozen tree, as its job runs only verify_mp4.
 
+THE SECOND START WAS STOPPED AT BATCH 12, on one row: verify_hold's "the
+heavy frame really is far more expensive to paint" read 5.2x (heavy 1.37ms,
+light 0.27ms) against its 6x line, every pacing row of the suite green: the
+row that stopped v329's first start at 5.9x. Run alone seven times on the
+idle box it read 7.0, 6.6, 6.6, 6.9, 12.6, 6.7 and 9.1x, the light frame
+anywhere from 0.14 to 0.29ms. At v329 the same measure read 7.9x to 8.5x;
+the floor has come down to the line, and more samples cannot move a floor.
+The line is 4x now: what the row catches is a heavy frame that is not
+heavy, and with the light frame put in the heavy one's place it read 1x,
+red; as it is, 7.6x, green (74/74). verify_hold.py's comment carries the
+numbers. The third start froze the tree with that change in it.
+
 The same dispatched run had one row red in one shard: verify_socialmute's
 "its words the size and weight of Report's and Block's ... on a phone and a
 desk" (sqlite 3/8, 69/70), its twin on PostgreSQL 70/70, on code main had

@@ -588,6 +588,16 @@ with sync_playwright() as _p2:
         # light frame of a quarter of a millisecond still lets one hiccup in
         # three samples move the ratio by a third. Twice the paints and five
         # samples, and the minimum of each; the 6x line is where it was.
+        #
+        # AND 4x (v331's seal). The figure itself came down: seven runs alone
+        # on an idle box (Chromium 153) read 7.0, 6.6, 6.6, 6.9, 12.6, 6.7
+        # and 9.1x, the light frame anywhere from 0.14 to 0.29ms, and the
+        # seal's own run read 5.2x (heavy 1.37ms, light 0.27ms) with every
+        # pacing row green. The 6x line sat on the floor again, and more
+        # samples cannot move a floor. What this catches is still a fixture
+        # whose heavy frame is not heavy, near 1x (with the light frame put
+        # in the heavy one's place it read 1.1x at v329 and 1x here, red);
+        # 4x is a quarter under the lowest reading and four times that.
         cost = _t.evaluate("""
           () => {
             /* One batch: 40 paints (20 before v329), returned as a per-paint mean. 4 paints
@@ -607,9 +617,9 @@ with sync_playwright() as _p2:
             return { heavy: +heavy.toFixed(2), light: +light.toFixed(2),
                      ratio: +(heavy / light).toFixed(1) }; }""")
         check("the heavy frame really is far more expensive to paint",
-              cost["ratio"] >= 6,
+              cost["ratio"] >= 4,
               f"heavy {cost['heavy']}ms vs light {cost['light']}ms "
-              f"({cost['ratio']}x, wanted 6x or more) — below that the frame "
+              f"({cost['ratio']}x, wanted 4x or more) — below that the frame "
               f"pacing assertions below are free and prove nothing")
 
         # Time frames as the viewer sees them: gap between successive
