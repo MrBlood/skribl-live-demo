@@ -230,6 +230,14 @@ def main():
     if missing:
         sys.exit("no such suite: " + ", ".join(missing))
     alone = alone_suites()
+    # CI'S FACES, as run_harness.sh and the seal draw in (release_run.ci_faces():
+    # this box's image prefers Inter, which CI has not, and a row about words
+    # fitting green here in Inter was red on main twice, after #1036 and
+    # #1047). Every suite started below, and its browser, inherits the setting.
+    sys.path.insert(0, str(HARNESS))
+    import release_run
+    faces, faces_problem = release_run.ci_faces()
+    print(f"faces: {faces}" + (f" -- {faces_problem}" if faces_problem else ""), flush=True)
     n = max(1, min(a.j, len(suites)))
 
     ports, p = [], 5101

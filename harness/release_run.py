@@ -848,6 +848,73 @@ def preflight(env=None):
     return problems
 
 
+def ci_faces(env=None, match=None):
+    """The face this run's browsers draw in: CI's, where the box prefers Inter.
+
+    THE V331 SEAL'S FOURTH START STOPPED ON THIS BOX'S FONT, NOT THE TREE. Its
+    image prefers Inter (/etc/fonts/conf.d/56-prefer-inter.conf sends
+    system-ui, sans-serif, SF Pro and Segoe UI to it); GitHub's ubuntu-latest
+    has none, and every row about words fitting is pinned in CI's faces
+    (WORKING-AGREEMENTS, "A row about words fitting"). Two such rows were red
+    in Inter and green in CI's face, and the next starts ran with
+    FONTCONFIG_FILE set by hand. Now harness/ci-fonts.conf is the harness's
+    own: run_harness.sh uses it on such a box unless FONTCONFIG_FILE is set,
+    and this sets it the same way for the whole run, says in RELEASE.md what
+    sans-serif draws in, and refuses a run that would still draw in Inter.
+
+      env    the environment the batches get (os.environ), changed in place
+      match  family -> the family fontconfig gives for it under `env`
+    Returns (line, problem): the record's words, and the refusal, or None.
+    """
+    env = os.environ if env is None else env
+    if match is None:
+        def match(family):
+            try:
+                r = subprocess.run(["fc-match", "-f", "%{family}", family], env=dict(env),
+                                   capture_output=True, text=True, timeout=30)
+            except (OSError, subprocess.TimeoutExpired):
+                return ""
+            return r.stdout.strip() if r.returncode == 0 else ""
+    if not env.get("FONTCONFIG_FILE") and match("sans-serif").startswith("Inter"):
+        env["FONTCONFIG_FILE"] = str(HARNESS / "ci-fonts.conf")
+    face = match("sans-serif")
+    line = (f"sans-serif draws in {face or 'a face fontconfig did not name'}"
+            + (f" (FONTCONFIG_FILE {env['FONTCONFIG_FILE']})" if env.get("FONTCONFIG_FILE") else ""))
+    problem = (f"sans-serif still draws in {face} (FONTCONFIG_FILE "
+               f"{env.get('FONTCONFIG_FILE') or 'unset'}), and CI has no Inter: "
+               f"leave Inter out (harness/ci-fonts.conf)" if face.startswith("Inter") else None)
+    return line, problem
+
+
+def budgets(text=None):
+    """run_harness.sh's time for each suite: (default seconds, {suite: seconds})."""
+    sh = (HARNESS / "run_harness.sh").read_text(encoding="utf-8") if text is None else text
+    default = int(re.search(r"^\s*budget=(\d+)\s*$", sh, re.M).group(1))
+    over = {s: int(b) for s, b in re.findall(r'\[ "\$suite" = "(verify_\S+\.py)" \] && budget=(\d+)', sh)}
+    return default, over
+
+
+def near_budget(share=0.8, measured=None, text=None):
+    """The suites CI times above `share` of their budget: [(suite, seconds, budget)].
+
+    THE V331 SEAL'S FIFTH START ENDED ON ONE. verify_socialcomments, weighed
+    600 s on CI (596 measured), was cut off at run_harness.sh's 600 in its
+    last section, every row it had read green, hours into the run; nothing had
+    said so before it. harness/shard.py's MEASURED is CI's own timing of every
+    suite, re-weighed from main's runs. This box runs some a little slower
+    (verify_parity 490 s there, 513 s here), so 80% there is about 85% here.
+    The dry run names each, slowest share first, to raise its budget once or
+    split it before a seal (WORKING-AGREEMENTS, "Sealing a release").
+    """
+    if measured is None:
+        import shard
+        measured = shard.MEASURED
+    default, over = budgets(text)
+    tight = [(s, secs, over.get(s, default)) for s, secs in measured.items()
+             if secs > share * over.get(s, default)]
+    return sorted(tight, key=lambda t: t[1] / t[2], reverse=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -904,12 +971,20 @@ def main():
         return 1
     print(f"batch coverage: all {len(on_disk)} suites appear exactly once")
     problems = preflight()
+    faces, faces_problem = ci_faces()
+    if faces_problem:
+        problems.append(faces_problem)
     if problems:
         print("PREFLIGHT REFUSED — fix these before a run of hours begins:")
         for p_ in problems:
             print(f"  {p_}")
         return 2
     print("preflight      : python3 has Flask and a Chromium; nothing else running")
+    print(f"faces          : {faces}")
+    tight = near_budget()
+    print("near budget    : " + ("; ".join(f"{s} {secs} s of its {b} on CI ({secs * 100 // b}%)"
+                                           for s, secs, b in tight)
+                                 if tight else "no suite above 80% of its budget on CI"))
     if args.dry_run:
         return 0
 
@@ -1156,6 +1231,7 @@ def main():
             r'SKRIBL_VERSION\s*=\s*"([^"]+)"',
             (ROOT / "skribl" / "core.py").read_text()).group(1),
         f"    python           {sys.version.split()[0]}",
+        f"    faces            {faces}",
         f"    suites on disk   {len(on_disk)}",
         f"    suites reported  {len(seen)}",
         f"    assertions       {total}",

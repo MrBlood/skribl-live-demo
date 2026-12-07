@@ -830,16 +830,19 @@ def _seal_box(batches, stub, files):
     sh = box / "harness" / "run_harness.sh"
     sh.write_text("#!/bin/sh\nSIDE=" + str(side) + "\nBOX=" + str(box) + "\n" + stub, encoding="utf-8")
     sh.chmod(0o755)
-    keep = (_rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv)
+    keep = (_rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv,
+            _rr.ci_faces, _rr.near_budget)
     out = _aio.StringIO()
     try:
         _rr.ROOT, _rr.HARNESS, _rr.BATCHES = box, box / "harness", batches
         _rr.preflight, _rr.source_state = (lambda env=None: []), (lambda: ("clean", []))
+        _rr.ci_faces, _rr.near_budget = (lambda: ("sans-serif draws in a stand-in", None)), (lambda: [])
         sys.argv = ["release_run.py", "--state", str(side / "state.json")]
         with _actx.redirect_stdout(out):
             code = _rr.main()
     finally:
-        _rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv = keep
+        (_rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv,
+         _rr.ci_faces, _rr.near_budget) = keep
     rel, last = box / "harness" / "RELEASE.md", box / "harness" / "LAST-RUN.txt"
     got = (code, out.getvalue(), rel.read_text(encoding="utf-8") if rel.is_file() else "",
            last.read_text(encoding="utf-8") if last.is_file() else "")
@@ -877,6 +880,73 @@ check("a tree that moves under a red stops the run before it runs again alone",
       _sv3[0] == 1 and "ABORT: the tree changed before verify_d.py ran again alone" in _sv3[1]
       and "again, alone: verify_d.py" not in _sv3[1],
       {"exit": _sv3[0], "out": _sv3[1][-300:]})
+
+print("\nDOCS — a seal draws in CI's face, and names the suites near their time")
+# The v331 seal's fourth start stopped on this box's font (its image prefers
+# Inter; CI has none) and its fifth on a suite cut off at its budget, each
+# hours in. Both are asked before a run now: release_run.ci_faces() and
+# near_budget(), and run_harness.sh leaves Inter out itself.
+import os as _fos, shutil as _fsh  # noqa: E402
+_fenv = {}
+_fline, _fprob = _rr.ci_faces(_fenv, lambda fam: "DejaVu Sans" if _fenv.get("FONTCONFIG_FILE") else "Inter")
+check("on a box that prefers Inter, the run leaves it out with the harness's own fontconfig, and says what it draws in",
+      _fenv.get("FONTCONFIG_FILE") == str(ROOT / "harness" / "ci-fonts.conf") and _fprob is None
+      and _fline.startswith("sans-serif draws in DejaVu Sans"), {"env": _fenv, "line": _fline})
+_fenv2, _fenv3 = {"FONTCONFIG_FILE": "/mine.conf"}, {}
+_fprob2 = _rr.ci_faces(_fenv2, lambda fam: "Inter")[1]
+_fprob3 = _rr.ci_faces(_fenv3, lambda fam: "Liberation Sans")[1]
+check("a configuration the caller chose is kept, and refused if it still draws in Inter; a box without Inter is left as it is",
+      _fenv2 == {"FONTCONFIG_FILE": "/mine.conf"} and bool(_fprob2) and "Inter" in _fprob2
+      and _fenv3 == {} and _fprob3 is None, {"chosen": [_fenv2, _fprob2], "no Inter": [_fenv3, _fprob3]})
+# run_harness.sh's own rule, run as bash runs it, with fc-match standing in.
+_rh = (ROOT / "harness" / "run_harness.sh").read_text(encoding="utf-8")
+_blk = re.search(r'^if \[ -z "\$\{FONTCONFIG_FILE:-\}" \].*?^fi$', _rh, re.M | re.S)
+_fbin = Path(_atmp.mkdtemp())
+
+
+def _rh_faces(says, preset=None):
+    (_fbin / "fc-match").write_text(f"#!/bin/sh\nprintf '%s' '{says}'\n", encoding="utf-8")
+    (_fbin / "fc-match").chmod(0o755)
+    e = {k: v for k, v in _fos.environ.items() if k != "FONTCONFIG_FILE"}
+    e.update(PATH=f"{_fbin}:{e.get('PATH', '')}", **({"FONTCONFIG_FILE": preset} if preset else {}))
+    return subprocess.run(["bash", "-c", 'ROOT=/r\n' + _blk.group(0) + '\nprintf "%s" "${FONTCONFIG_FILE:-}"'],
+                          env=e, capture_output=True, text=True).stdout if _blk else None
+
+
+_rhf = {"Inter": _rh_faces("Inter"), "DejaVu Sans": _rh_faces("DejaVu Sans"),
+        "chosen": _rh_faces("Inter", "/mine.conf")}
+check("run_harness.sh leaves Inter out itself, with the same file, and keeps a configuration the caller chose",
+      _rhf == {"Inter": "/r/harness/ci-fonts.conf", "DejaVu Sans": "", "chosen": "/mine.conf"}, _rhf)
+if _fsh.which("fc-match"):
+    _drawn = {f: subprocess.run(["fc-match", "-f", "%{family}", f], capture_output=True, text=True,
+                                env=dict(_fos.environ, FONTCONFIG_FILE=str(ROOT / "harness" / "ci-fonts.conf"))
+                                ).stdout.strip()
+              for f in ("sans-serif", "system-ui", "Inter", "Inter Display", "Segoe UI", "SF Pro Text")}
+    check("under harness/ci-fonts.conf no family draws in Inter, whatever this box prefers",
+          all(v and not v.startswith("Inter") for v in _drawn.values()), _drawn)
+else:
+    print("    NOT APPLICABLE (1 assertion): no fc-match here, so no face to read.")
+_tight = _rr.near_budget(measured={"verify_a.py": 500, "verify_b.py": 700, "verify_c.py": 470},
+                         text='budget=600\n[ "$suite" = "verify_b.py" ] && budget=900\n')
+check("the dry run names a suite CI times above 80% of its budget, by its own budget, and only those",
+      _tight == [("verify_a.py", 500, 600)], _tight)
+_rhd, _rho = _rr.budgets()
+check("and reads every budget run_harness.sh gives: its default and each suite's own",
+      _rhd == 600 and bool(_rho) and len(_rho) == len(re.findall(r"budget=\d+", _rh)) - 1,
+      {"default": _rhd, "own": _rho})
+# And the everyday loop draws in the same face: run_parallel.py's main()
+# calls ci_faces() before it starts a suite (read from its parsed source, so
+# a comment that names the call is not the call).
+import ast as _fast  # noqa: E402
+_rp_main = next((n for n in _fast.parse((ROOT / "harness" / "run_parallel.py").read_text(encoding="utf-8")).body
+                 if isinstance(n, _fast.FunctionDef) and n.name == "main"), None)
+_rp_calls = [c for c in (_fast.walk(_rp_main) if _rp_main else [])
+             if isinstance(c, _fast.Call) and getattr(c.func, "attr", getattr(c.func, "id", "")) == "ci_faces"]
+_rp_first_run = min((c.lineno for c in (_fast.walk(_rp_main) if _rp_main else [])
+                     if isinstance(c, _fast.Call) and getattr(c.func, "id", "") == "ThreadPoolExecutor"), default=0)
+check("run_parallel.py draws in CI's face too: its main() asks ci_faces() before any suite starts",
+      len(_rp_calls) == 1 and 0 < _rp_calls[0].lineno < _rp_first_run,
+      {"calls": [c.lineno for c in _rp_calls], "first pool": _rp_first_run})
 
 # --------------------------------------------------------------------------
 # AND IT TOOK THE SOURCE STATE LAST. `state` was not a parameter of

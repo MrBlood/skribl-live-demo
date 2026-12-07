@@ -59511,5 +59511,57 @@ line written each taken out (one, one, two). verify_docs 152/152.
 
 The seal's time in WORKING-AGREEMENTS.md is six and a half hours now,
 not three (216 suites at v331); its "Sealing a release" and
-SESSION-CONTEXT §4 say the rule, and the agreements say to read this
-box's traps before a start (it prefers Inter; the v331 entry).
+SESSION-CONTEXT §4 say the rule. The dry run's two new lines, promised
+the same morning, are the next entry.
+
+## After v331 -- the seal draws in CI's face by itself, and names the suites near their time (promised Dec 7)
+
+The other two things Cal said the same morning, which needed no yes
+because they are the tools' own: the one-minute dry run catches this
+box's traps before six and a half hours begin, not hours into them.
+
+CI'S FACE, BY ITSELF. The v331 seal's fourth start stopped on two rows
+red in Inter only (verify_hello 49/50, verify_recolor 116/118): this
+box's image prefers Inter, which CI has not, and the fifth to seventh
+starts ran with FONTCONFIG_FILE set by hand. harness/ci-fonts.conf is
+the harness's own now: the system's configuration with Inter left out,
+by its files and by its two families. run_harness.sh sets
+FONTCONFIG_FILE to it when fontconfig sends sans-serif to Inter and the
+caller chose nothing; release_run.ci_faces() does the same for a whole
+run, says what sans-serif draws in (the dry run, RELEASE.md's "faces"),
+and refuses a run that would still draw in Inter. Under it, on this box,
+sans-serif, system-ui, Inter, Inter Display, Segoe UI and SF Pro Text
+all draw in DejaVu Sans and Arial in Liberation Sans, as on CI. Nothing
+changes on a box without Inter, CI's own included. run_harness.sh's RUN
+CONTEXT says the face too. And run_parallel.py, the loop between an edit
+and a pull request, asks ci_faces() before it starts a suite: a row about
+words fitting green here in Inter was red on main twice (after #1036 and
+#1047).
+
+NEAR THEIR TIME, NAMED. The fifth start lost hours to verify_socialcomments
+cut off at its budget. release_run.near_budget() reads CI's timing of
+every suite (harness/shard.py's MEASURED) against run_harness.sh's
+budgets, and the dry run names each above 80% of its own: this box runs
+some a little slower (verify_parity 490 s on CI, 512.8 s here), so 80%
+there is about 85% here. It named one, verify_parity, 490 of 600, which
+the v331 entry put under 85% by mistake: its 513 s here is 85.5% of 600.
+Its budget is 900 s now, raised once beside the others, and the dry run
+names none.
+
+THE CHECKS (verify_docs, seven rows): ci_faces() with fontconfig standing
+in (on a box that prefers Inter it is left out and said; a configuration
+the caller chose is kept, and refused if it still draws in Inter; a box
+without Inter is left alone); run_harness.sh's own rule, run as bash runs
+it with fc-match standing in; the real fc-match under
+harness/ci-fonts.conf, where there is one; near_budget() with staged
+timings at its own default; budgets() reading every budget line;
+run_parallel.py's main() asking ci_faces() before any suite starts, read
+from its parsed source. Eleven mutations, each red in its row: the run not
+leaving Inter out, a chosen
+configuration overridden, Inter not refused, run_harness.sh without its
+rule or overriding a chosen one, the file leaving nothing out,
+near_budget() ignoring a suite's own budget or drawing its line at 90%,
+and budgets() missing the suites' own (two rows), run_parallel.py without
+the call or with it after the suites start. The one mutation the first
+draft let through, the line at 90%, was the row passing 80% by hand; it
+reads the default now. verify_docs 159/159.
