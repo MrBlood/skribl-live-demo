@@ -751,6 +751,133 @@ check("MUTATION: a local failure is FAIL whatever the lanes say",
       _rr.release_status(False, [], "clean") == "FAIL"
       and _rr.release_status(False, ["x"], "dirty") == "FAIL")
 
+print("\nDOCS — a red in the seal runs once more alone, and what it saved is named")
+# The owner's rule, Dec 7 ("Yes, add the re-run-alone rule"), after the v331
+# seal's six starts: a suite red in its batch, or silent, runs once more alone
+# on the frozen tree (release_run.again_alone()). Green alone it counts, as
+# red-then-green, its first red kept; red again it fails. The whole decision
+# is that function, so it is driven here with staged suites, as covers_tree()
+# is below: a rule whose only test is a seal of six hours is a rule nobody
+# re-checks.
+_alone_calls = []
+
+
+def _alone(name):
+    _alone_calls.append(name)
+    return ({"b.py": [("b.py", "pass", "3/3 passed")],
+             "e.py": [("e.py", "FAIL", "exit 1, 1/2 passed")]}.get(name, []),
+            "/logs/" + name)
+
+
+_arows, _again = _rr.again_alone(
+    [("a.py", "pass", "2/2 passed"), ("b.py", "FAIL", "exit 1, 2/3 passed"),
+     ("c.py", "skip", "no H.264"), ("e.py", "FAIL", "exit 1, 0/2 passed")],
+    ["f.py"], _alone)
+_aby = {r[0]: r for r in _arows}
+check("a suite red in its batch and green alone counts, as red-then-green, with its first red kept",
+      _aby.get("b.py", ("", "", ""))[1] == "again"
+      and _aby["b.py"][2].startswith("3/3 passed alone")
+      and "red in its batch: exit 1, 2/3 passed" in _aby["b.py"][2]
+      and [(a["suite"], a["green"], a["log"]) for a in _again][:1] == [("b.py", True, "/logs/b.py")],
+      {"rows": _arows, "again": _again})
+check("red again alone is a failure, and a suite silent twice still reported nothing",
+      _aby.get("e.py", ("", ""))[1] == "FAIL" and "f.py" not in _aby
+      and [(a["suite"], a["green"]) for a in _again[1:]] == [("e.py", False), ("f.py", False)],
+      {"rows": _arows, "again": _again})
+check("only a red runs again: a pass and a skip are left as they were",
+      _alone_calls == ["b.py", "e.py", "f.py"]
+      and _aby.get("a.py") == ("a.py", "pass", "2/2 passed")
+      and _aby.get("c.py") == ("c.py", "skip", "no H.264"), _alone_calls)
+# The record carries it to the docs: release_run writes the line, stamp_docs
+# reads it into the headline, which then names the suites and is not "all
+# green". Read through read_run() from a record of the seal's own shape.
+import tempfile as _atmp  # noqa: E402
+_lr_real = _sd.LAST_RUN
+_lr_tmp = Path(_atmp.mkdtemp()) / "LAST-RUN.txt"
+_lr_tmp.write_text("================ AGGREGATE (machine-generated) ================\n"
+                   "  verify_a.py: ok — 2/2 passed\n"
+                   "  verify_b.py: ok — 3/3 passed alone; red in its batch: exit 1, 2/3 passed\n"
+                   "suites with problems: 0\n"
+                   "suites red, then green alone: 1 (verify_b.py)\n", encoding="utf-8")
+try:
+    _sd.LAST_RUN = _lr_tmp
+    _arun = _sd.read_run()
+finally:
+    _sd.LAST_RUN = _lr_real
+_ahead = _sd._headline(dict(_base, skipped=[], problems=[], again=_arun["again"]))
+check("the docs' headline names what the rule saved, and does not call that run all green",
+      _arun["again"] == ["verify_b.py"] and _arun["suites"] == 2 and not _arun["problems"]
+      and "all green" not in _ahead and "(verify_b.py)" in _ahead
+      and "suites red, then green alone: " in (ROOT / "harness" / "release_run.py").read_text(encoding="utf-8"),
+      {"read": _arun.get("again"), "headline": _ahead[:140]})
+
+# AND THE RUN ITSELF CARRIES IT, read end to end: release_run.main() on a tree
+# of its own in a temp directory, run_harness.sh's stand-in saying what the
+# runner says, one suite red the first time it runs and green the second,
+# one red every time, one that moves the tree under its run alone. No browser
+# and no server: the loop, the count, the record, the tree check.
+import contextlib as _actx, io as _aio, shutil as _ash  # noqa: E402
+
+
+def _seal_box(batches, stub, files):
+    box, side = Path(_atmp.mkdtemp()), Path(_atmp.mkdtemp())
+    (box / "harness").mkdir()
+    (box / "skribl").mkdir()
+    (box / "skribl" / "core.py").write_text('SKRIBL_VERSION = "vT"\n', encoding="utf-8")
+    for f in files:
+        (box / "harness" / f).write_text("", encoding="utf-8")
+    (box / "harness" / "stamp_docs.py").write_text("", encoding="utf-8")
+    sh = box / "harness" / "run_harness.sh"
+    sh.write_text("#!/bin/sh\nSIDE=" + str(side) + "\nBOX=" + str(box) + "\n" + stub, encoding="utf-8")
+    sh.chmod(0o755)
+    keep = (_rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv)
+    out = _aio.StringIO()
+    try:
+        _rr.ROOT, _rr.HARNESS, _rr.BATCHES = box, box / "harness", batches
+        _rr.preflight, _rr.source_state = (lambda env=None: []), (lambda: ("clean", []))
+        sys.argv = ["release_run.py", "--state", str(side / "state.json")]
+        with _actx.redirect_stdout(out):
+            code = _rr.main()
+    finally:
+        _rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv = keep
+    rel, last = box / "harness" / "RELEASE.md", box / "harness" / "LAST-RUN.txt"
+    got = (code, out.getvalue(), rel.read_text(encoding="utf-8") if rel.is_file() else "",
+           last.read_text(encoding="utf-8") if last.is_file() else "")
+    _ash.rmtree(box, ignore_errors=True)
+    _ash.rmtree(side, ignore_errors=True)
+    return got
+
+
+_STUB = """for s in "$@"; do case "$s" in
+  verify_a.py) echo "  verify_a.py: ok — 2/2 passed" ;;
+  verify_b.py) if [ -e "$SIDE/b" ]; then echo "  verify_b.py: ok — 3/3 passed"
+    else touch "$SIDE/b"; echo "  [FAIL] b's row"; echo "  verify_b.py: FAIL — exit 1, 2/3 passed"; fi ;;
+  verify_c.py) echo "  [FAIL] c's row"; echo "  verify_c.py: FAIL — exit 1, 0/1 passed" ;;
+  verify_d.py) echo moved > "$BOX/moved.txt"; echo "  verify_d.py: FAIL — exit 1, 0/1 passed" ;;
+esac; done
+"""
+_sv = _seal_box([["verify_a.py", "verify_b.py"]], _STUB, ["verify_a.py", "verify_b.py"])
+check("a seal whose one red is green alone PASSES, counts the green run, and says so on its result line",
+      _sv[0] == 0 and "\nPASS — 5 assertions" in _sv[1]
+      and "local result     PASS, 1 of its suites red in their batch and green alone (verify_b.py)" in _sv[2]
+      and "| `verify_b.py` | red, then green alone | 3/3 passed alone; red in its batch: exit 1, 2/3 passed |" in _sv[2]
+      and "  verify_b.py: ok — 3/3 passed alone; red in its batch: exit 1, 2/3 passed" in _sv[3]
+      and "suites red, then green alone: 1 (verify_b.py)" in _sv[3]
+      and "Failing assertions:" in _sv[2] and "[FAIL] b's row" in _sv[2],
+      {"exit": _sv[0], "out": _sv[1][-300:]})
+_sv2 = _seal_box([["verify_a.py", "verify_b.py"], ["verify_c.py"]], _STUB,
+                 ["verify_a.py", "verify_b.py", "verify_c.py"])
+check("a red that is red again alone still FAILS the seal",
+      _sv2[0] == 1 and "\nFAIL — " in _sv2[1]
+      and "verify_c.py red again alone (batch 2)" in _sv2[2]
+      and "  verify_c.py: FAIL — exit 1, 0/1 passed alone; red in its batch: exit 1, 0/1 passed" in _sv2[3],
+      {"exit": _sv2[0], "out": _sv2[1][-300:]})
+_sv3 = _seal_box([["verify_d.py"]], _STUB, ["verify_d.py"])
+check("a tree that moves under a red stops the run before it runs again alone",
+      _sv3[0] == 1 and "ABORT: the tree changed before verify_d.py ran again alone" in _sv3[1]
+      and "again, alone: verify_d.py" not in _sv3[1],
+      {"exit": _sv3[0], "out": _sv3[1][-300:]})
+
 # --------------------------------------------------------------------------
 # AND IT TOOK THE SOURCE STATE LAST. `state` was not a parameter of
 # release_status at all, so a run on a dirty tree rendered

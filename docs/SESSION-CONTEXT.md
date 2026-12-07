@@ -241,6 +241,16 @@ satisfied it, with the mechanics the rule leaves out.
    "Sealing a release"). Write, read and prepare while it runs, and run the
    next change's suites once it has passed. At v328 the owner's three picks
    were built and their checks written during the run, and run after it.
+
+   **A red runs once more, alone** (the owner's rule, Dec 7;
+   `release_run.again_alone()`). A suite red in its batch, or silent, runs
+   again alone on the same frozen tree before it counts: green alone, the run
+   carries on and names it red-then-green, on RELEASE.md's result line and in
+   the docs' stanza; red again, the run ends FAIL. Read its `!!` lines and
+   both logs beside the checkpoint (`batch-NNN.log`,
+   `batch-NNN-alone-<suite>.log`) before saying in the PR whether the red was
+   the box or a defect. Before it, one red anywhere ended a run of six and a
+   half hours, and the v331 seal had taken six starts when the owner asked.
 5. **While it holds, carry both attestations into the tree.** The `mp4` and
    `postgres` jobs each write a file naming the tree they tested; artifact
    download is blocked, so transcribe each from the job's own `cat` step (the

@@ -59456,3 +59456,60 @@ suite 42/42. Nothing in the paper changed: the clock from the paper's
 first frame, planned after the third start, answered a held start that
 was never the cause. The seventh start froze the tree with the fix, in
 CI's face, with harness.yml dispatched on it for both attestations.
+
+## After v331 -- a red in the seal runs once more, alone, and is named (the owner's "Yes", Dec 7)
+
+The owner, Dec 7, about 7 AM Mountain Time, with the v331 seal on its
+seventh start: "this is going to take 3 days. is there a way I can run a
+quick check to see if it will seal properly. we've been sealing for 15
+hours and at this rate it will take 3 days". The honest answer was no
+check short of the seal itself: CI's run on the same commit says every
+suite passes on CI's machines, and the seal's reds had been this box's
+(its fonts, its timing) or the seal's own tools, which only a run here
+sees. One red anywhere ended a run of six and a half hours, and three of
+the six starts had ended on a check green alone straight after. Cal
+offered two things for after the seal, and the owner said "Yes, add the
+re-run-alone rule" to the one that was theirs to decide.
+
+THE RULE (release_run.py, `again_alone()`). A suite red in its batch, or
+silent, runs once more, alone, on the same frozen tree, the tree checked
+again before it. Green alone, the run carries on and the suite counts
+with that run's assertions, named as red-then-green: on RELEASE.md's
+result line, in a "re-run alone" line under it, in a section of its own,
+in the table ("red, then green alone"), in LAST-RUN.txt ("suites red,
+then green alone"), and in the docs' stanza, which then never says "all
+green" (stamp_docs.py). Red again, the run fails, as one red always did;
+silent again, it reported nothing. The first red is never erased (the
+outside reviewer of v325, QA-001, of run_parallel.py): the batch's
+diagnostics keep its failing lines and its log, and the run alone writes
+its own log beside it.
+
+NOT THE SIDE-BY-SIDE RUNNER'S RULE, AND SAID SO. Cal told the owner that
+run_parallel.py "already works this way". Not quite, and said the same
+morning: that runner re-runs a red alone to take its neighbours' load
+away, and never counts a green alone as ok. The seal's suites that
+measure already run alone, so for them this is a second chance and
+nothing else, which is why the record names every suite it saved and
+the PR says, for each, whether its red was the box or a defect.
+
+THE CHECKS (verify_docs, seven rows). Four drive the function and the
+headline with staged suites: a red green alone counts, with its first
+red kept; red again alone fails and a suite silent twice reported
+nothing; only a red runs again; the docs' headline, read through
+read_run() from a record of the seal's shape, names what was saved and
+is not "all green". Three drive release_run.main() itself, end to end,
+on a tree of its own in a temp directory, with run_harness.sh's stand-in
+saying what the runner says: a seal whose one red is green alone passes
+and says so (5 assertions, its green run's three); a red that is red
+again alone fails it; a tree that moves under a red stops the run before
+the suite runs again. Nine mutations, each red in the rows that should
+catch it: the rule doing nothing (six red), a green alone counted as a
+plain pass (two), a pass run again too (four), main not calling the rule
+(three), no tree check before a run alone (one), a green alone not
+counted (one), and the headline, the record line read, and the record
+line written each taken out (one, one, two). verify_docs 152/152.
+
+The seal's time in WORKING-AGREEMENTS.md is six and a half hours now,
+not three (216 suites at v331); its "Sealing a release" and
+SESSION-CONTEXT §4 say the rule, and the agreements say to read this
+box's traps before a start (it prefers Inter; the v331 entry).

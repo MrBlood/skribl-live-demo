@@ -524,8 +524,9 @@ for nothing is a target.
 ## Sealing a release
 
 **SEAL ONLY WHEN THERE IS A REASON.** The owner, after v329 took half a day:
-"we don't need to seal so frequently." A seal is about three hours of this
-box running alone. Seal for an outside audit, for a release someone is handed,
+"we don't need to seal so frequently." A seal is about six and a half hours
+of this box running alone (216 suites at v331; three hours at v329). Seal for
+an outside audit, for a release someone is handed,
 or when the owner asks; not at the end of a session, and not because changes
 have piled up. Between seals, every merge is covered by main's full run after
 it (sixteen shards, both databases, the MP4, Firefox and WebKit lanes). A
@@ -535,6 +536,15 @@ Before a seal, `release_run.py --dry-run` (with the venv first on PATH) asks
 in about a minute what would sink it: a python3 without Flask or a Chromium
 that launches, a server, browser or suite already running, port 5001 taken.
 The real run asks the same and refuses with exit 2.
+
+**A RED RUNS ONCE MORE, ALONE, AND IS NAMED.** The owner, Dec 7, after the
+v331 seal's six starts in fifteen hours: "Yes, add the re-run-alone rule". A
+suite red in its batch runs again alone on the same frozen tree: green alone,
+the seal carries on and the record names it red-then-green (RELEASE.md's
+result line, the docs' stanza); red again, the seal fails. The PR quotes both
+counts for each and says whether the red was the box or a defect. And read
+this box's traps before a start: its image prefers Inter, which CI has not,
+so a seal runs with `FONTCONFIG_FILE` leaving Inter out (DECISIONS.md, v331).
 
 Bump `SKRIBL_VERSION` in `skribl/core.py`, add the `DECISIONS.md` entry,
 update the version lines in `README.md` and `ARCHIVE-README.md` (pinned by

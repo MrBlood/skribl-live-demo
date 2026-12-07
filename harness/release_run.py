@@ -17,6 +17,12 @@ exactly one batch or the run fails: a suite cannot be quietly dropped by being
 left out of the list. Skips are counted separately from passes, because a skip
 is not coverage.
 
+A RED RUNS ONCE MORE, ALONE, BEFORE IT COUNTS (again_alone(), the owner's rule
+of Dec 7). A suite red in its batch, or silent, runs again alone on the same
+frozen tree: green alone, it counts and is named red-then-green on the result
+line, in RELEASE.md and in the docs' stanza; red again, the run fails, as one
+red always did.
+
     python3 harness/release_run.py                 # every suite, default batches
     python3 harness/release_run.py --dry-run       # check batch coverage only
 
@@ -555,6 +561,84 @@ def skip_row_detail(name, detail, frozen):
             f"{line.split(' — ')[0]} — local reason: {detail}")
 
 
+class TreeMoved(Exception):
+    """The tree changed under a run, between a batch and a suite's run alone:
+    the run stops, as it does between batches."""
+
+
+def suite_rows(out):
+    """run_harness.sh's aggregate lines in `out`: [(name, kind, detail, said)].
+
+    `kind` is "pass", "skip" or "FAIL"; `said` is the runner's own word.
+    `(\\w+) — ` used to be the status pattern, which silently failed to
+    match run_harness.sh's own skip line:
+      verify_mp4.py: SKIPPED (0 assertions) — no H.264 profile supported
+    The parenthetical breaks \\w+, so a DECLARED skip with a stated reason
+    was recorded as "reported nothing" — turning the one thing the runner
+    explained into the one thing the report could not.
+    """
+    got = []
+    for m in re.finditer(r"^  (verify_\S+): (.+?) — (.*)$", out, re.M):
+        name, said, detail = m.group(1), m.group(2).strip(), m.group(3).strip()
+        if said.upper().startswith("SKIP"):
+            kind = "skip"
+        elif said == "ok" and re.match(r"(\d+)/(\d+) passed", detail):
+            kind = "pass"
+        else:
+            kind = "FAIL"
+        got.append((name, kind, detail, said))
+    return got
+
+
+def again_alone(batch_rows, silent, run_alone):
+    """A SUITE RED IN ITS BATCH RUNS ONCE MORE, ALONE, BEFORE IT COUNTS.
+
+    The owner, Dec 7, after the v331 seal had taken six starts and fifteen
+    hours ("this is going to take 3 days"): "Yes, add the re-run-alone rule".
+    One red anywhere used to end a run of six and a half hours, and three of
+    those six starts ended on a check green alone straight after: a box's
+    timing, not the tree (DECISIONS.md, v331). Each suite that is red in its
+    batch, or reported nothing, runs again alone on the same frozen tree:
+
+      green alone   the run carries on. The suite counts with its alone
+                    run's assertions, as "red, then green alone": named on
+                    the result line, in its own section of RELEASE.md and in
+                    the docs' stanza, both runs' details and logs kept.
+      red again     a failure, as it always was.
+      nothing again it reported nothing, as it always was.
+
+    A SECOND CHANCE, AND SAID SO. run_parallel.py re-runs a red alone to take
+    the load of its neighbours away and never counts the green as ok; the
+    suites that measure already run alone here, so for them this is a second
+    chance and nothing else, which is why the record names every suite it
+    saved. THE FIRST RED IS NEVER ERASED (the outside reviewer of v325,
+    QA-001): the batch's diagnostics keep its failing lines and its log.
+
+      batch_rows  [(name, kind, detail)] as the batch reported them
+      silent      the batch's suites that reported nothing
+      run_alone   name -> (rows, log): the suite run again alone, its rows as
+                  suite_rows() reads them (said dropped), and where its whole
+                  output was kept
+    Returns (rows, again): the batch's rows with each suite's alone result in
+    place of its red (a suite silent twice has none), and one record per
+    suite run again: {"suite", "first", "alone", "log", "green"}.
+    """
+    rows, again = list(batch_rows), []
+    for name in [r[0] for r in batch_rows if r[1] == "FAIL"] + list(silent):
+        first = next((r[2] for r in batch_rows if r[0] == name), "reported nothing")
+        got, log = run_alone(name)
+        mine = next((r for r in got if r[0] == name), None)
+        green = bool(mine) and mine[1] == "pass"
+        again.append({"suite": name, "first": first,
+                      "alone": mine[2] if mine else "reported nothing",
+                      "log": log, "green": green})
+        rows = [r for r in rows if r[0] != name]
+        if mine:
+            rows.append((name, "again" if green else "FAIL",
+                         f"{mine[2]} alone; red in its batch: {first}"))
+    return rows, again
+
+
 def release_status(ok, pending, state):
     """The headline, which must never outrun the evidence under it.
 
@@ -848,6 +932,7 @@ def main():
     state_path = pathlib.Path(args.state)
     rows, skipped, total, failed = [], [], 0, []
     diagnostics = []
+    again = []   # every suite run once more alone (again_alone), with its batch
     done = 0
 
     if args.restart and state_path.exists():
@@ -886,6 +971,7 @@ def main():
         total = saved["total"]
         failed = saved["failed"]
         diagnostics = saved["diagnostics"]
+        again = saved.get("again", [])   # a checkpoint from before the rule has none
         done = saved["done"]
         print(f"resuming: {done}/{len(BATCHES)} batches already recorded "
               f"on tree {frozen[:12]}")
@@ -899,7 +985,7 @@ def main():
             "batches": [list(b) for b in BATCHES],
             "rows": [list(r) for r in rows],
             "skipped": skipped, "total": total, "failed": failed,
-            "diagnostics": diagnostics, "done": done_count,
+            "diagnostics": diagnostics, "again": again, "done": done_count,
         }))
 
     def tail(text, lines=25, chars=2500):
@@ -951,27 +1037,13 @@ def main():
                 log_path.write_text(out + ("\n--- stderr ---\n" + r.stderr if r.stderr else ""))
             except OSError:
                 log_path = None
-        reported_here = set()
-        # `(\w+) — ` used to be the status pattern, which silently failed to
-        # match run_harness.sh's own skip line:
-        #   verify_mp4.py: SKIPPED (0 assertions) — no H.264 profile supported
-        # The parenthetical breaks \w+, so a DECLARED skip with a stated reason
-        # was recorded as "reported nothing" — turning the one thing the runner
-        # explained into the one thing the report could not.
-        for m in re.finditer(r"^  (verify_\S+): (.+?) — (.*)$", out, re.M):
-            name, status, detail = m.group(1), m.group(2).strip(), m.group(3).strip()
-            got = re.match(r"(\d+)/(\d+) passed", detail)
-            if status.upper().startswith("SKIP"):
-                skipped.append(name)
-                rows.append((name, "skip", detail))
-            elif status == "ok" and got:
-                total += int(got.group(1))
-                rows.append((name, "pass", detail))
-            else:
-                failed.append(name)
-                rows.append((name, "FAIL", detail))
-            reported_here.add(name)
-            print(f"    {name:26} {status:6} {detail}")
+        # What the batch said, suite by suite (suite_rows() has the story of
+        # its pattern). Counted only after a red has had its run alone.
+        batch_rows = []
+        for name, kind, detail, said in suite_rows(out):
+            batch_rows.append((name, kind, detail))
+            print(f"    {name:26} {said:6} {detail}")
+        reported_here = {r[0] for r in batch_rows}
 
         # A batch that dies before run_harness.sh emits its aggregate stanza
         # produces no rows at all, and the report would then say only that
@@ -992,11 +1064,66 @@ def main():
             if r.stderr.strip():
                 print("    !! stderr tail: "
                       + r.stderr.strip().splitlines()[-1][:160])
+
+        # A RED RUNS ONCE MORE, ALONE (again_alone(), the owner's rule of
+        # Dec 7), on the tree this run froze: checked again before each.
+        def run_alone(name, n=n):
+            now_ = tree_hash()
+            if now_ != frozen:
+                raise TreeMoved(f"ABORT: the tree changed before {name} ran again "
+                                f"alone ({now_[:12]} != {frozen[:12]}). Release "
+                                f"evidence must describe ONE tree.")
+            print(f"    again, alone: {name}")
+            a = subprocess.run([str(HARNESS / "run_harness.sh"), name],
+                               cwd=ROOT, capture_output=True, text=True)
+            a_log = None
+            if log_dir is not None:
+                try:
+                    a_log = log_dir / f"batch-{n:03d}-alone-{name[:-3]}.log"
+                    a_log.write_text(a.stdout + ("\n--- stderr ---\n" + a.stderr
+                                                 if a.stderr else ""))
+                except OSError:
+                    a_log = None
+            got = suite_rows(a.stdout)
+            for nm, _kind, detail, said in got:
+                print(f"    {nm:26} {said:6} {detail}  (alone)")
+            a_fails = failing_lines(a.stdout)
+            if a.returncode != 0 or not got or a_fails:
+                diagnostics.append({
+                    "batch": f"{n}, {name} alone", "suites": [name],
+                    "silent": [] if got else [name], "returncode": a.returncode,
+                    "fails": a_fails, "log": str(a_log) if a_log else None,
+                    "stdout": tail(a.stdout), "stderr": tail(a.stderr),
+                })
+            return ([(nm, kind, detail) for nm, kind, detail, _ in got],
+                    str(a_log) if a_log else None)
+
+        try:
+            batch_rows, here = again_alone(batch_rows, silent, run_alone)
+        except TreeMoved as moved:
+            print(moved)
+            return 1
+        for rec in here:
+            again.append(dict(rec, batch=n))
+            print(f"    !! {rec['suite']}: red in its batch, "
+                  + ("GREEN alone, so it counts, named as red-then-green"
+                     if rec["green"] else "red again alone"))
+        for name, kind, detail in batch_rows:
+            if kind == "skip":
+                skipped.append(name)
+            elif kind in ("pass", "again"):
+                total += int(re.match(r"(\d+)/(\d+) passed", detail).group(1))
+            else:
+                failed.append(name)
+            rows.append((name, kind, detail))
         save(n)
 
     seen = {r[0] for r in rows}
     never = [s for s in on_disk if s not in seen]
     ok = not failed and not never
+    # The suites the rule saved: red in their batch, green alone. Said on the
+    # result line itself, so a PASS is never read without them.
+    saved_alone = [a["suite"] for a in again if a["green"]]
     # The hold, if asked for: the attestations are read for the record only
     # after it returns, so what the record says is what was in the tree.
     hold_for_lanes(frozen, skipped, args.hold_lanes)
@@ -1008,7 +1135,13 @@ def main():
         "not typed — see the note at the top of that file for why.", "",
         f"    release status   {release_status(ok, _pending, state)}",
         f"    local result     {'PASS' if ok else 'FAIL'}"
-        f"   (every suite that ran here, on this tree)",
+        + (f", {len(saved_alone)} of its suites red in their batch and green "
+           f"alone ({', '.join(saved_alone)})" if saved_alone else "")
+        + "   (every suite that ran here, on this tree)",
+        f"    re-run alone     " + (
+            "; ".join(f"{a['suite']} {'green' if a['green'] else 'red again'} "
+                      f"alone (batch {a['batch']})" for a in again)
+            if again else "none: no suite was red in its batch"),
         f"    tested tree hash {frozen}",
         f"    source state     " + (
             "clean"
@@ -1084,10 +1217,23 @@ def main():
         lines += [""]
     if skipped:
         lines += [""]
+    if again:
+        lines += ["**Run again alone** (again_alone(), the owner's rule of Dec 7): "
+                  "each suite below was red in its batch, or reported nothing, "
+                  "and ran once more alone on this tree. Green alone, it counts "
+                  "with that run's assertions; its first red is kept, here and "
+                  "in the batch diagnostics at the end."]
+        lines += [f"  * `{a['suite']}`, batch {a['batch']}: "
+                  + ("green alone" if a["green"] else "RED AGAIN alone")
+                  + f". Alone: {a['alone']}. In its batch: {a['first']}."
+                  + (f" Its run alone: `{a['log']}` (outside the tree; this "
+                     f"machine only)." if a.get("log") else "")
+                  for a in again]
+        lines += [""]
     lines += [
         "| suite | result | detail |", "| --- | --- | --- |",
     ]
-    lines += [f"| `{n}` | {s} | "
+    lines += [f"| `{n}` | {'red, then green alone' if s == 'again' else s} | "
               f"{skip_row_detail(n, d, frozen) if s == 'skip' else d} |"
               for n, s, d in sorted(rows)]
     if never:
@@ -1138,9 +1284,12 @@ def main():
     _header = _prev.split(_marker)[0] if _marker in _prev else ""
     _header = re.sub(r"^(Tree SHA-256\s+:\s*)\S+$", r"\g<1>" + frozen, _header,
                      flags=re.M)
+    # A suite the rule saved is ok, with its alone run's count and its red
+    # beside it on the same line; the line after the problems names them all,
+    # and stamp_docs.py carries that line into the docs' stanza.
     summary_lines = [f"  {n}: " + ("SKIPPED (0 assertions) — " + d
                                    if s == "skip" else
-                                   ("ok — " if s == "pass" else "FAIL — ") + d)
+                                   ("ok — " if s in ("pass", "again") else "FAIL — ") + d)
                      for n, s, d in sorted(rows)]
     _lr.write_text(_header + "\n".join([
         "================ AGGREGATE (machine-generated) ================",
@@ -1150,6 +1299,8 @@ def main():
         f"assertions passed: {total}   (skipped suites contribute 0)",
         f"suites skipped   : {len(skipped)}",
         f"suites with problems: {len(failed) + len(never)}",
+        f"suites red, then green alone: {len(saved_alone)}"
+        + (f" ({', '.join(saved_alone)})" if saved_alone else ""),
         "",
     ]))
     # The final stamp is part of the release, not an afterthought: if it fails,
@@ -1170,7 +1321,9 @@ def main():
         state_path.unlink()
 
     print(f"\n{'PASS' if ok else 'FAIL'} — {total} assertions, "
-          f"{len(seen)}/{len(on_disk)} suites reported, {len(skipped)} skipped")
+          f"{len(seen)}/{len(on_disk)} suites reported, {len(skipped)} skipped"
+          + (f", {len(saved_alone)} red in their batch and green alone: "
+             f"{', '.join(saved_alone)}" if saved_alone else ""))
     print(f"wrote {(HARNESS / 'RELEASE.md').relative_to(ROOT)}")
     return 0 if ok else 1
 

@@ -30,8 +30,10 @@ and green alone is INTERMITTENT: both counts on its line, listed apart, never
 counted as ok, and the exit is 3 (1 when anything simply failed), so a script
 or a summary cannot read it as a clean pass. Whether an intermittent red was
 load or a defect is a judgement the person quoting it has to make, in words.
-No release gate uses this runner: the seal (release_run.py) and CI
-(run_harness.sh) run each suite once and report what it said.
+No release gate uses this runner. CI (run_harness.sh) runs each suite once
+and reports what it said; the seal (release_run.py) runs a red once more,
+alone, before it counts (again_alone(), the owner's rule of Dec 7), and
+names every suite that needed it.
 
 WHAT IT DOES NOT DO. It does not write harness/LAST-RUN.txt, stamp the docs
 or stand in for a seal, which is still release_run.py. Its result lines are
