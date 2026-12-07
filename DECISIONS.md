@@ -59457,7 +59457,29 @@ first frame, planned after the third start, answered a held start that
 was never the cause. The seventh start froze the tree with the fix, in
 CI's face, with harness.yml dispatched on it for both attestations.
 
-## After v331 -- a red in the seal runs once more, alone, and is named (the owner's "Yes", Dec 7)
+THE SEVENTH START (tree 6001b1c8) WENT RED AT BATCH 97 of 153, every
+batch before it green: verify_wrapopen 42/42 at batch 60 (Lift 3.38,
+Slide 3.04, Peel 4.54, Unwrap 5.5, the Flip's 5.5), and the two rows of
+CI's face, verify_hello 50/50 and verify_recolor 118/118. The red was
+verify_drawerside's Flip strip going home under the closing drawer, its
+biggest step 0.42 of the way against 0.34; alone straight after, the
+same (0.423); the next run of it, green (0.22). The paper's misreading
+by another road: the check counted a step as whatever moved between two
+readings, so a frame the box held at the steepest point carried two
+frames of glide (1340 to 1209px) and read as a jump. It reads by the
+clock now (glide() weighs a step by the frames it took). On the same
+frames: the probe's own trace with its 52 ms frame taken out, 0.423
+before and 0.214 after; under the page's CPU slowed three times, 0.423,
+0.379 and 0.375 before, 0.205 to 0.217 after; every Web Animation made
+instant, red still (0.37 out and 0.98 home, one moving frame where
+"many" asks eight); the suite 78/78. That morning the owner had said yes
+to the re-run-alone rule (the next entry) for a red like this, though
+this one was red alone too, and only its fix could carry it. The rule,
+CI's face set by the run itself and the near-budget line (the entry
+after) are in the eighth start's tree, which froze afresh with
+harness.yml dispatched on it for both attestations.
+
+## v331, during the seal -- a red in the seal runs once more, alone, and is named (the owner's "Yes", Dec 7)
 
 The owner, Dec 7, about 7 AM Mountain Time, with the v331 seal on its
 seventh start: "this is going to take 3 days. is there a way I can run a
@@ -59468,8 +59490,10 @@ suite passes on CI's machines, and the seal's reds had been this box's
 (its fonts, its timing) or the seal's own tools, which only a run here
 sees. One red anywhere ended a run of six and a half hours, and three of
 the six starts had ended on a check green alone straight after. Cal
-offered two things for after the seal, and the owner said "Yes, add the
-re-run-alone rule" to the one that was theirs to decide.
+offered two things, for after the seal or before the next start if this
+one went red, and the owner said "Yes, add the re-run-alone rule" to the
+one that was theirs to decide. The seventh start went red (the entry
+above), so both are in the eighth start's tree.
 
 THE RULE (release_run.py, `again_alone()`). A suite red in its batch, or
 silent, runs once more, alone, on the same frozen tree, the tree checked
@@ -59514,7 +59538,7 @@ not three (216 suites at v331); its "Sealing a release" and
 SESSION-CONTEXT §4 say the rule. The dry run's two new lines, promised
 the same morning, are the next entry.
 
-## After v331 -- the seal draws in CI's face by itself, and names the suites near their time (promised Dec 7)
+## v331, during the seal -- the seal draws in CI's face by itself, and names the suites near their time (promised Dec 7)
 
 The other two things Cal said the same morning, which needed no yes
 because they are the tools' own: the one-minute dry run catches this
