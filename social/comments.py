@@ -193,6 +193,17 @@ class On:
         takes nothing new then.)"""
         return not self.down and not between(viewer, self.owner)
 
+    @property
+    def quiet(self):
+        """AN ART POST TAKES NO WORDS (the map, part three: the owner's "No
+        replies, only reposts or quote posts if you want to communicate with
+        post", Dec 7; docs/SOCIAL-SITE.md section 81): no comment and no reply
+        on it, from anybody, its maker too, and no box or "Say something" on
+        its page. Its hearts, reposts, quotes and draw-backs are any post's
+        (open_to, which they ask, is untouched). What it held before it was
+        art stays, to read."""
+        return self.post is not None and bool(getattr(self.post, "is_art", False))
+
     def page(self):
         """Its own page's address."""
         if self.post is not None:
@@ -889,13 +900,16 @@ def section(on, viewer, skribl_blueprint="skribl", focus=None):
         more = url_for("social.bloob_comments_more", skribl_id=on.drawing)
     return {"cards": items, "next": nxt,
             "count": count,
-            # A place takes no reply: nothing is there to reply to.
-            "can": may_comment(viewer) and on.open_to(viewer) and (focus is None or focus["c"].gone is None),
+            # A place takes no reply: nothing is there to reply to. Nor does
+            # anything on an art post (On.quiet).
+            "can": (may_comment(viewer) and on.open_to(viewer) and not on.quiet
+                    and (focus is None or focus["c"].gone is None)),
             "post_mine": viewer is not None and viewer.id == on.owner.id,
             # A comment's own page: what its box replies to, and whose it is.
             "subject": focus["c"].public_id if focus is not None else None,
-            # A place's own page takes no reply from anybody: no box, no icon.
-            "closed": focus is not None and focus["c"].gone is not None,
+            # A place's own page takes no reply from anybody: no box, no icon;
+            # nor does an art post, nor a comment's page on one.
+            "closed": on.quiet or (focus is not None and focus["c"].gone is not None),
             # Whom the box says something to ("Say something to Mira", or on
             # a comment's own page "Reply to Eli"), and the signed-out sheet's
             # "you can reply to Mira": the first name, as the heart's sheet
@@ -1120,6 +1134,10 @@ def register(bp, skribl_blueprint="skribl"):
         if on is None or not on.open_to(me):
             # Not there, taken down, or a block either way: gone, as its page is.
             return _json_error("gone", 404)
+        if on.quiet:
+            # AN ART POST TAKES NO WORDS (On.quiet): said kindly, from a page
+            # that offered a box before it was art.
+            return _json_error("art_quiet", 403)
         parent = answers = to = None
         if body.get("answer_to") is not None:
             got = seen(body.get("answer_to"), me)
@@ -1190,7 +1208,7 @@ def register(bp, skribl_blueprint="skribl"):
         if on is None:
             return _json_error("gone", 404)
         items, nxt = thread(on, me, before=request.args.get("before"))
-        can = may_comment(me) and on.open_to(me)
+        can = may_comment(me) and on.open_to(me) and not on.quiet
         return jsonify({"html": _cards(items, me, can, me is not None and me.id == on.owner.id), "next": nxt})
 
     @bp.post("/p/<public_id>/comments")

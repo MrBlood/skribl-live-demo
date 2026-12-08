@@ -122,6 +122,8 @@ MEASURED = {
     "verify_watchfull.py": 100,
     "verify_drawerside.py": 260,
     "verify_socialdrawback.py": 410,
+    # Dec 8, art posts (step 2a): about 33 s here, whole; CI runs slower, so 60.
+    "verify_socialart.py": 60,
     # Dec 6, never measured until now (they counted as SMALL): Wrap's suites
     # and three of the site's.
     "verify_wrappaper.py": 320, "verify_wrapopen.py": 250, "verify_socialfirst.py": 90,

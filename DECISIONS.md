@@ -59629,3 +59629,51 @@ one conversation still holds, the art post's.
 Nothing in the app changes with this entry: it is the map, step 1 of four.
 Pad and Flip: Post as art is the Post sheet's, both editors', on the site
 only (step 2).
+
+## After v331 -- Art posts, step 2a: the art post itself (Dec 8)
+
+Step 2 of the map, part three (docs/SOCIAL-SITE.md section 81), split in
+three so each part is checked on its own: 2a, the art post itself, from
+what the owner already chose (the gold pill, round five's c; no word
+replies; the title, Untitled when blank; art on Home too); 2b, Post as art
+in the editors, waiting on the owner's pick from round six of the mocks
+(Dec 8, about 7:43 AM: A, a pill in the Pad's and Flip's Post sheet, Cal's
+pick; or B, a pill in Make); 2c, the drawings shown outside a post becoming
+art posts. Section 82 says what 2a built, whole.
+
+WHAT IT IS. An art post is a post marked as art (`social_posts.is_art`,
+migration ff00b5fb4ed9), the drawing alone (`ck_social_posts_art_alone`).
+`POST /social/posts` makes one from `{"art": true, "title", "payload"}`;
+the title is one tidied line, kept as the drawing's own title in Skribl so
+its player says the same name, "Untitled" when blank. Its head says its
+title in bold italics with the gold Art pill and the artist under it, on
+Home, a profile's Posts and its own page; its row has no cloud; the
+title is the card's own ground, which opens the post, while the face and
+the artist's name open their page, each 44px. It takes no words
+(`comments.On.quiet`): a comment, a drawn answer or a reply is refused
+with `art_quiet`, and nothing offers one, signed in or out; hearts,
+reposts, quotes and draw-backs are any post's.
+
+THE GOLD AS SEEN. Built on the very scene round five shot, the cards match
+its pictures pixel for pixel on a phone in light and dark and a desk in
+light; on a desk in dark only a time label differs ("1m" for "now"). The
+dark pill's line is #8a6a1c, the deeper gold the approved shots drew (read
+off their pixels); section 81 had said "bright gold words and line", and
+now says it as drawn.
+
+ONE THING FOUND ON THE WAY. Signed out, a comment's own page still offered
+its cloud ("sign in to reply") under a comment on an art post; it now
+follows the closed box too (`comment.html`).
+
+THE CHECK. `harness/verify_socialart.py`, a suite of its own (27 rows,
+about 33 s here), named in the seal's batches, CI's timings and the
+harness README. Every row shown red by breaking its part alone and green as
+built: twenty-one breaks, each red in the rows that should catch it (art
+not kept, the title from words, art beside words allowed, no CHECK, the
+card head, the dark gold, the row's cloud, quiet never, closed or can
+ignoring art, the comment route taking words, Load more offering Reply,
+the comment page's cloud signed out, the page head, the page's tab, the
+artist's link short or untappable, the full screen saying words, the title
+untidied, blank not Untitled, the pill without its palette).
+
+Pad and Flip: not touched in 2a.

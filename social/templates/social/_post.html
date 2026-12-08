@@ -139,7 +139,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- set p = c.post %}{% set sk = c.sk -%}
 {%- set lbl = play_label(c.who.display_name, sk)|trim -%}
 {%- set marks = c.likes.marks if not c.down else none -%}
-{%- set fm = {'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle} -%}
+{%- set fm = {'title': c.title or p.words or c.who.display_name, 'name': c.who.display_name if (c.art or p.words) else '', 'handle': '@' ~ c.who.handle} -%}
 {#- ON INTO WATCH: signed in, a swipe up in this drawing's full screen
     carries on into Flows, from this post (lib/postfull.js, `next`). #}
 {%- if me and c.kind == 'p' %}{% set fm = dict(fm, next=url_for('social.watch', start=p.public_id)) %}{% endif -%}
@@ -236,10 +236,13 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     Signed out, a card's still goes to the comments, to read; and on a page
     where nothing can be said it is the way down to them, as it was. The
     number beside it stays; reading the comments is a tap on the post. #}
+{#- AN ART POST'S ROW has no cloud (the map, part three: it takes no words,
+    comments.On.quiet): its repost, its heart, its pen and the ⋯. #}
 {% macro post_row(c, landing=false, say=none) -%}
-<footer class="post-row">
+<footer class="post-row{% if c.art %} is-art{% endif %}">
   {%- set n = ('%d comment%s' % (c.comments, '' if c.comments == 1 else 's')) if c.comments else '' %}
-  {% if say -%}
+  {% if c.art -%}
+  {%- elif say -%}
   <button class="post-count" type="button" data-cm-new data-none="Say something"{% if say == 'out' %} aria-haspopup="dialog" aria-controls="commentOutSheet"{% endif %} aria-label="{{ (n ~ ' · Say something') if n else 'Say something' }}">{{ ic.comment() }}{% if c.comments %}<span>{{ c.comments }}</span>{% endif %}</button>
   {%- else -%}
   <a class="post-count" href="{{ c.url }}{{ '#say' if (me and say is none) else '#comments' }}"{% if say is not none %} data-none="Comment"{% endif %} aria-label="{{ n or 'Comment' }}">{{ ic.comment() }}{% if c.comments %}<span>{{ c.comments }}</span>{% endif %}</a>
@@ -363,6 +366,29 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 </a>
 {%- endmacro %}
 
+{#  THE ART PILL (the map, part three: the owner's "c, the gold pill", Dec 8,
+    to round five of the art posts mock; docs/SOCIAL-SITE.md section 81):
+    beside an art post's title wherever art sits beside posts (Home, a
+    post's own page, a profile's Posts), a small gold pill, art's palette and
+    the word Art. Gold is art's own colour, never the draw-back's lilac
+    (social.css, THE ART PILL). #}
+{% macro art_pill() -%}
+<span class="art-tag">{{ ic.palette() }}<span>Art</span></span>
+{%- endmacro %}
+
+{#  AN ART POST'S HEAD (the same mock): where a post's says its maker's name,
+    its title, in bold italics, with the Art pill; under it the artist, when
+    and its plays ("Ana Ruiz · @ana · now"). The face and the artist's name
+    are their page, the time the post's, each a finger's 44px; the title is
+    the card's own ground, which opens the post (posts.js), as on any card. #}
+{% macro art_who(c) -%}
+{%- set p = c.post %}{% set who = c.who -%}
+<div class="post-who art-who">
+  <span class="art-line"><span class="art-title" id="pn-{{ p.public_id }}">{{ c.title }}</span>{{ art_pill() }}</span>
+  <span class="post-sub"><a class="art-by" href="{{ c.profile }}">{{ who.display_name }}</a> · @{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
+</div>
+{%- endmacro %}
+
 {% macro post_card(c) -%}
 {%- if c.kind == 'c' %}{{ comment_card(c) }}{% else -%}
 {%- set p = c.post %}{% set who = c.who -%}
@@ -382,11 +408,12 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
         a link of its own, to the post's page, over it; and what is left of
         the top, to the right, is the card's ground, which opens the post
         (social.css, "EASY TO OPEN"). #}
+    {%- if c.art %}{{ art_who(c) }}{% else %}
     <div class="post-who" data-at="@{{ who.handle }}">
       <a class="post-name" id="pn-{{ p.public_id }}" href="{{ c.profile }}">{{ who.display_name }}</a>
       <span class="post-sub">@{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
       {%- if c.drawn_on %}{{ drawn_on(c) }}{% endif %}
-    </div>
+    </div>{% endif %}
   </header>
   {% if c.down and c.mine %}<p class="post-down" role="note">Taken down: it broke the rules. Only you can see it.</p>{% endif %}
   {#- THE WORDS ARE NO LINK OF THEIR OWN (mentions; the owner's "All yes", Nov 15): a link can't hold the links

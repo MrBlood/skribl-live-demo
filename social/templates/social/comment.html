@@ -74,7 +74,9 @@
   {% if c.words %}<p class="post-words is-big">{{ said(c.words, it.mentions) }}</p>{% endif %}
   {% if c.skribl_id %}<div class="post-art"{{ own_ground(it.sk) }}>{{ comment_art(it) }}</div>{% endif %}
   <footer class="post-row cm-row">
-    {%- if cm.can or not me %}
+    {#- Signed out, the cloud asks them to sign in to reply; on an art post
+        (comments.On.quiet: closed) there is nothing to reply to, for anybody. #}
+    {%- if (cm.can or not me) and not cm.closed %}
     <button class="post-count" type="button" data-cm-new aria-label="{{ 'Reply' if not cm.count else ('%d repl%s · Reply' % (cm.count, 'y' if cm.count == 1 else 'ies')) }}">{{ ic.comment() }}{% if cm.count %}<span>{{ cm.count }}</span>{% endif %}</button>
     {%- else %}
     <span class="post-count" aria-label="{{ '%d repl%s' % (cm.count, 'y' if cm.count == 1 else 'ies') if cm.count else 'Replies' }}" role="img">{{ ic.comment() }}{% if cm.count %}<span>{{ cm.count }}</span>{% endif %}</span>

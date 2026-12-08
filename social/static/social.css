@@ -177,6 +177,15 @@
      more on any drawing under it, black included; 10.3:1 on the paper. */
   --says-ink: #3a24a8;
   --says-glass: rgba(255, 255, 255, 0.82);
+  /* THE ART PILL (the map, part three: the owner's "c, the gold pill", Dec 8,
+     to round five of the art posts mock): art's own colour, gold, never the
+     draw-back's lilac. A butter gold, brown-gold words on it (6.92:1), and a
+     one-pixel gold line round it that draws its edge (the fill alone is
+     1.05:1 on the page). In dark, a deep gold, bright gold words (9.65:1), a
+     darker gold line. */
+  --art-fill: #fff0bf;
+  --art-ink: #6e4b00;
+  --art-line: #e9b93a;
 }
 
 /* THE THEME: SKRIBL'S ONE CHOICE (Settings, after v330; the owner's "Yes to
@@ -250,6 +259,9 @@
   --heart-3: #ff2d5f;
   --pill-on-ink: #dad1ff;
   --pill-off-ink: #b7bfcc;
+  --art-fill: #3a2e0e;
+  --art-ink: #ffd774;
+  --art-line: #8a6a1c;
 }
 /* ...and the same ramp where nothing is stamped and the device is dark. */
 @media (prefers-color-scheme: dark) {
@@ -312,6 +324,9 @@
     --heart-3: #ff2d5f;
     --pill-on-ink: #dad1ff;
     --pill-off-ink: #b7bfcc;
+    --art-fill: #3a2e0e;
+    --art-ink: #ffd774;
+    --art-line: #8a6a1c;
   }
 }
 /* "MORE CONTRAST", ANSWERED (the colour audit of Nov 21, choice 5; the
@@ -2082,6 +2097,35 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 .post-when:focus-visible { outline: none; }
 .post-when:focus-visible > time { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .post-card .post-more { position: relative; z-index: 2; }
+/* AN ART POST'S HEAD (the map, part three: the owner's "c, the gold pill",
+   Dec 8, to round five of the art posts mock; _post.html art_who). Its title
+   where a post's name is, in the name's own size and weight and in italics,
+   cut with … where it runs on; THE ART PILL beside it; under it the artist,
+   when and its plays, the post's own second line. THE TAPS, AS ON EVERY CARD
+   (EASY TO OPEN, above): the face and the artist's name are their page, the
+   time the post's, each 44px to a finger, the name's reaching down into the
+   room under its line as the time's does; the title is the card's own
+   ground, which opens the post (posts.js). */
+.art-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.art-title {
+  overflow: hidden; min-width: 0; color: var(--ink); font-size: 17px; font-style: italic; font-weight: 700;
+  line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
+}
+/* THE ART PILL: 24px tall, the palette (16px) and the word Art; gold, its
+   line inset, one CSS pixel, as the round-five mock drew it. */
+.art-tag {
+  display: inline-flex; flex: none; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 6px;
+  border-radius: 999px; background: var(--art-fill); color: var(--art-ink); box-shadow: inset 0 0 0 1px var(--art-line);
+  font-size: 13px; font-style: normal; font-weight: 600; line-height: 1;
+}
+.art-tag .ic { width: 16px; height: 16px; }
+@media (forced-colors: active) { .art-tag { border: 1px solid CanvasText; box-shadow: none; } }
+.art-by {
+  position: relative; display: inline-block; min-width: 44px;
+  padding-bottom: calc(44px - 15px * 1.3); margin-bottom: calc(15px * 1.3 - 44px);
+  color: inherit; text-decoration: none; pointer-events: auto;
+}
+.art-by:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 /* DRAW BACK (the owner's "All yes", Nov 19; DECISIONS.md, "Draw back,
    mocked"). A DRAW-BACK'S CREDIT, its own line under the name and when:
    "Drew back on Ana’s", the second ink, her name the small violet words and
@@ -2431,6 +2475,11 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
    name left the post for a profile. It is as wide as the longer of its two lines now, 44px at the least, and
    as tall as it was; the room beside it is the page's and does nothing. A post's page and a comment's alike. */
 .post-page > .post-head .post-who { flex: 0 1 auto; min-width: 44px; }
+/* ...AND ON AN ART POST'S OWN PAGE (the map, part three): the title and its
+   Art pill, then the artist, who is the link to their page here, a finger's
+   44px tall by reaching down into the room under the line. */
+.post-page > .post-head .art-who { flex: 1 1 auto; min-width: 0; }
+.post-page > .post-head .art-who .art-by { align-self: flex-start; }
 /* THE COMMENT YOU OPENED (the owner's "Yes to c", Nov 18, to The Opened
    Comment: "it doesn't really let me know that's the reply I'm seeing the
    replies for ... I don't want to make another bubble... but something
