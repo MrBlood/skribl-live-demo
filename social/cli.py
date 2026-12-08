@@ -4,6 +4,7 @@ and the ways of finding the people who were here first.
     flask --app app social invite [--base https://your-site]
     flask --app app social recover HANDLE [--base https://your-site]
     flask --app app social words [--write] [--batch N] [--limit N]
+    flask --app app social art [--write] [--batch N] [--limit N]
 
 `invite` prints a join link (works once, for 14 days); `recover` prints a
 recovery link for HANDLE (works once, for an hour, and adds a passkey to
@@ -14,6 +15,12 @@ Without --base it prints the link's path, to put after the site's address
 The link goes to the terminal and nowhere else: never to a log. The code is
 kept only as a hash, so this is the one time it can be seen, and it sits after
 the link's #, which a browser never sends to a server.
+
+`art` (art posts, step 2c; art.fill): every drawing shown outside a post
+that everybody can see becomes an art post, its hearts, comments, bookmarks
+and quotes with it, a batch at a time, each committed. Without --write it
+only says how many are waiting. gunicorn.conf.py runs it with --write once
+each start, after `words`. Its exit codes are `words`' (below).
 
 `words` (finding people, people.fill): the people who joined before finding
 people have no ways of being found yet; this writes theirs, a batch at a time,
@@ -98,3 +105,34 @@ def words(write, batch, limit):
     else:
         click.echo(f"words: {left} {'person has' if left == 1 else 'people have'} no ways of being found yet"
                    + (" (run it with --write to give them theirs)" if left else ""))
+
+
+@group.command("art")
+@click.option("--write", is_flag=True, help="Make them art posts (without it, only say how many are waiting).")
+@click.option("--batch", default=50, show_default=True, type=click.IntRange(1, 1000),
+              help="Drawings made art posts before each commit.")
+@click.option("--limit", default=None, type=click.IntRange(1), help="Make at most this many.")
+def art(write, batch, limit):
+    """Make every drawing shown outside a post that everybody can see an art post."""
+    import sqlalchemy as sa
+
+    from .art import fill
+    site = current_app.extensions["social"]
+    sess = site.session()
+    try:
+        done, left = fill(sess, batch=batch, limit=limit, write=write)
+    except sa.exc.OperationalError as exc:
+        # No table yet (the site's chain has not run), or no database.
+        sess.rollback()
+        click.echo(f"could not run: {str(exc).splitlines()[0][:160]}", err=True)
+        raise SystemExit(2)
+    except sa.exc.SQLAlchemyError as exc:
+        sess.rollback()
+        click.echo(f"stopped part way, what was made is kept: {str(exc).splitlines()[0][:160]}", err=True)
+        raise SystemExit(1)
+    if write:
+        click.echo(f"art: {done} drawing{'' if done == 1 else 's'} shown outside a post made "
+                   f"{'an art post' if done == 1 else 'art posts'}; {left} waiting")
+    else:
+        click.echo(f"art: {left} drawing{' is' if left == 1 else 's are'} shown outside a post, waiting to be art"
+                   + (" (run it with --write to make them art posts)" if left else ""))

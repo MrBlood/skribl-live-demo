@@ -59677,3 +59677,46 @@ artist's link short or untappable, the full screen saying words, the title
 untidied, blank not Untitled, the pill without its palette).
 
 Pad and Flip: not touched in 2a.
+
+## After v331 -- Art posts, step 2c: the third door goes (Dec 8)
+
+Section 81's first decision, for the drawings already there: every drawing
+shown outside a post that everybody can see becomes an art post, and its old
+link forwards there (docs/SOCIAL-SITE.md section 83 has it whole).
+
+HOW (`social/art.py`). As its maker would post it with the composer's
+Yours, with no words and marked art, in one transaction, at the moment the
+drawing was made (Home holds it where it always stood; nothing jumps to
+anybody's top), its hearts, comments, bookmarks and quotes moved onto it by
+the same four moves Yours makes. Nothing changes in Skribl. Its old page,
+`/social/b/<id>`, goes on to the post, as it always did for a post's
+drawing. `flask social art --write` does it a batch at a time, each
+committed; `gunicorn.conf.py` runs it once each start, after the people's
+words, with the same care (a failure or a hang is logged, the server starts
+anyway); without `--write` it only counts.
+
+CAL'S READING, the owner's to undo: ONE KEPT TO ITS LINK (the Pad's own
+share without its gallery tick, or one hidden with the eye) is its maker's
+alone on the site, and is left as it is. Making it art would put it on
+Home and in their Posts, where they never put it. One its maker's eye later
+shows waits like any other, and the next start makes it art.
+
+TRIED AND TAKEN BACK: the eye adopting a drawing on the spot when it shows
+it. It would have moved the tile onto a post mid-page (its next tap asking
+a route that answers "gone") and rewritten the profile's eye section, for
+little: each merge redeploys, and every start runs the backfill.
+
+THE CHECK. `harness/verify_socialart.py` section 5, twelve rows (39 in
+all): before, a public drawing and a link-only one, a heart, a comment, a
+bookmark and a quote; the count without --write (one, the link-only one not
+counted); --write and what it says; marked art, no words, its maker's, at
+the drawing's own moment; all four moved, none left; the old page going on
+to the post; on its maker's Posts with the gold pill and Skribl's title;
+its comment from before read and nothing taking an answer; the link-only
+one left as it was; a second run finding nothing; one the eye shows made
+art by the next run; each start running it. Eleven breaks, each red in the
+rows that should catch it (not marked art, made now not then, each of the
+four moves left out, link-only taken too, the eye adopting, no start step,
+the count writing).
+
+Pad and Flip: not touched.

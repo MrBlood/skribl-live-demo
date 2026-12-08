@@ -5409,3 +5409,44 @@ posts, step 2a").
 **Pad and Flip.** Not touched in 2a; Post as art is 2b, in the shared Post
 sheet or the composer, as the owner picks.
 
+## 83. Art posts, step 2c: the third door goes (Dec 8)
+
+Section 81's first decision, for the drawings already there: "a drawing
+shown outside a post becomes an art post, and its old link forwards there."
+
+**Which.** Every drawing shown outside a post that everybody can see: the
+Gallery's own (`gallery._reads`), a skribl one of the site's people shared,
+public in Skribl, in no post, never a face or a comment's drawing.
+
+**Kept to its link, left as it is** (Cal's reading, until the owner says
+otherwise). One its maker kept to a link, the Pad's own share without its
+gallery tick or one hidden with the eye, is its maker's alone on the site
+(its page answers nobody else). Making it an art post would put it on Home
+and in their Posts, where they never put it, so nothing here touches it.
+One its maker's eye later shows in the Gallery waits like any other, and
+the next start makes it art.
+
+**How** (`social/art.py`): as its maker would post it with the composer's
+Yours, with no words and marked art, in one transaction. The post's row
+names the skribl, AT THE MOMENT THE DRAWING WAS MADE, so Home holds it where
+it always stood and nothing jumps to anybody's top. Then its hearts,
+comments, bookmarks and quotes move onto it (the same four moves Yours
+makes). Its maker's own defaults for who may draw back and quote, as on a
+new post of theirs. Nothing changes in Skribl: its title is the art's.
+
+**After.** Its old page, `/social/b/<id>`, goes on to its post, as it
+always did for a post's drawing. Its card has the gold pill and its title,
+on Home and in its maker's Posts. A comment from before still reads, and
+nothing takes an answer (section 82).
+
+**When.** `flask social art --write`, a batch at a time, each committed;
+`gunicorn.conf.py` runs it once each start, after the site's chain and the
+people's words; without `--write` it only counts. A drawing shared outside
+a post between two starts shows as before until the next one (each merge
+redeploys the site, so that is seldom long; step 4 closes that door:
+Skribl's own Home Screen app at blooby.app will post art through the
+site).
+
+`harness/verify_socialart.py` section 5 holds it (DECISIONS.md, "Art posts,
+step 2c").
+
