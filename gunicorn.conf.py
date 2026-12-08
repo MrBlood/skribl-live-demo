@@ -41,6 +41,15 @@ care: a fill that fails or hangs is logged and the server starts anyway; the
 people it did not reach are found by nobody's search until the next start, or
 the command by hand, writes theirs.
 
+AND THE DRAWINGS SHOWN OUTSIDE A POST BECOME ART, RIGHT AFTER THAT (art
+posts, step 2c, Dec 8): `flask social art --write` (social/art.py, fill)
+makes every one that everybody can see an art post, its hearts, comments,
+bookmarks and quotes with it, in batches, before any worker takes a visitor;
+when none is waiting it asks once and is done. The same care: one that fails
+or hangs is logged and the server starts anyway, and what it did not reach
+stays as it was (its own page, its Gallery tile) until the next start, or the
+command by hand, makes it art.
+
 THE STAND-IN BESIDE THE DEMO, AFTER IT AND IN THE BACKGROUND. app.py mounts
 examples/host_app at /host: a second Flask app with a Skribl of its own, so
 caches of its own that start empty, and the first open of its Pad paid what
@@ -99,6 +108,7 @@ def _site_chain(log):
     if done.returncode == 0:
         log.info("social: the site's tables are up to date (social_alembic_version at head)")
         _site_words(log, here)
+        _site_art(log, here)
     else:
         last = " | ".join(line.strip() for line in said.strip().splitlines()[-4:])
         log.error("social: the site's tables could not be brought up to date (alembic exited %d); "
@@ -123,6 +133,25 @@ def _site_words(log, here):
     else:
         log.error("social: people's ways of being found were not all written (exit %d); the next start, or "
                   "`flask social words --write`, carries on: %s", done.returncode, last[-600:])
+
+
+def _site_art(log, here):
+    """The drawings shown outside a post that everybody can see, made art
+    posts (the docstring's AND THE DRAWINGS paragraph). Never raises."""
+    try:
+        done = subprocess.run([sys.executable, "-m", "flask", "--app", "app", "social", "art", "--write"],
+                              cwd=here, capture_output=True, text=True, timeout=_SITE_CHAIN_SECONDS)
+    except subprocess.TimeoutExpired:
+        log.error("social: making the drawings shown outside a post art took over %d s and was left; the next "
+                  "start, or `flask social art --write`, carries on", _SITE_CHAIN_SECONDS)
+        return
+    said = _blank_addresses((done.stderr or "") + (done.stdout or ""))
+    last = " | ".join(line.strip() for line in said.strip().splitlines()[-2:])
+    if done.returncode == 0:
+        log.info("social: %s", last[-300:])
+    else:
+        log.error("social: the drawings shown outside a post were not all made art (exit %d); the next start, or "
+                  "`flask social art --write`, carries on: %s", done.returncode, last[-600:])
 
 
 def _blank_addresses(text):

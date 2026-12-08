@@ -28,7 +28,17 @@ server, with Chromium's virtual authenticator for the site's people.
      no box, no "Say something" and no Reply, and a comment from before still
      reads; hearts, reposts, quotes and draw-backs as on any post; a post
      beside it still takes words.
-  5. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+  5. THE THIRD DOOR GOES (art.py, step 2c): a drawing shown outside a post
+     that everybody can see, with a heart, a comment, a bookmark and a quote,
+     becomes an art post through `flask social art --write` (without --write
+     it only counts): marked art, no words, by its maker, at the moment it
+     was made, its title Skribl's, everything on it moved to the post; its
+     old page goes on to the post; on Home with the gold pill; its comment
+     still reads and takes no answer; one kept to its link is left as it
+     was, its maker's alone; a second run finds nothing; the eye that makes
+     one public makes it art then and there; each start runs it after the
+     people's words (gunicorn.conf.py).
+  6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people and posts it needs. Every row was shown red by breaking one
@@ -747,14 +757,107 @@ with sync_playwright() as p:
             stopped(4, exc)
 
     # ------------------------------------------------------------------ 5
-    if part(5, "no page errors, no console errors and no CSP violations"):
+    if part(5, "the third door goes: a drawing shown outside a post becomes an art post"):
+        try:
+            def art_cli(*args):
+                out = subprocess.run([sys.executable, "-m", "flask", "--app", "app", "social", "art", *args],
+                                     cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
+                return out.returncode, (out.stdout.strip().splitlines() or [""])[-1]
+            mira = someone(b, "mira", "Mira Cho")
+            shown = make_drawing(mira, "Morning pug", seed=21, vis="public")
+            kept = make_drawing(mira, "Secret sketch", seed=22, vis="unlisted")
+            tc = theo.client()
+            tc.get("/social/b/" + shown)
+            said = [tc.post_json(f"/social/b/{shown}/like", {"liked": True})[0],
+                    tc.post_json(f"/social/b/{shown}/comments", {"words": "Love the ears."})[0],
+                    tc.post_json(f"/social/b/{shown}/bookmark", {"bookmarked": True})[0],
+                    tc.post_json("/social/posts", {"words": "Look at this pug.", "quote_drawing": shown})[0]]
+            before_page = Client().get("/social/b/" + shown)[0]
+            check("before: a drawing shown outside a post, its own page, a heart, a comment, a bookmark and a quote on it",
+                  shown and kept and said == [200, 200, 200, 200] and before_page == 200, f"{shown} {kept} {said} {before_page}")
+            code, dry = art_cli()
+            check("`flask social art` only counts: one waiting (the public one; the one kept to its link is not)",
+                  code == 0 and dry.startswith("art: 1 drawing is shown outside a post, waiting to be art")
+                  and not db("select id from social_posts where skribl_id = ?", (shown,)), f"{code} {dry!r}")
+            code, wrote = art_cli("--write")
+            check("`--write` makes it an art post, and says so", code == 0
+                  and wrote == "art: 1 drawing shown outside a post made an art post; 0 waiting", f"{code} {wrote!r}")
+            row = db("select s.public_id, s.is_art, s.words, s.created_at, p.handle, k.created_at from social_posts s"
+                     " join social_people p on p.id = s.person_id join skribl_posts k on k.public_id = s.skribl_id"
+                     " where s.skribl_id = ?", (shown,))
+            new = row[0][0] if row else None
+            check("marked art, no words, its maker's, at the moment the drawing was made",
+                  row and row[0][1] == 1 and row[0][2] == "" and row[0][4] == "mira"
+                  and str(row[0][3])[:19] == str(row[0][5])[:19], row)
+            moved = {"heart": db("select post_id, drawing_id from social_likes where post_id = (select id from social_posts"
+                                 " where public_id = ?)", (new,)),
+                     "comment": db("select words, drawing_id from social_comments where post_id = (select id from"
+                                   " social_posts where public_id = ?)", (new,)),
+                     "bookmark": db("select drawing_id from social_bookmarks where post_id = (select id from social_posts"
+                                    " where public_id = ?)", (new,)),
+                     "quote": db("select quoted_drawing_id from social_posts where quoted_post_id = (select id from"
+                                 " social_posts where public_id = ?)", (new,)),
+                     "left": db("select count(*) from social_likes where drawing_id = ?", (shown,))[0][0]
+                     + db("select count(*) from social_comments where drawing_id = ?", (shown,))[0][0]
+                     + db("select count(*) from social_bookmarks where drawing_id = ?", (shown,))[0][0]
+                     + db("select count(*) from social_posts where quoted_drawing_id = ?", (shown,))[0][0]}
+            check("its heart, its comment, its bookmark and its quote moved onto the art post, none left on the drawing",
+                  len(moved["heart"]) == 1 and moved["comment"] == [("Love the ears.", None)]
+                  and moved["bookmark"] == [(None,)] and moved["quote"] == [(None,)] and moved["left"] == 0, moved)
+            st_, loc = Client()._req("GET", "/social/b/" + shown)
+            hdr = None
+            req = urllib.request.Request(BASE + "/social/b/" + shown, headers={"X-Forwarded-For": address()})
+            try:
+                Client().op.open(req, timeout=30)
+            except urllib.error.HTTPError as e:
+                hdr = (e.code, e.headers.get("Location"))
+            check("its old page goes on to its post", hdr and hdr[0] in (301, 302, 303, 308)
+                  and (hdr[1] or "").endswith("/social/p/" + str(new)), hdr)
+            ctx, pg = browser_as(b, theo, "phone", "light", reduced=True)
+            go(pg, "/social/@mira", 900)
+            h = pg.evaluate(HEAD, card(new))
+            go(pg, "/social/p/" + str(new), 900)
+            page = pg.evaluate("""() => ({ read: [...document.querySelectorAll('.cm-words')].map(e => e.textContent.trim()),
+              box: document.querySelectorAll('[data-cm-words], .cm-fold, .ans-say, [data-cm-answer]').length })""")
+            close_ctx(ctx, pg)
+            check("on its maker's Posts with the gold pill and its title, Skribl's", h and h["title"] == "Morning pug"
+                  and h["tag"] and h["tag"]["words"] == "Art", h and (h["title"], h["tag"] and h["tag"]["words"]))
+            check("its comment from before still reads on its page, and nothing there takes an answer",
+                  page["read"] == ["Love the ears."] and page["box"] == 0, page)
+            mc = mira.client()
+            mc.get("/social/@mira")
+            mine = mc._req("GET", "/social/b/" + kept)[0]
+            theirs = tc._req("GET", "/social/b/" + kept)[0]
+            check("the one kept to its link is left as it was: in no post, its page its maker's alone",
+                  not db("select id from social_posts where skribl_id = ?", (kept,)) and mine == 200 and theirs == 404,
+                  f"{mine} {theirs}")
+            code, again = art_cli("--write")
+            check("a second run finds nothing to do", code == 0
+                  and again == "art: 0 drawings shown outside a post made art posts; 0 waiting", f"{code} {again!r}")
+            mc.get("/social/@mira")
+            s_, j_ = mc.post_json(f"/social/b/{kept}/gallery", {"gallery": True})
+            made = db("select public_id, is_art from social_posts where skribl_id = ?", (kept,))
+            check("the eye that shows one in the Gallery makes it an art post then and there",
+                  s_ == 200 and isinstance(j_, dict) and j_.get("gallery") is True and made and made[0][1] == 1
+                  and j_.get("post") == made[0][0], f"{s_} {j_} {made}")
+            src = (ROOT / "gunicorn.conf.py").read_text(encoding="utf-8")
+            body_ = src.split("def _site_chain", 1)[-1].split("\ndef ", 1)[0]
+            runs = src.split("def _site_art", 1)[-1].split("\ndef ", 1)[0]
+            check("each start runs it, after the people's words (gunicorn.conf.py)",
+                  "_site_words(log, here)\n        _site_art(log, here)" in body_
+                  and '"social", "art", "--write"' in runs, "")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(5, exc)
+
+    # ------------------------------------------------------------------ 6
+    if part(6, "no page errors, no console errors and no CSP violations"):
         try:
             for who in list(_people.values()):
                 ERRS.extend(f"csp: {v}" for v in who.csp())
             check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
                   not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
-            stopped(5, exc)
+            stopped(6, exc)
     b.close()
 
 bad = [(n, d) for ok, n, d in results if not ok]

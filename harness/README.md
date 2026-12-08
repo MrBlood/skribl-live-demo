@@ -1726,8 +1726,12 @@ stays a sleep.
   page, the time the post, 44px each; the title the card's ground); no word
   replies (a comment, a drawn answer or a reply refused with `art_quiet`,
   no box, Say something or Reply anywhere, a comment from before still
-  read) while hearts, reposts, quotes and draw-backs work; no page, console
-  or CSP errors. `SOCIALART_PART=<n>[,<m>]` runs those sections.
+  read) while hearts, reposts, quotes and draw-backs work; the third door
+  going (section 83: a drawing shown outside a post made an art post by
+  `flask social art --write`, everything on it moved, its old page going on
+  to it, one kept to its link left alone, a second run finding nothing, the
+  eye adopting, each start running it); no page, console or CSP errors.
+  `SOCIALART_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives
 
