@@ -59720,3 +59720,29 @@ four moves left out, link-only taken too, the eye adopting, no start step,
 the count writing).
 
 Pad and Flip: not touched.
+
+## After v331 -- Art posts: their titles found by Search (Dec 8, a bug from 2c)
+
+Found while planning step 3. An art post has no words, and Search (the
+Gallery's, and Search's own page) reads a post's words. Its title is its
+drawing's, in Skribl, which the site cannot search for a drawing that is a
+post's: that one is unlisted, and the site reaches Skribl only through its
+seams. So a drawing shown outside a post, findable by its title until 2c
+made it art, was found by its maker's name alone from the first start
+after #1245.
+
+The post now keeps a copy of the art's title (`social_posts.title`,
+migration 0b41d6f7908b), set with Skribl's when it is posted or adopted.
+An art post from before the column gets its drawing's from Skribl through
+its seams (`describe_posts`, as its maker sees it): `flask social art
+--write`'s second pass, at each start. Search reads it beside a post's
+words. The head still says the title as Skribl keeps it.
+
+THE CHECK. `verify_socialart`, five rows more: the copy when posted (and
+"Untitled" for none), Search finding it in the Gallery's search and on
+Search's own page, the copy when adopted and Search finding that one, and
+the second pass giving an older one its title. Four breaks: no copy when
+posting, Search without titles, and the titles pass left out each turned
+their own rows red. No copy when adopting was caught by the command's own
+words: the second pass fills it in the same run, so nothing is ever left
+untitled.
