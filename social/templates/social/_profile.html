@@ -63,7 +63,8 @@
 {%- elif p.tab == 'posts' -%}
 {{ 'No posts yet. Tap the pencil to share one, and your posts show up here.' if mine else 'No posts from ' ~ first ~ ' yet. When ' ~ first ~ ' shares one, it shows up here.' }}
 {%- elif p.tab == 'gallery' -%}
-{{ 'No drawings here yet. Share one in a post, and it shows up here.' if mine else 'No drawings from ' ~ first ~ ' yet. When ' ~ first ~ ' shares one, it shows up here.' }}
+{#- ART, SINCE STEP 3 (the map, part three): a post with words lives in Posts. #}
+{{ 'No art here yet. When you post a drawing as art, it shows up here.' if mine else 'No art from ' ~ first ~ ' yet. When ' ~ first ~ ' posts some, it shows up here.' }}
 {%- elif p.tab == 'likes' -%}
 Nothing liked yet. Tap the heart on a post you love, and it’s kept here. Only you can see your likes.
 {%- elif p.tab == 'bookmarks' -%}
@@ -83,7 +84,8 @@ No drafts yet. To finish a drawing later, open ⋯ in the Pad or Flip and tap Sa
   {#- What the tab shows under its pills: what a change of them fades out
       and back (tabs.js, .prof-body.is-out). #}
   <div class="prof-body" data-prof-body>
-  <div class="{{ 'feed' if p.tab in ('posts', 'likes', 'bookmarks') else 'gal-grid' }}" data-prof-list>{{ tab_items(p) }}</div>
+  {#- A person's Gallery is art on its wall too (social.css, THE WALL); their drafts keep their tiles. #}
+  <div class="{{ 'feed' if p.tab in ('posts', 'likes', 'bookmarks') else 'gal-grid is-wall' if p.tab == 'gallery' else 'gal-grid' }}" data-prof-list>{{ tab_items(p) }}</div>
   <p class="feed-none prof-none" data-prof-none{% if filled %} hidden{% endif %}>{{ _none(p, who, mine) }}</p>
   <button class="btn btn-wide feed-more" type="button" data-prof-next="{{ p.next or '' }}"{% if not p.next %} hidden{% endif %}>Load more</button>
   </div>

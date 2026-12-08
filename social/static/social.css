@@ -4323,3 +4323,30 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
   background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; }
 .wt-go .ic { width: 18px; height: 18px; }
 .wt-go:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* THE GALLERY IS ART, ON A WALL OF ITS OWN (the map, part three, step 3:
+   round three of the art posts mock, its art-only wall and its b; the
+   owner's "I like the look of art only on the gallery wall", Dec 7, and
+   "all yes, go", Dec 8; docs/SOCIAL-SITE.md section 84). Every Gallery
+   (everyone's, a person's tab, the first visit's six) is art, and its grid
+   wears .is-wall: no tile behind the art (the Gallery's tiles of Nov 21 give
+   way to the wall); the drawing hangs on the page with one crisp edge, one
+   screen pixel of the cards' line round its picture, 30px between rows and
+   18px across. Under it ART'S TILE (_gallery.html): its title in italics,
+   15px 600, then its artist and how long it took, 13px in the second ink,
+   each one line, cut with … where it runs on. Search keeps its tiles, art's
+   tile among posts' as the mock's mixed Gallery showed it. */
+.gal-title {
+  display: block; min-width: 0; margin: 0 2px; overflow: hidden; color: var(--ink); font-size: 15px;
+  font-style: italic; font-weight: 600; line-height: 20px; white-space: nowrap; text-overflow: ellipsis;
+}
+.gal-artist {
+  display: block; min-width: 0; margin: -4px 2px 0; overflow: hidden; color: var(--ink-2); font-size: 13px;
+  line-height: 18px; white-space: nowrap; text-overflow: ellipsis;
+}
+.gal-grid.is-wall { row-gap: 30px; column-gap: 18px; }
+.gal-grid.is-wall > *::before { display: none; }
+.gal-grid.is-wall .gal-tile { gap: 9px; }
+.gal-grid.is-wall .gal-pic { border-radius: 6px; box-shadow: 0 0 0 var(--edge) var(--card-line); }
+.gal-grid.is-wall .gal-plate { border-radius: 4px; }
+

@@ -159,6 +159,15 @@
 <a class="gal-tile" href="{{ t.url }}" {% if t.kind == 's' %}data-drawing="{{ t.sk.id }}"{% else %}data-post="{{ t.post }}"{% endif %} data-handle="{{ t.who.handle }}" aria-label="{{ t.label }}"
    {%- if t.eye %} data-label-shown="{{ t.shown_label }}" data-label-hidden="{{ t.hidden_label }}"{% endif %}>{% endif %}
   <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async">{% if t.peel %}{{ turned_corner(t) }}{% endif %}</span></span>
+  {#- ART'S TILE (the map, part three, step 3: round three's wall, its b; the
+      owner's "all yes, go", Dec 8): its title in italics, then its artist
+      and how long it took ("Ana Ruiz · 15 sec"; a Flip, its pages), each on
+      one line, cut with … where it runs on. On the wall that is all; in
+      Search, beside posts' tiles, the same. #}
+  {%- if t.art %}
+  <span class="gal-title">{{ t.title }}</span>
+  <span class="gal-artist">{{ t.name }}{% if t.says %} · {{ t.says }}{% endif %}</span>
+  {%- else %}
   {#- NOTHING ON THE DRAWING (the owner's L3, Dec 6, after "we are covering
       the artwork"): what the ▸ chip said on the picture is the tile's own
       line now, under the name. #}
@@ -183,6 +192,7 @@
     {%- if t.back %}<svg class="gal-edge" viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="gal-edge-fill" d="M0 4.2C7 1.4 13 1.3 21 4S35 7.2 43 4.3 57 1.05 65 3.85 79 7.1 87 4.4 97 2 100 2.9V9H0Z"/><path class="gal-edge-line" d="M0 4.2C7 1.4 13 1.3 21 4S35 7.2 43 4.3 57 1.05 65 3.85 79 7.1 87 4.4 97 2 100 2.9"/></svg>{% endif -%}
     <span class="gal-mark">{{ ic.db() if t.back else ic.tri() }}</span>
     {%- if t.says or t.plays %}<span class="gal-said">{% if t.says %}<span class="gal-time">{{ t.says }}</span>{% endif %}{% if t.plays %}<span class="gal-plays">{{ t.plays }}</span>{% endif %}</span>{% endif %}</span>
+  {%- endif %}
 {% if pick %}</button>{% else %}</a>{% endif %}
 {%- if t.eye %}<button class="gal-eye" type="button" data-eye="{{ t.eye }}" aria-pressed="{{ 'false' if t.hidden else 'true' }}" aria-label="In the Gallery: {{ t.what }}"><span class="gal-eye-chip"><span class="gal-eye-ics">{{ ic.eye_open() }}{{ ic.eye_shut() }}</span><span class="gal-eye-word">Hidden</span></span></button></div>{% endif %}
 {%- endmacro %}

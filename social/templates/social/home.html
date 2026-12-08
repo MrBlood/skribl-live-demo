@@ -43,7 +43,7 @@
 <section class="fresh" aria-labelledby="freshTitle">
   <h2 class="sec" id="freshTitle">Fresh from everyone</h2>
   {% if fresh %}
-  <div class="gal-grid" data-fresh>{% for t in fresh %}{{ gallery_tile(t) }}{% endfor %}</div>
+  <div class="gal-grid is-wall" data-fresh>{% for t in fresh %}{{ gallery_tile(t) }}{% endfor %}</div>
   <p class="fresh-more"><a href="{{ url_for('social.explore') }}">See the whole Gallery<span aria-hidden="true">›</span></a></p>
   {% else %}
   <p class="feed-none">No drawings here yet. Share one in a post, and it shows up here.</p>
