@@ -183,10 +183,7 @@
       } else if (kind === 'done') {
         /* ART, chosen where it was offered: the host's to post; the overlay
            stays up, its sheet saying so, until the host goes on or refuses. */
-        if (d.as === 'art' && offer && opts.onArt) {
-          opts.onArt(d.payload, d.preview, typeof d.title === 'string' ? d.title : '');
-          return;
-        }
+        if (d.as === 'art' && offer) { opts.onArt(d.payload, d.preview, d.title || ''); return; }
         payload = d.payload;
         payloadEditor = d.editor || 'pad';
         close();
@@ -251,15 +248,8 @@
        `ready`, and said at once to an editor already up; art(null) takes it
        back, from an editor already up too. */
     function art(o) {
-      var was = offer;
-      offer = (o && opts.onArt) ? { start: o.start === 'post' ? 'post' : 'art', art: o.art || '', post: o.post || '',
-                                    line: o.line || '', button: o.button || '', busy: o.busy || '',
-                                    untitled: o.untitled || '' } : null;
-      if (loaded && (offer || was)) post('art', offer || { start: null });
-    }
-    /* The art could not be posted: the editor's sheet says why. */
-    function refuse(text) {
-      post('refused', { words: String(text || '') });
+      offer = o && opts.onArt ? o : null;
+      if (loaded) post('art', offer || {});
     }
 
     function close() {
@@ -303,7 +293,8 @@
       underlay: underlay,
       say: say,
       art: art,
-      refuse: refuse,
+      /* The art could not be posted: the editor's sheet says why. */
+      refuse: function (w) { post('refused', { words: String(w || '') }); },
       close: close,
       clear: clear,
       isOpen: function () { return open_; },
