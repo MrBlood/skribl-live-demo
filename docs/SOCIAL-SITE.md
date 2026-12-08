@@ -5525,11 +5525,12 @@ was the Gallery's).
 
 **Art's tile.** Its title in italics, 15px 600, then its artist and how long
 it took, "Ana Ruiz · 15 sec" (a Flip, its pages), 13px in the second ink,
-each one line, cut with … where it runs on. No counts and no plays, shown
-or said (its link names its title, its artist and its time alone): round
-three's b drew none (the pen and its count by the name, Nov 29, and the
-plays after the time, Nov 30, stay on Search's tiles of posts and on the
-cards; the owner may want them back on art's).
+each one line, cut with … where it runs on. At the end of the artist's line
+the pen and its count (round seven's a, the owner's "all yes", Dec 8: Nov
+29's pen and its count by the name, on art's own line), nothing at none,
+the name and time giving way to it; its link names the title, the artist,
+the time and the draw-backs. No hearts or plays on the wall: they stay on
+Search's tiles of posts and on the cards.
 
 **The wall** (`.gal-grid.is-wall`, on the Gallery's grid, a person's tab and
 the first visit's): no tile behind the art (the Gallery's tiles of Nov 21

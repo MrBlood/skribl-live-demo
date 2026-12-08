@@ -59864,20 +59864,27 @@ next start to make it art. A post with words, a quote and a draw-back live
 on Home and in Posts, and a draw-back's lilac foot leaves the Gallery with
 them. Search's own page is no Gallery and still holds every drawing, on
 every page it asks for (Cal's reading: the decision was the Gallery's).
-Art's tile is its title in italics, then "Ana Ruiz · 15 sec", and nothing
-else; the wall has no tile behind the art, 30px between rows and 18px
+Art's tile is its title in italics, then "Ana Ruiz · 15 sec" and, at that
+line's end, the pen and its count (round seven's a); the wall has no tile
+behind the art, 30px between rows and 18px
 across, one crisp edge round each picture. A person's empty Gallery says so
 in art's words.
 
 ONE THING FOUND ON THE WAY. Art's tile showed no counts, but its link still
 read its plays, hearts, comments and draw-backs to a screen reader. It now
-names what the tile shows: its title, its artist and its time.
+names what the tile shows: its title, its artist and its time (and, since
+round seven, its draw-backs).
 
-ASKED OF THE OWNER (Dec 8, about 9:13 AM): whether art's tile should carry
-the draw-back count again (the pen and its count by the name, Nov 29), and,
-said with it now, the plays (Nov 30). Round three's b drew neither; until
-the owner says, as approved. Both stay on a post's tile in Search and on
-every card.
+ASKED OF THE OWNER (Dec 8, about 9:13 AM), AND ANSWERED: whether art's tile
+should carry the draw-back count again (the pen and its count by the name,
+Nov 29) and the plays (Nov 30); round three's b drew neither. Round seven of
+the mocks put three ways on the built wall beside it (a, the pen and its
+count at the end of the artist's line; b, hearts and the pen; c, the pen and
+the plays), and the owner's "all yes" (about 12:25 PM) chose a: the pen and
+its count, nothing at none, the name and time giving way to it, its link
+saying it too ("…, 3 draw-backs"); no hearts or plays on the wall. They
+stay on a post's tile in Search and on every card. On a phone a: only the
+longest name gave way (b two lines, c three).
 
 THE SUITES THAT READ A POST ON THE GALLERY now read art there, or a post's
 tile in Search, where its line still lives: profile (the face on a post's

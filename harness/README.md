@@ -1740,9 +1740,10 @@ stays a sleep.
   then Edit drawing as art keeping the words; Flip too; never drawing back,
   a face, a paper or a tune); the Gallery as art on its wall (section 85:
   every Gallery art alone, Search every drawing on every page it asks for,
-  art's tile its title and "name · time" with no counts shown or said, the
-  wall's gaps and edge on the Gallery, a person's tab and the first visit's,
-  a person's empty Gallery in art's words); no page, console or CSP errors.
+  art's tile its title and "name · time" with the pen and its count at that
+  line's end and no other count, shown or said, the wall's gaps and edge on
+  the Gallery, a person's tab and the first visit's, a person's empty
+  Gallery in art's words); no page, console or CSP errors.
   `SOCIALART_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives

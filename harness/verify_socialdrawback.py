@@ -5292,7 +5292,8 @@ with app.test_request_context("/social/"):
               return seg ? [...seg.querySelectorAll('button')].map(b => [b.textContent.trim(), b.dataset.pick, b.getAttribute('aria-pressed'), b.title]) : null; }"""
             TILES20 = r"""(mine) => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => ({ post: t.dataset.post || null,
               n: (t.querySelector('.db-n') || {}).textContent ? +t.querySelector('.db-n').textContent.trim() : 0,
-              last: (() => { const by = t.querySelector('.gal-by'), kids = by ? [...by.children] : []; return kids.length ? kids[kids.length - 1].className : null; })(),
+              last: (() => { const by = t.querySelector('.gal-by') || t.querySelector('.gal-artist'), kids = by ? [...by.children] : [];
+                return kids.length ? kids[kids.length - 1].className : null; })(),
               art: [!!t.querySelector(':scope > .gal-title'), !!t.querySelector(':scope > .gal-artist')],
               label: t.getAttribute('aria-label') })).filter(t => mine.includes(t.post))"""
             ALL20 = r"""() => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => t.dataset.post || 's:' + t.dataset.drawing)"""
@@ -5344,14 +5345,16 @@ with app.test_request_context("/social/"):
                   json.dumps({"in": mv, "out": [name20[t["post"]] for t in seen20[("out", "moving")]["tiles"]]}))
             ev = {name20[t["post"]]: t for t in seen20[("in", "everyone")]["tiles"]}
             # ON THE WALL A TILE IS ART'S (round three's b, the owner's "all yes, go", Dec 8): its title, then its
-            # artist and its time, and nothing else: no pen and no count, said or shown (Nov 29's pen and count by
-            # the name was a post's tile's; it stays on a post's tile, in Search, and on a card: section 3). Cal
-            # asked the owner, Dec 8, whether art's tile should carry the count again; until then, as approved.
-            check("on the wall every tile is art's: its title and its artist's line, no pen and no count, and its link"
-                  " says no draw-backs (round three's b, Dec 8), drawn back on or not",
-                  set(ev) == {"three", "two", "one", "none", "old"}
-                  and all(v["n"] == 0 and v["last"] is None and v["art"] == [True, True]
-                          and "draw-back" not in (v["label"] or "draw-back") for v in ev.values()),
+            # artist and its time, and at that line's end the pen and its count (round seven's a, the owner's "all
+            # yes", Dec 8: Nov 29's "the pen and its count by the name", on art's own line), nothing at none.
+            check("on the wall every tile is art's, and ends its artist's line with the pen and its count, nothing at"
+                  " none (three 3, two 2, one 1, old 4 as the number under it counts every week); a screen reader hears"
+                  " it (\", 3 draw-backs\", \", 1 draw-back\")",
+                  set(ev) == {"three", "two", "one", "none", "old"} and all(v["art"] == [True, True] for v in ev.values())
+                  and {k: v["n"] for k, v in ev.items()} == {"three": 3, "two": 2, "one": 1, "none": 0, "old": 4}
+                  and all(v["last"] == "db-n" for k, v in ev.items() if k != "none") and ev["none"]["last"] != "db-n"
+                  and ev["three"]["label"].endswith(", 3 draw-backs") and ev["one"]["label"].endswith(", 1 draw-back")
+                  and "draw-back" not in ev["none"]["label"],
                   json.dumps({k: [v["n"], v["last"], v["art"], (v["label"] or "")[-30:]] for k, v in ev.items()}))
             # BY THE NUMBER'S OWN RULES: Ana hides two of "three"'s from her drawing (Her say): 1 on its tile, and in
             # Moving it falls behind "two" and ties with "one", its own newer draw-back first. (One hidden would leave
@@ -5372,10 +5375,10 @@ with app.test_request_context("/social/"):
             ready(pg)
             hidmv = [name20[t["post"]] for t in pg.evaluate(TILES20, mine20)]
             close_ctx(ctx, pg)
-            check("...a draw-back she hid from her drawing is counted nowhere: with two of its three hidden, \"three\"'s"
-                  " card says 1, and in Moving it comes after \"two\" and before \"one\", a tie at one, the newer"
-                  " draw-back first",
-                  pen20 is not None and pen20.group(1) == "1" and hid20.get("three") == 0 and hidmv == ["two", "three", "one"],
+            check("...a draw-back she hid from her drawing is counted nowhere: with two of its three hidden, \"three\""
+                  " says 1 on its tile and on its card, and in Moving it comes after \"two\" and before \"one\", a tie"
+                  " at one, the newer draw-back first",
+                  pen20 is not None and pen20.group(1) == "1" and hid20.get("three") == 1 and hidmv == ["two", "three", "one"],
                   json.dumps({"card": pen20.group(1) if pen20 else "no pen", "tiles": hid20, "moving": hidmv}))
             # THE TAP: Moving from Everyone swaps the tiles in place; the address says so; a reload opens on Moving.
             ctx, pg = browser_as(b, kit20)

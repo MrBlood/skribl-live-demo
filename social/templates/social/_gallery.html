@@ -162,11 +162,15 @@
   {#- ART'S TILE (the map, part three, step 3: round three's wall, its b; the
       owner's "all yes, go", Dec 8): its title in italics, then its artist
       and how long it took ("Ana Ruiz · 15 sec"; a Flip, its pages), each on
-      one line, cut with … where it runs on. On the wall that is all; in
-      Search, beside posts' tiles, the same. #}
+      one line, cut with … where it runs on; and at the end of the artist's
+      line the pen and its count (round seven's a, the owner's "all yes",
+      Dec 8: how many drew back, the art's impact, known on the wall),
+      nothing at none, the name giving way to it. In Search, beside posts'
+      tiles, the same. #}
   {%- if t.art %}
   <span class="gal-title">{{ t.title }}</span>
-  <span class="gal-artist">{{ t.name }}{% if t.says %} · {{ t.says }}{% endif %}</span>
+  <span class="gal-artist{% if t.backs %} has-n{% endif %}"><span class="ga-who">{{ t.name }}{% if t.says %} · {{ t.says }}{% endif %}</span>
+    {%- if t.backs %}<span class="db-n">{{ ic.drawback() }}<span>{{ t.backs }}</span></span>{% endif %}</span>
   {%- else %}
   {#- NOTHING ON THE DRAWING (the owner's L3, Dec 6, after "we are covering
       the artwork"): what the ▸ chip said on the picture is the tile's own

@@ -4344,6 +4344,13 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
   display: block; min-width: 0; margin: -4px 2px 0; overflow: hidden; color: var(--ink-2); font-size: 13px;
   line-height: 18px; white-space: nowrap; text-overflow: ellipsis;
 }
+/* THE PEN AND ITS COUNT ON ART'S TILE (round seven's a, the owner's "all
+   yes", Dec 8): at the end of the artist's line, the strip's own look (.db-n)
+   at the line's size, nothing at none; the name and time give way to it. */
+.gal-artist.has-n { display: flex; align-items: center; }
+.gal-artist .ga-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gal-artist .db-n { gap: 3px; padding-left: 8px; font-size: 13px; }
+.gal-artist .db-n .ic { width: 16px; height: 16px; }
 .gal-grid.is-wall { row-gap: 30px; column-gap: 18px; }
 .gal-grid.is-wall > *::before { display: none; }
 .gal-grid.is-wall .gal-tile { gap: 9px; }
