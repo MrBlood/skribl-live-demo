@@ -59884,7 +59884,13 @@ the plays), and the owner's "all yes" (about 12:25 PM) chose a: the pen and
 its count, nothing at none, the name and time giving way to it, its link
 saying it too ("…, 3 draw-backs"); no hearts or plays on the wall. They
 stay on a post's tile in Search and on every card. On a phone a: only the
-longest name gave way (b two lines, c three).
+longest name gave way (b two lines, c three). Built on round seven's very
+scene, the wall with its pen matches a's pictures pixel for pixel, a phone
+and a desk, light and dark. Three breaks more, each red where it should be:
+no pen on art's tile (the wall's row, and draw-back section 20's two), art's
+link without its draw-backs (the wall's row, section 20's), the pen's room
+and size lost (the wall's row, which reads the pen at the line's end, its
+8px and its 16px).
 
 THE SUITES THAT READ A POST ON THE GALLERY now read art there, or a post's
 tile in Search, where its line still lives: profile (the face on a post's
