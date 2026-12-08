@@ -1711,6 +1711,24 @@ stays a sleep.
   dark; no page, console or CSP errors. `SOCIALFOLLOW_PART=<n>` runs one
   section.
 
+### After v331 — art posts
+
+- `verify_socialart.py` — art posts (docs/SOCIAL-SITE.md sections 81 and
+  82), through the demo's own app on a server of its own, people joining
+  with Chromium's virtual authenticator: posting as art (`{"art": true,
+  "title"}`: the title tidied and kept as the drawing's own in Skribl,
+  Untitled when blank, refused beside words, a quote, a draw-back or an
+  older drawing, nothing made by a refusal, the CHECK); the head on Home, a
+  profile's Posts and the art's own page (its title, the gold Art pill in
+  the approved gold, the artist), phone and desk, light and dark, its row
+  with no cloud, a post beside it as it was, its tab and its player's
+  title, its full screen's corner; the taps (the face and the artist their
+  page, the time the post, 44px each; the title the card's ground); no word
+  replies (a comment, a drawn answer or a reply refused with `art_quiet`,
+  no box, Say something or Reply anywhere, a comment from before still
+  read) while hearts, reposts, quotes and draw-backs work; no page, console
+  or CSP errors. `SOCIALART_PART=<n>[,<m>]` runs those sections.
+
 ## Where a suite's rationale lives
 
 **In the suite's own docstring, next to the assertions it explains.**

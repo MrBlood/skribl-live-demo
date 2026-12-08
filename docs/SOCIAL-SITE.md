@@ -5279,7 +5279,8 @@ pill", then "all yes, go" to the last four.
    Art, and the artist under it ("Ana Ruiz · @ana · now"). The pill is 24px
    tall, butter gold with a one-pixel gold line (#fff0bf, #e9b93a; its
    words #6e4b00, 6.92:1), and in dark a deep gold with bright gold words
-   and line (#3a2e0e, #ffd774, 9.65:1). Gold is art's own colour, never the
+   and a deeper gold line (#3a2e0e, #ffd774, 9.65:1; the line #8a6a1c, as
+   the approved shots drew it: section 82). Gold is art's own colour, never the
    draw-back's lilac. The palette is new to the icon set, drawn in its pen
    (24px, its 2.1 line, round ends). It shows wherever art sits beside
    posts: Home, a post's own page, a profile's Posts.
@@ -5343,3 +5344,68 @@ before it merges:
 
 **Pad and Flip.** Shared: Post as art is the Post sheet's, both editors',
 on the site only; Skribl alone posts as it does today.
+
+## 82. Art posts, step 2a: the art post itself (Dec 8)
+
+Section 81's decisions 2, 3, 4 and 6, built: an art post exists, shows as
+round five drew it, and takes no words. Nothing in the Pad or Flip posts one
+yet (step 2b, Post as art, waits on the owner's pick from round six of the
+mocks, https://claude.ai/artifact/MvGczc5D526g1fbMUkdBEq); the drawings
+shown outside a post become art posts in step 2c.
+
+**The data.** `social_posts.is_art` (migration ff00b5fb4ed9), kept for good
+as `is_quote` and `is_drawback` are, and `ck_social_posts_art_alone`: an art
+post is a drawing and nothing else, no words of its own, no quote, no
+draw-back. Going down refuses while any art post is there.
+
+**Posting.** `POST /social/posts` takes `{"art": true, "title", "payload"}`:
+a new drawing alone. The title is one line, its spaces tidied, at most 80
+characters, nothing hidden or turned around (`posts.check_title`); blank, or
+not sent, it is "Untitled" (the owner's "Untitled if blank"). It is kept as
+the drawing's own title in Skribl, so the player (`/s/<id>`) says the same
+name: one drawing, one name, on both its faces. The drawing is unlisted in
+Skribl, as every post's is. Refused, nothing made: with words, beside a
+quote, as a draw-back or with an older drawing (`art_alone`), a title past
+80 (`title_long`) or with a hidden character (`title_chars`), "art"
+anything but true (`bad`), no drawing (`empty`).
+
+**The head** (round five's c, the gold pill), on Home, a profile's Posts
+and the art's own page: its title where a post's name is, 17px, 700, in
+italics, cut with … where it runs on; the Art pill beside it, 24px tall,
+art's palette (new to the icon set, in its 2.1 line) at 16px and the word
+Art at 13px 600; under it the artist, @handle and when ("Ana Ruiz · @ana ·
+now"; on its own page "Ana Ruiz · @ana"). The pill's gold is three tokens,
+`--art-fill`, `--art-ink`, `--art-line`: #fff0bf, #6e4b00 (6.92:1),
+#e9b93a; in dark #3a2e0e, #ffd774 (9.65:1), #8a6a1c. The dark line is the
+deeper gold the approved shots drew (read off their pixels); section 81 had
+said "bright gold ... line". Built on the very scene round five shot, the
+cards match its pictures pixel for pixel on a phone in light and dark and a
+desk in light; on a desk in dark only a time label differs ("1m" for
+"now": that shot was taken a minute later).
+
+**The taps**, as on every card (social.css, EASY TO OPEN): the face and the
+artist's name open their page, the time the post, each 44px to a finger;
+the title is no link of its own, the card's own ground, which opens the
+post. Its row has no cloud: its repost, its heart, its pen and the ⋯.
+
+**No word replies** (`comments.On.quiet`): a comment, a drawn answer and a
+reply on an art post are refused (403, `art_quiet`: "This is art now: it
+takes hearts, reposts and draw-backs, not replies."), its maker's too, and
+nothing is made in Skribl; its page, a comment's page on it and a page of
+its comments (Load more) offer no box, no "Say something" and no Reply,
+signed in or out. A comment from before it was art (a drawing shown outside
+a post, step 2c) still reads. Its hearts, reposts, quotes and draw-backs are
+any post's: `On.open_to`, which they ask, is untouched.
+
+**Its own page**: the same head; Draw back stays in the bar at its foot;
+its tab says "The cat, in one go by Ana Ruiz on Blooby", and its drawing's
+full screen names it by its title, the artist under it. The page's top
+still says "Post": an art post is a post.
+
+`harness/verify_socialart.py` holds all of it (27 rows); each row was
+shown red by breaking its part, and green as built (DECISIONS.md, "Art
+posts, step 2a").
+
+**Pad and Flip.** Not touched in 2a; Post as art is 2b, in the shared Post
+sheet or the composer, as the owner picks.
+
