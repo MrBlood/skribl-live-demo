@@ -197,7 +197,7 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False, art=True):
     who sees it faded with the eye.
 
     THE GALLERY IS ART (the map, part three, step 3: the owner's "all yes,
-    go", Dec 8; docs/SOCIAL-SITE.md section 84): with `art` (every Gallery:
+    go", Dec 8; docs/SOCIAL-SITE.md section 85): with `art` (every Gallery:
     everyone's, a person's tab, the first visit's), the posts read is art
     posts alone; a post with words, a quote and a draw-back live on Home and
     in a person's Posts. The drawings shown outside a post are art waiting to
