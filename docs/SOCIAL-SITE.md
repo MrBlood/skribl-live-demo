@@ -5231,3 +5231,115 @@ each on the live site, and Home asks for 54 at once.
 
 Checks: `verify_previewcache` 1, 2, 7 and 9 (each part shown red with it
 broken), on SQLite and PostgreSQL.
+
+## 81. The map, part three: one drawing, two faces, and art posts (the owner's "all yes", Dec 7 and 8)
+
+The owner, Dec 7, about 6:45 PM Mountain Time, "New ideas 12-7": "Artists
+should be able to post just .skribl without posting words through make.
+They make the .skribl and they push post as art. Which will get reposted
+or quote posted. No replies, only reposts or quote posts if you want to
+communicate with post. Bottom foot of gallery maybe diff color (or some way
+to diff posts from art posts)". And: "Way to go straight to skribl from
+Home Screen. Then skribl has to act same with access like blooby. Gallery
+has to be same (maybe diff look if it makes sense, but must be same in
+content). Also it seems like link on skribl links to post not independent
+player? ... There seems a lot of conflicting ways or at least many ways to
+reach the same art. The editor and blooby should be conjoined yet
+separate, so a link should be either post, or standalone player. Let's
+really integrate but be able to coexist."
+
+**What was there.** Three doors to one drawing: its player (`/s/<id>`,
+Skribl's own page, anybody's), the post that carries it
+(`/social/p/<id>`), and its own page on the site (`/social/b/<id>`, a
+drawing shown outside a post, the Pad's own share, with hearts and comments
+of its own). Two Galleries holding different drawings: the site's, every
+drawing of the site's people in a post or not; Skribl's own (`/gallery`),
+public drawings by people not on the site too. One Home Screen app at
+blooby.app (Blooby, opening on Home); Skribl's own icon only at the demo's
+address. Two ways in: the site, which anybody reads and joins by
+invitation; the Pad, which anybody draws on and, signed out, posts to
+Skribl alone.
+
+**The owner's decisions**: Dec 7, about 7:30 PM, "all yes, mock 4 first"
+to Cal's seven; the mocks (below); Dec 8, about 7:10 AM, "c, the gold
+pill", then "all yes, go" to the last four.
+
+1. **One drawing, two faces.** A drawing has two links, each with one job:
+   its player, the art alone, for anybody, anywhere (skribls.net too); and
+   its post, the art in conversation on the site. The third door goes: a
+   drawing shown outside a post becomes an art post, and its old link
+   forwards there.
+2. **Two kinds of post.** A post: words, and maybe a drawing; replies
+   welcome. An art post: the drawing alone, posted as art from the Pad or
+   Flip; hearts, reposts, quotes and draw-backs, and no word replies.
+3. **Art posts are on Home too**, not only in the Gallery.
+4. **Art is told by a gold Art pill** (the mocks' round five, c). Where a
+   post's head says its person's name, an art post's says its title, in
+   bold italics, with a small gold pill beside it, a palette and the word
+   Art, and the artist under it ("Ana Ruiz · @ana · now"). The pill is 24px
+   tall, butter gold with a one-pixel gold line (#fff0bf, #e9b93a; its
+   words #6e4b00, 6.92:1), and in dark a deep gold with bright gold words
+   and line (#3a2e0e, #ffd774, 9.65:1). Gold is art's own colour, never the
+   draw-back's lilac. The palette is new to the icon set, drawn in its pen
+   (24px, its 2.1 line, round ends). It shows wherever art sits beside
+   posts: Home, a post's own page, a profile's Posts.
+5. **The Gallery is art**, on a wall of its own (round three's art-only
+   wall, its b): no tile behind the art; the drawing hangs on the page with
+   one crisp edge, 30px between rows and 18px across; under it its title in
+   bold italics, then "Ana Ruiz · 15 sec". Draw-backs and posts' drawings
+   live on Home and in each profile's Posts, and the draw-back's lilac foot
+   (Dec 6, L3) leaves the Gallery with them. This takes the Gallery back
+   toward the owner's Nov 13 "the gallery which is just the skribls (not
+   post)", from Nov 14's every skribl.
+6. **Posting as art asks for a title**; left blank, it is Untitled.
+7. **Draw-backs in Home stay as they are.**
+8. **Skribl's own Home Screen icon at blooby.app**, opening the Pad, with
+   the site's sign-in: signed out you can draw, and posting asks you to
+   sign in. (On an iPhone each Home Screen app keeps its own sign-in, so
+   each asks for the passkey once.)
+9. **Skribl's Gallery holds the same drawings as the site's** at
+   blooby.app; its look may be its own.
+10. **Skribl alone stays as it is**: its own Gallery, its own player,
+    posting without accounts (section 1's three layers; FUTURE 6ah, "one
+    Skribl, two doors").
+
+**What it replaces**, said so nobody restores it by accident: section 16's
+Gallery of every skribl (Nov 14), its "drawing shown outside a post ... the
+same tile, opening its own page"; section 17's "a drawing shown outside a
+post (the Pad's own share, `/social/b/<id>`) keeps its own hearts and
+comments" (its conversation moves to its art post: one drawing, one
+conversation, still); and the Gallery's lilac foot for a draw-back.
+
+**The mocks**, https://claude.ai/artifact/MvGczc5D526g1fbMUkdBEq (its
+history keeps every round), on the real site with test people and the
+owner's own drawings, a 402px touch phone and a desk, light and dark, each
+round with today beside it and its contrast measured:
+- round one (an art post's foot in a colour of its own, a mat, a post's
+  words): "I don't like any of those choices";
+- round two (the foot in gold or mint, a gilded edge, the art's title, the
+  Gallery as art): "3 is the best idea but it's not right yet";
+- round three (the title three ways, in a mixed Gallery and on art's own
+  wall): "I like the look of art only on the gallery wall, but the
+  difference between posts and art only in the home feed still doesn't look
+  right";
+- round four, Home (art hung full width, on its tile, under a picture
+  lamp): "no. maybe show me a tag or icon that distinguishes it as art
+  along with the title and artist so it kind of stands out";
+- round five (an Art pill with a palette or a frame, lilac or gold, the
+  palette alone): "c, the gold pill".
+
+**The order**, one PR at a time, each screen checked against its mock
+before it merges:
+
+1. This map (docs).
+2. Art posts: Post as art from the Pad and Flip on the site (the title,
+   Untitled when blank), the art post's head with the gold pill, no word
+   replies; the drawings shown outside a post become art posts, their
+   hearts and comments with them, `/social/b/<id>` forwarding to the art
+   post: two links per drawing.
+3. The Gallery wall, art only.
+4. Skribl's own Home Screen icon at blooby.app with the site's sign-in,
+   and Skribl's Gallery the same drawings.
+
+**Pad and Flip.** Shared: Post as art is the Post sheet's, both editors',
+on the site only; Skribl alone posts as it does today.

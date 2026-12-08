@@ -59589,3 +59589,43 @@ and budgets() missing the suites' own (two rows), run_parallel.py without
 the call or with it after the suites start. The one mutation the first
 draft let through, the line at 90%, was the row passing 80% by hand; it
 reads the default now. verify_docs 159/159.
+
+## After v331 -- The map, part three: one drawing, two faces, and art posts (the owner's "all yes", Dec 7 and 8)
+
+The owner's new ideas, Dec 7, about 6:45 PM Mountain Time: artists post a
+drawing as art, with no words; art is reposted and quoted, not replied to;
+Skribl straight from the Home Screen, with the site's sign-in and the same
+Gallery; and one rule for links: "a link should be either post, or
+standalone player. Let's really integrate but be able to coexist."
+
+Cal's map of what was there (three doors to one drawing: its player
+/s/<id>, its post /social/p/<id>, its own page /social/b/<id>; two
+Galleries holding different drawings; one Home Screen app at blooby.app)
+and seven choices; "all yes, mock 4 first" (about 7:30 PM). Five rounds of
+mocks for 4, how art is told from a post, on the real site, phone and desk,
+light and dark: https://claude.ai/artifact/MvGczc5D526g1fbMUkdBEq. The
+first four were turned down in the owner's own words (docs/SOCIAL-SITE.md
+section 81 has each); the fifth, Dec 8 about 7:05 AM: "c, the gold pill".
+Then four more, "all yes, go" (about 7:10 AM).
+
+THE DECISIONS (docs/SOCIAL-SITE.md section 81, the map, part three, has
+them whole, with the order): a drawing has two links, its player and its
+post, and a drawing shown outside a post becomes an art post, its old link
+forwarding; an art post is the drawing alone, posted as art from the Pad or
+Flip, with hearts, reposts, quotes and draw-backs and no word replies, on
+Home too; its head says its title in bold italics with a gold Art pill (a
+palette, new to the icon set) and the artist under it, wherever art sits
+beside posts; posting as art asks for a title, Untitled when blank; the
+Gallery is art, on its own wall (round three's), so draw-backs and posts'
+drawings live on Home and in each profile's Posts, and the draw-back's
+lilac foot leaves the Gallery; draw-backs in Home stay as they are;
+Skribl's own Home Screen icon at blooby.app, with the site's sign-in, and
+Skribl's Gallery the same drawings; Skribl alone stays as it is.
+
+It replaces the Gallery of every skribl (Nov 14) and the drawing shown
+outside a post with a conversation of its own (section 17); one drawing,
+one conversation still holds, the art post's.
+
+Nothing in the app changes with this entry: it is the map, step 1 of four.
+Pad and Flip: Post as art is the Post sheet's, both editors', on the site
+only (step 2).
