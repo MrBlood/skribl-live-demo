@@ -413,11 +413,12 @@ def add_from_pad(pg, fr):
         pg.wait_for_timeout(400)
     fr.click("#postBtn")
     pg.wait_for_timeout(700)
+    fr.evaluate(TO_POST)
+    pg.wait_for_timeout(200)
     sheet = fr.evaluate("""() => ({ label: (document.getElementById('postSubmitLabel') || {}).textContent,
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim()).filter(t => /gallery/i.test(t)),
       box: !!document.getElementById('postPublicInput'),
       speed: (() => { const g = document.getElementById('postSpeedSeg'); return !!g && g.getClientRects().length > 0; })() })""")
-    fr.evaluate(TO_POST)
     fr.click("#postSubmitBtn")
     pg.wait_for_timeout(1400)
     return sheet

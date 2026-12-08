@@ -638,6 +638,8 @@ def add_from_pad(pg, fr, tick=False):
         pg.wait_for_timeout(400)
     fr.click("#postBtn")
     pg.wait_for_timeout(700)
+    fr.evaluate(TO_POST)
+    pg.wait_for_timeout(200)
     sheet = fr.evaluate("""() => ({ label: (document.getElementById('postSubmitLabel') || {}).textContent,
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim())
               .filter(t => /gallery/i.test(t)),
@@ -646,7 +648,6 @@ def add_from_pad(pg, fr, tick=False):
     if tick:
         fr.evaluate("() => { const b = document.getElementById('postPublic') || document.querySelector('#postSheet input[type=checkbox]');"
                     " if (b && !b.checked) b.click(); }")
-    fr.evaluate(TO_POST)
     fr.click("#postSubmitBtn")
     pg.wait_for_timeout(1400)
     return sheet
