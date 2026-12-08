@@ -59906,7 +59906,7 @@ was hangs on the wall). Two rows went with what they read: the
 plays on Hot (the wall says none), and a tile the Following pill adds,
 which is now one Search adds as its box is typed in.
 
-THE CHECK. `harness/verify_socialart.py` section 6, four rows: every
+THE CHECK. `harness/verify_socialart.py` section 8, four rows: every
 Gallery art alone, never a post with words, a quote or a draw-back; Search
 every drawing, its next pages too, and the Gallery's own box art alone;
 art's tile and the wall, a phone and a desk, light and dark (sixteen
