@@ -1315,7 +1315,8 @@ print("\nBLOOBY CHEERS — once a drawing has posted, on the Posted! band, in bo
 _POSTED = """() => { const d = document.getElementById('postDone'), j = document.getElementById('postJump');
     const box = e => { if (!e || !e.getClientRects().length) return null;
       const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
-    const t = document.querySelector('#postSheet .export-head'), tt = t && t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild : null;
+    // The head's words, in their own span since Post as art's pill (art posts, step 2b).
+    const t = document.querySelector('#postSheet .export-head .post-head-words'), tt = t ? { nodeValue: t.textContent } : null;
     return { shown: !!d && !d.hidden, src: j ? (j.getAttribute('src') || '').split('?')[0].split('/').pop() : null,
              done: !!j && j.complete && j.naturalWidth > 0, cheer: box(j && j.parentElement),
              head: d && !d.hidden ? document.getElementById('postDoneHead').textContent : (tt ? tt.nodeValue : null),
