@@ -1246,6 +1246,13 @@ with sync_playwright() as p:
                                         artist: ar && [(ar.querySelector('.ga-who') || ar).textContent, getComputedStyle(ar).fontSize, getComputedStyle(ar).color, ground(ar)],
                                         counts: [t.querySelectorAll('.gal-n, .gal-line').length,
                                                  ((t.querySelector('.gal-artist > .db-n') || {}).textContent || '').trim()],
+                                        // The pen at the line's right end, kept 8px clear of a name that runs long (its own
+                                        // padding: a short name leaves more), its pen 16px.
+                                        pen: (() => { const n = t.querySelector('.gal-artist > .db-n'), w = t.querySelector('.gal-artist > .ga-who');
+                                          if (!n || !w) return null; const nr = n.getBoundingClientRect(), lr = ar.getBoundingClientRect(),
+                                          ir = n.querySelector('.ic').getBoundingClientRect();
+                                          return [Math.round((lr.right - nr.right) * 10) / 10, parseFloat(getComputedStyle(n).paddingLeft),
+                                                  Math.round(ir.width * 10) / 10, Math.round((ir.left - w.getBoundingClientRect().right) * 10) / 10]; })(),
                                         label: t.getAttribute('aria-label'),
                                         edge: getComputedStyle(pic).boxShadow, radius: getComputedStyle(pic).borderTopLeftRadius }; }
                           return out; }""", [grid, art6])
@@ -1260,6 +1267,8 @@ with sync_playwright() as p:
                         why.append(f"title {a['title']}")
                     if not a["artist"][0].startswith("Zoe Grant · ") or a["artist"][1] != "13px" or ratio(rgb(a["artist"][2]), rgb(a["artist"][3])) < 4.5:
                         why.append(f"artist {a['artist']}")
+                    if not a["pen"] or abs(a["pen"][0]) > 0.5 or a["pen"][1] != 8 or a["pen"][2] != 16 or a["pen"][3] < 8:
+                        why.append(f"pen {a['pen']}")
                     if a["counts"] != [0, "1"] or a["label"] != (f"Harbour {tag6}, art by Zoe Grant, drawn in "
                                                               + a["artist"][0].split(" · ", 1)[-1] + ", 1 draw-back"):
                         why.append(f"counts {a['counts']} label {a['label']}")
