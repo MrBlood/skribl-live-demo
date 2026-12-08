@@ -59817,3 +59817,34 @@ keeping the drawing that went as art). Some went red as the section stopping
 where the flow could not go on, each its own red.
 
 Pad and Flip: shared, one sheet and one hand-back.
+
+## After v331 -- A menu never runs past the window (Dec 8, a bug the owner found)
+
+The owner, Dec 8, about 1:45 PM, with a screenshot from a laptop: "the
+bottom of the menu is not visible and on the desktop there is no way to
+scroll it (so no way to use delete on desktop)."
+
+WHAT IT WAS. The site's menu sheets (`.make.post-sheet`: the ☰, a post's, a
+comment's and a person's ⋯, Report's reasons, who liked it) grew with their
+rows and had no height of their own. The ⋯ on your own post is the tallest
+(Wrap it again, Bookmark, Pin, Copy link, Share…, Quiet this post, who can
+draw back, who can quote, then Delete post): 843px. On a desk it sits in the
+window's middle, so in a laptop's 657px window its top was 93px above the
+window and Delete post below it, and the wheel moved nothing; on a phone with
+the browser's bars (700px) its top rows were above the screen.
+
+THE FIX. Every menu sheet keeps inside the window (24px clear on a phone, 48
+on a desk) and scrolls within itself, the page behind it still
+(`social.css`, A MENU NEVER RUNS PAST THE WINDOW); the comment box's sheet
+keeps its own way with the keyboard. On a phone the swipe down closes one
+from its top alone: scrolled down, a finger going down scrolls it back up
+(`social.js`, THE SWIPE DOWN).
+
+THE CHECK. `verify_socialposts` section 16, one row: your post's ⋯ on a
+laptop's window (1366 by 657) inside it, Delete post reached with the wheel
+(read off what is painted there); on a phone with its bars (402 by 700)
+inside it, Delete reached by scrolling, a swipe down while scrolled leaving
+it open, from its top closing it. Each half shown red without it: no height
+of its own (the row red), and the swipe from anywhere (red).
+
+Pad and Flip: not touched (their sheets are the editors' own, and fit).

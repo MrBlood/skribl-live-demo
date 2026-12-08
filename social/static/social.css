@@ -1217,6 +1217,22 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 @media (min-width: 900px) and (hover: hover) {
   .make-door:hover { box-shadow: 0 0 0 1px var(--btn2-line); }
 }
+/* A MENU NEVER RUNS PAST THE WINDOW (the owner, Dec 8, a screenshot from a
+   laptop: the ⋯ on their own post ran past the window's foot, and a desk had
+   no way to scroll to Delete; on a phone with the browser's bars its top went
+   above the screen). Every menu sheet (.post-sheet: the ☰, a post's, a
+   comment's and a person's ⋯, Report's reasons, who liked it) keeps inside
+   the window and scrolls within itself, the page behind it still; the
+   comment box's sheet keeps its own way with the keyboard (.cm-sheet). A
+   phone's swipe down still closes one from its top (social.js, THE SWIPE
+   DOWN). */
+.post-sheet:not(.cm-sheet) .make-sheet {
+  max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  scrollbar-width: thin;
+}
+@media (min-width: 900px) {
+  .post-sheet:not(.cm-sheet) .make-sheet { max-height: calc(100dvh - 48px); }
+}
 
 /* ---- SIGN-IN AND THE ACCOUNT PAGES (phase 1, piece 2) ---------------------
  * The approved sign-in mock (A): on a phone the page itself, on a desk a

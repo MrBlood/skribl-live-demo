@@ -515,9 +515,12 @@
     /* THE SWIPE DOWN, a phone's bottom sheet only (a desk's card has no
        bottom to go to). It follows the finger once it has moved a little, so a
        tap on a door stays a tap, and lets go past a quarter of the sheet or on
-       a quick flick; less, and it glides back up. */
+       a quick flick; less, and it glides back up. A sheet taller than the
+       window scrolls within itself (social.css, A MENU NEVER RUNS PAST THE
+       WINDOW): scrolled down, a finger going down scrolls it back up, and the
+       swipe is its top's alone. */
     sheet.addEventListener('touchstart', function (e) {
-      if (!isOpen || (desk && desk.matches) || e.touches.length !== 1 ||
+      if (!isOpen || (desk && desk.matches) || e.touches.length !== 1 || sheet.scrollTop > 0 ||
           (o.ownTouch && e.target.closest && e.target.closest(o.ownTouch))) { drag = null; return; }
       drag = { y: e.touches[0].clientY, t: e.timeStamp, dy: 0, h: sheet.offsetHeight, on: false };
     }, { passive: true });
