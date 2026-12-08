@@ -1731,14 +1731,18 @@ stays a sleep.
   `flask social art --write`, everything on it moved, its old page going on
   to it, one kept to its link left alone, a second run finding nothing, one
   the eye shows made art by the next run, each start running it); art's
-  title found by Search; Post as art from the editors (section 84: Make,
-  nothing written, then Draw: the sheet's pill on art, its line, the title
-  first, Post as art with the palette, on the title's edges, its words at
-  4.5:1 light and dark; both ways in one sheet; Posting…, a refusal said with
-  Try again, posted once; its page opening, Make keeping nothing of it; words
-  first, Add to a post, then Edit drawing as art keeping the words; Flip too;
-  never drawing back, a face, a paper or a tune); no page, console or CSP
-  errors.
+  title found by Search (the site's copy, `social_posts.title`); Post as art
+  from the editors (section 84: Make, nothing written, then Draw: the
+  sheet's pill on art, its line, the title first, Post as art with the
+  palette, on the title's edges, its words at 4.5:1 light and dark; both
+  ways in one sheet; Posting…, a refusal said with Try again, posted once;
+  its page opening, Make keeping nothing of it; words first, Add to a post,
+  then Edit drawing as art keeping the words; Flip too; never drawing back,
+  a face, a paper or a tune); the Gallery as art on its wall (section 85:
+  every Gallery art alone, Search every drawing on every page it asks for,
+  art's tile its title and "name · time" with no counts shown or said, the
+  wall's gaps and edge on the Gallery, a person's tab and the first visit's,
+  a person's empty Gallery in art's words); no page, console or CSP errors.
   `SOCIALART_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives

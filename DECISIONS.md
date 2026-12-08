@@ -59848,3 +59848,61 @@ it open, from its top closing it. Each half shown red without it: no height
 of its own (the row red), and the swipe from anywhere (red).
 
 Pad and Flip: not touched (their sheets are the editors' own, and fit).
+
+## After v331 -- Art posts, step 3: the Gallery is art, on a wall of its own (Dec 8, held until 2b)
+
+Section 81's fifth decision, built as round three of the mocks drew it (the
+art-only wall, its b) and pixel for pixel on the very scene it shot, a phone
+and a desk, light and dark (docs/SOCIAL-SITE.md section 85 has it whole).
+Held until 2b: an art-only Gallery with no way to post art from the editors
+would be all but empty.
+
+WHAT CHANGED. Every Gallery (everyone's, with its four pills; a person's
+Gallery tab; the first visit's six) reads art alone (`gallery._reads` with
+`art`): the art posts, and a drawing shown outside a post that waits for the
+next start to make it art. A post with words, a quote and a draw-back live
+on Home and in Posts, and a draw-back's lilac foot leaves the Gallery with
+them. Search's own page is no Gallery and still holds every drawing, on
+every page it asks for (Cal's reading: the decision was the Gallery's).
+Art's tile is its title in italics, then "Ana Ruiz · 15 sec", and nothing
+else; the wall has no tile behind the art, 30px between rows and 18px
+across, one crisp edge round each picture. A person's empty Gallery says so
+in art's words.
+
+ONE THING FOUND ON THE WAY. Art's tile showed no counts, but its link still
+read its plays, hearts, comments and draw-backs to a screen reader. It now
+names what the tile shows: its title, its artist and its time.
+
+ASKED OF THE OWNER (Dec 8, about 9:13 AM): whether art's tile should carry
+the draw-back count again (the pen and its count by the name, Nov 29), and,
+said with it now, the plays (Nov 30). Round three's b drew neither; until
+the owner says, as approved. Both stay on a post's tile in Search and on
+every card.
+
+THE SUITES THAT READ A POST ON THE GALLERY now read art there, or a post's
+tile in Search, where its line still lives: profile (the face on a post's
+tile, a person's Gallery tab, the eye), Search (Theo's art beside his post:
+Search finds both, the Gallery's box the art), safety (the post taken down
+is art, so it leaves the Gallery), mute (section 6's posts are art),
+draw-back (section 8's tile and section 24's lines read in Search, none of
+them on a wall; section 20's drawings are art, the wall's tiles carry no
+count and the card's pen counts what the hidden ones leave), posts
+(sections 9, 13 to 23, 31 and 34). Two rows went with what they read: the
+plays on Hot (the wall says none), and a tile the Following pill adds,
+which is now one Search adds as its box is typed in.
+
+THE CHECK. `harness/verify_socialart.py` section 6, four rows: every
+Gallery art alone, never a post with words, a quote or a draw-back; Search
+every drawing, its next pages too, and the Gallery's own box art alone;
+art's tile and the wall, a phone and a desk, light and dark (sixteen
+looks); a person's empty Gallery in art's words. Every row shown red by
+breaking its part alone, in a copy of the tree, and green as built:
+fourteen breaks, each red in the rows that should catch it (the Gallery
+reading every post; Search reading art alone; Search's next pages art
+alone; no art tile, which turned draw-back section 20's two rows red with
+it; art's link saying its counts, which section 20 had caught on the code
+before the fix; the template's art branch gone; the wall's gaps, its tile
+behind and its edge, each gone; no wall on the Gallery, on a tab, on the
+first visit; the title not in italics; the empty words as before).
+
+Pad and Flip: not touched.
