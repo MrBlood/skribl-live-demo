@@ -4982,7 +4982,7 @@ print("PLAN " + json.dumps(out))
             sol = someone(b, "solv", "Sol Vega")
             made22 = [make_post(sol, f"Section 22, tile {i}", gallery=True, seed=220 + i) for i in range(5)]
             # A POST'S TILE IS SEARCH'S since step 3 (the map, part three): a profile's Gallery and the Gallery are
-            # art on the wall, no tile behind it (verify_socialart 6). The tiles of Nov 21 are read where they are:
+            # art on the wall, no tile behind it (verify_socialart 8). The tiles of Nov 21 are read where they are:
             # Search's grid, and Make's "Use one you made".
             SEARCH22 = "/social/search?q=" + urllib.parse.quote("Section 22, tile")
             ids22 = [j.get("post") for st, j in made22 if st == 200 and isinstance(j, dict)]

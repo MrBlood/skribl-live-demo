@@ -1337,14 +1337,79 @@
       + 'a3.9 3.9 0 0 0 3.9-3.9C21.2 6.6 17.2 3.2 12 3.2z"/><circle cx="7.6" cy="11.1" r="1.2"/>'
       + '<circle cx="9.9" cy="7.4" r="1.2"/><circle cx="14.2" cy="7.2" r="1.2"/>';
     var PLANE = postIcon ? postIcon.innerHTML : '';
+    /* THE CHOICE GLIDES (the owner, Dec 8, switching between Post as art and
+       Add to a post: the pill "has problems gliding"). Art's title came and
+       went in one frame, the sheet 70px taller or shorter at once, and the
+       pill with it: 70px on a phone, 35 on a desk, where the card stays
+       centred. Now each part the choice changes the height of (the title,
+       shown or folded away; the line under the pill, if its words take
+       another line) goes from the height it had to the one it has over the
+       sheet's own glide (#postSheet.is-gliding's 0.38s), so the sheet, the
+       pill on it and the button under it move frame by frame. A part that
+       comes or goes fades as it does and brings its gap, or takes it; turned
+       back halfway, it turns from where it is. Under Reduce Motion, at once. */
+    function tall(el) {
+      // As laid out: a sheet still rising (desk's scale 0.97) is scaled back out.
+      if (!el.getClientRects().length) return 0;
+      var k = sheet.offsetWidth ? sheet.getBoundingClientRect().width / sheet.offsetWidth : 1;
+      return el.getBoundingClientRect().height / (k || 1);
+    }
+    function settle(parts, change) {
+      parts = parts.filter(Boolean);
+      var was = parts.map(function (el) {
+        var a = el._settle, w = { h: tall(el), o: el.getClientRects().length ? +getComputedStyle(el).opacity : 0 };
+        w.comes = !w.h || !!(a && a._fold);
+        if (a) { el._settle = null; a.cancel(); }
+        return w;
+      });
+      change();
+      if (still() || overlay.hidden || !sheet.getClientRects().length) return;
+      parts.forEach(function (el, i) {
+        var going = el.hidden, h0 = was[i].h, fold = was[i].comes || going;
+        if (going) { if (!h0) return; el.hidden = false; }
+        var full = tall(el), h1 = going ? 0 : full;
+        if (!full || (Math.abs(h1 - h0) < 0.5 && !fold)) { el.hidden = going; return; }
+        var k0 = { height: h0 + 'px' }, k1 = { height: h1 + 'px' };
+        if (fold) {
+          // Its gap goes with it: a margin the gap's own size, taken back as it grows.
+          var p = el.parentElement, cs = p ? getComputedStyle(p) : null;
+          var gap = cs && /flex|grid/.test(cs.display) ? parseFloat(cs.rowGap) || 0 : 0;
+          var next = el.nextElementSibling, prev = el.previousElementSibling;
+          while (next && !next.getClientRects().length) next = next.nextElementSibling;
+          while (prev && !prev.getClientRects().length) prev = prev.previousElementSibling;
+          var side = next ? 'marginBottom' : 'marginTop';
+          if (!next && !prev) gap = 0;
+          k0[side] = -gap * (1 - h0 / full) + 'px';
+          k1[side] = -gap * (1 - h1 / full) + 'px';
+          k0.opacity = was[i].o;
+          k1.opacity = going ? 0 : 1;
+        }
+        el.style.overflow = 'hidden';
+        el.style.boxSizing = 'border-box';
+        var a = el.animate([k0, k1], { duration: 380, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' });
+        a._fold = fold;
+        el._settle = a;
+        a.onfinish = function () {
+          if (el._settle !== a) return;
+          el._settle = null;
+          el.hidden = going;
+          a.cancel();
+        };
+        a.oncancel = function () { if (!el._settle) { el.style.overflow = ''; el.style.boxSizing = ''; } };
+      });
+    }
     function asChoose(art) {
       asArt = !!(art && artOffer);
       Array.prototype.forEach.call(asPill.querySelectorAll('button'), function (b) {
         b.classList.toggle('on', (b.getAttribute('data-as') === 'art') === asArt);
       });
-      if (subLine) subLine.textContent = asArt ? artOffer.line : asWas.line;
-      if (titleField) titleField.hidden = !asArt;
-      if (fieldsBox) fieldsBox.hidden = asArt ? false : asWas.fields;
+      // The fields' box when it comes or goes, the title inside it with it; else the title.
+      var boxTo = asArt ? false : asWas.fields;
+      settle([subLine, fieldsBox && fieldsBox.hidden !== boxTo ? fieldsBox : titleField], function () {
+        if (subLine) subLine.textContent = asArt ? artOffer.line : asWas.line;
+        if (titleField) titleField.hidden = !asArt;
+        if (fieldsBox) fieldsBox.hidden = boxTo;
+      });
       titleInput.placeholder = asArt ? artOffer.untitled : asWas.hint;
       var word = asArt ? artOffer.button : asWas.idle;
       submitLabel.setAttribute('data-idle', word);

@@ -5977,7 +5977,7 @@ with app.test_request_context("/social/"):
         # Lu's drawing and Kit's draw-back on it, with 312 plays, two hearts and a comment; Maximiliana's and
         # Bartholomew's on it; Kit's own second sitting; Kit's Flip and Lu's pages on it; and Rue, who blocked Kit.
         # SINCE THE ART POSTS PLAN'S STEP 3 (Dec 8) the Gallery, a person's Gallery tab and the first visit's tiles
-        # are art alone, whose tile is its title and its artist's line (verify_socialart 6): a post's tile and a
+        # are art alone, whose tile is its title and its artist's line (verify_socialart 8): a post's tile and a
         # draw-back's, this line, are Search's, so they are read there, found by "24" in their makers' @handles.
         SEARCH24 = "/social/search?q=24"
         try:

@@ -972,7 +972,7 @@ with sync_playwright() as p:
                 .observe(l, { childList: true, characterData: true, subtree: true }); }"""
 
             # 1 AND 2. OFFERED, NOTHING WRITTEN: chosen, as round six drew it, a phone and a desk; its words read.
-            seen7, ink7 = {}, {}
+            seen7, ink7, still7 = {}, {}, {}
             for screen, scheme in (("phone", "light"), ("desk", "light"), ("phone", "dark")):
                 ctx, pg = browser_as(b, ana7, screen, scheme, reduced=True)
                 go(pg, "/social/")
@@ -986,6 +986,13 @@ with sync_playwright() as p:
                   m.hidden = false; const h = document.querySelector('#postSheet .export-head'), w = h.querySelector('.post-head-words');
                   const out = [h.getClientRects().length > 0, getComputedStyle(w).display !== 'none'];
                   m.hidden = true; return out; }""")
+                # UNDER REDUCE MOTION THE SWITCH IS AT ONCE (lib/postsheet.js settle()): the title gone, and back, on
+                # the click's own turn, no animation on it.
+                still7[(screen, scheme)] = fr.evaluate("""() => { const f = document.getElementById('postTitleInput').closest('.post-field');
+                  const q = s => document.querySelector('#postAs button[data-as=' + s + ']');
+                  q('post').click(); const out = { anims: f.getAnimations().length, hidden: f.hidden, shown: f.getClientRects().length > 0 };
+                  q('art').click(); out.back = { anims: f.getAnimations().length, hidden: f.hidden, h: Math.round(f.getBoundingClientRect().height) };
+                  return out; }""")
                 close_ctx(ctx, pg)
             ART_ON = [["Post as art", "true"], ["Add to a post", "false"]]
             bad7 = {f"{k[0]} {k[1]}": v for k, v in seen7.items()
@@ -1009,11 +1016,12 @@ with sync_playwright() as p:
             go(pg, "/social/")
             make_open(pg, "phone")
             fr = editor7(pg)
+            # Read once the switch has glided (block 9): the title folds away over 0.38s.
             fr.click("#postAs button[data-as=post]")
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(700)
             as_post = fr.evaluate(SHEET7)
             fr.click("#postAs button[data-as=art]")
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(700)
             as_art = fr.evaluate(SHEET7)
             check("one sheet, both ways: Add to a post is the sheet as it was (its line \"It goes inline in the post\", no"
                   " title, Add to post with the paper plane), and Post as art again is art's",
@@ -1170,6 +1178,112 @@ with sync_playwright() as p:
                   and kinds7 == {"plain": [200, True], "face": [200, False], "paper": [200, False], "tune": [200, False]},
                   json.dumps({"offered first": offered7, "drawing back": back7, "offers sent it": heard7,
                               "an offer sent anyway": forced7, "editors": kinds7}))
+
+            # 9. THE SWITCH GLIDES (the owner, Dec 8, switching between the two: the pill "has problems gliding"). Art's
+            # title came and went in one frame, the sheet 70px taller or shorter at once and the pill with it: 70px on a
+            # phone, 35 on a desk, where the card stays centred (and its button 35 the other way). Read on every
+            # animation frame, by real clicks: Pad on a phone and on a desk in dark (as the owner saw it), Flip on a
+            # phone (lib/postsheet.js settle(), the sheet both editors share).
+            FRAMES7 = r"""() => { const d = document; window.__fr7 = []; window.__rec7 = true;
+              const seg = d.getElementById('postAs'), btn = d.getElementById('postSubmitBtn');
+              const f = d.getElementById('postTitleInput').closest('.post-field'), r2 = v => Math.round(v * 100) / 100;
+              const tick = () => { if (!window.__rec7) return;
+                window.__fr7.push({ pill: r2(seg.getBoundingClientRect().top), button: r2(btn.getBoundingClientRect().top),
+                                    field: f.getClientRects().length ? r2(f.getBoundingClientRect().height) : 0 });
+                requestAnimationFrame(tick); };
+              requestAnimationFrame(tick); }"""
+            LEFT7 = r"""() => { const f = document.getElementById('postTitleInput').closest('.post-field');
+              return { hidden: f.hidden, style: f.getAttribute('style') || '', anims: f.getAnimations().length }; }"""
+            # Turned back halfway: Add to a post, and Post as art again on the first frame the title is painted partway
+            # folded (a fixed delay turned too soon on a loaded box, before any frame was drawn), timed in the page.
+            TURN7 = r"""() => { const q = s => document.querySelector('#postAs button[data-as=' + s + ']');
+              const f = document.getElementById('postTitleInput').closest('.post-field'), full = f.getBoundingClientRect().height;
+              q('post').click(); const t0 = performance.now();
+              const wait = () => { const h = f.getClientRects().length ? f.getBoundingClientRect().height : 0;
+                if (h < full * 0.8 || performance.now() - t0 > 2000) q('art').click(); else requestAnimationFrame(wait); };
+              requestAnimationFrame(wait); }"""
+
+            def frames7(fr_, pg_, act):
+                fr_.evaluate(FRAMES7)
+                pg_.wait_for_timeout(120)
+                act()
+                pg_.wait_for_timeout(800)
+                return fr_.evaluate("() => { window.__rec7 = false; return window.__fr7; }")
+
+            def glided(v, span):
+                """A value that went `span` over the frames (signed; 0 for one that stays): by frames in between, never
+                in one, or not at all."""
+                steps = [abs(y - x) for x, y in zip(v, v[1:])]
+                if not span:
+                    return max(steps, default=0) < 0.5
+                a, z = v[0], v[-1]
+                between = sum(1 for x in v if min(a, z) + 1 < x < max(a, z) - 1)
+                return abs((z - a) - span) < 1 and between >= 2 and max(steps) < 0.9 * abs(span)
+
+            def turned(v, full):
+                """The title folded partway and grew back: down to a low inside, then up, each way frame by frame."""
+                lo = min(range(len(v)), key=lambda i: v[i])
+                down, up = v[:lo + 1], v[lo:]
+                return (all(y <= x + 0.5 for x, y in zip(down, down[1:])) and all(y >= x - 0.5 for x, y in zip(up, up[1:]))
+                        and 1 < v[lo] < full - 1 and sum(1 for x in up if v[lo] + 1 < x < full - 1) >= 2
+                        and abs(v[0] - full) < 1 and abs(v[-1] - full) < 1)
+
+            def follows(v, full, k):
+                """Frame by frame the sheet changes by the title's height and its share of the fields' 10px gap: the
+                pill moves all of it on a phone (k 1), half on a desk (k 0.5). A gap that came or went at once, or a
+                sheet that moved on its own, is off by more than a pixel and a half."""
+                g = lambda h: h + 10 * h / full  # noqa: E731
+                return all(abs((f["pill"] - v[0]["pill"]) + k * (g(f["field"]) - g(v[0]["field"]))) < 1.5 for f in v)
+
+            glide7 = {}
+            for kind, screen, scheme in (("pad", "phone", "light"), ("pad", "desk", "dark"), ("flip", "phone", "light")):
+                ctx, pg = browser_as(b, ana7, screen, scheme)
+                go(pg, "/social/")
+                make_open(pg, screen)
+                fr = editor7(pg, kind)
+                pg.wait_for_timeout(600)
+                # The title's height as it is laid out here (60px in Inter, its own in CI's face) and the fields' gap
+                # with it: what the sheet changes by, all of it on a phone, half on a desk.
+                full = fr.evaluate("() => document.getElementById('postTitleInput').closest('.post-field').getBoundingClientRect().height")
+                span = (full + 10) if screen == "phone" else (full + 10) / 2
+                seen = {}
+                for to, sign in (("post", 1), ("art", -1)):
+                    v = frames7(fr, pg, lambda: fr.click(f"#postAs button[data-as={to}]"))
+                    seen[to] = {"pill": glided([f["pill"] for f in v], sign * span),
+                                "button": glided([f["button"] for f in v], 0 if screen == "phone" else -sign * span),
+                                "title": full > 40 and glided([f["field"] for f in v], -sign * full),
+                                "follows": follows(v, full, 1 if screen == "phone" else 0.5),
+                                "left": fr.evaluate(LEFT7), "frames": len(v),
+                                "pill moved": round(v[-1]["pill"] - v[0]["pill"], 2)}
+                v = frames7(fr, pg, lambda: fr.evaluate(TURN7))
+                pills = [f["pill"] for f in v]
+                seen["turned back"] = {"title": turned([f["field"] for f in v], full) and follows(v, full, 1 if screen == "phone" else 0.5),
+                                       "pill": abs(pills[-1] - pills[0]) < 1 and max(abs(y - x) for x, y in zip(pills, pills[1:])) < 0.9 * span,
+                                       "low": min(f["field"] for f in v), "left": fr.evaluate(LEFT7)}
+                glide7[f"{kind} {screen} {scheme}"] = seen
+                close_ctx(ctx, pg)
+            bad9 = {k: v for k, v in glide7.items()
+                    if not all(v[t]["pill"] and v[t]["button"] and v[t]["title"] and v[t]["follows"]
+                               and v[t]["left"] == {"hidden": t == "post", "style": "", "anims": 0} for t in ("post", "art"))}
+            check("switching glides, read on every frame (the owner, Dec 8: the pill \"has problems gliding\"): to Add to a"
+                  " post and back, the title folds away and grows again over frames, and the sheet's pill moves with it"
+                  " (70px on a phone, 35 on a desk, where the card stays centred and the button moves 35 the other way),"
+                  " never in one frame, every frame by the title's height and its share of the gap; on a phone the button"
+                  " stays still; after, nothing left on the title (no style,"
+                  " no animation); the Pad on a phone and a desk in dark, Flip on a phone",
+                  len(glide7) == 3 and not bad9, json.dumps(bad9 or glide7)[:900])
+            bad9t = {k: v["turned back"] for k, v in glide7.items()
+                     if not (v["turned back"]["title"] and v["turned back"]["pill"]
+                             and v["turned back"]["left"] == {"hidden": False, "style": "", "anims": 0})}
+            check("...turned back halfway it turns from where it is: the title folds partway and grows back, frame by"
+                  " frame, never jumping, the pill with it",
+                  len(glide7) == 3 and not bad9t, json.dumps(bad9t or {k: v["turned back"] for k, v in glide7.items()}))
+            check("...and under Reduce Motion it changes at once: the title gone, and back, on the click's own turn, no"
+                  " animation on it (a phone and a desk, light and dark)",
+                  len(still7) == 3 and all({**v, "back": {**v["back"], "h": v["back"]["h"] > 40}}
+                                           == {"anims": 0, "hidden": True, "shown": False,
+                                               "back": {"anims": 0, "hidden": False, "h": True}} for v in still7.values()),
+                  json.dumps({f"{k[0]} {k[1]}": v for k, v in still7.items()}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(7, exc)
 

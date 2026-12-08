@@ -1735,7 +1735,10 @@ stays a sleep.
   from the editors (section 84: Make, nothing written, then Draw: the
   sheet's pill on art, its line, the title first, Post as art with the
   palette, on the title's edges, its words at 4.5:1 light and dark; both
-  ways in one sheet; Posting…, a refusal said with Try again, posted once;
+  ways in one sheet, the switch read on every frame: the title folding and
+  growing over frames, the sheet and its pill moving by its height and its
+  gap's share, never in one frame, turned back halfway from where it is,
+  at once under Reduce Motion; Posting…, a refusal said with Try again, posted once;
   its page opening, Make keeping nothing of it; words first, Add to a post,
   then Edit drawing as art keeping the words; Flip too; never drawing back,
   a face, a paper or a tune); the Gallery as art on its wall (section 85:

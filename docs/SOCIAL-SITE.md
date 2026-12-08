@@ -5479,7 +5479,12 @@ with art's palette. Add to a post is the sheet as it was.
 
 **Where it starts.** On Post as art when nothing is written in Make, and on
 Add to a post when something is; switched, it keeps the person's choice
-until Make offers it again. Make offers it wherever its editors open for a
+until Make offers it again. **Switching glides** (the owner, Dec 8: the
+pill "has problems gliding"; `lib/postsheet.js` settle()): art's title
+grows or folds away over the sheet's own glide (0.38s), its gap with it,
+so the sheet and the pill on it move frame by frame (70px on a phone, 35
+on a desk, where the card stays centred); turned back halfway, it turns
+from where it is; under Reduce Motion, at once. Make offers it wherever its editors open for a
 post of one's own: its Draw and Flip, Edit drawing, a draft's tile on a
 profile, How it works' editors. Never drawing back or quoting, and never on
 a face, a paper or a tune (their editors carry no pill at all).
