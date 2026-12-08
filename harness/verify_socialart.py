@@ -537,6 +537,15 @@ with sync_playwright() as p:
                   row and row[0][0] == 1 and row[0][1] == "" and not row[0][2] and not row[0][3], row)
             check("its title is tidied to one line and kept as its drawing's own title in Skribl",
                   kept_title(art) == TITLE, kept_title(art))
+            kept_copy = db("select title from social_posts where public_id = ?", (art or "",))
+            check("...and on the post too, the site's copy, for Search", kept_copy == [(TITLE,)], kept_copy)
+            def searched(q):
+                st_q, txt = Client()._req("GET", "/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(q))
+                html_q = json.loads(txt).get("html", "") if st_q == 200 else ""
+                st_s, page_s = Client()._req("GET", "/social/search?q=" + urllib.parse.quote(q))
+                return (f'data-post="{art}"' in html_q, st_s == 200 and f'data-post="{art}"' in page_s)
+            check("Search finds it by its title, in the Gallery's search and on Search's own page",
+                  searched("in one go") == (True, True), searched("in one go"))
             vis = db("select visibility from skribl_posts where public_id = ?", (row[0][4] if row else "",))
             check("its drawing is unlisted in Skribl, as every post's (the site's own Gallery shows it)",
                   vis and vis[0][0] == "unlisted", vis)
@@ -544,7 +553,9 @@ with sync_playwright() as p:
             st3, j3 = art_post(ana, None, seed=6)
             check("left blank, or not sent, it is Untitled (the owner's \"Untitled if blank\")",
                   st2 == 200 and st3 == 200 and kept_title(j2.get("post")) == "Untitled"
-                  and kept_title(j3.get("post")) == "Untitled", f"{st2} {kept_title(j2.get('post'))}; {st3}"
+                  and kept_title(j3.get("post")) == "Untitled"
+                  and db("select title from social_posts where public_id in (?, ?)", (j2.get("post"), j3.get("post")))
+                  == [("Untitled",), ("Untitled",)], f"{st2} {kept_title(j2.get('post'))}; {st3}"
                   f" {kept_title(j3.get('post'))}")
             before = counts()
             c = ana.client()
@@ -843,6 +854,20 @@ with sync_playwright() as p:
                   " makes it art", s_ == 200 and isinstance(j_, dict) and j_ == {"ok": True, "gallery": True}
                   and not waits and code == 0 and then.startswith("art: 1 drawing shown outside a post made an art post")
                   and made and made[0][1] == 1, f"{s_} {j_} {waits} {then!r} {made}")
+            copy5 = db("select title from social_posts where public_id = ?", (new,))
+            st_q, txt = Client()._req("GET", "/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote("Morning pug"))
+            found5 = st_q == 200 and f'data-post="{new}"' in json.loads(txt).get("html", "")
+            check("its title is kept on the post for Search too, and Search finds it by it",
+                  copy5 == [("Morning pug",)] and found5, f"{copy5} {found5}")
+            db_write("update social_posts set title = null where public_id = ?", (new,))
+            code_d, dry5 = art_cli()
+            code_w, wrote5 = art_cli("--write")
+            back5 = db("select title from social_posts where public_id = ?", (new,))
+            check("an art post from before its title was kept gets its drawing's from Skribl: the count says it"
+                  " waits, --write gives it, and says so",
+                  code_d == 0 and "1 art post waits for its title" in dry5 and code_w == 0
+                  and wrote5.endswith("; 1 art post given its title for Search") and back5 == [("Morning pug",)],
+                  f"{dry5!r} {wrote5!r} {back5}")
             src = (ROOT / "gunicorn.conf.py").read_text(encoding="utf-8")
             body_ = src.split("def _site_chain", 1)[-1].split("\ndef ", 1)[0]
             runs = src.split("def _site_art", 1)[-1].split("\ndef ", 1)[0]
