@@ -2759,7 +2759,9 @@ with sync_playwright() as p:
               room: ti ? Math.round(ti.getBoundingClientRect().width * 10) / 10 : null,
               inside: ti ? ti.getBoundingClientRect().right <= r.right + 0.5 && ar.getBoundingClientRect().right <= r.right + 0.5 : null,
               below: ti && ar ? ti.getBoundingClientRect().top >= pic.bottom - 0.5 && ar.getBoundingClientRect().top >= ti.getBoundingClientRect().bottom - 4.5 : null,
-              artist: ar ? ar.textContent : null, others: a.querySelectorAll('.gal-by, .gal-line, .gal-n, .face-ring, .gal-pic .gal-dur').length,
+              artist: ar ? (ar.querySelector('.ga-who') || ar).textContent : null,
+              pen: ar ? ((ar.querySelector(':scope > .db-n') || { textContent: '' }).textContent || '').trim() : null,
+              others: a.querySelectorAll('.gal-by, .gal-line, .gal-n, .face-ring, .gal-pic .gal-dur').length,
               link: a.tagName.toLowerCase() + ' ' + a.getAttribute('href'), label: a.getAttribute('aria-label') }; });
           return out; }"""
         GEO_POST = """(ids) => { const out = {}; const all = [...document.querySelectorAll('.gal-tile')];
@@ -2824,11 +2826,13 @@ with sync_playwright() as p:
         bare = {k: (v[9:] if (v or "").startswith("drawn in ") else v) for k, v in player_says.items()}
         check("under art's title its artist and what the player's play button says at rest, without \"drawn in\" (15"
               " sec, 4 min, 1 hr 5 min; a Flip its pages): \"Gwen Lark · 15 sec\"; nothing on the drawing, no face, no"
-              " counts, no line of its own",
+              " line of its own, and no count but the pen's at that line's end where it was drawn back on (Gwen's 15"
+              " sec, once: round seven's a)",
               all(geo[sc]["tiles"].get(k, {}).get("artist") == f"{WANT_BY[k]} · {w}" and w == bare.get(k)
                   for sc in geo for k, w in WANT_WORDS.items())
+              and all(geo[sc]["tiles"].get(k, {}).get("pen") == ("1" if k == p_a else "") for sc in geo for k in WANT_WORDS)
               and all(t["others"] == 0 and t["below"] for sc in geo for t in geo[sc]["tiles"].values()),
-              f"tiles {[geo.get('phone', {}).get('tiles', {}).get(k, {}).get('artist') for k in WANT_WORDS]};"
+              f"tiles {[(geo.get('phone', {}).get('tiles', {}).get(k, {}).get('artist'), geo.get('phone', {}).get('tiles', {}).get(k, {}).get('pen')) for k in WANT_WORDS]};"
               f" the player {player_says}")
         # CUT ONLY WHEN IT DOESN'T FIT, AND THEN ALWAYS, read as that rule (Main red after #1036: a sample that fits
         # is a fact about a font; the rule holds in any): a title's own width against the room the tile gives it.
