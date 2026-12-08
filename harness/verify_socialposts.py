@@ -1488,7 +1488,8 @@ with sync_playwright() as p:
                 drawn.append(sid)
                 time.sleep(0.02)
         # Noor shares a post, then a drawing from the Pad on its own, shown in
-        # the gallery (no post), then a post again, the same minute. Sora
+        # the gallery (no post), then art (a post too: the Gallery is art
+        # since the art posts plan's step 3), the same minute. Sora
         # follows her and she follows Sora, so each one's Following holds the
         # other's and their own (the read that asked Skribl for their drawings).
         noor = someone(b, "noor", "Noor Haddad")
@@ -1503,7 +1504,7 @@ with sync_playwright() as p:
         time.sleep(0.02)
         st_l, lone = pad(noor.pg, "Section 9, Noor's drawing from the Pad", "public", 4)
         time.sleep(0.02)
-        st_pa, jpa = make_post(noor, "Section 9, Noor's post after", seed=94)
+        st_pa, jpa = make_art(noor, "Section 9, Noor's art after", seed=94)
         p_after = jpa.get("post") if isinstance(jpa, dict) else None
         made9 = ([st_s, st_u, st_n, st_l] == [201] * 4 and follows9 == [200, 200] and all(made) and all(drawn)
                  and all([j1.get("post") if isinstance(j1, dict) else None, g_post, p_before, p_after]))
@@ -1537,7 +1538,9 @@ with sync_playwright() as p:
               f" {lone in noor_home}")
 
         # ...AND NOTHING IS LOST: in the Gallery of everyone (every skribl
-        # since Nov 14, section 13; until then posts only), a tile opening its
+        # since Nov 14, section 13; until then posts only; art alone since the
+        # art posts plan's step 3, so her post before it, words and a drawing,
+        # is not there, and her art after it is), a tile opening its
         # own page, and it keeps its own page and its maker's page (her
         # Gallery tab since the map's step 4, where it is a tile opening its
         # own page; verify_socialprofile section 16 holds the tab).
@@ -1565,15 +1568,18 @@ with sync_playwright() as p:
         in_gal = [k for k, h in gal9.items() if f'<a class="gal-tile" href="/social/b/{lone}"' in h
                   and f"/s/{lone}/poster" in h]
         post_there = [k for k, h in gal9.items() if f'href="/social/p/{p_after}"' in h]
+        words_there = [k for k, h in gal9.items() if f'href="/social/p/{p_before}"' in h]
         check("...and in the Gallery of everyone (every skribl, since Nov 14: signed out, and a follower's Everyone and"
-              " Following), a tile opening its own page, beside the post after it; and nothing is lost: it keeps its"
+              " Following), a tile opening its own page, beside the art posted after it (the post before it, words and"
+              " a drawing, is not there: the Gallery is art); and nothing is lost: it keeps its"
               " own page (/social/b/<id>), signed in and out, and its maker's Gallery holds it, a tile opening that"
               " page, signed in and out",
-              made9 and len(in_gal) == 3 and len(post_there) == 3
+              made9 and len(in_gal) == 3 and len(post_there) == 3 and not words_there
               and all(st_ == 200 and f'data-skribl="{lone}"' in html_ and 'data-kind="s"' in html_
                       for st_, html_ in own9.values())
               and listed9 == {"signed out": True, "Sora": True},
-              f"in the Gallery {in_gal}, the post there {post_there}; its page {[(k, v[0]) for k, v in own9.items()]};"
+              f"in the Gallery {in_gal}, the art there {post_there}, the post with words {words_there}; its page"
+              f" {[(k, v[0]) for k, v in own9.items()]};"
               f" her page lists it {listed9}")
 
         # A HOME PAGE OPENED BEFORE may hold a cursor that names a drawing:
@@ -6308,7 +6314,11 @@ print("PLAN " + json.dumps(out))
         # the time (social.js says data-fold); a line with plays is not painted until its room is read, so it never
         # jumps from one shape to the other, and a tile a page adds is read before its first frame. SINCE THE OWNER'S
         # L3 (Dec 6) on the tile's own line under the name, nothing on the drawing (_gallery.html, social.css THE
-        # TILE'S LINE; verify_socialdrawback 24 for a draw-back's foot and the centring).
+        # TILE'S LINE; verify_socialdrawback 24 for a draw-back's foot and the centring). SINCE THE ART POSTS PLAN'S
+        # STEP 3 (Dec 8) the Gallery is art alone, whose tile is its title and its artist's line with no plays (round
+        # three's b, as approved; Cal asked the owner whether to bring the plays back): a post's tile, and this line,
+        # are Search's, so they are read there, and the wall is read for having none.
+        SEARCH31 = "/social/search?q=" + urllib.parse.quote("Section 31")
         try:
             pl = someone(b, "playschip", "Pia Lays")
             views31 = {"none": 0, "one": 1, "some": 312, "lots": 1_234_567}
@@ -6319,11 +6329,8 @@ print("PLAN " + json.dumps(out))
                 ids31[k] = j.get("post") if st == 200 and isinstance(j, dict) else None
                 time.sleep(0.01)
             sk31 = {k: post_row(i)[1] for k, i in ids31.items()}
-            # THIS WEEK'S, for Hot: thirty plays of "some", from thirty clients, so it leads Hot; its whole count is
-            # then set above them, so a tile on Hot that said this week's (30) would not say the whole (312).
-            for i in range(30):
-                urllib.request.urlopen(urllib.request.Request(BASE + f"/api/skribls/{sk31['some']}",
-                                                              headers={"X-Forwarded-For": f"10.231.{i}.31"}), timeout=20).read()
+            # (Until step 3 thirty plays of "some" this week led it on Hot, whose tile said the whole count: the wall's
+            # tile says no plays now, 7.)
             con31 = sqlite3.connect(DB, timeout=10)
             try:
                 for k, n in views31.items():
@@ -6352,7 +6359,7 @@ print("PLAN " + json.dumps(out))
                        opacity: s ? getComputedStyle(s).opacity : null, said: s ? R(s) : null, words: w ? R(w) : null,
                        plays_box: p ? R(p) : null, mark, one, room, chip: !!t.querySelector('.gal-pic .gal-dur') }; })"""
 
-            def page31(width, scheme="light", url="/social/explore", screen="phone"):
+            def page31(width, scheme="light", url=SEARCH31, screen="phone"):
                 ctx_, pg_ = browser_as(b, pl, screen, scheme)
                 if screen == "phone":
                     pg_.set_viewport_size({"width": width, "height": 874})
@@ -6432,10 +6439,13 @@ print("PLAN " + json.dumps(out))
             ctx, pg = browser_as(b, pl, "phone", "light")
             pg.set_viewport_size({"width": 320, "height": 874})
             pg.add_init_script(f"({FRAMES31})({json.dumps(ids31['lots'])})")
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + SEARCH31)
             pg.wait_for_timeout(2000)
             first31 = pg.evaluate("() => window.__f31 || []")
-            # 6. A TILE A PAGE ADDS (Following, through the pill): read before its first frame.
+            # 6. A TILE A PAGE ADDS (Search's, as the box is typed in; until step 3 the Gallery's Following pill): read
+            # before its first frame.
+            pg.goto(BASE + "/social/search")
+            pg.wait_for_timeout(600)
             pg.evaluate("""(id) => { window.__f32 = []; let n = 0; const tick = () => {
                 const there = !!document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)');
                 setTimeout(() => { const l = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)'), s = l && l.querySelector('.gal-said');
@@ -6443,7 +6453,8 @@ print("PLAN " + json.dumps(out))
                   if (++n < 90) requestAnimationFrame(tick); }, 0); };
               const old = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line'); if (old) old.classList.add('__old');
               requestAnimationFrame(tick); }""", ids31["lots"])
-            pg.click("[data-gal-pick] button:has-text('Following')")
+            pg.fill("[data-gal-q]", "Section 31")
+            pg.dispatch_event("[data-gal-q]", "input")
             pg.wait_for_timeout(2200)
             added31 = pg.evaluate("() => window.__f32 || []")
             close_ctx(ctx, pg)
@@ -6452,19 +6463,36 @@ print("PLAN " + json.dumps(out))
                   " it comes folded",
                   bool(first31) and bool(painted) and all(f[0] == "two" for f in painted) and first31[-1][0] == "two",
                   json.dumps({"frames": first31[:12], "painted": len(painted)}))
-            check("a tile a page adds (Following, through the pill) is read before its first frame: folded and painted"
-                  " on every frame it is there",
+            check("a tile a page adds (Search's, as its box is typed in) is read before its first frame: folded and"
+                  " painted on every frame it is there",
                   len(added31) >= 3 and all(f == ["two", "1"] for f in added31),
                   json.dumps(added31[:12]))
 
-            # 7. HOT: the drawing's whole count, though Hot's order is this week's.
-            ctx, pg = page31(402, url="/social/explore?sort=hot")
-            hot31 = dict(zip(views31, pg.evaluate(READ31, order31)))
-            close_ctx(ctx, pg)
-            check("on Hot (this week's order: \"312 plays\" leads with 30 this week) the tile says the drawing's whole"
-                  " count, 312 plays, not the week's 30",
-                  hot31["some"] is not None and hot31["some"]["plays"] == "312 plays",
-                  json.dumps(hot31["some"] and {k: hot31["some"][k] for k in ("plays", "fold", "label")}))
+            # 7. THE WALL (the Gallery, New and Hot, and her Gallery tab): art's tile, its title and its artist's line,
+            # "Pia Lays · 1 sec", and no plays said or shown, though its drawing has 312 (round three's b, as approved).
+            st_a31, ja31 = make_art(pl, "Section 31, art", seed=3199)
+            art31 = ja31.get("post") if st_a31 == 200 and isinstance(ja31, dict) else None
+            con31 = sqlite3.connect(DB, timeout=10)
+            try:
+                con31.execute("update skribl_posts set views_total = 312 where public_id = ?", (post_row(art31)[1] if art31 else "",))
+                con31.commit()
+            finally:
+                con31.close()
+            WALL31 = """(id) => { const t = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!t) return null;
+              return { title: (t.querySelector(':scope > .gal-title') || {}).textContent || null,
+                       artist: (t.querySelector(':scope > .gal-artist') || {}).textContent || null,
+                       plays: !!t.querySelector('.gal-plays'), line: !!t.querySelector('.gal-line'), label: t.getAttribute('aria-label') }; }"""
+            wall31 = {}
+            for name, url in (("new", "/social/explore"), ("hot", "/social/explore?sort=hot"), ("her tab", "/social/@playschip/gallery")):
+                ctx, pg = page31(402, url=url)
+                wall31[name] = pg.evaluate(WALL31, art31)
+                close_ctx(ctx, pg)
+            check("on the wall (New, Hot and her Gallery tab) art's tile is its title and its artist's line, \"Pia Lays ·"
+                  " 1 sec\": no plays said or shown, though its drawing has 312 (round three's b, as approved)",
+                  bool(art31) and all(v and v["title"] == "Section 31, art" and (v["artist"] or "").startswith("Pia Lays · ")
+                                      and not v["plays"] and not v["line"] and "play" not in (v["label"] or "play")
+                                      for v in wall31.values()),
+                  json.dumps(wall31))
 
             # 8. THE PLAYS' WORDS AT 4.5:1, off the pixels under them, light and dark: the tile's own ground now.
             def lum31(c):
@@ -6496,18 +6524,13 @@ print("PLAN " + json.dumps(out))
                   and ground31["light"][1] == "rgb(75, 85, 99)",
                   json.dumps(ground31))
 
-            # 9. THE SAME NUMBER ELSEWHERE: the person's Gallery tab, and the post's own page (read last: opening it
-            # plays the drawing, which is a play of its own).
-            ctx, pg = page31(402, url="/social/@playschip/gallery")
-            tab31 = pg.evaluate("""(id) => { const p = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-plays');
-              return p ? p.textContent : null; }""", ids31["some"])
-            pg.goto(BASE + f"/social/p/{ids31['some']}")
-            pg.wait_for_timeout(700)
+            # 9. THE SAME NUMBER ON ITS OWN PAGE (read last: opening it plays the drawing, which is a play of its own).
+            # Until step 3 her Gallery tab said it too; it is a wall now (7).
+            ctx, pg = page31(402, url=f"/social/p/{ids31['some']}")
             meta31 = pg.evaluate("() => (document.querySelector('.post-meta') || {}).textContent || ''")
             close_ctx(ctx, pg)
-            check("the same number on the person's Gallery tab, and on the post's own page under its drawing",
-                  tab31 == "312 plays" and meta31.strip().endswith("· 312 plays"),
-                  json.dumps({"tab": tab31, "page": meta31}))
+            check("the same number on the post's own page under its drawing",
+                  meta31.strip().endswith("· 312 plays"), json.dumps({"page": meta31}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(31, exc)
 

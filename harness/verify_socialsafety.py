@@ -339,14 +339,17 @@ def admin(b):
 
 
 
-def make_post(who, words, gallery=False, seed=0):
-    """A post as the composer sends one: (status, answer)."""
+def make_post(who, words, gallery=False, seed=0, art=False):
+    """A post as the composer sends one: (status, answer). `art`: art instead,
+    `words` its title (the Gallery holds art alone since the art posts
+    plan's step 3)."""
     c = who.client()
     c.get("/social/")
     body = drawing(seed=seed)
     if gallery:
         body["visibility"] = "public"
-    return c.post_json("/social/posts", {"words": words, "payload": body})
+    said = {"art": True, "title": words} if art else {"words": words}
+    return c.post_json("/social/posts", {**said, "payload": body})
 
 
 READ = """(sel) => {
@@ -1116,7 +1119,8 @@ with sync_playwright() as p:
         mira = admin(b)
         lee = someone(b, "lee", "Lee Varga")
         ora = someone(b, "ora", "Ora Quinn")
-        st, j = make_post(lee, "Section 11, Lee's post", seed=111)
+        # Art, so that it is on the Gallery (art alone since the art posts plan's step 3) until it is taken down.
+        st, j = make_post(lee, "Section 11, Lee's art", seed=111, art=True)
         lee_post = j.get("post")
         lee_sk = db("select skribl_id from social_posts where public_id = ?", (lee_post,))[0][0]
         st_d, lee_d = pad(lee, "Section 11, Lee's drawing", "public", 112, card=True)

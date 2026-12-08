@@ -397,11 +397,14 @@ PAD = """async ([title, vis, seed]) => {
   const j = await r.json().catch(() => ({})); return [r.status, j.id || null]; }"""
 
 
-def make_post(who, words, seed=0):
-    """A post as Home's composer sends one: its public id, or None."""
+def make_post(who, words, seed=0, art=False):
+    """A post as Home's composer sends one: its public id, or None. `art`: art
+    instead, `words` its title (the Gallery holds art alone since the art
+    posts plan's step 3)."""
     c = who.client()
     c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    said = {"art": True, "title": words} if art else {"words": words}
+    st, j = c.post_json("/social/posts", {**said, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
@@ -1543,11 +1546,12 @@ with sync_playwright() as p:
             ozz = someone(b, "ozz", "Ozz Ray")
             pia = someone(b, "pia", "Pia Ross")
             qin = someone(b, "qin", "Qin Shaw")
-            o_posts = [make_post(ozz, f"Section 6, Ozz's {i}", seed=i) for i in range(2)]
+            # Art, theirs all: on Home as posts, and on the Gallery (art alone since the art posts plan's step 3).
+            o_posts = [make_post(ozz, f"Section 6, Ozz's {i}", seed=i, art=True) for i in range(2)]
             o_draws = [make_drawing(ozz, f"Section 6 ozz drawing {i}", seed=10 + i) for i in range(2)]
             for i in range(23):
-                make_post(pia, f"Section 6, Pia's {i}", seed=20 + i)
-            o_posts.append(make_post(ozz, "Section 6, Ozz's last"))
+                make_post(pia, f"Section 6, Pia's {i}", seed=20 + i, art=True)
+            o_posts.append(make_post(ozz, "Section 6, Ozz's last", art=True))
             mute(nat, "ozz")
             card = re.compile(r'<article class="post-card" data-post="([^"]+)"[^>]*?data-handle="([^"]+)"')
 
@@ -1602,7 +1606,7 @@ with sync_playwright() as p:
                     _, j = c.get_json("/social/explore/more?" + qs + "&before=" + urllib.parse.quote(j["next"]))
                 return seen, sizes
             for i in range(3):      # past a page of the Gallery's 24 for Nat, with this section alone
-                make_post(pia, f"Section 6, Pia's more {i}", seed=50 + i)
+                make_post(pia, f"Section 6, Pia's more {i}", seed=50 + i, art=True)
             g = {(who, show, sort, q): gallery(cl, show, sort, q) for who, cl in (("nat", nat.client()), ("qin", qin.client()))
                  for show, sort, q in (("everyone", "new", ""), ("everyone", "hot", ""), ("everyone", "new", "Section 6"),
                                        ("following", "new", ""))}

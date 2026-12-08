@@ -5525,9 +5525,10 @@ was the Gallery's).
 
 **Art's tile.** Its title in italics, 15px 600, then its artist and how long
 it took, "Ana Ruiz · 15 sec" (a Flip, its pages), 13px in the second ink,
-each one line, cut with … where it runs on. No counts: round three's b drew
-none (the pen and its count by the name, Nov 29, stays on Search's tiles of
-posts; the owner may want it back on art's).
+each one line, cut with … where it runs on. No counts and no plays: round
+three's b drew none (the pen and its count by the name, Nov 29, and the
+plays after the time, Nov 30, stay on Search's tiles of posts and on the
+cards; the owner may want them back on art's).
 
 **The wall** (`.gal-grid.is-wall`, on the Gallery's grid, a person's tab and
 the first visit's): no tile behind the art (the Gallery's tiles of Nov 21

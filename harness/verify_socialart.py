@@ -1215,10 +1215,13 @@ with sync_playwright() as p:
             st_s, page6 = anon._req("GET", "/social/search?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
             st_a, page6a = anon._req("GET", "/social/search?q=" + urllib.parse.quote(f"Harbour {tag6}"))
             gal_box = tiles_of("/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(f"Ned's post {tag6}"))
-            check("Search holds every drawing still (his post found by its words, her art by its title); the Gallery's"
-                  " own box finds art alone",
+            # Search's own next pages (its Load more, and its box as it is typed in) read as its first does.
+            more6 = tiles_of("/social/search/more?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            check("Search holds every drawing still (his post found by its words, her art by its title), on its first"
+                  " page and the ones it asks for after; the Gallery's own box finds art alone",
                   st_s == 200 and f'data-post="{words6}"' in page6 and st_a == 200 and f'data-post="{art6}"' in page6a
-                  and f'data-post="{words6}"' not in gal_box, f"{st_s} {st_a}")
+                  and f'data-post="{words6}"' in more6 and f'data-post="{words6}"' not in gal_box,
+                  f"{st_s} {st_a}; Search's next pages hold his post {words6 in more6}")
             looks6, bad6 = {}, {}
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
