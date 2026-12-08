@@ -59921,3 +59921,61 @@ behind and its edge, each gone; no wall on the Gallery, on a tab, on the
 first visit; the title not in italics; the empty words as before).
 
 Pad and Flip: not touched.
+
+## After v331 -- Post as art: the switch glides (Dec 8, a bug the owner found)
+
+The owner, Dec 8, afternoon, with a screenshot of the Pad's Post sheet on a
+desk in dark: "when I switch back and forth between post as art and add to
+post it the pill does not transition slow. it has problems gliding."
+
+WHAT IT WAS. Read on every animation frame (the real site, Make then Draw,
+real clicks): the pill's tint slid as it always has, but the choice also
+shows or hides art's title (60px, and the fields' 10px gap with it: 70), and
+that came and went in one frame. The sheet changed its height at once, and
+everything on it moved with it in that frame: on a phone, where the sheet
+stands on the screen's foot, its top and the pill jumped 70px; on a desk,
+where the card stays centred, its top and the pill 35px one way and its
+button 35 the other. Flip the same (the sheet both editors share).
+
+THE FIX. `lib/postsheet.js` settle(): each part the choice changes the
+height of (the title, shown or folded away; the line under the pill, should
+its words take another line) goes from the height it had to the one it has
+over the sheet's own glide (0.38s, the curve `#postSheet.is-gliding` gives
+the sheet when it becomes Posted), fading as it comes or goes and bringing
+its gap or taking it, so the sheet, the pill and the button move with it
+frame by frame. Turned back halfway, it turns from where it is. Under Reduce
+Motion, at once, as before. The tint's own slide is as it was (0.26s, the
+calmer motion the owner chose).
+
+NOT TESTED HERE. This box draws the frosted sheet without a graphics card:
+while anything on it moves, a desk's frames come about every 50ms (the tint
+alone the same, before the fix), where a graphics card draws 60 a second. So
+the desk's glide was read here over 5 to 7 frames and a phone's over 12 to
+17; the owner's Windows and iPhone are not tested here.
+
+THE CHECK. `harness/verify_socialart.py` section 7, three rows: read on
+every frame, by real clicks, the Pad on a phone and on a desk in dark and
+Flip on a phone: to Add to a post and back, the title folds and grows over
+frames and the pill moves by the sheet's change (all of it on a phone, half
+on a desk, where the button moves the other half), never in one frame,
+every frame by the title's height and its share of the gap, the button
+still on a phone, nothing left on the title after; turned back halfway
+(on the first frame it is painted partway folded), from where it is; under
+Reduce Motion, at once. The title's
+height is read from the page (57px in CI's face, 60 in Inter). The section's
+switching row reads the sheet once it has glided (after 0.7s, not 0.3).
+Each part broken alone in a copy of the tree, red where it should be and
+green as built: the sheet as it was (the glide's row and the turn's: no
+frame in between, the turn a snap to nothing); the gap at once (both, off
+by the gap's share); the turn from the laid-out height (the turn's row);
+the style left on the title (both); the title never hidden once folded
+(the glide's row and the section's switching row); moving under Reduce
+Motion (its row). The turn first came 100ms in; on a box running four
+browsers no desk frame was drawn in that time, so it turned before
+anything showed and its row went red with a break that never touched it.
+It now turns on the first frame the title is painted partway folded.
+
+Found on the way: two comments in the suites still pointed at the wall's
+section 6 of the art suite; it is section 8 since 2b took 7.
+
+Pad and Flip: shared (the one sheet, `lib/postsheet.js`), and each read.
