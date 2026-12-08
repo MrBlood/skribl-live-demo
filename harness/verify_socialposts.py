@@ -3795,6 +3795,54 @@ print("PLAN " + json.dumps(out))
                   " (the ☰'s, a post's ⋯ yours and somebody else's, a comment's ⋯, a person's ⋯; a touch phone)",
                   len(ways16) == 20 and all(v_ is True for v_ in ways16.values()),
                   "; ".join(f"{n} {h}: {v_}" for (n, h), v_ in ways16.items() if v_ is not True)[:900])
+            # A MENU NEVER RUNS PAST THE WINDOW (the owner, Dec 8, a screenshot from a laptop: the ⋯ on their own post
+            # ran past the window's foot, and nothing scrolled it to Delete). Your post's ⋯ is the tallest of them:
+            # on a laptop's window (1366 by 657) with the wheel, and on a phone with its browser's bars (402 by 700)
+            # with a finger's scroll, its swipe down closing it from its top alone.
+            TALL16 = """(sel) => { const s = document.querySelector(sel), r = s.getBoundingClientRect();
+              const del = [...s.querySelectorAll('button, a')].find(x => /Delete post/.test(x.textContent));
+              const d = del ? del.getBoundingClientRect() : null;
+              const hit = d && d.height ? document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2) : null;
+              return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight,
+                       scrolls: s.scrollHeight > s.clientHeight + 1, del: !!(hit && (hit === del || del.contains(hit))) }; }"""
+            tall16 = {}
+            for name_, screen_, vp in (("laptop", "desk", {"width": 1366, "height": 657}),
+                                       ("phone with bars", "phone", {"width": 402, "height": 700})):
+                ctx, cpg = browser_as(b, ana, screen_, "light")
+                try:
+                    cpg.set_viewport_size(vp)
+                    open16(cpg, f"/social/p/{mine16}", (".post-page .post-row [data-post-menu]",), "postSheet")
+                    first = cpg.evaluate(TALL16, "#postSheet .make-sheet")
+                    if screen_ == "desk":
+                        cpg.mouse.move(vp["width"] / 2, vp["height"] / 2)
+                        cpg.mouse.wheel(0, 1600)
+                        cpg.wait_for_timeout(600)
+                        tall16[name_] = {"first": first, "reached": cpg.evaluate(TALL16, "#postSheet .make-sheet")}
+                    else:
+                        cpg.evaluate("() => { const s = document.querySelector('#postSheet .make-sheet'); s.scrollTop = s.scrollHeight; }")
+                        cpg.wait_for_timeout(300)
+                        reached = cpg.evaluate(TALL16, "#postSheet .make-sheet")
+                        cpg.evaluate(SWIPE16, ["#postSheet .make-sheet", [12, 40, 90, 160, 220], 90])
+                        cpg.wait_for_timeout(500)
+                        kept = not cpg.evaluate("() => document.getElementById('postSheet').hidden")
+                        cpg.evaluate("() => { document.querySelector('#postSheet .make-sheet').scrollTop = 0; }")
+                        cpg.wait_for_timeout(300)
+                        cpg.evaluate(SWIPE16, ["#postSheet .make-sheet", [12, 40, 90, 160, 220], 90])
+                        cpg.wait_for_timeout(700)
+                        tall16[name_] = {"first": first, "reached": reached, "scrolled swipe keeps it": kept,
+                                         "top swipe closes it": cpg.evaluate("() => document.getElementById('postSheet').hidden")}
+                except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                    tall16[name_] = {"stopped": str(exc).splitlines()[0][:120]}
+                close_ctx(ctx, cpg)
+            fits16 = {k: v for k, v in tall16.items()
+                      if not ("first" in v and v["first"]["top"] >= 0 and v["first"]["bottom"] <= v["first"]["vh"]
+                              and v["first"]["scrolls"] and v["reached"]["del"])}
+            phone16 = tall16.get("phone with bars", {})
+            check("a menu taller than the window keeps inside it and scrolls within itself: your post's ⋯ on a laptop's"
+                  " window (1366 by 657) reaches Delete post with the wheel, and on a phone with its browser's bars (402 by"
+                  " 700) with a finger's scroll; there a swipe down closes it from its top, and scrolled down it scrolls",
+                  len(tall16) == 2 and not fits16 and phone16.get("scrolled swipe keeps it") is True
+                  and phone16.get("top swipe closes it") is True, json.dumps(tall16))
         except Exception as exc:  # noqa: BLE001
             check("section 16 ran to its end", False, str(exc).splitlines()[0][:200])
 
