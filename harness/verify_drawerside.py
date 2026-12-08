@@ -202,24 +202,53 @@ def close_(q, ed, wait=900):
     q.wait_for_timeout(wait)
 
 
-# The drawing's left, read on every frame for `ms`, from just before `act` runs.
-TRACE = """([cv, ms]) => { const c = document.getElementById(cv), out = []; window.__tr = out; const t0 = performance.now();
-  (function f() { out.push(c.getBoundingClientRect().left); if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
+# The drawing's left, read on every frame for `ms`, from just before `act` runs,
+# with each frame's time (window.__trt): glide() weighs a step by the frames it took.
+TRACE = """([cv, ms]) => { const c = document.getElementById(cv), out = [], at = []; window.__tr = out; window.__trt = at;
+  const t0 = performance.now();
+  (function f(now) { out.push(c.getBoundingClientRect().left); at.push((now === undefined ? performance.now() : now) - t0);
+    if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
 
 
 def traced(q, ed, act, ms=700):
+    """(lefts, times) of the drawing, every frame for `ms`."""
     q.evaluate(TRACE, [ED[ed]["cv"], ms])
     act()
     q.wait_for_timeout(ms + 150)
-    return q.evaluate("() => window.__tr")
+    return q.evaluate("() => [window.__tr, window.__trt]")
 
 
-def glide(xs):
-    """(frames that moved, the biggest step as a share of the way, monotone)."""
-    steps = [b - a for a, b in zip(xs, xs[1:]) if abs(b - a) > 0.25]
+FRAME = 1000 / 60
+
+
+def glide(xs, ts=None):
+    """(frames that moved, the biggest frame's worth as a share of the way, monotone, the way).
+
+    A FRAME'S WORTH, BY THE CLOCK (v331's seal). A step used to be whatever
+    moved between two readings, so a frame the box held long carried two
+    frames of the glide in one reading and read as a jump: the seventh start
+    read the Flip strip's way home at 0.42 against its 0.34, and the suite
+    alone straight after the same (1340 to 1209px, the first two frames of
+    the glide at once), then 0.22 the next time, every frame on time (67px).
+    Given each reading's time, a step counts the frames it took, so a held
+    frame's two frames of glide are two frames' worth, not one jump; a snap,
+    the whole way in a frame on time, still reads as what it is. Without
+    times (a caller that has none), a reading is a frame, as it was. Shown
+    on the same frames: the probe's own trace of the strip going home with
+    its 52 ms frame taken out read 0.423 before and 0.214 now; under the
+    page's CPU slowed three times, 0.423, 0.379 and 0.375 before, 0.205 to
+    0.217 now; every Web Animation made instant, 0.37 out (in a 45 ms frame)
+    and 0.98 home, each in one moving frame where "many" asks eight. What it
+    gives up: a jump inside a held frame reads as the glide there, as the
+    person saw it; a jump of the page's own is there on every run, and most
+    runs' frames are on time."""
+    ts = ts if ts is not None else [i * FRAME for i in range(len(xs))]
+    moves = [(b - a, max(FRAME, tb - ta)) for a, b, ta, tb in zip(xs, xs[1:], ts, ts[1:]) if abs(b - a) > 0.25]
+    steps = [d for d, _ in moves]
     total = abs(xs[-1] - xs[0]) if xs else 0
     mono = all(s <= 0.25 for s in steps) or all(s >= -0.25 for s in steps)
-    return len(steps), (max(abs(s) for s in steps) / total if steps and total else 0), mono, total
+    worth = max((abs(d) * FRAME / dt for d, dt in moves), default=0)
+    return len(steps), (worth / total if moves and total else 0), mono, total
 
 
 with sync_playwright() as pw:
@@ -276,18 +305,18 @@ with sync_playwright() as pw:
     print("\nIT GLIDES — the drawing's left read on every frame, opening and closing; Reduce Motion goes straight there")
     for ed in ED:
         c, q = boot(b, ed, (1280, 800))
-        xs_open = traced(q, ed, lambda: q.evaluate(f"() => {ED[ed]['ctl']}.open('draw')"))
-        xs_close = traced(q, ed, lambda: q.evaluate(f"() => {ED[ed]['ctl']}.open(null)"))
+        xs_open, ts_open = traced(q, ed, lambda: q.evaluate(f"() => {ED[ed]['ctl']}.open('draw')"))
+        xs_close, ts_close = traced(q, ed, lambda: q.evaluate(f"() => {ED[ed]['ctl']}.open(null)"))
         c.close()
-        go, back = glide(xs_open), glide(xs_close)
+        go, back = glide(xs_open, ts_open), glide(xs_close, ts_close)
         check(f"{ed}: opening, the drawing glides left over three frames or more, never more than 60% of the way in one, never back;"
               " closing, the same home again",
               go[0] >= 3 and go[1] <= 0.6 and go[2] and go[3] > 50 and back[0] >= 3 and back[1] <= 0.6 and back[2] and abs(back[3] - go[3]) <= 1.5,
               json.dumps({"open": go, "close": back, "xs": [round(x) for x in xs_open[:24]]}))
         c, q = boot(b, ed, (1280, 800), reduce=True)
-        xs = traced(q, ed, lambda: q.evaluate(f"() => {ED[ed]['ctl']}.open('draw')"), ms=400)
+        xs, ts = traced(q, ed, lambda: q.evaluate(f"() => {ED[ed]['ctl']}.open('draw')"), ms=400)
         c.close()
-        st = glide(xs)
+        st = glide(xs, ts)
         check(f"{ed}: under Reduce Motion one frame carries it", st[0] == 1 and st[3] > 50, json.dumps({"steps": st, "xs": [round(x) for x in xs[:8]]}))
 
     # ------------------------------------------------------------ inside the drawer
@@ -477,18 +506,20 @@ with sync_playwright() as pw:
               " under its middle; closed, the drawing is its own size again where it was",
               ok, json.dumps({"rest": cr, "open": [g["beside"], cv, d, dock, g["scrollY"]], "most": most, "back": back["canvas"]})[:700])
     c, q = boot(b, "Pad", (1366, 768), load=False, shape=WIDE)
-    trace_w = """() => { const c = document.getElementById('canvas'), out = []; window.__tw = out; const t0 = performance.now();
-      (function f() { const r = c.getBoundingClientRect(); out.push([r.left, r.width]); if (performance.now() - t0 < 700) requestAnimationFrame(f); })(); }"""
+    trace_w = """() => { const c = document.getElementById('canvas'), out = [], at = []; window.__tw = out; window.__twt = at;
+      const t0 = performance.now();
+      (function f(now) { const r = c.getBoundingClientRect(); out.push([r.left, r.width]);
+        at.push((now === undefined ? performance.now() : now) - t0); if (performance.now() - t0 < 700) requestAnimationFrame(f); })(); }"""
     q.evaluate(trace_w)
     q.evaluate("() => _padDrawerCtl.open('draw')")
     q.wait_for_timeout(850)
-    opening = q.evaluate("() => window.__tw")
+    opening, ot = q.evaluate("() => [window.__tw, window.__twt]")
     q.evaluate(trace_w)
     q.evaluate("() => _padDrawerCtl.open(null)")
     q.wait_for_timeout(850)
-    closing = q.evaluate("() => window.__tw")
+    closing, ct = q.evaluate("() => [window.__tw, window.__twt]")
     c.close()
-    gw, gx, bw = glide([w for _, w in opening]), glide([x for x, _ in opening]), glide([w for _, w in closing])
+    gw, gx, bw = glide([w for _, w in opening], ot), glide([x for x, _ in opening], ot), glide([w for _, w in closing], ct)
     check("Pad 1366x768, the 16:9 drawing: opening, it glides smaller and left together over many frames, never more than a"
           " third of the way in one, never back; closing, it glides to its own size again the same way",
           gw[0] >= 8 and gw[1] <= 0.34 and gw[2] and gw[3] > 50 and gx[0] >= 8 and gx[2]
@@ -530,18 +561,20 @@ with sync_playwright() as pw:
               json.dumps({"strip": st0, **{k: [g["beside"], g["moved"][0], g["drawer"], g["inner"]] for k, g in got.items()},
                           "back": back["moved"][0]})[:800])
     c, q = boot(b, "Flip", (1366, 768))
-    trace_s = """() => { const s = document.querySelector('.strip-wrap'), out = []; window.__ts = out; const t0 = performance.now();
-      (function f() { out.push(s.getBoundingClientRect().right); if (performance.now() - t0 < 700) requestAnimationFrame(f); })(); }"""
+    trace_s = """() => { const s = document.querySelector('.strip-wrap'), out = [], at = []; window.__ts = out; window.__tst = at;
+      const t0 = performance.now();
+      (function f(now) { out.push(s.getBoundingClientRect().right); at.push((now === undefined ? performance.now() : now) - t0);
+        if (performance.now() - t0 < 700) requestAnimationFrame(f); })(); }"""
     q.evaluate(trace_s)
     q.evaluate("() => _flipDrawerCtl.open('draw')")
     q.wait_for_timeout(850)
-    out_ = q.evaluate("() => window.__ts")
+    out_, out_t = q.evaluate("() => [window.__ts, window.__tst]")
     q.evaluate(trace_s)
     q.evaluate("() => _flipDrawerCtl.open(null)")
     q.wait_for_timeout(850)
-    home = q.evaluate("() => window.__ts")
+    home, home_t = q.evaluate("() => [window.__ts, window.__tst]")
     c.close()
-    so, sh = glide(out_), glide(home)
+    so, sh = glide(out_, out_t), glide(home, home_t)
     check("Flip 1366x768: the strip's end glides out under the drawer as it comes, over many frames, never more than a third of"
           " the way in one, never back; and home again the same way as it goes",
           so[0] >= 8 and so[1] <= 0.34 and so[2] and so[3] > 50 and sh[0] >= 8 and sh[1] <= 0.34 and sh[2] and abs(sh[3] - so[3]) <= 2,

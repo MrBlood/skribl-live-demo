@@ -30,8 +30,10 @@ and green alone is INTERMITTENT: both counts on its line, listed apart, never
 counted as ok, and the exit is 3 (1 when anything simply failed), so a script
 or a summary cannot read it as a clean pass. Whether an intermittent red was
 load or a defect is a judgement the person quoting it has to make, in words.
-No release gate uses this runner: the seal (release_run.py) and CI
-(run_harness.sh) run each suite once and report what it said.
+No release gate uses this runner. CI (run_harness.sh) runs each suite once
+and reports what it said; the seal (release_run.py) runs a red once more,
+alone, before it counts (again_alone(), the owner's rule of Dec 7), and
+names every suite that needed it.
 
 WHAT IT DOES NOT DO. It does not write harness/LAST-RUN.txt, stamp the docs
 or stand in for a seal, which is still release_run.py. Its result lines are
@@ -228,6 +230,14 @@ def main():
     if missing:
         sys.exit("no such suite: " + ", ".join(missing))
     alone = alone_suites()
+    # CI'S FACES, as run_harness.sh and the seal draw in (release_run.ci_faces():
+    # this box's image prefers Inter, which CI has not, and a row about words
+    # fitting green here in Inter was red on main twice, after #1036 and
+    # #1047). Every suite started below, and its browser, inherits the setting.
+    sys.path.insert(0, str(HARNESS))
+    import release_run
+    faces, faces_problem = release_run.ci_faces()
+    print(f"faces: {faces}" + (f" -- {faces_problem}" if faces_problem else ""), flush=True)
     n = max(1, min(a.j, len(suites)))
 
     ports, p = [], 5101

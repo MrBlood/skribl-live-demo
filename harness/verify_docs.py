@@ -357,6 +357,22 @@ check("run_harness.sh and release_run.py exclude the same generated files",
       _sh_names == _py_names,
       f"only in run_harness: {sorted(_sh_names - _py_names)}; "
       f"only in release_run: {sorted(_py_names - _sh_names)}")
+# AND EVERY LOG A SUITE LEAVES IN harness/ IS ON BOTH LISTS (v331's seal). The
+# tree hash is taken over every file on disk, ignored or not, so a log a suite
+# writes beside itself moves the hash of the tree it was run on. verify_postgres
+# gained a third host, for drafts, after v330, and its log was put in
+# .gitignore and on neither list: the postgres job's attestation, written after
+# the battery, named a tree no seal could freeze, and the v331 seal had to
+# start again. Read off the suites' own path joins, the mechanism that writes.
+_suite_logs = sorted({"harness/" + n
+                      for p in (ROOT / "harness").glob("verify_*.py")
+                      for n in re.findall(r'ROOT\s*/\s*"harness"\s*/\s*"([^"]+\.log)"',
+                                          p.read_text(encoding="utf-8"))})
+check("every log a suite writes into harness/ is left out of the tree hash by both lists",
+      bool(_suite_logs) and all(n in _py_names and n in _sh_names for n in _suite_logs),
+      f"suite logs {_suite_logs}; missing from release_run: "
+      f"{[n for n in _suite_logs if n not in _py_names]}; missing from run_harness: "
+      f"{[n for n in _suite_logs if n not in _sh_names]}")
 
 print("\nDOCS — every suite has its place in the seal")
 # release_run.py refuses to start while a suite on disk is in no batch, and
@@ -734,6 +750,203 @@ check("MUTATION: a green local run with a PENDING lane is NOT a full release pas
 check("MUTATION: a local failure is FAIL whatever the lanes say",
       _rr.release_status(False, [], "clean") == "FAIL"
       and _rr.release_status(False, ["x"], "dirty") == "FAIL")
+
+print("\nDOCS — a red in the seal runs once more alone, and what it saved is named")
+# The owner's rule, Dec 7 ("Yes, add the re-run-alone rule"), after the v331
+# seal's six starts: a suite red in its batch, or silent, runs once more alone
+# on the frozen tree (release_run.again_alone()). Green alone it counts, as
+# red-then-green, its first red kept; red again it fails. The whole decision
+# is that function, so it is driven here with staged suites, as covers_tree()
+# is below: a rule whose only test is a seal of six hours is a rule nobody
+# re-checks.
+_alone_calls = []
+
+
+def _alone(name):
+    _alone_calls.append(name)
+    return ({"b.py": [("b.py", "pass", "3/3 passed")],
+             "e.py": [("e.py", "FAIL", "exit 1, 1/2 passed")]}.get(name, []),
+            "/logs/" + name)
+
+
+_arows, _again = _rr.again_alone(
+    [("a.py", "pass", "2/2 passed"), ("b.py", "FAIL", "exit 1, 2/3 passed"),
+     ("c.py", "skip", "no H.264"), ("e.py", "FAIL", "exit 1, 0/2 passed")],
+    ["f.py"], _alone)
+_aby = {r[0]: r for r in _arows}
+check("a suite red in its batch and green alone counts, as red-then-green, with its first red kept",
+      _aby.get("b.py", ("", "", ""))[1] == "again"
+      and _aby["b.py"][2].startswith("3/3 passed alone")
+      and "red in its batch: exit 1, 2/3 passed" in _aby["b.py"][2]
+      and [(a["suite"], a["green"], a["log"]) for a in _again][:1] == [("b.py", True, "/logs/b.py")],
+      {"rows": _arows, "again": _again})
+check("red again alone is a failure, and a suite silent twice still reported nothing",
+      _aby.get("e.py", ("", ""))[1] == "FAIL" and "f.py" not in _aby
+      and [(a["suite"], a["green"]) for a in _again[1:]] == [("e.py", False), ("f.py", False)],
+      {"rows": _arows, "again": _again})
+check("only a red runs again: a pass and a skip are left as they were",
+      _alone_calls == ["b.py", "e.py", "f.py"]
+      and _aby.get("a.py") == ("a.py", "pass", "2/2 passed")
+      and _aby.get("c.py") == ("c.py", "skip", "no H.264"), _alone_calls)
+# The record carries it to the docs: release_run writes the line, stamp_docs
+# reads it into the headline, which then names the suites and is not "all
+# green". Read through read_run() from a record of the seal's own shape.
+import tempfile as _atmp  # noqa: E402
+_lr_real = _sd.LAST_RUN
+_lr_tmp = Path(_atmp.mkdtemp()) / "LAST-RUN.txt"
+_lr_tmp.write_text("================ AGGREGATE (machine-generated) ================\n"
+                   "  verify_a.py: ok — 2/2 passed\n"
+                   "  verify_b.py: ok — 3/3 passed alone; red in its batch: exit 1, 2/3 passed\n"
+                   "suites with problems: 0\n"
+                   "suites red, then green alone: 1 (verify_b.py)\n", encoding="utf-8")
+try:
+    _sd.LAST_RUN = _lr_tmp
+    _arun = _sd.read_run()
+finally:
+    _sd.LAST_RUN = _lr_real
+_ahead = _sd._headline(dict(_base, skipped=[], problems=[], again=_arun["again"]))
+check("the docs' headline names what the rule saved, and does not call that run all green",
+      _arun["again"] == ["verify_b.py"] and _arun["suites"] == 2 and not _arun["problems"]
+      and "all green" not in _ahead and "(verify_b.py)" in _ahead
+      and "suites red, then green alone: " in (ROOT / "harness" / "release_run.py").read_text(encoding="utf-8"),
+      {"read": _arun.get("again"), "headline": _ahead[:140]})
+
+# AND THE RUN ITSELF CARRIES IT, read end to end: release_run.main() on a tree
+# of its own in a temp directory, run_harness.sh's stand-in saying what the
+# runner says, one suite red the first time it runs and green the second,
+# one red every time, one that moves the tree under its run alone. No browser
+# and no server: the loop, the count, the record, the tree check.
+import contextlib as _actx, io as _aio, shutil as _ash  # noqa: E402
+
+
+def _seal_box(batches, stub, files):
+    box, side = Path(_atmp.mkdtemp()), Path(_atmp.mkdtemp())
+    (box / "harness").mkdir()
+    (box / "skribl").mkdir()
+    (box / "skribl" / "core.py").write_text('SKRIBL_VERSION = "vT"\n', encoding="utf-8")
+    for f in files:
+        (box / "harness" / f).write_text("", encoding="utf-8")
+    (box / "harness" / "stamp_docs.py").write_text("", encoding="utf-8")
+    sh = box / "harness" / "run_harness.sh"
+    sh.write_text("#!/bin/sh\nSIDE=" + str(side) + "\nBOX=" + str(box) + "\n" + stub, encoding="utf-8")
+    sh.chmod(0o755)
+    keep = (_rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv,
+            _rr.ci_faces, _rr.near_budget)
+    out = _aio.StringIO()
+    try:
+        _rr.ROOT, _rr.HARNESS, _rr.BATCHES = box, box / "harness", batches
+        _rr.preflight, _rr.source_state = (lambda env=None: []), (lambda: ("clean", []))
+        _rr.ci_faces, _rr.near_budget = (lambda: ("sans-serif draws in a stand-in", None)), (lambda: [])
+        sys.argv = ["release_run.py", "--state", str(side / "state.json")]
+        with _actx.redirect_stdout(out):
+            code = _rr.main()
+    finally:
+        (_rr.ROOT, _rr.HARNESS, _rr.BATCHES, _rr.preflight, _rr.source_state, sys.argv,
+         _rr.ci_faces, _rr.near_budget) = keep
+    rel, last = box / "harness" / "RELEASE.md", box / "harness" / "LAST-RUN.txt"
+    got = (code, out.getvalue(), rel.read_text(encoding="utf-8") if rel.is_file() else "",
+           last.read_text(encoding="utf-8") if last.is_file() else "")
+    _ash.rmtree(box, ignore_errors=True)
+    _ash.rmtree(side, ignore_errors=True)
+    return got
+
+
+_STUB = """for s in "$@"; do case "$s" in
+  verify_a.py) echo "  verify_a.py: ok — 2/2 passed" ;;
+  verify_b.py) if [ -e "$SIDE/b" ]; then echo "  verify_b.py: ok — 3/3 passed"
+    else touch "$SIDE/b"; echo "  [FAIL] b's row"; echo "  verify_b.py: FAIL — exit 1, 2/3 passed"; fi ;;
+  verify_c.py) echo "  [FAIL] c's row"; echo "  verify_c.py: FAIL — exit 1, 0/1 passed" ;;
+  verify_d.py) echo moved > "$BOX/moved.txt"; echo "  verify_d.py: FAIL — exit 1, 0/1 passed" ;;
+esac; done
+"""
+_sv = _seal_box([["verify_a.py", "verify_b.py"]], _STUB, ["verify_a.py", "verify_b.py"])
+check("a seal whose one red is green alone PASSES, counts the green run, and says so on its result line",
+      _sv[0] == 0 and "\nPASS — 5 assertions" in _sv[1]
+      and "local result     PASS, 1 of its suites red in their batch and green alone (verify_b.py)" in _sv[2]
+      and "| `verify_b.py` | red, then green alone | 3/3 passed alone; red in its batch: exit 1, 2/3 passed |" in _sv[2]
+      and "  verify_b.py: ok — 3/3 passed alone; red in its batch: exit 1, 2/3 passed" in _sv[3]
+      and "suites red, then green alone: 1 (verify_b.py)" in _sv[3]
+      and "Failing assertions:" in _sv[2] and "[FAIL] b's row" in _sv[2],
+      {"exit": _sv[0], "out": _sv[1][-300:]})
+_sv2 = _seal_box([["verify_a.py", "verify_b.py"], ["verify_c.py"]], _STUB,
+                 ["verify_a.py", "verify_b.py", "verify_c.py"])
+check("a red that is red again alone still FAILS the seal",
+      _sv2[0] == 1 and "\nFAIL — " in _sv2[1]
+      and "verify_c.py red again alone (batch 2)" in _sv2[2]
+      and "  verify_c.py: FAIL — exit 1, 0/1 passed alone; red in its batch: exit 1, 0/1 passed" in _sv2[3],
+      {"exit": _sv2[0], "out": _sv2[1][-300:]})
+_sv3 = _seal_box([["verify_d.py"]], _STUB, ["verify_d.py"])
+check("a tree that moves under a red stops the run before it runs again alone",
+      _sv3[0] == 1 and "ABORT: the tree changed before verify_d.py ran again alone" in _sv3[1]
+      and "again, alone: verify_d.py" not in _sv3[1],
+      {"exit": _sv3[0], "out": _sv3[1][-300:]})
+
+print("\nDOCS — a seal draws in CI's face, and names the suites near their time")
+# The v331 seal's fourth start stopped on this box's font (its image prefers
+# Inter; CI has none) and its fifth on a suite cut off at its budget, each
+# hours in. Both are asked before a run now: release_run.ci_faces() and
+# near_budget(), and run_harness.sh leaves Inter out itself.
+import os as _fos, shutil as _fsh  # noqa: E402
+_fenv = {}
+_fline, _fprob = _rr.ci_faces(_fenv, lambda fam: "DejaVu Sans" if _fenv.get("FONTCONFIG_FILE") else "Inter")
+check("on a box that prefers Inter, the run leaves it out with the harness's own fontconfig, and says what it draws in",
+      _fenv.get("FONTCONFIG_FILE") == str(ROOT / "harness" / "ci-fonts.conf") and _fprob is None
+      and _fline.startswith("sans-serif draws in DejaVu Sans"), {"env": _fenv, "line": _fline})
+_fenv2, _fenv3 = {"FONTCONFIG_FILE": "/mine.conf"}, {}
+_fprob2 = _rr.ci_faces(_fenv2, lambda fam: "Inter")[1]
+_fprob3 = _rr.ci_faces(_fenv3, lambda fam: "Liberation Sans")[1]
+check("a configuration the caller chose is kept, and refused if it still draws in Inter; a box without Inter is left as it is",
+      _fenv2 == {"FONTCONFIG_FILE": "/mine.conf"} and bool(_fprob2) and "Inter" in _fprob2
+      and _fenv3 == {} and _fprob3 is None, {"chosen": [_fenv2, _fprob2], "no Inter": [_fenv3, _fprob3]})
+# run_harness.sh's own rule, run as bash runs it, with fc-match standing in.
+_rh = (ROOT / "harness" / "run_harness.sh").read_text(encoding="utf-8")
+_blk = re.search(r'^if \[ -z "\$\{FONTCONFIG_FILE:-\}" \].*?^fi$', _rh, re.M | re.S)
+_fbin = Path(_atmp.mkdtemp())
+
+
+def _rh_faces(says, preset=None):
+    (_fbin / "fc-match").write_text(f"#!/bin/sh\nprintf '%s' '{says}'\n", encoding="utf-8")
+    (_fbin / "fc-match").chmod(0o755)
+    e = {k: v for k, v in _fos.environ.items() if k != "FONTCONFIG_FILE"}
+    e.update(PATH=f"{_fbin}:{e.get('PATH', '')}", **({"FONTCONFIG_FILE": preset} if preset else {}))
+    return subprocess.run(["bash", "-c", 'ROOT=/r\n' + _blk.group(0) + '\nprintf "%s" "${FONTCONFIG_FILE:-}"'],
+                          env=e, capture_output=True, text=True).stdout if _blk else None
+
+
+_rhf = {"Inter": _rh_faces("Inter"), "DejaVu Sans": _rh_faces("DejaVu Sans"),
+        "chosen": _rh_faces("Inter", "/mine.conf")}
+check("run_harness.sh leaves Inter out itself, with the same file, and keeps a configuration the caller chose",
+      _rhf == {"Inter": "/r/harness/ci-fonts.conf", "DejaVu Sans": "", "chosen": "/mine.conf"}, _rhf)
+if _fsh.which("fc-match"):
+    _drawn = {f: subprocess.run(["fc-match", "-f", "%{family}", f], capture_output=True, text=True,
+                                env=dict(_fos.environ, FONTCONFIG_FILE=str(ROOT / "harness" / "ci-fonts.conf"))
+                                ).stdout.strip()
+              for f in ("sans-serif", "system-ui", "Inter", "Inter Display", "Segoe UI", "SF Pro Text")}
+    check("under harness/ci-fonts.conf no family draws in Inter, whatever this box prefers",
+          all(v and not v.startswith("Inter") for v in _drawn.values()), _drawn)
+else:
+    print("    NOT APPLICABLE (1 assertion): no fc-match here, so no face to read.")
+_tight = _rr.near_budget(measured={"verify_a.py": 500, "verify_b.py": 700, "verify_c.py": 470},
+                         text='budget=600\n[ "$suite" = "verify_b.py" ] && budget=900\n')
+check("the dry run names a suite CI times above 80% of its budget, by its own budget, and only those",
+      _tight == [("verify_a.py", 500, 600)], _tight)
+_rhd, _rho = _rr.budgets()
+check("and reads every budget run_harness.sh gives: its default and each suite's own",
+      _rhd == 600 and bool(_rho) and len(_rho) == len(re.findall(r"budget=\d+", _rh)) - 1,
+      {"default": _rhd, "own": _rho})
+# And the everyday loop draws in the same face: run_parallel.py's main()
+# calls ci_faces() before it starts a suite (read from its parsed source, so
+# a comment that names the call is not the call).
+import ast as _fast  # noqa: E402
+_rp_main = next((n for n in _fast.parse((ROOT / "harness" / "run_parallel.py").read_text(encoding="utf-8")).body
+                 if isinstance(n, _fast.FunctionDef) and n.name == "main"), None)
+_rp_calls = [c for c in (_fast.walk(_rp_main) if _rp_main else [])
+             if isinstance(c, _fast.Call) and getattr(c.func, "attr", getattr(c.func, "id", "")) == "ci_faces"]
+_rp_first_run = min((c.lineno for c in (_fast.walk(_rp_main) if _rp_main else [])
+                     if isinstance(c, _fast.Call) and getattr(c.func, "id", "") == "ThreadPoolExecutor"), default=0)
+check("run_parallel.py draws in CI's face too: its main() asks ci_faces() before any suite starts",
+      len(_rp_calls) == 1 and 0 < _rp_calls[0].lineno < _rp_first_run,
+      {"calls": [c.lineno for c in _rp_calls], "first pool": _rp_first_run})
 
 # --------------------------------------------------------------------------
 # AND IT TOOK THE SOURCE STATE LAST. `state` was not a parameter of

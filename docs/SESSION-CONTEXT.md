@@ -198,9 +198,14 @@ satisfied it, with the mechanics the rule leaves out.
    handed, or the owner's ask (WORKING-AGREEMENTS.md, "Sealing a release").
    Then `PATH=/tmp/skribl-venv/bin:$PATH python3 harness/release_run.py
    --dry-run` (about a minute) before anything else: it refuses a python3
-   without Flask or Chromium, a server, browser or suite already running, and
-   a taken port 5001. v329's first start used the system python3 and every
-   batch died in seconds.
+   without Flask or Chromium, a server, browser or suite already running, a
+   taken port 5001, and a face CI never draws. v329's first start used the
+   system python3 and every batch died in seconds. It says what the pages
+   will draw in (on a box that prefers Inter, CI's faces through
+   `harness/ci-fonts.conf`, which the run and run_harness.sh set themselves;
+   v331's fourth start stopped on two rows red in Inter only), and names each
+   suite CI times above 80% of its budget, to raise once or split before the
+   run (v331's fifth start lost hours to one cut off at its budget).
 1. Bump `SKRIBL_VERSION` in `skribl/core.py`, write the DECISIONS entry, update
    the version lines in `README.md` and `ARCHIVE-README.md`. If a `lib/*.js`
    was added, `python3 harness/gen_docs.py` regenerates the module index. Run
@@ -241,6 +246,16 @@ satisfied it, with the mechanics the rule leaves out.
    "Sealing a release"). Write, read and prepare while it runs, and run the
    next change's suites once it has passed. At v328 the owner's three picks
    were built and their checks written during the run, and run after it.
+
+   **A red runs once more, alone** (the owner's rule, Dec 7;
+   `release_run.again_alone()`). A suite red in its batch, or silent, runs
+   again alone on the same frozen tree before it counts: green alone, the run
+   carries on and names it red-then-green, on RELEASE.md's result line and in
+   the docs' stanza; red again, the run ends FAIL. Read its `!!` lines and
+   both logs beside the checkpoint (`batch-NNN.log`,
+   `batch-NNN-alone-<suite>.log`) before saying in the PR whether the red was
+   the box or a defect. Before it, one red anywhere ended a run of six and a
+   half hours, and the v331 seal had taken six starts when the owner asked.
 5. **While it holds, carry both attestations into the tree.** The `mp4` and
    `postgres` jobs each write a file naming the tree they tested; artifact
    download is blocked, so transcribe each from the job's own `cat` step (the

@@ -64,6 +64,11 @@ def read_run():
         "names": [n for n, _ in re.findall(r"^\s+(\S+): (ok|FAIL|ERROR|skip)", text, re.M)],
         "skipped": [s for s in skipped],
         "problems": problems,
+        # The suites the seal's re-run-alone rule saved (release_run.py,
+        # again_alone()): red in their batch, green alone. The headline names
+        # them, so a stanza never calls such a run all green.
+        "again": [s.strip() for s in grab(
+            r"suites red, then green alone:\s*\d+\s*\(([^)]*)\)").split(",") if s.strip()],
         "version": grab(r"SKRIBL_VERSION\s+:\s*(\S+)", "unknown"),
         "engine": grab(r"DATABASE_URL class\s+:\s*(\S+)", "unknown"),
         "when": grab(r"(?:Started|Run at|Date)\s*:\s*(.+)", ""),
@@ -85,6 +90,12 @@ def _headline(run):
     """
     tail = (f"on {run['engine']} as of {run['version']} "
             f"(tree `{run['tree']}`).")
+    # A run the seal's re-run-alone rule carried is not called all green: the
+    # suites it saved are named in the headline itself. (.get: a run dict
+    # built by hand, as verify_docs builds them, has no such list.)
+    again = run.get("again") or []
+    saved = (f"; {len(again)} red in its batch and green when run again alone "
+             f"({', '.join(again)})" if again else "")
     if run["problems"]:
         return (f"**RUN NOT GREEN — {len(run['problems'])} suite(s) failed:** "
                 f"{', '.join(run['problems'])}. {run['assertions']} assertions "
@@ -97,7 +108,10 @@ def _headline(run):
         return (f"**PASS WITH SKIPS — {run['assertions']} assertions across "
                 f"{run['suites']} reporting suites "
                 f"({run['suites'] + len(run['skipped'])} on disk, "
-                f"{len(run['skipped'])} skipped), none failing** {tail}")
+                f"{len(run['skipped'])} skipped), none failing{saved}** {tail}")
+    if saved:
+        return (f"**{run['assertions']} assertions across {run['suites']} suites, "
+                f"none failing{saved}** {tail}")
     return (f"**{run['assertions']} assertions across {run['suites']} suites, "
             f"all green** {tail}")
 

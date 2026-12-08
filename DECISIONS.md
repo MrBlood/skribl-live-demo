@@ -59332,3 +59332,260 @@ repos/MrBlood/skribl-live-demo/actions/runs/<id>/rerun-failed-jobs`); read
 a shard's failures off its "verify_x.py: FAIL —" lines, never
 verify_runreport's staged example ("-- exit 1 --"). Then whatever the
 owner picks. The hosting plan waits for their word.
+
+## v331 -- the seal of everything since v330 (the owner's "Let's seal", Dec 6)
+
+Sealed for a reason: the owner asked, Dec 6, about 4:05 PM Mountain Time,
+right after the afternoon's handoff and with main green in every job on
+its two newest runs (47698321837 and 47703674013). About five hundred and
+fifty merges since the v330 seal (#693 to #1241) carry no sealed record
+until this one; what each did is written above, under "After v330", one
+entry each. In short:
+
+- The Pad and Flip: the letter sheet in the owner's own font, Text as a
+  drawer, the music and photo drawers' examples, replays that lay back only
+  what changed, the calm open, crisp edges and enamel, Recolor while drawing
+  back, Flip's Reveal, wrapping paper (Wrap, steps 1 to 3).
+- Blooby, the site where people talk in drawings, built from its first
+  mocks (Nov 10): sign-in by invitation and passkeys, profiles with drawn
+  faces, Home, posts, Activity, likes, follows, mute, the Gallery and its
+  search, comments as drawn balloons, Draw back on the Pad and Flip, drawn
+  letters, Flows, First steps, the lilac page, the crisp count of shadows,
+  the way back, and the Gallery's tiles.
+- Main's reds put right as they came, each with its own entry; CI's full
+  run in sixteen shards on both databases, then re-weighed (#1238).
+
+The run: `harness/release_run.py --hold-lanes 3600` in `--budget` slices,
+with `harness.yml` dispatched on this branch for the MP4 and PostgreSQL
+attestations. The totals are in `harness/RELEASE.md`, not here.
+
+THE FIRST START WAS STOPPED AT BATCH 18 OF 153, for a defect in the seal's
+own instrument. The dispatched run's PostgreSQL attestation named tree
+9ef0a76d..., not the frozen 3b46b571... its own shard's banner had printed
+at the start. The tree hash is taken over every file on disk, ignored or
+not, and verify_postgres gained a third host after v330, for drafts, whose
+log (`harness/.pg_drafts_gunicorn.log`) went into .gitignore and onto
+neither list that leaves a run's logs out of the hash (release_run.py's
+GENERATED, run_harness.sh's `_drop_generated`). So once the battery ran on
+the postgres job, the attestation it wrote named a tree no seal could
+freeze, and the seal would have reported PostgreSQL STALE. Nothing showed it
+between seals: only a seal compares the two hashes. The log is on both lists
+now, and verify_docs reads every log a suite's own path joins write into
+harness/ and asks that both lists carry it (red without the fix: 144/145,
+the drafts log missing from both; green with it, 145/145). The MP4
+attestation named the frozen tree, as its job runs only verify_mp4.
+
+THE SECOND START WAS STOPPED AT BATCH 12, on one row: verify_hold's "the
+heavy frame really is far more expensive to paint" read 5.2x (heavy 1.37ms,
+light 0.27ms) against its 6x line, every pacing row of the suite green: the
+row that stopped v329's first start at 5.9x. Run alone seven times on the
+idle box it read 7.0, 6.6, 6.6, 6.9, 12.6, 6.7 and 9.1x, the light frame
+anywhere from 0.14 to 0.29ms. At v329 the same measure read 7.9x to 8.5x;
+the floor has come down to the line, and more samples cannot move a floor.
+The line is 4x now: what the row catches is a heavy frame that is not
+heavy, and with the light frame put in the heavy one's place it read 1x,
+red; as it is, 7.6x, green (74/74). verify_hold.py's comment carries the
+numbers. The third start froze the tree with that change in it.
+
+The same dispatched run had one row red in one shard: verify_socialmute's
+"its words the size and weight of Report's and Block's ... on a phone and a
+desk" (sqlite 3/8, 69/70), its twin on PostgreSQL 70/70, on code main had
+run green twice that afternoon. Its failed job was run again, green.
+
+THE THIRD START (tree e815779c) WENT RED AT BATCH 60 on one row of
+verify_wrapopen: Peel's pace, the most of the paper gone in one frame,
+15.6 against its line of 10, the drawing's start 122 ms late. Alone three
+times straight after: 4.34, 4.49 and 4.57 (its measured 4.6), green. It
+was put down then to a start the box held, the paper's clock starting at
+the tap. That was wrong: the paper eases in, so a first frame held 122 ms
+moves Peel's paper almost nothing. The sixth start found what explains it
+(below). As at v330 (verify_helpdemos' rise), the row was not changed
+inside a seal; the fourth start ran the same tree again from the start,
+and passed Peel (42/42).
+
+THE FOURTH START WAS STOPPED AT BATCH 96, on two rows that are this box's
+font, not the tree: verify_hello's "the line where skribl's was" (49/50)
+and verify_recolor's "[320] the bar's words and buttons" (116/118), both
+on the record as red here in Inter and green in CI's face (#1226's entry
+and the drawers' side entry above). This box's image prefers Inter
+(/etc/fonts/conf.d/56-prefer-inter.conf sends system-ui, sans-serif, SF Pro
+and Segoe UI to it); GitHub's ubuntu-latest has none, and every row about
+words fitting is pinned in CI's faces (WORKING-AGREEMENTS, "A row about
+words fitting"). So the seal is run in CI's face: FONTCONFIG_FILE set to
+the system's own configuration with Inter rejected, the agreements' "a
+fontconfig that leaves Inter out". Under it CDP's platform fonts say the
+Pad paints in Liberation Sans and the site in DejaVu Sans, as there (Inter
+without it), and verify_recolor through run_harness.sh read 118/118,
+verify_hello 50/50. (A container restart at batch 87 of that start was
+resumed from its checkpoint, losing only the batch it was in.) The setting
+is by hand this time; the release run setting it itself is next.
+
+THE FIFTH START, in CI's face, cut verify_socialcomments off at its 600 s
+budget in its last section (53), every row it had read green: it had taken
+573 and 580 s in the starts before, and CI weighs it 600 (596 measured).
+Its budget is 900 s now, in run_harness.sh beside verify_musictimeline's
+and the two halves of verify_socialposts, with the same note: a hang still
+ends there, and its next section belongs in a suite of its own. No other
+suite runs above 85% of its budget, here or on CI (verify_parity 513 s,
+verify_socialdrawback 490 s, verify_ux 482 s, each of 600). That moved the
+tree, so the sixth start froze it afresh, in CI's face, with harness.yml
+dispatched on it for both attestations.
+
+THE SIXTH START (tree 431017fa) WENT RED AT BATCH 60 AGAIN, on another row
+of verify_wrapopen: the Flip's Unwrap, 10.38 against the same line, green
+alone (6.0). Twice red on one suite is the instrument's to answer, so its
+openings were read frame by frame. The watch ran first in every frame,
+before the paper's own, so each row held the paper of the frame before, at
+this frame's time, and a frame the box held long had its paper divided by
+the short frame after it: the most at once, read that way, is a long
+frame, not a step. The Flip's link page holds four frames of 33 to 50 ms
+while its pages play, even on an idle box, and a busy box more on any
+page. With the page's CPU slowed three times the Flip's Unwrap read 20.6
+and 15.3, red, as the seal read it; the same frames, each given its own
+paint, 5.0 and 5.2. Now the watch reads each frame after the paper has
+painted it (a MutationObserver moves its frame behind the paper's, in the
+tap's own task), and a pace not read that way is none, and red.
+Calibrated: green with the fix under the slowed CPU (5.2 and 4.9, every
+way read after the paper, 8/8 twice) and on the idle box (Lift 3.4, Slide
+3.1, Peel 4.5, Unwrap 6.3, the Flip's 5.5, the figures it was measured
+at); red where the paper really jumps, its own clock frozen from 0.4 to
+0.55 of the way and then jumping (16 to 52, all five rows) or a quarter of
+its time gone in one frame (23 to 65, each paper still in its own time);
+red with the reader left in front (no pace, four of four). The whole
+suite 42/42. Nothing in the paper changed: the clock from the paper's
+first frame, planned after the third start, answered a held start that
+was never the cause. The seventh start froze the tree with the fix, in
+CI's face, with harness.yml dispatched on it for both attestations.
+
+THE SEVENTH START (tree 6001b1c8) WENT RED AT BATCH 97 of 153, every
+batch before it green: verify_wrapopen 42/42 at batch 60 (Lift 3.38,
+Slide 3.04, Peel 4.54, Unwrap 5.5, the Flip's 5.5), and the two rows of
+CI's face, verify_hello 50/50 and verify_recolor 118/118. The red was
+verify_drawerside's Flip strip going home under the closing drawer, its
+biggest step 0.42 of the way against 0.34; alone straight after, the
+same (0.423); the next run of it, green (0.22). The paper's misreading
+by another road: the check counted a step as whatever moved between two
+readings, so a frame the box held at the steepest point carried two
+frames of glide (1340 to 1209px) and read as a jump. It reads by the
+clock now (glide() weighs a step by the frames it took). On the same
+frames: the probe's own trace with its 52 ms frame taken out, 0.423
+before and 0.214 after; under the page's CPU slowed three times, 0.423,
+0.379 and 0.375 before, 0.205 to 0.217 after; every Web Animation made
+instant, red still (0.37 out and 0.98 home, one moving frame where
+"many" asks eight); the suite 78/78. That morning the owner had said yes
+to the re-run-alone rule (the next entry) for a red like this, though
+this one was red alone too, and only its fix could carry it. The rule,
+CI's face set by the run itself and the near-budget line (the entry
+after) are in the eighth start's tree, which froze afresh with
+harness.yml dispatched on it for both attestations.
+
+## v331, during the seal -- a red in the seal runs once more, alone, and is named (the owner's "Yes", Dec 7)
+
+The owner, Dec 7, about 7 AM Mountain Time, with the v331 seal on its
+seventh start: "this is going to take 3 days. is there a way I can run a
+quick check to see if it will seal properly. we've been sealing for 15
+hours and at this rate it will take 3 days". The honest answer was no
+check short of the seal itself: CI's run on the same commit says every
+suite passes on CI's machines, and the seal's reds had been this box's
+(its fonts, its timing) or the seal's own tools, which only a run here
+sees. One red anywhere ended a run of six and a half hours, and three of
+the six starts had ended on a check green alone straight after. Cal
+offered two things, for after the seal or before the next start if this
+one went red, and the owner said "Yes, add the re-run-alone rule" to the
+one that was theirs to decide. The seventh start went red (the entry
+above), so both are in the eighth start's tree.
+
+THE RULE (release_run.py, `again_alone()`). A suite red in its batch, or
+silent, runs once more, alone, on the same frozen tree, the tree checked
+again before it. Green alone, the run carries on and the suite counts
+with that run's assertions, named as red-then-green: on RELEASE.md's
+result line, in a "re-run alone" line under it, in a section of its own,
+in the table ("red, then green alone"), in LAST-RUN.txt ("suites red,
+then green alone"), and in the docs' stanza, which then never says "all
+green" (stamp_docs.py). Red again, the run fails, as one red always did;
+silent again, it reported nothing. The first red is never erased (the
+outside reviewer of v325, QA-001, of run_parallel.py): the batch's
+diagnostics keep its failing lines and its log, and the run alone writes
+its own log beside it.
+
+NOT THE SIDE-BY-SIDE RUNNER'S RULE, AND SAID SO. Cal told the owner that
+run_parallel.py "already works this way". Not quite, and said the same
+morning: that runner re-runs a red alone to take its neighbours' load
+away, and never counts a green alone as ok. The seal's suites that
+measure already run alone, so for them this is a second chance and
+nothing else, which is why the record names every suite it saved and
+the PR says, for each, whether its red was the box or a defect.
+
+THE CHECKS (verify_docs, seven rows). Four drive the function and the
+headline with staged suites: a red green alone counts, with its first
+red kept; red again alone fails and a suite silent twice reported
+nothing; only a red runs again; the docs' headline, read through
+read_run() from a record of the seal's shape, names what was saved and
+is not "all green". Three drive release_run.main() itself, end to end,
+on a tree of its own in a temp directory, with run_harness.sh's stand-in
+saying what the runner says: a seal whose one red is green alone passes
+and says so (5 assertions, its green run's three); a red that is red
+again alone fails it; a tree that moves under a red stops the run before
+the suite runs again. Nine mutations, each red in the rows that should
+catch it: the rule doing nothing (six red), a green alone counted as a
+plain pass (two), a pass run again too (four), main not calling the rule
+(three), no tree check before a run alone (one), a green alone not
+counted (one), and the headline, the record line read, and the record
+line written each taken out (one, one, two). verify_docs 152/152.
+
+The seal's time in WORKING-AGREEMENTS.md is six and a half hours now,
+not three (216 suites at v331); its "Sealing a release" and
+SESSION-CONTEXT §4 say the rule. The dry run's two new lines, promised
+the same morning, are the next entry.
+
+## v331, during the seal -- the seal draws in CI's face by itself, and names the suites near their time (promised Dec 7)
+
+The other two things Cal said the same morning, which needed no yes
+because they are the tools' own: the one-minute dry run catches this
+box's traps before six and a half hours begin, not hours into them.
+
+CI'S FACE, BY ITSELF. The v331 seal's fourth start stopped on two rows
+red in Inter only (verify_hello 49/50, verify_recolor 116/118): this
+box's image prefers Inter, which CI has not, and the fifth to seventh
+starts ran with FONTCONFIG_FILE set by hand. harness/ci-fonts.conf is
+the harness's own now: the system's configuration with Inter left out,
+by its files and by its two families. run_harness.sh sets
+FONTCONFIG_FILE to it when fontconfig sends sans-serif to Inter and the
+caller chose nothing; release_run.ci_faces() does the same for a whole
+run, says what sans-serif draws in (the dry run, RELEASE.md's "faces"),
+and refuses a run that would still draw in Inter. Under it, on this box,
+sans-serif, system-ui, Inter, Inter Display, Segoe UI and SF Pro Text
+all draw in DejaVu Sans and Arial in Liberation Sans, as on CI. Nothing
+changes on a box without Inter, CI's own included. run_harness.sh's RUN
+CONTEXT says the face too. And run_parallel.py, the loop between an edit
+and a pull request, asks ci_faces() before it starts a suite: a row about
+words fitting green here in Inter was red on main twice (after #1036 and
+#1047).
+
+NEAR THEIR TIME, NAMED. The fifth start lost hours to verify_socialcomments
+cut off at its budget. release_run.near_budget() reads CI's timing of
+every suite (harness/shard.py's MEASURED) against run_harness.sh's
+budgets, and the dry run names each above 80% of its own: this box runs
+some a little slower (verify_parity 490 s on CI, 512.8 s here), so 80%
+there is about 85% here. It named one, verify_parity, 490 of 600, which
+the v331 entry put under 85% by mistake: its 513 s here is 85.5% of 600.
+Its budget is 900 s now, raised once beside the others, and the dry run
+names none.
+
+THE CHECKS (verify_docs, seven rows): ci_faces() with fontconfig standing
+in (on a box that prefers Inter it is left out and said; a configuration
+the caller chose is kept, and refused if it still draws in Inter; a box
+without Inter is left alone); run_harness.sh's own rule, run as bash runs
+it with fc-match standing in; the real fc-match under
+harness/ci-fonts.conf, where there is one; near_budget() with staged
+timings at its own default; budgets() reading every budget line;
+run_parallel.py's main() asking ci_faces() before any suite starts, read
+from its parsed source. Eleven mutations, each red in its row: the run not
+leaving Inter out, a chosen
+configuration overridden, Inter not refused, run_harness.sh without its
+rule or overriding a chosen one, the file leaving nothing out,
+near_budget() ignoring a suite's own budget or drawing its line at 90%,
+and budgets() missing the suites' own (two rows), run_parallel.py without
+the call or with it after the suites start. The one mutation the first
+draft let through, the line at 90%, was the row passing 80% by hand; it
+reads the default now. verify_docs 159/159.

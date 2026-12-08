@@ -12,6 +12,16 @@ cd "$ROOT" || exit 1
 # it, so the db-init process and the server cannot see different environments.
 export SKRIBL_RATE_MAX_POSTS="${SKRIBL_RATE_MAX_POSTS:-100000}"
 
+# CI'S FACES (harness/ci-fonts.conf; release_run.ci_faces() has the story).
+# A box whose fontconfig sends sans-serif to Inter, which CI's ubuntu-latest
+# has not, reads every row about words fitting in a face CI never draws.
+# Leave Inter out, unless the caller chose a configuration. On a box without
+# Inter, CI's own included, nothing changes.
+if [ -z "${FONTCONFIG_FILE:-}" ] && command -v fc-match >/dev/null 2>&1 \
+   && fc-match -f '%{family}' sans-serif 2>/dev/null | grep -q '^Inter'; then
+  export FONTCONFIG_FILE="$ROOT/harness/ci-fonts.conf"
+fi
+
 
 # --- provenance helpers -----------------------------------------------------
 # The tree hash previously had two branches that hashed DIFFERENT FILE SETS:
@@ -84,6 +94,7 @@ _drop_generated() {
            -e 'README.md' -e 'harness/README.md' -e 'docs/HANDOFF.md' \
            -e 'START-HERE.md' -e 'harness/RELEASE.md' \
            -e 'harness/.pg_gunicorn.log' -e 'harness/.pg_f3_gunicorn.log' \
+           -e 'harness/.pg_drafts_gunicorn.log' \
            -e 'harness/POSTGRES-ATTESTATION.txt' \
            -e 'harness/MP4-ATTESTATION.txt'
 }
@@ -185,6 +196,7 @@ RUN_HEADER="$({
   echo "Chromium                : $(python3 -c "from playwright.sync_api import sync_playwright
 p=sync_playwright().start();b=p.chromium.launch();print(b.version);b.close();p.stop()" 2>/dev/null || echo unknown)"
   echo "DATABASE_URL class      : $(python3 -c "import os;print(os.environ.get('DATABASE_URL','sqlite (app default)').split(':')[0])")"
+  echo "Faces                   : sans-serif draws in $(fc-match -f '%{family}' sans-serif 2>/dev/null || echo unknown)${FONTCONFIG_FILE:+ (FONTCONFIG_FILE $FONTCONFIG_FILE)}"
   echo "Database reset          : $DB_RESET"
   echo "SKRIBL_RATE_MAX_POSTS   : ${SKRIBL_RATE_MAX_POSTS}"
   echo "SKRIBL_RATE_MAX_ATTEMPTS: ${SKRIBL_RATE_MAX_ATTEMPTS:-(default)}"
@@ -339,12 +351,25 @@ for suite in "$@"; do
   # verify_socialposts and the rest in verify_socialposts2 (the same file,
   # SOCIALPOSTS_HALF=2; its FIRST_HALF says which is which). 900s each leaves
   # room to grow; a hang still ends here.
+  # verify_socialcomments measured 596s on CI (harness/shard.py weighs it 600)
+  # and 573 and 580s in the v331 seal's starts here, against the 600s every
+  # suite has; the fifth start cut it off at 600 in its last section, section
+  # 53, with every row it had read green. 900s for it alone. A hang still
+  # ends here. ITS NEXT SECTION BELONGS IN A SUITE OF ITS OWN: a budget is
+  # raised once.
+  # verify_parity measured 490s on CI (harness/shard.py) and 512.8s in the
+  # v331 seal's fourth start here, 85% of its 600: the first suite the dry
+  # run named (release_run.near_budget(), above 80% on CI), before any run
+  # cut it off. 900s for it alone. A hang still ends here. ITS NEXT SECTION
+  # BELONGS IN A SUITE OF ITS OWN: a budget is raised once.
   budget=600
   [ "$suite" = "verify_contrast.py" ] && budget=1500
   [ "$suite" = "verify_contrastdark.py" ] && budget=1500
   [ "$suite" = "verify_musictimeline.py" ] && budget=900
   [ "$suite" = "verify_socialposts.py" ] && budget=900
   [ "$suite" = "verify_socialposts2.py" ] && budget=900
+  [ "$suite" = "verify_socialcomments.py" ] && budget=900
+  [ "$suite" = "verify_parity.py" ] && budget=900
   t0="$(date +%s%N)"
   setsid timeout -k 15 "$budget" python3 "$suite" >"$log" 2>&1 &
   suite_pid=$!

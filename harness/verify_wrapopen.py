@@ -147,6 +147,18 @@ FADE, QUICK, LEAD = 400, 180, 0.35
 # Lift 3.3, Slide 3.2, Peel 4.6, Unwrap 6.4 (its four folds peel together, so
 # it leaves fastest; Flip's the same). A step, a third of the paper gone in
 # one frame, is 15 and up; a frozen moment and then a jump is a step too.
+# EACH FRAME IS READ AFTER THE PAPER HAS PAINTED IT (v331's seal). The watch
+# used to run first in every frame, so each row held the paper of the frame
+# before, at this frame's time, and a frame the box held long was divided by
+# the short one after it. The Flip's link page holds a few on an idle box
+# (four of 33 to 50 ms while its pages play), and a busy box more on any
+# page: the seal read the Flip's Unwrap at 10.38 in its sixth start, and
+# the Pad's Peel at 15.6 in its third, each green alone.
+# With the page's CPU slowed three times the Flip's Unwrap read 20.6 and 15.3
+# that way, and 5.2 and 4.9 read after the paper. A pace not read after the
+# paper is none, and red. Still red as it should be: the paper's own clock
+# frozen from 0.4 to 0.55 of the way and then jumping read 16 to 52 in all
+# five rows, and a quarter of its time gone in one frame 23 to 65.
 PACE = 10
 
 SHEET = """() => { const row = document.getElementById('postWrapOff'), bs = [...row.querySelectorAll('button')];
@@ -184,13 +196,18 @@ REST = """() => { const w = document.querySelector('.canvas-wrap'), btn = w && w
 # Read on every frame from a tap (or Enter) until `ms` after it: the paper's
 # canvas and how much of it is painted, the button, the nib, the bar; now and
 # then the order of what is painted at the nib (pointer-events let through
-# for the one reading, as the paper and the nib take no taps).
-WATCH = """(ms) => { const w = document.querySelector('.canvas-wrap'), nib = w.querySelector('.player-nib'),
+# for the one reading, as the paper and the nib take no taps). Once the paper
+# is on the page the reading moves behind the paper's own frame, so each row
+# is what the paper painted in that frame (PACE, above): a MutationObserver
+# sees the paper's canvas come, after the tap's task has asked for the
+# paper's first frame, and asks for the reading's frame again, after it.
+WATCH ="""(ms) => { const w = document.querySelector('.canvas-wrap'), nib = w.querySelector('.player-nib'),
     fill = document.getElementById('playerProgressFill');
   const tiny = document.createElement('canvas'); tiny.width = 48; tiny.height = 36;
   const tx = tiny.getContext('2d', { willReadFrequently: true });
-  const o = window.__open = { log: [], done: false, t0: null, z0: getComputedStyle(nib).zIndex, z1: null };
-  let lastZ = -1e9;
+  const o = window.__open = { log: [], done: false, t0: null, z0: getComputedStyle(nib).zIndex, z1: null,
+    afterPaper: false };
+  let lastZ = -1e9, rid = 0;
   addEventListener('click', () => { if (o.t0 === null) o.t0 = performance.now(); }, true);
   const read = (now) => {
     if (o.t0 !== null) {
@@ -214,9 +231,15 @@ WATCH = """(ms) => { const w = document.querySelector('.canvas-wrap'), nib = w.q
       o.log.push(row);
       if (now - o.t0 > ms) { o.done = true; o.z1 = getComputedStyle(nib).zIndex; return; }
     }
-    requestAnimationFrame(read);
+    rid = requestAnimationFrame(read);
   };
-  requestAnimationFrame(read); }"""
+  const mo = new MutationObserver(() => {
+    if (o.afterPaper || o.done || !w.querySelector('.wrap-off')) return;
+    o.afterPaper = true; mo.disconnect();
+    cancelAnimationFrame(rid); rid = requestAnimationFrame(read);
+  });
+  mo.observe(w, { childList: true, subtree: true });
+  rid = requestAnimationFrame(read); }"""
 
 
 # BEFORE PLAY. A recording on a dark ground, the paper's own (cat.json, a real
@@ -414,7 +437,9 @@ def opening(o, ms, lead_of=LEAD):
     rate = max(((a[1] - b2[1]) / max(1, b2[0] - a[0]) for a, b2 in zip(covs, covs[1:])), default=None)
     part_way = sum(1 for r in log if r["off"] and 0.08 < r.get("cov", 0) < 0.92)
     unders = [r["under"] for r in log if "under" in r]
-    return {"life": life, "began": began, "pace": round(rate * ms, 2) if rate is not None else None,
+    return {"life": life, "began": began,
+            "pace": round(rate * ms, 2) if rate is not None and o.get("afterPaper") else None,
+            "after the paper": o.get("afterPaper"),
             "part_way": part_way, "under": unders, "z": [o["z0"], o["z1"]],
             "gone": not log[-1]["off"] and not log[-1]["btn"] and not log[-1]["img"],
             "first": log[0] if log else None, "lead": round(lead_of * ms)}
