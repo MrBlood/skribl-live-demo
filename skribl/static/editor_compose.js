@@ -75,6 +75,23 @@
  *                                            a host's own page explaining
  *                                            the host, sending people on to
  *                                            the editor's own help
+ *   host   -> editor skribl:compose:art      {start, art, post, line, button,
+ *                                            busy, untitled} post as art,
+ *                                            offered (below); start 'art' or
+ *                                            'post', anything else withdraws it
+ *   editor -> host   skribl:compose:done     ...with {as: 'art', title} when
+ *                                            the person chose art
+ *   host   -> editor skribl:compose:refused  {words} the host could not post
+ *                                            the art: the sheet says why
+ *
+ * `art` is a host that posts a drawing on its own, as art (the Skribl site's
+ * art posts, round six's A, its owner's "all yes", Dec 8): the Post sheet
+ * shows a pill in its head's place, art or the post being written, in the
+ * host's words (lib/postsheet.js offerArt). Chosen, the payload goes back on
+ * `done` as ever, marked as art with its title; COMPOSE MODE STILL PUBLISHES
+ * NOTHING, the host posts it and opens it, or answers `refused` and the sheet
+ * says why, Try again on its button. Never on a face, a paper, a tune or a
+ * draw-back. Pad and Flip alike: this file and the sheet are both editors'.
  *
  * `guide` is a face's only (?face=1, after v330): a photo the host's page
  * picked, under the canvas as a guide to trace (editor_face.js). It is never
@@ -134,19 +151,28 @@
     if (watch) watch.hidden = true;
   }
 
+  /* The page's Post sheet (lib/postsheet.js), for what the host says to it. */
+  function sheet() { return global.SkriblPostSheet && global.SkriblPostSheet.current; }
+
   var api = {
     /* Called by editor_post.js's submit() once the payload is fully prepared.
-     * Everything post-time has already happened by here. */
+     * Everything post-time has already happened by here. True when the
+     * person chose art: the host posts it and answers, so the sheet stays as
+     * it is (Posting…) rather than being put away. */
     deliver: function (payload, preview) {
       var media = global.SkriblPayload
         ? global.SkriblPayload.currentFrameMedia(payload)
         : (payload && payload.frames && payload.frames[0]) || null;
-      send('skribl:compose:done', {
+      var s = sheet(), art = s && s.art ? s.art() : null;
+      var msg = {
         payload: payload,
         preview: preview || null,
         hasAudio: !!(media && media.music && media.music.data),
         editor: EDITOR
-      });
+      };
+      if (art) { msg.as = 'art'; msg.title = art.title; }
+      send('skribl:compose:done', msg);
+      return !!art;
     },
     /* The host closing the overlay itself does not need this; it is for a
      * Cancel inside the editor, so the host can drop a spinner or restore
@@ -277,10 +303,35 @@
   }
   api.said = function () { return { aside: Object.keys(aside), pill: !!sayPill }; };
 
+  /* POST AS ART, OFFERED (the header's `art`): never where a drawing is not a
+     post's to make (a face, a paper, a tune) or answers somebody's (Draw
+     back). The words are the host's, held to a pill's and a line's lengths. */
+  function onArt(d) {
+    var s = sheet();
+    if (!s || !s.offerArt) return;
+    if (global.SKRIBL_FACE || global.SKRIBL_PAPER || global.SKRIBL_TUNE
+        || (global.SkriblDrawBack && global.SkriblDrawBack.state && global.SkriblDrawBack.state())) return;
+    var w = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    s.offerArt(d.start === 'art' || d.start === 'post'
+      ? { start: d.start, art: w(d.art, 24), post: w(d.post, 24), line: w(d.line, 120), button: w(d.button, 24),
+          busy: w(d.busy, 24), untitled: w(d.untitled, 24) }
+      : null);
+  }
+  /* ...AND THE HOST COULD NOT POST IT: the sheet says why, in the host's
+     words, and its button says Try again. */
+  function onRefused(d) {
+    var s = sheet();
+    if (!s) return;
+    s.setState('error');
+    if (typeof d.words === 'string' && d.words) s.refuse(d.words.slice(0, 240));
+  }
+
   global.addEventListener('message', function (e) {
     if (e.origin !== HOST_ORIGIN) return;
     var d = e.data;
     if (d && d.type === 'skribl:compose:say') { onSay(d); return; }
+    if (d && d.type === 'skribl:compose:art') { onArt(d); return; }
+    if (d && d.type === 'skribl:compose:refused') { onRefused(d); return; }
     /* A face's photo to trace: face mode alone has the guide (editor_face.js
        is loaded only there), so anywhere else this does nothing. */
     if (d && d.type === 'skribl:compose:guide') {

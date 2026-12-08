@@ -38,6 +38,14 @@ server, with Chromium's virtual authenticator for the site's people.
      was, its maker's alone; a second run finds nothing; one its maker's eye
      shows waits like any other, and the next run makes it art; each start
      runs it after the people's words (gunicorn.conf.py).
+  7. POST AS ART FROM THE EDITORS (step 2b, round six's A): Make, nothing
+     written, then Draw: the Post sheet offers art, chosen (the pill, its
+     line, the title first, Post as art with the palette), on the title's
+     edges, its words at 4.5:1 light and dark; switching both ways; posting
+     says Posting…, a refusal said in the sheet with Try again, which posts
+     once; the art's page opens and Make keeps nothing; words first, it starts
+     on Add to a post, which hands the drawing back; Flip too; never drawing
+     back, nor on a face, a paper or a tune.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -876,6 +884,274 @@ with sync_playwright() as p:
                   and '"social", "art", "--write"' in runs, "")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(5, exc)
+
+    # ------------------------------------------------------------------ 7
+    if part(7, "Post as art from the editors (step 2b): the sheet's pill, art posted and opened, never where it can't be"):
+        # ROUND SIX'S A (the owner's "all yes", Dec 8, about 12:25 PM): in the Pad's and Flip's own Post sheet, Make
+        # offers art (composehost art, lib/postsheet.js offerArt), starting on it when nothing is written. Built on
+        # round six's very scene it matches its pictures pixel for pixel (DECISIONS.md, "Art posts, step 2b"); these
+        # rows hold what it does.
+        try:
+            ana7 = someone(b, "ana7", "Ana Ruiz")
+            ben7 = someone(b, "ben7", "Ben Ito")
+            FLIPDOC = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
+            FLIPDOC.pop("thumbnail", None)
+
+            def make_open(pg_, screen, words7=""):
+                pg_.evaluate("""() => { const b = [...document.querySelectorAll('[data-make]')].find(e => e.getClientRects().length
+                  && getComputedStyle(e).visibility !== 'hidden'); b.click(); }""")
+                pg_.wait_for_function("() => { const w = document.getElementById('composeSheet'); return !!w && !w.hidden; }", timeout=15000)
+                pg_.wait_for_timeout(700)
+                if words7:
+                    pg_.fill("#composeSheet [data-compose-words]", words7)
+                    pg_.wait_for_timeout(200)
+
+            def editor7(pg_, kind="pad", load=True):
+                box = "#composeFlip" if kind == "flip" else "#composePad"
+                pg_.click(f"#composeSheet [data-compose-open={kind}]")
+                fe = pg_.wait_for_selector(box + " .facepad-frame", state="attached", timeout=15000)
+                pg_.wait_for_function("(s) => { const o = document.querySelector(s); return !o.hidden && o.classList.contains('is-ready'); }",
+                                      arg=box, timeout=30000)
+                fr_ = fe.content_frame()
+                fr_.wait_for_function("() => typeof window.SkriblComposeLoad === 'function'" if kind == "flip"
+                                      else "() => typeof loadSkribl === 'function' && !!(window.__skriblBoot && window.__skriblBoot.pad)",
+                                      timeout=30000)
+                pg_.wait_for_timeout(500)
+                if load:
+                    fr_.evaluate("(d) => window.SkriblComposeLoad(d)" if kind == "flip" else "(d) => loadSkribl(d)",
+                                 FLIPDOC if kind == "flip" else drawing(n=40, seed=71))
+                    pg_.wait_for_timeout(900)
+                    if fr_.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                        fr_.click("#recordBtn")
+                        pg_.wait_for_timeout(300)
+                    fr_.click("#postBtn")
+                    pg_.wait_for_timeout(800)
+                return fr_
+
+            SHEET7 = r"""() => { const d = document, seg = d.getElementById('postAs'), t = d.getElementById('postTitleInput');
+              const f = t && t.closest('.post-field'), fs = t && t.closest('.post-fields');
+              const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect();
+                return [Math.round(b.left * 100) / 100, Math.round(b.right * 100) / 100, Math.round(b.height * 100) / 100]; };
+              const icon = d.getElementById('postSubmitIcon'), path = icon && icon.querySelector('path');
+              const head = d.querySelector('#postSheet .export-head'), st = d.getElementById('postStatus');
+              return { pill: r(seg), buttons: seg && !seg.hidden ? [...seg.querySelectorAll('button')].map(x => [x.textContent, x.getAttribute('aria-pressed')]) : null,
+                       line: (d.getElementById('postSub') || {}).textContent, title: r(t), titleShown: !!(f && !f.hidden && f.getClientRects().length),
+                       first: !!(fs && fs.firstElementChild === f), hint: t && t.placeholder,
+                       button: (d.getElementById('postSubmitLabel') || {}).textContent,
+                       palette: !!(path && (path.getAttribute('d') || '').indexOf('M12 3.2a8.8') === 0),
+                       head: !!(head && head.getClientRects().length),
+                       open: !d.getElementById('postOverlay').hidden,
+                       status: st && !st.hidden ? d.getElementById('postStatusLabel').textContent : null }; }"""
+            CONTRAST7 = r"""() => {
+              const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const [r, g, b] = m.slice(0, 3).map(v => { v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+              const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
+              const over = (top, under) => { const a = rgba(top), b = rgba(under); return 'rgb(' + [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).join(', ') + ')'; };
+              const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100; };
+              const ground = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor;
+                if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+              const d = document, seg = d.getElementById('postAs'), on = seg.querySelector('.on'), off = seg.querySelector('button:not(.on)');
+              const pill = seg.querySelector('.seg-slider'), sub = d.getElementById('postSub');
+              return [ratio(getComputedStyle(on).color, over(getComputedStyle(pill).backgroundColor, ground(seg))),
+                      ratio(getComputedStyle(off).color, ground(seg)), ratio(getComputedStyle(sub).color, ground(sub))]; }"""
+            SAID7 = """() => { window.__said7 = []; const l = document.getElementById('postStatusLabel');
+              new MutationObserver(() => { const t = l.textContent; if (t && window.__said7[window.__said7.length - 1] !== t) window.__said7.push(t); })
+                .observe(l, { childList: true, characterData: true, subtree: true }); }"""
+
+            # 1 AND 2. OFFERED, NOTHING WRITTEN: chosen, as round six drew it, a phone and a desk; its words read.
+            seen7, ink7 = {}, {}
+            for screen, scheme in (("phone", "light"), ("desk", "light"), ("phone", "dark")):
+                ctx, pg = browser_as(b, ana7, screen, scheme, reduced=True)
+                go(pg, "/social/")
+                make_open(pg, screen)
+                fr = editor7(pg)
+                seen7[(screen, scheme)] = fr.evaluate(SHEET7)
+                ink7[(screen, scheme)] = fr.evaluate(CONTRAST7)
+                close_ctx(ctx, pg)
+            ART_ON = [["Post as art", "true"], ["Add to a post", "false"]]
+            bad7 = {f"{k[0]} {k[1]}": v for k, v in seen7.items()
+                    if not (v["buttons"] == ART_ON and v["line"] == "It goes on Home and in the Gallery, on its own"
+                            and v["titleShown"] and v["first"] and v["hint"] == "Untitled" and v["button"] == "Post as art"
+                            and v["palette"] and not v["head"] and v["pill"] and v["title"]
+                            and v["pill"][:2] == v["title"][:2] and v["pill"][2] == 44)}
+            check("Make, nothing written, then Draw: the Pad's Post sheet offers art, chosen: the pill in the head's place"
+                  " (Post as art | Add to a post), the line under it, the title first in the fields (\"Untitled\"), the"
+                  " button Post as art with art's palette; the pill 44px, its edges on the title's, a phone and a desk",
+                  len(seen7) == 3 and not bad7, json.dumps(bad7 or {f"{k[0]} {k[1]}": v["pill"] for k, v in seen7.items()}))
+            check("...its words at 4.5:1 and more on what is painted behind them, light and dark: the chosen one on the"
+                  " pill's tint, the other, and the line under them",
+                  len(ink7) == 3 and all(min(v) >= 4.5 for v in ink7.values()),
+                  json.dumps({f"{k[0]} {k[1]}": v for k, v in ink7.items()}))
+
+            # 3, 4 AND 5. SWITCHING, POSTING (a refusal, Try again) AND AFTER.
+            n_before = db("select count(*) from social_posts where person_id = (select id from social_people where handle_key = 'ana7')")[0][0]
+            ctx, pg = browser_as(b, ana7, "phone", "light")
+            go(pg, "/social/")
+            make_open(pg, "phone")
+            fr = editor7(pg)
+            fr.click("#postAs button[data-as=post]")
+            pg.wait_for_timeout(300)
+            as_post = fr.evaluate(SHEET7)
+            fr.click("#postAs button[data-as=art]")
+            pg.wait_for_timeout(300)
+            as_art = fr.evaluate(SHEET7)
+            check("one sheet, both ways: Add to a post is the sheet as it was (its line \"It goes inline in the post\", no"
+                  " title, Add to post with the paper plane), and Post as art again is art's",
+                  as_post["buttons"] == [["Post as art", "false"], ["Add to a post", "true"]]
+                  and (as_post["line"] or "").startswith("It goes inline in the post") and not as_post["titleShown"]
+                  and as_post["button"] == "Add to post" and not as_post["palette"]
+                  and as_art["buttons"] == ART_ON and as_art["titleShown"] and as_art["button"] == "Post as art" and as_art["palette"],
+                  json.dumps({"post": as_post, "art": as_art}))
+            fr.fill("#postTitleInput", "Harbour lights")
+            fr.evaluate(SAID7)
+            sent7 = []
+
+            def refuse7(route):
+                sent7.append(route.request.post_data_json)
+                route.fulfill(status=429, content_type="application/json", body=json.dumps({"ok": False}))
+            pg.route(lambda u: u.split("?")[0].endswith("/social/posts"), refuse7)
+            fr.click("#postSubmitBtn")
+            pg.wait_for_timeout(1200)
+            refused7 = fr.evaluate(SHEET7)
+            said7 = fr.evaluate("() => window.__said7")
+            pg.unroute_all()
+            with pg.expect_navigation(timeout=30000):
+                fr.click("#postSubmitBtn")
+            pg.wait_for_timeout(800)
+            landed = {"path": urllib.parse.urlsplit(pg.url).path,
+                      "title": pg.evaluate("() => (document.querySelector('.art-title') || {}).textContent || ''"),
+                      "pill": pg.evaluate("() => !!document.querySelector('.art-tag')")}
+            mine7 = db("select public_id, is_art, words, title from social_posts where person_id ="
+                       " (select id from social_people where handle_key = 'ana7') order by id")
+            made7 = mine7[n_before:]
+            sent_ok = bool(sent7) and sent7[0].get("art") is True and sent7[0].get("title") == "Harbour lights" \
+                and isinstance(sent7[0].get("payload"), dict) and "words" not in sent7[0]
+            check("posting: while it goes the sheet says Posting… (it posts, not Adding…); refused (too many posts), the"
+                  " sheet says why in Make's words and its button says Try again, the editor still up; Try again posts it,"
+                  " once: art, its title, no words",
+                  "Posting…" in (said7 or []) and "Adding…" not in (said7 or []) and sent_ok
+                  and refused7["status"] == "Lots of posts in a short while. Wait a little, then try again."
+                  and refused7["button"] == "Try again" and refused7["open"]
+                  and len(made7) == 1 and made7[0][1] == 1 and made7[0][2] == "" and made7[0][3] == "Harbour lights",
+                  json.dumps({"said": said7, "sent": [{k: v for k, v in (x or {}).items() if k != "payload"} for x in sent7],
+                              "refused": refused7, "made": made7}))
+            make_open(pg, "phone")
+            pg.wait_for_timeout(900)
+            after7 = pg.evaluate("() => ({ words: document.querySelector('#composeSheet [data-compose-words]').value,"
+                                 " att: !!(window.SocialComposer && SocialComposer.attached()) })")
+            close_ctx(ctx, pg)
+            check("posted, its page opens: the art, its title and the gold pill; and Make keeps nothing of it (opened"
+                  " again, no words and no drawing)",
+                  bool(made7) and landed["path"] == f"/social/p/{made7[0][0]}" and landed["title"] == "Harbour lights"
+                  and landed["pill"] and after7 == {"words": "", "att": False},
+                  json.dumps({"landed": landed, "make after": after7}))
+
+            # 6. WORDS FIRST: it starts on Add to a post, and Add to a post hands the drawing back, nothing posted.
+            n_before = db("select count(*) from social_posts")[0][0]
+            ctx, pg = browser_as(b, ana7, "phone", "light")
+            go(pg, "/social/")
+            make_open(pg, "phone", "A walk by the harbour")
+            fr = editor7(pg)
+            first7 = fr.evaluate(SHEET7)
+            fr.click("#postSubmitBtn")
+            pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=25000)
+            pg.wait_for_timeout(400)
+            n_after = db("select count(*) from social_posts")[0][0]
+            # ...then Edit drawing, Post as art: the art goes on its own; the words stay in Make, the drawing with the art.
+            pg.click("#composeSheet [data-compose-edit]")
+            pg.wait_for_function("() => document.querySelector('#composePad').classList.contains('is-ready')"
+                                 " && !document.querySelector('#composePad').hidden", timeout=30000)
+            pg.wait_for_timeout(900)
+            fr.click("#postBtn")
+            pg.wait_for_timeout(800)
+            fr.click("#postAs button[data-as=art]")
+            fr.fill("#postTitleInput", "Harbour walk")
+            with pg.expect_navigation(timeout=30000):
+                fr.click("#postSubmitBtn")
+            pg.wait_for_timeout(600)
+            walk7 = db("select is_art, words, title from social_posts where public_id = ?",
+                       (urllib.parse.urlsplit(pg.url).path.rsplit("/", 1)[-1],))
+            make_open(pg, "phone")
+            pg.wait_for_timeout(1200)
+            kept7 = pg.evaluate("() => ({ words: document.querySelector('#composeSheet [data-compose-words]').value,"
+                                " att: !!(window.SocialComposer && SocialComposer.attached()) })")
+            close_ctx(ctx, pg)
+            check("with words written first it starts on Add to a post, the sheet as it was; Add to a post hands the"
+                  " drawing back to Make, attached, nothing posted; then Edit drawing and Post as art posts it on its"
+                  " own, and Make keeps the words, not the drawing",
+                  first7["buttons"] == [["Post as art", "false"], ["Add to a post", "true"]] and first7["button"] == "Add to post"
+                  and not first7["titleShown"] and n_after == n_before and walk7 == [(1, "", "Harbour walk")]
+                  and kept7 == {"words": "A walk by the harbour", "att": False},
+                  json.dumps({"sheet": first7, "posts": [n_before, n_after], "art": walk7, "make after": kept7}))
+
+            # 7. FLIP, THE SHEET BOTH EDITORS SHARE: offered, and posted as art.
+            ctx, pg = browser_as(b, ana7, "phone", "light")
+            go(pg, "/social/")
+            make_open(pg, "phone")
+            fr = editor7(pg, "flip")
+            flip7 = fr.evaluate(SHEET7)
+            fr.fill("#postTitleInput", "Bounce")
+            pg.route(lambda u: u.split("?")[0].endswith("/social/posts"),
+                     lambda r: r.fulfill(status=429, content_type="application/json", body="{}"))
+            fr.click("#postSubmitBtn")
+            pg.wait_for_timeout(1200)
+            flipno7 = fr.evaluate(SHEET7)
+            pg.unroute_all()
+            with pg.expect_navigation(timeout=30000):
+                fr.click("#postSubmitBtn")
+            pg.wait_for_timeout(600)
+            fpost = urllib.parse.urlsplit(pg.url).path.rsplit("/", 1)[-1]
+            frow = db("select is_art, words, title from social_posts where public_id = ?", (fpost,))
+            close_ctx(ctx, pg)
+            check("Flip too (the Post sheet both editors share): Make's Flip offers art, chosen; refused, its sheet stays"
+                  " up saying why, Try again on its button; and Try again posts it as art, its page opening",
+                  flip7["buttons"] == ART_ON and flip7["button"] == "Post as art" and flip7["titleShown"]
+                  and flipno7["open"] and flipno7["button"] == "Try again"
+                  and flipno7["status"] == "Lots of posts in a short while. Wait a little, then try again."
+                  and frow == [(1, "", "Bounce")], json.dumps({"sheet": flip7, "refused": flipno7, "post": frow}))
+
+            # 8. NEVER WHERE THE DRAWING IS NOT A POST OF ONE'S OWN: drawing back, and a face, a paper or a tune.
+            HEARD7 = "window.__heard7 = []; addEventListener('message', (e) => { if (e.data && e.data.type) window.__heard7.push(e.data); });"
+            ctx, pg = browser_as(b, ben7, "phone", "light", init=HEARD7)
+            go(pg, f"/social/p/{made7[0][0]}" if made7 else "/social/")
+            # Draw first, offered art, put away; then Draw back: the offer must not follow it.
+            make_open(pg, "phone")
+            fro = editor7(pg, load=False)
+            offered7 = fro.evaluate("() => { const s = document.getElementById('postAs'); return !!s && !s.hidden; }")
+            fro.click("#composeCloseBtn")
+            pg.wait_for_timeout(900)
+            pg.click("#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(900)
+            pg.click(f'[data-drawback="{made7[0][0]}"]' if made7 else "[data-drawback]")
+            fe = pg.wait_for_selector("#composePad .facepad-frame", state="attached", timeout=15000)
+            pg.wait_for_function("() => document.querySelector('#composePad').classList.contains('is-ready')", timeout=30000)
+            frb = fe.content_frame()
+            frb.wait_for_function("() => typeof loadSkribl === 'function'", timeout=30000)
+            pg.wait_for_timeout(1200)
+            back7 = frb.evaluate("() => { const s = document.getElementById('postAs'); return s ? (s.hidden ? 'hidden' : 'shown') : 'none'; }")
+            # Each guard on its own: the host sent no offer to the drawing back's editor (composehost art(null)),
+            # and an offer sent to it anyway is not taken (editor_compose.js onArt).
+            heard7 = frb.evaluate("() => (window.__heard7 || []).filter(m => m.type === 'skribl:compose:art' && m.start).length")
+            frb.evaluate("() => window.postMessage({ type: 'skribl:compose:art', start: 'art' }, location.origin)")
+            pg.wait_for_timeout(400)
+            forced7 = frb.evaluate("() => { const s = document.getElementById('postAs'); return s ? (s.hidden ? 'hidden' : 'shown') : 'none'; }")
+            src7 = pg.evaluate("() => document.querySelector('#composePad').getAttribute('data-compose')")
+            close_ctx(ctx, pg)
+            c7 = ana7.client()
+            kinds7 = {}
+            for k, q in (("plain", ""), ("face", "&face=1"), ("paper", "&paper=1"), ("tune", "&tune=1")):
+                st_, html_ = c7.get(src7 + q)
+                kinds7[k] = [st_, 'id="postAs"' in html_]
+            check("never where the drawing is not a post of one's own: drawing back on Ana's art (just after Draw offered"
+                  " it) the Pad's sheet has no pill, the host sending it no offer and an offer sent anyway not taken; a"
+                  " face's, a paper's and a tune's editors carry none at all (the plain one carries it, hidden until"
+                  " offered)",
+                  offered7 and back7 in ("hidden", "none") and heard7 == 0 and forced7 in ("hidden", "none")
+                  and kinds7 == {"plain": [200, True], "face": [200, False], "paper": [200, False], "tune": [200, False]},
+                  json.dumps({"offered first": offered7, "drawing back": back7, "offers sent it": heard7,
+                              "an offer sent anyway": forced7, "editors": kinds7}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(7, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):

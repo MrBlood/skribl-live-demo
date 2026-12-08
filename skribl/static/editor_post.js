@@ -626,7 +626,9 @@
     // file — a flat PNG of the finished drawing, so the host's composer can
     // show something the instant the overlay closes.
     if (window.SkriblCompose) {
-      window.SkriblCompose.deliver(payload, buildPreviewDataURL());
+      // ART (editor_compose.js, a host's offer): the host posts it and
+      // answers, so the sheet stays as it is, Posting…, until it does.
+      if (window.SkriblCompose.deliver(payload, buildPreviewDataURL())) return;
       // Put the sheet away and the button back to rest. The HOST closes its
       // overlay the moment it gets the payload, so nobody sees this — until
       // they press the pad icon again, which reopens the SAME iframe, and a

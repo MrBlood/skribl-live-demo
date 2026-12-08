@@ -7319,9 +7319,12 @@ async function shareSkribl(){
       // Drawing back, the host's first look is the two together (dbFlat).
       if(_db) _flat=dbFlat(false);
       else drawFrameTo(_flat.getContext('2d'), posterPage());
-      window.SkriblCompose.deliver(_payload, _flat.toDataURL('image/png'));
-      if(postUI) postUI.setState('idle');
-      closeShare();
+      // ART (editor_compose.js, a host's offer): the host posts it and
+      // answers, so the sheet stays as it is, Posting…, until it does.
+      if(!window.SkriblCompose.deliver(_payload, _flat.toDataURL('image/png'))){
+        if(postUI) postUI.setState('idle');
+        closeShare();
+      }
     }catch(err){
       console.error('[skribl] Add to post failed:', err);
       showShareFailure('Could not add it to your post. Your animation is still here.');

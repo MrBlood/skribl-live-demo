@@ -36,12 +36,20 @@
       {# A FACE (the Pad's ?compose=1&face=1) is kept as the person's
          picture, and the sheet says so; it posts nothing, as compose never
          does. #}
+      {# POST AS ART, WHERE A HOST OFFERS IT (skribl:compose:art; the Skribl
+         site's art posts, round six's A, its owner's "all yes", Dec 8): a pill
+         in the head's place, the host's words for its two ways (posting the
+         drawing on its own, as art, or adding it to the post being written),
+         and the host's line for each under it. Rendered with the sheet,
+         hidden; lib/postsheet.js (offerArt) shows it once a host asks, before
+         the sheet is first opened. Never on a face, a paper or a tune. #}
       <div class="post-top">
         <div class="post-top-words">
-          <div class="export-head">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your post" if compose else "Post your Skribl" }}<span
+          <div class="export-head"><span class="post-head-words">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your post" if compose else "Post your Skribl" }}</span><span
                class="post-sound" id="postSound" hidden>{{ music_glyph() }}<span
                class="tab-dot" id="postSoundDot"></span><span class="post-sound-sr"
                id="postSoundText"></span></span></div>
+          {% if compose and not face and not paper and not tune %}<span class="seg post-wrap-mode post-as" id="postAs" role="group" aria-label="Post it how" hidden><span class="seg-slider"></span><button type="button" data-as="art" data-bold="Post as art">Post as art</button><button type="button" data-as="post" class="on" data-bold="Add to a post">Add to a post</button></span>{% endif %}
           <div class="export-sub" id="postSub">{{ "It draws itself once, the way you drew it, when someone opens your profile"
                                      if face else "It wraps your drawing until someone opens it"
                                      if paper else "It goes inline in the post, and plays there"

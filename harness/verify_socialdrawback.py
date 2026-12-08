@@ -797,6 +797,12 @@ def home(pg):
     pg.wait_for_timeout(500)
 
 
+# POST AS ART (the art posts plan's step 2b, round six's A): Make offers art in the editor's own Post sheet, starting
+# there when nothing is written; a drawing meant for the post is added to it as a person does, choosing Add to a post.
+TO_POST = ("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]');"
+           " if (b && !b.classList.contains('on')) b.click(); }")
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
 
@@ -3207,6 +3213,7 @@ with app.test_request_context("/social/"):
                     pg_.wait_for_timeout(400)
                 fr_.click("#postBtn")
                 pg_.wait_for_timeout(700)
+                fr_.evaluate(TO_POST)
                 fr_.click("#postSubmitBtn")
                 pg_.wait_for_function("() => !!window.SocialComposer.attached()", timeout=25000)
                 pg_.wait_for_timeout(700)

@@ -4282,6 +4282,17 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    has gone up they fold away with the form, and the Posted! band says it. */
 .post-top { display: flex; align-items: center; }
 .post-top-words { flex: 1; min-width: 0; }
+/* POST AS ART, WHERE A HOST OFFERS IT (_skribl_post.html #postAs, lib/postsheet.js
+   offerArt; the Skribl site's art posts, round six's A, its owner's "all yes",
+   Dec 8). The pill takes the head's place, Wrap's own pill (.post-wrap-mode,
+   44px), its edges on the fields' edges: the body's 14px each side, 16px on a
+   desk (below). While it shows the head's words step aside; the sound mark
+   stays, and a head with nothing to show folds away. */
+#postSheet .post-as { width: auto; margin: 6px 14px 8px; }
+#postSheet .post-as[hidden] { display: none; }
+#postSheet.has-as .post-top-words { padding-top: 4px; }
+#postSheet.has-as .post-head-words { display: none; }
+#postSheet.has-as .export-head:not(:has(> .post-sound:not([hidden]))) { display: none; }
 
 /* IN styles.css, NOT flip.css, because BOTH editors render it. It was defined
    only in flip.css, which Pad does not load — so Pad's "Background" label in the
@@ -4508,6 +4519,7 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   #postSheet .export-head { font-size: 17px; padding: 8px 16px 4px; }
   #postSheet .export-sub { padding: 0 16px 12px; }
   #postSheet .post-body { padding: 4px 16px 12px; }
+  #postSheet .post-as { margin: 4px 16px 8px; }
   #postSheet .post-preview { --post-cap: 300px; }
   /* The Pad's sheet carries "Viewers start at" (about 96px), and the preview
      gives that height back on a short desk window, so everything but the Wrap

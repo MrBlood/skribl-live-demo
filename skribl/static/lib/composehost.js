@@ -12,6 +12,22 @@
  *   pad.openDraft(id); // one of the person's saved drafts, in the editor
  *   pad.underlay({payload, first}); // draw back: a drawing faint under the pen
  *   pad.say({button, lead, rest, aside}); // what the host is making (below)
+ *   pad.art({start, art, post, line, button, busy, untitled}); // post as art (below)
+ *   pad.refuse(words);  // the art could not be posted: the editor's sheet says why
+ *
+ * POST AS ART (the Skribl site's art posts: round six's A, its owner's "all
+ * yes", Dec 8). A host that posts a drawing on its own, as art, offers it with
+ * art(o): the editor's Post sheet shows a pill in its head's place, art or the
+ * post being written, in the host's words (`art`, `post`: "Post as art", "Add
+ * to a post"; `line`, said under the pill when art is chosen; `button`, the
+ * sheet's button for art; `busy`, its word while the host posts; `untitled`,
+ * the title field's word for none), starting on `start` ('art' or 'post').
+ * Sent on every `ready` until clear() or art(null). Chosen, the drawing comes
+ * back as ever, with its title, to opts.onArt(payload, preview, title) and
+ * NOT to onDone: the overlay stays up, its sheet saying the host's `busy`,
+ * while the host posts it. Posted, the host goes on (opens the art); refused,
+ * it calls refuse(words) and the sheet says them, its button Try again. A
+ * host without onArt never offers it. Posting stays the host's (below).
  *
  * WHAT THE HOST IS MAKING, SAID IN THE EDITOR (Nov 26, the Skribl site's drawn
  * letters: "Words follow what the user does"). say(o) gives the editor the
@@ -128,6 +144,9 @@
     /* WHAT THE HOST IS MAKING ({button, lead, rest, aside}; say), sent on
        every `ready` until clear(). */
     var words = null;
+    /* POST AS ART, OFFERED ({start, art, post, line, button, busy, untitled};
+       art), sent on every `ready` until clear() or art(null). */
+    var offer = null;
     /* The address this handle last gave the frame: `src`, or a draft's
        (openDraft). A frame holding either is this handle's own editor. */
     var current = null;
@@ -155,12 +174,19 @@
         frameEditor = d.editor || 'pad';
         if (under) post('underlay', under);
         if (words) post('say', words);
+        if (offer) post('art', offer);
         /* Re-editing: hand back what the draft is holding. A first open has no
            payload and sends nothing, which is what leaves the canvas blank. */
         if (payload && payloadEditor === frameEditor) post('load', { payload: payload });
         sendGuide();
         if (opts.onReady) opts.onReady();
       } else if (kind === 'done') {
+        /* ART, chosen where it was offered: the host's to post; the overlay
+           stays up, its sheet saying so, until the host goes on or refuses. */
+        if (d.as === 'art' && offer && opts.onArt) {
+          opts.onArt(d.payload, d.preview, typeof d.title === 'string' ? d.title : '');
+          return;
+        }
         payload = d.payload;
         payloadEditor = d.editor || 'pad';
         close();
@@ -221,6 +247,20 @@
       words = o ? { button: o.button || '', lead: o.lead || '', rest: o.rest || '', aside: o.aside || null } : null;
       if (loaded && words) post('say', words);
     }
+    /* Post as art, offered (the header's POST AS ART): kept for every
+       `ready`, and said at once to an editor already up; art(null) takes it
+       back, from an editor already up too. */
+    function art(o) {
+      var was = offer;
+      offer = (o && opts.onArt) ? { start: o.start === 'post' ? 'post' : 'art', art: o.art || '', post: o.post || '',
+                                    line: o.line || '', button: o.button || '', busy: o.busy || '',
+                                    untitled: o.untitled || '' } : null;
+      if (loaded && (offer || was)) post('art', offer || { start: null });
+    }
+    /* The art could not be posted: the editor's sheet says why. */
+    function refuse(text) {
+      post('refused', { words: String(text || '') });
+    }
 
     function close() {
       if (!open_) return;
@@ -247,6 +287,7 @@
       guideFile = null;
       under = null;
       words = null;
+      offer = null;
       payloadEditor = frameEditor = 'pad';
       loaded = false;
       current = null;
@@ -261,6 +302,8 @@
       openDraft: openDraft,
       underlay: underlay,
       say: say,
+      art: art,
+      refuse: refuse,
       close: close,
       clear: clear,
       isOpen: function () { return open_; },
@@ -278,6 +321,7 @@
         guideFile = null;
         under = null;
         words = null;
+        offer = null;
         loaded = false;
         current = null;
       }

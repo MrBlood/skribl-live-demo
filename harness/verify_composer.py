@@ -396,6 +396,12 @@ CIRCLE = [S([(354 + 150 * math.cos(a / 10), 300 + 130 * math.sin(a / 10)) for a 
           S([(300, 280), (312, 292)], "detail", artdraw.PURPLE, size=14)]
 
 
+# POST AS ART (the art posts plan's step 2b, round six's A): Make offers art in the editor's own Post sheet, starting
+# there when nothing is written; a drawing meant for the post is added to it as a person does, choosing Add to a post.
+TO_POST = ("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]');"
+           " if (b && !b.classList.contains('on')) b.click(); }")
+
+
 def add_from_pad(pg, fr):
     """Draw, end the take, and press Add, then Add to post."""
     fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen');"
@@ -411,6 +417,7 @@ def add_from_pad(pg, fr):
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim()).filter(t => /gallery/i.test(t)),
       box: !!document.getElementById('postPublicInput'),
       speed: (() => { const g = document.getElementById('postSpeedSeg'); return !!g && g.getClientRects().length > 0; })() })""")
+    fr.evaluate(TO_POST)
     fr.click("#postSubmitBtn")
     pg.wait_for_timeout(1400)
     return sheet
@@ -1200,6 +1207,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(400)
                 fr.click("#postBtn")
                 pg.wait_for_timeout(700)
+                fr.evaluate(TO_POST)
                 fr.click("#postSubmitBtn")
                 pg.wait_for_timeout(1500)
             got = pg.evaluate(SHEET)
@@ -1599,6 +1607,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
             fr.click("#postBtn")
             pg.wait_for_timeout(700)
+            fr.evaluate(TO_POST)
             fr.click("#postSubmitBtn")
             pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=25000)
             pg.wait_for_timeout(600)

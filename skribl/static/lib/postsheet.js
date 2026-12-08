@@ -191,9 +191,11 @@
         posting = true;
         status.hidden = false;
         status.classList.remove('error');
-        statusLabel.textContent = BUSY_LABEL;
+        // Art posts (POST AS ART, below): the host posts it, so it says so.
+        statusLabel.textContent = asArt ? artOffer.busy : BUSY_LABEL;
         progressFill.style.width = '35%';
-        if (cfg.cancel) slowTimer = setTimeout(function () {
+        // The host's post is the host's to cancel: no Cancel for art.
+        if (cfg.cancel && !asArt) slowTimer = setTimeout(function () {
           if (!posting) return;
           slow = true;
           statusLabel.textContent = 'Still posting \u2014 a slow connection can take a minute.';
@@ -1310,19 +1312,95 @@
       else { status.hidden = true; status.classList.remove('error'); }
     }
 
+    /* POST AS ART, WHERE A HOST OFFERS IT (editor_compose.js,
+       skribl:compose:art; the Skribl site's art posts: round six's A, its
+       owner's "all yes", Dec 8). A pill in the head's place
+       (_skribl_post.html #postAs): the drawing posted on its own, as art, or
+       added to the post being written, each in the host's words, with the
+       host's line for each under it. Art asks the title first, at the top of
+       the fields (the host's word for none in it, "Untitled"), and its button
+       says the host's word with art's palette; Add to a post is the sheet as
+       it was. The editor still publishes nothing: art goes back to the host
+       with its title (skribl:compose:done, as "art"), and the host posts it
+       and says how that went. Offered again, it starts where the host says;
+       between offers it keeps the person's choice. */
+    var asPill = $('postAs');
+    var asArt = false, artOffer = null;
+    var subLine = $('postSub');
+    var titleField = titleInput && titleInput.closest ? titleInput.closest('.post-field') : null;
+    var fieldsBox = sheet ? sheet.querySelector('.post-fields') : null;
+    var asWas = null;   // the sheet before the first offer: its line, title hint, fields, idle word
+    // Art's palette, Skribl's own copy of the Skribl site's mark (Skribl stands on its own).
+    var PALETTE = '<path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.5 0 2.1-.9 2.1-1.9 0-1.2-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.9-1.6h2.4'
+      + 'a3.9 3.9 0 0 0 3.9-3.9C21.2 6.6 17.2 3.2 12 3.2z"/><circle cx="7.6" cy="11.1" r="1.2"/>'
+      + '<circle cx="9.9" cy="7.4" r="1.2"/><circle cx="14.2" cy="7.2" r="1.2"/>';
+    var PLANE = postIcon ? postIcon.innerHTML : '';
+    function asChoose(art) {
+      asArt = !!(art && artOffer);
+      Array.prototype.forEach.call(asPill.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', (b.getAttribute('data-as') === 'art') === asArt);
+      });
+      if (subLine) subLine.textContent = asArt ? artOffer.line : asWas.line;
+      if (titleField) titleField.hidden = !asArt;
+      if (fieldsBox) fieldsBox.hidden = asArt ? false : asWas.fields;
+      titleInput.placeholder = asArt ? artOffer.untitled : asWas.hint;
+      var word = asArt ? artOffer.button : asWas.idle;
+      submitLabel.setAttribute('data-idle', word);
+      if (!posting) submitLabel.textContent = word;
+      if (postIcon) postIcon.innerHTML = asArt ? PALETTE : PLANE;
+    }
+    function offerArt(o) {
+      if (!asPill) return false;
+      if (!o || (o.start !== 'art' && o.start !== 'post')) {
+        // Withdrawn: the sheet as it was.
+        if (artOffer) asChoose(false);
+        artOffer = null;
+        asPill.hidden = true;
+        sheet.classList.remove('has-as');
+        return false;
+      }
+      if (!asWas) {
+        asWas = { line: subLine ? subLine.textContent : '', hint: titleInput.placeholder,
+                  fields: fieldsBox ? fieldsBox.hidden : false,
+                  idle: submitLabel.getAttribute('data-idle') || IDLE_LABEL };
+        // The title is asked first, at the top of the fields.
+        if (fieldsBox && titleField && fieldsBox.firstElementChild !== titleField) fieldsBox.insertBefore(titleField, fieldsBox.firstElementChild);
+      }
+      var fresh = !artOffer;
+      artOffer = { button: o.button || 'Post as art', line: o.line || '', busy: o.busy || 'Posting…',
+                   untitled: o.untitled || 'Untitled' };
+      var bs = asPill.querySelectorAll('button');
+      if (o.art) { bs[0].textContent = o.art; bs[0].setAttribute('data-bold', o.art); }
+      if (o.post) { bs[1].textContent = o.post; bs[1].setAttribute('data-bold', o.post); }
+      asPill.hidden = false;
+      sheet.classList.add('has-as');
+      if (fresh || !posting) asChoose(o.start === 'art');
+      if (window.SkriblSegSlider) window.SkriblSegSlider.track(asPill);
+      return true;
+    }
+    if (asPill) asPill.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-as]') : null;
+      if (!b || posting || !artOffer) return;
+      asChoose(b.getAttribute('data-as') === 'art');
+    });
+
     // Tap the grabber or swipe the sheet down (lib/sheetswipe.js), not mid-send.
     if (sheet && window.SkriblSheetSwipe) {
       window.SkriblSheetSwipe.attach(sheet, { handle: sheet.querySelector('.menu-handle'),
         close: close, canClose: function () { return !posting; } });
     }
 
-    return {
+    var handle = {
       open: open,
       close: close,
       setState: setState,
       refuse: refuse,
       offerBackup: offerBackup,
       result: result,
+      // POST AS ART (above): the host's offer, and what is chosen: the title
+      // when art is ({title}), null when the drawing goes to the post.
+      offerArt: offerArt,
+      art: function () { return asArt ? { title: (titleInput.value || '').trim() } : null; },
       isOpen: function () { return !overlay.hidden; },
       rewrap: rewrap,
       rewrapSaving: rewrapSaving,
@@ -1334,6 +1412,10 @@
             publicInput: publicInput, submitBtn: submitBtn, submitLabel: submitLabel,
             status: status, statusLabel: statusLabel }
     };
+    // The page's one sheet, for what speaks to it from outside an editor's
+    // own post code (editor_compose.js: a host's offer of art, its answer).
+    api.current = handle;
+    return handle;
   }
 
   /* WHEN A POST FAILS, ONE SET OF WORDS FOR BOTH EDITORS (owner's pick;
