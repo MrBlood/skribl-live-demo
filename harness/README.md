@@ -1729,8 +1729,9 @@ stays a sleep.
   read) while hearts, reposts, quotes and draw-backs work; the third door
   going (section 83: a drawing shown outside a post made an art post by
   `flask social art --write`, everything on it moved, its old page going on
-  to it, one kept to its link left alone, a second run finding nothing, the
-  eye adopting, each start running it); no page, console or CSP errors.
+  to it, one kept to its link left alone, a second run finding nothing, one
+  the eye shows made art by the next run, each start running it); no page,
+  console or CSP errors.
   `SOCIALART_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives

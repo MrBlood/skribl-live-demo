@@ -5423,7 +5423,8 @@ otherwise). One its maker kept to a link, the Pad's own share without its
 gallery tick or one hidden with the eye, is its maker's alone on the site
 (its page answers nobody else). Making it an art post would put it on Home
 and in their Posts, where they never put it, so nothing here touches it.
-The eye that later shows it in the Gallery makes it art then and there.
+One its maker's eye later shows in the Gallery waits like any other, and
+the next start makes it art.
 
 **How** (`social/art.py`): as its maker would post it with the composer's
 Yours, with no words and marked art, in one transaction. The post's row
@@ -5441,9 +5442,10 @@ nothing takes an answer (section 82).
 **When.** `flask social art --write`, a batch at a time, each committed;
 `gunicorn.conf.py` runs it once each start, after the site's chain and the
 people's words; without `--write` it only counts. A drawing shared outside
-a post between two starts shows as before until the next one, or until its
-maker's eye shows it (step 4 closes that door: Skribl's own Home Screen app
-at blooby.app will post art through the site).
+a post between two starts shows as before until the next one (each merge
+redeploys the site, so that is seldom long; step 4 closes that door:
+Skribl's own Home Screen app at blooby.app will post art through the
+site).
 
 `harness/verify_socialart.py` section 5 holds it (DECISIONS.md, "Art posts,
 step 2c").

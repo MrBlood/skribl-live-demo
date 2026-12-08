@@ -35,9 +35,9 @@ server, with Chromium's virtual authenticator for the site's people.
      was made, its title Skribl's, everything on it moved to the post; its
      old page goes on to the post; on Home with the gold pill; its comment
      still reads and takes no answer; one kept to its link is left as it
-     was, its maker's alone; a second run finds nothing; the eye that makes
-     one public makes it art then and there; each start runs it after the
-     people's words (gunicorn.conf.py).
+     was, its maker's alone; a second run finds nothing; one its maker's eye
+     shows waits like any other, and the next run makes it art; each start
+     runs it after the people's words (gunicorn.conf.py).
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -836,10 +836,13 @@ with sync_playwright() as p:
                   and again == "art: 0 drawings shown outside a post made art posts; 0 waiting", f"{code} {again!r}")
             mc.get("/social/@mira")
             s_, j_ = mc.post_json(f"/social/b/{kept}/gallery", {"gallery": True})
+            waits = db("select id from social_posts where skribl_id = ?", (kept,))
+            code, then = art_cli("--write")
             made = db("select public_id, is_art from social_posts where skribl_id = ?", (kept,))
-            check("the eye that shows one in the Gallery makes it an art post then and there",
-                  s_ == 200 and isinstance(j_, dict) and j_.get("gallery") is True and made and made[0][1] == 1
-                  and j_.get("post") == made[0][0], f"{s_} {j_} {made}")
+            check("one its maker's eye shows in the Gallery waits like any other (the eye as it was), and the next run"
+                  " makes it art", s_ == 200 and isinstance(j_, dict) and j_ == {"ok": True, "gallery": True}
+                  and not waits and code == 0 and then.startswith("art: 1 drawing shown outside a post made an art post")
+                  and made and made[0][1] == 1, f"{s_} {j_} {waits} {then!r} {made}")
             src = (ROOT / "gunicorn.conf.py").read_text(encoding="utf-8")
             body_ = src.split("def _site_chain", 1)[-1].split("\ndef ", 1)[0]
             runs = src.split("def _site_art", 1)[-1].split("\ndef ", 1)[0]

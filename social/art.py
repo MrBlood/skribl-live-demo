@@ -11,8 +11,8 @@ face or a comment's drawing (a drawn letter is in no listing). THOSE KEPT TO
 THEIR LINK (the Pad's own share without its gallery tick, or one its maker
 hid with the eye) are their maker's alone on the site, and stay so: nothing
 here shows anybody what its maker kept to a link (Cal's reading, until the
-owner says otherwise). The eye that makes one public adopts it then and there
-(posts.bloob_gallery), so nothing everybody can see stays outside a post.
+owner says otherwise). One its maker's eye shows in the Gallery is waiting
+like any other, and the next start makes it art.
 
 HOW: as its maker would post it with the composer's Yours (posts._post_older),
 with no words and marked art, in one transaction: the post's row naming that

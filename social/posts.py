@@ -2133,19 +2133,6 @@ def register(bp, skribl_blueprint="skribl"):
         except SkriblRefused:
             return _json_error("taken_down", 403)
         sess.flush()
-        if want:
-            # THE THIRD DOOR STAYS SHUT (art.py, step 2c): a drawing everybody
-            # can see is in a post, so the eye that shows one makes it an art
-            # post then and there, at the moment it was made, its hearts and
-            # comments with it; its page, and this tile, go on to the post.
-            from skribl import describe_posts
-            from .art import adopt
-            sk = describe_posts([skribl_id], viewer_id=me.public_id).get(skribl_id) or {}
-            made = as_utc(datetime.fromisoformat(sk["created_at"])) if sk.get("created_at") else None
-            row = adopt(sess, skribl_id, sess.get(Person, me.id), made)
-            if row is not None:
-                return jsonify({"ok": True, "gallery": want, "post": row.public_id,
-                                "go": url_for("social.post_page", public_id=row.public_id)})
         return jsonify({"ok": True, "gallery": want})
 
     @bp.post("/b/<skribl_id>/delete")
