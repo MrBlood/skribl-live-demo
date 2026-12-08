@@ -53,7 +53,8 @@ server, with Chromium's virtual authenticator for the site's people.
      draw-back; Search holds every drawing still, and the Gallery's own box
      finds art; art's tile says its title (15px, 600, italic) and "name ·
      time" (13px, the second ink), no counts, each at 4.5:1 and more, named
-     "<title>, art by <name>"; the Gallery's grids wear the wall (30px rows,
+     "<title>, art by <name>, drawn in <time>" and no more (no counts said
+     either, though it has a draw-back); the Gallery's grids wear the wall (30px rows,
      18px across, no tile behind, one crisp edge round the picture), Search's
      keeps its tiles, art's tile among them with its title; a person's empty
      Gallery says art.
@@ -1256,7 +1257,8 @@ with sync_playwright() as p:
                         why.append(f"title {a['title']}")
                     if not a["artist"][0].startswith("Zoe Grant · ") or a["artist"][1] != "13px" or ratio(rgb(a["artist"][2]), rgb(a["artist"][3])) < 4.5:
                         why.append(f"artist {a['artist']}")
-                    if a["counts"] != 0 or not (a["label"] or "").startswith(f"Harbour {tag6}, art by Zoe Grant"):
+                    if a["counts"] != 0 or a["label"] != (f"Harbour {tag6}, art by Zoe Grant, drawn in "
+                                                          + a["artist"][0].split(" · ", 1)[-1]):
                         why.append(f"counts {a['counts']} label {a['label']}")
                     if k[2] != "search" and (v["gaps"] != ["30px", "18px"] or v["tile"] != "none" or not v["wall"]
                                              or a["radius"] != "6px" or "0px 0px 0px" not in (a["edge"] or "")):
@@ -1266,7 +1268,8 @@ with sync_playwright() as p:
                 if why:
                     bad6[" ".join(k)] = why
             check("art's tile says its title (15px, 600, italic) and its artist and time (13px, the second ink), each 4.5:1"
-                  " and more, no counts, named by them; the Gallery's grids, her tab's and the first visit's wear the wall"
+                  " and more, no counts, named by them and no more (no counts said, though it has a draw-back); the"
+                  " Gallery's grids, her tab's and the first visit's wear the wall"
                   " (30px, 18px, no tile behind, one edge round a picture of 6px corners); Search keeps its tiles, art's"
                   " tile among them with its title: a phone and a desk, light and dark",
                   len(looks6) == 16 and not bad6, json.dumps(bad6)[:700])

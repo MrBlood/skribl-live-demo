@@ -530,13 +530,15 @@ def tiles(entries, viewer, eye=False):
             label = f"{title}, art by {name}"
         if said:
             label += ", " + (said if pages else "drawn in " + said)
-        if plays:
+        # Art's tile shows no counts (round three's b), so its link says none:
+        # a screen reader hears what the tile shows.
+        if plays and not art:
             label += ", " + plays
-        if likes:
+        if likes and not art:
             label += f", {likes} {'like' if likes == 1 else 'likes'}"
-        if comments:
+        if comments and not art:
             label += f", {comments} {'comment' if comments == 1 else 'comments'}"
-        if backs:
+        if backs and not art:
             label += f", {backs} {'draw-back' if backs == 1 else 'draw-backs'}"
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
                 "sk": sk, "says": said, "back": on is not None, "plays": plays, "likes": likes, "comments": comments,
