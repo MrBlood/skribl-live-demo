@@ -375,7 +375,7 @@
   }
 
   editBtn.addEventListener('click', function () {
-    if (att && att.over && !sending) att.over.open(editBtn);
+    if (att && att.over && !sending) { att.over.art(artOffer()); att.over.open(editBtn); }
   });
   removeBtn.addEventListener('click', function () {
     if (!att || sending) return;
@@ -402,7 +402,9 @@
         if (tiled !== over) return;
         tiled = null;
         sheet.close();
-      }
+      },
+      /* Art, chosen in the editor's own Post sheet (POST AS ART, below). */
+      onArt: function (payload, preview, title) { postArt(payload, title, over); }
     }) : null;
     overs[kind] = over;
     chip.addEventListener('click', function () {
@@ -411,10 +413,48 @@
       tell(sayBox, '');
       /* Drawing back, Draw opens the Pad with theirs under the pen again
          (Flip, a Flip's pages). */
-      if (back && back.payload && kind === (back.kind || 'pad')) { over.underlay({ payload: back.payload, first: back.first, own: !!back.own }, chip); return; }
+      if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay({ payload: back.payload, first: back.first, own: !!back.own }, chip); return; }
+      over.art(artOffer());
       over.open(chip);
     });
   });
+
+  /* ---- POST AS ART (the map, part three, step 2b: round six's A, the owner's
+     "all yes", Dec 8; docs/SOCIAL-SITE.md section 84) ------------------------- */
+  /* Offered in the editor's own Post sheet (composehost art; lib/postsheet.js
+     offerArt) wherever Draw or Flip opens for a post of the person's own:
+     never drawing back or quoting. It starts on art when nothing is written
+     here, and on Add to a post when something is. The words are the site's. */
+  function artOffer() {
+    if (back || quoted) return null;
+    return { start: words.value.trim() ? 'post' : 'art', art: say('art_as'), post: say('art_add'), line: say('art_line'),
+             button: say('art_as'), busy: say('posting'), untitled: say('art_untitled') };
+  }
+  /* ART, POSTED FROM THE EDITOR'S SHEET: on its own, under the sheet's title,
+     with a key of its own kept until it is posted, so Try again after an
+     answer that never came finds the art it made (posts.py, PRESSED AGAIN).
+     Posted, its page opens (the first steps' own word where there is one, as
+     Post's); what is written here is kept for a post of its own, and the
+     drawing, if it was this post's, went with the art. Refused, the sheet
+     says why, in this sheet's words, and Try again is on its button. */
+  var artKey = '';
+  function postArt(payload, title, over) {
+    if (sending) return;
+    sending = true;
+    if (!artKey) artKey = newKey();
+    post(wrap.getAttribute('data-post-new'), { art: true, title: title, payload: payload, key: artKey }).then(function (j) {
+      if (j.ok && j.go) {
+        artKey = '';
+        if (att && att.over === over) att = null;
+        keepNow(true);
+        var then = doc.querySelector('[data-compose-then]');
+        window.location.assign((then && then.getAttribute('data-compose-then')) || j.go);
+        return;
+      }
+      sending = false;
+      over.refuse(why(j));
+    });
+  }
 
   /* ---- Post ----------------------------------------------------------------- */
   function post(url, body) {
@@ -737,7 +777,7 @@
         if (j.first) back.first = j.first;
         if (j.own) back.own = true;
         drawingBack(back);
-        if (overs[back.kind]) overs[back.kind].underlay({ payload: back.payload, first: back.first, own: !!back.own }, o.from || null);
+        if (overs[back.kind]) { overs[back.kind].art(null); overs[back.kind].underlay({ payload: back.payload, first: back.first, own: !!back.own }, o.from || null); }
       });
   }
 
@@ -778,6 +818,7 @@
     lift();
     grow();
     if (att && !own) { tell(sayBox, say('one_drawing')); return true; }
+    over.art(artOffer());
     if (o.id) over.openDraft(o.id, o.from || null);
     else if (o.help) over.help(o.from || null);
     else over.open(o.from || null);

@@ -646,6 +646,12 @@
    *                            // ({payload, first}; composehost underlay)
    *   over.help(back)          // the editor with its own How it works
    *                            // showing (the site's How it works page)
+   *   over.art(o)              // post as art, offered in the editor's Post
+   *                            // sheet (composehost art; o null takes it back)
+   *   over.refuse(words)       // the art could not be posted: its sheet says why
+   *
+   * `onArt(payload, preview, title)`: art chosen where it was offered; the
+   * overlay stays up while the composer posts it (compose.js).
    *
    * `wrap` is the overlay (.facepad: its scrim, its sheet, its frame, and the
    * editor's address in data-compose); `openers` are marked aria-expanded.
@@ -759,6 +765,7 @@
         if (o.onReady) o.onReady();
       },
       onDone: function (payload, preview, hasAudio) { if (o.onDone) o.onDone(payload, preview, hasAudio); },
+      onArt: o.onArt ? function (payload, preview, title) { o.onArt(payload, preview, title); } : null,
       onCancel: function () { if (o.onAway) o.onAway(); }
     });
 
@@ -793,6 +800,8 @@
         moved(function () { pad.open(); });
         if (heard) askHelp();
       },
+      art: function (x) { pad.art(x); },
+      refuse: function (words) { pad.refuse(words); },
       isOpen: function () { return open; }
     };
   }

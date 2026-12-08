@@ -452,6 +452,12 @@ def scribble(pg, frame, sel, w_logical, at=(300, 200)):
         pg.wait_for_timeout(120)
 
 
+# POST AS ART (the art posts plan's step 2b, round six's A): Make offers art in the editor's own Post sheet, starting
+# there when nothing is written; a drawing meant for the post is added to it as a person does, choosing Add to a post.
+TO_POST = ("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]');"
+           " if (b && !b.classList.contains('on')) b.click(); }")
+
+
 def add_in_pad(pg, frame):
     """End the take, open the Pad's sheet and press its button, as a person does."""
     if frame.evaluate("() => typeof recording !== 'undefined' && !!recording"):
@@ -459,6 +465,7 @@ def add_in_pad(pg, frame):
         pg.wait_for_timeout(400)
     frame.click("#postBtn", timeout=5000)
     pg.wait_for_timeout(700)
+    frame.evaluate(TO_POST)
     sub = frame.query_selector("#postSubmitBtn")
     if sub and sub.is_visible():
         sub.click()

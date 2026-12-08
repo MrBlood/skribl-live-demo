@@ -1730,8 +1730,15 @@ stays a sleep.
   going (section 83: a drawing shown outside a post made an art post by
   `flask social art --write`, everything on it moved, its old page going on
   to it, one kept to its link left alone, a second run finding nothing, one
-  the eye shows made art by the next run, each start running it); no page,
-  console or CSP errors.
+  the eye shows made art by the next run, each start running it); art's
+  title found by Search; Post as art from the editors (section 84: Make,
+  nothing written, then Draw: the sheet's pill on art, its line, the title
+  first, Post as art with the palette, on the title's edges, its words at
+  4.5:1 light and dark; both ways in one sheet; Posting…, a refusal said with
+  Try again, posted once; its page opening, Make keeping nothing of it; words
+  first, Add to a post, then Edit drawing as art keeping the words; Flip too;
+  never drawing back, a face, a paper or a tune); no page, console or CSP
+  errors.
   `SOCIALART_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives

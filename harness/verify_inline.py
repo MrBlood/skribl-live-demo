@@ -2014,7 +2014,16 @@ with sync_playwright() as sp:
     # whichever grew. lib/composehost.js is the whole of Skribl's contribution
     # to the host side of compose mode — feed.js is this preview page's, not a
     # host's, and is excluded from both.
-    COMPOSE_RATCHET = 4_000
+    # RAISED (Post as art, the Skribl site's art posts, step 2b: round six's
+    #   A, its owner's "all yes", Dec 8), for one named cost: +342 B, all
+    #   lib/composehost.js -- a host may offer art in the editor's own Post
+    #   sheet (art(o), said again on every ready), take the art to its own
+    #   onArt with its overlay still up, and say a refusal into the sheet
+    #   (refuse(words)). WHICH CALLER PAYS: a host's composer page, for the
+    #   offer any host that posts art needs. Spent first: the offer passed on
+    #   as the host gives it (the editor checks every word of it), and refuse
+    #   written in place (-287 B). 4,120 B measured, against 3,778 before it.
+    COMPOSE_RATCHET = 4_120
     _ch = [u for u in _all_urls if "composehost.js" in u]
     check("the feed page loads lib/composehost.js exactly once",
           len(_ch) == 1, str(_ch))

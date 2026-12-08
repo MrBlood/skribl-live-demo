@@ -1064,6 +1064,24 @@ to the other editor. Nothing else changes: what comes back on done is a
 payload as ever. The Skribl site's drawn letters use it (`docs/SOCIAL-SITE.md`
 section 45).
 
+**Offer to post the drawing on its own, as art.** A host that posts a drawing
+by itself, with a title and no words (the Skribl site's art posts,
+`docs/SOCIAL-SITE.md` section 84), offers it with `pad.art({start, art, post,
+line, button, busy, untitled})`, on every load until `clear()` or
+`pad.art(null)`, and passes `onArt(payload, preview, title)` to `create`. The
+editor's Post sheet, Pad and Flip alike, then shows a pill where its head was:
+your `art` and `post` words for the two ways ("Post as art", "Add to a
+post"), starting on `start` (`'art'` or `'post'`), your `line` under it while
+art is chosen, the title asked first (`untitled`, the field's word for none),
+and your `button` with an artist's palette. Chosen, the drawing comes back
+with its title to `onArt`, not `onDone`, and your overlay stays up, its sheet
+saying `busy`, while you post it. Posted, go on (the Skribl site opens the
+art's page); refused, call `pad.refuse(words)` and the sheet says them, with
+Try again on its button, which hands the drawing back to `onArt` again. The
+editor still publishes nothing. It is never offered on a face, a paper or a
+tune, and an editor drawing back takes no offer. A host without `onArt`
+never sees one.
+
 **One button, both editors.** Your composer needs one Skribl button, not two.
 The Pad opens; its ⋯ menu's "Flip Mode" row, while composing, opens Flip in
 the same frame, in compose mode, and Flip's "Skribl Pad" row comes back.
@@ -1096,15 +1114,21 @@ Your hand and never reaches the controls your page has each side of the
 frame, Escape closes it, and no key pressed then reaches the editor under it.
 Nothing is asked of you for that either.
 
-**The handshake** underneath it, six messages, all `postMessage` — you need
-this only if you are not using the module:
+**The handshake** underneath it, all `postMessage` — you need this only if
+you are not using the module:
 
     editor -> host   skribl:compose:ready    up; send a payload if re-editing
     host   -> editor skribl:compose:load     {payload} put this back on canvas
-    editor -> host   skribl:compose:done     {payload, preview, hasAudio}
+    editor -> host   skribl:compose:done     {payload, preview, hasAudio},
+                                             and {as: 'art', title} when art
+                                             was chosen where it was offered
     editor -> host   skribl:compose:cancel   closed without attaching
     host   -> editor skribl:compose:guide    {file} a face's photo to trace
     host   -> editor skribl:compose:help     open the editor's How it works
+    host   -> editor skribl:compose:art      {start, art, post, line, button,
+                                             busy, untitled} offer art; any
+                                             other start takes it back
+    host   -> editor skribl:compose:refused  {words} the art was not posted
 
 `guide` is the face mode's alone ("A photo to trace", below); anywhere else
 the Pad ignores it. `help` is the next paragraph's.

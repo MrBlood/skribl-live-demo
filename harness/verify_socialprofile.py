@@ -1313,6 +1313,12 @@ def tab_shown(pg_, key, timeout=8000):
         pass
 
 
+# POST AS ART (the art posts plan's step 2b, round six's A): Make offers art in the editor's own Post sheet, starting
+# there when nothing is written; a drawing meant for the post is added to it as a person does, choosing Add to a post.
+TO_POST = ("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=post]');"
+           " if (b && !b.classList.contains('on')) b.click(); }")
+
+
 with sync_playwright() as p_:
     b = p_.chromium.launch()
 
@@ -4322,6 +4328,7 @@ print("PLAN " + json.dumps(out))
                     pg.wait_for_timeout(600)
                     fr.click("#postBtn")
                     pg.wait_for_timeout(700)
+                    fr.evaluate(TO_POST)
                     fr.click("#postSubmitBtn")
                     pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=25000)
                     pg.wait_for_timeout(900)

@@ -5461,3 +5461,47 @@ art post from before by `flask social art --write`'s second pass, from
 Skribl through its seams; Search reads it beside a post's words. The head
 still says the title as Skribl keeps it: the two are set together.
 
+
+## 84. Art posts, step 2b: Post as art, in the editors' own Post sheet (Dec 8)
+
+Section 81's second decision, where you press it: round six's A, the
+owner's "all yes" (Dec 8, about 12:25 PM) to all three of its questions.
+Built on round six's very scene, the sheet matches its pictures pixel for
+pixel, a phone and a desk, light and dark.
+
+**Where.** Make, then Draw or Flip: the editor's own Post sheet, the one
+its Add opens. A pill takes the sheet's head: **Post as art** | **Add to a
+post**, Wrap's own pill, 44px, its edges on the fields' edges. Under it,
+while art is chosen, "It goes on Home and in the Gallery, on its own". Art
+asks the title first, at the top of the sheet's fields ("Untitled" when it
+is left blank, as section 81 says), and the sheet's button says Post as art
+with art's palette. Add to a post is the sheet as it was.
+
+**Where it starts.** On Post as art when nothing is written in Make, and on
+Add to a post when something is; switched, it keeps the person's choice
+until Make offers it again. Make offers it wherever its editors open for a
+post of one's own: its Draw and Flip, Edit drawing, a draft's tile on a
+profile, How it works' editors. Never drawing back or quoting, and never on
+a face, a paper or a tune (their editors carry no pill at all).
+
+**Posting.** The editor still publishes nothing (Skribl's compose mode): the
+drawing goes back to Make marked as art with its title, and Make posts it
+(`POST /social/posts`, `{"art": true, "title", "payload", "key"}`, section 82)
+while the sheet says Posting…. Posted, the art's own page opens, its title
+and gold pill on it (the first steps' own page where they have one). What
+was written in Make stays there for a post of its own; a drawing that was
+the post's went with the art. Refused, the sheet says why in Make's words
+and its button says Try again, which posts it once (its key kept).
+
+**Skribl stays its own.** The words are the site's, sent with the offer
+(`composehost art`, `skribl:compose:art`; docs/INTEGRATION.md); the palette
+is Skribl's own copy of the site's. A host that offers nothing sees the
+sheet as it was.
+
+**Pad and Flip:** shared. The sheet is both editors' (`lib/postsheet.js`,
+`_skribl_post.html`), and each hands the art back through the same
+`editor_compose.js`; Flip's hand-back waits for Make's answer as the Pad's
+does.
+
+`harness/verify_socialart.py` section 7 holds it (DECISIONS.md, "Art posts,
+step 2b").
