@@ -201,7 +201,7 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False):
     from .safety import hidden_ids
     hidden = hidden_ids(viewer) | (muted_ids(viewer) if person is None else frozenset())
 
-    def theirs(sel, words):
+    def theirs(sel, *words):
         sel = sel.where(Person.taken_down_at.is_(None))
         if hidden:
             sel = sel.where(Person.id.notin_(sorted(hidden)))
@@ -209,7 +209,7 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False):
             sel = sel.where(sa.or_(Person.id.in_(followed_ids(viewer)), Person.id == viewer.id))
         if q:
             handle = q[1:] if q.startswith("@") else q
-            sel = sel.where(sa.or_(words.ilike(_like(q), escape="\\"),
+            sel = sel.where(sa.or_(*(w.ilike(_like(q), escape="\\") for w in words),
                                    Person.display_name.ilike(_like(q), escape="\\"),
                                    Person.handle.ilike(_like(handle), escape="\\")))
         return sel
@@ -221,7 +221,8 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False):
         posts = posts.where(Post.gallery_hidden_at.is_(None))
     if person is not None:
         posts = posts.where(Post.person_id == person.id)
-    posts = theirs(posts, Post.words)
+    # An art post's title too (Post.title, the site's copy: it has no words).
+    posts = theirs(posts, Post.words, Post.title)
 
     shared = (shared_skribls(author=person.public_id, link_only=mine) if person is not None
               else shared_skribls(author_prefix=PERSON_PREFIX))

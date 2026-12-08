@@ -492,6 +492,12 @@ class Post(SocialBase):
     drawn_on_skribl_id = sa.Column(sa.String(32), nullable=True)
     #: AN ART POST (above): whether it is one, for good.
     is_art = sa.Column(sa.Boolean(), nullable=False, default=False, server_default=sa.false())
+    #: AN ART POST'S TITLE, the site's copy of its drawing's own in Skribl, set
+    #: with it (posts.post_new, art.adopt; art.fill for one from before the
+    #: column), so Search finds it: an art post has no words, and the site
+    #: cannot search Skribl's titles of drawings that are posts'. None on every
+    #: other post. Its head still says the title as Skribl keeps it.
+    title = sa.Column(sa.String(80), nullable=True)
 
     __table_args__ = (
         #: A drawing, a quote (whose words may be all it has), or words.

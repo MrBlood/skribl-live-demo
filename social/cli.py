@@ -116,11 +116,12 @@ def art(write, batch, limit):
     """Make every drawing shown outside a post that everybody can see an art post."""
     import sqlalchemy as sa
 
-    from .art import fill
+    from .art import fill, titles_waiting
     site = current_app.extensions["social"]
     sess = site.session()
     try:
-        done, left = fill(sess, batch=batch, limit=limit, write=write)
+        done, left, titled = fill(sess, batch=batch, limit=limit, write=write)
+        untitled = 0 if write else titles_waiting(sess)
     except sa.exc.OperationalError as exc:
         # No table yet (the site's chain has not run), or no database.
         sess.rollback()
@@ -132,7 +133,11 @@ def art(write, batch, limit):
         raise SystemExit(1)
     if write:
         click.echo(f"art: {done} drawing{'' if done == 1 else 's'} shown outside a post made "
-                   f"{'an art post' if done == 1 else 'art posts'}; {left} waiting")
+                   f"{'an art post' if done == 1 else 'art posts'}; {left} waiting"
+                   + (f"; {titled} art post{'' if titled == 1 else 's'} given {'its' if titled == 1 else 'their'}"
+                      " title for Search" if titled else ""))
     else:
         click.echo(f"art: {left} drawing{' is' if left == 1 else 's are'} shown outside a post, waiting to be art"
-                   + (" (run it with --write to make them art posts)" if left else ""))
+                   + (f"; {untitled} art post{' waits' if untitled == 1 else 's wait'} for {'its' if untitled == 1 else 'their'}"
+                      " title" if untitled else "")
+                   + (" (run it with --write)" if left or untitled else ""))

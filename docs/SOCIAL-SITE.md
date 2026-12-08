@@ -5450,3 +5450,14 @@ site).
 `harness/verify_socialart.py` section 5 holds it (DECISIONS.md, "Art posts,
 step 2c").
 
+**Found by Search** (a bug from 2c, fixed the same morning). An art post
+has no words, and Search reads a post's words; its title is its drawing's,
+in Skribl, which the site's Search cannot read for a drawing that is a
+post's (unlisted). So a drawing shown outside a post, findable by its title
+until 2c made it art, was found by its maker's name alone. The post keeps a
+copy of the art's title (`social_posts.title`, migration 0b41d6f7908b),
+set with Skribl's when it is posted (2a) or adopted (2c), and given to any
+art post from before by `flask social art --write`'s second pass, from
+Skribl through its seams; Search reads it beside a post's words. The head
+still says the title as Skribl keeps it: the two are set together.
+

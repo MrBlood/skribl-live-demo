@@ -1515,7 +1515,7 @@ def register(bp, skribl_blueprint="skribl"):
         except SkriblUnavailable:
             return _json_error("busy", 503)
         row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", client_key=key,
-                   skribl_id=made.public_id, undrawable=undrawable, drawback_by=by, is_art=bool(art),
+                   skribl_id=made.public_id, undrawable=undrawable, drawback_by=by, is_art=bool(art), title=title,
                    quote_by=getattr(me, "new_quote_by", None), **(quoting or {}))
         sess = site().session()
         sess.add(row)
