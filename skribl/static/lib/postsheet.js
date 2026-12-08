@@ -1295,8 +1295,10 @@
     function rewrap(title) {
       rewrapping = true;
       if (sheet) sheet.classList.add('is-rewrap');
-      var head = sheet ? sheet.querySelector('.export-head') : null;
-      if (head && head.firstChild && head.firstChild.nodeType === 3) head.firstChild.nodeValue = 'Wrap it again';
+      // The head's words have a span of their own (_skribl_post.html, for
+      // Post as art's pill); the sound mark beside them stays as it is.
+      var headWords = sheet ? sheet.querySelector('.export-head .post-head-words') : null;
+      if (headWords) headWords.textContent = 'Wrap it again';
       var sub = $('postSub');
       if (sub) sub.textContent = (title ? title + ' \u00b7 ' : '') + 'Only the wrap changes.';
       submitLabel.setAttribute('data-idle', 'Save the wrap');

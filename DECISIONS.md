@@ -59789,7 +59789,14 @@ fix of its own follows.
 THE OLDER CHECKS. With nothing written, Make's sheet now starts on art, so
 five suites' helpers that hand a drawing back to Make (the composer, posts,
 first steps, profile and draw-back suites) choose Add to a post first, as a
-person does.
+person does (two of them read the sheet's word before choosing, and said
+"Post as art": red beside the others, put right).
+
+CAUGHT ON THE WAY, BY verify_rewrap. The head's words went into a span of
+their own (for the pill to fold them), and Wrap it again, which wrote its
+head into the head's bare text, found none: the sheet said "Post your
+Skribl" over the wrap. It writes the span now (lib/postsheet.js rewrap);
+verify_rewrap 7/7, red without it.
 
 THE CHECK. `harness/verify_socialart.py` section 7, eight rows: offered and
 chosen, on the title's edges, the head's words folded (with music, its
