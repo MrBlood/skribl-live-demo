@@ -59746,3 +59746,67 @@ posting, Search without titles, and the titles pass left out each turned
 their own rows red. No copy when adopting was caught by the command's own
 words: the second pass fills it in the same run, so nothing is ever left
 untitled.
+
+## After v331 -- Art posts, step 2b: Post as art, in the editors' own Post sheet (Dec 8)
+
+Round six's A, the owner's "all yes" (Dec 8, about 12:25 PM) to its three
+questions: the pill in the Pad's and Flip's Post sheet, starting on Post as
+art when nothing is written in Make and on Add to a post when something is,
+in those words. docs/SOCIAL-SITE.md section 84 has it whole.
+
+AS SEEN. Built on round six's very scene (Make, then Draw, the owner's cat
+drawn with a real pen, the title typed), the sheet matches its four
+pictures pixel for pixel: a phone and a desk, light and dark, not one pixel
+apart. Its numbers are the mock's: the pill 44px on the title's edges (26
+to 376 on a phone, 436 to 844 on a desk), its words 9.48 and 10.08 to 1 in
+light, 8.52 and 8.59 in dark, the line under it 8.98 and 9.69.
+
+HOW. The sheet is both editors' (`lib/postsheet.js` offerArt,
+`_skribl_post.html` #postAs), so Flip has it as the Pad does. The host
+offers it (`lib/composehost.js` art, `skribl:compose:art`), with its own
+words: Skribl keeps none of the site's, and its palette is its own copy.
+Chosen, the drawing goes back to the host marked as art with its title
+(`skribl:compose:done`): COMPOSE MODE STILL PUBLISHES NOTHING. Make posts it
+(`compose.js` postArt, its key kept for Try again) and opens its page;
+refused, it answers `skribl:compose:refused` and the sheet says why, Try
+again on its button. Each editor's hand-back waits for that answer when it
+is art (editor_post.js, flip.js). Never offered drawing back or quoting;
+the editor ignores an offer while drawing back; a face's, a paper's and a
+tune's editors carry no pill at all.
+
+CAL'S READINGS, the owner's to undo. Make offers it wherever its editors
+open for a post of one's own: Draw and Flip, Edit drawing, a draft's tile,
+How it works' editors. What was written in Make stays there when the
+drawing goes as art (nothing is lost), and a drawing that was the post's
+goes with the art. While a host posts, the sheet has no Cancel: the post is
+the host's to cancel.
+
+FOUND, NOT FIXED HERE. Flip's title field is 38px tall where the Pad's is
+40px: the field states no line height and takes each page's own. It shows
+now that compose mode asks a title; it is the same in Flip's own sheet. A
+fix of its own follows.
+
+THE OLDER CHECKS. With nothing written, Make's sheet now starts on art, so
+five suites' helpers that hand a drawing back to Make (the composer, posts,
+first steps, profile and draw-back suites) choose Add to a post first, as a
+person does.
+
+THE CHECK. `harness/verify_socialart.py` section 7, eight rows: offered and
+chosen, on the title's edges, the head's words folded (with music, its
+sound mark alone), a phone and a desk; its words at 4.5:1 light and dark;
+both ways in one sheet; Posting…, a refusal said with Try again on the
+sheet still up, posted once; its page opening, Make keeping nothing of it;
+words first, Add to a post, then Edit drawing as art keeping the words;
+Flip, refused then posted; never drawing back (each guard on its own), a
+face, a paper or a tune. Every row shown red by breaking its part alone, in
+a copy of the tree, and green as built: seventeen breaks (Make's Draw
+offering nothing; starting on art whatever is written; the title not first;
+the pill off the fields' edges; the head's words not folded; no palette;
+the pill's words greyed; Adding… while art posts; the art not marked as
+art; the host handing art to the post; a refusal not said; the Pad's sheet
+put away at once; Flip's put away at once; drawing back keeping the offer;
+the editor taking one while drawing back; a face carrying the pill; Make
+keeping the drawing that went as art). Some went red as the section stopping
+where the flow could not go on, each its own red.
+
+Pad and Flip: shared, one sheet and one hand-back.

@@ -420,7 +420,7 @@
   });
 
   /* ---- POST AS ART (the map, part three, step 2b: round six's A, the owner's
-     "all yes", Dec 8; docs/SOCIAL-SITE.md section 85) ------------------------- */
+     "all yes", Dec 8; docs/SOCIAL-SITE.md section 84) ------------------------- */
   /* Offered in the editor's own Post sheet (composehost art; lib/postsheet.js
      offerArt) wherever Draw or Flip opens for a post of the person's own:
      never drawing back or quoting. It starts on art when nothing is written

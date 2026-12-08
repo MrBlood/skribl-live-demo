@@ -967,16 +967,23 @@ with sync_playwright() as p:
                 fr = editor7(pg)
                 seen7[(screen, scheme)] = fr.evaluate(SHEET7)
                 ink7[(screen, scheme)] = fr.evaluate(CONTRAST7)
+                # WITH MUSIC the sheet's sound mark shows in its head (lib/postsheet.js): the head stays for it, and
+                # its words still step aside for the pill.
+                seen7[(screen, scheme)]["with music"] = fr.evaluate("""() => { const m = document.getElementById('postSound');
+                  m.hidden = false; const h = document.querySelector('#postSheet .export-head'), w = h.querySelector('.post-head-words');
+                  const out = [h.getClientRects().length > 0, getComputedStyle(w).display !== 'none'];
+                  m.hidden = true; return out; }""")
                 close_ctx(ctx, pg)
             ART_ON = [["Post as art", "true"], ["Add to a post", "false"]]
             bad7 = {f"{k[0]} {k[1]}": v for k, v in seen7.items()
                     if not (v["buttons"] == ART_ON and v["line"] == "It goes on Home and in the Gallery, on its own"
                             and v["titleShown"] and v["first"] and v["hint"] == "Untitled" and v["button"] == "Post as art"
-                            and v["palette"] and not v["head"] and v["pill"] and v["title"]
+                            and v["palette"] and not v["head"] and v["with music"] == [True, False] and v["pill"] and v["title"]
                             and v["pill"][:2] == v["title"][:2] and v["pill"][2] == 44)}
             check("Make, nothing written, then Draw: the Pad's Post sheet offers art, chosen: the pill in the head's place"
                   " (Post as art | Add to a post), the line under it, the title first in the fields (\"Untitled\"), the"
-                  " button Post as art with art's palette; the pill 44px, its edges on the title's, a phone and a desk",
+                  " button Post as art with art's palette, the head's words folded (with music, its sound mark alone);"
+                  " the pill 44px, its edges on the title's, a phone and a desk",
                   len(seen7) == 3 and not bad7, json.dumps(bad7 or {f"{k[0]} {k[1]}": v["pill"] for k, v in seen7.items()}))
             check("...its words at 4.5:1 and more on what is painted behind them, light and dark: the chosen one on the"
                   " pill's tint, the other, and the line under them",
