@@ -5505,3 +5505,44 @@ does.
 
 `harness/verify_socialart.py` section 7 holds it (DECISIONS.md, "Art posts,
 step 2b").
+
+## 85. Art posts, step 3: the Gallery is art, on a wall of its own (Dec 8)
+
+Section 81's fifth decision, built as round three of the mocks drew it (its
+art-only wall, its b), pixel for pixel on the very scene it shot, a phone
+and a desk, light and dark.
+
+**What is in it.** Every Gallery (everyone's, with Following, Everyone, Hot
+and Moving; a person's Gallery tab; the first visit's six) holds art: the
+site's people's art posts, and a drawing shown outside a post that waits to
+be made art (step 2c, at the next start). Never a post with words, a quote
+or a draw-back: they live on Home and in each profile's Posts, and the
+draw-back's lilac foot leaves the Gallery with them. Moving is the art drawn
+back on most. The Gallery's own search box finds art (its title, its
+maker's name and @handle). SEARCH'S OWN PAGE is no Gallery, and still holds
+every drawing (Cal's reading, until the owner says otherwise: the decision
+was the Gallery's).
+
+**Art's tile.** Its title in italics, 15px 600, then its artist and how long
+it took, "Ana Ruiz · 15 sec" (a Flip, its pages), 13px in the second ink,
+each one line, cut with … where it runs on. No counts: round three's b drew
+none (the pen and its count by the name, Nov 29, stays on Search's tiles of
+posts; the owner may want it back on art's).
+
+**The wall** (`.gal-grid.is-wall`, on the Gallery's grid, a person's tab and
+the first visit's): no tile behind the art (the Gallery's tiles of Nov 21
+give way to it); the drawing hangs on the page with one crisp edge, one
+screen pixel of the cards' line round its picture of 6px corners, 30px
+between rows and 18px across. Search keeps its tiles, art's tile among
+posts' with its title, as round three's mixed Gallery drew it.
+
+**A person's Gallery with no art** says so: "No art here yet. When you post
+a drawing as art, it shows up here." (on another's, "No art from Ned yet.
+When Ned posts some, it shows up here.").
+
+**Held until 2b.** An art-only Gallery with no way to post art from the
+editors would be all but empty, so this merges after Post as art.
+
+`harness/verify_socialart.py` section 8 holds it (DECISIONS.md, "Art posts,
+step 3").
+
