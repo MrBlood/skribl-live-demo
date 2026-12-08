@@ -152,6 +152,35 @@ def check_words(raw):
     return words, None
 
 
+#: What an art post is called when its maker gave it no title (the owner's
+#: "all yes, go", Dec 8: "posting as art asks for a title, Untitled if blank").
+UNTITLED = "Untitled"
+
+
+def check_title(raw):
+    """AN ART POST'S TITLE (the map, part three; docs/SOCIAL-SITE.md section
+    81), as people will see it, or why not: one line of plain text, its
+    spaces tidied, at most TITLE_MAX characters, nothing hidden or turned
+    around (as a post's words); left blank, UNTITLED. Anything but text is
+    no title. It is its drawing's title in Skribl, so its player says it
+    too: one drawing, one name, on both its faces."""
+    text = unicodedata.normalize("NFC", raw if isinstance(raw, str) else "")
+    title = " ".join(text.split())
+    if len(title) > TITLE_MAX:
+        return None, "title_long"
+    if _hidden_in(title):
+        return None, "title_chars"
+    return title or UNTITLED, None
+
+
+def art_title(sk):
+    """What an art post's head says it is called: its drawing's title as
+    Skribl keeps it, or UNTITLED where it has none (Skribl's own "Untitled
+    Skribl", a drawing shown outside a post before art posts) or Skribl no
+    longer describes it."""
+    return _title_words((sk or {}).get("title")) or UNTITLED
+
+
 def title_from(words):
     """The post's first words, as its skribl's title: the first line, cut at
     a space before TITLE_MAX with an ellipsis; "Untitled Skribl" for none."""
@@ -999,7 +1028,13 @@ def cards(entries, viewer, words=True, aligned=False):
         can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False)
                     and ((kind == "pad" and und not in ("pages", "hands"))
                          or (kind == "flip" and und in (None, "pages", "draw", "recolors"))))
+        # AN ART POST (the map, part three): its head says its title where a
+        # post's says its maker's name, with the gold Art pill beside it and
+        # the artist under it; its row has no comments' cloud (it takes no
+        # words: comments.On.quiet).
+        art = e["kind"] == "p" and bool(getattr(p, "is_art", False))
         made[id(e)] = {"post": p, "who": who, "sk": sk, "kind": e["kind"], "down": down,
+                       "art": art, "title": art_title(sk) if art else None,
                        "plays": plays_text(sk["views"]) if sk else None,
                        "comments": said.get(key, 0),
                        "likes": liked.get(key, {"n": 0, "mine": False, "at": None, "marks": []}),
@@ -1377,6 +1412,21 @@ def register(bp, skribl_blueprint="skribl"):
         quoting, refusal = _quoting(me, body)
         if refusal is not None:
             return refusal
+        # AN ART POST (the map, part three: the owner's "all yes, go", Dec 8;
+        # docs/SOCIAL-SITE.md section 81): {"art": true, "title"}, a new
+        # drawing alone, posted as art under its title (UNTITLED when blank).
+        # Never beside words, a quote, a draw-back or an older drawing: an
+        # art post is the drawing and nothing else (ck_social_posts_art_alone).
+        art = body.get("art")
+        title = None
+        if art is not None:
+            if art is not True:
+                return _json_error("bad", 400)
+            if words or quoting is not None or body.get("draw_back") is not None or body.get("skribl") is not None:
+                return _json_error("art_alone", 400)
+            title, problem = check_title(body.get("title"))
+            if problem:
+                return _json_error(problem, 400)
         # HER SAY, WHO CAN DRAW BACK ON IT (the composer's quiet line and its
         # pill): {"drawback_by": "follow" or "nobody"}; nothing, or
         # "everyone", leaves it open. Anything else is refused, never read
@@ -1440,7 +1490,8 @@ def register(bp, skribl_blueprint="skribl"):
         # the title is the post's own first words (set here, not trusted).
         gallery = drawing.get("visibility") == "public"
         drawing["visibility"] = "public" if gallery else "unlisted"
-        drawing["title"] = title_from(words)
+        # An art post's title is the one its maker gave it (check_title).
+        drawing["title"] = title if art else title_from(words)
         caption = str(drawing.get("caption") or "").strip() if gallery else ""
         if caption:
             drawing["caption"] = caption
@@ -1464,7 +1515,7 @@ def register(bp, skribl_blueprint="skribl"):
         except SkriblUnavailable:
             return _json_error("busy", 503)
         row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", client_key=key,
-                   skribl_id=made.public_id, undrawable=undrawable, drawback_by=by,
+                   skribl_id=made.public_id, undrawable=undrawable, drawback_by=by, is_art=bool(art),
                    quote_by=getattr(me, "new_quote_by", None), **(quoting or {}))
         sess = site().session()
         sess.add(row)

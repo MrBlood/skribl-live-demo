@@ -342,6 +342,11 @@ class RateEvent(SocialBase):
 QUOTES_ONE = ("(CASE WHEN quoted_post_id IS NULL THEN 0 ELSE 1 END + CASE WHEN quoted_drawing_id IS NULL THEN 0 ELSE 1 END"
               " + CASE WHEN quoted_comment_id IS NULL THEN 0 ELSE 1 END) <= 1")
 
+#: An art post is a drawing and nothing else: no words of the post's own (its
+#: title is its drawing's), no quote, no draw-back (migration ff00b5fb4ed9
+#: says the same).
+ART_ALONE = "NOT is_art OR (skribl_id IS NOT NULL AND words = '' AND NOT is_quote AND NOT is_drawback)"
+
 
 class Post(SocialBase):
     """A post (piece 4): a person's words and a skribl. The skribl is Skribl's,
@@ -364,6 +369,13 @@ class Post(SocialBase):
     A QUOTE OUTLIVES WHAT IT QUOTES: is_quote is kept for good, while the
     links go when the original does (ON DELETE SET NULL, said in code first:
     reposts.py), so its small card can still say "This post is gone.", kindly.
+
+    AN ART POST (the map, part three: the owner's "all yes, go", Dec 8;
+    docs/SOCIAL-SITE.md section 81) is a drawing posted as art, on its own:
+    no words of its own (its title is its drawing's, Skribl's, "Untitled"
+    when its maker gave none), no quote, no draw-back (ck_social_posts_art_alone).
+    Hearts, reposts, quotes and draw-backs, and no word replies
+    (comments.On.quiet). is_art is kept for good.
     """
     __tablename__ = "social_posts"
 
@@ -478,12 +490,16 @@ class Post(SocialBase):
     #: keeps the version it answered"). Let go of, in code, when the original
     #: goes (posts.drop_post). None on every other post.
     drawn_on_skribl_id = sa.Column(sa.String(32), nullable=True)
+    #: AN ART POST (above): whether it is one, for good.
+    is_art = sa.Column(sa.Boolean(), nullable=False, default=False, server_default=sa.false())
 
     __table_args__ = (
         #: A drawing, a quote (whose words may be all it has), or words.
         sa.CheckConstraint("skribl_id IS NOT NULL OR is_quote OR words <> ''", name="ck_social_posts_drawn_quoted_or_said"),
         #: A quote shows one thing small: a post, a drawing or a comment.
         sa.CheckConstraint(QUOTES_ONE, name="ck_social_posts_quotes_one"),
+        #: An art post is a drawing alone.
+        sa.CheckConstraint(ART_ALONE, name="ck_social_posts_art_alone"),
         sa.Index("ix_social_posts_public_id", "public_id", unique=True),
         sa.Index("ix_social_posts_created", "created_at", "public_id"),
         sa.Index("ix_social_posts_person_created", "person_id", "created_at"),

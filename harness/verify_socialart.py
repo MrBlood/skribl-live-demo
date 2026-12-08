@@ -1,0 +1,764 @@
+#!/usr/bin/env python3
+"""Art posts on the Skribl site (the map, part three: the owner's "all yes,
+go", Dec 8; docs/SOCIAL-SITE.md sections 81 and 82), through the demo's own
+server, with Chromium's virtual authenticator for the site's people.
+
+  1. POSTING AS ART (posts.post_new, {"art": true, "title"}): a new drawing
+     alone, its title tidied to one line and kept as its drawing's title in
+     Skribl (so its player says it too), "Untitled" when blank or not sent;
+     refused, nothing made, with words, a quote, a draw-back or an older
+     drawing beside it, a title past 80 or with a hidden character, "art"
+     anything but true, no drawing; signed out, without the page's token.
+     The data: kept as art, no words of its own; the CHECK refuses words on
+     an art post.
+  2. THE HEAD (round five's c, the gold pill): on Home, a profile's Posts and
+     the art's own page, a phone and a desk, light and dark: its title where
+     a post's name is (17px, 700, italic), the Art pill beside it (24px tall;
+     art's palette and the word Art; gold as approved, its words 4.5:1 and
+     more, its line drawn round it), the artist, @handle and when under it;
+     its row has no cloud; a post beside it as it was; the card named by its
+     title; the page's tab "<title> by <name> on Blooby"; its player at
+     /s/<id> says the same title.
+  3. THE TAPS: the face and the artist's name open their page, the time the
+     post's, each 44px to a finger, none over another; a tap on the title
+     opens the post.
+  4. NO WORD REPLIES (comments.On.quiet): a comment, a drawn answer and a
+     reply on an art post refused (403, art_quiet), its maker's too, nothing
+     kept, nothing made in Skribl; its page and a comment's page on it offer
+     no box, no "Say something" and no Reply, and a comment from before still
+     reads; hearts, reposts, quotes and draw-backs as on any post; a post
+     beside it still takes words.
+  5. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+
+SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
+makes the people and posts it needs. Every row was shown red by breaking one
+part and green as built: DECISIONS.md, "Art posts, step 2a".
+"""
+import html as html_lib
+import io
+import json
+import math
+import os
+import re
+import secrets
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.cookiejar import CookieJar
+from pathlib import Path
+
+from assertions import make_check
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "harness"))
+PART = os.environ.get("SOCIALART_PART", "")
+results = []
+check = make_check(results, with_detail=True)
+
+
+def part(n, label):
+    if PART and str(n) not in PART.split(","):
+        return False
+    print(f"\nSOCIALART {n} — {label}")
+    return True
+
+
+def stopped(n, exc):
+    """A section whose steps could not go on (a control not there, a page that
+    never came) says so as a red row, and the run goes on to the next."""
+    check(f"section {n} ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc}")
+    print("No assertions were executed. This is NOT evidence art posts work.")
+    raise SystemExit(77)
+try:
+    import webauthn  # noqa: F401  -- the site's own dependency (constraints.txt)
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc} (pip install -r constraints.txt --require-hashes)")
+    raise SystemExit(77)
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+# ---- the demo's own server, with what the site's people need -------------------
+TMP = tempfile.mkdtemp(prefix="socialart-")
+DB = os.path.join(TMP, "site.db")
+LOG = os.path.join(TMP, "server.log")
+PORT = free_port()
+BASE = f"http://localhost:{PORT}"
+FIRST = "first-" + secrets.token_urlsafe(18)
+ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialart-" + secrets.token_hex(8),
+           SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
+           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
+for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
+          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
+    ENV.pop(k, None)
+subprocess.run([sys.executable, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
+               cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=120)
+_logf = open(LOG, "w")
+SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
+                          cwd=ROOT, env=ENV, stdout=_logf, stderr=subprocess.STDOUT)
+
+
+def _stop():
+    SERVER.terminate()
+    try:
+        SERVER.wait(10)
+    except subprocess.TimeoutExpired:
+        SERVER.kill()
+
+
+import atexit  # noqa: E402
+atexit.register(_stop)
+for _ in range(120):
+    try:
+        with urllib.request.urlopen(BASE + "/api/skribls?limit=1", timeout=2) as r:
+            if r.status == 200:
+                break
+    except Exception:
+        time.sleep(0.25)
+else:
+    print(f"server on {PORT} did not answer; {open(LOG).read()[-800:]}")
+    raise SystemExit(1)
+
+# A PHONE IS A TOUCH PHONE (WORKING-AGREEMENTS): is_mobile and has_touch.
+PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
+DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
+ERRS = []
+WATCH = ("document.addEventListener('securitypolicyviolation', e => "
+         "(window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));")
+_addr = [0]
+
+
+def address():
+    _addr[0] += 1
+    return f"10.{120 + _addr[0] // 250}.{_addr[0] % 250}.9"
+
+
+def db(sql, args=()):
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        return con.execute(sql, args).fetchall()
+    finally:
+        con.close()
+
+
+def db_write(sql, args=()):
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        con.execute(sql, args)
+        con.commit()
+    finally:
+        con.close()
+
+
+def cli(*args):
+    out = subprocess.run([sys.executable, "-m", "flask", "--app", "app", "social", *args, "--base", BASE],
+                         cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
+    return out.stdout.strip().splitlines()[-1] if out.returncode == 0 else None
+
+
+def drawing(n=40, seed=0, size=(816, 612), step=30):
+    """A small drawing, as the Pad's Add hands one back: `n` points `step` ms apart."""
+    pts = [{"x": round(408 + math.cos((i + seed) / 9) * (30 + i * 3) * (1 if n <= 60 else 60 / n), 1),
+            "y": round(306 + math.sin((i + seed) / 9) * (30 + i * 3) * (1 if n <= 60 else 60 / n), 1),
+            "color": "#7c5cff", "size": 6 + (i % 4), "t": i * step, "start": i == 0} for i in range(n)]
+    return {"version": 2, "schemaVersion": 2, "playbackMode": "replay",
+            "canvasSize": {"cssWidth": size[0], "cssHeight": size[1]},
+            "frames": [{"strokes": pts, "strokeGroups": [len(pts)], "background": {"color": "#f6f2ea"}}]}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **kw):
+        return None
+
+
+class Client:
+    """The site's own requests, without a browser, as a signed-in person (or
+    nobody)."""
+
+    def __init__(self, cookies=None, xff=None, origin=BASE):
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()), _NoRedirect())
+        self.xff = xff or address()
+        self.origin = origin
+        self.token = None
+        self.cookie_header = "; ".join(f"{c['name']}={c['value']}" for c in (cookies or []))
+
+    def _req(self, method, path, body=None, headers=None, form=None):
+        h = {"X-Forwarded-For": self.xff}
+        if self.cookie_header:
+            h["Cookie"] = self.cookie_header
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            h["Content-Type"] = "application/json"
+        if form is not None:
+            data = urllib.parse.urlencode(form).encode()
+            h["Content-Type"] = "application/x-www-form-urlencoded"
+        if method == "POST" and self.origin:
+            h["Origin"] = self.origin
+        h.update(headers or {})
+        req = urllib.request.Request(BASE + path, data=data, method=method, headers=h)
+        try:
+            with self.op.open(req, timeout=60) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode("utf-8", "replace")
+
+    def get(self, path):
+        st, text = self._req("GET", path)
+        m = re.search(r'<meta name="social-csrf" content="([^"]+)"', text)
+        if m:
+            self.token = m.group(1)
+        return st, text
+
+    def post_json(self, path, body, token=None):
+        st, text = self._req("POST", path, body=body, headers={"X-Social-CSRF": self.token or "" if token is None else token})
+        try:
+            return st, json.loads(text)
+        except ValueError:
+            return st, text
+
+    def post_form(self, path, form):
+        return self._req("POST", path, form=dict(form, csrf=self.token or ""))
+
+
+class Person:
+    """One browser with its own passkey, from an address of its own."""
+
+    def __init__(self, b, screen="phone", scheme="light"):
+        self.xff = address()
+        self.ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": self.xff},
+                                 **(PHONE if screen == "phone" else DESK))
+        self.ctx.add_init_script(WATCH)
+        self.pg = self.ctx.new_page()
+        tag = f"{screen}/{scheme}"
+        self.pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {self.pg.url}"))
+        self.pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
+                   if m.type == "error" and "Failed to load resource" not in m.text else None)
+        cdp = self.ctx.new_cdp_session(self.pg)
+        cdp.send("WebAuthn.enable")
+        cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+            "protocol": "ctap2", "transport": "internal", "hasResidentKey": True, "hasUserVerification": True,
+            "isUserVerified": True, "automaticPresenceSimulation": True}})
+        self.handle = None
+
+    def client(self):
+        return Client(cookies=self.ctx.cookies(BASE), xff=self.xff)
+
+    def csp(self):
+        try:
+            return self.pg.evaluate("() => window.__csp || []")
+        except Exception:
+            return []
+
+
+def browser_as(b, who, screen="phone", scheme="light", reduced=False, init=None):
+    kw = {"reduced_motion": "reduce"} if reduced else {}
+    ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
+                        **(PHONE if screen == "phone" else DESK), **kw)
+    ctx.add_init_script(WATCH)
+    for s in ([init] if isinstance(init, str) else (init or [])):
+        ctx.add_init_script(s)
+    if who:
+        ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly",
+                                                             "sameSite", "secure", "expires")}
+                         for c in who.ctx.cookies(BASE)])
+    pg = ctx.new_page()
+    tag = f"{screen}/{scheme}{' reduced' if reduced else ''} as {who.handle if who else 'nobody'}"
+    pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {pg.url}"))
+    pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
+          if m.type == "error" and "Failed to load resource" not in m.text else None)
+    return ctx, pg
+
+
+def close_ctx(ctx, pg):
+    try:
+        ERRS.extend(f"csp: {v}" for v in pg.evaluate("() => window.__csp || []"))
+    except Exception:
+        pass
+    ctx.close()
+
+
+_people = {}
+
+
+def member(b, handle, name):
+    """Somebody who joined through an invite (the first through the first
+    invite code), signed in, in a browser of their own."""
+    p = Person(b)
+    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    pg = p.pg
+    pg.goto(link)
+    pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
+                         timeout=15000)
+    pg.fill("#joinName", name)
+    pg.fill("#joinHandle", handle)
+    pg.check("#joinAge")
+    with pg.expect_navigation(timeout=20000):
+        pg.click("form[data-passkey] button[type=submit]")
+    p.handle = handle
+    _people[handle] = p
+    return p
+
+
+def someone(b, handle, name):
+    return _people.get(handle) or member(b, handle, name)
+
+
+# A drawing posted from the Pad on its own page (Make's Draw), as the Pad posts
+# it: Skribl's API, as the person signed in, its own token from its own cookie.
+PAD = """async ([title, vis, seed]) => {
+  await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
+  const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
+  const pts = Array.from({ length: 30 }, (_, i) => ({ x: 300 + i * 6, y: 300 + Math.sin((i + seed) / 3) * 60,
+    color: '#7c5cff', size: 8, t: i * 30, start: i === 0 }));
+  const r = await fetch('/api/skribls', { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) },
+    body: JSON.stringify({ title, visibility: vis, version: 2, schemaVersion: 2, playbackMode: 'replay',
+      canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: pts, strokeGroups: [pts.length] }] }) });
+  const j = await r.json().catch(() => ({})); return [r.status, j.id || null]; }"""
+
+
+def make_post(who, words, seed=0, payload=None):
+    """A post as Home's composer sends one: its public id, or None."""
+    c = who.client()
+    c.get("/social/")
+    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    return j.get("post") if st == 200 and isinstance(j, dict) else None
+
+
+def make_drawing(who, title, seed=0, vis="public"):
+    """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
+    who.pg.goto(BASE + "/social/")
+    st, sid = who.pg.evaluate(PAD, [title, vis, seed])
+    return sid if st == 201 else None
+
+
+def page_of(on):
+    kind, oid = on
+    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+
+
+def block(who, handle):
+    c = who.client()
+    c.get("/social/")
+    return c.post_json(f"/social/@{handle}/block", {})[0]
+
+
+def skribl_of(post):
+    got = db("select skribl_id from social_posts where public_id = ?", (post or "",))
+    return got[0][0] if got else None
+
+
+def ready(pg):
+    """The page and its deferred scripts (they have all run once it is complete)."""
+    pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
+
+
+def go(pg, path, wait=300):
+    r = pg.goto(BASE + path)
+    ready(pg)
+    pg.wait_for_timeout(wait)
+    return r.status if r else None
+
+
+def card(post):
+    return f'.post-card[data-post="{post}"]'
+
+
+
+# ---- the census of words and targets (verify_sociallikes' READ) -----------------
+READ = r"""(sel) => {
+  const rgba = s => { const m = (s.match(/[\d.]+/g) || []).map(Number), k = /^color\(srgb/.test(s) ? 255 : 1;
+    return m.length >= 3 ? [m[0] * k, m[1] * k, m[2] * k, m.length > 3 ? m[3] : 1] : null; };
+  const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+                     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const over = (c, g) => c[3] >= 1 ? c : [0, 1, 2].map(k => c[k] * c[3] + g[k] * (1 - c[3]));
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const ground = e => { const layers = [];
+    for (let n = e; n; n = n.parentElement) { const b = rgba(getComputedStyle(n).backgroundColor);
+      if (b && b[3] > 0) { layers.push(b); if (b[3] >= 1) break; } }
+    let g = [255, 255, 255];
+    for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i]; g = [0, 1, 2].map(k => l[k] * l[3] + g[k] * (1 - l[3])); }
+    return g; };
+  const SKRIBLS = '.skribl-inline, .skribl-inline-line, #skriblGallery, .skribl-face';
+  const out = { read: 0, low: [], small: [], fields: [], lowest: 99, words: [] };
+  const roots = [...document.querySelectorAll(sel || 'main, header.top, nav.nav')];
+  roots.forEach(root => root.querySelectorAll('*').forEach(e => {
+    if (!e.getClientRects().length || e.closest('[hidden], .words, .sr, ' + SKRIBLS)) return;
+    const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!own) return;
+    const r = e.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return;
+    const c = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+    if (!c || !(c === e || e.contains(c) || c.contains(e))) return;
+    let op = 1; for (let n = e; n && n !== document.documentElement; n = n.parentElement) op *= +getComputedStyle(n).opacity;
+    const fg = rgba(getComputedStyle(e).color); fg[3] *= op;
+    const g = ground(e), col = over(fg, g), k = ratio(col, g);
+    out.read++;
+    out.words.push(e.textContent.trim().slice(0, 24));
+    if (k < out.lowest) out.lowest = Math.round(k * 100) / 100;
+    if (k < 4.5) out.low.push((e.className || e.tagName) + ' "' + e.textContent.trim().slice(0, 30) + '" ' + k.toFixed(2));
+  }));
+  document.querySelectorAll('a[href], button, input, textarea, select, [role=button]').forEach(e => {
+    if (!e.getClientRects().length || e.closest('[hidden], .words, .sr, ' + SKRIBLS)) return;
+    if (sel && !e.closest(sel)) return;
+    if (e.matches('input[type=radio]')) return;
+    const r = e.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (r.width < 44 || r.height < 44) out.small.push((e.className || e.tagName) + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  });
+  document.querySelectorAll('input[type=text], input:not([type]), input[type=search], textarea, select').forEach(e => {
+    if (!e.getClientRects().length) return;
+    const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 16) out.fields.push((e.id || e.name) + ' ' + fs + 'px');
+  });
+  return out; }"""
+
+# ---- what the suite reads ---------------------------------------------------------
+def lum(c):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def ratio(a, b):
+    x, y = lum(a), lum(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+
+def rgb(s):
+    m = [float(x) for x in re.findall(r"[\d.]+", s or "")]
+    return tuple(round(v) for v in m[:3]) if len(m) >= 3 else None
+
+
+#: The gold the owner approved (round five's c, Dec 8), as a browser resolves it.
+GOLD = {"light": {"fill": (255, 240, 191), "ink": (110, 75, 0), "line": (233, 185, 58)},
+        "dark": {"fill": (58, 46, 14), "ink": (255, 215, 116), "line": (138, 106, 28)}}
+
+# An art card's head and row, as painted: its title, the pill and its icon, the line under it, the row.
+HEAD = r"""(sel) => {
+  const box = document.querySelector(sel); if (!box) return null;
+  const t = box.querySelector('.art-title'), tag = box.querySelector('.art-tag'), sub = box.querySelector('.post-head .post-sub, .art-who .post-sub');
+  const cs = e => getComputedStyle(e), r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; };
+  const ground = e => { for (let n = e; n; n = n.parentElement) { const c = cs(n).backgroundColor;
+    if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+  const lab = (box.getAttribute('aria-labelledby') || '').split(' ').map(id => (document.getElementById(id) || {}).textContent || '').join(' ').trim();
+  const row = box.querySelector('.post-row');
+  return { title: t && t.textContent, titleFont: t && [cs(t).fontSize, cs(t).fontWeight, cs(t).fontStyle], titleInk: t && cs(t).color,
+           titleGround: t && ground(t), name: !!box.querySelector('.post-head .post-name'),
+           tag: tag && { words: tag.textContent.trim(), box: r(tag), fill: cs(tag).backgroundColor, ink: cs(tag).color,
+                         line: cs(tag).boxShadow, icon: (() => { const i = tag.querySelector('svg'); return i ? [i.getBoundingClientRect().width,
+                         i.getBoundingClientRect().height, i.querySelectorAll('path, circle').length] : null; })(),
+                         size: cs(tag).fontSize, weight: cs(tag).fontWeight, ground: ground(tag.parentElement) },
+           sub: sub && sub.textContent.replace(/\s+/g, ' ').trim(), label: lab,
+           cloud: row ? row.querySelectorAll('a.post-count:not(.db-pen), button.post-count[data-cm-new]').length : null,
+           pen: row ? row.querySelectorAll('[data-drawback]').length : null, heart: row ? row.querySelectorAll('.lk-heart').length : null,
+           repost: row ? row.querySelectorAll('.rp-btn').length : null };
+}"""
+
+
+def press(pg, sel):
+    """A finger on a phone (a touch phone taps), a click on a desk."""
+    loc = pg.locator(sel).first
+    if pg.evaluate("() => matchMedia('(pointer: coarse)').matches"):
+        loc.tap(timeout=5000)
+    else:
+        loc.click(timeout=5000)
+
+
+def art_post(who, title, payload=None, seed=0):
+    """An art post as the Post sheet will send one: (status, answer)."""
+    c = who.client()
+    c.get("/social/")
+    body = {"art": True, "payload": payload or drawing(seed=seed)}
+    if title is not None:
+        body["title"] = title
+    return c.post_json("/social/posts", body)
+
+
+def kept_title(post):
+    """The title Skribl keeps for a post's drawing (its player's)."""
+    got = db("select k.title from skribl_posts k join social_posts s on s.skribl_id = k.public_id where s.public_id = ?",
+             (post or "",))
+    return got[0][0] if got else None
+
+
+def counts():
+    return (db("select count(*) from social_posts")[0][0], db("select count(*) from skribl_posts")[0][0],
+            db("select count(*) from social_comments")[0][0])
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    # The scene every section reads: Kit's post (words and a drawing), Ana's art.
+    kit = someone(b, "kit", "Kit Park")
+    ana = someone(b, "ana", "Ana Ruiz")
+    theo = someone(b, "theo", "Theo Lane")
+    kit_post = make_post(kit, "Biscuit sat still for two whole minutes. A record.", seed=4)
+    st, j = art_post(ana, "  The cat,\n  in one   go ", seed=3)
+    art = j.get("post") if st == 200 and isinstance(j, dict) else None
+    TITLE = "The cat, in one go"
+
+    # ------------------------------------------------------------------ 1
+    if part(1, "posting as art: a new drawing alone, under its title"):
+        try:
+            check("an art post is made from a new drawing with {art: true, title}", st == 200 and art and j.get("go"),
+                  f"{st} {j}")
+            row = db("select is_art, words, is_quote, is_drawback, skribl_id from social_posts where public_id = ?",
+                     (art or "",))
+            check("it is kept as art, with no words of its own, no quote and no draw-back",
+                  row and row[0][0] == 1 and row[0][1] == "" and not row[0][2] and not row[0][3], row)
+            check("its title is tidied to one line and kept as its drawing's own title in Skribl",
+                  kept_title(art) == TITLE, kept_title(art))
+            vis = db("select visibility from skribl_posts where public_id = ?", (row[0][4] if row else "",))
+            check("its drawing is unlisted in Skribl, as every post's (the site's own Gallery shows it)",
+                  vis and vis[0][0] == "unlisted", vis)
+            st2, j2 = art_post(ana, "   ", seed=5)
+            st3, j3 = art_post(ana, None, seed=6)
+            check("left blank, or not sent, it is Untitled (the owner's \"Untitled if blank\")",
+                  st2 == 200 and st3 == 200 and kept_title(j2.get("post")) == "Untitled"
+                  and kept_title(j3.get("post")) == "Untitled", f"{st2} {kept_title(j2.get('post'))}; {st3}"
+                  f" {kept_title(j3.get('post'))}")
+            before = counts()
+            c = ana.client()
+            c.get("/social/")
+            refused = []
+            for body, err, why in (
+                    ({"art": True, "title": "x", "words": "Hello", "payload": drawing()}, "art_alone", "with words"),
+                    ({"art": True, "title": "x", "quote": kit_post, "payload": drawing()}, "art_alone", "beside a quote"),
+                    ({"art": True, "title": "x", "draw_back": kit_post, "payload": drawing()}, "art_alone", "as a draw-back"),
+                    ({"art": True, "title": "x", "skribl": "s" * 10}, "art_alone", "with an older drawing"),
+                    ({"art": True, "title": "x" * 81, "payload": drawing()}, "title_long", "with a title past 80"),
+                    ({"art": True, "title": "Cat‮hidden", "payload": drawing()}, "title_chars", "with a hidden character"),
+                    ({"art": "yes", "title": "x", "payload": drawing()}, "bad", "when art is anything but true"),
+                    ({"art": True, "title": "x"}, "empty", "with no drawing")):
+                s_, j_ = c.post_json("/social/posts", body)
+                refused.append((why, s_, j_.get("error") if isinstance(j_, dict) else j_, err))
+            check("refused, each saying why: with words, beside a quote, as a draw-back, with an older drawing, a title"
+                  " past 80, a hidden character, art anything but true, no drawing",
+                  all(s_ == 400 and e == err for _, s_, e, err in refused), refused)
+            s_, j_ = c.post_json("/social/posts", {"art": True, "title": "x", "payload": drawing()}, token="")
+            s2_, j2_ = Client().post_json("/social/posts", {"art": True, "title": "x", "payload": drawing()})
+            check("refused without the page's token, and signed out", s_ == 403 and s2_ in (401, 403), f"{s_} {s2_}")
+            check("nothing made by any refusal: no post, no drawing in Skribl", counts() == before, f"{before} {counts()}")
+            try:
+                db_write("update social_posts set words = 'Hello' where public_id = ?", (art,))
+                held = False
+            except sqlite3.IntegrityError as exc:
+                held = "ck_social_posts_art_alone" in str(exc)
+            check("the database refuses words on an art post (ck_social_posts_art_alone)", held)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(1, exc)
+
+    # ------------------------------------------------------------------ 2
+    if part(2, "the head: the title, the gold pill and the artist, on Home, Posts and its page"):
+        try:
+            seen = {}
+            for screen in ("phone", "desk"):
+                for scheme in ("light", "dark"):
+                    tag = f"{screen} {scheme}"
+                    ctx, pg = browser_as(b, theo, screen, scheme, reduced=True)
+                    go(pg, "/social/?show=everyone", 900)
+                    seen[(tag, "home")] = pg.evaluate(HEAD, card(art))
+                    seen[(tag, "post")] = pg.evaluate(HEAD, card(kit_post))
+                    go(pg, "/social/@ana", 900)
+                    seen[(tag, "posts")] = pg.evaluate(HEAD, card(art))
+                    go(pg, "/social/p/" + art, 900)
+                    seen[(tag, "page")] = pg.evaluate(HEAD, ".post-page")
+                    seen[(tag, "tab")] = pg.title()
+                    close_ctx(ctx, pg)
+            bad = {}
+            for (tag, where), h in seen.items():
+                if where in ("post", "tab"):
+                    continue
+                scheme = tag.split()[1]
+                g = GOLD[scheme]
+                t = h and h["tag"]
+                why = []
+                if not h or h["title"] != TITLE or h["name"]:
+                    why.append(f"title {h and h['title']!r}, a name {h and h['name']}")
+                elif h["titleFont"] != ["17px", "700", "italic"]:
+                    why.append(f"title font {h['titleFont']}")
+                elif ratio(rgb(h["titleInk"]), rgb(h["titleGround"])) < 4.5:
+                    why.append("title contrast")
+                if not t or t["words"] != "Art" or round(t["box"][3]) != 24 or not t["icon"] or round(t["icon"][0]) != 16:
+                    why.append(f"pill {t}")
+                elif rgb(t["fill"]) != g["fill"] or rgb(t["ink"]) != g["ink"] or tuple(rgb(t["line"]) or ()) != g["line"]:
+                    why.append(f"gold {t['fill']} {t['ink']} {t['line']}")
+                elif ratio(rgb(t["ink"]), rgb(t["fill"])) < 4.5 or t["size"] != "13px" or t["weight"] != "600":
+                    why.append(f"pill words {t['size']} {t['weight']}")
+                if where in ("home", "posts"):
+                    if not (h["sub"] or "").startswith("Ana Ruiz · @ana · "):
+                        why.append(f"line {h['sub']!r}")
+                    if h["label"] != TITLE:
+                        why.append(f"named {h['label']!r}")
+                    if h["cloud"] != 0 or h["heart"] != 1 or h["repost"] != 1 or h["pen"] != 1:
+                        why.append(f"row cloud {h['cloud']} heart {h['heart']} repost {h['repost']} pen {h['pen']}")
+                elif h["sub"] != "Ana Ruiz · @ana":
+                    why.append(f"line {h['sub']!r}")
+                if why:
+                    bad[f"{tag} {where}"] = why
+            check("an art post's head says its title where a post's says a name (17px, 700, italic, 4.5:1 and more),"
+                  " the Art pill beside it (24px, art's palette at 16px and the word Art, 13px 600, in the approved gold,"
+                  " its line round it), and the artist under it: on Home, a profile's Posts and its own page, a phone"
+                  " and a desk, light and dark", len(seen) == 20 and not bad, json.dumps(bad)[:700])
+            check("its row has no cloud, and keeps its repost, its heart and its pen",
+                  all(h and h["cloud"] == 0 for (t_, w), h in seen.items() if w in ("home", "posts")), "")
+            posts_ = [h for (t_, w), h in seen.items() if w == "post"]
+            check("a post beside it is as it was: its maker's name, no pill, its cloud in its row",
+                  len(posts_) == 4 and all(h and h["name"] and not h["tag"] and h["cloud"] == 1 for h in posts_),
+                  json.dumps(posts_[:1])[:300])
+            tabs = {s for (t_, w), s in seen.items() if w == "tab"}
+            check("its page's tab says \"The cat, in one go by Ana Ruiz on Blooby\"",
+                  tabs == {"The cat, in one go by Ana Ruiz on Blooby"}, tabs)
+            st_, html = Client().get("/s/" + skribl_of(art))
+            check("its player (/s/<id>), the art alone, says the same title", st_ == 200 and TITLE in html, st_)
+            st_, home = theo.client().get("/social/?show=everyone")
+            box = re.search(r'<article class="post-card" data-post="' + re.escape(art) + r'".*?</article>', home, re.S)
+            full = re.search(r"data-skribl-full='([^']*)'", box.group(0) if box else "")
+            meta = json.loads(html_lib.unescape(full.group(1))) if full else None
+            check("its full screen's corner names it by its title, the artist under it",
+                  meta and meta.get("title") == TITLE and meta.get("name") == "Ana Ruiz" and meta.get("handle") == "@ana",
+                  meta)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(2, exc)
+
+    # ------------------------------------------------------------------ 3
+    if part(3, "the taps: the face and the artist their page, the time the post, the title the post"):
+        try:
+            got = {}
+            for screen in ("phone", "desk"):
+                ctx, pg = browser_as(b, theo, screen, "light", reduced=True)
+                go(pg, "/social/?show=everyone", 900)
+                got[screen] = pg.evaluate(r"""(sel) => {
+                  const c = document.querySelector(sel), out = {};
+                  // On the screen, whatever came above it: a point off the screen is nobody's.
+                  c.scrollIntoView({ block: 'center' });
+                  for (const [k, q] of [['face', '.post-face'], ['by', '.art-by'], ['when', '.post-when']]) {
+                    const e = c.querySelector(q); if (!e) { out[k] = null; continue; }
+                    const r = e.getBoundingClientRect();
+                    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    out[k] = { w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100,
+                               href: e.getAttribute('href'), mine: !!hit && (hit === e || e.contains(hit)) };
+                  }
+                  const t = c.querySelector('.art-title').getBoundingClientRect();
+                  const at = document.elementFromPoint(t.left + Math.min(20, t.width / 2), t.top + t.height / 2);
+                  out.title = at ? (at.closest('a') ? at.closest('a').getAttribute('href') : 'ground') : null;
+                  return out; }""", card(art))
+                press(pg, card(art) + " .art-title")
+                pg.wait_for_url("**/social/p/" + art, timeout=8000)
+                got[screen]["went"] = pg.url.split(BASE)[-1]
+                close_ctx(ctx, pg)
+            bad = {s: g for s, g in got.items()
+                   if not (g["face"] and g["face"]["href"] == "/social/@ana" and g["face"]["h"] >= 44
+                           and g["by"] and g["by"]["href"] == "/social/@ana" and g["by"]["h"] >= 44 and g["by"]["w"] >= 44
+                           and g["by"]["mine"] and g["when"] and g["when"]["href"] == "/social/p/" + art
+                           and g["when"]["h"] >= 44 and g["when"]["mine"])}
+            check("the face and the artist's name open their page, the time the post's, each 44px or more to a finger"
+                  " and each the one under its own middle, a phone and a desk", not bad, json.dumps(bad)[:600])
+            check("the title is the card's own ground (no link of its own), and a tap on it opens the post",
+                  all(g["title"] == "ground" and g["went"] == "/social/p/" + art for g in got.values()),
+                  {s: (g["title"], g.get("went")) for s, g in got.items()})
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(3, exc)
+
+    # ------------------------------------------------------------------ 4
+    if part(4, "no word replies on art: refused, and nothing offers it"):
+        try:
+            before = counts()
+            tc, ac = theo.client(), ana.client()
+            tc.get("/social/p/" + art)
+            ac.get("/social/p/" + art)
+            said = [tc.post_json(f"/social/p/{art}/comments", {"words": "Lovely."}),
+                    ac.post_json(f"/social/p/{art}/comments", {"words": "Thank you!"}),
+                    tc.post_json(f"/social/p/{art}/comments", {"words": "", "payload": drawing(seed=9)})]
+            check("a comment on an art post is refused (403, art_quiet), its maker's too, and a drawn answer",
+                  all(s_ == 403 and isinstance(j_, dict) and j_.get("error") == "art_quiet" for s_, j_ in said),
+                  [(s_, j_.get("error") if isinstance(j_, dict) else j_) for s_, j_ in said])
+            check("nothing kept and nothing made in Skribl", counts() == before, f"{before} {counts()}")
+            # A comment from before it was art (a drawing shown outside a post, adopted: section 82's next step).
+            pid, theo_id = (db("select id from social_posts where public_id = ?", (art,))[0][0],
+                            db("select id from social_people where handle = 'theo'")[0][0])
+            owner = db("select person_id from social_posts where id = ?", (pid,))[0][0]
+            db_write("insert into social_comments (public_id, person_id, post_id, owner_id, words, created_at)"
+                     " values ('artold1', ?, ?, ?, 'I saw this one first.', '2026-12-01 10:00:00')", (theo_id, pid, owner))
+            s_, j_ = tc.post_json(f"/social/p/{art}/comments", {"words": "And again.", "answer_to": "artold1"})
+            check("a reply to a comment on it is refused too (403, art_quiet)",
+                  s_ == 403 and isinstance(j_, dict) and j_.get("error") == "art_quiet", f"{s_} {j_}")
+            seen = {}
+            for who, tag in ((theo, "theo"), (ana, "its maker"), (None, "signed out")):
+                ctx, pg = browser_as(b, who, "phone", "light", reduced=True)
+                go(pg, "/social/p/" + art, 900)
+                seen[(tag, "page")] = pg.evaluate("""() => ({ box: document.querySelectorAll('[data-cm-words], .cm-fold').length,
+                  say: document.querySelectorAll('.ans-say, [data-cm-new]').length,
+                  reply: document.querySelectorAll('[data-cm-answer]').length,
+                  read: [...document.querySelectorAll('.cm-words')].map(e => e.textContent.trim()),
+                  back: document.querySelectorAll('.ans-draw[data-drawback]').length })""")
+                go(pg, "/social/c/artold1", 900)
+                seen[(tag, "comment")] = pg.evaluate("""() => ({ box: document.querySelectorAll('[data-cm-words], .cm-fold').length,
+                  say: document.querySelectorAll('.ans-say, [data-cm-new]').length,
+                  reply: document.querySelectorAll('[data-cm-answer]').length })""")
+                close_ctx(ctx, pg)
+            check("its page and a comment's page on it offer no box, no \"Say something\" and no Reply, signed in, its"
+                  " maker and signed out",
+                  all(v["box"] == 0 and v["say"] == 0 and v["reply"] == 0 for v in seen.values()),
+                  json.dumps({f"{a} {w}": v for (a, w), v in seen.items()})[:600])
+            check("a comment from before it was art still reads on its page",
+                  all(v["read"] == ["I saw this one first."] for (a, w), v in seen.items() if w == "page"),
+                  [v["read"] for (a, w), v in seen.items() if w == "page"])
+            lc = theo.client()
+            lc.get("/social/p/" + art)
+            st_, more = lc._req("GET", f"/social/p/{art}/comments")
+            more = json.loads(more) if st_ == 200 else {}
+            check("a page of its comments (Load more) offers no Reply on them either",
+                  st_ == 200 and "artold1" in more.get("html", "") and "data-cm-answer" not in more.get("html", ""),
+                  f"{st_} {more.get('html', '')[:120]!r}")
+            check("Draw back is still offered on its page, signed in",
+                  seen[("theo", "page")]["back"] == 1, seen[("theo", "page")])
+            tc.get("/social/p/" + art)
+            liked = tc.post_json(f"/social/p/{art}/like", {"liked": True})
+            reposted = tc.post_json(f"/social/p/{art}/repost", {"reposted": True})
+            quoted = tc.post_json("/social/posts", {"words": "Look at this cat.", "quote": art})
+            backed = tc.post_json("/social/posts", {"words": "", "draw_back": art, "payload": drawing(seed=11)})
+            check("hearts, reposts, quotes and draw-backs as on any post",
+                  [x[0] for x in (liked, reposted, quoted, backed)] == [200, 200, 200, 200],
+                  [(x[0], x[1].get("error") if isinstance(x[1], dict) else "") for x in (liked, reposted, quoted, backed)])
+            tc.get("/social/p/" + kit_post)
+            s_, j_ = tc.post_json(f"/social/p/{kit_post}/comments", {"words": "Good dog."})
+            check("a post beside it still takes words", s_ == 200 and isinstance(j_, dict) and j_.get("ok"), f"{s_}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(4, exc)
+
+    # ------------------------------------------------------------------ 5
+    if part(5, "no page errors, no console errors and no CSP violations"):
+        try:
+            for who in list(_people.values()):
+                ERRS.extend(f"csp: {v}" for v in who.csp())
+            check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
+                  not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(5, exc)
+    b.close()
+
+bad = [(n, d) for ok, n, d in results if not ok]
+print("\n" + "=" * 62)
+print(f"{len(results) - len(bad)}/{len(results)} passed"
+      + (("  FAILURES: " + "; ".join(n for n, _ in bad)) if bad else ""))
+sys.exit(1 if bad else 0)
