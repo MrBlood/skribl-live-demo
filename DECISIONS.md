@@ -59887,7 +59887,9 @@ is art, so it leaves the Gallery), mute (section 6's posts are art),
 draw-back (section 8's tile and section 24's lines read in Search, none of
 them on a wall; section 20's drawings are art, the wall's tiles carry no
 count and the card's pen counts what the hidden ones leave), posts
-(sections 9, 13 to 23, 31 and 34). Two rows went with what they read: the
+(sections 9, 13 to 23, 31 and 34), and the composer (section 6: a post made
+from an older drawing is found in Search, and neither it nor the drawing it
+was hangs on the wall). Two rows went with what they read: the
 plays on Hot (the wall says none), and a tile the Following pill adds,
 which is now one Search adds as its box is typed in.
 
