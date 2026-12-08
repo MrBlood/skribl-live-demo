@@ -678,10 +678,14 @@ def answer(n=30, seed=3, size=(816, 612)):
     return d
 
 
-def post_payload(who, words, payload):
+def post_payload(who, words, payload, art=False):
+    """A post as the composer sends one: its public id, or None. `art`: art
+    instead, `words` its title (the Gallery's alone since the art posts
+    plan's step 3; art takes draw-backs as a post does)."""
     c = who.client()
     c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": payload})
+    said = {"art": True, "title": words} if art else {"words": words}
+    st, j = c.post_json("/social/posts", {**said, "payload": payload})
     if not (st == 200 and isinstance(j, dict)):
         print(f"  (post_payload {words!r}: {st} {str(j)[:200]})")
     return j.get("post") if st == 200 and isinstance(j, dict) else None
@@ -2155,7 +2159,9 @@ with app.test_request_context("/social/"):
             ready(pg)
             pg.wait_for_timeout(1500)
             line = pg.evaluate(LINE)
-            pg.goto(BASE + "/social/explore")
+            # Its tile in Search (found by its maker's name): a draw-back is no art, so the Gallery has it no more
+            # (the art posts plan's step 3); Search keeps every drawing.
+            pg.goto(BASE + "/social/search?q=" + urllib.parse.quote("Theo Lin"))
             pg.wait_for_timeout(800)
             tile = pg.evaluate("""(p) => { const t = document.querySelector('.gal-tile[data-post="' + p + '"]'); if (!t) return null;
               const l = t.querySelector(':scope > .gal-line');
@@ -2168,7 +2174,7 @@ with app.test_request_context("/social/"):
                   card and card["words"] == f"Ana + Theo · {both}" and card["name"].endswith(f", Ana + Theo · {both}") and card["inside"],
                   json.dumps(card))
             check(f"on its own page its line says each hand's own time, \"Drawn in {c_s} sec + 5 sec\", and nothing about"
-                  f" pauses skipped; and its Gallery tile's line says the whole, \"{both}\", on a draw-back's foot, its link"
+                  f" pauses skipped; and its tile's line (Search) says the whole, \"{both}\", on a draw-back's foot, its link"
                   " \"A draw-back by Theo Lin on Ana’s drawing\" (the owner's L3, Dec 6: section 24)",
                   line["drawn"] == f"Drawn in {c_s} sec + 5 sec ·" and line["skip"] is False
                   and tile and tile["says"].strip() == both and tile["back"]
@@ -5267,7 +5273,8 @@ with app.test_request_context("/social/"):
                 d = drawing(seed=seed)
                 d["frames"][0]["background"] = {"color": "#f6f2ea"}
                 return d
-            posts20 = {k: post_payload(ana20, f"Section 20, {k}", paper20(200 + i))
+            # Art, so that they hang on the wall (art alone since the art posts plan's step 3).
+            posts20 = {k: post_payload(ana20, f"Section 20, {k}", paper20(200 + i), art=True)
                        for i, k in enumerate(("three", "two", "one", "none", "old"))}
             backs20, sent20 = {}, []
             for k, n in (("old", 4), ("one", 1), ("two", 2), ("three", 3)):
@@ -5284,8 +5291,10 @@ with app.test_request_context("/social/"):
             PICK20 = r"""() => { const seg = document.querySelector('[data-gal-pick]');
               return seg ? [...seg.querySelectorAll('button')].map(b => [b.textContent.trim(), b.dataset.pick, b.getAttribute('aria-pressed'), b.title]) : null; }"""
             TILES20 = r"""(mine) => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => ({ post: t.dataset.post || null,
-              n: (t.querySelector('.gal-by .db-n') || {}).textContent ? +t.querySelector('.gal-by .db-n').textContent.trim() : 0,
-              last: (() => { const kids = [...t.querySelector('.gal-by').children]; return kids.length ? kids[kids.length - 1].className : null; })(),
+              n: (t.querySelector('.db-n') || {}).textContent ? +t.querySelector('.db-n').textContent.trim() : 0,
+              last: (() => { const by = t.querySelector('.gal-by') || t.querySelector('.gal-artist'), kids = by ? [...by.children] : [];
+                return kids.length ? kids[kids.length - 1].className : null; })(),
+              art: [!!t.querySelector(':scope > .gal-title'), !!t.querySelector(':scope > .gal-artist')],
               label: t.getAttribute('aria-label') })).filter(t => mine.includes(t.post))"""
             ALL20 = r"""() => [...document.querySelectorAll('[data-gal-grid] .gal-tile')].map(t => t.dataset.post || 's:' + t.dataset.drawing)"""
             mine20 = list(posts20.values())
@@ -5335,13 +5344,18 @@ with app.test_request_context("/social/"):
                   mv == ["three", "two", "one"] and [name20[t["post"]] for t in seen20[("out", "moving")]["tiles"]] == mv,
                   json.dumps({"in": mv, "out": [name20[t["post"]] for t in seen20[("out", "moving")]["tiles"]]}))
             ev = {name20[t["post"]]: t for t in seen20[("in", "everyone")]["tiles"]}
-            check("every tile ends its line with the pen and its count, nothing at none (three 3, two 2, one 1, old 4 as"
-                  " the number under it counts every week); a screen reader hears it (\", 3 draw-backs\", \", 1 draw-back\")",
-                  {k: v["n"] for k, v in ev.items()} == {"three": 3, "two": 2, "one": 1, "none": 0, "old": 4}
+            # ON THE WALL A TILE IS ART'S (round three's b, the owner's "all yes, go", Dec 8): its title, then its
+            # artist and its time, and at that line's end the pen and its count (round seven's a, the owner's "all
+            # yes", Dec 8: Nov 29's "the pen and its count by the name", on art's own line), nothing at none.
+            check("on the wall every tile is art's, and ends its artist's line with the pen and its count, nothing at"
+                  " none (three 3, two 2, one 1, old 4 as the number under it counts every week); a screen reader hears"
+                  " it (\", 3 draw-backs\", \", 1 draw-back\")",
+                  set(ev) == {"three", "two", "one", "none", "old"} and all(v["art"] == [True, True] for v in ev.values())
+                  and {k: v["n"] for k, v in ev.items()} == {"three": 3, "two": 2, "one": 1, "none": 0, "old": 4}
                   and all(v["last"] == "db-n" for k, v in ev.items() if k != "none") and ev["none"]["last"] != "db-n"
                   and ev["three"]["label"].endswith(", 3 draw-backs") and ev["one"]["label"].endswith(", 1 draw-back")
                   and "draw-back" not in ev["none"]["label"],
-                  json.dumps({k: [v["n"], v["last"], v["label"][-24:]] for k, v in ev.items()}))
+                  json.dumps({k: [v["n"], v["last"], v["art"], (v["label"] or "")[-30:]] for k, v in ev.items()}))
             # BY THE NUMBER'S OWN RULES: Ana hides two of "three"'s from her drawing (Her say): 1 on its tile, and in
             # Moving it falls behind "two" and ties with "one", its own newer draw-back first. (One hidden would leave
             # it first either way, so the order could not tell whether Moving heeded her.)
@@ -5351,13 +5365,21 @@ with app.test_request_context("/social/"):
             pg.goto(BASE + "/social/explore")
             ready(pg)
             hid20 = {name20[t["post"]]: t["n"] for t in pg.evaluate(TILES20, mine20)}
+            # Its count where a count is shown: the pen's on its card (Ana's Posts, as Kit sees them), said in its name.
+            kc = kit20.client()
+            kc.get("/social/")
+            _, mp20 = kc.get_json("/social/@ana20/more?tab=posts")
+            pen20 = re.search(r'data-drawback="' + re.escape(posts20["three"]) + r'"[^>]*?aria-label="Draw back(?:, (\d+) draw-backs?)?"',
+                              mp20.get("html", "") if isinstance(mp20, dict) else "")
             pg.goto(BASE + "/social/explore?sort=moving")
             ready(pg)
             hidmv = [name20[t["post"]] for t in pg.evaluate(TILES20, mine20)]
             close_ctx(ctx, pg)
-            check("...a draw-back she hid from her drawing is counted nowhere: with two of its three hidden, \"three\" says"
-                  " 1, and in Moving comes after \"two\" and before \"one\", a tie at one, the newer draw-back first",
-                  hid20.get("three") == 1 and hidmv == ["two", "three", "one"], json.dumps({"counts": hid20, "moving": hidmv}))
+            check("...a draw-back she hid from her drawing is counted nowhere: with two of its three hidden, \"three\""
+                  " says 1 on its tile and on its card, and in Moving it comes after \"two\" and before \"one\", a tie"
+                  " at one, the newer draw-back first",
+                  pen20 is not None and pen20.group(1) == "1" and hid20.get("three") == 1 and hidmv == ["two", "three", "one"],
+                  json.dumps({"card": pen20.group(1) if pen20 else "no pen", "tiles": hid20, "moving": hidmv}))
             # THE TAP: Moving from Everyone swaps the tiles in place; the address says so; a reload opens on Moving.
             ctx, pg = browser_as(b, kit20)
             pg.goto(BASE + "/social/explore")
@@ -5954,6 +5976,10 @@ with app.test_request_context("/social/"):
         # lilac foot (_gallery.html gallery_tile; social.css, THE TILE'S LINE). Kit's drawing and Lu's draw-back on it;
         # Lu's drawing and Kit's draw-back on it, with 312 plays, two hearts and a comment; Maximiliana's and
         # Bartholomew's on it; Kit's own second sitting; Kit's Flip and Lu's pages on it; and Rue, who blocked Kit.
+        # SINCE THE ART POSTS PLAN'S STEP 3 (Dec 8) the Gallery, a person's Gallery tab and the first visit's tiles
+        # are art alone, whose tile is its title and its artist's line (verify_socialart 6): a post's tile and a
+        # draw-back's, this line, are Search's, so they are read there, found by "24" in their makers' @handles.
+        SEARCH24 = "/social/search?q=24"
         try:
             kit = someone(b, "kit24", "Kit Mora")
             lu = someone(b, "lu24", "Lu Park")
@@ -6069,7 +6095,7 @@ with app.test_request_context("/social/"):
             def worst(cs):
                 return max((abs(v) for c in cs.values() for v in off24(c).values()), default=99)
 
-            def page24(who, screen="phone", scheme="light", url="/social/explore", face=None):
+            def page24(who, screen="phone", scheme="light", url=SEARCH24, face=None):
                 ctx_, pg_ = browser_as(b, who, screen, scheme)
                 pg_.goto(BASE + url)
                 if who is not None:
@@ -6102,7 +6128,7 @@ with app.test_request_context("/social/"):
                 close_ctx(ctx, pg)
             P = seen24[("phone", "light")]
             check("the instrument: three drawings and a Flip, five draw-backs, two hearts, a comment and Rue's block sent;"
-                  " every tile in the Gallery",
+                  " every tile in Search",
                   all(ids24.values()) and [r[0] for r in (r_lu, r_kit, r_bart, r_own, r_flip)] == [200] * 5
                   and liked24 == [200, 200] and said24 == 200 and bst24 == 200 and all(P.values()),
                   json.dumps({"ids": ids24, "liked": liked24, "said": said24, "block": bst24,
@@ -6190,7 +6216,7 @@ with app.test_request_context("/social/"):
                 if (window.__f24.length < 60) requestAnimationFrame(tick); }, 0); }; requestAnimationFrame(tick); }"""
             ctx, pg = browser_as(b, maxi)
             pg.add_init_script(f"({FRAMES24})({json.dumps(ids24['kit back'])})")
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + SEARCH24)
             pg.wait_for_timeout(2000)
             first24 = pg.evaluate("() => window.__f24 || []")
             close_ctx(ctx, pg)
@@ -6200,19 +6226,24 @@ with app.test_request_context("/social/"):
                   and first24[-1][0] in ("one", "two"),
                   json.dumps({"frames": first24[:10], "painted": len(painted24)}))
 
-            # A PERSON'S PAGE (Lu's Gallery tab) and THE FIRST VISIT'S TILES (Home signed out: the Gallery's newest six).
+            # SIGNED OUT, THE SAME; AND NONE OF THEM ON A WALL: Lu's Gallery tab and the first visit's tiles (Home
+            # signed out: the Gallery's newest six) hold art alone since step 3, and none of these is art.
+            ctx, pg = page24(None)
+            out24 = dict(zip(keys24, pg.evaluate(READ24, order24)))
+            close_ctx(ctx, pg)
             ctx, pg = page24(maxi, url="/social/@lu24/gallery")
             lu24 = dict(zip(keys24, pg.evaluate(READ24, order24)))
             close_ctx(ctx, pg)
             ctx, pg = page24(None, url="/social/")
-            out24 = dict(zip(keys24, pg.evaluate(READ24, order24)))
+            first24v = dict(zip(keys24, pg.evaluate(READ24, order24)))
             close_ctx(ctx, pg)
-            Lp, Ko = lu24.get("lu back") or {}, out24.get("kit back") or {}
-            check("the same on a person's page (Lu's Gallery tab) and in the first visit's tiles, signed out: the draw-back's"
-                  " foot and db, nothing on the drawing",
-                  Lp.get("back") and Lp.get("mark") == "db" and not Lp.get("chip")
-                  and Ko.get("back") and Ko.get("mark") == "db" and not Ko.get("chip"),
-                  json.dumps({"profile": Lp, "signed out": Ko}))
+            Ko = out24.get("kit back") or {}
+            check("the same signed out (Search): the draw-back's foot and db, nothing on the drawing; and none of them on"
+                  " a wall, Lu's Gallery tab or the first visit's tiles (art alone since the art posts plan's step 3)",
+                  Ko.get("back") and Ko.get("mark") == "db" and not Ko.get("chip")
+                  and not any(lu24.values()) and not any(first24v.values()),
+                  json.dumps({"signed out": Ko, "on Lu's tab": [k for k, v in lu24.items() if v],
+                              "in the first visit": [k for k, v in first24v.items() if v]}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(24, exc)
 

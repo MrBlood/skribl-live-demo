@@ -361,11 +361,14 @@ def someone(b, handle, name):
     return _people.get(handle) or member(b, handle, name)
 
 
-def make_post(who, words, seed=0):
-    """A post as the composer sends one: its public id, or None."""
+def make_post(who, words, seed=0, art=False):
+    """A post as the composer sends one: its public id, or None. `art`: art
+    instead (its title for its words): since the art posts plan's step 3 the
+    Gallery holds art alone, and Search every drawing."""
     c = who.client()
     c.get("/social/")
-    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    body = {"art": True, "title": words} if art else {"words": words}
+    st, j = c.post_json("/social/posts", {**body, "payload": drawing(seed=seed)})
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
@@ -494,7 +497,9 @@ W = {}
 def world(b):
     """The people above, made once, whichever section runs first: Mira (who
     looks), Theo Park and Jorge Rivas join; the rest are written straight
-    into the table and filled; Mira follows, blocks and mutes; Theo posts."""
+    into the table and filled; Mira follows, blocks and mutes; Theo posts,
+    words and a drawing, then art (the Gallery's, since the art posts plan's
+    step 3: found by his name)."""
     if W:
         return W
     mira = someone(b, "mira", "Mira Lopez")
@@ -514,6 +519,7 @@ def world(b):
              " where handle_key in ('xeed', 'kiwi17')")
     mute(mira, "qmute")
     W["post"] = make_post(theo, "Park bench, drawn on the spot", seed=11)
+    W["art"] = make_post(theo, "Window plants", seed=12, art=True)
     W.update(mira=mira, theo=theo, jorge=jorge)
     return W
 
@@ -1367,7 +1373,7 @@ with app.app_context():
             pass
         pg.wait_for_timeout(250)
 
-    if part(13, "Search's page: the box, what it finds as the Gallery finds it; before a search the quiet line, then the"
+    if part(13, "Search's page: the box, what it finds as the Gallery finds it and posts' drawings too; before a search the quiet line, then the"
                 " recent searches (newest first, an × each, Clear all, ten at most, kept on the phone for each person);"
                 " changed only unseen; every word 4.5:1, every target 44px"):
         try:
@@ -1392,11 +1398,15 @@ with app.app_context():
             go(pg, "/social/explore?q=pa", wait=500)
             gallery = pg.evaluate(PAGE13)
             go(pg, "/social/search?q=pa", wait=500)
+            art13, post13 = f"/social/p/{w['art']}", f"/social/p/{w['post']}"
             check("typed (\"pa\", key by key): the people the Gallery's box finds, in its order (Theo Park first, whom"
-                  " Mira follows), See all to Search's own people alone, then the same drawings the Gallery's box finds;"
+                  " Mira follows), See all to Search's own people alone, then every drawing found: the art the"
+                  " Gallery's box finds and, beside it, a post's drawing, which the Gallery (art alone) does not hold;"
                   " the address says the search; the quiet line gone",
                   typed["people"] == ["@theo", "@pam", "@patti"] and typed["people"] == gallery["people"]
-                  and typed["all"] == "/social/search?q=pa&who=people" and typed["tiles"] and typed["tiles"] == gallery["tiles"]
+                  and typed["all"] == "/social/search?q=pa&who=people" and gallery["tiles"]
+                  and all(t in typed["tiles"] for t in gallery["tiles"]) and art13 in gallery["tiles"]
+                  and post13 in typed["tiles"] and post13 not in gallery["tiles"]
                   and typed["path"] == "/social/search?q=pa" and typed["none"] is None and not typed["recent"],
                   json.dumps({"search": {k: typed[k] for k in ("people", "all", "tiles", "path", "none", "recent")},
                               "gallery": {k: gallery[k] for k in ("people", "all", "tiles")}}))
@@ -1496,7 +1506,7 @@ with app.app_context():
             gal_empty = pg.evaluate(PAGE13)
             close_ctx(ctx, pg)
             check("each person's own list: signed out the page keeps nobody's (its own key), and shows the quiet line;"
-                  " the Gallery is as it was, no recent searches there, and its emptied box brings every drawing back",
+                  " the Gallery is as it was, no recent searches there, and its emptied box brings its art back",
                   nobody["key"] == "blooby.search.v1" and nobody["none"] == ["Find people and drawings.", True]
                   and not nobody["recent"] and gal_empty["key"] is None and not gal_empty["recent"] and gal_empty["none"] is None
                   and len(gal_empty["tiles"]) >= 1 and gal_empty["path"] == "/social/explore",

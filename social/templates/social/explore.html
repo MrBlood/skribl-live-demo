@@ -92,7 +92,8 @@
 {% else %}
 <div class="gal-swap" data-gal-swap{% if more_url %} data-more="{{ more_url }}"{% endif %} data-explore="{{ url_for('social.explore') }}">
   <div class="fp-box" data-fp-box>{{ people_box(people, people_more, q) }}</div>
-  <div class="gal-grid" data-gal-grid>{% for t in tiles %}{{ gallery_tile(t) }}{% endfor %}</div>
+  {#- THE GALLERY IS ART, ON A WALL OF ITS OWN (social.css, THE WALL). #}
+  <div class="gal-grid is-wall" data-gal-grid>{% for t in tiles %}{{ gallery_tile(t) }}{% endfor %}</div>
   <p class="feed-none gal-none" data-gal-none="everyone"{% if tiles or q or pick not in ('everyone', 'hot') %} hidden{% endif %}>No drawings here yet. Share one in a post, and it shows up here.</p>
   <p class="feed-none gal-none" data-gal-none="moving"{% if tiles or q or pick != 'moving' %} hidden{% endif %}>Nothing’s been drawn back on this week yet.</p>
   <p class="feed-none gal-none" data-gal-none="following"{% if tiles or q or pick != 'following' %} hidden{% endif %}>Nobody you follow has shared a drawing yet. Tap Follow on someone’s page, and theirs show up here.</p>

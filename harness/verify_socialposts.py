@@ -567,6 +567,17 @@ def make_post(who, words, gallery=False, flip=False, seed=0, size=(816, 612), ca
     return c.post_json("/social/posts", {"words": words, "payload": body})
 
 
+def make_art(who, title, seed=0, size=(816, 612), card=False):
+    """Art as the Post sheet will send it (the map, part three): (status, answer). Since step 3 the Gallery is art,
+    so a section that needs a drawing in the Gallery posts one of these."""
+    c = who.client()
+    c.get("/social/")
+    body = drawing(seed=seed, size=size)
+    if card:
+        body["thumbnail"] = share_card(*size)
+    return c.post_json("/social/posts", {"art": True, "title": title, "payload": body})
+
+
 def post_row(public_id):
     got = db("select p.words, p.skribl_id, pe.handle from social_posts p join social_people pe on pe.id = p.person_id"
              " where p.public_id = ?", (public_id,))
@@ -1477,7 +1488,8 @@ with sync_playwright() as p:
                 drawn.append(sid)
                 time.sleep(0.02)
         # Noor shares a post, then a drawing from the Pad on its own, shown in
-        # the gallery (no post), then a post again, the same minute. Sora
+        # the gallery (no post), then art (a post too: the Gallery is art
+        # since the art posts plan's step 3), the same minute. Sora
         # follows her and she follows Sora, so each one's Following holds the
         # other's and their own (the read that asked Skribl for their drawings).
         noor = someone(b, "noor", "Noor Haddad")
@@ -1492,7 +1504,7 @@ with sync_playwright() as p:
         time.sleep(0.02)
         st_l, lone = pad(noor.pg, "Section 9, Noor's drawing from the Pad", "public", 4)
         time.sleep(0.02)
-        st_pa, jpa = make_post(noor, "Section 9, Noor's post after", seed=94)
+        st_pa, jpa = make_art(noor, "Section 9, Noor's art after", seed=94)
         p_after = jpa.get("post") if isinstance(jpa, dict) else None
         made9 = ([st_s, st_u, st_n, st_l] == [201] * 4 and follows9 == [200, 200] and all(made) and all(drawn)
                  and all([j1.get("post") if isinstance(j1, dict) else None, g_post, p_before, p_after]))
@@ -1526,7 +1538,9 @@ with sync_playwright() as p:
               f" {lone in noor_home}")
 
         # ...AND NOTHING IS LOST: in the Gallery of everyone (every skribl
-        # since Nov 14, section 13; until then posts only), a tile opening its
+        # since Nov 14, section 13; until then posts only; art alone since the
+        # art posts plan's step 3, so her post before it, words and a drawing,
+        # is not there, and her art after it is), a tile opening its
         # own page, and it keeps its own page and its maker's page (her
         # Gallery tab since the map's step 4, where it is a tile opening its
         # own page; verify_socialprofile section 16 holds the tab).
@@ -1554,15 +1568,18 @@ with sync_playwright() as p:
         in_gal = [k for k, h in gal9.items() if f'<a class="gal-tile" href="/social/b/{lone}"' in h
                   and f"/s/{lone}/poster" in h]
         post_there = [k for k, h in gal9.items() if f'href="/social/p/{p_after}"' in h]
+        words_there = [k for k, h in gal9.items() if f'href="/social/p/{p_before}"' in h]
         check("...and in the Gallery of everyone (every skribl, since Nov 14: signed out, and a follower's Everyone and"
-              " Following), a tile opening its own page, beside the post after it; and nothing is lost: it keeps its"
+              " Following), a tile opening its own page, beside the art posted after it (the post before it, words and"
+              " a drawing, is not there: the Gallery is art); and nothing is lost: it keeps its"
               " own page (/social/b/<id>), signed in and out, and its maker's Gallery holds it, a tile opening that"
               " page, signed in and out",
-              made9 and len(in_gal) == 3 and len(post_there) == 3
+              made9 and len(in_gal) == 3 and len(post_there) == 3 and not words_there
               and all(st_ == 200 and f'data-skribl="{lone}"' in html_ and 'data-kind="s"' in html_
                       for st_, html_ in own9.values())
               and listed9 == {"signed out": True, "Sora": True},
-              f"in the Gallery {in_gal}, the post there {post_there}; its page {[(k, v[0]) for k, v in own9.items()]};"
+              f"in the Gallery {in_gal}, the art there {post_there}, the post with words {words_there}; its page"
+              f" {[(k, v[0]) for k, v in own9.items()]};"
               f" her page lists it {listed9}")
 
         # A HOME PAGE OPENED BEFORE may hold a cursor that names a drawing:
@@ -2481,14 +2498,17 @@ with sync_playwright() as p:
 
         clients = {}
 
-        def share(who, words, body, size=(816, 612), paper=None):
-            """A post as the composer sends one, its share card the colours share_card() paints."""
+        def share(who, words, body, size=(816, 612), paper=None, art=True):
+            """Art as the Post sheet sends it (since step 3 the Gallery is art: the map, part three), titled with
+            `words`; or with `art` False a post as the composer sends one, its words and its drawing (Search's
+            tiles). Its share card the colours share_card() paints."""
             c = clients.get(who.handle)
             if c is None:
                 c = clients[who.handle] = who.client()
                 c.get("/social/")
             body["thumbnail"] = card_of(*size, paper=paper)
-            st, j = c.post_json("/social/posts", {"words": words, "payload": body})
+            st, j = c.post_json("/social/posts", {"art": True, "title": words, "payload": body} if art
+                                else {"words": words, "payload": body})
             time.sleep(0.012)
             return (j.get("post") if st == 200 and isinstance(j, dict) else None)
 
@@ -2540,10 +2560,19 @@ with sync_playwright() as p:
         nb_pg.wait_for_timeout(600)
         _, nobody13 = nb_pg.evaluate(PAD, [f"{G13} nobody's", "public", 134])
         close_ctx(nb_ctx, nb_pg)
-        # Likes and comments: Gwen's 4:3 has two hearts and one comment; Ivy's
-        # dark one a comment and no heart; Hugo's tall one neither.
-        for who, post_id, like, say_ in ((quin, p_a, True, None), (hugo, p_a, True, "Lovely light"),
-                                         (gwen, p_c, False, "So dark, so good")):
+        # POSTS, NOT ART (since step 3): Gwen's words and a drawing, and Hugo's
+        # draw-back on her lighthouse. Never in the Gallery; on Home, in Posts
+        # and in Search, whose tiles of posts keep their face, name, counts and
+        # line (the rows on them read Search's page). Likes and comments: Gwen's
+        # post has two hearts and one comment; Ivy's a comment and no heart.
+        w_g = share(gwen, f"{G13} words with a lighthouse", timed(15015, 41), art=False)
+        w_i = share(ivy, f"{G13} words under a dark sky", timed(3900000, 44, bg="#101418"), paper=DARK_PAPER, art=False)
+        hc = hugo.client()
+        hc.get(f"/social/p/{p_a}")
+        _, bj = hc.post_json("/social/posts", {"words": "", "draw_back": p_a, "payload": timed(4000, 45)})
+        back13 = bj.get("post") if isinstance(bj, dict) else None
+        for who, post_id, like, say_ in ((quin, w_g, True, None), (hugo, w_g, True, "Lovely light"),
+                                         (gwen, w_i, False, "So dark, so good"), (quin, p_a, True, None)):
             c = who.client()
             c.get(f"/social/p/{post_id}")
             if like:
@@ -2598,13 +2627,14 @@ with sync_playwright() as p:
 
         # The database's own Gallery, both kinds in one order (time, a drawing
         # before the posts of its moment, then the address), each with its
-        # maker's handle: every post not taken down nor hidden, its drawing
-        # still there; every public skribl of the site's people that is no
-        # post's, no comment's and not their face.
+        # maker's handle: every ART post not taken down nor hidden, its drawing
+        # still there (since step 3: the Gallery is art); every public skribl of
+        # the site's people that is no post's, no comment's and not their face
+        # (art that waits to be made so: art.py).
         ORACLE13 = ("select x.id, x.handle from ("
                     "select p.public_id id, p.created_at at, 'p' k, pe.handle handle from social_posts p"
                     " join social_people pe on pe.id = p.person_id join skribl_posts s on s.public_id = p.skribl_id"
-                    " where p.taken_down_at is null and pe.taken_down_at is null and p.gallery_hidden_at is null"
+                    " where p.is_art and p.taken_down_at is null and pe.taken_down_at is null and p.gallery_hidden_at is null"
                     " and s.visibility in ('public', 'unlisted')"
                     " union all select s.public_id, s.created_at, 's', pe.handle from skribl_posts s"
                     " join social_people pe on pe.public_id = s.user_id where s.visibility = 'public'"
@@ -2624,12 +2654,13 @@ with sync_playwright() as p:
         not_posts = {kept13, face13, nobody13}
         mine13 = ([lone13, p_g2, p_q, p_c, p_b, p_flip, p_a] + list(reversed(fill[8:])) + [d13]
                   + list(reversed(fill[:8])))
-        check("THE GALLERY IS EVERY SKRIBL (the owner's \"I thought gallery was only skribls (pad or flip)?\", Nov 14):"
-              " walked to its end (signed out, and signed in) it is every post and every drawing the site's people"
-              " showed outside a post, once each, newest first in one order, a Flip's too, read against the database"
-              " itself; a post's tile opens its post and a drawing's its own page; never one kept link-only, a face, or"
-              " one by somebody not on the site",
-              made13 and bool(lone13 and d13 and kept13 and face13 and nobody13) and a_posts == oracle and q_posts == oracle
+        check("THE GALLERY IS ART (the map, part three, step 3; the owner's \"all yes, go\", Dec 8): walked to its end"
+              " (signed out, and signed in) it is every art post and every drawing the site's people showed outside a"
+              " post (art that waits to be made so), once each, newest first in one order, a Flip's too, read against the"
+              " database itself; a post's tile opens its post and a drawing's its own page; never a post with words, a"
+              " draw-back, one kept link-only, a face, or one by somebody not on the site",
+              made13 and bool(lone13 and d13 and kept13 and face13 and nobody13 and w_g and w_i and back13)
+              and a_posts == oracle and q_posts == oracle and not ({w_g, w_i, back13} & set(a_posts + q_posts))
               and all(m in oracle for m in mine13) and [x for x in oracle if x in mine13] == mine13
               and HREF13.get(lone13) == f"/social/b/{lone13}" and HREF13.get(d13) == f"/social/b/{d13}"
               and HREF13.get(p_a) == f"/social/p/{p_a}"
@@ -2690,8 +2721,9 @@ with sync_playwright() as p:
                  ("lighthouse at dusk", "Hugo Bell", "galivy", "@galivy", "WILHELMINACONSTANCE", "zz" + G13,
                   f"{G13} shown outside", "drawing between POSTS", f"{G13} kept link-only")}
         ivy_all = [x for x in mine13 if x in fill or x in (p_c, d13)]
-        check("a search finds a post by its words, a drawing shown outside a post by its title (any case), and its maker"
-              " by name or @handle (any case), and nothing else; never a drawing kept link-only; a search that finds"
+        check("the Gallery's search finds art by its title, a drawing shown outside a post by its title (any case), and"
+              " its maker by name or @handle (any case), and nothing else (a post's words are Search's: step 3); never a"
+              " drawing kept link-only; a search that finds"
               " nothing finds nothing",
               found["lighthouse at dusk"] == [p_a] and found["Hugo Bell"] == [p_b]
               and found["galivy"] == ivy_all and found["@galivy"] == ivy_all
@@ -2700,10 +2732,39 @@ with sync_playwright() as p:
               and found[f"{G13} kept link-only"] == [],
               json.dumps({k: len(v) for k, v in found.items()}) + f"; Ivy's {len(ivy_all)}")
 
-        # THE TILES, ON A TOUCH PHONE AND A DESK (light): two across and three,
-        # the drawing's box 650 x 486, its ▶ and words at the bottom left, the
-        # face 22px, the first name, the counts only when there are some.
-        GEO = """(ids) => { const out = {}; const all = [...document.querySelectorAll('.gal-tile')];
+        # THE TILES, ON A TOUCH PHONE AND A DESK (light). ART'S, ON THE GALLERY'S
+        # WALL (step 3; round three's b): two across and three, 18px apart and
+        # rows 30px apart, the drawing's box 650 x 486, its title in italics,
+        # under it its artist and how long it took (what the player's play
+        # button says at rest, without "drawn in"), nothing else. A POST'S TILE
+        # IS SEARCH'S since step 3 (Search keeps its tiles): its face 22px, its
+        # maker's name whole or cut by the rule, the counts only when there are
+        # some, its line's ▸ and time; read there, on Gwen's and Ivy's words.
+        GEO_ART = """(ids) => { const out = {}; const all = [...document.querySelectorAll('[data-gal-grid] .gal-tile')];
+          const rows = {}; all.slice(0, 6).forEach(a => { const r = a.getBoundingClientRect(); (rows[Math.round(r.top)] = rows[Math.round(r.top)] || []).push(r); });
+          const tops = Object.keys(rows).map(Number).sort((x, y) => x - y);
+          const first = (rows[tops[0]] || []).sort((x, y) => x.left - y.left), second = rows[tops[1]] || [];
+          out.columns = first.length;
+          out.colGap = first.length > 1 ? Math.round((first[1].left - first[0].right) * 10) / 10 : null;
+          out.rowGap = second.length ? Math.round((second[0].top - first[0].bottom) * 10) / 10 : null;
+          out.tiles = {};
+          ids.forEach(id => { const a = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!a) return;
+            const pic = a.querySelector('.gal-pic').getBoundingClientRect(), r = a.getBoundingClientRect();
+            const ti = a.querySelector(':scope > .gal-title'), ar = a.querySelector(':scope > .gal-artist'), ts = ti && getComputedStyle(ti);
+            const rg = document.createRange(); if (ti) rg.selectNodeContents(ti);
+            out.tiles[id] = { ratio: Math.round(pic.width / pic.height * 10000) / 10000,
+              title: ti ? ti.textContent : null, font: ts ? [ts.fontSize, ts.fontWeight, ts.fontStyle] : null,
+              ellipsis: ts ? ts.textOverflow + ' ' + ts.whiteSpace + ' ' + ts.overflowX : null,
+              cut: ti ? ti.scrollWidth > ti.clientWidth + 0.5 : null, natural: ti ? Math.round(rg.getBoundingClientRect().width * 10) / 10 : null,
+              room: ti ? Math.round(ti.getBoundingClientRect().width * 10) / 10 : null,
+              inside: ti ? ti.getBoundingClientRect().right <= r.right + 0.5 && ar.getBoundingClientRect().right <= r.right + 0.5 : null,
+              below: ti && ar ? ti.getBoundingClientRect().top >= pic.bottom - 0.5 && ar.getBoundingClientRect().top >= ti.getBoundingClientRect().bottom - 4.5 : null,
+              artist: ar ? (ar.querySelector('.ga-who') || ar).textContent : null,
+              pen: ar ? ((ar.querySelector(':scope > .db-n') || { textContent: '' }).textContent || '').trim() : null,
+              others: a.querySelectorAll('.gal-by, .gal-line, .gal-n, .face-ring, .gal-pic .gal-dur').length,
+              link: a.tagName.toLowerCase() + ' ' + a.getAttribute('href'), label: a.getAttribute('aria-label') }; });
+          return out; }"""
+        GEO_POST = """(ids) => { const out = {}; const all = [...document.querySelectorAll('.gal-tile')];
           const rows = {}; all.slice(0, 6).forEach(a => { const r = a.getBoundingClientRect(); (rows[Math.round(r.top)] = rows[Math.round(r.top)] || []).push(r); });
           const tops = Object.keys(rows).map(Number).sort((x, y) => x - y);
           const first = (rows[tops[0]] || []).sort((x, y) => x.left - y.left), second = rows[tops[1]] || [];
@@ -2732,23 +2793,26 @@ with sync_playwright() as p:
               counts: n ? [...n.children].map(s => [s.className, s.textContent.trim(), Math.round(s.querySelector('svg').getBoundingClientRect().width)]) : null,
               link: a.tagName.toLowerCase() + ' ' + a.getAttribute('href'), label: a.getAttribute('aria-label') }; });
           return out; }"""
-        geo = {}
+        geo, geo_s = {}, {}
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, quin, screen, "light")
             cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
             cpg.wait_for_timeout(700)
-            geo[screen] = cpg.evaluate(GEO, [p_a, p_flip, p_b, p_c])
+            geo[screen] = cpg.evaluate(GEO_ART, [p_a, p_flip, p_b, p_c])
+            cpg.goto(BASE + "/social/search?q=" + urllib.parse.quote(G13 + " words"))
+            cpg.wait_for_timeout(700)
+            geo_s[screen] = cpg.evaluate(GEO_POST, [w_g, w_i])
             close_ctx(ctx, cpg)
         WANT_WORDS = {p_a: "15 sec", p_flip: "3 pages", p_b: "4 min", p_c: "1 hr 5 min"}
-        WANT_N = {p_a: [["gal-likes", "2", 14], ["gal-comments", "1", 14]], p_flip: None, p_b: None,
-                  p_c: [["gal-comments", "1", 14]]}
-        cols = {s: (geo[s].get("columns"), geo[s].get("colGap"), geo[s].get("rowGap")) for s in geo}
-        check("the tiles are two across on a touch phone and three on a desk, 20px apart and rows 22px apart on both"
-              " (a tile's own room round each picture and 8px of the page between two: section 22; they were 12 and"
-              " 18, and 20 and 26 on a desk, under the bands), each one link to its post, the drawing's box 650 x 486",
-              cols.get("phone") == (2, 20, 22) and cols.get("desk") == (3, 20, 22)
+        WANT_BY = {p_a: "Gwen Lark", p_flip: "Gwen Lark", p_b: "Hugo Bell", p_c: "Wilhelminaconstance Moss"}
+        WANT_N = {w_g: [["gal-likes", "2", 14], ["gal-comments", "1", 14]], w_i: [["gal-comments", "1", 14]]}
+        cols = {sc: (geo[sc].get("columns"), geo[sc].get("colGap"), geo[sc].get("rowGap")) for sc in geo}
+        check("the Gallery's art is two across on a touch phone and three on a desk, ON THE WALL (round three's b): 18px"
+              " apart and rows 30px apart on both (the tiles of Nov 21, 20px and 22px, are Search's now), each one link"
+              " to its post, the drawing's box 650 x 486",
+              cols.get("phone") == (2, 18, 30) and cols.get("desk") == (3, 18, 30)
               and all(abs(t["ratio"] - 650 / 486) <= 0.003 and t["link"].startswith("a /social/p/")
-                      for s in geo for t in geo[s]["tiles"].values()) and all(len(geo[s]["tiles"]) == 4 for s in geo),
+                      for sc in geo for t in geo[sc]["tiles"].values()) and all(len(geo[sc]["tiles"]) == 4 for sc in geo),
               f"{cols}; ratios {[t['ratio'] for t in geo.get('phone', {}).get('tiles', {}).values()]}")
         # What the player's own play button says at rest, on Home (Hugo follows
         # nobody: Everyone), for the same drawings.
@@ -2760,46 +2824,54 @@ with sync_playwright() as p:
                                    [p_a, p_flip, p_b, p_c])
         close_ctx(ctx, cpg)
         bare = {k: (v[9:] if (v or "").startswith("drawn in ") else v) for k, v in player_says.items()}
-        check("each tile's line says what the player's play button says at rest, without \"drawn in\" (15 sec, 4 min,"
-              " 1 hr 5 min; a Flip its pages): under the name, nothing on the drawing, its ▸ 8px in the middle of the"
-              " face's column (the owner's L3, Dec 6)",
-              all(geo[s]["tiles"].get(k, {}).get("words") == w == bare.get(k) for s in geo for k, w in WANT_WORDS.items())
-              and all(not t["chip"] and t["below"] and abs(t["markX"]) <= 0.5 and t["tri"] == 8
-                      for s in geo for t in geo[s]["tiles"].values()),
-              f"tiles {[geo.get('phone', {}).get('tiles', {}).get(k, {}).get('words') for k in WANT_WORDS]};"
-              f" the player {player_says}; place {[(t['chip'], t['below'], t['markX'], t['tri']) for t in geo.get('phone', {}).get('tiles', {}).values()]}")
-        # CUT ONLY WHEN IT DOESN'T FIT, AND THEN ALWAYS, read as that rule: the name's own width against the room
-        # its row has left, on every tile, a phone and a desk. (Main red after #1036, both databases, on
-        # "Gwen Lark is whole beside two counts on a phone": true in this box's Inter, 72px in a room of 80, and not
-        # in CI's DejaVu Sans, 83px. The tiles had taken 4px of the row, and the sample had fitted CI's face by one.
-        # A sample that fits is a fact about a font; the rule holds in any.) A pixel either side of the edge is
-        # either's: the browser's own two widths are whole numbers. THE OWNER'S "whole, never its first word" is
-        # pinned where it is true in every face: beside no counts on a phone, and on a desk's wider tile. AND WHAT
-        # THE OLD SAMPLE HELD WITHOUT SAYING IT, said: beside a heart's count and a comment's, a phone's tile
-        # keeps the name ROOM13 or more (80 as built, 84 before the tiles; ten letters or so in the faces the site
-        # is drawn in). Digits are near one width in every face, so this floor is the layout's and not a font's.
+        check("under art's title its artist and what the player's play button says at rest, without \"drawn in\" (15"
+              " sec, 4 min, 1 hr 5 min; a Flip its pages): \"Gwen Lark · 15 sec\"; nothing on the drawing, no face, no"
+              " line of its own, and no count but the pen's at that line's end where it was drawn back on (Gwen's 15"
+              " sec, once: round seven's a)",
+              all(geo[sc]["tiles"].get(k, {}).get("artist") == f"{WANT_BY[k]} · {w}" and w == bare.get(k)
+                  for sc in geo for k, w in WANT_WORDS.items())
+              and all(geo[sc]["tiles"].get(k, {}).get("pen") == ("1" if k == p_a else "") for sc in geo for k in WANT_WORDS)
+              and all(t["others"] == 0 and t["below"] for sc in geo for t in geo[sc]["tiles"].values()),
+              f"tiles {[(geo.get('phone', {}).get('tiles', {}).get(k, {}).get('artist'), geo.get('phone', {}).get('tiles', {}).get(k, {}).get('pen')) for k in WANT_WORDS]};"
+              f" the player {player_says}")
+        # CUT ONLY WHEN IT DOESN'T FIT, AND THEN ALWAYS, read as that rule (Main red after #1036: a sample that fits
+        # is a fact about a font; the rule holds in any): a title's own width against the room the tile gives it.
+        def title_cut_by_rule(t):
+            return (t["cut"] or t["natural"] <= t["room"] + 1) and (not t["cut"] or t["natural"] >= t["room"] - 1)
+        check("art's title in italics, 15px 600, as its maker gave it (\"gal... lighthouse at dusk\"), cut with an ellipsis"
+              " only when it doesn't fit and then always (its own width against the tile's), never past the tile; a"
+              " screen reader hears \"<title>, art by <name>\" first",
+              all(t["font"] == ["15px", "600", "italic"] and t["ellipsis"] == "ellipsis nowrap hidden" and t["inside"]
+                  and title_cut_by_rule(t) for sc in geo for t in geo[sc]["tiles"].values())
+              and all(geo[sc]["tiles"][p_a]["title"] == f"{G13} lighthouse at dusk" for sc in geo)
+              and all((geo[sc]["tiles"][k]["label"] or "").startswith(f"{geo[sc]['tiles'][k]['title']}, art by {WANT_BY[k]}")
+                      for sc in geo for k in WANT_BY),
+              f"{ {sc: {k: (t['title'], t['font'], 'cut' if t['cut'] else 'whole', t['natural'], t['room']) for k, t in geo.get(sc, {}).get('tiles', {}).items()} for sc in geo} }")
         ROOM13 = 78
 
         def name_cut_by_rule(t):
             return (t["cut"] or t["natural"] <= t["room"] + 1) and (not t["cut"] or t["natural"] >= t["room"] - 1)
-        check("under it the maker's face at 22px (their drawn face, or the empty circle, never an initial) and name"
-              " as they wrote it, whole (\"Gwen Lark\", never its first word: the owner's \"Your picks\", Nov 14; 600,"
-              " cut with an ellipsis only when it doesn't fit and then always, its own width against the room its"
-              " row has left, in whatever face draws it; beside two counts a phone's tile keeps it 78px or more;"
-              " never past the tile; a screen reader hears it whole too),"
-              " and the hearts and comments each only when there are some, their icons 14px",
-              all(t["face"][:3] == [22, 22, "50%"] and not t["face"][5] for s in geo for t in geo[s]["tiles"].values())
-              and all(geo[s]["tiles"][p_a]["face"][3] and geo[s]["tiles"][p_b]["face"][4] for s in geo)
-              and all(geo[s]["tiles"][k]["name"] == n_ for s in geo for k, n_ in
-                      ((p_a, "Gwen Lark"), (p_b, "Hugo Bell"), (p_c, "Wilhelminaconstance Moss")))
-              and all((geo[s]["tiles"][p_a]["label"] or "").startswith("Gwen Lark: ") for s in geo)
-              and all(name_cut_by_rule(t) for s in geo for t in geo[s]["tiles"].values())
-              and not geo["phone"]["tiles"][p_flip]["cut"] and not geo["desk"]["tiles"][p_a]["cut"]
-              and geo["phone"]["tiles"][p_a]["room"] >= ROOM13
+        check("A POST'S TILE, IN SEARCH (posts are no Gallery's since step 3): under its drawing the maker's face at 22px"
+              " (their drawn face, or the empty circle, never an initial) and name as they wrote it, whole (\"Gwen Lark\","
+              " never its first word: the owner's \"Your picks\", Nov 14; 600, cut with an ellipsis only when it doesn't"
+              " fit and then always, its own width against the room its row has left, in whatever face draws it; beside"
+              " two counts a phone's tile keeps it 78px or more; never past the tile), the hearts and comments each only"
+              " when there are some, their icons 14px, and its line's ▸ and time (\"15 sec\")",
+              all(t["face"][:3] == [22, 22, "50%"] and not t["face"][5] for sc in geo_s for t in geo_s[sc]["tiles"].values())
+              and all(len(geo_s[sc]["tiles"]) == 2 for sc in geo_s)
+              and all(geo_s[sc]["tiles"][w_g]["face"][3] and geo_s[sc]["tiles"][w_i]["face"][4] for sc in geo_s)
+              and all(geo_s[sc]["tiles"][k]["name"] == n_ for sc in geo_s for k, n_ in
+                      ((w_g, "Gwen Lark"), (w_i, "Wilhelminaconstance Moss")))
+              and all((geo_s[sc]["tiles"][w_g]["label"] or "").startswith("Gwen Lark: ") for sc in geo_s)
+              and all(name_cut_by_rule(t) for sc in geo_s for t in geo_s[sc]["tiles"].values())
+              and geo_s["phone"]["tiles"][w_g]["room"] >= ROOM13 and geo_s["phone"]["tiles"][w_i]["cut"]
               and all(t["weight"] == "600" and t["ellipsis"] == "ellipsis nowrap hidden" and t["inside"]
-                      for s in geo for t in geo[s]["tiles"].values()) and geo["phone"]["tiles"][p_c]["cut"]
-              and all(geo[s]["tiles"][k]["counts"] == v for s in geo for k, v in WANT_N.items()),
-              f"{ {s: {k: (t['face'], t['name'], 'cut' if t['cut'] else 'whole', t['natural'], t['room'], t['counts']) for k, t in geo.get(s, {}).get('tiles', {}).items()} for s in geo} }")
+                      for sc in geo_s for t in geo_s[sc]["tiles"].values())
+              and all(geo_s[sc]["tiles"][k]["counts"] == v for sc in geo_s for k, v in WANT_N.items())
+              and all(geo_s[sc]["tiles"][w_g]["words"] == "15 sec" and geo_s[sc]["tiles"][w_i]["words"] == "1 hr 5 min"
+                      and not geo_s[sc]["tiles"][w_g]["chip"] and geo_s[sc]["tiles"][w_g]["below"]
+                      and abs(geo_s[sc]["tiles"][w_g]["markX"]) <= 0.5 and geo_s[sc]["tiles"][w_g]["tri"] == 8 for sc in geo_s),
+              f"{ {sc: {k: (t['face'], t['name'], 'cut' if t['cut'] else 'whole', t['natural'], t['room'], t['counts'], t['words']) for k, t in geo_s.get(sc, {}).get('tiles', {}).items()} for sc in geo_s} }")
 
         # THE DRAWING ON ITS PAPER: whole and alone, cut out of its share card
         # (the card's colours: share_card), a 4:3 filling the box, a tall one
@@ -2921,16 +2993,15 @@ with sync_playwright() as p:
         SPOTS = """(s) => { const t = document.querySelector(s); if (!t) return null;
           t.scrollIntoView({ block: 'center', behavior: 'instant' });
           const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-          const pic = t.querySelector('.gal-pic').getBoundingClientRect(), by = t.querySelector('.gal-by').getBoundingClientRect();
-          return { drawing: mid(t.querySelector('.gal-plate')), line: mid(t.querySelector('.gal-line .gal-mark')), face: mid(t.querySelector('.gal-by .face-ring')),
-                   name: mid(t.querySelector('.gal-by b')), counts: mid(t.querySelector('.gal-n')), corner: [pic.right - 4, pic.top + 4],
-                   between: [pic.left + pic.width / 2, (pic.bottom + by.top) / 2] }; }"""
+          const pic = t.querySelector('.gal-pic').getBoundingClientRect(), ti = t.querySelector('.gal-title').getBoundingClientRect();
+          return { drawing: mid(t.querySelector('.gal-plate')), title: mid(t.querySelector('.gal-title')), artist: mid(t.querySelector('.gal-artist')),
+                   corner: [pic.right - 4, pic.top + 4], between: [pic.left + pic.width / 2, (pic.bottom + ti.top) / 2] }; }"""
         tsel = f'.gal-tile[data-post="{p_a}"]'
         taps, tmaps = {}, {}
         for screen in ("phone", "desk"):
             ctx, cpg = browser_as(b, quin, screen, "light")
             try:
-                for spot in ("drawing", "line", "face", "name", "counts", "corner", "between"):
+                for spot in ("drawing", "title", "artist", "corner", "between"):
                     cpg.goto(BASE + "/social/explore?q=" + urllib.parse.quote(G13))
                     cpg.wait_for_selector(tsel, timeout=10000)
                     xy = cpg.evaluate(SPOTS, tsel)[spot]
@@ -2962,11 +3033,11 @@ with sync_playwright() as p:
                 taps[(screen, "stopped")] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, cpg)
         first_tile = walk(q_cl, "everyone", "new", G13)[0][:1]
-        check("a tap anywhere on a tile opens its post: a touch on a phone and a click on a desk, on the drawing, its line (the ▸),"
-              " the face, the name, the counts, a corner and the room between the drawing and the name; every 4px of"
-              " the tile is its one link; and from the search box Tab reaches the first tile and Enter opens it",
+        check("a tap anywhere on art's tile opens its post: a touch on a phone and a click on a desk, on the drawing, its"
+              " title, its artist's line, a corner and the room between the drawing and the title; every 4px of the tile"
+              " is its one link; and from the search box Tab reaches the first tile and Enter opens it",
               all(taps.get((s, k)) == f"/social/p/{p_a}" for s in ("phone", "desk")
-                  for k in ("drawing", "line", "face", "name", "counts", "corner", "between"))
+                  for k in ("drawing", "title", "artist", "corner", "between"))
               and all(m and set(m) == {"own|a.gal-tile"} for m in tmaps.values()) and len(tmaps) == 2
               and taps.get(("desk", "keyboard")) == (["gal-tile", HREF13.get(first_tile[0])],
                                                      HREF13.get(first_tile[0])) if first_tile else False,
@@ -3095,8 +3166,8 @@ print("PLAN " + json.dumps(out))
               f"{plans or pr.stderr[-300:]}")
 
         # EVERY WORD AT 4.5:1, EVERY CONTROL 44px, THE BOX 16px (the suite's own
-        # reader), phone and desk, light and dark; and the time's words on the tile's
-        # line read off the pixels under them (the owner's L3: the tile's own ground).
+        # reader), phone and desk, light and dark; and art's artist and time read
+        # off the pixels under them (on the wall since step 3: the page itself).
         seen13, glass = {}, {}
 
         def lum(c):
@@ -3113,10 +3184,10 @@ print("PLAN " + json.dumps(out))
                 try:
                     cpg.locator(dsel).scroll_into_view_if_needed(timeout=5000)
                     cpg.wait_for_timeout(200)
-                    box = cpg.evaluate("""(s) => { const d = document.querySelector(s + ' .gal-line'), w = d.querySelector('.gal-time');
-                      const a = d.getBoundingClientRect(), r = w.getBoundingClientRect(), c = getComputedStyle(w).color; w.style.color = 'transparent';
-                      return [r.left - a.left, r.top - a.top, r.width, r.height, c]; }""", dsel)
-                    png = cpg.locator(dsel + " .gal-line").screenshot(timeout=5000)
+                    box = cpg.evaluate("""(s) => { const w = document.querySelector(s + ' .gal-artist');
+                      const r = w.getBoundingClientRect(), c = getComputedStyle(w).color; w.style.color = 'transparent';
+                      return [0, 0, r.width, r.height, c]; }""", dsel)
+                    png = cpg.locator(dsel + " .gal-artist").screenshot(timeout=5000)
                     im = Image.open(io.BytesIO(png)).convert("RGB")
                     px = [im.getpixel((int(box[0] + i), int(box[1] + j))) for i in range(int(box[2])) for j in range(int(box[3]))
                           if int(box[0] + i) < im.size[0] and int(box[1] + j) < im.size[1]]
@@ -3129,12 +3200,12 @@ print("PLAN " + json.dumps(out))
         small = [f"{' '.join(k)}: {x}" for k, v in seen13.items() for x in v["small"]]
         fields = [f"{' '.join(k)}: {x}" for k, v in seen13.items() for x in v["fields"]]
         check("every word on the Gallery reads at 4.5:1 or more on what is painted behind it (the head, the pills, the"
-              " box's words, the names and counts), every control is 44px or more each way and the search box 16px:"
+              " box's words, art's titles and artists), every control is 44px or more each way and the search box 16px:"
               " phone and desk, light and dark",
               all(v["read"] >= 12 for v in seen13.values()) and not low and not small and not fields and len(seen13) == 4,
               f"read {[(' '.join(k), v['read'], v['lowest']) for k, v in seen13.items()]}; under 4.5: {low[:4]};"
               f" small: {small[:4]}; fields: {fields[:3]}")
-        check("...and a tile's time on its line reads 4.5:1 or more off the pixels under it, the tile's own ground:"
+        check("...and art's artist and time read 4.5:1 or more off the pixels under them, the wall's own ground:"
               " phone and desk, light and dark",
               len(glass) == 4 and all(isinstance(v, float) and v >= 4.5 for v in glass.values()),
               f"{ {' '.join(k): v for k, v in glass.items()} }")
@@ -3158,7 +3229,8 @@ print("PLAN " + json.dumps(out))
         oc.get("/social/")
         made14 = []
         for i in range(8):
-            st_, j_ = oc.post_json("/social/posts", {"words": f"{F14} post {i}", "payload": drawing(seed=140 + i)})
+            # Art (since step 3 the Gallery is art: the map, part three).
+            st_, j_ = oc.post_json("/social/posts", {"art": True, "title": f"{F14} post {i}", "payload": drawing(seed=140 + i)})
             made14.append(j_.get("post") if st_ == 200 and isinstance(j_, dict) else None)
             time.sleep(0.012)
         oda.pg.goto(BASE + "/social/")
@@ -3206,13 +3278,13 @@ print("PLAN " + json.dumps(out))
                                                   json.loads(text_e).get("html", ""))][:6]
         except ValueError:
             explore6 = []
-        # The database's own six newest, both kinds in one order: posts, and
-        # public skribls of the site's people that are no post's, comment's or
-        # face (section 13's oracle).
+        # The database's own six newest, both kinds in one order: art posts,
+        # and public skribls of the site's people that are no post's, comment's
+        # or face (section 13's oracle; art since step 3).
         oracle14 = [r_[0] for r_ in db(
             "select x.id from (select p.public_id id, p.created_at at, 'p' k from social_posts p"
             " join social_people pe on pe.id = p.person_id join skribl_posts s on s.public_id = p.skribl_id"
-            " where p.taken_down_at is null and pe.taken_down_at is null and p.gallery_hidden_at is null"
+            " where p.is_art and p.taken_down_at is null and pe.taken_down_at is null and p.gallery_hidden_at is null"
             " and s.visibility in ('public', 'unlisted')"
             " union all select s.public_id, s.created_at, 's' from skribl_posts s join social_people pe"
             " on pe.public_id = s.user_id where s.visibility = 'public' and pe.taken_down_at is null"
@@ -3230,7 +3302,7 @@ print("PLAN " + json.dumps(out))
               and len(explore6) == 6 and explore6 == want14,
               f"made {made_ok}; first visit {fv_p.get('tiles')}; explore {explore6}; database {oracle14};"
               f" want {want14}")
-        check("...every skribl (since Nov 14): the drawing Oda showed outside a post, the newest, a tile opening its own"
+        check("...art (since step 3), the drawing Oda showed outside a post among it, the newest, a tile opening its own"
               " page; never one kept link-only, a face, or one by somebody not on the site, though each is newer than the"
               " six; and nothing of Skribl's own Gallery section on the page",
               made_ok and all(v.get("drawings") == [f"/social/b/{lone14}"] and not v.get("skribls") for v in firsts.values())
@@ -3352,7 +3424,8 @@ print("PLAN " + json.dumps(out))
         c15.get("/social/")
 
         def share15(words, body):
-            st_, j_ = c15.post_json("/social/posts", {"words": words, "payload": body})
+            # Art, titled with `words` (since step 3 the Gallery is art: the map, part three).
+            st_, j_ = c15.post_json("/social/posts", {"art": True, "title": words, "payload": body})
             time.sleep(0.012)
             return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
         TALL = (531, 944)
@@ -3894,29 +3967,38 @@ print("PLAN " + json.dumps(out))
             def _one_line(rows):
                 return bool(rows) and 2 <= len(rows) <= 3 and rows == list(range(rows[0], rows[0] + len(rows)))
             ed = member(b, "edgy", "Eddie Edge")
-            # A tile of its own in the Gallery, so the section reads one when it runs alone (SOCIALPOSTS_PART=17).
-            st17, _ = make_post(ed, "Edges, one screen pixel.", gallery=True)
-            edges, lift = {}, None
+            # Art of its own on the Gallery's wall, and a post of its own for Search's tiles (since step 3 the
+            # Gallery is art, and a post's tile is Search's), so the section reads both when it runs alone.
+            ec17 = ed.client()
+            ec17.get("/social/")
+            st17, _ = ec17.post_json("/social/posts", {"art": True, "title": "Edges, one screen pixel.", "payload": drawing(seed=170)})
+            st17w, _ = make_post(ed, "Edges in Search, one screen pixel.", gallery=True)
+            edges, lift, wall_lift = {}, None, None
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, ed, screen="phone", scheme=scheme, scale=3)
                 # A POST IN A FEED IS A SHEET since the owner's "The sheets look right" (Nov 28): no card round it
                 # (section 25). The card the site still draws (--card, its ring --card-edge, its lift --card-drop)
                 # is read where a post's card on Home was: Settings' first panel, Theme.
-                for path, sels in (("/social/you", [".theme-panel"]), ("/social/explore", [".gal-find input", ".fo-seg", ".gal-pic"])):
+                for path, sels in (("/social/you", [".theme-panel"]), ("/social/explore", [".gal-find input", ".fo-seg", ".gal-pic"]),
+                                   ("/social/search?q=" + urllib.parse.quote("Edges in Search"), [".gal-pic"])):
                     pg.goto(BASE + path)
                     pg.wait_for_timeout(900)
                     im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
                     for sel in sels:
+                        key = ("search " if path.startswith("/social/search") else "") + sel
                         r = pg.evaluate(BOX, sel)
                         if not r:
-                            edges[f"{scheme} {sel}"] = None
+                            edges[f"{scheme} {key}"] = None
                             continue
                         x, y = round(r[0] * 3), round((r[1] + r[3] / 2) * 3)
                         page, inside = im.getpixel((x - 9, y)), im.getpixel((x + 12, y))
                         got = _band(im, [(i, y) for i in range(x - 6, x + 8)], page, inside)
-                        edges[f"{scheme} {sel}"] = {"n": len(got), "px": got[:3], "inside": inside, "page": page}
+                        edges[f"{scheme} {key}"] = {"n": len(got), "px": got[:3], "inside": inside, "page": page}
                         if sel == ".gal-pic" and scheme == "light":
-                            lift = _shade(pg, im, sel, r, 0.5, "var(--card-line)")
+                            if key.startswith("search "):
+                                lift = _shade(pg, im, sel, r, 0.5, "var(--card-line)")
+                            else:
+                                wall_lift = _shade(pg, im, sel, r, 0.5, "var(--card-line)")
                     if path == "/social/explore":
                         r = pg.evaluate(BOX, "nav.nav")
                         x6, y = 6, round(r[1] * 3)
@@ -3925,13 +4007,15 @@ print("PLAN " + json.dumps(out))
                         edges[f"{scheme} the bar"] = {"n": len(got), "px": got[:3]}
                 close_ctx(ctx, pg)
             check("every outline is one screen pixel at 3x, light and dark: a card (Settings' Theme panel; a post on Home"
-                  " has none since the sheets), the Gallery's search box, New | Hot, a tile, and the bar's line along its top",
-                  st17 == 200 and len(edges) == 10 and all(v and v["n"] == 1 for v in edges.values()),
+                  " has none since the sheets), the Gallery's search box, New | Hot, art's picture on the Gallery's wall,"
+                  " a post's tile in Search, and the bar's line along its top",
+                  st17 == 200 and st17w == 200 and len(edges) == 12 and all(v and v["n"] == 1 for v in edges.values()),
                   json.dumps({k: (v and v["n"]) for k, v in edges.items()}) + " " + json.dumps(edges)[:500])
-            check("...a Gallery tile sits on the light page with the cards' own lift, which is one line of shade (crisp):"
-                  " under its edge the shadow paints two or three screen rows together (1px), and nothing below them for"
-                  " 13px",
-                  _one_line(lift), json.dumps(lift))
+            check("...a post's tile in Search sits on the light page with the cards' own lift, which is one line of shade"
+                  " (crisp): under its edge the shadow paints two or three screen rows together (1px), and nothing below"
+                  " them for 13px; and ON THE GALLERY'S WALL art hangs with its one crisp edge and no lift at all (round"
+                  " three's b, step 3)",
+                  _one_line(lift) and wall_lift == [], json.dumps({"search": lift, "wall": wall_lift}))
             # AN EDGE DOES THE SEPARATING, IN DARK TOO (the owner, Nov 21, after the crisp build: "I feel like you
             # may have overdone it with the shadows and now it looks less crisp in areas"; yes to step 3 of "The
             # Little V", "everywhere"). Dark's edge was 12% of the lilac over its card, set that faint while soft
@@ -3946,7 +4030,9 @@ print("PLAN " + json.dumps(out))
                 v = edges.get(f"{sc} .theme-panel")
                 apart[f"{sc}, a card"] = (round(_cr(v["px"][0], v["inside"]), 2), round(_cr(v["px"][0], v["page"]), 2)) if v and v.get("px") else None
                 v = edges.get(f"{sc} .gal-pic")
-                apart[f"{sc}, a tile"] = (round(_cr(v["px"][0], v["page"]), 2),) if v and v.get("px") else None
+                apart[f"{sc}, art on the wall"] = (round(_cr(v["px"][0], v["page"]), 2),) if v and v.get("px") else None
+                v = edges.get(f"{sc} search .gal-pic")
+                apart[f"{sc}, a tile in Search"] = (round(_cr(v["px"][0], v["page"]), 2),) if v and v.get("px") else None
             check("...and the edge does the separating in both themes: read off the paint, a card's edge (Settings' Theme"
                   " panel) stands 1.4 to 1 or more apart from the card inside it and from the page beside it, and a Gallery tile's line as far"
                   " from the ground beside it, light and dark (dark's stood 1.23 from its card until Nov 21)",
@@ -4353,7 +4439,7 @@ print("PLAN " + json.dumps(out))
         try:
             wo = someone(b, "wordy", "Wren Words")
             WORDS = "What should I draw this weekend? Ideas welcome."
-            make_post(wo, "A drawing to stand beside it.", seed=19, card=True)
+            make_art(wo, "A drawing to stand beside it.", seed=19, card=True)
             ctx, pg = browser_as(b, wo)
             sent = []
             pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/social/posts") else None)
@@ -4449,8 +4535,11 @@ print("PLAN " + json.dumps(out))
                 faces20[f"page {scheme}"] = pg.evaluate(FACE20, ".post-page .post-head .post-face > .face-ring")
                 pg.goto(BASE + "/social/explore")
                 pg.wait_for_timeout(700)
-                faces20[f"tile {scheme}"] = pg.evaluate(FACE20, f'.gal-tile[data-post="{p20}"] .gal-by .face-ring')
                 rooms20[f"phone {scheme}"] = pg.evaluate(ROOM20)
+                # A post's tile is Search's since step 3 (the Gallery is art, and art's tile has no face).
+                pg.goto(BASE + "/social/search?q=" + urllib.parse.quote("Section 20, no face"))
+                pg.wait_for_timeout(700)
+                faces20[f"tile {scheme}"] = pg.evaluate(FACE20, f'.gal-tile[data-post="{p20}"] .gal-by .face-ring')
                 close_ctx(ctx, pg)
             ctx, pg = browser_as(b, op, "desk", "light")
             pg.goto(BASE + "/social/explore")
@@ -4460,7 +4549,7 @@ print("PLAN " + json.dumps(out))
             want20 = {"card": (44, "O", "16px"), "page": (48, "O", "19px")}
             check("a face not drawn yet says whose it is: her initial on her post's card (16px in the 44px disc) and on the"
                   " post's own page (19px in the 48px one), bold, painted, at 4.5:1 or more on its disc, light and dark; a"
-                  " Gallery tile's small face stays plain, no letter",
+                  " post's tile's small face (in Search since step 3) stays plain, no letter",
                   bool(p20) and all((v or {}).get("disc") == want20[k.split()[0]][0] and v.get("letter") == want20[k.split()[0]][1]
                                     and v.get("font") == want20[k.split()[0]][2] and v.get("bold") and v.get("painted")
                                     and v.get("ratio", 0) >= 4.5 for k, v in faces20.items() if not k.startswith("tile"))
@@ -4486,7 +4575,8 @@ print("PLAN " + json.dumps(out))
         # from anywhere else, the arrow's own address (Home).
         try:
             wren = someone(b, "wrenb", "Wren Baptiste")
-            st21, j21 = make_post(wren, "Section 21, the way back", gallery=True, seed=211)
+            # Art, so the Gallery holds it as Home and her profile do (since step 3 the Gallery is art).
+            st21, j21 = make_art(wren, "Section 21, the way back", seed=211)
             p21 = j21.get("post") if st21 == 200 and isinstance(j21, dict) else None
             ctx, pg = browser_as(b, wren)
 
@@ -4891,6 +4981,10 @@ print("PLAN " + json.dumps(out))
             from PIL import Image as _Image
             sol = someone(b, "solv", "Sol Vega")
             made22 = [make_post(sol, f"Section 22, tile {i}", gallery=True, seed=220 + i) for i in range(5)]
+            # A POST'S TILE IS SEARCH'S since step 3 (the map, part three): a profile's Gallery and the Gallery are
+            # art on the wall, no tile behind it (verify_socialart 6). The tiles of Nov 21 are read where they are:
+            # Search's grid, and Make's "Use one you made".
+            SEARCH22 = "/social/search?q=" + urllib.parse.quote("Section 22, tile")
             ids22 = [j.get("post") for st, j in made22 if st == 200 and isinstance(j, dict)]
             # somebody else, with three drawings shared outside a post: what Make's "Use one you made" lists under
             # Drawings (and somebody to look at Sol's profile, whose grid is then tiles alone, with no eyes)
@@ -4954,7 +5048,9 @@ print("PLAN " + json.dumps(out))
                     # ENAMEL: the edge drawn inside the tile, its first screen pixel at the tile's own edge; the
                     # next pixel down from its top and the next up from its foot (the tile runs 8px under the
                     # name), where a line of light and a dark foot were until the crisp edge.
-                    lip = lines((l0 + r0) / 2, t0 - o + 1, 0, 1)
+                    # The pixel wholly under the edge: up from it, not down, where a row lies on a part of a pixel
+                    # (Search's rows do, since step 3 reads its tiles there; a profile's lay on whole ones).
+                    lip = lines((l0 + r0) / 2, __import__("math").ceil(t0 - o + 1), 0, 1)
                     foot = lines((l0 + r0) / 2, b0 + 8 - 2, 0, 1)
                     for i, (l, t, rt, bt) in enumerate(r):
                         cx = (l + rt) / 2
@@ -4988,7 +5084,12 @@ print("PLAN " + json.dumps(out))
                 for r in v["rows"]:
                     for c, page_c in r["tile"]:
                         step = (max(lum22(c), lum22(page_c)) + 0.05) / (min(lum22(c), lum22(page_c)) + 0.05)
-                        if max(abs(c[i] - want_token[i]) for i in range(3)) > SHADE22 or not 1.03 <= step <= 1.13:
+                        # 1.02 to 1.15 since step 3: the tiles are read on Search's page, whose grid starts within the
+                        # page's glow at its top (a profile's grid sat below it). Under a first row the glow is a shade
+                        # deeper than the flat page in light (white on it measured 1.135 on a phone, 1.145 on a desk)
+                        # and a shade lighter in dark (obsidian on it 1.025); on a profile's grid it stayed in 1.03 to
+                        # 1.13.
+                        if max(abs(c[i] - want_token[i]) for i in range(3)) > SHADE22 or not 1.02 <= step <= 1.15:
                             return False
                     if any(max(abs(c[i] - page_c[i]) for i in range(3)) > 1 for c, page_c in r["ground"]):
                         return False
@@ -5018,16 +5119,16 @@ print("PLAN " + json.dumps(out))
             seen22 = {}
             for scheme, tok in (("light", TILE22["light"]), ("dark", TILE22["dark"])):
                 ctx, pg = browser_as(b, sol, "phone", scheme)
-                pg.goto(BASE + "/social/@solv/gallery")
+                pg.goto(BASE + SEARCH22)
                 pg.wait_for_load_state("load")
                 pg.wait_for_timeout(900)
-                seen22[scheme] = tiles(pg, "[data-prof-list].gal-grid")
+                seen22[scheme] = tiles(pg, ".gal-grid[data-gal-grid]")
                 close_ctx(ctx, pg)
                 ctx, pg = browser_as(b, tess, "phone", scheme)
-                pg.goto(BASE + "/social/@solv/gallery")
+                pg.goto(BASE + SEARCH22)
                 pg.wait_for_load_state("load")
                 pg.wait_for_timeout(900)
-                seen22[scheme + ", somebody else's"] = tiles(pg, "[data-prof-list].gal-grid")
+                seen22[scheme + ", somebody else's"] = tiles(pg, ".gal-grid[data-gal-grid]")
                 if scheme == "light":
                     # Make's "Use one you made": the same grid on a sheet's paper, its tile the paper's own step.
                     pg.goto(BASE + "/social/")
@@ -5041,17 +5142,18 @@ print("PLAN " + json.dumps(out))
                     pg.wait_for_timeout(900)
                     seen22["picker"] = tiles(pg, "#composeSheet .cmp-grid", scroll=False)
                 close_ctx(ctx, pg)
-            check("on a phone every drawing of a profile's Gallery is on a tile of its own: 6px of the tile round its"
+            check("on a phone every drawing of Search's grid is on a tile of its own: 6px of the tile round its"
                   " picture and 8px under its name, the colour its token says (enamel since Nov 26: white in light,"
-                  " obsidian in dark, a step of 1.03 to 1.13 from the page), and the page at the tile's rounded corner,"
+                  " obsidian in dark, a step of 1.02 to 1.15 from the page, the glow at its top included), and the page"
+                  " at the tile's rounded corner,"
                   " between two tiles across and down"
                   " (8px), and beside the grid; five drawings are two rows of two and a last row of one, and where that"
                   " row has no second drawing there is the page (it was a band right across) and the lone tile is as wide as"
-                  " the others; your own profile's grid"
-                  " (each tile in a cell with its eye) and somebody else's view of it (tiles alone) the same",
+                  " the others; seen by their maker and by somebody else, the same (Search has no eye: the eye is a"
+                  " profile's Gallery's, on the wall since step 3)",
                   len(ids22) == 5 and all(tiled(seen22.get(k + who), tok, [2, 2, 1], 6) for k, tok in (("light", TILE22["light"]), ("dark", TILE22["dark"]))
                                           for who in ("", ", somebody else's"))
-                  and seen22["light"]["cols"] == 2 and seen22["light"]["cells"] == ["gal-cell"]
+                  and seen22["light"]["cols"] == 2 and seen22["light"]["cells"] == ["gal-tile"]
                   and seen22["light, somebody else's"]["cells"] == ["gal-tile"],
                   json.dumps({k: [v["cells"], v["token"], v["out"], v["gaps"], v["wide"], [r["tiles"] for r in v["rows"]], v["rows"][-1:]] for k, v in seen22.items() if k != "picker"})[:1100])
             check("Make's \"Use one you made\" is the same grid on a sheet's paper: a tile each, the page's own white,"
@@ -5064,8 +5166,8 @@ print("PLAN " + json.dumps(out))
             # the line of light (#3d3d4b) and the dark foot (#08080c) went with the crisp edge (Nov 26, "All yes on A").
             check("every tile wears their lavender edge, drawn inside it, and that alone: #dfdcf0 in light, #2b2b39 in"
                   " dark, read where it is painted, the screen pixel under it at the tile's top and over it at its foot"
-                  " the tile's own colour (no line of light, no dark foot), on your own profile, on somebody else's"
-                  " view of it and on Make's list",
+                  " the tile's own colour (no line of light, no dark foot), in Search seen by their maker and by"
+                  " somebody else, and on Make's list",
                   all(enamel(seen22.get("light" + who), (223, 220, 240), TILE22["light"]) for who in ("", ", somebody else's"))
                   and all(enamel(seen22.get("dark" + who), (43, 43, 57), TILE22["dark"]) for who in ("", ", somebody else's"))
                   and enamel(seen22.get("picker"), (223, 220, 240), TILE22["light"]),
@@ -5078,10 +5180,10 @@ print("PLAN " + json.dumps(out))
             dens22 = {}
             for d in (1, 1.25, 1.5, 1.75, 2, 2.625, 3):
                 dctx2, dpg2 = browser_as(b, tess, "phone", "dark", scale=d)
-                dpg2.goto(BASE + "/social/@solv/gallery")
+                dpg2.goto(BASE + SEARCH22)
                 dpg2.wait_for_load_state("load")
                 dpg2.wait_for_timeout(400)
-                dens22[d] = dpg2.evaluate("""() => { const c = document.querySelector('[data-prof-list].gal-grid > *'); if (!c) return null;
+                dens22[d] = dpg2.evaluate("""() => { const c = document.querySelector('.gal-grid[data-gal-grid] > *'); if (!c) return null;
                   const sh = getComputedStyle(c, '::before').boxShadow, px = (sh.match(/-?[\\d.]+px/g) || []).map(parseFloat);
                   return { layers: sh.split(/,(?![^(]*\\))/).length, w: px.length >= 4 ? px[3] : null, dpr: devicePixelRatio }; }""")
                 close_ctx(dctx2, dpg2)
@@ -5094,17 +5196,17 @@ print("PLAN " + json.dumps(out))
                   len(dens22) == 7 and all(whole22(v) for v in dens22.values()),
                   json.dumps({str(k): v for k, v in dens22.items()}))
             dctx, dpg = browser_as(b, sol, "desk")
-            dpg.goto(BASE + "/social/@solv/gallery")
+            dpg.goto(BASE + SEARCH22)
             dpg.wait_for_load_state("load")
             dpg.wait_for_timeout(900)
-            d5 = tiles(dpg, "[data-prof-list].gal-grid")
+            d5 = tiles(dpg, ".gal-grid[data-gal-grid]")
             c22 = sol.client()
             c22.get("/social/")
             gone22 = c22.post_json(f"/social/p/{ids22[0]}/delete", {})[0] if ids22 else None
-            dpg.goto(BASE + "/social/@solv/gallery")
+            dpg.goto(BASE + SEARCH22)
             dpg.wait_for_load_state("load")
             dpg.wait_for_timeout(900)
-            d4 = tiles(dpg, "[data-prof-list].gal-grid")
+            d4 = tiles(dpg, ".gal-grid[data-gal-grid]")
             close_ctx(dctx, dpg)
             check("on a desk the grid is three across and the rule the same: five drawings are a row of three and a row"
                   " of two, four are three and one, each on its own tile, and the page where a row has no drawing",
@@ -5116,7 +5218,7 @@ print("PLAN " + json.dumps(out))
             # site's hover line as it lies over the tile (--btn2-line: #d2c7ff in light, #50477b in dark), the tile
             # beside it keeps its lavender, it does not grow and nothing soft appears. A touch phone has no hover:
             # a mouse put on a tile there changes nothing.
-            HOVER22 = """(n) => { const g = document.querySelector('[data-prof-list].gal-grid'); const c = g.children[n];
+            HOVER22 = """(n) => { const g = document.querySelector('.gal-grid[data-gal-grid]'); const c = g.children[n];
               const r = c.getBoundingClientRect(), pic = c.querySelector('.gal-pic').getBoundingClientRect();
               return { left: r.left, mid: pic.top + pic.height / 2, cx: pic.left + pic.width / 2,
                        out: parseFloat(getComputedStyle(g).getPropertyValue('--tile-out')),
@@ -5134,7 +5236,7 @@ print("PLAN " + json.dumps(out))
             hov22 = {}
             for scheme, shape in (("light", "desk"), ("dark", "desk"), ("light", "phone")):
                 hctx, hpg = browser_as(b, tess, shape, scheme)
-                hpg.goto(BASE + "/social/@solv/gallery")
+                hpg.goto(BASE + SEARCH22)
                 hpg.wait_for_load_state("load")
                 hpg.wait_for_timeout(900)
                 one, two = hpg.evaluate(HOVER22, 0), hpg.evaluate(HOVER22, 1)
@@ -5174,6 +5276,8 @@ print("PLAN " + json.dumps(out))
             cris = someone(b, "crisv", "Cris Vale")
             odo = someone(b, "odoq", "Odo Quist")
             made23 = [make_post(cris, f"Section 23, post {i}", gallery=True, seed=230 + i) for i in range(3)]
+            # ...and three of art, for the Gallery and her own Gallery tab, the wall since step 3 (the map, part three).
+            art23 = [make_art(cris, f"Section 23, art {i}", seed=235 + i) for i in range(3)]
             ids23 = [j.get("post") for st, j in made23 if st == 200 and isinstance(j, dict)]
             oc23 = odo.client()
             oc23.get("/social/")
@@ -5235,7 +5339,9 @@ print("PLAN " + json.dumps(out))
                 for scheme in ("light", "dark"):
                     cctx, cpg = browser_as(b, cris, screen, scheme)
                     for name, path in (("Home", "/social/?show=everyone"), ("a post", f"/social/p/{ids23[0]}"), ("the Gallery", "/social/explore"),
-                                       ("your profile", "/social/@crisv/gallery"), ("Settings", "/social/you")):
+                                       ("your profile", "/social/@crisv/gallery"), ("Settings", "/social/you"),
+                                       # A POST'S TILE IS SEARCH'S since step 3 (the Gallery and a profile's are the wall).
+                                       ("Search", "/social/search?q=" + urllib.parse.quote("Section 23, post"))):
                         cpg.goto(BASE + path)
                         cpg.wait_for_load_state("load")
                         cpg.wait_for_timeout(900)
@@ -5260,6 +5366,9 @@ print("PLAN " + json.dumps(out))
                                                     "in a balloon": cpg.evaluate(OF23, ".cm-bubble .skribl-inline, .cm-main > .cm-art .skribl-inline"),
                                                     "on the page": cpg.evaluate(OF23, ".post-page > .post-art .skribl-inline")})
                         if screen == "phone" and name == "the Gallery":
+                            # ON THE WALL (step 3; round three's b): art hangs with one crisp edge, no lift.
+                            heights[scheme]["art on the wall"] = cpg.evaluate(OF23, ".gal-pic")
+                        if screen == "phone" and name == "Search":
                             heights[scheme]["a tile"] = cpg.evaluate(OF23, ".gal-pic")
                         if screen == "phone" and name == "Settings":
                             heights[scheme]["a card"] = cpg.evaluate(OF23, ".panel")     # a card the site still draws
@@ -5280,14 +5389,14 @@ print("PLAN " + json.dumps(out))
                     close_ctx(cctx, cpg)
             # (The Gallery's tiles have had no time chip since the owner's L3, Dec 6: their time is on their own line.)
             floors = {"Home": {"cards": 1, "plates": 1, "pills": 1}, "a post": {"bubbles": 2, "plates": 1}, "the Gallery": {"tiles": 3},
-                      "your profile": {"tiles": 3, "eyes": 3}, "Settings": {"panels": 2}}
+                      "your profile": {"tiles": 3, "eyes": 3}, "Settings": {"panels": 2}, "Search": {"tiles": 3}}
             thin = [k for k, v in seen23.items() if v["fill"] < 1 or any(v[what] < n for what, n in floors[k.split(",")[0]].items())]
             softs = {k: v["soft"][:4] for k, v in seen23.items() if v["soft"]}
             check("AT REST NOTHING ON THE SCREEN CASTS A SOFT SHADOW (over 2.5px of blur; the replay's pen nib aside): Home, a"
-                  " post's page at its comments, the Gallery, your own profile's grid and Settings, on a phone and a desk,"
+                  " post's page at its comments, the Gallery, your own profile's grid, Settings and Search, on a phone and a desk,"
                   " light and dark, each with the things that used to cast one on it (cards, drawings and their play pills,"
                   " bubbles, tiles and their eye chips, panels, Make's button)",
-                  all(st == 200 for st in said23) and len(seen23) == 20 and not softs and not thin,
+                  all(st == 200 for st in said23) and len(seen23) == 24 and not softs and not thin and all(art23),
                   f"comments {said23}; soft {json.dumps(softs)[:600]}; too little on {thin}; e.g. Home {json.dumps(seen23.get('Home, phone light'))[:260]}")
 
             def line(l, tone):         # the page's one line under an edge: 1px down, no blur (light), or a line of light inside the top (dark)
@@ -5299,17 +5408,20 @@ print("PLAN " + json.dumps(out))
             def three(tone):
                 h = heights.get(tone) or {}
                 on_page = [h.get(k) or [] for k in ("a card", "a tile")]
+                wall = h.get("art on the wall") or []
                 in_card = h.get("in a balloon") or []
                 balloon = h.get("a balloon") or []
                 plates = [h.get(k) or [] for k in ("on the page", "on a sheet")]
                 fill = h.get("the fill") or []
                 return (all(len(v) == 2 and ring(v[0]) and line(v[1], tone) for v in on_page)
+                        and len(wall) == 1 and ring(wall[0])
                         and balloon == [] and h.get("drawn") is True
                         and len(in_card) == 1 and ring(in_card[0])
                         and all(len(p) == 2 and ring(p[0]) and line(p[1], "light") if tone == "light" else len(p) == 1 and ring(p[0]) for p in plates)
                         and len(fill) == 3 and fill[0] == ["in", 0, 1, 0, 0] and fill[1] == ["in", 0, -1, 0, 0] and fill[2] == ["out", 0, 1, 2, 0])
-            check("THREE HEIGHTS, read off what is painted: ON THE PAGE (a card, as Settings' panels; a tile) the edge and"
-                  " one line under it, 1px with no blur (in dark a line of light inside the top), and a comment's balloon"
+            check("THREE HEIGHTS, read off what is painted: ON THE PAGE (a card, as Settings' panels; a tile, in Search"
+                  " since step 3) the edge and one line under it, 1px with no blur (in dark a line of light inside the"
+                  " top), art on the Gallery's wall its one crisp edge alone (round three's b), and a comment's balloon"
                   " its drawn line alone (no lift: the owner's \"All yes (my row)\", Nov 27; drawn by hand since the owner's"
                   " C, Nov 28, its line the drawing behind it, nothing round it); IN A BALLOON (a comment's drawing) the"
                   " edge alone; a post's drawing on its own page, and on a sheet in a feed since the sheets (Nov 28), as a"
@@ -6206,7 +6318,11 @@ print("PLAN " + json.dumps(out))
         # the time (social.js says data-fold); a line with plays is not painted until its room is read, so it never
         # jumps from one shape to the other, and a tile a page adds is read before its first frame. SINCE THE OWNER'S
         # L3 (Dec 6) on the tile's own line under the name, nothing on the drawing (_gallery.html, social.css THE
-        # TILE'S LINE; verify_socialdrawback 24 for a draw-back's foot and the centring).
+        # TILE'S LINE; verify_socialdrawback 24 for a draw-back's foot and the centring). SINCE THE ART POSTS PLAN'S
+        # STEP 3 (Dec 8) the Gallery is art alone, whose tile is its title and its artist's line with no plays (round
+        # three's b, as approved; Cal asked the owner whether to bring the plays back): a post's tile, and this line,
+        # are Search's, so they are read there, and the wall is read for having none.
+        SEARCH31 = "/social/search?q=" + urllib.parse.quote("Section 31")
         try:
             pl = someone(b, "playschip", "Pia Lays")
             views31 = {"none": 0, "one": 1, "some": 312, "lots": 1_234_567}
@@ -6217,11 +6333,8 @@ print("PLAN " + json.dumps(out))
                 ids31[k] = j.get("post") if st == 200 and isinstance(j, dict) else None
                 time.sleep(0.01)
             sk31 = {k: post_row(i)[1] for k, i in ids31.items()}
-            # THIS WEEK'S, for Hot: thirty plays of "some", from thirty clients, so it leads Hot; its whole count is
-            # then set above them, so a tile on Hot that said this week's (30) would not say the whole (312).
-            for i in range(30):
-                urllib.request.urlopen(urllib.request.Request(BASE + f"/api/skribls/{sk31['some']}",
-                                                              headers={"X-Forwarded-For": f"10.231.{i}.31"}), timeout=20).read()
+            # (Until step 3 thirty plays of "some" this week led it on Hot, whose tile said the whole count: the wall's
+            # tile says no plays now, 7.)
             con31 = sqlite3.connect(DB, timeout=10)
             try:
                 for k, n in views31.items():
@@ -6250,7 +6363,7 @@ print("PLAN " + json.dumps(out))
                        opacity: s ? getComputedStyle(s).opacity : null, said: s ? R(s) : null, words: w ? R(w) : null,
                        plays_box: p ? R(p) : null, mark, one, room, chip: !!t.querySelector('.gal-pic .gal-dur') }; })"""
 
-            def page31(width, scheme="light", url="/social/explore", screen="phone"):
+            def page31(width, scheme="light", url=SEARCH31, screen="phone"):
                 ctx_, pg_ = browser_as(b, pl, screen, scheme)
                 if screen == "phone":
                     pg_.set_viewport_size({"width": width, "height": 874})
@@ -6330,10 +6443,13 @@ print("PLAN " + json.dumps(out))
             ctx, pg = browser_as(b, pl, "phone", "light")
             pg.set_viewport_size({"width": 320, "height": 874})
             pg.add_init_script(f"({FRAMES31})({json.dumps(ids31['lots'])})")
-            pg.goto(BASE + "/social/explore")
+            pg.goto(BASE + SEARCH31)
             pg.wait_for_timeout(2000)
             first31 = pg.evaluate("() => window.__f31 || []")
-            # 6. A TILE A PAGE ADDS (Following, through the pill): read before its first frame.
+            # 6. A TILE A PAGE ADDS (Search's, as the box is typed in; until step 3 the Gallery's Following pill): read
+            # before its first frame.
+            pg.goto(BASE + "/social/search")
+            pg.wait_for_timeout(600)
             pg.evaluate("""(id) => { window.__f32 = []; let n = 0; const tick = () => {
                 const there = !!document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)');
                 setTimeout(() => { const l = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line:not(.__old)'), s = l && l.querySelector('.gal-said');
@@ -6341,7 +6457,8 @@ print("PLAN " + json.dumps(out))
                   if (++n < 90) requestAnimationFrame(tick); }, 0); };
               const old = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-line'); if (old) old.classList.add('__old');
               requestAnimationFrame(tick); }""", ids31["lots"])
-            pg.click("[data-gal-pick] button:has-text('Following')")
+            pg.fill("[data-gal-q]", "Section 31")
+            pg.dispatch_event("[data-gal-q]", "input")
             pg.wait_for_timeout(2200)
             added31 = pg.evaluate("() => window.__f32 || []")
             close_ctx(ctx, pg)
@@ -6350,19 +6467,36 @@ print("PLAN " + json.dumps(out))
                   " it comes folded",
                   bool(first31) and bool(painted) and all(f[0] == "two" for f in painted) and first31[-1][0] == "two",
                   json.dumps({"frames": first31[:12], "painted": len(painted)}))
-            check("a tile a page adds (Following, through the pill) is read before its first frame: folded and painted"
-                  " on every frame it is there",
+            check("a tile a page adds (Search's, as its box is typed in) is read before its first frame: folded and"
+                  " painted on every frame it is there",
                   len(added31) >= 3 and all(f == ["two", "1"] for f in added31),
                   json.dumps(added31[:12]))
 
-            # 7. HOT: the drawing's whole count, though Hot's order is this week's.
-            ctx, pg = page31(402, url="/social/explore?sort=hot")
-            hot31 = dict(zip(views31, pg.evaluate(READ31, order31)))
-            close_ctx(ctx, pg)
-            check("on Hot (this week's order: \"312 plays\" leads with 30 this week) the tile says the drawing's whole"
-                  " count, 312 plays, not the week's 30",
-                  hot31["some"] is not None and hot31["some"]["plays"] == "312 plays",
-                  json.dumps(hot31["some"] and {k: hot31["some"][k] for k in ("plays", "fold", "label")}))
+            # 7. THE WALL (the Gallery, New and Hot, and her Gallery tab): art's tile, its title and its artist's line,
+            # "Pia Lays · 1 sec", and no plays said or shown, though its drawing has 312 (round three's b, as approved).
+            st_a31, ja31 = make_art(pl, "Section 31, art", seed=3199)
+            art31 = ja31.get("post") if st_a31 == 200 and isinstance(ja31, dict) else None
+            con31 = sqlite3.connect(DB, timeout=10)
+            try:
+                con31.execute("update skribl_posts set views_total = 312 where public_id = ?", (post_row(art31)[1] if art31 else "",))
+                con31.commit()
+            finally:
+                con31.close()
+            WALL31 = """(id) => { const t = document.querySelector('.gal-tile[data-post="' + id + '"]'); if (!t) return null;
+              return { title: (t.querySelector(':scope > .gal-title') || {}).textContent || null,
+                       artist: (t.querySelector(':scope > .gal-artist') || {}).textContent || null,
+                       plays: !!t.querySelector('.gal-plays'), line: !!t.querySelector('.gal-line'), label: t.getAttribute('aria-label') }; }"""
+            wall31 = {}
+            for name, url in (("new", "/social/explore"), ("hot", "/social/explore?sort=hot"), ("her tab", "/social/@playschip/gallery")):
+                ctx, pg = page31(402, url=url)
+                wall31[name] = pg.evaluate(WALL31, art31)
+                close_ctx(ctx, pg)
+            check("on the wall (New, Hot and her Gallery tab) art's tile is its title and its artist's line, \"Pia Lays ·"
+                  " 1 sec\": no plays said or shown, though its drawing has 312 (round three's b, as approved)",
+                  bool(art31) and all(v and v["title"] == "Section 31, art" and (v["artist"] or "").startswith("Pia Lays · ")
+                                      and not v["plays"] and not v["line"] and "play" not in (v["label"] or "play")
+                                      for v in wall31.values()),
+                  json.dumps(wall31))
 
             # 8. THE PLAYS' WORDS AT 4.5:1, off the pixels under them, light and dark: the tile's own ground now.
             def lum31(c):
@@ -6394,18 +6528,13 @@ print("PLAN " + json.dumps(out))
                   and ground31["light"][1] == "rgb(75, 85, 99)",
                   json.dumps(ground31))
 
-            # 9. THE SAME NUMBER ELSEWHERE: the person's Gallery tab, and the post's own page (read last: opening it
-            # plays the drawing, which is a play of its own).
-            ctx, pg = page31(402, url="/social/@playschip/gallery")
-            tab31 = pg.evaluate("""(id) => { const p = document.querySelector('.gal-tile[data-post="' + id + '"] .gal-plays');
-              return p ? p.textContent : null; }""", ids31["some"])
-            pg.goto(BASE + f"/social/p/{ids31['some']}")
-            pg.wait_for_timeout(700)
+            # 9. THE SAME NUMBER ON ITS OWN PAGE (read last: opening it plays the drawing, which is a play of its own).
+            # Until step 3 her Gallery tab said it too; it is a wall now (7).
+            ctx, pg = page31(402, url=f"/social/p/{ids31['some']}")
             meta31 = pg.evaluate("() => (document.querySelector('.post-meta') || {}).textContent || ''")
             close_ctx(ctx, pg)
-            check("the same number on the person's Gallery tab, and on the post's own page under its drawing",
-                  tab31 == "312 plays" and meta31.strip().endswith("· 312 plays"),
-                  json.dumps({"tab": tab31, "page": meta31}))
+            check("the same number on the post's own page under its drawing",
+                  meta31.strip().endswith("· 312 plays"), json.dumps({"page": meta31}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(31, exc)
 
@@ -7269,7 +7398,8 @@ registerProcessor('skr-rec', SkrRec);"""
                     body["wrap"] = {"paper": paper}
                     body["wrapPaper"] = paper_png(816, 612)
                     body["thumbnail"] = wrapped_card(816, 612)
-                st, j = c34.post_json("/social/posts", {"words": words, "payload": body})
+                # Art, titled with `words` (since step 3 the Gallery is art: the map, part three).
+                st, j = c34.post_json("/social/posts", {"art": True, "title": words, "payload": body})
                 return j.get("post") if st == 200 and isinstance(j, dict) else None
             ids34 = {"peel": post34("Section 34, it peels", 3401, {"see": 0}),
                      "lift": post34("Section 34, it lifts", 3402, {"see": 0, "off": "lift"}),
@@ -7379,7 +7509,7 @@ registerProcessor('skr-rec', SkrRec);"""
                   json.dumps({k: {"peel": r.get("peel_px"), "lift": r.get("lift_px"), "ground": r.get("ground")}
                               for k, r in rows34.items()}))
             check("the corner is drawn in the plate after its picture, so it dims with the plate, and nothing is drawn"
-                  " over it (no chip on the drawing since the owner's L3: its time is the tile's own line)",
+                  " over it (no chip on the drawing since the owner's L3: art's time is under its title since step 3)",
                   all(r.get("order") == [True, "none"] for r in rows34.values()),
                   json.dumps({k: r.get("order") for k, r in rows34.items()}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop

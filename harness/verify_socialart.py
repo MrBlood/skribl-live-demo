@@ -46,6 +46,19 @@ server, with Chromium's virtual authenticator for the site's people.
      once; the art's page opens and Make keeps nothing; words first, it starts
      on Add to a post, which hands the drawing back; Flip too; never drawing
      back, nor on a face, a paper or a tune.
+  8. THE GALLERY IS ART, ON ITS WALL (step 3; round three's b): everyone's
+     Gallery (New, Hot, Moving), a person's Gallery tab and the first
+     visit's six hold art alone (an art post, and a drawing shown outside a
+     post that waits to be made art), never a post with words, a quote or a
+     draw-back; Search holds every drawing still, and the Gallery's own box
+     finds art; art's tile says its title (15px, 600, italic) and "name ·
+     time" (13px, the second ink), each at 4.5:1 and more, and at the end of
+     that line the pen and its count (round seven's a), no other count, named
+     "<title>, art by <name>, drawn in <time>, 1 draw-back" and no more; the
+     Gallery's grids wear the wall (30px rows,
+     18px across, no tile behind, one crisp edge round the picture), Search's
+     keeps its tiles, art's tile among them with its title; a person's empty
+     Gallery says art.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -1159,6 +1172,133 @@ with sync_playwright() as p:
                               "an offer sent anyway": forced7, "editors": kinds7}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(7, exc)
+
+    # ------------------------------------------------------------------ 8
+    if part(8, "the Gallery is art, on its wall; Search holds every drawing"):
+        try:
+            zoe = someone(b, "zoe", "Zoe Grant")
+            ned = someone(b, "ned", "Ned Ash")
+            tag6 = secrets.token_hex(3)
+            st6, j6 = art_post(zoe, f"Harbour {tag6}", seed=31)
+            art6 = j6.get("post") if st6 == 200 else None
+            words6 = make_post(ned, f"Ned's post {tag6}, words and a drawing", seed=32)
+            nc = ned.client()
+            nc.get(f"/social/p/{art6}")
+            s_b, j_b = nc.post_json("/social/posts", {"words": "", "draw_back": art6, "payload": drawing(seed=33)})
+            back6 = j_b.get("post") if s_b == 200 else None
+            s_q, j_q = nc.post_json("/social/posts", {"words": f"Quoting {tag6}", "quote": art6})
+            quote6 = j_q.get("post") if s_q == 200 else None
+            loose6 = make_drawing(zoe, f"Waiting {tag6}", seed=34, vis="public")
+            anon = Client()
+            anon.get("/social/")
+
+            def tiles_of(path):
+                st_, txt = anon._req("GET", path)
+                try:
+                    return json.loads(txt).get("html", "") if st_ == 200 else ""
+                except ValueError:
+                    return ""
+            seen6 = {
+                "New": tiles_of(f"/social/explore/more?show=everyone&sort=new&q={tag6}"),
+                "Hot": tiles_of(f"/social/explore/more?show=everyone&sort=hot&q={tag6}"),
+                "Moving": tiles_of("/social/explore/more?show=everyone&sort=moving"),
+                "her tab": tiles_of("/social/@zoe/more?tab=gallery"),
+                "his tab": tiles_of("/social/@ned/more?tab=gallery"),
+                "first visit": anon.get("/social/")[1],
+            }
+            art_in = {k: f'data-post="{art6}"' in v for k, v in seen6.items() if k not in ("his tab",)}
+            waiting_in = {k: f'data-drawing="{loose6}"' in v for k, v in seen6.items() if k in ("New", "her tab")}
+            out_ = {k: [x for x in (words6, back6, quote6) if x and f'data-post="{x}"' in v] for k, v in seen6.items()}
+            check("everyone's Gallery (New, Hot, Moving), a person's tab and the first visit hold her art, and the"
+                  " drawing that waits to be made art; never a post with words, a quote or a draw-back",
+                  art6 and words6 and back6 and quote6 and loose6 and all(art_in.values()) and all(waiting_in.values())
+                  and not any(out_.values()) and f'data-post="' not in seen6["his tab"],
+                  json.dumps({"art": art_in, "waiting": waiting_in, "out": out_}))
+            st_s, page6 = anon._req("GET", "/social/search?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            st_a, page6a = anon._req("GET", "/social/search?q=" + urllib.parse.quote(f"Harbour {tag6}"))
+            gal_box = tiles_of("/social/explore/more?show=everyone&sort=new&q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            # Search's own next pages (its Load more, and its box as it is typed in) read as its first does.
+            more6 = tiles_of("/social/search/more?q=" + urllib.parse.quote(f"Ned's post {tag6}"))
+            check("Search holds every drawing still (his post found by its words, her art by its title), on its first"
+                  " page and the ones it asks for after; the Gallery's own box finds art alone",
+                  st_s == 200 and f'data-post="{words6}"' in page6 and st_a == 200 and f'data-post="{art6}"' in page6a
+                  and f'data-post="{words6}"' in more6 and f'data-post="{words6}"' not in gal_box,
+                  f"{st_s} {st_a}; Search's next pages hold his post {words6 in more6}")
+            looks6, bad6 = {}, {}
+            for screen in ("phone", "desk"):
+                for scheme in ("light", "dark"):
+                    ctx, pg = browser_as(b, None, screen, scheme, reduced=True)
+                    for where, path, grid in (("gallery", f"/social/explore?show=everyone&q={tag6}", "[data-gal-grid].gal-grid"),
+                                              ("her tab", "/social/@zoe/gallery", "[data-prof-list]"),
+                                              ("first visit", "/social/", "[data-fresh]"),
+                                              ("search", "/social/search?q=" + urllib.parse.quote(tag6), ".gal-grid[data-gal-grid]")):
+                        go(pg, path, 700)
+                        looks6[(screen, scheme, where)] = pg.evaluate(r"""([grid, art]) => {
+                          const g = document.querySelector(grid); if (!g) return null;
+                          const cs = getComputedStyle(g), first = g.firstElementChild;
+                          const t = g.querySelector('.gal-tile[data-post="' + art + '"]');
+                          const ground = e => { for (let n = e; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor;
+                            if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+                          const out = { wall: g.classList.contains('is-wall'), gaps: [cs.rowGap, cs.columnGap],
+                                        tile: first ? getComputedStyle(first, '::before').display : null };
+                          if (t) { const ti = t.querySelector('.gal-title'), ar = t.querySelector('.gal-artist'), pic = t.querySelector('.gal-pic');
+                            out.art = { title: ti && [ti.textContent, getComputedStyle(ti).fontSize, getComputedStyle(ti).fontWeight, getComputedStyle(ti).fontStyle, getComputedStyle(ti).color, ground(ti)],
+                                        artist: ar && [(ar.querySelector('.ga-who') || ar).textContent, getComputedStyle(ar).fontSize, getComputedStyle(ar).color, ground(ar)],
+                                        counts: [t.querySelectorAll('.gal-n, .gal-line').length,
+                                                 ((t.querySelector('.gal-artist > .db-n') || {}).textContent || '').trim()],
+                                        // The pen at the line's right end, kept 8px clear of a name that runs long (its own
+                                        // padding: a short name leaves more), its pen 16px.
+                                        pen: (() => { const n = t.querySelector('.gal-artist > .db-n'), w = t.querySelector('.gal-artist > .ga-who');
+                                          if (!n || !w) return null; const nr = n.getBoundingClientRect(), lr = ar.getBoundingClientRect(),
+                                          ir = n.querySelector('.ic').getBoundingClientRect();
+                                          return [Math.round((lr.right - nr.right) * 10) / 10, parseFloat(getComputedStyle(n).paddingLeft),
+                                                  Math.round(ir.width * 10) / 10, Math.round((ir.left - w.getBoundingClientRect().right) * 10) / 10]; })(),
+                                        label: t.getAttribute('aria-label'),
+                                        edge: getComputedStyle(pic).boxShadow, radius: getComputedStyle(pic).borderTopLeftRadius }; }
+                          return out; }""", [grid, art6])
+                    close_ctx(ctx, pg)
+            for k, v in looks6.items():
+                why = []
+                a = (v or {}).get("art")
+                if not v or not a or not a["title"] or not a["artist"]:
+                    why.append(f"no art tile {v}")
+                else:
+                    if a["title"][:4] != [f"Harbour {tag6}", "15px", "600", "italic"] or ratio(rgb(a["title"][4]), rgb(a["title"][5])) < 4.5:
+                        why.append(f"title {a['title']}")
+                    if not a["artist"][0].startswith("Zoe Grant · ") or a["artist"][1] != "13px" or ratio(rgb(a["artist"][2]), rgb(a["artist"][3])) < 4.5:
+                        why.append(f"artist {a['artist']}")
+                    if not a["pen"] or abs(a["pen"][0]) > 0.5 or a["pen"][1] != 8 or a["pen"][2] != 16 or a["pen"][3] < 8:
+                        why.append(f"pen {a['pen']}")
+                    if a["counts"] != [0, "1"] or a["label"] != (f"Harbour {tag6}, art by Zoe Grant, drawn in "
+                                                              + a["artist"][0].split(" · ", 1)[-1] + ", 1 draw-back"):
+                        why.append(f"counts {a['counts']} label {a['label']}")
+                    if k[2] != "search" and (v["gaps"] != ["30px", "18px"] or v["tile"] != "none" or not v["wall"]
+                                             or a["radius"] != "6px" or "0px 0px 0px" not in (a["edge"] or "")):
+                        why.append(f"wall {v['wall']} {v['gaps']} {v['tile']} {a['radius']} {a['edge']}")
+                    if k[2] == "search" and v["wall"]:
+                        why.append("search on the wall")
+                if why:
+                    bad6[" ".join(k)] = why
+            check("art's tile says its title (15px, 600, italic) and its artist and time (13px, the second ink), each 4.5:1"
+                  " and more, the pen and its count at the end of the artist's line and no other count (round seven's"
+                  " a), named by them and no more (\", 1 draw-back\"); the Gallery's grids, her tab's and the first"
+                  " visit's wear the wall"
+                  " (30px, 18px, no tile behind, one edge round a picture of 6px corners); Search keeps its tiles, art's"
+                  " tile among them with its title: a phone and a desk, light and dark",
+                  len(looks6) == 16 and not bad6, json.dumps(bad6)[:700])
+            empty = {}
+            nina = someone(b, "nina", "Nina Ward")
+            ctx, pg = browser_as(b, nina, "phone", "light", reduced=True)
+            go(pg, "/social/@nina/gallery", 600)
+            empty["own"] = pg.evaluate("() => (document.querySelector('[data-prof-none]') || {}).textContent")
+            go(pg, "/social/@ned/gallery", 600)
+            empty["his"] = pg.evaluate("() => (document.querySelector('[data-prof-none]') || {}).textContent")
+            close_ctx(ctx, pg)
+            check("a person's Gallery with no art says so, in art's words",
+                  (empty["own"] or "").strip() == "No art here yet. When you post a drawing as art, it shows up here."
+                  and (empty["his"] or "").strip() == "No art from Ned yet. When Ned posts some, it shows up here.", empty)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(8, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):

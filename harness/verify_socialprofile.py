@@ -556,6 +556,15 @@ def site_post(who, words, payload=None):
     return j.get("post") if st == 200 and isinstance(j, dict) else None
 
 
+def site_art(who, title, payload=None):
+    """Art as the Post sheet will send it (the map, part three): its address, or None. Since step 3 a profile's
+    Gallery is art, so a section that needs a drawing there posts one of these."""
+    c = who.client()
+    c.get("/social/")
+    st, j = c.post_json("/social/posts", {"art": True, "title": title, "payload": payload or tab_drawing()})
+    return j.get("post") if st == 200 and isinstance(j, dict) else None
+
+
 def like_it(who, path, liked=True):
     """`who`'s like on a post (/p/<id>) or a drawing (/b/<id>), set or taken back: the status."""
     c = who.client()
@@ -1246,9 +1255,10 @@ def tab_people(b):
     for k in range(1, 23):
         if k == 12:
             seq.append(("s", post_skribl(pia, f"Pia from the Pad {tag}")))
-        posts.append(site_post(pia, f"Pia's post {k} {tag}", tab_drawing(seed=k)))
+        # Art (since step 3 her Gallery is art; art is on her Posts too, as a card).
+        posts.append(site_art(pia, f"Pia's post {k} {tag}", tab_drawing(seed=k)))
         seq.append(("p", posts[-1]))
-    flip = site_post(pia, f"Pia's flip {tag}", tab_drawing(seed=30, flip=True))
+    flip = site_art(pia, f"Pia's flip {tag}", tab_drawing(seed=30, flip=True))
     posts.append(flip)
     seq.append(("p", flip))
     # HER LIKES: Kai's posts in an order of their own, her own post, a drawing
@@ -1400,12 +1410,12 @@ with sync_playwright() as p_:
         nobodys_empty = (empty_words(npg), empty_words(npg, "/gallery"))
         close_ctx(nctx, npg)
         theirs_words = ("No posts from Ines yet. When Ines shares one, it shows up here.",
-                        "No drawings from Ines yet. When Ines shares one, it shows up here.")
+                        "No art from Ines yet. When Ines posts some, it shows up here.")
         check("an empty profile says it in its own words, tab by tab: to its own person what puts something there"
-              " (Posts: say something on Home and draw it; the Gallery: share one in a post), to anybody else only"
+              " (Posts: say something on Home and draw it; the Gallery: post a drawing as art), to anybody else only"
               " that there is nothing yet, and that it comes when they share one",
               own_empty == ("No posts yet. Tap the pencil to share one, and your posts show up here.",
-                            "No drawings here yet. Share one in a post, and it shows up here.")
+                            "No art here yet. When you post a drawing as art, it shows up here.")
               and their_empty == theirs_words and nobodys_empty == theirs_words,
               f"own {own_empty!r}; Juno's view {their_empty!r}; signed out {nobodys_empty!r}")
         actx, apg = browser_as(b, None)
@@ -1727,13 +1737,15 @@ with sync_playwright() as p_:
 
     # ------------------------------------------------------------------ 4
     # ELSEWHERE, STILL. Since the map's step 3 the site's Gallery (Explore) is
-    # its own, each tile with its maker's face from the site's face macro; a
-    # Gallery card of Skribl's own, whose avatar gallery.js frames (faceOf),
-    # is on Skribl's /gallery (the site's first visit held them until Nov 14,
-    # a profile's skribls until the map's step 4). So each is read where it
-    # stands: You in the bar and the Gallery's tile on the site's Gallery,
-    # Skribl's card on /gallery; still, all three, and framed alike.
-    if part(4, "elsewhere, still: the bar's You, the Gallery's tile and a Gallery card; the frame from sharecard.js; the empty circle"):
+    # its own; a Gallery card of Skribl's own, whose avatar gallery.js frames
+    # (faceOf), is on Skribl's /gallery (the site's first visit held them
+    # until Nov 14, a profile's skribls until the map's step 4). A post's
+    # tile wears its maker's face from the site's face macro; since the
+    # Gallery is art alone (the art posts plan's step 3, Dec 8) and an art
+    # tile names its artist in words, a post's tile is found in Search. So
+    # each is read where it stands: You in the bar and the post's tile on
+    # Search, Skribl's card on /gallery; still, all three, and framed alike.
+    if part(4, "elsewhere, still: the bar's You, a post's tile in Search and a Gallery card; the frame from sharecard.js; the empty circle"):
         theo = _people.get("theo") or member(b, "theo", "Theo Lind")
         face = person_row("theo")[3] or give_face(b, theo)
         mine = post_skribl(theo, "Theo's card " + secrets.token_hex(3))
@@ -1750,12 +1762,13 @@ with sync_playwright() as p_:
         card_sel = f'#galleryList > article.tile[data-id="{mine}"] .tavatar'
         tile_sel = f'.gal-tile[data-post="{tile_post}"] .gal-by .skribl-face'
         you_sel = "nav.nav .tab-you .skribl-face"
+        found = "/social/search?q=" + urllib.parse.quote("Theo's tile")   # a post's tile: in Search
         # BOTH PICTURES COME BEFORE THEY ARE READ: the card brought into view
         # (its picture loads lazily), then each image loaded and decoded, and
         # whether they were is part of the row (a still face that never came
         # is a broken face, not a face standing still).
         painted, pics, where = {}, {}, {}
-        for page_, sels in (("/gallery", [card_sel]), ("/social/explore", [tile_sel, you_sel])):
+        for page_, sels in (("/gallery", [card_sel]), (found, [tile_sel, you_sel])):
             pg.goto(BASE + page_)
             try:
                 pg.wait_for_function("(s) => !!document.querySelector(s + ' img')", arg=sels[0], timeout=15000)
@@ -1780,8 +1793,8 @@ with sync_playwright() as p_:
         # measurement's own edge: with the bar's face 4px smaller (24), that
         # line went red in main's own words (the same paint True, inked
         # False). An empty or broken circle reads 0 (the face hidden, or its
-        # picture never coming: red both), so the line is 10. The Gallery's
-        # tile wears it at 22px: the same line.
+        # picture never coming: red both), so the line is 10. A post's tile
+        # (in Search) wears it at 22px: the same line.
         inks = [ink(x) if x else None for pg_ in pics for x in pics[pg_][1]]
         inked = Image is not None and all(v is not None and v > 10 for v in inks)
         srcs = [w["src"] for pg_ in where for w in where[pg_]]
@@ -1789,11 +1802,11 @@ with sync_playwright() as p_:
         # its first 300 characters (run_harness.sh).
         # Its own poster's small one (?w=s, the speed check, Nov 29): each of
         # the three is a face of 34px or less.
-        check("elsewhere the face is a picture, still: You in the bar, the Gallery's tile (the site's face macro) and a"
+        check("elsewhere the face is a picture, still: You in the bar, a post's tile in Search (the site's face macro) and a"
               " Gallery card's avatar of Skribl's (gallery.js) wear it (its own poster's small one), with no player, no"
               " fetch of the drawing, and the same paint seconds later",
-              bool(tile_post) and srcs == [f"/s/{face}/poster?w=s"] * 3 and where["/social/explore"][1]["play"] == "still"
-              and where["/social/explore"][0]["play"] == "still"
+              bool(tile_post) and srcs == [f"/s/{face}/poster?w=s"] * 3 and where[found][1]["play"] == "still"
+              and where[found][0]["play"] == "still"
               and all(w["players"] == 0 for pg_ in where for w in where[pg_]) and not fetched and same
               and all(painted.values()) and inked,
               f"ink card, tile, You {inks} (over 10); painted {painted}; the same paint {same}; fetched {len(fetched)};"
@@ -1803,11 +1816,11 @@ with sync_playwright() as p_:
         got = []
         for (w, h), exp in zip(sizes, want):
             db("update social_people set face_w = ?, face_h = ? where handle_key = 'theo'", (w, h), write=True)
-            row = {}
-            for page_, key, sel in (("/gallery", "card", card_sel), ("/social/explore", "tile", tile_sel),
-                                    ("/social/explore", "you", you_sel)):
-                if pg.url.split("?")[0] != BASE + page_:
+            row, at = {}, None
+            for page_, key, sel in (("/gallery", "card", card_sel), (found, "tile", tile_sel), (found, "you", you_sel)):
+                if at != page_:
                     pg.goto(BASE + page_)
+                    at = page_
                 try:
                     pg.wait_for_function("(s) => !!document.querySelector(s + ' img')", arg=sel, timeout=15000)
                 except Exception:
@@ -1821,7 +1834,7 @@ with sync_playwright() as p_:
         close_ctx(ctx, pg)
         rows = [(s_, e, frame_of(g["you"]), frame_of(g["tile"]), frame_of(g["card"])) for s_, e, g in zip(sizes, want, got)]
         check("its frame is the drawing's middle square in the share card, 3 card pixels in, by lib/sharecard.js"
-              " drawingRect()'s own sums: in the face macro (You, and the Gallery's tile) and on Skribl's Gallery card,"
+              " drawingRect()'s own sums: in the face macro (You, and a post's tile in Search) and on Skribl's Gallery card,"
               " for a square, a 4:3 and a tall drawing",
               len(rows) == 3 and all(same_frame(m, e) and same_frame(t, e) and same_frame(c, e) for _, e, m, t, c in rows),
               "; ".join(f"{s_}: want {({k: round(v, 3) for k, v in e.items()})}, macro {m}, tile {t}, card {c}"
@@ -3309,9 +3322,9 @@ with sync_playwright() as p_:
         g2 = more_of(pg, "[data-prof-list] > .gal-tile")
         tiles = pg.evaluate("""() => [...document.querySelectorAll('[data-prof-list] > .gal-tile')].map(a => ({
             id: a.getAttribute('data-post') || a.getAttribute('data-drawing'), post: a.hasAttribute('data-post'),
-            href: a.getAttribute('href'), says: ((a.querySelector('.gal-line .gal-time') || {}).textContent || '').trim(),
+            href: a.getAttribute('href'), says: (((a.querySelector('.gal-artist') || {}).textContent || '').split(' · ')[1] || '').trim(),
             src: (a.querySelector('.gal-plate img') || { getAttribute: () => '' }).getAttribute('src'),
-            name: ((a.querySelector('.gal-by b') || {}).textContent || '').trim() }))""")
+            name: (((a.querySelector('.gal-artist') || {}).textContent || '').split(' · ')[0] || '').trim() }))""")
         close_ctx(ctx, pg)
         wrong = [t_ for t_ in tiles
                  if t_["post"] != (kind_of.get(t_["id"]) == "p")
@@ -3319,10 +3332,10 @@ with sync_playwright() as p_:
                  or t_["says"] != ("3 pages" if t_["id"] == T["flip"] else "1 sec" if t_["post"] else "2 sec")
                  or t_["name"] != "Pia Rowe"]
         hidden_ = [x for x in (T["face"], T["linkonly"]) if any(x in (t_["id"] or "") or x in (t_["src"] or "") for t_ in tiles)]
-        check("the Gallery: every drawing and Flip Pia shared, newest first, her posts' and the two she showed outside a"
-              " post (before posts, and from the Pad between them) together; a post's tile opens its post and the others"
-              " their own page, each saying its length (\"1 sec\", \"2 sec\", a Flip \"3 pages\") and her name as she"
-              " wrote it (\"Pia Rowe\"); her face"
+        check("the Gallery: Pia's art (since step 3), newest first, her art posts and the two she showed outside a"
+              " post (before posts, and from the Pad between them: art that waits to be made so) together; a post's tile"
+              " opens its post and the others their own page, each saying her name as she wrote it and its length"
+              " (\"Pia Rowe · 1 sec\", \"2 sec\", a Flip \"3 pages\"); her face"
               " and her link-only drawing never; a page of 24, Load more bringing the last",
               len(g1["ids"]) == 24 and g1["more"] and g2["ids"] == gal_want and not g2["more"] and not wrong
               and not hidden_ and len(drawings) == 2 and all(d_ in g2["ids"] for d_ in drawings),
@@ -3473,13 +3486,13 @@ print("PLAN " + json.dumps(out))
             empty[label] = pg.evaluate(PANEL)
             close_ctx(ctx, pg)
         want_e = {"own posts": "No posts yet. Tap the pencil to share one, and your posts show up here.",
-                  "own gallery": "No drawings here yet. Share one in a post, and it shows up here.",
+                  "own gallery": "No art here yet. When you post a drawing as art, it shows up here.",
                   "own likes": "Nothing liked yet. Tap the heart on a post you love, and it’s kept here. Only you can"
                                " see your likes.",
                   "own drafts": "No drafts yet. To finish a drawing later, open ⋯ in the Pad or Flip and tap Save. It"
                                 " waits here for you.",
                   "Kai's view, posts": "No posts from Ola yet. When Ola shares one, it shows up here.",
-                  "Kai's view, gallery": "No drawings from Ola yet. When Ola shares one, it shows up here."}
+                  "Kai's view, gallery": "No art from Ola yet. When Ola posts some, it shows up here."}
         check("every tab says kindly when it holds nothing, in its own words: on your own page what puts something there,"
               " on anybody else's that it comes when they share one; and no Load more",
               all((empty.get(k) or {}).get("none") == v and not empty[k]["ids"] and not empty[k]["more"]
@@ -3796,11 +3809,13 @@ print("PLAN " + json.dumps(out))
         noa = _people.get("eyenoa") or member(b, "eyenoa", "Noa Vance")
         tag = secrets.token_hex(3)
         n1 = site_post(noa, f"Noa's {tag}", tab_drawing(seed=190))
-        p1 = site_post(eli, f"Eli's first {tag}", tab_drawing(seed=191))
+        # Her three posts are art: the eye is her Gallery's, and her Gallery is art since step 3. Noa's stays a
+        # post, as Eli answers it in words and a drawing below.
+        p1 = site_art(eli, f"Eli's first {tag}", tab_drawing(seed=191))
         d1 = post_skribl(eli, f"Eli's drawing {tag}")
-        p2 = site_post(eli, f"Eli's second {tag}", tab_drawing(seed=192))
+        p2 = site_art(eli, f"Eli's second {tag}", tab_drawing(seed=192))
         l1 = post_skribl(eli, f"Eli's link-only {tag}", visibility=None, ground="#0d0f14")
-        p3 = site_post(eli, f"Eli's third {tag}", tab_drawing(seed=193))
+        p3 = site_art(eli, f"Eli's third {tag}", tab_drawing(seed=193))
         face19 = post_skribl(eli, f"Eli's face {tag}", visibility=None)
         db("update social_people set face_id = ?, face_w = 816, face_h = 612 where handle_key = 'eyeeli'", (face19,), write=True)
         ec = eli.client()

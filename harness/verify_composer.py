@@ -48,8 +48,9 @@ Skribl's real Pad.
      (bookmarks, Nov 14) move onto the post, their times kept, in the same
      transaction as the post (a failure at the move leaves no post and
      nothing moved); its old page sends everybody to the post, and its old
-     like, comment and bookmark addresses take nothing new; the
-     Gallery shows it once, as the post, with the conversation's counts;
+     like, comment and bookmark addresses take nothing new; Search
+     shows it once, as the post, with the conversation's counts, and the
+     Gallery (art alone since the art posts plan's step 3) holds neither;
      Activity's row for a comment already seen opens the post, and the dot
      stays dark; one hidden from the Gallery stays hidden. Guards: somebody
      else's drawing, a face, a comment's drawing, one already in a post, a
@@ -92,6 +93,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -1326,12 +1328,17 @@ with sync_playwright() as p:
                   and " ".join((page["count"] or "").split()) == "2 comments"
                   and all(v and v[0] in (302, 303) and v[1] and v[1].endswith(url) for v in old.values()) and refused == [404, 404, 404],
                   f"page {page}; old page {old}; old addresses {refused}")
-            tile = urllib.request.urlopen(BASE + "/social/explore", timeout=20).read().decode()
-            tiles_of = re.findall(r'<a class="gal-tile" href="([^"]+)"[^>]*aria-label="([^"]*)"', tile)
+            # A post with words is Search's since the art posts plan's step 3 (the Gallery is art alone): its tile
+            # there, and neither it nor the drawing it was on the wall.
+            found = urllib.request.urlopen(BASE + "/social/search?q=" + urllib.parse.quote("slow snail"), timeout=20).read().decode()
+            tiles_of = re.findall(r'<a class="gal-tile" href="([^"]+)"[^>]*aria-label="([^"]*)"', found)
             ours = [t for t in tiles_of if t[0] == url or t[0].endswith("/b/" + sid)]
-            check("the Gallery shows it once, as the post, with the one conversation's counts (2 likes, 2 comments)",
-                  len(ours) == 1 and ours[0][0] == url and "2 likes" in ours[0][1] and "2 comments" in ours[0][1],
-                  f"{ours}")
+            wall = urllib.request.urlopen(BASE + "/social/explore", timeout=20).read().decode()
+            on_wall = [h for h in re.findall(r'<a class="gal-tile" href="([^"]+)"', wall) if h == url or h.endswith("/b/" + sid)]
+            check("Search shows it once, as the post, with the one conversation's counts (2 likes, 2 comments); the"
+                  " Gallery, art alone, holds neither the post nor the drawing it was",
+                  len(ours) == 1 and ours[0][0] == url and "2 likes" in ours[0][1] and "2 comments" in ours[0][1]
+                  and not on_wall, f"{ours}; on the wall {on_wall}")
             actx, apg = browser_as(b, cy)
             go(apg, "/social/explore")
             dot = apg.evaluate("() => (document.querySelector('a[data-activity]') || {}).getAttribute ? document.querySelector('a[data-activity]').getAttribute('aria-label') || 'Activity' : null")

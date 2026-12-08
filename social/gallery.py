@@ -75,6 +75,7 @@ from flask import jsonify, render_template, request, url_for
 
 from .accounts import _rests
 from .models import PERSON_PREFIX, Person, Post, as_utc
+from .posts import UNTITLED
 from .security import csrf_token, current_person, site
 
 #: A page of tiles: twelve rows of two on a phone, eight of three on a desk.
@@ -179,7 +180,7 @@ def _after(when_col, id_col, kind, at):
     return sa.or_(when_col < when, sa.and_(when_col == when, id_col < key[1:]))
 
 
-def _reads(viewer, show="everyone", q="", person=None, mine=False):
+def _reads(viewer, show="everyone", q="", person=None, mine=False, art=True):
     """The two reads a page of the Gallery is made of, each before its order
     and its page: (posts, drawings, the drawings' columns). THE POSTS, the
     site's own, with their makers; THE DRAWINGS SHOWN OUTSIDE A POST, through
@@ -193,7 +194,15 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False):
     or the maker's name or @handle. ONE PERSON'S (`person`, their Gallery
     tab): theirs alone. What is HIDDEN FROM THE GALLERY (a post's flag, a
     drawing kept link-only) is out, but for its maker on their own (`mine`),
-    who sees it faded with the eye."""
+    who sees it faded with the eye.
+
+    THE GALLERY IS ART (the map, part three, step 3: the owner's "all yes,
+    go", Dec 8; docs/SOCIAL-SITE.md section 85): with `art` (every Gallery:
+    everyone's, a person's tab, the first visit's), the posts read is art
+    posts alone; a post with words, a quote and a draw-back live on Home and
+    in a person's Posts. The drawings shown outside a post are art waiting to
+    be made so (art.py, at the next start), and stay. SEARCH is no Gallery
+    (art=False): every drawing, as before."""
     from skribl import shared_skribls
     from .follows import followed_ids
     from .models import Comment
@@ -221,6 +230,8 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False):
         posts = posts.where(Post.gallery_hidden_at.is_(None))
     if person is not None:
         posts = posts.where(Post.person_id == person.id)
+    if art:
+        posts = posts.where(Post.is_art.is_(True))
     # An art post's title too (Post.title, the site's copy: it has no words).
     posts = theirs(posts, Post.words, Post.title)
 
@@ -237,7 +248,7 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False):
     return posts, drawings, shared.c
 
 
-def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, person=None, mine=False):
+def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, person=None, mine=False, art=True):
     """A page of the Gallery: (entries, next cursor or None), newest first or
     Hot, both reads a page long in the same order, merged into one. Each
     entry as posts.cards() reads one: a post's (kind "p"), or a drawing shown
@@ -245,7 +256,7 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
     Skribl the rest). A cursor names its own order (a Hot one starts "h.");
     one that cannot be read ends the list rather than starting it again."""
     from .posts import _cursor, _entry, _uncursor
-    posts, drawings, d = _reads(viewer, show, q, person, mine)
+    posts, drawings, d = _reads(viewer, show, q, person, mine, art)
     sess = site().session()
 
     def drawing(row, hot=None):
@@ -303,10 +314,11 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
     return page_, (_cursor(page_[-1]) if (len(both) > limit and page_) else None)
 
 
-def page(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE):
+def page(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, art=True):
     """A page of the Gallery of everyone for `viewer`: (entries, next cursor
-    or None), both kinds in one order (_read)."""
-    return _read(viewer, show, sort, q, before, limit)
+    or None), both kinds in one order (_read); art alone (`art`), but for
+    Search's."""
+    return _read(viewer, show, sort, q, before, limit, art=art)
 
 
 def person_page(person, viewer, before=None, limit=PAGE):
@@ -508,25 +520,36 @@ def tiles(entries, viewer, eye=False):
             label = f"{name}: {words}, a draw-back on {whose}" if words else f"A draw-back by {name} on {whose}"
         else:
             label = f"{name}: {words}" if words else (f"A Flip by {name}" if pages else f"A drawing by {name}")
+        # ART (the map, part three: an art post, or a drawing shown outside a
+        # post, art waiting to be made so): its tile says its title, then its
+        # artist and how long it took ("Ana Ruiz · 15 sec"; round three's
+        # wall, its b), and is named by them.
+        art = bool(c.get("art")) or c["kind"] == "s"
+        title = (c.get("title") or words or UNTITLED) if art else None
+        if art:
+            label = f"{title}, art by {name}"
         if said:
             label += ", " + (said if pages else "drawn in " + said)
-        if plays:
+        # Art's tile shows the pen and its count alone (round three's b, and
+        # round seven's a), so its link says that and no other count: a screen
+        # reader hears what the tile shows.
+        if plays and not art:
             label += ", " + plays
-        if likes:
+        if likes and not art:
             label += f", {likes} {'like' if likes == 1 else 'likes'}"
-        if comments:
+        if comments and not art:
             label += f", {comments} {'comment' if comments == 1 else 'comments'}"
         if backs:
             label += f", {backs} {'draw-back' if backs == 1 else 'draw-backs'}"
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
                 "sk": sk, "says": said, "back": on is not None, "plays": plays, "likes": likes, "comments": comments,
-                "backs": backs, "label": label,
+                "backs": backs, "label": label, "art": art, "title": title,
                 "peel": peel_corner(sk)}
         if eye and c["mine"]:
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"
                       else sk.get("visibility") != "public")
             tile.update(hidden=hidden, shown_label=label, hidden_label=label + ", hidden from the Gallery",
-                        what=words or ("A Flip" if pages else "A drawing"),
+                        what=title or words or ("A Flip" if pages else "A drawing"),
                         eye=(url_for("social.post_gallery", public_id=c["post"].public_id) if c["kind"] == "p"
                              else url_for("social.bloob_gallery", skribl_id=c["post"].skribl_id)))
             if hidden:
@@ -614,7 +637,7 @@ def search_page():
         return render_template("social/search.html", tiles=[], next=nxt, people=people, people_more=False, **common)
     if not q:
         return render_template("social/search.html", tiles=[], next=None, people=[], people_more=False, **common)
-    entries, nxt = page(me, "everyone", "new", q)
+    entries, nxt = page(me, "everyone", "new", q, art=False)
     people, more = find(me, q, SECTION)
     return render_template("social/search.html", tiles=tiles(entries, me), next=nxt, people=people,
                            people_more=more is not None, **common)
@@ -642,7 +665,7 @@ def _more(at):
         return jsonify({"html": "", "next": None, "show": show, "sort": sort, "q": q, "people": ""})
     if before and len(before) > 200:
         before = "?"
-    entries, nxt = page(me, show, sort, q, before)
+    entries, nxt = page(me, show, sort, q, before, art=at != "social.search")
     html = render_template("social/_gallery_tiles.html", tiles=tiles(entries, me))
     out = {"html": html, "next": nxt, "show": show, "sort": sort, "q": q}
     if not before:
