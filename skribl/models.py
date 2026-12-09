@@ -26,7 +26,7 @@ from flask import current_app
 from .core import MAX_CAPTION_CHARS, MAX_REPORT_NOTE_CHARS, MAX_TITLE_CHARS
 from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime,
                         ForeignKey, ForeignKeyConstraint, Index, Integer, JSON,
-                        SmallInteger, String, Text)
+                        SmallInteger, String, Text, and_)
 from sqlalchemy import event
 from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import DeclarativeBase
@@ -332,6 +332,74 @@ def apply_feed_filter(query, viewer_id, author=None):
     if _names_author(fn):
         return fn(query, viewer_id, author=author)
     return fn(query, viewer_id)
+
+
+#: What a listing of many people's drawings holds, where a host says so
+#: (set_gallery_source); None is Skribl's own rule, public alone.
+_GALLERY_SOURCE = None
+
+#: The only visibilities a host's gallery source may widen to: what anybody
+#: holding a drawing's link can already see. Never "private", a state a host
+#: holds (the site's drawn letters) or one Skribl withheld.
+GALLERY_SOURCE_VISIBILITIES = ("public", "unlisted")
+
+
+def set_gallery_source(fn, app=None):
+    """Install `fn(viewer_id) -> a SQL predicate on SkriblPost, or None`, for
+    the listing of many people's drawings (GET /api/skribls without a
+    `user_id`: the Gallery, its search, a host's feed of everybody's).
+
+    WHY. A host whose own pages decide what everybody is shown wants Skribl's
+    Gallery at its address to hold the same drawings: the Skribl site's
+    Gallery is its art posts, whose drawings Skribl holds "unlisted", shown by
+    link (the site's map, part three, decision 9; docs/SOCIAL-SITE.md section
+    86). The feed filter cannot say so: it narrows a listing that holds the
+    public drawings alone. A gallery source says what the listing holds IN
+    PLACE OF that rule.
+
+    WHAT IT MAY HOLD. The host's predicate is always ANDed with the drawing
+    being public or unlisted (GALLERY_SOURCE_VISIBILITIES): what anybody with
+    its link can already open. A private drawing, a held state or a withheld
+    one is never listed, whatever the predicate says. The feed filter and the
+    visibility policy still apply after it, as to the listing without one, so
+    a block or a mute still narrows it, viewer by viewer.
+
+    None from `fn`, or no `fn`: Skribl's own rule, public alone. It is asked
+    per request, so one application can list a host's drawings at one
+    address and Skribl's own at another (the site: where it is at the top of
+    its own domain; the demo's own name keeps Skribl's Gallery as it is).
+    One author's listing (`user_id`) is never asked: it is that author's.
+    App-local with `app`, as set_feed_filter."""
+    if fn is not None and not callable(fn):
+        raise TypeError("gallery source must be callable or None")
+    if app is not None:
+        app.extensions.setdefault("skribl", {})["gallery_source"] = fn
+        return
+    global _GALLERY_SOURCE
+    _GALLERY_SOURCE = fn
+
+
+def gallery_source():
+    try:
+        from flask import current_app
+        local = current_app.extensions.get("skribl", {}).get(
+            "gallery_source", _POLICY_UNSET)
+        if local is not _POLICY_UNSET:
+            return local
+    except (ImportError, RuntimeError):
+        pass
+    return _GALLERY_SOURCE
+
+
+def gallery_holds(viewer_id):
+    """What a listing of many people's drawings holds, as a predicate on
+    SkriblPost: the host's gallery source, guarded (public or unlisted), or
+    Skribl's own rule (public)."""
+    fn = gallery_source()
+    pred = fn(viewer_id) if fn is not None else None
+    if pred is None:
+        return SkriblPost.visibility == "public"
+    return and_(pred, SkriblPost.visibility.in_(GALLERY_SOURCE_VISIBILITIES))
 
 
 #: A host-supplied author serialiser. Skribl knows a user_id and nothing else.

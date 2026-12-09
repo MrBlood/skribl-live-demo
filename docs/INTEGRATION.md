@@ -2246,6 +2246,46 @@ page that asks, rather than leaving every card on it opening nothing.
 `verify_socialposts.py` (section 12) drives it on the Skribl site's first
 visit and profiles.
 
+### What your Gallery holds (`gallery_source`)
+
+Skribl's listing of many people's drawings (`GET /api/skribls` without a
+`user_id`: its own Gallery at `/gallery`, the Gallery's search, a feed of
+everybody's) holds the public drawings alone. Where your own pages decide
+what everybody is shown, and you want Skribl's Gallery at your address to
+hold the same, say so, per request, as a predicate on `SkriblPost`:
+
+```python
+from flask import request
+from sqlalchemy import select
+from skribl.models import SkriblPost
+
+def what_the_gallery_holds(viewer_id):
+    if request.host != "drawings.example":
+        return None                                        # Skribl's own: public alone
+    return SkriblPost.public_id.in_(select(Shown.skribl_id))   # what your pages show everybody
+
+skribl.init_skribl(app, ..., gallery_source=what_the_gallery_holds)
+# or, after init_skribl: skribl.set_gallery_source(what_the_gallery_holds, app=app)
+```
+
+It is asked in the request, once for each listing of many people's, and
+answers `None` (Skribl's own rule) or a predicate that says what the
+listing holds **in place of** "public". Skribl ANDs it with the drawing
+being public or unlisted, always: what anybody holding its link can already
+open. A private drawing, a state you hold (`set_visibility_values(...,
+held=)`) or one Skribl withheld is never listed, whatever the predicate
+says. Your feed filter and your visibility policy still apply after it, as
+to every listing, so a block or a mute still narrows it, viewer by viewer.
+One author's listing (`user_id=`) is never asked: it is that author's.
+
+The Skribl site answers it at the addresses where it is at the top of its
+own domain (`SKRIBL_SOCIAL_HOME_HOSTS`, blooby.app) with what its own
+Gallery holds (`social.gallery.gallery_skribls`: its art, and the drawings
+waiting to be made art), and nothing elsewhere, so the demo's own name keeps
+Skribl's Gallery as it is (`app.py`, `_site_gallery`). `verify_hostseams.py`
+holds the seam (its guard among it); `verify_socialart.py` (section 9)
+drives it on the site, at its own address and at the demo's name.
+
 ### The file work before the first visitor (`warm_assets`)
 
 Skribl strips the comments out of its scripts and styles and compresses them,

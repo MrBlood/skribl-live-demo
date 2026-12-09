@@ -24,7 +24,7 @@ from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    THEME_GROUND, _og_meta, _valid_public_id)
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostPaper, SkriblReport, SkriblView,
                      _visibility_policy, as_utc, normalise_user_id,
-                     session, apply_feed_filter, author_dict, sources_for, visibility_held)
+                     session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
 from .brand import page_brand
@@ -1354,7 +1354,10 @@ def register_routes(bp, *, index_route=False):
             else:
                 q = q.filter(SkriblPost.visibility == "public")
         else:
-            q = q.filter(SkriblPost.visibility == "public")
+            # MANY PEOPLE'S: public alone, or what the host's gallery source
+            # says the listing holds (set_gallery_source), never past what
+            # anybody with a link can open.
+            q = q.filter(gallery_holds(viewer))
 
         # SEARCH (v304): a substring of the title or caption, case-folded,
         # bounded, with the person's own % and _ escaped so they are letters.

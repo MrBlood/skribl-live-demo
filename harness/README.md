@@ -343,7 +343,12 @@ stays a sleep.
   also `brand_resolver` (THE HOST'S BRAND): an answer of nothing is the Pad and
   Flip byte for byte; a host's mark in the signature's slot, its label, its
   hello and its own key, per request; a wrong answer raises; Skribl names no
-  host.
+  host. Since art posts' step 4, also `gallery_source` (WHAT A GALLERY
+  HOLDS): unset, a listing of many people's is public alone; a source's
+  predicate in its place, an unlisted drawing it names listed and a public
+  one it does not name left out; never a private drawing or a held state,
+  whatever it names; None is Skribl's own; the feed filter after it; one
+  author's listing never asks it; app-local.
 ### v226 filmstrip suites
 
 - `verify_pagespan.py` — a run of Flip pages as one object: shift-click
@@ -1746,8 +1751,13 @@ stays a sleep.
   art's tile its title and "name · time" with the pen and its count at that
   line's end and no other count, shown or said, the wall's gaps and edge on
   the Gallery, a person's tab and the first visit's, a person's empty
-  Gallery in art's words); no page, console or CSP errors.
-  `SOCIALART_PART=<n>[,<m>]` runs those sections.
+  Gallery in art's words); Skribl's Gallery at the site's own address
+  (section 86: its server names 127.0.0.1 as that address for the run; there
+  Skribl's listing is the site's Gallery, its art and a drawing waiting to be
+  made art, newest first, never a post with words, hidden art or nobody's
+  drawing; at the demo's name Skribl's own; its search; a mute narrowing it;
+  Skribl's Gallery page there in its own tiles); no page, console or CSP
+  errors. `SOCIALART_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives
 

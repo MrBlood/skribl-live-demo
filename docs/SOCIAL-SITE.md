@@ -5554,3 +5554,32 @@ editors would be all but empty, so this merges after Post as art.
 `harness/verify_socialart.py` section 8 holds it (DECISIONS.md, "Art posts,
 step 3").
 
+
+## 86. Art posts, step 4: Skribl's own app at blooby.app (Dec 8)
+
+Section 81's decisions 8 and 9, as round nine of the mocks drew them, and
+the owner's "I'll say yes to all" to its six picks (Dec 8, about 6:40 PM):
+a row in the ☰, Skribl on your Home Screen, opening the Pad with Skribl's
+own steps; the Pad opened from Skribl's icon saying "skribl pad" (inside
+the site it stays "blooby."); signed out, its Post asks you to sign in with
+your passkey and keeps your drawing; signed in, its Post is Make's Post
+sheet (Post as art | Add to a post); Skribl's Gallery holding the site's
+art, in Skribl's own look; both icons as they are. Built one piece at a
+time; each piece is said here as it lands.
+
+**Skribl's Gallery holds the site's.** At an address the site is at the
+top of (`SKRIBL_SOCIAL_HOME_HOSTS`, blooby.app), Skribl's own Gallery
+(`/gallery`), its search and its listing hold what the site's Gallery holds
+(`social.gallery.gallery_skribls`, the Gallery's own read for nobody in
+particular): its art, and the drawings shown outside a post that wait for
+the next start to be made art. Never a post with words, art its maker hid
+from the Gallery, anybody taken down, or a drawing nobody on the site made;
+the viewer's blocks and mutes narrow it, as on every listing. Its cards are
+Skribl's own: a tap plays the drawing. At every other address, the demo's
+own name among them, Skribl's Gallery is as it was, the public drawings
+(decision 10). Through the seam Skribl gives any host for this
+(`skribl.set_gallery_source`, docs/INTEGRATION.md "What your Gallery
+holds"), which can widen Skribl's listing only to what anybody with a
+drawing's link can already open, never to a private drawing or a letter.
+`harness/verify_socialart.py` section 9 and `harness/verify_hostseams.py`
+hold it (DECISIONS.md, "Art posts, step 4, piece one").

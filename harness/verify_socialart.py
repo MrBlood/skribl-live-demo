@@ -135,7 +135,10 @@ BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
 ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-socialart-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
-           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
+           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
+           # THE SITE'S OWN ADDRESS (section 9), as blooby.app is: 127.0.0.1 here. Every other section asks at
+           # localhost, which keeps the demo's name.
+           SKRIBL_SOCIAL_HOME_HOSTS="127.0.0.1")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
           "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
     ENV.pop(k, None)
@@ -1413,6 +1416,87 @@ with sync_playwright() as p:
                   and (empty["his"] or "").strip() == "No art from Ned yet. When Ned posts some, it shows up here.", empty)
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(8, exc)
+
+    # ------------------------------------------------------------------ 9
+    if part(9, "Skribl's Gallery at the site's own address holds the site's (step 4's first piece)"):
+        try:
+            # THE SITE'S ADDRESS AND THE DEMO'S NAME (the map, part three, decisions 9 and 10; section 86): at an
+            # address SKRIBL_SOCIAL_HOME_HOSTS names (127.0.0.1 in this run) Skribl's listing of many people's
+            # drawings holds what the site's Gallery holds; at the demo's own name (localhost) it is Skribl's own.
+            HOME9 = BASE.replace("localhost", "127.0.0.1")
+
+            def listing9(base, q="", who=None):
+                h = {"X-Forwarded-For": address()}
+                if who is not None:
+                    h["Cookie"] = "; ".join(f"{c['name']}={c['value']}" for c in who.ctx.cookies(BASE))
+                url = base + "/api/skribls?limit=100" + ("&q=" + urllib.parse.quote(q) if q else "")
+                with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30) as r:
+                    return [i["id"] for i in json.loads(r.read())["items"]]
+
+            vic = someone(b, "vic9", "Vic Ray")
+            wes = someone(b, "wes9", "Wes Lund")
+            uma = someone(b, "uma9", "Uma Bell")
+
+            def art9(who, title, seed):
+                c = who.client()
+                c.get("/social/")
+                st_, j_ = c.post_json("/social/posts", {"art": True, "title": title, "payload": drawing(seed=seed)})
+                return j_.get("post") if st_ == 200 and isinstance(j_, dict) else None
+
+            a9 = art9(vic, "Harbour at nine", 91)
+            hid9 = art9(vic, "Quiet pond at nine", 92)
+            hc = vic.client()
+            hc.get("/social/")
+            hidden_st = hc.post_json(f"/social/p/{hid9}/gallery", {"gallery": False})[0]
+            words9 = make_post(vic, "Words at nine, and a drawing", seed=93)
+            c9 = art9(wes, "Windmill at nine", 94)
+            d9 = make_drawing(vic, "Shown outside a post at nine", seed=95)
+            uc = uma.client()
+            uc.get("/social/")
+            muted_st = uc.post_json("/social/@wes9/mute", {})[0]
+            # Skribl's own drawing, nobody's: posted at the demo's name through Skribl's API, public.
+            anon_ctx, anon_pg = browser_as(b, None, "desk", "light")
+            anon_pg.goto(BASE + "/skribl-pad", wait_until="domcontentloaded")
+            anon_st, anon9 = anon_pg.evaluate(PAD, ["Nobody's at nine", "public", 96])
+            close_ctx(anon_ctx, anon_pg)
+            sk = {k: skribl_of(v) for k, v in (("art", a9), ("hidden", hid9), ("words", words9), ("wes", c9))}
+            at_home = listing9(HOME9)
+            at_demo = listing9(BASE)
+            held = [d9, sk["wes"], sk["art"]]   # newest first: the drawing outside a post, Wes's art, Vic's art
+            # The site's own Gallery, for everybody, as its tiles say it (the same scene).
+            gst, gal = vic.client().get("/social/explore")
+            gal_ids = set(re.findall(r'data-post="([^"]+)"', gal))
+            mine9 = [x for x in at_home if x in set(sk.values()) | {d9, anon9}]
+            check("at the site's own address Skribl's listing holds the site's Gallery: its art and the drawing waiting"
+                  " to be made art, newest first; never a post with words, art hidden from the Gallery, or Skribl's own"
+                  " drawing that nobody on the site made",
+                  all([a9, hid9, words9, c9, d9, anon9]) and hidden_st == 200 and mine9 == held
+                  and {a9, c9} <= gal_ids and hid9 not in gal_ids and words9 not in gal_ids,
+                  json.dumps({"listed": mine9, "wanted": held, "hidden": hidden_st, "gallery": [a9 in gal_ids, c9 in gal_ids,
+                              hid9 in gal_ids, words9 in gal_ids]}))
+            check("...at the demo's own name it is Skribl's own, as it was: the public drawings (nobody's, and the one"
+                  " shown outside a post), none of the site's art",
+                  anon_st == 201 and anon9 in at_demo and d9 in at_demo
+                  and not ({sk["art"], sk["hidden"], sk["words"], sk["wes"]} & set(at_demo)),
+                  json.dumps({"listed": [x for x in at_demo if x in set(sk.values()) | {d9, anon9}]}))
+            check("...its search at the site's address finds art by its title, and nothing it does not hold",
+                  listing9(HOME9, "Harbour at nine") == [sk["art"]] and listing9(HOME9, "Nobody's at nine") == []
+                  and listing9(HOME9, "Quiet pond") == [],
+                  json.dumps({"harbour": listing9(HOME9, "Harbour at nine"), "nobody": listing9(HOME9, "Nobody's at nine")}))
+            uma_home = listing9(HOME9, who=uma)
+            check("...and the viewer's mute still narrows it: Uma, who muted Wes, is not shown his art there",
+                  muted_st == 200 and sk["wes"] not in uma_home and sk["art"] in uma_home,
+                  json.dumps({"muted": muted_st, "listed": [x for x in uma_home if x in set(sk.values())]}))
+            # Skribl's own Gallery page there: Skribl's look, the site's art.
+            ctx, pg = browser_as(b, None, "desk", "light")
+            pg.goto(HOME9 + "/gallery", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+            tiles9 = pg.evaluate("() => [...document.querySelectorAll('#galleryList .tile')].map(t => t.getAttribute('data-id'))")
+            close_ctx(ctx, pg)
+            check("...Skribl's own Gallery page at the site's address shows them, in its own look (its tiles)",
+                  [x for x in tiles9 if x in set(sk.values()) | {d9, anon9}] == held, json.dumps(tiles9[:12]))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(9, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):

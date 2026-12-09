@@ -1649,6 +1649,67 @@ check("line_of says what storing the drawing would have said (the drawn time, th
       and skribl.line_of(_lo_flip) is None and skribl.line_of(None) is None and skribl.line_of("x") is None,
       f"{skribl.line_of(_lo)}; flip {skribl.line_of(_lo_flip)}")
 
+print("\nWHAT A GALLERY HOLDS — set_gallery_source(): a host's listing of many people's, never past what a link opens")
+# The Skribl site's Gallery is its art posts, whose drawings Skribl holds
+# unlisted; at the site's own address Skribl's Gallery holds the same
+# (docs/SOCIAL-SITE.md section 86). The feed filter only narrows a listing of
+# public drawings, so the host says what the listing holds instead.
+_gs_app, _gs_db = host_app(31)
+_gs_c = _gs_app.test_client()
+_gs = {}
+for _t, _v in (("gs-public", "public"), ("gs-unlisted", "unlisted"), ("gs-unlisted-2", "unlisted"),
+               ("gs-private", "private")):
+    _r = _gs_c.post("/api/skribls", json=body(_t, _v))
+    _gs[_t] = (_r.get_json() or {}).get("id")
+with _gs_app.app_context():
+    # A held state, as a host's own create sets one (the site's drawn letters): written straight to the row.
+    _gs_db.session.execute(sa.text("update skribl_posts set visibility = 'letter' where public_id = :p"),
+                           {"p": _gs["gs-unlisted-2"]})
+    _gs_db.session.commit()
+
+
+def _gs_listing(app, path="/api/skribls?limit=100"):
+    got = app.test_client().get(path).get_json() or {}
+    return {i["id"] for i in got.get("items", [])}
+
+
+_gs_named = [_gs["gs-unlisted"], _gs["gs-private"], _gs["gs-unlisted-2"]]
+_gs_none = _gs_listing(_gs_app)
+_gs_wide, _ = host_app(31, gallery_source=lambda viewer: SkriblPost.public_id.in_(_gs_named))
+_gs_said_none, _ = host_app(31, gallery_source=lambda viewer: None)
+_gs_narrow, _ = host_app(31, gallery_source=lambda viewer: SkriblPost.public_id.in_(_gs_named),
+                         feed_filter=lambda q, viewer: q.filter(SkriblPost.public_id != _gs["gs-unlisted"]))
+_gs_asked = []
+_gs_author_app, _ = host_app(31, gallery_source=lambda viewer: _gs_asked.append(viewer) or SkriblPost.id < 0)
+_gs_by_author = _gs_listing(_gs_author_app, "/api/skribls?limit=100&user_id=31")
+check("unset, a listing of many people's holds the public drawings alone, as it always has",
+      _gs["gs-public"] in _gs_none and not ({_gs["gs-unlisted"], _gs["gs-private"], _gs["gs-unlisted-2"]} & _gs_none),
+      f"{sorted(_gs_none & set(_gs.values()))}")
+check("a gallery source says what it holds instead: the unlisted drawing it names is listed, and the public one it"
+      " does not name is not",
+      _gs_listing(_gs_wide) == {_gs["gs-unlisted"]}, f"{sorted(_gs_listing(_gs_wide))}")
+check("...never past what a link opens: a private drawing and a held state it names are not listed (the guard is"
+      " Skribl's, whatever the predicate says)",
+      not ({_gs["gs-private"], _gs["gs-unlisted-2"]} & _gs_listing(_gs_wide)),
+      f"{sorted(_gs_listing(_gs_wide))}")
+check("...None from it is Skribl's own rule, public alone",
+      _gs_listing(_gs_said_none) == {i for i in _gs_none}, f"{sorted(_gs_listing(_gs_said_none) ^ _gs_none)}")
+check("...the feed filter still narrows after it",
+      _gs_listing(_gs_narrow) == set(), f"{sorted(_gs_listing(_gs_narrow))}")
+check("...one author's listing is that author's, never the source's (it is not asked)",
+      _gs["gs-unlisted"] in _gs_by_author and _gs["gs-private"] in _gs_by_author and _gs_asked == [],
+      f"listed {len(_gs_by_author)}, asked {_gs_asked}")
+check("...app-local: the app without it keeps its own listing beside one with it",
+      _gs_listing(_gs_app) == _gs_none and _gs_listing(_gs_wide) == {_gs["gs-unlisted"]})
+try:
+    skribl.set_gallery_source("not callable", app=_gs_app)
+    _gs_refused = False
+except TypeError:
+    _gs_refused = True
+check("...a source that is not callable is refused, and it is a documented name (skribl.__all__; init_skribl's"
+      " gallery_source=, which every app above was built with)",
+      _gs_refused and "set_gallery_source" in skribl.__all__)
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
