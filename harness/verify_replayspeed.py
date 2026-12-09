@@ -757,14 +757,21 @@ with sync_playwright() as p:
             pg.click("#postSpeedChips button[data-rate='8']")
         else:
             pg.evaluate("(v) => document.querySelector('#postSpeedSeg button[data-speed=\"' + v + '\"]').click()", v)
+        # CLOSED AT ONCE IN WORD, GONE ONCE FOLDED: since Dec 9 the speeds fold away over the sheet's own glide
+        # (lib/postsheet.js settle; verify_sheetstill.py), so at the tap the Speed button says the row is closed
+        # (aria-expanded) while it is still on its way out.
         picked.append(pg.evaluate("""() => [serializeSkribl().playSpeed, document.getElementById('postSpeedHint').textContent,
-            document.getElementById('postSpeedPick').textContent.trim(), document.getElementById('postSpeedChips').hidden]"""))
+            document.getElementById('postSpeedPick').textContent.trim(),
+            document.getElementById('postSpeedPick').getAttribute('aria-expanded') === 'false']"""))
     check("each choice is what the post carries, and the line under it says what it does",
           [x[0] for x in picked] == [8, "fit", "drawn", "auto"]
           and picked[0][1].startswith("At 8×") and picked[1][1].startswith("The whole drawing in about 30 seconds")
           and all(x[1].endswith("Anyone watching can change it.") for x in picked), str(picked))
-    check("...a rate picked from Speed closes the row and the button shows it; another choice puts Speed back",
-          picked[0][2] == "8×" and picked[0][3] and picked[1][2] == "Speed", str(picked))
+    pg.wait_for_timeout(600)
+    gone = pg.evaluate("() => document.getElementById('postSpeedChips').hidden")
+    check("...a rate picked from Speed closes the row (at once in word, gone once it has folded away) and the button"
+          " shows it; another choice puts Speed back",
+          picked[0][2] == "8×" and picked[0][3] and gone and picked[1][2] == "Speed", f"{picked} gone {gone}")
     h = pg.evaluate("() => document.getElementById('postSpeedSeg').getBoundingClientRect().height")
     check("...and its buttons are a 44px tap", h >= 44, f"{h}px")
     pg.close()
