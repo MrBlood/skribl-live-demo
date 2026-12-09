@@ -32,7 +32,10 @@ HELP_CARDS = [
     {"sel": ".fo-btn", "name": "Follow", "line": "Their posts come to your Home, under Following."},
     {"sel": ".icon-btn.boxed[data-share]", "name": "Share", "line": "Send someone their page."},
     {"sel": "[data-person-menu]", "name": "More", "line": "Mute, report or block them."},
-    {"sel": ".gal-eye:not(.db-eye)", "name": "In the Gallery",
+    # The eye by its tip, never by a name of its own: this list is on every
+    # page, and a page of somebody else's holds no word of the eye, not even
+    # here (verify_socialprofile). Only the owner's own tiles carry this tip.
+    {"sel": '[data-tip="In the Gallery"]', "name": "In the Gallery",
      "line": "Show this drawing in the Gallery, or keep it to its link."},
     # Flows.
     {"sel": ".wt-back", "name": "Back", "line": "Where you were."},

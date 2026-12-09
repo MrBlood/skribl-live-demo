@@ -60371,6 +60371,19 @@ page's, so the data is a <template id="skriblLearnHost"> now (inert, never
 rendered), and the module reads a template's text or a script's. Red with
 the script (two inline scripts), 55/55 with the template.
 
+NO WORD OF THE EYE. The cards' list is on every page, and its card for the
+Gallery's eye named the eye by its class: verify_socialprofile, which holds
+that somebody else's view of a profile carries no trace of the owner's eye,
+in the page or its source, found "gal-eye" there. The card finds the eye by
+its tip now ([data-tip="In the Gallery"], which only the owner's own tiles
+carry), and the list names none of the eye's marks. Red with the class,
+green with the tip.
+
+A NEW SHEET NAMES ITS COLOURS. learncard.css carried Got it's white as a
+colour in a rule (it was one of styles.css's 216); verify_surfaces gives a
+new sheet none. It is the card's own token now (--lc-on-fill), white as it
+was, and Got it reads it; styles.css is one under its ceiling.
+
 verify_learncard read the hold rule ([data-lc-hold]: no callout, no
 selection) as text in styles.css; it reads learncard.css now. Its row
 before, the computed style on the editors' pages, was green throughout.

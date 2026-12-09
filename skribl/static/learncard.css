@@ -67,7 +67,10 @@
 .lc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .lc-more { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }
 .lc-hint { font-size: 14px; color: var(--text-secondary); }
-.lc-ok { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent-fill); color: #fff;
+/* The words on the purple, a token of the card's own (a new sheet names its
+   colours: verify_surfaces), white as they always were. */
+.lc-card, .lc-tags, .lc-banner, .lc-note { --lc-on-fill: #fff; }
+.lc-ok { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent-fill); color: var(--lc-on-fill);
   font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; }
 .lc-more:focus-visible, .lc-ok:focus-visible, .lc-tag:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
 .lc-target { outline: 3px solid var(--accent); outline-offset: 3px; }
