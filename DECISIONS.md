@@ -61019,3 +61019,47 @@ PAD AND FLIP: not touched; the card is the site's.
 
 NOT TESTED HERE: an iPhone (no WebKit, so no real Home Screen app and no
 real clipboard), SF and Segoe UI.
+
+## After v331 -- Blooby and Skribl, decisions 2 to 5, mocked (Dec 9)
+
+The owner's "all yes" to the cohesion review's six (Dec 9; "Blooby and
+Skribl, walked"): 1 is theirs (blooby.app, walked through in chat), 6 is
+built (#1268). 2 to 5 were to be mocked together before anything is built,
+and are (claude.ai artifact UurCmKkVhgnmMWUPDyLTJN): the real site as
+blooby.app runs it, a 402 by 874 touch phone and a desk, light and dark, now
+beside each change, the changes laid onto the real screens from parts the
+site and Skribl already have.
+
+2. AT BLOOBY'S ADDRESS, SKRIBL'S PAGES USE BLOOBY'S. The Pad's own page (and
+   Flip's) leads with a ‹ in Make's ✕ place and size (40px, 16px in, the
+   name at 58px, the header's middle line at 44 as in Make's Pad; 9.0:1
+   light, 9.9:1 dark, Tune's ink), going where you came from, absent where
+   nothing came before (Skribl's own icon). The ☰'s Library becomes "Your
+   page" (your profile, a face for its icon) and Public gallery becomes
+   "Gallery", "Everyone's art on Blooby"; Skribl's Gallery page goes to
+   Blooby's, its Library to your page (signed out, to Sign in and back).
+3. SIGNED OUT, MAKE IS MAKE: "Make a drawing" opens the member's Make (no
+   face, no Yours), the Pad inside it with its ✕; Add to a post hands the
+   drawing back, and Post (or Post as art) asks "Post your drawing? Sign in
+   to post it. It stays right here while you do." on the site's own
+   signed-out sheet (Not now, Sign in), Sign in coming back to Make with it.
+4. "DRAWING", NOT "SKRIBL": Make a skribl (Home, Activity), the face
+   picker's five lines, the rules' "Skribls gallery", and the link page's
+   "Make your own Skribl" at Blooby's address; "Skribl on your Home Screen"
+   and Skribl's own address keep their words.
+5. A SKRIBL LINK AT BLOOBY'S ADDRESS: Skribl's own "‹ Blooby" pill (built
+   for a host, never on here; 95 by 36, 16.7:1 light, 17.5:1 dark off the
+   paint), the page under it 18px lower, "✶ Make your own" opening Make.
+
+FIVE QUESTIONS, each with its default, asked in plain words under the
+pictures: the ‹ as Make's ✕ (yes); the ☰'s rows renamed (yes; the other way
+keeps the words and only moves where they go); signed-out Make with its ask
+(yes); the words (yes, all); the link page's way home (yes). Nothing is
+built until the answer. One pull request per screen after it.
+
+MEASURED, AND HOW: contrast of the new parts read off the painted pixels
+(the DOM's ground read the glass pill as 1.18:1, which the paint says is
+16.7: the owner's own rule, ink on ground as painted). Not tested on an
+iPhone here.
+
+Docs only: no code, no check.
