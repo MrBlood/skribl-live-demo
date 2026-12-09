@@ -1178,8 +1178,71 @@
     });
   }
 
+  /* ---- POST AGAIN -------------------------------------------------------------
+     The Edit post mock's fourth answer (the owner's "all yes, build it", Dec 9;
+     DECISIONS.md, "Post again, built"): your own drawing, from its repost
+     sheet, as a COPY in a new post. The site hands it over whole
+     (posts.post_again: its photo and its music as data, so it posts on any
+     store), and it is attached as a drawing the editor brought is: Edit
+     drawing opens it in the editor that made it, Remove takes it out, Post
+     makes a new drawing and a new post, and the first post stays as it was.
+     Something attached already stays, and the sheet says a post holds one
+     drawing, as Post it does. */
+  function pictureData(url) {
+    if (!url) return Promise.resolve(null);
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      var type = (r.headers.get('content-type') || '').split(';')[0];
+      return r.ok && !r.redirected && /^image\/(png|jpeg)$/.test(type) ? r.blob() : null;
+    }).then(function (blob) {
+      if (!blob) return null;
+      return new Promise(function (done) {
+        var fr = new FileReader();
+        fr.onload = function () { done(typeof fr.result === 'string' ? fr.result : null); };
+        fr.onerror = function () { done(null); };
+        fr.readAsDataURL(blob);
+      });
+    }, function () { return null; });
+  }
+  function again(o) {
+    if (sending || editing || !o || !o.url) return;
+    if (back) { if (att) unattach(); drawingBack(null); }
+    if (quoted) setQuote(null);
+    if (view !== 'write') show('write', true);
+    sheet.open(o.from || null);
+    lift();
+    grow();
+    if (att) { tell(sayBox, say('one_drawing')); return; }
+    if (fetching) return;
+    fetching = true;
+    tell(sayBox, say('opening'));
+    fetch(o.url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+      .then(function (j) {
+        fetching = false;
+        if (att || sending || !j || !j.payload) { if (!att) tell(sayBox, say('open_failed')); return; }
+        var kind = j.editor === 'flip' ? 'flip' : 'pad', over = editOver(kind);
+        if (!over) return;
+        /* Its card and small card, as the drawing's own pictures are: a copy
+           posted as it is rests on them, as the first does. A picture the
+           drawing does not have (the address sends on to the site's own)
+           is left out, and the copy rests as such a drawing does. */
+        return Promise.all([pictureData(j.card), pictureData(j.small)]).then(function (pics) {
+          if (att || sending) return;
+          if (pics[0]) j.payload.thumbnail = pics[0];
+          if (pics[1]) j.payload.thumbnailSmall = pics[1];
+          tell(sayBox, '');
+          over.pad.setPayload(j.payload, kind);
+          attachPayload(j.payload, over);
+        });
+      }, function () {
+        fetching = false;
+        tell(sayBox, say('open_failed'));
+      });
+  }
+
   window.SocialComposer = {
     edit: edit,
+    again: again,
     open: function (from) { sheet.open(from || null); lift(); grow(); },
     draft: draft,
     editor: editor,

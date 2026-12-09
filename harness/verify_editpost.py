@@ -30,6 +30,10 @@ people and the owner's two-hands switch on.
      Flip's art in Flip with every page.
   4. UNDO REACHES THE POSTED LINES: the Pad (Undo ready as the drawing opens,
      Redo, the line undone out of what is saved); Flip (a page's lines).
+  5. POST AGAIN: your own drawing's repost sheet (Repost, Quote, Post again);
+     Make with a copy attached; posted, a new post with a new drawing, the
+     first's lines and picture, the first as it was; never somebody else's,
+     never a draw-back (no row, the copy refused).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 EDITPOST_PART=<n>[,<m>] runs those sections only (calibration). Every row was
@@ -1095,6 +1099,81 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(4, exc)
+
+    # ------------------------------------------------------------------ 5
+    if part(5, "Post again: a copy of your drawing in a new post"):
+        try:
+            RP = r"""() => [...document.querySelectorAll('#repostSheet .rp-act')].filter(e => e.getClientRects().length)
+              .map(e => (e.querySelector('b') || e).textContent.trim())"""
+            orig5 = make_post(kit, "The first one.", payload=dict(lines(3, 14, seed=61), thumbnail=png_data((200, 120, 40), (120, 63))))
+            o5 = post_row(orig5)
+            ctx, pg = browser_as(b, kit, "phone", "light")
+            go(pg, f"/social/p/{orig5}")
+            press(pg, ".post-page [data-repost-menu]")
+            pg.wait_for_function("() => !document.getElementById('repostSheet').hidden", timeout=10000)
+            pg.wait_for_timeout(500)
+            mine5 = pg.evaluate(RP)
+            say5 = pg.evaluate("() => { const r = document.querySelector('#repostSheet [data-rp=again] .mu-say'); return r && r.textContent; }")
+            press(pg, "#repostSheet [data-rp=again]")
+            pg.wait_for_function("() => { const w = document.getElementById('composeSheet'); return !!w && !w.hidden"
+                                 " && !w.querySelector('[data-compose-draft]').hidden; }", timeout=15000)
+            pg.wait_for_timeout(700)
+            st5 = pg.evaluate(MAKE2)
+            pg.fill("#composeSheet [data-compose-words]", "The same cat, again.")
+            with pg.expect_navigation(timeout=30000):
+                press(pg, "#composeSheet [data-compose-post]")
+            ready(pg)
+            pg.wait_for_timeout(500)
+            new5 = pg.url.rstrip("/").rsplit("/", 1)[-1]
+            n5 = post_row(new5) or {}
+            copy = sk_row(n5.get("skribl")) or {}
+            first = sk_row(o5["skribl"]) or {}
+            pic_new = raw(poster_of(n5.get("skribl") or "x"))
+            pic_old = raw(poster_of(o5["skribl"]))
+            check("your own drawing's repost sheet: Repost, Quote, then Post again (\"A copy in a new post. Change it first"
+                  " if you like.\"); it opens Make with a copy attached (Edit drawing and Remove, no words yet)",
+                  mine5 == ["Repost", "Quote", "Post again"] and say5 == "A copy in a new post. Change it first if you like."
+                  and st5["drawing"] and st5["edit"] and st5["remove"] and st5["words"] == "" and st5["save"] == "Post",
+                  f"{mine5} {say5!r} {json.dumps(st5)}")
+            check("posted: a new post with a new drawing, the copy's lines the first's and its picture the first's; the"
+                  " first post as it was",
+                  new5 != orig5 and n5.get("skribl") and n5["skribl"] != o5["skribl"] and n5.get("words") == "The same cat, again."
+                  and strokes_of(copy.get("payload")) == strokes_of(first.get("payload")) == 42
+                  and pic_new[0] == 200 and pic_new[2] == pic_old[2] and post_row(orig5)["skribl"] == o5["skribl"]
+                  and not post_row(orig5)["edited"],
+                  f"new {new5} {n5}; copy {strokes_of(copy.get('payload'))} first {strokes_of(first.get('payload'))};"
+                  f" pictures {pic_new[0]} same {pic_new[2] == pic_old[2]}")
+            close_ctx(ctx, pg)
+            # NEVER SOMEBODY ELSE'S, NEVER A DRAW-BACK
+            ctx, pg = browser_as(b, ana, "phone", "light")
+            go(pg, f"/social/p/{orig5}")
+            press(pg, ".post-page [data-repost-menu]")
+            pg.wait_for_function("() => !document.getElementById('repostSheet').hidden", timeout=10000)
+            pg.wait_for_timeout(400)
+            theirs5 = pg.evaluate(RP)
+            close_ctx(ctx, pg)
+            cb = ben.client()
+            cb.get("/social/")
+            _, jb = cb.post_json("/social/posts", {"words": "", "draw_back": orig5, "payload": drawing(n=20, seed=63)})
+            back5 = jb.get("post") if isinstance(jb, dict) else None
+            ctx, pg = browser_as(b, ben, "phone", "light")
+            go(pg, f"/social/p/{back5}")
+            press(pg, ".post-page [data-repost-menu]")
+            pg.wait_for_function("() => !document.getElementById('repostSheet').hidden", timeout=10000)
+            pg.wait_for_timeout(400)
+            backs5 = pg.evaluate(RP)
+            close_ctx(ctx, pg)
+            st_o, _ = edit_info(ana, orig5)
+            c5 = ben.client()
+            c5.get("/social/")
+            st_b, _, _ = raw(f"/social/p/{back5}/again", who=ben)
+            st_a, _, _ = raw(f"/social/p/{orig5}/again", who=ana)
+            check("never on somebody else's drawing, nor on a draw-back (it holds somebody else's lines too): no row, and"
+                  " the copy refused",
+                  "Post again" not in theirs5 and "Post again" not in backs5 and back5 and st_b == 404 and st_a == 404,
+                  f"theirs {theirs5}; draw-back {backs5}; again: draw-back {st_b}, somebody else's {st_a}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(5, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors and no CSP violations"):

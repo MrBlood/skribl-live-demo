@@ -1969,6 +1969,36 @@ def register(bp, skribl_blueprint="skribl"):
         resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
+    @bp.get("/p/<public_id>/again")
+    @_rests(json_answer=True)
+    def post_again(public_id):
+        """POST AGAIN (the Edit post mock's fourth answer, the owner's "all
+        yes, build it", Dec 9; DECISIONS.md, "Post again, built"): your own
+        post's drawing, whole, for a copy of it in a new post (compose.js
+        again): its photo and its music as data, so the copy posts on any
+        store, and the editor that made it. Never a draw-back's (it holds
+        somebody else's lines too), never one taken down; yours alone. Read,
+        never counted as a play."""
+        got, refusal = _editable(public_id)
+        if refusal is not None:
+            return refusal
+        me, row = got
+        if not row.skribl_id or row.is_drawback:
+            return _json_error("gone", 404)
+        from skribl import describe_posts, read_payload
+        payload = read_payload(row.skribl_id, viewer_id=me.public_id, inline_media=True)
+        if payload is None:
+            return _json_error("drawing_gone", 404)
+        sk = describe_posts([row.skribl_id], viewer_id=me.public_id).get(row.skribl_id) or {}
+        # ITS PICTURES, where it has them: a drawing read whole keeps no card
+        # (read_payload leaves it out), and a copy posted straight from Make
+        # would rest on a blank. The page reads them at these addresses.
+        resp = jsonify({"ok": True, "payload": payload, "editor": "flip" if sk.get("kind") == "flip" else "pad",
+                        "card": url_for(skribl_blueprint + ".skribl_card", public_id=row.skribl_id),
+                        "small": url_for(skribl_blueprint + ".skribl_poster", public_id=row.skribl_id, w="s")})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
+
     @bp.post("/p/<public_id>/edit")
     @_rests(json_answer=True)
     def post_edit(public_id):
