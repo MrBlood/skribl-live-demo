@@ -60393,3 +60393,32 @@ loaded right after styles.css; verify_learncard, verify_contrast and the
 rest run on it); the module learned a host's cards, which the editors never
 hand it, and a mouse's menu is kept from a button only on an editor's
 page, as before.
+
+## After v331 -- A red main, fixed: what the tips and cards put on every page (Dec 9)
+
+Main went red after the tips and cards (#1260), in three shards, on two
+suites I had not run with it: the change put words and a stylesheet rule on
+every page of the site, and I chose the suites to run by the screens it
+touched rather than running every site suite.
+
+WHAT. verify_socialmute holds that your own profile carries no trace of the
+⋯ that mutes, reports or blocks a person, in the page or its source; the
+cards' list, on every page, named that ⋯ by its mark (data-person-menu).
+verify_socialsettings holds that social.css says dark in one media query,
+word for word in its two copies, and the tip and the card each brought a
+dark shadow in a media query of their own; and it read the theme switch's
+System tip as a title, which the site's tip now carries as data-tip on a
+desk (as the editors' half of the same row always read it).
+
+THE FIX. The card for a person's ⋯ finds it by its title (its tip, on a
+desk), never by its mark, as the eye's card does. The shadow both wear while
+they are up is a token of the theme's (--float-lift), set in the light root
+and in each of the two dark copies, the same declaration in both. The row
+reads the tip where the site's tip keeps it, then a title. Red on main as
+merged (the mark in the page, three dark media queries, the tip read as
+missing on a desk); green with the fix.
+
+THE HABIT. A change that puts anything on every page of the site runs every
+site suite (verify_social*.py), not the ones its screens suggest.
+
+Pad and Flip: not touched.

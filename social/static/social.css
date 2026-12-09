@@ -45,6 +45,9 @@
   --btn2-bg: #e7e0ff;
   --btn2-line: rgba(124, 92, 255, 0.34);
   --btn2-ink: #14171d;
+  /* What floats over the page while it is up (Skribl's tip and card on Blooby):
+     the editors' one short shadow (their --chip-lift), light and dark. */
+  --float-lift: 0 1px 0 rgba(60, 40, 140, 0.14), 0 12px 22px -12px rgba(30, 20, 80, 0.45);
   --nav-bg: rgba(251, 252, 253, 0.94);
   --nav-line: rgba(20, 23, 29, 0.08);
   --nav-ink: #4b5563;
@@ -208,6 +211,7 @@
   --btn2-bg: #332a58;               /* solid (No dinge): murky over the page as a wash */
   --btn2-line: rgba(167, 146, 255, 0.4);    /* No dinge: 0.26 vanished into the solid violet (1.03:1); now 1.5:1, 2.2:1 from the page */
   --btn2-ink: #eef1f6;
+  --float-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
   --nav-bg: rgba(11, 13, 18, 0.92);
   --nav-line: rgba(255, 255, 255, 0.09);
   --nav-ink: #b7bfcc;
@@ -276,6 +280,7 @@
     --btn2-bg: #332a58;
     --btn2-line: rgba(167, 146, 255, 0.4);
     --btn2-ink: #eef1f6;
+    --float-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
     --nav-bg: rgba(11, 13, 18, 0.92);
     --nav-line: rgba(255, 255, 255, 0.09);
     --nav-ink: #b7bfcc;
@@ -2394,12 +2399,8 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
    has none (verify_socialposts2 23). */
 .skribl-tip {
   --surface-control-hover: var(--btn2-bg); --hairline-strong: var(--btn2-line); --text-primary: var(--btn2-ink);
-  --chip-lift: 0 1px 0 rgba(60, 40, 140, 0.14), 0 12px 22px -12px rgba(30, 20, 80, 0.45);
+  --chip-lift: var(--float-lift);   /* the theme's own, light and dark (one media query in this sheet) */
   font-family: var(--font);
-}
-:root[data-theme="dark"] .skribl-tip { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .skribl-tip { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
 }
 /* SKRIBL'S CARD ON BLOOBY (round eight's B, the owner's "I'll say yes to
    all", Dec 8): the Pad's and Flip's own card on the button (learncard.css,
@@ -2416,17 +2417,13 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
   --text-primary: var(--ink); --text-secondary: var(--ink-2);
   --accent: var(--brand); --accent-fill: var(--fill); --ui-hi: var(--focus);
   --seg-on-fill: var(--pill-on-fill); --seg-on-ink: var(--pill-on-ink);
-  --chip-lift: 0 1px 0 rgba(60, 40, 140, 0.14), 0 12px 22px -12px rgba(30, 20, 80, 0.45);
+  --chip-lift: var(--float-lift);
 }
 .lc-card { font-family: var(--font); }
 /* The icon it explains wears the editors' ring (learncard.css .lc-target),
    with the mock's 12px corners where the icon has no shape of its own (a
    post's row, the bar's tabs); a pill keeps its own (:where adds nothing). */
 :where(.lc-target) { border-radius: 12px; }
-:root[data-theme="dark"] :is(.lc-card, .lc-tags, .lc-banner, .lc-note) { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) :is(.lc-card, .lc-tags, .lc-banner, .lc-note) { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
-}
 /* An app's own icon in small (Skribl on your Home Screen, round nine): the
    row's icon size, with the corners an icon has at that size. */
 .post-act .ic-app { flex: none; border-radius: 6px; }

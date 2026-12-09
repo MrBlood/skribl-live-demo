@@ -403,7 +403,7 @@ ROW = r"""() => { """ + LINE_OF + r"""const sw = document.querySelector('[data-t
     options: [...sw.querySelectorAll('button')].map(b => { const cs = getComputedStyle(b), r = b.getBoundingClientRect();
       const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return { words: b.textContent.trim(), choice: b.getAttribute('data-choice'), pressed: b.getAttribute('aria-pressed'),
-               tip: b.getAttribute('title'), box: q(b), size: cs.fontSize, weight: cs.fontWeight, color: cs.color,
+               tip: b.getAttribute('data-tip') || b.getAttribute('title'), box: q(b), size: cs.fontSize, weight: cs.fontWeight, color: cs.color,
                hit: !!at && (at === b || b.contains(at)) }; }),
     pressed: on ? on.textContent.trim() : null, placed: sw.hasAttribute('data-pill'), pill: q(pill),
     tint: getComputedStyle(pill).backgroundColor, tintOp: +getComputedStyle(pill).opacity,

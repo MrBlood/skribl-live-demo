@@ -31,7 +31,11 @@ HELP_CARDS = [
     # Someone's page, and your Gallery tab.
     {"sel": ".fo-btn", "name": "Follow", "line": "Their posts come to your Home, under Following."},
     {"sel": ".icon-btn.boxed[data-share]", "name": "Share", "line": "Send someone their page."},
-    {"sel": "[data-person-menu]", "name": "More", "line": "Mute, report or block them."},
+    # A person's ⋯ by its title (its tip, on a desk), never by its own mark:
+    # this list is on every page, your own among them, and your own page holds
+    # no word of it (verify_socialmute).
+    {"sel": '.icon-btn.boxed[title="More"], .icon-btn.boxed[data-tip="More"]', "name": "More",
+     "line": "Mute, report or block them."},
     # The eye by its tip, never by a name of its own: this list is on every
     # page, and a page of somebody else's holds no word of the eye, not even
     # here (verify_socialprofile). Only the owner's own tiles carry this tip.
