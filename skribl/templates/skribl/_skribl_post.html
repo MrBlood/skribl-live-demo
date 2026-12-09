@@ -18,7 +18,7 @@
           </label>
 {%- endmacro %}
   <div id="postOverlay" class="menu-overlay" hidden>
-    <div class="menu-sheet post-sheet" id="postSheet" role="dialog" aria-modal="true" aria-label="{{ 'Your face' if face else 'Your wrapping paper' if paper else 'Post your Skribl' }}">
+    <div class="menu-sheet post-sheet{% if post_target and not post_target.signed_in %} is-signin{% endif %}" id="postSheet" role="dialog" aria-modal="true" aria-label="{{ 'Your face' if face else 'Your wrapping paper' if paper else post_target.words.signin_title if (post_target and not post_target.signed_in) else 'Post your Skribl' }}">
       <div class="menu-handle"></div>
       {# Compose mode is not publishing, and the sheet must not say it is: the
          drawing goes back to the host's draft and nothing is posted until they
@@ -43,13 +43,26 @@
          and the host's line for each under it. Rendered with the sheet,
          hidden; lib/postsheet.js (offerArt) shows it once a host asks, before
          the sheet is first opened. Never on a face, a paper or a tune. #}
+      {#- SIGNED OUT WHERE A HOST'S PEOPLE POST (skribl/posttarget.py; first
+          for the Skribl site's own app, docs/SOCIAL-SITE.md section 86:
+          round nine's sheet, the owner's "I'll say yes to all", Dec 8). The sheet asks them to
+          sign in, in the host's words, over the drawing's own picture (the
+          sheet's preview), the drawing kept by the editor's autosave while
+          they go; Keep drawing puts it away. Nothing else of the sheet
+          shows (styles.css, SIGNED OUT). -#}
+      {% if post_target and not post_target.signed_in %}
+      <div class="post-signin-top">
+        <div class="export-head">{{ post_target.words.signin_title }}</div>
+        <div class="export-sub">{{ post_target.words.signin_line }}</div>
+      </div>
+      {% endif %}
       <div class="post-top">
         <div class="post-top-words">
           <div class="export-head"><span class="post-head-words">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your post" if compose else "Post your Skribl" }}</span><span
                class="post-sound" id="postSound" hidden>{{ music_glyph() }}<span
                class="tab-dot" id="postSoundDot"></span><span class="post-sound-sr"
                id="postSoundText"></span></span></div>
-          {% if compose and not face and not paper and not tune %}<span class="seg post-wrap-mode post-as" id="postAs" role="group" aria-label="Post it how" hidden><span class="seg-slider"></span><button type="button" data-as="art" data-bold="Post as art">Post as art</button><button type="button" data-as="post" class="on" data-bold="Add to a post">Add to a post</button></span>{% endif %}
+          {% if (compose or post_target) and not face and not paper and not tune %}<span class="seg post-wrap-mode post-as" id="postAs" role="group" aria-label="Post it how" hidden><span class="seg-slider"></span><button type="button" data-as="art" data-bold="Post as art">Post as art</button><button type="button" data-as="post" class="on" data-bold="Add to a post">Add to a post</button></span>{% endif %}
           <div class="export-sub" id="postSub">{{ "It draws itself once, the way you drew it, when someone opens your profile"
                                      if face else "It wraps your drawing until someone opens it"
                                      if paper else "It goes inline in the post, and plays there"
@@ -119,7 +132,7 @@
             <span class="post-wrap-acts" id="postWrapActs" hidden><button type="button" class="post-wrap-act" id="postWrapDraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Draw on it</button><button type="button" class="post-wrap-act" id="postWrapSave" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save to your papers</button><button type="button" class="post-wrap-act post-wrap-del" id="postWrapDel" aria-label="Delete this paper" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>Delete</button></span>
           </div>
           {% endif %}
-          <label class="post-field"{% if compose %} hidden{% endif %}>
+          <label class="post-field"{% if compose or post_target %} hidden{% endif %}>
             <span class="post-field-label">Title</span>
             <input type="text" id="postTitleInput" class="post-input" maxlength="{{ skribl_limits.title }}" placeholder="Untitled Skribl" autocomplete="off">
           </label>
@@ -131,7 +144,7 @@
              first paint, so the sheet never shows a field it then takes
              away. Added to a post (compose mode) the caption is the gallery's
              and opens with the tick, as before: no fold. #}
-          {% if not compose %}<button type="button" class="post-wrap-act post-cap-add" id="postCaptionAdd"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Add a caption</button>{% endif %}
+          {% if not (compose or post_target) %}<button type="button" class="post-wrap-act post-cap-add" id="postCaptionAdd"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Add a caption</button>{% endif %}
           <label class="post-field" id="postCaptionField" hidden>
             <span class="post-field-label">{{ "Gallery caption" if compose else "Caption" }} <span class="post-field-optional">optional</span></span>
             {# The box fits its words, and the grip in its corner sets its height by
@@ -168,7 +181,7 @@
              (?gallery=1); otherwise the HOST's composer decides visibility,
              and a control here would be a second answer. verify_gallery.py
              pins all of it. #}
-          {% if not compose %}{{ gallery_tick("Show in the public gallery", "Off, it is shared by its link only", 'On, anyone can find it in the gallery' if skribl_signed_in else 'Public. You’ll get a key to delete it from anywhere') }}{% endif %}
+          {% if not (compose or post_target) %}{{ gallery_tick("Show in the public gallery", "Off, it is shared by its link only", 'On, anyone can find it in the gallery' if skribl_signed_in else 'Public. You’ll get a key to delete it from anywhere') }}{% endif %}
         </div>
       </div>
       {# POST STAYS ON THE SCREEN (the owner's B, Dec 5: "Will that be enough
@@ -185,7 +198,7 @@
       <button type="button" class="post-submit" id="postSubmitBtn">
         <svg aria-hidden="true" id="postSubmitIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         <svg aria-hidden="true" id="postBackupIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span id="postSubmitLabel">{{ "Use this face" if face else "Use this paper" if paper else "Add to post" if compose else "Post to " ~ _bn }}</span>
+        <span id="postSubmitLabel">{{ "Use this face" if face else "Use this paper" if paper else "Add to post" if (compose or post_target) else "Post to " ~ _bn }}</span>
       </button>
       {# Posting is the one flow where "did that work?" has a real cost, and
          it announced nothing: started, succeeded and failed were all silent.
@@ -198,6 +211,14 @@
         <span class="export-progress-label" id="postStatusLabel">Posting…</span>
       </div>
       </div>
+      {% if post_target and not post_target.signed_in %}
+      <div class="post-signin-foot">
+        <a class="post-submit post-signin-go" id="postSigninGo" href="{{ post_target.signin_url }}"><span>{{ post_target.words.signin_button }}</span></a>
+        <p class="post-signin-note">{{ post_target.words.signin_how }}</p>
+        <p class="post-signin-note">{{ post_target.words.signin_new }}</p>
+        <button type="button" class="post-signin-keep" id="postSigninKeep">{{ post_target.words.keep }}</button>
+      </div>
+      {% endif %}
       {# POSTED!, THE MOMENT (the owner, of the old one: "you don't really
          notice the top changing ... maybe think about a way to make it more of
          a moment"; then A from the mock, "all yes"). Once a real post comes
@@ -285,7 +306,7 @@
          row, shown only when the post came back with a key (lib/postsheet.js
          result()), and not rendered at all when the host signs people in:
          their account is the key then. #}
-      {% if not compose and not skribl_signed_in %}
+      {% if not (compose or post_target) and not skribl_signed_in %}
       <div class="post-key" id="postKeyRow" hidden>
         <span class="post-key-text">Only this browser can delete it.<span class="post-key-sub">Keep the key somewhere safe, and you can delete it from any browser.</span></span>
         <button type="button" class="post-key-btn" id="postKeyBtn">Copy delete key</button>

@@ -141,7 +141,10 @@
    below). splash.js plays it. #}
 <script src="{{ social_asset('splash-boot.js') }}" data-word="{{ social_asset('brand/blooby-hello.json') }}" data-jump="{{ social_asset('brand/blooby-splash-jump.webp') }}"></script>
 <script src="{{ skribl_asset('lib/theme.js') }}" defer></script>
-{% if composing %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>{% endif %}
+{% if composing %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>
+{#- A drawing handed over from Skribl's own pages (Add to a post there: step 4,
+    section 86); compose.js takes it once, with ?make=handed. #}
+<script src="{{ skribl_asset('lib/handoff.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('social.js') }}" defer></script>
 <script src="{{ social_asset('splash.js') }}" defer></script>
 {% if push %}<script src="{{ social_asset('push.js') }}" defer></script>{% endif %}

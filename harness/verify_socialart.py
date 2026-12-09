@@ -59,6 +59,20 @@ server, with Chromium's virtual authenticator for the site's people.
      18px across, no tile behind, one crisp edge round the picture), Search's
      keeps its tiles, art's tile among them with its title; a person's empty
      Gallery says art.
+  9. SKRIBL'S GALLERY AT THE SITE'S OWN ADDRESS (step 4, piece one; the
+     server names 127.0.0.1 the site's address for the run, every other
+     section asking at localhost): Skribl's listing there is the site's
+     Gallery, newest first; at the demo's name Skribl's own; its search finds
+     art by its title; a mute narrows it; Skribl's Gallery page shows them.
+ 10. POSTING FROM SKRIBL'S OWN APP THERE (step 4, piece two; round nine):
+     signed out, the Pad's Post is a sheet that asks to sign in, in the
+     site's words, over the drawing's picture, phone and desk, light and
+     dark, its words at 4.5:1 and more; Keep drawing, and the drawing there
+     after going to sign in; signed in, Make's two ways; Post as art refused
+     once (Try again, the same key), then posted, its page opened and the Pad
+     new next time; Add to a post into Make, then posted with words; back
+     from signing in with ?post=1; Flip the same; the demo's name Skribl's
+     own, and Make never carrying it.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -1497,6 +1511,328 @@ with sync_playwright() as p:
                   [x for x in tiles9 if x in set(sk.values()) | {d9, anon9}] == held, json.dumps(tiles9[:12]))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(9, exc)
+
+    # ------------------------------------------------------------------ 10
+    if part(10, "posting from Skribl's own pages at the site's address (step 4's second piece)"):
+        # ROUND NINE (the owner's "I'll say yes to all", Dec 8, about 6:40 PM; docs/SOCIAL-SITE.md section 86): at
+        # the site's own address (127.0.0.1 in this run) the Pad and Flip on their own pages post on the site
+        # (skribl/posttarget.py, social/compose.py skribl_post_target). Signed out, the sheet asks them to sign in,
+        # the drawing kept; signed in, Make's two ways: art posted there and opened, a post's drawing handed into
+        # Make. At the demo's own name (localhost) the sheet is Skribl's own, as it was.
+        try:
+            HOME10 = BASE.replace("localhost", "127.0.0.1")
+            cara = someone(b, "cara10", "Cara Moss")
+            FLIP10 = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
+            FLIP10.pop("thumbnail", None)
+            DOC10 = drawing(n=40, seed=101)
+
+            def home10(who, screen="phone", scheme="light"):
+                """A browser at the site's own address, signed in as `who` (their cookies, at that address) or nobody."""
+                ctx_, pg_ = browser_as(b, None, screen, scheme)
+                if who is not None:
+                    ctx_.add_cookies([dict({k: v for k, v in c.items() if k in ("name", "value", "path", "httpOnly",
+                                                                            "sameSite", "secure", "expires")},
+                                           domain="127.0.0.1") for c in who.ctx.cookies(BASE)])
+                return ctx_, pg_
+
+            def editor10(pg_, base, path="/skribl-pad", kind="pad", load=True):
+                pg_.goto(base + path, wait_until="networkidle")
+                pg_.wait_for_function("() => typeof applyFlipDraftObject === 'function'" if kind == "flip"
+                                      else "() => typeof loadSkribl === 'function'", timeout=20000)
+                pg_.wait_for_timeout(900)
+                if load:
+                    pg_.evaluate("(d) => applyFlipDraftObject(d)" if kind == "flip" else "(d) => loadSkribl(d)",
+                                 FLIP10 if kind == "flip" else DOC10)
+                    pg_.wait_for_timeout(500)
+                    pg_.evaluate("() => { const r = document.getElementById('recordBtn');"
+                                 " if (typeof recording !== 'undefined' && recording && r) r.click(); }")
+                    pg_.wait_for_timeout(200)
+
+            def post10(pg_):
+                pg_.click("#postBtn")
+                pg_.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=15000)
+                pg_.wait_for_timeout(900)
+
+            def points10(pg_):
+                return pg_.evaluate("() => typeof strokes !== 'undefined' ? strokes.length"
+                                    " : (typeof frames !== 'undefined' ? frames.length : -1)")
+
+            SHEET10 = r"""() => { const d = document, s = d.getElementById('postSheet'), vis = e => !!e && e.getClientRects().length > 0;
+              const go = d.getElementById('postSigninGo'), t = d.getElementById('postTitleInput'), st = d.getElementById('postStatus');
+              const tick = d.getElementById('postPublicInput');
+              return { signin: s.classList.contains('is-signin'), open: !d.getElementById('postOverlay').hidden,
+                words: [...s.querySelectorAll('.post-signin-top .export-head, .post-signin-top .export-sub, #postSigninGo, .post-signin-note, #postSigninKeep')]
+                  .filter(vis).map(e => e.textContent.trim().replace(/\s+/g, ' ')),
+                go: vis(go) ? go.getAttribute('href') : null,
+                tall: [...s.querySelectorAll('#postSigninGo, #postSigninKeep')].filter(vis).map(e => Math.round(e.getBoundingClientRect().height)),
+                preview: vis(d.getElementById('postPreviewImg')) && !!d.getElementById('postPreviewImg').getAttribute('src'),
+                pill: vis(d.getElementById('postAs')) ? [...d.querySelectorAll('#postAs button')].map(x => [x.textContent, x.getAttribute('aria-pressed')]) : null,
+                line: vis(d.getElementById('postSub')) ? d.getElementById('postSub').textContent : null,
+                title: vis(t), hint: t ? t.placeholder : null,
+                button: vis(d.getElementById('postSubmitBtn')) ? d.getElementById('postSubmitLabel').textContent : null,
+                own: [vis(d.getElementById('postCaptionAdd')), vis(tick && tick.closest('.post-check'))],
+                target: !!d.getElementById('skriblPostTarget'),
+                status: st && !st.hidden ? d.getElementById('postStatusLabel').textContent : null }; }"""
+            INK10 = r"""() => {
+              const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const [r, g, b] = m.slice(0, 3).map(v => { v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+              const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
+              const over = (top, under) => { const a = rgba(top), b = rgba(under); return 'rgb(' + [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).join(', ') + ')'; };
+              const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100; };
+              const ground = (el) => { const st = []; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor;
+                if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { st.push(c); if (rgba(c)[3] >= 1) break; } }
+                let g = 'rgb(255, 255, 255)'; for (let i = st.length - 1; i >= 0; i--) g = over(st[i], g); return g; };
+              const s = document.getElementById('postSheet');
+              return [...s.querySelectorAll('.post-signin-top .export-head, .post-signin-top .export-sub, #postSigninGo, .post-signin-note, #postSigninKeep')]
+                .filter(e => e.getClientRects().length).map(e => { const g = ground(e);
+                  return [e.id || e.className, ratio(over(getComputedStyle(e).color, g), g)]; }); }"""
+
+            # 1. SIGNED OUT: the sheet is its sign-in, in the site's words, over the drawing's picture; a phone in
+            # light and a desk in dark.
+            out10, ink10 = {}, {}
+            for screen, scheme in (("phone", "light"), ("desk", "dark")):
+                ctx, pg = home10(None, screen, scheme)
+                editor10(pg, HOME10)
+                post10(pg)
+                out10[(screen, scheme)] = pg.evaluate(SHEET10)
+                ink10[(screen, scheme)] = pg.evaluate(INK10)
+                close_ctx(ctx, pg)
+            SIGNIN = ["Post it on Blooby", "Sign in first. Your drawing stays right here while you do.",
+                      "Sign in with a passkey", "Face ID, Touch ID or Windows Hello. No password.",
+                      "New to Blooby? It’s invite-only for now: a friend on Blooby can send you a link.", "Keep drawing"]
+            bad10 = {f"{k[0]} {k[1]}": v for k, v in out10.items()
+                     if not (v["signin"] and v["open"] and v["words"] == SIGNIN and v["preview"] and v["target"]
+                             and v["pill"] is None and not v["title"] and v["button"] is None and v["own"] == [False, False]
+                             and min(v["tall"] or [0]) >= 44 and len(v["tall"]) == 2
+                             and urllib.parse.urlsplit(v["go"] or "").path == "/social/signin"
+                             and urllib.parse.parse_qs(urllib.parse.urlsplit(v["go"] or "").query).get("next") == ["/skribl-pad?post=1"])}
+            check("signed out at the site's address, the Pad's Post is a sheet that asks to sign in, in the site's words"
+                  " (Post it on Blooby, the drawing stays, Sign in with a passkey, how, invite-only, Keep drawing), over"
+                  " the drawing's picture, nothing else of the sheet; its link signs in and comes back to the Pad with"
+                  " ?post=1; its two buttons 44px and more: a phone in light, a desk in dark",
+                  len(out10) == 2 and not bad10, json.dumps(bad10 or {f"{k[0]} {k[1]}": v["go"] for k, v in out10.items()}))
+            check("...its words at 4.5:1 and more on what is painted behind them, light and dark",
+                  len(ink10) == 2 and all(len(v) == 6 and min(r for _, r in v) >= 4.5 for v in ink10.values()),
+                  json.dumps({f"{k[0]} {k[1]}": v for k, v in ink10.items()}))
+            # Keep drawing puts it away; Sign in goes, and the drawing is there when they come back.
+            ctx, pg = home10(None)
+            editor10(pg, HOME10)
+            post10(pg)
+            pg.click("#postSigninKeep")
+            pg.wait_for_timeout(700)
+            kept10 = {"closed": pg.evaluate("() => document.getElementById('postOverlay').hidden"), "points": points10(pg)}
+            post10(pg)
+            with pg.expect_navigation(timeout=20000):
+                pg.click("#postSigninGo")
+            pg.wait_for_timeout(400)
+            went10 = urllib.parse.urlsplit(pg.url)
+            editor10(pg, HOME10, load=False)
+            pg.wait_for_timeout(600)
+            kept10["back"] = points10(pg)
+            close_ctx(ctx, pg)
+            check("...Keep drawing puts the sheet away, the drawing as it was; Sign in with a passkey goes to sign in"
+                  " (asking to come back) and the drawing is on the Pad when they come back",
+                  kept10 == {"closed": True, "points": 40, "back": 40} and went10.path == "/social/signin"
+                  and urllib.parse.parse_qs(went10.query).get("next") == ["/skribl-pad?post=1"],
+                  json.dumps({"kept": kept10, "went": pg.url if False else went10.geturl()}))
+
+            # 2. SIGNED IN: Make's two ways, art chosen; nothing of Skribl's own sheet.
+            ctx, pg = home10(cara)
+            editor10(pg, HOME10)
+            post10(pg)
+            in10 = pg.evaluate(SHEET10)
+            pg.click("#postAs button[data-as=post]")
+            pg.wait_for_timeout(700)
+            add10 = pg.evaluate(SHEET10)
+            pg.click("#postAs button[data-as=art]")
+            pg.wait_for_timeout(700)
+            check("signed in, the sheet offers Make's two ways, art chosen: Post as art | Add to a post, art's line, the"
+                  " title (\"Untitled\"), Post as art; Add to a post says it goes into Make (Add to post, no title); no"
+                  " caption, no public tick and no sign-in",
+                  not in10["signin"] and in10["pill"] == [["Post as art", "true"], ["Add to a post", "false"]]
+                  and in10["line"] == "It goes on Home and in the Gallery, on its own" and in10["title"]
+                  and in10["hint"] == "Untitled" and in10["button"] == "Post as art" and in10["own"] == [False, False]
+                  and in10["words"] == [] and add10["pill"] == [["Post as art", "false"], ["Add to a post", "true"]]
+                  and add10["line"] == "It goes into Make, where you add your words" and not add10["title"]
+                  and add10["button"] == "Add to post",
+                  json.dumps({"art": in10, "post": add10}))
+
+            # 3. POST AS ART: refused once (said in the site's words, Try again), then posted, once, with one key,
+            # and its page opens; the Pad keeps nothing of it.
+            pg.fill("#postTitleInput", "Lanterns from the Pad")
+            pg.evaluate("""() => { window.__said10 = []; const l = document.getElementById('postStatusLabel');
+              new MutationObserver(() => { const t = l.textContent; if (t && window.__said10[window.__said10.length - 1] !== t) window.__said10.push(t); })
+                .observe(l, { childList: true, characterData: true, subtree: true }); }""")
+            top10 = db("select coalesce(max(id), 0) from social_posts")[0][0]
+            sent10 = []
+
+            def refuse10(route):
+                sent10.append(route.request.post_data_json)
+                route.fulfill(status=429, content_type="application/json", body=json.dumps({"error": "limited"}))
+            pg.route(lambda u: urllib.parse.urlsplit(u).path == "/social/posts", refuse10)
+            pg.click("#postSubmitBtn")
+            pg.wait_for_timeout(1200)
+            refused10 = pg.evaluate(SHEET10)
+            said10 = pg.evaluate("() => window.__said10")
+            pg.unroute_all()
+            pg.route(lambda u: urllib.parse.urlsplit(u).path == "/social/posts",
+                     lambda route: (sent10.append(route.request.post_data_json), route.continue_()))
+            with pg.expect_navigation(timeout=30000):
+                pg.click("#postSubmitBtn")
+            pg.wait_for_timeout(800)
+            pg.unroute_all()
+            landed10 = {"path": urllib.parse.urlsplit(pg.url).path, "host": urllib.parse.urlsplit(pg.url).hostname,
+                        "title": pg.evaluate("() => (document.querySelector('.art-title') || {}).textContent || ''"),
+                        "pill": pg.evaluate("() => !!document.querySelector('.art-tag')")}
+            made10 = db("select p.public_id, p.is_art, p.words, p.title, s.payload_json from social_posts p join skribl_posts s"
+                        " on s.public_id = p.skribl_id where p.id > ? order by p.id", (top10,))
+            pts10 = None
+            if made10:
+                try:
+                    pts10 = sum(len(f.get("strokes") or []) for f in json.loads(made10[0][4]).get("frames") or [])
+                except (TypeError, ValueError):
+                    pts10 = None
+            keys10 = [x.get("key") for x in sent10 if isinstance(x, dict)]
+            check("Post as art: while it goes the sheet says Posting…; refused (too many posts), it says why in the site's"
+                  " words and its button says Try again; Try again posts it once, with the same key: art, its title, no"
+                  " words, the drawing's 40 points",
+                  "Posting…" in (said10 or []) and refused10["status"] == "Lots of posts in a short while. Wait a little,"
+                  " then try again." and refused10["button"] == "Try again" and refused10["open"]
+                  and len(sent10) == 2 and all(x.get("art") is True and x.get("title") == "Lanterns from the Pad"
+                                                for x in sent10)
+                  and len(set(keys10)) == 1 and bool(keys10[0])
+                  and len(made10) == 1 and made10[0][1] == 1 and made10[0][2] == "" and made10[0][3] == "Lanterns from the Pad"
+                  and pts10 == 40,
+                  json.dumps({"said": said10, "refused": refused10, "sent": [{k: v for k, v in (x or {}).items() if k != "payload"}
+                                                                            for x in sent10],
+                              "made": [r[:4] for r in made10], "points": pts10}))
+            editor10(pg, HOME10, load=False)
+            after10 = points10(pg)
+            close_ctx(ctx, pg)
+            check("...posted, the art's own page opens at the site's address (its title, the gold pill), and the Pad starts"
+                  " empty next time (its autosave gone with the post)",
+                  bool(made10) and landed10 == {"path": f"/social/p/{made10[0][0]}", "host": "127.0.0.1",
+                                                "title": "Lanterns from the Pad", "pill": True} and after10 == 0,
+                  json.dumps({"landed": landed10, "pad after": after10}))
+
+            # 4. ADD TO A POST: handed into Make, nothing posted, nothing left handed over; the words written there
+            # and posted, the post is the words and the drawing. The Pad keeps its drawing until then and after (the
+            # site never writes to Skribl's own keeping).
+            n10 = db("select count(*) from social_posts")[0][0]
+            ctx, pg = home10(cara)
+            editor10(pg, HOME10)
+            post10(pg)
+            pg.click("#postAs button[data-as=post]")
+            pg.wait_for_timeout(700)
+            with pg.expect_navigation(timeout=30000):
+                pg.click("#postSubmitBtn")
+            try:
+                pg.wait_for_function("() => !!(window.SocialComposer && SocialComposer.attached())", timeout=25000)
+            except Exception:  # noqa: BLE001 -- never attached: the row below says so
+                pass
+            pg.wait_for_timeout(600)
+            added10 = pg.evaluate("""async () => { const a = SocialComposer.attached(), w = document.getElementById('composeSheet');
+              const left = await new Promise(res => { const q = indexedDB.open('skribl-handoff'); q.onerror = () => res('none');
+                q.onsuccess = () => { const db = q.result; try { const g = db.transaction('handed').objectStore('handed').count();
+                  g.onsuccess = () => res(g.result); g.onerror = () => res('err'); } catch (e) { res('nostore'); } }; });
+              return { open: !!w && !w.hidden, kind: a ? a.kind : null, left, search: location.search, path: location.pathname }; }""")
+            added10["posts"] = db("select count(*) from social_posts")[0][0] - n10
+            added10["post"] = None
+            if added10["open"] and added10["kind"]:
+                pg.fill("#composeSheet [data-compose-words]", "Lanterns, and the walk home")
+                with pg.expect_navigation(timeout=30000):
+                    pg.click("#composeSheet [data-compose-post]")
+                pg.wait_for_timeout(800)
+                row10 = db("select p.words, p.is_art, s.payload_json from social_posts p join skribl_posts s"
+                           " on s.public_id = p.skribl_id where p.public_id = ?",
+                           (urllib.parse.urlsplit(pg.url).path.rsplit("/", 1)[-1],))
+                try:
+                    added10["post"] = [row10[0][0], row10[0][1], sum(len(f.get("strokes") or [])
+                                                                     for f in json.loads(row10[0][2]).get("frames") or [])]
+                except (IndexError, TypeError, ValueError):
+                    pass
+            editor10(pg, HOME10, load=False)
+            added10["pad"] = points10(pg)
+            close_ctx(ctx, pg)
+            check("Add to a post: Make opens at the site's address with the drawing in it, the address says nothing of it,"
+                  " nothing is posted and nothing is left handed over; posted with words there, the post is the words and"
+                  " the drawing (its 40 points); the Pad keeps its drawing",
+                  added10 == {"open": True, "kind": "payload", "left": 0, "search": "", "path": "/social/", "posts": 0,
+                              "post": ["Lanterns, and the walk home", 0, 40], "pad": 40},
+                  json.dumps(added10))
+
+            # 5. BACK FROM SIGNING IN: the sign-in's way back (signed in, it goes straight on) opens the sheet again
+            # over the drawing, and the address forgets ?post=1.
+            ctx, pg = home10(cara)
+            editor10(pg, HOME10)
+            pg.wait_for_timeout(1600)            # the autosave written, as a person's drawing is
+            pg.goto(HOME10 + out10[("phone", "light")]["go"], wait_until="networkidle")
+            pg.wait_for_function("() => typeof loadSkribl === 'function'", timeout=20000)
+            pg.wait_for_timeout(1800)
+            back10 = {"path": urllib.parse.urlsplit(pg.url).path, "search": urllib.parse.urlsplit(pg.url).query,
+                      "open": pg.evaluate("() => !document.getElementById('postOverlay').hidden"),
+                      "points": points10(pg), "pill": pg.evaluate(SHEET10)["pill"]}
+            close_ctx(ctx, pg)
+            check("back from signing in (?post=1): the Pad, the drawing on it, the sheet open on Make's two ways, and the"
+                  " address says nothing of it",
+                  back10 == {"path": "/skribl-pad", "search": "", "open": True, "points": 40,
+                             "pill": [["Post as art", "true"], ["Add to a post", "false"]]},
+                  json.dumps(back10))
+
+            # 6. FLIP TOO: its sheet the same, and art from Flip posted, a flip book.
+            ctx, pg = home10(cara)
+            editor10(pg, HOME10, "/flip", "flip")
+            post10(pg)
+            flip10 = pg.evaluate(SHEET10)
+            pg.fill("#postTitleInput", "Bouncing from Flip")
+            with pg.expect_navigation(timeout=30000):
+                pg.click("#postSubmitBtn")
+            pg.wait_for_timeout(600)
+            fmade = db("select p.public_id, p.is_art, p.title, s.payload_json from social_posts p join skribl_posts s"
+                       " on s.public_id = p.skribl_id order by p.id desc limit 1")
+            fkind = None
+            if fmade:
+                try:
+                    fkind = json.loads(fmade[0][3]).get("playbackMode")
+                except (TypeError, ValueError):
+                    fkind = None
+            flanded = urllib.parse.urlsplit(pg.url).path
+            editor10(pg, HOME10, "/flip", "flip", load=False)
+            fafter = pg.evaluate("() => [frames.length, frames.reduce((n, f) => n + f.strokes.length, 0)]")
+            close_ctx(ctx, pg)
+            check("Flip too: its own page at the site's address offers the same two ways, and Post as art posts the flip"
+                  " book as art and opens it; Flip starts new next time",
+                  flip10["pill"] == [["Post as art", "true"], ["Add to a post", "false"]] and flip10["button"] == "Post as art"
+                  and flip10["own"] == [False, False] and bool(fmade) and fmade[0][1] == 1
+                  and fmade[0][2] == "Bouncing from Flip" and fkind == "flip" and flanded == f"/social/p/{fmade[0][0]}"
+                  and fafter == [1, 0],
+                  json.dumps({"sheet": flip10, "made": [r[:3] for r in fmade], "kind": fkind, "landed": flanded,
+                              "flip after": fafter}))
+
+            # 7. THE DEMO'S OWN NAME, AND MAKE: Skribl's own Post, as it was; and the editors in Make never carry it.
+            demo10 = {}
+            for who in (None, cara):
+                ctx, pg = browser_as(b, who, "phone", "light")
+                editor10(pg, BASE)
+                post10(pg)
+                demo10["cara" if who else "nobody"] = pg.evaluate(SHEET10)
+                close_ctx(ctx, pg)
+            in_make = {}
+            for path in ("/skribl-pad?compose=1", "/flip?compose=1"):
+                req = urllib.request.Request(HOME10 + path, headers={
+                    "X-Forwarded-For": cara.xff,
+                    "Cookie": "; ".join(f"{c['name']}={c['value']}" for c in cara.ctx.cookies(BASE))})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    in_make[path] = [r.status, "skriblPostTarget" in r.read().decode("utf-8", "replace")]
+            check("at the demo's own name the sheet is Skribl's own, signed out or in (no sign-in, no pill, its caption"
+                  " and public tick); and the Pad and Flip in Make at the site's address never carry the site's way",
+                  all(not v["signin"] and not v["target"] and v["pill"] is None and v["own"] == [True, True]
+                      and v["button"] not in ("Post as art", "Add to post") for v in demo10.values())
+                  and in_make == {"/skribl-pad?compose=1": [200, False], "/flip?compose=1": [200, False]},
+                  json.dumps({"demo": {k: [v["signin"], v["target"], v["pill"], v["own"], v["button"]] for k, v in demo10.items()},
+                              "make": in_make}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(10, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):

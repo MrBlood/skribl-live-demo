@@ -670,6 +670,14 @@
   <script src="{{ skribl_asset('editor_photo.js') }}" defer></script>
   <script src="{{ skribl_asset('editor_export.js') }}" defer></script>
   <script src="{{ skribl_asset('editor_post.js') }}" defer></script>
+  {% if post_target %}
+  {#- WHERE A HOST'S PEOPLE POST (skribl/posttarget.py, a host's post_target):
+      its answer as data, never run, and the page's side of it, after the
+      editor's own post code it answers for. -#}
+  <script type="application/json" id="skriblPostTarget">{{ post_target|tojson }}</script>
+  <script src="{{ skribl_asset('lib/handoff.js') }}" defer></script>
+  <script src="{{ skribl_asset('lib/posttarget.js') }}" defer></script>
+  {% endif %}
   {% if compose %}
   {# Compose only. It is an editor_*.js carve, so verify_player_isolation.py's
      glob enrols it automatically and fails if the player ever loads it. #}

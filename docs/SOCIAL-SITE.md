@@ -5583,3 +5583,26 @@ holds"), which can widen Skribl's listing only to what anybody with a
 drawing's link can already open, never to a private drawing or a letter.
 `harness/verify_socialart.py` section 9 and `harness/verify_hostseams.py`
 hold it (DECISIONS.md, "Art posts, step 4, piece one").
+
+**Posting from Skribl's own app.** At the same addresses, the Pad and Flip
+on their own pages (the app Skribl's own Home Screen icon opens) post on
+the site (`social.compose.skribl_post_target`, through the seam Skribl gives
+any host for it: `skribl.set_post_target`, docs/INTEGRATION.md "Posting
+from Skribl's own pages"). Signed out, their Post asks you to sign in, over
+your drawing's picture: "Post it on Blooby", "Sign in first. Your drawing
+stays right here while you do.", Sign in with a passkey (Face ID, Touch ID
+or Windows Hello, no password), that Blooby is invite-only for now, and
+Keep drawing. The drawing is kept by the editor's own autosave, and signing
+in comes back to the editor with its sheet open again. Signed in, their
+Post is Make's Post sheet: Post as art, chosen, with its line and its title,
+posts the drawing as art through Make's own address and opens its page (a
+refusal said in Make's words, Try again sending the same key); Add to a
+post ("It goes into Make, where you add your words") hands the drawing to
+Make in this browser and opens Make with it, for the words. A drawing
+posted as art is put away in the editor, so the next visit starts new; a
+drawing added to a post stays in the editor until you start another, so
+nothing is lost if the post is never written. Never in Make, where the
+editors hand their drawing back as always; at every other address, the
+demo's own name among them, the Post is Skribl's own (decision 10).
+`harness/verify_socialart.py` section 10 and `harness/verify_hostseams.py`
+hold it (DECISIONS.md, "Art posts, step 4, piece two").

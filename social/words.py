@@ -23,4 +23,21 @@ SITE_WORDS = {
     "pick": "Pick a reason first.",
     # A report, a letter or a reply on its way.
     "sending": "Sending…",
+    # POSTING, SAID IN MAKE AND ON SKRIBL'S OWN PAGES (the Pad and Flip on
+    # their own pages at the site's address post here: step 4 of art posts,
+    # docs/SOCIAL-SITE.md section 86; compose.py skribl_post_target): the art
+    # pill's words, and why a post did not go. _compose.html says them in Make.
+    "posting": "Posting…",
+    "art_as": "Post as art",
+    "art_add": "Add to a post",
+    "art_line": "It goes on Home and in the Gallery, on its own",
+    "art_untitled": "Untitled",
+    "title_long": "That title’s a little long: 80 characters at most.",
+    "title_chars": "That title has a character we can’t show. Try another?",
+    "no_drawing": "That drawing didn’t come through. Draw it again, or pick one you made.",
+    "limited": "Lots of posts in a short while. Wait a little, then try again.",
+    "stale": "This page went stale. Reload it, then post again.",
+    "signed_out": "You’ve been signed out. Sign in again to post.",
+    "too_big": "That drawing is too big to post. Try it without a photo or music?",
+    "taken_down": "Your account was taken down, so nothing new can be shared from it.",
 }

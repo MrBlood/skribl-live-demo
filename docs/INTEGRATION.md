@@ -2286,6 +2286,89 @@ Skribl's Gallery as it is (`app.py`, `_site_gallery`). `verify_hostseams.py`
 holds the seam (its guard among it); `verify_socialart.py` (section 9)
 drives it on the site, at its own address and at the demo's name.
 
+### Posting from Skribl's own pages (`post_target`)
+
+The Pad and Flip on their own pages (`/skribl-pad`, `/flip`: the app
+Skribl's own Home Screen icon opens) post to Skribl: a drawing of nobody's,
+or of the person your `current_user_id` signs in, shown by its link. Where
+your people post on your own site instead, say so, per request, and those
+pages' Post goes there:
+
+```python
+from flask import request, url_for
+
+def where_they_post():
+    if request.host != "drawings.example":
+        return None                                       # Skribl's own Post, as it is
+    me = current_person()
+    return {
+        "signed_in": me is not None,
+        "post_url": url_for("site.post_art"),             # a JSON POST, below
+        "token": {"header": "X-Site-CSRF", "value": csrf_token() if me else ""},
+        "signin_url": url_for("site.signin", next=request.path + "?post=1"),
+        "add_url": url_for("site.compose", handed=1),     # takes the drawing (lib/handoff.js)
+        "words": {...},                                   # your words, below
+    }
+
+skribl.init_skribl(app, ..., post_target=where_they_post)
+# or, after init_skribl: skribl.set_post_target(where_they_post, app=app)
+```
+
+It is asked in the request, once for each plain editor page: never for one
+opened in your composer (`compose=1`), Your hand, a face, a paper, a tune or
+Wrap it again. It answers `None` (Skribl's own Post, byte for byte as it
+was) or a mapping of exactly these, which the page carries as data and
+never runs:
+
+- `signed_in`: whether the person is signed in to your site.
+- `post_url`: a path on your site that takes art. The page sends a JSON
+  POST of `{"art": true, "title", "payload", "key"}` with your `token`'s
+  header and the browser's cookies, as your own page would. Answer
+  `{"ok": true, "go": <a path>}` and it goes there; answer `{"error":
+  <a word>}` and the sheet says your words for it and offers Try again,
+  which sends the same `key`, so a post that did go through is not made
+  twice.
+- `token`: `{"header": <a header name>, "value": <its value>}`.
+- `signin_url`: a path on your site that signs the person in. Bring them
+  back to the editor with `?post=1`: the page takes it out of its address
+  and opens the sheet again, over the drawing.
+- `add_url`: a path on your site where a drawing is added to a post being
+  written. The page puts the drawing in this browser, never through a
+  server, and goes there; your page loads `lib/handoff.js` and takes it,
+  once: `SkriblHandoff.take()` answers `{payload, preview}` (the drawing as
+  your composer's Add hands one back, and its picture), or `null` when
+  there is none or it is a day old.
+- `words`: each a string of your own: `art` and `post` (the sheet's two
+  ways), `line` and `post_line` (the line under each), `button`, `busy`
+  and `untitled` (art's button, what it says while it goes, the title's
+  hint); `signin_title`, `signin_line`, `signin_button`, `signin_how`,
+  `signin_new` and `keep` (the sheet signed out); and `refused`, a mapping
+  of your error words to what the sheet says, with `failed` for anything
+  else.
+
+**Signed out**, the Post sheet asks the person to sign in, in your words,
+over the drawing's own picture, and nothing else of the sheet shows; going
+to sign in writes the editor's own autosave first (the drawing is there when
+they come back, kept by Skribl, never by you), and Keep drawing puts the
+sheet away. **Signed in**, it offers your two ways, as your composer's Post
+does ("Drawing one from your own composer", art): art goes to `post_url`
+and, posted, opens where you answer, the editor's autosave put away with it
+(the next visit starts new); a post's drawing goes to `add_url`, and the
+editor keeps its own copy until the person starts another, so nothing is
+lost if the post is never written. The editor still never writes to you: it
+asks your own address with your own token. A wrong answer (a key it does not
+know or one missing, an address that is not a path on your site, a header it
+cannot send, words that are not strings, no `failed`) raises on the first
+page that asks.
+
+The Skribl site answers it at the addresses where it is at the top of its
+own domain (`SKRIBL_SOCIAL_HOME_HOSTS`, blooby.app), with Make's own
+address, words and token (`social.compose.skribl_post_target`), and nothing
+elsewhere, so the demo's own name keeps Skribl's Post (`app.py`,
+`_site_post_target`). `verify_hostseams.py` holds the seam;
+`verify_socialart.py` (section 10) drives it on the site: signed out and in,
+art and a post's drawing, the Pad and Flip, and the demo's name.
+
 ### The file work before the first visitor (`warm_assets`)
 
 Skribl strips the comments out of its scripts and styles and compresses them,

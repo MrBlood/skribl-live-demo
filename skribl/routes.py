@@ -28,6 +28,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostP
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
 from .brand import page_brand
+from .posttarget import page_post_target
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
@@ -380,7 +381,8 @@ def register_routes(bp, *, index_route=False):
         @bp.get("/")
         def home():
             """Standalone-site root, registered only when index_route=True."""
-            return render_template("skribl/skribl_editor.html", skribl_brand=page_brand())
+            return render_template("skribl/skribl_editor.html", skribl_brand=page_brand(),
+                                   post_target=page_post_target())
 
     def _rewrap_id(other_mode):
         """WRAP IT AGAIN (lib/rewrap.js): ?wrap=<id> opens the editor on that
@@ -451,8 +453,12 @@ def register_routes(bp, *, index_route=False):
         # used to go somewhere. over=face is the same over a face's Pad, where
         # there is no post to name. Anything else is Your hand as it was.
         over = request.args.get("over")
+        # WHERE A HOST'S PEOPLE POST (skribl/posttarget.py): the plain Pad
+        # alone, never one in a composer, Your hand or Wrap it again.
+        rewrap = _rewrap_id(compose or face or letters)
         return render_template("skribl/skribl_editor.html", compose=compose,
-                               skribl_brand=page_brand(), rewrap=_rewrap_id(compose or face or letters),
+                               skribl_brand=page_brand(), rewrap=rewrap,
+                               post_target=None if (compose or letters or rewrap) else page_post_target(),
                                gallery_choice=(compose and not face and not paper and not tune
                                                and request.args.get("gallery") == "1"),
                                face=face, paper=paper, tune=tune,
@@ -470,8 +476,10 @@ def register_routes(bp, *, index_route=False):
         # composing, so a host needs one Skribl button, not two (owner, v316).
         # ?gallery=1 is the host's gallery choice, as on the Pad.
         compose = request.args.get("compose") == "1"
+        rewrap = _rewrap_id(compose)
         return render_template("skribl/skribl_flip.html", compose=compose,
-                               skribl_brand=page_brand(), rewrap=_rewrap_id(compose),
+                               skribl_brand=page_brand(), rewrap=rewrap,
+                               post_target=None if (compose or rewrap) else page_post_target(),
                                gallery_choice=compose and request.args.get("gallery") == "1")
 
     @bp.get("/library")

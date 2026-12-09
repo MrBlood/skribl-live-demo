@@ -648,6 +648,7 @@ def _mount_social(app):
     _site_brand(app)
     _site_cards(app)
     _site_gallery(app)
+    _site_post_target(app)
 
 
 def _health(app):
@@ -854,6 +855,33 @@ def _site_gallery(app):
         return SkriblPost.public_id.in_(gallery_skribls())
 
     skribl.set_gallery_source(holds, app=app)
+
+
+def _site_post_target(app):
+    """SKRIBL'S OWN APP AT BLOOBY.APP POSTS ON THE SITE (the map, part three,
+    decision 8: the owner's "all yes, go", Dec 8, and "I'll say yes to all"
+    to its mock, round nine; docs/SOCIAL-SITE.md section 86). At an address
+    SKRIBL_SOCIAL_HOME_HOSTS names, the Pad and Flip on their own pages (the
+    app Skribl's own Home Screen icon opens) post on the site: signed out,
+    the Post sheet asks the person to sign in, the drawing kept; signed in,
+    it offers Make's two ways, Post as art and Add to a post
+    (social.compose.skribl_post_target). Through the seam Skribl gives any
+    host for this (skribl.set_post_target, docs/INTEGRATION.md "Posting from
+    Skribl's own pages"), asked per request: every other address, the demo's
+    own name among them, gets nothing, which is Skribl's own Post as it is
+    (decision 10). Only once the site has started, as _site_brand."""
+    homes = _site_homes()
+    if not homes:
+        return
+    from flask import request
+    from social.compose import skribl_post_target
+
+    def target():
+        if not _at_home(request.host, homes):
+            return None
+        return skribl_post_target(request.path)
+
+    skribl.set_post_target(target, app=app)
 
 
 # ---- THE SKRIBLS.NET STAND-IN, AT /host --------------------------------------
