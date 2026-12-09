@@ -1180,7 +1180,7 @@
 
   /* ---- POST AGAIN -------------------------------------------------------------
      The Edit post mock's fourth answer (the owner's "all yes, build it", Dec 9;
-     DECISIONS.md, "Post again, built"): your own drawing, from its repost
+     DECISIONS.md, "Edit post, part two"): your own drawing, from its repost
      sheet, as a COPY in a new post. The site hands it over whole
      (posts.post_again: its photo and its music as data, so it posts on any
      store), and it is attached as a drawing the editor brought is: Edit

@@ -60847,3 +60847,59 @@ NOT TESTED HERE: an iPhone (no WebKit), SF and Segoe UI.
 
 PAD AND FLIP: shared throughout (the compose file, the Post sheet, the
 overlay); Flip's art opens in Flip with every page.
+
+## After v331 -- Edit post, part two: Undo, Post again, and the Library's Edit (Dec 9)
+
+The last three of the five answers in "Edit post, built" (the owner's "all
+yes, build it", Dec 9, about 12:40 PM), built the same afternoon:
+
+3. UNDO REACHES THE POSTED LINES (`editor_draft.js` padUndoAfterLoad, called
+   by `editor_compose.js` once a drawing handed back to edit is in): the
+   Pad's history is built as a restored draft's is (rebuildHistoryForRestore,
+   its own depth of thirty lines), so Undo takes a posted line out of the
+   drawing, and so out of its replay, and Redo puts it back. Flip's own
+   loader already kept each page's lines undoable; a check holds it now.
+4. POST AGAIN (the card's `data-again` in `_post.html`; `posts.js`;
+   `compose.js` again; `posts.post_again`, GET /social/p/<id>/again): on your
+   own post with a drawing of your own, not taken down, the repost sheet's
+   third line, "Post again", "A copy in a new post. Change it first if you
+   like." Make opens holding a copy: the drawing whole (its photo and music
+   as data, so the copy posts on any store) and its two pictures; it posts
+   as a new post with a new drawing, and the first post stays. Never a
+   draw-back's (it holds somebody else's lines too): no line, and the copy
+   refused; never somebody else's.
+5. THE LIBRARY'S EDIT (`lib/reedit.js`, new; `lib/postedui.js` Edit;
+   `lib/postsheet.js` edit(); `lib/posted.js` move; PUT /api/skribls/<id>;
+   `?edit=<id>` on the Pad and Flip): Skribl on its own. A row whose key this
+   browser holds says Edit first; the editor that made it opens on it, every
+   line there, Undo reaching them; its sheet is a change ("Save your
+   changes", "Its link stays the same.", the title and caption as posted, no
+   gallery tick, "Save changes", Save with a check on the header). Save makes
+   a new version (replace_post, as Edit post's), the old link sending people
+   on, this browser's list naming the newest with the same key, and goes
+   back where it came from.
+
+FOUND BY ITS OWN CHECK, FIXED BEFORE IT WENT UP. The first build let Skribl's
+Library change a drawing by being signed in as its author. On Blooby that
+covers the drawings Blooby's posts hold, and the signed-in Library lists
+them: Edit there would have made a new version behind the post's back,
+leaving the post naming an emptied one. Now only the drawing's own key
+changes it, the key an author without an account is given; a drawing made
+with an account has none (create_post), so no Blooby drawing is ever changed
+from Skribl's Library, and signed in, the Library offers no Edit: a drawing
+made with an account is changed where it lives (on Blooby, Edit post). And
+the editor asks first (`?for=edit` with the key in `X-Skribl-Delete-Token`:
+`changeHere`): opened on a drawing it could not save (a key that does not
+fit, as this browser's list keeps for a drawing posted while signed in), it
+says "This drawing can't be changed here. It's still just as you posted it."
+and goes back, before anybody draws, nothing sent. A host that says where its
+drawings were posted (set_source_resolver) has those refused with 409 too,
+saying "This drawing is in a post. Change it from the post." The demo's site
+needs no resolver for this: its drawings are all made with an account.
+
+PAD AND FLIP: Undo, the Pad's change alone, because Flip had it; Post
+again, Make holding the copy, and Edit drawing opening it in the editor that
+made it; the Library's Edit shared, one module (`lib/reedit.js`), each
+editor handing it its own half.
+
+NOT TESTED HERE: an iPhone (no WebKit), SF and Segoe UI.

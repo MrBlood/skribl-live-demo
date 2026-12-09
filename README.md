@@ -124,6 +124,7 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `DELETE /api/skribls/<id>` | Take a post down — by its author, or with the revocation key issued at post time. |
 | `GET /api/skribls/<id>` | Fetch one post as JSON. |
 | `PATCH /api/skribls/<id>` | Revoke, or re-publish. |
+| `PUT /api/skribls/<id>` | The Library's Edit (lib/reedit.js): a drawing changed, its link kept (a new version; the old link sends people on); only with its own key. |
 | `POST /api/skribls/<id>/report` | Report a post: one reason from a closed set, into the operator's queue. |
 | `PUT /api/skribls/<id>/wrap` | Wrap it again (skribl/wrapping.py): the author changes what shows before Play, and its two pictures. |
 | `GET /api/skribls/meta` | Metadata for ids the caller already holds. |

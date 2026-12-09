@@ -1101,14 +1101,22 @@ with sync_playwright() as p:
             fr.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokeGroups.length === 4", timeout=15000)
             pg.wait_for_timeout(600)
             HIST = "() => [strokeGroups.length, strokes.length, !document.getElementById('undoBtn').disabled, undoStack.length]"
+
+            def tap(sel):
+                # A button that cannot be pressed (Undo with nothing to undo is disabled) is the row's to say.
+                try:
+                    fr.click(sel, timeout=4000)
+                    return True
+                except Exception:  # noqa: BLE001
+                    return False
             at_load = fr.evaluate(HIST)
-            fr.click("#undoBtn")
+            pressed4 = [tap("#undoBtn")]
             pg.wait_for_timeout(400)
             one_back = fr.evaluate(HIST)
-            fr.click("#redoBtn")
+            pressed4.append(tap("#redoBtn"))
             pg.wait_for_timeout(400)
             redone = fr.evaluate(HIST)
-            fr.click("#undoBtn")
+            pressed4.append(tap("#undoBtn"))
             pg.wait_for_timeout(400)
             fr.click("#postBtn")
             fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
@@ -1124,10 +1132,11 @@ with sync_playwright() as p:
             fr0 = (kept4.get("frames") or [{}])[0]
             check("the Pad: Undo reaches the lines it was posted with (ready as the drawing opens), Redo puts one back,"
                   " and the line undone is out of the drawing that is saved, so out of its replay",
-                  at_load[0] == 4 and at_load[2] and at_load[3] >= 4 and one_back[:2] == [3, 36] and redone[:2] == [4, 48]
+                  all(pressed4) and at_load[0] == 4 and at_load[2] and at_load[3] >= 4 and one_back[:2] == [3, 36]
+                  and redone[:2] == [4, 48]
                   and len(fr0.get("strokeGroups") or []) == 3 and len(fr0.get("strokes") or []) == 36,
-                  f"load {at_load} undo {one_back} redo {redone}; saved {len(fr0.get('strokeGroups') or [])} lines,"
-                  f" {len(fr0.get('strokes') or [])} points")
+                  f"pressed {pressed4}; load {at_load} undo {one_back} redo {redone}; saved {len(fr0.get('strokeGroups') or [])}"
+                  f" lines, {len(fr0.get('strokes') or [])} points")
             close_ctx(ctx, pg)
             # FLIP: a page's lines undo as they were posted
             stf, jf = art_post(ana, "Bounce again", payload=FLIPDOC)
@@ -1173,18 +1182,22 @@ with sync_playwright() as p:
             pg.wait_for_timeout(500)
             mine5 = pg.evaluate(RP)
             say5 = pg.evaluate("() => { const r = document.querySelector('#repostSheet [data-rp=again] .mu-say'); return r && r.textContent; }")
-            press(pg, "#repostSheet [data-rp=again]")
-            pg.wait_for_function("() => { const w = document.getElementById('composeSheet'); return !!w && !w.hidden"
-                                 " && !w.querySelector('[data-compose-draft]').hidden; }", timeout=15000)
-            pg.wait_for_timeout(700)
-            st5 = pg.evaluate(MAKE2)
-            pg.fill("#composeSheet [data-compose-words]", "The same cat, again.")
-            with pg.expect_navigation(timeout=30000):
-                press(pg, "#composeSheet [data-compose-post]")
-            ready(pg)
-            pg.wait_for_timeout(500)
-            new5 = pg.url.rstrip("/").rsplit("/", 1)[-1]
-            n5 = post_row(new5) or {}
+            st5, new5, n5, why5 = {}, None, {}, None
+            try:
+                press(pg, "#repostSheet [data-rp=again]")
+                pg.wait_for_function("() => { const w = document.getElementById('composeSheet'); return !!w && !w.hidden"
+                                     " && !w.querySelector('[data-compose-draft]').hidden; }", timeout=15000)
+                pg.wait_for_timeout(700)
+                st5 = pg.evaluate(MAKE2)
+                pg.fill("#composeSheet [data-compose-words]", "The same cat, again.")
+                with pg.expect_navigation(timeout=30000):
+                    press(pg, "#composeSheet [data-compose-post]")
+                ready(pg)
+                pg.wait_for_timeout(500)
+                new5 = pg.url.rstrip("/").rsplit("/", 1)[-1]
+                n5 = post_row(new5) or {}
+            except Exception as exc:  # noqa: BLE001 -- no Post again to press is the rows' to say; the rest still runs
+                why5 = f"{type(exc).__name__}: {str(exc)[:120]}"
             copy = sk_row(n5.get("skribl")) or {}
             first = sk_row(o5["skribl"]) or {}
             pic_new = raw(poster_of(n5.get("skribl") or "x"))
@@ -1192,11 +1205,12 @@ with sync_playwright() as p:
             check("your own drawing's repost sheet: Repost, Quote, then Post again (\"A copy in a new post. Change it first"
                   " if you like.\"); it opens Make with a copy attached (Edit drawing and Remove, no words yet)",
                   mine5 == ["Repost", "Quote", "Post again"] and say5 == "A copy in a new post. Change it first if you like."
-                  and st5["drawing"] and st5["edit"] and st5["remove"] and st5["words"] == "" and st5["save"] == "Post",
-                  f"{mine5} {say5!r} {json.dumps(st5)}")
+                  and st5.get("drawing") and st5.get("edit") and st5.get("remove") and st5.get("words") == ""
+                  and st5.get("save") == "Post",
+                  f"{mine5} {say5!r} {json.dumps(st5)} {why5 or ''}")
             check("posted: a new post with a new drawing, the copy's lines the first's and its picture the first's; the"
                   " first post as it was",
-                  new5 != orig5 and n5.get("skribl") and n5["skribl"] != o5["skribl"] and n5.get("words") == "The same cat, again."
+                  new5 and new5 != orig5 and n5.get("skribl") and n5["skribl"] != o5["skribl"] and n5.get("words") == "The same cat, again."
                   and strokes_of(copy.get("payload")) == strokes_of(first.get("payload")) == 42
                   and pic_new[0] == 200 and pic_new[2] == pic_old[2] and post_row(orig5)["skribl"] == o5["skribl"]
                   and not post_row(orig5)["edited"],

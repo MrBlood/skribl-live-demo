@@ -1973,7 +1973,7 @@ def register(bp, skribl_blueprint="skribl"):
     @_rests(json_answer=True)
     def post_again(public_id):
         """POST AGAIN (the Edit post mock's fourth answer, the owner's "all
-        yes, build it", Dec 9; DECISIONS.md, "Post again, built"): your own
+        yes, build it", Dec 9; DECISIONS.md, "Edit post, part two"): your own
         post's drawing, whole, for a copy of it in a new post (compose.js
         again): its photo and its music as data, so the copy posts on any
         store, and the editor that made it. Never a draw-back's (it holds

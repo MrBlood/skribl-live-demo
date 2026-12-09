@@ -1,5 +1,5 @@
 /* EDIT, ON SKRIBL'S OWN PAGES (the Edit post mock's fifth answer, the owner's
- * "all yes, build it", Dec 9; DECISIONS.md, "The Library's Edit, built"): the
+ * "all yes, build it", Dec 9; DECISIONS.md, "Edit post, part two"): the
  * editor opened on a drawing its author has posted, to change it, its link
  * kept. The page is the Pad or Flip with ?edit=<id> (the template sets
  * window.SKRIBL_REEDIT); the Library's Edit on a row links to it. Only with

@@ -281,7 +281,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     (where Wrap it again was: it moved inside the edit), asking what the edit
     opens with here (posts.post_edit_info). -#}
 {%- if c.mine and c.post and not c.post.taken_down_at %} data-edit="{{ url_for('social.post_edit_info', public_id=c.post.public_id) }}"{% endif %}
-{#- POST AGAIN (DECISIONS.md, "Post again, built"; the Edit post mock's fourth
+{#- POST AGAIN (DECISIONS.md, "Edit post, part two"; the Edit post mock's fourth
     answer): on your own post with a drawing of your own (never a draw-back,
     which holds somebody else's lines too), not taken down, the repost sheet's
     third line, asking the site for a copy (posts.post_again). -#}
