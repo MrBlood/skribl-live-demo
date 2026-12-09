@@ -1914,6 +1914,150 @@ def register(bp, skribl_blueprint="skribl"):
         sess.flush()
         return jsonify({"ok": True, "go": url_for("social.home", note="deleted")})
 
+    # ---- EDIT POST --------------------------------------------------------------
+    # The owner's "all yes, build it", Dec 9, to the Edit post mock (DECISIONS.md,
+    # "Edit post, built"; docs/SOCIAL-SITE.md, "Edit post"), on two answers of
+    # theirs that waited for it: Nov 14, yes to editing a post's words, shown
+    # "edited"; Nov 25, "an edit makes a new version, and a draw-back keeps the
+    # version it answered". The first line of your own post's ⋯, where Wrap it
+    # again was (it moved inside: beside Edit drawing in Make, on the Pad's own
+    # sheet). Saved, the post keeps its place (created_at), its link, hearts,
+    # comments, reposts and bookmarks, and says "edited" by its time; nobody is
+    # told, but somebody its words newly name (mentions.rewrite_post).
+
+    def _editable(public_id, me=None):
+        """(me, your own post that can be edited) or (None, refusal): the
+        guards every change has, a post of your own, not taken down, and an
+        account not taken down. Somebody else's is as gone as one never
+        made."""
+        me = me or current_person()
+        if me is None:
+            return None, _json_error("signed_out", 401)
+        sess = site().session()
+        row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
+        if row is None or row.person_id != me.id:
+            return None, _json_error("gone", 404)
+        if row.taken_down_at is not None or sess.execute(
+                sa.select(Person.taken_down_at).where(Person.id == me.id)).scalar() is not None:
+            return None, _json_error("taken_down", 403)
+        return (me, row), None
+
+    @bp.get("/p/<public_id>/edit")
+    @_rests(json_answer=True)
+    def post_edit_info(public_id):
+        """What Edit post opens with (posts.js): the words as typed, an art
+        post's title, its drawing's id and the editor that made it, whether
+        it answers somebody (a draw-back's drawing is drawn over theirs, so
+        its words alone change here), and how many draw-backs answer it (the
+        sheet says they keep the drawing they answered). Yours alone."""
+        got, refusal = _editable(public_id)
+        if refusal is not None:
+            return refusal
+        me, row = got
+        kind = None
+        if row.skribl_id:
+            from skribl import describe_posts
+            sk = describe_posts([row.skribl_id], viewer_id=me.public_id).get(row.skribl_id) or {}
+            kind = "flip" if sk.get("kind") == "flip" else "pad"
+        answered = site().session().execute(
+            sa.select(sa.func.count(Post.id)).where(Post.drawn_on_id == row.id, Post.taken_down_at.is_(None))).scalar()
+        resp = jsonify({"ok": True, "post": row.public_id, "words": row.words or "", "art": bool(row.is_art),
+                        "title": row.title or "", "skribl": row.skribl_id, "editor": kind,
+                        "drawback": bool(row.is_drawback), "quote": bool(row.is_quote), "answered": int(answered or 0),
+                        "save": url_for("social.post_edit", public_id=row.public_id),
+                        "go": url_for("social.post_page", public_id=row.public_id)})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
+
+    @bp.post("/p/<public_id>/edit")
+    @_rests(json_answer=True)
+    def post_edit(public_id):
+        """Your own post, changed: {"words"} (a post with words), {"title"}
+        (an art post), {"payload"} (its drawing, as the editor handed it
+        back; never a draw-back's), any of them. The post and its drawing's
+        newest version land in one transaction, or neither does."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        # The limit first, before anything is read (post_new's order: it is
+        # kept on a connection of its own, which a read held open would lock).
+        if over("post", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        got, refusal = _editable(public_id, me)
+        if refusal is not None:
+            return refusal
+        me, row = got
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return _json_error("bad", 400)
+        sess = site().session()
+        changed = False
+        title = row.title
+        if row.is_art:
+            # AN ART POST is its drawing and its title, never words.
+            if body.get("words"):
+                return _json_error("art_alone", 400)
+            if "title" in body:
+                title, problem = check_title(body.get("title"))
+                if problem:
+                    return _json_error(problem, 400)
+        elif "words" in body:
+            words, problem = check_words(body.get("words"))
+            if problem:
+                return _json_error(problem, 400)
+            # Something stays: words or a drawing (a quote of words alone
+            # keeps its words: with none it would be a repost).
+            if not words and not row.skribl_id:
+                return _json_error("quote_empty" if row.is_quote else "empty", 400)
+            if words != (row.words or ""):
+                row.words = words
+                changed = True
+                from .mentions import rewrite_post
+                sess.flush()
+                rewrite_post(row)
+        payload = body.get("payload")
+        if payload is not None:
+            if not isinstance(payload, dict) or not row.skribl_id:
+                return _json_error("no_drawing", 400)
+            if row.is_drawback:
+                # Drawn over somebody else's: its drawing is not this edit's.
+                return _json_error("drawback_drawing", 400)
+            from skribl import SkriblNotFound, SkriblRefused, SkriblRejected, SkriblUnavailable, replace_post
+            from .drawback import drawable
+            drawing = dict(payload)
+            drawing["title"] = (title or UNTITLED) if row.is_art else title_from(row.words or "")
+            drawing.pop("caption", None)
+            drawing.pop("thumbnailOwn", None)
+            drawing.pop("thumbnailTile", None)
+            # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED (the Nov 25 answer):
+            # where one names this version, it is kept whole beside the new.
+            keep = sess.execute(sa.select(Post.id).where(Post.drawn_on_skribl_id == row.skribl_id).limit(1)).first()
+            try:
+                made = replace_post(row.skribl_id, drawing, author_id=me.public_id, keep_previous=keep is not None)
+            except SkriblRejected as exc:
+                return _json_error("rejected", exc.status if 400 <= exc.status < 500 else 400, message=exc.message)
+            except SkriblUnavailable:
+                return _json_error("busy", 503)
+            except (SkriblNotFound, SkriblRefused):
+                return _json_error("drawing_gone", 404)
+            row.skribl_id = made.public_id
+            row.undrawable = drawable(drawing)
+            changed = True
+        elif row.is_art and title != row.title:
+            # An art post's title is its drawing's, kept in Skribl: it
+            # changes with the drawing, from the editor's own sheet.
+            return _json_error("no_drawing", 400)
+        if row.is_art and title != row.title:
+            row.title = title
+            changed = True
+        if changed:
+            row.edited_at = utcnow()
+        sess.flush()
+        return jsonify({"ok": True, "post": row.public_id, "edited": changed,
+                        "go": url_for("social.post_page", public_id=row.public_id)})
+
     def _eye_asked(key="gallery"):
         """(me, in the Gallery or not), or the refusal: the eye's guards, as
         every change's (the token and Origin, signed in, the limit), and a

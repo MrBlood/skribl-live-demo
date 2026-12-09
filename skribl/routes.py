@@ -673,6 +673,12 @@ def register_routes(bp, *, index_route=False):
                 # tags.
                 if post is not None and not post.visible_to(bp.skribl_current_user_id()):
                     post = None
+                # AN EARLIER VERSION'S LINK OPENS THE NEWEST (creation.
+                # replace_post; models.py, SkriblPost.replaced_by): a link
+                # somebody was sent keeps working after its drawing changes,
+                # and shows it as it is now.
+                if post is not None and post.replaced_by:
+                    return _onward(post, always=True)
                 found = post is not None
                 if post is None or not (isinstance(ground, str) and GROUND_RE.match(ground)):
                     ground = None
@@ -722,6 +728,25 @@ def register_routes(bp, *, index_route=False):
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
         ), (404 if found is False else 200)
 
+    def _onward(post, always=False):
+        """Where a request for an EARLIER VERSION of a drawing goes on to
+        (creation.replace_post; models.py, SkriblPost.replaced_by): the same
+        address with the newest's id, its query kept. An emptied one sends
+        every request on; one kept whole (a draw-back keeps the drawing it
+        answered) is still served as it is, its drawing and its pictures,
+        and only its link page (`always`) opens the newest. None where there
+        is nowhere to go. Never kept: the newest can change again."""
+        if post is None or not post.replaced_by or not _valid_public_id(post.replaced_by):
+            return None
+        if not always and post.payload_json:
+            return None
+        where = dict(request.view_args or {})
+        where["public_id"] = post.replaced_by
+        where.update(request.args.to_dict(flat=True))
+        resp = redirect(url_for(request.endpoint, **where))
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     def _thumbnail_response(public_id, small=False):
         """The post's own thumbnail as a response, or None for the caller's fallback.
 
@@ -762,6 +787,10 @@ def register_routes(bp, *, index_route=False):
                 # the generic branded card exactly as for a missing post.
                 if post is not None and not post.visible_to(viewer):
                     post = None
+                if post is not None and post.replaced_by:
+                    onward = _onward(post)
+                    if onward is not None:
+                        return onward
                 if post is not None and kept is False:
                     # A DRAWING FROM BEFORE, asked for by somebody who may
                     # see it: its pictures are read out of the payload this
@@ -1320,6 +1349,8 @@ def register_routes(bp, *, index_route=False):
         # that is hundreds of megabytes over the database connection, per feed
         # request, to render metadata.
         q = session().query(SkriblPost).options(sa.orm.defer(SkriblPost.payload_json))
+        # THE NEWEST VERSION OF EACH, never one before it (creation.replace_post).
+        q = q.filter(SkriblPost.replaced_by.is_(None))
 
         # ONE AUTHOR'S PUBLIC SKRIBLS, FOR EVERYBODY, THE AUTHOR TOO (after
         # v330, a profile's Gallery section: skribl_gallery_section author=).
@@ -1637,6 +1668,12 @@ def register_routes(bp, *, index_route=False):
         # that was never issued.
         if not post.visible_to(bp.skribl_current_user_id()):
             abort(404)
+        # AN EMPTIED EARLIER VERSION (creation.replace_post) is the newest's
+        # to answer; one kept whole is answered as it is (a draw-back plays
+        # the drawing it answered).
+        onward = _onward(post)
+        if onward is not None:
+            return onward
 
         # A PLAY, COUNTED (v304). This is the fetch every player makes to
         # play a post -- the in-post player on a tap, the /s/<id> page on
@@ -1648,7 +1685,8 @@ def register_routes(bp, *, index_route=False):
         # GET simply does not count plays.
         # NOT A PLAY: the editor fetching its author's drawing to wrap it again
         # (lib/rewrap.js, ?for=wrap). Only what is fetched to be watched counts.
-        if request.args.get("for") != "wrap":
+        # Nor its author fetching it to change it (Edit post, ?for=edit).
+        if request.args.get("for") not in ("wrap", "edit"):
             count_view(post)
 
         # Shallow-copy so we don't mutate the SQLAlchemy-tracked JSON column

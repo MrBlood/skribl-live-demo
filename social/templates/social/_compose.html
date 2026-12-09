@@ -82,6 +82,9 @@
       <h2 class="sr" id="composeTitle">Make a post</h2>
       <div class="cmp-top">
         <button class="cmp-link" type="button" data-make-close data-compose-cancel>Cancel</button>
+        {#- EDITING (compose.js; Edit post, the owner's "all yes, build it",
+            Dec 9): what the sheet is doing, between Cancel and Save. #}
+        <p class="cmp-edit-title" data-compose-editing hidden>Edit post</p>
         <button class="btn btn-primary cmp-post" type="button" data-compose-post aria-disabled="true">Post</button>
       </div>
       <div class="cmp-scroll">
@@ -98,6 +101,9 @@
           <div class="composer-draft-acts">
             <button class="btn btn-small" type="button" data-compose-edit>{{ ic.pen() }}<span>Edit drawing</span></button>
             <button class="btn btn-small btn-quiet-danger" type="button" data-compose-remove>{{ ic.close() }}<span>Remove</span></button>
+            {#- WRAP IT AGAIN, inside an edit (where Remove is: a post keeps its
+                drawing): the editor that made it, its Post sheet open on the wrap. #}
+            <button class="btn btn-small" type="button" data-compose-wrap hidden>{{ ic.gift() }}<span>Wrap it again</span></button>
           </div>
         </div>
         <div class="cmp-who-wrap" data-compose-who hidden>
@@ -225,6 +231,18 @@
   <span data-word="cmp_drawback_music">Music can’t go with a draw-back yet. Edit drawing, take the music out, then Post.</span>
   <span data-word="cmp_drawback_erase">The eraser can’t be used in a draw-back. Edit drawing, undo the erasing, then Post.</span>
   <span data-word="cmp_drawback_shape">Your drawing didn’t land on theirs. Open Draw back again?</span>
+  {#- EDIT POST (compose.js EDITING): Make's own words, and the editor's
+      Post sheet's when it is the place the post was made (an art post). #}
+  <span data-word="cmp_save">Save</span>
+  <span data-word="cmp_saving">Saving…</span>
+  <span data-word="cmp_edit_head">Save your changes</span>
+  <span data-word="cmp_edit_line">It stays where it is, with its hearts and comments.</span>
+  <span data-word="cmp_edit_line_back">It stays where it is, with its hearts and comments. A draw-back keeps the drawing it answered.</span>
+  <span data-word="cmp_edit_line_backs">It stays where it is, with its hearts and comments. Draw-backs keep the drawing they answered.</span>
+  <span data-word="cmp_edit_save">Save changes</span>
+  <span data-word="cmp_gone">That post isn’t here to edit anymore.</span>
+  <span data-word="cmp_drawback_drawing">A draw-back’s drawing stays as it was drawn. Its words can change.</span>
+  <span data-word="cmp_art_alone">Art is its drawing and its title.</span>
   <span data-word="cmp_drawback_on">Drawing back on</span>
   <span data-word="cmp_drawback_own">your own drawing</span>
 </div>

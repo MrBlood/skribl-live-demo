@@ -128,6 +128,9 @@ MEASURED = {
     # and three of the site's.
     "verify_wrappaper.py": 320, "verify_wrapopen.py": 250, "verify_socialfirst.py": 90,
     "verify_socialinput.py": 50, "verify_wrap.py": 40, "verify_rewrap.py": 40,
+    # Dec 9, Edit post: about 3 minutes here, whole (three people, the Pad and
+    # Flip through the site, a store of its own); CI runs slower.
+    "verify_editpost.py": 300,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 

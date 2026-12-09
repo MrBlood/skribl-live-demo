@@ -225,7 +225,18 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     it — the two are deliberately indistinguishable.
     """
     post = _authorised_post(public_id, author_id, require_author, delete_token)
+    # ITS EARLIER VERSIONS GO WITH IT (creation.replace_post; models.py,
+    # SkriblPost.replaced_by): the same drawing, as it was before it was
+    # changed. Each names the newest, so one indexed read finds them all.
+    for earlier in (session().query(SkriblPost)
+                    .filter(SkriblPost.replaced_by == post.public_id).all()):
+        _drop_row(earlier)
+    _drop_row(post)
+    return public_id
 
+
+def _drop_row(post):
+    """One row and everything kept beside it (delete_post's body)."""
     s = session()
     # THE ASSOCIATIONS ARE DELETED EXPLICITLY, NOT LEFT TO THE CASCADE, and the
     # reason is narrower than "SQLite ignores foreign keys" — which it does by
@@ -270,7 +281,6 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     drop_paper(post.id)
     s.delete(post)
     s.flush()
-    return public_id
 
 
 def set_post_visibility(public_id, visibility, *, author_id=None,
@@ -314,5 +324,10 @@ def set_post_visibility(public_id, visibility, *, author_id=None,
     if require_author and (visibility in held or post.visibility in held):
         raise SkriblRefused("Who can see this Skribl is the site's to say, so it can't be changed here.")
     post.visibility = visibility
+    # ITS EARLIER VERSIONS TOO (creation.replace_post): the same drawing, so
+    # a revoked link is revoked for the version a draw-back keeps as well.
+    (session().query(SkriblPost)
+     .filter(SkriblPost.replaced_by == post.public_id)
+     .update({SkriblPost.visibility: visibility}, synchronize_session=False))
     session().flush()
     return visibility

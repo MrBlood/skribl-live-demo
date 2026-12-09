@@ -39,8 +39,8 @@ from flask import Blueprint, url_for
 
 from .brand import set_brand_resolver
 from .core import SKRIBL_VERSION
-from .creation import (CreatedPost, SkriblIdempotencyRace, SkriblRejected,
-                       SkriblUnavailable, create_post)
+from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
+                       SkriblUnavailable, create_post, replace_post)
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
@@ -72,6 +72,11 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # skribl/creation.py's header, and docs/INTEGRATION.md.
            "create_post", "CreatedPost", "SkriblRejected",
            "SkriblIdempotencyRace", "SkriblUnavailable",
+           # Changing one, by its author: a new version in its place, the
+           # version before kept whole where the host names it (a draw-back
+           # keeps the drawing it answered). See creation.replace_post and
+           # docs/INTEGRATION.md, "Changing a posted drawing".
+           "replace_post", "ReplacedPost",
            # Taking one back. A host owns the authorisation, so these are the
            # contract rather than an endpoint — see skribl/deletion.py's header
            # for why an unauthenticated DELETE route would be a mistake, and

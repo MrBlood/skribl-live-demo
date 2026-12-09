@@ -2060,7 +2060,8 @@ follow step 7.
    (the owner's yes, Nov 26, A for all six: between two people who follow
    each other, no requests inbox; sections 44 to 46). A Flip letter is next.
 9. The smaller things most sites have: pin a post to your profile (built:
-   section 40), edit a post's words (shown "edited"; the owner's yes), tags,
+   section 40), edit a post's words (shown "edited"; the owner's yes; built
+   with its drawing: section 88), tags,
    download your data, and words that describe a drawing to a screen reader.
 
 **The composer is built** (part two's item 1; DECISIONS, "The composer: one
@@ -2261,8 +2262,9 @@ is one row, the comment's; so is a quote of your post that mentions you, the
 quote's. KEPT AS TYPED: `social_mentions` (who was mentioned, the handle as
 typed, who wrote it, in a post or in a comment, exactly one, a CHECK; whose
 the post is or what the comment is on; when), written in the same transaction
-as the post or the comment and never changed after (posts can't be edited
-yet, so a mention is fixed once posted); the link goes to the person by
+as the post or the comment, and an edited post's are its words' as they are
+now (section 88: somebody named before keeps their row and its time,
+somebody named newly is told); the link goes to the person by
 their id, so a handle that changes never breaks an old one. Read once a page
 for all its cards, once for all its comments. Posts written before mentions
 keep their words plain: nothing works mentions out of old words (a migration
@@ -5683,3 +5685,53 @@ icon in the table has one, the phone's bar and top included. One switch:
 the editors' Help cards row in Settings turns Blooby's cards off too.
 `harness/verify_socialapp.py` section 18 holds it (DECISIONS.md, "Tips and
 cards on Blooby, piece two").
+
+## 88. Edit post (Dec 9)
+
+The owner, Dec 9: "can we create a way to edit a post? so I can edit .skribls
+that are posted? or a library type thing where all the .skribls that I've
+posted reside so I could go back and edit them or post them again if I
+wanted?" Two answers of theirs had waited for it: Nov 14, yes to editing a
+post's words, shown "edited" (section 17's smaller things); Nov 25, "an edit
+makes a new version, and a draw-back keeps the version it answered" (Draw
+back, two hands, its second answer). Mocked (the real site's screens with the
+change laid in, light and dark, a touch phone and a desk), then "all yes,
+build it". Your page is the library already: Posts holds every post, Gallery
+your art, each opening its post, where Edit post is. DECISIONS.md, "Edit
+post, built", has the five answers; built here are the first two (Undo
+reaching the posted lines, Post again and the Library's Edit each follow).
+
+    /social/p/<id>/edit     GET: what an edit opens with (yours alone): the
+                            words as typed, an art post's title, its
+                            drawing's id and the editor that made it,
+                            whether it answers somebody, how many
+                            draw-backs answer it. POST: {"words"}, {"title"}
+                            (art), {"payload"} (its drawing, never a
+                            draw-back's), any of them; a whole drawing's
+                            size, as a post
+
+THE ⋯: on your own post, not taken down, the first line is Edit post
+("Change the drawing, words or wrap. Hearts and comments stay."), where Wrap
+it again was. Wrap it again moved inside the edit: beside Edit drawing in
+Make, and on the Save sheet in the Pad. The menu is as tall as it was.
+
+WHERE IT WAS MADE: a post with words opens Make as "Edit post" (Cancel, the
+title, Save), its words, its drawing with Edit drawing (the editor that made
+it, every line there) and Wrap it again (that editor with its own Post sheet
+open on the drawing), no Remove (a post keeps its drawing), no Draw, Flip or
+Yours, and no who-can-draw-back line (that is the ⋯'s). A draw-back's drawing
+shows as it was drawn; its words change. Art opens the Pad or Flip over the
+page, its button Save with a check, its sheet "Save your changes" and what
+stays ("It stays where it is, with its hearts and comments.", and "A
+draw-back keeps the drawing it answered." where one does), the title as it
+was posted, the wrap and the speed, and Save changes. Put away unsaved,
+nothing changes, and what Make held for a post of your own is back.
+
+SAVED: the post keeps its place on Home and everywhere (its time is its
+posting's), its link, hearts, comments, reposts and bookmarks, and says
+"edited" by its time on its page and its card. Nobody is told; somebody its
+new words newly name is told as a mention is. A changed drawing is Skribl's
+newest version (docs/INTEGRATION.md, "Changing a posted drawing"): its date
+and plays with it, its old link sending people on, the version a draw-back
+answered kept beside it and played under the answer, every version gone with
+the post.

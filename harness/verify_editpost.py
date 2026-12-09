@@ -1,0 +1,1027 @@
+#!/usr/bin/env python3
+"""Edit post (the owner's "all yes, build it", Dec 9, to the Edit post mock;
+DECISIONS.md, "Edit post, built"; docs/SOCIAL-SITE.md, "Edit post"), through
+the demo's own server, with Chromium's virtual authenticator for the site's
+people and the owner's two-hands switch on.
+
+  1. SAVING (posts.post_edit; skribl/creation.py replace_post): a post's
+     words changed, "edited" set, its time kept, its drawing untouched;
+     refused for somebody else's post, without the page's token, signed out,
+     words past the limit, nothing left; its mentions as its words say now,
+     somebody named before keeping their time, somebody named newly told;
+     its drawing changed: a new version with an id of its own, the version
+     before naming it and emptied, its date and plays with the new one, the
+     old link page, drawing and picture sending people on, the newest alone
+     listed; the post deleted, every version goes; an art post's title
+     changed with its drawing, never alone; a draw-back keeps the drawing it
+     answered (the version before kept whole and served as it was, its link
+     page sending people on); a draw-back's own drawing not this edit's, its
+     words are; the photo a drawing already has kept by its address, with
+     the new version's own row, and somebody else's address refused.
+  2. THE ⋯ AND MAKE: Edit post first in your own post's menu, none in
+     somebody else's, the menu its height; Make as Edit post (its title, Save,
+     its words and drawing, Edit drawing and Wrap it again, no Remove, no tools,
+     no who line); put away unsaved, what Make held put back; Edit drawing with
+     every line, a line added, saved with new words; Wrap it again opening the
+     editor's own Post sheet.
+  3. ART IN THE PAD AND FLIP: Save with a check, the drawing with every line;
+     the sheet without the pill, its head and line, the title as posted, Save
+     changes with a check; saved to its page, "edited"; the draw-back line;
+     Flip's art in Flip with every page.
+  9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+
+EDITPOST_PART=<n>[,<m>] runs those sections only (calibration). Every row was
+shown red by breaking one part and green as built: DECISIONS.md, "Edit post,
+built".
+"""
+import html as html_lib
+import io
+import json
+import math
+import os
+import re
+import secrets
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.cookiejar import CookieJar
+from pathlib import Path
+
+from assertions import make_check
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "harness"))
+PART = os.environ.get("EDITPOST_PART", "")
+results = []
+check = make_check(results, with_detail=True)
+
+
+def part(n, label):
+    if PART and str(n) not in PART.split(","):
+        return False
+    print(f"\nEDITPOST {n} — {label}")
+    return True
+
+
+def stopped(n, exc):
+    """A section whose steps could not go on (a control not there, a page that
+    never came) says so as a red row, and the run goes on to the next."""
+    check(f"section {n} ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc}")
+    print("No assertions were executed. This is NOT evidence Edit post works.")
+    raise SystemExit(77)
+try:
+    import webauthn  # noqa: F401  -- the site's own dependency (constraints.txt)
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc} (pip install -r constraints.txt --require-hashes)")
+    raise SystemExit(77)
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+# ---- the demo's own server, with what the site's people need -------------------
+TMP = tempfile.mkdtemp(prefix="editpost-")
+DB = os.path.join(TMP, "site.db")
+LOG = os.path.join(TMP, "server.log")
+PORT = free_port()
+BASE = f"http://localhost:{PORT}"
+FIRST = "first-" + secrets.token_urlsafe(18)
+ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-editpost-" + secrets.token_hex(8),
+           SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
+           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
+           # THE SITE'S OWN ADDRESS (section 9), as blooby.app is: 127.0.0.1 here. Every other section asks at
+           # localhost, which keeps the demo's name.
+           # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED: two hands on, so a draw-back names the version it
+           # answered (social_posts.drawn_on_skribl_id), as the owner's switch does on the live site.
+           SKRIBL_SOCIAL_TWO_HANDS="1",
+           # THE SITE'S OWN ADDRESS, as blooby.app is: 127.0.0.1 here; every other request asks at localhost.
+           SKRIBL_SOCIAL_HOME_HOSTS="127.0.0.1")
+for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
+          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS", "SKRIBL_MEDIA_BACKEND"):
+    ENV.pop(k, None)
+subprocess.run([sys.executable, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
+               cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=120)
+_logf = open(LOG, "w")
+SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
+                          cwd=ROOT, env=ENV, stdout=_logf, stderr=subprocess.STDOUT)
+
+
+def _stop():
+    SERVER.terminate()
+    try:
+        SERVER.wait(10)
+    except subprocess.TimeoutExpired:
+        SERVER.kill()
+
+
+import atexit  # noqa: E402
+atexit.register(_stop)
+for _ in range(120):
+    try:
+        with urllib.request.urlopen(BASE + "/api/skribls?limit=1", timeout=2) as r:
+            if r.status == 200:
+                break
+    except Exception:
+        time.sleep(0.25)
+else:
+    print(f"server on {PORT} did not answer; {open(LOG).read()[-800:]}")
+    raise SystemExit(1)
+
+# A PHONE IS A TOUCH PHONE (WORKING-AGREEMENTS): is_mobile and has_touch.
+PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
+DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
+ERRS = []
+WATCH = ("document.addEventListener('securitypolicyviolation', e => "
+         "(window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));")
+_addr = [0]
+
+
+def address():
+    _addr[0] += 1
+    return f"10.{120 + _addr[0] // 250}.{_addr[0] % 250}.9"
+
+
+def db(sql, args=()):
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        return con.execute(sql, args).fetchall()
+    finally:
+        con.close()
+
+
+def db_write(sql, args=()):
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        con.execute(sql, args)
+        con.commit()
+    finally:
+        con.close()
+
+
+def cli(*args):
+    out = subprocess.run([sys.executable, "-m", "flask", "--app", "app", "social", *args, "--base", BASE],
+                         cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
+    return out.stdout.strip().splitlines()[-1] if out.returncode == 0 else None
+
+
+def drawing(n=40, seed=0, size=(816, 612), step=30):
+    """A small drawing, as the Pad's Add hands one back: `n` points `step` ms apart."""
+    pts = [{"x": round(408 + math.cos((i + seed) / 9) * (30 + i * 3) * (1 if n <= 60 else 60 / n), 1),
+            "y": round(306 + math.sin((i + seed) / 9) * (30 + i * 3) * (1 if n <= 60 else 60 / n), 1),
+            "color": "#7c5cff", "size": 6 + (i % 4), "t": i * step, "start": i == 0} for i in range(n)]
+    return {"version": 2, "schemaVersion": 2, "playbackMode": "replay",
+            "canvasSize": {"cssWidth": size[0], "cssHeight": size[1]},
+            "frames": [{"strokes": pts, "strokeGroups": [len(pts)], "background": {"color": "#f6f2ea"}}]}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **kw):
+        return None
+
+
+class Client:
+    """The site's own requests, without a browser, as a signed-in person (or
+    nobody)."""
+
+    def __init__(self, cookies=None, xff=None, origin=BASE):
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()), _NoRedirect())
+        self.xff = xff or address()
+        self.origin = origin
+        self.token = None
+        self.cookie_header = "; ".join(f"{c['name']}={c['value']}" for c in (cookies or []))
+
+    def _req(self, method, path, body=None, headers=None, form=None):
+        h = {"X-Forwarded-For": self.xff}
+        if self.cookie_header:
+            h["Cookie"] = self.cookie_header
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            h["Content-Type"] = "application/json"
+        if form is not None:
+            data = urllib.parse.urlencode(form).encode()
+            h["Content-Type"] = "application/x-www-form-urlencoded"
+        if method == "POST" and self.origin:
+            h["Origin"] = self.origin
+        h.update(headers or {})
+        req = urllib.request.Request(BASE + path, data=data, method=method, headers=h)
+        try:
+            with self.op.open(req, timeout=60) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode("utf-8", "replace")
+
+    def get(self, path):
+        st, text = self._req("GET", path)
+        m = re.search(r'<meta name="social-csrf" content="([^"]+)"', text)
+        if m:
+            self.token = m.group(1)
+        return st, text
+
+    def post_json(self, path, body, token=None):
+        st, text = self._req("POST", path, body=body, headers={"X-Social-CSRF": self.token or "" if token is None else token})
+        try:
+            return st, json.loads(text)
+        except ValueError:
+            return st, text
+
+    def post_form(self, path, form):
+        return self._req("POST", path, form=dict(form, csrf=self.token or ""))
+
+
+class Person:
+    """One browser with its own passkey, from an address of its own."""
+
+    def __init__(self, b, screen="phone", scheme="light"):
+        self.xff = address()
+        self.ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": self.xff},
+                                 **(PHONE if screen == "phone" else DESK))
+        self.ctx.add_init_script(WATCH)
+        self.pg = self.ctx.new_page()
+        tag = f"{screen}/{scheme}"
+        self.pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {self.pg.url}"))
+        self.pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
+                   if m.type == "error" and "Failed to load resource" not in m.text else None)
+        cdp = self.ctx.new_cdp_session(self.pg)
+        cdp.send("WebAuthn.enable")
+        cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+            "protocol": "ctap2", "transport": "internal", "hasResidentKey": True, "hasUserVerification": True,
+            "isUserVerified": True, "automaticPresenceSimulation": True}})
+        self.handle = None
+
+    def client(self):
+        return Client(cookies=self.ctx.cookies(BASE), xff=self.xff)
+
+    def csp(self):
+        try:
+            return self.pg.evaluate("() => window.__csp || []")
+        except Exception:
+            return []
+
+
+def browser_as(b, who, screen="phone", scheme="light", reduced=False, init=None):
+    kw = {"reduced_motion": "reduce"} if reduced else {}
+    ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
+                        **(PHONE if screen == "phone" else DESK), **kw)
+    ctx.add_init_script(WATCH)
+    for s in ([init] if isinstance(init, str) else (init or [])):
+        ctx.add_init_script(s)
+    if who:
+        ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly",
+                                                             "sameSite", "secure", "expires")}
+                         for c in who.ctx.cookies(BASE)])
+    pg = ctx.new_page()
+    tag = f"{screen}/{scheme}{' reduced' if reduced else ''} as {who.handle if who else 'nobody'}"
+    pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {pg.url}"))
+    pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
+          if m.type == "error" and "Failed to load resource" not in m.text else None)
+    return ctx, pg
+
+
+def close_ctx(ctx, pg):
+    try:
+        ERRS.extend(f"csp: {v}" for v in pg.evaluate("() => window.__csp || []"))
+    except Exception:
+        pass
+    ctx.close()
+
+
+_people = {}
+
+
+def member(b, handle, name):
+    """Somebody who joined through an invite (the first through the first
+    invite code), signed in, in a browser of their own."""
+    p = Person(b)
+    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    pg = p.pg
+    pg.goto(link)
+    pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
+                         timeout=15000)
+    pg.fill("#joinName", name)
+    pg.fill("#joinHandle", handle)
+    pg.check("#joinAge")
+    with pg.expect_navigation(timeout=20000):
+        pg.click("form[data-passkey] button[type=submit]")
+    p.handle = handle
+    _people[handle] = p
+    return p
+
+
+def someone(b, handle, name):
+    return _people.get(handle) or member(b, handle, name)
+
+
+# A drawing posted from the Pad on its own page (Make's Draw), as the Pad posts
+# it: Skribl's API, as the person signed in, its own token from its own cookie.
+PAD = """async ([title, vis, seed]) => {
+  await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
+  const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
+  const pts = Array.from({ length: 30 }, (_, i) => ({ x: 300 + i * 6, y: 300 + Math.sin((i + seed) / 3) * 60,
+    color: '#7c5cff', size: 8, t: i * 30, start: i === 0 }));
+  const r = await fetch('/api/skribls', { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) },
+    body: JSON.stringify({ title, visibility: vis, version: 2, schemaVersion: 2, playbackMode: 'replay',
+      canvasSize: { cssWidth: 816, cssHeight: 612 }, frames: [{ strokes: pts, strokeGroups: [pts.length] }] }) });
+  const j = await r.json().catch(() => ({})); return [r.status, j.id || null]; }"""
+
+
+def make_post(who, words, seed=0, payload=None):
+    """A post as Home's composer sends one: its public id, or None."""
+    c = who.client()
+    c.get("/social/")
+    st, j = c.post_json("/social/posts", {"words": words, "payload": payload or drawing(seed=seed)})
+    return j.get("post") if st == 200 and isinstance(j, dict) else None
+
+
+def make_drawing(who, title, seed=0, vis="public"):
+    """A drawing from the Pad (shown in the gallery when public): its skribl's public id, or None."""
+    who.pg.goto(BASE + "/social/")
+    st, sid = who.pg.evaluate(PAD, [title, vis, seed])
+    return sid if st == 201 else None
+
+
+def page_of(on):
+    kind, oid = on
+    return f"/social/{'p' if kind == 'p' else 'b'}/{oid}"
+
+
+def block(who, handle):
+    c = who.client()
+    c.get("/social/")
+    return c.post_json(f"/social/@{handle}/block", {})[0]
+
+
+def skribl_of(post):
+    got = db("select skribl_id from social_posts where public_id = ?", (post or "",))
+    return got[0][0] if got else None
+
+
+def ready(pg):
+    """The page and its deferred scripts (they have all run once it is complete)."""
+    pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSheet", timeout=15000)
+
+
+def go(pg, path, wait=300):
+    r = pg.goto(BASE + path)
+    ready(pg)
+    pg.wait_for_timeout(wait)
+    return r.status if r else None
+
+
+def card(post):
+    return f'.post-card[data-post="{post}"]'
+
+# ---- what this suite reads and sends ------------------------------------------------
+HOME = BASE.replace("localhost", "127.0.0.1")   # the site's own address for the run, as blooby.app
+
+
+def png_data(color=(124, 92, 255), size=(8, 8)):
+    """A small real PNG as a data URL, a photo's shape."""
+    buf = io.BytesIO()
+    Image.new("RGB", size, color).save(buf, "PNG")
+    return "data:image/png;base64," + __import__("base64").b64encode(buf.getvalue()).decode()
+
+
+def with_photo(d, data):
+    d = json.loads(json.dumps(d))
+    d["frames"][0]["photo"] = {"data": data, "fit": "cover", "opacity": 1}
+    return d
+
+
+def poster_of(post_or_sid, small=False):
+    return f"/s/{post_or_sid}/poster" + ("?w=s" if small else "")
+
+
+def edit(who, post, body, token=None):
+    """Edit post's Save, as the site's pages send it: (status, answer)."""
+    c = who.client()
+    c.get("/social/")
+    return c.post_json(f"/social/p/{post}/edit", body, token=token)
+
+
+def edit_info(who, post):
+    c = who.client()
+    c.get("/social/")
+    st, text = c._req("GET", f"/social/p/{post}/edit")
+    try:
+        return st, json.loads(text)
+    except ValueError:
+        return st, text
+
+
+def post_row(post):
+    got = db("select words, skribl_id, edited_at, created_at, title, undrawable, drawn_on_skribl_id"
+             " from social_posts where public_id = ?", (post or "",))
+    return dict(zip(("words", "skribl", "edited", "created", "title", "undrawable", "on"), got[0])) if got else None
+
+
+def sk_row(sid):
+    got = db("select public_id, replaced_by, payload_json, created_at, views_total, visibility, title, id"
+             " from skribl_posts where public_id = ?", (sid or "",))
+    if not got:
+        return None
+    r = dict(zip(("id", "replaced_by", "payload", "created", "views", "visibility", "title", "row"), got[0]))
+    try:
+        r["payload"] = json.loads(r["payload"]) if isinstance(r["payload"], str) else r["payload"]
+    except ValueError:
+        pass
+    return r
+
+
+def raw(path, who=None, base=BASE):
+    """A GET that does not follow a redirect: (status, Location, body)."""
+    h = {"X-Forwarded-For": who.xff if who else address()}
+    if who:
+        h["Cookie"] = "; ".join(f"{c['name']}={c['value']}" for c in who.ctx.cookies(BASE))
+    op = urllib.request.build_opener(_NoRedirect())
+    try:
+        with op.open(urllib.request.Request(base + path, headers=h), timeout=30) as r:
+            return r.status, r.headers.get("Location") or "", r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Location") or "", e.read()
+
+
+def mentions_of(post):
+    return sorted(db("select p.handle, m.created_at from social_mentions m join social_people p on p.id = m.person_id"
+                     " join social_posts s on s.id = m.post_id where s.public_id = ?", (post or "",)))
+
+
+def art_post(who, title, payload=None, seed=0):
+    """An art post as the Post sheet sends one: (status, answer)."""
+    c = who.client()
+    c.get("/social/")
+    body = {"art": True, "payload": payload or drawing(seed=seed)}
+    if title is not None:
+        body["title"] = title
+    return c.post_json("/social/posts", body)
+
+
+# WHERE MEDIA ARE KEPT APART (SKRIBL_MEDIA_BACKEND=local here; R2 on the live site's plan), a drawing names
+# its photo by address, and a change sends that address back (creation._carried_media). Checked in a process
+# of its own, on a database and a store of its own, with no site in between: on SQLite the site's own reads
+# hold the lock the store's claim commits under (verify_socialdrawback's STORE says the same).
+STORE = r"""
+import base64, io, json, sys
+import sqlalchemy as sa
+from PIL import Image
+from app import app, db
+from skribl import create_post, replace_post, SkriblRejected
+def png(c):
+    b = io.BytesIO(); Image.new("RGB", (8, 8), c).save(b, "PNG")
+    return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+def drawing(n):
+    pts = [{"x": 100 + i * 5, "y": 200, "color": "#7c5cff", "size": 6, "t": i * 30, "start": i == 0} for i in range(n)]
+    return {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+            "frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#f6f2ea"}}]}
+def photo(p, d):
+    p = json.loads(json.dumps(p)); p["frames"][0]["photo"] = {"data": d, "fit": "cover"}; return p
+def row(pid):
+    r = db.session.execute(sa.text("select id, payload_json from skribl_posts where public_id = :p"), {"p": pid}).first()
+    return (r[0], json.loads(r[1]) if isinstance(r[1], str) else r[1]) if r else (None, None)
+def rows(rid):
+    return db.session.execute(sa.text("select count(*) from skribl_post_media where post_id = :i"), {"i": rid}).scalar()
+out = {}
+with app.app_context():
+    db.create_all()
+    with app.test_request_context("/"):
+        # Committed between each, so the store's claim (its own connection) never waits on this one's lock.
+        a = create_post(photo(drawing(30), png((124, 92, 255))), author_id="site:kit")
+        db.session.commit()
+        other = create_post(photo(drawing(30), png((240, 80, 80))), author_id="site:ana")
+        db.session.commit()
+        aid, ap = row(a.public_id)
+        out["address"] = ap["frames"][0]["photo"]["data"]
+        ours = row(other.public_id)[1]["frames"][0]["photo"]["data"]
+        db.session.commit()
+        made = replace_post(a.public_id, photo(drawing(44), out["address"]), author_id="site:kit")
+        db.session.commit()
+        nid, np_ = row(made.public_id)
+        out["newest"] = made.public_id
+        out["kept"] = np_["frames"][0]["photo"]["data"]
+        out["rows"] = [rows(nid), rows(aid)]
+        store = app.blueprints["skribl"].skribl_media_store
+        key = db.session.execute(sa.text("select media_key from skribl_post_media where post_id = :i"), {"i": nid}).scalar()
+        got = store.read(key)
+        out["bytes"] = bool(got and got[0])
+        db.session.commit()
+        try:
+            replace_post(made.public_id, photo(drawing(20), ours), author_id="site:kit")
+            db.session.commit()
+            out["foreign"] = "taken"
+        except SkriblRejected:
+            db.session.rollback()
+            out["foreign"] = "refused"
+        out["after_foreign"] = db.session.execute(sa.text("select public_id from skribl_posts where replaced_by is null"
+                                                          " and user_id = 'site:kit'")).scalar()
+        # SKRIBL'S OWN LISTING (its Gallery, a feed): a public drawing changed, the newest alone listed.
+        pub = create_post(dict(drawing(25), visibility="public", title="Public cat"), author_id="site:kit")
+        db.session.commit()
+        pub2 = replace_post(pub.public_id, dict(drawing(31), title="Public cat"), author_id="site:kit")
+        db.session.commit()
+        from skribl import list_public_posts
+        listed = [i["id"] if isinstance(i, dict) else getattr(i, "public_id", None) for i in list_public_posts(limit=50)[0]]
+        api = app.test_client().get("/api/skribls?limit=50").get_json() or {}
+        out["listed"] = {"old": pub.public_id, "new": pub2.public_id, "feed": listed,
+                         "api": [i.get("id") for i in api.get("items", [])]}
+print(json.dumps(out))
+"""
+
+
+def store_probe():
+    """STORE, run on its own database and store: what it found."""
+    d = tempfile.mkdtemp(prefix="store-", dir=TMP)
+    env = dict(ENV, DATABASE_URL=f"sqlite:///{os.path.join(d, 'store.db')}", SKRIBL_MEDIA_BACKEND="local",
+               SKRIBL_MEDIA_ROOT=os.path.join(d, "media"))
+    r = subprocess.run([sys.executable, "-c", STORE], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"error": (r.stderr or r.stdout)[-600:]}
+
+
+def strokes_of(payload):
+    fr = (payload or {}).get("frames") or [{}]
+    return len((fr[0] or {}).get("strokes") or [])
+
+
+# ---- the screens ------------------------------------------------------------------
+FLIPDOC = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
+FLIPDOC.pop("thumbnail", None)
+
+
+def press(pg, sel):
+    """A finger on a phone (a touch phone taps), a click on a desk."""
+    loc = pg.locator(sel).first
+    if pg.evaluate("() => matchMedia('(pointer: coarse)').matches"):
+        loc.tap(timeout=5000)
+    else:
+        loc.click(timeout=5000)
+
+
+def open_menu(pg):
+    """The post's own ⋯, on its page."""
+    press(pg, ".post-page button[aria-controls=postSheet]")
+    pg.wait_for_function("() => !document.getElementById('postSheet').hidden", timeout=10000)
+    pg.wait_for_timeout(600)
+
+
+ROWS = r"""() => [...document.querySelectorAll('#postSheet .post-act')].filter(e => e.getClientRects().length)
+  .map(e => ((e.querySelector('b') || e).textContent || '').trim().split('\n')[0].trim())"""
+
+
+def make_open(pg):
+    pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-make]')].find(e => e.getClientRects().length
+      && getComputedStyle(e).visibility !== 'hidden'); b.click(); }""")
+    pg.wait_for_function("() => { const w = document.getElementById('composeSheet'); return !!w && !w.hidden; }", timeout=15000)
+    pg.wait_for_timeout(700)
+
+
+def editing_open(pg, drawing_=True):
+    """Make, opened by Edit post, its drawing there when it has one."""
+    pg.wait_for_function("() => { const w = document.getElementById('composeSheet');"
+                         " return !!w && !w.hidden && w.classList.contains('is-editing'); }", timeout=15000)
+    if drawing_:
+        pg.wait_for_function("() => !document.querySelector('#composeSheet [data-compose-draft]').hidden", timeout=15000)
+    pg.wait_for_timeout(700)
+
+
+def frame_of(pg, box):
+    fe = pg.wait_for_selector(box + " .facepad-frame", state="attached", timeout=15000)
+    pg.wait_for_function("(s) => { const o = document.querySelector(s); return !o.hidden && o.classList.contains('is-ready'); }",
+                         arg=box, timeout=30000)
+    return fe, fe.content_frame()
+
+
+def line_in(pg, fe, fr):
+    """A line drawn on the editor's canvas with the pointer, as a person draws one."""
+    r = fr.evaluate("() => { const b = document.querySelector('#canvas, #pad').getBoundingClientRect();"
+                    " return { x: b.x, y: b.y, w: b.width, h: b.height }; }")
+    fb = fe.bounding_box()
+    x0, y0 = fb["x"] + r["x"] + r["w"] * 0.2, fb["y"] + r["y"] + r["h"] * 0.25
+    pg.mouse.move(x0, y0)
+    pg.mouse.down()
+    for k in range(1, 18):
+        pg.mouse.move(x0 + k * r["w"] * 0.025, y0 + math.sin(k / 3) * 12)
+        pg.wait_for_timeout(16)
+    pg.mouse.up()
+    pg.wait_for_timeout(300)
+
+
+MAKE2 = r"""() => { const w = document.getElementById('composeSheet'), q = s => w.querySelector(s);
+  const seen = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const t = q('[data-compose-editing]');
+  return { title: seen(t) ? t.textContent.trim() : null, save: q('[data-compose-post]').textContent.trim(),
+           cancel: seen(q('[data-compose-cancel]')), words: q('[data-compose-words]').value,
+           drawing: seen(q('[data-compose-draft]')), edit: seen(q('[data-compose-edit]')), wrap: seen(q('[data-compose-wrap]')),
+           remove: seen(q('[data-compose-remove]')), tools: [...w.querySelectorAll('[data-compose-open], [data-compose-yours]')].filter(seen).length,
+           who: seen(q('[data-compose-who]')),
+           titleSize: seen(t) ? [getComputedStyle(t).fontSize, getComputedStyle(t).fontWeight] : null,
+           top: Math.round(q('.cmp-top').getBoundingClientRect().height) }; }"""
+
+SHEET3 = r"""() => { const d = document, seg = d.getElementById('postAs'), t = d.getElementById('postTitleInput');
+  const seen = e => !!e && !e.hidden && e.getClientRects().length > 0;
+  const icon = d.getElementById('postSubmitIcon'), path = icon && icon.querySelector('path');
+  return { open: !d.getElementById('postOverlay').hidden, pill: seen(seg),
+           head: (d.querySelector('#postSheet .export-head .post-head-words') || {}).textContent,
+           line: (d.getElementById('postSub') || {}).textContent, title: t ? t.value : null, titleShown: seen(t),
+           button: (d.getElementById('postSubmitLabel') || {}).textContent,
+           check: !!(path && (path.getAttribute('d') || '').indexOf('M5 12.5') === 0),
+           top: (d.querySelector('#postBtn .btn-label') || {}).textContent,
+           topCheck: !!d.querySelector('#postBtn path[d^="M5 12.5"]') }; }"""
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    kit = someone(b, "kit", "Kit Park")
+    ana = someone(b, "ana", "Ana Ruiz")
+    ben = someone(b, "ben", "Ben Ito")
+
+    # ------------------------------------------------------------------ 1
+    if part(1, "saving: words, mentions, a drawing's new version, a draw-back's, media"):
+        try:
+            # WORDS, CHANGED
+            post = make_post(kit, "First day with the new pens.", seed=1)
+            before = post_row(post)
+            st, j = edit(kit, post, {"words": "First day with the new pens. Be kind."})
+            after = post_row(post)
+            check("a post's words, changed: saved, \"edited\" set, its time kept, its drawing untouched",
+                  st == 200 and j.get("ok") and j.get("edited") is True
+                  and after["words"] == "First day with the new pens. Be kind." and after["edited"]
+                  and after["created"] == before["created"] and after["skribl"] == before["skribl"]
+                  and not before["edited"],
+                  f"{st} {j} {before} -> {after}")
+            st_same, j_same = edit(kit, post, {"words": "First day with the new pens. Be kind."})
+            check("the same words again change nothing (nothing new to say edited for)",
+                  st_same == 200 and j_same.get("edited") is False and post_row(post)["edited"] == after["edited"],
+                  f"{st_same} {j_same}")
+            # REFUSED
+            st_other, j_other = edit(ana, post, {"words": "Mine now"})
+            c = kit.client()
+            c.get("/social/")
+            st_tok, _ = c.post_json(f"/social/p/{post}/edit", {"words": "No token"}, token="")
+            st_out, _ = Client().post_json(f"/social/p/{post}/edit", {"words": "Nobody"})
+            st_long, j_long = edit(kit, post, {"words": "x" * 600})
+            c2 = kit.client()
+            c2.get("/social/")
+            st_w, j_w = c2.post_json("/social/posts", {"words": "Words alone, for now."})
+            words_only = j_w.get("post") if isinstance(j_w, dict) else None
+            st_empty, j_empty = edit(kit, words_only, {"words": "   "})
+            st_info_other, _ = edit_info(ana, post)
+            check("refused, nothing changed: somebody else's post (as gone), without the page's token, signed out,"
+                  " words past the limit, and a post of words left with nothing; its edit info yours alone",
+                  st_other == 404 and j_other.get("error") == "gone" and st_tok == 403 and st_out in (401, 403)
+                  and st_long == 400 and st_empty == 400 and j_empty.get("error") == "empty"
+                  and st_info_other == 404 and post_row(post)["words"] == "First day with the new pens. Be kind."
+                  and post_row(words_only)["words"] == "Words alone, for now.",
+                  f"other {st_other} {j_other}; token {st_tok}; out {st_out}; long {st_long} {j_long}; "
+                  f"empty {st_empty} {j_empty}; info {st_info_other}")
+            # MENTIONS, AS THE WORDS SAY NOW
+            st_m, j_m = c2.post_json("/social/posts", {"words": "Drawn with @ana today."})
+            mpost = j_m.get("post")
+            first = mentions_of(mpost)
+            time.sleep(1.1)
+            edit(kit, mpost, {"words": "Drawn with @ana and @ben today."})
+            second = mentions_of(mpost)
+            edit(kit, mpost, {"words": "Drawn with @ben today."})
+            third = mentions_of(mpost)
+            ana_t = dict(first).get("ana")
+            check("its mentions as its words say now: somebody named before keeps their row and its time, somebody"
+                  " named newly gets one at the edit, somebody no longer named loses theirs",
+                  [h for h, _ in first] == ["ana"] and [h for h, _ in second] == ["ana", "ben"]
+                  and dict(second)["ana"] == ana_t and dict(second)["ben"] > ana_t and [h for h, _ in third] == ["ben"]
+                  and dict(third)["ben"] == dict(second)["ben"],
+                  f"{first} -> {second} -> {third}")
+            # A DRAWING, CHANGED: A NEW VERSION
+            old_sid = post_row(post)["skribl"]
+            raw(f"/api/skribls/{old_sid}", who=ben)            # a play, counted
+            old_before = sk_row(old_sid)
+            st_d, j_d = edit(kit, post, {"payload": dict(drawing(n=55, seed=7), thumbnail=png_data((40, 160, 90), (120, 63)))})
+            new_sid = post_row(post)["skribl"]
+            old_after, new = sk_row(old_sid), sk_row(new_sid)
+            check("its drawing changed: a new version with an id of its own, the version before naming it and"
+                  " emptied (nothing names it), the post on the new one, \"edited\"",
+                  st_d == 200 and new_sid and new_sid != old_sid and old_after and old_after["replaced_by"] == new_sid
+                  and old_after["payload"] == {} and strokes_of(new["payload"]) == 55 and post_row(post)["edited"],
+                  f"{st_d} {j_d} old {old_after and {k: old_after[k] for k in ('replaced_by', 'payload')}} new {new_sid}")
+            check("the same drawing: its date, its plays and who may see it with the new version",
+                  new["created"] == old_before["created"] and new["views"] == old_before["views"] >= 1
+                  and new["visibility"] == old_before["visibility"],
+                  f"before {old_before['created']} {old_before['views']} {old_before['visibility']}; "
+                  f"new {new['created']} {new['views']} {new['visibility']}")
+            pg_st, pg_loc, _ = raw(f"/s/{old_sid}")
+            api_st, api_loc, _ = raw(f"/api/skribls/{old_sid}?for=wrap", who=kit)
+            pic_st, pic_loc, _ = raw(poster_of(old_sid, small=True))
+            new_pic, _, _ = raw(poster_of(new_sid))
+            check("an old link sends people on: its page, its drawing and its picture to the newest's (a picture's"
+                  " address the newest's own, never one a browser kept)",
+                  pg_st == 302 and pg_loc.endswith(f"/s/{new_sid}") and api_st == 302
+                  and api_loc.endswith(f"/api/skribls/{new_sid}?for=wrap") and pic_st == 302
+                  and pic_loc.endswith(f"/s/{new_sid}/poster?w=s") and new_pic == 200,
+                  f"page {pg_st} {pg_loc}; api {api_st} {api_loc}; picture {pic_st} {pic_loc}; new picture {new_pic}")
+            # THE NEWEST ALONE, LISTED: Ana's art, in the site's Gallery at its own address
+            st_a, j_a = art_post(ana, "Moon cat", seed=3)
+            art = j_a.get("post")
+            a0 = post_row(art)["skribl"]
+            st_ae, j_ae = edit(ana, art, {"payload": drawing(n=48, seed=9), "title": "Moon cat at night"})
+            a1 = post_row(art)["skribl"]
+            st_l, _, body_l = raw("/api/skribls?limit=50", who=ana, base=HOME)
+            listed = [i.get("id") for i in json.loads(body_l or b"{}").get("items", [])] if st_l == 200 else None
+            check("the newest alone is listed (the site's Gallery at its own address): the art's new version, never"
+                  " the one before",
+                  st_ae == 200 and listed is not None and a1 in listed and a0 not in listed,
+                  f"{st_ae} {j_ae}; listed {listed}; old {a0} new {a1}")
+            check("an art post's title changed with its drawing: the post's and its drawing's in Skribl; never"
+                  " alone (its drawing's title is kept with the drawing)",
+                  post_row(art)["title"] == "Moon cat at night" and sk_row(a1)["title"] == "Moon cat at night"
+                  and edit(ana, art, {"title": "Just a title"})[0] == 400
+                  and post_row(art)["title"] == "Moon cat at night",
+                  f"{post_row(art)} {sk_row(a1) and sk_row(a1)['title']}")
+            # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED
+            cb = ben.client()
+            cb.get("/social/")
+            st_db, j_db = cb.post_json("/social/posts", {"words": "", "draw_back": art, "payload": drawing(n=20, seed=11)})
+            back = j_db.get("post") if isinstance(j_db, dict) else None
+            answered = post_row(back)["on"] if back else None
+            st_ae2, j_ae2 = edit(ana, art, {"payload": drawing(n=61, seed=13), "title": "Moon cat at night"})
+            a2 = post_row(art)["skribl"]
+            kept = sk_row(a1)
+            k_api, k_loc, k_body = raw(f"/api/skribls/{a1}", who=ben)
+            k_page, k_page_loc, _ = raw(f"/s/{a1}")
+            kept_strokes = strokes_of(json.loads(k_body or b"{}").get("skribl")) if k_api == 200 else None
+            check("a draw-back keeps the drawing it answered: the version before kept whole beside the new, served"
+                  " as it was; its link page sends people on to the newest",
+                  st_db == 200 and answered == a1 and st_ae2 == 200 and a2 != a1 and post_row(back)["on"] == a1
+                  and kept["replaced_by"] == a2 and strokes_of(kept["payload"]) == 48 and k_api == 200
+                  and kept_strokes == 48 and k_page == 302 and k_page_loc.endswith(f"/s/{a2}"),
+                  f"draw-back {st_db} {j_db} on {answered}; edit {st_ae2} {j_ae2}; kept {kept and kept['replaced_by']}"
+                  f" {kept and strokes_of(kept['payload'])}; api {k_api} {kept_strokes}; page {k_page} {k_page_loc}")
+            st_bd, j_bd = edit(ben, back, {"payload": drawing(n=20, seed=15)})
+            st_bw, j_bw = edit(ben, back, {"words": "Gave it a hat"})
+            check("a draw-back's own drawing is not this edit's (drawn over somebody else's); its words are",
+                  st_bd == 400 and j_bd.get("error") == "drawback_drawing" and st_bw == 200
+                  and post_row(back)["words"] == "Gave it a hat" and post_row(back)["on"] == a1,
+                  f"{st_bd} {j_bd}; {st_bw} {j_bw}")
+            # A PHOTO, KEPT: through the site, as the live site keeps media (in the drawing), the photo comes
+            # back as the editor loaded it; where media are kept apart, by its address (store_probe, below).
+            ppost = make_post(kit, "On a photo", payload=with_photo(drawing(seed=17), png_data()))
+            p0 = post_row(ppost)["skribl"]
+            got = json.loads(raw(f"/api/skribls/{p0}?for=edit", who=kit)[2] or b"{}").get("skribl") or {}
+            photo0 = ((got.get("frames") or [{}])[0].get("photo") or {}).get("data")
+            st_pe, j_pe = edit(kit, ppost, {"payload": with_photo(drawing(n=33, seed=19), photo0)})
+            p1 = post_row(ppost)["skribl"]
+            p1row = sk_row(p1)
+            photo1 = ((p1row["payload"].get("frames") or [{}])[0].get("photo") or {}).get("data") if p1row else None
+            check("the photo a drawing already has comes back with its change (kept in the drawing, as on the live"
+                  " site)", st_pe == 200 and p1 != p0 and isinstance(photo0, str) and photo1 == photo0,
+                  f"{st_pe} {j_pe}; {str(photo0)[:40]!r} -> {str(photo1)[:40]!r}")
+            probe = store_probe()
+            check("where media are kept apart, the photo comes back by its address: the new version holds it with a"
+                  " row of its own, the version before emptied of it, the bytes still there; somebody else's"
+                  " address refused, nothing changed",
+                  probe.get("address") and not str(probe.get("address")).startswith("data:")
+                  and probe.get("kept") == probe.get("address") and probe.get("rows") == [1, 0]
+                  and probe.get("bytes") is True and probe.get("foreign") == "refused"
+                  and probe.get("after_foreign") == probe.get("newest"), json.dumps(probe)[:600])
+            lst = probe.get("listed") or {}
+            check("Skribl's own listings (its Gallery's, a feed's) hold the newest version alone, never the one before",
+                  lst.get("new") and lst["new"] in (lst.get("api") or []) and lst["old"] not in (lst.get("api") or [])
+                  and lst["new"] in (lst.get("feed") or []) and lst["old"] not in (lst.get("feed") or []),
+                  json.dumps(lst)[:500])
+            # DELETED, EVERY VERSION GOES
+            cdel = kit.client()
+            cdel.get("/social/")
+            st_x, _ = cdel.post_json(f"/social/p/{post}/delete", {})
+            check("the post deleted: every version of its drawing goes",
+                  st_x == 200 and sk_row(old_sid) is None and sk_row(new_sid) is None,
+                  f"{st_x} old {sk_row(old_sid)} new {sk_row(new_sid) and sk_row(new_sid)['id']}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(1, exc)
+
+
+    # ------------------------------------------------------------------ 2
+    if part(2, "the ⋯'s Edit post, and Make as Edit post"):
+        try:
+            post2 = make_post(kit, "A cat at the window.", seed=31)
+            ctx, pg = browser_as(b, kit, "phone", "light")
+            go(pg, "/social/")
+            make_open(pg)
+            pg.fill("#composeSheet [data-compose-words]", "My own post, half written")
+            pg.wait_for_timeout(700)
+            press(pg, "#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(800)
+            go(pg, f"/social/p/{post2}")
+            open_menu(pg)
+            rows = pg.evaluate(ROWS)
+            fit = pg.evaluate("() => { const s = document.querySelector('#postSheet .make-sheet'); return [s.scrollHeight, s.clientHeight]; }")
+            say_ = pg.evaluate("() => { const s = document.querySelector('#postSheet [data-act=edit] .mu-say'); return s && s.textContent; }")
+            check("your own post's ⋯: Edit post first, saying what it changes and what stays; no Wrap it again (it is"
+                  " inside the edit); the menu fits the phone as it did",
+                  rows[:1] == ["Edit post"] and "Wrap it again" not in rows and fit[0] <= fit[1]
+                  and say_ == "Change the drawing, words or wrap. Hearts and comments stay.",
+                  f"{rows} {fit} {say_!r}")
+            ctx2, pg2 = browser_as(b, ana, "phone", "light")
+            go(pg2, f"/social/p/{post2}")
+            open_menu(pg2)
+            rows2 = pg2.evaluate(ROWS)
+            close_ctx(ctx2, pg2)
+            check("somebody else's post has no Edit post", "Edit post" not in rows2 and len(rows2) > 2, rows2)
+            press(pg, "#postSheet [data-act=edit]")
+            editing_open(pg)
+            st2 = pg.evaluate(MAKE2)
+            check("Make as Edit post: Cancel, \"Edit post\" (17px, 600) between it and Save; its words; its drawing with"
+                  " Edit drawing and Wrap it again, no Remove; no Draw, Flip or Yours; no who-can-draw-back line; its top"
+                  " as tall as before",
+                  st2["title"] == "Edit post" and st2["save"] == "Save" and st2["cancel"] and st2["words"] == "A cat at the window."
+                  and st2["drawing"] and st2["edit"] and st2["wrap"] and not st2["remove"] and st2["tools"] == 0
+                  and not st2["who"] and st2["titleSize"] == ["17px", "600"] and st2["top"] == 64, json.dumps(st2))
+            press(pg, "#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(1000)
+            make_open(pg)
+            back2 = pg.evaluate("() => [document.querySelector('#composeSheet [data-compose-words]').value,"
+                                " document.getElementById('composeSheet').classList.contains('is-editing'),"
+                                " document.querySelector('[data-compose-post]').textContent.trim(),"
+                                " [...document.querySelectorAll('#composeSheet [data-compose-open]')].filter(e => !e.hidden).length]")
+            check("put away unsaved: the post as it was, and what Make held for a post of your own is back (its words,"
+                  " Post, Draw and Flip)",
+                  back2 == ["My own post, half written", False, "Post", 2] and post_row(post2)["words"] == "A cat at the window."
+                  and not post_row(post2)["edited"], f"{back2} {post_row(post2)}")
+            press(pg, "#composeSheet [data-compose-cancel]")
+            pg.wait_for_timeout(800)
+            # EDIT DRAWING: every line there; a line added; Add; new words; Save
+            sid0 = post_row(post2)["skribl"]
+            n0 = strokes_of(sk_row(sid0)["payload"])
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            editing_open(pg)
+            press(pg, "#composeSheet [data-compose-edit]")
+            fe, fr = frame_of(pg, "#composePad")
+            fr.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0", timeout=15000)
+            loaded = fr.evaluate("() => strokes.length")
+            fr.evaluate("() => { const k = document.getElementById('addTakePill'); if (k) k.click(); }")
+            pg.wait_for_timeout(400)
+            line_in(pg, fe, fr)
+            if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                fr.click("#recordBtn")
+                pg.wait_for_timeout(400)
+            grew = fr.evaluate("() => strokes.length")
+            fr.click("#postBtn")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(500)
+            fr.click("#postSubmitBtn")
+            pg.wait_for_function("() => document.getElementById('composePad').hidden || !document.getElementById('composePad').classList.contains('is-open')",
+                                 timeout=15000)
+            pg.wait_for_timeout(900)
+            pg.fill("#composeSheet [data-compose-words]", "A cat at the window, at night.")
+            with pg.expect_navigation(timeout=30000):
+                press(pg, "#composeSheet [data-compose-post]")
+            ready(pg)
+            pg.wait_for_timeout(600)
+            meta = pg.evaluate("() => (document.querySelector('.post-page .post-meta') || {}).textContent || ''")
+            sid1 = post_row(post2)["skribl"]
+            check("Edit drawing: the drawing in its editor with every line; a line added after them, brought back by Add;"
+                  " saved with new words: the post's own page, its words, \"edited\" by its time, its drawing's newest"
+                  " version",
+                  loaded == n0 and grew > loaded and post_row(post2)["words"] == "A cat at the window, at night."
+                  and sid1 != sid0 and strokes_of(sk_row(sid1)["payload"]) > n0 and "edited" in meta
+                  and pg.url.rstrip("/").endswith(f"/social/p/{post2}"),
+                  f"posted {n0} loaded {loaded} grew {grew}; {sid0} -> {sid1}; meta {meta!r}; {pg.url}")
+            # WRAP IT AGAIN, INSIDE THE EDIT
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            editing_open(pg)
+            press(pg, "#composeSheet [data-compose-wrap]")
+            fe, fr = frame_of(pg, "#composePad")
+            try:
+                fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=15000)
+            except Exception:  # noqa: BLE001 -- the sheet never opened: read as the row below
+                pass
+            pg.wait_for_timeout(600)
+            wrap2 = fr.evaluate("() => { const w = document.getElementById('postWrap'); return [!document.getElementById('postOverlay').hidden"
+                                " && !!w && !w.hidden && w.getClientRects().length > 0, (document.getElementById('postSubmitLabel') || {}).textContent]; }")
+            check("Wrap it again, inside the edit: the editor that made it opens on its own Post sheet, the Wrap row there,"
+                  " and Add to post brings it back to the edit", wrap2[0] is True and "Add" in (wrap2[1] or ""), wrap2)
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(2, exc)
+
+    # ------------------------------------------------------------------ 3
+    if part(3, "editing art in the Pad and in Flip"):
+        try:
+            st3, j3 = art_post(ana, "Moon cat", seed=41)
+            art3 = j3.get("post")
+            s0 = post_row(art3)["skribl"]
+            n0 = strokes_of(sk_row(s0)["payload"])
+            ctx, pg = browser_as(b, ana, "phone", "light")
+            go(pg, f"/social/p/{art3}")
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            fe, fr = frame_of(pg, "#composePad")
+            fr.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0", timeout=15000)
+            pg.wait_for_timeout(500)
+            loaded = fr.evaluate("() => strokes.length")
+            top = fr.evaluate(SHEET3)
+            check("Edit post on art: the Pad over the page, the drawing with every line, Save on its button with a check",
+                  loaded == n0 and top["top"].strip() == "Save" and top["topCheck"], f"posted {n0} loaded {loaded}; {top}")
+            fr.evaluate("() => { const k = document.getElementById('addTakePill'); if (k) k.click(); }")
+            pg.wait_for_timeout(400)
+            line_in(pg, fe, fr)
+            if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                fr.click("#recordBtn")
+                pg.wait_for_timeout(400)
+            fr.click("#postBtn")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(700)
+            sh = fr.evaluate(SHEET3)
+            check("its sheet: no pill, \"Save your changes\" and what stays, the title as it was posted, Save changes with"
+                  " a check",
+                  sh["open"] and not sh["pill"] and sh["head"] == "Save your changes"
+                  and sh["line"] == "It stays where it is, with its hearts and comments." and sh["titleShown"]
+                  and sh["title"] == "Moon cat" and sh["button"] == "Save changes" and sh["check"], json.dumps(sh))
+            fr.fill("#postTitleInput", "Moon cat, at night")
+            with pg.expect_navigation(timeout=30000):
+                fr.click("#postSubmitBtn")
+            ready(pg)
+            pg.wait_for_timeout(600)
+            s1 = post_row(art3)["skribl"]
+            meta = pg.evaluate("() => (document.querySelector('.post-page .post-meta') || {}).textContent || ''")
+            head = pg.evaluate("() => (document.querySelector('.post-page .art-title') || {}).textContent || ''")
+            check("saved: the art's own page, its new title, \"edited\" by its time, the drawing's newest version with the"
+                  " line after the others",
+                  s1 != s0 and strokes_of(sk_row(s1)["payload"]) > n0 and post_row(art3)["title"] == "Moon cat, at night"
+                  and "Moon cat, at night" in head and "edited" in meta, f"{s0} -> {s1}; {head!r} {meta!r}")
+            # WITH A DRAW-BACK ON IT, THE LINE SAYS IT KEEPS WHAT IT ANSWERED
+            cb = ben.client()
+            cb.get("/social/")
+            cb.post_json("/social/posts", {"words": "", "draw_back": art3, "payload": drawing(n=20, seed=43)})
+            go(pg, f"/social/p/{art3}")
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            fe, fr = frame_of(pg, "#composePad")
+            fr.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0", timeout=15000)
+            pg.wait_for_timeout(500)
+            fr.click("#postBtn")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(500)
+            line3 = fr.evaluate("() => (document.getElementById('postSub') || {}).textContent")
+            check("with a draw-back on it, the sheet says the draw-back keeps the drawing it answered",
+                  line3 == "It stays where it is, with its hearts and comments. A draw-back keeps the drawing it answered.",
+                  repr(line3))
+            close_ctx(ctx, pg)
+            # FLIP
+            stf, jf = art_post(ana, "Bounce", payload=FLIPDOC)
+            flip3 = jf.get("post")
+            pages = len(FLIPDOC.get("frames") or [])
+            ctx, pg = browser_as(b, ana, "phone", "light")
+            go(pg, f"/social/p/{flip3}")
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            fe, fr = frame_of(pg, "#composeFlip")
+            fr.wait_for_function("(n) => typeof frames !== 'undefined' && frames.length === n", arg=pages, timeout=20000)
+            pg.wait_for_timeout(700)
+            topf = fr.evaluate(SHEET3)
+            fr.click("#postBtn")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(600)
+            shf = fr.evaluate(SHEET3)
+            check("Flip the same: a Flip's art opens in Flip with every page, Save with a check, its sheet saying so with"
+                  " its title",
+                  stf == 200 and topf["top"].strip() == "Save" and topf["topCheck"] and shf["head"] == "Save your changes"
+                  and shf["title"] == "Bounce" and shf["button"] == "Save changes" and not shf["pill"],
+                  f"{stf} pages {pages}; {topf['top']!r} {topf['topCheck']}; {json.dumps(shf)}")
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(3, exc)
+
+    # ------------------------------------------------------------------ 9
+    if part(9, "no page errors, no console errors and no CSP violations"):
+        try:
+            for who in list(_people.values()):
+                ERRS.extend(f"csp: {v}" for v in who.csp())
+            check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
+                  not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(9, exc)
+    b.close()
+
+bad = [(n, d) for ok, n, d in results if not ok]
+print("\n" + "=" * 62)
+print(f"{len(results) - len(bad)}/{len(results)} passed"
+      + (("  FAILURES: " + "; ".join(n for n, _ in bad)) if bad else ""))
+sys.exit(1 if bad else 0)

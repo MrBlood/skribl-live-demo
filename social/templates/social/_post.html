@@ -276,10 +276,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {% macro pin_data(c) -%}
 {%- if c.pin is not none %} data-pinnable{% if c.pin %} data-pinned{% endif %}{% endif %}{% if c.quiet %} data-quiet{% endif %}
 {%- if c.quote_by %} data-quote-by="{{ c.quote_by }}"{% endif %}{% if c.detachable %} data-detachable="{{ c.detachable }}"{% endif %}
-{#- WRAP IT AGAIN (DECISIONS.md, "Wrap, mocked", answer 11): on your own post
-    with a drawing, where its menu's first line goes, the editor that made it
-    opened on it (?wrap=, skribl/static/lib/rewrap.js). -#}
-{%- if c.mine and c.post and c.post.skribl_id and c.sk and not c.post.taken_down_at %} data-wrap="{{ url_for(skribl_bp ~ ('.skribl_flip' if c.sk.kind == 'flip' else '.skribl_editor'), wrap=c.post.skribl_id) }}"{% endif %}
+{#- EDIT POST (DECISIONS.md, "Edit post, built"; the owner's "all yes, build
+    it", Dec 9): on your own post, not taken down, the menu's first line
+    (where Wrap it again was: it moved inside the edit), asking what the edit
+    opens with here (posts.post_edit_info). -#}
+{%- if c.mine and c.post and not c.post.taken_down_at %} data-edit="{{ url_for('social.post_edit_info', public_id=c.post.public_id) }}"{% endif %}
 {%- endmacro %}
 
 {% macro rp_data(c) -%}
@@ -385,7 +386,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- set p = c.post %}{% set who = c.who -%}
 <div class="post-who art-who">
   <span class="art-line"><span class="art-title" id="pn-{{ p.public_id }}">{{ c.title }}</span>{{ art_pill() }}</span>
-  <span class="post-sub"><a class="art-by" href="{{ c.profile }}">{{ who.display_name }}</a> · @{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
+  <span class="post-sub"><a class="art-by" href="{{ c.profile }}">{{ who.display_name }}</a> · @{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if p.edited_at %}<span class="post-edited"> · edited</span>{% endif %}{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
 </div>
 {%- endmacro %}
 
@@ -411,7 +412,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     {%- if c.art %}{{ art_who(c) }}{% else %}
     <div class="post-who" data-at="@{{ who.handle }}">
       <a class="post-name" id="pn-{{ p.public_id }}" href="{{ c.profile }}">{{ who.display_name }}</a>
-      <span class="post-sub">@{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
+      <span class="post-sub">@{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if p.edited_at %}<span class="post-edited"> · edited</span>{% endif %}{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
       {%- if c.drawn_on %}{{ drawn_on(c) }}{% endif %}
     </div>{% endif %}
   </header>
@@ -447,7 +448,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
           row's ink; once the post is yours to come back to, "Remove bookmark"
           and the ribbon filled (posts.js says which, from the card's
           data-marked). Signed out it raises the sheet below. #}
-      {% if me %}<button class="post-act mu-act" type="button" data-act="wrap" hidden>{{ ic.gift() }}<span class="mu-words"><b>Wrap it again</b><span class="mu-say">Choose what shows before Play. The drawing stays as it is.</span></span></button>{% endif %}
+      {#- EDIT POST, first, on your own post (its card's data-edit): the
+          words, the drawing or its wrap; where Wrap it again was, which
+          moved inside the edit (posts.js EDIT POST, compose.js EDITING). #}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen() }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
       <button class="post-act bm-act" type="button" data-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       {#- PIN THIS POST (pins.py): on your own post alone, after Bookmark;
           Unpin once it is the one (posts.js, the card's data-pinnable and
@@ -596,6 +600,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="qt_remove_say">Its comments and draw-backs reach your Activity again.</span>
   <span data-word="qt_done">Quiet. You won’t hear about this post.</span>
   <span data-word="qt_undone">You’ll hear about this post again.</span>
+  <span data-word="edit_failed">Couldn’t open it to edit. Reload the page, then try again.</span>
   <span data-word="pin_add">Pin to your page</span>
   <span data-word="pin_remove">Unpin from your page</span>
   <span data-word="pin_added">Pinned. It’s first on your page.</span>

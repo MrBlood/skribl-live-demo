@@ -177,6 +177,8 @@
     openers: openers, doorCloses: false, ownTouch: '.cmp-scroll, .cmp-lists',
     first: function () { return view === 'pick' ? backBtn : (calm() ? paper : words); },
     onSettled: function () {
+      /* EDITING, put away unsaved: the composer as it was before. */
+      if (editing && !editing.art && !sending) stopEditing();
       /* Gone with a draft's editor, unseen to the end: seen again next time. */
       wrap.classList.remove('is-under');
       /* Put away, it opens on the words next time. */
@@ -312,7 +314,8 @@
   /* The line is there while what is attached can be drawn back on. */
   function whoFit() {
     if (!whoWrap) return;
-    var on = !!att && !!SW && drawableHere(att.kind === 'skribl' ? att.shows : att.payload);
+    /* Editing, who can draw back is the post's own (its ⋯'s card), never asked here. */
+    var on = !editing && !!att && !!SW && drawableHere(att.kind === 'skribl' ? att.shows : att.payload);
     whoWrap.hidden = !on;
     if (whoWords) whoWords.textContent = whoWords.getAttribute('data-says-' + who) || '';
   }
@@ -390,6 +393,8 @@
     var over = window.SocialPadOverlay ? window.SocialPadOverlay(doc.getElementById(kind === 'flip' ? 'composeFlip' : 'composePad'), {
       openers: [chip],
       onDone: function (payload) {
+        /* EDITING: the drawing is changed (Save sends it). */
+        if (editing) editing.changed = true;
         /* What a draft's tile opened this sheet to hold has come: seen now,
            under the editor as it goes. */
         tiled = null;
@@ -399,12 +404,17 @@
       /* Put away without Add. A draft's tile on the page opened this sheet
          only to hold what Add brings: with nothing brought, it goes too. */
       onAway: function () {
+        /* EDITING ART, put away unsaved: everything as it was. */
+        if (editing && editing.art && editing.over === over && !sending) { stopEditing(); return; }
         if (tiled !== over) return;
         tiled = null;
         sheet.close();
       },
       /* Art, chosen in the editor's own Post sheet (POST AS ART, below). */
-      onArt: function (payload, preview, title) { postArt(payload, title, over); }
+      onArt: function (payload, preview, title) {
+        if (editing && editing.art && editing.over === over) saveArt(payload, title, over);
+        else postArt(payload, title, over);
+      }
     }) : null;
     overs[kind] = over;
     chip.addEventListener('click', function () {
@@ -426,7 +436,7 @@
      never drawing back or quoting. It starts on art when nothing is written
      here, and on Add to a post when something is. The words are the site's. */
   function artOffer() {
-    if (back || quoted) return null;
+    if (back || quoted || editing) return null;
     return { start: words.value.trim() ? 'post' : 'art', art: say('art_as'), post: say('art_add'), line: say('art_line'),
              button: say('art_as'), busy: say('posting'), untitled: say('art_untitled') };
   }
@@ -482,6 +492,7 @@
   }
   postBtn.addEventListener('click', function () {
     if (sending) return;
+    if (editing) { saveWords(); return; }
     if (!can()) { tell(sayBox, say(back ? 'drawback_empty' : quoted ? 'quote_empty' : 'empty')); return; }
     if (counted(words.value) > LIMIT) { tell(sayBox, say('words_long')); return; }
     sending = true;
@@ -934,13 +945,13 @@
   function keepNow(evenSending) {
     clearTimeout(keepTimer);
     keepTimer = 0;
-    if (restoring || (sending && !evenSending)) return;
+    if (restoring || editing || (sending && !evenSending)) return;
     var s = snapshot();
     if (!s) postKey = '';    // emptied: what comes next is a new post, with a key of its own
     store(function (os) { if (s) os.put(s, keepKey); else os.delete(keepKey); });
   }
   function keep() {
-    if (restoring || !keepKey) return;
+    if (restoring || editing || !keepKey) return;
     clearTimeout(keepTimer);
     keepTimer = setTimeout(keepNow, 400);
   }
@@ -1009,7 +1020,166 @@
     }, function () { /* nothing handed: Make as it is */ });
   })();
 
+  /* ---- EDITING: Edit post ----------------------------------------------------
+     The owner's "all yes, build it", Dec 9, to the Edit post mock (DECISIONS.md,
+     "Edit post, built"). Your own post's ⋯, Edit post (posts.js), opens it
+     where it was made, with what posts.post_edit_info answered:
+
+       A POST WITH WORDS: this sheet, "Edit post" between Cancel and Save, its
+       words, its drawing (Edit drawing opens it in the editor that made it,
+       every line there; Wrap it again opens that editor on its own Post sheet;
+       no Remove: a post keeps its drawing), nothing else to add. A draw-back's
+       drawing shows and stays as it was drawn: its words change.
+       ART: the editor itself (the Pad or Flip, over the page), its Post sheet
+       saying it is saved where it is, its title, wrap and speed, and Save
+       changes (composehost art, `only`).
+
+     Saved, the post's own page opens, "edited" by its time. Put away unsaved,
+     everything is as it was: what this sheet held for a post of your own (the
+     words, a drawing, a quote, a draw-back) waits where it was kept (KEPT, which
+     keeps nothing while editing), put back as the edit goes. */
+  var editing = null, editTitle = q('[data-compose-editing]'), wrapBtn = q('[data-compose-wrap]');
+  function editOver(kind) { return overs[kind === 'flip' ? 'flip' : 'pad'] || null; }
+  function lineFor(n) { return say(n > 1 ? 'edit_line_backs' : n === 1 ? 'edit_line_back' : 'edit_line'); }
+  function fetchDrawing(id) {
+    return fetch(wrap.getAttribute('data-skribl-api') + '/' + encodeURIComponent(id) + '?for=edit', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+      .then(function (body) { return (body && (body.skribl || body.payload)) || body; });
+  }
+  function editing_(on) {
+    wrap.classList.toggle('is-editing', on);
+    editTitle.hidden = !on;
+    postBtn.textContent = say(on ? 'save' : (back ? 'post_drawback' : 'post'));
+    removeBtn.hidden = on;
+    tools.forEach(function (c) { c.hidden = on; });
+    if (yoursBtn) yoursBtn.hidden = on;
+    if (whoWrap && on) whoWrap.hidden = true;
+  }
+  /* What the sheet held, aside while editing (nothing of it is lost). */
+  function stash() {
+    var held = snapshot();
+    if (held && held.att && held.att.kind === 'payload') held.att.over = att.over;
+    restoring = true;
+    try {
+      if (back) drawingBack(null);
+      if (quoted) setQuote(null);
+      if (att) unattach();
+      words.value = '';
+      grow();
+    } finally { restoring = false; }
+    return held;
+  }
+  function stopEditing() {
+    var was = editing;
+    if (!was) return;
+    editing = null;
+    restoring = true;
+    try {
+      if (att) {
+        if (player && player.pause) player.pause();
+        att = null;
+        player = null;
+        if (window.SocialGround) window.SocialGround(draftWrap, null);
+        shown(false);
+      }
+      if (was.over) {
+        was.over.art(null);
+        was.over.pad.clear();
+        /* Art edited in the editor Make's own drawing was waiting in: it
+           waits there again, as it was. */
+        if (was.overHeld) was.over.pad.setPayload(was.overHeld.payload, was.overHeld.editor);
+      }
+      words.value = '';
+      editing_(false);
+      tell(sayBox, '');
+    } finally { restoring = false; }
+    if (was.held) putBack(was.held);
+    grow();
+    ready();
+  }
+  function edit(info, from) {
+    if (sending || editing || !info || !info.save) return;
+    if (info.art) return editArt(info, from);
+    var held = stash();
+    editing = { info: info, held: held, changed: false, art: false, over: null };
+    if (view !== 'write') show('write', true);
+    editing_(true);
+    words.value = info.words || '';
+    grow();
+    ready();
+    sheet.open(from || null);
+    lift();
+    if (!info.skribl) return;
+    editBtn.hidden = true;
+    wrapBtn.hidden = true;
+    tell(sayBox, say('opening'));
+    var was = editing;
+    fetchDrawing(info.skribl).then(function (payload) {
+      if (editing !== was) return;
+      tell(sayBox, '');
+      if (info.drawback) {
+        /* A draw-back's drawing shows as it was drawn; its words change. */
+        restoring = true;
+        try { attachSkribl(info.skribl, payload); } finally { restoring = false; }
+        return;
+      }
+      var over = editOver(info.editor);
+      if (!over) return;
+      over.pad.setPayload(payload, info.editor === 'flip' ? 'flip' : 'pad');
+      editing.over = over;
+      restoring = true;
+      try { attachPayload(payload, over); } finally { restoring = false; }
+      removeBtn.hidden = true;
+      wrapBtn.hidden = false;
+    }, function () { if (editing === was) tell(sayBox, say('open_failed')); });
+  }
+  wrapBtn.addEventListener('click', function () {
+    if (!editing || !att || !att.over || sending) return;
+    att.over.art(null);
+    att.over.sheet(wrapBtn);
+  });
+  function saveWords() {
+    var info = editing.info;
+    if (counted(words.value) > LIMIT) { tell(sayBox, say('words_long')); return; }
+    sending = true;
+    postBtn.setAttribute('aria-busy', 'true');
+    tell(sayBox, say('saving'));
+    if (window.SocialViewport) window.SocialViewport.drop();
+    var body = { words: words.value };
+    if (editing.changed && att && att.kind === 'payload') body.payload = att.payload;
+    post(info.save, body).then(function (j) {
+      if (j.ok && j.go) { window.location.assign(j.go); return; }
+      sending = false;
+      postBtn.removeAttribute('aria-busy');
+      tell(sayBox, why(j));
+    });
+  }
+  /* ART: the editor itself, its sheet saying it is saved where it is. */
+  function editArt(info, from) {
+    var over = editOver(info.editor);
+    if (!over || !info.skribl) return;
+    var held = att && att.over === over ? { payload: att.payload, editor: (over.pad.editor && over.pad.editor()) || info.editor } : null;
+    editing = { info: info, held: null, overHeld: held, changed: false, art: true, over: over };
+    fetchDrawing(info.skribl).then(function (payload) {
+      if (!editing || editing.over !== over) return;
+      over.pad.setPayload(payload, info.editor === 'flip' ? 'flip' : 'pad');
+      over.art({ start: 'art', only: true, top: say('save'), head: say('edit_head'), line: lineFor(info.answered || 0),
+                 button: say('edit_save'), busy: say('saving'), untitled: say('art_untitled'), title: info.title || '' });
+      over.open(from || null);
+    }, function () { editing = null; });
+  }
+  function saveArt(payload, title, over) {
+    if (sending) return;
+    sending = true;
+    post(editing.info.save, { payload: payload, title: title }).then(function (j) {
+      if (j.ok && j.go) { window.location.assign(j.go); return; }
+      sending = false;
+      over.refuse(why(j));
+    });
+  }
+
   window.SocialComposer = {
+    edit: edit,
     open: function (from) { sheet.open(from || null); lift(); grow(); },
     draft: draft,
     editor: editor,

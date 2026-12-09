@@ -674,11 +674,19 @@
        help once it can hear. `heard`: the editor in the frame has said ready
        since the frame last took an address, so it can be asked at once;
        otherwise the asking waits for that ready. */
-    var heard = false, wantHelp = false;
+    var heard = false, wantHelp = false, wantSheet = false;
     function askHelp() {
       wantHelp = false;
       /* One message, to this page's own origin, as composehost's are. */
       try { frame.contentWindow.postMessage({ type: 'skribl:compose:help' }, window.location.origin); }
+      catch (e) { /* the frame is gone: nothing to ask */ }
+    }
+    /* THE EDITOR'S OWN POST SHEET, ASKED FOR (sheet, below): after its
+       drawing is laid in (composehost sends `load` first, on ready and on a
+       reopen alike), so the sheet opens on it. */
+    function askSheet() {
+      wantSheet = false;
+      try { frame.contentWindow.postMessage({ type: 'skribl:compose:sheet' }, window.location.origin); }
       catch (e) { /* the frame is gone: nothing to ask */ }
     }
     /* Whatever `go` does to the frame: a new address means a new editor,
@@ -765,6 +773,7 @@
         heard = true;
         wrap.classList.add('is-ready');
         if (wantHelp) askHelp();
+        if (wantSheet) askSheet();
         if (o.onReady) o.onReady();
       },
       onDone: function (payload, preview, hasAudio) { if (o.onDone) o.onDone(payload, preview, hasAudio); },
@@ -802,6 +811,15 @@
         wantHelp = true;
         moved(function () { pad.open(); });
         if (heard) askHelp();
+      },
+      /* WRAP IT AGAIN, inside an edit (compose.js EDITING): the editor with
+         its own Post sheet open on the drawing, the Wrap row first. */
+      sheet: function (back) {
+        from = back || null;
+        wantHelp = false;
+        wantSheet = true;
+        moved(function () { pad.open(); });
+        if (heard) askSheet();
       },
       art: function (x) { pad.art(x); },
       refuse: function (words) { pad.refuse(words); },

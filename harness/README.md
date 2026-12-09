@@ -1770,6 +1770,21 @@ stays a sleep.
   drawing; at the demo's name Skribl's own; its search; a mute narrowing it;
   Skribl's Gallery page there in its own tiles); no page, console or CSP
   errors. `SOCIALART_PART=<n>[,<m>]` runs those sections.
+- `verify_editpost.py` — Edit post (docs/SOCIAL-SITE.md section 88;
+  docs/INTEGRATION.md, "Changing a posted drawing"), through the demo's own
+  app on a server of its own with the two-hands switch on: saving (words,
+  "edited", the time kept; the refusals; mentions as the words say now; a
+  changed drawing a new version, its date and plays with it, old links,
+  drawings and pictures sending people on, the newest alone listed, every
+  version deleted with the post; an art post's title with its drawing; a
+  draw-back keeping the version it answered; a draw-back's own drawing
+  refused; a photo kept, and by its address where media are kept apart, in
+  a process of its own); the ⋯'s Edit post and Make as Edit post (put away
+  unsaved, what Make held put back; Edit drawing with every line; Wrap it
+  again opening the editor's own Post sheet); art in the Pad and Flip (Save
+  with a check, the sheet without the pill, the title as posted, the
+  draw-back line, saved to its page); no page, console or CSP errors.
+  `EDITPOST_PART=<n>[,<m>]` runs those sections.
 
 ## Where a suite's rationale lives
 

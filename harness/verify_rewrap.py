@@ -23,10 +23,13 @@ WHAT IS ASKED, AND HOW IT IS READ
     not a picture: refused, and nothing changed.
   * FLIP, ?wrap=<id>: the strip, a page tapped, saved as `wrap: { page }`; the
     link page rests on it; the author's own Flip draft untouched.
-  * THE SITE (a server of its own, the Skribl site on): on your own post with
-    a drawing, the menu's first line is "Wrap it again", and it goes to the
-    editor that made it with ?wrap=; on someone else's it is not there; saved
-    there, the way back is the page you were on.
+  * THE SITE (a server of its own, the Skribl site on): since Edit post (Dec 9,
+    the owner's "all yes, build it"; DECISIONS.md, "Edit post, built") Wrap it
+    again is inside the edit: your own post's menu says Edit post first and no
+    longer Wrap it again (someone else's has neither); Make as Edit post has
+    Wrap it again beside Edit drawing, which opens the editor that made it on
+    its own Post sheet, the Wrap row there; a moment chosen, Add to post and
+    Save keep it as the drawing's wrap, and the way back is the post's page.
 """
 import base64
 import io
@@ -321,7 +324,8 @@ with sync_playwright() as p:
             ana.goto(site + "/social/")
             ana.wait_for_timeout(1200)
             cards = ana.evaluate("""() => [...document.querySelectorAll('article.post-card[data-post]')].map(a => ({
-              first: a.getAttribute('data-first'), wrap: a.getAttribute('data-wrap'), skribl: a.getAttribute('data-skribl') }))""")
+              first: a.getAttribute('data-first'), edit: a.getAttribute('data-edit'), skribl: a.getAttribute('data-skribl'),
+              post: a.getAttribute('data-post') }))""")
             mine = next((c for c in cards if c["first"] == "Ana"), None)
             theirs = next((c for c in cards if c["first"] == "Mo"), None)
 
@@ -340,29 +344,44 @@ with sync_playwright() as p:
             their_rows = menu_for("Mo")
             ana.goto(site + "/social/")
             ana.wait_for_timeout(1000)
-            menu_for("Ana")
-            with ana.expect_navigation(timeout=20000):
-                ana.locator(".post-act[data-act='wrap']").click()
-            went = ana.url
-            ana.wait_for_function("() => !postOverlay.hidden && postSheet.classList.contains('is-rewrap')", timeout=20000)
-            ana.wait_for_timeout(600)
-            ana.evaluate("() => { postWrapRange.value = String(Math.round(+postWrapRange.max * 0.4)); postWrapRange.dispatchEvent(new Event('input')); }")
-            ana.wait_for_timeout(400)
-            st = save_wrap(ana)
+            back, newest, pay, stopped_at = "", None, {}, ""
             try:
-                ana.wait_for_url("**/social/", timeout=10000)
-            except Exception:
-                pass
-            back = ana.url
-            pay = payload_of(site, mine["skribl"]) if mine else {}
-            check("on your own post the menu's first line is Wrap it again, going to the Pad with ?wrap=; on someone"
-                  " else's it is not there; saved, the wrap is kept and the way back is the page you were on",
-                  mine and mine["wrap"] and mine_rows and mine_rows[0] == "Wrap it again"
-                  and "Wrap it again" not in their_rows and theirs and not theirs["wrap"]
-                  and f"wrap={mine['skribl']}" in went and "/skribl-pad" in went and st == 200
-                  and isinstance(pay.get("wrap"), dict) and back.rstrip("/").endswith("/social"),
+                menu_for("Ana")
+                ana.locator(".post-act[data-act='edit']").click()
+                ana.wait_for_function("() => { const w = document.getElementById('composeSheet'); return !!w && !w.hidden"
+                                      " && w.classList.contains('is-editing') && !w.querySelector('[data-compose-wrap]').hidden; }",
+                                      timeout=20000)
+                ana.wait_for_timeout(500)
+                ana.locator("#composeSheet [data-compose-wrap]").click()
+                fe = ana.wait_for_selector("#composePad .facepad-frame", state="attached", timeout=15000)
+                ana.wait_for_function("() => { const o = document.getElementById('composePad'); return !o.hidden && o.classList.contains('is-ready'); }",
+                                      timeout=30000)
+                fr = fe.content_frame()
+                fr.wait_for_function("() => !postOverlay.hidden && !document.getElementById('postWrap').hidden", timeout=20000)
+                ana.wait_for_timeout(600)
+                fr.evaluate("() => { postWrapRange.value = String(Math.round(+postWrapRange.max * 0.4)); postWrapRange.dispatchEvent(new Event('input')); }")
+                ana.wait_for_timeout(400)
+                fr.click("#postSubmitBtn")
+                ana.wait_for_function("() => document.getElementById('composePad').hidden || !document.getElementById('composePad').classList.contains('is-open')",
+                                      timeout=15000)
+                ana.wait_for_timeout(800)
+                with ana.expect_navigation(timeout=30000):
+                    ana.locator("#composeSheet [data-compose-post]").click()
+                ana.wait_for_timeout(800)
+                back = ana.url
+                newest = ana.evaluate("() => (document.querySelector('.post-page[data-skribl]') || {}).getAttribute ? document.querySelector('.post-page[data-skribl]').getAttribute('data-skribl') : null")
+                pay = payload_of(site, newest) if newest else {}
+            except Exception as exc:  # noqa: BLE001 -- a step that could not go on is read as the row below
+                stopped_at = str(exc).splitlines()[0][:160] if str(exc) else repr(exc)
+            check("Wrap it again is inside Edit post now: your own post's menu says Edit post first and no longer Wrap it"
+                  " again (someone else's has neither); in Make's edit it opens the Pad on its own Post sheet, the Wrap"
+                  " row there; a moment chosen, Add to post and Save keep it, and the way back is the post's page",
+                  mine and mine["edit"] and mine_rows and mine_rows[0] == "Edit post" and "Wrap it again" not in mine_rows
+                  and "Edit post" not in their_rows and "Wrap it again" not in their_rows and theirs and not theirs["edit"]
+                  and isinstance(pay.get("wrap"), dict) and isinstance(pay["wrap"].get("at"), int)
+                  and back.rstrip("/").endswith("/social/p/" + mine["post"]),
                   {"mine": mine, "theirs": theirs, "my rows": mine_rows[:3], "their rows": their_rows[:3],
-                   "went": went, "PUT": st, "wrap": pay.get("wrap"), "back": back})
+                   "wrap": pay.get("wrap"), "newest": newest, "back": back, "stopped": stopped_at})
             ana_ctx.close()
             mo_ctx.close()
         finally:

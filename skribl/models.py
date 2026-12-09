@@ -879,6 +879,28 @@ class SkriblPost(SkriblBase):
     # NULL for posts that have an author: they are authorised by ownership and
     # a second, weaker credential would only widen the attack surface.
     delete_token_hash = Column(String(64), nullable=True)
+    # A DRAWING CHANGED BY ITS AUTHOR (creation.replace_post; DECISIONS.md,
+    # "Edit post, built": the owner's "all yes, build it", Dec 9, and the
+    # Nov 25 answer, "an edit makes a new version, and a draw-back keeps the
+    # version it answered"). The change is a NEW ROW, a new public id with
+    # the new drawing, its pictures and its media; this one is the version
+    # before it and names the newest here. So every picture of the new one
+    # has an address no browser has kept (a poster kept for a minute, then
+    # shown once more while it is asked again, would have shown the old
+    # drawing after Save), and whatever named this one keeps naming exactly
+    # what it named: a draw-back the drawing it answered.
+    #
+    # WHAT AN EARLIER VERSION IS: listed nowhere (every listing reads only
+    # rows where this is NULL); its own link page sends people on to the
+    # newest; its drawing and pictures are kept whole where its host asked
+    # (keep_previous: something of the host's names it) and emptied
+    # otherwise (`payload_json` {}, pictures, paper and media let go), and an
+    # emptied one sends every request for it on to the newest. Its date,
+    # plays and key went to the newest, which is the same drawing. Deleting
+    # the newest deletes every earlier version; a visibility set on the
+    # newest is set on them too. Always the NEWEST's id: a chain is flattened
+    # as it grows, so nothing is ever more than one step from where it is.
+    replaced_by = Column(String(32), nullable=True, index=True)
 
     __table_args__ = (
         # Feed reads are "this author's posts, newest first" and "the public

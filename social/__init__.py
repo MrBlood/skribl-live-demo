@@ -500,6 +500,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
             if request.method == "POST":
                 cap = {"social.face_save": profiles.FACE_MAX_BODY,
                        "social.post_new": posts.POST_MAX_BODY,
+                       "social.post_edit": posts.POST_MAX_BODY,
                        "social.comment_new": posts.POST_MAX_BODY,
                        "social.bloob_comment_new": posts.POST_MAX_BODY,
                        "social.letter_send": posts.POST_MAX_BODY}.get(request.endpoint, SITE_MAX_BODY)

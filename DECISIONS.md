@@ -60684,3 +60684,166 @@ the 2px was two fonts, not two editors. Nothing changed.
 
 Pad and Flip: shared (the one sheet; Flip has the Wrap row and Make's art
 switch, and no speeds).
+
+## After v331 -- Blooby and Skribl, walked: six decisions, all yes (Dec 9)
+
+The owner, Dec 9 morning, with a screenshot of the demo's Home signed out:
+"when you end up on the blooby screen (home without an account), it says you
+can go to skribl and make a drawing. it takes you there, but gallery looks
+different, there's no back buttons. everything is different ... I'm not even
+sure what I want. at the end of the day, I want everything to make sense ...
+are there decisions I need to make?"
+
+Cal walked the site as nine kinds of people (a newcomer, art, words with a
+drawing, a draw-back, a comment thread, somebody who shares Skribl links
+alone, Skribl's own icon at blooby.app, somebody opening a link, Blooby's
+other places), on a touch phone and a desk, on a copy of the site run both
+as blooby.app runs it and as the demo's own name does, with the live
+Galleries read too (claude.ai artifact HaFuiNtgNC8zSY3Rf6Yd8R). What it
+found: inside Blooby, signed in, it hangs together (a way back on every
+page, the tabs, one look, one set of words); Skribl's own pages (the Pad and
+Flip on their own pages, Skribl's Gallery, its Library, a Skribl link) are a
+second world, built first as their own app and still acting like one, with
+four doors in (signed-out Make a skribl, the Pad's ☰, Skribl's own icon, a
+Skribl link) and none back; and the demo's own address shows the two at
+their most apart on purpose (section 86's decision 10: what joins them is
+on only at Blooby's home address). Cal's pick: one address for each, Skribl
+Blooby's drawing tool at Blooby's address and itself at its own.
+
+THE SIX, each with its default; the owner, about 11:50 AM: "hold this
+thought 'all yes, walk me through blooby.app.'", then, at the Edit post
+mock (below), "all yes, build it ... then walk me through blooby.app":
+
+1. Where Blooby lives: A, blooby.app pointed at the site (docs/SOCIAL-SITE.md,
+   "The move to blooby.app"). Walked through in chat, about 12:45 PM:
+   Render's custom domain, Cloudflare's records each with the grey cloud,
+   the two environment variables, then a sign-in link per person made at
+   the old address and opened with blooby.app in its place, and the Home
+   Screen icon added again from there. Cal cannot reach Render, Cloudflare
+   or blooby.app from here; the owner says what they see once it is done.
+2. At Blooby's address, Skribl's pages use Blooby's: one Gallery with one
+   look, the Library becomes your page, a way back on every page.
+3. Signed out, "Make a skribl" opens Make, as it does for somebody signed in.
+4. "Drawing", not "skribl", wherever Blooby speaks.
+5. A Skribl link at Blooby's address shows the way to Blooby.
+6. The Skribl row inside Blooby's app (that morning's mock, claude.ai
+   artifact 86RPo2S6qAfqBMGqP3YPzG): A.
+
+2 to 5 are mocked together on one page before anything is built (Cal's word
+under the review); 6 is built small. Asked the same day whether Cal would
+build something like Skribl's Library for Blooby: no, your page is your
+library (decision 2), and Skribl's Library stays for Skribl on its own.
+
+Docs only: no code, no check.
+
+## After v331 -- Edit post, built (the owner's "all yes, build it", Dec 9)
+
+The owner, Dec 9, about 11:50 AM: "can we create a way to edit a post? so I
+can edit .skribls that are posted? or a library type thing where all the
+.skribls that I've posted reside so I could go back and edit them or post
+them again if I wanted?" Two answers of theirs had waited for it: Nov 14,
+yes to editing a post's words, shown "edited" (the map, part two's smaller
+things; never built); Nov 25, Draw back two hands' second answer, "posted
+drawings don't change; an edit makes a new version, and a draw-back keeps the
+version it answered" (`drawn_on_skribl_id`, kept for it since).
+
+THE MOCK (claude.ai artifact S6B6TLNsdDg1Z79djJvnKo: the real site's screens
+with the change laid in, a moon added to a posted cat, light and dark, a
+touch phone and a desk, measured). Your page is the library already: Posts
+holds every post, Gallery your art, each opening its post. Five decisions,
+each with its default; the owner, about 12:40 PM: "all yes, build it, will
+you be creating something like skribl's library? then walk me through
+blooby.app" (the Library answered above, the walkthrough given in chat):
+
+1. Edit post in your own post's ⋯, A: in Wrap it again's place, Wrap it
+   again moving inside the edit (beside Edit drawing in Make, on the Save
+   sheet in the Pad). The ⋯ already filled a phone (843px of 874).
+2. Save keeps the post where it is: same place, link, hearts and comments;
+   "edited" by its time; nobody told; any time.
+3. Undo reaches the posted lines too, so a fixed mistake leaves the replay
+   (today Undo stops at what was loaded: new work).
+4. Post again beside Repost and Quote, on your own drawings: a copy in a new
+   post, changed first if you like; never a draw-back.
+5. Edit in Skribl's own Library, keeping the link.
+
+BUILT HERE, 1 AND 2 (3, 4 and 5 follow, a pull request each):
+
+- THE ⋯ (`_post.html`, `posts.js` EDIT POST): "Edit post", "Change the
+  drawing, words or wrap. Hearts and comments stay.", the pen, the first
+  line of your own post not taken down (the card's `data-edit`, which asks
+  `posts.post_edit_info` what the edit opens with); the wrap row and the
+  card's `data-wrap` gone. The menu is 843px tall, as before; somebody
+  else's has no Edit post.
+- A POST WITH WORDS (`compose.js` EDITING, `_compose.html`, `social.css`):
+  Make, "Edit post" between Cancel and Save (17px, 600, the sheet's ink),
+  its words, its drawing with Edit drawing (the editor that made it with
+  every line there: composehost's setPayload, the drawing fetched with
+  `?for=edit`, not counted as a play) and Wrap it again (that editor with its
+  own Post sheet open: `social.js` padOver's `sheet()`, Skribl's
+  `skribl:compose:sheet`); no Remove, no Draw, Flip or Yours, no
+  who-can-draw-back line. A draw-back's drawing shows as drawn; its words
+  change. Put away unsaved, nothing changes, and what Make held for a post
+  of your own is put back (KEPT keeps nothing while editing).
+- ART (`compose.js` editArt and saveArt; `editor_compose.js` and
+  `lib/postsheet.js` offerArt's `only`): the Pad or Flip over the page, the
+  drawing with every line, Save with a check on the header's button; its
+  sheet without the pill: "Save your changes", "It stays where it is, with
+  its hearts and comments." (and "A draw-back keeps the drawing it
+  answered." where one does), the title as posted, the wrap, the speed, and
+  Save changes with a check. Pad and Flip: shared, one compose file and one
+  sheet.
+- SAVED (`posts.post_edit`, POST /social/p/<id>/edit, a whole drawing's size
+  as a post): the limit first (it is kept on its own connection, which a
+  read held open would lock), then your own, not taken down; words checked
+  as a post's; mentions as the words say now (`mentions.rewrite_post`:
+  somebody named before keeps their row and its time and is not nudged
+  again, somebody named newly is, at the edit); an art post's title with its
+  drawing, never alone; a draw-back's drawing never (`drawback_drawing`).
+  `edited_at` set where something changed (revision 3d17473e5ac1); the post
+  keeps its `created_at`, so it keeps its place, and "edited" shows by its
+  time on its page and its cards.
+- A CHANGED DRAWING IS A NEW VERSION (`skribl.replace_post`, documented in
+  docs/INTEGRATION.md "Changing a posted drawing"; `skribl_posts.replaced_by`,
+  revision d3f3b1bbc7f0, pinned in RELEASED.txt): a new row made by
+  create_post, its date, plays (and the rows Hot reads), reports, key and who
+  may see it moved over, so every picture of it has an address no browser
+  kept (a poster kept a minute and shown once more while asked again would
+  have shown the old drawing after Save). The row before names the newest (a
+  chain flattened as it grows), is listed nowhere, sends people on from its
+  link page, and is kept whole where the site asks (a draw-back names it,
+  and plays it under the answer) or emptied otherwise, when its drawing and
+  pictures send people on too. Deleting the newest deletes every version; a
+  visibility set on it sets them. The photo and music it already had come
+  back by their address and are kept with the new version's own rows
+  (`_carried_media`), never somebody else's.
+- THE WORDING, CHANGED FROM THE MOCK: its sheet said "Ben's draw-back keeps
+  the drawing he answered"; the site knows nobody's pronouns, so it says "A
+  draw-back keeps the drawing it answered."
+
+FOUND ON THE WAY: on a desk 860px tall your post's ⋯ scrolls 31px, as it did
+before Edit post. On SQLite a post with media kept apart answers busy (the
+site's reads hold the lock the store's claim commits under, as
+verify_socialdrawback's STORE says), so the kept-by-address path is checked
+in a process of its own; the live site keeps media in the drawing.
+
+CHECKS: verify_editpost.py, new: 1, saving (15 rows); 2, the ⋯ and Make as
+Edit post (6); 3, art in the Pad and Flip (5); 9, no page, console or CSP
+errors. Every row shown red by its own break, twenty in all: no pointer to
+the newest; earlier versions in Skribl's listing, and in its feed; nowhere
+onward; the version a draw-back answered not kept; plays not carried;
+mentions' times not kept; earlier versions left after a delete; no row for a
+kept photo; "edited" never said; a draw-back's drawing taken; no Edit post in
+the ⋯; Remove offered in the edit; Make's own post not put back; a changed
+drawing not sent; the editor's sheet never asked for; the header saying Add;
+the pill shown; art posted anew; the draw-back line not said. Three
+instruments were wrong first: the listing row read the site's Gallery, which
+never names an earlier version whatever Skribl lists (Skribl's own listings
+are read now, in the store's process); Make hides Remove twice, and the
+break hit the second; the Wrap it again row was skipped by its own wait,
+which only "section ran to its end" saw (the wait is the row's now).
+verify_rewrap's site check follows Wrap it again into the edit.
+
+NOT TESTED HERE: an iPhone (no WebKit), SF and Segoe UI.
+
+PAD AND FLIP: shared throughout (the compose file, the Post sheet, the
+overlay); Flip's art opens in Flip with every page.

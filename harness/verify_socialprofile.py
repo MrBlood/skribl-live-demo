@@ -4535,11 +4535,11 @@ print("PLAN " + json.dumps(out))
             other = pg.evaluate(ROW22)
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
-            check("the ⋯ on your own post offers \"Pin to your page\" right after Bookmark (under Wrap it again, its"
-                  " first line on a post with a drawing: the owner's answer 11), its pin drawn in our pen, 44px"
+            check("the ⋯ on your own post offers \"Pin to your page\" right after Bookmark (under Edit post, its"
+                  " first line on your own post: DECISIONS.md \"Edit post, built\"), its pin drawn in our pen, 44px"
                   " and painted where it stands; on somebody else's post there is none",
                   all(ps) and bool(toms) and own and own["shown"] and own["words"] == "Pin to your page"
-                  and own["order"][:3] == ["wrap", "bookmark", "pin"] and own["mark"] >= 2 and own["h"] >= 44 and own["painted"]
+                  and own["order"][:3] == ["edit", "bookmark", "pin"] and own["mark"] >= 2 and own["h"] >= 44 and own["painted"]
                   and other is not None and not other["shown"],
                   json.dumps({"own": own, "theirs": other}))
             # Pin the oldest: the toast, then the page.

@@ -83,6 +83,15 @@
  *                                            the person chose art
  *   host   -> editor skribl:compose:refused  {words} the host could not post
  *                                            the art: the sheet says why
+ *   host   -> editor skribl:compose:sheet    open the Post sheet on the
+ *                                            drawing laid in (a host's Edit
+ *                                            post: Wrap it again, inside it)
+ *
+ * `art` with `only: true` (start 'art', with `head`, `title` and `top`) is a
+ * host saving art where it is (its Edit post): no pill, the host's `head`
+ * over its `line`, the title as it was posted, `button` on the sheet's
+ * button and `top` on the header's, with a check. Done is `as: 'art'` as
+ * ever, and the host saves it.
  *
  * `art` is a host that posts a drawing on its own, as art (the Skribl site's
  * art posts, round six's A, its owner's "all yes", Dec 8): the Post sheet
@@ -312,10 +321,53 @@
     if (global.SKRIBL_FACE || global.SKRIBL_PAPER || global.SKRIBL_TUNE
         || (global.SkriblDrawBack && global.SkriblDrawBack.state && global.SkriblDrawBack.state())) return;
     var w = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
-    s.offerArt(d.start === 'art' || d.start === 'post'
-      ? { start: d.start, art: w(d.art, 24), post: w(d.post, 24), line: w(d.line, 120), button: w(d.button, 24),
-          busy: w(d.busy, 24), untitled: w(d.untitled, 24) }
+    var offered = d.start === 'art' || d.start === 'post';
+    /* ART THAT IS SAVED WHERE IT IS (`only`: a host's Edit post on art it
+       posted): no pill, the host's head over its own line, the title as it
+       is, its own word on the button; and on the header's button too
+       (`top`, "Save"), with a check where the paper plane flew. */
+    var only = offered && d.only === true && d.start === 'art';
+    topWord(only ? w(d.top, 24) : '');
+    s.offerArt(offered
+      ? { start: d.start, art: w(d.art, 24), post: w(d.post, 24), line: w(d.line, 160), button: w(d.button, 24),
+          busy: w(d.busy, 24), untitled: w(d.untitled, 24),
+          only: only, head: only ? w(d.head, 60) : '', title: only ? w(d.title, 80) : '' }
       : null);
+  }
+  /* The header's button while art is saved where it is: the host's word and a
+     check; put back as it was when the offer goes. */
+  var CHECK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" '
+    + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var topWas = null;
+  function topWord(word) {
+    var pb = doc.getElementById('postBtn');
+    var label = pb && pb.querySelector('.btn-label');
+    if (!pb || !label) return;
+    var icon = pb.querySelector('svg');
+    if (word) {
+      if (!topWas) topWas = { label: label.innerHTML, title: pb.title, icon: icon ? icon.outerHTML : '' };
+      label.textContent = word;
+      pb.title = word;
+      if (icon) icon.outerHTML = CHECK;
+    } else if (topWas) {
+      label.innerHTML = topWas.label;
+      pb.title = topWas.title;
+      var now = pb.querySelector('svg');
+      if (now && topWas.icon) now.outerHTML = topWas.icon;
+      topWas = null;
+    }
+  }
+  /* WRAP IT AGAIN, INSIDE A HOST'S EDIT (skribl:compose:sheet): the Post
+     sheet opened on the drawing laid in just before, as Add opens it. Asked
+     again for a few frames while a drawing is still being laid in (Flip lays
+     its pages in after its images). */
+  function onSheet() {
+    var tries = 0;
+    (function again() {
+      var pb = doc.getElementById('postBtn');
+      if (pb && !pb.disabled) { pb.click(); return; }
+      if (++tries < 40) setTimeout(again, 75);
+    })();
   }
   /* ...AND THE HOST COULD NOT POST IT: the sheet says why, in the host's
      words, and its button says Try again. */
@@ -332,6 +384,7 @@
     if (d && d.type === 'skribl:compose:say') { onSay(d); return; }
     if (d && d.type === 'skribl:compose:art') { onArt(d); return; }
     if (d && d.type === 'skribl:compose:refused') { onRefused(d); return; }
+    if (d && d.type === 'skribl:compose:sheet') { onSheet(); return; }
     /* A face's photo to trace: face mode alone has the guide (editor_face.js
        is loaded only there), so anywhere else this does nothing. */
     if (d && d.type === 'skribl:compose:guide') {

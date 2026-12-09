@@ -65,15 +65,15 @@ from sqlalchemy.exc import IntegrityError
 
 from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
-                     SkriblPendingMedia, normalise_user_id, session,
-                     visibility_values)
-from .deletion import hash_delete_token
+                     SkriblPendingMedia, SkriblReport, SkriblView,
+                     normalise_user_id, session, visibility_values)
+from .deletion import SkriblNotFound, _authorised_post, hash_delete_token
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
-from .papers import keep_paper, paper_draws_ready, paper_tune_ready
+from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
 from .wrapping import check_paper, check_tune, paper_recording, without_fade
-from .pictures import keep_pictures
-from .storage import claim_media, externalise_payload, pending_media_ready
+from .pictures import drop_pictures, keep_pictures
+from .storage import _MEDIA_LABEL_RE, claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
                          _payload_line, _payload_ground, _payload_on_photo,
@@ -576,3 +576,163 @@ def create_post(payload, *, author_id=None, media_store=None,
         return CreatedPost(candidate, post, media_keys, delete_token)
 
     raise SkriblUnavailable()
+
+
+# ---- A POSTED DRAWING, CHANGED BY ITS AUTHOR ---------------------------------
+# Edit post (DECISIONS.md, "Edit post, built": the owner's "all yes, build it",
+# Dec 9, to the Edit post mock, standing on the Nov 25 answer "posted drawings
+# don't change; an edit makes a new version, and a draw-back keeps the version
+# it answered"). The change is a new version: a new row, made by create_post
+# exactly as a post is, so nothing about a drawing's checks, media, pictures or
+# paper has a second path. The row before it names the newest
+# (SkriblPost.replaced_by, which says what an earlier version is and why the
+# newest has an address of its own).
+
+class ReplacedPost:
+    """What a change hands back.
+
+    `public_id` and `post` are the NEWEST version, flushed and not committed,
+    as CreatedPost's are; `previous_id` the version it replaced, kept whole
+    where the caller asked (`kept`) and emptied otherwise. A host points its
+    own row at `public_id` in the same transaction, and leaves whatever of
+    its own named `previous_id` naming it."""
+
+    __slots__ = ("public_id", "post", "previous_id", "kept")
+
+    def __init__(self, public_id, post, previous_id, kept):
+        self.public_id = public_id
+        self.post = post
+        self.previous_id = previous_id
+        self.kept = kept
+
+
+def _media_slot(payload, label, value):
+    """Put `value` in the media slot `label` names (storage._MEDIA_LABEL_RE's
+    grammar, the one externalise_payload writes by)."""
+    m = _MEDIA_LABEL_RE.match(label)
+    if m is None:
+        raise RuntimeError(f"replace_post has no setter for media label {label!r}")
+    box = payload
+    if m.group("frame") is not None:
+        box = box["frames"][int(m.group("frame"))]
+    if m.group("snap"):
+        box[m.group("snap")] = value
+    else:
+        box[m.group("slot")]["data"] = value
+
+
+def _carried_media(old, payload, media_store):
+    """(the payload with the media the drawing already has taken out of it,
+    [(label, address, key)]).
+
+    THE PHOTO AND THE MUSIC COME BACK AS THEIR ADDRESSES. An editor that
+    opened a posted drawing holds its media by the address the store gave
+    them (app.js keeps `_draftData` as it was loaded), and sends them back
+    so: re-sending a song's bytes to keep it would cost the person its whole
+    upload again. An address is kept only where it is one of THIS drawing's
+    own (its association rows, read through the store's url_for_key), so
+    nobody can attach somebody else's media by naming its address; anything
+    else in a media slot meets create_post's checks as ever, which want a
+    data URL. Taken out before those checks and put back after, with the new
+    version's own association rows, so the sweeper keeps them."""
+    if media_store is None or not getattr(media_store, "externalises", False):
+        return payload, []
+    keys = [k for (k,) in session().query(SkriblPostMedia.media_key)
+            .filter(SkriblPostMedia.post_id == old.id)]
+    by_address = {}
+    for key in keys:
+        try:
+            by_address[media_store.url_for_key(key)] = key
+        except Exception:    # noqa: BLE001 -- a key the store cannot name is simply not carried
+            continue
+    if not by_address:
+        return payload, []
+    carried = [(label, value, by_address[value])
+               for value, _kind, _cap, label in _iter_media_items(payload)
+               if isinstance(value, str) and value in by_address]
+    if not carried:
+        return payload, []
+    payload = json.loads(json.dumps(payload))   # rebuilt, never the caller's
+    for label, _address, _key in carried:
+        _media_slot(payload, label, None)
+    return payload, carried
+
+
+def _empty_version(row):
+    """An earlier version nobody's row names: its drawing, pictures, paper
+    and media let go (the sweeper collects bytes nothing else holds), the
+    row kept so its old link still finds the newest."""
+    (session().query(SkriblPostMedia)
+     .filter(SkriblPostMedia.post_id == row.id)
+     .delete(synchronize_session=False))
+    drop_pictures(row.id)
+    drop_paper(row.id)
+    row.payload_json = {}
+    row.has_audio = False
+    row.line_json = None
+
+
+def replace_post(public_id, payload, *, author_id=None, delete_token=None,
+                 require_author=True, keep_previous=False, media_store=None):
+    """Change a posted drawing: `payload` becomes its newest version.
+
+    Authorised as deleting it is (deletion._authorised_post: its author, the
+    anonymous author's key, or `require_author=False` for a host that has
+    checked already), and only the newest version can be changed: an earlier
+    one raises SkriblNotFound, as a drawing that is not yours does. A
+    withheld one (an operator's) is not changed either (SkriblRefused).
+
+    WHAT STAYS THE DRAWING'S: its date, its plays (and the rows Hot reads),
+    its reports, who may see it and its key, all moved to the newest; the
+    payload's own `visibility` is not read. WHAT IS NEW: everything the
+    payload is, checked by create_post as a post is (so a refusal raises
+    SkriblRejected with the same words), its media bar those it already had
+    (_carried_media), its pictures and its paper.
+
+    keep_previous  keep the version before it whole, because something of
+                   the host's names it (a draw-back keeps the drawing it
+                   answered); else it is emptied (_empty_version).
+
+    Flushes; never commits. Returns ReplacedPost."""
+    old = _authorised_post(public_id, author_id, require_author, delete_token)
+    if old.replaced_by:
+        raise SkriblNotFound()
+    if old.visibility == SkriblPost.WITHHELD:
+        raise SkriblRefused("This drawing was taken down, so it can't be changed.")
+    if not isinstance(payload, dict):
+        raise SkriblRejected("Body must be a JSON object.")
+    if media_store is None:
+        media_store = _installed_media_store()
+    payload, carried = _carried_media(old, payload, media_store)
+    payload = dict(payload)
+    # Who may see it is the drawing's, never the change's.
+    payload["visibility"] = old.visibility if old.visibility in visibility_values() else "unlisted"
+    made = create_post(payload, author_id=old.user_id, media_store=media_store)
+    new = made.post
+    s = session()
+    if carried:
+        stored = json.loads(json.dumps(new.payload_json))
+        for label, address, _key in carried:
+            _media_slot(stored, label, address)
+        new.payload_json = stored
+        new.has_audio = _payload_has_audio(stored)
+        new.on_photo = _payload_on_photo(stored)
+        for key in sorted({k for _label, _address, k in carried} - set(made.media_keys or ())):
+            s.add(SkriblPostMedia(post_id=new.id, media_key=key))
+    new.created_at = old.created_at
+    new.views_total = old.views_total
+    new.delete_token_hash = old.delete_token_hash
+    new.visibility = old.visibility
+    # Its plays (the rows Hot is read from) and its reports go with it.
+    (s.query(SkriblView).filter(SkriblView.post_id == old.id)
+     .update({SkriblView.post_id: new.id}, synchronize_session=False))
+    (s.query(SkriblReport).filter(SkriblReport.post_id == old.id)
+     .update({SkriblReport.post_id: new.id}, synchronize_session=False))
+    # Every earlier version names the newest: one step from anywhere.
+    (s.query(SkriblPost).filter(SkriblPost.replaced_by == old.public_id)
+     .update({SkriblPost.replaced_by: new.public_id}, synchronize_session=False))
+    old.replaced_by = new.public_id
+    if not keep_previous:
+        _empty_version(old)
+    s.flush()
+    return ReplacedPost(new.public_id, new, old.public_id, bool(keep_previous))
