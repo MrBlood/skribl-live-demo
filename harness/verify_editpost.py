@@ -18,6 +18,17 @@ people and the owner's two-hands switch on.
      page sending people on); a draw-back's own drawing not this edit's, its
      words are; the photo a drawing already has kept by its address, with
      the new version's own row, and somebody else's address refused.
+  2. THE ⋯ AND MAKE: Edit post first in your own post's menu, none in
+     somebody else's, the menu its height; Make as Edit post (its title, Save,
+     its words and drawing, Edit drawing and Wrap it again, no Remove, no tools,
+     no who line); put away unsaved, what Make held put back; Edit drawing with
+     every line, a line added, saved with new words; Wrap it again opening the
+     editor's own Post sheet.
+  3. ART IN THE PAD AND FLIP: Save with a check, the drawing with every line;
+     the sheet without the pill, its head and line, the title as posted, Save
+     changes with a check; saved to its page, "edited"; the draw-back line;
+     Flip's art in Flip with every page.
+  9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 EDITPOST_PART=<n>[,<m>] runs those sections only (calibration). Every row was
 shown red by breaking one part and green as built: DECISIONS.md, "Edit post,
