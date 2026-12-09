@@ -5667,3 +5667,19 @@ tip on a tap would cover what was pressed. It floats, so it wears the
 editors' one short shadow, and only while it is up: at rest the site still
 has none. `harness/verify_socialapp.py` section 17 holds it (DECISIONS.md,
 "Tips and cards on Blooby, piece one").
+
+**A card for each.** Hold an icon on a phone half a second, or rest on it
+two seconds on a desk, and its card opens over it: the Pad's own card on
+the button (lib/learncard.js, learncard.css), in Blooby's white and lilac,
+with the icon's name and the table's one kind sentence (social/cards.py),
+More (How it works) and Got it (on a desk, "Move away to close", as the
+Pad's own card says there). Draw back's card plays How it works' own
+draw-back, their cat and then the yarn ball drawn back on it. The card is
+300px, its arrow on the icon, which is ringed while it is up (12px corners,
+as the mock had it); its name 17.95:1 light and 14.05:1 dark, its sentence
+7.56 and 8.59, More 8.26 and 8.39, Got it white on the purple 5.33. A quick
+tap is still a tap, and the lift after a card opens presses nothing. Every
+icon in the table has one, the phone's bar and top included. One switch:
+the editors' Help cards row in Settings turns Blooby's cards off too.
+`harness/verify_socialapp.py` section 18 holds it (DECISIONS.md, "Tips and
+cards on Blooby, piece two").

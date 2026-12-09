@@ -134,6 +134,13 @@ Chromium's virtual authenticator for the site's people.
      when rested on (light and dark; 12px, 8px off it, centred, painted,
      nothing at 0.2s), its words 4.5:1 and more on the lilac; a title the
      site had said in the same tip; a key's focus at once; never on a phone.
+  18. A CARD ON EVERY ICON (round eight's B): the Pad's own card with Blooby's
+     cards, every one the table's words; on a desk, light and dark, rested on
+     the pen, its tip first and at two seconds its card (How it works' own
+     draw-back drawing itself, More, "Move away to close", 300px, its arrow
+     on the pen, the pen ringed); on a phone, held, the heart's card and the
+     bar's (Got it; the lift presses nothing; a tap still likes); its words
+     4.5:1 and more; More to How it works; the editors' switch off, no card.
   10. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -2813,6 +2820,196 @@ with sync_playwright() as pw:
                   st_post == 200 and st_cm == 200 and st_art == 200 and bool(cm_url), json.dumps([st_post, st_cm, st_art]))
         except Exception as exc:  # noqa: BLE001
             stopped(17, exc)
+
+    # ------------------------------------------------------------------ 18
+    # A CARD ON EVERY ICON (round eight's B, the owner's "I'll say yes to all", Dec 8; social/cards.py, lib/learncard.js
+    # in a host's hands, learncard.css, social.css SKRIBL'S CARD ON BLOOBY): the Pad's own card, with Blooby's cards
+    # and the table's words; rested on two seconds on a desk, held half a second on a phone; Draw back's example plays;
+    # More is How it works; the editors' Help cards switch turns them off. Automation meets the cards only when it asks
+    # (window.__skriblLearnForce), as verify_learncard does.
+    if part(18, "a card on every icon: the Pad's own card with Blooby's words, rested on a desk, held on a phone; one switch"):
+        try:
+            mira = member(b, "mira", "Mira Lopez")
+            nora = member(b, "nora", "Nora Reyes")
+            FORCE18 = "window.__skriblLearnForce = true;"
+            MAKE18 = """async ([body, on]) => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch(on ? '/social/p/' + on + '/comments' : '/social/posts', { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
+              const j = await r.json().catch(() => ({})); return [r.status, j.post || null]; }"""
+            DRAWN18 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                       "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
+                                                "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
+            go(nora.pg, "/social/")
+            st18, post18 = nora.pg.evaluate(MAKE18, [{"words": "Section 18: a drawing to answer", "payload": DRAWN18}, None])
+            # THE TABLE'S WORDS (the mock's, as the owner said yes to them): each icon's card, its name and its sentence.
+            TABLE = {
+                "Draw back": "Answer it with a drawing. Theirs sits faint under your pen, and yours plays after it.",
+                "Like": "Tell them you liked it.",
+                "Repost": "Share it with the people who follow you, or quote it with words of your own.",
+                "Comment": "Say something about it, in words.", "Reply": "Answer this comment.",
+                "More": {"Bookmark it, copy its link or share it, and more.", "Mute, report or block them."},
+                "Follow": "Their posts come to your Home, under Following.",
+                "In the Gallery": "Show this drawing in the Gallery, or keep it to its link.",
+                "Home": {"Back to Home.", "Posts from everyone or the people you follow."},
+                "Full screen": "Watch it big.", "Repeat": "Play it again and again.",
+                "Share": "Send someone their page.", "Back": {"Where you were.", "Back to where you were."},
+                "Next": "The next drawing.", "Previous": "The one before.", "Gallery": "Art, on a wall of its own.",
+                "Make": "Draw, make a Flip, or write a post.", "Search": "Find people, posts and art.", "You": "Your page.",
+                "Menu": "How it works, Settings and more.", "Letters": "Drawn letters, between the two of you.",
+                "Activity": "Who liked, answered or drew back on what you made."}
+            CARD18 = r"""() => { const c = document.querySelector('.lc-card'); if (!c) return null;
+              const lum = s => { const m = s.match(/[\d.]+/g).map(Number); return m.slice(0, 3).map(v => { v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+              const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100; };
+              const r = c.getBoundingClientRect(), t = document.querySelector('.lc-target'), tr = t && t.getBoundingClientRect();
+              const bg = getComputedStyle(c).backgroundColor, q = s => c.querySelector(s), ink = s => q(s) ? getComputedStyle(q(s)).color : null;
+              const ok = q('.lc-ok'), tip = document.querySelector('.skribl-tip');
+              const ts = t && getComputedStyle(t);
+              return { name: q('.lc-t').textContent, line: q('.lc-line').textContent, more: !!q('.lc-more'), ok: !!ok,
+                       hint: q('.lc-hint') ? q('.lc-hint').textContent : null, w: Math.round(r.width), pic: !!q('.lc-stage .skribl-inline'),
+                       arrow: t ? Math.abs(parseFloat(c.style.getPropertyValue('--lc-ax')) - (tr.left + tr.width / 2 - r.left)) : null,
+                       ring: ts ? [ts.outlineStyle, ts.outlineWidth, ts.borderTopLeftRadius] : null,
+                       tip: !!tip && !tip.hidden && getComputedStyle(tip).display !== 'none',
+                       focus: document.activeElement === ok,
+                       ink: [ratio(ink('.lc-t'), bg), ratio(ink('.lc-line'), bg), ratio(ink('.lc-more'), bg),
+                             ok ? ratio(getComputedStyle(ok).color, getComputedStyle(ok).backgroundColor) : null] }; }"""
+
+            def held(pg, ctx, sel, ms=700):
+                el = pg.query_selector(sel)
+                el.scroll_into_view_if_needed()
+                pg.wait_for_timeout(200)
+                bx = el.bounding_box()
+                cdp = ctx.new_cdp_session(pg)
+                x, y = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+                pg.wait_for_timeout(ms)
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                pg.wait_for_timeout(450)
+
+            # 1. THE WORDS: every card the page hands Skribl, its name and its sentence the table's.
+            ctx, pg = browser_as(b, mira, screen="desk", init=(FORCE18,))
+            go(pg, "/social/?show=everyone", wait=700)
+            host18 = pg.evaluate("() => JSON.parse(document.getElementById('skriblLearnHost').textContent)")
+            module18 = pg.evaluate("() => !!(window.SkriblLearnCard && SkriblLearnCard.host)")
+            wrong18 = [c["name"] for c in host18["cards"]
+                       if not (c["name"] in TABLE and (c["line"] in TABLE[c["name"]] if isinstance(TABLE[c["name"]], set)
+                                                       else c["line"] == TABLE[c["name"]]))]
+            check("every card says the table's words: its icon's name and one kind sentence, each of the table's icons with"
+                  " one; More is How it works; the module takes them as a host's",
+                  module18 and not wrong18 and {c["name"] for c in host18["cards"]} == set(TABLE)
+                  and host18["more"] == "/social/how",
+                  json.dumps({"wrong": wrong18, "names": sorted({c["name"] for c in host18["cards"]} ^ set(TABLE)),
+                              "more": host18.get("more"), "host": module18}))
+            # 2. A DESK: rest on the pen; the tip first, then at two seconds its card grows out of it.
+            desk18 = {}
+            for scheme in ("light", "dark"):
+                if scheme == "dark":
+                    close_ctx(ctx, pg)
+                    ctx, pg = browser_as(b, mira, screen="desk", scheme="dark", init=(FORCE18,))
+                    go(pg, "/social/?show=everyone", wait=700)
+                pen = pg.query_selector(f'.post-card[data-post="{post18}"] .db-pen')
+                pen.scroll_into_view_if_needed()
+                pg.wait_for_timeout(200)
+                bx = pen.bounding_box()
+                pg.mouse.move(2, 2)
+                pg.mouse.move(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
+                pg.wait_for_timeout(900)
+                early = pg.evaluate("() => [!!document.querySelector('.lc-card'), (() => { const t = document.querySelector('.skribl-tip');"
+                                    " return !!t && !t.hidden ? t.textContent : null; })()]")
+                pg.wait_for_timeout(1500)
+                card = pg.evaluate(CARD18)
+                pg.wait_for_timeout(1200)
+                inked = pg.evaluate("""() => { const c = document.querySelector('.lc-stage canvas'); if (!c) return 0;
+                  const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
+                  for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 0 && (d[i] < 200 || d[i + 1] < 200)) n++; return n; }""")
+                pg.mouse.move(2, 2)
+                pg.wait_for_timeout(700)
+                desk18[scheme] = {"early": early, "card": card, "inked": inked,
+                                  "gone": not pg.evaluate("() => !!document.querySelector('.lc-card')")}
+            close_ctx(ctx, pg)
+            bad18 = {k: v for k, v in desk18.items()
+                     if not (v["early"] == [False, "Draw back"] and v["card"] and v["card"]["name"] == "Draw back"
+                             and v["card"]["line"] == TABLE["Draw back"] and v["card"]["pic"] and v["inked"] > 50
+                             and v["card"]["more"] and v["card"]["hint"] == "Move away to close" and not v["card"]["ok"]
+                             and v["card"]["w"] == 300 and v["card"]["arrow"] is not None and v["card"]["arrow"] <= 1
+                             and v["card"]["ring"] == ["solid", "3px", "12px"] and not v["card"]["tip"] and v["gone"])}
+            check("a desk, light and dark: rested on, Draw back's pen says its name first, and at two seconds its card grows"
+                  " out of it (the tip stepping aside): its name, its sentence, How it works' own draw-back drawing itself,"
+                  " More, \"Move away to close\"; 300px, its arrow on the pen, the pen ringed (3px, 12px corners); moving"
+                  " away puts it away",
+                  len(desk18) == 2 and not bad18, json.dumps(bad18 or {k: v["card"]["ink"] for k, v in desk18.items()})[:900])
+            # 3. A PHONE: hold the heart (its card, Got it, the lift no like); a quick tap still likes; the bar's Gallery.
+            phone18 = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, mira, scheme=scheme, init=(FORCE18,))
+                go(pg, "/social/?show=everyone", wait=700)
+                sel = f'.post-card[data-post="{post18}"] .lk-heart'
+                held(pg, ctx, sel)
+                card = pg.evaluate(CARD18)
+                pressed = pg.evaluate(f"() => document.querySelector('{sel}').getAttribute('aria-pressed')")
+                back = None
+                if card:
+                    pg.click(".lc-ok")
+                    pg.wait_for_timeout(400)
+                    back = pg.evaluate(f"() => document.activeElement === document.querySelector('{sel}')")
+                closed = not pg.evaluate("() => !!document.querySelector('.lc-card')")
+                held(pg, ctx, '.tab[href$="/explore"]')
+                bar = pg.evaluate(CARD18)
+                where = urllib.parse.urlsplit(pg.url).path
+                phone18[scheme] = {"card": card, "pressed": pressed, "closed": closed, "back": back, "bar": bar, "where": where}
+                close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, mira, init=(FORCE18,))
+            go(pg, "/social/?show=everyone", wait=700)
+            sel = f'.post-card[data-post="{post18}"] .lk-heart'
+            pg.tap(sel)
+            pg.wait_for_timeout(800)
+            tapped18 = {"pressed": pg.evaluate(f"() => document.querySelector('{sel}').getAttribute('aria-pressed')"),
+                        "card": pg.evaluate("() => !!document.querySelector('.lc-card')")}
+            pg.tap(sel)       # and back, as it was
+            pg.wait_for_timeout(600)
+            close_ctx(ctx, pg)
+            badp = {k: v for k, v in phone18.items()
+                    if not (v["card"] and v["card"]["name"] == "Like" and v["card"]["line"] == TABLE["Like"] and v["card"]["ok"]
+                            and v["card"]["arrow"] <= 1 and v["pressed"] == "false" and v["closed"] and v["back"]
+                            and v["bar"] and v["bar"]["name"] == "Gallery" and v["bar"]["line"] == TABLE["Gallery"]
+                            and v["bar"]["arrow"] <= 1 and v["where"] == "/social/")}
+            check("a phone, light and dark: held half a second, the heart's card opens over it (its name, its sentence, More"
+                  " and Got it; its arrow on the heart) and the lift does not like it; Got it puts it away and gives the"
+                  " heart its focus back, as the editors' cards do; held, the bar's Gallery opens its card and does not"
+                  " leave Home; a quick tap still likes",
+                  len(phone18) == 2 and not badp and tapped18 == {"pressed": "true", "card": False},
+                  json.dumps({"bad": badp, "tap": tapped18})[:900])
+            inks = {f"desk {k}": v["card"]["ink"][:3] for k, v in desk18.items() if v["card"]}
+            inks.update({f"phone {k}": v["card"]["ink"] for k, v in phone18.items() if v["card"]})
+            check("...its words read, light and dark: its name, its sentence and More 4.5:1 and more on the card, Got it white"
+                  " on the purple 4.5:1 and more",
+                  len(inks) == 4 and all(all(x is not None and x >= 4.5 for x in v) for v in inks.values()), json.dumps(inks))
+            # 4. MORE is How it works; and THE SWITCH: the editors' Help cards, off, keeps every card shut.
+            ctx, pg = browser_as(b, mira, init=(FORCE18,))
+            go(pg, "/social/?show=everyone", wait=700)
+            held(pg, ctx, f'.post-card[data-post="{post18}"] .rp-btn')
+            more18 = None
+            if pg.evaluate("() => !!document.querySelector('.lc-more')"):
+                try:
+                    with pg.expect_navigation(timeout=10000):
+                        pg.click(".lc-more")
+                    more18 = urllib.parse.urlsplit(pg.url).path
+                except Exception:  # noqa: BLE001 -- More that goes nowhere is the row's to say
+                    more18 = "nowhere"
+            go(pg, "/social/?show=everyone", wait=700)
+            pg.evaluate("() => localStorage.setItem('skribl.learncard.off.v1', '1')")
+            go(pg, "/social/?show=everyone", wait=700)
+            held(pg, ctx, f'.post-card[data-post="{post18}"] .db-pen')
+            off18 = {"hold": pg.evaluate("() => !!document.querySelector('.lc-card')"),
+                     "on": pg.evaluate("() => SkriblLearnCard.on()")}
+            pg.evaluate("() => localStorage.removeItem('skribl.learncard.off.v1')")
+            close_ctx(ctx, pg)
+            check("More goes to How it works; and with the editors' Help cards off (one switch, its one key), a hold opens no"
+                  " card here either",
+                  more18 == "/social/how" and off18 == {"hold": False, "on": False}, json.dumps({"more": more18, "off": off18}))
+            check("(setup) a post with a drawing, made for it", st18 == 200, str(st18))
+        except Exception as exc:  # noqa: BLE001
+            stopped(18, exc)
 
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
