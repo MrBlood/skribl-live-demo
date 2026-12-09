@@ -65,15 +65,15 @@ from sqlalchemy.exc import IntegrityError
 
 from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
-                     SkriblPendingMedia, normalise_user_id, session,
-                     visibility_values)
-from .deletion import hash_delete_token
+                     SkriblPendingMedia, SkriblReport, SkriblView,
+                     normalise_user_id, session, visibility_values)
+from .deletion import SkriblNotFound, _authorised_post, hash_delete_token
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
-from .papers import keep_paper, paper_draws_ready, paper_tune_ready
+from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
 from .wrapping import check_paper, check_tune, paper_recording, without_fade
-from .pictures import keep_pictures
-from .storage import claim_media, externalise_payload, pending_media_ready
+from .pictures import drop_pictures, keep_pictures
+from .storage import _MEDIA_LABEL_RE, claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
                          _payload_line, _payload_ground, _payload_on_photo,
@@ -609,7 +609,6 @@ class ReplacedPost:
 def _media_slot(payload, label, value):
     """Put `value` in the media slot `label` names (storage._MEDIA_LABEL_RE's
     grammar, the one externalise_payload writes by)."""
-    from .storage import _MEDIA_LABEL_RE
     m = _MEDIA_LABEL_RE.match(label)
     if m is None:
         raise RuntimeError(f"replace_post has no setter for media label {label!r}")
@@ -663,8 +662,6 @@ def _empty_version(row):
     """An earlier version nobody's row names: its drawing, pictures, paper
     and media let go (the sweeper collects bytes nothing else holds), the
     row kept so its old link still finds the newest."""
-    from .papers import drop_paper
-    from .pictures import drop_pictures
     (session().query(SkriblPostMedia)
      .filter(SkriblPostMedia.post_id == row.id)
      .delete(synchronize_session=False))
@@ -697,11 +694,8 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
                    answered); else it is emptied (_empty_version).
 
     Flushes; never commits. Returns ReplacedPost."""
-    from .deletion import SkriblRefused, _authorised_post
-    from .models import SkriblReport, SkriblView
     old = _authorised_post(public_id, author_id, require_author, delete_token)
     if old.replaced_by:
-        from .deletion import SkriblNotFound
         raise SkriblNotFound()
     if old.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
