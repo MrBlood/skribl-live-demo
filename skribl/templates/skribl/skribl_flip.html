@@ -498,6 +498,7 @@
   {% if compose %}window.SKRIBL_COMPOSE = "flip";{% endif %}
   window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
   {% if rewrap %}window.SKRIBL_REWRAP = {{ rewrap | tojson }};{% endif %}
+  {% if reedit %}window.SKRIBL_REEDIT = {{ reedit | tojson }};{% endif %}
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
   window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
   window.SKRIBL_PLAYER_TARGET = {{ skribl_player_target | tojson }};
@@ -544,6 +545,8 @@
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
   {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
   {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}
+  {# lib/reedit.js: Edit, only when ?edit= names a posted drawing (the Library's Edit). #}
+  {% if reedit %}<script src="{{ skribl_asset('lib/reedit.js') }}" defer></script>{% endif %}
   {# lib/tappause.js: a tap on the canvas pauses the preview, and another carries on. #}
   <script src="{{ skribl_asset('lib/tappause.js') }}" defer></script>
   {# Full screen while it plays (the owner's picks): lib/immersive.js goes full

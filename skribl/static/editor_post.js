@@ -642,6 +642,9 @@
     ui.setState('sending');
     const payload = await buildPostPayload();
     if (!payload) { ui.setState('idle'); return; }
+    // EDIT (lib/reedit.js, the Library's Edit): the drawing, built as a post
+    // is, goes to the place it was posted, its link kept.
+    if (window.SkriblReedit) return saveReedit(payload);
     // COMPOSE MODE HANDS THE PAYLOAD BACK AND PUBLISHES NOTHING. The host holds
     // it on their draft; the single POST happens when they post. Everything
     // above this line has already run, so what they attach is byte-for-byte
@@ -785,6 +788,23 @@
     ui.rewrapDone();
     showToast('Wrapped. That\u2019s what everyone sees now.');
     setTimeout(SkriblRewrap.back, 900);
+  }
+  /* EDIT (lib/reedit.js): the posted drawing laid on the Pad with every line,
+     Undo reaching them (padUndoAfterLoad), the sheet a change (ui.edit).
+     Saved, the toast says the link is the same, and the page goes back. */
+  async function saveReedit(payload) {
+    const why = await SkriblReedit.save(payload);
+    if (why) { ui.setState('error'); ui.refuse(why); return; }
+    ui.setState('idle');
+    if (ui.isOpen()) ui.close();
+    showToast('Saved. Its link is the same, and shows it as it is now.');
+    setTimeout(SkriblReedit.back, 900);
+  }
+  if (window.SkriblReedit) {
+    SkriblReedit.start({
+      load: (d) => { loadSkribl(d, 'Your drawing, to change'); if (window.padUndoAfterLoad) window.padUndoAfterLoad(); },
+      ready: (title, caption) => ui.edit({ title, caption }),
+      toast: showToast });
   }
   if (window.SkriblRewrap) {
     // The sheet opens on the drawing whole: a long drawing is laid in slices

@@ -253,10 +253,10 @@
    the button turns solid danger for the seconds it is live. */
 .posted-delete.armed, .draft-del.armed { background: var(--danger); color: #fff; }
 
-.posted-copy, .draft-file { flex: 0 0 auto; background: var(--btn2-bg); font: inherit; font-size: 12px;
+.posted-copy, .posted-edit, .draft-file { flex: 0 0 auto; background: var(--btn2-bg); font: inherit; font-size: 12px;
   border: 1px solid var(--hairline-strong); color: var(--text-secondary);
   padding: 5px 9px; border-radius: 8px; cursor: pointer; }
-@media (hover: hover) { :is(.posted-copy, .draft-file):hover { color: var(--text-primary); } }
+@media (hover: hover) { :is(.posted-copy, .posted-edit, .draft-file):hover { color: var(--text-primary); } }
 .posted-copy.done { color: var(--ui-hi); border-color: rgba(124,92,255,0.4); }
 /* Copy key — the same chrome as Copy link because it is the same kind of act,
    and deliberately NOT danger-toned like .posted-delete beside it: copying a

@@ -159,7 +159,7 @@
              quoted: p.getAttribute('data-quoted') || '',
              pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
              quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable'),
-             edit: p.getAttribute('data-edit') || '' };
+             edit: p.getAttribute('data-edit') || '', again: p.getAttribute('data-again') || '' };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -947,6 +947,9 @@
       row.querySelector('[data-rp-name]').textContent = say(st.on ? 'rp_undo' : 'rp_do');
       row.querySelector('[data-rp-say]').textContent = say(st.on ? 'rp_undo_say' : 'rp_do_say');
       rpWrap.querySelector('[data-rp="quote"]').hidden = !p.quoted;
+      /* POST AGAIN: on your own drawing in a post (its card's data-again). */
+      var againRow = rpWrap.querySelector('[data-rp="again"]');
+      if (againRow) againRow.hidden = !(p.again && p.mine && p.kind === 'p' && window.SocialComposer && window.SocialComposer.again);
       rpSheet.open(b);
       return;
     }
@@ -965,6 +968,11 @@
         /* Nothing asked first: the sheet goes down, focus back on the repost. */
         rpSheet.close();
         rpAct(rpNow, !rpState(rpNow).on);
+      } else if (a.getAttribute('data-rp') === 'again') {
+        /* A copy of your drawing in Make, as Post it brings one: the sheet
+           goes down, the composer comes up with it attached. */
+        rpSheet.close();
+        window.SocialComposer.again({ url: rpNow.again, from: rpFrom });
       } else if (a.getAttribute('data-rp') === 'post') {
         /* The sheet goes down and the composer comes up with the drawing in
            it; closed unposted, focus goes back to the repost. */

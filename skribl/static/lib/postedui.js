@@ -122,10 +122,19 @@
        (verify_icons ONE BIN; owner, v318). */
     trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'
          + '<path d="M10 11v6M14 11v6"/>',
+    // EDIT (lib/reedit.js): the row's pen, the editors' own line.
+    pen: '<path d="M17 3.5a2.1 2.1 0 0 1 3 3L8.5 18 4 20l2-4.5z"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/>'
        + '<path d="m17 6 2 2"/><path d="m14 9 2 2"/>'
   };
 
+  /* EDIT: the editor that made it, on its own page with ?edit=<id> (the
+     page's SKRIBL_DRAFTS names both editors' addresses), or none. */
+  function editUrl(e) {
+    var d = global.SKRIBL_DRAFTS;
+    var at = d && (e && e.kind === 'flip' ? d.flip : d.pad);
+    return at && e && e.id ? at + (at.indexOf('?') >= 0 ? '&' : '?') + 'edit=' + encodeURIComponent(e.id) : '';
+  }
   function glyph(name) {
     return '<svg class="posted-ico" viewBox="0 0 24 24" fill="none"'
          + ' stroke="currentColor" stroke-width="1.9" stroke-linecap="round"'
@@ -650,6 +659,17 @@
              data-tip and draws them, and suppresses itself on coarse pointers
              where there is no hover. The aria-labels are untouched — a screen
              reader gets those, and the two must not fight. */
+          /* EDIT, FIRST (lib/reedit.js; the Edit post mock's fifth answer, the
+             owner's "all yes, build it", Dec 9): the editor that made it
+             opened on it, its link kept. Only where this browser holds its
+             KEY, never where it is only "yours" by account: a drawing made
+             with an account is its host's to change (on Blooby, Edit post),
+             and so is one a host's post holds (routes.py edit_skribl). */
+          (e.tok && !e.local && !e.source && editUrl(e)
+            ? '<button type="button" class="posted-edit" data-edit-href="' + esc(editUrl(e)) + '"' +
+                ' aria-label="Change ' + esc(e.title || 'this Skribl') + '"' +
+                ' title="Open it in the editor to change it. Its link stays the same">' + glyph('pen') + lbl('Edit') + '</button>'
+            : '') +
           '<button type="button" class="posted-copy" data-url="' + esc(url) +
             '" aria-label="Copy this Skribl\u2019s share link"' +
             ' title="Copy this Skribl\u2019s share link">' + glyph('link') + lbl('Copy link') + '</button>' +
@@ -778,6 +798,8 @@
         if (sent) onSelect(sent);
         return;
       }
+      var ed = ev.target.closest('.posted-edit[data-edit-href]');
+      if (ed) { global.location.href = ed.getAttribute('data-edit-href'); return; }
       var c = ev.target.closest('.posted-copy');
       if (c) { copy(c.dataset.url, c); return; }
       var sh = ev.target.closest('.posted-share');

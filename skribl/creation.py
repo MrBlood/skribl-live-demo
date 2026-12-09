@@ -705,8 +705,13 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
         media_store = _installed_media_store()
     payload, carried = _carried_media(old, payload, media_store)
     payload = dict(payload)
-    # Who may see it is the drawing's, never the change's.
+    # Who may see it is the drawing's, never the change's; its title and its
+    # caption are its own where the change does not say them.
     payload["visibility"] = old.visibility if old.visibility in visibility_values() else "unlisted"
+    if "title" not in payload:
+        payload["title"] = old.title
+    if "caption" not in payload and old.caption:
+        payload["caption"] = old.caption
     made = create_post(payload, author_id=old.user_id, media_store=media_store)
     new = made.post
     s = session()

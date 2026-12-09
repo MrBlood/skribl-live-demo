@@ -35,13 +35,13 @@ from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
 from .validation import _decode_data_url_audio, _decode_data_url_image
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
-                       SkriblUnavailable, create_post)
+                       SkriblUnavailable, create_post, replace_post)
 from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, delete_draft, get_draft,
                      list_drafts, save_draft)
 from .drafts import max_drafts as _max_drafts
 from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, list_papers,
                          max_papers, save_paper)
-from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
+from .deletion import (SkriblNotFound, SkriblRefused, _token_matches, delete_post,
                        set_post_visibility)
 from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for, paper_tune_for
 from .wrapping import set_post_wrap
@@ -392,6 +392,15 @@ def register_routes(bp, *, index_route=False):
         wid = request.args.get("wrap")
         return wid if (not other_mode and wid and _valid_public_id(wid)) else None
 
+    def _reedit_id(other_mode):
+        """EDIT (lib/reedit.js; the Edit post mock's fifth answer, the owner's
+        "all yes, build it", Dec 9): ?edit=<id> opens the editor on that
+        posted drawing to change it, its link kept. Only a well-formed id, never
+        with another mode of the page nor with ?wrap=; whether it is yours is
+        the server's to say when it is asked for and when it is saved."""
+        eid = request.args.get("edit")
+        return eid if (not other_mode and not request.args.get("wrap") and eid and _valid_public_id(eid)) else None
+
     @bp.get("/skribl-pad")
     def skribl_editor():
         """Pad — the record-and-replay editor."""
@@ -456,9 +465,10 @@ def register_routes(bp, *, index_route=False):
         # WHERE A HOST'S PEOPLE POST (skribl/posttarget.py): the plain Pad
         # alone, never one in a composer, Your hand or Wrap it again.
         rewrap = _rewrap_id(compose or face or letters)
+        reedit = _reedit_id(compose or face or letters or paper or tune)
         return render_template("skribl/skribl_editor.html", compose=compose,
-                               skribl_brand=page_brand(composing=compose), rewrap=rewrap,
-                               post_target=None if (compose or letters or rewrap) else page_post_target(),
+                               skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
+                               post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
                                gallery_choice=(compose and not face and not paper and not tune
                                                and request.args.get("gallery") == "1"),
                                face=face, paper=paper, tune=tune,
@@ -477,9 +487,10 @@ def register_routes(bp, *, index_route=False):
         # ?gallery=1 is the host's gallery choice, as on the Pad.
         compose = request.args.get("compose") == "1"
         rewrap = _rewrap_id(compose)
+        reedit = _reedit_id(compose)
         return render_template("skribl/skribl_flip.html", compose=compose,
-                               skribl_brand=page_brand(composing=compose), rewrap=rewrap,
-                               post_target=None if (compose or rewrap) else page_post_target(),
+                               skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
+                               post_target=None if (compose or rewrap or reedit) else page_post_target(),
                                gallery_choice=compose and request.args.get("gallery") == "1")
 
     @bp.get("/library")
@@ -1723,6 +1734,18 @@ def register_routes(bp, *, index_route=False):
         src = sources_for([post.public_id]).get(post.public_id)
         if src:
             body["source"] = src
+        # WHETHER A CHANGE TO IT CAN BE SAVED HERE (lib/reedit.js asks as the
+        # editor opens on it, before anybody draws, so a change that could not
+        # be saved is never started): edit_skribl's own rules, with the key
+        # the editor holds, sent in a header so no address or log keeps it.
+        # Only where it is asked; the answer is this caller's, and the
+        # response is never stored (below).
+        if request.args.get("for") == "edit" and "X-Skribl-Delete-Token" in request.headers:
+            body["changeHere"] = bool(not src and post.replaced_by is None
+                                      and _token_matches(request.headers.get("X-Skribl-Delete-Token"),
+                                                         post.delete_token_hash))
+            if src:
+                body["changeWhere"] = "post"
         resp = jsonify(body)
         # Read through visible_to(), so never kept by a cache another viewer
         # shares -- what docs/INTEGRATION.md has always said of every response
@@ -2103,6 +2126,55 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": exc.message}), 404
         # Flushed, not committed — see the note in delete_skribl above.
         return jsonify({"id": public_id, "visibility": new})
+
+    @bp.put("/api/skribls/<public_id>")
+    def edit_skribl(public_id):
+        """The Library's Edit: a posted drawing changed, its link kept, only with its own key.
+
+        EDIT (lib/reedit.js; the Edit post mock's fifth answer, the owner's
+        "all yes, build it", Dec 9): the author changes a drawing they posted,
+        and its link keeps working (creation.replace_post: the drawing's newest
+        version has an id of its own, and the old link sends people on to it).
+
+        ONLY WITH ITS OWN KEY, the one an author without an account was given
+        and this browser keeps (lib/posted.js), never by being signed in as
+        its author. A drawing made with an account is its host's to change,
+        because a host's post holding it has to follow it to its new id, and
+        only the host can write that (the site's Edit post, social/posts.py
+        post_edit). Skribl cannot see a host's posts; it can see a key, and a
+        drawing made with an account has none (creation.create_post), so no
+        host's drawing is ever changed here. A host that says where its
+        drawings were posted (set_source_resolver) has those refused first,
+        409, saying where. Wrap it again stays the author's too: it changes a
+        drawing in its place, so a post holding it keeps up by itself."""
+        if not _valid_public_id(public_id):
+            return jsonify({"error": "Skribl not found."}), 404
+        if not _csrf_ok():
+            return _csrf_refusal()
+        if _rate_limited(_client_ip(), "attempts"):
+            return jsonify({"error": "Too many requests. Try again in a little while."}), 429
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict) or not isinstance(body.get("payload"), dict) or not set(body) <= {"payload", "deleteToken"}:
+            return jsonify({"error": "Send the drawing, and nothing else."}), 400
+        if sources_for([public_id]).get(public_id):
+            return jsonify({"error": "This drawing is in a post. Change it from the post.", "where": "post"}), 409
+        token = body.get("deleteToken")
+        try:
+            # author_id None: the key alone authorises (deletion._authorised_post).
+            made = replace_post(public_id, body["payload"], author_id=None,
+                                delete_token=token if isinstance(token, str) and token else None,
+                                media_store=bp.skribl_media_store)
+        except SkriblRejected as exc:
+            return jsonify({"error": exc.message}), exc.status if 400 <= exc.status < 500 else 400
+        except SkriblUnavailable:
+            return jsonify({"error": "Couldn't save it just now. Try again in a moment."}), 503
+        except SkriblRefused as exc:
+            return jsonify({"error": exc.message}), 400
+        except SkriblNotFound as exc:
+            return jsonify({"error": exc.message}), 404
+        # Flushed, not committed: the host's teardown commits, as for a post.
+        return jsonify({"id": made.public_id, "was": public_id,
+                        "url": url_for(".skribl_player", public_id=made.public_id, _external=True)})
 
     @bp.put("/api/skribls/<public_id>/wrap")
     def wrap_skribl(public_id):

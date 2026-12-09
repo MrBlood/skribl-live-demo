@@ -281,6 +281,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     (where Wrap it again was: it moved inside the edit), asking what the edit
     opens with here (posts.post_edit_info). -#}
 {%- if c.mine and c.post and not c.post.taken_down_at %} data-edit="{{ url_for('social.post_edit_info', public_id=c.post.public_id) }}"{% endif %}
+{#- POST AGAIN (DECISIONS.md, "Edit post, part two"; the Edit post mock's fourth
+    answer): on your own post with a drawing of your own (never a draw-back,
+    which holds somebody else's lines too), not taken down, the repost sheet's
+    third line, asking the site for a copy (posts.post_again). -#}
+{%- if c.mine and c.post and c.post.skribl_id and not c.post.is_drawback and not c.post.taken_down_at %} data-again="{{ url_for('social.post_again', public_id=c.post.public_id) }}"{% endif %}
 {%- endmacro %}
 
 {% macro rp_data(c) -%}
@@ -451,7 +456,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {#- EDIT POST, first, on your own post (its card's data-edit): the
           words, the drawing or its wrap; where Wrap it again was, which
           moved inside the edit (posts.js EDIT POST, compose.js EDITING). #}
-      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen() }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen(fit=true) }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
       <button class="post-act bm-act" type="button" data-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       {#- PIN THIS POST (pins.py): on your own post alone, after Bookmark;
           Unpin once it is the one (posts.js, the card's data-pinnable and
@@ -513,6 +518,9 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       <button class="post-act mu-act rp-act" type="button" data-rp="post" hidden>{{ ic.plus(fit=true) }}<span class="mu-words"><b>Post it</b><span class="mu-say">Put it in a post of yours, with your own words</span></span></button>
       <button class="post-act mu-act rp-act" type="button" data-rp="repost">{{ ic.repost() }}<span class="mu-words"><b data-rp-name>Repost</b><span class="mu-say" data-rp-say>Show it to the people who follow you</span></span></button>
       <button class="post-act mu-act rp-act" type="button" data-rp="quote">{{ ic.quote() }}<span class="mu-words"><b>Quote</b><span class="mu-say">Repost it with your own words, or a drawing</span></span></button>
+      {#- POST AGAIN, on your own drawing (the card's data-again): a copy of it in a
+          new post, in Make, to change first if you like; the first post stays. #}
+      {% if me %}<button class="post-act mu-act rp-act" type="button" data-rp="again" hidden>{{ ic.plus(fit=true) }}<span class="mu-words"><b>Post again</b><span class="mu-say">A copy in a new post. Change it first if you like.</span></span></button>{% endif %}
     </div>
   </div>
 </div>

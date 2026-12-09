@@ -500,7 +500,10 @@ with sync_playwright() as p:
           frames: [{ strokes: pts, strokeGroups: [pts.length] }] }) });
       const j = await r.json().catch(() => ({})); return j.id || null; }""")
     c.close()
-    for label, path in (("the Pad", "/skribl-pad"), ("Flip", "/flip"), ("a drawing's page", f"/s/{made}" if made else None)):
+    # The Library and the Gallery too (Dec 9): their own sheets are not styles.css, and asked for nothing, so
+    # arriving at either from the Pad or Flip was a cut, and Chrome said so on the page (verify_editpost 9).
+    for label, path in (("the Pad", "/skribl-pad"), ("Flip", "/flip"), ("a drawing's page", f"/s/{made}" if made else None),
+                        ("the Library", "/library"), ("the Gallery", "/gallery")):
         at = browsing.fade_at_body(b, BASE, path, **PHONE) if path else None
         check(f"{label}: a first visit fades in too: the stylesheet asking for the cross-fade has loaded when <body>"
               " starts, where Chrome decides it (nothing cached, every stylesheet held back 300ms)",

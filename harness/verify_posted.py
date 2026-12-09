@@ -1140,17 +1140,45 @@ with sync_playwright() as p:
         return out; }""")
     _k, _p = _rows.get("keyedrow"), _rows.get("plainrow")
     check("at 390: the keyed row's meta line is ONE line", _k and _k["subLines"] == 1, str(_k))
-    # THE THREE ACTIONS ARE BEHIND THE ROW'S ⋯ on /library now (the owner's
-    # pick A after v324), and open under the title when it is tapped.
+    # THE ACTIONS ARE BEHIND THE ROW'S ⋯ on /library now (the owner's pick A
+    # after v324), and open under the title when it is tapped; above its ⋯
+    # where the screen ends first (the row's own rule, postedui.js more()), and
+    # wholly on the screen either way. Four since Edit (Dec 9, the Library's
+    # Edit, a row whose key this browser holds): Edit, Copy link, Delete, Copy key.
     _more = pm.evaluate("() => { const b = document.querySelector('.posted-row[data-id=\"keyedrow\"] .posted-more'); return !!b && !!b.getClientRects().length; }")
     if _more:
         pm.click('.posted-row[data-id="keyedrow"] .posted-more'); pm.wait_for_timeout(200)
         _k = pm.evaluate("""() => { const r = document.querySelector('.posted-row[data-id="keyedrow"]'), main = r.querySelector('.posted-main');
-            const acts = [...r.querySelectorAll('.posted-copy, .posted-delete, .posted-key')].filter(a => a.getClientRects().length);
-            return { actions: acts.length, actionsBelow: acts.length ? Math.min(...acts.map(a => a.getBoundingClientRect().top)) >= main.getBoundingClientRect().bottom - 1 : null,
+            const acts = [...r.querySelectorAll('.posted-edit, .posted-copy, .posted-delete, .posted-key')].filter(a => a.getClientRects().length);
+            const tops = acts.map(a => a.getBoundingClientRect().top), bottoms = acts.map(a => a.getBoundingClientRect().bottom);
+            const m = main.getBoundingClientRect(), more = r.querySelector('.posted-more').getBoundingClientRect();
+            return { actions: acts.length, first: acts.length ? acts[0].className : null, up: r.classList.contains('up'),
+                     actionsBelow: acts.length ? Math.min(...tops) >= m.bottom - 1 : null,
+                     actionsAbove: acts.length ? Math.max(...bottoms) <= more.top + 1 : null,
+                     onScreen: acts.length ? Math.min(...tops) >= 0 && Math.max(...bottoms) <= innerHeight : null,
                      minActionH: acts.length ? Math.min(...acts.map(a => Math.round(a.getBoundingClientRect().height))) : null,
                      subLines: 1, overflow: r.scrollWidth > r.clientWidth + 1 }; }""")
-    check("at 390: ...and its three actions are behind its ⋯, opening under the title", _more and _k and _k["actions"] == 3 and _k["actionsBelow"], str(_k))
+    check("at 390: ...and its four actions (Edit first) are behind its ⋯, opening under the title, or above its ⋯ where the"
+          " screen ends first, wholly on the screen",
+          _more and _k and _k["actions"] == 4 and _k["first"] == "posted-edit" and _k["onScreen"]
+          and (_k["actionsBelow"] if not _k["up"] else _k["actionsAbove"]), str(_k))
+    # WHERE THE SCREEN ENDS FIRST, for certain: 700 tall, the menu cannot fit under the row, so it opens above its ⋯
+    # (at 844 it may fit by a few pixels or not, which reads the same either way).
+    _short = None
+    if _more:
+        pm.click('.posted-row[data-id="keyedrow"] .posted-more'); pm.wait_for_timeout(150)
+        pm.set_viewport_size({"width": 390, "height": 700}); pm.wait_for_timeout(250)
+        pm.click('.posted-row[data-id="keyedrow"] .posted-more'); pm.wait_for_timeout(200)
+        _short = pm.evaluate("""() => { const r = document.querySelector('.posted-row[data-id="keyedrow"]');
+            const acts = [...r.querySelectorAll('.posted-edit, .posted-copy, .posted-delete, .posted-key')].filter(a => a.getClientRects().length);
+            const more = r.querySelector('.posted-more').getBoundingClientRect();
+            const tops = acts.map(a => a.getBoundingClientRect().top), bottoms = acts.map(a => a.getBoundingClientRect().bottom);
+            return { actions: acts.length, up: r.classList.contains('up'), rowTop: Math.round(r.getBoundingClientRect().top),
+                     above: acts.length ? Math.max(...bottoms) <= more.top + 1 : null,
+                     onScreen: acts.length ? Math.min(...tops) >= 0 && Math.max(...bottoms) <= innerHeight : null }; }""")
+        pm.set_viewport_size({"width": 390, "height": 844}); pm.wait_for_timeout(150)
+    check("at 390 by 700, where the screen ends first: its menu opens above its ⋯, wholly on the screen",
+          bool(_short) and _short["actions"] == 4 and _short["up"] and _short["above"] and _short["onScreen"], str(_short))
     check("at 390: ...each a full 44px to tap", _k and (_k["minActionH"] or 0) >= 44, str(_k))
     check("at 390: the plain row keeps its one action beside the title", _p and _p["actions"] == 1 and _p["actionsBelow"] is False and _p["subLines"] == 1, str(_p))
     check("at 390: neither row overflows its box", _k and _p and not _k["overflow"] and not _p["overflow"], f"{_k} {_p}")
