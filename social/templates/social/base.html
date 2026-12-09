@@ -127,6 +127,12 @@
 {{ skribl_full_assets() }}
 {{ skribl_face_assets() }}
 {% block head %}{% endblock %}
+{# A NAME ON EVERY ICON, ON A DESK (round eight's B, the owner's "I'll say yes
+   to all", Dec 8): Skribl's own tip, the Pad's and Flip's (lib/tooltip.js,
+   tooltip.css), in Blooby's lilac (social.css, SKRIBL'S TIP ON BLOOBY). An
+   icon says its name as data-tip; a title anywhere on the page is taken too.
+   Never on a phone: the module stands down where there is no hover. #}
+<link rel="stylesheet" href="{{ skribl_asset('tooltip.css') }}">
 <link rel="stylesheet" href="{{ social_asset('social.css') }}">
 {# Skribl's theme boot AFTER the stylesheets, as on Skribl's pages: a parser
    waits at an inline script for the stylesheets above it, so social.css,
@@ -145,6 +151,7 @@
 {#- A drawing handed over from Skribl's own pages (Add to a post there: step 4,
     section 86); compose.js takes it once, with ?make=handed. #}
 <script src="{{ skribl_asset('lib/handoff.js') }}" defer></script>{% endif %}
+<script src="{{ skribl_asset('lib/tooltip.js') }}" defer></script>
 <script src="{{ social_asset('social.js') }}" defer></script>
 <script src="{{ social_asset('splash.js') }}" defer></script>
 {% if push %}<script src="{{ social_asset('push.js') }}" defer></script>{% endif %}
@@ -189,7 +196,7 @@
   {% if accounts and not hide_nav and here in ('home', 'explore', 'search') %}
   <button class="icon-btn top-menu" type="button" data-site-menu aria-haspopup="dialog" aria-controls="siteMenu"
           aria-expanded="false" aria-label="Menu" title="Menu">{{ ic.menu() }}</button>{% endif %}
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   {% if accounts and not me and not hide_nav %}<a class="top-signin" href="{{ url_for('social.signin') }}">Sign in</a>{% endif %}
   {% if accounts and me and not hide_nav and here in ('home', 'explore', 'search') %}{% set ldot = letters_dot() %}
   {#- LETTERS' ENVELOPE, beside the bell (drawn letters, the mock's choice 3:
@@ -202,7 +209,7 @@
 </header>
 {% if not hide_nav %}
 <nav class="nav" aria-label="Main">
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   <a class="tab" href="{{ url_for('social.home') }}" data-tab-home{% if here == 'home' %} aria-current="page"{% endif %}>
     <span class="tab-ic">{{ ic.home(here == 'home') }}{% if here == 'home' %}{{ ic.ring() }}{% endif %}</span><span class="tab-name">Home</span></a>
   <a class="tab" href="{{ url_for('social.explore') }}"{% if here == 'explore' %} aria-current="page"{% endif %}>

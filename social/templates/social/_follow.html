@@ -53,7 +53,7 @@
     go between two who follow each other). Nothing else says it. #}
 {% macro follow_button(who, following, follows_you=false) -%}
 {%- set first = who.display_name|first_name -%}
-<button class="btn fo-btn{% if following %} is-following{% endif %}" type="button" data-first="{{ first }}" data-name="{{ who.display_name }}"{% if follows_you %} data-back{% endif %}
+<button class="btn fo-btn{% if following %} is-following{% endif %}" type="button" data-tip="Follow" data-first="{{ first }}" data-name="{{ who.display_name }}"{% if follows_you %} data-back{% endif %}
         {%- if me %} data-follow="{{ url_for('social.follow', handle=who.handle) }}"{% if following %} aria-haspopup="dialog" aria-controls="unfollowSheet" aria-expanded="false"{% endif %}
         {%- else %} data-follow-out aria-haspopup="dialog" aria-controls="followOutSheet" aria-expanded="false"{% endif %}
         aria-label="{{ 'Following' if following else ('Follow back' if follows_you else 'Follow') }} {{ who.display_name }}">

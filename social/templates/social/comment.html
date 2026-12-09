@@ -77,13 +77,13 @@
     {#- Signed out, the cloud asks them to sign in to reply; on an art post
         (comments.On.quiet: closed) there is nothing to reply to, for anybody. #}
     {%- if (cm.can or not me) and not cm.closed %}
-    <button class="post-count" type="button" data-cm-new aria-label="{{ 'Reply' if not cm.count else ('%d repl%s · Reply' % (cm.count, 'y' if cm.count == 1 else 'ies')) }}">{{ ic.comment() }}{% if cm.count %}<span>{{ cm.count }}</span>{% endif %}</button>
+    <button class="post-count" type="button" data-cm-new data-tip="Reply" aria-label="{{ 'Reply' if not cm.count else ('%d repl%s · Reply' % (cm.count, 'y' if cm.count == 1 else 'ies')) }}">{{ ic.comment() }}{% if cm.count %}<span>{{ cm.count }}</span>{% endif %}</button>
     {%- else %}
     <span class="post-count" aria-label="{{ '%d repl%s' % (cm.count, 'y' if cm.count == 1 else 'ies') if cm.count else 'Replies' }}" role="img">{{ ic.comment() }}{% if cm.count %}<span>{{ cm.count }}</span>{% endif %}</span>
     {%- endif %}
     {%- if it.shareable %}{{ repost(it) }}{% endif %}
     {%- if not c.taken_down_at %}{{ comment_heart(it) }}{% endif %}
-    <button class="icon-btn post-more" type="button" data-cm-menu aria-haspopup="dialog" aria-controls="commentSheet"
+    <button class="icon-btn post-more" type="button" data-cm-menu data-tip="More" aria-haspopup="dialog" aria-controls="commentSheet"
             aria-expanded="false" aria-label="More for this comment">{{ ic.dots() }}</button>
   </footer>
   <p class="post-meta"><time datetime="{{ when_iso(c.created_at) }}" data-when="at">{{ when_day(c.created_at) }}</time></p>

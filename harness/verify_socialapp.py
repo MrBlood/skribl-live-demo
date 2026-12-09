@@ -129,6 +129,11 @@ Chromium's virtual authenticator for the site's people.
      light and dark, a phone and a desk: the chosen word 700 and the rest
      600; every option keeps the room its own word needs in bold (each
      label forced to 700, no box grows); the room is never read.
+  17. A NAME ON EVERY ICON, ON A DESK (round eight's B, Dec 8): Skribl's own
+     tip in Blooby's lilac, each icon the mock's table names saying its name
+     when rested on (light and dark; 12px, 8px off it, centred, painted,
+     nothing at 0.2s), its words 4.5:1 and more on the lilac; a title the
+     site had said in the same tip; a key's focus at once; never on a phone.
   10. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -2666,6 +2671,149 @@ with sync_playwright() as pw:
             stopped(16, exc)
 
     # ------------------------------------------------------------------ 10
+    # ------------------------------------------------------------------ 17
+    # A NAME ON EVERY ICON, ON A DESK (round eight's B, the owner's "I'll say yes to all", Dec 8; social.css SKRIBL'S
+    # TIP ON BLOOBY): the Pad's and Flip's own tip (lib/tooltip.js) on every site page, in Blooby's lilac, each icon
+    # the mock's table names saying its name; the ones with the browser's tip before say theirs in it too; a key's
+    # focus shows it at once; never on a phone.
+    if part(17, "a name on every icon, on a desk: Skribl's own tip in Blooby's lilac, the table's words; never on a phone"):
+        try:
+            mira = member(b, "mira", "Mira Lopez")
+            nora = member(b, "nora", "Nora Reyes")
+            MAKE17 = """async ([body, on]) => { const t = document.querySelector('meta[name="social-csrf"]').content;
+              const r = await fetch(on ? '/social/p/' + on + '/comments' : '/social/posts', { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': t }, body: JSON.stringify(body) });
+              const j = await r.json().catch(() => ({})); return [r.status, j.post || j.comment || j.id || null]; }"""
+            DRAWN17 = {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                       "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
+                                                "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
+            go(nora.pg, "/social/")
+            st_post, post17 = nora.pg.evaluate(MAKE17, [{"words": "Section 17: a drawing to answer", "payload": DRAWN17}, None])
+            st_cm, cm17 = nora.pg.evaluate(MAKE17, [{"words": "Section 17, a comment"}, post17])
+            go(mira.pg, "/social/")
+            st_art, art17 = mira.pg.evaluate(MAKE17, [{"art": True, "title": "Section 17 art", "payload": DRAWN17}, None])
+            cm_url = db("select public_id from social_comments order by id desc limit 1")
+            TIP17 = r"""async ([sel, ms]) => {
+              const t = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+              if (!t) return { missing: sel };
+              t.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 250));
+              return { at: (() => { const r = t.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })() }; }"""
+            READ17 = r"""(sel) => {
+              const t = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+              const tip = document.querySelector('.skribl-tip');
+              if (!tip || tip.hidden) return { shown: false };
+              const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3).map(v => { v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+              const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100; };
+              const r = tip.getBoundingClientRect(), q = t.getBoundingClientRect(), cs = getComputedStyle(tip);
+              tip.style.pointerEvents = 'auto';
+              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              tip.style.pointerEvents = '';
+              const probe = document.createElement('span'); probe.style.background = 'var(--btn2-bg)'; document.body.appendChild(probe);
+              const lilac = getComputedStyle(probe).backgroundColor; probe.remove();
+              return { shown: true, words: tip.textContent, opacity: cs.opacity, painted: hit === tip,
+                       gap: Math.round((r.bottom <= q.top ? q.top - r.bottom : r.top - q.bottom) * 10) / 10, above: r.bottom <= q.top,
+                       centre: Math.round(((r.left + r.width / 2) - (q.left + q.width / 2)) * 10) / 10,
+                       clamped: r.left <= 6.5 || r.right >= innerWidth - 6.5,
+                       ground: cs.backgroundColor, lilac, ink: ratio(cs.color, cs.backgroundColor), shadow: cs.boxShadow !== 'none',
+                       size: cs.fontSize }; }"""
+            # What each page shows and what each icon says (the mock's table).
+            SCENE17 = [
+                ("/social/?show=everyone", [(".brand", "Home"), (f'.post-card[data-post="{post17}"] .post-count[data-tip="Comment"]', "Comment"),
+                                            (f'.post-card[data-post="{post17}"] .rp-btn', "Repost"),
+                                            (f'.post-card[data-post="{post17}"] .lk-heart', "Like"),
+                                            (f'.post-card[data-post="{post17}"] .db-pen', "Draw back"),
+                                            (f'.post-card[data-post="{post17}"] .post-more', "More")]),
+                (f"/social/p/{post17}", [(".cm-dots", "More"), ('.cm-list .lk-heart, .cm-body .lk-heart, li .lk-heart', "Like")]),
+                (f"/social/c/{cm_url[0][0] if cm_url else 'none'}", [('.cm-row .post-count[data-tip="Reply"]', "Reply"),
+                                                                       ('.cm-row .post-more[data-tip="More"]', "More")]),
+                ("/social/@nora", [(".fo-btn", "Follow")]),
+                ("/social/@mira/gallery", [(".gal-eye", "In the Gallery")]),
+            ]
+            seen17, early17 = {}, {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, mira, screen="desk", scheme=scheme)
+                for path, icons in SCENE17:
+                    go(pg, path, wait=700)
+                    for sel, want in icons:
+                        pg.mouse.move(2, 2)
+                        pg.wait_for_timeout(150)
+                        at = pg.evaluate(TIP17, [sel, 0])
+                        key = f"{scheme} {path.split('?')[0]} {want}"
+                        if "missing" in at:
+                            seen17[key] = at
+                            continue
+                        pg.mouse.move(*at["at"])
+                        pg.wait_for_timeout(200)
+                        early17[key] = pg.evaluate(READ17, sel)["shown"]
+                        pg.wait_for_timeout(450)
+                        seen17[key] = dict(pg.evaluate(READ17, sel), want=want)
+                close_ctx(ctx, pg)
+            bad17 = {k: v for k, v in seen17.items()
+                     if not (v.get("shown") and v["words"] == v["want"] and v["opacity"] == "1" and v["painted"]
+                             and 7.5 <= v["gap"] <= 8.5 and (abs(v["centre"]) <= 0.6 or v["clamped"]) and v["size"] == "12px")}
+            check("on a desk, light and dark, each icon the table names says its name in Skribl's own tip when rested on: the"
+                  " mark (Home), a post's Comment, Repost, Like, Draw back and More, a comment's More and Like, a comment"
+                  " page's Reply and More, Follow, In the Gallery; 12px, 8px off it, centred on it, painted, after the"
+                  " editors' pause (nothing at 0.2s)",
+                  len(seen17) == 2 * sum(len(icons) for _, icons in SCENE17) and not bad17 and not any(early17.values()),
+                  json.dumps(bad17 or {"early": [k for k, v in early17.items() if v]})[:900])
+            looks17 = {k: [v.get("ground"), v.get("lilac"), v.get("ink"), v.get("shadow")] for k, v in seen17.items() if v.get("shown")}
+            check("...in Blooby's lilac (its second button's ground), its words 4.5:1 and more on it, light and dark, with the"
+                  " one short shadow while it is up",
+                  looks17 and all(v[0] == v[1] and v[2] >= 4.5 and v[3] for v in looks17.values()),
+                  json.dumps({"light": next((v for k, v in looks17.items() if k.startswith("light")), None),
+                              "dark": next((v for k, v in looks17.items() if k.startswith("dark")), None),
+                              "off": {k: v for k, v in looks17.items() if not (v[0] == v[1] and v[2] >= 4.5 and v[3])}})[:700])
+            # The ones that had the browser's tip (a drawing's Full screen and Repeat) say theirs in the same tip now,
+            # and a key's focus shows a tip at once.
+            ctx, pg = browser_as(b, mira, screen="desk", scheme="light")
+            go(pg, f"/social/p/{post17}", wait=900)
+            pg.mouse.move(2, 2)
+            at = pg.evaluate(TIP17, [".skribl-inline-loop", 0])
+            full17 = None
+            if "at" in at:
+                pg.mouse.move(*at["at"])
+                pg.wait_for_timeout(700)
+                full17 = dict(pg.evaluate(READ17, ".skribl-inline-loop"),
+                              own=pg.evaluate("() => document.querySelector('.skribl-inline-loop').getAttribute('data-tip')"))
+            pg.mouse.move(2, 2)
+            pg.wait_for_timeout(200)
+            keyed17 = None
+            for _ in range(40):
+                pg.keyboard.press("Tab")
+                if pg.evaluate("() => !!(document.activeElement && document.activeElement.closest('[data-tip]'))"):
+                    keyed17 = pg.evaluate("""() => { const t = document.querySelector('.skribl-tip');
+                      return { tip: !!t && !t.hidden ? t.textContent : null, want: document.activeElement.closest('[data-tip]').getAttribute('data-tip') }; }""")
+                    break
+            close_ctx(ctx, pg)
+            check("...a title the page had (a drawing's Repeat, in its own words as today) is said in the same tip now, and"
+                  " a key's focus on an icon shows its tip at once",
+                  bool(full17) and full17.get("shown") and full17["words"] == full17.get("own") and full17["ground"] == full17["lilac"]
+                  and bool(keyed17) and keyed17["tip"] == keyed17["want"],
+                  json.dumps({"repeat": full17, "keyed": keyed17}))
+            # A phone: no hover, so none; a tap is a tap, and a hold shows no tip either.
+            ctx, pg = browser_as(b, mira)
+            go(pg, "/social/?show=everyone", wait=700)
+            at = pg.evaluate(TIP17, [f'.post-card[data-post="{post17}"] .db-pen', 0])
+            phone17 = {}
+            if "at" in at:
+                pg.mouse.move(*at["at"])
+                pg.wait_for_timeout(700)
+                phone17["rest"] = pg.evaluate("() => { const t = document.querySelector('.skribl-tip'); return !!t && !t.hidden; }")
+            phone17["module"] = pg.evaluate("() => !!window.SkriblTooltip")
+            # Standing down: it never made its bubble, and took no title to a tip of its own.
+            phone17["bubble"] = pg.evaluate("() => !!document.querySelector('.skribl-tip')")
+            phone17["taken"] = pg.evaluate("() => !!document.querySelector('.skribl-inline-loop[data-tip]')")
+            close_ctx(ctx, pg)
+            check("a phone: no tip, ever (no hover; a tip on a tap would cover what was pressed), the module there and"
+                  " standing down (no bubble made, no title taken)",
+                  phone17 == {"rest": False, "module": True, "bubble": False, "taken": False}, json.dumps(phone17))
+            check("(setup) a post with a drawing and a comment, and art, made for it",
+                  st_post == 200 and st_cm == 200 and st_art == 200 and bool(cm_url), json.dumps([st_post, st_cm, st_art]))
+        except Exception as exc:  # noqa: BLE001
+            stopped(17, exc)
+
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
             check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
