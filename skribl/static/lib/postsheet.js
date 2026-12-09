@@ -1404,8 +1404,9 @@
        centred. Now each part the choice changes the height of (the title,
        shown or folded away; the line under the pill, if its words take
        another line) goes from the height it had to the one it has over the
-       sheet's own glide (#postSheet.is-gliding's 0.38s), so the sheet, the
-       pill on it and the button under it move frame by frame. A part that
+       sheet's own glide (#postSheet.is-gliding's 0.38s), so what is under it
+       moves frame by frame; since Dec 9 the sheet holds still while it does
+       (THE SHEET HOLDS STILL, above: the pill never moves). A part that
        comes or goes fades as it does and brings its gap, or takes it; turned
        back halfway, it turns from where it is. Under Reduce Motion, at once. */
     function tall(el) {

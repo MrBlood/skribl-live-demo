@@ -24,10 +24,13 @@ WHAT IS ASKED, READ ON EVERY ANIMATION FRAME, BY REAL CLICKS
     kept, in its own words.
   * THE SCROLLBAR'S ROOM: where a bar takes room (this Chromium with its bars
     shown, as Windows draws them), the sheet keeps it: at rest every row
-    sits where it sits with no bar, and a bar that comes or goes moves
-    nothing sideways.
+    sits where it sits with no bar, and a bar that comes (Wrapping paper,
+    on a window the sheet just fits) or goes (A moment) moves nothing
+    sideways.
   * POSTED, FROM A SHEET THAT HELD ITS TOP: it glides to the window's centre,
     where Posted always stood, its top over frames.
+  * AT THE INSTANT OF THE TAP: each part that folds sets out from where it
+    stands (its height, margins and padding as they were).
   * UNDER REDUCE MOTION: each change at once, and the top still held.
 Every row was shown red in a copy of the tree with its part broken alone
 (DECISIONS.md lists the breaks).
@@ -53,7 +56,8 @@ check = make_check(results, with_detail=True)
 # all, opens at the window's edge on a 744px one and 9px short of it on a 960px one); the owner's 744px is the
 # bar's row's, and Make's own sheet there is verify_socialart's section 7.
 DESK = dict(viewport={"width": 1280, "height": 1200}, device_scale_factor=1)
-SHORT = dict(viewport={"width": 1280, "height": 744}, device_scale_factor=1)
+# THE BAR'S WINDOW: the Pad's own sheet just fits at rest, so Wrapping paper brings the bar and A moment takes it.
+BARS = dict(viewport={"width": 1280, "height": 1000}, device_scale_factor=1)
 PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
 ED = {"Pad": ("/", "#canvas"), "Flip": ("/flip", "#pad")}
 
@@ -66,7 +70,7 @@ def sheet_open(b, ed, screen, scheme="light", reduced=False):
     """The editor with three lines drawn and its Post sheet open, settled."""
     path, canvas = ED[ed]
     kw = {"reduced_motion": "reduce"} if reduced else {}
-    pg = b.new_page(color_scheme=scheme, **({"desk": DESK, "short": SHORT}.get(screen, PHONE)), **kw)
+    pg = b.new_page(color_scheme=scheme, **({"desk": DESK, "bars": BARS}.get(screen, PHONE)), **kw)
     pg.__errs = []
     pg.on("pageerror", lambda e: pg.__errs.append(str(e)))
     browsing.goto(pg, BASE, path)
@@ -93,9 +97,13 @@ REC = r"""() => { const d = document, t0 = performance.now(), R = v => Math.roun
   const sh = d.getElementById('postSheet'), btn = d.getElementById('postSubmitBtn');
   const pill = id => { const g = d.getElementById(id); if (!g || !g.getClientRects().length) return null;
     const r = g.getBoundingClientRect(); return [R(r.top), R(r.left), R(r.width)]; };
+  // THE ROWS BELOW every change: the last of the fields, read where it stands (a desk's sheet glides its own height
+  // and its body fills it, so its whole height alone can hide a hop of what is under the change).
+  const last = () => { const k = [...sh.querySelectorAll('.post-fields > *')].filter(e => e.getClientRects().length); return k.length ? k[k.length - 1] : btn; };
   const tick = () => { if (!window.__ssOn) return; const r = sh.getBoundingClientRect();
     window.__ss.push({ t: R(performance.now() - t0), top: R(r.top), h: R(r.height), content: sh.scrollHeight, cw: sh.clientWidth,
-                       post: R(btn.getBoundingClientRect().top), as: pill('postAs'), wrap: pill('postWrapMode'), speed: pill('postSpeedSeg') });
+                       post: R(btn.getBoundingClientRect().top), below: R(last().getBoundingClientRect().top),
+                       as: pill('postAs'), wrap: pill('postWrapMode'), speed: pill('postSpeedSeg') });
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick); }"""
 
@@ -125,6 +133,15 @@ def glided(xs, least):
     return span >= least and between >= 2 and max(steps) < 0.9 * span
 
 
+def backwards(rec, key):
+    """Steps against the way it goes, 1px or more: a fold that set out the wrong way first."""
+    xs = [f[key] for f in rec["v"]]
+    way = xs[-1] - xs[0]
+    if abs(way) < 1:
+        return []
+    return [round(y - x, 2) for x, y in zip(xs, xs[1:]) if (y - x) * way < 0 and abs(y - x) >= 1]
+
+
 def lone_jumps(rec, key):
     """Steps that went at once: 2px or more in one frame with stillness on both sides (under half a pixel the
     frame before and after). A glide's first frame has its next step after it; the speeds' fold that ended
@@ -152,11 +169,18 @@ def walk(pg, ed):
         if pill == "speed" and ed == "Flip":
             continue
         rec = frames(pg, sel)
-        lone = lone_jumps(rec, "content") + lone_jumps(rec, "post")
+        lone = (lone_jumps(rec, "content") + lone_jumps(rec, "post") + lone_jumps(rec, "below")
+                + backwards(rec, "content") + backwards(rec, "below"))
         out[name] = {"top": still(col(rec, "top")), "pill": still(col(rec, pill, 0)), "grows": grows,
                      "content": glided(col(rec, "content"), 20) if grows else None,
                      "post": col(rec, "post"), "done": not lone, "lone": lone, "frames": len(rec["v"])}
         pg.wait_for_timeout(200)
+        if name == "Wrapping paper":
+            # The papers arrive in two steps (the paper's own picture, then its tune's row): wait for the second,
+            # so A moment always tidies the tune's row away first (the fold that once set out from past whole).
+            pg.wait_for_function("() => { const t = document.getElementById('postWrapTune'); return !!t && !t.hidden; }",
+                                 timeout=4000)
+            pg.wait_for_timeout(500)
     return out
 
 
@@ -197,6 +221,34 @@ with sync_playwright() as p:
                   not bad, str(bad)[:600])
             check(f"{ed}, a phone: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
             pg.close()
+
+    # 2b. AT THE INSTANT OF THE TAP each part a choice folds or grows sets out from where it stands: its height, its
+    # margins and its padding what they were a moment before (read in the click's own task, where the fold's first
+    # keyframe is all there is). The papers are tidied inside before they fold (the tune's row goes), and a fold
+    # reckoned against that smaller size set its margin out 2.1px at once; the speeds' 6px margin set to nothing.
+    INSTANT = r"""([sel, ids]) => { const read = () => ids.map(id => { const e = document.getElementById(id);
+        if (!e || !e.getClientRects().length) return null; const cs = getComputedStyle(e), r = v => Math.round(parseFloat(v) * 10) / 10;
+        return [r(e.getBoundingClientRect().height), r(cs.marginTop), r(cs.marginBottom), r(cs.paddingTop), r(cs.paddingBottom)]; });
+      const before = read(); document.querySelector(sel).click(); const at = read();
+      return ids.map((id, i) => [id, before[i], at[i]]).filter(x => x[1] && x[2] && x[1].some((v, k) => Math.abs(v - x[2][k]) >= 0.5)); }"""
+    if part("instant"):
+        print("\nAT THE INSTANT OF THE TAP")
+        moved = {}
+        for ed, screen in (("Pad", "phone"), ("Flip", "phone"), ("Pad", "desk")):
+            pg = sheet_open(b, ed, screen)
+            wrap_ids = pg.evaluate("() => [...document.getElementById('postWrap').children].map(c => c.id).filter(Boolean)")
+            pg.click("#postWrapMode button[data-mode=paper]")
+            pg.wait_for_function("() => { const t = document.getElementById('postWrapTune'); return !!t && !t.hidden; }", timeout=4000)
+            pg.wait_for_timeout(600)
+            moved[f"{ed} {screen}, A moment"] = pg.evaluate(INSTANT, ["#postWrapMode button[data-mode=moment]", wrap_ids])
+            pg.wait_for_timeout(700)
+            if ed == "Pad":
+                pg.click("#postSpeedPick"); pg.wait_for_timeout(700)
+                moved[f"{ed} {screen}, 2x"] = pg.evaluate(INSTANT, ["#postSpeedChips button[data-rate='2']", ["postSpeedChips", "postSpeedHint"]])
+            pg.close()
+        check("at the instant of the tap, each part a choice folds sets out from where it stands: its height, margins"
+              " and padding as they were (A moment, the papers tidied inside first; a speed picked), a phone and a desk",
+              len(moved) == 5 and not any(moved.values()), str({k: v for k, v in moved.items() if v} or list(moved)))
 
     # 3. SPEED TAKES THE PILL (the Pad; Flip has no speeds).
     if part("speed"):
@@ -270,29 +322,34 @@ with sync_playwright() as p:
     # 6. THE SCROLLBAR'S ROOM: with the bars this Chromium draws when they are shown, as Windows draws them.
     if part("bar"):
         print("\nTHE SCROLLBAR HAS A ROOM OF ITS OWN")
-        WHERE = r"""() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
-            return [Math.round(r.left * 100) / 100, Math.round(r.right * 100) / 100]; };
-          return { wrap: q('#postWrapMode'), speed: q('#postSpeedSeg'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
-                   post: q('#postSubmitBtn'), bar: getComputedStyle(document.getElementById('postSheet')).getPropertyValue('--post-bar').trim() }; }"""
-        rest = {}
-        for shown in (False, True):
-            bb = p.chromium.launch(ignore_default_args=["--hide-scrollbars"] if shown else None)
-            pg = sheet_open(bb, "Pad", "short", "dark")
-            rest[shown] = pg.evaluate(WHERE)
-            if shown:
-                recs = [frames(pg, "#postWrapMode button[data-mode=paper]"), frames(pg, "#postWrapMode button[data-mode=moment]")]
-                widths = [w for r in recs for w in col(r, "wrap", 2)] + []
-                cws = [w for r in recs for w in col(r, "cw")]
-                came = [max(col(r, "content")) > r["v"][0]["h"] for r in recs]
-            pg.close()
-            bb.close()
-        bar = float(rest[True]["bar"].replace("px", "") or 0)
-        check("where a bar takes room, the sheet measures it and keeps it (here " + rest[True]["bar"] + ")", bar > 0, str(rest[True]))
-        same = all(rest[True][k] == rest[False][k] for k in ("wrap", "speed", "title", "picture", "post"))
-        check("...so at rest every row sits exactly where it sits with no bar: the pills, the title, the picture"
-              " and Post", same, f"bar shown {rest[True]}, none {rest[False]}")
+        # Each row's room in from the sheet's edge on the left and on the right: centred, as every row stood before
+        # any bar, the bar's room on the right is taken out of the sheet's own side room, not out of the rows.
+        WHERE = r"""() => { const sh = document.getElementById('postSheet'), s = sh.getBoundingClientRect(), cs = getComputedStyle(sh);
+          const q = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect();
+            return [Math.round((r.left - s.left) * 100) / 100, Math.round((s.right - r.right) * 100) / 100]; };
+          return { rows: { wrap: q('#postWrapMode'), speed: q('#postSpeedSeg'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
+                           post: q('#postSubmitBtn') },
+                   bar: parseFloat(cs.getPropertyValue('--post-bar')) || 0,
+                   kept: sh.offsetWidth - sh.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth),
+                   fits: sh.scrollHeight <= sh.clientHeight }; }"""
+        bb = p.chromium.launch(ignore_default_args=["--hide-scrollbars"])
+        pg = sheet_open(bb, "Pad", "bars", "dark")
+        rest = pg.evaluate(WHERE)
+        recs = [frames(pg, "#postWrapMode button[data-mode=paper]"), frames(pg, "#postWrapMode button[data-mode=moment]")]
+        widths = [w for r in recs for w in col(r, "wrap", 2)]
+        cws = [w for r in recs for w in col(r, "cw")]
+        # It fits at rest; the papers take it past its room (the bar comes); A moment brings it back (it goes).
+        came = [rest["fits"], max(col(recs[0], "content")) > recs[0]["v"][0]["h"] + 1,
+                recs[1]["v"][-1]["content"] <= recs[1]["v"][-1]["h"] + 1]
+        pg.close()
+        bb.close()
+        check("where a bar takes room, the sheet measures it and keeps its room whether it shows or not (here "
+              + str(rest["bar"]) + "px)", rest["bar"] > 0 and abs(rest["kept"] - rest["bar"]) < 0.5, str(rest))
+        lop = {k: v for k, v in rest["rows"].items() if not v or abs(v[0] - v[1]) >= 0.5}
+        check("...out of the sheet's own side room: at rest every row stands centred in the sheet, as with no bar"
+              " (the pills, the title, the picture and Post)", not lop, str(lop or rest["rows"]))
         check("...and a bar that comes (Wrapping paper) or goes (A moment) moves nothing sideways: the rows'"
-              " width the same on every frame", came[0] and still(widths) and len(set(cws)) == 1,
+              " width the same on every frame", all(came) and still(widths) and len(set(cws)) == 1,
               f"came {came}, widths {sorted(set(widths))}, room {sorted(set(cws))}")
 
 bad = [r for r in results if not r[0]]
