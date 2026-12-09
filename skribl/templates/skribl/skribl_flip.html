@@ -13,6 +13,9 @@
 <title>{{ _brand_name }} · Flip</title>
 <!-- Same design system as the editor: real tokens, .header/.btn/.icon-btn/.slider/.seg-slider. -->
 <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
+{# learncard.css: the card on the button (lib/learncard.js), its own sheet so
+   the Skribl site can wear the same card; see that sheet's header. #}
+<link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
 {# posted.css: the recovery-key panel (lib/recoverykey.js), shown at post
    time when the browser could not keep the key; the tray it also styles
    lives on the profile page since v304. #}

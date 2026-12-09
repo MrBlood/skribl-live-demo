@@ -60265,3 +60265,66 @@ the pen; the lilac row: 1.17:1 on nothing; the title row), the module never
 standing down (the phone row).
 
 Pad and Flip: not touched; they already have all of it. The tip is theirs.
+
+## After v331 -- Tips and cards on Blooby, piece two: a card on every icon (Dec 8)
+
+Round eight's B, "I'll say yes to all" (Dec 8, about 6:40 PM): the editors'
+own card on every Blooby icon, held half a second on a phone and rested on
+two seconds on a desk, with the table's words, Draw back's card playing How
+it works' own draw-back, and one Help cards switch for the editors and
+Blooby. docs/SOCIAL-SITE.md section 87.
+
+ONE CARD EVERYWHERE. Blooby wears the Pad's own card, not a copy of it:
+lib/learncard.js takes a host's cards when a page hands it some, as data
+(#skriblLearnHost: each a selector, a name, one sentence and, for Draw back,
+its example's name), with the address of the host's own help, which More
+opens; then those are the page's cards, held and rested on as the editors'
+are, and nothing of the editors' drawer, name tags (?) or first-time note is
+asked for. The examples' markup is a <template> of the editors' own watch
+(#helpWatch), so the example's player is not in the page until a card plays
+it; the module reads the template's content. The card's styles moved out of
+styles.css into learncard.css, as the tip's did into tooltip.css (both
+editors load it right after styles.css; every rule is the card's own, so
+nothing moved in the editors), and social.css says its tokens in Blooby's
+names: the card white (dark, its own violet) with its lilac line, its name
+in the page's ink, its sentence in the second, More in the small violet
+words, Got it white on the purple, as the mock measured them (17.95 and
+14.05, 7.56 and 8.59, 8.26 and 8.39, 5.33). The ring round the icon gets the
+mock's 12px corners where the icon has no shape of its own.
+
+THE WORDS are the table's, written once in social/cards.py: every icon the
+mock's table names, the phone's bar and top included, each its name and one
+sentence (two Mores, two Homes and two Backs, each the sentence of its
+place). On a desk the card ends with "Move away to close" where the mock
+drew Got it: the Pad's own card says that on a desk, and Blooby's is that
+card.
+
+THE SWITCH is the editors' own key: their Settings row, Help cards, turns
+Blooby's off as well, in the same browser. Blooby has no row of its own, as
+the mock said.
+
+THE CHECK. harness/verify_socialapp.py section 18, six rows: every card the
+table's words, More to How it works, the module taking them as a host's; a
+desk, light and dark, rested on the pen: its tip first (no card at 0.9s),
+its card at two seconds (name, sentence, the draw-back drawing itself, More,
+the hint, 300px, its arrow on the pen, the pen ringed 3px with 12px corners,
+the tip stepped aside), gone when the pointer moves away; a phone, light and
+dark, held: the heart's card (Got it, its arrow on the heart), the lift not
+liking it, Got it closing it and giving the heart its focus back as the
+editors' do, the bar's Gallery card without leaving Home, a quick tap still
+liking; the words read (name, sentence and More on the card, Got it on the
+purple), light and dark, on a desk and a phone; More to How it works, and
+the switch off keeping a hold's card shut; and the scene's set-up. Each part
+broken in a copy of the tree, red where it should be: the host's cards
+never read (all five), Blooby's colours gone with the example's name (the
+desk row: no picture; the words-read row), More going nowhere, a sentence
+not the table's and the ring's corners gone (the words, desk, phone and More
+rows). The phone row first asked that Got it keep the focus after the lift;
+the editors' contract is focus back on the button when Got it closes it, and
+Chrome's lift gives the button the focus first, so the row asks the
+contract.
+
+Pad and Flip: their card is unchanged (its styles moved to their own sheet,
+loaded right after styles.css; verify_learncard, verify_contrast and the
+rest run on it); the module learned a host's cards, which the editors never
+hand it.

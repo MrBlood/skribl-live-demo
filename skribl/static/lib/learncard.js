@@ -299,6 +299,34 @@
       do: [['Tap', 'Onion skin on or off'], ['1, 2, 3', 'How many pages show'], ['Tint', 'Colours them by how far back']] }
   ];
 
+  /* A HOST'S OWN CARDS (the Skribl site's tips and cards, round eight's B,
+     the owner's "I'll say yes to all", Dec 8: docs/SOCIAL-SITE.md section 87).
+     A page that is not an editor may hand the module its own list, as data
+     on the page (#skriblLearnHost, never run): each card a selector, a name,
+     one kind sentence and, where it has one, the name of its example in the
+     page's own watch (#helpWatch, built as the editors' is, or a <template>
+     of it); and the address
+     of its own help, which More opens. Then those are the page's cards, held
+     and rested on as the editors' are, and nothing of the editors' drawer,
+     name tags or first-time note is asked for. The switch is the same one,
+     by the same key: the editors' Settings row turns a host's cards off too. */
+  var HOST = null;
+  (function () {
+    var el = document.getElementById('skriblLearnHost');
+    if (!el) return;
+    var got = null;
+    try { got = JSON.parse(el.textContent); } catch (e) { return; }
+    if (!got || !Array.isArray(got.cards)) return;
+    var mine = got.cards.filter(function (c) {
+      return c && typeof c.sel === 'string' && c.sel && typeof c.name === 'string' && typeof c.line === 'string';
+    }).map(function (c) {
+      return { sel: c.sel, name: c.name, tag: c.name, line: c.line, demo: typeof c.demo === 'string' ? c.demo : null };
+    });
+    if (!mine.length) return;
+    HOST = { more: typeof got.more === 'string' && got.more.charAt(0) === '/' && got.more.charAt(1) !== '/' ? got.more : null };
+    CARDS = mine;
+  }());
+
   function shown(el) {
     if (!el || !el.getClientRects().length || el.closest('[hidden], [inert]')) return false;
     var r = el.getBoundingClientRect();
@@ -318,17 +346,22 @@
   }
 
   // ---- the example ----------------------------------------------------------
-  var watch = document.getElementById('helpWatch');
+  // THE WATCH, the examples' markup: the editors' How it works section, or a
+  // host's <template> of the same (the Skribl site's, base.html), whose
+  // players stay out of the page until a card plays one. Its attributes are
+  // the element's; its examples are its content.
+  var watchEl = document.getElementById('helpWatch');
+  var watch = watchEl && watchEl.content ? watchEl.content : watchEl;
   var ready = null, payloads = {};
   function loadPlayer() {
     if (ready) return ready;
     ready = new Promise(function (done) {
       if (window.SkriblInline || !watch) { done(); return; }
       var css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = watch.getAttribute('data-player-css');
+      css.rel = 'stylesheet'; css.href = watchEl.getAttribute('data-player-css');
       document.head.appendChild(css);
       var js = document.createElement('script');
-      js.src = watch.getAttribute('data-player-js');
+      js.src = watchEl.getAttribute('data-player-js');
       js.onload = js.onerror = function () { done(); };
       document.head.appendChild(js);
     });
@@ -389,6 +422,8 @@
   var cardEl = null, current = null, leaveTimer = null;
   function more(spec) {
     close(false);
+    // A host's More is its own help page (How it works, on the Skribl site).
+    if (HOST) { if (HOST.more) window.location.assign(HOST.more); return; }
     if (typeof window.openHelpDrawer !== 'function') return;
     window.openHelpDrawer();
     // More is Ask (lib/ask.js), asked about this button.
@@ -756,9 +791,13 @@
       return;
     }
     if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+    // The name tags are the editors' (their ? and How it works' Name every
+    // button); a host's page keeps its keys.
+    if (HOST) return;
     var t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    if (document.querySelector('[aria-modal="true"]:not([hidden])') && !document.getElementById('helpDrawer').hidden) return;
+    var drawer = document.getElementById('helpDrawer');
+    if (document.querySelector('[aria-modal="true"]:not([hidden])') && drawer && !drawer.hidden) return;
     e.preventDefault();
     tags();
   }, true);
@@ -805,7 +844,7 @@
       });
     }
 
-    if (live && window.top === window && !/[?&]compose=1\b/.test(location.search)) {
+    if (live && !HOST && window.top === window && !/[?&]compose=1\b/.test(location.search)) {
       var helloComing = !!document.getElementById('skriblHello');
       // One welcome at a time: while a first-use hint (lib/hints.js) is up,
       // the note waits for it to go; if it is still up after a while, the note
@@ -825,7 +864,7 @@
   window.SkriblLearnCard = {
     open: function (t) { return open(t, 'tag'); }, close: function () { close(false); },
     steps: steps, picture: picture,
-    tags: tags, note: note, cards: CARDS, holds: HOLDS,
+    tags: tags, note: note, cards: CARDS, holds: HOLDS, host: !!HOST,
     isOpen: function () { return !!cardEl; },
     on: cardsOn, setOn: setCardsOn
   };

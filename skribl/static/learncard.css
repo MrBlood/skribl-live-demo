@@ -1,0 +1,101 @@
+/* learncard.css -- the card on the button that lib/learncard.js draws.
+ *
+ * MOVED OUT OF styles.css, for the reason tooltip.css was: the card is not an
+ * editor thing alone any more. Blooby wears it on its own icons (the Skribl
+ * site's tips and cards, round eight's B: docs/SOCIAL-SITE.md section 87),
+ * and the site's pages do not load styles.css, so a rule only styles.css had
+ * could not reach them, and the alternative was a second copy of it.
+ *
+ * Loaded by: both editors, right after styles.css (nothing here wins or loses
+ * by its place: every rule is the card's own, at its own specificity), and
+ * every page of the Skribl site. NOT by the player.
+ *
+ * TOKENS. The editors' own vocabulary (--menu-card, --menu-card-line,
+ * --card-ring, --chip-lift, --text-primary, --text-secondary, --accent,
+ * --accent-ink, --accent-fill, --ui-hi, --edge, --hair...): the editors define
+ * all of it; the site says it in its own names (social.css, SKRIBL'S CARD ON
+ * BLOOBY). Add a token here and that map needs it too.
+ */
+/* THE CARD ON THE BUTTON (lib/learncard.js; owner, after v323: the button
+   cards mock, "All yes"). The menu's white card with its lilac edge, so help
+   looks like the rest of Skribl's sheets: a name, one sentence, the example
+   playing, More and Got it. Its arrow points at the button, which wears a
+   ring while its card is open. The name tags are small white capsules; the
+   first-time note and the tags' banner are cards above the dock. */
+.lc-card { position: fixed; z-index: 140; width: min(300px, calc(100vw - 24px)); padding: 12px;
+  background: var(--menu-card); border: 1px solid transparent; border-radius: 16px;
+  box-shadow: var(--card-ring), var(--chip-lift); color: var(--text-primary); }
+/* Its arrow, a white square turned to a point with the card's line along two
+   sides, is drawn 1/--hair as large and scaled back, so its line is the
+   screen's own pixel too, the square's middle where it was (on the card's
+   edge, a pixel outside its inside). */
+.lc-card::after { content: ""; position: absolute; left: var(--lc-ax, 50%); bottom: calc(-1px - 7px / var(--hair, 1));
+  width: calc(14px / var(--hair, 1)); height: calc(14px / var(--hair, 1)); margin-left: calc(-7px / var(--hair, 1));
+  background: var(--menu-card); border-right: 1px solid var(--menu-card-line); border-bottom: 1px solid var(--menu-card-line);
+  transform: rotate(45deg) scale(var(--hair, 1)); }
+.lc-card.lc-below::after { bottom: auto; top: calc(-1px - 7px / var(--hair, 1)); transform: rotate(225deg) scale(var(--hair, 1)); }
+.lc-pic { margin-bottom: 12px; }
+.lc-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; }
+.lc-stage .skribl-inline { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; cursor: default; }
+.lc-stage .skribl-inline-veil, .lc-stage .skribl-inline-dur { display: none !important; }
+/* A screen recording shows whole (owner: "the viewport cuts off the videos";
+   the clips mock, A): the phone at its own ratio (data-ratio, which
+   lib/learncard.js puts on the video; this one is the short screens'), in the
+   middle of a frame tall enough for the tallest, inside its own outline. The
+   ratio sizes the picture, not the outline round it (content-box), or the
+   tall screens sat a pixel short of it top and bottom; 110 is 112 outlined. */
+.lc-phone { position: relative; height: 270px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--accent) 8%, var(--menu-card)); }
+.lc-phone video { position: absolute; left: 50%; top: 50%; box-sizing: content-box; width: 110px; aspect-ratio: 600 / 984; transform: translate(-50%, -50%); object-fit: contain;
+  border-radius: 16px; border: 1px solid transparent; box-shadow: 0 0 0 var(--edge) var(--menu-card-line); }
+/* A tool's clip from the tray (4:3) fills the card's width inside the card's
+   line, as the cards mock drew it, the stage's rounded edge its corners. The
+   clip carries its own ratio and the stage wraps it, line and all: a 4:3
+   stage with the line inside it left the clip a box half a pixel short of
+   4:3, and cropped it (verify_book, every recording whole). */
+.lc-clip { aspect-ratio: auto; border: 1px solid transparent; box-shadow: var(--card-ring); }
+.lc-clip video { display: block; width: 100%; height: auto; object-fit: cover; }
+.lc-body { padding: 0 4px 2px; }
+.lc-card .lc-t, .lc-banner .lc-t { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.lc-card .lc-line, .lc-banner .lc-line, .lc-note .lc-line { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
+/* What each gesture does: the verb in small violet words, what it does in the
+   card's ink, under a rule of the card's own line. */
+.lc-do { display: grid; gap: 6px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid transparent;
+  box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--menu-card-edge); }
+.lc-do > div { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; }
+.lc-do dt { font-size: 13px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+.lc-do dd { margin: 0; font-size: 14px; line-height: 1.35; color: var(--text-primary); }
+.lc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.lc-more { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }
+.lc-hint { font-size: 14px; color: var(--text-secondary); }
+.lc-ok { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent-fill); color: #fff;
+  font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; }
+.lc-more:focus-visible, .lc-ok:focus-visible, .lc-tag:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
+.lc-target { outline: 3px solid var(--accent); outline-offset: 3px; }
+.lc-tags { position: fixed; inset: 0; z-index: 140; pointer-events: none; }
+.lc-tag { position: fixed; pointer-events: auto; padding: 4px 10px; min-height: 28px; border-radius: 999px; white-space: nowrap;
+  background: var(--menu-card); border: 1px solid transparent; box-shadow: var(--card-ring), var(--menu-card-drop);
+  color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.lc-tag::before { content: ""; position: absolute; inset: -8px -2px; }   /* a 44px target around a small capsule */
+.lc-banner, .lc-note { position: fixed; z-index: 141; left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 32px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; pointer-events: auto;
+  background: var(--menu-card); border: 1px solid transparent; border-radius: 16px; box-shadow: var(--card-ring), var(--chip-lift); }
+.lc-banner { top: calc(140px + env(safe-area-inset-top, 0px)); }   /* under the header's tags, clear of the dock's */
+/* THE FIRST-TIME NOTE SITS UNDER EVERY SHEET: above the canvas, the dock and
+   the first-use hints, below How it works, its little book, Your drafts and the
+   rest (90 and up), so a sheet opened while it is up covers it, rather than the
+   note covering the sheet's buttons. Its words send you to How it works, and at
+   141 it sat over the book's Draw along on a phone. The banner stays over the
+   name tags (140). */
+.lc-note { z-index: 85; }
+body.lc-open .skribl-tip { display: none !important; }   /* the card grows out of the tooltip's pause; one at a time */
+.lc-banner .lc-t { font-size: 17px; font-weight: 650; margin-bottom: 2px; }
+.lc-note .lc-line { flex: 1; font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.lc-note-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--seg-on-fill); color: var(--seg-on-ink); }
+.lc-note-ic svg { width: 18px; height: 18px; }
+/* HOLDING SELECTS NOTHING: whatever holds a card brings no selection, system
+   callout or magnifier when held on a phone (WebKit's own press-and-hold; not
+   tested here). lib/learncard.js marks it from its cards' own list, as it is
+   built; a list of ids kept here by hand had the bar's buttons and missed
+   Tune's rows (the owner, on the iPhone: the row's words selected, with Copy
+   and Look Up). */
+[data-lc-hold] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
