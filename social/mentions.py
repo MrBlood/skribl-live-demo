@@ -61,7 +61,7 @@ from flask import jsonify, render_template, request
 from markupsafe import Markup, escape
 
 from .accounts import _json_error, _rests, profile_url
-from .models import Comment, Mention, Person, Post
+from .models import Comment, Mention, Person, Post, utcnow
 from .safety import hidden_ids
 from .security import current_person, over, site
 
@@ -112,6 +112,30 @@ def write_post(post):
     """The mentions in a post's words, written beside it (posts.post_new, in
     the same transaction, once its row is flushed). Flushes nothing."""
     _write(post.words, by_id=post.person_id, owner_id=post.person_id, when=post.created_at, post_id=post.id)
+
+
+def rewrite_post(post):
+    """An EDITED post's mentions (posts.post_edit; Edit post, the owner's
+    "all yes, build it", Dec 9): the rows as its words say now. Somebody it
+    named before keeps their row and its time, and is not nudged again;
+    somebody it names newly is told as a mention is, at the time of the
+    edit (so the row is where Activity shows what is new); somebody it no
+    longer names loses theirs. Flushes nothing."""
+    sess = site().session()
+    before = dict(sess.execute(sa.select(Mention.person_id, Mention.created_at)
+                               .where(Mention.post_id == post.id)).all())
+    drop_post_mentions(post.id)
+    named = _people_named(post.words)
+    now = utcnow()
+    rows = [{"person_id": pid, "by_id": post.person_id, "owner_id": post.person_id, "typed": typed,
+             "created_at": before.get(pid, now), "post_id": post.id, "comment_id": None}
+            for pid, typed in named]
+    if rows:
+        sess.execute(sa.insert(Mention), rows)
+        from .push import note
+        for row in rows:
+            if row["person_id"] not in before:
+                note(row["person_id"], post.person_id, "mentions")
 
 
 def write_comment(comment):

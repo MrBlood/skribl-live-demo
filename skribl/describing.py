@@ -322,7 +322,9 @@ def list_public_posts(*, author=None, author_prefix=None, authors=None, before=N
             items.sort(key=lambda i: (i["created_at"], i["id"]), reverse=True)
             return items[:limit], more or len(items) > limit
     q = (session().query(SkriblPost).options(sa.orm.defer(SkriblPost.payload_json))
-         .filter(SkriblPost.visibility == "public"))
+         .filter(SkriblPost.visibility == "public")
+         # The newest version of each, never one before it (creation.replace_post).
+         .filter(SkriblPost.replaced_by.is_(None)))
     if author is not None:
         q = q.filter(SkriblPost.user_id == normalise_user_id(author))
     if authors is not None:
@@ -418,6 +420,8 @@ def shared_skribls(*, author=None, author_prefix=None, link_only=False):
     q = sa.select(SkriblPost.public_id.label("skribl_id"), SkriblPost.user_id.label("user_id"),
                   SkriblPost.title.label("title"), SkriblPost.created_at.label("created_at"),
                   SkriblPost.visibility.label("visibility"))
+    # The newest version of each, never one before it (creation.replace_post).
+    q = q.where(SkriblPost.replaced_by.is_(None))
     if link_only:
         q = q.where(SkriblPost.visibility.in_(("public", "unlisted")))
     else:

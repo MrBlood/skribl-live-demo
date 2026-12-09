@@ -1403,6 +1403,9 @@
       + 'a3.9 3.9 0 0 0 3.9-3.9C21.2 6.6 17.2 3.2 12 3.2z"/><circle cx="7.6" cy="11.1" r="1.2"/>'
       + '<circle cx="9.9" cy="7.4" r="1.2"/><circle cx="14.2" cy="7.2" r="1.2"/>';
     var PLANE = postIcon ? postIcon.innerHTML : '';
+    // SAVED WHERE IT IS (offerArt's `only`): a check where the plane flew.
+    var CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+    var headEl = sheet ? sheet.querySelector('.export-head .post-head-words') : null, headWas = null;
     /* THE CHOICE GLIDES (the owner, Dec 8, switching between Post as art and
        Add to a post: the pill "has problems gliding"). Art's title came and
        went in one frame, the sheet 70px taller or shorter at once, and the
@@ -1517,7 +1520,7 @@
       var word = asArt ? artOffer.button : asWas.idle;
       submitLabel.setAttribute('data-idle', word);
       if (!posting) submitLabel.textContent = word;
-      if (postIcon) postIcon.innerHTML = asArt ? PALETTE : PLANE;
+      if (postIcon) postIcon.innerHTML = asArt ? (artOffer.only ? CHECK : PALETTE) : PLANE;
     }
     function offerArt(o) {
       if (!asPill) return false;
@@ -1527,6 +1530,7 @@
         artOffer = null;
         asPill.hidden = true;
         sheet.classList.remove('has-as');
+        if (headEl && headWas !== null) { headEl.textContent = headWas; headWas = null; }
         return false;
       }
       if (!asWas) {
@@ -1541,7 +1545,22 @@
       // own (a host's own pages hand the drawing to its composer); else the
       // sheet's line as it was.
       artOffer = { button: o.button || 'Post as art', line: o.line || '', busy: o.busy || 'Posting…',
-                   untitled: o.untitled || 'Untitled', postLine: o.post_line || '' };
+                   untitled: o.untitled || 'Untitled', postLine: o.post_line || '', only: o.only === true };
+      /* SAVED WHERE IT IS (a host's Edit post on art it posted): no choice to
+         make, so no pill; the host's head says what Save does, its line says
+         what stays, and the title is the one it was posted with. */
+      if (artOffer.only) {
+        asPill.hidden = true;
+        sheet.classList.remove('has-as');
+        if (headEl) {
+          if (headWas === null) headWas = headEl.textContent;
+          headEl.textContent = o.head || headWas;
+        }
+        if (fresh && typeof o.title === 'string') titleInput.value = o.title;
+        if (fresh || !posting) asChoose(true);
+        return true;
+      }
+      if (headEl && headWas !== null) { headEl.textContent = headWas; headWas = null; }
       var bs = asPill.querySelectorAll('button');
       if (o.art) { bs[0].textContent = o.art; bs[0].setAttribute('data-bold', o.art); }
       if (o.post) { bs[1].textContent = o.post; bs[1].setAttribute('data-bold', o.post); }

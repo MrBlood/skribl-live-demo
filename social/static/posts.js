@@ -159,7 +159,7 @@
              quoted: p.getAttribute('data-quoted') || '',
              pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
              quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable'),
-             wrap: p.getAttribute('data-wrap') || '' };
+             edit: p.getAttribute('data-edit') || '' };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -312,9 +312,9 @@
         qt.querySelector('[data-quiet-name]').textContent = say(current.quiet ? 'qt_remove' : 'qt_add');
         qt.querySelector('[data-quiet-say]').textContent = say(current.quiet ? 'qt_remove_say' : 'qt_add_say');
       }
-      /* WRAP IT AGAIN: on your own post with a drawing (its card's data-wrap). */
-      var wr = menuWrap.querySelector('[data-act="wrap"]');
-      if (wr) wr.hidden = !(current.mine && current.wrap && current.kind === 'p');
+      /* EDIT POST: on your own post, not taken down (its card's data-edit). */
+      var ed = menuWrap.querySelector('[data-act="edit"]');
+      if (ed) ed.hidden = !(current.mine && current.edit && current.kind === 'p');
       var dt = menuWrap.querySelector('[data-act="detach"]');
       if (dt) {
         dt.hidden = !current.detachable;
@@ -385,6 +385,26 @@
     note.hidden = !text;
   });
 
+  /* EDIT POST (DECISIONS.md, "Edit post, built"; the owner's "all yes, build
+     it", Dec 9): the sheet goes down, what the edit opens with is asked of
+     the site (posts.post_edit_info), and the composer opens it where the
+     post was made (compose.js EDITING): Make for a post with words, the Pad
+     or Flip for art. Asked and not answered, the sheet's own line says so. */
+  var editing = false;
+  function editAct(p, row) {
+    if (editing || !window.SocialComposer || !window.SocialComposer.edit) return;
+    editing = true;
+    var box = menuWrap.querySelector('[data-post-say]');
+    fetch(p.edit, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }); }, function () { return {}; })
+      .then(function (j) {
+        editing = false;
+        if (!j || !j.ok) { tell(box, say('edit_failed')); return; }
+        menu.close(true);
+        window.SocialComposer.edit(j, opener || row);
+      });
+  }
+
   if (menuWrap) {
     menuWrap.addEventListener('click', function (e) {
       var c = e.target.closest('[data-who-card] [data-choice]');
@@ -407,7 +427,7 @@
           markAct(current, !current.marked, opener, false);
         }
       }
-      else if (act === 'wrap' && current.mine && current.wrap) location.href = current.wrap;
+      else if (act === 'edit' && current.mine && current.edit) editAct(current, a);
       else if (act === 'detach' && current.detachable) {
         menu.close();
         detachAct(current, current.detachable !== 'out', opener, false);

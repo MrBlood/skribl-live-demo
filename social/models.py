@@ -391,6 +391,12 @@ class Post(SocialBase):
     #: author, who sees it with the note; its skribl withheld in Skribl. A
     #: copy is kept: nothing is deleted by it.
     taken_down_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+    #: EDITED by its author (Edit post: the owner's "all yes, build it",
+    #: Dec 9, to the Edit post mock; posts.post_edit): when its words, its
+    #: title or its drawing last changed. "edited" by its time wherever the
+    #: time shows. It keeps its place, by created_at, and nobody is told.
+    #: None: as posted.
+    edited_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
     #: HIDDEN FROM THE GALLERY by its maker (the eye on their own Gallery tab,
     #: the owner's "Yes, the eye in view", Nov 14): when. Its drawing leaves
     #: the Gallery of everyone, the first visit and their Gallery as anybody
