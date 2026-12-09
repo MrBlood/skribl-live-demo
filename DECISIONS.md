@@ -60396,8 +60396,8 @@ page, as before.
 
 ## After v331 -- A red main, fixed: what the tips and cards put on every page (Dec 9)
 
-Main went red after the tips and cards (#1260), in three shards, on two
-suites I had not run with it: the change put words and a stylesheet rule on
+Main went red after the tips and cards (#1260), in shards 3 and 7 on both
+databases, on two suites I had not run with it: the change put words and a stylesheet rule on
 every page of the site, and I chose the suites to run by the screens it
 touched rather than running every site suite.
 
@@ -60419,6 +60419,7 @@ merged (the mark in the page, three dark media queries, the tip read as
 missing on a desk); green with the fix.
 
 THE HABIT. A change that puts anything on every page of the site runs every
-site suite (verify_social*.py), not the ones its screens suggest.
+site suite (verify_social*.py), not the ones its screens suggest; it is in
+WORKING-AGREEMENTS.md now, with the one from Back to Pad (#1259).
 
 Pad and Flip: not touched.
