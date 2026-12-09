@@ -641,17 +641,17 @@
     .more { background: var(--btn2-bg); border-color: var(--card-line); }
     .draft-pic { background: #2e2650; }
     :root[data-theme="light"] .draft-pic { background: #ece6ff; }
-    .posted-row.active :is(.posted-copy, .posted-key, .posted-share, .draft-file) { background: #3d326b; }
-    :root[data-theme="light"] .posted-row.active :is(.posted-copy, .posted-key, .posted-share, .draft-file) { background: #e0d7ff; }
+    .posted-row.active :is(.posted-copy, .posted-edit, .posted-key, .posted-share, .draft-file) { background: #3d326b; }
+    :root[data-theme="light"] .posted-row.active :is(.posted-copy, .posted-edit, .posted-key, .posted-share, .draft-file) { background: #e0d7ff; }
     /* JUST A BORDER (the owner's "Yes to all", Nov 16): Copy link, Copy key
        and Save file keep posted.css's tint, the second button's, where the
        card's white on a row's white had only its line (1.00:1). Their words,
        and Share's, are the first ink, as Undo's beside them and every second
        button's on the site: the second ink read 6.76:1 light and 6.36:1 dark
        on the tint over the playing row's lilac, under the page's 7:1. */
-    .posted-copy, .posted-key, .posted-share, .draft-file { border-color: var(--card-line); }
-    .posted-copy, .posted-key, .posted-share, .draft-file { color: var(--text-primary); }
-    .posted-copy, .posted-key, .posted-gallery, .posted-delete, .draft-act { border-radius: 12px; }
+    .posted-copy, .posted-edit, .posted-key, .posted-share, .draft-file { border-color: var(--card-line); }
+    .posted-copy, .posted-edit, .posted-key, .posted-share, .draft-file { color: var(--text-primary); }
+    .posted-copy, .posted-edit, .posted-key, .posted-gallery, .posted-delete, .draft-act { border-radius: 12px; }
     .now .lbl, .stat span, .kind { text-transform: none; letter-spacing: normal; font-size: 13px; }
     /* A CALMER LIST (the owner's pick A after v324: "all yes"). The count
        repeats "6 posted" above, so it is drawn only while a search narrows
@@ -752,7 +752,7 @@
     .seg-track { border-color: transparent; box-shadow: 0 0 0 var(--edge) var(--track-edge); }
     .player, .posted-row, .draft-row { border-color: transparent; box-shadow: 0 0 0 var(--edge) var(--card-edge), var(--card-drop); }
     .search input { border-color: transparent; box-shadow: 0 0 0 var(--edge) var(--field-line); }
-    .tbtn:not(.on), .posted-copy, .posted-key, .posted-share, .more, .draft-file {
+    .tbtn:not(.on), .posted-copy, .posted-edit, .posted-key, .posted-share, .more, .draft-file {
       border-color: transparent; box-shadow: 0 0 0 var(--edge) var(--card-edge); }   /* Share with its neighbours (Just a Border; it kept a grey 1px line) */
     :is(.posted-copy, .posted-key).done { border-color: rgba(124, 92, 255, 0.4); box-shadow: none; }
     @media (hover: hover) { .more:hover { box-shadow: none; } }
@@ -837,7 +837,7 @@
       <h1 class="name" id="whoName">Your Skribl Library</h1>
       <div class="handle" id="whoHandle"></div>
       <div class="bio" id="whoBio">Everything you have posted, newest first, to
-        watch again, share or take down.</div>
+        watch again, change, share or take down.</div>
     </div>
     <div class="stats">
       <div class="stat"><b id="statCount">—</b><span>posted</span></div>

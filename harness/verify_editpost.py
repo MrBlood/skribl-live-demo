@@ -30,6 +30,14 @@ people and the owner's two-hands switch on.
      Flip's art in Flip with every page.
   4. UNDO REACHES THE POSTED LINES: the Pad (Undo ready as the drawing opens,
      Redo, the line undone out of what is saved); Flip (a page's lines).
+  6. THE LIBRARY'S EDIT (Skribl on its own, at the demo's name): Edit first in
+     a row this browser may change, the Library's line saying change; the
+     editor that made it on it (?edit=), every line there, Undo reaching them,
+     Save with a check; the sheet a change (its head, "Its link stays the
+     same.", the title, no gallery tick, Save changes); saved, back in the
+     Library on the newest version with its key, the old link sending people
+     on; the key still taking it down, every version; a drawing a post holds
+     refused (409).
   5. POST AGAIN: your own drawing's repost sheet (Repost, Quote, Post again);
      Make with a copy attached; posted, a new post with a new drawing, the
      first's lines and picture, the first as it was; never somebody else's,
@@ -1174,6 +1182,106 @@ with sync_playwright() as p:
                   f"theirs {theirs5}; draw-back {backs5}; again: draw-back {st_b}, somebody else's {st_a}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(5, exc)
+
+    # ------------------------------------------------------------------ 6
+    if part(6, "the Library's Edit: Skribl on its own, the link kept"):
+        try:
+            POST6 = r"""async ([d, title]) => {
+              await fetch('/api/skribls?limit=1', { credentials: 'same-origin' });
+              const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
+              const r = await fetch('/api/skribls', { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) },
+                body: JSON.stringify(Object.assign({}, d, { title, visibility: 'unlisted' })) });
+              const j = await r.json().catch(() => ({}));
+              if (j.id && window.SkriblPosted) window.SkriblPosted.add({ id: j.id, url: j.url, kind: d.playbackMode === 'flip' ? 'flip' : 'pad',
+                pages: (d.frames || []).length || 1, title, tok: j.deleteToken || null, visibility: 'unlisted' });
+              return [r.status, j.id || null, j.deleteToken || null]; }"""
+            ctx = b.new_context(**DESK, extra_http_headers={"X-Forwarded-For": address()})
+            ctx.add_init_script(WATCH)
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: ERRS.append(f"library pageerror: {e} @ {pg.url}"))
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => !!window.SkriblPosted", timeout=20000)
+            st6, sid6, key6 = pg.evaluate(POST6, [dict(lines(3, 14, seed=71), thumbnail=png_data((90, 60, 200), (120, 63))), "Three lines"])
+            pg.goto(BASE + "/library")
+            pg.wait_for_selector(".posted-row .posted-edit", timeout=20000)
+            pg.wait_for_timeout(600)
+            row6 = pg.evaluate("""() => [...document.querySelector('.posted-row .posted-actions').children]
+              .filter(e => e.getClientRects().length).map(e => e.textContent.trim())""")
+            bio6 = pg.evaluate("() => (document.getElementById('whoBio') || {}).textContent.replace(/\\s+/g, ' ').trim()")
+            with pg.expect_navigation(timeout=20000):
+                pg.click(".posted-row .posted-edit")
+            went6 = pg.url
+            pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokeGroups.length === 3", timeout=20000)
+            pg.wait_for_timeout(800)
+            top6 = pg.evaluate("""() => { const b = document.getElementById('postBtn');
+              return [(b.querySelector('.btn-label') || {}).textContent.trim(), !!b.querySelector('path[d^="M5 12.5"]'),
+                      !document.getElementById('undoBtn').disabled]; }""")
+            pg.evaluate("() => { const k = document.getElementById('addTakePill'); if (k) k.click(); }")
+            pg.wait_for_timeout(400)
+            r = pg.evaluate("() => { const b = document.querySelector('#canvas').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }")
+            pg.mouse.move(r["x"] + r["w"] * 0.3, r["y"] + r["h"] * 0.7)
+            pg.mouse.down()
+            for k in range(1, 16):
+                pg.mouse.move(r["x"] + r["w"] * (0.3 + k * 0.02), r["y"] + r["h"] * 0.7 + math.sin(k / 2) * 10)
+                pg.wait_for_timeout(16)
+            pg.mouse.up()
+            pg.wait_for_timeout(300)
+            if pg.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                pg.click("#recordBtn")
+                pg.wait_for_timeout(400)
+            pg.click("#postBtn")
+            pg.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(600)
+            sheet6 = pg.evaluate("""() => { const d = document, t = d.getElementById('postTitleInput'), tick = d.getElementById('postPublicInput');
+              const seen = e => !!e && e.getClientRects().length > 0;
+              return { head: (d.querySelector('#postSheet .export-head .post-head-words') || {}).textContent,
+                       sub: (d.getElementById('postSub') || {}).textContent, title: t && t.value,
+                       tick: seen(tick && tick.closest('.post-check')), button: (d.getElementById('postSubmitLabel') || {}).textContent,
+                       check: !!d.querySelector('#postSubmitIcon path[d^="M5 12.5"]') }; }""")
+            with pg.expect_navigation(timeout=30000):
+                pg.click("#postSubmitBtn")
+            pg.wait_for_timeout(1500)
+            back6 = pg.url
+            listed6 = pg.evaluate("() => (window.SkriblPosted ? window.SkriblPosted.list() : []).map(e => [e.id, !!e.tok, e.title])")
+            new6 = listed6[0][0] if listed6 else None
+            old_page = raw(f"/s/{sid6}")
+            new_row = sk_row(new6) or {}
+            check("the Library's rows say Edit first where this browser may change one, and its line says change; Edit opens"
+                  " the editor that made it on it (?edit=), every line there, Undo reaching them, Save with a check",
+                  st6 == 201 and row6[:1] == ["Edit"] and "change" in bio6 and f"edit={sid6}" in went6
+                  and top6 == ["Save", True, True],
+                  f"{st6} row {row6} bio {bio6!r} went {went6} top {top6}")
+            check("its sheet is a change: \"Save your changes\", \"Its link stays the same.\", the title as posted, no gallery"
+                  " tick, Save changes with a check",
+                  sheet6["head"] == "Save your changes" and sheet6["sub"] == "Its link stays the same."
+                  and sheet6["title"] == "Three lines" and not sheet6["tick"] and sheet6["button"] == "Save changes"
+                  and sheet6["check"], json.dumps(sheet6))
+            check("saved: back in the Library, its row naming the newest version with its key; the old link sends people on;"
+                  " the new version has the line after the others",
+                  back6.rstrip("/").endswith("/library") and new6 and new6 != sid6 and listed6[0][1]
+                  and old_page[0] == 302 and old_page[1].endswith(f"/s/{new6}")
+                  and strokes_of(new_row.get("payload")) > 42,
+                  f"back {back6}; listed {listed6}; old page {old_page[:2]}; strokes {strokes_of(new_row.get('payload'))}")
+            dele = pg.evaluate("""async ([id, key]) => { const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
+              const r = await fetch('/api/skribls/' + id, { method: 'DELETE', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) }, body: JSON.stringify({ deleteToken: key }) });
+              return r.status; }""", [new6, key6])
+            check("its key still takes it down, every version with it",
+                  dele in (200, 204) and sk_row(new6) is None and sk_row(sid6) is None, f"{dele} {sk_row(new6)} {sk_row(sid6)}")
+            ctx.close()
+            # A DRAWING A POST HOLDS IS CHANGED FROM ITS POST
+            post6 = make_post(kit, "Mine, in a post.", seed=73)
+            ck = kit.client()
+            ck.get("/skribl-pad")
+            m6 = re.search(r'SKRIBL_CSRF_TOKEN = "([^"]+)"', ck._req("GET", "/skribl-pad")[1] or "")
+            st_h, txt_h = ck._req("PUT", f"/api/skribls/{post_row(post6)['skribl']}", body={"payload": drawing(n=20, seed=75)},
+                                  headers={"X-Skribl-CSRF": m6.group(1) if m6 else ""})
+            check("a drawing a post holds is changed from its post, never here (409, saying so), and stays as it was",
+                  st_h == 409 and "post" in (txt_h or "") and post_row(post6)["skribl"] and sk_row(post_row(post6)["skribl"])["replaced_by"] is None,
+                  f"{st_h} {str(txt_h)[:160]}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(6, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors and no CSP violations"):

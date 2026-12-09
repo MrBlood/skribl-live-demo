@@ -58,7 +58,7 @@ const FLIP_COMPOSE = window.SKRIBL_COMPOSE === 'flip';
 // one already posted, opened to change its wrap, and it must never take the
 // place of the author's own Flip draft. FLIP_NO_DRAFT is every draft rule's
 // question; FLIP_COMPOSE stays the composer's own.
-const FLIP_NO_DRAFT = FLIP_COMPOSE || !!window.SKRIBL_REWRAP;
+const FLIP_NO_DRAFT = FLIP_COMPOSE || !!window.SKRIBL_REWRAP || !!window.SKRIBL_REEDIT;
 
 /* Fill's two numbers, named here rather than typed into doFill.
    TOLERANCE is how far from the tapped colour still counts as the same region.
@@ -7324,6 +7324,25 @@ async function shareSkribl(){
     }
     sharing=false; return;
   }
+  /* EDIT (lib/reedit.js, the Library's Edit): the Flip, built as a post is,
+     goes to the place it was posted, its link kept; saved, the page goes back. */
+  if(window.SkriblReedit){
+    sharing=true; if(postUI) postUI.setState('sending');
+    try{
+      if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+      const _payload=buildSharePayload();
+      delete _payload.visibility;
+      const why=await window.SkriblReedit.save(_payload);
+      if(why){ showShareFailure(why); sharing=false; return; }
+      if(postUI){ postUI.setState('idle'); closeShare(); }
+      chip('Saved. Its link is the same, and shows it as it is now.');
+      setTimeout(window.SkriblReedit.back, 900);
+    }catch(err){
+      console.error('[skribl] Save failed:', err);
+      showShareFailure('Couldn’t save it. Your animation is still here.');
+    }
+    sharing=false; return;
+  }
   if(FLIP_COMPOSE && window.SkriblCompose){
     sharing=true; if(postUI) postUI.setState('sending');
     try{
@@ -7511,6 +7530,11 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
 }) : null;
 if(window.SkriblRewrap && postUI) setTimeout(() => SkriblRewrap.start({
   load: (d) => applyFlipDraftObject(d), open: (title) => postUI.rewrap(title), toast: (m) => chip(m) }), 0);
+/* EDIT (lib/reedit.js): the posted Flip laid on the pad by the draft loader
+   (each page's lines undoable, as a draft's are), the sheet a change. */
+if(window.SkriblReedit && postUI) setTimeout(() => SkriblReedit.start({
+  load: (d) => applyFlipDraftObject(d), ready: (title, caption) => postUI.edit({ title: title, caption: caption }),
+  toast: (m) => chip(m) }), 0);
 /* A refusal before anything is sent (the page and point budgets): the remedy
    is to change the drawing, so the button keeps its word. */
 function showShareError(msg){ if(postUI) postUI.refuse(msg); }

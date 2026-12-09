@@ -1666,6 +1666,13 @@ naming it; anything else in a media slot meets `create_post`'s checks.
 
 Authorised as `delete_post` is (its author, the anonymous author's key, or
 `require_author=False` once your own code has checked). Flushes; never commits.
+A payload that does not say its title or its caption keeps the drawing's own.
+
+**Over HTTP, Skribl's own pages use `PUT /api/skribls/<id>`** (the Library's
+Edit, `lib/reedit.js`): `{"payload", "deleteToken"}`, the author or the key,
+answered `{"id": the newest, "was", "url"}`. A drawing one of your posts holds
+is refused there with 409 (`sources_for` names it): change it through your own
+route and `replace_post`, so your post keeps up with it.
 
 ## Your own reports page: list_reports and close_reports
 

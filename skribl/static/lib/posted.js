@@ -232,6 +232,25 @@
     return write(list);
   }
 
+  /* A DRAWING CHANGED BY ITS AUTHOR (lib/reedit.js, the Library's Edit): its
+     newest version has an id of its own (creation.replace_post), and the old
+     link sends people on to it. The entry names the newest, keeping its key,
+     its place in the list and what it knew, and its title as it is now; the
+     payload this browser kept of the old version goes (the newest is the
+     server's to play). */
+  function move(oldId, newId, title) {
+    if (!oldId || !newId || oldId === newId) return false;
+    var list = read(), hit = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === oldId) { hit = list[i]; break; }
+    if (!hit) return false;
+    hit.id = newId;
+    if (hit.url) hit.url = String(hit.url).replace(encodeURIComponent(oldId), encodeURIComponent(newId));
+    if (typeof title === 'string' && title) hit.title = title.slice(0, 80);
+    var done = write(list);
+    dropBlob(oldId);
+    return done;
+  }
+
   /* `keepBlob` DEFERS THE BYTES, IT DOES NOT SPARE THEM. The x on a row is
      undoable for a few seconds (lib/postedui.js), and an undo that restored
      the index entry while the payload was already gone would put back a row
@@ -426,6 +445,7 @@
     restore: restore,
     dropBlob: dropBlob,
     update: update,
+    move: move,
     clear: clear,
     sweepOrphans: sweepOrphans,
     evictOldest: evictOldest,

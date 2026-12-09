@@ -59,9 +59,10 @@ const AUTOSAVE_KEY = 'skribl_autosave_v1';
 // sheet would have opened on the owner's drawing.
 // NOR DOES WRAP IT AGAIN (lib/rewrap.js): the drawing on the canvas is one
 // already posted, opened to change its wrap, and it must never take the place
-// of the author's own Pad draft.
+// of the author's own Pad draft. NOR EDIT (lib/reedit.js), for the same reason:
+// the drawing is the posted one, opened to change it.
 const PAD_DRAFT_OFF = (typeof window !== 'undefined' &&
-  (window.SKRIBL_MODE === 'compose' || window.SKRIBL_LETTERS === true || !!window.SKRIBL_REWRAP));
+  (window.SKRIBL_MODE === 'compose' || window.SKRIBL_LETTERS === true || !!window.SKRIBL_REWRAP || !!window.SKRIBL_REEDIT));
 
 // THE SLOT IS SHARED WITH OTHER TABS, SO IT IS WRITTEN THROUGH lib/othertab.js
 // (SK-AUD-006, T1): a save never replaces another tab's drawing, it moves it

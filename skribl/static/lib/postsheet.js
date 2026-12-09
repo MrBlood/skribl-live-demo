@@ -192,7 +192,7 @@
         status.hidden = false;
         status.classList.remove('error');
         // Art posts (POST AS ART, below): the host posts it, so it says so.
-        statusLabel.textContent = asArt ? artOffer.busy : BUSY_LABEL;
+        statusLabel.textContent = asArt ? artOffer.busy : editing ? 'Saving…' : BUSY_LABEL;
         progressFill.style.width = '35%';
         // The host's post is the host's to cancel: no Cancel for art.
         if (cfg.cancel && !asArt) slowTimer = setTimeout(function () {
@@ -1373,6 +1373,34 @@
       // Not a post: no paper plane. An SVG is hidden by its attribute (showBackup).
       if (postIcon) postIcon.setAttribute('hidden', '');
     }
+    /* EDIT, ON SKRIBL'S OWN PAGES (lib/reedit.js; the Edit post mock's fifth
+       answer, the owner's "all yes, build it", Dec 9): the sheet is a change,
+       not a post. Its head says what Save does and its line that the link
+       stays the same; the title and the caption are as they were; no gallery
+       tick (who may see it is the drawing's own); Save changes with a check
+       where the plane flew, Saving… while it goes; and the header's button
+       says Save, with the check. Pad and Flip: this sheet is both editors'. */
+    var editing = false;
+    function edit(o) {
+      editing = true;
+      o = o || {};
+      if (sheet) sheet.classList.add('is-edit');
+      if (headEl) headEl.textContent = 'Save your changes';
+      var sub = $('postSub');
+      if (sub) sub.textContent = 'Its link stays the same.';
+      if (typeof o.title === 'string') titleInput.value = o.title;
+      if (typeof o.caption === 'string' && captionInput) captionInput.value = o.caption;
+      var tick = $('postPublicInput'), tickRow = tick && tick.closest ? tick.closest('.post-check') : null;
+      if (tickRow) tickRow.hidden = true;
+      submitLabel.setAttribute('data-idle', 'Save changes');
+      if (!posting) submitLabel.textContent = 'Save changes';
+      if (postIcon) postIcon.innerHTML = CHECK;
+      var pb = document.getElementById('postBtn'), pl = pb && pb.querySelector('.btn-label'), pi = pb && pb.querySelector('svg');
+      if (pl) pl.textContent = 'Save';
+      if (pb) pb.title = 'Save your changes';
+      if (pi) pi.outerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"'
+        + ' stroke-linecap="round" stroke-linejoin="round">' + CHECK + '</svg>';
+    }
     function rewrapSaving(on, why) {
       submitBtn.disabled = !!on;
       submitLabel.textContent = on ? 'Saving the wrap\u2026' : 'Save the wrap';
@@ -1596,6 +1624,7 @@
       isOpen: function () { return !overlay.hidden; },
       rewrap: rewrap,
       rewrapSaving: rewrapSaving,
+      edit: edit,
       rewrapDone: function () { rewrapping = false; },
       isPosting: function () { return posting; },
       // A change of the editor's own to the sheet's height (the Pad's speeds

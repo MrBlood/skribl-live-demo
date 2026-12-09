@@ -5698,8 +5698,9 @@ back, two hands, its second answer). Mocked (the real site's screens with the
 change laid in, light and dark, a touch phone and a desk), then "all yes,
 build it". Your page is the library already: Posts holds every post, Gallery
 your art, each opening its post, where Edit post is. DECISIONS.md, "Edit
-post, built", has the five answers; built here are the first two (Undo
-reaching the posted lines, Post again and the Library's Edit each follow).
+post, built", has the five answers, and "Edit post, part two" the last
+three: Undo reaching the posted lines, Post again, and Skribl's Library's
+Edit.
 
     /social/p/<id>/edit     GET: what an edit opens with (yours alone): the
                             words as typed, an art post's title, its
@@ -5735,3 +5736,18 @@ newest version (docs/INTEGRATION.md, "Changing a posted drawing"): its date
 and plays with it, its old link sending people on, the version a draw-back
 answered kept beside it and played under the answer, every version gone with
 the post.
+
+UNDO REACHES THE POSTED LINES: in the Pad, a drawing opened to edit keeps its
+history (the editor's own thirty lines), so Undo takes a stray line out of
+the drawing and out of its replay, and Redo puts it back; Flip's pages the
+same, a page at a time.
+
+POST AGAIN (the repost sheet's third line, on your own drawing, never on a
+draw-back, which holds somebody else's lines too): "A copy in a new post.
+Change it first if you like." Make opens with the copy attached (Edit
+drawing, Remove); posted, it is a new post with a new drawing and its own
+hearts and comments, and the first stays as it was.
+
+    /social/p/<id>/again    GET: your post's drawing whole, for the copy (its
+                            photo and music as data), the editor that made
+                            it, and its two pictures' addresses

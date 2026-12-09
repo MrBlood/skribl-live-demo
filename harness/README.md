@@ -1783,8 +1783,15 @@ stays a sleep.
   unsaved, what Make held put back; Edit drawing with every line; Wrap it
   again opening the editor's own Post sheet); art in the Pad and Flip (Save
   with a check, the sheet without the pill, the title as posted, the
-  draw-back line, saved to its page); no page, console or CSP errors.
-  `EDITPOST_PART=<n>[,<m>]` runs those sections.
+  draw-back line, saved to its page); Undo reaching the posted lines (the
+  Pad, Redo, the line undone out of what is saved; Flip's page); Post again
+  (the repost sheet's third line, a copy in Make, a new post with the
+  first's lines and picture, never somebody else's or a draw-back's); the
+  Library's Edit (Skribl on its own: Edit first, the editor on `?edit=`, the
+  sheet a change, saved back to the Library on the newest version, the old
+  link sending people on, the key still deleting, a post's drawing refused);
+  no page, console or CSP errors. `EDITPOST_PART=<n>[,<m>]` runs those
+  sections.
 
 ## Where a suite's rationale lives
 
