@@ -118,20 +118,30 @@
     if (speedChips) speedChips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rate === rate)));
     speedHint.textContent = (SPEED_HINTS[cur] || 'At ' + SkriblReplayLine.label(rate) + '.') + ' Anyone watching can change it.';
   }
+  // EACH CHANGE THE ROW MAKES TO THE SHEET'S HEIGHT GLIDES (the owner, Dec 9:
+  // "every choice changes the height and none of them are smooth"): the speeds
+  // opening and closing, and the line under them taking another line, go from
+  // the height they had to the one they have, frame by frame, as the sheet's
+  // own do (lib/postsheet.js settle()).
+  const glide = (parts, change) => (ui && ui.settle ? ui.settle(parts, change) : change());
   if (speedSeg) speedSeg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.hidden) return;
-    if (b === speedPick) { openChips(speedChips.hidden); return; }
-    openChips(false);
-    authorSpeed = b.dataset.speed;
-    renderSpeed();
+    if (b === speedPick) { glide([speedChips, speedHint], () => openChips(speedChips.hidden)); return; }
+    glide([speedChips, speedHint], () => {
+      openChips(false);
+      authorSpeed = b.dataset.speed;
+      renderSpeed();
+    });
   });
   if (speedChips) speedChips.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    authorSpeed = +b.dataset.rate;
-    openChips(false);
-    renderSpeed();
+    glide([speedChips, speedHint], () => {
+      authorSpeed = +b.dataset.rate;
+      openChips(false);
+      renderSpeed();
+    });
     speedPick.focus();
   });
 

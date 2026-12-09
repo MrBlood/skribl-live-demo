@@ -709,6 +709,7 @@
       }
       clearTimeout(closeTimer);
       overlay.hidden = false;
+      keepBar();
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again
       footEdge();
       requestAnimationFrame(function () {
@@ -717,6 +718,15 @@
         footEdge();
         if (window.SkriblModal) window.SkriblModal.open(sheet || overlay, cfg.opener || null);
       });
+    }
+
+    /* THE SCROLLBAR HAS A ROOM OF ITS OWN (styles.css): how much room a bar
+       takes here, out of the sheet's side room; none where bars float over
+       the page. Read as the sheet opens: a page zoom changes a bar's width. */
+    function keepBar() {
+      var cs = getComputedStyle(sheet), side = parseFloat(cs.paddingLeft) || 0;
+      var bar = sheet.offsetWidth - sheet.clientWidth - (parseFloat(cs.borderLeftWidth) || 0) - (parseFloat(cs.borderRightWidth) || 0);
+      sheet.style.setProperty('--post-bar', Math.max(0, Math.min(side, bar)) + 'px');
     }
 
     function close() {
@@ -984,7 +994,7 @@
       } else {
         Array.prototype.forEach.call(wrapPages.children, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
       }
-      if (!paperOn()) wrapHint.textContent = W.say(i);
+      if (!paperOn()) say(W.say(i));
       if (!quiet) wrapRepaint();   // opening asks for the picture itself, once
     }
     /* WRAPPING PAPER (Wrap, step 2; lib/wrappaper.js): "A moment | Wrapping
@@ -1007,7 +1017,20 @@
                                           : ' Only a picture of this paper was kept, so it can\u2019t draw itself.') : '')
         + (st.name === 'new' ? ' Save it to wrap other drawings with it.' : '');
     }
-    function paperShow() {
+    /* THE ROW GLIDES (the owner, Dec 9, of this sheet: "every choice changes
+       the height and none of them are smooth"). What a choice on the Wrap row
+       shows or takes away (the papers, the slider, the line under it, Draw on
+       it and Save) goes from the height it had to the one it has over the
+       sheet's own glide, as art's title does (settle(), below); the sheet's
+       opening is as it was (settle() changes at once while it is hidden). */
+    function wrapParts() {
+      return Array.prototype.filter.call(wrapRow.children, function (c) {
+        return c !== wrapMode && !c.classList.contains('post-field-label');
+      });
+    }
+    function paperShow() { settle(wrapParts(), paperShowNow); }
+    function say(words) { settle([wrapHint], function () { wrapHint.textContent = words; }); }
+    function paperShowNow() {
       var st = WP ? WP.state() : { name: null, see: 0 };
       var paper = !!st.name;
       if (wrapMode) Array.prototype.forEach.call(wrapMode.querySelectorAll('button'), function (b) {
@@ -1097,7 +1120,7 @@
       document.removeEventListener('pointerdown', delOutside, true);
       wrapDel.classList.remove('armed');
       wrapDel.setAttribute('aria-label', 'Delete this paper');
-      if (paperOn()) wrapHint.textContent = paperSay();
+      if (paperOn()) say(paperSay());
     }
     function delPaper() {
       var st = WP.state();
@@ -1106,7 +1129,7 @@
         delArmed = true;
         wrapDel.classList.add('armed');
         wrapDel.setAttribute('aria-label', 'Tap again to delete this paper');
-        wrapHint.textContent = 'Tap Delete again to delete this paper.';   // a live region: said as shown
+        say('Tap Delete again to delete this paper.');   // a live region: said as shown
         delT = setTimeout(delDisarm, 20000);
         document.addEventListener('pointerdown', delOutside, true);
         return;
@@ -1118,7 +1141,7 @@
       WP.remove(st.name.slice(5)).then(function (why) {
         wrapDel.disabled = false;
         if (why) {
-          wrapHint.textContent = why;
+          say(why);
           if (had) wrapDel.focus();
           return;
         }
@@ -1126,7 +1149,7 @@
         // shelf is shown once, as it now is, and its words stay said.
         var back = (WP.pick || WP.choose)('confetti');
         paperShow();
-        wrapHint.textContent = 'Deleted. Anything you posted in it keeps its paper.';
+        say('Deleted. Anything you posted in it keeps its paper.');
         back.then(function (ok) { if (!ok) paperShow(); wrapRepaint(); });
         var tile = wrapPaper.querySelector('.post-wrap-tile[data-paper="confetti"]');
         if (had && tile) tile.focus();
@@ -1242,15 +1265,14 @@
           WP.save().then(function (why) {
             wrapSave.disabled = false;
             paperShow();
-            if (why) wrapHint.textContent = why;
-            else wrapHint.textContent = paperSay();
+            say(why || paperSay());
           });
         });
         wrapSee.addEventListener('input', function () {
           WP.see(wrapSee.value);
           fill(wrapSee);
           wrapSeeN.textContent = WP.state().see + '%';
-          wrapHint.textContent = paperSay();
+          say(paperSay());
           wrapRepaint();
         });
         // THE TUNE'S FADE: kept with the tune, played as the paper comes off.
@@ -1379,8 +1401,19 @@
           while (prev && !prev.getClientRects().length) prev = prev.previousElementSibling;
           var side = next ? 'marginBottom' : 'marginTop';
           if (!next && !prev) gap = 0;
-          k0[side] = -gap * (1 - h0 / full) + 'px';
-          k1[side] = -gap * (1 - h1 / full) + 'px';
+          // ...and so do its own margins, padding and edges (the speeds stand
+          // 6px under their pill, inside 4px and a 1px line): folded away it
+          // keeps none of them, so nothing is left to go at once at the end.
+          var own = getComputedStyle(el), px = function (k) { return parseFloat(own[k]) || 0; };
+          var mt = px('marginTop'), mb = px('marginBottom');
+          var edge = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].map(function (k) { return [k, px(k)]; });
+          [[k0, h0], [k1, h1]].forEach(function (kh) {
+            var f = kh[1] / full;
+            kh[0].marginTop = mt * f + 'px';
+            kh[0].marginBottom = mb * f + 'px';
+            kh[0][side] = (side === 'marginTop' ? mt : mb) * f - gap * (1 - f) + 'px';
+            edge.forEach(function (e) { kh[0][e[0]] = e[1] * f + 'px'; });
+          });
           k0.opacity = was[i].o;
           k1.opacity = going ? 0 : 1;
         }
@@ -1476,6 +1509,9 @@
       rewrapSaving: rewrapSaving,
       rewrapDone: function () { rewrapping = false; },
       isPosting: function () { return posting; },
+      // A change of the editor's own to the sheet's height (the Pad's speeds
+      // and the line under them) glides as the sheet's own do (settle()).
+      settle: settle,
       // The editor reads the words from the fields it posts, and touches the
       // status line for outcomes only it knows about (the Pad's device-only save).
       el: { overlay: overlay, sheet: sheet, titleInput: titleInput, captionInput: captionInput,

@@ -5060,6 +5060,24 @@ body.tune-mode .media-card { margin-top: 12px; }
   #postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot { margin: 0 -10px; padding: 8px 10px 10px; }
 }
 #postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot.is-under { box-shadow: inset 0 var(--edge) 0 var(--menu-paper-edge); }
+/* THE SCROLLBAR HAS A ROOM OF ITS OWN (the owner, Dec 9, on Windows: "every
+   choice changes the height and none of them are smooth"). Where a scrollbar
+   takes room (Windows, Linux), a choice that took the sheet past the window
+   brought its bar, and the whole sheet narrowed by the bar's width in one
+   frame, every word on it moving sideways; a choice back took it away. The
+   sheet keeps the bar's room now, out of its own side room on the right
+   (lib/postsheet.js keepBar measures the bar: --post-bar), and the band takes
+   back only what is left, so the fields, the pills and Post sit exactly where
+   they always sat and the bar comes and goes in room of its own. Where bars
+   float over the page (an iPhone, a Mac) the bar is 0 and nothing changes. */
+#postSheet { scrollbar-gutter: stable; padding-right: calc(12px - var(--post-bar, 0px)); }
+#postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot {
+  margin-right: calc(var(--post-bar, 0px) - 12px); padding-right: calc(12px - var(--post-bar, 0px)); }
+@media (min-width: 641px) {
+  #postSheet { padding-right: calc(10px - var(--post-bar, 0px)); }
+  #postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot {
+    margin-right: calc(var(--post-bar, 0px) - 10px); padding-right: calc(10px - var(--post-bar, 0px)); }
+}
 
 /* POSTED!, THE MOMENT (_skribl_post.html; the owner's A from the mock). Once a
    real post comes back the sheet is .is-posted: the form folds away, and the
