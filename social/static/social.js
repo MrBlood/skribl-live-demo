@@ -1228,6 +1228,12 @@
   });
 })();
 
+/* ---- a name on every icon, on a desk (round eight's B): Skribl's own tip
+ * (lib/tooltip.js), the Pad's and Flip's, for the whole page. It stands down
+ * by itself on a phone, where there is no hover (a tip on a tap would cover
+ * what was just pressed); the words are the templates' (data-tip). */
+if (window.SkriblTooltip) window.SkriblTooltip.init();
+
 /* ---- a tile's line, its plays folded under its time where it runs out of room
  * THE TILE'S LINE (the owner's L3, Dec 6; _gallery.html gallery_tile,
  * social.css .gal-line): "▸ 15 sec · 1.2k plays" under the name, nothing on

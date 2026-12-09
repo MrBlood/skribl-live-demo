@@ -2392,6 +2392,51 @@ elsewhere, so the demo's own name keeps Skribl's Post (`app.py`,
 `verify_socialart.py` (section 10) drives it on the site: signed out and in,
 art and a post's drawing, the Pad and Flip, and the demo's name.
 
+### Skribl's tip and card on your own icons
+
+The Pad and Flip name every button on a desk (`lib/tooltip.js`) and give it a
+card when it is held on a phone or rested on for two seconds on a desk
+(`lib/learncard.js`): its name, one kind sentence, its example drawing
+itself, More and Got it. Your own pages can wear the same two, with your own
+words, as the Skribl site does on every one of its icons:
+
+```html
+<link rel="stylesheet" href="{{ skribl_asset('tooltip.css') }}">
+<link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
+<script src="{{ skribl_asset('lib/tooltip.js') }}" defer></script>
+<script src="{{ skribl_asset('lib/learncard.js') }}" defer></script>
+...
+<button class="like" data-tip="Like" aria-label="Like">...</button>
+...
+<script type="application/json" id="skriblLearnHost">{"more": "/help", "cards": [
+  {"sel": ".like", "name": "Like", "line": "Tell them you liked it."},
+  {"sel": ".answer", "name": "Draw back", "line": "Answer it with a drawing.", "demo": "drawback"}]}</script>
+<template id="helpWatch" data-player-css="{{ skribl_asset('inlineplayer.css') }}"
+          data-player-js="{{ skribl_asset('inlineplayer.js') }}">
+  <figure class="learn-card" data-demo="/static/drawback.json" data-demo-name="drawback">
+    <div class="learn-stage">{{ skribl_inline_draft(controls=false, progress=false, shaped=false) }}</div>
+  </figure>
+</template>
+```
+
+and start the tip once the page has its scripts:
+`SkriblTooltip.init()`. A page that keeps to one inline script may hold the
+cards' data in a `<template id="skriblLearnHost">` instead of the script, as
+the Skribl site does: the module reads either. An icon's tip is its `data-tip` (or a `title`, which
+the module takes as on Skribl's own pages); never on a phone. The cards are
+data on the page, never run: each a selector (the first that matches what was
+pressed wins, so put the narrower first), a name, one sentence and, where it
+has one, the name of its example in the `<template>`, a drawing that plays in
+the card through the in-post player. `more` is the path of your own help,
+which the card's More opens. Then those are the page's cards; the editors'
+own drawer, name tags and first-time note are never asked for. Both sheets
+speak the editors' tokens (`--menu-card`, `--text-primary`, `--accent-fill`
+and the rest, named in each sheet's header): say them in your own colours,
+as `social.css` does (SKRIBL'S TIP ON BLOOBY, SKRIBL'S CARD ON BLOOBY). The
+switch is the editors' own: their Settings' Help cards turns your cards off
+too, by the same key in the browser. `verify_socialapp.py` (sections 17 and
+18) holds the Skribl site's.
+
 ### The file work before the first visitor (`warm_assets`)
 
 Skribl strips the comments out of its scripts and styles and compresses them,

@@ -2385,6 +2385,48 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 .post-acts > :not([hidden]):not(:has(~ :not([hidden]))) { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
 .menu-out > .post-act { border-radius: inherit; }
 .post-act .ic { width: 22px; height: 22px; color: var(--ink-2); }
+/* SKRIBL'S TIP ON BLOOBY (round eight's B, the owner's "I'll say yes to all",
+   Dec 8): the Pad's and Flip's own tip (lib/tooltip.js, tooltip.css) names
+   every icon on a desk, in Blooby's lilac, its second button's (--btn2-*), as
+   the mock had it: its words 14.1:1 on it light, 11.5:1 dark. tooltip.css
+   speaks the editors' tokens; here they are Blooby's. It floats, so it wears
+   the editors' one short shadow, and only while it is up: at rest the site
+   has none (verify_socialposts2 23). */
+.skribl-tip {
+  --surface-control-hover: var(--btn2-bg); --hairline-strong: var(--btn2-line); --text-primary: var(--btn2-ink);
+  --chip-lift: 0 1px 0 rgba(60, 40, 140, 0.14), 0 12px 22px -12px rgba(30, 20, 80, 0.45);
+  font-family: var(--font);
+}
+:root[data-theme="dark"] .skribl-tip { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .skribl-tip { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
+}
+/* SKRIBL'S CARD ON BLOOBY (round eight's B, the owner's "I'll say yes to
+   all", Dec 8): the Pad's and Flip's own card on the button (learncard.css,
+   lib/learncard.js) on every Blooby icon, in Blooby's white and lilac, as the
+   mock had it: the card --card with its lilac line, its name in the page's
+   ink (17.95:1 light, 14.05:1 dark), its sentence in the second ink (7.56,
+   8.59), More in the small violet words (8.26, 8.39), Got it white on the
+   purple (5.33). learncard.css speaks the editors' tokens; here they are
+   Blooby's, on the card and on the icon it rings. It floats, so it wears the
+   editors' one short shadow, and only while it is up. */
+.lc-card, .lc-tags, .lc-banner, .lc-note, .lc-target {
+  --menu-card: var(--card); --menu-card-line: var(--card-line); --menu-card-edge: var(--card-line);
+  --card-ring: 0 0 0 var(--edge, 1px) var(--card-line); --menu-card-drop: none;
+  --text-primary: var(--ink); --text-secondary: var(--ink-2);
+  --accent: var(--brand); --accent-fill: var(--fill); --ui-hi: var(--focus);
+  --seg-on-fill: var(--pill-on-fill); --seg-on-ink: var(--pill-on-ink);
+  --chip-lift: 0 1px 0 rgba(60, 40, 140, 0.14), 0 12px 22px -12px rgba(30, 20, 80, 0.45);
+}
+.lc-card { font-family: var(--font); }
+/* The icon it explains wears the editors' ring (learncard.css .lc-target),
+   with the mock's 12px corners where the icon has no shape of its own (a
+   post's row, the bar's tabs); a pill keeps its own (:where adds nothing). */
+:where(.lc-target) { border-radius: 12px; }
+:root[data-theme="dark"] :is(.lc-card, .lc-tags, .lc-banner, .lc-note) { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) :is(.lc-card, .lc-tags, .lc-banner, .lc-note) { --chip-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8); }
+}
 /* An app's own icon in small (Skribl on your Home Screen, round nine): the
    row's icon size, with the corners an icon has at that size. */
 .post-act .ic-app { flex: none; border-radius: 6px; }

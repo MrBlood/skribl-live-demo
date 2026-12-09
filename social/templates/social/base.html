@@ -127,6 +127,18 @@
 {{ skribl_full_assets() }}
 {{ skribl_face_assets() }}
 {% block head %}{% endblock %}
+{# A NAME ON EVERY ICON, ON A DESK (round eight's B, the owner's "I'll say yes
+   to all", Dec 8): Skribl's own tip, the Pad's and Flip's (lib/tooltip.js,
+   tooltip.css), in Blooby's lilac (social.css, SKRIBL'S TIP ON BLOOBY). An
+   icon says its name as data-tip; a title anywhere on the page is taken too.
+   Never on a phone: the module stands down where there is no hover. #}
+<link rel="stylesheet" href="{{ skribl_asset('tooltip.css') }}">
+{# A CARD ON EVERY ICON (round eight's B): Skribl's own card on the button
+   (lib/learncard.js, learncard.css), the Pad's and Flip's, with Blooby's own
+   cards (social/cards.py, handed to it below) in Blooby's white and lilac
+   (social.css, SKRIBL'S CARD ON BLOOBY). Held on a phone, rested on for two
+   seconds on a desk; the editors' Help cards switch turns it off. #}
+<link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
 <link rel="stylesheet" href="{{ social_asset('social.css') }}">
 {# Skribl's theme boot AFTER the stylesheets, as on Skribl's pages: a parser
    waits at an inline script for the stylesheets above it, so social.css,
@@ -145,6 +157,8 @@
 {#- A drawing handed over from Skribl's own pages (Add to a post there: step 4,
     section 86); compose.js takes it once, with ?make=handed. #}
 <script src="{{ skribl_asset('lib/handoff.js') }}" defer></script>{% endif %}
+<script src="{{ skribl_asset('lib/tooltip.js') }}" defer></script>
+<script src="{{ skribl_asset('lib/learncard.js') }}" defer></script>
 <script src="{{ social_asset('social.js') }}" defer></script>
 <script src="{{ social_asset('splash.js') }}" defer></script>
 {% if push %}<script src="{{ social_asset('push.js') }}" defer></script>{% endif %}
@@ -189,7 +203,7 @@
   {% if accounts and not hide_nav and here in ('home', 'explore', 'search') %}
   <button class="icon-btn top-menu" type="button" data-site-menu aria-haspopup="dialog" aria-controls="siteMenu"
           aria-expanded="false" aria-label="Menu" title="Menu">{{ ic.menu() }}</button>{% endif %}
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   {% if accounts and not me and not hide_nav %}<a class="top-signin" href="{{ url_for('social.signin') }}">Sign in</a>{% endif %}
   {% if accounts and me and not hide_nav and here in ('home', 'explore', 'search') %}{% set ldot = letters_dot() %}
   {#- LETTERS' ENVELOPE, beside the bell (drawn letters, the mock's choice 3:
@@ -202,7 +216,7 @@
 </header>
 {% if not hide_nav %}
 <nav class="nav" aria-label="Main">
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   <a class="tab" href="{{ url_for('social.home') }}" data-tab-home{% if here == 'home' %} aria-current="page"{% endif %}>
     <span class="tab-ic">{{ ic.home(here == 'home') }}{% if here == 'home' %}{{ ic.ring() }}{% endif %}</span><span class="tab-name">Home</span></a>
   <a class="tab" href="{{ url_for('social.explore') }}"{% if here == 'explore' %} aria-current="page"{% endif %}>
@@ -265,5 +279,18 @@
   <div class="mu-toast" hidden>{{ ic.eye_closed() }}{{ ic.ribbon() }}<span class="mu-toast-words" data-mute-said></span><button class="btn mu-undo" type="button" data-mute-undo hidden>Undo</button></div>
 </div>
 {% block overlays %}{% endblock %}
+{#- BLOOBY'S CARDS, as data for Skribl's card (lib/learncard.js reads them,
+    never runs them): in a template, not a script, so the page keeps its one
+    inline script, the theme boot (verify_social): each icon's name and
+    sentence (social/cards.py), and
+    More, How it works. Draw back's example is How it works' own draw-back,
+    held here as the editors hold theirs, in a template, so its player is not
+    in the page until a card plays it. #}
+<template id="skriblLearnHost">{{ {'more': url_for('social.how'), 'cards': help_cards}|tojson }}</template>
+<template id="helpWatch" data-player-css="{{ skribl_asset('inlineplayer.css') }}" data-player-js="{{ skribl_asset('inlineplayer.js') }}">
+  <figure class="learn-card" data-demo="{{ social_asset('how/drawback.json') }}" data-demo-name="drawback">
+    <div class="learn-stage">{{ skribl_inline_draft(controls=false, progress=false, shaped=false) }}</div>
+  </figure>
+</template>
 </body>
 </html>

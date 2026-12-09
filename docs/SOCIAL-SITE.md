@@ -5638,3 +5638,48 @@ in Safari); the app added from it is Skribl's, and says "skribl pad"
 docs/INTEGRATION.md "Your brand on Skribl's editors"). `harness/
 verify_socialapp.py` section 4 and `harness/verify_identity.py` hold it
 (DECISIONS.md, "Art posts, step 4, piece four"). With it, step 4 is whole.
+
+## 87. A name on every icon, and a card for each (Dec 8)
+
+The owner, Dec 8: "can you check every icon to make sure there are
+tooltips, or help menus to show you how to use it (if it's a tool). I feel
+like blooby is lacking a lot of that." The census (round eight of the
+mocks): every icon on the site had a name for a screen reader, but on a desk
+16 of the 24 it shows said nothing to a mouse (every post's Like, Repost,
+Comment, Draw back and More among them), and a phone's 10 more could not
+hover at all. Round eight's B, the owner's "I'll say yes to all" (Dec 8,
+about 6:40 PM): the editors' own help on Blooby, so Blooby and the Pad teach
+the same way, a name on hover and a card when you ask, with the table's
+words and one Help cards switch. Two pieces, said here as they land.
+
+**A name on every icon, on a desk.** Rest on an icon and its name comes up
+over it after the editors' pause (0.38s), as on the Pad and Flip: Skribl's
+own tip (lib/tooltip.js, tooltip.css, on every page of the site), in
+Blooby's lilac, its second button's ground (its words 14.11:1 on it light,
+11.5:1 dark, the mock's), 12px, centred on the icon and 8px above it (below
+where there is no room). A key's focus shows it at once. The words are the
+table's: Home (the mark), Comment and Reply (the clouds), Repost, Like, Draw
+back, More (every ⋯), Follow, In the Gallery (the eye); a title the site
+had before (a drawing's Full screen and Repeat, a person's Share and More,
+Flows' arrows) says its own words in the same tip now. The drawing itself
+has none (a tap pauses it). Never on a phone, where there is no hover and a
+tip on a tap would cover what was pressed. It floats, so it wears the
+editors' one short shadow, and only while it is up: at rest the site still
+has none. `harness/verify_socialapp.py` section 17 holds it (DECISIONS.md,
+"Tips and cards on Blooby, piece one").
+
+**A card for each.** Hold an icon on a phone half a second, or rest on it
+two seconds on a desk, and its card opens over it: the Pad's own card on
+the button (lib/learncard.js, learncard.css), in Blooby's white and lilac,
+with the icon's name and the table's one kind sentence (social/cards.py),
+More (How it works) and Got it (on a desk, "Move away to close", as the
+Pad's own card says there). Draw back's card plays How it works' own
+draw-back, their cat and then the yarn ball drawn back on it. The card is
+300px, its arrow on the icon, which is ringed while it is up (12px corners,
+as the mock had it); its name 17.95:1 light and 14.05:1 dark, its sentence
+7.56 and 8.59, More 8.26 and 8.39, Got it white on the purple 5.33. A quick
+tap is still a tap, and the lift after a card opens presses nothing. Every
+icon in the table has one, the phone's bar and top included. One switch:
+the editors' Help cards row in Settings turns Blooby's cards off too.
+`harness/verify_socialapp.py` section 18 holds it (DECISIONS.md, "Tips and
+cards on Blooby, piece two").

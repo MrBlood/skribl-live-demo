@@ -60252,3 +60252,144 @@ THE HABIT. A change to what the editors write as a page goes runs
 verify_linkpage with the draft suites.
 
 Pad and Flip: as they were before piece two.
+## After v331 -- Tips and cards on Blooby, piece one: a name on every icon, on a desk (Dec 8)
+
+The owner, Dec 8: "can you check every icon to make sure there are
+tooltips, or help menus to show you how to use it (if it's a tool). I feel
+like blooby is lacking a lot of that." Round eight's B, "I'll say yes to
+all" (Dec 8, about 6:40 PM): the editors' own tip on every Blooby icon on a
+desk, in Blooby's lilac, with the table's words; then (piece two) the
+editors' own card on every icon, and one Help cards switch.
+docs/SOCIAL-SITE.md section 87.
+
+WHAT IT WAS. The census, read on the real site: every icon had a name for a
+screen reader, but on a desk 16 of the 24 said nothing to a mouse, every
+post's Like, Repost, Comment, Draw back and More among them; the eight that
+did said it in the browser's own grey box, a second late.
+
+WHAT IT IS. Skribl's own tip (lib/tooltip.js and tooltip.css, the Pad's and
+Flip's) on every page of the site (base.html; social.js starts it once for
+the whole page). Its sheet speaks the editors' tokens, and social.css says
+them in Blooby's lilac, its second button's (--btn2-bg, --btn2-line,
+--btn2-ink): 14.11:1 light and 11.5:1 dark, as the mock measured. Each icon
+the table names says its name as data-tip (never a title, which a phone's
+browser could show on its own): Home on the mark, Comment and Reply on the
+clouds (a post's, a comment card's, a comment page's), Repost, Like, Draw
+back, More on every ⋯, Follow, In the Gallery on the eye. A title the site
+already had (a drawing's Full screen and Repeat in their own changing words,
+a person's Share and More, Flows' arrows) is taken by the module, as on the
+editors' pages, and said in the same tip. The drawing itself has none. On a
+phone the module stands down by itself: no bubble, no title taken. The tip
+floats, so it wears the editors' one short shadow while it is up; at rest
+the site still has none.
+
+THE CHECK. harness/verify_socialapp.py section 17, five rows: on a desk,
+light and dark, each of the table's twelve icons (on Home, a post, a comment
+page, a profile and a Gallery tab) says its name when rested on, 12px, 8px
+off it, centred on it, painted, nothing at 0.2s; the tip on Blooby's lilac
+(14.11 and 11.5); a drawing's Repeat in its own words in the same tip, and a
+key's focus showing a tip at once; a phone: none, no bubble made, no title
+taken; and the scene's own set-up. Each part broken in a copy of the tree,
+red where it should be: the module never started (the tips, the lilac and
+the title rows), the lilac mapping gone with the pen's name (the tips row:
+the pen; the lilac row: 1.17:1 on nothing; the title row), the module never
+standing down (the phone row).
+
+Pad and Flip: not touched; they already have all of it. The tip is theirs.
+
+## After v331 -- Tips and cards on Blooby, piece two: a card on every icon (Dec 8)
+
+Round eight's B, "I'll say yes to all" (Dec 8, about 6:40 PM): the editors'
+own card on every Blooby icon, held half a second on a phone and rested on
+two seconds on a desk, with the table's words, Draw back's card playing How
+it works' own draw-back, and one Help cards switch for the editors and
+Blooby. docs/SOCIAL-SITE.md section 87.
+
+ONE CARD EVERYWHERE. Blooby wears the Pad's own card, not a copy of it:
+lib/learncard.js takes a host's cards when a page hands it some, as data
+(#skriblLearnHost: each a selector, a name, one sentence and, for Draw back,
+its example's name), with the address of the host's own help, which More
+opens; then those are the page's cards, held and rested on as the editors'
+are, and nothing of the editors' drawer, name tags (?) or first-time note is
+asked for. The examples' markup is a <template> of the editors' own watch
+(#helpWatch), so the example's player is not in the page until a card plays
+it; the module reads the template's content. The card's styles moved out of
+styles.css into learncard.css, as the tip's did into tooltip.css (both
+editors load it right after styles.css; every rule is the card's own, so
+nothing moved in the editors), and social.css says its tokens in Blooby's
+names: the card white (dark, its own violet) with its lilac line, its name
+in the page's ink, its sentence in the second, More in the small violet
+words, Got it white on the purple, as the mock measured them (17.95 and
+14.05, 7.56 and 8.59, 8.26 and 8.39, 5.33). The ring round the icon gets the
+mock's 12px corners where the icon has no shape of its own.
+
+THE WORDS are the table's, written once in social/cards.py: every icon the
+mock's table names, the phone's bar and top included, each its name and one
+sentence (two Mores, two Homes and two Backs, each the sentence of its
+place). On a desk the card ends with "Move away to close" where the mock
+drew Got it: the Pad's own card says that on a desk, and Blooby's is that
+card.
+
+THE SWITCH is the editors' own key: their Settings row, Help cards, turns
+Blooby's off as well, in the same browser. Blooby has no row of its own, as
+the mock said.
+
+THE CHECK. harness/verify_socialapp.py section 18, six rows: every card the
+table's words, More to How it works, the module taking them as a host's; a
+desk, light and dark, rested on the pen: its tip first (no card at 0.9s),
+its card at two seconds (name, sentence, the draw-back drawing itself, More,
+the hint, 300px, its arrow on the pen, the pen ringed 3px with 12px corners,
+the tip stepped aside), gone when the pointer moves away; a phone, light and
+dark, held: the heart's card (Got it, its arrow on the heart), the lift not
+liking it, Got it closing it and giving the heart its focus back as the
+editors' do, the bar's Gallery card without leaving Home, a quick tap still
+liking; the words read (name, sentence and More on the card, Got it on the
+purple), light and dark, on a desk and a phone; More to How it works, and
+the switch off keeping a hold's card shut; and the scene's set-up. Each part
+broken in a copy of the tree, red where it should be: the host's cards
+never read (all five), Blooby's colours gone with the example's name (the
+desk row: no picture; the words-read row), More going nowhere, a sentence
+not the table's and the ring's corners gone (the words, desk, phone and More
+rows). The phone row first asked that Got it keep the focus after the lift;
+the editors' contract is focus back on the button when Got it closes it, and
+Chrome's lift gives the button the focus first, so the row asks the
+contract.
+
+A MOUSE KEEPS ITS MENU. The module keeps the system's menu off a button that
+holds a card (a phone's long press would bring its callout). Blooby's cards
+sit on links as well (the mark, the bar's tabs, Letters, Activity), and a
+mouse's right-click there is Open in a new tab: on a host's page only a
+finger's long press is kept from the menu now (the last pointer said which).
+A row of section 18 right-clicks the mark and the rail's Gallery on a desk:
+red without it (both kept from their menu), green with it. Found reading
+the module for the site, before anyone met it.
+
+ONE INLINE SCRIPT. The cards' data first rode as a JSON script, and
+verify_social said so: the site's pages carry one inline script, the theme
+boot, and that is kept. A JSON script never runs, but the rule is the
+page's, so the data is a <template id="skriblLearnHost"> now (inert, never
+rendered), and the module reads a template's text or a script's. Red with
+the script (two inline scripts), 55/55 with the template.
+
+NO WORD OF THE EYE. The cards' list is on every page, and its card for the
+Gallery's eye named the eye by its class: verify_socialprofile, which holds
+that somebody else's view of a profile carries no trace of the owner's eye,
+in the page or its source, found "gal-eye" there. The card finds the eye by
+its tip now ([data-tip="In the Gallery"], which only the owner's own tiles
+carry), and the list names none of the eye's marks. Red with the class,
+green with the tip.
+
+A NEW SHEET NAMES ITS COLOURS. learncard.css carried Got it's white as a
+colour in a rule (it was one of styles.css's 216); verify_surfaces gives a
+new sheet none. It is the card's own token now (--lc-on-fill), white as it
+was, and Got it reads it; styles.css is one under its ceiling.
+
+verify_learncard read the hold rule ([data-lc-hold]: no callout, no
+selection) as text in styles.css; it reads learncard.css now. Its row
+before, the computed style on the editors' pages, was green throughout.
+
+Pad and Flip: their card is unchanged (its styles moved to their own sheet,
+loaded right after styles.css; verify_learncard, verify_contrast and the
+rest run on it); the module learned a host's cards, which the editors never
+hand it, and a mouse's menu is kept from a button only on an editor's
+page, as before.
