@@ -60364,6 +60364,13 @@ A row of section 18 right-clicks the mark and the rail's Gallery on a desk:
 red without it (both kept from their menu), green with it. Found reading
 the module for the site, before anyone met it.
 
+ONE INLINE SCRIPT. The cards' data first rode as a JSON script, and
+verify_social said so: the site's pages carry one inline script, the theme
+boot, and that is kept. A JSON script never runs, but the rule is the
+page's, so the data is a <template id="skriblLearnHost"> now (inert, never
+rendered), and the module reads a template's text or a script's. Red with
+the script (two inline scripts), 55/55 with the template.
+
 verify_learncard read the hold rule ([data-lc-hold]: no callout, no
 selection) as text in styles.css; it reads learncard.css now. Its row
 before, the computed style on the editors' pages, was green throughout.

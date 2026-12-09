@@ -2420,7 +2420,9 @@ words, as the Skribl site does on every one of its icons:
 ```
 
 and start the tip once the page has its scripts:
-`SkriblTooltip.init()`. An icon's tip is its `data-tip` (or a `title`, which
+`SkriblTooltip.init()`. A page that keeps to one inline script may hold the
+cards' data in a `<template id="skriblLearnHost">` instead of the script, as
+the Skribl site does: the module reads either. An icon's tip is its `data-tip` (or a `title`, which
 the module takes as on Skribl's own pages); never on a phone. The cards are
 data on the page, never run: each a selector (the first that matches what was
 pressed wins, so put the narrower first), a name, one sentence and, where it

@@ -2889,7 +2889,8 @@ with sync_playwright() as pw:
             # 1. THE WORDS: every card the page hands Skribl, its name and its sentence the table's.
             ctx, pg = browser_as(b, mira, screen="desk", init=(FORCE18,))
             go(pg, "/social/?show=everyone", wait=700)
-            host18 = pg.evaluate("() => JSON.parse(document.getElementById('skriblLearnHost').textContent)")
+            host18 = pg.evaluate("() => { const e = document.getElementById('skriblLearnHost');"
+                                 " return JSON.parse(e.content ? e.content.textContent : e.textContent); }")
             module18 = pg.evaluate("() => !!(window.SkriblLearnCard && SkriblLearnCard.host)")
             wrong18 = [c["name"] for c in host18["cards"]
                        if not (c["name"] in TABLE and (c["line"] in TABLE[c["name"]] if isinstance(TABLE[c["name"]], set)

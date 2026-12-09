@@ -302,7 +302,8 @@
   /* A HOST'S OWN CARDS (the Skribl site's tips and cards, round eight's B,
      the owner's "I'll say yes to all", Dec 8: docs/SOCIAL-SITE.md section 87).
      A page that is not an editor may hand the module its own list, as data
-     on the page (#skriblLearnHost, never run): each card a selector, a name,
+     on the page (#skriblLearnHost, a JSON script or a template of it, never
+     run): each card a selector, a name,
      one kind sentence and, where it has one, the name of its example in the
      page's own watch (#helpWatch, built as the editors' is, or a <template>
      of it); and the address
@@ -314,8 +315,10 @@
   (function () {
     var el = document.getElementById('skriblLearnHost');
     if (!el) return;
+    // A <script type="application/json">, or a <template> whose text is the
+    // same (a page that keeps to one inline script, as the Skribl site does).
     var got = null;
-    try { got = JSON.parse(el.textContent); } catch (e) { return; }
+    try { got = JSON.parse(el.content ? el.content.textContent : el.textContent); } catch (e) { return; }
     if (!got || !Array.isArray(got.cards)) return;
     var mine = got.cards.filter(function (c) {
       return c && typeof c.sel === 'string' && c.sel && typeof c.name === 'string' && typeof c.line === 'string';
