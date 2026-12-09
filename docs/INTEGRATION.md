@@ -2199,6 +2199,15 @@ your own app, so this is Skribl's app alone. On a desk an installed app shares
 the browser's cookies, so after it has been opened, your own pages' Pad in
 that browser is Skribl's too until the browser closes.
 
+To offer Skribl's own app from your pages, link to the Pad with
+`?homescreen=1`: on an iPhone or an iPad in a browser tab it opens with
+Skribl's own steps for adding it up (after its first-open hello, if that
+comes), the address forgets the ask, and the Pad's one-time card about it is
+put away; anywhere else it opens the Pad. The Skribl site's ☰ has such a row,
+"Skribl on your Home Screen", shown where its own Add to Home Screen is the
+same steps (`social/_menu.html`, `social.js`); `verify_identity.py` holds the
+Pad's side and `verify_socialapp.py` (section 4) the site's.
+
 A wrong answer (an unknown key, a hello without its key, a key or an address
 Skribl cannot write into the page safely, a mark drawn at another scale)
 raises on the first page that asks, rather than showing half a brand; and a

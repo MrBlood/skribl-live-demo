@@ -2385,6 +2385,9 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 .post-acts > :not([hidden]):not(:has(~ :not([hidden]))) { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
 .menu-out > .post-act { border-radius: inherit; }
 .post-act .ic { width: 22px; height: 22px; color: var(--ink-2); }
+/* An app's own icon in small (Skribl on your Home Screen, round nine): the
+   row's icon size, with the corners an icon has at that size. */
+.post-act .ic-app { flex: none; border-radius: 6px; }
 .post-act.is-danger, .post-act.is-danger .ic { color: var(--danger-ink); }
 /* BOOKMARKS (the bookmarks mock, the owner's "All yes", Nov 14): the ribbon
    in our pen in the row's own icon ink, its inside empty; once the post is

@@ -60171,3 +60171,52 @@ red once in this box's own fonts (Post to Blooby is wider than Post to
 Skribl in Inter); read in CI's face, as that rule says, 24/24.
 
 Pad and Flip: shared (one rule, skribl/brand.py, for both editors).
+
+## After v331 -- Art posts, step 4, piece four: Skribl on your Home Screen, from the ☰ (Dec 8)
+
+Round nine's first pick, the owner's "I'll say yes to all" (Dec 8, about
+6:40 PM): a row in Blooby's ☰, "Skribl on your Home Screen", with Skribl's
+own icon in small, opening the Pad with Skribl's own steps. docs/
+SOCIAL-SITE.md section 86 holds step 4; this is its last piece, and with it
+step 4 is whole.
+
+WHERE THE ROW SHOWS. Where the ☰'s own Add to Home Screen is Safari's steps
+(an iPhone or an iPad in a browser tab, signed in or out), right under it:
+the same way to add, and Skribl's app beside Blooby's. Not in Blooby's own
+Home Screen app (nothing can be added from inside one; Reload is there), not
+on Android (its browser offers Skribl's install on the Pad itself, the Pad's
+⋯ row), and not on a desk, where there is no ☰. Its icon is Skribl's
+apple-touch-icon at the row's 22px, with an icon's 6px corners, fetched once
+the row is there to show (social.js), as the Pad's own card's icon is.
+
+WHERE IT GOES. The Pad with ?homescreen=1, Skribl's own way in for any host
+(lib/homescreen.js, docs/INTEGRATION.md): on an iPhone or an iPad in a tab
+the steps ("Add Skribl to your Home Screen") open as the page does, after
+the first-open hello when it comes, never under it; the address forgets the
+ask, so a reload does not ask again; and the Pad's one-time card about the
+Home Screen is put away, as opening the steps from it does. Anywhere else
+it is the Pad. In Safari the Pad still says "blooby." (it is inside Blooby);
+the app added from it is Skribl's and says "skribl pad" (piece three).
+
+THE CHECK. harness/verify_socialapp.py section 4, two rows: the row under
+Add to Home Screen on an iPhone (signed in or out) and an iPad, and not in a
+Home Screen app, an installed one or on Android; its icon Skribl's own at
+22px with 6px corners, loaded and painted, light and dark, and a tap landing
+on the Pad with Skribl's steps up and nothing left in the address. harness/
+verify_identity.py, two rows: ?homescreen=1 on an iPhone tab opens the steps
+after the first-open hello (asked for, as verify_hello does), never under it,
+the address forgetting it and the card put away for good; on a desktop and
+on the Home Screen it opens nothing. Each part broken in a copy of the tree,
+red where it should be: the ask ignored (the way-in row, the landing row),
+the steps opened under the hello (the way-in row), the address keeping the
+ask (the way-in row, the landing row), the card not put away (the way-in
+row), the steps opened on a desktop (the nowhere-else row), the row never
+shown and shown everywhere (the presence row), its icon's corners gone (the
+icon row). The way-in row first read whether the steps were PAINTED early,
+and could not see them opened under the hello, which covers them: it was
+green with the steps opened at once. It reads whether they were opened now,
+and goes red for that.
+
+Pad and Flip: the way in is lib/homescreen.js, which both editors load;
+?homescreen=1 opens the Pad's steps, and Flip's the same where a host links
+to it.

@@ -5621,3 +5621,20 @@ saying so, and wears "blooby." there until it is added again.
 `harness/verify_hello.py` (the site's part), `harness/verify_hostseams.py`
 and `harness/verify_identity.py` hold it (DECISIONS.md, "Art posts, step 4,
 piece three").
+
+**Skribl on your Home Screen, from the ☰.** On an iPhone or an iPad in a
+browser tab, where the ☰ already has Add to Home Screen (Blooby's own), the
+row under it is "Skribl on your Home Screen", with Skribl's own icon in
+small (22px, an icon's 6px corners). It goes to the Pad with Skribl's own
+steps already up ("Add Skribl to your Home Screen": ⋯ then Share, Add to
+Home Screen, Open as Web App on and Add), after the Pad's first-open hello
+if that comes; the address forgets the ask, and the Pad's one-time card
+about the Home Screen is put away, as the steps were asked for. Not in
+Blooby's own Home Screen app (nothing can be added from inside one), not on
+Android (its browser offers its own install on the Pad) and not on a desk,
+where there is no ☰. The Pad there wears "blooby." (it is inside Blooby,
+in Safari); the app added from it is Skribl's, and says "skribl pad"
+(piece three). Through Skribl's own way in for any host (`?homescreen=1`,
+docs/INTEGRATION.md "Your brand on Skribl's editors"). `harness/
+verify_socialapp.py` section 4 and `harness/verify_identity.py` hold it
+(DECISIONS.md, "Art posts, step 4, piece four"). With it, step 4 is whole.

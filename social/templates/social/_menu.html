@@ -11,9 +11,10 @@
     they close the Pad's menu.
 
     Signed in, its title is your name, then: How it works, Settings,
-    Community rules, Privacy, Your reports (an admin's alone, as Settings
-    shows it: the page is nobody else's) and Sign out (a form with the
-    page's token, as Settings' Sign out is).
+    (on an iPhone or an iPad in a tab: Add to Home Screen, and Skribl on
+    your Home Screen), Community rules, Privacy, Your reports (an admin's
+    alone, as Settings shows it: the page is nobody else's) and Sign out (a
+    form with the page's token, as Settings' Sign out is).
 
     HOW IT WORKS IS ITS FIRST ROW (the owner's "All yes", Nov 19: "first row
     on a phone, above Settings on a desktop, and there for visitors too").
@@ -48,6 +49,12 @@
          install (it asks Chrome); Reload once opened from the Home Screen,
          where there is no browser bar to reload with. Anywhere else, neither. #}
       <button class="post-act" type="button" id="siteAddHome" hidden>{{ ic.add_home() }}<span>Add to Home Screen</span></button>
+      {# SKRIBL ON THE HOME SCREEN (round nine, the owner's "I'll say yes to
+         all", Dec 8; docs/SOCIAL-SITE.md section 86): Skribl's own app, beside
+         Blooby, with Skribl's own icon in small. Where an iPhone or an iPad in
+         a tab can add it (social.js, as the row above), it goes to the Pad
+         with Skribl's own steps open (?homescreen=1, lib/homescreen.js). #}
+      <a class="post-act" href="{{ pad_url }}?homescreen=1" id="siteAddSkribl" hidden><img class="ic ic-app" src="{{ skribl_asset('apple-touch-icon.png') }}" alt="" width="22" height="22" loading="lazy"><span>Skribl on your Home Screen</span></a>
       <button class="post-act" type="button" id="siteReload" hidden>{{ ic.reload() }}<span>Reload</span></button>
       <a class="post-act" href="{{ url_for('social.rules') }}">{{ ic.rules() }}<span>Community rules</span></a>
       <a class="post-act" href="{{ url_for('social.privacy') }}">{{ ic.lock() }}<span>Privacy</span></a>

@@ -24,7 +24,10 @@ Chromium's virtual authenticator for the site's people.
      Mac, the same; opened from the Home Screen (navigator.standalone, or the
      standalone display), Reload in its place; a desk, neither; Android,
      neither until Chrome offers its install, then the row, which asks Chrome
-     once, keeps Chrome's own bar away, and goes once installed.
+     once, keeps Chrome's own bar away, and goes once installed. Under Add to
+     Home Screen on an iPhone or an iPad, Skribl on your Home Screen (round
+     nine), nowhere else: Skribl's own icon in small, light and dark, and a
+     tap opens the Pad with Skribl's own steps up, the address asking nothing.
   5. THE STEPS: the row lets the ☰ go down and the steps rise, gliding (read
      on every frame; under Reduce Motion, still); the words (the title,
      Blooby, "Opens full screen, like an app", iOS 26's three steps, "More"
@@ -377,12 +380,13 @@ def open_menu(pg):
 
 # What the ☰ shows: its rows in order, which of the two are showing, and each painted.
 ROWS = r"""() => { const m = document.getElementById('siteMenu'), add = document.getElementById('siteAddHome'),
-    rel = document.getElementById('siteReload');
+    rel = document.getElementById('siteReload'), sk = document.getElementById('siteAddSkribl');
   const rows = [...m.querySelectorAll('.post-acts > .post-act, .post-acts > form > .post-act')].filter(e => e.getClientRects().length);
   const painted = e => { if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect();
     const c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!c && (c === e || e.contains(c)); };
   return { rows: rows.map(e => e.textContent.trim()), add: !!add && !add.hidden, reload: !!rel && !rel.hidden,
-           addPainted: painted(add), reloadPainted: painted(rel), open: m.classList.contains('is-open') }; }"""
+           addPainted: painted(add), reloadPainted: painted(rel), open: m.classList.contains('is-open'),
+           skribl: !!sk && !sk.hidden, skriblPainted: painted(sk) }; }"""
 
 # THE CENSUS OF WORDS AND TARGETS (verify_sociallikes' READ, as verify_socialreposts reads it).
 READ = r"""(sel) => {
@@ -644,6 +648,14 @@ with sync_playwright() as pw:
             check("installed anywhere else (the standalone display mode): Reload, not Add to Home Screen",
                   inst["reload"] and not inst["add"], json.dumps(inst))
             check("Android before Chrome offers its install: neither row", not andr["add"] and not andr["reload"], json.dumps(andr))
+            # SKRIBL ON YOUR HOME SCREEN (round nine): beside Add to Home Screen wherever that row is Safari's steps (an
+            # iPhone or an iPad in a tab), signed in or out; nowhere else.
+            check("Skribl on your Home Screen, right under Add to Home Screen, on an iPhone (signed in or out) and an iPad;"
+                  " not in a Home Screen app, an installed one or on Android",
+                  all(v["skribl"] and v["skriblPainted"] and v["rows"][2:4] == ["Add to Home Screen", "Skribl on your Home Screen"]
+                      for v in (ip, io_, ipad))
+                  and not any(v["skribl"] for v in (app, inst, andr)),
+                  json.dumps({k: [got[k]["skribl"], got[k]["rows"]] for k in got}))
             # A desk: the ☰ is a phone's; neither row shows (and the ☰ is not there to open).
             ctx, pg = browser_as(b, mira, screen="desk")
             go(pg, "/social/")
@@ -651,6 +663,35 @@ with sync_playwright() as pw:
               menu: !!document.querySelector('[data-site-menu]') && document.querySelector('[data-site-menu]').getClientRects().length > 0 })""")
             close_ctx(ctx, pg)
             check("a desk: neither row (and no ☰ to open)", not desk["add"] and not desk["reload"] and not desk["menu"], json.dumps(desk))
+            # Its icon and where it goes: Skribl's own icon in small (the row's 22px, an icon's corners), loaded and
+            # painted, light and dark; a tap puts the ☰ away and opens the Pad with Skribl's own steps up.
+            sk_seen = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, mira, ua=IPHONE_UA, scheme=scheme)
+                go(pg, "/social/")
+                open_menu(pg)
+                sk_seen[scheme] = pg.evaluate("""() => { const a = document.getElementById('siteAddSkribl'), i = a && a.querySelector('img');
+                  if (!i) return null; const r = i.getBoundingClientRect(), c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                  return { href: a.getAttribute('href'), src: i.getAttribute('src').split('?')[0], w: r.width, h: r.height,
+                           round: getComputedStyle(i).borderTopLeftRadius, nat: i.naturalWidth, painted: !!c && (c === i || a.contains(c)) }; }""")
+                if scheme == "light":
+                    with pg.expect_navigation(timeout=20000):
+                        pg.click("#siteAddSkribl")
+                    pg.wait_for_function("() => document.readyState === 'complete'", timeout=20000)
+                    pg.wait_for_timeout(1500)
+                    sk_seen["landed"] = pg.evaluate("""() => { const s = document.getElementById('homeScreenSteps'), r = s && s.getBoundingClientRect();
+                      const c = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+                      return { path: location.pathname, search: location.search, steps: !!c && s.contains(c),
+                               title: (document.getElementById('homeScreenTitle') || {}).textContent }; }""")
+                close_ctx(ctx, pg)
+            check("...its icon is Skribl's own in small (22px, 6px corners), loaded and painted, light and dark; a tap goes to"
+                  " the Pad with Skribl's steps up (\"Add Skribl to your Home Screen\"), the address asking nothing more",
+                  all(v and v["href"].endswith("/skribl-pad?homescreen=1") and v["src"].endswith("/apple-touch-icon.png")
+                      and v["w"] == 22 and v["h"] == 22 and v["round"] == "6px" and v["nat"] > 0 and v["painted"]
+                      for v in (sk_seen.get("light"), sk_seen.get("dark")))
+                  and sk_seen.get("landed") == {"path": "/skribl-pad", "search": "", "steps": True,
+                                                "title": "Add Skribl to your Home Screen"},
+                  json.dumps(sk_seen))
             # Android, once Chrome offers its own install: the row asks Chrome, once, and Chrome's own bar is kept away.
             ctx, pg = browser_as(b, mira, ua=ANDROID_UA)
             go(pg, "/social/")
