@@ -60942,3 +60942,27 @@ made it; the Library's Edit shared, one module (`lib/reedit.js`), each
 editor handing it its own half. The fade is the Library's and the Gallery's.
 
 NOT TESTED HERE: an iPhone (no WebKit), SF and Segoe UI.
+
+## After v331 -- A red main, fixed: Edit post's pencil at a sheet's height (Dec 9)
+
+Main went red after Edit post (#1265), in shard 2 on both databases, on a
+suite I had not run with it: verify_icons, which reads every sheet's rows
+off the site's templates and holds each row's icon to a sheet's one height.
+
+WHAT. The ⋯ row Edit post drew Make's pencil (`ic.pen()`), 17.80 units at
+its longer side and 0.4 off its box's middle, where a sheet's icons stand
+18.33, centred (16.8px at a sheet's 22px, the line included). I had run
+every site suite and the Skribl suites its screens suggest; verify_icons is
+neither, and the pull request's own check does not run it.
+
+THE FIX. The row draws `pen(fit=true)`: the same pencil redrawn to a sheet's
+height and centred (18.32, off by 0.002), its line still 2, scaled whole so
+the band's ends still sit on its body's edges. Make's own pencil is as it
+was (the owner, of the icon check, Nov 27: "Make's pencil. Leave it alone").
+Red on main as merged (78/79); green with the fix. It rides with Edit post,
+part two (#1266), which was open on the session's branch.
+
+THE HABIT. An icon in a sheet's row runs verify_icons; it is in
+WORKING-AGREEMENTS.md now, with the two before it.
+
+Pad and Flip: not touched.

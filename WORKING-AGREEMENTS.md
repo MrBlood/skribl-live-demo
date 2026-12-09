@@ -385,6 +385,9 @@ that local run is what justifies CI's PR-side trim.
 - **WHAT THE EDITORS WRITE AS A PAGE GOES RUNS `verify_linkpage`**: Back to
   Pad brings back the drawing the Pad wrote as it left, so that write is
   load-bearing. (Main red after #1254.)
+- **AN ICON IN A SHEET'S ROW RUNS `verify_icons`**: it reads every sheet's
+  rows off the site's templates and holds each icon to a sheet's one height
+  (a `fit` drawing where a smaller one exists). (Main red after #1265.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
