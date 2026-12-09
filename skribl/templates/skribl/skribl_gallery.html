@@ -38,6 +38,19 @@
   {# segslider.css travels with lib/segslider.js -- the one pill, which New /
      Hot and the menu's Theme are tracks of (see that sheet's header). #}
   <link rel="stylesheet" href="{{ skribl_asset('segslider.css') }}">
+  {#- KIND TRANSITIONS (after v323, the owner's "Kind transitions right"):
+      this page fades with Skribl's own pages, as styles.css asks on the Pad
+      and Flip and player.css on a drawing's page. Its own sheets are not
+      styles.css and did not ask, so arriving here from the Pad or Flip was
+      a cut, and Chrome reported the dropped fade as an error on this page
+      (verify_editpost 9, Dec 9). Inline in the head, so it is there when
+      <body> starts, where Chrome decides (verify_menu 10). -#}
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease; }
+    }
+  </style>
   <style>
     /* The page's own chrome, in the app's tokens for both ramps. styles.css is
        the editor's stylesheet and is not loaded here — this page has no tool

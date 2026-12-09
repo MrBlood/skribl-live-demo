@@ -49,6 +49,19 @@
      face, so a stack that named one first -- it named Archivo and IBM Plex
      Mono until v313 -- drew in whatever the visitor happened to have
      installed (SK312-007). #}
+  {#- KIND TRANSITIONS (after v323, the owner's "Kind transitions right"):
+      this page fades with Skribl's own pages, as styles.css asks on the Pad
+      and Flip and player.css on a drawing's page. Its own sheets are not
+      styles.css and did not ask, so arriving here from the Pad or Flip was
+      a cut, and Chrome reported the dropped fade as an error on this page
+      (verify_editpost 9, Dec 9). Inline in the head, so it is there when
+      <body> starts, where Chrome decides (verify_menu 10). -#}
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease; }
+    }
+  </style>
   <style>
     /* BOTH RAMPS, keyed on the data-theme the boot above stamps -- the same
        shape as the gallery's sheet. This comment used to open "Skribl is a
