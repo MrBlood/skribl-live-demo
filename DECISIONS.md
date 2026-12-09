@@ -60956,10 +60956,12 @@ every site suite and the Skribl suites its screens suggest; verify_icons is
 neither, and the pull request's own check does not run it.
 
 THE FIX. The row draws `pen(fit=true)`: the same pencil redrawn to a sheet's
-height and centred (18.32, off by 0.002), its line still 2, scaled whole so
-the band's ends still sit on its body's edges. Make's own pencil is as it
-was (the owner, of the icon check, Nov 27: "Make's pencil. Leave it alone").
-Red on main as merged (78/79); green with the fix. It rides with Edit post,
+height and centred (18.33, off by 0.003), in the set's line, 2.1, as every
+other row of a sheet draws, scaled whole so the band's ends still sit on its
+body's edges. Make's own pencil is as it was, its own 2 (the owner, of the
+icon check, Nov 27: "Make's pencil. Leave it alone"). Red on main as merged
+(78/79); a first fix in the pencil's own 2 was red on the set's one line
+(78/79 again, pen(fit) 2.0); green with the set's line. It rides with Edit post,
 part two (#1266), which was open on the session's branch.
 
 THE HABIT. An icon in a sheet's row runs verify_icons; it is in
