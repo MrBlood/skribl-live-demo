@@ -982,7 +982,7 @@ rather than a shared rule.
 | `recolor.js` | Pad+Flip | Recolor: a line already drawn takes a new colour (the owner, of the mock: "I love the recolor too", every choice yes). |
 | `recolorplay.js` | Pad+Flip+player+in-post | A recolour in the replay (the owner's pick R2 of the recolour mock: the Pad's replay shows the change when you made it). |
 | `recoverykey.js` | Pad+Flip+library | Both ends of an anonymous author's revocation key: showing one, taking one back, and standing between a bulk clear and the keys it would discard. |
-| `reedit.js` | Pad+Flip | EDIT, ON SKRIBL'S OWN PAGES (the Edit post mock's fifth answer, Dec 9): the editor opened on a drawing its author posted, from the Library's Edit (`?edit=<id>`), to change it, its link kept; only with the drawing's own key, asked before anybody draws. |
+| `reedit.js` | Pad+Flip | EDIT, ON SKRIBL'S OWN PAGES (the Edit post mock's fifth answer, the owner's "all yes, build it", Dec 9; DECISIONS.md, "Edit post, part two"): the editor opened on a drawing its author has posted, to change it, its link kept. |
 | `replayline.js` | Pad+player+library+in-post | How fast a replay runs, and the line that says what you are watching. |
 | `report.js` | Pad+Flip+library+gallery | "Report a problem" — the context, collected once, for both editors. |
 | `reveal.js` | Flip | REVEAL, Flip's tool that rubs the page before back onto this page (the owner's idea, Dec 5: "a tool on flip like an eraser that allows you to erase the canvas and reveal the onion skin"; their pick, A: "A is it"). |

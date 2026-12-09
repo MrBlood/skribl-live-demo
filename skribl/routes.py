@@ -2129,7 +2129,9 @@ def register_routes(bp, *, index_route=False):
 
     @bp.put("/api/skribls/<public_id>")
     def edit_skribl(public_id):
-        """EDIT (lib/reedit.js; the Edit post mock's fifth answer, the owner's
+        """The Library's Edit: a posted drawing changed, its link kept, only with its own key.
+
+        EDIT (lib/reedit.js; the Edit post mock's fifth answer, the owner's
         "all yes, build it", Dec 9): the author changes a drawing they posted,
         and its link keeps working (creation.replace_post: the drawing's newest
         version has an id of its own, and the old link sends people on to it).
