@@ -60897,6 +60897,23 @@ drawings were posted (set_source_resolver) has those refused with 409 too,
 saying "This drawing is in a post. Change it from the post." The demo's site
 needs no resolver for this: its drawings are all made with an account.
 
+CHECKS: verify_editpost.py, three sections more: 4, Undo (2 rows); 5, Post
+again (3); 6, the Library's Edit (8). Every row shown red by its own break,
+sixteen in all: the Pad's history not built as a drawing comes back; Flip's
+Undo off while it edits; no Post again on the card; the copy without its
+pictures; Post again offered on a draw-back; the server copying one; no Edit
+in the Library; its sheet's line changed; this browser's list not naming the
+newest; earlier versions left after a take-down; the change authorised by
+being signed in as the author; Edit offered by account; the editor not
+asking first; the server always saying a change can be saved here; a host's
+post not refused; and not said to be the reason. Four instruments were
+wrong first: the Undo, Post again and Library rows each stopped their
+section when the button they press was missing, so the section's other rows
+went unread (a button that cannot be pressed is its row's to say now); and
+the editor's refusal was read through a pattern whose escaped newline became
+a real one, so the check could not read what the editor said on the build
+that said it (it reads the Pad's own message now).
+
 PAD AND FLIP: Undo, the Pad's change alone, because Flip had it; Post
 again, Make holding the copy, and Edit drawing opening it in the editor that
 made it; the Library's Edit shared, one module (`lib/reedit.js`), each

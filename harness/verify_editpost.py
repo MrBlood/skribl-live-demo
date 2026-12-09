@@ -30,23 +30,27 @@ people and the owner's two-hands switch on.
      Flip's art in Flip with every page.
   4. UNDO REACHES THE POSTED LINES: the Pad (Undo ready as the drawing opens,
      Redo, the line undone out of what is saved); Flip (a page's lines).
-  6. THE LIBRARY'S EDIT (Skribl on its own, at the demo's name): Edit first in
-     a row this browser may change, the Library's line saying change; the
-     editor that made it on it (?edit=), every line there, Undo reaching them,
-     Save with a check; the sheet a change (its head, "Its link stays the
-     same.", the title, no gallery tick, Save changes); saved, back in the
-     Library on the newest version with its key, the old link sending people
-     on; the key still taking it down, every version; a drawing a post holds
-     refused (409).
   5. POST AGAIN: your own drawing's repost sheet (Repost, Quote, Post again);
      Make with a copy attached; posted, a new post with a new drawing, the
      first's lines and picture, the first as it was; never somebody else's,
      never a draw-back (no row, the copy refused).
+  6. THE LIBRARY'S EDIT (Skribl on its own, at the demo's name): Edit first in
+     a row whose key this browser holds, the Library's line saying change;
+     the editor that made it on it (?edit=), every line there, Undo reaching
+     them, Save with a check; the sheet a change (its head, "Its link stays
+     the same.", the title, no gallery tick, Save changes); saved, back in the
+     Library on the newest version with its key, the old link sending people
+     on; the key still taking it down, every version. Never by account: a
+     drawing Blooby's post holds refused, its author signed in; the
+     signed-in Library with no Edit; a key that does not fit told before
+     anybody draws (nothing laid, nothing sent); and where a host says its
+     post holds a drawing (HOSTED, a process of its own), its key refused
+     too, 409.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 EDITPOST_PART=<n>[,<m>] runs those sections only (calibration). Every row was
 shown red by breaking one part and green as built: DECISIONS.md, "Edit post,
-built".
+built" and "Edit post, part two".
 """
 import html as html_lib
 import io
