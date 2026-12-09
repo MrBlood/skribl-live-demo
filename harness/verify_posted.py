@@ -1162,6 +1162,23 @@ with sync_playwright() as p:
           " screen ends first, wholly on the screen",
           _more and _k and _k["actions"] == 4 and _k["first"] == "posted-edit" and _k["onScreen"]
           and (_k["actionsBelow"] if not _k["up"] else _k["actionsAbove"]), str(_k))
+    # WHERE THE SCREEN ENDS FIRST, for certain: 700 tall, the menu cannot fit under the row, so it opens above its ⋯
+    # (at 844 it may fit by a few pixels or not, which reads the same either way).
+    _short = None
+    if _more:
+        pm.click('.posted-row[data-id="keyedrow"] .posted-more'); pm.wait_for_timeout(150)
+        pm.set_viewport_size({"width": 390, "height": 700}); pm.wait_for_timeout(250)
+        pm.click('.posted-row[data-id="keyedrow"] .posted-more'); pm.wait_for_timeout(200)
+        _short = pm.evaluate("""() => { const r = document.querySelector('.posted-row[data-id="keyedrow"]');
+            const acts = [...r.querySelectorAll('.posted-edit, .posted-copy, .posted-delete, .posted-key')].filter(a => a.getClientRects().length);
+            const more = r.querySelector('.posted-more').getBoundingClientRect();
+            const tops = acts.map(a => a.getBoundingClientRect().top), bottoms = acts.map(a => a.getBoundingClientRect().bottom);
+            return { actions: acts.length, up: r.classList.contains('up'), rowTop: Math.round(r.getBoundingClientRect().top),
+                     above: acts.length ? Math.max(...bottoms) <= more.top + 1 : null,
+                     onScreen: acts.length ? Math.min(...tops) >= 0 && Math.max(...bottoms) <= innerHeight : null }; }""")
+        pm.set_viewport_size({"width": 390, "height": 844}); pm.wait_for_timeout(150)
+    check("at 390 by 700, where the screen ends first: its menu opens above its ⋯, wholly on the screen",
+          bool(_short) and _short["actions"] == 4 and _short["up"] and _short["above"] and _short["onScreen"], str(_short))
     check("at 390: ...each a full 44px to tap", _k and (_k["minActionH"] or 0) >= 44, str(_k))
     check("at 390: the plain row keeps its one action beside the title", _p and _p["actions"] == 1 and _p["actionsBelow"] is False and _p["subLines"] == 1, str(_p))
     check("at 390: neither row overflows its box", _k and _p and not _k["overflow"] and not _p["overflow"], f"{_k} {_p}")
