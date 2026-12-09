@@ -46,6 +46,13 @@ stays where it was. It wears the signature's press, and its currentColor is
 Skribl's purple; what the markup colours itself keeps its own colour
 (styles.css and flip.css, A HOST'S OWN MARK).
 
+SKRIBL'S OWN APP IS SKRIBL'S. Opened from Skribl's own Home Screen icon (its
+manifest's start address carries ?app=1, and the rest of that app's visit
+keeps it in a cookie: routes.py, skribl_manifest and _keep_own_app), the Pad
+and Flip on their own pages wear Skribl's mark and say Skribl's hello, and
+the resolver is not asked. In a host's composer (compose=1) it is asked as
+ever: that is the host's page, wherever it was opened.
+
 FAILS LOUDLY. A wrong answer (an unknown key, a hello without its key, a key
 or an address Skribl cannot put in the page safely, a box drawn at another
 scale) raises at once, on the first page that asks, rather than half-applying
@@ -57,8 +64,10 @@ Skribl knows nothing of any host: nothing here is named for one.
 import re
 from collections.abc import Mapping
 
-from flask import current_app, render_template
+from flask import current_app, render_template, request
 from markupsafe import Markup
+
+from .security import _FORCE_SECURE
 
 #: The key Skribl's own hello is remembered as seen by. The page's head reads
 #: it (_skribl_hello_boot.html) and lib/hello.js marks it, both by default.
@@ -70,6 +79,11 @@ HAND_UNITS = 30.0
 #: A box this far from the hand (half to twice it) is a mark drawn at another
 #: scale: in the header it would stand at a size nobody chose.
 UNITS_RANGE = (15.0, 60.0)
+
+#: SKRIBL'S OWN APP: the query its manifest's start address carries, and the
+#: cookie that keeps it for the rest of that app's visit (in_own_app).
+APP_PARAM = "app"
+APP_COOKIE = "skribl_app"
 
 _KEYS = ("mark", "mark_template", "label", "hello", "hello_key")
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
@@ -134,9 +148,33 @@ def _path(url):
     return u
 
 
-def page_brand():
+def in_own_app():
+    """Is this request in Skribl's own installed app, opened from Skribl's own
+    Home Screen icon? Its start address says so (?app=1), and the cookie the
+    first page of that visit set keeps saying it (routes.py _keep_own_app).
+    On a phone a Home Screen app keeps cookies of its own, apart from the
+    browser and from a host's own app, so it is that app alone."""
+    return request.args.get(APP_PARAM) == "1" or request.cookies.get(APP_COOKIE) == "1"
+
+
+def keep_own_app(response, path):
+    """The first page of Skribl's own app's visit (?app=1) sets the cookie that
+    keeps it (in_own_app) for the rest of the visit: Flip, the Library, the
+    Pad again. For the visit alone (no expiry), on Skribl's own path; read by
+    the server only, so a page's scripts never see it."""
+    if (request.args.get(APP_PARAM) == "1" and request.cookies.get(APP_COOKIE) != "1"
+            and response.status_code == 200):
+        response.set_cookie(APP_COOKIE, "1", path=path, httponly=True, samesite="Lax",
+                            secure=_FORCE_SECURE or request.is_secure)
+    return response
+
+
+def page_brand(composing=False):
     """The host's brand for this request's editor page, checked; or None for
-    Skribl's own. Called by the editors' routes, once a page."""
+    Skribl's own. Called by the editors' routes, once a page. In Skribl's own
+    app the editors are Skribl's, unless the page is a host's composer's."""
+    if not composing and in_own_app():
+        return None
     fn = _resolver()
     if fn is None:
         return None

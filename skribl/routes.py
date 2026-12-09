@@ -27,7 +27,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostP
                      session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
-from .brand import page_brand
+from .brand import APP_PARAM, keep_own_app, page_brand
 from .posttarget import page_post_target
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
@@ -457,7 +457,7 @@ def register_routes(bp, *, index_route=False):
         # alone, never one in a composer, Your hand or Wrap it again.
         rewrap = _rewrap_id(compose or face or letters)
         return render_template("skribl/skribl_editor.html", compose=compose,
-                               skribl_brand=page_brand(), rewrap=rewrap,
+                               skribl_brand=page_brand(composing=compose), rewrap=rewrap,
                                post_target=None if (compose or letters or rewrap) else page_post_target(),
                                gallery_choice=(compose and not face and not paper and not tune
                                                and request.args.get("gallery") == "1"),
@@ -478,7 +478,7 @@ def register_routes(bp, *, index_route=False):
         compose = request.args.get("compose") == "1"
         rewrap = _rewrap_id(compose)
         return render_template("skribl/skribl_flip.html", compose=compose,
-                               skribl_brand=page_brand(), rewrap=rewrap,
+                               skribl_brand=page_brand(composing=compose), rewrap=rewrap,
                                post_target=None if (compose or rewrap) else page_post_target(),
                                gallery_choice=compose and request.args.get("gallery") == "1")
 
@@ -539,6 +539,12 @@ def register_routes(bp, *, index_route=False):
         # database, so leaving it unlinked is enough if you do not want it.
         return render_template("skribl/skribl_feed.html")
 
+    @bp.after_request
+    def _keep_own_app(response):
+        """SKRIBL'S OWN APP, KEPT FOR ITS VISIT (brand.in_own_app): opened at
+        its start address (?app=1), the rest of the visit is Skribl's too."""
+        return keep_own_app(response, url_for(".skribl_editor").rsplit("/", 1)[0] + "/")
+
     @bp.get("/manifest.webmanifest")
     def skribl_manifest():
         """The web app manifest a Home Screen install reads: name, icons, colours and where it opens."""
@@ -551,12 +557,17 @@ def register_routes(bp, *, index_route=False):
         # imports this module, so it is handed across on the blueprint like
         # skribl_media_store rather than imported (verify_seam resolves every
         # name at module level, and a function-local import is invisible to it).
+        # SKRIBL'S OWN APP SAYS SO (brand.in_own_app): it opens the Pad with
+        # ?app=1, so the editors in it are Skribl's wherever a host brands
+        # them. Its id is the Pad's own address, the one an install made
+        # before this had for its start, so an installed copy is the same app.
         start = url_for(".skribl_editor")
         body = {
+            "id": start,
             "name": "Skribl",
             "short_name": "Skribl",
             "description": "Draw a post that plays.",
-            "start_url": start,
+            "start_url": url_for(".skribl_editor", **{APP_PARAM: 1}),
             "scope": start.rsplit("/", 1)[0] + "/",
             "display": "standalone",
             "background_color": THEME_GROUND["dark"],

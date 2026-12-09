@@ -2187,14 +2187,28 @@ and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   the hello is Skribl's: once only, a tap, a click or any key skips it, still
   and fading under Reduce Motion, never in a composer's frame.
 
+**Skribl's own app stays Skribl's.** Added to a Home Screen from the Pad,
+Skribl is its own app (its manifest, its name and its icon), and it opens the
+Pad with `?app=1`; the first page of that app's visit sets a cookie of
+Skribl's own (`skribl_app`, read by the server alone, on Skribl's path, for
+the visit) that keeps saying so. In that app the Pad and Flip on their own
+pages are Skribl's own, mark, name and hello, and your resolver is not asked;
+a page of your composer (`compose=1`) is yours there too and asks it as ever.
+On a phone a Home Screen app keeps its cookies apart from the browser and from
+your own app, so this is Skribl's app alone. On a desk an installed app shares
+the browser's cookies, so after it has been opened, your own pages' Pad in
+that browser is Skribl's too until the browser closes.
+
 A wrong answer (an unknown key, a hello without its key, a key or an address
 Skribl cannot write into the page safely, a mark drawn at another scale)
 raises on the first page that asks, rather than showing half a brand; and a
 resolver that raises is not caught, as a feed filter's is not.
-`verify_hostseams.py` holds the seam. The demo wires it for its own site
+`verify_hostseams.py` holds the seam, Skribl's own app among it
+(`verify_identity.py` its manifest's start). The demo wires it for its own site
 (`app.py`, `_site_brand`: at the addresses `SKRIBL_SOCIAL_HOME_HOSTS` names, the
 site's wordmark `social/_blooby_mark.html` and its hello), and
-`verify_hello.py` reads that in the browser, painted and played.
+`verify_hello.py` reads that in the browser, painted and played, and Skribl's
+own app at the site's address Skribl's.
 
 ### Where a Gallery card opens (`card_url`)
 

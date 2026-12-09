@@ -1137,6 +1137,62 @@ except TypeError as exc:
     check("a resolver that is not callable is refused when it is set", True, str(exc))
 check("it is a documented name: set_brand_resolver in skribl.__all__, and init_skribl takes brand_resolver",
       "set_brand_resolver" in skribl.__all__ and callable(getattr(skribl, "set_brand_resolver", None)))
+# SKRIBL'S OWN APP IS SKRIBL'S (skribl/brand.py in_own_app; the Skribl site's
+# step 4, round nine: "skribl pad" when opened from Skribl's own icon, the
+# site's mark everywhere inside the site). Skribl's manifest opens the Pad with
+# ?app=1 (verify_identity), and the visit keeps it in a cookie: the Pad and
+# Flip on their own pages are Skribl's, and the resolver is not asked; a
+# host's composer is the host's, cookie and all.
+_asked = []
+
+
+def _counted():
+    _asked.append(1)
+    return _BRAND
+
+
+_own = _brand_host(_counted)
+_own_cl = _own.test_client()
+
+
+def _strip(r):
+    return r.status_code, _re.sub(r'nonce="[^"]*"', 'nonce="N"', r.get_data(as_text=True))
+
+
+_own_first = _strip(_own_cl.get("/skribl-pad?app=1", base_url="http://brand.example"))
+_own_asked_first = len(_asked)
+_own_flip = _strip(_own_cl.get("/flip", base_url="http://brand.example"))
+_own_pad = _strip(_own_cl.get("/skribl-pad", base_url="http://brand.example"))
+_own_asked_after = len(_asked)
+_own_make = _strip(_own_cl.get("/skribl-pad?compose=1", base_url="http://brand.example"))
+_own_make_flip = _strip(_own_cl.get("/flip?compose=1", base_url="http://brand.example"))
+_own_asked_make = len(_asked) - _own_asked_after
+_plain_pad = _page(_plain, "/skribl-pad")
+_plain_flip = _page(_plain, "/flip")
+check("Skribl's own app (its manifest's start address, ?app=1): the Pad is Skribl's own, byte for byte as with no"
+      " brand at all, and the resolver is not asked",
+      _own_first == _plain_pad and _own_asked_first == 0,
+      f"same: {_own_first == _plain_pad}; asked {_own_asked_first}")
+_set = [h for h in _own_cl.get("/skribl-pad?app=1", base_url="http://brand.example").headers.get_all("Set-Cookie")
+        if h.startswith("skribl_app=")]
+_fresh_set = [h for h in _own.test_client().get("/skribl-pad?app=1", base_url="http://brand.example")
+              .headers.get_all("Set-Cookie") if h.startswith("skribl_app=")]
+check("...the visit keeps it, in a cookie of Skribl's own (server-read, SameSite=Lax, on Skribl's path, for the visit"
+      " alone), set once: Flip and the Pad after it are Skribl's own too, never asking the resolver",
+      _own_flip == _plain_flip and _own_pad == _plain_pad and _own_asked_after == 0 and not _set
+      and len(_fresh_set) == 1 and "HttpOnly" in _fresh_set[0] and "SameSite=Lax" in _fresh_set[0]
+      and "Path=/" in _fresh_set[0] and "Expires" not in _fresh_set[0] and "Max-Age" not in _fresh_set[0],
+      f"flip same {_own_flip == _plain_flip}, pad same {_own_pad == _plain_pad}, asked {_own_asked_after};"
+      f" set again {_set}; first {_fresh_set}")
+check("...but a host's composer is the host's, cookie and all: the Pad and Flip in it (compose=1) wear the host's"
+      " mark and name, the resolver asked for each",
+      _own_make[0] == 200 and "Example Pad" in _own_make[1] and _own_make_flip[0] == 200
+      and "Example Flip" in _own_make_flip[1] and _own_asked_make == 2,
+      f"{_own_make[0]} {_own_make_flip[0]}; asked {_own_asked_make}")
+_n = len(_asked)
+_other = _strip(_own.test_client().get("/skribl-pad", base_url="http://brand.example"))
+check("...and a browser that did not open it so (no ?app=1, no cookie) is the host's, as ever",
+      _other[0] == 200 and "Example Pad" in _other[1] and len(_asked) - _n == 1, f"asked {len(_asked) - _n}")
 # SKRIBL NAMES NO HOST. The seam's own code and markup name nobody, and
 # nothing under skribl/ names the site's address, mark, hello or blush: the
 # site reaches Skribl through the seam, never the other way (verify_social

@@ -544,8 +544,11 @@ with sync_playwright() as pw:
                       and "/static/skribl/apple-touch-icon.png" in v["touch"][0] for v in sk.values()), json.dumps(sk))
             st, _, raw = get("/manifest.webmanifest")
             sman = json.loads(raw) if st == 200 else {}
-            check("and Skribl's manifest is Skribl's: its name Skribl, opening the Pad, its icons Skribl's",
-                  sman.get("name") == "Skribl" and sman.get("start_url") == "/skribl-pad"
+            # Opening the Pad as Skribl's own app (?app=1, step 4's piece three: there it says "skribl pad"), its id the
+            # Pad's own address.
+            check("and Skribl's manifest is Skribl's: its name Skribl, opening the Pad as Skribl's own app (?app=1, its id"
+                  " the Pad's address), its icons Skribl's",
+                  sman.get("name") == "Skribl" and sman.get("start_url") == "/skribl-pad?app=1" and sman.get("id") == "/skribl-pad"
                   and all("/static/skribl/icon-" in i.get("src", "") for i in sman.get("icons", [])), json.dumps(sman)[:300])
         except Exception as exc:  # noqa: BLE001
             stopped(2, exc)
