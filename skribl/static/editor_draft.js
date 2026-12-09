@@ -729,6 +729,21 @@ function readAutosave() {
 // never a broken stack.
 //   maxStrokes/maxGroups — the maximal drawing (applied + undone strokes)
 //   appliedCount         — how many strokes are currently on the canvas (prefix)
+/* UNDO REACHES THE LINES IT CAME WITH (Edit post: the owner's "all yes, build
+   it", Dec 9, its third answer: "Undo reaches the posted lines too, so a fixed
+   mistake leaves the replay"). A drawing a host hands back to edit (compose
+   mode's `load`: a post's drawing opened by Edit post, or Make's own drawing
+   again) is laid in by loadSkribl, which keeps no history, so Undo stopped at
+   what was loaded. Its history is built as a restored draft's is
+   (rebuildHistoryForRestore, the editor's own depth of thirty lines): Undo
+   takes a line out of the drawing, and so out of its replay, and Redo puts it
+   back. editor_compose.js calls this once the drawing is in. */
+function padUndoAfterLoad() {
+  if (!strokeGroups.length) return;
+  rebuildHistoryForRestore(strokes.slice(), strokeGroups.slice(), strokeGroups.length, !!preRecordSnapshot);
+}
+window.padUndoAfterLoad = padUndoAfterLoad;
+
 function rebuildHistoryForRestore(maxStrokes, maxGroups, appliedCount, baseHasContent) {
   undoStack = [];
   redoStack = [];

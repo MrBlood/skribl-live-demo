@@ -413,7 +413,12 @@
      * loaded draft is — including its pauseMode, which decides replay timing.
      * Flip supplies its own loader (window.SkriblComposeLoad). */
     if (typeof global.SkriblComposeLoad === 'function') global.SkriblComposeLoad(d.payload);
-    else if (typeof loadSkribl === 'function') loadSkribl(d.payload);
+    else if (typeof loadSkribl === 'function') {
+      loadSkribl(d.payload);
+      /* ...and Undo reaches every line it came with (editor_draft.js
+         padUndoAfterLoad). Flip's own load keeps each page's lines undoable. */
+      if (typeof global.padUndoAfterLoad === 'function') global.padUndoAfterLoad();
+    }
   });
 
   /* ADD IS NEVER GREYED OUT HERE (owner, mock A2). Standalone, a dimmed Post

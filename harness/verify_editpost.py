@@ -28,6 +28,8 @@ people and the owner's two-hands switch on.
      the sheet without the pill, its head and line, the title as posted, Save
      changes with a check; saved to its page, "edited"; the draw-back line;
      Flip's art in Flip with every page.
+  4. UNDO REACHES THE POSTED LINES: the Pad (Undo ready as the drawing opens,
+     Redo, the line undone out of what is saved); Flip (a page's lines).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 EDITPOST_PART=<n>[,<m>] runs those sections only (calibration). Every row was
@@ -461,6 +463,19 @@ def raw(path, who=None, base=BASE):
 def mentions_of(post):
     return sorted(db("select p.handle, m.created_at from social_mentions m join social_people p on p.id = m.person_id"
                      " join social_posts s on s.id = m.post_id where s.public_id = ?", (post or "",)))
+
+
+def lines(k=4, n=12, seed=0):
+    """A drawing of `k` lines, `n` points each, as the Pad's Add hands one back: one group a line."""
+    pts, groups = [], []
+    for g in range(k):
+        for i in range(n):
+            pts.append({"x": round(150 + g * 120 + i * 6, 1), "y": round(200 + math.sin((i + seed + g) / 3) * 40, 1),
+                        "color": "#7c5cff", "size": 7, "t": (g * n + i) * 30, "start": i == 0})
+        groups.append(n)
+    return {"version": 2, "schemaVersion": 2, "playbackMode": "replay",
+            "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+            "frames": [{"strokes": pts, "strokeGroups": groups, "background": {"color": "#f6f2ea"}}]}
 
 
 def art_post(who, title, payload=None, seed=0):
@@ -1008,6 +1023,78 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(3, exc)
+
+    # ------------------------------------------------------------------ 4
+    if part(4, "Undo reaches the posted lines, the Pad and Flip"):
+        try:
+            post4 = make_post(kit, "Four lines, one of them a stray.", payload=lines(4, 12, seed=51))
+            ctx, pg = browser_as(b, kit, "phone", "light")
+            go(pg, f"/social/p/{post4}")
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            editing_open(pg)
+            press(pg, "#composeSheet [data-compose-edit]")
+            fe, fr = frame_of(pg, "#composePad")
+            fr.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokeGroups.length === 4", timeout=15000)
+            pg.wait_for_timeout(600)
+            HIST = "() => [strokeGroups.length, strokes.length, !document.getElementById('undoBtn').disabled, undoStack.length]"
+            at_load = fr.evaluate(HIST)
+            fr.click("#undoBtn")
+            pg.wait_for_timeout(400)
+            one_back = fr.evaluate(HIST)
+            fr.click("#redoBtn")
+            pg.wait_for_timeout(400)
+            redone = fr.evaluate(HIST)
+            fr.click("#undoBtn")
+            pg.wait_for_timeout(400)
+            fr.click("#postBtn")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(500)
+            fr.click("#postSubmitBtn")
+            pg.wait_for_function("() => document.getElementById('composePad').hidden || !document.getElementById('composePad').classList.contains('is-open')",
+                                 timeout=15000)
+            pg.wait_for_timeout(800)
+            with pg.expect_navigation(timeout=30000):
+                press(pg, "#composeSheet [data-compose-post]")
+            ready(pg)
+            kept4 = sk_row(post_row(post4)["skribl"])["payload"]
+            fr0 = (kept4.get("frames") or [{}])[0]
+            check("the Pad: Undo reaches the lines it was posted with (ready as the drawing opens), Redo puts one back,"
+                  " and the line undone is out of the drawing that is saved, so out of its replay",
+                  at_load[0] == 4 and at_load[2] and at_load[3] >= 4 and one_back[:2] == [3, 36] and redone[:2] == [4, 48]
+                  and len(fr0.get("strokeGroups") or []) == 3 and len(fr0.get("strokes") or []) == 36,
+                  f"load {at_load} undo {one_back} redo {redone}; saved {len(fr0.get('strokeGroups') or [])} lines,"
+                  f" {len(fr0.get('strokes') or [])} points")
+            close_ctx(ctx, pg)
+            # FLIP: a page's lines undo as they were posted
+            stf, jf = art_post(ana, "Bounce again", payload=FLIPDOC)
+            flip4 = jf.get("post")
+            ctx, pg = browser_as(b, ana, "phone", "light")
+            go(pg, f"/social/p/{flip4}")
+            open_menu(pg)
+            press(pg, "#postSheet [data-act=edit]")
+            fe, fr = frame_of(pg, "#composeFlip")
+            fr.wait_for_function("() => typeof frames !== 'undefined' && frames.length === 10", timeout=20000)
+            pg.wait_for_timeout(800)
+            PAGE = "() => [idx, frames[idx].strokeGroups.length, frames[idx].strokes.length]"
+            before4 = fr.evaluate(PAGE)
+            fr.click("#undo")
+            pg.wait_for_timeout(400)
+            after4 = fr.evaluate(PAGE)
+            fr.click("#postBtn")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+            pg.wait_for_timeout(500)
+            with pg.expect_navigation(timeout=30000):
+                fr.click("#postSubmitBtn")
+            ready(pg)
+            keptf = sk_row(post_row(flip4)["skribl"])["payload"]
+            page = (keptf.get("frames") or [])[before4[0]] if before4 else {}
+            check("Flip: Undo reaches a page's posted lines, and the line undone is out of the Flip that is saved",
+                  stf == 200 and after4[1] == before4[1] - 1 and len(page.get("strokeGroups") or []) == before4[1] - 1,
+                  f"page {before4} -> {after4}; saved {len(page.get('strokeGroups') or [])}")
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(4, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors and no CSP violations"):
