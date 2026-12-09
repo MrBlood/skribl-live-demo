@@ -60423,3 +60423,138 @@ site suite (verify_social*.py), not the ones its screens suggest; it is in
 WORKING-AGREEMENTS.md now, with the one from Back to Pad (#1259).
 
 Pad and Flip: not touched.
+
+## After v331 -- Handoff, Dec 9 early morning: art posts and Blooby's tips and cards are in, and main is green
+
+The owner, Dec 9, about 4:30 AM: "I'm going to start a new session so tidy
+up and make a clean handoff". This session ran from Dec 6, about 4:00 PM
+(it read the afternoon's handoff, then sealed v331), and was compacted six
+times. Not sealed since v331, and that is fine.
+
+WHAT WE'RE DOING HERE, in one breath: Skribl makes drawing a performance
+people can watch and answer (docs/MISSION.md, read first); Blooby is the
+site where people talk in drawings, and Draw back is its one new verb.
+Since Dec 8 a drawing can also be posted as art: the drawing alone, titled,
+answered with hearts, reposts, quotes and draw-backs, never with words.
+
+MERGED SINCE THE LAST HANDOFF (Mountain Time), each with its entry above:
+- #1242, v331: the seal of everything since v330, FULL RELEASE PASS (Dec 7,
+  6:32 PM), with its two rules: a red runs once more, alone, and is named;
+  the seal draws in CI's face by itself.
+- #1243, the map, part three: one drawing, two faces, and art posts (Dec 8,
+  7:30 AM).
+- #1244, art posts, step 2a: the art post itself, the gold pill, no word
+  replies (8:36 AM).
+- #1245, step 2c: the drawings shown outside a post become art posts
+  (8:51 AM).
+- #1246, art titles found by Search (9:08 AM, a bug from 2c).
+- #1247, step 2b: Post as art, in the editors' own Post sheet (2:02 PM).
+- #1248, a menu never runs past the window (2:38 PM, a bug the owner found:
+  Delete out of reach on a desk).
+- #1250, verify_identity reads the Post sheet's head in its own span
+  (3:05 PM; main red after #1247, a check reading the head the old way).
+- #1251, step 3: the Gallery is art, on a wall of its own (3:38 PM).
+- #1252, Post as art: the switch glides (4:32 PM, a bug the owner found).
+- #1253, step 4, piece one: Skribl's Gallery at blooby.app holds Blooby's
+  art (7:01 PM).
+- #1254, piece two: posting from Skribl's own app (8:14 PM).
+- #1256, piece three: "skribl pad" in Skribl's own app (8:33 PM).
+- #1257, piece four: Skribl on your Home Screen, from the ☰ (8:42 PM).
+- #1259, main red, fixed: Back to Pad after a post (9:21 PM).
+- #1260, tips and cards on Blooby: a name on every icon, and a card for each
+  (11:11 PM). #1258 was the same work, closed at 9:17 PM to fix main
+  first; its branch moved under it, so it could not be reopened.
+- #1262, main red, fixed: what the tips and cards put on every page (Dec 9,
+  12:48 AM), with tonight's two habits in WORKING-AGREEMENTS.md.
+
+THE OWNER'S WORDS THAT STARTED THEM:
+- Dec 7, about 6:45 PM: artists post a drawing as art, with no words;
+  Skribl straight from the Home Screen, with the site's sign-in and the
+  same Gallery; "a link should be either post, or standalone player. Let's
+  really integrate but be able to coexist." Then "all yes, mock 4 first";
+  Dec 8, "c, the gold pill" and "all yes, go" (about 7:10 AM; the mocks,
+  https://claude.ai/artifact/MvGczc5D526g1fbMUkdBEq).
+- Dec 8, of Post as art: "when I switch back and forth between post as art
+  and add to post it the pill does not transition slow. it has problems
+  gliding." And: "can you check every icon to make sure there are
+  tooltips, or help menus to show you how to use it (if it's a tool). I
+  feel like blooby is lacking a lot of that."
+- Dec 8, about 6:40 PM, to round eight (the tips and cards,
+  https://claude.ai/artifact/5UbowSBW9bFhnjrJkeLmru) and round nine (step
+  4, https://claude.ai/artifact/Rg1NYwoixYzVuKqwqR46mA): "I'll say yes to
+  all". Both are built, whole.
+
+MAIN, at 4:35 AM:
+- Run 48255213323 (6b0c66e0, #1262): green in every job. Issue #1261,
+  "main is red at 7296b02", opened by #1260's run at 12:03 AM, closed
+  itself at 1:39 AM.
+- Three reds on Dec 8, all mine, each fixed within about an hour and a half
+  of its merge: after #1247 (#1250, a check), after #1254 (#1259: Back to
+  Pad came back without its drawing) and after #1260 (#1262: the cards'
+  list named a person's ⋯ on your own page, and social.css said dark in
+  three media queries). All three were suites I had not run with the
+  change; the last two have their habits in WORKING-AGREEMENTS.md now,
+  under "How work ships here".
+- Seen red here beside two other suites and green alone, load and not
+  defects: verify_socialactivity's Reduce Motion tint row (green in CI) and
+  verify_sociallikes.
+- This handoff's own run queues after it.
+
+ASKED OF THE OWNER, NOT A DECISION (each the owner's to pick up; none to
+push; defaults in brackets):
+- A look at what landed, on the iPhone and on Windows, neither tested
+  here. On the phone, in Safari (the row is not in Blooby's own Home
+  Screen app, where nothing can be added): the ☰'s "Skribl on your Home
+  Screen", under Add to Home Screen, opens the Pad with Skribl's steps;
+  the app added from it opens the Pad as "skribl pad"; Post from it signed
+  out (the sign-in sheet, the drawing kept) and signed in (Post as art |
+  Add to a post); its Gallery holds Blooby's art. Anywhere on Blooby, an
+  icon held half a second shows its card (Got it closes it). On the desk:
+  an icon rested on shows its lilac tip, and at two seconds its card;
+  Draw back's card plays How it works' draw-back. The one-glance tell that
+  a page is the new build: on a desk, rest on a post's heart and its tip
+  says Like, in lilac; on the phone, hold it half a second and its card
+  says Like, "Tell them you liked it." (Help cards on, as they start).
+  Neither is a stale page: reload first.
+- Cal's readings, the owner's to undo, each in its entry above [keep]: a
+  drawing kept to its link stays its maker's alone and is not made art
+  (2c); Make offers Post as art wherever its editors open for a post of
+  one's own, what was written in Make stays when the drawing goes as art,
+  and while a host posts the sheet has no Cancel (2b).
+- Still open from the Dec 6 afternoon handoff, none taken up since (the
+  owner's art posts answered its "what's next"): the hosting plan [held,
+  "soon"], the Nov 29 review's 1, 3, 5 and 6 [yes to each], Reveal's four
+  notes [keep], the splash's spotlight a little sooner [leave it], and the
+  morning's whole list there.
+
+FOUND, NOT FIXED: Flip's title field in the Post sheet is 38px tall where
+the Pad's is 40px; it states no line height and takes its page's (found in
+2b, its entry above). A bug fix, the Pad's the target: it merges on green.
+
+LEFT OVER:
+- 122 branches on GitHub: the Dec 6 handoff's 121 and this session's
+  cal/brave-ramanujan-iqjdm8, all of it on main. The three that handoff
+  named are still the owner's to delete (sessions cannot).
+- No scheduled task: the hourly check-in was deleted at 1:41 AM, so
+  nothing wakes this session again. Nothing uncommitted, and no open pull
+  request once this handoff merges.
+
+IN THIS BOX, so a new session doesn't learn it again:
+- harness/run_parallel.py keeps each suite's logs in /tmp/run_parallel
+  under the suite's name, from one batch to the next: an .alone.log there
+  may be an earlier batch's (one nearly was quoted as tonight's). Trust the
+  batch's own closing lines ("INTERMITTENT -- 50/51 passed beside others,
+  51/51 alone") and the file's time. Never run one suite in two batches at
+  once: both write the same file.
+- A pull request whose branch was force-pushed after it closed cannot be
+  reopened (#1258); open a new one.
+- verify_hello's "the line where skribl's was" is red here, where Inter is
+  installed, and green in CI's fonts (FONTCONFIG_FILE pointing at
+  harness/ci-fonts.conf), as before.
+- The clone is shallow: ask GitHub about older history, as before.
+
+NEXT, for a new session: read docs/MISSION.md and this entry, then main's
+run after this handoff. Cal's pick: the owner's look on the iPhone first
+(above), since all of step 4 is a Home Screen app and this box has no
+iPhone; then Flip's title field; then whatever the owner picks from the
+open list.
