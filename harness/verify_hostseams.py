@@ -1710,6 +1710,73 @@ check("...a source that is not callable is refused, and it is a documented name 
       " gallery_source=, which every app above was built with)",
       _gs_refused and "set_gallery_source" in skribl.__all__)
 
+print("\nWHERE A HOST'S PEOPLE POST — set_post_target(): Skribl's own editor pages, posting on the host's site")
+# The Skribl site's own app at blooby.app (docs/SOCIAL-SITE.md section 86):
+# the Pad and Flip on their own pages there post on the site. Unset, or None,
+# Skribl's own Post as it is, byte for byte; a wrong answer raises.
+_pt_words = {k: "w " + k for k in ("art", "post", "line", "post_line", "button", "busy", "untitled", "signin_title",
+                                   "signin_line", "signin_button", "signin_how", "signin_new", "keep")}
+_pt_words["refused"] = {"limited": "slow down", "failed": "did not go"}
+_UNSET_PT = object()
+_pt_good = {"signed_in": True, "post_url": "/site/posts", "token": {"header": "X-Site-CSRF", "value": "tok"},
+            "signin_url": "/site/signin?next=/skribl-pad", "add_url": "/site/?make=handed", "words": _pt_words}
+
+
+def _pt_page(answer=_UNSET_PT, path="/skribl-pad"):
+    """The page as sent, its nonce taken out (it differs per page); a page
+    that raised says what, in the test host, where a wrong answer raises."""
+    app, _ = host_app(41, **({} if answer is _UNSET_PT else {"post_target": lambda: answer}))
+    app.testing = True
+    try:
+        r = app.test_client().get(path)
+    except (ValueError, TypeError) as exc:   # a wrong answer raises, and that is the row
+        return type(exc).__name__ + (" named" if str(exc).startswith("post target") else " unnamed"), str(exc)[:160]
+    return r.status_code, _re.sub(r'nonce="[^"]*"', 'nonce="N"', r.get_data(as_text=True))
+
+
+_pt_plain = _pt_page()[1]
+_pt_none_st, _pt_none = _pt_page(None)
+_pt_in_st, _pt_in = _pt_page(_pt_good)
+_pt_out_st, _pt_out = _pt_page(dict(_pt_good, signed_in=False))
+_pt_flip_st, _pt_flip = _pt_page(_pt_good, "/flip")
+_pt_compose_st, _pt_compose = _pt_page(_pt_good, "/skribl-pad?compose=1")
+check("unset, or answered None, the Pad is Skribl's own, byte for byte (no answer on the page, no sheet signed out)",
+      _pt_none_st == 200 and _pt_none == _pt_plain and "skriblPostTarget" not in _pt_plain,
+      f"{_pt_none_st}, same page: {_pt_none == _pt_plain}")
+check("answered, the Pad and Flip carry it as data, never run, with its two scripts; the sheet wears the host's pill",
+      _pt_in_st == 200 and _pt_flip_st == 200
+      and all('<script type="application/json" id="skriblPostTarget">' in p and "lib/posttarget.js" in p
+              and "lib/handoff.js" in p and 'id="postAs"' in p for p in (_pt_in, _pt_flip))
+      and '"post_url": "/site/posts"' in _pt_in,
+      f"{_pt_in_st} {_pt_flip_st}")
+check("...signed out, its sheet is the sign-in, in the host's words, its address the host's",
+      _pt_out_st == 200 and "is-signin" in _pt_out and "w signin_title" in _pt_out and "w keep" in _pt_out
+      and 'href="/site/signin?next=/skribl-pad"' in _pt_out and "is-signin" not in _pt_in,
+      f"{_pt_out_st}")
+check("...never on a page in a host's composer: the target is not asked there",
+      _pt_compose_st == 200 and "skriblPostTarget" not in _pt_compose)
+_pt_bad = {
+    "an unknown key": dict(_pt_good, extra=1),
+    "a key missing": {k: v for k, v in _pt_good.items() if k != "add_url"},
+    "another site's address": dict(_pt_good, post_url="//elsewhere.example/posts"),
+    "a full address": dict(_pt_good, signin_url="https://elsewhere.example/signin"),
+    "a header Skribl cannot send": dict(_pt_good, token={"header": "X Bad", "value": "t"}),
+    "words that are not strings": dict(_pt_good, words=dict(_pt_words, art=3)),
+    "no failed word": dict(_pt_good, words=dict(_pt_words, refused={"limited": "x"})),
+    "signed_in not a bool": dict(_pt_good, signed_in="yes"),
+}
+_pt_raised = {k: _pt_page(v)[0] for k, v in _pt_bad.items()}
+check("a wrong answer raises on the first page that asks (an unknown or missing key, another site's or a full"
+      " address, a header Skribl cannot send, words that are not strings, no word for a failure)",
+      all(v in ("ValueError named", "TypeError named") for v in _pt_raised.values()), json.dumps(_pt_raised))
+try:
+    skribl.set_post_target("not callable", app=_gs_app)
+    _pt_refused = False
+except TypeError:
+    _pt_refused = True
+check("...a target that is not callable is refused, and it is a documented name (skribl.__all__, init_skribl's"
+      " post_target=)", _pt_refused and "set_post_target" in skribl.__all__)
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))

@@ -625,6 +625,9 @@
     // The preview is built HERE because buildPreviewDataURL is local to this
     // file — a flat PNG of the finished drawing, so the host's composer can
     // show something the instant the overlay closes.
+    // WHERE A HOST'S PEOPLE POST (lib/posttarget.js, a host's post_target on
+    // Skribl's own page): its two ways answer for it, as a composer does.
+    if (window.SkriblPostTarget && window.SkriblPostTarget.deliver(payload, buildPreviewDataURL())) return;
     if (window.SkriblCompose) {
       // ART (editor_compose.js, a host's offer): the host posts it and
       // answers, so the sheet stays as it is, Posting…, until it does.

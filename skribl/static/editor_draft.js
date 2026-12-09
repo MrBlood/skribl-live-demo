@@ -652,6 +652,9 @@ function writeAutosave() {
 // (review P0-2: draw a stroke, tap Flip inside 1.2s, work gone).
 function flushPadDraft() {
   clearTimeout(autosaveTimer);
+  // Put away on purpose (clearAutosave: posted, or discarded) and nothing new
+  // since: nothing to keep, so nothing is written back.
+  if (draftRev === clearedRev) return draftIsDurable();
   // Nothing new since the last save, and the slot now holds another tab's
   // newer drawing: leave it the newest (lib/othertab.js, T1).
   if (draftRev === durableRev && padSlot && padSlot.wouldMove()) return draftIsDurable();
@@ -681,8 +684,16 @@ function autosaveWhenLifted() {
   writeAutosave();
 }
 
+// A DRAWING PUT AWAY STAYS PUT AWAY (Art posts, step 4, piece two): the
+// revision clearAutosave() put away. The leave flush wrote the drawing still
+// on the screen back the moment the page went, so a drawing posted and left
+// (a host's post_target opens the post's own page) was offered again on the
+// next visit. Recovery turns back on with the next edit, as it always did.
+let clearedRev = -1;
+
 function clearAutosave() {
   clearTimeout(autosaveTimer);
+  clearedRev = draftRev;
   if (PAD_DRAFT_OFF) durableRev = draftRev;
   else try { slotRemove(); durableRev = draftRev; } catch (e) {}
   // The draft is being deliberately discarded (posted, or cleared) — the

@@ -979,6 +979,36 @@
     g.onsuccess = function () { putBack(g.result); };
   });
 
+  /* ---- a drawing handed over from Skribl's own pages ------------------------ */
+  /* ADD TO A POST, FROM SKRIBL'S OWN APP (step 4 of art posts, docs/
+     SOCIAL-SITE.md section 86; lib/handoff.js): the Pad or Flip on its own
+     page at the site's address put the drawing in this browser and came here
+     with ?make=handed. It is taken once and attached as the editor's own Add
+     attaches one, Make open for the words; Edit drawing puts it back in the
+     editor it came from (composehost setPayload). A second look finds
+     nothing: the address forgets it at once. */
+  (function handed() {
+    var q = new URLSearchParams(window.location.search);
+    if (q.get('make') !== 'handed') return;
+    q.delete('make');
+    var rest = q.toString();
+    try { window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (e) { /* stays */ }
+    if (!window.SkriblHandoff) return;
+    window.SkriblHandoff.take().then(function (got) {
+      if (!got || !got.payload || sending) return;
+      var kind = got.payload.playbackMode === 'flip' ? 'flip' : 'pad';
+      var over = overs[kind];
+      if (!over) return;
+      if (back) { if (att) unattach(); drawingBack(null); }
+      if (quoted) setQuote(null);
+      if (over.pad && over.pad.setPayload) over.pad.setPayload(got.payload, kind);
+      sheet.open(null);
+      lift();
+      grow();
+      attachPayload(got.payload, over);
+    }, function () { /* nothing handed: Make as it is */ });
+  })();
+
   window.SocialComposer = {
     open: function (from) { sheet.open(from || null); lift(); grow(); },
     draft: draft,

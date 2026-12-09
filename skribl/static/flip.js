@@ -1003,10 +1003,22 @@ function slotRemove(){
   if(flipSlot) flipSlot.remove(); else localStorage.removeItem(AUTOSAVE_KEY);
   if (shapeNote) shapeNote.note('flip', null);
 }
+/* A FLIP PUT AWAY STAYS PUT AWAY (Art posts, step 4, piece two): posted where
+   a host's people post (lib/posttarget.js), its draft goes, and the leave flush
+   does not write it back until it changes, as the Pad's clearAutosave(). */
+var _flipForgotten = false;
+function forgetFlipDraft(){
+  clearTimeout(_saveT);
+  _flipDirty = false;
+  _flipForgotten = true;
+  if (FLIP_NO_DRAFT) return;
+  try { slotRemove(); } catch (_) {}
+}
 function saveNow(){
   if (FLIP_NO_DRAFT) return;   // compose keeps no draft (see FLIP_COMPOSE), nor Wrap it again
   if (flipSlot && flipSlot.frozen()) return;   // "Open it" is reloading this page (lib/othertab.js)
   _flipDirty = false;
+  _flipForgotten = false;
   const empty = frames.length === 1 && frames[0].strokes.length === 0 && !bgImage && !musicData;
   if (empty) {
     // Only clear the slot if THIS session put real work in it — then an empty
@@ -1265,6 +1277,9 @@ function saveWhenLifted(){
 // written at the last quota save and only re-runs if this flush hits quota too.
 function flushFlipDraft(){
   clearTimeout(_saveT);
+  // Put away on purpose (forgetFlipDraft) and nothing new since: nothing to
+  // keep, so nothing is written back (the Pad's clearedRev, editor_draft.js).
+  if (_flipForgotten && !_flipDirty) return;
   // Nothing new, and the slot holds another tab's newer drawing: leave it the
   // newest (lib/othertab.js, T1), as the Pad's flush does.
   if (!_flipDirty && flipSlot && flipSlot.wouldMove()) return;
@@ -7305,6 +7320,25 @@ async function shareSkribl(){
   // would carry is built by the same buildSharePayload() (the loop crop, the
   // holds, the share card), so what the host attaches is what Flip would
   // have posted. The host closes its overlay on receipt.
+  // WHERE A HOST'S PEOPLE POST (lib/posttarget.js, a host's post_target on
+  // Flip's own page): its two ways answer for it, as a composer does, the
+  // sheet staying as it is, Posting…, until it answers. Who sees it is the
+  // host's post's to say, so nothing of the gallery tick goes.
+  if(!FLIP_COMPOSE && window.SkriblPostTarget){
+    sharing=true; if(postUI) postUI.setState('sending');
+    try{
+      if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
+      const _payload=buildSharePayload();
+      delete _payload.visibility; _payload.caption='';
+      const _flat=document.createElement('canvas'); _flat.width=CW; _flat.height=CH;
+      drawFrameTo(_flat.getContext('2d'), posterPage());
+      window.SkriblPostTarget.deliver(_payload, _flat.toDataURL('image/png'));
+    }catch(err){
+      console.error('[skribl] Post failed:', err);
+      showShareFailure('Could not post it. Your animation is still here.');
+    }
+    sharing=false; return;
+  }
   if(FLIP_COMPOSE && window.SkriblCompose){
     sharing=true; if(postUI) postUI.setState('sending');
     try{

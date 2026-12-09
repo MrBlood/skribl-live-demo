@@ -4293,6 +4293,21 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 #postSheet.has-as .post-top-words { padding-top: 4px; }
 #postSheet.has-as .post-head-words { display: none; }
 #postSheet.has-as .export-head:not(:has(> .post-sound:not([hidden]))) { display: none; }
+/* SIGNED OUT WHERE A HOST'S PEOPLE POST (skribl/posttarget.py; _skribl_post.html,
+   its own comment): the host's words, the drawing's own picture (the sheet's
+   preview), its sign-in, two quiet lines and Keep drawing; nothing else of the
+   sheet. The sign-in is the sheet's Post, an address rather than a button. */
+#postSheet:not(.is-signin) :is(.post-signin-top, .post-signin-foot) { display: none; }
+#postSheet.is-signin :is(.post-top, .post-fields, .post-foot) { display: none; }
+#postSheet .post-signin-top { padding: 6px 14px 2px; }
+#postSheet .post-signin-top .export-head { padding: 6px 0 2px; }
+#postSheet .post-signin-top .export-sub { padding: 0; }
+#postSheet .post-signin-foot { display: flex; flex-direction: column; gap: 8px; padding: 4px 4px 14px; }
+#postSheet .post-signin-go { min-height: 52px; margin: 0 10px; text-decoration: none; font-size: 16px; }
+#postSheet .post-signin-note { margin: 0 14px; font-size: 14px; line-height: 1.4; color: var(--text-secondary); text-align: center; }
+#postSheet .post-signin-keep { min-height: 44px; margin: 0 10px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--accent-ink); font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; }
+#postSheet .post-signin-keep:focus-visible, #postSheet .post-signin-go:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
 
 /* IN styles.css, NOT flip.css, because BOTH editors render it. It was defined
    only in flip.css, which Pad does not load — so Pad's "Background" label in the

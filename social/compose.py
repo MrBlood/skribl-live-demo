@@ -46,6 +46,49 @@ from .security import current_person
 #: The picker's two lists, in its pill's order.
 TABS = ("drafts", "drawings")
 
+#: What the Pad and Flip say signed out, on their own pages at the site's
+#: address (round nine's sheet, the owner's "I'll say yes to all", Dec 8), and
+#: the line under Add to a post there, where it goes into Make. Said there
+#: alone; the words Make says too are the book's (words.py).
+SIGN_IN_TO_POST = {
+    "signin_title": "Post it on Blooby",
+    "signin_line": "Sign in first. Your drawing stays right here while you do.",
+    "signin_button": "Sign in with a passkey",
+    "signin_how": "Face ID, Touch ID or Windows Hello. No password.",
+    "signin_new": "New to Blooby? It’s invite-only for now: a friend on Blooby can send you a link.",
+    "keep": "Keep drawing",
+    "post_line": "It goes into Make, where you add your words",
+}
+
+
+def skribl_post_target(editor_path):
+    """WHERE THE SITE'S PEOPLE POST FROM SKRIBL'S OWN PAGES (the map, part
+    three, decision 8: Skribl's own app at blooby.app; docs/SOCIAL-SITE.md
+    section 86). Skribl's post target for the Pad or Flip on its own page at
+    the site's address (skribl/posttarget.py; app.py _site_post_target asks
+    it there): whether the person is signed in; art goes to Make's own
+    address with the browser's token, as Make sends it; signing in comes
+    back to the same editor with ?post=1, which opens its sheet again; a
+    post's drawing goes into Make (?make=handed: compose.js takes it from
+    lib/handoff.js); and the words, Make's own (words.py MAKE_WORDS, which
+    Make's sheet says too) and the site's for a request that went wrong."""
+    from flask import url_for
+    from .security import CSRF_HEADER, csrf_token, current_person
+    from .words import MAKE_WORDS as W, SITE_WORDS
+    me = current_person()
+    refused = dict({k: W[k] for k in ("title_long", "title_chars", "no_drawing", "limited", "stale",
+                                      "signed_out", "too_big", "taken_down")},
+                   network=SITE_WORDS["network"], failed=SITE_WORDS["failed"])
+    return {
+        "signed_in": me is not None,
+        "post_url": url_for("social.post_new"),
+        "token": {"header": CSRF_HEADER, "value": csrf_token() if me is not None else ""},
+        "signin_url": url_for("social.signin", next=editor_path + "?post=1"),
+        "add_url": url_for("social.home", make="handed"),
+        "words": dict(SIGN_IN_TO_POST, art=W["art_as"], post=W["art_add"], line=W["art_line"],
+                      button=W["art_as"], busy=W["posting"], untitled=W["art_untitled"], refused=refused),
+    }
+
 
 def register(bp, skribl_blueprint="skribl"):
     """Add the composer's route to the site's blueprint."""

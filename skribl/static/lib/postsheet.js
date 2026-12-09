@@ -1406,7 +1406,7 @@
       // The fields' box when it comes or goes, the title inside it with it; else the title.
       var boxTo = asArt ? false : asWas.fields;
       settle([subLine, fieldsBox && fieldsBox.hidden !== boxTo ? fieldsBox : titleField], function () {
-        if (subLine) subLine.textContent = asArt ? artOffer.line : asWas.line;
+        if (subLine) subLine.textContent = asArt ? artOffer.line : (artOffer && artOffer.postLine) || asWas.line;
         if (titleField) titleField.hidden = !asArt;
         if (fieldsBox) fieldsBox.hidden = boxTo;
       });
@@ -1434,8 +1434,11 @@
         if (fieldsBox && titleField && fieldsBox.firstElementChild !== titleField) fieldsBox.insertBefore(titleField, fieldsBox.firstElementChild);
       }
       var fresh = !artOffer;
+      // postLine: the line under Add to a post where it says something of its
+      // own (a host's own pages hand the drawing to its composer); else the
+      // sheet's line as it was.
       artOffer = { button: o.button || 'Post as art', line: o.line || '', busy: o.busy || 'Posting…',
-                   untitled: o.untitled || 'Untitled' };
+                   untitled: o.untitled || 'Untitled', postLine: o.post_line || '' };
       var bs = asPill.querySelectorAll('button');
       if (o.art) { bs[0].textContent = o.art; bs[0].setAttribute('data-bold', o.art); }
       if (o.post) { bs[1].textContent = o.post; bs[1].setAttribute('data-bold', o.post); }

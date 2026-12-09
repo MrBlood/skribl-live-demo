@@ -60033,3 +60033,87 @@ listing's and the page's), art hidden from the Gallery let in (the
 listing's, the search's and the page's).
 
 Pad and Flip: not touched.
+
+## After v331 -- Art posts, step 4, piece two: posting from Skribl's own app (Dec 8)
+
+Section 81's decision 8 ("Skribl's own app at blooby.app posts on the
+site"), as round nine of the mocks drew it, its third and fourth picks, the
+owner's "I'll say yes to all" (Dec 8, about 6:40 PM): signed out, the Post
+asks you to sign in with your passkey and keeps your drawing; signed in, it
+is Make's Post sheet (Post as art | Add to a post). docs/SOCIAL-SITE.md
+section 86 holds step 4; this is its second piece of four.
+
+THE SEAM. Skribl stands on its own, so the site cannot reach into the
+editors' Post: Skribl gives any host a way to say, per request, that the
+Pad's and Flip's own pages post on its site, `skribl.set_post_target(fn)`
+(init_skribl's `post_target=`, skribl/posttarget.py). It is asked once for
+each plain editor page, never one in a host's composer, Your hand, a face,
+a paper, a tune or Wrap it again; None is Skribl's own Post, byte for byte.
+An answer is checked (its six keys exactly, addresses that are paths on
+this site, a header Skribl can send, the host's words as strings, a word
+for a failure) and fails loudly, as a brand does; it rides on the page as
+data, never run, with lib/posttarget.js, the page's side. Signed out the
+sheet is its sign-in (_skribl_post.html, styles.css SIGNED OUT); signed in
+it offers the host's two ways through the sheet's own offerArt, as a host's
+composer does, and the editor's Post asks SkriblPostTarget.deliver first
+(editor_post.js, flip.js). Art is a JSON POST to the host's address with the
+host's token, one key for every try; a post's drawing is handed over in the
+browser (lib/handoff.js, IndexedDB: a day, taken once) and the page goes to
+the host's address for it. The editor still never writes to the host.
+
+THE SITE'S ANSWER. At an address SKRIBL_SOCIAL_HOME_HOSTS names (app.py
+_site_post_target), social.compose.skribl_post_target: Make's own address
+(posts.post_new, which takes art already) and the browser's token; sign in
+at /social/signin, back to the editor with ?post=1; a post's drawing to
+/social/?make=handed, where compose.js takes it and opens Make with it; and
+the words, Make's own and the sign-in's from round nine. Make's are written
+once now, in social/words.py MAKE_WORDS, which Make's sheet (_compose.html)
+reads too, so the two cannot drift. Not in the site's book (SITE_WORDS):
+the PR's smoke run said so (verify_surfaces), as the book's rule is that no
+page types its words out again, and some of these are typed by other
+features too (a comment's "Posting…", a post's "Lots of posts…"), theirs
+as they were. Elsewhere nothing: the demo's own name keeps Skribl's Post
+(decision 10).
+
+FOUND ON THE WAY, AND FIXED FOR BOTH EDITORS. Posted, the drawing is put
+away (the Pad's clearAutosave, which its own Post calls too, and Flip's new
+forgetFlipDraft), and the page goes to the post. But both editors write
+their autosave as a page goes, from what is on the screen, so the drawing
+just posted was written straight back, and the next visit offered it
+again; the Pad's own comment on its Post has always said that must not
+happen. A drawing put away now stays put away until it changes (the Pad's
+clearedRev in editor_draft.js, Flip's _flipForgotten): the next edit turns
+recovery back on, as before. A drawing handed to Make stays in the editor
+until the person starts another, so nothing is lost if the post is never
+written. Flip's own Post still keeps its drawing after posting, as it did.
+
+THE CHECK. harness/verify_hostseams.py, six rows on the seam (None is
+Skribl's own byte for byte; an answer rides on the Pad and Flip as data
+with its two scripts; signed out the sheet is the sign-in in the host's
+words; never in a host's composer; a wrong answer raises, named, for eight
+kinds of wrong; a non-callable refused and the name documented), and
+"Skribl names no host" caught two comments of Cal's naming the site's
+address under skribl/ (reworded). harness/verify_socialart.py section 10,
+ten rows on the site at its own address (127.0.0.1 for the run): the
+sign-in sheet, a phone in light and a desk in dark, its words and its link;
+its words at 4.5:1 and more (5.33 the least, Sign in on its fill); Keep
+drawing, and the drawing there after going to sign in; signed in, Make's
+two ways; Post as art refused once and said in Make's words, then posted
+once with the same key, its 40 points; its page opened and the Pad new
+next time; Add to a post into Make, nothing handed left, then posted with
+words, the drawing in it; back from signing in with ?post=1; Flip the same,
+and new next time; the demo's name Skribl's own, and Make never carrying
+it. Each part broken in a copy of the tree, red where it should be: the
+Pad's put-away flag (the Pad's row), Flip's (Flip's row), the notes grey
+(the contrast row), ?post=1 ignored (its row), the target in Make (the
+demo-and-Make row, and the seam's composer row), signing in forgetting the
+drawing (the Keep row), a new key each try (the art row), Make not taking
+the hand-off (the Add row), the site's way at every address (the demo
+row), the sheet never is-signin (the sign-in rows, the seam's too), the
+SIGNED OUT rule gone (the sign-in row), the editor's Post not asking the
+target (a stop at the art row), the seam unchecked, always carried, Flip
+without the hand-off, anything accepted as a target (the seam's rows).
+
+Pad and Flip: shared (lib/posttarget.js and lib/handoff.js serve both; the
+sheet is the one sheet); each editor's put-away flag is its own, the same
+rule in both.
