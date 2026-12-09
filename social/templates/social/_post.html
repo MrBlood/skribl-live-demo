@@ -187,7 +187,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     no "Liked by" line to land on (they are the only one: _likes.html). #}
 {% macro heart(c, landing=false) -%}
 {%- set n = c.likes.n %}{% set mine = c.likes.mine -%}
-<button class="lk-heart{% if mine %} is-liked{% endif %}{% if not n %} is-zero{% endif %}" type="button"{% if landing %} id="liked"{% endif %} data-first="{{ c.who.display_name|first_name }}"
+<button class="lk-heart{% if mine %} is-liked{% endif %}{% if not n %} is-zero{% endif %}" type="button"{% if landing %} id="liked"{% endif %} data-tip="Like" data-first="{{ c.who.display_name|first_name }}"
         {%- if mine and c.likes.at is not none %} data-like-at="{{ c.likes.at }}"{% endif %}
         {%- if me %} data-like="{{ c.like }}"{% else %} data-like-out aria-haspopup="dialog" aria-controls="likeOutSheet" aria-expanded="false"{% endif %}
         aria-pressed="{{ 'true' if mine else 'false' }}" aria-label="{{ 'Liked' if mine else 'Like' }}{% if n %}, {{ n }} {{ 'like' if n == 1 else 'likes' }}{% endif %}">{{ ic.heart() }}{% if n %}<span class="lk-n">{{ n }}</span>{% endif %}</button>
@@ -200,7 +200,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     sheet showing Quote only. #}
 {% macro repost(c) -%}
 {%- set n = c.reposts.n %}{% set mine = c.reposts.mine -%}
-<button class="rp-btn{% if mine %} is-on{% endif %}{% if not n %} is-zero{% endif %}" type="button"
+<button class="rp-btn{% if mine %} is-on{% endif %}{% if not n %} is-zero{% endif %}" type="button" data-tip="Repost"
         {%- if me %} data-repost-menu aria-controls="repostSheet"{% else %} data-repost-out aria-controls="repostOutSheet"{% endif %} aria-haspopup="dialog" aria-expanded="false"
         aria-label="{{ 'Reposted' if mine else 'Repost' }}{% if n %}, {{ n }} {{ 'repost' if n == 1 else 'reposts' }}{% endif %}">{{ ic.repost() }}{% if n %}<span class="rp-n">{{ n }}</span>{% endif %}</button>
 {%- endmacro %}
@@ -212,7 +212,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     `drawable`), and signed in. #}
 {% macro drawback_pen(c) -%}
 {%- set n = c.drawbacks -%}
-<button class="post-count db-pen" type="button" data-drawback="{{ c.post.public_id }}" data-drawback-first="{{ c.who.display_name|first_name }}"{% if c.mine %} data-drawback-own{% endif %}
+<button class="post-count db-pen" type="button" data-tip="Draw back" data-drawback="{{ c.post.public_id }}" data-drawback-first="{{ c.who.display_name|first_name }}"{% if c.mine %} data-drawback-own{% endif %}
         aria-label="Draw back{% if n %}, {{ n }} {{ 'draw-back' if n == 1 else 'draw-backs' }}{% endif %}">{{ ic.drawback() }}{% if n %}<span>{{ n }}</span>{% endif %}</button>
 {%- endmacro %}
 
@@ -243,13 +243,13 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   {%- set n = ('%d comment%s' % (c.comments, '' if c.comments == 1 else 's')) if c.comments else '' %}
   {% if c.art -%}
   {%- elif say -%}
-  <button class="post-count" type="button" data-cm-new data-none="Say something"{% if say == 'out' %} aria-haspopup="dialog" aria-controls="commentOutSheet"{% endif %} aria-label="{{ (n ~ ' · Say something') if n else 'Say something' }}">{{ ic.comment() }}{% if c.comments %}<span>{{ c.comments }}</span>{% endif %}</button>
+  <button class="post-count" type="button" data-cm-new data-tip="Comment" data-none="Say something"{% if say == 'out' %} aria-haspopup="dialog" aria-controls="commentOutSheet"{% endif %} aria-label="{{ (n ~ ' · Say something') if n else 'Say something' }}">{{ ic.comment() }}{% if c.comments %}<span>{{ c.comments }}</span>{% endif %}</button>
   {%- else -%}
-  <a class="post-count" href="{{ c.url }}{{ '#say' if (me and say is none) else '#comments' }}"{% if say is not none %} data-none="Comment"{% endif %} aria-label="{{ n or 'Comment' }}">{{ ic.comment() }}{% if c.comments %}<span>{{ c.comments }}</span>{% endif %}</a>
+  <a class="post-count" data-tip="Comment" href="{{ c.url }}{{ '#say' if (me and say is none) else '#comments' }}"{% if say is not none %} data-none="Comment"{% endif %} aria-label="{{ n or 'Comment' }}">{{ ic.comment() }}{% if c.comments %}<span>{{ c.comments }}</span>{% endif %}</a>
   {%- endif %}
   {% if c.markable %}{{ repost(c) }}{% endif %}{% if not c.down %}{{ heart(c, landing) }}{% endif %}
   {% if c.drawable and me %}{{ drawback_pen(c) }}{% endif %}
-  <button class="icon-btn post-more" type="button" data-post-menu aria-haspopup="dialog" aria-controls="postSheet"
+  <button class="icon-btn post-more" type="button" data-post-menu data-tip="More" aria-haspopup="dialog" aria-controls="postSheet"
           aria-expanded="false" aria-label="More for this post">{{ ic.dots() }}</button>
 </footer>
 {%- endmacro %}
@@ -319,9 +319,9 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   {% if cm.words %}<p class="post-words">{{ said(cm.words, it.mentions) }}</p>{% endif %}
   {% if cm.skribl_id %}<div class="post-art"{{ own_ground(it.sk) }}>{{ comment_art(it, waits=true) }}</div>{% endif %}
   <footer class="post-row">
-    <a class="post-count" href="{{ c.url }}{{ '#say' if me else '#comments' }}" aria-label="{{ ('%d repl%s' % (c.replies, 'y' if c.replies == 1 else 'ies')) if c.replies else 'Replies' }}">{{ ic.comment() }}{% if c.replies %}<span>{{ c.replies }}</span>{% endif %}</a>
+    <a class="post-count" data-tip="Reply" href="{{ c.url }}{{ '#say' if me else '#comments' }}" aria-label="{{ ('%d repl%s' % (c.replies, 'y' if c.replies == 1 else 'ies')) if c.replies else 'Replies' }}">{{ ic.comment() }}{% if c.replies %}<span>{{ c.replies }}</span>{% endif %}</a>
     {% if c.markable %}{{ repost(c) }}{% endif %}{% if not c.down %}{{ comment_heart(it) }}{% endif %}
-    <button class="icon-btn post-more" type="button" data-post-menu aria-haspopup="dialog" aria-controls="postSheet"
+    <button class="icon-btn post-more" type="button" data-post-menu data-tip="More" aria-haspopup="dialog" aria-controls="postSheet"
             aria-expanded="false" aria-label="More for this comment">{{ ic.dots() }}</button>
   </footer>
 </article>

@@ -166,7 +166,7 @@
       {%- elif n %}<span class="cm-act cm-tally">{{ ic.comment() }}<span class="cm-n">{{ n }}</span><span class="sr">{{ ' reply' if n == 1 else ' replies' }}</span></span>{% endif %}
       {%- if it.shareable %}{{ repost(it) }}{% endif %}
       {%- if not c.taken_down_at %}{{ comment_heart(it) }}{% endif %}
-      <button class="icon-btn cm-dots" type="button" data-cm-menu aria-haspopup="dialog" aria-controls="commentSheet"
+      <button class="icon-btn cm-dots" type="button" data-cm-menu data-tip="More" aria-haspopup="dialog" aria-controls="commentSheet"
               aria-expanded="false" aria-label="More for this comment">{{ ic.dots() }}</button>
     </div>
   </div>
@@ -207,7 +207,7 @@
     moment (likes.js: a heart in a comment reads no player). #}
 {% macro comment_heart(it) -%}
 {%- set n = it.likes.n if it.likes else 0 %}{% set mine = it.likes.mine if it.likes else false -%}
-<button class="lk-heart{% if mine %} is-liked{% endif %}{% if not n %} is-zero{% endif %}" type="button" data-first="{{ it.who.display_name|first_name }}"
+<button class="lk-heart{% if mine %} is-liked{% endif %}{% if not n %} is-zero{% endif %}" type="button" data-tip="Like" data-first="{{ it.who.display_name|first_name }}"
         {%- if me %} data-like="{{ url_for('social.like_comment', public_id=it.c.public_id) }}"{% else %} data-like-out data-like-title="Like this comment?" aria-haspopup="dialog" aria-controls="likeOutSheet" aria-expanded="false"{% endif %}
         aria-pressed="{{ 'true' if mine else 'false' }}" aria-label="{{ 'Liked' if mine else 'Like' }}{% if n %}, {{ n }} {{ 'like' if n == 1 else 'likes' }}{% endif %}">{{ ic.heart() }}{% if n %}<span class="lk-n">{{ n }}</span>{% endif %}</button>
 {%- endmacro %}

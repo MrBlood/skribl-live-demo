@@ -60252,3 +60252,47 @@ THE HABIT. A change to what the editors write as a page goes runs
 verify_linkpage with the draft suites.
 
 Pad and Flip: as they were before piece two.
+## After v331 -- Tips and cards on Blooby, piece one: a name on every icon, on a desk (Dec 8)
+
+The owner, Dec 8: "can you check every icon to make sure there are
+tooltips, or help menus to show you how to use it (if it's a tool). I feel
+like blooby is lacking a lot of that." Round eight's B, "I'll say yes to
+all" (Dec 8, about 6:40 PM): the editors' own tip on every Blooby icon on a
+desk, in Blooby's lilac, with the table's words; then (piece two) the
+editors' own card on every icon, and one Help cards switch.
+docs/SOCIAL-SITE.md section 87.
+
+WHAT IT WAS. The census, read on the real site: every icon had a name for a
+screen reader, but on a desk 16 of the 24 said nothing to a mouse, every
+post's Like, Repost, Comment, Draw back and More among them; the eight that
+did said it in the browser's own grey box, a second late.
+
+WHAT IT IS. Skribl's own tip (lib/tooltip.js and tooltip.css, the Pad's and
+Flip's) on every page of the site (base.html; social.js starts it once for
+the whole page). Its sheet speaks the editors' tokens, and social.css says
+them in Blooby's lilac, its second button's (--btn2-bg, --btn2-line,
+--btn2-ink): 14.11:1 light and 11.5:1 dark, as the mock measured. Each icon
+the table names says its name as data-tip (never a title, which a phone's
+browser could show on its own): Home on the mark, Comment and Reply on the
+clouds (a post's, a comment card's, a comment page's), Repost, Like, Draw
+back, More on every ⋯, Follow, In the Gallery on the eye. A title the site
+already had (a drawing's Full screen and Repeat in their own changing words,
+a person's Share and More, Flows' arrows) is taken by the module, as on the
+editors' pages, and said in the same tip. The drawing itself has none. On a
+phone the module stands down by itself: no bubble, no title taken. The tip
+floats, so it wears the editors' one short shadow while it is up; at rest
+the site still has none.
+
+THE CHECK. harness/verify_socialapp.py section 17, five rows: on a desk,
+light and dark, each of the table's twelve icons (on Home, a post, a comment
+page, a profile and a Gallery tab) says its name when rested on, 12px, 8px
+off it, centred on it, painted, nothing at 0.2s; the tip on Blooby's lilac
+(14.11 and 11.5); a drawing's Repeat in its own words in the same tip, and a
+key's focus showing a tip at once; a phone: none, no bubble made, no title
+taken; and the scene's own set-up. Each part broken in a copy of the tree,
+red where it should be: the module never started (the tips, the lilac and
+the title rows), the lilac mapping gone with the pen's name (the tips row:
+the pen; the lilac row: 1.17:1 on nothing; the title row), the module never
+standing down (the phone row).
+
+Pad and Flip: not touched; they already have all of it. The tip is theirs.
