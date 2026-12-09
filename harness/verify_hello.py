@@ -503,6 +503,9 @@ def _seen(png, ground):
 # same server at two addresses: the site's (blooby.localhost, this machine's
 # own and a secure context, as blooby.app is) and another (127.0.0.1), which
 # must be the demo exactly as it is. verify_hostseams holds the seam itself.
+# And Skribl's own app there (step 4, piece three): opened at its manifest's
+# start (?app=1), the Pad, Flip after it and its hello are Skribl's, Make's
+# Pad the site's all the same.
 # HELLO_PART=site runs this part alone (calibration).
 SITE = make_hello.site_look()
 SITE_JSON = os.path.join(ROOT, "social", "static", "brand", "blooby-hello.json")
@@ -962,6 +965,49 @@ def _site_rows(bb, at_site, at_other):
            if not (not pr["other"]["own"] and pr["other"]["gradient"] and pr["other"]["painted"])]
     check("at any other address on the same server, the editors wear the skribl mark, as today",
           heads and not bad, ", ".join(bad))
+
+    # SKRIBL'S OWN APP AT THE SITE'S ADDRESS (step 4, piece three; round nine:
+    # "skribl pad" when opened from Skribl's own icon, the site's mark inside
+    # the site). Skribl's manifest opens the Pad with ?app=1 (verify_identity),
+    # and that visit is Skribl's: the Pad, Flip after it and its first open's
+    # hello; Make's Pad is the site's there all the same; a browser that came
+    # in any other way is the site's, as the rows above.
+    c = bb.new_context(color_scheme="light", **PHONE)
+    c.add_init_script(FORCE)
+    own_got = []
+    q = c.new_page()
+    q.on("request", lambda r: own_got.append(r.url.split("?")[0]) if "/brand/" in r.url and "hello" in r.url else None)
+    man = q.goto(at_site + "/manifest.webmanifest").json()
+    q.goto(at_site + man.get("start_url", "/nowhere"), wait_until="load")
+    s, ms = _until(q, lambda s: s["painted"] and s["on"], 8000)
+    own_hello = q.evaluate("""() => { const h = document.getElementById('skriblHello');
+        return { label: h && h.getAttribute('aria-label'), skribl: localStorage.getItem('%s'),
+                 site: localStorage.getItem('%s') }; }""" % (KEY, SITE_KEY))
+    q.wait_for_timeout(5200)
+    own = {"pad": q.evaluate(HEAD)}
+    for name, route in (("flip", "/flip"), ("pad again", "/skribl-pad"), ("make's pad", "/skribl-pad?compose=1")):
+        q.goto(at_site + route, wait_until="load")
+        q.wait_for_timeout(600)
+        own[name] = q.evaluate(HEAD)
+    jar = {k["name"]: k for k in c.cookies(at_site)}
+    c.close()
+    said = {k: [v["label"], v["h1"], v["own"]] for k, v in own.items()}
+    check("Skribl's own app at the site's address (its manifest's start, ?app=1): the Pad wears the skribl mark, named"
+          " Skribl Pad, and Flip and the Pad after it in the same app the same (the visit's cookie, Skribl's alone:"
+          " server-read, for the visit); Make's Pad there is the site's all the same",
+          man.get("start_url", "").endswith("/skribl-pad?app=1")
+          and said["pad"] == ["Skribl Pad", "Skribl Pad", False] and said["flip"] == ["Skribl Flip", "Skribl Flip", False]
+          and said["pad again"] == ["Skribl Pad", "Skribl Pad", False] and said["make's pad"][0] == "Blooby Pad"
+          and said["make's pad"][2] and "skribl_app" in jar and jar["skribl_app"]["httpOnly"]
+          and jar["skribl_app"]["expires"] == -1,
+          json.dumps({"start": man.get("start_url"), "pages": said,
+                      "cookie": {k: jar.get("skribl_app", {}).get(k) for k in ("httpOnly", "expires", "path")}}))
+    check("...and its first open says Skribl's hello, Skribl's own drawing (the site's not fetched), remembered by"
+          " Skribl's key",
+          ms is not None and len(own_got) == 1 and own_got[0].startswith(at_site + "/static/")
+          and own_got[0].endswith("/brand/hello.json") and own_hello["label"] == "Skribl's signature"
+          and own_hello["skribl"] == "1" and own_hello["site"] is None,
+          json.dumps({"after": ms, "fetched": own_got, "hello": own_hello}))
 
     # THE HELLO AT THE SITE'S ADDRESS, the first open on a phone, light and
     # dark: the site's own drawing on the page's own ground, sharp, its word

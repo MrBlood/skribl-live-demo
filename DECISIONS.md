@@ -60117,3 +60117,57 @@ without the hand-off, anything accepted as a target (the seam's rows).
 Pad and Flip: shared (lib/posttarget.js and lib/handoff.js serve both; the
 sheet is the one sheet); each editor's put-away flag is its own, the same
 rule in both.
+
+## After v331 -- Art posts, step 4, piece three: "skribl pad" in Skribl's own app (Dec 8)
+
+Round nine's second pick, the owner's "I'll say yes to all" (Dec 8, about
+6:40 PM): opened from Skribl's own Home Screen icon at blooby.app, the Pad
+says "skribl pad"; inside Blooby it stays "blooby." docs/SOCIAL-SITE.md
+section 86 holds step 4; this is its third piece of four.
+
+WHAT IT WAS. Added to the Home Screen from the Pad, Skribl is its own app
+(its manifest, name and icon, opening the Pad), but at the site's address
+every editor page wore the site's brand, so the app called Skribl opened on
+"blooby. pad".
+
+HOW A PAGE KNOWS. Nothing in a request says which Home Screen icon opened
+it: Blooby's own app shows the Pad, Flip and the Library full screen too
+(its manifest's scope holds them), and Make's doors and How it works open
+them there. So Skribl's manifest says it: it opens the Pad with ?app=1 (its
+id the Pad's own address, which an older install had for its start, so the
+installed copy stays the same app), and the first page of that app's visit
+sets a cookie of Skribl's own (skribl_app: server-read, SameSite=Lax, on
+Skribl's path, no expiry) that keeps saying it, so Flip and the Pad again
+are Skribl's too. On a phone a Home Screen app keeps its cookies apart from
+the browser and from Blooby's own app, so it is that app alone; on a desk an
+installed app shares the browser's cookies, which is said in the docs. A
+Skribl icon added before this opens the Pad without the marker and wears
+"blooby." until it is added again (an iPhone keeps a Home Screen app's start
+from when it was added).
+
+SKRIBL'S RULE, NOT THE SITE'S. In Skribl's own app the Pad and Flip on their
+own pages are Skribl's, whatever host serves them: brand.page_brand answers
+None and no brand resolver is asked (an app named Skribl on Skribl's icon
+says skribl wherever it is installed). A host's composer (compose=1) is the
+host's page, so Make's Pad still says "blooby." inside Skribl's app. The
+site changes nothing; posting there is still the site's (piece two).
+
+THE CHECK. harness/verify_hostseams.py, four rows: ?app=1 is Skribl's own
+Pad byte for byte, the resolver not asked; the visit's cookie (set once,
+server-read, Lax, Skribl's path, no expiry) keeps Flip and the Pad
+Skribl's; a host's composer is the host's, cookie and all; a browser that
+came any other way is the host's. harness/verify_identity.py: the manifest
+opens the Pad with ?app=1, its id the Pad's address. harness/verify_hello.py
+(the site's part, at blooby.localhost): opened at the manifest's own start,
+"Skribl Pad" with the skribl mark, then Flip and the Pad the same, Make's Pad
+"Blooby Pad"; its first open Skribl's hello, Skribl's file alone fetched,
+Skribl's key. Each part broken in a copy of the tree, red where it should
+be: the brand not asking (the seam's first two rows, both hello rows), no
+cookie (the seam's cookie row, both hello rows), the composer Skribl's in the
+app (the seam's composer row, the hello's pages row), a cookie for a year
+(the seam's cookie row, the hello's pages row), the manifest without the
+marker (the identity row, both hello rows). The hello suite's lockup row was
+red once in this box's own fonts (Post to Blooby is wider than Post to
+Skribl in Inter); read in CI's face, as that rule says, 24/24.
+
+Pad and Flip: shared (one rule, skribl/brand.py, for both editors).

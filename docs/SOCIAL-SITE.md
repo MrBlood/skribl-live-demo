@@ -5606,3 +5606,18 @@ editors hand their drawing back as always; at every other address, the
 demo's own name among them, the Post is Skribl's own (decision 10).
 `harness/verify_socialart.py` section 10 and `harness/verify_hostseams.py`
 hold it (DECISIONS.md, "Art posts, step 4, piece two").
+
+**"skribl pad" in Skribl's own app.** Added to the Home Screen from the
+Pad, Skribl is its own app: its own name and icon, opening the Pad. At the
+site's address, the Pad and Flip in that app now wear Skribl's own mark and
+name ("Skribl Pad", "Skribl Flip") and say Skribl's hello; everywhere inside
+Blooby (in Safari, in Blooby's own app, and Make even inside Skribl's app)
+they still say "blooby." Skribl's install opens the Pad with `?app=1`, and
+the first page of that app's visit keeps it in a cookie of Skribl's own;
+on a phone a Home Screen app keeps its cookies to itself, so it is that app
+alone (skribl/brand.py `in_own_app`, docs/INTEGRATION.md "Your brand on
+Skribl's editors"). A Skribl icon added before this opens the Pad without
+saying so, and wears "blooby." there until it is added again.
+`harness/verify_hello.py` (the site's part), `harness/verify_hostseams.py`
+and `harness/verify_identity.py` hold it (DECISIONS.md, "Art posts, step 4,
+piece three").

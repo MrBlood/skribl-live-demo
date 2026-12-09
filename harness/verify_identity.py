@@ -29,7 +29,8 @@ any deferred script has run, and switching from the library flips it back.
 Calibrated on the tree before the fix (every page pin red, the route 404)
 and on: the partial dropped from one page; the manifest naming an icon that
 is not there; THEME_GROUND['light'] typed wrong; the boot's re-stamp removed;
-theme.js's re-stamp removed; the partial included by the feed.
+theme.js's re-stamp removed; the partial included by the feed; the manifest
+opening the Pad without ?app=1 (Skribl's own app, skribl/brand.py).
 """
 import io
 import json
@@ -114,6 +115,10 @@ check("its start_url is a page that serves", st_start == 200,
 check("its scope contains its start_url",
       isinstance(man.get("scope"), str) and str(man.get("start_url", "")).startswith(man["scope"]),
       f"scope {man.get('scope')!r} start {man.get('start_url')!r}")
+check("it opens the Pad as Skribl's own app (?app=1, skribl/brand.py in_own_app: the editors there are Skribl's"
+      " wherever a host brands them), its id the Pad's own address, so a copy installed before is the same app",
+      str(man.get("id", "")).endswith("/skribl-pad") and man.get("start_url") == man.get("id") + "?app=1",
+      json.dumps({k: man.get(k) for k in ("id", "start_url")}))
 check("its colours are the page's dark ground",
       man.get("theme_color") == THEME_GROUND["dark"]
       and man.get("background_color") == THEME_GROUND["dark"],
