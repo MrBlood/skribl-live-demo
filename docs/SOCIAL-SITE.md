@@ -5598,10 +5598,10 @@ Post is Make's Post sheet: Post as art, chosen, with its line and its title,
 posts the drawing as art through Make's own address and opens its page (a
 refusal said in Make's words, Try again sending the same key); Add to a
 post ("It goes into Make, where you add your words") hands the drawing to
-Make in this browser and opens Make with it, for the words. A drawing
-posted as art is put away in the editor, so the next visit starts new; a
-drawing added to a post stays in the editor until you start another, so
-nothing is lost if the post is never written. Never in Make, where the
+Make in this browser and opens Make with it, for the words. Either way the
+drawing stays in the editor as after the editor's own Post: a step back
+finds the Pad as it was left, and nothing is lost if the post is never
+written. Never in Make, where the
 editors hand their drawing back as always; at every other address, the
 demo's own name among them, the Post is Skribl's own (decision 10).
 `harness/verify_socialart.py` section 10 and `harness/verify_hostseams.py`

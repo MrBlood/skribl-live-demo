@@ -60220,3 +60220,35 @@ and goes red for that.
 Pad and Flip: the way in is lib/homescreen.js, which both editors load;
 ?homescreen=1 opens the Pad's steps, and Flip's the same where a host links
 to it.
+
+## After v331 -- A red main, fixed: Back to Pad after a post (Dec 8)
+
+Main went red after piece two of step 4 (#1254), in both databases' fifth
+shard: verify_linkpage, "pressed after the Pad: a step back, to the Pad as it
+was left, its drawing on it", the Pad back with none of its 43 points.
+
+WHAT IT WAS, AND WHOSE. Piece two's "found on the way, and fixed for both
+editors" (DECISIONS, "Art posts, step 4, piece two"): a drawing put away by
+clearAutosave (the Pad's own Post calls it) was no longer written back as
+the page went, nor a Flip posted from a host's page. It read that write as a
+bug, the posted drawing offered again on the next visit. It was the Pad's
+Back to Pad: the link page that follows the Pad's own Post goes back a step,
+the page loads again from the history, and the drawing on it comes from
+what the Pad wrote as it went. The write as the page goes is load-bearing.
+The suite that holds it was not among the ones that piece ran (they were
+found by the words autosave and flush, and verify_linkpage says neither).
+
+THE FIX. Both editors as they were before piece two (editor_draft.js's
+clearedRev and flip.js's forgetFlipDraft taken out, the code as at
+#1253). Posting art from a host's page leaves the editor's draft as the
+editor's own Post does: the Pad's clearAutosave, Flip's draft kept
+(lib/posttarget.js). verify_socialart section 10 asked the opposite (the
+Pad "new next time", Flip too): its two rows now ask a step back to find
+each as it was left, as Back to Pad does. Shown red on main's editors (the
+Pad back with 0 of its 40 points, Flip with one empty page) and green with
+the fix; verify_linkpage, red on main, 61/61 with it.
+
+THE HABIT. A change to what the editors write as a page goes runs
+verify_linkpage with the draft suites.
+
+Pad and Flip: as they were before piece two.
