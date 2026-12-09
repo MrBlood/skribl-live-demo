@@ -5078,6 +5078,29 @@ body.tune-mode .media-card { margin-top: 12px; }
   #postSheet:not(.is-posted):not(:has(#postResult:not([hidden]))) .post-foot {
     margin-right: calc(var(--post-bar, 0px) - 10px); padding-right: calc(10px - var(--post-bar, 0px)); }
 }
+/* THE SHEET HOLDS STILL (the owner's "All yes, go", Dec 9, to the mock's C:
+   "B on a phone, A on a desk"; lib/postsheet.js holdTop). A choice that
+   changed the sheet's height moved everything on it, the pill being tapped
+   too, gliding or not. ON A DESK ITS TOP HOLDS STILL: opened centred, it keeps
+   its top where it opened (--post-top) and grows or shrinks at its foot, 12px
+   clear of the window's as it always was. ON A PHONE IT TAKES THE SCREEN'S
+   ROOM, as an iPhone's own sheets do: one height while a choice on it can
+   change its height (art's switch, the Wrap row, the speeds), its paper below
+   what is on it and Post on the foot; above the keyboard, the room the
+   keyboard leaves (applyKeyboardInset's cap). Not the sign-in sheet, nor
+   Posted, nor a sheet with nothing to choose: those are their own height. */
+@media (min-width: 641px) {
+  #postSheet.is-held { align-self: flex-start; margin-top: var(--post-top); max-height: calc(100dvh - var(--post-top) - 12px); }
+  /* ...gliding its own height as a choice changes it (lib/postsheet.js
+     settle), its body takes up what the parts leave, so Post stays on its
+     foot, and nothing scrolls under it until it is done. */
+  #postSheet.is-held.is-settling { overflow: hidden; }
+  #postSheet.is-held.is-settling .post-body { flex: 1 0 auto; }
+}
+@media (max-width: 640px) {
+  #postSheet:not(.is-posted):not(.is-signin):has(#postAs:not([hidden]), #postWrap:not([hidden]), #postSpeedSeg) { height: calc(100dvh - 12px); }
+  #postSheet:not(.is-posted):not(.is-signin):has(#postAs:not([hidden]), #postWrap:not([hidden]), #postSpeedSeg) .post-body { flex: 1 0 auto; }
+}
 
 /* POSTED!, THE MOMENT (_skribl_post.html; the owner's A from the mock). Once a
    real post comes back the sheet is .is-posted: the form folds away, and the
@@ -5185,7 +5208,7 @@ body.tune-mode .media-card { margin-top: 12px; }
 #postSheet.is-rising :is(.post-band, .post-card, .post-result, .post-next, .post-key) {
   opacity: 0; transform: translateY(10px); transition: none; }
 #postSheet.is-gliding { overflow: hidden;
-  transition: height 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.35s var(--spring), opacity 0.2s ease; }
+  transition: height 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), margin-top 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.35s var(--spring), opacity 0.2s ease; }
 
 .menu-divider {
   height: 1px;

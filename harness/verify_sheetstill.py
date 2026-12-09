@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""The Post sheet holds still while you choose (the owner, Dec 9).
+
+THE OWNER, Dec 9, with a screenshot of the Post sheet on a Windows desk in
+dark: "the sliders on this menu don't glide, they jump. also it seems that
+each change changes the height of the menu, so while the pill selector is
+sliding the menu is changing height for each different selection. also, when
+you select speed, the selector stays on fit but the speeds open up below";
+then "on this menu every choice changes the height and none of them are
+smooth... a fix must fix all of them by either fixing the height, or some
+other way"; then "All yes, go" to the mock's C, "B on a phone, A on a desk"
+(DECISIONS.md, "The Post sheet holds still").
+
+WHAT IS ASKED, READ ON EVERY ANIMATION FRAME, BY REAL CLICKS
+  * A DESK (1280x744 in dark, the owner's): the sheet's top and the pill you
+    tap never move while you choose (Speed, a speed, Auto, Wrapping paper, A
+    moment); Post rides the sheet's foot, gliding; what each choice shows or
+    takes away glides; and nothing is left to go at once after the glide.
+  * A PHONE (402x874, touch): the sheet takes the screen's room, 12px clear
+    of its top, and keeps it: its top, the pill you tap and Post never move.
+  * FLIP, on both: its Wrap row the same (it has no speeds).
+  * SPEED TAKES THE PILL: tapped, the pill and its state on Speed and the
+    line "Pick a speed."; closed without a pick, both back; a speed picked,
+    kept, in its own words.
+  * THE SCROLLBAR'S ROOM: where a bar takes room (this Chromium with its bars
+    shown, as Windows draws them), the sheet keeps it: at rest every row
+    sits where it sits with no bar, and a bar that comes or goes moves
+    nothing sideways.
+  * POSTED, FROM A SHEET THAT HELD ITS TOP: it glides to the window's centre,
+    where Posted always stood, its top over frames.
+  * UNDER REDUCE MOTION: each change at once, and the top still held.
+Every row was shown red in a copy of the tree with its part broken alone
+(DECISIONS.md lists the breaks).
+"""
+import os
+import sys
+
+from assertions import make_check
+import browsing
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc}")
+    print("No assertions were executed. This is NOT evidence the Post sheet holds still.")
+    raise SystemExit(77)
+
+BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+PART = [p for p in (os.environ.get("SHEETSTILL_PART") or "").split(",") if p]
+results = []
+check = make_check(results, with_detail=True)
+# THE DESK the choices are walked on has room for the foot to move (the Pad's own sheet, title and caption and
+# all, opens at the window's edge on a 744px one and 9px short of it on a 960px one); the owner's 744px is the
+# bar's row's, and Make's own sheet there is verify_socialart's section 7.
+DESK = dict(viewport={"width": 1280, "height": 1200}, device_scale_factor=1)
+SHORT = dict(viewport={"width": 1280, "height": 744}, device_scale_factor=1)
+PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
+ED = {"Pad": ("/", "#canvas"), "Flip": ("/flip", "#pad")}
+
+
+def part(name):
+    return not PART or name in PART
+
+
+def sheet_open(b, ed, screen, scheme="light", reduced=False):
+    """The editor with three lines drawn and its Post sheet open, settled."""
+    path, canvas = ED[ed]
+    kw = {"reduced_motion": "reduce"} if reduced else {}
+    pg = b.new_page(color_scheme=scheme, **({"desk": DESK, "short": SHORT}.get(screen, PHONE)), **kw)
+    pg.__errs = []
+    pg.on("pageerror", lambda e: pg.__errs.append(str(e)))
+    browsing.goto(pg, BASE, path)
+    pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+    r = pg.evaluate("(s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.x, y: b.y }; }", canvas)
+    for s in range(3):
+        x0, y0 = r["x"] + 40 + s * 30, r["y"] + 50 + s * 30
+        pg.mouse.move(x0, y0); pg.mouse.down()
+        for k in range(12):
+            pg.mouse.move(x0 + k * 8, y0 + k * 3); pg.wait_for_timeout(16)
+        pg.mouse.up(); pg.wait_for_timeout(120)
+    if canvas == "#canvas":
+        pg.click("#recordBtn"); pg.wait_for_timeout(500)   # the Pad keeps Post back until the take is done
+    pg.click("#postBtn")
+    pg.wait_for_function("() => document.getElementById('postOverlay').classList.contains('open')", timeout=5000)
+    pg.wait_for_timeout(700)
+    return pg
+
+
+# Read on every animation frame: the sheet, Post, each pill's top and width, from before a click to well after it.
+REC = r"""() => { const d = document, t0 = performance.now(), R = v => Math.round(v * 100) / 100;
+  window.__ss = []; window.__ssOn = true; window.__ssClick = null;
+  d.addEventListener('click', () => { if (window.__ssClick == null) window.__ssClick = R(performance.now() - t0); }, true);
+  const sh = d.getElementById('postSheet'), btn = d.getElementById('postSubmitBtn');
+  const pill = id => { const g = d.getElementById(id); if (!g || !g.getClientRects().length) return null;
+    const r = g.getBoundingClientRect(); return [R(r.top), R(r.left), R(r.width)]; };
+  const tick = () => { if (!window.__ssOn) return; const r = sh.getBoundingClientRect();
+    window.__ss.push({ t: R(performance.now() - t0), top: R(r.top), h: R(r.height), content: sh.scrollHeight, cw: sh.clientWidth,
+                       post: R(btn.getBoundingClientRect().top), as: pill('postAs'), wrap: pill('postWrapMode'), speed: pill('postSpeedSeg') });
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); }"""
+
+
+def frames(pg, sel, after=900):
+    # In view first, as a person scrolls to what they tap: the frames read the choice, not the scroll to it.
+    pg.locator(sel).scroll_into_view_if_needed()
+    pg.wait_for_timeout(150)
+    pg.evaluate(REC)
+    pg.wait_for_timeout(120)
+    pg.click(sel)
+    pg.wait_for_timeout(after)
+    return pg.evaluate("() => { window.__ssOn = false; return { v: window.__ss, click: window.__ssClick }; }")
+
+
+def still(xs):
+    xs = [x for x in xs if x is not None]
+    return bool(xs) and max(xs) - min(xs) < 0.5
+
+
+def glided(xs, least):
+    """Went at least `least` over the frames: by frames in between, never in one."""
+    a, z = xs[0], xs[-1]
+    span = abs(z - a)
+    steps = [abs(y - x) for x, y in zip(xs, xs[1:])]
+    between = sum(1 for x in xs if min(a, z) + 1 < x < max(a, z) - 1)
+    return span >= least and between >= 2 and max(steps) < 0.9 * span
+
+
+def lone_jumps(rec, key):
+    """Steps that went at once: 2px or more in one frame with stillness on both sides (under half a pixel the
+    frame before and after). A glide's first frame has its next step after it; the speeds' fold that ended
+    10px short and then went (their own padding and line) is one of these, at the glide's end."""
+    xs = [f[key] for f in rec["v"]]
+    st = [0.0] + [abs(y - x) for x, y in zip(xs, xs[1:])] + [0.0]
+    return [round(st[i], 2) for i in range(1, len(st) - 1) if st[i] >= 2 and st[i - 1] < 0.5 and st[i + 1] < 0.5]
+
+
+def col(rec, key, i=None):
+    return [(f[key][i] if (i is not None and f[key]) else (None if i is not None else f[key])) for f in rec["v"]]
+
+
+CHOICES = [  # what is tapped, the pill it is in, whether it changes the sheet's height
+    ("Speed", "#postSpeedPick", "speed", True), ("2x", "#postSpeedChips button[data-rate='2']", "speed", True),
+    ("Auto", "#postSpeedSeg button[data-speed=auto]", "speed", False),
+    ("Wrapping paper", "#postWrapMode button[data-mode=paper]", "wrap", True),
+    ("A moment", "#postWrapMode button[data-mode=moment]", "wrap", True)]
+
+
+def walk(pg, ed):
+    """Each choice, read on every frame: what held, what glided, what was left."""
+    out = {}
+    for name, sel, pill, grows in CHOICES:
+        if pill == "speed" and ed == "Flip":
+            continue
+        rec = frames(pg, sel)
+        lone = lone_jumps(rec, "content") + lone_jumps(rec, "post")
+        out[name] = {"top": still(col(rec, "top")), "pill": still(col(rec, pill, 0)), "grows": grows,
+                     "content": glided(col(rec, "content"), 20) if grows else None,
+                     "post": col(rec, "post"), "done": not lone, "lone": lone, "frames": len(rec["v"])}
+        pg.wait_for_timeout(200)
+    return out
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+
+    # 1 AND 2. THE TOP HOLDS STILL ON A DESK; THE SCREEN'S ROOM ON A PHONE: the Pad and Flip.
+    for ed in ("Pad", "Flip"):
+        if part("desk"):
+            print(f"\nTHE TOP HOLDS STILL ON A DESK — {ed}")
+            pg = sheet_open(b, ed, "desk", "dark")
+            seen = walk(pg, ed)
+            bad = {k: v for k, v in seen.items() if not (v["top"] and v["pill"])}
+            check(f"{ed}, a desk: the sheet's top and the pill you tap never move while you choose ("
+                  + ", ".join(seen) + ")", len(seen) >= 2 and not bad, str(bad or {k: v["frames"] for k, v in seen.items()})[:600])
+            moved = {k: round(abs(v["post"][-1] - v["post"][0]), 1) for k, v in seen.items()}
+            bad = {k: v["post"][::3] for k, v in seen.items() if moved[k] >= 8 and not glided(v["post"], 8)}
+            check(f"{ed}, a desk: Post rides the sheet's foot, gliding, never in one frame, as far as the window"
+                  f" lets it (moved {moved})", max(moved.values()) >= 8 and not bad, str(bad)[:600])
+            bad = {k: v for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
+            check(f"{ed}, a desk: what each choice shows or takes away glides, and nothing goes at once, at its"
+                  " start or its end", not bad, str(bad)[:600])
+            check(f"{ed}, a desk: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
+            pg.close()
+        if part("phone"):
+            print(f"\nTHE SCREEN'S ROOM ON A PHONE — {ed}")
+            pg = sheet_open(b, ed, "phone")
+            room = pg.evaluate("() => [document.getElementById('postSheet').getBoundingClientRect().top, innerHeight,"
+                               " document.getElementById('postSheet').getBoundingClientRect().height]")
+            check(f"{ed}, a phone: the sheet takes the screen's room, 12px clear of its top",
+                  abs(room[0] - 12) < 1 and abs(room[2] - (room[1] - 12)) < 1, str(room))
+            seen = walk(pg, ed)
+            bad = {k: v for k, v in seen.items() if not (v["top"] and v["pill"] and still(v["post"]))}
+            check(f"{ed}, a phone: its top, the pill you tap and Post never move while you choose ("
+                  + ", ".join(seen) + ")", len(seen) >= 2 and not bad, str(bad)[:600])
+            bad = {k: v for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
+            check(f"{ed}, a phone: what each choice shows or takes away glides, and nothing is left to go at once",
+                  not bad, str(bad)[:600])
+            check(f"{ed}, a phone: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
+            pg.close()
+
+    # 3. SPEED TAKES THE PILL (the Pad; Flip has no speeds).
+    if part("speed"):
+        print("\nSPEED TAKES THE PILL")
+        pg = sheet_open(b, "Pad", "desk")
+        READ = r"""() => { const d = document, seg = d.getElementById('postSpeedSeg'), pick = d.getElementById('postSpeedPick');
+          const on = [...seg.querySelectorAll('button')].filter(x => x.classList.contains('on'));
+          const sl = seg.querySelector('.seg-slider').getBoundingClientRect();
+          return { on: on.map(x => x.dataset.speed || x.id), pressed: [...seg.querySelectorAll('button')].filter(x => x.getAttribute('aria-pressed') === 'true').length,
+                   pill: on.length === 1 && Math.abs(sl.left - on[0].getBoundingClientRect().left) < 1 && Math.abs(sl.width - on[0].getBoundingClientRect().width) < 1,
+                   word: pick.textContent.trim(), open: !d.getElementById('postSpeedChips').hidden, expanded: pick.getAttribute('aria-expanded'),
+                   line: d.getElementById('postSpeedHint').textContent }; }"""
+        steps = {}
+        for name, sel in (("Speed", "#postSpeedPick"), ("closed", "#postSpeedPick"), ("Speed again", "#postSpeedPick"),
+                          ("2x", "#postSpeedChips button[data-rate='2']"), ("Auto", "#postSpeedSeg button[data-speed=auto]")):
+            pg.click(sel)
+            pg.wait_for_timeout(700)
+            steps[name] = pg.evaluate(READ)
+        s = steps
+        check("tapped, Speed takes the pill as the speeds open: it alone is on and pressed, the pill on it, the line"
+              " \"Pick a speed.\"",
+              s["Speed"]["on"] == ["pick"] and s["Speed"]["pressed"] == 1 and s["Speed"]["pill"]
+              and s["Speed"]["open"] and s["Speed"]["expanded"] == "true" and s["Speed"]["line"] == "Pick a speed.", str(s["Speed"]))
+        check("...closed without a pick, the pill and the line go back to the choice as it was (Auto)",
+              s["closed"]["on"] == ["auto"] and s["closed"]["pill"] and not s["closed"]["open"]
+              and s["closed"]["expanded"] == "false" and s["closed"]["line"].startswith("As drawn if it took under a minute"),
+              str(s["closed"]))
+        check("...a speed picked: the speeds close, Speed keeps the pill and says it (2x), the line its own words",
+              s["2x"]["on"] == ["pick"] and s["2x"]["pill"] and not s["2x"]["open"] and s["2x"]["word"] == "2×"
+              and s["2x"]["line"] == "At 2×. Anyone watching can change it.", str(s["2x"]))
+        check("...and Auto takes it back, Speed saying Speed again",
+              s["Auto"]["on"] == ["auto"] and s["Auto"]["pill"] and s["Auto"]["word"] == "Speed", str(s["Auto"]))
+        pg.close()
+
+    # 4. POSTED, FROM A SHEET THAT HELD ITS TOP: to the window's centre, over frames.
+    if part("posted"):
+        print("\nPOSTED, FROM A SHEET THAT HELD ITS TOP")
+        pg = sheet_open(b, "Pad", "desk", "dark")
+        pg.click("#postSpeedPick"); pg.wait_for_timeout(700)   # taller than it opened: held, it is not centred
+        held = pg.evaluate("() => document.getElementById('postSheet').classList.contains('is-held')")
+        rec = frames(pg, "#postSubmitBtn", after=3500)
+        tops = col(rec, "top")
+        end = pg.evaluate("() => { const r = document.getElementById('postSheet').getBoundingClientRect();"
+                          " return [r.top, r.height, innerHeight, document.getElementById('postSheet').classList.contains('is-posted')]; }")
+        centred = abs(end[0] - (end[2] - end[1]) / 2) < 1.5
+        span = abs(tops[-1] - tops[0])
+        steps = [abs(y - x) for x, y in zip(tops, tops[1:])]
+        check("a desk: posted from a sheet that held its top, Posted stands at the window's centre, as it always"
+              " has, and gets there over frames, never in one",
+              held and end[3] and centred and (span < 2 or max(steps) < 0.9 * span),
+              f"held {held}, posted {end[3]}, top {round(end[0], 1)} for a centre of {round((end[2] - end[1]) / 2, 1)},"
+              f" moved {round(span, 1)}, biggest frame {round(max(steps, default=0), 1)}")
+        check("posted: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
+        pg.close()
+
+    # 5. UNDER REDUCE MOTION: at once, and the top still held.
+    if part("reduced"):
+        print("\nUNDER REDUCE MOTION")
+        pg = sheet_open(b, "Pad", "desk", reduced=True)
+        rec = frames(pg, "#postSpeedPick", after=600)
+        v, c = rec["v"], rec["click"] or 0
+        after = [f["content"] for f in v if f["t"] > c]
+        anims = pg.evaluate("() => ['postSheet', 'postSpeedChips', 'postSpeedHint'].map(i => document.getElementById(i).getAnimations().length)")
+        check("under Reduce Motion the speeds are there at once (no frame in between, no animation left), and the"
+              " sheet's top and its pill still hold",
+              bool(after) and len(set(after)) == 1 and after[0] > v[0]["content"] and anims == [0, 0, 0]
+              and still(col(rec, "top")) and still(col(rec, "speed", 0)), f"{v[0]['content']} -> {sorted(set(after))} anims {anims}")
+        pg.close()
+    b.close()
+
+    # 6. THE SCROLLBAR'S ROOM: with the bars this Chromium draws when they are shown, as Windows draws them.
+    if part("bar"):
+        print("\nTHE SCROLLBAR HAS A ROOM OF ITS OWN")
+        WHERE = r"""() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
+            return [Math.round(r.left * 100) / 100, Math.round(r.right * 100) / 100]; };
+          return { wrap: q('#postWrapMode'), speed: q('#postSpeedSeg'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
+                   post: q('#postSubmitBtn'), bar: getComputedStyle(document.getElementById('postSheet')).getPropertyValue('--post-bar').trim() }; }"""
+        rest = {}
+        for shown in (False, True):
+            bb = p.chromium.launch(ignore_default_args=["--hide-scrollbars"] if shown else None)
+            pg = sheet_open(bb, "Pad", "short", "dark")
+            rest[shown] = pg.evaluate(WHERE)
+            if shown:
+                recs = [frames(pg, "#postWrapMode button[data-mode=paper]"), frames(pg, "#postWrapMode button[data-mode=moment]")]
+                widths = [w for r in recs for w in col(r, "wrap", 2)] + []
+                cws = [w for r in recs for w in col(r, "cw")]
+                came = [max(col(r, "content")) > r["v"][0]["h"] for r in recs]
+            pg.close()
+            bb.close()
+        bar = float(rest[True]["bar"].replace("px", "") or 0)
+        check("where a bar takes room, the sheet measures it and keeps it (here " + rest[True]["bar"] + ")", bar > 0, str(rest[True]))
+        same = all(rest[True][k] == rest[False][k] for k in ("wrap", "speed", "title", "picture", "post"))
+        check("...so at rest every row sits exactly where it sits with no bar: the pills, the title, the picture"
+              " and Post", same, f"bar shown {rest[True]}, none {rest[False]}")
+        check("...and a bar that comes (Wrapping paper) or goes (A moment) moves nothing sideways: the rows'"
+              " width the same on every frame", came[0] and still(widths) and len(set(cws)) == 1,
+              f"came {came}, widths {sorted(set(widths))}, room {sorted(set(cws))}")
+
+bad = [r for r in results if not r[0]]
+print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
+      + ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
+sys.exit(1 if bad else 0)

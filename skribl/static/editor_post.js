@@ -127,7 +127,21 @@
   if (speedSeg) speedSeg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.hidden) return;
-    if (b === speedPick) { glide([speedChips, speedHint], () => openChips(speedChips.hidden)); return; }
+    // SPEED TAKES THE PILL (the owner's "All yes, go", Dec 9: "the selector
+    // stays on fit but the speeds open up below... it's not a responsive
+    // menu"). Tapped, the pill goes to Speed as the speeds open, and the line
+    // under them says what is asked; closed without a pick, the pill and the
+    // line go back to the choice as it is.
+    if (b === speedPick) {
+      glide([speedChips, speedHint], () => {
+        const open = speedChips.hidden;
+        openChips(open);
+        if (!open) { renderSpeed(); return; }
+        speedSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === speedPick));
+        speedHint.textContent = 'Pick a speed.';
+      });
+      return;
+    }
     glide([speedChips, speedHint], () => {
       openChips(false);
       authorSpeed = b.dataset.speed;
