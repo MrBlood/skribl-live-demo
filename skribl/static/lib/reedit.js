@@ -2,20 +2,26 @@
  * "all yes, build it", Dec 9; DECISIONS.md, "The Library's Edit, built"): the
  * editor opened on a drawing its author has posted, to change it, its link
  * kept. The page is the Pad or Flip with ?edit=<id> (the template sets
- * window.SKRIBL_REEDIT); the Library's Edit on a row links to it. A drawing a
- * host's post holds is changed from its post, never here (the server says so).
+ * window.SKRIBL_REEDIT); the Library's Edit on a row links to it. Only with
+ * the drawing's own key, the one this browser kept when it posted it without
+ * an account: a drawing made with an account is its host's to change (on
+ * Blooby, Edit post), and so is one a host's post holds (routes.py
+ * edit_skribl says why).
  *
  * WHAT IT DOES, for either editor (each hands its own half to start()):
  *   1. fetches the drawing as its author may see it, ?for=edit, so it is not
- *      counted as a play (routes.py get_skribl);
+ *      counted as a play (routes.py get_skribl), with the key in a header so
+ *      the answer says whether a change can be saved here (changeHere); when
+ *      it cannot, it says so and goes back BEFORE anybody draws, so a change
+ *      that could not be saved is never started;
  *   2. lays it in the editor (load: every line there, Undo reaching them) and
  *      says so (ready: the header's Save, the Post sheet as a change, its
  *      title and caption as they were);
  *   3. Save sends the drawing as a post is built (save(payload)), to
  *      PUT /api/skribls/<id> (creation.replace_post: a new version with an id
- *      of its own, the old link sending people on), with the anonymous
- *      author's key from this browser's posted list when there is one; this
- *      browser's list then names the new version (lib/posted.js move);
+ *      of its own, the old link sending people on), with its key from this
+ *      browser's posted list; this browser's list then names the new
+ *      version (lib/posted.js move);
  *   4. then goes back where it came from: the page before, when it was this
  *      site's (WORKING-AGREEMENTS, "Never stranded"), else the drawing's link
  *      page. The editor keeps no draft while it is open (PAD_DRAFT_OFF,
@@ -37,7 +43,7 @@
     if (same && history.length > 1) history.back();
     else location.href = linkPage();
   }
-  // The key an anonymous author was given, kept in this browser's posted list.
+  // The key an author without an account was given, kept in this browser's posted list.
   function key() {
     try {
       var list = global.SkriblPosted ? global.SkriblPosted.list() : [];
@@ -47,9 +53,18 @@
   }
 
   function start(o) {
-    global.fetch(base + '/' + encodeURIComponent(id) + '?for=edit', { credentials: 'same-origin' })
+    // The header is sent even empty: it is what asks the question.
+    global.fetch(base + '/' + encodeURIComponent(id) + '?for=edit', {
+      credentials: 'same-origin', headers: { 'X-Skribl-Delete-Token': key() || '' } })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (env) {
+        if (env.changeHere !== true) {
+          if (o.toast) o.toast(env.changeWhere === 'post'
+            ? 'This drawing is in a post. Change it from the post.'
+            : 'This drawing can’t be changed here. It’s still just as you posted it.');
+          setTimeout(back, 2400);
+          return;
+        }
         var d = env.skribl || {};
         o.load(d);
         o.ready(env.title || '', env.caption || '');

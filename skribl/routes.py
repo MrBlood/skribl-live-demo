@@ -41,7 +41,7 @@ from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, del
 from .drafts import max_drafts as _max_drafts
 from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, list_papers,
                          max_papers, save_paper)
-from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
+from .deletion import (SkriblNotFound, SkriblRefused, _token_matches, delete_post,
                        set_post_visibility)
 from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for, paper_tune_for
 from .wrapping import set_post_wrap
@@ -1734,6 +1734,18 @@ def register_routes(bp, *, index_route=False):
         src = sources_for([post.public_id]).get(post.public_id)
         if src:
             body["source"] = src
+        # WHETHER A CHANGE TO IT CAN BE SAVED HERE (lib/reedit.js asks as the
+        # editor opens on it, before anybody draws, so a change that could not
+        # be saved is never started): edit_skribl's own rules, with the key
+        # the editor holds, sent in a header so no address or log keeps it.
+        # Only where it is asked; the answer is this caller's, and the
+        # response is never stored (below).
+        if request.args.get("for") == "edit" and "X-Skribl-Delete-Token" in request.headers:
+            body["changeHere"] = bool(not src and post.replaced_by is None
+                                      and _token_matches(request.headers.get("X-Skribl-Delete-Token"),
+                                                         post.delete_token_hash))
+            if src:
+                body["changeWhere"] = "post"
         resp = jsonify(body)
         # Read through visible_to(), so never kept by a cache another viewer
         # shares -- what docs/INTEGRATION.md has always said of every response
@@ -2121,9 +2133,18 @@ def register_routes(bp, *, index_route=False):
         "all yes, build it", Dec 9): the author changes a drawing they posted,
         and its link keeps working (creation.replace_post: the drawing's newest
         version has an id of its own, and the old link sends people on to it).
-        Its author, or the anonymous author's key, as Wrap it again's. Never a
-        drawing a host's post holds: that one is changed from its post, so the
-        post keeps up with it."""
+
+        ONLY WITH ITS OWN KEY, the one an author without an account was given
+        and this browser keeps (lib/posted.js), never by being signed in as
+        its author. A drawing made with an account is its host's to change,
+        because a host's post holding it has to follow it to its new id, and
+        only the host can write that (the site's Edit post, social/posts.py
+        post_edit). Skribl cannot see a host's posts; it can see a key, and a
+        drawing made with an account has none (creation.create_post), so no
+        host's drawing is ever changed here. A host that says where its
+        drawings were posted (set_source_resolver) has those refused first,
+        409, saying where. Wrap it again stays the author's too: it changes a
+        drawing in its place, so a post holding it keeps up by itself."""
         if not _valid_public_id(public_id):
             return jsonify({"error": "Skribl not found."}), 404
         if not _csrf_ok():
@@ -2137,7 +2158,8 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": "This drawing is in a post. Change it from the post.", "where": "post"}), 409
         token = body.get("deleteToken")
         try:
-            made = replace_post(public_id, body["payload"], author_id=bp.skribl_current_user_id(),
+            # author_id None: the key alone authorises (deletion._authorised_post).
+            made = replace_post(public_id, body["payload"], author_id=None,
                                 delete_token=token if isinstance(token, str) and token else None,
                                 media_store=bp.skribl_media_store)
         except SkriblRejected as exc:

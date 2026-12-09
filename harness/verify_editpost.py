@@ -571,6 +571,57 @@ print(json.dumps(out))
 """
 
 
+# HOSTED: what Skribl's own edit answers where a HOST says its post holds a drawing (set_source_resolver, as
+# examples/host_app installs one; the demo's site does not, and needs none: its drawings are made with an account,
+# so they have no key). Run in a process of its own, on a database of its own, with the resolver installed there.
+HOSTED = r"""
+import json, re
+import sqlalchemy as sa
+from app import app, db
+from skribl import create_post
+from skribl.models import set_source_resolver
+def drawing(n):
+    pts = [{"x": 100 + i * 5, "y": 200, "color": "#7c5cff", "size": 6, "t": i * 30, "start": i == 0} for i in range(n)]
+    return {"version": 2, "schemaVersion": 2, "playbackMode": "replay", "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+            "frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#f6f2ea"}}]}
+out = {}
+with app.app_context():
+    db.create_all()
+    with app.test_request_context("/"):
+        held = create_post(dict(drawing(20), title="Held"))
+        db.session.commit()
+        free = create_post(dict(drawing(20), title="Free"))
+        db.session.commit()
+    set_source_resolver(lambda ids: {i: "/posts/1" for i in ids if i == held.public_id}, app=app)
+    c = app.test_client()
+    page = c.get("/skribl-pad").get_data(as_text=True)
+    m = re.search(r'SKRIBL_CSRF_TOKEN = "([^"]+)"', page)
+    h = {"X-Skribl-CSRF": m.group(1) if m else ""}
+    def asked(pid, key):
+        return c.get(f"/api/skribls/{pid}?for=edit", headers={"X-Skribl-Delete-Token": key}).get_json() or {}
+    a, f, w = asked(held.public_id, held.delete_token), asked(free.public_id, free.delete_token), asked(free.public_id, "k" * 43)
+    out["asked"] = [a.get("changeHere"), a.get("changeWhere"), f.get("changeHere"), w.get("changeHere")]
+    r = c.put(f"/api/skribls/{held.public_id}", json={"payload": drawing(30), "deleteToken": held.delete_token}, headers=h)
+    out["held"] = [r.status_code, (r.get_json() or {}).get("error")]
+    r = c.put(f"/api/skribls/{free.public_id}", json={"payload": drawing(30), "deleteToken": free.delete_token}, headers=h)
+    out["free"] = [r.status_code, (r.get_json() or {}).get("id")]
+    out["held_row"] = db.session.execute(sa.text("select replaced_by from skribl_posts where public_id = :p"),
+                                         {"p": held.public_id}).scalar()
+print(json.dumps(out))
+"""
+
+
+def hosted_probe():
+    """HOSTED, run on its own database: what it found."""
+    d = tempfile.mkdtemp(prefix="hosted-", dir=TMP)
+    env = dict(ENV, DATABASE_URL=f"sqlite:///{os.path.join(d, 'hosted.db')}")
+    r = subprocess.run([sys.executable, "-c", HOSTED], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"error": (r.stderr or r.stdout)[-600:]}
+
+
 def store_probe():
     """STORE, run on its own database and store: what it found."""
     d = tempfile.mkdtemp(prefix="store-", dir=TMP)
@@ -1270,16 +1321,80 @@ with sync_playwright() as p:
             check("its key still takes it down, every version with it",
                   dele in (200, 204) and sk_row(new6) is None and sk_row(sid6) is None, f"{dele} {sk_row(new6)} {sk_row(sid6)}")
             ctx.close()
-            # A DRAWING A POST HOLDS IS CHANGED FROM ITS POST
+            # A DRAWING MADE WITH AN ACCOUNT IS ITS HOST'S TO CHANGE: never here by being signed in as its author,
+            # because Blooby's post holding it has to follow it to its new id, and only Blooby writes that.
             post6 = make_post(kit, "Mine, in a post.", seed=73)
+            held6 = post_row(post6)["skribl"]
             ck = kit.client()
             ck.get("/skribl-pad")
             m6 = re.search(r'SKRIBL_CSRF_TOKEN = "([^"]+)"', ck._req("GET", "/skribl-pad")[1] or "")
-            st_h, txt_h = ck._req("PUT", f"/api/skribls/{post_row(post6)['skribl']}", body={"payload": drawing(n=20, seed=75)},
+            st_h, txt_h = ck._req("PUT", f"/api/skribls/{held6}", body={"payload": drawing(n=20, seed=75)},
                                   headers={"X-Skribl-CSRF": m6.group(1) if m6 else ""})
-            check("a drawing a post holds is changed from its post, never here (409, saying so), and stays as it was",
-                  st_h == 409 and "post" in (txt_h or "") and post_row(post6)["skribl"] and sk_row(post_row(post6)["skribl"])["replaced_by"] is None,
-                  f"{st_h} {str(txt_h)[:160]}")
+            check("a drawing Blooby's post holds is never changed here, its author signed in or not (made with an account,"
+                  " it has no key): refused, and it stays as it was, the post still naming it",
+                  st_h == 404 and bool(held6) and (sk_row(held6) or {}).get("replaced_by", "gone") is None
+                  and post_row(post6)["skribl"] == held6,
+                  f"{st_h} {str(txt_h)[:160]}; row {(sk_row(held6) or {}).get('replaced_by', 'gone')}")
+            # SIGNED IN, THE LIBRARY IS THE HOST'S LISTING: its rows are yours by account, so none says Edit.
+            own6 = make_drawing(kit, "Kit's own, in the gallery", seed=79, vis="public")
+            ctx, pg = browser_as(b, kit, "desk", "light")
+            pg.goto(BASE + "/library")
+            pg.wait_for_selector(".posted-row", timeout=20000)
+            pg.wait_for_timeout(600)
+            host6 = pg.evaluate("""() => [...document.querySelectorAll('.posted-row')].map(r => [
+              (r.querySelector('.posted-title') || {}).textContent || '', !!r.querySelector('.posted-edit'),
+              [...r.querySelectorAll('.posted-actions > *')].filter(e => e.getClientRects().length).map(e => e.textContent.trim())])""")
+            close_ctx(ctx, pg)
+            check("signed in, the Library lists your drawings by account, and none says Edit: a drawing made with an account"
+                  " is changed where it lives (on Blooby, Edit post)",
+                  bool(own6) and any("Kit's own" in t for t, _, _ in host6) and not any(e for _, e, _ in host6),
+                  json.dumps(host6)[:300])
+            # A KEY THAT DOES NOT FIT (an account's drawing kept in this browser's list with the key the editor minted
+            # to post it, which the server never kept): the editor says so as it opens and goes back, before anybody
+            # draws; nothing is sent.
+            ctx = b.new_context(**DESK, extra_http_headers={"X-Forwarded-For": address()})
+            ctx.add_init_script(WATCH)
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: ERRS.append(f"library pageerror: {e} @ {pg.url}"))
+            puts6 = []
+            pg.on("request", lambda r: puts6.append(r.url) if r.method == "PUT" else None)
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => !!window.SkriblPosted", timeout=20000)
+            pg.evaluate("""([id]) => window.SkriblPosted.add({ id, url: '/s/' + id, kind: 'pad', pages: 1,
+              title: 'Kit\u2019s own', tok: 'k'.repeat(43), visibility: 'public' })""", [own6])
+            pg.goto(BASE + "/library")
+            pg.wait_for_selector(".posted-row .posted-edit", timeout=20000)
+            with pg.expect_navigation(timeout=20000):
+                pg.click(".posted-row .posted-edit")
+            said6 = ""
+            try:
+                # The Pad's own toast, read as it is shown (the words are the module's, lib/reedit.js).
+                pg.wait_for_function("() => /changed here/.test((document.getElementById('toast') || {}).textContent || '')",
+                                     timeout=10000)
+                said6 = pg.evaluate("() => document.getElementById('toast').textContent.trim()")
+            except Exception:  # noqa: BLE001 -- not said is the red row below
+                pass
+            drawn6 = pg.evaluate("() => typeof strokeGroups !== 'undefined' ? strokeGroups.length : -1")
+            try:
+                pg.wait_for_url(re.compile(r".*/library$"), timeout=10000)
+            except Exception:  # noqa: BLE001 -- not gone back is the red row below
+                pass
+            back6b = pg.url
+            ctx.close()
+            check("opened on a drawing whose key does not fit, the editor says so before anybody draws (\"This drawing"
+                  " can\u2019t be changed here. It\u2019s still just as you posted it.\") and goes back; nothing laid, nothing sent",
+                  said6 == "This drawing can\u2019t be changed here. It\u2019s still just as you posted it."
+                  and drawn6 == 0 and back6b.rstrip("/").endswith("/library") and not puts6,
+                  f"said {said6!r} drawn {drawn6} back {back6b} puts {puts6}")
+            # WHERE A HOST SAYS ITS POST HOLDS IT (set_source_resolver), even its key is refused.
+            hp = hosted_probe()
+            check("where a host says its post holds a drawing, its key is refused too (409, saying so) and the editor is told"
+                  " first (changeHere false, changeWhere post); one no post holds is changed with its key, and a key that"
+                  " does not fit is told no",
+                  hp.get("asked") == [False, "post", True, False] and (hp.get("held") or [None])[0] == 409
+                  and "post" in str((hp.get("held") or [None, ""])[1]) and hp.get("held_row") is None
+                  and (hp.get("free") or [None])[0] == 200,
+                  json.dumps(hp)[:400])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(6, exc)
 

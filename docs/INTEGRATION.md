@@ -1669,10 +1669,16 @@ Authorised as `delete_post` is (its author, the anonymous author's key, or
 A payload that does not say its title or its caption keeps the drawing's own.
 
 **Over HTTP, Skribl's own pages use `PUT /api/skribls/<id>`** (the Library's
-Edit, `lib/reedit.js`): `{"payload", "deleteToken"}`, the author or the key,
-answered `{"id": the newest, "was", "url"}`. A drawing one of your posts holds
-is refused there with 409 (`sources_for` names it): change it through your own
-route and `replace_post`, so your post keeps up with it.
+Edit, `lib/reedit.js`): `{"payload", "deleteToken"}`, answered `{"id": the
+newest, "was", "url"}`. Only the drawing's own key authorises it, never its
+signed-in author: a drawing made with an account has no key (`create_post`),
+so none of your people's drawings is ever changed there, behind a post of
+yours that holds it. Change those through your own route and `replace_post`,
+so your post keeps up with it. A drawing your `source_resolver` names is
+refused there with 409 first. `GET /api/skribls/<id>?for=edit` with the key in
+`X-Skribl-Delete-Token` (sent even empty) answers `"changeHere"` (and
+`"changeWhere": "post"` for one your posts hold), so the editor says so before
+anybody draws.
 
 ## Your own reports page: list_reports and close_reports
 

@@ -660,10 +660,12 @@
              where there is no hover. The aria-labels are untouched — a screen
              reader gets those, and the two must not fight. */
           /* EDIT, FIRST (lib/reedit.js; the Edit post mock's fifth answer, the
-             owner's "all yes, build it", Dec 9): where this browser may act on
-             it and no host's post holds it (that one is changed from its
-             post), the editor that made it opened on it, its link kept. */
-          (may && !e.source && editUrl(e)
+             owner's "all yes, build it", Dec 9): the editor that made it
+             opened on it, its link kept. Only where this browser holds its
+             KEY, never where it is only "yours" by account: a drawing made
+             with an account is its host's to change (on Blooby, Edit post),
+             and so is one a host's post holds (routes.py edit_skribl). */
+          (e.tok && !e.local && !e.source && editUrl(e)
             ? '<button type="button" class="posted-edit" data-edit-href="' + esc(editUrl(e)) + '"' +
                 ' aria-label="Change ' + esc(e.title || 'this Skribl') + '"' +
                 ' title="Open it in the editor to change it. Its link stays the same">' + glyph('pen') + lbl('Edit') + '</button>'
