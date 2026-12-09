@@ -3007,6 +3007,19 @@ with sync_playwright() as pw:
             check("More goes to How it works; and with the editors' Help cards off (one switch, its one key), a hold opens no"
                   " card here either",
                   more18 == "/social/how" and off18 == {"hold": False, "on": False}, json.dumps({"more": more18, "off": off18}))
+            # A MOUSE KEEPS ITS OWN MENU on a link that has a card (the mark, the rail's tabs): Open in a new tab is
+            # the mouse's; only a finger's long press is kept from the system's.
+            ctx, pg = browser_as(b, mira, screen="desk", init=(FORCE18,))
+            go(pg, "/social/?show=everyone", wait=700)
+            pg.evaluate("() => { window.__cm = []; window.addEventListener('contextmenu', e => window.__cm.push(e.defaultPrevented)); }")
+            pg.locator(".brand >> visible=true").first.click(button="right")
+            pg.locator('.tab[href$="/explore"] >> visible=true').first.click(button="right")
+            pg.wait_for_timeout(200)
+            menu18 = pg.evaluate("() => window.__cm")
+            pg.keyboard.press("Escape")
+            close_ctx(ctx, pg)
+            check("...and a mouse keeps its own menu on a link that has a card (the mark, the rail's Gallery): a right-click"
+                  " is not kept from it", menu18 == [False, False], json.dumps(menu18))
             check("(setup) a post with a drawing, made for it", st18 == 200, str(st18))
         except Exception as exc:  # noqa: BLE001
             stopped(18, exc)

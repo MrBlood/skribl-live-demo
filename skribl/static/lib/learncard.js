@@ -658,10 +658,18 @@
       e.preventDefault(); e.stopImmediatePropagation(); swallowUntil = 0;
     }
   }, true);
-  // No system callout or context menu on a button that holds a card.
+  // No system callout or context menu on a button that holds a card. A
+  // host's cards sit on links too (the Skribl site's mark, its bar, Letters):
+  // a mouse's own menu there (Open in a new tab) is the mouse's, so on a
+  // host's page only a finger's long press is kept from it. The editors'
+  // buttons are as they were.
+  var lastPointer = '';
+  document.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; }, true);
   document.addEventListener('contextmenu', function (e) {
     var hit = live && cardsOn() && specFor(e.target);
-    if (hit && !hit.spec.tagOnly) e.preventDefault();
+    if (!hit || hit.spec.tagOnly) return;
+    if (HOST && lastPointer === 'mouse') return;
+    e.preventDefault();
   }, true);
 
   // ---- resting (mouse) -------------------------------------------------------

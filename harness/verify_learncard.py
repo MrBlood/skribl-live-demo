@@ -1027,11 +1027,13 @@ with sync_playwright() as p:
                   + (", a page added since the start among them" if name == "Flip" else ""),
                   r["n"] >= 15 and not r["loose"] and not r["unmarked"],
                   f"{len(r['loose'])} of {r['n']} would select: {r['loose'][:8]}; {r['unmarked']} unmarked")
-            css = (STATIC / "styles.css").read_text(encoding="utf-8")
+            # The card's own sheet since the Skribl site wears the card too (learncard.css, out of styles.css as
+            # tooltip.css was; both editors load it right after styles.css).
+            css = (STATIC / "learncard.css").read_text(encoding="utf-8")
             rule = re.search(r"\[data-lc-hold\]\s*\{([^}]*)\}", css)
             check(f"{name}: and the rule for what is marked brings no system callout either",
                   bool(rule) and "-webkit-touch-callout: none" in rule.group(1) and "user-select: none" in rule.group(1),
-                  rule.group(0) if rule else "no [data-lc-hold] rule in styles.css")
+                  rule.group(0) if rule else "no [data-lc-hold] rule in learncard.css")
             c.close()
         part("holding selects nothing", nosel)
 

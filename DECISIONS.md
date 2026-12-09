@@ -60355,7 +60355,21 @@ the editors' contract is focus back on the button when Got it closes it, and
 Chrome's lift gives the button the focus first, so the row asks the
 contract.
 
+A MOUSE KEEPS ITS MENU. The module keeps the system's menu off a button that
+holds a card (a phone's long press would bring its callout). Blooby's cards
+sit on links as well (the mark, the bar's tabs, Letters, Activity), and a
+mouse's right-click there is Open in a new tab: on a host's page only a
+finger's long press is kept from the menu now (the last pointer said which).
+A row of section 18 right-clicks the mark and the rail's Gallery on a desk:
+red without it (both kept from their menu), green with it. Found reading
+the module for the site, before anyone met it.
+
+verify_learncard read the hold rule ([data-lc-hold]: no callout, no
+selection) as text in styles.css; it reads learncard.css now. Its row
+before, the computed style on the editors' pages, was green throughout.
+
 Pad and Flip: their card is unchanged (its styles moved to their own sheet,
 loaded right after styles.css; verify_learncard, verify_contrast and the
 rest run on it); the module learned a host's cards, which the editors never
-hand it.
+hand it, and a mouse's menu is kept from a button only on an editor's
+page, as before.
