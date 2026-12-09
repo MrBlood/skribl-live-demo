@@ -60968,3 +60968,54 @@ THE HABIT. An icon in a sheet's row runs verify_icons; it is in
 WORKING-AGREEMENTS.md now, with the two before it.
 
 Pad and Flip: not touched.
+
+## After v331 -- The Skribl row in Blooby's app, built (the cohesion review's sixth decision, Dec 9)
+
+The sixth of the six in "Blooby and Skribl, walked" (all yes, Dec 9): A, the
+mock's pick (claude.ai artifact 86RPo2S6qAfqBMGqP3YPzG). Until now the ☰'s
+"Skribl on your Home Screen" showed only in a Safari tab, because an
+iPhone's Home Screen app cannot add an icon; most people live in the app,
+so they never saw it.
+
+BUILT, AS MOCKED (`_homescreen.html` skriblSteps, `social.js` skriblCard,
+`social.css` THE SKRIBL CARD, `_menu.html`'s note): in Blooby's own Home
+Screen app on an iPhone or an iPad, the row sits under Settings, above
+Reload, with Skribl's own icon in small. A tap lets the ☰ go down and a
+card rise in its place, on the site's own steps' sheet (its paper, grip,
+title, icon line and rows' card): "Skribl on your Home Screen"; Skribl,
+"The Pad and Flip, full screen, beside Blooby"; 1 "Tap Copy link, below",
+2 "Open Safari, paste it in the address bar, and go", 3 "Skribl's own steps
+open there: ⋯ More, Share, then Add to Home Screen"; "Blooby's app can't
+add an icon itself; Safari does. Skribl keeps its own sign-in, as Blooby's
+app does."; Copy link (50px, 17px words), then Got it, the site's plain
+wide button (44px, 15px), 10px under it. The page stays where it was.
+
+ONE THING THE MOCK DID NOT SHOW: what Copy link says. The site's own Copy
+link says "Link copied." on a line in its sheet, or, where the phone
+refuses, "Here's the link to copy:" and the link; the card says the same,
+on a line above its two buttons, so they hold still as it shows (the sheet
+stands on the screen's foot). The link is the row's own address, whole
+(the Pad with ?homescreen=1), so Safari opens the Pad with Skribl's steps
+up.
+
+CHECKS: verify_socialapp.py section 4 (who sees which row) says the app's
+rows as they are now (Settings, Skribl on your Home Screen, Reload), and
+section 19, new, reads the card: the row lets the ☰ go and the card rise,
+the page staying Home, focus on Copy link; its words as mocked; measured as
+mocked (Copy link 50px, Got it 44px and as wide, 10px under it, the icon
+60px); Copy link's address whole and "Link copied." with the two buttons
+held still, the link to copy by hand where the phone refuses; Got it, focus
+back on the ☰; every word 4.5:1 and more, "Link copied." too, light and
+dark. 16/16. Every row shown red by its own break, eleven in all: the row
+not shown in the app; shown in any installed app (Android's too); going to
+the Pad instead of the card; a step's words changed; Got it's 10px gone;
+the address copied as a path; "Link copied." never shown; the refusal
+saying nothing; the line under the buttons (they moved); Got it not
+closing; the line faint. One instrument was wrong first: section 19 stopped
+at its first tap when the row was not there, so its rows went unread; each
+row says a missing row itself now.
+
+PAD AND FLIP: not touched; the card is the site's.
+
+NOT TESTED HERE: an iPhone (no WebKit, so no real Home Screen app and no
+real clipboard), SF and Segoe UI.

@@ -5631,10 +5631,19 @@ small (22px, an icon's 6px corners). It goes to the Pad with Skribl's own
 steps already up ("Add Skribl to your Home Screen": ⋯ then Share, Add to
 Home Screen, Open as Web App on and Add), after the Pad's first-open hello
 if that comes; the address forgets the ask, and the Pad's one-time card
-about the Home Screen is put away, as the steps were asked for. Not in
-Blooby's own Home Screen app (nothing can be added from inside one), not on
-Android (its browser offers its own install on the Pad) and not on a desk,
-where there is no ☰. The Pad there wears "blooby." (it is inside Blooby,
+about the Home Screen is put away, as the steps were asked for. In
+Blooby's own Home Screen app on an iPhone or an iPad (since Dec 9, the
+cohesion review's sixth decision, A), where nothing can be added from
+inside, the row sits under Settings and opens a card instead, on the site's
+own steps' paper: Skribl's icon, "The Pad and Flip, full screen, beside
+Blooby", three steps (Tap Copy link; open Safari, paste it and go;
+Skribl's own steps open there), "Blooby's app can't add an icon itself;
+Safari does. Skribl keeps its own sign-in, as Blooby's app does.", Copy
+link (the row's address, whole: "Link copied.", or the link to copy by
+hand) and Got it (`_homescreen.html` skriblSteps, `social.js`
+skriblCard; section 19 of verify_socialapp). Not on Android (its browser
+offers its own install on the Pad) and not on a desk, where there is no
+☰. The Pad there wears "blooby." (it is inside Blooby,
 in Safari); the app added from it is Skribl's, and says "skribl pad"
 (piece three). Through Skribl's own way in for any host (`?homescreen=1`,
 docs/INTEGRATION.md "Your brand on Skribl's editors"). `harness/

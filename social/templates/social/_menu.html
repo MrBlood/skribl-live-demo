@@ -53,7 +53,10 @@
          all", Dec 8; docs/SOCIAL-SITE.md section 86): Skribl's own app, beside
          Blooby, with Skribl's own icon in small. Where an iPhone or an iPad in
          a tab can add it (social.js, as the row above), it goes to the Pad
-         with Skribl's own steps open (?homescreen=1, lib/homescreen.js). #}
+         with Skribl's own steps open (?homescreen=1, lib/homescreen.js). In
+         Blooby's own Home Screen app on one (the cohesion review's sixth
+         decision), where nothing can be added, it opens a card instead
+         (_homescreen.html, skriblSteps): Copy link, then Safari. #}
       <a class="post-act" href="{{ pad_url }}?homescreen=1" id="siteAddSkribl" hidden><img class="ic ic-app" src="{{ skribl_asset('apple-touch-icon.png') }}" alt="" width="22" height="22" loading="lazy"><span>Skribl on your Home Screen</span></a>
       <button class="post-act" type="button" id="siteReload" hidden>{{ ic.reload() }}<span>Reload</span></button>
       <a class="post-act" href="{{ url_for('social.rules') }}">{{ ic.rules() }}<span>Community rules</span></a>
