@@ -2375,10 +2375,10 @@ to sign in writes the editor's own autosave first (the drawing is there when
 they come back, kept by Skribl, never by you), and Keep drawing puts the
 sheet away. **Signed in**, it offers your two ways, as your composer's Post
 does ("Drawing one from your own composer", art): art goes to `post_url`
-and, posted, opens where you answer, the editor's autosave put away with it
-(the next visit starts new); a post's drawing goes to `add_url`, and the
-editor keeps its own copy until the person starts another, so nothing is
-lost if the post is never written. The editor still never writes to you: it
+and, posted, opens where you answer, the editor's draft as after a post of
+its own (a step back finds the Pad as it was left, as its own Post's Back to
+Pad does); a post's drawing goes to `add_url`, and the editor keeps its own
+copy, so nothing is lost if the post is never written. The editor still never writes to you: it
 asks your own address with your own token. A wrong answer (a key it does not
 know or one missing, an address that is not a path on your site, a header it
 cannot send, words that are not strings, no `failed`) raises on the first

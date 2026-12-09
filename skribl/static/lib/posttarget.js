@@ -14,7 +14,7 @@
  * as a host's composer does, and the editor's Post asks here first
  * (editor_post.js, flip.js: SkriblPostTarget.deliver): ART goes to the host's
  * address with the host's token, one key for every try, and opens where the
- * host answers, the editor's autosave going as after a post of its own; a
+ * host answers, the editor's draft as after a post of its own; a
  * refusal is said in the host's words and the button says Try again. ADD TO
  * A POST hands the drawing over in this browser (lib/handoff.js) and goes to
  * the host's page that adds it to a post; the autosave stays, so nothing is
@@ -40,12 +40,14 @@
       else if (typeof global.saveNow === 'function') global.saveNow();
     } catch (e) { /* the sign-in still goes: the autosave written as drawn is there */ }
   }
-  /* Posted: put away, and not written back as the page goes (the Pad's
-     clearAutosave, Flip's forgetFlipDraft), so the next visit starts new. */
+  /* Posted: as after the editor's own Post. The Pad drops its crash-recovery
+     copy (clearAutosave, as editor_post.js does) and writes the drawing on the
+     screen again as the page goes, so a step back finds the Pad as it was
+     left (verify_linkpage's Back to Pad holds that for its own Post); Flip
+     keeps its draft, as its own Post does. */
   function forgetDrawing() {
     try {
       if (typeof global.clearAutosave === 'function') global.clearAutosave();
-      else if (typeof global.forgetFlipDraft === 'function') global.forgetFlipDraft();
     } catch (e) { /* posted all the same */ }
   }
 

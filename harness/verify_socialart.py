@@ -69,8 +69,9 @@ server, with Chromium's virtual authenticator for the site's people.
      site's words, over the drawing's picture, phone and desk, light and
      dark, its words at 4.5:1 and more; Keep drawing, and the drawing there
      after going to sign in; signed in, Make's two ways; Post as art refused
-     once (Try again, the same key), then posted, its page opened and the Pad
-     new next time; Add to a post into Make, then posted with words; back
+     once (Try again, the same key), then posted, its page opened and a step
+     back finding the Pad as it was left; Add to a post into Make, then posted
+     with words; back
      from signing in with ?post=1; Flip the same; the demo's name Skribl's
      own, and Make never carrying it.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
@@ -1706,14 +1707,19 @@ with sync_playwright() as p:
                   json.dumps({"said": said10, "refused": refused10, "sent": [{k: v for k, v in (x or {}).items() if k != "payload"}
                                                                             for x in sent10],
                               "made": [r[:4] for r in made10], "points": pts10}))
-            editor10(pg, HOME10, load=False)
-            after10 = points10(pg)
+            # A STEP BACK finds the Pad as it was left, its drawing on it: as after Skribl's own Post, whose link
+            # page's Back to Pad verify_linkpage holds (the Pad writes what is on the screen as the page goes).
+            pg.go_back(wait_until="networkidle")
+            pg.wait_for_function("() => typeof loadSkribl === 'function'", timeout=20000)
+            pg.wait_for_timeout(900)
+            after10 = [urllib.parse.urlsplit(pg.url).path, points10(pg)]
             close_ctx(ctx, pg)
-            check("...posted, the art's own page opens at the site's address (its title, the gold pill), and the Pad starts"
-                  " empty next time (its autosave gone with the post)",
+            check("...posted, the art's own page opens at the site's address (its title, the gold pill), and a step back"
+                  " finds the Pad as it was left, its drawing on it, as after Skribl's own Post",
                   bool(made10) and landed10 == {"path": f"/social/p/{made10[0][0]}", "host": "127.0.0.1",
-                                                "title": "Lanterns from the Pad", "pill": True} and after10 == 0,
-                  json.dumps({"landed": landed10, "pad after": after10}))
+                                                "title": "Lanterns from the Pad", "pill": True}
+                  and after10 == ["/skribl-pad", 40],
+                  json.dumps({"landed": landed10, "back on the Pad": after10}))
 
             # 4. ADD TO A POST: handed into Make, nothing posted, nothing left handed over; the words written there
             # and posted, the post is the words and the drawing. The Pad keeps its drawing until then and after (the
@@ -1797,17 +1803,20 @@ with sync_playwright() as p:
                 except (TypeError, ValueError):
                     fkind = None
             flanded = urllib.parse.urlsplit(pg.url).path
-            editor10(pg, HOME10, "/flip", "flip", load=False)
+            pg.go_back(wait_until="networkidle")
+            pg.wait_for_function("() => typeof applyFlipDraftObject === 'function'", timeout=20000)
+            pg.wait_for_timeout(900)
             fafter = pg.evaluate("() => [frames.length, frames.reduce((n, f) => n + f.strokes.length, 0)]")
+            fwant = [len(FLIP10["frames"]), sum(len(f.get("strokes") or []) for f in FLIP10["frames"])]
             close_ctx(ctx, pg)
             check("Flip too: its own page at the site's address offers the same two ways, and Post as art posts the flip"
-                  " book as art and opens it; Flip starts new next time",
+                  " book as art and opens it; a step back finds Flip as it was left, as after its own Post",
                   flip10["pill"] == [["Post as art", "true"], ["Add to a post", "false"]] and flip10["button"] == "Post as art"
                   and flip10["own"] == [False, False] and bool(fmade) and fmade[0][1] == 1
                   and fmade[0][2] == "Bouncing from Flip" and fkind == "flip" and flanded == f"/social/p/{fmade[0][0]}"
-                  and fafter == [1, 0],
+                  and fafter == fwant,
                   json.dumps({"sheet": flip10, "made": [r[:3] for r in fmade], "kind": fkind, "landed": flanded,
-                              "flip after": fafter}))
+                              "flip after": fafter, "want": fwant}))
 
             # 7. THE DEMO'S OWN NAME, AND MAKE: Skribl's own Post, as it was; and the editors in Make never carry it.
             demo10 = {}
