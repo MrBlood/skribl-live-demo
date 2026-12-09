@@ -1246,16 +1246,16 @@ with sync_playwright() as p:
             open_sheet(pg, ".post-page .post-row .post-more", "postSheet")
             out_post = [r["name"] for r in pg.evaluate(ACTS, "#postSheet")]
             close_ctx(ctx, pg)
-            # Wrap it again first on your own post with a drawing (the owner's answer 11,
-            # DECISIONS.md "Wrap, mocked").
-            check("never on your own post (Wrap it again, Bookmark, Pin to your page, Copy link, Share…, Quiet this"
+            # Edit post first on your own post, where Wrap it again was (the Edit post mock's
+            # first answer, Dec 9, DECISIONS.md "Edit post, built").
+            check("never on your own post (Edit post, Bookmark, Pin to your page, Copy link, Share…, Quiet this"
                   " post, Delete post), on Home or your own page's Posts,"
                   " nor of you on your own page (no ⋯ of yours, no Mute @ann in it); never signed out (a person's ⋯ says"
                   " Report @ben alone, a post's Bookmark, Copy link, Share…, Report this post)",
-                  own_card == ["Wrap it again", "Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post",
+                  own_card == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post",
                                "Delete post"]
                   and not own_page["more"] and not own_page["self"]
-                  and own_page.get("card") == ["Wrap it again", "Bookmark", "Pin to your page", "Copy link", "Share…",
+                  and own_page.get("card") == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Share…",
                                                "Quiet this post", "Delete post"]
                   and out_person == ["Report @ben"] and out_post == ["Bookmark", "Copy link", "Share…", "Report this post"],
                   f"own card {own_card}; own page {own_page}; signed out {out_person} / {out_post}")

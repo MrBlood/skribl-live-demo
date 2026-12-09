@@ -711,12 +711,12 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             firsts = {f"{s} {k}": [r["name"] for r in (v or {}).get("cards", [[]])[0]] for (s, k), v in rows.items()}
             # On your own post, Pin comes between (pins.py: "Pin to your page" after Bookmark),
-            # and Wrap it again comes first, on your own post with a drawing (the owner's
-            # answer 11, DECISIONS.md "Wrap, mocked": "the first line of your own post's menu").
+            # and Edit post comes first, where Wrap it again was (the Edit post mock's first
+            # answer, Dec 9, DECISIONS.md "Edit post, built": Wrap it again moved inside the edit).
             def want(k):
-                return (["Wrap it again", "Bookmark", "Pin to your page"] if k == "your own card"
+                return (["Edit post", "Bookmark", "Pin to your page"] if k == "your own card"
                         else ["Bookmark", "Copy link"])
-            check("Bookmark first in the ⋯'s first card, above Copy link (on your own post, under Wrap it again and"
+            check("Bookmark first in the ⋯'s first card, above Copy link (on your own post, under Edit post and"
                   " above Pin to your page): somebody's post on Home, on its own page, a drawing on its own page, and"
                   " your own post, on a phone and a desk",
                   len(rows) == 8 and all(v and v["cards"] and [r["name"] for r in v["cards"][0]][:len(want(k))] == want(k)
