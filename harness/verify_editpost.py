@@ -1268,70 +1268,75 @@ with sync_playwright() as p:
             pg.goto(BASE + "/skribl-pad")
             pg.wait_for_function("() => !!window.SkriblPosted", timeout=20000)
             st6, sid6, key6 = pg.evaluate(POST6, [dict(lines(3, 14, seed=71), thumbnail=png_data((90, 60, 200), (120, 63))), "Three lines"])
-            pg.goto(BASE + "/library")
-            pg.wait_for_selector(".posted-row .posted-edit", timeout=20000)
-            pg.wait_for_timeout(600)
-            row6 = pg.evaluate("""() => [...document.querySelector('.posted-row .posted-actions').children]
-              .filter(e => e.getClientRects().length).map(e => e.textContent.trim())""")
-            bio6 = pg.evaluate("() => (document.getElementById('whoBio') || {}).textContent.replace(/\\s+/g, ' ').trim()")
-            with pg.expect_navigation(timeout=20000):
-                pg.click(".posted-row .posted-edit")
-            went6 = pg.url
-            pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokeGroups.length === 3", timeout=20000)
-            pg.wait_for_timeout(800)
-            top6 = pg.evaluate("""() => { const b = document.getElementById('postBtn');
-              return [(b.querySelector('.btn-label') || {}).textContent.trim(), !!b.querySelector('path[d^="M5 12.5"]'),
-                      !document.getElementById('undoBtn').disabled]; }""")
-            pg.evaluate("() => { const k = document.getElementById('addTakePill'); if (k) k.click(); }")
-            pg.wait_for_timeout(400)
-            r = pg.evaluate("() => { const b = document.querySelector('#canvas').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }")
-            pg.mouse.move(r["x"] + r["w"] * 0.3, r["y"] + r["h"] * 0.7)
-            pg.mouse.down()
-            for k in range(1, 16):
-                pg.mouse.move(r["x"] + r["w"] * (0.3 + k * 0.02), r["y"] + r["h"] * 0.7 + math.sin(k / 2) * 10)
-                pg.wait_for_timeout(16)
-            pg.mouse.up()
-            pg.wait_for_timeout(300)
-            if pg.evaluate("() => typeof recording !== 'undefined' && !!recording"):
-                pg.click("#recordBtn")
+            row6, bio6, went6, top6, sheet6, back6, listed6, new6 = [], "", "", [], {}, "", [], None
+            old_page, new_row, why6 = (None, None, None), {}, None
+            try:
+                pg.goto(BASE + "/library")
+                pg.wait_for_selector(".posted-row .posted-edit", timeout=20000)
+                pg.wait_for_timeout(600)
+                row6 = pg.evaluate("""() => [...document.querySelector('.posted-row .posted-actions').children]
+                  .filter(e => e.getClientRects().length).map(e => e.textContent.trim())""")
+                bio6 = pg.evaluate("() => (document.getElementById('whoBio') || {}).textContent.replace(/\\s+/g, ' ').trim()")
+                with pg.expect_navigation(timeout=20000):
+                    pg.click(".posted-row .posted-edit")
+                went6 = pg.url
+                pg.wait_for_function("() => typeof strokeGroups !== 'undefined' && strokeGroups.length === 3", timeout=20000)
+                pg.wait_for_timeout(800)
+                top6 = pg.evaluate("""() => { const b = document.getElementById('postBtn');
+                  return [(b.querySelector('.btn-label') || {}).textContent.trim(), !!b.querySelector('path[d^="M5 12.5"]'),
+                          !document.getElementById('undoBtn').disabled]; }""")
+                pg.evaluate("() => { const k = document.getElementById('addTakePill'); if (k) k.click(); }")
                 pg.wait_for_timeout(400)
-            pg.click("#postBtn")
-            pg.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
-            pg.wait_for_timeout(600)
-            sheet6 = pg.evaluate("""() => { const d = document, t = d.getElementById('postTitleInput'), tick = d.getElementById('postPublicInput');
-              const seen = e => !!e && e.getClientRects().length > 0;
-              return { head: (d.querySelector('#postSheet .export-head .post-head-words') || {}).textContent,
-                       sub: (d.getElementById('postSub') || {}).textContent, title: t && t.value,
-                       tick: seen(tick && tick.closest('.post-check')), button: (d.getElementById('postSubmitLabel') || {}).textContent,
-                       check: !!d.querySelector('#postSubmitIcon path[d^="M5 12.5"]') }; }""")
-            with pg.expect_navigation(timeout=30000):
-                pg.click("#postSubmitBtn")
-            pg.wait_for_timeout(1500)
-            back6 = pg.url
-            listed6 = pg.evaluate("() => (window.SkriblPosted ? window.SkriblPosted.list() : []).map(e => [e.id, !!e.tok, e.title])")
-            new6 = listed6[0][0] if listed6 else None
-            old_page = raw(f"/s/{sid6}")
-            new_row = sk_row(new6) or {}
-            check("the Library's rows say Edit first where this browser may change one, and its line says change; Edit opens"
-                  " the editor that made it on it (?edit=), every line there, Undo reaching them, Save with a check",
+                r = pg.evaluate("() => { const b = document.querySelector('#canvas').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }")
+                pg.mouse.move(r["x"] + r["w"] * 0.3, r["y"] + r["h"] * 0.7)
+                pg.mouse.down()
+                for k in range(1, 16):
+                    pg.mouse.move(r["x"] + r["w"] * (0.3 + k * 0.02), r["y"] + r["h"] * 0.7 + math.sin(k / 2) * 10)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_timeout(300)
+                if pg.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                    pg.click("#recordBtn")
+                    pg.wait_for_timeout(400)
+                pg.click("#postBtn")
+                pg.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=10000)
+                pg.wait_for_timeout(600)
+                sheet6 = pg.evaluate("""() => { const d = document, t = d.getElementById('postTitleInput'), tick = d.getElementById('postPublicInput');
+                  const seen = e => !!e && e.getClientRects().length > 0;
+                  return { head: (d.querySelector('#postSheet .export-head .post-head-words') || {}).textContent,
+                           sub: (d.getElementById('postSub') || {}).textContent, title: t && t.value,
+                           tick: seen(tick && tick.closest('.post-check')), button: (d.getElementById('postSubmitLabel') || {}).textContent,
+                           check: !!d.querySelector('#postSubmitIcon path[d^="M5 12.5"]') }; }""")
+                with pg.expect_navigation(timeout=30000):
+                    pg.click("#postSubmitBtn")
+                pg.wait_for_timeout(1500)
+                back6 = pg.url
+                listed6 = pg.evaluate("() => (window.SkriblPosted ? window.SkriblPosted.list() : []).map(e => [e.id, !!e.tok, e.title])")
+                new6 = listed6[0][0] if listed6 else None
+                old_page = raw(f"/s/{sid6}")
+                new_row = sk_row(new6) or {}
+            except Exception as exc:  # noqa: BLE001 -- no Edit to press is the rows' to say; the rest still runs
+                why6 = f"{type(exc).__name__}: {str(exc)[:120]}"
+            check("the Library's rows say Edit first where this browser holds the drawing's key, and its line says change;"
+                  " Edit opens the editor that made it on it (?edit=), every line there, Undo reaching them, Save with a check",
                   st6 == 201 and row6[:1] == ["Edit"] and "change" in bio6 and f"edit={sid6}" in went6
                   and top6 == ["Save", True, True],
-                  f"{st6} row {row6} bio {bio6!r} went {went6} top {top6}")
+                  f"{st6} row {row6} bio {bio6!r} went {went6} top {top6} {why6 or ''}")
             check("its sheet is a change: \"Save your changes\", \"Its link stays the same.\", the title as posted, no gallery"
                   " tick, Save changes with a check",
-                  sheet6["head"] == "Save your changes" and sheet6["sub"] == "Its link stays the same."
-                  and sheet6["title"] == "Three lines" and not sheet6["tick"] and sheet6["button"] == "Save changes"
-                  and sheet6["check"], json.dumps(sheet6))
+                  sheet6.get("head") == "Save your changes" and sheet6.get("sub") == "Its link stays the same."
+                  and sheet6.get("title") == "Three lines" and sheet6.get("tick") is False
+                  and sheet6.get("button") == "Save changes" and sheet6.get("check"), json.dumps(sheet6))
             check("saved: back in the Library, its row naming the newest version with its key; the old link sends people on;"
                   " the new version has the line after the others",
                   back6.rstrip("/").endswith("/library") and new6 and new6 != sid6 and listed6[0][1]
-                  and old_page[0] == 302 and old_page[1].endswith(f"/s/{new6}")
+                  and old_page[0] == 302 and (old_page[1] or "").endswith(f"/s/{new6}")
                   and strokes_of(new_row.get("payload")) > 42,
                   f"back {back6}; listed {listed6}; old page {old_page[:2]}; strokes {strokes_of(new_row.get('payload'))}")
             dele = pg.evaluate("""async ([id, key]) => { const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
               const r = await fetch('/api/skribls/' + id, { method: 'DELETE', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) }, body: JSON.stringify({ deleteToken: key }) });
-              return r.status; }""", [new6, key6])
+              return r.status; }""", [new6, key6]) if new6 else None
             check("its key still takes it down, every version with it",
                   dele in (200, 204) and sk_row(new6) is None and sk_row(sid6) is None, f"{dele} {sk_row(new6)} {sk_row(sid6)}")
             ctx.close()
@@ -1376,11 +1381,15 @@ with sync_playwright() as p:
             pg.wait_for_function("() => !!window.SkriblPosted", timeout=20000)
             pg.evaluate("""([id]) => window.SkriblPosted.add({ id, url: '/s/' + id, kind: 'pad', pages: 1,
               title: 'Kit\u2019s own', tok: 'k'.repeat(43), visibility: 'public' })""", [own6])
-            pg.goto(BASE + "/library")
-            pg.wait_for_selector(".posted-row .posted-edit", timeout=20000)
-            with pg.expect_navigation(timeout=20000):
-                pg.click(".posted-row .posted-edit")
-            said6 = ""
+            said6, pressed6 = "", None
+            try:
+                pg.goto(BASE + "/library")
+                pg.wait_for_selector(".posted-row .posted-edit", timeout=20000)
+                with pg.expect_navigation(timeout=20000):
+                    pg.click(".posted-row .posted-edit")
+                pressed6 = True
+            except Exception as exc:  # noqa: BLE001 -- no Edit to press is the row's to say; the host's still runs
+                pressed6 = f"{type(exc).__name__}: {str(exc)[:100]}"
             try:
                 # The Pad's own toast, read as it is shown (the words are the module's, lib/reedit.js).
                 pg.wait_for_function("() => /changed here/.test((document.getElementById('toast') || {}).textContent || '')",
@@ -1398,8 +1407,8 @@ with sync_playwright() as p:
             check("opened on a drawing whose key does not fit, the editor says so before anybody draws (\"This drawing"
                   " can\u2019t be changed here. It\u2019s still just as you posted it.\") and goes back; nothing laid, nothing sent",
                   said6 == "This drawing can\u2019t be changed here. It\u2019s still just as you posted it."
-                  and drawn6 == 0 and back6b.rstrip("/").endswith("/library") and not puts6,
-                  f"said {said6!r} drawn {drawn6} back {back6b} puts {puts6}")
+                  and pressed6 is True and drawn6 == 0 and back6b.rstrip("/").endswith("/library") and not puts6,
+                  f"pressed {pressed6}; said {said6!r} drawn {drawn6} back {back6b} puts {puts6}")
             # WHERE A HOST SAYS ITS POST HOLDS IT (set_source_resolver), even its key is refused.
             hp = hosted_probe()
             check("where a host says its post holds a drawing, its key is refused too (409, saying so) and the editor is told"
