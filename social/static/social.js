@@ -1120,7 +1120,8 @@
      Screen, round nine's row):
        - opened from the Home Screen (navigator.standalone, or the standalone
          display the site's manifest asks for): Reload, as there is no browser
-         bar to reload with;
+         bar to reload with; and on an iPhone or an iPad, Skribl on your Home
+         Screen too (the cohesion review's sixth decision), opening its card;
        - an iPhone or an iPad in a browser tab (iPadOS says it is a Mac, so a
          Mac with a touch screen counts): Add to Home Screen, which lets the ☰
          go down and the steps rise (_homescreen.html), giving the ☰ its
@@ -1136,15 +1137,16 @@
     var nav = window.navigator;
     var installed = nav.standalone === true;
     try { installed = installed || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
+    var apple = /iP(hone|od|ad)/.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
     if (installed) {
       reload.hidden = false;
       reload.addEventListener('click', function () {
         menuApi.close(true);
         window.location.reload();
       });
+      if (apple) skriblCard(menuApi, menuBtn);
       return;
     }
-    var apple = /iP(hone|od|ad)/.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
     if (apple && steps) {
       var stepsApi = sheetFor(steps, { first: function () { return steps.querySelector('.btn-primary'); } });
       add.hidden = false;
@@ -1179,6 +1181,41 @@
       offer.prompt();
       offer = null;
       add.hidden = true;
+    });
+  }
+
+  /* SKRIBL ON YOUR HOME SCREEN, FROM BLOOBY'S OWN APP (the cohesion review's
+     sixth decision, A: the owner's "all yes", Dec 9). An iPhone's Home Screen
+     app cannot add an icon, Safari can: the ☰'s Skribl row opens its card
+     (_homescreen.html, skriblSteps) instead of going to the Pad, and Copy link
+     copies the Pad's own "add me" address, the row's, whole, as the site's
+     Copy link does (posts.js): "Link copied.", or the link to copy by hand. */
+  function skriblCard(menuApi, menuBtn) {
+    var row = doc.getElementById('siteAddSkribl');
+    var card = doc.getElementById('skriblSteps');
+    if (!row || !card) return;
+    var cardApi = sheetFor(card, { first: function () { return card.querySelector('.btn-primary'); } });
+    var said = card.querySelector('[data-skribl-said]');
+    var url = new URL(row.getAttribute('href'), window.location.href).href;
+    row.hidden = false;
+    var mark = row.querySelector('img');
+    if (mark) mark.loading = 'eager';
+    row.addEventListener('click', function (e) {
+      e.preventDefault();
+      menuApi.close(true);
+      var icon = card.querySelector('img');
+      if (icon) icon.loading = 'eager';
+      if (said) { said.textContent = ''; said.hidden = true; }
+      cardApi.open(menuBtn);
+    });
+    var copy = card.querySelector('[data-skribl-copy]');
+    if (!copy || !said) return;
+    function show(text) { said.textContent = text; said.hidden = false; }
+    function byHand() { show((card.getAttribute('data-by-hand') || '').replace('{url}', url)); }
+    copy.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { show(card.getAttribute('data-copied') || ''); }, byHand);
+      } else byHand();
     });
   }
 

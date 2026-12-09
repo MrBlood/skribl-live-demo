@@ -22,12 +22,15 @@ Chromium's virtual authenticator for the site's people.
   4. WHO SEES WHICH ROW: an iPhone in a tab, Add to Home Screen in the ☰
      right under Settings (Sign in, signed out); an iPad that says it is a
      Mac, the same; opened from the Home Screen (navigator.standalone, or the
-     standalone display), Reload in its place; a desk, neither; Android,
+     standalone display), Reload in its place (on an iPhone, under Settings and
+     Skribl on your Home Screen); a desk, neither; Android,
      neither until Chrome offers its install, then the row, which asks Chrome
      once, keeps Chrome's own bar away, and goes once installed. Under Add to
      Home Screen on an iPhone or an iPad, Skribl on your Home Screen (round
-     nine), nowhere else: Skribl's own icon in small, light and dark, and a
-     tap opens the Pad with Skribl's own steps up, the address asking nothing.
+     nine), and in Blooby's own Home Screen app on an iPhone under Settings
+     (the cohesion review's sixth decision; its card is 19), nowhere else:
+     Skribl's own icon in small, light and dark, and in a tab a tap opens the
+     Pad with Skribl's own steps up, the address asking nothing.
   5. THE STEPS: the row lets the ☰ go down and the steps rise, gliding (read
      on every frame; under Reduce Motion, still); the words (the title,
      Blooby, "Opens full screen, like an app", iOS 26's three steps, "More"
@@ -141,11 +144,19 @@ Chromium's virtual authenticator for the site's people.
      on the pen, the pen ringed); on a phone, held, the heart's card and the
      bar's (Got it; the lift presses nothing; a tap still likes); its words
      4.5:1 and more; More to How it works; the editors' switch off, no card.
+  19. SKRIBL ON YOUR HOME SCREEN, FROM BLOOBY'S OWN APP (the cohesion review's
+     sixth decision, A): the row lets the ☰ go and its card rise, the page
+     staying Home, focus on Copy link; its words as mocked; measured as
+     mocked (Copy link 50px, Got it 44px, 10px apart, the icon 60px); Copy
+     link copies the Pad's "add me" address whole and says "Link copied."
+     with the buttons held still, refused the link to copy by hand; Got it
+     puts it away, focus back on the ☰; its words 4.5:1, light and dark.
   10. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALAPP_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
-green as built: DECISIONS.md, "Blooby on the Home Screen".
+green as built: DECISIONS.md, "Blooby on the Home Screen" (and for 19, "The
+Skribl row in Blooby's app, built").
 """
 import ast
 import io
@@ -653,20 +664,22 @@ with sync_playwright() as pw:
                   and io_["rows"][:3] == ["How it works", "Sign in", "Add to Home Screen"], json.dumps(io_))
             check("an iPad, which says it is a Mac with a touch screen: the same row", ipad["add"] and ipad["addPainted"],
                   json.dumps(ipad))
-            check("opened from the Home Screen (navigator.standalone): Reload in its place, right under Settings; no Add to"
-                  " Home Screen",
+            check("opened from the Home Screen (navigator.standalone): Reload in its place, under Settings and Skribl on your"
+                  " Home Screen (the cohesion review's sixth decision); no Add to Home Screen",
                   app["reload"] and app["reloadPainted"] and not app["add"]
-                  and app["rows"][:3] == ["How it works", "Settings", "Reload"], json.dumps(app))
+                  and app["rows"][:4] == ["How it works", "Settings", "Skribl on your Home Screen", "Reload"], json.dumps(app))
             check("installed anywhere else (the standalone display mode): Reload, not Add to Home Screen",
                   inst["reload"] and not inst["add"], json.dumps(inst))
             check("Android before Chrome offers its install: neither row", not andr["add"] and not andr["reload"], json.dumps(andr))
             # SKRIBL ON YOUR HOME SCREEN (round nine): beside Add to Home Screen wherever that row is Safari's steps (an
-            # iPhone or an iPad in a tab), signed in or out; nowhere else.
+            # iPhone or an iPad in a tab), signed in or out; and in Blooby's own Home Screen app on an iPhone, under
+            # Settings (the cohesion review's sixth decision; its card is section 19's); nowhere else.
             check("Skribl on your Home Screen, right under Add to Home Screen, on an iPhone (signed in or out) and an iPad;"
-                  " not in a Home Screen app, an installed one or on Android",
+                  " in Blooby's Home Screen app on an iPhone, under Settings; not in an app installed elsewhere or on Android",
                   all(v["skribl"] and v["skriblPainted"] and v["rows"][2:4] == ["Add to Home Screen", "Skribl on your Home Screen"]
                       for v in (ip, io_, ipad))
-                  and not any(v["skribl"] for v in (app, inst, andr)),
+                  and app["skribl"] and app["skriblPainted"] and app["rows"][1:3] == ["Settings", "Skribl on your Home Screen"]
+                  and not any(v["skribl"] for v in (inst, andr)),
                   json.dumps({k: [got[k]["skribl"], got[k]["rows"]] for k in got}))
             # A desk: the ☰ is a phone's; neither row shows (and the ☰ is not there to open).
             ctx, pg = browser_as(b, mira, screen="desk")
@@ -2676,6 +2689,107 @@ with sync_playwright() as pw:
                   swap16["pressed"] == "true" and abs(swap16["y"] - swap16["there"]) <= 1 and swap16["win"] == 0, json.dumps(swap16))
         except Exception as exc:  # noqa: BLE001
             stopped(16, exc)
+
+    # ------------------------------------------------------------------ 19
+    if part(19, "Skribl on your Home Screen, from Blooby's own app: its card, as mocked, Copy link, light and dark"):
+        try:
+            mira = member(b, "mira", "Mira Lopez")
+            # Copy link's clipboard, kept for the row to read; and one that refuses (the link to copy by hand).
+            CLIP = """Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+              writeText: t => { window.__copied = t; return Promise.resolve(); } } });"""
+            REFUSE = """Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+              writeText: () => Promise.reject(new Error('refused')) } });"""
+            CARD = r"""() => { const w = document.getElementById('skriblSteps'), s = w && w.querySelector('.make-sheet');
+              if (!s) return null;
+              const t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
+              const img = s.querySelector('.home-steps-app img'), list = s.querySelector('ol');
+              const said = s.querySelector('[data-skribl-said]');
+              const box = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+                const p = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, h: Math.round(r.height * 10) / 10,
+                         w: Math.round(r.width * 10) / 10, font: c.fontSize, painted: !!p && (p === e || e.contains(p)) }; };
+              const btns = [...s.querySelectorAll('button.btn')];
+              return { open: w.classList.contains('is-open') && !w.hidden, title: t(s.querySelector('#skriblStepsTitle')),
+                       name: t(s.querySelector('.home-steps-app b')), line: t(s.querySelector('.home-steps-app span')),
+                       steps: [...list.querySelectorAll('li > span')].map(t), role: list.getAttribute('role'),
+                       note: t(s.querySelector('.home-steps-note')), buttons: btns.map(t), boxes: btns.map(box),
+                       said: said && !said.hidden ? t(said) : null, focus: t(document.activeElement),
+                       labelled: s.getAttribute('aria-labelledby'), path: location.pathname,
+                       menu: document.getElementById('siteMenu').classList.contains('is-open'),
+                       icon: img ? { src: img.getAttribute('src').split('?')[0], nat: img.naturalWidth,
+                                     w: Math.round(img.getBoundingClientRect().width) } : null }; }"""
+            got = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, mira, ua=IPHONE_UA, scheme=scheme, init=(STANDALONE, SPLASHED, CLIP))
+                go(pg, "/social/")
+                open_menu(pg)
+                pg.click("#siteAddSkribl")
+                pg.wait_for_timeout(900)
+                at = pg.evaluate(CARD)
+                pg.click("#skriblSteps [data-skribl-copy]")
+                pg.wait_for_timeout(500)
+                after = pg.evaluate(CARD)
+                read = pg.evaluate(READ, "#skriblSteps .make-sheet")   # with "Link copied." showing
+                copied = pg.evaluate("() => window.__copied || null")
+                pg.click("#skriblSteps .btn-wide")
+                pg.wait_for_timeout(700)
+                shut = pg.evaluate("""() => ({ hidden: document.getElementById('skriblSteps').hidden,
+                  focus: !!document.activeElement && document.activeElement.matches('[data-site-menu]') })""")
+                got[scheme] = {"at": at, "read": read, "after": after, "copied": copied, "shut": shut}
+                close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED, REFUSE))
+            go(pg, "/social/")
+            open_menu(pg)
+            pg.click("#siteAddSkribl")
+            pg.wait_for_timeout(900)
+            pg.click("#skriblSteps [data-skribl-copy]")
+            pg.wait_for_timeout(500)
+            refused = pg.evaluate(CARD)
+            close_ctx(ctx, pg)
+            lt, dk = got["light"], got["dark"]
+            a = lt["at"] or {}
+            check("in Blooby's app, the row lets the ☰ go down and the card rise in its place, nowhere else gone to (the"
+                  " page stays Home), its name from its title, focus on Copy link",
+                  all((v["at"] or {}).get("open") and not (v["at"] or {}).get("menu") and (v["at"] or {}).get("path") == "/social/"
+                      for v in got.values())
+                  and a.get("labelled") == "skriblStepsTitle" and a.get("focus") == "Copy link", json.dumps(a)[:400])
+            check("its words, as mocked: \"Skribl on your Home Screen\", Skribl and \"The Pad and Flip, full screen, beside"
+                  " Blooby\", the three steps (Copy link, Safari, Skribl's own steps there), the note, Copy link and Got it",
+                  a.get("title") == "Skribl on your Home Screen" and a.get("name") == "Skribl"
+                  and a.get("line") == "The Pad and Flip, full screen, beside Blooby"
+                  and a.get("steps") == ["Tap Copy link, below", "Open Safari, paste it in the address bar, and go",
+                                         "Skribl’s own steps open there: ⋯ More, Share, then Add to Home Screen"]
+                  and a.get("role") == "list"
+                  and a.get("note") == "Blooby’s app can’t add an icon itself; Safari does. Skribl keeps its own sign-in, as"
+                                       " Blooby’s app does."
+                  and a.get("buttons") == ["Copy link", "Got it"] and a.get("said") is None, json.dumps(a)[:600])
+            bx = a.get("boxes") or [{}, {}]
+            check("measured as mocked: Copy link 50px with 17px words, Got it the site's plain button 44px with 15px, as wide,"
+                  " 10px under it; both painted; the icon Skribl's own, loaded, 60px",
+                  len(bx) == 2 and bx[0].get("h") == 50 and bx[0].get("font") == "17px" and bx[1].get("h") == 44
+                  and bx[1].get("font") == "15px" and bx[0].get("w") == bx[1].get("w")
+                  and round(bx[1].get("top", 0) - bx[0].get("bottom", 0), 1) == 10 and bx[0].get("painted") and bx[1].get("painted")
+                  and (a.get("icon") or {}).get("src", "").endswith("/apple-touch-icon.png") and (a.get("icon") or {}).get("nat", 0) > 0
+                  and (a.get("icon") or {}).get("w") == 60, json.dumps({"boxes": bx, "icon": a.get("icon")}))
+            url = BASE + "/skribl-pad?homescreen=1"
+            check("Copy link copies the Pad's own \"add me\" address, whole, and says \"Link copied.\" above the two buttons,"
+                  " which hold still; refused, it gives the link to copy by hand",
+                  all(v["copied"] == url and (v["after"] or {}).get("said") == "Link copied."
+                      and [x.get("top") for x in (v["after"] or {}).get("boxes", [])] == [x.get("top") for x in (v["at"] or {}).get("boxes", [])]
+                      for v in got.values())
+                  and (refused or {}).get("said") == "Here’s the link to copy: " + url,
+                  json.dumps({s: [v["copied"], (v["after"] or {}).get("said")] for s, v in got.items()}) + f" refused {(refused or {}).get('said')!r}")
+            check("Got it puts it away, focus back on the ☰", all(v["shut"] == {"hidden": True, "focus": True} for v in got.values()),
+                  json.dumps({s: v["shut"] for s, v in got.items()}))
+            print("      measured:", json.dumps({s: {"lowest": (v["read"] or {}).get("lowest"), "each": (v["read"] or {}).get("each")}
+                                                 for s, v in got.items()})[:900])
+            check("every word at 4.5:1 and more off the paint, \"Link copied.\" too, light and dark, every target 44px and more"
+                  " (it wears the site's own steps' paper)",
+                  all(v["read"] and v["read"]["read"] >= 10 and "Link copied." in v["read"]["each"] and not v["read"]["low"]
+                      and not v["read"]["small"] for v in got.values()),
+                  json.dumps({s: ((v["read"] or {}).get("low"), (v["read"] or {}).get("small")) for s, v in got.items()}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(19, exc)
 
     # ------------------------------------------------------------------ 10
     # ------------------------------------------------------------------ 17

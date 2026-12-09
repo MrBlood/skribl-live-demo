@@ -750,6 +750,13 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 .home-steps-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .home-steps-note { margin: 0 4px 16px; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
 .home-steps .btn-primary { justify-content: center; width: 100%; min-height: 50px; font-size: 17px; }
+/* THE SKRIBL CARD (_homescreen.html, skriblSteps; the cohesion review's sixth
+   decision): Got it is the site's plain wide button, 10px under Copy link, as
+   mocked; what Copy link says rises above the two (the sheet stands on the
+   screen's foot, so they hold still as it shows), the URL broken where it
+   must be when it is to be copied by hand. */
+.home-steps .btn-primary + .btn { margin-top: 10px; }
+.home-steps-said { margin: 0 4px 12px; color: var(--ink); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 
 /* ---- the frame on a desk: THE RAIL -------------------------------------- */
 @media (min-width: 900px) {

@@ -35,3 +35,34 @@
     <button class="btn btn-primary" type="button" data-make-close>Got it</button>
   </div>
 </div>
+{#  SKRIBL ON YOUR HOME SCREEN, FROM BLOOBY'S OWN APP (the cohesion review's
+    sixth decision, A: the owner's "all yes", Dec 9; DECISIONS.md, "Blooby
+    and Skribl, walked"). An iPhone's Home Screen app cannot add an icon;
+    Safari can. So in Blooby's app the ☰'s Skribl row (_menu.html) opens this
+    card instead of going to the Pad: Copy link copies the Pad's own "add me"
+    address (the row's, ?homescreen=1), pasted in Safari it opens the Pad
+    with Skribl's own steps up (lib/homescreen.js). The site's own steps'
+    sheet above, its paper, words and buttons; the second button the site's
+    plain one. What Copy link says is what the site's Copy link says
+    (_post.html's words). Not tested on an iPhone here (no WebKit). #}
+<div class="make post-sheet menu-sheet home-steps" id="skriblSteps" hidden
+     data-copied="Link copied." data-by-hand="Here’s the link to copy: {url}">
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="skriblStepsTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="skriblStepsTitle">Skribl on your Home Screen</h2>
+    <div class="home-steps-app">
+      <img src="{{ skribl_asset('apple-touch-icon.png') }}" loading="lazy" alt="" width="60" height="60">
+      <div><b>Skribl</b><span>The Pad and Flip, full screen, beside Blooby</span></div>
+    </div>
+    <ol class="home-steps-list" role="list">
+      <li><i aria-hidden="true">1</i><span>Tap <b>Copy link</b>, below</span></li>
+      <li><i aria-hidden="true">2</i><span>Open <b>Safari</b>, paste it in the address bar, and go</span></li>
+      <li><i aria-hidden="true">3</i><span>Skribl&rsquo;s own steps open there: <b><span aria-hidden="true">⋯</span> More</b>, <b>Share</b>, then <b>Add to Home Screen</b></span></li>
+    </ol>
+    <p class="home-steps-note">Blooby&rsquo;s app can&rsquo;t add an icon itself; Safari does. Skribl keeps its own sign-in, as Blooby&rsquo;s app does.</p>
+    <p class="home-steps-said" data-skribl-said role="status" aria-live="polite" hidden></p>
+    <button class="btn btn-primary" type="button" data-skribl-copy>Copy link</button>
+    <button class="btn btn-wide" type="button" data-make-close>Got it</button>
+  </div>
+</div>
