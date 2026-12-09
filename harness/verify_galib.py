@@ -722,10 +722,11 @@ with sync_playwright() as p:
           return { words: bs.map(b => b.textContent.trim()), last: bs.length && bs[bs.length - 1].classList.contains('posted-delete'),
                    tall: bs.every(b => b.getBoundingClientRect().height >= 44), dead, rule,
                    onScreen: sr.left >= 0 && sr.right <= innerWidth && sr.bottom <= innerHeight,
-                   focus: document.activeElement === bs.find(b => b.classList.contains('posted-copy')),
+                   focus: document.activeElement === bs[0],
                    expanded: r.querySelector('.posted-more').getAttribute('aria-expanded') }; }""")
         check(f"library 390 {theme}: the ⋯ opens the row's buttons with their words, Delete last, each 44px tall, on screen, the first focused",
-              bool(m) and m["words"][:1] == ["Copy link"] and m["last"] and m["tall"] and m["onScreen"] and m["focus"]
+              # Edit first since the Library's Edit (Dec 9: a row whose key this browser holds), focused as the first.
+              bool(m) and m["words"][:2] == ["Edit", "Copy link"] and m["last"] and m["tall"] and m["onScreen"] and m["focus"]
               and m["expanded"] == "true" and all(m["words"]), str(m))
         mc = glass_contrast(pg, ['.posted-row.more-open .posted-actions .posted-lbl'], 2)
         check(f"library 390 {theme}: every word in the open menu reads 7:1 or more on real pixels ({len(mc)} measured)",

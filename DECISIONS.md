@@ -61063,3 +61063,67 @@ MEASURED, AND HOW: contrast of the new parts read off the painted pixels
 iPhone here.
 
 Docs only: no code, no check.
+
+## After v331 -- A red main, fixed: two suites read the Library before Edit (Dec 9)
+
+Main went red after Edit post, part two (#1266), in shards 5 and 8 on both
+databases, on two suites I had not run with it, both reading Skribl's
+Library as it was before its Edit:
+
+- verify_galib, at 390 light and dark: the ⋯ of a keyed row opens its
+  buttons with their words, the first focused. It held Copy link first and
+  focused; Edit is first now (a row whose key this browser holds), and the
+  row's own rule focuses whatever is first. It holds Edit, then Copy link,
+  the first focused, now.
+- verify_names: the Library's subtitle, word for word. It says "to watch
+  again, change, share or take down." since the Edit; the row says so too.
+
+Red on main as merged (190/192, 8/9); green with the rows as built
+(192/192, 9/9). Nothing in the product changed.
+
+THE HABIT. A change to what a Library row offers, or to the Library's words,
+runs verify_galib and verify_names beside verify_library and verify_posted;
+it is in WORKING-AGREEMENTS.md now.
+
+Pad and Flip: not touched.
+
+## After v331 -- Handoff, Dec 9 afternoon: Edit post and Skribl in Blooby's app are in; 2 to 5 wait on the mock
+
+This session began at Dec 9's early-morning handoff and ran into the
+afternoon, compacted once. Not sealed since v331, and that is fine.
+
+MERGED SINCE THE MORNING'S HANDOFF (Mountain Time), each with its entry above:
+- #1264, the Post sheet holds still (9:49 AM).
+- #1265, Edit post: change a post's words or drawing where it was made,
+  saved in its place, a changed drawing a new version (2:11 PM).
+- #1266, Edit post, part two: Undo reaches the posted lines, Post again,
+  Edit in Skribl's own Library (only with the drawing's own key, asked
+  before anybody draws); with main's red after #1265 fixed (Edit post's
+  pencil at a sheet's height), the Library and the Gallery fading again,
+  and the docs' generated tables (3:28 PM).
+- #1268, Skribl on your Home Screen inside Blooby's own app: the row under
+  Settings opens its card (3:35 PM).
+- This one: main's red after #1266 fixed, the 2 to 5 mock recorded, and
+  this handoff.
+
+MAIN: red after #1265 (verify_icons, issue #1267), fixed by #1266; red
+after #1266 (verify_galib and verify_names read the Library before its
+Edit), fixed by the pull request carrying this entry. Main's run after
+#1268 was still running when this was written and carries the same two
+(it holds #1266); the run after this pull request is the one that says
+green, and closes #1267.
+
+WAITING ON THE OWNER: the mock of the cohesion review's 2 to 5 (claude.ai
+artifact UurCmKkVhgnmMWUPDyLTJN; "Blooby and Skribl, decisions 2 to 5,
+mocked", above), five questions with their defaults. Nothing of it is built.
+After the answer: one pull request per screen.
+
+FOR THE NEXT SESSION, LEARNED TODAY:
+- Two `run_parallel.py` runs started at the same moment can both take the
+  same free port (each picks the first free one from 5101 up), and a suite
+  is then served the other copy's tree. Start them one after another, and
+  give each its own RUN_PARALLEL_LOGS.
+- A suite stopped mid-run (TaskStop on its runner) can leave its servers
+  up; look with `fuser`/`ss` before reading a port as free.
+- Contrast on a glass pill fixed over the page: read it off the paint, not
+  the DOM's ancestors (1.18:1 by the DOM, 16.7:1 as painted).

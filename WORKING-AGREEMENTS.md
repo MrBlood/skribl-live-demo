@@ -388,6 +388,9 @@ that local run is what justifies CI's PR-side trim.
 - **AN ICON IN A SHEET'S ROW RUNS `verify_icons`**: it reads every sheet's
   rows off the site's templates and holds each icon to a sheet's one height
   (a `fit` drawing where a smaller one exists). (Main red after #1265.)
+- **WHAT A LIBRARY ROW OFFERS, OR THE LIBRARY'S WORDS, RUNS `verify_galib`
+  AND `verify_names`** beside `verify_library` and `verify_posted`: they read
+  the row's ⋯ and the page's subtitle word for word. (Main red after #1266.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
