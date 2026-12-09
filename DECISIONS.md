@@ -60914,9 +60914,31 @@ the editor's refusal was read through a pattern whose escaped newline became
 a real one, so the check could not read what the editor said on the build
 that said it (it reads the Pad's own message now).
 
+FOUND ON THE WAY, BY THE AFFECTED SUITES SIDE BY SIDE:
+
+- THE LIBRARY AND THE GALLERY HAD STOPPED FADING. Since v323 ("kind
+  transitions") Skribl's own pages cross-fade; both these pages moved to
+  sheets of their own later, and the rule that asks (@view-transition) did
+  not come with it. So arriving at either from the Pad or Flip, the browser's
+  Back included, was a cut, and Chrome reported the dropped fade as an error
+  on the page, which verify_editpost's no-errors row caught (any Back into
+  the Library threw it, Edit or not). Each page asks again, in a style of its
+  own in its head, so it is there when <body> starts, where Chrome decides;
+  verify_menu 10 reads both at a first visit, as it reads the Pad, Flip and
+  a drawing's page.
+- A LIBRARY ROW WITH A KEY HAS FOUR ACTIONS NOW (Edit, Copy link, Delete,
+  Copy key), so its ⋯ menu no longer fits under a row low on a 390px screen
+  and opens above its ⋯, as the row's own rule says (postedui.js more()).
+  verify_posted's row at 390 held "under the title" from when it fitted; it
+  holds four actions, Edit first, under the title or above where the screen
+  ends, wholly on the screen, now.
+- The README's routes and START-HERE's module index are generated
+  (harness/gen_docs.py) and had been written by hand: the edit route's
+  docstring opens with a sentence the generator can read now.
+
 PAD AND FLIP: Undo, the Pad's change alone, because Flip had it; Post
 again, Make holding the copy, and Edit drawing opening it in the editor that
 made it; the Library's Edit shared, one module (`lib/reedit.js`), each
-editor handing it its own half.
+editor handing it its own half. The fade is the Library's and the Gallery's.
 
 NOT TESTED HERE: an iPhone (no WebKit), SF and Segoe UI.
