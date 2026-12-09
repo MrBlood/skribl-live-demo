@@ -26,7 +26,7 @@ from flask import current_app
 from .core import MAX_CAPTION_CHARS, MAX_REPORT_NOTE_CHARS, MAX_TITLE_CHARS
 from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime,
                         ForeignKey, ForeignKeyConstraint, Index, Integer, JSON,
-                        SmallInteger, String, Text)
+                        SmallInteger, String, Text, and_)
 from sqlalchemy import event
 from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import DeclarativeBase
@@ -395,7 +395,6 @@ def gallery_holds(viewer_id):
     """What a listing of many people's drawings holds, as a predicate on
     SkriblPost: the host's gallery source, guarded (public or unlisted), or
     Skribl's own rule (public)."""
-    from sqlalchemy import and_
     fn = gallery_source()
     pred = fn(viewer_id) if fn is not None else None
     if pred is None:
