@@ -2718,34 +2718,44 @@ with sync_playwright() as pw:
                        menu: document.getElementById('siteMenu').classList.contains('is-open'),
                        icon: img ? { src: img.getAttribute('src').split('?')[0], nat: img.naturalWidth,
                                      w: Math.round(img.getBoundingClientRect().width) } : null }; }"""
-            got = {}
+            got, why19 = {}, []
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, mira, ua=IPHONE_UA, scheme=scheme, init=(STANDALONE, SPLASHED, CLIP))
+                v = got[scheme] = {"at": None, "read": None, "after": None, "copied": None, "shut": None}
+                try:
+                    # A row or a button that is not there to press is the rows' to say; the section goes on.
+                    go(pg, "/social/")
+                    open_menu(pg)
+                    pg.click("#siteAddSkribl", timeout=5000)
+                    pg.wait_for_timeout(900)
+                    v["at"] = pg.evaluate(CARD)
+                    pg.click("#skriblSteps [data-skribl-copy]", timeout=5000)
+                    pg.wait_for_timeout(500)
+                    v["after"] = pg.evaluate(CARD)
+                    v["read"] = pg.evaluate(READ, "#skriblSteps .make-sheet")   # with "Link copied." showing
+                    v["copied"] = pg.evaluate("() => window.__copied || null")
+                    pg.click("#skriblSteps .btn-wide", timeout=5000)
+                    pg.wait_for_timeout(700)
+                    v["shut"] = pg.evaluate("""() => ({ hidden: document.getElementById('skriblSteps').hidden,
+                      focus: !!document.activeElement && document.activeElement.matches('[data-site-menu]') })""")
+                except Exception as exc:  # noqa: BLE001
+                    why19.append(f"{scheme}: {type(exc).__name__}: {str(exc)[:100]}")
+                close_ctx(ctx, pg)
+            refused = None
+            ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED, REFUSE))
+            try:
                 go(pg, "/social/")
                 open_menu(pg)
-                pg.click("#siteAddSkribl")
+                pg.click("#siteAddSkribl", timeout=5000)
                 pg.wait_for_timeout(900)
-                at = pg.evaluate(CARD)
-                pg.click("#skriblSteps [data-skribl-copy]")
+                pg.click("#skriblSteps [data-skribl-copy]", timeout=5000)
                 pg.wait_for_timeout(500)
-                after = pg.evaluate(CARD)
-                read = pg.evaluate(READ, "#skriblSteps .make-sheet")   # with "Link copied." showing
-                copied = pg.evaluate("() => window.__copied || null")
-                pg.click("#skriblSteps .btn-wide")
-                pg.wait_for_timeout(700)
-                shut = pg.evaluate("""() => ({ hidden: document.getElementById('skriblSteps').hidden,
-                  focus: !!document.activeElement && document.activeElement.matches('[data-site-menu]') })""")
-                got[scheme] = {"at": at, "read": read, "after": after, "copied": copied, "shut": shut}
-                close_ctx(ctx, pg)
-            ctx, pg = browser_as(b, mira, ua=IPHONE_UA, init=(STANDALONE, SPLASHED, REFUSE))
-            go(pg, "/social/")
-            open_menu(pg)
-            pg.click("#siteAddSkribl")
-            pg.wait_for_timeout(900)
-            pg.click("#skriblSteps [data-skribl-copy]")
-            pg.wait_for_timeout(500)
-            refused = pg.evaluate(CARD)
+                refused = pg.evaluate(CARD)
+            except Exception as exc:  # noqa: BLE001
+                why19.append(f"refused: {type(exc).__name__}: {str(exc)[:100]}")
             close_ctx(ctx, pg)
+            if why19:
+                print("      stopped short:", "; ".join(why19))
             lt, dk = got["light"], got["dark"]
             a = lt["at"] or {}
             check("in Blooby's app, the row lets the ☰ go down and the card rise in its place, nowhere else gone to (the"
