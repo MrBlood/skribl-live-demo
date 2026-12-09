@@ -70,13 +70,15 @@ def skribl_post_target(editor_path):
     address with the browser's token, as Make sends it; signing in comes
     back to the same editor with ?post=1, which opens its sheet again; a
     post's drawing goes into Make (?make=handed: compose.js takes it from
-    lib/handoff.js); and the words, Make's own where Make says them."""
+    lib/handoff.js); and the words, Make's own (words.py MAKE_WORDS, which
+    Make's sheet says too) and the site's for a request that went wrong."""
     from flask import url_for
     from .security import CSRF_HEADER, csrf_token, current_person
-    from .words import SITE_WORDS as W
+    from .words import MAKE_WORDS as W, SITE_WORDS
     me = current_person()
-    refused = {k: W[k] for k in ("title_long", "title_chars", "no_drawing", "limited", "stale",
-                                 "signed_out", "too_big", "taken_down", "network", "failed")}
+    refused = dict({k: W[k] for k in ("title_long", "title_chars", "no_drawing", "limited", "stale",
+                                      "signed_out", "too_big", "taken_down")},
+                   network=SITE_WORDS["network"], failed=SITE_WORDS["failed"])
     return {
         "signed_in": me is not None,
         "post_url": url_for("social.post_new"),

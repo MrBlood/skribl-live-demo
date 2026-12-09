@@ -60066,9 +60066,14 @@ _site_post_target), social.compose.skribl_post_target: Make's own address
 (posts.post_new, which takes art already) and the browser's token; sign in
 at /social/signin, back to the editor with ?post=1; a post's drawing to
 /social/?make=handed, where compose.js takes it and opens Make with it; and
-the words, Make's own (social/words.py, SITE_WORDS, which _compose.html now
-reads too, so the two cannot drift) and the sign-in's from round nine.
-Elsewhere nothing: the demo's own name keeps Skribl's Post (decision 10).
+the words, Make's own and the sign-in's from round nine. Make's are written
+once now, in social/words.py MAKE_WORDS, which Make's sheet (_compose.html)
+reads too, so the two cannot drift. Not in the site's book (SITE_WORDS):
+the PR's smoke run said so (verify_surfaces), as the book's rule is that no
+page types its words out again, and some of these are typed by other
+features too (a comment's "Posting…", a post's "Lots of posts…"), theirs
+as they were. Elsewhere nothing: the demo's own name keeps Skribl's Post
+(decision 10).
 
 FOUND ON THE WAY, AND FIXED FOR BOTH EDITORS. Posted, the drawing is put
 away (the Pad's clearAutosave, which its own Post calls too, and Flip's new

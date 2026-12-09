@@ -518,8 +518,9 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
     # ONE BOOK OF WORDS (words.py): the site's words said in more than one
     # place, each written once; app-wide, as first_name is, so a macro
     # imported without its page's context says them too.
-    from .words import SITE_WORDS
+    from .words import MAKE_WORDS, SITE_WORDS
     bp.add_app_template_global(SITE_WORDS, "site_words")
+    bp.add_app_template_global(MAKE_WORDS, "make_words")
 
     # Context for the site's own pages only (a blueprint processor, not an
     # app-wide one): Skribl's pages never see these names.
