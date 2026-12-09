@@ -120,8 +120,9 @@ with sync_playwright() as p:
           and shown == "Save your delete key" and "delete keys stored here" in why
           and not any("recovery" in w.lower() for w in words), str(words))
     bio = pg.evaluate("() => document.getElementById('whoBio').textContent.replace(/\\s+/g, ' ').trim()")
+    # "change" since the Library's Edit (Dec 9, DECISIONS.md "Edit post, part two").
     check("the Library's subtitle says what the page is for",
-          bio == "Everything you have posted, newest first, to watch again, share or take down.", repr(bio))
+          bio == "Everything you have posted, newest first, to watch again, change, share or take down.", repr(bio))
     pg.close()
     b.close()
 
