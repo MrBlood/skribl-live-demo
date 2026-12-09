@@ -456,7 +456,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {#- EDIT POST, first, on your own post (its card's data-edit): the
           words, the drawing or its wrap; where Wrap it again was, which
           moved inside the edit (posts.js EDIT POST, compose.js EDITING). #}
-      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen() }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen(fit=true) }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
       <button class="post-act bm-act" type="button" data-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       {#- PIN THIS POST (pins.py): on your own post alone, after Bookmark;
           Unpin once it is the one (posts.js, the card's data-pinnable and

@@ -338,8 +338,13 @@
    out of it, and this one ran 0.21 past the left edge. Its own line (2)
    and size, as Make has them: the owner, of the icon check, "Make's pencil.
    Leave it alone" (Nov 27). #}
-{% macro pen() -%}
-{{ _svg('<path d="M15.15 5.65 18.55 9.05"/><path d="M4.5 19.5l1-4.2L16.2 4.6a2.4 2.4 0 0 1 3.4 3.4L8.9 18.7z"/>', sw='2') }}
+{#  `fit`: the same pencil drawn to a sheet's one height (18.33 across its
+    longer side, its line included, its ink centred: verify_icons), for a
+    sheet's row (Edit post, your own post's ⋯), scaled whole so the band's
+    ends still sit on the body's edges; Make's own stays as it is. #}
+{% macro pen(fit=false) -%}
+{%- if fit %}{{ _svg('<path d="M 14.84,5.75 L 18.36,9.26"/><path d="M 3.84,20.06 L 4.87,15.72 L 15.93,4.66 A 2.48,2.48 0 0 1 19.44,8.18 L 8.38,19.23 Z"/>', sw='2') }}
+{%- else %}{{ _svg('<path d="M15.15 5.65 18.55 9.05"/><path d="M4.5 19.5l1-4.2L16.2 4.6a2.4 2.4 0 0 1 3.4 3.4L8.9 18.7z"/>', sw='2') }}{% endif -%}
 {%- endmacro %}
 
 {# A file you saved (Open a file..., as the editors' own menu draws it). #}
