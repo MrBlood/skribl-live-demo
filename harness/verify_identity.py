@@ -421,6 +421,45 @@ with sync_playwright() as p:
           bool(_ic["shown"]) and _ic["shown"]["complete"] and _ic["shown"]["width"] > 0, str(_ic["shown"]))
     hc.close()
 
+    # A HOST'S WAY IN (?homescreen=1; the Skribl site's ☰ row "Skribl on
+    # your Home Screen", round nine): an iPhone tab opens on the steps, after
+    # the first-open hello when it comes (asked for here, as verify_hello
+    # does), the address forgets the ask, and the one-time card is put away.
+    hc = _phone()
+    hc.add_init_script("window.__skriblHelloForce = true;")
+    hp = hc.new_page()
+    browsing.goto(hp, BASE, "/skribl-pad?homescreen=1")
+    hp.wait_for_timeout(600)
+    # OPENED, not painted: under the hello the steps would not be painted even if they were up.
+    _way = {"under": hp.evaluate("() => !!document.getElementById('skriblHello')"),
+            "early": hp.evaluate("() => !document.getElementById('homeScreenScrim').hidden")}
+    try:
+        hp.wait_for_function("() => !document.getElementById('skriblHello')", timeout=15000)
+    except Exception:  # noqa: BLE001 -- a hello that never goes is the row's to say
+        pass
+    hp.wait_for_timeout(700)
+    _way.update(steps=hp.evaluate(_PAINTED, "homeScreenSteps"), search=hp.evaluate("() => location.search"),
+                card=hp.evaluate(_PAINTED, "homeScreenBanner"),
+                kept=hp.evaluate("() => localStorage.getItem('skribl_homescreen_hint_v1')"))
+    _tap(hp, "homeScreenDone")
+    hp.wait_for_timeout(1600)
+    _way["card later"] = hp.evaluate(_PAINTED, "homeScreenBanner")
+    hc.close()
+    check("?homescreen=1 (a host's way in): an iPhone tab opens on the steps, after the first-open hello (never under"
+          " it), the address forgets the ask, and the one-time card is put away for good",
+          _way == {"under": True, "early": False, "steps": True, "search": "", "card": False, "kept": "1",
+                   "card later": False}, json.dumps(_way))
+    _none = {}
+    for _name, _ctx in (("a desktop", b.new_context(viewport={"width": 1280, "height": 900})),
+                        ("on the Home Screen", _phone(standalone=True))):
+        hp = _ctx.new_page()
+        browsing.goto(hp, BASE, "/skribl-pad?homescreen=1")
+        hp.wait_for_timeout(1700)
+        _none[_name] = hp.evaluate(_PAINTED, "homeScreenSteps")
+        _ctx.close()
+    check("...where the steps are not the way (a desktop, or already on the Home Screen), it opens nothing",
+          _none == {"a desktop": False, "on the Home Screen": False}, json.dumps(_none))
+
     hc = _phone(standalone=True)
     hp = hc.new_page()
     browsing.goto(hp, BASE, "/skribl-pad")

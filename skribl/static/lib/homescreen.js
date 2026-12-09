@@ -9,6 +9,10 @@
  * (beforeinstallprompt); pressing it asks the browser rather than showing
  * steps that are Safari's. A desktop sees nothing.
  *
+ * A HOST'S WAY IN. ?homescreen=1 opens the steps as the page does (an
+ * iPhone or an iPad in a tab), after the first-open hello if it comes; the
+ * Skribl site's ☰ row "Skribl on your Home Screen" comes this way.
+ *
  * THE BANNER IS ONCE. Closing it, opening the steps from it, or starting to
  * draw under it each put it away for good (localStorage). Storage that throws
  * -- Safari private mode -- means it can come back on the next visit, which is
@@ -49,6 +53,19 @@
     img.loading = 'eager';
     var decoded = img.decode ? img.decode().catch(function () {}) : Promise.resolve();
     return Promise.race([decoded, new Promise(function (done) { global.setTimeout(done, wait); })]);
+  }
+  /* After the first-open hello, if it comes (lib/hello.js takes itself out
+     of the page when it has gone); at once if it does not. */
+  function afterHello(fn) {
+    var h = doc.getElementById('skriblHello');
+    var go = function () { if (doc.readyState === 'complete') fn(); else global.addEventListener('load', fn, { once: true }); };
+    if (!h || !doc.documentElement.hasAttribute('data-hello-comes')) { go(); return; }
+    var watch = new MutationObserver(function () {
+      if (doc.getElementById('skriblHello')) return;
+      watch.disconnect();
+      go();
+    });
+    watch.observe(h.parentNode, { childList: true });
   }
   function apple() {
     var n = global.navigator;
@@ -101,6 +118,26 @@
     doc.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !scrim.hidden) { e.preventDefault(); closeSteps(); }
     });
+
+    /* ASKED FOR ON THE WAY IN (?homescreen=1: a host's own way to Skribl on
+       the Home Screen, as the Skribl site's ☰ row "Skribl on your Home
+       Screen"): the steps open as the page does, after the first-open hello
+       if it comes, never under it; the address forgets the ask, so a reload
+       does not ask again; and the one-time card is put away, as opening the
+       steps from it does. Only where the steps are the way: an iPhone or an
+       iPad in a tab (Android's install is the browser's own to offer). */
+    var q = new URLSearchParams(global.location.search);
+    if (q.get('homescreen') === '1') {
+      q.delete('homescreen');
+      var rest = q.toString();
+      try {
+        global.history.replaceState(global.history.state, '', global.location.pathname + (rest ? '?' + rest : '') + global.location.hash);
+      } catch (e) { /* the address keeps it; the steps still open once */ }
+      if (ios) {
+        write(SEEN_KEY, '1');
+        afterHello(function () { openSteps(); });
+      }
+    }
 
     if (row) {
       row.hidden = !ios;

@@ -1097,7 +1097,9 @@
 
   /* BLOOBY ON THE HOME SCREEN (the owner, Nov 15: "Let's do the home icon so
      I can get full screen on my iPhone"). The ☰'s two rows start hidden
-     (_menu.html), and this says which one this phone gets, if either:
+     (_menu.html), and this says which one this phone gets, if either (and
+     with Add to Home Screen on an iPhone or an iPad, Skribl on your Home
+     Screen, round nine's row):
        - opened from the Home Screen (navigator.standalone, or the standalone
          display the site's manifest asks for): Reload, as there is no browser
          bar to reload with;
@@ -1128,6 +1130,16 @@
     if (apple && steps) {
       var stepsApi = sheetFor(steps, { first: function () { return steps.querySelector('.btn-primary'); } });
       add.hidden = false;
+      /* SKRIBL ON THE HOME SCREEN (round nine): beside Blooby, where it can
+         be added the same way; a link to the Pad with Skribl's own steps,
+         its small icon fetched once the row is there to show it. */
+      var skribl = doc.getElementById('siteAddSkribl');
+      if (skribl) {
+        skribl.hidden = false;
+        var mark = skribl.querySelector('img');
+        if (mark) mark.loading = 'eager';
+        skribl.addEventListener('click', function () { menuApi.close(true); });
+      }
       add.addEventListener('click', function () {
         menuApi.close(true);
         var icon = steps.querySelector('img');
