@@ -174,6 +174,7 @@ BATCHES = [
     ["verify_socialpush.py"],              # measures — the card's glide read on every frame, the card and the switches read from the paint; its own server and a stand-in push service
     ["verify_socialdrawback.py"],          # measures — the faint original read off its own canvas's pixels; its own server
     ["verify_socialart.py"],               # measures — the gold pill and the art head read from the paint, the taps by elementFromPoint; its own server
+    ["verify_editpost.py"],                # Edit post: saving, versions, the menu, Make and the editors' Save through the site; its own server and a store of its own
     ["verify_socialletters.py"],           # drawn letters' server: who writes, who reads, never listed, held; its own server
     ["verify_clouddrafts.py"],             # measures — real drawings in its own host app (v316)
     ["verify_flipspeed.py"],               # measures — pixels mid-stroke on Flip (v317)

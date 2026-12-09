@@ -1619,6 +1619,54 @@ no row at risk, `NULL` preserved. On SQLite the table is rebuilt through
 truncating it, because a post whose owner silently became `0` is a post anybody
 can delete.
 
+## Changing a posted drawing: replace_post
+
+A person posts a drawing, then sees the stray line, or wants the moon the cat
+was missing. `replace_post` takes the drawing as their editor hands it back
+and makes it the drawing's **newest version** (the Skribl site's Edit post is
+built on it: DECISIONS.md, "Edit post, built").
+
+```python
+from skribl import replace_post, SkriblNotFound, SkriblRefused, SkriblRejected
+
+try:
+    made = replace_post(row.skribl_id, payload, author_id=current_user.id,
+                        keep_previous=something_of_mine_names(row.skribl_id))
+except SkriblRejected as exc:      # the drawing itself: the same words create_post says
+    return {"error": exc.message}, 400
+except (SkriblNotFound, SkriblRefused):
+    abort(404)
+row.skribl_id = made.public_id     # your row, on the newest version
+db.session.commit()                # both, or neither
+```
+
+**A new version is a new row, with an id of its own.** Every picture of it
+therefore has an address no browser has kept: a poster kept for a minute, then
+shown once more while it is asked again (`PICTURE_KEPT`), would otherwise show
+the old drawing after Save. Its date, its plays (and the rows Hot reads), its
+reports, who may see it and its anonymous key come with it: it is the same
+drawing. The payload's own `visibility` is not read.
+
+**The version before names the newest** (`skribl_posts.replaced_by`). It is
+listed nowhere. Its link page sends people on to the newest, so a link somebody
+was sent keeps working and shows the drawing as it is now. Whether it keeps its
+drawing is yours to say: `keep_previous=True` where something of yours names it
+(the Skribl site keeps the version a draw-back answered, and plays it under the
+answer), else it is emptied and every request for it, its drawing and pictures
+too, goes on to the newest. Only the newest can be changed; an earlier one
+raises `SkriblNotFound`, as somebody else's drawing does. `delete_post` on the
+newest deletes every version, and `set_post_visibility` on it sets them all.
+
+**Media it already has come back by their address.** An editor that opened a
+posted drawing (fetch it with `?for=edit`, which is not counted as a play)
+holds its photo and its music by the address the store gave them and sends them
+back so: nobody re-uploads a song to keep it. An address is taken only where it
+is one of this drawing's own, so nobody attaches somebody else's media by
+naming it; anything else in a media slot meets `create_post`'s checks.
+
+Authorised as `delete_post` is (its author, the anonymous author's key, or
+`require_author=False` once your own code has checked). Flushes; never commits.
+
 ## Your own reports page: list_reports and close_reports
 
 The Gallery puts Report on every tile, and a drawing's link page has one too;

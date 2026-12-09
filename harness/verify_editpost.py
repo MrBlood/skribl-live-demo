@@ -519,6 +519,16 @@ with app.app_context():
             out["foreign"] = "refused"
         out["after_foreign"] = db.session.execute(sa.text("select public_id from skribl_posts where replaced_by is null"
                                                           " and user_id = 'site:kit'")).scalar()
+        # SKRIBL'S OWN LISTING (its Gallery, a feed): a public drawing changed, the newest alone listed.
+        pub = create_post(dict(drawing(25), visibility="public", title="Public cat"), author_id="site:kit")
+        db.session.commit()
+        pub2 = replace_post(pub.public_id, dict(drawing(31), title="Public cat"), author_id="site:kit")
+        db.session.commit()
+        from skribl import list_public_posts
+        listed = [i["id"] if isinstance(i, dict) else getattr(i, "public_id", None) for i in list_public_posts(limit=50)[0]]
+        api = app.test_client().get("/api/skribls?limit=50").get_json() or {}
+        out["listed"] = {"old": pub.public_id, "new": pub2.public_id, "feed": listed,
+                         "api": [i.get("id") for i in api.get("items", [])]}
 print(json.dumps(out))
 """
 
@@ -778,6 +788,11 @@ with sync_playwright() as p:
                   and probe.get("kept") == probe.get("address") and probe.get("rows") == [1, 0]
                   and probe.get("bytes") is True and probe.get("foreign") == "refused"
                   and probe.get("after_foreign") == probe.get("newest"), json.dumps(probe)[:600])
+            lst = probe.get("listed") or {}
+            check("Skribl's own listings (its Gallery's, a feed's) hold the newest version alone, never the one before",
+                  lst.get("new") and lst["new"] in (lst.get("api") or []) and lst["old"] not in (lst.get("api") or [])
+                  and lst["new"] in (lst.get("feed") or []) and lst["old"] not in (lst.get("feed") or []),
+                  json.dumps(lst)[:500])
             # DELETED, EVERY VERSION GOES
             cdel = kit.client()
             cdel.get("/social/")
@@ -882,10 +897,13 @@ with sync_playwright() as p:
             editing_open(pg)
             press(pg, "#composeSheet [data-compose-wrap]")
             fe, fr = frame_of(pg, "#composePad")
-            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=15000)
+            try:
+                fr.wait_for_function("() => !document.getElementById('postOverlay').hidden", timeout=15000)
+            except Exception:  # noqa: BLE001 -- the sheet never opened: read as the row below
+                pass
             pg.wait_for_timeout(600)
-            wrap2 = fr.evaluate("() => { const w = document.getElementById('postWrap'); return [!!w && !w.hidden && w.getClientRects().length > 0,"
-                                " (document.getElementById('postSubmitLabel') || {}).textContent]; }")
+            wrap2 = fr.evaluate("() => { const w = document.getElementById('postWrap'); return [!document.getElementById('postOverlay').hidden"
+                                " && !!w && !w.hidden && w.getClientRects().length > 0, (document.getElementById('postSubmitLabel') || {}).textContent]; }")
             check("Wrap it again, inside the edit: the editor that made it opens on its own Post sheet, the Wrap row there,"
                   " and Add to post brings it back to the edit", wrap2[0] is True and "Add" in (wrap2[1] or ""), wrap2)
             close_ctx(ctx, pg)
