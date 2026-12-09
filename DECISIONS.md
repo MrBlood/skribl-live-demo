@@ -59979,3 +59979,57 @@ Found on the way: two comments in the suites still pointed at the wall's
 section 6 of the art suite; it is section 8 since 2b took 7.
 
 Pad and Flip: shared (the one sheet, `lib/postsheet.js`), and each read.
+
+## After v331 -- Art posts, step 4, piece one: Skribl's Gallery holds the site's (Dec 8)
+
+Section 81's decision 9 ("Skribl's Gallery holds the same drawings as the
+site's at blooby.app; its look may be its own"), as round nine of the mocks
+drew it, its fifth pick, the owner's "I'll say yes to all" (Dec 8, about
+6:40 PM). docs/SOCIAL-SITE.md section 86 holds step 4; this is its first
+piece of four.
+
+WHAT IT WAS. Read on the real site run as blooby.app runs it: Skribl's
+Gallery there said "Nothing here yet" while the site's held six pieces of
+art. Skribl lists the drawings their makers made public; the site's art
+posts keep their drawings "unlisted" in Skribl (shown by link), and whether
+one is in the site's Gallery is the site's own say (its eye,
+gallery_hidden_at), never a Skribl visibility.
+
+THE SEAM. Skribl stands on its own, so the site cannot reach into Skribl's
+listing: Skribl gives any host a way to say what its listing of many
+people's holds, `skribl.set_gallery_source(fn)` (init_skribl's
+`gallery_source=`), asked per request, a predicate on SkriblPost in place of
+"public"; None is Skribl's own rule. The feed filter (set_feed_filter) could
+not do it: it narrows a listing that holds the public drawings alone. Its
+guard is Skribl's, not the host's: the predicate is always ANDed with the
+drawing being public or unlisted, so a host can widen Skribl's listing only
+to what anybody holding a link can already open, never to a private
+drawing, a held state (the site's drawn letters) or a withheld one. The
+feed filter and the visibility policy apply after it, as to every listing.
+One author's listing is never asked.
+
+THE SITE'S ANSWER. At an address SKRIBL_SOCIAL_HOME_HOSTS names (app.py
+_site_gallery), what its own Gallery holds: social.gallery.gallery_skribls,
+the Gallery's own read (_reads) for nobody in particular, its drawing ids
+alone, so the two cannot drift. Elsewhere nothing: the demo's own name
+keeps Skribl's Gallery as it was (decision 10). Blocks and mutes are the
+site's feed filter's, as on every listing of Skribl's.
+
+THE CHECK. harness/verify_hostseams.py, eight rows on the seam (unset,
+widened to what it names, the guard, None, the feed filter after it, one
+author's listing, app-local, refusing a non-callable). harness/
+verify_socialart.py section 9, five rows on the site, its server naming
+127.0.0.1 as the site's own address for the run (every other section asks
+at localhost): Skribl's listing there is the site's Gallery (its art and a
+drawing waiting to be made art, newest first; never a post with words, art
+hidden from the Gallery or Skribl's own nobody's drawing); at the demo's
+name Skribl's own; its search finds art by its title; a mute narrows it;
+Skribl's Gallery page there shows them in its own tiles. Each part broken
+alone in a copy of the tree, red where it should be: the seam ignored (the
+seam's three rows), its guard gone (four, the guard's among them), the
+site's source never installed (the site's four rows at its address), the
+source at every address (the demo's row), posts with words let in (the
+listing's and the page's), art hidden from the Gallery let in (the
+listing's, the search's and the page's).
+
+Pad and Flip: not touched.

@@ -248,6 +248,20 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False, art=True):
     return posts, drawings, shared.c
 
 
+def gallery_skribls():
+    """THE GALLERY'S DRAWINGS, FOR SKRIBL'S OWN (the map, part three, decision
+    9; docs/SOCIAL-SITE.md section 86): the Skribl ids of what everybody's
+    Gallery holds, read by the Gallery's own read for nobody in particular
+    (_reads: its art, and the drawings shown outside a post waiting to be
+    made art; nobody taken down; nothing hidden from the Gallery), as one
+    select. app.py hands it to Skribl at the site's own addresses
+    (skribl.set_gallery_source); the viewer's blocks and mutes are Skribl's
+    feed filter's (app.py), as on every listing of Skribl's."""
+    posts, drawings, d = _reads(None)
+    return sa.union(posts.with_only_columns(Post.skribl_id),
+                    drawings.with_only_columns(d.skribl_id))
+
+
 def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, person=None, mine=False, art=True):
     """A page of the Gallery: (entries, next cursor or None), newest first or
     Hot, both reads a page long in the same order, merged into one. Each

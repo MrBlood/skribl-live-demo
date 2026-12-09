@@ -647,6 +647,7 @@ def _mount_social(app):
     _site_at_root(app)
     _site_brand(app)
     _site_cards(app)
+    _site_gallery(app)
 
 
 def _health(app):
@@ -823,6 +824,36 @@ def _site_cards(app):
         return url_for("social.bloob_page", skribl_id="__ID__")
 
     skribl.set_card_url(where, app=app)
+
+
+def _site_gallery(app):
+    """SKRIBL'S GALLERY HOLDS THE SITE'S (the map, part three, decision 9:
+    the owner's "all yes, go", Dec 8, and "yes to all" to its mock, round
+    nine, that evening; docs/SOCIAL-SITE.md section 86). At an address
+    SKRIBL_SOCIAL_HOME_HOSTS names, Skribl's listing of many people's
+    drawings (its own Gallery at /gallery, the Gallery's search, its feed)
+    holds what the site's Gallery holds (social.gallery.gallery_skribls):
+    its art, and the drawings waiting to be made art; never a drawing in a
+    post with words, a face's, a comment's or a letter's, never anybody
+    taken down; the viewer's blocks and mutes are the feed filter's, as
+    ever. Through the seam Skribl gives any host for this
+    (skribl.set_gallery_source, docs/INTEGRATION.md "What your Gallery
+    holds"), asked per request: every other address, the demo's own name
+    among them, gets nothing, which is Skribl's own Gallery as it is
+    (decision 10). Only once the site has started, as _site_brand."""
+    homes = _site_homes()
+    if not homes:
+        return
+    from flask import request
+    from skribl.models import SkriblPost
+    from social.gallery import gallery_skribls
+
+    def holds(viewer_id):
+        if not _at_home(request.host, homes):
+            return None
+        return SkriblPost.public_id.in_(gallery_skribls())
+
+    skribl.set_gallery_source(holds, app=app)
 
 
 # ---- THE SKRIBLS.NET STAND-IN, AT /host --------------------------------------
