@@ -391,6 +391,8 @@
       if (!sheet) return;
       sheet.classList.remove('is-posted', 'is-rising', 'is-gliding');
       sheet.style.height = '';
+      sheet.style.alignSelf = '';
+      sheet.style.marginTop = '';
       if (done) done.hidden = true;
       if (next) next.hidden = true;
     }
@@ -399,23 +401,64 @@
       try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
     }
 
+    /* THE SHEET HOLDS STILL (the owner's "All yes, go", Dec 9, to the mock's
+     * C: "B on a phone, A on a desk"; of this sheet: "every choice changes the
+     * height and none of them are smooth"). Even gliding, a change of height
+     * moved everything on the sheet with it, the pill being tapped too, as a
+     * desk keeps the sheet centred and a phone stands it on the screen's foot.
+     * ON A DESK ITS TOP HOLDS STILL: it opens centred, as it always has, then
+     * keeps its top where it opened while it is up, so a choice grows or
+     * shrinks it at its foot (each part gliding, settle()) and nothing above
+     * the change moves. ON A PHONE IT TAKES THE SCREEN'S ROOM (styles.css, THE
+     * SHEET HOLDS STILL): one height, as an iPhone's own sheets do. Read again
+     * when the window changes; let go as the sheet goes. */
+    var DESK = window.matchMedia ? window.matchMedia('(min-width: 641px)') : null;
+    function holdTop() {
+      letGo();
+      if (!sheet || !DESK || !DESK.matches || overlay.hidden) return;
+      sheet.style.setProperty('--post-top', sheet.offsetTop + 'px');   // where it stands centred: a transform is not a place
+      sheet.classList.add('is-held');
+    }
+    function letGo() {
+      if (!sheet) return;
+      sheet.classList.remove('is-held');
+      sheet.style.removeProperty('--post-top');
+    }
+    addEventListener('resize', function () {
+      if (sheet && sheet.classList.contains('is-held') && !sheet.classList.contains('is-gliding')) holdTop();
+    });
+
     /* THE GLIDE: from the height the sheet had to the one it has now, in one
-     * movement (lib/sheetswipe.js's sheet keeps its own transform). */
+     * movement (lib/sheetswipe.js's sheet keeps its own transform). Posted
+     * stands centred on a desk, as it always has: a sheet that held its top
+     * glides there from where it held, its top and its height together. */
     var glideTimer = 0;
     function glide(change) {
       var from = sheet.getBoundingClientRect().height;
+      var top = sheet.classList.contains('is-held') ? sheet.offsetTop : null;
+      // Let go before the change, so what is fitted in it (Posted's card,
+      // fitCard) fits the room Posted has, not the room under the held top,
+      // and stand where it stood until the glide takes it to the centre.
+      // Fitted under the held top, Posted came out the form's own height,
+      // nothing glided, and the top went to the centre in one frame.
+      if (top != null) { sheet.style.alignSelf = 'flex-start'; sheet.style.marginTop = top + 'px'; letGo(); }
       change();
-      if (still() || overlay.hidden || !from) return;
+      var centre = null, unpin = function () { sheet.style.alignSelf = ''; sheet.style.marginTop = ''; };
+      if (still() || overlay.hidden || !from) { if (top != null) unpin(); return; }
       var to = sheet.getBoundingClientRect().height;
-      if (Math.abs(to - from) < 1) return;
+      if (top != null) centre = Math.max(0, (overlay.clientHeight - to) / 2);
+      if (Math.abs(to - from) < 1 && (centre == null || Math.abs(centre - top) < 1)) { if (top != null) unpin(); return; }
       sheet.style.height = from + 'px';
       void sheet.offsetHeight;
       sheet.classList.add('is-gliding');
       sheet.style.height = to + 'px';
+      if (top != null) sheet.style.marginTop = centre + 'px';
       clearTimeout(glideTimer);
       glideTimer = setTimeout(function () {
         sheet.classList.remove('is-gliding');
         sheet.style.height = '';
+        sheet.style.alignSelf = '';
+        sheet.style.marginTop = '';
       }, 420);
     }
 
@@ -709,14 +752,25 @@
       }
       clearTimeout(closeTimer);
       overlay.hidden = false;
+      keepBar();
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again
       footEdge();
+      holdTop();
       requestAnimationFrame(function () {
         overlay.classList.add('open');
         applyKeyboardInset();
         footEdge();
         if (window.SkriblModal) window.SkriblModal.open(sheet || overlay, cfg.opener || null);
       });
+    }
+
+    /* THE SCROLLBAR HAS A ROOM OF ITS OWN (styles.css): how much room a bar
+       takes here, out of the sheet's side room; none where bars float over
+       the page. Read as the sheet opens: a page zoom changes a bar's width. */
+    function keepBar() {
+      var cs = getComputedStyle(sheet), side = parseFloat(cs.paddingLeft) || 0;
+      var bar = sheet.offsetWidth - sheet.clientWidth - (parseFloat(cs.borderLeftWidth) || 0) - (parseFloat(cs.borderRightWidth) || 0);
+      sheet.style.setProperty('--post-bar', Math.max(0, Math.min(side, bar)) + 'px');
     }
 
     function close() {
@@ -733,7 +787,7 @@
       if (cardPlayer) cardPlayer.pause();
       if (sheet) sheet.style.maxHeight = '';
       overlay.style.top = ''; overlay.style.bottom = ''; overlay.style.height = '';
-      closeTimer = setTimeout(function () { overlay.hidden = true; }, 350);
+      closeTimer = setTimeout(function () { overlay.hidden = true; letGo(); }, 350);
     }
 
     // iOS doesn't shrink CSS viewport units for the on-screen keyboard, so the
@@ -984,7 +1038,7 @@
       } else {
         Array.prototype.forEach.call(wrapPages.children, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
       }
-      if (!paperOn()) wrapHint.textContent = W.say(i);
+      if (!paperOn()) say(W.say(i));
       if (!quiet) wrapRepaint();   // opening asks for the picture itself, once
     }
     /* WRAPPING PAPER (Wrap, step 2; lib/wrappaper.js): "A moment | Wrapping
@@ -1007,7 +1061,20 @@
                                           : ' Only a picture of this paper was kept, so it can\u2019t draw itself.') : '')
         + (st.name === 'new' ? ' Save it to wrap other drawings with it.' : '');
     }
-    function paperShow() {
+    /* THE ROW GLIDES (the owner, Dec 9, of this sheet: "every choice changes
+       the height and none of them are smooth"). What a choice on the Wrap row
+       shows or takes away (the papers, the slider, the line under it, Draw on
+       it and Save) goes from the height it had to the one it has over the
+       sheet's own glide, as art's title does (settle(), below); the sheet's
+       opening is as it was (settle() changes at once while it is hidden). */
+    function wrapParts() {
+      return Array.prototype.filter.call(wrapRow.children, function (c) {
+        return c !== wrapMode && !c.classList.contains('post-field-label');
+      });
+    }
+    function paperShow() { settle(wrapParts(), paperShowNow); }
+    function say(words) { settle([wrapHint], function () { wrapHint.textContent = words; }); }
+    function paperShowNow() {
       var st = WP ? WP.state() : { name: null, see: 0 };
       var paper = !!st.name;
       if (wrapMode) Array.prototype.forEach.call(wrapMode.querySelectorAll('button'), function (b) {
@@ -1097,7 +1164,7 @@
       document.removeEventListener('pointerdown', delOutside, true);
       wrapDel.classList.remove('armed');
       wrapDel.setAttribute('aria-label', 'Delete this paper');
-      if (paperOn()) wrapHint.textContent = paperSay();
+      if (paperOn()) say(paperSay());
     }
     function delPaper() {
       var st = WP.state();
@@ -1106,7 +1173,7 @@
         delArmed = true;
         wrapDel.classList.add('armed');
         wrapDel.setAttribute('aria-label', 'Tap again to delete this paper');
-        wrapHint.textContent = 'Tap Delete again to delete this paper.';   // a live region: said as shown
+        say('Tap Delete again to delete this paper.');   // a live region: said as shown
         delT = setTimeout(delDisarm, 20000);
         document.addEventListener('pointerdown', delOutside, true);
         return;
@@ -1118,7 +1185,7 @@
       WP.remove(st.name.slice(5)).then(function (why) {
         wrapDel.disabled = false;
         if (why) {
-          wrapHint.textContent = why;
+          say(why);
           if (had) wrapDel.focus();
           return;
         }
@@ -1126,7 +1193,7 @@
         // shelf is shown once, as it now is, and its words stay said.
         var back = (WP.pick || WP.choose)('confetti');
         paperShow();
-        wrapHint.textContent = 'Deleted. Anything you posted in it keeps its paper.';
+        say('Deleted. Anything you posted in it keeps its paper.');
         back.then(function (ok) { if (!ok) paperShow(); wrapRepaint(); });
         var tile = wrapPaper.querySelector('.post-wrap-tile[data-paper="confetti"]');
         if (had && tile) tile.focus();
@@ -1242,15 +1309,14 @@
           WP.save().then(function (why) {
             wrapSave.disabled = false;
             paperShow();
-            if (why) wrapHint.textContent = why;
-            else wrapHint.textContent = paperSay();
+            say(why || paperSay());
           });
         });
         wrapSee.addEventListener('input', function () {
           WP.see(wrapSee.value);
           fill(wrapSee);
           wrapSeeN.textContent = WP.state().see + '%';
-          wrapHint.textContent = paperSay();
+          say(paperSay());
           wrapRepaint();
         });
         // THE TUNE'S FADE: kept with the tune, played as the paper comes off.
@@ -1344,8 +1410,9 @@
        centred. Now each part the choice changes the height of (the title,
        shown or folded away; the line under the pill, if its words take
        another line) goes from the height it had to the one it has over the
-       sheet's own glide (#postSheet.is-gliding's 0.38s), so the sheet, the
-       pill on it and the button under it move frame by frame. A part that
+       sheet's own glide (#postSheet.is-gliding's 0.38s), so what is under it
+       moves frame by frame; since Dec 9 the sheet holds still while it does
+       (THE SHEET HOLDS STILL, above: the pill never moves). A part that
        comes or goes fades as it does and brings its gap, or takes it; turned
        back halfway, it turns from where it is. Under Reduce Motion, at once. */
     function tall(el) {
@@ -1356,6 +1423,13 @@
     }
     function settle(parts, change) {
       parts = parts.filter(Boolean);
+      // A SHEET THAT HOLDS ITS TOP (a desk; holdTop) GLIDES ITS OWN HEIGHT, so
+      // its foot keeps the sheet's own pace where the window stops it: the
+      // papers grow 421px, and the foot, with 27px of window left, went all
+      // of its way in the first frame. Turned back halfway, from where it is.
+      var held = sheet.classList.contains('is-held');
+      var s0 = held ? tall(sheet) : 0;
+      if (sheet._settle) { var sa0 = sheet._settle; sheet._settle = null; sa0.cancel(); }
       var was = parts.map(function (el) {
         var a = el._settle, w = { h: tall(el), o: el.getClientRects().length ? +getComputedStyle(el).opacity : 0 };
         w.comes = !w.h || !!(a && a._fold);
@@ -1364,6 +1438,7 @@
       });
       change();
       if (still() || overlay.hidden || !sheet.getClientRects().length) return;
+      var s1 = held ? tall(sheet) : 0;   // where it ends: every part at its new height, before they start from the old
       parts.forEach(function (el, i) {
         var going = el.hidden, h0 = was[i].h, fold = was[i].comes || going;
         if (going) { if (!h0) return; el.hidden = false; }
@@ -1379,8 +1454,27 @@
           while (prev && !prev.getClientRects().length) prev = prev.previousElementSibling;
           var side = next ? 'marginBottom' : 'marginTop';
           if (!next && !prev) gap = 0;
-          k0[side] = -gap * (1 - h0 / full) + 'px';
-          k1[side] = -gap * (1 - h1 / full) + 'px';
+          // ...and so do its own margins and padding (the speeds stand 6px
+          // under their pill, inside 4px): folded away it keeps none of them.
+          // ITS LINES STAY (a 1px line is never drawn thinner than a pixel, so
+          // the speeds folded to their two lines, 2px, and those went at
+          // once): they fade with it, and the margin takes back their room as
+          // it folds, so it comes to nothing at its end, not to 2px.
+          var own = getComputedStyle(el), px = function (k) { return parseFloat(own[k]) || 0; };
+          var mt = px('marginTop'), mb = px('marginBottom'), lines = px('borderTopWidth') + px('borderBottomWidth');
+          var pads = ['paddingTop', 'paddingBottom'].map(function (k) { return [k, px(k)]; });
+          // Folded against the larger of where it stands and its new size: a
+          // part going away is tidied inside first (the papers lose the tune's
+          // row), so it measured 286px while it stood at 361, and its margins
+          // set out from past whole, 2.1px in one frame.
+          var ref = Math.max(full, h0);
+          [[k0, h0], [k1, h1]].forEach(function (kh) {
+            var f = kh[1] / ref;
+            kh[0].marginTop = mt * f + 'px';
+            kh[0].marginBottom = mb * f + 'px';
+            kh[0][side] = (side === 'marginTop' ? mt : mb) * f - (gap + lines) * (1 - f) + 'px';
+            pads.forEach(function (e) { kh[0][e[0]] = e[1] * f + 'px'; });
+          });
           k0.opacity = was[i].o;
           k1.opacity = going ? 0 : 1;
         }
@@ -1397,6 +1491,15 @@
         };
         a.oncancel = function () { if (!el._settle) { el.style.overflow = ''; el.style.boxSizing = ''; } };
       });
+      // While it glides, its body takes up what its parts leave (Post stays
+      // on its foot) and nothing scrolls (styles.css, .is-settling).
+      if (!held || Math.abs(s1 - s0) < 0.5) return;
+      sheet.classList.add('is-settling');
+      var sa = sheet.animate([{ height: s0 + 'px' }, { height: s1 + 'px' }],
+                             { duration: 380, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' });
+      sheet._settle = sa;
+      sa.onfinish = function () { if (sheet._settle !== sa) return; sheet._settle = null; sa.cancel(); };
+      sa.oncancel = function () { if (!sheet._settle) sheet.classList.remove('is-settling'); };
     }
     function asChoose(art) {
       asArt = !!(art && artOffer);
@@ -1476,6 +1579,9 @@
       rewrapSaving: rewrapSaving,
       rewrapDone: function () { rewrapping = false; },
       isPosting: function () { return posting; },
+      // A change of the editor's own to the sheet's height (the Pad's speeds
+      // and the line under them) glides as the sheet's own do (settle()).
+      settle: settle,
       // The editor reads the words from the fields it posts, and touches the
       // status line for outcomes only it knows about (the Pad's device-only save).
       el: { overlay: overlay, sheet: sheet, titleInput: titleInput, captionInput: captionInput,

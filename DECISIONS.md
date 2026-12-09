@@ -60558,3 +60558,129 @@ run after this handoff. Cal's pick: the owner's look on the iPhone first
 (above), since all of step 4 is a Home Screen app and this box has no
 iPhone; then Flip's title field; then whatever the owner picks from the
 open list.
+
+## After v331 -- The Post sheet holds still (the owner's "All yes, go", Dec 9)
+
+The owner, Dec 9, morning, with a screenshot of Make's Post sheet on a
+Windows desk in dark (Post as art, the speeds open under Fit): "the
+sliders on this menu don't glide, they jump. also it seems that each
+change changes the height of the menu, so while the pill selector is
+sliding the menu is changing height for each different selection. also,
+when you select speed, the selector stays on fit but the speeds open up
+below (as viewed in screenshot). it's not a responsive menu. maybe there
+is a way to keep a fixed height without readjusting the size on each
+choice? maybe that would help the selector pill transition smoothly?";
+then "on this menu every choice changes the height and none of them are
+smooth, FYI. so a fix must fix all of them by either fixing the height, or
+some other way."; then, to the mock, "All yes, go".
+
+WHAT IT WAS, read on every frame (the real sheet in Make, a desk 744px tall
+as the owner's, its bars shown). The pills themselves glided. Under them
+the sheet jumped: Speed's row opened, a speed closed it, the line under
+the speeds took another line, Wrapping paper came and went, each in one
+frame, and as a desk keeps the sheet centred and a phone stands it on the
+screen's foot, everything on it jumped with it: 27 to 36px on that desk,
+64 to 114px on a phone. Where a bar takes room (Windows), a choice that
+took the sheet past the window brought its bar, and every row narrowed
+10px in the same frame. Art's switch already glided its height (#1252),
+and the owner still called it not smooth: a glided height still drags the
+pill up or down as it slides.
+
+THE MOCK (https://claude.ai/artifact/8LVGCDQ8J6DCe4biP89H5h): films of the
+real sheet now, A (the top holds still) and B (one height, the owner's
+idea), stills light and dark, and the pill you tap measured at 0px in
+both. Cal's pick, C, "B on a phone, A on a desk", and Speed taking the
+pill. "All yes, go": both.
+
+WHAT IT IS (lib/postsheet.js THE SHEET HOLDS STILL; styles.css the same):
+- ON A DESK ITS TOP HOLDS STILL: it opens centred, as it always has, then
+  keeps its top where it opened while it is up (holdTop, --post-top), read
+  again when the window changes and let go as it goes. A choice grows or
+  shrinks it at its foot, and it glides its own height while its parts do
+  (settle), so its foot keeps the sheet's pace where the window stops it:
+  the papers grow 421px, and with 27px of window left the foot first went
+  all its way in one frame. While it glides its body takes up what the
+  parts leave (Post stays on its foot) and nothing scrolls.
+- ON A PHONE IT TAKES THE SCREEN'S ROOM, as an iPhone's own sheets do: one
+  height while a choice on it can change its height (art's switch, the Wrap
+  row, the speeds); above the keyboard, the room the keyboard leaves. Not
+  the sign-in sheet, nor Posted, nor a sheet with nothing to choose.
+- POSTED STANDS CENTRED ON A DESK, as it always has: from a sheet that held
+  its top it glides there, its top and its height together (glide). It
+  lets go of the held top before the change, standing where it stood until
+  the glide takes it, so Posted's card is fitted to the room Posted has:
+  read first in CI's face, the card fitted under the held top came out
+  the form's own height, nothing glided, and the top went to the centre
+  in one frame.
+- EVERY CHANGE UNDER A CHOICE GLIDES over the sheet's own 0.38s: the Wrap
+  row's (paperShow, and the line under the row, say()) and the speeds'
+  (the sheet hands settle to the editors). settle folds a part's own
+  margins and padding with it; its lines stay and fade with it, its margin
+  taking back their room (a 1px line is never drawn thinner than a pixel,
+  so the speeds folded to their two lines and those went at once, 2px);
+  and a part is folded against the larger of where it stands and its new
+  size (the papers are tidied inside before they fold, the tune's row
+  gone, so they measured 286px while standing at 361, and their margin set
+  out 2.1px at once, in about one run in eight).
+- SPEED TAKES THE PILL: tapped, the pill goes to Speed as the speeds open
+  and the line under them says "Pick a speed."; closed without a pick, the
+  pill and the line go back; a speed picked keeps it, in its own words.
+- THE SCROLLBAR HAS A ROOM OF ITS OWN: the sheet keeps the bar's room out
+  of its own side room on the right (keepBar measures it, --post-bar), and
+  the band gives back only what is left, so every row stands where it
+  stood and nothing moves sideways when a bar comes or goes. Where bars
+  float over the page (an iPhone, a Mac) the room is 0.
+No colour changes, so every word reads as it did. Not tested here: Windows
+(Segoe UI, Edge's own bars) and an iPhone (WebKit); this box's films were
+shot at quarter speed and played at real speed.
+
+THE CHECK: harness/verify_sheetstill.py, 28 rows, read on every animation
+frame by real clicks, the Pad and Flip, a desk and a phone: the top, the
+pill you tap and (on a phone) Post never move; on a desk Post rides the
+foot, gliding; what each choice changes glides, never in one frame, never
+first the wrong way, nothing alone after it, and the rows below with it;
+at the instant of a tap each part that folds sets out from where it stands
+(its height, margins and padding); Speed takes the pill, closes back, keeps
+a pick; the bar's room measured and kept, every row centred in the sheet,
+the rows' width the same as a bar comes and goes (with its bars shown, on
+a window the sheet just fits); Posted from a held top to the centre over
+frames, its card kept at half the window unless the sheet is as tall as a
+window lets it be; Reduce Motion at once. A glide is judged against the
+clock, not the count of frames: never further along than the sheet's own
+curve allows for the time since it set out, so a slow frame on a busy box
+reads as a glide further along, and a change that went at once is all the
+way there on its first frame (counted frames went red on a busy box, one
+run in four). What the choices change is read in the fields' box: a
+phone's sheet keeps its height, so its whole height hid Flip's papers
+growing and then raced to catch up. Green in this box's fonts and in CI's,
+twice each. Each part broken alone in a copy of the tree, red where it
+should be: no hold on a desk (the top rows, Post's,
+Posted's); no one height on a phone (Flip's phone rows: the Pad's own
+sheet is taller than a phone and fills it anyway); the sheet's own glide
+gone (Post's rows and the glide rows on the desk); the speeds snapping and
+the Wrap row snapping (the glide rows); the lines not taken back (the
+glide rows, the speeds' 2px at the end); own margins and padding standing
+(the glide rows, the instant row); folded against the new size (the phone
+glide rows, the instant row); Speed's old way (its row); no room kept for
+the bar, and the bar unmeasured (the bar rows); Posted left where it held
+(its row, and the card's); letting go after the change (the card's row);
+moving under Reduce Motion (its row). Two readings were
+reworked when a break stayed green: a desk's gliding sheet fills its body,
+so its whole height hid a hop of the rows below (they are read now); and
+this Chromium keeps a bar's room with its bars hidden too, so "shown
+against hidden" compared like with like (every row centred is read now).
+verify_socialart's section 7 held the old contract, the pill moving with
+the sheet (70px on a phone, 35 on a desk): its two glide rows hold the new
+one, the pill still and Post riding a desk's foot, red with the hold
+broken.
+
+FLIP'S TITLE FIELD WAS NOT A BUG (the Dec 9 early-morning handoff's "found,
+not fixed", from 2b): measured in both editors' own sheets and in Make's,
+a phone and a desk, light and dark, Reduce Motion on and off, in this
+box's fonts and CI's, on the tree as it is and as it stood at #1247, the
+Pad's and Flip's are the same height every time: 40px in Inter, 38 in
+Liberation Sans. The field states no line height and takes its font's own;
+the 2px was two fonts, not two editors. Nothing changed.
+
+Pad and Flip: shared (the one sheet; Flip has the Wrap row and Make's art
+switch, and no speeds).

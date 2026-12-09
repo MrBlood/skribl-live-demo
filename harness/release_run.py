@@ -189,6 +189,7 @@ BATCHES = [
     ["verify_padrepeat.py"],               # measures — each round read on every frame, the music's starts; posts to the shared server
     ["verify_postmoment.py"],              # measures — the posted moment read on every frame; posts to the shared server
     ["verify_wrap.py"],                    # the Post sheet's Wrap row, the picture and the link page at rest; posts to the shared server
+    ["verify_sheetstill.py"],              # measures — the Post sheet's top, pills and Post read on every frame, its bars shown; posts to the shared server
     ["verify_rewrap.py"],                  # Wrap it again: the editors wrap-only, the server's refusals, the site's menu; posts to the shared server, and its own site
     ["verify_wrappaper.py"],               # Wrap, wrapping paper: the shelf, See-through, the post, the link page, wrapping again; posts to the shared server
     ["verify_wrapopen.py"],                # measures — the paper coming off read on every frame, Comes off, the Open tag; posts to the shared server

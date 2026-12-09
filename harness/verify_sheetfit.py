@@ -255,6 +255,7 @@ try:
           return { painted: !!hit && (hit === b || b.contains(hit)) && r.bottom <= innerHeight,
                    left: Math.round((fr.left - sr.left - parseFloat(cs.borderLeftWidth)) * 10) / 10,
                    right: Math.round((sr.right - parseFloat(cs.borderRightWidth) - fr.right) * 10) / 10,
+                   bar: s.offsetWidth - s.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth),
                    foot: Math.round((sr.bottom - parseFloat(cs.borderBottomWidth) - fr.bottom) * 10) / 10,
                    room: fs.paddingBottom, sheet_room: cs.paddingBottom, under: f.classList.contains('is-under'),
                    edge: fs.boxShadow, want: want(s), top: Math.round(s.scrollTop), long: s.scrollHeight - s.clientHeight }; }"""
@@ -274,10 +275,14 @@ try:
                   " would be under the screen without its band", at[0]["long"] >= 120, str(at[0]["long"]))
             check(f"POST STAYS ON THE SCREEN on {label}: painted (elementFromPoint) as the sheet opens and at every scroll down"
                   " to its end", all(m["painted"] for m in at), str([(m["top"], m["painted"]) for m in at]))
-            check(f"...on its band, edge to edge on the sheet's foot, the sheet's own room under Post ({room}; the sheet's 0)",
-                  all(abs(m["left"]) <= 0.5 and abs(m["right"]) <= 0.5 and abs(m["foot"]) <= 0.5 and m["room"] == room
+            # EDGE TO EDGE, OR TO THE BAR'S ROOM: since Dec 9 the sheet keeps a scrollbar's room of its own where a bar
+            # takes room (verify_sheetstill.py), and the band runs to it; the room is the sheet's own paper, so the
+            # band still reads edge to edge, and a bar that shows stands in it. A phone's bars take none.
+            check(f"...on its band, edge to edge on the sheet's foot (to the scrollbar's room where the sheet keeps one),"
+                  f" the sheet's own room under Post ({room}; the sheet's 0)",
+                  all(abs(m["left"]) <= 0.5 and abs(m["right"] - m["bar"]) <= 0.5 and abs(m["foot"]) <= 0.5 and m["room"] == room
                       and m["sheet_room"] == "0px" for m in at),
-                  str([{k: m[k] for k in ("left", "right", "foot", "room", "sheet_room")} for m in at]))
+                  str([{k: m[k] for k in ("left", "right", "bar", "foot", "room", "sheet_room")} for m in at]))
             check(f"...one screen pixel of the paper's edge above it while anything is under it, and none at the sheet's end ({label})",
                   all(m["under"] and m["edge"] == m["want"] and m["want"] not in ("", "none") for m in at[:3])
                   and not at[3]["under"] and at[3]["edge"] == "none",

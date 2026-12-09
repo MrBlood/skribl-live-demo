@@ -118,20 +118,44 @@
     if (speedChips) speedChips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rate === rate)));
     speedHint.textContent = (SPEED_HINTS[cur] || 'At ' + SkriblReplayLine.label(rate) + '.') + ' Anyone watching can change it.';
   }
+  // EACH CHANGE THE ROW MAKES TO THE SHEET'S HEIGHT GLIDES (the owner, Dec 9:
+  // "every choice changes the height and none of them are smooth"): the speeds
+  // opening and closing, and the line under them taking another line, go from
+  // the height they had to the one they have, frame by frame, as the sheet's
+  // own do (lib/postsheet.js settle()).
+  const glide = (parts, change) => (ui && ui.settle ? ui.settle(parts, change) : change());
   if (speedSeg) speedSeg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.hidden) return;
-    if (b === speedPick) { openChips(speedChips.hidden); return; }
-    openChips(false);
-    authorSpeed = b.dataset.speed;
-    renderSpeed();
+    // SPEED TAKES THE PILL (the owner's "All yes, go", Dec 9: "the selector
+    // stays on fit but the speeds open up below... it's not a responsive
+    // menu"). Tapped, the pill goes to Speed as the speeds open, and the line
+    // under them says what is asked; closed without a pick, the pill and the
+    // line go back to the choice as it is.
+    if (b === speedPick) {
+      glide([speedChips, speedHint], () => {
+        const open = speedChips.hidden;
+        openChips(open);
+        if (!open) { renderSpeed(); return; }
+        speedSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === speedPick));
+        speedHint.textContent = 'Pick a speed.';
+      });
+      return;
+    }
+    glide([speedChips, speedHint], () => {
+      openChips(false);
+      authorSpeed = b.dataset.speed;
+      renderSpeed();
+    });
   });
   if (speedChips) speedChips.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    authorSpeed = +b.dataset.rate;
-    openChips(false);
-    renderSpeed();
+    glide([speedChips, speedHint], () => {
+      authorSpeed = +b.dataset.rate;
+      openChips(false);
+      renderSpeed();
+    });
     speedPick.focus();
   });
 

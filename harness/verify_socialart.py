@@ -1201,7 +1201,10 @@ with sync_playwright() as p:
             # title came and went in one frame, the sheet 70px taller or shorter at once and the pill with it: 70px on a
             # phone, 35 on a desk, where the card stays centred (and its button 35 the other way). Read on every
             # animation frame, by real clicks: Pad on a phone and on a desk in dark (as the owner saw it), Flip on a
-            # phone (lib/postsheet.js settle(), the sheet both editors share).
+            # phone (lib/postsheet.js settle(), the sheet both editors share). Since Dec 9 THE SHEET HOLDS STILL (the
+            # owner's "All yes, go": "every choice changes the height and none of them are smooth"): the pill no longer
+            # moves at all; on a desk the sheet's top holds and Post rides its foot, on a phone it keeps the screen's
+            # room (verify_sheetstill.py reads every choice on the sheet).
             FRAMES7 = r"""() => { const d = document; window.__fr7 = []; window.__rec7 = true;
               const seg = d.getElementById('postAs'), btn = d.getElementById('postSubmitBtn');
               const f = d.getElementById('postTitleInput').closest('.post-field'), r2 = v => Math.round(v * 100) / 100;
@@ -1246,12 +1249,15 @@ with sync_playwright() as p:
                         and 1 < v[lo] < full - 1 and sum(1 for x in up if v[lo] + 1 < x < full - 1) >= 2
                         and abs(v[0] - full) < 1 and abs(v[-1] - full) < 1)
 
-            def follows(v, full, k):
-                """Frame by frame the sheet changes by the title's height and its share of the fields' 10px gap: the
-                pill moves all of it on a phone (k 1), half on a desk (k 0.5). A gap that came or went at once, or a
-                sheet that moved on its own, is off by more than a pixel and a half."""
+            def follows(v, full, desk):
+                """THE SHEET HOLDS STILL (the owner's "All yes, go", Dec 9; verify_sheetstill.py): the pill never moves,
+                and frame by frame what is under the title moves by its height and its share of the fields' 10px gap,
+                Post with it on a desk, where the sheet's foot glides; on a phone, where the sheet keeps the screen's
+                room, Post stays. A gap that came or went at once is off by more than a pixel and a half."""
                 g = lambda h: h + 10 * h / full  # noqa: E731
-                return all(abs((f["pill"] - v[0]["pill"]) + k * (g(f["field"]) - g(v[0]["field"]))) < 1.5 for f in v)
+                return all(abs(f["pill"] - v[0]["pill"]) < 0.5
+                           and abs((f["button"] - v[0]["button"]) - ((g(f["field"]) - g(v[0]["field"])) if desk else 0)) < 1.5
+                           for f in v)
 
             glide7 = {}
             for kind, screen, scheme in (("pad", "phone", "light"), ("pad", "desk", "dark"), ("flip", "phone", "light")):
@@ -1263,20 +1269,20 @@ with sync_playwright() as p:
                 # The title's height as it is laid out here (60px in Inter, its own in CI's face) and the fields' gap
                 # with it: what the sheet changes by, all of it on a phone, half on a desk.
                 full = fr.evaluate("() => document.getElementById('postTitleInput').closest('.post-field').getBoundingClientRect().height")
-                span = (full + 10) if screen == "phone" else (full + 10) / 2
+                span = full + 10   # what the sheet's content changes by: the title and its share of the gap
                 seen = {}
                 for to, sign in (("post", 1), ("art", -1)):
                     v = frames7(fr, pg, lambda: fr.click(f"#postAs button[data-as={to}]"))
-                    seen[to] = {"pill": glided([f["pill"] for f in v], sign * span),
+                    seen[to] = {"pill": glided([f["pill"] for f in v], 0),
                                 "button": glided([f["button"] for f in v], 0 if screen == "phone" else -sign * span),
                                 "title": full > 40 and glided([f["field"] for f in v], -sign * full),
-                                "follows": follows(v, full, 1 if screen == "phone" else 0.5),
+                                "follows": follows(v, full, screen == "desk"),
                                 "left": fr.evaluate(LEFT7), "frames": len(v),
                                 "pill moved": round(v[-1]["pill"] - v[0]["pill"], 2)}
                 v = frames7(fr, pg, lambda: fr.evaluate(TURN7))
                 pills = [f["pill"] for f in v]
-                seen["turned back"] = {"title": turned([f["field"] for f in v], full) and follows(v, full, 1 if screen == "phone" else 0.5),
-                                       "pill": abs(pills[-1] - pills[0]) < 1 and max(abs(y - x) for x, y in zip(pills, pills[1:])) < 0.9 * span,
+                seen["turned back"] = {"title": turned([f["field"] for f in v], full) and follows(v, full, screen == "desk"),
+                                       "pill": max(pills) - min(pills) < 0.5,
                                        "low": min(f["field"] for f in v), "left": fr.evaluate(LEFT7)}
                 glide7[f"{kind} {screen} {scheme}"] = seen
                 close_ctx(ctx, pg)
@@ -1284,17 +1290,17 @@ with sync_playwright() as p:
                     if not all(v[t]["pill"] and v[t]["button"] and v[t]["title"] and v[t]["follows"]
                                and v[t]["left"] == {"hidden": t == "post", "style": "", "anims": 0} for t in ("post", "art"))}
             check("switching glides, read on every frame (the owner, Dec 8: the pill \"has problems gliding\"): to Add to a"
-                  " post and back, the title folds away and grows again over frames, and the sheet's pill moves with it"
-                  " (70px on a phone, 35 on a desk, where the card stays centred and the button moves 35 the other way),"
-                  " never in one frame, every frame by the title's height and its share of the gap; on a phone the button"
-                  " stays still; after, nothing left on the title (no style,"
+                  " post and back, the title folds away and grows again over frames, never in one, and the sheet holds"
+                  " still (Dec 9): the pill never moves; on a desk Post rides the sheet's foot by the title's height and"
+                  " its share of the gap, every frame; on a phone, where the sheet keeps the screen's room, Post stays;"
+                  " after, nothing left on the title (no style,"
                   " no animation); the Pad on a phone and a desk in dark, Flip on a phone",
                   len(glide7) == 3 and not bad9, json.dumps(bad9 or glide7)[:900])
             bad9t = {k: v["turned back"] for k, v in glide7.items()
                      if not (v["turned back"]["title"] and v["turned back"]["pill"]
                              and v["turned back"]["left"] == {"hidden": False, "style": "", "anims": 0})}
             check("...turned back halfway it turns from where it is: the title folds partway and grows back, frame by"
-                  " frame, never jumping, the pill with it",
+                  " frame, never jumping, and the pill holds still",
                   len(glide7) == 3 and not bad9t, json.dumps(bad9t or {k: v["turned back"] for k, v in glide7.items()}))
             check("...and under Reduce Motion it changes at once: the title gone, and back, on the click's own turn, no"
                   " animation on it (a phone and a desk, light and dark)",
