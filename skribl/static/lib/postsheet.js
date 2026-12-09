@@ -436,17 +436,23 @@
     function glide(change) {
       var from = sheet.getBoundingClientRect().height;
       var top = sheet.classList.contains('is-held') ? sheet.offsetTop : null;
+      // Let go before the change, so what is fitted in it (Posted's card,
+      // fitCard) fits the room Posted has, not the room under the held top,
+      // and stand where it stood until the glide takes it to the centre.
+      // Fitted under the held top, Posted came out the form's own height,
+      // nothing glided, and the top went to the centre in one frame.
+      if (top != null) { sheet.style.alignSelf = 'flex-start'; sheet.style.marginTop = top + 'px'; letGo(); }
       change();
-      if (top != null) letGo();
-      if (still() || overlay.hidden || !from) return;
+      var centre = null, unpin = function () { sheet.style.alignSelf = ''; sheet.style.marginTop = ''; };
+      if (still() || overlay.hidden || !from) { if (top != null) unpin(); return; }
       var to = sheet.getBoundingClientRect().height;
-      if (Math.abs(to - from) < 1) return;
+      if (top != null) centre = Math.max(0, (overlay.clientHeight - to) / 2);
+      if (Math.abs(to - from) < 1 && (centre == null || Math.abs(centre - top) < 1)) { if (top != null) unpin(); return; }
       sheet.style.height = from + 'px';
-      if (top != null) { sheet.style.alignSelf = 'flex-start'; sheet.style.marginTop = top + 'px'; }
       void sheet.offsetHeight;
       sheet.classList.add('is-gliding');
       sheet.style.height = to + 'px';
-      if (top != null) sheet.style.marginTop = Math.max(0, (overlay.clientHeight - to) / 2) + 'px';
+      if (top != null) sheet.style.marginTop = centre + 'px';
       clearTimeout(glideTimer);
       glideTimer = setTimeout(function () {
         sheet.classList.remove('is-gliding');

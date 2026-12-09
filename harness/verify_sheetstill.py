@@ -103,6 +103,7 @@ REC = r"""() => { const d = document, t0 = performance.now(), R = v => Math.roun
   const tick = () => { if (!window.__ssOn) return; const r = sh.getBoundingClientRect();
     window.__ss.push({ t: R(performance.now() - t0), top: R(r.top), h: R(r.height), content: sh.scrollHeight, cw: sh.clientWidth,
                        post: R(btn.getBoundingClientRect().top), below: R(last().getBoundingClientRect().top),
+                       fields: R(sh.querySelector('.post-fields').getBoundingClientRect().height),
                        as: pill('postAs'), wrap: pill('postWrapMode'), speed: pill('postSpeedSeg') });
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick); }"""
@@ -124,13 +125,39 @@ def still(xs):
     return bool(xs) and max(xs) - min(xs) < 0.5
 
 
-def glided(xs, least):
-    """Went at least `least` over the frames: by frames in between, never in one."""
-    a, z = xs[0], xs[-1]
+def ease(x, curve=(0.2, 0.7, 0.2, 1.0)):
+    """The sheet's own glide curve, cubic-bezier(0.2, 0.7, 0.2, 1), at x of its 0.38s."""
+    if x <= 0:
+        return 0.0
+    if x >= 1:
+        return 1.0
+    x1, y1, x2, y2 = curve
+    bez = lambda t, p1, p2: 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3  # noqa: E731
+    lo, hi = 0.0, 1.0
+    for _ in range(40):   # bisect for the t whose x is x
+        mid = (lo + hi) / 2
+        if bez(mid, x1, x2) < x:
+            lo = mid
+        else:
+            hi = mid
+    return bez((lo + hi) / 2, y1, y2)
+
+
+def ontime(rec, key, least, ms=380):
+    """Went at least `least`, and never further along than the sheet's own glide allows for the time since it set
+    out (with a fifth to spare). Read against the clock, not the count of frames: a slow frame on a busy box shows
+    a glide further along, which is allowed; a change that went at once is all the way there on its first frame,
+    which a glide never is. It set out after the last frame before it first moved."""
+    v = rec["v"]
+    a, z = v[0][key], v[-1][key]
     span = abs(z - a)
-    steps = [abs(y - x) for x, y in zip(xs, xs[1:])]
-    between = sum(1 for x in xs if min(a, z) + 1 < x < max(a, z) - 1)
-    return span >= least and between >= 2 and max(steps) < 0.9 * span
+    if span < least:
+        return False
+    first = next((i for i, f in enumerate(v) if abs(f[key] - a) >= 0.5), None)
+    if first is None or first == 0:
+        return False
+    t0 = v[first - 1]["t"]
+    return all(abs(f[key] - a) / span <= ease((f["t"] - t0) / ms) + 0.2 for f in v[first:])
 
 
 def backwards(rec, key):
@@ -169,11 +196,14 @@ def walk(pg, ed):
         if pill == "speed" and ed == "Flip":
             continue
         rec = frames(pg, sel)
-        lone = (lone_jumps(rec, "content") + lone_jumps(rec, "post") + lone_jumps(rec, "below")
-                + backwards(rec, "content") + backwards(rec, "below"))
+        # WHAT THE CHOICES CHANGE is the fields' box: the sheet's whole height cannot go under the one height a
+        # phone keeps (Flip's papers grow a while unseen in it, then it races to catch up).
+        lone = (lone_jumps(rec, "fields") + lone_jumps(rec, "post") + lone_jumps(rec, "below")
+                + backwards(rec, "fields") + backwards(rec, "below"))
         out[name] = {"top": still(col(rec, "top")), "pill": still(col(rec, pill, 0)), "grows": grows,
-                     "content": glided(col(rec, "content"), 20) if grows else None,
-                     "post": col(rec, "post"), "done": not lone, "lone": lone, "frames": len(rec["v"])}
+                     "content": ontime(rec, "fields", 20) if grows else None,
+                     "post": col(rec, "post"), "post_ontime": ontime(rec, "post", 8),
+                     "done": not lone, "lone": lone, "frames": len(rec["v"])}
         pg.wait_for_timeout(200)
         if name == "Wrapping paper":
             # The papers arrive in two steps (the paper's own picture, then its tune's row): wait for the second,
@@ -197,7 +227,7 @@ with sync_playwright() as p:
             check(f"{ed}, a desk: the sheet's top and the pill you tap never move while you choose ("
                   + ", ".join(seen) + ")", len(seen) >= 2 and not bad, str(bad or {k: v["frames"] for k, v in seen.items()})[:600])
             moved = {k: round(abs(v["post"][-1] - v["post"][0]), 1) for k, v in seen.items()}
-            bad = {k: v["post"][::3] for k, v in seen.items() if moved[k] >= 8 and not glided(v["post"], 8)}
+            bad = {k: v["post"][::3] for k, v in seen.items() if moved[k] >= 8 and not v["post_ontime"]}
             check(f"{ed}, a desk: Post rides the sheet's foot, gliding, never in one frame, as far as the window"
                   f" lets it (moved {moved})", max(moved.values()) >= 8 and not bad, str(bad)[:600])
             bad = {k: v for k, v in seen.items() if v["grows"] and not (v["content"] and v["done"])}
@@ -292,15 +322,24 @@ with sync_playwright() as p:
         rec = frames(pg, "#postSubmitBtn", after=3500)
         tops = col(rec, "top")
         end = pg.evaluate("() => { const r = document.getElementById('postSheet').getBoundingClientRect();"
-                          " return [r.top, r.height, innerHeight, document.getElementById('postSheet').classList.contains('is-posted')]; }")
+                          " return [r.top, r.height, innerHeight, document.getElementById('postSheet').classList.contains('is-posted'),"
+                          " document.getElementById('postCardMedia').style.getPropertyValue('--room')]; }")
         centred = abs(end[0] - (end[2] - end[1]) / 2) < 1.5
         span = abs(tops[-1] - tops[0])
         steps = [abs(y - x) for x, y in zip(tops, tops[1:])]
+        glid = span < 2 or ontime(rec, "top", 2)
         check("a desk: posted from a sheet that held its top, Posted stands at the window's centre, as it always"
               " has, and gets there over frames, never in one",
-              held and end[3] and centred and (span < 2 or max(steps) < 0.9 * span),
+              held and end[3] and centred and glid,
               f"held {held}, posted {end[3]}, top {round(end[0], 1)} for a centre of {round((end[2] - end[1]) / 2, 1)},"
               f" moved {round(span, 1)}, biggest frame {round(max(steps, default=0), 1)}")
+        # ITS CARD FITS THE ROOM POSTED HAS (lib/postsheet.js fitCard): half the window, made smaller only where the
+        # sheet is as tall as a centred sheet can be, 12px clear of the window's top and foot. Fitted under the held
+        # top it came out smaller than its room, and Posted the form's own height.
+        half = round(end[2] / 2)   # fitCard's room before it fits anything: half the window
+        check("...and its card fits the room Posted has: kept at half the window, made smaller only where the sheet"
+              " is as tall as a window lets it be", end[4] == f"{half}px" or abs(end[1] - (end[2] - 24)) < 1.5,
+              f"card's room {end[4] or 'not set'} (half the window {half}px), the sheet {round(end[1], 1)} of {end[2] - 24}")
         check("posted: no page errors", not pg.__errs, "; ".join(pg.__errs[:2]))
         pg.close()
 

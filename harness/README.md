@@ -261,9 +261,11 @@ stays a sleep.
   gliding; on a phone it keeps the screen's room; what a choice shows or
   takes away glides, sets out from where it stands and leaves nothing to go
   at once; Speed takes the pill; the scrollbar has a room of its own; Posted
-  glides from a held top to the centre; Reduce Motion is at once. Every row
-  shown red by breaking its part alone (DECISIONS.md, "The Post sheet holds
-  still").
+  glides from a held top to the centre, its card fitted to Posted's room;
+  Reduce Motion is at once. A glide is judged against the clock (never
+  further along than the sheet's own curve allows), not by counting frames,
+  which a busy box makes few. Every row shown red by breaking its part
+  alone (DECISIONS.md, "The Post sheet holds still").
 - `verify_strokegroups.py` — `strokes` and `strokeGroups` must agree exactly
   or the server refuses the payload, which the user sees as a red box on the
   share sheet.

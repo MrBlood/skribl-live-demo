@@ -60606,7 +60606,12 @@ WHAT IT IS (lib/postsheet.js THE SHEET HOLDS STILL; styles.css the same):
   row, the speeds); above the keyboard, the room the keyboard leaves. Not
   the sign-in sheet, nor Posted, nor a sheet with nothing to choose.
 - POSTED STANDS CENTRED ON A DESK, as it always has: from a sheet that held
-  its top it glides there, its top and its height together (glide).
+  its top it glides there, its top and its height together (glide). It
+  lets go of the held top before the change, standing where it stood until
+  the glide takes it, so Posted's card is fitted to the room Posted has:
+  read first in CI's face, the card fitted under the held top came out
+  the form's own height, nothing glided, and the top went to the centre
+  in one frame.
 - EVERY CHANGE UNDER A CHOICE GLIDES over the sheet's own 0.38s: the Wrap
   row's (paperShow, and the line under the row, say()) and the speeds'
   (the sheet hands settle to the editors). settle folds a part's own
@@ -60629,7 +60634,7 @@ No colour changes, so every word reads as it did. Not tested here: Windows
 (Segoe UI, Edge's own bars) and an iPhone (WebKit); this box's films were
 shot at quarter speed and played at real speed.
 
-THE CHECK: harness/verify_sheetstill.py, 27 rows, read on every animation
+THE CHECK: harness/verify_sheetstill.py, 28 rows, read on every animation
 frame by real clicks, the Pad and Flip, a desk and a phone: the top, the
 pill you tap and (on a phone) Post never move; on a desk Post rides the
 foot, gliding; what each choice changes glides, never in one frame, never
@@ -60639,8 +60644,17 @@ at the instant of a tap each part that folds sets out from where it stands
 a pick; the bar's room measured and kept, every row centred in the sheet,
 the rows' width the same as a bar comes and goes (with its bars shown, on
 a window the sheet just fits); Posted from a held top to the centre over
-frames; Reduce Motion at once. Each part broken alone in a copy of the
-tree, red where it should be: no hold on a desk (the top rows, Post's,
+frames, its card kept at half the window unless the sheet is as tall as a
+window lets it be; Reduce Motion at once. A glide is judged against the
+clock, not the count of frames: never further along than the sheet's own
+curve allows for the time since it set out, so a slow frame on a busy box
+reads as a glide further along, and a change that went at once is all the
+way there on its first frame (counted frames went red on a busy box, one
+run in four). What the choices change is read in the fields' box: a
+phone's sheet keeps its height, so its whole height hid Flip's papers
+growing and then raced to catch up. Green in this box's fonts and in CI's,
+twice each. Each part broken alone in a copy of the tree, red where it
+should be: no hold on a desk (the top rows, Post's,
 Posted's); no one height on a phone (Flip's phone rows: the Pad's own
 sheet is taller than a phone and fills it anyway); the sheet's own glide
 gone (Post's rows and the glide rows on the desk); the speeds snapping and
@@ -60649,7 +60663,8 @@ glide rows, the speeds' 2px at the end); own margins and padding standing
 (the glide rows, the instant row); folded against the new size (the phone
 glide rows, the instant row); Speed's old way (its row); no room kept for
 the bar, and the bar unmeasured (the bar rows); Posted left where it held
-(its row); moving under Reduce Motion (its row). Two readings were
+(its row, and the card's); letting go after the change (the card's row);
+moving under Reduce Motion (its row). Two readings were
 reworked when a break stayed green: a desk's gliding sheet fills its body,
 so its whole height hid a hop of the rows below (they are read now); and
 this Chromium keeps a bar's room with its bars hidden too, so "shown
