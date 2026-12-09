@@ -376,6 +376,15 @@ that local run is what justifies CI's PR-side trim.
 - **A NEW TABLE RUNS `verify_socialauth`**: its empty-file chain row names
   every one of the site's tables, so a migration that adds one is red there
   until the table is named. (Main red after #1190: `social_answer_tiles`.)
+- **WHAT EVERY PAGE OF THE SITE CARRIES RUNS EVERY SITE SUITE**: a change to
+  `social/templates/social/base.html`, `social/static/social.css` or anything
+  every page loads runs every `verify_social*.py`, not the ones its screens
+  suggest: some hold the whole site to one rule (your own page names no
+  person's ⋯; one dark media query). (Main red after #1260, the tips and
+  cards.)
+- **WHAT THE EDITORS WRITE AS A PAGE GOES RUNS `verify_linkpage`**: Back to
+  Pad brings back the drawing the Pad wrote as it left, so that write is
+  load-bearing. (Main red after #1254.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
