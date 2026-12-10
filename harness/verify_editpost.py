@@ -19,7 +19,8 @@ people and the owner's two-hands switch on.
      words are; the photo a drawing already has kept by its address, with
      the new version's own row, and somebody else's address refused.
   2. THE ⋯ AND MAKE: Edit post first in your own post's menu, none in
-     somebody else's, the menu its height; Make as Edit post (its title, Save,
+     somebody else's, the menu inside the phone and scrolling to Delete post
+     (since Copy drawing link it no longer fits, #1273); Make as Edit post (its title, Save,
      its words and drawing, Edit drawing and Wrap it again, no Remove, no tools,
      no who line); put away unsaved, what Make held put back; Edit drawing with
      every line, a line added, saved with new words; Wrap it again opening the
@@ -911,13 +912,35 @@ with sync_playwright() as p:
             go(pg, f"/social/p/{post2}")
             open_menu(pg)
             rows = pg.evaluate(ROWS)
-            fit = pg.evaluate("() => { const s = document.querySelector('#postSheet .make-sheet'); return [s.scrollHeight, s.clientHeight]; }")
+            # THE MENU ON THE PHONE. It fitted when Edit post came in (843px of 874, 7 to spare); Copy drawing
+            # link (#1273, the owner's yes to the link mock) is a row of two lines, and since then your own post's
+            # ⋯ scrolls within itself to Delete post (908 in its 850 in CI's face). What a person has is what is
+            # read: the sheet inside the screen, and Delete post painted once a person has scrolled the sheet to
+            # its end. SCROLLED AS A PERSON DOES, with the wheel over it: a script's scrollTo moves a box that
+            # does not scroll for anybody (overflow hidden), and read that way this row stayed green on it.
+            fit = pg.evaluate(r"""() => {
+              const s = document.querySelector('#postSheet .make-sheet'), r = s.getBoundingClientRect();
+              return { scroll: s.scrollHeight, box: s.clientHeight, top: Math.round(r.top), bottom: Math.round(r.bottom),
+                       screen: innerHeight, x: r.left + r.width / 2, y: Math.max(r.top, 0) + Math.min(r.height, innerHeight) / 2 }; }""")
+            pg.mouse.move(fit["x"], fit["y"])
+            pg.mouse.wheel(0, 2400)
+            pg.wait_for_timeout(700)
+            fit.update(pg.evaluate(r"""() => {
+              const s = document.querySelector('#postSheet .make-sheet'), d = s.querySelector('[data-act=delete]');
+              const q = d && d.getBoundingClientRect();
+              const hit = q && q.height ? document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) : null;
+              const out = { scrolled: Math.round(s.scrollTop), deletePainted: !!(hit && d.contains(hit)) };
+              s.scrollTo({ top: 0, behavior: 'instant' });
+              return out; }"""))
+            for k in ("x", "y"):
+                fit.pop(k, None)
             say_ = pg.evaluate("() => { const s = document.querySelector('#postSheet [data-act=edit] .mu-say'); return s && s.textContent; }")
             check("your own post's ⋯: Edit post first, saying what it changes and what stays; no Wrap it again (it is"
-                  " inside the edit); the menu fits the phone as it did",
-                  rows[:1] == ["Edit post"] and "Wrap it again" not in rows and fit[0] <= fit[1]
+                  " inside the edit); the menu inside the phone, scrolling within itself to Delete post",
+                  rows[:1] == ["Edit post"] and "Wrap it again" not in rows and rows[-1:] == ["Delete post"]
+                  and fit["top"] >= 0 and fit["bottom"] <= fit["screen"] and fit["deletePainted"]
                   and say_ == "Change the drawing, words or wrap. Hearts and comments stay.",
-                  f"{rows} {fit} {say_!r}")
+                  f"{rows} {json.dumps(fit)} {say_!r}")
             ctx2, pg2 = browser_as(b, ana, "phone", "light")
             go(pg2, f"/social/p/{post2}")
             open_menu(pg2)

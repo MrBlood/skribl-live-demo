@@ -61376,3 +61376,41 @@ FOR THE NEXT SESSION, LEARNED TONIGHT:
 - A byte budget is paid first and raised only for a named cost; the
   player's script budget lives in two suites (verify_jsstrip,
   verify_player_isolation) and moves in both.
+
+## After v331 -- A red main, fixed: your own post's ⋯ scrolls to Delete post since Copy drawing link (Dec 10)
+
+Main went red after #1273 (a post's link, shared), in shard 7 on both
+databases, on a suite I had not run with it: verify_editpost, which opens
+your own post's ⋯ on a phone and held it to fitting there.
+
+WHAT. When Edit post came in, that menu was 843px on a phone of 874, in a
+sheet that may be 850 (the screen less 24): 7 to spare. Copy drawing link
+is a row of two lines, 65px, so the menu is 908 now, in CI's face: the
+sheet stops at 850 and scrolls within itself, as the site's sheets are built
+to (social.css, their max-height and overflow), and Delete post is a 58px
+scroll down. Nothing on screen is changed by this fix.
+
+THE MOCK SAID OTHERWISE. The link mock (claude.ai artifact
+68zuEdncsiLYUgC4jDfVJY) said of this menu "it already scrolls to Delete, as
+it does now". It did not: the mock's own still of the menu as it was shows
+Delete post in view. The owner's yes was given on those words, so they are
+told, and asked whether it should fit again.
+
+THE FIX. The row reads what a person has now: Edit post first, saying what
+it changes, no Wrap it again, Delete post last; the sheet inside the screen;
+and Delete post painted once the sheet is scrolled to its end with the
+wheel, as a person scrolls. Shown red on two breaks, each in a copy of the
+tree: the sheet not scrolling (overflow hidden: scrolled 0, Delete post out
+of reach) and the sheet running off the phone (no max-height: its top at
+-34). A first version scrolled the sheet by script, and the first break
+stayed green on it: a script moves a box that nobody can scroll. Green as
+built (scrolled 58, Delete post painted), drawn as CI draws it.
+
+ALSO RED, NOT A DEFECT. verify_hold, 73/74 in postgres shard 6 beside
+fifteen other shards (Flip's badge read 0.3ms off its mark after a speed
+change): 74/74 alone on the same tree. Intermittent: the box.
+
+THE HABIT. A row in a post's ⋯ runs verify_editpost beside the three that
+list the menu word for word; it is in WORKING-AGREEMENTS.md now.
+
+Pad and Flip: not touched.
