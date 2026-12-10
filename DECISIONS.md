@@ -61664,3 +61664,36 @@ drawer capped short of the window.
 
 Pad: not touched (it names nothing to clear; verify_drawerside's Pad rows
 unchanged). Flip only.
+
+## After v331 -- Flip on a phone held sideways: the strip under the drawer again, whole (a fix to #1281, Dec 10)
+
+The owner, Dec 10, about 1 PM, asked whether they ever draw in a window
+narrower than about 1110px: "I might draw on a phone, so that might affect
+it." It does: a phone held sideways opens Flip's drawers beside the drawing
+(room decides, Nov 30), and on one there is no room for the column to slide
+on until the strip clears the drawer.
+
+MEASURED, 874x402 and 932x430 with a finger, every drawer: before #1281 the
+strip ran under the drawer (911px, 7 pages whole, its page bar whole) and the
+drawer ended above it (196px, every state scrolling, 84 to 526px). With
+#1281 the strip narrowed to 503px (4 pages), its page bar losing Under and
+Delete off its right and its left end running 53px off the screen, while the
+drawer (296px) still scrolled in every state but Text, 100px less. Controls
+hidden is a fault of #1281's, so it is fixed, not asked.
+
+THE FIX: where the column can slide clear, as #1281 built it; where it cannot
+(a phone held sideways, a window under about 1110px), nothing slides on and
+the strip runs under the drawer to its right edge, whole, the drawer ending
+above it (`--side-max` again), as before Dec 10 (lib/drawers.js sideFit's
+`under`, clearApply). Measured after: the phone held sideways exactly as
+before #1281; desks from 1152px wide as #1281 left them.
+
+THE CHECKS (verify_drawerside): the narrow desk's row turned round (1100x800:
+the strip under the drawer, whole, Delete painted on the screen, the drawer
+capped above it), and a phone held sideways (874x402, a finger) the same,
+read where the page rests (scrolled, the drawer, which keeps its place on the
+screen, stands over the strip's end there, as before). Shown red, each break
+in a copy of the tree, on exactly those two rows: #1281's narrowing put back,
+and the drawer left uncapped.
+
+Pad: not touched. Flip only.
