@@ -5839,3 +5839,29 @@ this (`brand_resolver`'s `back`, `library` and `gallery`, docs/INTEGRATION.md
 
 Checks: `verify_socialart.py` 11 (and 9, Skribl's own Gallery page in
 Skribl's own app), `verify_hostseams.py` (the seam).
+
+## 91. A drawing's link at Blooby's address shows the way to Blooby (Dec 9)
+
+The cohesion review's fifth decision, mocked and answered "All yes" (Dec 9),
+with the fourth's last words: a Skribl link (`/s/<id>`) at the site's own
+address stays the art alone (the owner's choice of Dec 7), and now shows the
+way to Blooby. DECISIONS.md, "A drawing's link shows the way to Blooby,
+built".
+
+"‹ BLOOBY": Skribl's own way home, the pill built for a host and never on
+here until now (36px tall, 12px from the corner, its 44px tap; the page under
+it 18px lower on a phone), going to Blooby's Home.
+
+"✶ MAKE YOUR OWN" (not "Make your own Skribl", the fourth decision's words)
+opens Make on Home, signed in or out (`/social/?make=open`, compose.js: the
+address forgets the ask). The same button where a drawing is not there says
+the same. A drawing this browser made still says "Back to Pad".
+
+THE ⋯'S GALLERY is the site's, "Gallery", as the ☰'s is (section 90).
+
+Skribl's own app at the site's address, and the demo's own name, keep the
+link page as it was. Through the seam Skribl gives any host for this
+(`brand_resolver`'s `home` and `make`, docs/INTEGRATION.md).
+
+Checks: `verify_socialart.py` 12, `verify_hostseams.py` (the seam),
+`verify_linkpage.py` (the pill for any host).

@@ -2219,8 +2219,8 @@ skribl.init_skribl(app, ..., brand_resolver=our_brand)
 ```
 
 It is called in the request, once for each editor page (the Pad, Flip, and
-the Pad at `/` if you asked for that route), and on Skribl's Library and
-Gallery, which your own places send on (below). Answer `None`, or nothing at
+the Pad at `/` if you asked for that route), on Skribl's Library and
+Gallery, which your own places send on, and on a drawing's link page (below). Answer `None`, or nothing at
 all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
 
 - **`mark`** or **`mark_template`**: your mark, as markup (trusted as your own
@@ -2269,10 +2269,19 @@ Your own places, with or without a mark (places alone need no `label`):
   Skribl's Library (`/library`) sends people there (302).
 - **`gallery`**: `{"href", "label", "sub"}`. The ☰'s Public gallery goes to
   your own Gallery, its words `label` (1 to 24) and its second line `sub` (1
-  to 60); and Skribl's Gallery (`/gallery`) sends people there (302).
+  to 60); and Skribl's Gallery (`/gallery`) sends people there (302). A
+  drawing's link page names its ⋯'s gallery the same way.
+- **`home`**: `{"href", "label"}`. A drawing's link page leads with the way
+  home to you, the pill `create_blueprint(home_url=...)` gives ("‹ Example",
+  "Back to Example" aloud), for this request; `label` 1 to 24.
+- **`make`**: `{"href", "label"}`. Its "Make your own Skribl" (and the same
+  button where a drawing is not there) goes to your own place to make one and
+  says `label` (1 to 40). A drawing this browser made still says "Back to
+  Pad" and goes to the Pad.
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
-is asked: its ☰ and its Library and Gallery are Skribl's.
+is asked: its ☰, its Library and Gallery, and a drawing's link page are
+Skribl's.
 
 **Skribl's own app stays Skribl's.** Added to a Home Screen from the Pad,
 Skribl is its own app (its manifest, its name and its icon), and it opens the
