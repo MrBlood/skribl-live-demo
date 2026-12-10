@@ -2212,11 +2212,15 @@ with sync_playwright() as p:
             ctx, pg = link12(HOME12, "phone")
             with pg.expect_navigation(timeout=30000):
                 pg.tap("a.player-cta")
-            ready(pg)
-            pg.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')", timeout=10000)
-            made12 = pg.evaluate("""() => ({ at: location.pathname + location.search,
-              open: document.getElementById('composeSheet').classList.contains('is-open'),
-              out: document.getElementById('composeSheet').hasAttribute('data-out') })""")
+            try:   # a Make that does not open is this row's red, never a stop
+                ready(pg)
+                pg.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')",
+                                     timeout=10000)
+            except Exception:  # noqa: BLE001
+                pass
+            made12 = pg.evaluate("""() => { const s = document.getElementById('composeSheet');
+              return { at: location.pathname + location.search, open: !!s && s.classList.contains('is-open'),
+                       out: !!s && s.hasAttribute('data-out') }; }""")
             close_ctx(ctx, pg)
             check("...\"Make your own\", pressed, opens Make on Blooby's Home (signed out too), and the address forgets the ask",
                   made12 == {"at": "/social/", "open": True, "out": True}, json.dumps(made12))
