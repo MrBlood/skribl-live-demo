@@ -1129,7 +1129,10 @@ with sync_playwright() as sp:
     #   hands the paper's `fade` to lib/gifttune.js (its own pin, in
     #   verify_jsstrip, moves too). No carve paid for it: 161,363 measured,
     #   182 B under verify_jsstrip's target line, which moves with this one.
-    BYTES_RATCHET, BYTES_TARGET = 161_363, 153_800
+    # LOWERED (a drawing's link at a host's address, Dec 9): app.js reads the
+    #   Pad's address off the button (data-pad) and no longer falls back to
+    #   its href, -9 B; verify_jsstrip's line moves with this one (161,354).
+    BYTES_RATCHET, BYTES_TARGET = 161_354, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
