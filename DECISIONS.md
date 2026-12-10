@@ -61276,15 +61276,21 @@ address; the editors' own address gone from the button (Back to Pad going
 to Make); the ⋯'s gallery Skribl's own; the resolver asked in Skribl's own
 app; the error panel's button Skribl's own; "Blooby" faint.
 
-ASKED BESIDE IT, NOT BUILT: the owner's question of the evening, "Can we
-make a link that links to the player as well as post?" (and, after, "it is
-critical"). Answered in chat: a post's Copy link and Share give the post;
-the Skribl link is the art alone; nothing in Blooby hands that one out. And
-found on the way: Blooby's pages carry no preview card, so a post's link
-shared in a message shows no picture (its title and Blooby's icon at most),
-while a drawing's link has its card ("Skribl Pad" on it, even at
-blooby.app). Mocked (claude.ai artifact 68zuEdncsiLYUgC4jDfVJY): a post's
-link getting a preview card either way; A, "Copy drawing link" in a post's ⋯
-and the drawing's page leading back to its post; B, a post's link that plays
-the drawing first. Three questions with defaults (the card yes, A, the words
-yes), waiting on the owner.
+THE LINK ANSWER: the owner's question of the evening, "Can we make a link
+that links to the player as well as post?" (and, after, "it is critical").
+Answered in chat: a post's Copy link and Share give the post; the Skribl
+link is the art alone; nothing in Blooby hands that one out. And found on
+the way: Blooby's pages carry no preview card, so a post's link shared in a
+message shows no picture (its title and Blooby's icon at most), while a
+drawing's link has its card ("Skribl Pad" on it, even at blooby.app).
+Mocked (claude.ai artifact 68zuEdncsiLYUgC4jDfVJY): a post's link getting a
+preview card either way; A, "Copy drawing link" in a post's ⋯ and the
+drawing's page leading back to its post; B, a post's link that plays the
+drawing first. The owner's "All yes" (Dec 9, about 8:47 PM): the card, A,
+and the words as mocked. In this pull request, A's half on this screen:
+"‹ Blooby" goes to the drawing's place on the site for whoever opened the
+link (social.posts.drawing_home: its post where they may see it, its own
+page where it is shown outside a post, Home for a drawing nobody on the
+site made), asked by the site's brand answer for Skribl's player page;
+pressed, it lands there (verify_socialart 12). The preview card and Copy
+drawing link are the next pull request's.

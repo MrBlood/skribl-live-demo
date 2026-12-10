@@ -5850,7 +5850,11 @@ built".
 
 "‹ BLOOBY": Skribl's own way home, the pill built for a host and never on
 here until now (36px tall, 12px from the corner, its 44px tap; the page under
-it 18px lower on a phone), going to Blooby's Home.
+it 18px lower on a phone), going to the drawing's place on Blooby (the
+owner's "All yes" to the link mock, Dec 9): its post, for whoever may see
+it; its own page, where it is shown outside a post; Home, for a drawing
+nobody on Blooby made (`social.posts.drawing_home`, asked by `app.py`
+`_site_brand` for Skribl's player page).
 
 "✶ MAKE YOUR OWN" (not "Make your own Skribl", the fourth decision's words)
 opens Make on Home, signed in or out (`/social/?make=open`, compose.js: the
