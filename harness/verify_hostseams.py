@@ -1181,8 +1181,9 @@ for _why, _ans in _WRONG.items():
     try:
         _brand_host(lambda _a=_ans: _a).test_client().get("/skribl-pad")
         _loud[_why] = "rendered"
-    except (ValueError, TypeError) as exc:
-        _loud[_why] = None if "brand" in str(exc) else f"raised, unnamed: {exc}"
+    except Exception as exc:  # noqa: BLE001 -- any other error is this row's red (unnamed), never a stop
+        _loud[_why] = (None if isinstance(exc, (ValueError, TypeError)) and "brand" in str(exc)
+                       else f"raised, unnamed: {exc!r}")
 check("a wrong answer fails loudly on the first page that asks, saying what is wrong: "
       + ", ".join(_WRONG), not any(_loud.values()), str({k: v for k, v in _loud.items() if v}))
 try:
