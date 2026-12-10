@@ -3737,9 +3737,10 @@ print("PLAN " + json.dumps(out))
                             continue
                         key = (screen, scheme, name)
                         # ON A SCREEN TALL ENOUGH TO HOLD THE TALLEST SHEET WHOLE (your own post's ⋯, since Copy
-                        # drawing link: the owner's "All yes" to the link mock, Dec 9): this check is each card's
-                        # paint, read off the screen; a sheet taller than a phone scrolls to its foot (TALL16's).
-                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1200 if screen == "phone" else None)
+                        # drawing link: the owner's "All yes" to the link mock, Dec 9), a phone's and a desk's: this
+                        # check is each card's paint, read off the screen; a sheet taller than its screen scrolls to
+                        # its foot (TALL16's).
+                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1200 if screen == "phone" else 1100)
                         try:
                             open16(cpg, page, steps, wrap)
                             got = cpg.evaluate(ONECARD, f"#{wrap} .make-sheet")
