@@ -81,7 +81,9 @@ Skribl's real Pad.
      posted, everything kept on the device under its own key; signed in at
      that address, Make opens on it, the signed-out copy gone, and a
      member's own kept words are never put over; Post as art in the Pad's
-     sheet asks the same; the ask's words 4.5:1, light and dark.
+     sheet, and in Flip's, asks the same, the editor and its sheet put away
+     (the Post sheet both editors share); the ask's words 4.5:1, light and
+     dark.
   8. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 COMPOSER_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -1829,6 +1831,35 @@ with sync_playwright() as p:
                   bool(art_ask) and art_ask["open"] and art_ask["title"] == "Post your drawing?" and art_ask["att"] and pad_away
                   and pad_sheet == {"up": False, "busy": False}
                   and db("select count(*) from social_posts")[0][0] == posts_before, f"{art_ask} pad away {pad_away} sheet {pad_sheet}")
+            # And from Flip: the Post sheet both editors share (editor_compose.js), so Flip is put away the same.
+            flipdoc = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
+            flipdoc.pop("thumbnail", None)
+            ctx, pg = browser_as(b, None)
+            go(pg, "/social/")
+            press(pg, ".hello .cta [data-make]")
+            pg.wait_for_timeout(800)
+            press(pg, "#composeSheet [data-compose-open=flip]")
+            ffr, flip_sheet = editor_frame(pg, "/flip?"), None
+            if ffr:
+                ffr.wait_for_function("() => typeof window.SkriblComposeLoad === 'function'", timeout=30000)
+                ffr.evaluate("(d) => window.SkriblComposeLoad(d)", flipdoc)
+                pg.wait_for_timeout(900)
+                ffr.click("#postBtn")
+                pg.wait_for_timeout(700)
+                ffr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=art]'); if (b) b.click(); }")
+                pg.wait_for_timeout(300)
+                ffr.click("#postSubmitBtn")
+                pg.wait_for_timeout(1400)
+                flip_sheet = ffr.evaluate("""() => { const o = document.getElementById('postOverlay'), st = document.getElementById('postStatus');
+                  return { up: !!o && !o.hidden, busy: !!st && !st.hidden && /Posting/.test(st.textContent) }; }""")
+            flip_ask = pg.evaluate(ASK)
+            flip_away = pg.evaluate("() => { const o = document.getElementById('composeFlip'); return !o || o.hidden || !o.classList.contains('is-open'); }")
+            close_ctx(ctx, pg)
+            check("...and in Flip's, the sheet both editors share: Flip and its sheet put away the same, the flip in Make,"
+                  " \"Post your drawing?\", nothing posted",
+                  bool(flip_ask) and flip_ask["open"] and flip_ask["title"] == "Post your drawing?" and flip_ask["att"] and flip_away
+                  and flip_sheet == {"up": False, "busy": False}
+                  and db("select count(*) from social_posts")[0][0] == posts_before, f"{flip_ask} flip away {flip_away} sheet {flip_sheet}")
             # Its words, read off the paint, light and dark.
             ctx, pg = browser_as(b, None, scheme="dark")
             go(pg, "/social/")
