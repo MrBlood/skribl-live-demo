@@ -177,7 +177,7 @@ else:
 try:
     hosted_url, shared_url = post(HOSTED), post(BASE)
     # Where the page's own button goes, Pad and Flip, as the server wrote it.
-    _cta = re.search(r'<a href="([^"]+)" data-flip="([^"]+)" class="player-cta">',
+    _cta = re.search(r'<a href="([^"]+)" data-pad="[^"]+" data-flip="([^"]+)" class="player-cta">',
                      urllib.request.urlopen(BASE + shared_url, timeout=20).read().decode())
     PAD_PATH, FLIP_PATH = (_cta.group(1), _cta.group(2)) if _cta else ("?", "?")
     with sync_playwright() as p:

@@ -68,14 +68,17 @@
             copies the link and says so, so the row is never dead. -#}
         <button type="button" class="menu-item" id="playerShareBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Share&hellip;</button>
         <button type="button" class="menu-item" id="playerCopyBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Copy link</button>
-        <a href="{{ url_for('.skribl_gallery') }}" class="menu-item" id="playerGalleryLink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>Public gallery</a>
+        <a href="{{ player_gallery.href if player_gallery else url_for('.skribl_gallery') }}" class="menu-item" id="playerGalleryLink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>{{ player_gallery.label if player_gallery else 'Public gallery' }}</a>
       </div>
       </div>
     </div>
     </div>
-    <a href="{{ url_for('.skribl_editor') }}" data-flip="{{ url_for('.skribl_flip') }}" class="player-cta">
+    {#- A host's own place to make one (brand.py `make`): its address and
+        words; the editors' own stay beside it for the way back to the one
+        you made (app.js, "Back to Pad"). -#}
+    <a href="{{ player_make.href if player_make else url_for('.skribl_editor') }}" data-pad="{{ url_for('.skribl_editor') }}" data-flip="{{ url_for('.skribl_flip') }}" class="player-cta">
       <span class="cta-star" aria-hidden="true">&#x2736;</span>
-      Make your own Skribl
+      {{ player_make.label if player_make else 'Make your own Skribl' }}
     </a>
     {# The growth-loop line, and the brand's real home: on a SHARED page the
        mark earns its place — "made with" plus the signature, which the player

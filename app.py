@@ -803,7 +803,12 @@ def _site_brand(app):
                "library": {"href": url_for("social.your_page"), "label": "Your page",
                            "name": "Your page on Blooby"},
                "gallery": {"href": url_for("social.explore"), "label": "Gallery",
-                           "sub": "Everyone\u2019s art on Blooby"}}
+                           "sub": "Everyone\u2019s art on Blooby"},
+               # A DRAWING'S LINK HERE SHOWS THE WAY TO BLOOBY (the fifth
+               # decision): Skribl's own way home, "‹ Blooby", and "Make your
+               # own" opening Make on Home (compose.js, ?make=open).
+               "home": {"href": url_for("social.home"), "label": "Blooby"},
+               "make": {"href": url_for("social.home", make="open"), "label": "Make your own"}}
         url = hello_url()
         if url:
             out.update(hello=url, hello_key=SITE_HELLO_KEY)

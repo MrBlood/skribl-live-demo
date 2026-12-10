@@ -740,8 +740,20 @@ def register_routes(bp, *, index_route=False):
             # the host's to finish.
             ground = None
         og_title, og_description = _og_meta(title, caption)
+        # A HOST'S OWN PLACES ON A DRAWING'S LINK (skribl/brand.py `home`,
+        # `make` and `gallery`; the cohesion review's fifth decision, the
+        # owner's "All yes", Dec 9): the way home to the host as the pill
+        # home_url gives, "Make your own" to the host's own place to make one,
+        # and the ⋯'s gallery named as the ☰ names it. Skribl's own in
+        # Skribl's own app, and wherever the host answers nothing.
+        brand = page_brand()
+        places = {}
+        if brand and brand["home"]:
+            places["skribl_home"] = {"url": brand["home"]["href"], "label": brand["home"]["label"]}
         return render_template(
             "skribl/skribl_player.html",
+            player_make=brand["make"] if brand else None,
+            player_gallery=brand["gallery"] if brand else None, **places,
             public_id=public_id,
             og_title=og_title,
             og_description=og_description,

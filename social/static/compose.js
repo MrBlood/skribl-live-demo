@@ -1053,6 +1053,23 @@
     g.onsuccess = function () { putBack(g.result); };
   });
 
+  /* ---- Make, asked for by its address ------------------------------------- */
+  /* MAKE YOUR OWN (the cohesion review's fifth decision, the owner's "All
+     yes" to its mock, Dec 9): a drawing's link at the site's address says
+     "Make your own" and comes here with ?make=open; Make opens, signed in or
+     out, on whatever it holds, and the address forgets the ask, so a
+     reload or a step back is Home. */
+  if (/(?:^|[?&])make=open(?:&|$)/.test(window.location.search)) {
+    try {
+      var o = new URL(window.location.href);
+      o.searchParams.delete('make');
+      window.history.replaceState(window.history.state, '', o.pathname + o.search + o.hash);
+    } catch (e) { /* the address keeps it: harmless */ }
+    sheet.open(null);
+    lift();
+    grow();
+  }
+
   /* ---- a drawing handed over from Skribl's own pages ------------------------ */
   /* ADD TO A POST, FROM SKRIBL'S OWN APP (step 4 of art posts, docs/
      SOCIAL-SITE.md section 86; lib/handoff.js): the Pad or Flip on its own
