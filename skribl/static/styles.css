@@ -1978,8 +1978,8 @@ body.drawers-beside :is(.canvas-area, #toolBar, .flip-stage, .strip-wrap, .flip-
 body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet).drawer-side, :is(#drawPanel, #mediaCard, #txSheet).drawer-leaving {
   position: fixed; top: var(--side-top, 90px); right: max(16px, env(safe-area-inset-right, 0px)); bottom: auto; left: auto;
   width: var(--side-w, 392px); max-width: calc(100vw - 32px);
-  /* --side-max: where a strip runs under the drawer (Flip's pages), the drawer ends above it (lib/drawers.js). */
-  max-height: min(calc(100vh - var(--side-top, 90px) - 16px), var(--side-max, 100vh));
+  /* The window's height below its top: nothing runs under it (Flip's pages end clear of it, lib/drawers.js). */
+  max-height: calc(100vh - var(--side-top, 90px) - 16px);
   overflow-y: auto; overscroll-behavior: contain; margin: 0; z-index: 45;
 }
 /* THE DRAWER'S TAB (lib/drawers.js SIDE_TAB; the owner, Nov 26: "Put a tab

@@ -6106,10 +6106,15 @@ const _flipDrawerCtl = skriblDrawers({
 // On a desk, a drawer beside the drawing; the stage, the page strip and the
 // dock slide (lib/drawers.js side), as the Pad's stage and dock do.
 // Where the drawing doesn't fit beside a drawer it gets a little smaller (the
-// room off .flip-stage's padding, which fitPad takes off the room it has), and
-// the page strip runs under the drawer to its right edge (lib/drawers.js).
+// room off .flip-stage's padding, which fitPad takes off the room it has).
+// THE PAGE STRIP STAYS UNDER THE DRAWING (the owner, Dec 10: "I would like to
+// go back to the slides not being under that column", taking back Nov 26's
+// strip under the drawer): it slides with the drawing and ends clear of the
+// drawer's column, and the drawer beside runs the window's height, scrolling
+// far less (lib/drawers.js clearApply; DECISIONS.md, "Flip's page strip under
+// the drawing again").
 _flipDrawerCtl.side({ canvas: 'pad', move: '.flip-stage, .strip-wrap, .flip-tools', row: '.flip-stage',
-                      glide: '.flip-wrap', fit: () => fitPad(), under: '.strip-wrap' });
+                      glide: '.flip-wrap', fit: () => fitPad(), clear: '.strip-wrap' });
 // Only the wrappers with live callers survive the collapse: closePop for the
 // swatch/eyedropper pick handlers, hidePhoto/hideMusic for the outside-click
 // dismisser below. openPop/openPhoto/openMusic/closeMediaDrawers/refitDrawer

@@ -58,10 +58,15 @@ Drawer mock, after "why is the drawer opening on the bottom?"):
   back with the slide, over many frames, never more than a third of the way
   in one. Where it would give up more than a quarter (1024x640) the drawer
   opens below, as before.
-  FLIP'S STRIP UNDER THE DRAWER: with any drawer beside, the page strip
-  runs from its own left (slid with the drawing) to the drawer's right
-  edge, and the drawer ends above it (on a short desk it scrolls inside
-  itself); closed, the strip is as it was. Its end glides out and home.
+  FLIP'S STRIP UNDER THE DRAWING (the owner, Dec 10, taking back Nov 26's
+  strip under the drawer): with any drawer beside, the drawing, the page
+  strip and the dock slide left as one column until the strip ends 16px
+  short of the drawer, keeping its own width; the drawer keeps the
+  window's height, nothing under it (on a short desk it runs down beside
+  the strip); closed, the strip is as it was, and it glides there and
+  home, its width the same on every frame. Where the window is too narrow
+  for the column to slide clear (1100 wide), the strip narrows instead,
+  still 16px short of the drawer.
 
 THE DRAWER'S TAB (the owner's "All yes on A", Nov 26, to the Drawer Tab
 mock, after "Put a tab on the drawer in addition to clicking pen again (and
@@ -481,7 +486,7 @@ with sync_playwright() as pw:
           all(o is not None and abs(o[0]) <= 1.5 and abs(o[1]) <= 1.5 for _, o in offs), json.dumps(offs))
 
     # ------------------------------------------------------------ room for the drawer
-    print("\nROOM FOR THE DRAWER — a drawing too wide to sit beside a drawer gets a little smaller; Flip's strip runs under it")
+    print("\nROOM FOR THE DRAWER — a drawing too wide to sit beside a drawer gets a little smaller; Flip's strip stays under the drawing")
     WIDE = {"w": 944, "h": 531, "ink": False}          # the 16:9 preset, which fills a desk's width
     for size in ((1366, 768), (1440, 900), (1920, 1080)):
         c, q = boot(b, "Pad", size, load=False, shape=WIDE)
@@ -533,8 +538,13 @@ with sync_playwright() as pw:
           " the drawing its own size",
           not g["beside"] and g["drawer"] is not None and g["drawer"][1] > g["canvas"][1] + g["canvas"][3] - 1,
           json.dumps({"beside": g["beside"], "canvas": g["canvas"], "drawer": g["drawer"]}))
-    # Flip's strip: from its own left to the drawer's right edge, every drawer ending above it; on a short desk too,
-    # where the pen's drawer is taller than the room above the strip and scrolls inside itself.
+    # FLIP'S STRIP STAYS UNDER THE DRAWING (the owner, Dec 10, taking back Nov 26's strip under the drawer): with
+    # any drawer beside, the drawing, the strip and the dock slide left as one column until the strip too ends 16px
+    # short of the drawer, keeping its own width; the drawer keeps the window's height, with nothing under it; on a
+    # short desk it runs down beside the strip. Closed, the strip is as it was.
+    SIDEBOX = """() => { const d = document.querySelector('.drawer-side'), cs = d ? getComputedStyle(d) : null;
+      return d ? { max: parseFloat(cs.maxHeight), top: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side-top')) || 0,
+                   capped: getComputedStyle(document.documentElement).getPropertyValue('--side-max').trim(), inner: [d.scrollHeight, d.clientHeight] } : null; }"""
     for size in ((1366, 768), (1440, 900), (1366, 600)):
         c, q = boot(b, "Flip", size)
         rest = look(q, "Flip")
@@ -542,43 +552,61 @@ with sync_playwright() as pw:
         for name in ("draw", "photo", "music", "text"):
             open_(q, "Flip", name)
             got[name] = look(q, "Flip")
-            got[name]["inner"] = q.evaluate("() => { const d = document.querySelector('.drawer-side'); return d ? [d.scrollHeight, d.clientHeight] : null; }")
+            got[name]["box"] = q.evaluate(SIDEBOX)
             close_(q, "Flip")
         back = look(q, "Flip")
         c.close()
-        R, st0 = rest["R"], rest["moved"][0]
+        st0 = rest["moved"][0]
 
-        def under(g):
-            st, d, cv = g["moved"][0], g["drawer"], g["canvas"]
-            slid = rest["canvas"][0] - cv[0]
-            return (g["beside"] and d is not None and abs(st[0] - (st0[0] - slid)) <= 1 and abs((st[0] + st[2]) - (d[0] + d[2])) <= 2
-                    and d[1] + d[3] <= st[1] - 11 and abs(st[1] - st0[1]) <= 1)
-        check(f"Flip {size[0]}x{size[1]}: with Pen, Photo, Music or Text beside the drawing, the page strip runs under the drawer, from"
-              " its own left (slid with the drawing) to the drawer's right edge, and the drawer ends above it; closed, the strip is"
-              " as it was" + (" (here the pen's drawer is taller than the room, and scrolls inside itself)" if size[1] == 600 else ""),
-              all(under(g) for g in got.values()) and all(abs(x - y) <= 0.5 for x, y in zip(back["moved"][0], st0))
-              and (size[1] != 600 or (got["draw"]["inner"] and got["draw"]["inner"][0] > got["draw"]["inner"][1])),
-              json.dumps({"strip": st0, **{k: [g["beside"], g["moved"][0], g["drawer"], g["inner"]] for k, g in got.items()},
-                          "back": back["moved"][0]})[:800])
+        def clear(g):
+            st, d, cv, bx = g["moved"][0], g["drawer"], g["canvas"], g["box"]
+            slid, s_slid = rest["canvas"][0] - cv[0], st0[0] - st[0]
+            return (g["beside"] and d is not None and bx is not None and abs(slid - s_slid) <= 1
+                    and abs(st[2] - st0[2]) <= 0.5 and d[0] - (st[0] + st[2]) >= 15.5 and abs(st[1] - st0[1]) <= 1
+                    and not bx["capped"] and abs(bx["max"] - (g["H"] - bx["top"] - 16)) <= 1)
+        beside = size[1] != 600 or got["draw"]["drawer"][1] + got["draw"]["drawer"][3] > got["draw"]["moved"][0][1]
+        check(f"Flip {size[0]}x{size[1]}: with Pen, Photo, Music or Text beside the drawing, the page strip stays under the"
+              " drawing: it slides with it as one column, keeps its own width and ends 16px or more short of the drawer,"
+              " never under it; the drawer keeps the window's height, nothing under it; closed, the strip is as it was"
+              + (" (here the pen's drawer runs down beside the strip, past its top)" if size[1] == 600 else ""),
+              all(clear(g) for g in got.values()) and all(abs(x - y) <= 0.5 for x, y in zip(back["moved"][0], st0)) and beside,
+              json.dumps({"strip": st0, **{k: [g["beside"], g["moved"][0], g["drawer"], g["box"]] for k, g in got.items()},
+                          "back": back["moved"][0]})[:900])
+    # WHERE THE WINDOW IS TOO NARROW FOR THE COLUMN TO SLIDE CLEAR (1100 wide): the strip narrows instead, still
+    # 16px short of the drawer, never under it; closed, its own width again.
+    c, q = boot(b, "Flip", (1100, 800))
+    rest = look(q, "Flip")
+    open_(q, "Flip", "draw")
+    nar = look(q, "Flip")
+    close_(q, "Flip")
+    home = look(q, "Flip")
+    c.close()
+    st0, st, d = rest["moved"][0], nar["moved"][0], nar["drawer"]
+    check("Flip 1100x800, too narrow for the column to slide clear: the strip narrows, ending 16px or more short of the"
+          " drawer, never under it; closed, its own width again",
+          nar["beside"] and d is not None and st[2] < st0[2] - 1 and d[0] - (st[0] + st[2]) >= 15.5
+          and abs(home["moved"][0][2] - st0[2]) <= 0.5,
+          json.dumps({"strip": st0, "beside": nar["beside"], "now": st, "drawer": d, "home": home["moved"][0]}))
     c, q = boot(b, "Flip", (1366, 768))
-    trace_s = """() => { const s = document.querySelector('.strip-wrap'), out = [], at = []; window.__ts = out; window.__tst = at;
+    trace_s = """() => { const s = document.querySelector('.strip-wrap'), out = [], at = [], w = []; window.__ts = out; window.__tst = at; window.__tsw = w;
       const t0 = performance.now();
-      (function f(now) { out.push(s.getBoundingClientRect().right); at.push((now === undefined ? performance.now() : now) - t0);
+      (function f(now) { const b = s.getBoundingClientRect(); out.push(b.left); w.push(b.width); at.push((now === undefined ? performance.now() : now) - t0);
         if (performance.now() - t0 < 700) requestAnimationFrame(f); })(); }"""
     q.evaluate(trace_s)
     q.evaluate("() => _flipDrawerCtl.open('draw')")
     q.wait_for_timeout(850)
-    out_, out_t = q.evaluate("() => [window.__ts, window.__tst]")
+    out_, out_t, out_w = q.evaluate("() => [window.__ts, window.__tst, window.__tsw]")
     q.evaluate(trace_s)
     q.evaluate("() => _flipDrawerCtl.open(null)")
     q.wait_for_timeout(850)
-    home, home_t = q.evaluate("() => [window.__ts, window.__tst]")
+    home, home_t, home_w = q.evaluate("() => [window.__ts, window.__tst, window.__tsw]")
     c.close()
     so, sh = glide(out_, out_t), glide(home, home_t)
-    check("Flip 1366x768: the strip's end glides out under the drawer as it comes, over many frames, never more than a third of"
-          " the way in one, never back; and home again the same way as it goes",
-          so[0] >= 8 and so[1] <= 0.34 and so[2] and so[3] > 50 and sh[0] >= 8 and sh[1] <= 0.34 and sh[2] and abs(sh[3] - so[3]) <= 2,
-          json.dumps({"out": so, "home": sh, "xs": [round(x) for x in out_[:20]]}))
+    check("Flip 1366x768: the strip glides left with the drawing as the drawer comes, over many frames, never more than a"
+          " third of the way in one, never back, its width the same on every frame; and home again the same way as it goes",
+          so[0] >= 8 and so[1] <= 0.34 and so[2] and so[3] > 50 and sh[0] >= 8 and sh[1] <= 0.34 and sh[2] and abs(sh[3] - so[3]) <= 2
+          and max(out_w + home_w) - min(out_w + home_w) <= 0.5,
+          json.dumps({"out": so, "home": sh, "xs": [round(x) for x in out_[:20]], "widths": [min(out_w + home_w), max(out_w + home_w)]}))
 
     # ------------------------------------------------------------ the tab
     print("\nTHE DRAWER'S TAB — on the drawer's edge, joined to it; it closes the drawer, which slides away; the keyboard too")
@@ -607,13 +635,19 @@ with sync_playwright() as pw:
 
         def on_edge(g, t):
             cv = g["canvas"]
+            gap = t["tab"][0] - (cv[0] + cv[2])
+            # THE DRAWING ENDS 16PX FROM THE TAB, or, on Flip, further only where the column slid on until its strip
+            # ended 16px short of the drawer (Flip's strip under the drawing, Dec 10; its own rows above)
+            st = g["moved"][0] if ed == "Flip" else None
+            slid_on = st is not None and gap > EDGE + 1.5 and abs(t["drawer"][0] - (st[0] + st[2]) - EDGE) <= 1.5
             return (t["shown"] and t["button"] and t["name"] == "Close the drawer" and t["before"] and t["painted"]
                     and abs(t["tab"][2] - TAB) <= 0.5 and abs(t["tab"][3] - 56) <= 0.5
                     and abs(t["tab"][0] + t["tab"][2] - t["drawer"][0]) <= 0.5 and abs(t["tab"][1] - (t["drawer"][1] + 22)) <= 0.5
-                    and abs(t["tab"][0] - (cv[0] + cv[2]) - EDGE) <= 1.5 and abs(cv[2] - rest["canvas"][2]) <= 1)
+                    and (abs(gap - EDGE) <= 1.5 or slid_on) and abs(cv[2] - rest["canvas"][2]) <= 1)
         check(f"{ed} 1366x768: with Pen, Photo, Music or Text beside the drawing, the drawer wears a tab on its edge facing the"
               " drawing, 22px below its top, 24x56, ending where the drawer begins: a button named \"Close the drawer\", painted,"
-              " just before the drawer in the page's order; the drawing, its own size, slides on to end 16px from the tab",
+              " just before the drawer in the page's order; the drawing, its own size, slides on to end 16px from the tab"
+              + (", or further where its strip must end 16px short of the drawer" if ed == "Flip" else ""),
               all(on_edge(g, t) for g, t in got.values()),
               json.dumps({k: [t, g["canvas"]] for k, (g, t) in got.items()})[:900])
     # JOINED, NOT LAID ON, read off the screen at 2x, screen dot by screen dot: across the tab, 8px under its top, the

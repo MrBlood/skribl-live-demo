@@ -132,8 +132,22 @@
     var left = r.left - off, right = W - (r.right - off);
     var shift = Math.max(0, SIDE_W + SIDE_TAB + 2 * SIDE_EDGE - right);
     if (shift > left - SIDE_EDGE) return null;
+    // WHAT MUST CLEAR THE DRAWER SLIDES ON UNTIL IT DOES (side.clear, Flip's
+    // strip, wider than its drawing on a 1366 desk): the drawing, the strip
+    // and the dock go on left together, one column, until the strip too ends
+    // SIDE_EDGE short of the drawer's column, as far as the room on their left
+    // allows (SIDE_EDGE from the window's edge); clearApply narrows it by
+    // whatever is left, only on a desk too narrow for that.
+    var edge = W - SIDE_W - 2 * SIDE_EDGE;
+    clears(side).forEach(function (el) {
+      var b = el.getBoundingClientRect(), own = b.width;
+      clearNow.forEach(function (u) { if (u[0] === el) own = u[1]; });
+      var want = (b.left - off + own) - edge, most = Math.min(b.left - off, left) - SIDE_EDGE;
+      shift = Math.max(shift, Math.min(want, most));
+    });
     return { shift: Math.ceil(shift), top: Math.round(Math.max(SIDE_EDGE, r.top + (window.scrollY || 0))) };
   }
+  function clears(side) { return side.clear ? Array.prototype.slice.call(document.querySelectorAll(side.clear)) : []; }
   /* ROOM FOR THE DRAWER (the owner's "All yes", Nov 26, to the Room for the
    * Drawer mock). Where the drawing doesn't fit whole beside a drawer by
    * sliding alone (a wide 16:9 drawing fills a desk's width), it gets a
@@ -196,51 +210,50 @@
     to.el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }, { transform: 'none' }],
                   { duration: SIDE_MS, easing: SIDE_EASE, composite: 'add' });
   }
-  // FLIP'S PAGE STRIP RUNS UNDER THE DRAWER (the owner's same "All yes", from
-  // "on flip the bottom slides would extend under the right side window"):
-  // what side.under names reaches right to the drawer's own right edge, and
-  // the drawer ends above it, scrolling inside itself when it is taller.
-  // Its end glides with the slide, out to the drawer's edge and back again.
-  var underNow = [];                    // [element, its own width, how far it reaches]
-  function underApply(side, box, fit, glide) {
-    var els = side.under ? Array.prototype.slice.call(document.querySelectorAll(side.under)) : [];
+  // FLIP'S PAGE STRIP STAYS UNDER THE DRAWING (the owner, Dec 10: "I would
+  // like to go back to the slides not being under that column. it forces too
+  // many of them to scroll (or scroll too much)", taking back Nov 26's strip
+  // run under the drawer to its right edge, which ended the drawer above it:
+  // on a 1366x768 desk eight of a drawer's ten states then scrolled inside
+  // it, by up to 337px). What side.clear names slides with the drawing and
+  // ends SIDE_EDGE short of the drawer's column wherever it would reach into
+  // it (on that desk the strip went 49px in under a tall drawer), whatever
+  // the drawer's height, so it holds still as a tile opens; the drawer keeps
+  // the window's height (styles.css). The column slides on first (sideFit),
+  // so the strip keeps its width and its page bar whole; only where the room
+  // on the left runs out does it narrow here, its end gliding in with the
+  // slide and out again with the drawer.
+  var clearNow = [];                    // [element, its own width, how much it gives up]
+  function clearApply(side, box, fit, glide) {
+    var els = clears(side);
     if (!els.length) return;
-    var was = underNow;
-    underNow = [];
+    var was = clearNow;
+    clearNow = [];
     els.forEach(function (el) {
-      el.getAnimations && el.getAnimations().forEach(function (a) { if (a.id === 'under') a.cancel(); });
-      el.style.width = ''; el.style.maxWidth = ''; el.style.marginRight = '';
+      el.getAnimations && el.getAnimations().forEach(function (a) { if (a.id === 'clear') a.cancel(); });
+      el.style.width = '';
     });
-    document.documentElement.style.removeProperty('--side-max');
-    var W = fixedRight(), top = Infinity;
     if (fit && box) {
+      var edge = fixedRight() - SIDE_W - 2 * SIDE_EDGE;   // the drawer's column, less its gap
       els.forEach(function (el) {
         var r = el.getBoundingClientRect(), now = parseFloat(getComputedStyle(el).left) || 0;
-        var reach = Math.max(0, Math.floor(W - SIDE_EDGE - (r.right - now - fit.shift)));
+        var cut = Math.max(0, Math.ceil((r.right - now - fit.shift) - edge));
         // (a pixel's rounding on a decision without a glide is kept as it was, as the slide's is)
-        was.forEach(function (u) { if (!glide && u[0] === el && Math.abs(u[2] - reach) <= 1) reach = u[2]; });
-        top = Math.min(top, r.top + (window.scrollY || 0));
-        if (reach < 1) return;
-        el.style.maxWidth = 'none';
-        el.style.width = (r.width + reach) + 'px';
-        el.style.marginRight = (-reach) + 'px';
-        underNow.push([el, r.width, reach]);
+        was.forEach(function (u) { if (!glide && u[0] === el && Math.abs(u[2] - cut) <= 1) cut = u[2]; });
+        if (cut < 1) return;
+        el.style.width = (r.width - cut) + 'px';
+        clearNow.push([el, r.width, cut]);
       });
-      // A custom property the drawer's rule reads (styles.css), not its own
-      // max-height: Text's sheet sets that itself as a keyboard comes and goes.
-      if (top < Infinity) document.documentElement.style.setProperty('--side-max', Math.max(120, Math.floor(top - fit.top - 12)) + 'px');
     }
     if (!glide || still()) return;
     els.forEach(function (el) {
       var a = null, b = null;
       was.forEach(function (u) { if (u[0] === el) a = u; });
-      underNow.forEach(function (u) { if (u[0] === el) b = u; });
+      clearNow.forEach(function (u) { if (u[0] === el) b = u; });
       if (!el.animate || (!a && !b)) return;
       var own = (b || a)[1];
-      var at = function (u) { return u ? { width: (u[1] + u[2]) + 'px', marginRight: (-u[2]) + 'px' } : { width: own + 'px', marginRight: '0px' }; };
-      if (!b) el.style.maxWidth = 'none';   // held while it glides home, as wide as it was
-      var go = el.animate([at(a), at(b)], { duration: SIDE_MS, easing: SIDE_EASE, id: 'under' });
-      if (!b) go.onfinish = function () { if (underNow.indexOf(el) < 0) el.style.maxWidth = ''; };
+      var at = function (u) { return { width: (u ? u[1] - u[2] : own) + 'px' }; };
+      el.animate([at(a), at(b)], { duration: SIDE_MS, easing: SIDE_EASE, id: 'clear' });
     });
   }
   /* A DRAWER CLOSED BESIDE THE DRAWING SLIDES AWAY (the same mock: "Click the
@@ -317,7 +330,7 @@
     setRoom(side, 0);
     var need = box ? roomNeed(side) : null;
     // Decided again without a glide (a resize, or the editor's chrome changing
-    // size: Flip's strip reaching under the drawer is one), a pixel or two
+    // size: Flip's strip narrowing to clear the drawer is one), a pixel or two
     // either way is the layout's own rounding, not a move: kept as it was, the
     // drawing and the strip wobbled a pixel left and back after the glide.
     if (!glide && need && roomWas && Math.abs(need - roomWas) <= 2) need = roomWas;
@@ -355,7 +368,7 @@
     }
     // The drawing glides to where it now sits from where it was.
     if (room !== roomWas) glideRoom(from, inRow(side));
-    underApply(side, fit ? box : null, fit, glide);
+    clearApply(side, fit ? box : null, fit, glide);
     if (prev !== next) slide(side, prev, next, glide);
     // Closed to nothing beside it, the drawer that was there slides away.
     if (!fit && going && glide && !still() && going.box.animate) leave(going, tab);
@@ -428,7 +441,7 @@
     // the editor has fitted its drawing to the new window.
     var side = null;
     // A resize heard while the drawing and the strip glide (the strip's own
-    // growing is heard as one, through the editor's watch on its chrome)
+    // change of width is heard as one, through the editor's watch on its chrome)
     // waits for the glide's end, and then decides again only if the window's
     // size is not what it was: decided again mid-glide, the strip landed at
     // once, and after it, a pixel off what the glide had decided.
