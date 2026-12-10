@@ -6111,8 +6111,9 @@ const _flipDrawerCtl = skriblDrawers({
 // go back to the slides not being under that column", taking back Nov 26's
 // strip under the drawer): it slides with the drawing and ends clear of the
 // drawer's column, and the drawer beside runs the window's height, scrolling
-// far less (lib/drawers.js clearApply; DECISIONS.md, "Flip's page strip under
-// the drawing again").
+// far less; where there is no room for that (a phone held sideways), it runs
+// under the drawer as before, whole (lib/drawers.js sideFit and clearApply;
+// DECISIONS.md, "Flip's page strip under the drawing again").
 _flipDrawerCtl.side({ canvas: 'pad', move: '.flip-stage, .strip-wrap, .flip-tools', row: '.flip-stage',
                       glide: '.flip-wrap', fit: () => fitPad(), clear: '.strip-wrap' });
 // Only the wrappers with live callers survive the collapse: closePop for the
