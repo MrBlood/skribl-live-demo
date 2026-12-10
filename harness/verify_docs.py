@@ -1450,6 +1450,83 @@ if _wf.is_file():
     check("a suite claiming coverage is not itself missing from disk",
           all((ROOT / "harness" / s).is_file() for s in _rr.SKIP_COVERAGE))
 
+    # UBUNTU'S ARCHIVE BEFORE EVERY BROWSER (Dec 10, MST). GitHub's
+    # ubuntu-26.04 image 20261207.23.1 came up with apt pointed at
+    # packages.microsoft.com alone, and `playwright install --with-deps` found
+    # none of a browser's libraries: main red after #1283 (sqlite 2/8) and
+    # after #1284 (the WebKit lane) before a suite ran. Every job that installs
+    # a browser runs harness/ci-apt-sources.sh first, read here off the
+    # workflow; and the script itself, run against apt setups of its own in a
+    # temp directory (its outside things are all pointed there), leaves a good
+    # one alone and puts the archive into a bad one, and never fails the job.
+    print("\nDOCS — every browser install in CI first puts back Ubuntu's archive if the image left it out")
+    _apt_sh = ROOT / "harness" / "ci-apt-sources.sh"
+    _jobs = re.findall(r"^  ([a-z0-9-]+):\n((?:    .*\n|\s*\n)+)", _wf_text, re.M)
+    _installs = [(j, b) for j, b in _jobs if "playwright install --with-deps" in b]
+    _unguarded = [j for j, b in _installs
+                  if not (0 <= b.find("run: bash harness/ci-apt-sources.sh")
+                          < b.find("playwright install --with-deps"))]
+    check(f"each of the {len(_installs)} jobs that installs a browser runs harness/ci-apt-sources.sh before it",
+          _apt_sh.is_file() and len(_installs) >= 6 and not _unguarded,
+          f"no script, or not before the install in: {_unguarded}")
+
+    def _apt_case(sources, apt_rc=0):
+        """The script on one apt setup: (exit code, output, what it wrote, apt's calls)."""
+        box = Path(_tf.mkdtemp(prefix="ciapt-"))
+        try:
+            etc = box / "apt"
+            (etc / "sources.list.d").mkdir(parents=True)
+            for name, text in sources.items():
+                (etc / name).write_text(text)
+            (box / "os-release").write_text("NAME=\"Ubuntu\"\nVERSION_CODENAME=resolute\n")
+            (box / "keyring").write_text("")
+            stub = box / "apt-get"
+            stub.write_text(f"#!/bin/sh\necho \"$@\" >> '{box}/apt.log'\nexit {apt_rc}\n")
+            stub.chmod(0o755)
+            env = dict(_os.environ, APT_ETC=str(etc), OS_RELEASE=str(box / "os-release"),
+                       KEYRING=str(box / "keyring"), SUDO="", APT_GET=str(stub), DPKG_ARCH="amd64",
+                       ImageOS="ubuntu26", ImageVersion="20261207.23.1")
+            r = _sub.run(["bash", str(_apt_sh)], env=env, capture_output=True, text=True, timeout=60)
+            wrote = etc / "sources.list.d" / "ci-ubuntu-archive.sources"
+            log = box / "apt.log"
+            return (r.returncode, r.stdout + r.stderr, wrote.read_text() if wrote.is_file() else None,
+                    log.read_text().split("\n")[:-1] if log.is_file() else [])
+        finally:
+            _shutil.rmtree(box, ignore_errors=True)
+
+    _ms = ("deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/microsoft-prod.gpg] "
+           "https://packages.microsoft.com/ubuntu/26.04/prod resolute main\n")
+    if _apt_sh.is_file():
+        # The good image (20261129.15.1): deb822 through GitHub's mirror list.
+        _good = _apt_case({"sources.list.d/ubuntu.sources":
+                           "Types: deb\nURIs: mirror+file:/etc/apt/apt-mirrors.txt\n"
+                           "Suites: resolute resolute-updates resolute-backports\n"
+                           "Components: main universe restricted multiverse\n",
+                           "sources.list.d/microsoft-prod.list": _ms})
+        check("where apt has Ubuntu's archive (the good image's mirror list) it changes nothing",
+              _good[0] == 0 and _good[2] is None and _good[3] == [], f"{_good[0]}, {_good[1][-300:]}")
+        # The bad image (20261207.23.1): Microsoft's alone; its path says ubuntu.
+        _bad = _apt_case({"sources.list.d/microsoft-prod.list": _ms})
+        _w = _bad[2] or ""
+        check("where apt has Microsoft's alone it writes the archive for the release, updates apt once and says so",
+              _bad[0] == 0 and _bad[3] == ["update -q"]
+              and "URIs: http://archive.ubuntu.com/ubuntu/\nSuites: resolute resolute-updates resolute-backports\n" in _w
+              and "URIs: http://security.ubuntu.com/ubuntu/\nSuites: resolute-security\n" in _w
+              and "::warning title=apt has no Ubuntu archive::ubuntu26 20261207.23.1" in _bad[1],
+              f"{_bad[0]}, apt {_bad[3]}, wrote {_w[:200]!r}")
+        # Turned off, commented out, or another release is no archive.
+        _off = [_apt_case({"sources.list.d/ubuntu.sources":
+                           "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu/\nSuites: resolute\n"
+                           "Components: main\nEnabled: no\n"}),
+                _apt_case({"sources.list": "# deb http://archive.ubuntu.com/ubuntu/ resolute main\n"}),
+                _apt_case({"sources.list": "deb http://archive.ubuntu.com/ubuntu/ noble main\n"})]
+        check("an archive turned off, commented out, or for another release is no archive",
+              all(c[2] is not None for c in _off), [c[2] is not None for c in _off])
+        # It never fails a job: apt's update failing leaves the exit 0.
+        _sick = _apt_case({"sources.list.d/microsoft-prod.list": _ms}, apt_rc=100)
+        check("and it never fails the job itself: apt's update failing still exits 0",
+              _sick[0] == 0 and _sick[3] == ["update -q"], f"{_sick[0]}, {_sick[1][-200:]}")
+
 
 # --- v225: capability claims, not just counts --------------------------------
 # WHY THIS SECTION EXISTS, and it is the most useful thing in this file.

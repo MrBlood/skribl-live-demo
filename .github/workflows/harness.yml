@@ -93,6 +93,12 @@ jobs:
           # playwright's version is coupled to a Chromium build number
           # on disk, and pins a deliberately narrow range for it.
           pip install -r harness/requirements.txt
+      - name: Ubuntu's package archive, where the runner's image left it out
+        # harness/ci-apt-sources.sh (its header says why): GitHub's ubuntu-26.04
+        # image 20261207.23.1 came up with apt pointed at packages.microsoft.com
+        # alone (Dec 10), and --with-deps found none of a browser's libraries.
+        # A no-op on an image that has the archive, and it never fails the job.
+        run: bash harness/ci-apt-sources.sh
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       # THE PR GATE IS MORE THAN A BOOT NOW (EXT-P1-9). It was verify_boot
@@ -219,6 +225,8 @@ jobs:
           # playwright's version is coupled to a Chromium build number
           # on disk, and pins a deliberately narrow range for it.
           pip install -r harness/requirements.txt
+      - name: Ubuntu's package archive, where the runner's image left it out
+        run: bash harness/ci-apt-sources.sh  # why: its header, and the smoke job's step
       - name: Install Chromium
         # --with-deps pulls the system libraries headless Chromium needs;
         # without it the browser launches and dies on a missing shared object.
@@ -345,6 +353,8 @@ jobs:
           # playwright's version is coupled to a Chromium build number
           # on disk, and pins a deliberately narrow range for it.
           pip install -r harness/requirements.txt
+      - name: Ubuntu's package archive, where the runner's image left it out
+        run: bash harness/ci-apt-sources.sh  # why: its header, and the smoke job's step
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Create the empty database verify_postgres migrates into
@@ -516,6 +526,8 @@ jobs:
           # playwright's version is coupled to a Chromium build number
           # on disk, and pins a deliberately narrow range for it.
           pip install -r harness/requirements.txt
+      - name: Ubuntu's package archive, where the runner's image left it out
+        run: bash harness/ci-apt-sources.sh  # why: its header, and the smoke job's step
       - name: Install Chromium and real Chrome
         # chromium serves the app for every other suite; chrome supplies the
         # H.264 encoder that Chromium does not ship, which is why the MP4 happy
@@ -662,6 +674,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r constraints.txt --require-hashes
           pip install -r harness/requirements.txt
+      - name: Ubuntu's package archive, where the runner's image left it out
+        run: bash harness/ci-apt-sources.sh  # why: its header, and the smoke job's step
       - name: Install Firefox
         run: python -m playwright install --with-deps firefox
       - name: Run the Firefox smoke
@@ -704,6 +718,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r constraints.txt --require-hashes
           pip install -r harness/requirements.txt
+      - name: Ubuntu's package archive, where the runner's image left it out
+        run: bash harness/ci-apt-sources.sh  # why: its header, and the smoke job's step
       - name: Install WebKit
         run: python -m playwright install --with-deps webkit
       - name: Run the WebKit smoke
