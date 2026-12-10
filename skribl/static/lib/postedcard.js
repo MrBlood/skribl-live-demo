@@ -57,6 +57,103 @@
     c.closePath();
   }
 
+  /* A HOST'S OWN MARK UNDER THE DRAWING (the owner, Dec 10, of the strip at
+   * Blooby's address: 'Just "blooby." No blooby icon'). Where the page wears a
+   * host's mark at the top (_skribl_brand_own.html; skribl/brand.py), the card
+   * a shared drawing shows wears that mark under the drawing, in place of
+   * Skribl's star and name. Skribl's own pages, its own app and any page
+   * without one keep Skribl's.
+   *
+   * READ OFF THE PAGE, AS THE HOST GAVE IT: an <svg> drawn in paths (and
+   * groups), as Blooby's "blooby." is. Any other markup (an <img>, a circle,
+   * text) leaves the card Skribl's, since part of a mark is not the mark.
+   * DRAWN AS PATHS, never as a picture of the SVG: an SVG drawn into a canvas
+   * can taint it in some browsers, and a tainted card cannot be saved, which
+   * would cost the post its picture.
+   *
+   * WHERE AND HOW BIG: the hand at 54px for its 30 units (_skribl_brand_mark.html),
+   * so its line, 2.3 units, is 4.1px, as heavy as Skribl's name beside its
+   * star; the middle of its tall letters (their tops near 3, the baseline at
+   * 23.4) on the strip's middle line; the mark's own box centred across. A
+   * paint given as currentColor (or one a canvas cannot take: a gradient, a
+   * variable, or none at all, where SVG would fill black) is the purple that
+   * reads on the card's dark ground, #8f74ff at 5.3:1; a colour the markup
+   * names itself (Blooby's blush period) keeps its own. */
+  var HOST_INK = '#8f74ff', HAND_PX = 1.8, HAND_MID = 13.2;
+
+  function hostMark() {
+    try {
+      if (typeof document === 'undefined') return null;
+      var svg = document.querySelector('.brand-own > svg');
+      var vb = svg && svg.viewBox && svg.viewBox.baseVal;
+      if (!vb || !(vb.width > 0) || !(vb.height > 0)) return null;
+      var all = svg.getElementsByTagName('*'), paths = [];
+      for (var i = 0; i < all.length; i++) {
+        var tag = all[i].localName;
+        if (tag === 'path') paths.push(all[i]);
+        else if (tag !== 'g' && tag !== 'title' && tag !== 'desc') return null;
+      }
+      var out = [];
+      for (var j = 0; j < paths.length; j++) {
+        var p = paths[j], d = p.getAttribute('d');
+        if (!d) continue;
+        var chain = [];   /* its groups' transforms and its own, outermost first */
+        for (var n = p; n && n !== svg; n = n.parentNode) {
+          var list = n.transform && n.transform.baseVal;
+          var t = list && list.numberOfItems ? list.consolidate() : null;
+          if (t) chain.unshift(t.matrix);
+        }
+        out.push({ d: d, chain: chain, stroke: paint(p, svg, 'stroke'), fill: paint(p, svg, 'fill'),
+                   width: parseFloat(given(p, svg, 'stroke-width')) || 1,
+                   cap: given(p, svg, 'stroke-linecap') || 'butt',
+                   join: given(p, svg, 'stroke-linejoin') || 'miter' });
+      }
+      return out.length ? { vb: vb, paths: out } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* A presentation attribute as SVG inherits it: the path's own, else its
+   * nearest group's, else the svg's. */
+  function given(el, svg, name) {
+    for (var n = el; n; n = n === svg ? null : n.parentNode) {
+      var v = n.getAttribute && n.getAttribute(name);
+      if (v) return v.trim();
+    }
+    return null;
+  }
+
+  function paint(el, svg, name) {
+    var v = given(el, svg, name);
+    if (v === 'none' || (v == null && name === 'stroke')) return null;
+    if (v == null || v === 'currentColor' || /^(url|var)\(/i.test(v)) return HOST_INK;
+    return v;
+  }
+
+  function drawHostMark(c, mk, cardW, mid) {
+    var vb = mk.vb;
+    c.save();
+    c.translate(cardW / 2 - (vb.x + vb.width / 2) * HAND_PX, mid - (vb.y + HAND_MID) * HAND_PX);
+    c.scale(HAND_PX, HAND_PX);
+    for (var i = 0; i < mk.paths.length; i++) {
+      var p = mk.paths[i], path = new Path2D(p.d);
+      c.save();
+      for (var j = 0; j < p.chain.length; j++) {
+        var m = p.chain[j];
+        c.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+      }
+      if (p.fill) { c.fillStyle = HOST_INK; c.fillStyle = p.fill; c.fill(path); }
+      if (p.stroke) {
+        c.lineWidth = p.width; c.lineCap = p.cap; c.lineJoin = p.join;
+        c.strokeStyle = HOST_INK; c.strokeStyle = p.stroke;
+        c.stroke(path);
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+
   /* Compose the card. `flat` is an already-flattened canvas of the drawing —
    * ground, photo and strokes, no chrome. Returns a data URL, or null if
    * anything throws: a missing card falls back to the branded image
@@ -95,33 +192,39 @@
         c.stroke();
       }
 
-      /* Brand mark: 6-point star + wordmark, centred in the footer strip. */
-      var cy = CARD_H - FOOTER / 2 + 6;
-      var label = 'Skribl Pad';
-      c.font = '700 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-      c.textBaseline = 'middle';
-      var tw = c.measureText(label).width;
-      var starR = 13, gap = 14;
-      var x = (CARD_W - (starR * 2 + gap + tw)) / 2;
-      c.save();
-      c.translate(x + starR, cy);
-      c.beginPath();
-      for (var i = 0; i < 12; i++) {
-        var ang = (Math.PI / 6) * i - Math.PI / 2;
-        var rr = (i % 2 === 0) ? starR : starR * 0.42;
-        var px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
-        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      /* THE STRIP UNDER THE DRAWING: the host's own mark where the page wears
+       * one (hostMark, below), else Skribl's 6-point star and its name. */
+      var host = hostMark();
+      if (host) {
+        drawHostMark(c, host, CARD_W, CARD_H - FOOTER / 2);
+      } else {
+        var cy = CARD_H - FOOTER / 2 + 6;
+        var label = 'Skribl Pad';
+        c.font = '700 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        c.textBaseline = 'middle';
+        var tw = c.measureText(label).width;
+        var starR = 13, gap = 14;
+        var x = (CARD_W - (starR * 2 + gap + tw)) / 2;
+        c.save();
+        c.translate(x + starR, cy);
+        c.beginPath();
+        for (var i = 0; i < 12; i++) {
+          var ang = (Math.PI / 6) * i - Math.PI / 2;
+          var rr = (i % 2 === 0) ? starR : starR * 0.42;
+          var px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        var sg = c.createLinearGradient(-starR, -starR, starR, starR);
+        sg.addColorStop(0, '#7c5cff');
+        sg.addColorStop(1, '#5b8cff');
+        c.fillStyle = sg;
+        c.fill();
+        c.restore();
+        c.fillStyle = 'rgba(246,247,249,0.94)';
+        c.textAlign = 'left';
+        c.fillText(label, x + starR * 2 + gap, cy);
       }
-      c.closePath();
-      var sg = c.createLinearGradient(-starR, -starR, starR, starR);
-      sg.addColorStop(0, '#7c5cff');
-      sg.addColorStop(1, '#5b8cff');
-      c.fillStyle = sg;
-      c.fill();
-      c.restore();
-      c.fillStyle = 'rgba(246,247,249,0.94)';
-      c.textAlign = 'left';
-      c.fillText(label, x + starR * 2 + gap, cy);
 
       /* ENCODE BOTH AND KEEP THE SMALLER, rather than deciding by content.
        *

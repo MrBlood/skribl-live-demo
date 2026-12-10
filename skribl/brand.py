@@ -17,7 +17,11 @@ and the Pad at "/" where the host asked for that route), and answers None or
 a mapping of:
 
     mark           the host's own markup for the mark (an <svg>, or an <img>),
-                   trusted as the host's own HTML; or
+                   trusted as the host's own HTML. An <svg> drawn in paths
+                   also stands under the drawing on the card a drawing posted
+                   from that page shows when shared, in place of Skribl's star
+                   and name (lib/postedcard.js); any other markup leaves the
+                   card Skribl's; or
     mark_template  the name of a template the app's loader finds, rendered
                    in the request in its place;
     label          what names it, 1 to 40 characters: the lockup and the
