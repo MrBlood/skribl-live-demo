@@ -61570,3 +61570,46 @@ above its words, as a second line on a desk where nothing had broken; its
 picture showed one line.
 
 Pad and Flip: not touched (the site's post line only).
+
+## After v331 -- An editor put away in full screen takes its full screen with it (a bug the owner asked after, Dec 10)
+
+The owner, Dec 10, about 10:55 AM: "see what happens if you go to full screen
+on draw and try to post from the full screen. it seems like I remember that
+causing a problem."
+
+WHAT HAPPENS, MEASURED (a desk with a mouse, the Pad and Flip each: Draw in
+full screen, three strokes, Done, Post, the sheet followed to its end):
+- On the editors' own pages it works. Skribl on its own: the Post sheet and
+  then the Posted! card, in full screen. At Blooby's address signed in: Post
+  as art posts and opens the post's page, which leaves full screen. Signed
+  out: "Post it on Blooby", its Sign in and Keep drawing, in full screen.
+- INSIDE MAKE IT DID NOT. Make's Draw and Flip are a same-origin frame, which
+  may go full screen, and the editor's Draw in full screen made that frame
+  the site's page's full screen. Add to a post handed the drawing back (Make
+  had it) and Make hid the frame, which kept the full screen: the site's
+  page stood in a full-screen window that took no press at all (a press on
+  Make's own button: "<html> intercepts pointer events"), Esc its only way
+  out, the editor's own button, which says how out, gone with the frame. The
+  editor's × the same. Post as art went on to its page and was fine.
+
+BUILT: the editor leaves its own full screen as Add to post hands its drawing
+back and as its × puts it away (editor_compose.js leaveFull, one file for the
+Pad and Flip, for every host); art stays as it was (the host posts it; a
+refusal comes back to the editor's sheet, still in full screen; going on to
+the post's page leaves it by itself). Not a second copy in lib/composehost.js:
+with both, a check of either would pin nothing.
+
+THE CHECK (verify_compose, on Skribl's own stand-in host, /feed, a desk,
+every press a person's): the Pad's Add to post in full screen (the host's
+page no longer full screen, the overlay away, the drawing attached, and the
+host's page taking a press again), then its ×, then Flip's Add. Each case
+runs to its end or says where it stopped, as a red row. Shown red on two
+breaks, each in a copy of the tree: Add's half taken out (the Pad's Add and
+Flip's Add red, still full screen, the page taking no press, the step after
+unable to go on) and the ×'s half taken out (only the × row). Green as
+built.
+
+NOT SEEN HERE: a full-screen window on Windows. Headless, the page goes full
+screen and the window does not grow; the API's answers are the same.
+
+Pad and Flip: shared (editor_compose.js).
