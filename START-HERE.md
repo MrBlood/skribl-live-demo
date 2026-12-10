@@ -967,7 +967,7 @@ rather than a shared rule.
 | `paperdraws.js` | player+in-post | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page and on a card (the in-post player). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
 | `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
-| `photofit.js` | Pad+Flip+library+in-post (the link page fetches it for a softened photo) | Photo fit geometry — the part both editors and the player must agree on; and the photo's blur, in the drawing's own pixels with no rim (`paint`, `screen`). |
+| `photofit.js` | Pad+Flip+player+library+in-post | Photo fit geometry and its blur — the part both editors and every player must agree on. |
 | `pillfit.js` | Pad+Flip | The autosave pill yields to the controls it would sit on. |
 | `pinchgesture.js` | Pad+Flip | Pinch contact tracking — the two editors only, never the player. |
 | `pointbudget.js` | Pad+Flip | The DOCUMENT's budget — the numbers the editors were spending without being able to see them. |

@@ -1,4 +1,7 @@
-/* Photo fit geometry — the part both editors and the player must agree on.
+/* Photo fit geometry and its blur — the part both editors and every player must agree on.
+ *
+ * (THE BLUR, below: the photo softened in the drawing's own pixels, with no
+ * rim at its edges, wherever it shows.)
  *
  * WHAT IS SHARED: where a background photo lands on the canvas. Given the
  * image's natural size, the canvas size, a fit mode, a crop offset and a zoom,
