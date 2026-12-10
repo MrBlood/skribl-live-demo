@@ -61764,3 +61764,75 @@ dispatch of the workflow on the branch tries it on whichever images its jobs
 draw.
 
 Pad and Flip: not touched (CI only).
+
+## After v331 -- Comments: rows, drawn apart (the owner's A, Dec 10)
+
+The owner, Dec 10, about 1:45 PM (Mountain Time): "I also want to fix the
+comment section. I'm not really happy with the way it looks now. let's mock a
+few different looks. we spent a lot of time getting it the way it looks now,
+but it just seems kinda goofy. lets make it more high end, but still with a
+tiny artsy sloppy skribl style." The Comments mock (claude.ai artifact
+XxpwxYjaKvnLhkVc8uFeFK) laid three looks over the real post page, the same six
+comments, phone and desk, light and dark, beside now, each word's contrast
+read on what is painted behind it: A rows parted by the feed's pen line, a
+reply hanging off a line drawn by hand; B paper tiles with a hand-cut edge; C
+quiet lilac bubbles. Cal's pick A. The owner, about 3:10 PM, with A's thread
+line circled at both ends: "for comments, I like A, but add the space that you
+have on top beneath the avatar circle to the bottom above the avatar circle.
+also, it's cool if the line is not perfectly straight, but don't put the
+squiggle. Just not a perfectly straight line." The squiggle was the mock's: the
+whole waver squeezed into the 12px piece above the reply's face.
+
+BUILT (social.css ROWS, DRAWN APART, NO BALLOON, THE THREAD'S LINE;
+_comments.html; comments.js):
+- NO BALLOON. It takes back the drawn balloons (Nov 27), drawn by hand (Nov
+  28) and the Pen Loop (Dec 2 and 3): comments.js draws nothing (its 241 lines
+  of the line out), the template has no tail, social.css no balloon and no
+  --balloon-ink or --balloon-line. A comment is its face, then 12px (the
+  tail's 20 no longer needed), its name (15px, 600), its time (14px), its
+  words, its drawing and its row, 4px under them.
+- THE PEN LINE BETWEEN CONVERSATIONS: the feed's line drawn by hand over every
+  conversation but the first (the comment's ::after, so the landing's glow
+  keeps its ::before), the sheets' violet at 55%: 1.51:1 on the light page,
+  1.91:1 on the dark, there to part and not to be read; 22px from the row
+  above to the next face (30 of air while the balloons parted them).
+- THE THREAD'S LINE: 4px under a face and 4px above the next (a muted reply's
+  eye, a place's ring and the ⊕ of Read more the same); its run down from a
+  face drawn by hand, a slow waver under a pixel either way, and the short
+  piece into the next face straight, so the two meet end to end as one line;
+  the sheets' violet at 70%. Measured as built, phone (3x) and desk: 4.0px at
+  both ends; painted, its middle sways about a pixel and never kinks.
+- A DRAWING IN A COMMENT IS THE WHOLE ROW, the words' column, before it plays
+  and after (322px on a phone, 292 on a desk); ringed alone, no lift, as the
+  mock showed it.
+- A landed comment's glow and a hidden comment's quiet line start 12px above
+  the face, under the pen line; the quiet line's words 12px from its eye.
+  High Contrast draws the lines in CanvasText.
+
+Pad and Flip: not touched; the comments are the site's.
+
+THE CHECKS. verify_socialcomments 51 is new (ten rows: no balloon and 12px;
+the drawing the whole row; the pen line, its mask, ink and place, none over
+the first or a reply; as painted 1.3 to 2.4:1; the thread's line 4px at both
+ends, centred; drawn by hand and straight into the face, its painted middle
+swaying 0.2 to 2px, never more than 1.5 from the faces' middle, never more
+than half a pixel from one screen row to the next; played, it keeps its
+width; the same with no script; the landing's glow and the quiet line; High
+Contrast); 15, 38, 39, 45 and 47 turned from the balloon to the rows (the
+drawing the words' column, nothing drawn round it as painted, the type, 22px
+before a new conversation, the rooms 322 and 292, the thread's pieces centred
+under the faces); verify_socialposts 23 (a comment's words plain on the page);
+verify_socialactivity (a landed comment's words read on the tint itself);
+verify_socialmentions (a comment's mention reads as on the page, 7.63 light
+and 9.89 dark, and the ground beside it as painted is the page: its first
+turn read only the styled ground, which never saw the balloon's card, an SVG,
+and stayed green with main's balloon put back; read off the paint it goes red,
+4/5). SHOWN RED, each break in its own copy of the tree: the old 20px (look,
+no balloon, the thread's line, its paint, no script); main's balloon put back
+(16 rows across 15, 45 and 51); no pen line, and one at full strength (its
+rows and its paint); no room above the reply's face (the same room, no
+script); a ruler-straight run (drawn by hand: 39 and 51); the squiggle, the
+waver in the piece into the face (39 and 51); a drawing at 80% (15, 45, 51);
+the glow over the pen line; High Contrast left to the page's colours. The
+first straight break stayed green: it took the prefixed mask away and left
+the plain one; with both gone it went red.

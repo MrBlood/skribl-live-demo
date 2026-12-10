@@ -130,11 +130,13 @@ yes to everything. Make it smart and beautiful", Nov 20, of a page that
 
 THE COMMENT THREAD, step 1 (the owner's yes, Nov 17, to the Read More Replies
 mock; docs/SOCIAL-SITE.md section 18):
- 38. THE LOOK: every comment in a bubble (the site's card, its lilac edge one
-     screen pixel, its lift, 18px round, as wide as its words), no line
-     between comments, an initial in a face not drawn yet, the count plain
-     in its small label, the row under the bubble (Reply spelled out on a desk only, 44px):
-     read against their tokens, phone and desk, light and dark.
+ 38. THE LOOK: every comment's words on the page, nothing drawn round them
+     (ROWS, DRAWN APART, the owner's A, Dec 10), the name 15px in 600 and
+     the time 14px, 12px from the face, an initial in a face not drawn yet,
+     the count plain in its small label, the row under the words (Reply
+     spelled out on a desk only, 44px), 22px and the pen line before a new
+     conversation, 12px before a reply: read against their tokens, phone and
+     desk, light and dark.
  39. THE LIST (the owner, Nov 17; Bluesky's way since Nov 18): a reply
      keeps the reply it answers; a list shows the direct replies, each with
      the count by its talk cloud (every reply under it the viewer may see)
@@ -154,7 +156,8 @@ mock; docs/SOCIAL-SITE.md section 18):
  44. ACTIVITY lands where a reply shows (the page of what it answers); a
      reply under a hidden reply is nobody's row.
  45. DRAWINGS IN THE THREAD (the owner's B, Nov 17): a drawn comment's drawing
-     in its bubble, as wide as the bubble's room in every list, still until
+     under its name or its words, the whole row (the words' column) in every
+     list, nothing drawn round it (the owner's A, Dec 10), still until
      tapped, a tap on it playing it, never opening its page; a drawn reply's
      own page, its drawing as big as a post's and playing by itself; a
      drawing on the way to it its still, 48px tall.
@@ -169,7 +172,7 @@ built, tried and set aside; docs/SOCIAL-SITE.md section 18):
  47. EACH CONVERSATION FOLLOWED DOWN: under each comment its first reply,
      the first reply to that, ten deep, in one column (every face the
      comment's), then "Read N more replies" to the tenth's own page; the
-     line straight, no curve anywhere; the words' room at every depth; the
+     line centred under the faces, no curve anywhere; the words' room at every depth; the
      count by each talk cloud (a second reply only counted); a tap opens a
      comment's own page, which lists its replies the same way; signed out
      the count alone; a reply to the last of a conversation continues it,
@@ -189,15 +192,17 @@ built, tried and set aside; docs/SOCIAL-SITE.md section 18):
      the bar, walked with Tab from its top to its foot; every stop read at
      nine points of it, and not one of them covered by either bar.
 
- 51. THE BALLOON, DRAWN BY HAND (the owner's "I like C. It looks
-     imperfect like I want", Nov 28): every balloon one closed line of 2px
-     --balloon-ink round --card, the CSS line, tail and neck stepped aside;
-     never ruler-straight and never much (each side's waver read off the
-     line), the same for the same comment and different from another's; its
-     tail's point at the face's middle, 2.5px short of it, 20px of room; a
-     drawing with words in the same line, neck and all, following its
-     drawing's glide on every frame; with no script the CSS balloon, its
-     still tail at the face's middle; High Contrast an outline.
+ 51. ROWS, DRAWN APART (the owner's A, Dec 10; it took back THE BALLOON,
+     DRAWN BY HAND of Nov 28 and the Pen Loop of Dec 3): no balloon, nothing
+     round a comment's words, 12px from its face; a drawing the whole row,
+     before and after it plays; the feed's pen line over every conversation
+     but the first (drawn by hand, the sheets' violet at 55%, 1.3 to 2.4:1
+     from the page as painted), none over a reply; the thread's line 4px
+     under a face and 4px above the next, centred under them, its run drawn
+     by hand and swaying under a pixel or two as painted, never kinking (no
+     squiggle), the piece into a face straight; the same with no script; a
+     landing's glow and a quiet line under the pen line; High Contrast the
+     lines in the mode's ink.
 
 SOCIALCOMMENTS_PART=<n>[,<m>] runs those sections only (calibration); a
 section makes the people it needs. Every row was shown red by breaking one
@@ -1284,7 +1289,7 @@ GROW15 = """async ([id, most]) => { const li = document.getElementById('c-' + id
 
 
 # A LINKED COMMENT'S NECK AND ITS TAIL, AS PAINTED (a rect is not a paint): its
-# words' balloon and its drawing's, for linked_paint to read the shot at.
+# words' box and its drawing's, for plain_paint to read the shot at.
 LINKED15 = """(id) => { const li = document.getElementById('c-' + id); if (!li) return null;
   li.scrollIntoView({ block: 'center' });
   const bub = li.querySelector(':scope > .cm-main > .cm-bubble'), art = li.querySelector(':scope > .cm-main > .cm-art');
@@ -1295,18 +1300,16 @@ LINKED15 = """(id) => { const li = document.getElementById('c-' + id); if (!li) 
            faceY: face.top + face.height / 2, faceR: face.right }; }"""
 
 
-def linked_paint(pg, cid):
-    """A drawing with words, THE PEN LOOP AS PAINTED (Dec 3; a rect is not a
-    paint), read off a screenshot at named points (CSS px, scaled to the
-    shot), each against the card, the ink and the page as sampled on the same
-    shot: the card in the words' balloon under its words, the page out beside
-    the drawing's side (toward the face), the ink across the line down the
-    drawing's side (the pixel farthest from the card on a run 2px either side
-    of it: the line wavers, seeded by the comment, so one point can land on its
-    soft edge). The loop's eye open to the page and its line at the face; the
-    line down the drawing's side with the card between it and the drawing; a
-    strip of the page between the words' foot and the drawing's top, the
-    words' foot itself ink."""
+def plain_paint(pg, cid):
+    """A drawing with words, ROWS DRAWN APART AS PAINTED (the owner's A, Dec 10;
+    a rect is not a paint), read off a screenshot at named points (CSS px,
+    scaled to the shot) against the page as painted at the screen's left edge
+    level with the drawing: behind the words (at the right of their box, past
+    the name and the time), in the strip between the words and the drawing, and
+    in the room beside the drawing toward the face. Each must be the page,
+    read in the comment's own room (the 12px between its face and its words,
+    level with the face's middle; a desk's screen edge is another ground):
+    nothing drawn round the words or the drawing (a balloon's card or line)."""
     from PIL import Image
     import io
     g = pg.evaluate(LINKED15, cid)
@@ -1316,34 +1319,18 @@ def linked_paint(pg, cid):
     g = pg.evaluate(LINKED15, cid)
     im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
     k = im.size[0] / g["vw"]
-    bl, _bt, _br, bb = g["b"]
+    _bl, bt, br_, bb = g["b"]
     al, at_, _ar, ab = g["a"]
-    kx, ky = g["faceR"] + 21, g["faceY"]          # where the loop crosses itself (comments.js)
 
-    def px(x, y, dx=0, dy=0):
-        return im.getpixel((min(max(round(x * k) + dx, 0), im.size[0] - 1), min(max(round(y * k) + dy, 0), im.size[1] - 1)))
-    side = (at_ + ab) / 2                           # halfway down the drawing: the line is upright there
-    card = px(bl + 60, bb - 6)
-    run = [px(al - 5, side, dx=d) for d in range(-round(2 * k), round(2 * k) + 1)]
-    ink = max(run, key=lambda c: max(abs(x - y) for x, y in zip(c, card)))
-    ref = {"card": card, "ink": ink, "page": px(al - 12, side)}
-    # A STROKE IS FOUND WITHIN A SCREEN PIXEL OF ITS PLACE (`across`: 'y' for a
-    # line along the page, 'x' for one down it); a card or the page where it is.
-    want = {"the loop's eye, open": ("page", kx - 8.5, ky + 1, None),
-            "the loop's line at the face": ("ink", kx - 17, ky + 1, "x"),
-            "the card between the line and the drawing": ("card", al - 2.2, side, None),
-            "the strip of page under the words": ("page", al + 60, (bb + at_) / 2 + 0.5, None),
-            "the words' foot": ("ink", al + 60, bb, "y")}
-
-    def near(c, r):
-        return max(abs(x - y) for x, y in zip(c, r)) <= 4
-    wrong = {}
-    for name, (kind, x, y, across) in want.items():
-        reads = [px(x, y)] + ([px(x, y, **{"d" + across: d}) for d in (-1, 1)] if across else [])
-        if not any(near(c, ref[kind]) for c in reads):
-            wrong[name] = [kind, reads, ref[kind]]
-    apart = all(not near(ref[a_], ref[b_]) for a_, b_ in (("card", "ink"), ("card", "page"), ("ink", "page")))
-    return {"ok": not wrong and apart, "wrong": wrong, "ref": ref, "apart": apart, "scale": round(k, 2)}
+    def px(x, y):
+        return im.getpixel((min(max(round(x * k), 0), im.size[0] - 1), min(max(round(y * k), 0), im.size[1] - 1)))
+    side = (at_ + ab) / 2
+    page = px(g["faceR"] + 6, g["faceY"])
+    want = {"behind the words, at the right of their box": (br_ - 4, bt + 4),
+            "the strip between the words and the drawing": (al + 60, (bb + at_) / 2),
+            "the room beside the drawing, toward the face": (al - 6, side)}
+    wrong = {name: [px(x, y), page] for name, (x, y) in want.items() if max(abs(p - q) for p, q in zip(px(x, y), page)) > 4}
+    return {"ok": not wrong, "wrong": wrong, "page": page, "scale": round(k, 2)}
 
 
 def grew15(got, want):
@@ -1426,37 +1413,30 @@ TOKEN_JS = """const tok = (at, prop, val) => { const d = document.createElement(
   const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };"""
 
 # THE LOOK: [a long comment, a short reply under it] read against their tokens:
-# each balloon's card, its drawn line (--balloon-line of --balloon-ink, no lift), its tail
-# (a small drawing in the balloon: its card over the line where it leaves, its line the
-# balloon's own ink and width, the line's own middle its edge's)
-# and its corner, the long one as wide as its room and the short one narrower; no
-# line between comments; a face not drawn yet with its initial; the count's pill;
-# the row under the balloon, its word on a desk only.
+# nothing drawn round its words (ROWS, DRAWN APART: the owner's A, Dec 10), the
+# name and time's type, 12px from its face, no ruled line on a comment; a face
+# not drawn yet with its initial; the count's pill; the row under its words, its
+# word on a desk only.
 LOOK = """([cid, rid]) => { """ + TOKEN_JS + """
   const sec = document.getElementById('comments'), bad = [];
-  const want = { bg: tok(sec, 'color', 'var(--card)'),
-                 ring: tok(sec, 'boxShadow', '0 0 0 var(--balloon-line) var(--balloon-ink)'), ink: tok(sec, 'color', 'var(--balloon-ink)') };
-  const one = (id, wide) => { const li = document.getElementById('c-' + id), b = li && li.querySelector(':scope > .cm-main > .cm-bubble');
-    if (!b) { bad.push(id + ': no bubble'); return; }
-    const cs = getComputedStyle(b), room = b.parentElement.getBoundingClientRect().width, w = b.getBoundingClientRect().width;
-    // DRAWN BY HAND since the owner's C (Nov 28; section 51 reads its line): the one line behind the comment,
-    // the card inside it; since the Pen Loop (Dec 3) the line is a pen's, its own shape filled with the ink and
-    // no stroke round it; the CSS ground and line, the still loop and the join stepped aside.
-    const main = b.parentElement, svg = main.querySelector(':scope > svg.cm-hand');
-    const hc = svg && svg.querySelector('.cm-hand-card'), hl = svg && svg.querySelector('.cm-hand-line');
-    if (!main.classList.contains('is-hand') || !hc || !hl || getComputedStyle(hc).fill !== want.bg || getComputedStyle(hl).fill !== want.ink
-        || getComputedStyle(hl).stroke !== 'none')
-      bad.push(id + ' not drawn by hand: ' + (hl ? [getComputedStyle(hc).fill, getComputedStyle(hl).fill, getComputedStyle(hl).stroke].join(' ') : 'no line'));
-    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.boxShadow !== 'none') bad.push(id + ' its CSS ground or line still there: ' + cs.backgroundColor + ' ' + cs.boxShadow);
-    const tail = b.querySelector(':scope > svg.cm-tail');
-    if (!tail || getComputedStyle(tail).display !== 'none' || getComputedStyle(b, '::before').content !== 'none' || getComputedStyle(b, '::after').content !== 'none')
-      bad.push(id + ' the still tail shows');
-    if (cs.borderTopLeftRadius !== '24px') bad.push(id + ' corner ' + cs.borderTopLeftRadius);
+  // ROWS, DRAWN APART (the owner's A, Dec 10): every comment's name, time and words in their box (.cm-bubble) on
+  // the page, nothing drawn round them: no balloon's line (comments.js draws none), no tail, no card, no ring or
+  // shadow; the name 15px in 600, the time 14px; 12px from the face.
+  const one = (id) => { const li = document.getElementById('c-' + id), b = li && li.querySelector(':scope > .cm-main > .cm-bubble');
+    if (!b) { bad.push(id + ': no box for its words'); return; }
+    const cs = getComputedStyle(b), main = b.parentElement;
+    if (main.querySelector(':scope > svg.cm-hand') || b.querySelector('.cm-tail') || main.classList.contains('is-hand'))
+      bad.push(id + ' a balloon drawn round it');
+    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.boxShadow !== 'none' || cs.borderTopStyle !== 'none' || cs.outlineStyle !== 'none')
+      bad.push(id + ' something round its words: ' + [cs.backgroundColor, cs.boxShadow, cs.borderTopStyle, cs.outlineStyle].join(' '));
     if (!b.querySelector('.cm-name') || !b.querySelector('.cm-when') || !b.querySelector('.cm-words')) bad.push(id + ': name, when or words outside');
-    if (wide ? Math.abs(w - room) > 1 : w > room - 40) bad.push(id + ' width ' + Math.round(w) + ' of ' + Math.round(room));
+    const nm = getComputedStyle(b.querySelector('.cm-name')), wh = getComputedStyle(b.querySelector('.cm-when'));
+    if (nm.fontSize !== '15px' || nm.fontWeight !== '600' || wh.fontSize !== '14px') bad.push(id + ' type ' + [nm.fontSize, nm.fontWeight, wh.fontSize].join(' '));
+    const f = li.querySelector(':scope > .face-ring').getBoundingClientRect(), m = main.getBoundingClientRect();
+    if (Math.abs(m.left - f.right - 12) > 0.5) bad.push(id + ' ' + Math.round(m.left - f.right) + 'px from its face');
     const lc = getComputedStyle(li);
-    if (lc.borderTopWidth !== '0px' || lc.boxShadow !== 'none') bad.push(id + ' a line between: ' + lc.borderTopWidth + ' ' + lc.boxShadow); };
-  one(cid, true); one(rid, false);
+    if (lc.borderTopWidth !== '0px' || lc.boxShadow !== 'none') bad.push(id + ' a ruled line: ' + lc.borderTopWidth + ' ' + lc.boxShadow); };
+  one(cid); one(rid);
   const blank = document.querySelector('#c-' + cid + ' > .face-ring .face-blank'), name = document.querySelector('#c-' + cid + ' .cm-name');
   const count = document.querySelector('[data-cm-count]'), tint = tok(sec, 'color', 'var(--tint)'), ink = tok(sec, 'color', 'var(--accent-ink)');
   const fb = blank ? getComputedStyle(blank) : null, cc = count ? getComputedStyle(count) : null;
@@ -1504,12 +1484,13 @@ LINE = """(cid) => { """ + TOKEN_JS + """
 # hangs under it (section 39: at rest, nothing does).
 BARE = """(id) => { const li = document.getElementById('c-' + id); if (!li) return { line: null, more: null };
   const cs = getComputedStyle(li.querySelector(':scope > .cm-main'), '::before');
-  return { line: cs.content !== 'none' && cs.borderLeftStyle !== 'none', more: !!li.querySelector(':scope > .cm-answers .cm-rm') }; }"""
+  return { line: cs.content !== 'none' && (cs.borderLeftStyle !== 'none' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)'),
+           more: !!li.querySelector(':scope > .cm-answers .cm-rm') }; }"""
 
 # The words' room: each one's column beside its face.
 # THE ROOM IS THE COMMENT'S COLUMN (the grid's second track), not its .cm-main:
-# since the Pen Loop (Dec 3) a drawing's comment is as wide as its words, its
-# .cm-main fitted to them.
+# since the Pen Loop (Dec 3) a drawing's comment could be as wide as its words,
+# its .cm-main fitted to them.
 ROOM = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id);
   return li ? Math.round(parseFloat(getComputedStyle(li).gridTemplateColumns.split(' ')[1])) : null; })"""
 
@@ -1535,106 +1516,128 @@ CHAIN = """(id) => { const li = document.getElementById('c-' + id); if (!li) ret
                        mid: Math.round((ic.getBoundingClientRect().left + ic.getBoundingClientRect().width / 2) * 100) / 100 } : null }; }"""
 # The line down the conversation under comment `id`: from the comment's face
 # down, into each reply's face and on from it but the last (or on into "Read
-# more"), each 2px of --card-edge and straight; and no curve anywhere in the
-# list (no line of the thread with a bottom edge).
+# more"), each piece the sheets' violet at 70% (THE THREAD'S LINE: the owner's
+# A, Dec 10), centred under the faces (never stepping in), the run down from a
+# face drawn by hand (a mask) and the piece into the next face straight (none);
+# and no curve anywhere in the list (no line of the thread with a bottom edge).
 STRAIGHT = """(id) => { """ + TOKEN_JS + """
-  const li = document.getElementById('c-' + id), edge = tok(li, 'color', 'var(--card-edge)'), bad = [];
+  const li = document.getElementById('c-' + id), ink = tok(li, 'color', 'var(--sheet-line)'), bad = [];
   const ch = li.querySelector(':scope > .cm-chain'); if (!ch) return { ok: false, bad: ['no conversation'] };
   const items = [...ch.querySelectorAll(':scope > .cm')], rm = ch.querySelector(':scope > .cm-rm');
-  const straight = cs => cs.content !== 'none' && cs.borderLeftColor === edge && cs.borderLeftWidth === '2px'
-    && cs.borderBottomStyle === 'none';
-  const down = x => straight(getComputedStyle(x.querySelector(':scope > .cm-main'), '::before'));
-  const into = x => straight(getComputedStyle(x.querySelector(':scope > .face-ring, :scope > .cm-gone-face'), '::before'));
+  const mask = cs => cs.webkitMaskImage || cs.maskImage || 'none';
+  const piece = cs => cs.content !== 'none' && cs.backgroundColor === ink && cs.opacity === '0.7' && cs.borderBottomStyle === 'none';
+  const faceX = x => { const f = x.querySelector(':scope > .face-ring, :scope > .cm-gone-face').getBoundingClientRect(); return f.left + f.width / 2; };
+  const midX = (e, cs) => e.getBoundingClientRect().left + parseFloat(cs.left) + parseFloat(cs.width) / 2;
+  const down = x => { const m = x.querySelector(':scope > .cm-main'), cs = getComputedStyle(m, '::before');
+    if (!piece(cs)) return false;
+    if (!mask(cs).startsWith('url(')) bad.push((x.dataset.comment || '') + ': its run is not drawn by hand');
+    if (Math.abs(midX(m, cs) - faceX(x)) > 0.5) bad.push((x.dataset.comment || '') + ': its run steps in');
+    return true; };
+  const into = x => { const f = x.querySelector(':scope > .face-ring, :scope > .cm-gone-face'), cs = getComputedStyle(f, '::before');
+    if (!piece(cs)) return false;
+    if (mask(cs) !== 'none') bad.push(x.dataset.comment + ': the piece into its face is not straight');
+    if (Math.abs(midX(f, cs) - faceX(x)) > 0.5) bad.push(x.dataset.comment + ': the piece into its face steps in');
+    return true; };
   if (!down(li)) bad.push('no line down from the comment');
   items.forEach((x, i) => { if (!into(x)) bad.push(x.dataset.comment + ': no line into its face');
     const last = i === items.length - 1 && !rm;
     if (down(x) === last) bad.push(x.dataset.comment + (last ? ': a line past the last' : ': no line on')); });
-  if (rm && !straight(getComputedStyle(rm, '::before'))) bad.push('no straight line into Read more');
+  if (rm && !piece(getComputedStyle(rm, '::before'))) bad.push('no line into Read more');
   document.querySelectorAll('[data-cm-list] :is(.cm, .cm > .cm-main, .cm > .face-ring, .cm > .cm-gone-face, .cm-rm)').forEach(e =>
     ['::before', '::after'].forEach(p => { const cs = getComputedStyle(e, p);
       if (cs.content !== 'none' && cs.borderBottomStyle !== 'none' && cs.borderBottomWidth !== '0px') bad.push('a curve: ' + e.className); }));
   return { ok: !bad.length, bad: bad.slice(0, 6) }; }"""
-# THE BALLOON, DRAWN BY HAND (section 51): comment `id`'s drawn line, read off
-# its own path (every point of it, relative to its .cm-main): drawn or not, one
-# closed path, its line's ink and width, its inside's fill; the CSS line and
-# tail stepped aside; its tail's point against the face (its height from the
-# face's middle, its distance from the face's edge); the top side's waver (its
-# largest step from the straight line, between the corners); how far down it
-# runs against the drawing's balloon (a drawing with words); and the path.
-HAND_OF = """(id) => { """ + TOKEN_JS + """
-  const li = document.getElementById('c-' + id); if (!li) return null;
-  const main = li.querySelector(':scope > .cm-main'), bub = main.querySelector(':scope > .cm-bubble'), art = main.querySelector(':scope > .cm-art');
-  const svg = main.querySelector(':scope > svg.cm-hand'), face = li.querySelector(':scope > .face-ring');
-  const card = svg && svg.querySelector('.cm-hand-card'), line = svg && svg.querySelector('.cm-hand-line');
-  const m = main.getBoundingClientRect(), b = bub.getBoundingClientRect(), f = face ? face.getBoundingClientRect() : null;
-  const d = line ? line.getAttribute('d') || '' : '';
-  const pts = (d.match(/-?[\\d.]+ -?[\\d.]+/g) || []).map(p => p.split(' ').map(Number));
-  // THE PEN'S MIDDLE (the card's edge: the line's middle, the loop's eye left out) for the waver; the line's
-  // own shape (the ink, a ribbon round that middle) for the loop's tip and how far the line reaches.
-  const cd = card ? card.getAttribute('d') || '' : '', mid = (cd.match(/-?[\\d.]+ -?[\\d.]+/g) || []).map(p => p.split(' ').map(Number));
-  const bx = b.left - m.left, by = b.top - m.top, top = mid.filter(p => p[0] > bx + 40 && p[0] < bx + b.width - 60 && Math.abs(p[1] - by) < 3);
-  // the loop's tip: the line's leftmost point beside the words (a drawing's side reaches further out, lower down)
-  const tip = pts.filter(p => p[1] <= b.bottom - m.top).reduce((a, p) => (!a || p[0] < a[0]) ? p : a, null);
-  const cs = getComputedStyle(bub), tail = bub.querySelector(':scope > svg.cm-tail'), a = art ? art.getBoundingClientRect() : null;
-  const lc = line ? getComputedStyle(line) : null, cc = card ? getComputedStyle(card) : null;
-  // A drawing with words: the line's reach beside the drawing, from a third of the way down it (the S has
-  // settled onto its side by then), against the drawing's own box.
-  const low3 = a ? pts.filter(p => p[1] > a.top - m.top + (a.height / 3)) : [];
-  const side = a && low3.length ? { left: Math.round((a.left - m.left - Math.min(...low3.map(p => p[0]))) * 100) / 100,
-                                    right: Math.round((Math.max(...low3.map(p => p[0])) - (a.right - m.left)) * 100) / 100 } : null;
-  return { drawn: main.classList.contains('is-hand'), subpaths: (d.match(/M/g) || []).length, closed: /Z$/.test(d), n: pts.length,
-           ink: !!lc && lc.fill === tok(main, 'color', 'var(--balloon-ink)') && lc.stroke === 'none',
-           fill: !!cc && cc.fill === tok(main, 'color', 'var(--card)'),
-           ring: cs.boxShadow, ground: cs.backgroundColor, tail: tail ? getComputedStyle(tail).display : null,
-           tipY: tip && f ? Math.round((tip[1] - (f.top + f.height / 2 - m.top)) * 100) / 100 : null,
-           tipGap: tip && f ? Math.round((tip[0] - (f.right - m.left)) * 100) / 100 : null,
-           room: f ? Math.round((b.left - f.right) * 100) / 100 : null,
-           waver: top.length ? Math.round(Math.max(...top.map(p => Math.abs(p[1] - by))) * 1000) / 1000 : null, topN: top.length,
-           profile: top.map(p => Math.round((p[1] - by) * 100) / 100).slice(0, 40),
-           low: pts.length ? Math.round(Math.max(...pts.map(p => p[1])) * 100) / 100 : null,
-           artLow: a ? Math.round((a.bottom - m.top) * 100) / 100 : null, side, d }; }"""
-# Every balloon on the page: how many, how many drawn, and any not drawn as the
-# rule says (the CSS line, tail and neck stepped aside, one closed path).
-HAND_ALL = """() => { const out = { all: 0, drawn: 0, bad: [] };
-  document.querySelectorAll('[data-cm-list] .cm > .cm-main').forEach(main => { const bub = main.querySelector(':scope > .cm-bubble'); if (!bub) return;
-    out.all++; const svg = main.querySelector(':scope > svg.cm-hand'), d = svg ? (svg.querySelector('.cm-hand-line').getAttribute('d') || '') : '';
-    const ok = main.classList.contains('is-hand') && /^M[^M]*Z$/.test(d) && getComputedStyle(bub).boxShadow === 'none'
-      && (!bub.querySelector(':scope > svg.cm-tail') || getComputedStyle(bub.querySelector(':scope > svg.cm-tail')).display === 'none');
-    if (ok) out.drawn++; else out.bad.push(main.parentElement.dataset.comment); });
-  return out; }"""
-# A drawing with words, played (since the Pen Loop it plays where it sits): on every
-# frame, the drawn line's lowest point and its right against the drawing's
-# balloon, AS PAINTED: read in a ResizeObserver made after comments.js's, so
-# each reading comes after the line was drawn again for that frame and before
-# it is painted (a requestAnimationFrame reads before the frame's resize step,
-# a frame behind what is painted).
-HAND_GLIDE = """async ([id, most]) => { const li = document.getElementById('c-' + id), main = li.querySelector(':scope > .cm-main');
-  const art = main.querySelector(':scope > .cm-art'), box = art.querySelector('.skribl-inline'), line = main.querySelector(':scope > svg.cm-hand .cm-hand-line');
-  const read = () => { const m = main.getBoundingClientRect(), a = art.getBoundingClientRect();
-    const pts = ((line.getAttribute('d') || '').match(/-?[\\d.]+ -?[\\d.]+/g) || []).map(p => p.split(' ').map(Number));
-    return [Math.round((Math.max(...pts.map(p => p[1])) - (a.bottom - m.top)) * 100) / 100,
-            Math.round((Math.max(...pts.filter(p => p[1] > a.top - m.top + 1).map(p => p[0])) - (a.right - m.left)) * 100) / 100, Math.round(a.width * 100) / 100]; };
-  const frames = [read()];
-  const ro = new ResizeObserver(() => frames.push(read()));
-  ro.observe(art);
-  const r0 = box.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r0.left + r0.width / 2, clientY: r0.top + r0.height / 2, view: window };
-  const at = document.elementFromPoint(o.clientX, o.clientY) || box;
-  at.dispatchEvent(new PointerEvent('pointerdown', o)); at.dispatchEvent(new PointerEvent('pointerup', o)); at.dispatchEvent(new MouseEvent('click', o));
-  // since the Pen Loop the drawing plays where it sits: what resizes is its line opening under it, read as above
-  await new Promise(res => setTimeout(res, most));
-  ro.disconnect();
-  frames.push(read());
-  return frames; }"""
-# With no script: the CSS balloon, its line, its corner and its still tail, its
-# point (the drawing's -17.5, 18 in the balloon's own measure) against the face.
-HAND_NONE = """(id) => { const li = document.getElementById('c-' + id), bub = li.querySelector(':scope > .cm-main > .cm-bubble');
-  const t = bub.querySelector(':scope > svg.cm-tail'), f = li.querySelector(':scope > .face-ring').getBoundingClientRect(), cs = getComputedStyle(bub);
-  const l = t.querySelector('.cm-tail-line'), L = l.getTotalLength(), ctm = l.getScreenCTM(); let tip = null;
-  for (let i = 0; i <= 400; i++) { const q = l.getPointAtLength(L * i / 400); if (!tip || q.x < tip.x) tip = q; }
-  const sx = ctm.a * tip.x + ctm.c * tip.y + ctm.e, sy = ctm.b * tip.x + ctm.d * tip.y + ctm.f;
-  return { drawn: !!li.querySelector('svg.cm-hand'), ring: cs.boxShadow, corner: cs.borderTopLeftRadius, tail: getComputedStyle(t).display,
-           tipY: Math.round((sy - (f.top + f.height / 2)) * 100) / 100, tipGap: Math.round((sx - f.right) * 100) / 100,
-           room: Math.round((bub.getBoundingClientRect().left - f.right) * 100) / 100 }; }"""
+# ROWS, DRAWN APART (section 51; the owner's A, Dec 10), each comment `ids`
+# as laid out: anything of a balloon (the drawn line, the tail, the class), its
+# words' box's ground, ring, border and outline, the room between the face and
+# the words, and a drawing's width against the words' column.
+ROWS51 = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id); if (!li) return null;
+  const main = li.querySelector(':scope > .cm-main'), b = main.querySelector(':scope > .cm-bubble'), cs = getComputedStyle(b);
+  const f = li.querySelector(':scope > .face-ring').getBoundingClientRect(), m = main.getBoundingClientRect(), art = main.querySelector('.cm-art');
+  return { balloon: !!main.querySelector('svg.cm-hand, .cm-tail') || main.classList.contains('is-hand'),
+           ground: cs.backgroundColor, ring: cs.boxShadow, border: cs.borderTopStyle, outline: cs.outlineStyle,
+           room: Math.round((m.left - f.right) * 100) / 100,
+           art: art ? Math.round((art.getBoundingClientRect().width - m.width) * 100) / 100 : null }; })"""
+# THE PEN LINE BETWEEN CONVERSATIONS (section 51): each comment in the list, its
+# ::after (the line over it), and each reply's (none).
+SEPS51 = """() => { const list = document.querySelector('[data-cm-list]');
+  const tops = [...list.children].filter(e => e.classList.contains('cm'));
+  const one = li => { const cs = getComputedStyle(li, '::after');
+    return { content: cs.content, mask: (cs.webkitMaskImage || cs.maskImage || 'none').slice(0, 26), opacity: cs.opacity,
+             ink: cs.backgroundColor, top: cs.top, h: cs.height, pad: getComputedStyle(li).paddingTop }; };
+  const tok = document.createElement('span'); tok.style.color = 'var(--sheet-line)'; list.appendChild(tok);
+  const ink = getComputedStyle(tok).color; tok.remove();
+  return { tops: tops.map(one), ink, replies: [...list.querySelectorAll('.cm-chain > .cm')].map(li => getComputedStyle(li, '::after').content) }; }"""
+# THE THREAD'S LINE UNDER COMMENT `id` (section 51), as laid out: where its run
+# down from the face starts and ends, where the straight piece into the reply's
+# face starts and ends, against the two faces; their middles against the faces'
+# middle; their masks. On the screen (the comment brought to its middle), for
+# the paint to be read where it is.
+THREAD51 = """(id) => { const li = document.getElementById('c-' + id); if (!li) return null;
+  li.scrollIntoView({ block: 'center' });
+  const face = li.querySelector(':scope > .face-ring').getBoundingClientRect(), main = li.querySelector(':scope > .cm-main');
+  const m = main.getBoundingClientRect(), mb = getComputedStyle(main, '::before');
+  const rf = li.querySelector(':scope > .cm-chain > .cm > .face-ring'); if (!rf) return null;
+  const rr = rf.getBoundingClientRect(), rb = getComputedStyle(rf, '::before');
+  const runTop = m.top + parseFloat(mb.top), runBottom = m.bottom - parseFloat(mb.bottom);
+  const inTop = rr.top + parseFloat(rb.top), inBottom = inTop + parseFloat(rb.height);
+  const cx = face.left + face.width / 2, r2 = x => Math.round(x * 100) / 100;
+  return { under: r2(runTop - face.bottom), above: r2(rr.top - inBottom), meet: r2(inTop - runBottom),
+           runX: r2(m.left + parseFloat(mb.left) + parseFloat(mb.width) / 2 - cx), inX: r2(rr.left + parseFloat(rb.left) + parseFloat(rb.width) / 2 - cx),
+           runMask: (mb.webkitMaskImage || mb.maskImage || 'none').slice(0, 26), inMask: rb.webkitMaskImage || rb.maskImage || 'none',
+           cx: r2(cx), runTop: r2(runTop), runBottom: r2(runBottom) }; }"""
+
+
+def thread_paint51(pg, cid, scale):
+    """THE THREAD'S LINE AS PAINTED (section 51; a rect is not a paint): down
+    its run (2px clear of each end), the line's middle on each row of the
+    screen's own pixels, weighed by how far each pixel is from the page, in CSS
+    px from the face's middle. Its sway (the most and least) says it is drawn
+    by hand and never far; its largest step from one row to the next says it
+    never kinks (a squiggle)."""
+    from PIL import Image
+    import io
+    g = pg.evaluate(THREAD51, cid)
+    if not g:
+        return None
+    pg.wait_for_timeout(250)
+    g = pg.evaluate(THREAD51, cid)
+    h = g["runBottom"] - g["runTop"] - 4
+    im = Image.open(io.BytesIO(pg.screenshot(clip={"x": g["cx"] - 6, "y": g["runTop"] + 2, "width": 12, "height": h}))).convert("RGB")
+    page = im.getpixel((0, im.height // 2))
+    mids = []
+    for y in range(im.height):
+        ws = [(x, abs(lum(im.getpixel((x, y))) - lum(page))) for x in range(im.width)]
+        tot = sum(w for _, w in ws)
+        if tot > 0.02:
+            mids.append(sum(x * w for x, w in ws) / tot / scale - 6)
+    if len(mids) < 10:
+        return {"rows": len(mids)}
+    return {"rows": len(mids), "of": im.height, "sway": round(max(mids) - min(mids), 2),
+            "most": round(max(abs(x) for x in mids), 2),
+            "step": round(max(abs(b_ - a_) for a_, b_ in zip(mids, mids[1:])), 3)}
+
+
+def sep_paint51(pg):
+    """THE PEN LINE AS PAINTED (section 51): over the second comment in the list,
+    in the band its ::after paints, the line's core against the page, column by
+    column across the middle of the row, as a contrast (the median column)."""
+    from PIL import Image
+    import io
+    box = pg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
+      if (!li) return null; li.scrollIntoView({ block: 'center' }); const r = li.getBoundingClientRect();
+      return { x: r.left, y: r.top, w: r.width }; }""")
+    if not box:
+        return None
+    pg.wait_for_timeout(250)
+    box = pg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
+      const r = li.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; }""")
+    im = Image.open(io.BytesIO(pg.screenshot(clip={"x": box["x"], "y": box["y"], "width": box["w"], "height": 20}))).convert("RGB")
+    page = im.getpixel((2, im.height - 2))
+    cores = sorted(max(contrast(im.getpixel((x, y)), page) for y in range(im.height))
+                   for x in range(int(im.width * 0.3), int(im.width * 0.7)))
+    return round(cores[len(cores) // 2], 2)
+
 
 # The count by each talk cloud, for each of `ids`: what it says, Reply's name,
 # the word (shown, or clipped for a screen reader), whether it is the count
@@ -1731,39 +1734,21 @@ PAST_AND_WATCH = """async (id) => { """ + TOKEN_JS + """
 # owner's "All yes (my row)", Nov 27), whether the balloon that holds it is it
 # and its 7px each side within its room, and whether it waits still.
 ARTS = """(ids) => ids.map(id => { const li = document.getElementById('c-' + id), a = li && li.querySelector(':scope > .cm-main .cm-art');
-  if (!a) return { w: null, where: null, fits: false, still: false };
+  if (!a) return { w: null, where: null, fits: false, still: false, plain: false };
   const main = li.querySelector(':scope > .cm-main'), bub = main.querySelector(':scope > .cm-bubble');
-  const room = parseFloat(getComputedStyle(li).gridTemplateColumns.split(' ')[1]), bw = bub.getBoundingClientRect().width;
+  const room = parseFloat(getComputedStyle(li).gridTemplateColumns.split(' ')[1]);
   const box = a.querySelector('.skribl-inline'), w = box ? box.getBoundingClientRect().width : 0;
   const where = a.parentElement === bub ? (bub.classList.contains('is-pic') && !bub.querySelector('.cm-words') ? 'alone' : 'in the words')
               : a.parentElement === main && a.previousElementSibling === bub ? 'linked' : 'elsewhere';
-  const hw = (where === 'linked' ? a : bub).getBoundingClientRect().width;
   const st = window.SkriblInline && box ? (SkriblInline.players().find(p => p.el === box) || null) : null;
-  // THE DRAWING IS THE FULL ROW, THE WORDS' BALLOON FITS ITS WORDS (the owner, Dec 3: "the comment container
-  // can be small while the image container is larger"): a linked drawing is its room and 4px, its words'
-  // balloon within the room; a drawing alone is its balloon, the whole room, less 7px each side.
-  const mw = main.getBoundingClientRect().width;
-  // AND THE LINE NEVER CROSSES THE DRAWING (the owner, Dec 3: "the image only comments still don't fit in the
-  // container"): every point along the drawing's edge, its round corners aside, is inside the card the line
-  // draws and off the line's ink. Read on the paths themselves, as painted.
-  const svg = main.querySelector(':scope > svg.cm-hand'), ink = svg && svg.querySelector('.cm-hand-line'), card = svg && svg.querySelector('.cm-hand-card');
-  let cross = -1, out = -1;
-  if (ink && card && w) {
-    const sr = svg.getBoundingClientRect(), ar = box.getBoundingClientRect(), rr = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 18;
-    const P = (x, y) => { const q = svg.createSVGPoint(); q.x = x - sr.left; q.y = y - sr.top; return q; };
-    cross = 0; out = 0;
-    for (let i = 0; i <= 40; i++) for (const [x, y] of [[ar.left + 0.5 + (ar.width - 1) * i / 40, ar.top + 0.5], [ar.left + 0.5 + (ar.width - 1) * i / 40, ar.bottom - 0.5],
-                                                     [ar.left + 0.5, ar.top + 0.5 + (ar.height - 1) * i / 40], [ar.right - 0.5, ar.top + 0.5 + (ar.height - 1) * i / 40]]) {
-      if (Math.min(x - ar.left, ar.right - x) < rr && Math.min(y - ar.top, ar.bottom - y) < rr) continue;
-      if (ink.isPointInFill(P(x, y))) cross++;
-      if (!card.isPointInFill(P(x, y))) out++;
-    }
-  }
-  // the words' balloon as wide as what it holds would make it, read by asking it (max-content) and putting it back
-  const was = bub.style.width; bub.style.width = 'max-content'; const nat = bub.getBoundingClientRect().width; bub.style.width = was;
-  return { w: Math.round(w), where, bw: Math.round(bw), nat: Math.round(Math.min(nat, room)), room: Math.round(room), cross, out,
-           fits: where === 'linked' ? Math.abs(w - (room + 4)) <= 1 && Math.abs(mw - room) <= 0.5 && bw <= room + 0.5
-                                    : Math.abs(hw - (w + 14)) <= 1 && Math.abs(hw - room) <= 0.5,
+  // THE DRAWING IS THE WHOLE ROW (the owner, Dec 3; ROWS, DRAWN APART since the owner's A, Dec 10): under its
+  // name or under its words, it is the words' column, the comment's room; and nothing is drawn round it or its
+  // words (no balloon, no card, no line).
+  const mw = main.getBoundingClientRect().width, bc = getComputedStyle(bub);
+  const plain = !main.querySelector('svg.cm-hand, .cm-tail') && bc.backgroundColor === 'rgba(0, 0, 0, 0)' && bc.boxShadow === 'none'
+                && getComputedStyle(a).boxShadow === 'none' && getComputedStyle(a).backgroundColor === 'rgba(0, 0, 0, 0)';
+  return { w: Math.round(w), where, room: Math.round(room), plain,
+           fits: Math.abs(w - room) <= 1 && Math.abs(mw - room) <= 0.5,
            still: !st || (st.state().state !== 'playing' && !st.state().loaded) }; })"""
 
 # A drawn reply's own page: its drawing's box against the page's column, which
@@ -2963,7 +2948,7 @@ with sync_playwright() as p:
             mine = states.get(sid) or {}
             pg.evaluate("(id) => document.getElementById('c-' + id).scrollIntoView({ block: 'center' })", got["id"])
             # Read at rest, then on every frame as a tap plays it (its size, its
-            # words' balloon's, its top; the Pen Loop, below).
+            # words' box's, its top; nothing round them, below).
             rest15 = pg.evaluate(REST15, got["id"])
             grow15 = pg.evaluate(GROW15, [got["id"], 10000])
             pg.wait_for_timeout(300)
@@ -2975,15 +2960,15 @@ with sync_playwright() as p:
                   own.get("loaded") and own.get("ms", 0) > 0 and mine.get("state") == "idle" and not mine.get("loaded")
                   and tapped.get("loaded") and tapped.get("ms", 0) > 0,
                   f"post {own}; comment's before {mine}, tapped {tapped}")
-            # THE PEN LOOP (Dec 3): a drawing with words is one balloon with them, the drawing the whole row and 4px
-            # at its own shape, whatever the words (the owner, Dec 3: "the comment container can be small while the
-            # image container is larger"), 10px under the words; so it no longer waits smaller than the post's drawing and grows as it
-            # plays (the walkthrough's choice 4, Nov 19): it plays where it sits, nothing moving.
-            check("at rest a drawing with words is one balloon with them (the Pen Loop, Dec 3): the drawing the whole"
-                  " row and 4px, in its own shape, 10px under the words, the balloon within its room; its"
-                  " line waits (no room for it yet), and its play button says how long it took, painted inside the"
-                  " drawing at its foot",
-                  rest15["linked"] and abs(rest15["w"] - (rest15["room"] + 4)) <= 1 and abs(rest15["w"] - rest15["h"] * rest15["ar"]) <= 1
+            # THE DRAWING IS THE WHOLE ROW (the owner, Dec 3: "the comment container can be small while the image
+            # container is larger"), at its own shape, whatever the words, 10px under them; so it no longer waits
+            # smaller than the post's drawing and grows as it plays (the walkthrough's choice 4, Nov 19): it plays
+            # where it sits, nothing moving. ROWS, DRAWN APART (the owner's A, Dec 10): the row is the words' column
+            # itself, no balloon round either.
+            check("at rest a drawing with words sits under them, the whole row (the words' column: the owner's A,"
+                  " Dec 10), in its own shape, 10px under the words; its line waits (no room for it yet), and its play"
+                  " button says how long it took, painted inside the drawing at its foot",
+                  rest15["linked"] and abs(rest15["w"] - rest15["room"]) <= 1 and abs(rest15["w"] - rest15["h"] * rest15["ar"]) <= 1
                   and abs(rest15["artBox"] - rest15["w"]) <= 0.5 and abs(rest15["gap"] - 10) <= 0.5
                   and rest15["bubble"] <= rest15["room"] + 0.5 and rest15["line"] == [True, 0]
                   and rest15["says"].endswith("sec") and rest15["playPainted"] and rest15["playInside"] and rest15["playFoot"] >= 11,
@@ -2998,8 +2983,8 @@ with sync_playwright() as p:
                   f" {max(f[2] for f in grow15['frames'])}; opened {grow15['opened']}; after {after15}")
             bws = [f[1] for f in grow15["frames"]]
             gaps = [f[4] for f in grow15["frames"]]
-            check("as it plays the words' balloon and the strip under them hold: the balloon's width and the 10px between"
-                  " it and the drawing the same on every frame",
+            check("as it plays the words and the strip under them hold: the words' box's width and the 10px between it"
+                  " and the drawing the same on every frame",
                   len(bws) > 3 and still_(bws) and all(abs(x - 10) <= 0.5 for x in gaps),
                   f"balloon {min(bws)} to {max(bws)}; strip {min(gaps)} to {max(gaps)}")
             # ONE DRAWN WIDE is in its room from the start, as before; and under
@@ -3020,10 +3005,10 @@ with sync_playwright() as p:
             r_after = rpg.evaluate(REST15, got["id"])
             r_state = dict(rpg.evaluate(STATES)).get(sid) or {}
             close_ctx(rctx, rpg)
-            check("a comment drawn wide is in its room from the start (its balloon the whole row, the drawing 7px in from"
-                  " each side, shorter than the post's drawing); under Reduce Motion a tall one plays where it sits: its width the same on every frame, its line"
-                  " there once it plays",
-                  bool(wide_id) and abs(wide15["w"] - (wide15["room"] - 14)) <= 1 and wide15["h"] <= wide15["postH"] + 0.5
+            check("a comment drawn wide is in its room from the start (the whole row, the words' column, shorter than the"
+                  " post's drawing); under Reduce Motion a tall one plays where it sits: its width the same on every frame,"
+                  " its line there once it plays",
+                  bool(wide_id) and abs(wide15["w"] - wide15["room"]) <= 1 and wide15["h"] <= wide15["postH"] + 0.5
                   and r_grow["opened"] is not None and still_([f[0] for f in r_grow["frames"]]) and r_grow["clock"] == []
                   and abs(r_after["w"] - r_rest["w"]) <= 0.5 and r_after["line"][0] is False
                   and r_state.get("loaded"),
@@ -3034,22 +3019,22 @@ with sync_playwright() as p:
             open_post(dpg, post)
             desk15 = dpg.evaluate(REST15, got["id"])
             close_ctx(dctx, dpg)
-            check("on a desk too the drawing is its words' balloon's width and 4px, in its own shape, its line waiting",
-                  abs(desk15["w"] - (desk15["bubble"] + 4)) <= 1 and abs(desk15["w"] - desk15["h"] * desk15["ar"]) <= 1
+            check("on a desk too the drawing is the whole row, the words' column, in its own shape, its line waiting",
+                  abs(desk15["w"] - desk15["room"]) <= 1 and abs(desk15["w"] - desk15["h"] * desk15["ar"]) <= 1
                   and desk15["line"] == [True, 0], json.dumps(desk15))
-            # THE NECK AND THE TAIL AS PAINTED, at a phone's three pixels to one and
-            # a desk's two, light and dark: a rect is not a paint, so the shot is read.
+            # NOTHING ROUND IT, AS PAINTED, at a phone's three pixels to one and a
+            # desk's two, light and dark: a rect is not a paint, so the shot is read.
             paint15 = {}
             for screen15, scale15 in (("phone", 3), ("desk", 2)):
                 for scheme15 in ("light", "dark"):
                     pctx, ppg = browser_as(b, mira, screen=screen15, scheme=scheme15, scale=scale15)
                     open_post(ppg, post)
-                    paint15[f"{screen15} {scheme15}"] = linked_paint(ppg, got["id"])
+                    paint15[f"{screen15} {scheme15}"] = plain_paint(ppg, got["id"])
                     close_ctx(pctx, ppg)
             bad15 = {k: v for k, v in paint15.items() if not v.get("ok")}
-            check("THE PEN LOOP AS PAINTED: the loop's eye open to the page and its line at the face; the line down the"
-                  " drawing's side with the card between them; a strip of the page between the words' inked foot and the"
-                  " drawing; on a phone (3 to 1) and a desk (2 to 1), light and dark",
+            check("ROWS, DRAWN APART, AS PAINTED (the owner's A, Dec 10): behind the words, in the strip between them and"
+                  " the drawing, and beside the drawing toward the face, the page itself, nothing drawn round any of it;"
+                  " on a phone (3 to 1) and a desk (2 to 1), light and dark",
                   len(paint15) == 4 and not bad15, json.dumps(bad15)[:900])
             listed = [i["id"] for i in json.loads(urllib.request.urlopen(BASE + "/api/skribls?limit=100", timeout=20)
                                                   .read().decode())["items"]]
@@ -4791,7 +4776,7 @@ with sync_playwright() as p:
     # replies in place (section 47).
 
     # ------------------------------------------------------------------ 38
-    if part(38, "the thread's look: balloons, initials, the count plain in its label, no lines between; phone and desk, light and dark"):
+    if part(38, "the thread's look: rows drawn apart, initials, the count plain in its label, the pen line between conversations; phone and desk, light and dark"):
         try:
             ana = someone(b, "aria", "Aria Reyes")
             eli = someone(b, "elio", "Elio Moss")
@@ -4799,86 +4784,27 @@ with sync_playwright() as p:
             post = make_post(ben, "Section 38, a bike ride", seed=381)
             e38 = said(eli, post, "Is this the ride along the river? I think I know that bridge.")
             a38 = said(ana, post, "It is!")            # beside it in the list: one level, everywhere
-            seen, joins38 = {}, {}
-            # WHERE A BALLOON'S LINE MEETS ITSELF (the owner, Dec 3, a step circled in a short balloon's top: "they
-            # need to be more carefully thought out about where you wavy them so they line up"): read off the drawn
-            # line's own path, both its edges at its start are met again by its end, the same to a twentieth of a
-            # pixel (no step), and it runs on past them (the ends overlap rather than butt).
-            JOIN38 = r"""(ids) => ids.map(id => { const l = document.querySelector('#c-' + id + ' > .cm-main > svg.cm-hand .cm-hand-line');
-              if (!l) return null;
-              const pts = (l.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g) || []).map(t => t.split(' ').map(Number)), N = pts.length / 2;
-              const lf = pts.slice(0, N), rt = pts.slice(N).reverse(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-              let best = 1e9, at = -1;
-              for (let j = Math.floor(N / 2); j < N; j++) { const e = Math.max(d(lf[j], lf[0]), d(rt[j], rt[0])); if (e < best) { best = e; at = j; } }
-              return { step: Math.round(best * 1000) / 1000, past: N - 1 - at }; })"""
+            seen = {}
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     cctx, cpg = browser_as(b, ben, screen=screen, scheme=scheme)
                     open_post(cpg, post)
                     seen[(screen, scheme)] = cpg.evaluate(LOOK, [e38, a38])
-                    joins38[(screen, scheme)] = cpg.evaluate(JOIN38, [e38, a38])
                     close_ctx(cctx, cpg)
             bad = {" ".join(k): v["bad"] for k, v in seen.items() if v["bad"]}
-            check("every comment's name, time and words sit in a balloon drawn in ink (the owner's \"All yes (my row)\","
-                  " Nov 27), drawn by hand since the owner's C (Nov 28): its one line 2px of --balloon-ink round the site's"
-                  " card (--card), no lift, the CSS line, the still tail and the neck stepped aside, 24px round as its"
-                  " CSS; as wide as its words (the short one's"
-                  " balloon narrower than its room, the long one's reaching it); no line between comments: phone and desk,"
-                  " light and dark",
+            check("ROWS, DRAWN APART (the owner's A, Dec 10: \"more high end, but still with a tiny artsy sloppy skribl"
+                  " style\"): every comment's name, time and words sit in their box on the page with nothing drawn round"
+                  " them (no balloon's line, tail, card, ring or shadow), the name 15px in 600 and the time 14px, 12px from"
+                  " the face; no ruled line on a comment: phone and desk, light and dark",
                   not bad and all(v["read"] for v in seen.values()),
                   f"{ {k: v[:3] for k, v in bad.items()} }; read {[v['read'] for v in seen.values()]}")
-            check("where a balloon's line meets itself it is one line (the owner, Dec 3: \"they need to be more carefully"
-                  " thought out about where you wavy them so they line up\"): both its edges at its start met again by its"
-                  " end to a twentieth of a pixel, and running on past them, a long balloon's and a short one's, phone and"
-                  " desk, light and dark",
-                  all(j and j["step"] <= 0.05 and j["past"] >= 2 for v in joins38.values() for j in v),
-                  json.dumps({" ".join(k): v for k, v in joins38.items()}))
-            # THE BALLOON'S LINE IN WHOLE SCREEN PIXELS (the tiles' rule, the owner's "All yes on A", Nov 26:
-            # a line a part of a pixel wide is smeared across two on Windows' 125% and 150%): at each density the
-            # balloon's ring is a whole number of the screen's own pixels, as near the mock's 1.5px as it allows
-            # (a tie the heavier), as the browser resolved it on the balloon itself.
-            # SINCE THE OWNER'S C (Nov 28) the CSS line is the balloon until comments.js draws it by hand (and with
-            # no script): read here with the script held back.
-            dens38 = {}
-            for d in (1, 1.25, 1.5, 1.75, 2, 2.625, 3):
-                dctx38, dpg38 = browser_as(b, ben, "phone", "light", scale=d)
-                dpg38.route("**/comments.js*", lambda r: r.abort())
-                open_post(dpg38, post)
-                dens38[d] = dpg38.evaluate("""(id) => { const b = document.querySelector('#c-' + id + ' > .cm-main > .cm-bubble'); if (!b) return null;
-                  const sh = getComputedStyle(b).boxShadow, px = (sh.match(/-?[\\d.]+px/g) || []).map(parseFloat);
-                  const t = b.querySelector(':scope > svg.cm-tail'), l = t && t.querySelector('.cm-tail-line'), br = b.getBoundingClientRect();
-                  // The tail's ends and its point, read off its own path and put on the screen (a box is not a paint).
-                  const scr = (q) => { const c = l.getScreenCTM(); return [c.a * q.x + c.c * q.y + c.e, c.b * q.x + c.d * q.y + c.f]; };
-                  const L = l ? l.getTotalLength() : 0, ends = l ? [scr(l.getPointAtLength(L)), scr(l.getPointAtLength(0))] : null;
-                  let tipq = null; for (let i = 0; l && i <= 400; i++) { const q = l.getPointAtLength(L * i / 400); if (!tipq || q.x < tipq.x) tipq = q; }
-                  const y = (p) => p ? Math.round((p[1] - br.top) * 100) / 100 : null;
-                  return { layers: sh.split(/,(?![^(]*\\))/).length, w: px.length >= 4 ? px[3] : null, dpr: devicePixelRatio,
-                           tail: l ? parseFloat(getComputedStyle(l).strokeWidth) : null, corner: parseFloat(getComputedStyle(b).borderTopLeftRadius),
-                           joins: ends ? [y(ends[0]), y(ends[1])] : [null, null], tip: tipq ? y(scr(tipq)) : null, h: Math.round(br.height) }; }""", e38)
-                close_ctx(dctx38, dpg38)
-
-            def whole38(v):
-                return (bool(v) and v["layers"] == 1 and v["w"] is not None and abs(v["w"] * v["dpr"] - round(v["w"] * v["dpr"])) < 0.02
-                        and abs(v["w"] * v["dpr"] - 1.5 * v["dpr"]) <= 0.5 + 0.02)
-            check("a balloon's CSS line (until it is drawn by hand, or with no script) is a whole number of screen pixels at"
-                  " every density, as near 1.5px as each allows (1, 1.25 and 1.5x two pixels; 1.75 and 2x three; 2.625x four;"
-                  " 3x five), its one ring",
-                  len(dens38) == 7 and all(whole38(v) for v in dens38.values()), json.dumps({str(k): v for k, v in dens38.items()}))
-            check("the fallback pen loop meets itself at one crossing and uses the balloon's line width"
-                  " at every density, extending to the middle of the avatar",
-                  len(dens38) == 7 and all(v and v["tail"] is not None and abs(v["tail"] - v["w"]) < 0.01
-                                           and v["corner"] == 24 and abs(v["joins"][0] - v["joins"][1]) < 0.1
-                                           # 27: the face's middle below the balloon's top since the Pen Loop
-                                           # lifted the balloon 9px (section 51 reads it against the face itself)
-                                           and abs(v["tip"] - 27) <= 0.5 for v in dens38.values()),
-                  json.dumps({str(k): {x: v[x] for x in ("w", "tail", "joins", "tip", "corner", "h")} if v else None for k, v in dens38.items()}))
             faces = {" ".join(k): v["faces"] for k, v in seen.items()}
             check("a face not drawn yet shows its initial: the name's first letter, in the small violet words' ink"
                   " (--accent-ink) on the site's disc (--tint), at 4.5:1 or more; and the count is the small label's own"
                   " number, plain: the row's second ink, 15px and semibold, no pill",
                   all(f["ok"] for f in faces.values()), f"{faces}")
             rows = {" ".join(k): v["row"] for k, v in seen.items()}
-            check("under each bubble, its row (the post's own): Reply and ⋯, each a 44px tap in the row's second ink; on a"
+            check("under each comment's words, its row (the post's own): Reply and ⋯, each a 44px tap in the row's second ink; on a"
                   " desk \"Reply\" is spelled out beside its icon, on a phone the icon alone (the word kept for a screen"
                   " reader)",
                   all(r["ok"] for r in rows.values())
@@ -4900,9 +4826,12 @@ with sync_playwright() as p:
                   return all.slice(1).map((e, i) => [e.parentElement.matches('[data-cm-list]') ? 'new' : 'same',
                                                     Math.round(main(e).top - main(all[i]).bottom)]); }""")
                 close_ctx(cctx, cpg)
-            check("there is more room before a new conversation than inside one: 30px between a conversation's end and the"
-                  " next comment, 12px between a comment and each reply followed down under it; a phone and a desk",
-                  all(sorted(set(k for k, _ in g)) == ["new", "same"] and all(abs(v - (30 if k == "new" else 12)) <= 1 for k, v in g)
+            # ROWS, DRAWN APART (Dec 10): 22px before a new conversation, the pen line across it (section 51 reads the
+            # line); it was 30px of air while the balloons set the comments apart.
+            check("there is more room before a new conversation than inside one: 22px between a conversation's end and the"
+                  " next comment, the pen line across it, 12px between a comment and each reply followed down under it; a"
+                  " phone and a desk",
+                  all(sorted(set(k for k, _ in g)) == ["new", "same"] and all(abs(v - (22 if k == "new" else 12)) <= 1 for k, v in g)
                       for g in gaps.values()) and bool(r38), f"{gaps}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(38, exc)
@@ -4969,15 +4898,16 @@ with sync_playwright() as p:
                   f"post {shape(first['sec'])} {first['sec']['count']}; Eli's {shape(first['page'])} {first['page']['count']};"
                   f" Aria's {shape(first['deeper'])} {first['deeper']['count']}")
             lines = {" ".join(k): (v["straight"], v["bare"]) for k, v in seen.items()}
-            check("the thread's line runs straight down Eli's conversation, face to face, never stepping in; Cora's, with"
-                  " none, has none: phone and desk, light and dark",
+            check("the thread's line runs down Eli's conversation, face to face, never stepping in (each piece centred"
+                  " under the faces, the run drawn by hand, the piece into a face straight); Cora's, with none, has none:"
+                  " phone and desk, light and dark",
                   all(st["ok"] and bare["line"] is False and bare["more"] is False for st, bare in lines.values()),
                   f"{lines}")
             rooms = {" ".join(k): (v["room"], v["page_room"]) for k, v in seen.items()}
-            check("every reply in a list has a comment's room, nothing nested to take it: 314px on a phone, 284 on a desk (the"
-                  " tail's 20px since the owner's C), on"
-                  " the post's page and on a comment's own",
-                  all(set(a + c) == ({314} if k.startswith("phone") else {284}) for k, (a, c) in rooms.items()), f"{rooms}")
+            check("every reply in a list has a comment's room, nothing nested to take it: 322px on a phone, 292 on a desk"
+                  " (12px from the face since the owner's A, Dec 10; 314 and 284 with the balloon's tail), on the post's"
+                  " page and on a comment's own",
+                  all(set(a + c) == ({322} if k.startswith("phone") else {292}) for k, (a, c) in rooms.items()), f"{rooms}")
             when = {" ".join(k): v["when"] for k, v in seen.items()}
             check("the way to a comment's own page is its time: a 44px tap in the row's second ink, 4.5:1 or more on the page",
                   all(v["h"] >= 44 and v["ratio"] >= 4.5 and v["href"] == f"/social/c/{c1}" for v in when.values()), f"{when}")
@@ -5364,7 +5294,7 @@ with sync_playwright() as p:
             stopped(44, exc)
 
     # ------------------------------------------------------------------ 45
-    if part(45, "drawings in the thread: alone in its balloon, or linked under the words; as wide as its room; a drawn reply's page; stills on the way"):
+    if part(45, "drawings in the thread: alone under its name, or under the words; the whole row; a drawn reply's page; stills on the way"):
         try:
             ana = someone(b, "aria", "Aria Reyes")
             eli = someone(b, "elio", "Elio Moss")
@@ -5397,30 +5327,24 @@ with sync_playwright() as p:
                         got += cpg.evaluate(ARTS, [one])
                     seen[(screen, scheme)] = got
                     close_ctx(cctx, cpg)
-            want = {"phone": 300, "desk": 270}   # a drawing alone; 286 and 256 until the drawing was the full row (Dec 3)
+            # A drawing alone: 286 and 256 until the drawing was the full row (Dec 3), 300 and 270 in its balloon
+            # until the owner's A (Dec 10); the words' column since (12px from the face, no balloon round it).
+            want = {"phone": 322, "desk": 292}
             widths = {" ".join(k): [a["w"] for a in v] for k, v in seen.items()}
             wheres = {" ".join(k): [a["where"] for a in v] for k, v in seen.items()}
-            check("a drawn comment or reply (the owner's \"All yes (my row)\", Nov 27): a drawing alone sits in the one"
-                  " balloon under its name, the balloon the whole row (a drawing 300px on a phone, 270 on a desk) and the"
-                  " drawing in it 7px each side; a drawing with words under the words, the drawing the whole row and 4px"
-                  " (the owner, Dec 3: \"the comment container can be small while the image container is larger\");"
-                  " in every list (one level, everywhere: Dora's on the post's page, Aria's on Elio's comment's, Elio's on"
-                  " Aria's); still until tapped, with its line",
+            check("a drawn comment or reply: a drawing alone sits under its name, a drawing with words under the words,"
+                  " each the whole row, the words' column (322px on a phone, 292 on a desk: the owner's A, Dec 10), in every"
+                  " list (one level, everywhere: Dora's on the post's page, Aria's on Elio's comment's, Elio's on Aria's);"
+                  " still until tapped, with its line",
                   all(widths[k][0] == want[k.split()[0]] for k in widths)
                   and all(w_ == ["alone", "linked", "linked"] for w_ in wheres.values())
                   and all(a["fits"] and a["still"] for v in seen.values() for a in v),
-                  f"{widths}; {wheres}; {[(a['fits'], a['still'], a['bw'], a['room']) for v in seen.values() for a in v][:6]}")
-            # A RULE, NOT A FONT'S FACT (main red after #1209: "narrower by 16px" held in Inter and was 11 in CI's
-            # DejaVu Sans): the balloon is what its words make it, up to the row, whatever the face draws them at.
-            check("the words' balloon fits its words, under a drawing that is the whole row: each drawn reply's balloon"
-                  " as wide as its own words make it (up to the row), never the drawing's width, on a phone and a desk",
-                  all(abs(a["bw"] - a["nat"]) <= 1 for v in seen.values() for a in v[1:]),
-                  f"{[(a['bw'], a['nat'], a['w']) for v in seen.values() for a in v[1:]]}")
-            check("the line never crosses a drawing (the owner, Dec 3: \"the image only comments still don't fit in the"
-                  " container\"): along every drawing's edge, alone or under words, its round corners aside, no point is"
-                  " on the line's ink and none is outside the card it draws, phone and desk, light and dark",
-                  all(a["cross"] == 0 and a["out"] == 0 for v in seen.values() for a in v),
-                  f"{ {' '.join(k): [(a['where'], a['cross'], a['out']) for a in v] for k, v in seen.items()} }")
+                  f"{widths}; {wheres}; {[(a['fits'], a['still'], a['w'], a['room']) for v in seen.values() for a in v][:6]}")
+            check("nothing is drawn round a drawn comment or its words (ROWS, DRAWN APART: the owner's A, Dec 10): no"
+                  " balloon, no card and no line round the words or the drawing, alone or under words, phone and desk,"
+                  " light and dark",
+                  all(a["plain"] for v in seen.values() for a in v),
+                  f"{ {' '.join(k): [(a['where'], a['plain']) for a in v] for k, v in seen.items()} }")
             # A TAP ON THE DRAWING PLAYS IT: it never opens the comment's page, as a tap on its bubble does.
             pg = ben.pg
             open_post(pg, post)
@@ -5616,14 +5540,14 @@ with sync_playwright() as p:
                       and v["c3"]["more"]["href"] == f"/social/c/{deep[9]}" and v["c3"]["more"]["h"] >= 44
                       and abs(v["c3"]["more"]["mid"] - v["c3"]["faces"][0]) <= 1 and len(set(v["c3"]["faces"])) == 1
                       for v in seen.values()), f"{first['c3']}")
-            check("the thread's line runs straight down the conversation, face to face, 2px of --card-edge, into Read"
-                  " more where there is one, none past the last, and no curve anywhere (nothing of the tree): phone and"
-                  " desk, light and dark",
+            check("the thread's line runs down the conversation, face to face, centred under the faces (the run drawn by"
+                  " hand, the piece into a face straight: the owner's A, Dec 10), into Read more where there is one, none"
+                  " past the last, and no curve anywhere (nothing of the tree): phone and desk, light and dark",
                   all(v["line1"]["ok"] and v["line3"]["ok"] for v in seen.values()),
                   f"{ {k: (v['line1'], v['line3']) for k, v in seen.items()} }")
-            check("the words keep a comment's room at every depth, the drawing its full width: 314px on a phone, 284 on a"
+            check("the words keep a comment's room at every depth, the drawing its full width: 322px on a phone, 292 on a"
                   " desk",
-                  all(set(v["room"]) == ({314} if k.startswith("phone") else {284}) for k, v in seen.items()),
+                  all(set(v["room"]) == ({322} if k.startswith("phone") else {292}) for k, v in seen.items()),
                   f"{ {k: v['room'] for k, v in seen.items()} }")
             check("the count by the talk cloud in the row's own ink, 4.5:1 or more; Reply says it (\"Reply, 5 replies\");"
                   " on a desk in the word's place (the word clipped, still in the button), one with none saying Reply;"
@@ -5999,14 +5923,19 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(50, exc)
 
-    if part(51, "the balloon drawn by hand: one wavering line, its tail at the face's middle, the neck in it, the glide, no script"):
+    if part(51, "rows, drawn apart: no balloon, the pen line between conversations, the thread's line the same room at both ends, drawn by hand"):
+        # ROWS, DRAWN APART (the owner, Dec 10: "I'm not really happy with the way it looks now ... it just seems
+        # kinda goofy. lets make it more high end, but still with a tiny artsy sloppy skribl style"; "I like A",
+        # to the Comments mock; then "add the space that you have on top beneath the avatar circle to the bottom
+        # above the avatar circle ... it's cool if the line is not perfectly straight, but don't put the squiggle").
         try:
             nell = someone(b, "nell", "Nell Avery")
             otto = someone(b, "otto", "Otto Brandt")
             post = make_post(nell, "Section 51, a kite over the dunes", seed=511)
             long_c = said(otto, post, "Section 51: the kite's tail curls like a question mark, and the string runs all the way"
                                       " down to the little figure on the dune.")
-            reply = said(nell, post, "It does!", answer_to=long_c)
+            reply = said(nell, post, "It does! I drew the string in one long stroke, from the kite to her hand, without"
+                                     " lifting the pen.", answer_to=long_c)
             oc = otto.client()
             oc.get(f"/social/p/{post}")
             st_l, j_l = oc.post_json(f"/social/p/{post}/comments", {"words": "Section 51, mine, tall",
@@ -6014,94 +5943,116 @@ with sync_playwright() as p:
             linked = j_l.get("comment") if st_l == 200 and isinstance(j_l, dict) else None
             st_a, j_a = oc.post_json(f"/social/p/{post}/comments", {"words": "", "payload": drawing(n=40, seed=513)})
             alone = j_a.get("comment") if st_a == 200 and isinstance(j_a, dict) else None
-            kinds = {"long": long_c, "reply": reply, "linked": linked, "alone": alone}
+            kinds = [long_c, reply, linked, alone]
             seen = {}
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
-                    cctx, cpg = browser_as(b, nell, screen=screen, scheme=scheme, scale=3 if screen == "phone" else 2)
+                    scale = 3 if screen == "phone" else 2
+                    cctx, cpg = browser_as(b, nell, screen=screen, scheme=scheme, scale=scale)
                     open_post(cpg, post)
                     cpg.wait_for_timeout(500)
-                    seen[f"{screen} {scheme}"] = {"all": cpg.evaluate(HAND_ALL), **{k: cpg.evaluate(HAND_OF, v) for k, v in kinds.items()}}
+                    seen[f"{screen} {scheme}"] = {"rows": cpg.evaluate(ROWS51, kinds), "seps": cpg.evaluate(SEPS51),
+                                                  "thread": cpg.evaluate(THREAD51, long_c),
+                                                  "paint": thread_paint51(cpg, long_c, scale), "sep": sep_paint51(cpg)}
                     close_ctx(cctx, cpg)
             one = seen["phone light"]
-            check("THE BALLOON, DRAWN BY HAND (the owner's \"I like C. It looks imperfect like I want\", Nov 28), A PEN'S"
-                  " LINE since the Pen Loop (Dec 3): every balloon on the page is drawn, its line one closed shape filled"
-                  " with --balloon-ink and no stroke round it, the card --card inside it, the CSS line, the still loop and"
-                  " the join stepped aside and the balloon's own ground clear (nothing moves): words, a reply, a drawing"
-                  " with words and a drawing alone, phone and desk, light and dark",
-                  all(v["all"]["all"] >= 4 and v["all"]["drawn"] == v["all"]["all"]
-                      and all(v[k] and v[k]["drawn"] and v[k]["subpaths"] == 1 and v[k]["closed"] and v[k]["ink"]
-                              and v[k]["fill"] and v[k]["ring"] == "none"
-                              and v[k]["ground"] == "rgba(0, 0, 0, 0)" and v[k]["tail"] == "none" for k in kinds)
+            check("NO BALLOON (the owner's A, Dec 10): nothing of one on the page (no drawn line, no tail), each comment's"
+                  " words on the page with no ground, ring, border or outline round them, 12px from its face (the tail's"
+                  " 20 no longer needed): words, a reply, a drawing with words and a drawing alone, phone and desk, light"
+                  " and dark",
+                  all(all(r and r["balloon"] is False and r["ground"] == "rgba(0, 0, 0, 0)" and r["ring"] == "none"
+                          and r["border"] == "none" and r["outline"] == "none" and abs(r["room"] - 12) <= 0.5 for r in v["rows"])
                       for v in seen.values()),
-                  f"{ {k: v['all'] for k, v in seen.items()} }; long {({x: one['long'][x] for x in ('drawn', 'subpaths', 'closed', 'ink', 'fill', 'ring', 'ground', 'tail')} if one['long'] else None)}")
-            again_ctx, again_pg = browser_as(b, nell, screen="phone", scale=3)
-            open_post(again_pg, post)
-            again_pg.wait_for_timeout(500)
-            again = again_pg.evaluate(HAND_OF, long_c)
-            close_ctx(again_ctx, again_pg)
-            # The Pen Loop's top is a slow bow (under a pixel) with the pen's slow waver on it (under half a pixel),
-            # the artist's "gentle bow" with no small ripples: so 0.15 to 1.2px from its straight top.
-            check("...never ruler-straight and never much: along its top, between the corners, the long comment's line"
-                  " (its middle) bows and wavers 0.15 to 1.2px from straight; the same comment is drawn the same on"
-                  " another visit, and another comment's line wavers its own way",
-                  one["long"]["topN"] >= 20 and 0.15 <= one["long"]["waver"] <= 1.2
-                  and again["d"] == one["long"]["d"] and one["reply"]["profile"][:8] != one["long"]["profile"][:8],
-                  f"waver {one['long']['waver']} over {one['long']['topN']} points; again the same {again['d'] == one['long']['d']};"
-                  f" long {one['long']['profile'][:8]}, reply {one['reply']['profile'][:8]}")
-            # The loop crosses itself level with the face's middle and swells a pixel below it: its tip, the line's
-            # outer edge, 1px below the middle and 2.9px short of the face (its 4px of air less the pen's half).
-            check("THE OPEN LOOP AT THE MIDDLE OF THE FACE (\"Start the bubble in the middle of the avatar circle\"): its"
-                  " tip within a pixel and a half of it, about 3px short of it, with 20px between a face and its"
-                  " balloon: every kind, phone and desk, light and dark",
-                  all(v[k] and abs(v[k]["tipY"]) <= 1.5 and abs(v[k]["tipGap"] - 2.9) <= 0.7 and abs(v[k]["room"] - 20) <= 0.5
-                      for v in seen.values() for k in kinds),
-                  f"{ {k: (one[k]['tipY'], one[k]['tipGap'], one[k]['room']) for k in kinds} }")
-            # The line's middle 5px off the drawing, its outer edge the pen's half (1.1px) further, its waver under half
-            # a pixel and its bottom's bow under one: so 5.6 to 7.4px out at the foot and either side.
-            check("a drawing with words is one line, the S and all (the Pen Loop, Dec 3): from the loop down an S and"
-                  " round the drawing, its outer edge 5.6 to 7.4px off it at its foot and either side (the line 5px off"
-                  " it, and the pen's half)",
-                  all(v["linked"]["subpaths"] == 1 and v["linked"]["side"]
-                      and 5.6 <= v["linked"]["low"] - v["linked"]["artLow"] <= 7.4
-                      and 5.6 <= v["linked"]["side"]["left"] <= 7.4 and 5.6 <= v["linked"]["side"]["right"] <= 7.4
-                      for v in seen.values()),
-                  f"{ {k: (v['linked']['side'], round(v['linked']['low'] - v['linked']['artLow'], 2)) for k, v in seen.items()} }")
+                  json.dumps(one["rows"]))
+            check("A DRAWING IS THE WHOLE ROW: with words or alone, as wide as the words' column, phone and desk, light"
+                  " and dark",
+                  all(v["rows"][k] and v["rows"][k]["art"] is not None and abs(v["rows"][k]["art"]) <= 0.5 for v in seen.values() for k in (2, 3)),
+                  json.dumps({k: [r["art"] for r in v["rows"]] for k, v in seen.items()}))
+            seps = {k: v["seps"] for k, v in seen.items()}
+            check("THE PEN LINE BETWEEN CONVERSATIONS (\"looks great with the hand drawn lines separators\", Nov 28): over"
+                  " every comment but the first, the feed's pen line drawn by hand (a mask), the sheets' violet at 55%,"
+                  " 2px down in the 22px above the next face; none over the first, none over a reply: phone and desk,"
+                  " light and dark",
+                  all(len(v["tops"]) >= 3 and v["tops"][0]["content"] == "none"
+                      and all(t["content"] != "none" and t["mask"].startswith('url("data:image/svg') and t["opacity"] == "0.55"
+                              and t["ink"] == v["ink"] and t["top"] == "2px" and t["pad"] == "22px" for t in v["tops"][1:])
+                      and all(c == "none" for c in v["replies"]) for v in seps.values()),
+                  json.dumps(seps["phone light"])[:600])
+            check("...and as painted it parts, it is not read: its core 1.3 to 2.4 to 1 from the page (1.51 light, 1.91"
+                  " dark as built), phone and desk",
+                  all(v["sep"] is not None and 1.3 <= v["sep"] <= 2.4 for v in seen.values()),
+                  json.dumps({k: v["sep"] for k, v in seen.items()}))
+            th = {k: v["thread"] for k, v in seen.items()}
+            check("THE THREAD'S LINE, THE SAME ROOM AT BOTH ENDS (\"add the space that you have on top beneath the avatar"
+                  " circle to the bottom above the avatar circle\"): it leaves the face 4px under it and meets the reply's"
+                  " face 4px above it, its run and the piece into the next face meeting end to end, both centred under the"
+                  " faces: phone and desk, light and dark",
+                  all(t and abs(t["under"] - 4) <= 0.5 and abs(t["above"] - 4) <= 0.5 and abs(t["meet"]) <= 0.5
+                      and abs(t["runX"]) <= 0.5 and abs(t["inX"]) <= 0.5 for t in th.values()),
+                  json.dumps(th["phone light"]))
+            paints = {k: v["paint"] for k, v in seen.items()}
+            check("NOT PERFECTLY STRAIGHT, NEVER A SQUIGGLE (\"it's cool if the line is not perfectly straight, but don't"
+                  " put the squiggle\"): its run is drawn by hand (a mask) and the piece into the next face is straight (none);"
+                  " as painted down the run, its middle sways 0.2 to 2px and never more than 1.5px from the faces' middle,"
+                  " moving at most half a pixel from one of the screen's rows to the next: phone (3 to 1) and desk (2 to"
+                  " 1), light and dark",
+                  all(t and t["runMask"].startswith('url("data:image/svg') and t["inMask"] == "none" for t in th.values())
+                  and all(p and p.get("rows", 0) >= 0.8 * p.get("of", 1) and 0.2 <= p["sway"] <= 2 and p["most"] <= 1.5
+                          and p["step"] <= 0.5 for p in paints.values()),
+                  json.dumps(paints))
+            # A drawing played: it keeps the words' column (nothing grows into a balloon's room now).
             gctx, gpg = browser_as(b, nell, screen="phone", scale=3)
             open_post(gpg, post)
             gpg.evaluate("(id) => document.getElementById('c-' + id).scrollIntoView({ block: 'center' })", linked)
-            gpg.wait_for_timeout(400)
-            frames = gpg.evaluate(HAND_GLIDE, [linked, 1600])
+            gpg.wait_for_timeout(300)
+            gpg.click(f"#c-{linked} > .cm-main > .cm-art .skribl-inline", timeout=8000)
+            gpg.wait_for_function("(id) => { const l = document.querySelector('#c-' + id + ' .skribl-inline-line');"
+                                  " return !!l && !l.classList.contains('is-waiting'); }", arg=linked, timeout=20000)
+            gpg.wait_for_timeout(600)
+            played = gpg.evaluate(ROWS51, [linked])[0]
             close_ctx(gctx, gpg)
-            grew = max(f[2] for f in frames) - min(f[2] for f in frames) if frames else 0
-            check("AS THE DRAWING PLAYS its line holds round it on every frame (it plays where it sits since the Pen Loop):"
-                  " the line's foot and its right 5.6 to 7.4px outside the drawing all the way, the drawing's width the same",
-                  len(frames) >= 3 and grew <= 0.5 and all(5.6 <= f[0] <= 7.4 and 5.6 <= f[1] <= 7.4 for f in frames),
-                  f"{len(frames)} frames, grew {round(grew, 2)}px; foot {min(f[0] for f in frames) if frames else None} to"
-                  f" {max(f[0] for f in frames) if frames else None}; right {min(f[1] for f in frames) if frames else None} to"
-                  f" {max(f[1] for f in frames) if frames else None}")
+            check("...and once it has played it keeps the words' column, nothing grown round it",
+                  bool(played) and abs(played["art"]) <= 0.5 and played["balloon"] is False, json.dumps(played))
+            # NO SCRIPT: nothing of the look waits for one now.
             nctx, npg = browser_as(b, nell, screen="phone", scale=3)
             npg.route("**/comments.js*", lambda r: r.abort())
             open_post(npg, post)
             npg.wait_for_timeout(400)
-            bare = npg.evaluate(HAND_NONE, long_c)
-            ring_want = npg.evaluate("""() => { const d = document.createElement('div'); d.style.boxShadow = '0 0 0 var(--balloon-line) var(--balloon-ink)';
-                document.body.appendChild(d); const v = getComputedStyle(d).boxShadow; d.remove(); return v; }""")
+            bare = npg.evaluate(ROWS51, [long_c, alone])
+            nth = npg.evaluate(THREAD51, long_c)
             close_ctx(nctx, npg)
-            check("WITH NO SCRIPT (or until it draws): the CSS balloon, its line --balloon-line of --balloon-ink, 24px round,"
-                  " its still pen loop at the face's middle and 2.5px short of it, the same 20px of room",
-                  not bare["drawn"] and bare["ring"] == ring_want and bare["corner"] == "24px" and bare["tail"] != "none"
-                  and abs(bare["tipY"]) <= 0.5 and abs(bare["tipGap"] - 2.5) <= 0.5 and abs(bare["room"] - 20) <= 0.5,
-                  json.dumps(bare))
+            check("WITH NO SCRIPT the comments look the same: no balloon, 12px from the face, the thread's line 4px from both"
+                  " faces",
+                  all(r and r["balloon"] is False and abs(r["room"] - 12) <= 0.5 for r in bare)
+                  and bool(nth) and abs(nth["under"] - 4) <= 0.5 and abs(nth["above"] - 4) <= 0.5,
+                  json.dumps({"rows": bare, "thread": nth}))
+            # LANDING (Activity, #c-<id>) and a hidden comment's quiet line start 12px above the face under the pen line.
+            lctx, lpg = browser_as(b, nell, screen="phone")
+            open_post(lpg, post)
+            land = lpg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
+              li.style.setProperty('--cm-own', '100px'); li.classList.add('is-landed'); const cs = getComputedStyle(li, '::before');
+              const glow = { top: cs.top, h: cs.height };   // read now: a computed style is live
+              const fl = document.createElement('button'); fl.className = 'cm-fold-line'; li.classList.add('is-quiet'); li.prepend(fl);
+              const q = getComputedStyle(fl).top; fl.remove(); li.classList.remove('is-quiet', 'is-landed');
+              return { top: glow.top, h: glow.h, quiet: q }; }""")
+            close_ctx(lctx, lpg)
+            check("a comment you land on glows from 12px above its face, and a hidden one's quiet line starts there: under"
+                  " the pen line, which stays the page's",
+                  land == {"top": "10px", "h": "90px", "quiet": "10px"}, json.dumps(land))
             hctx, hpg = browser_as(b, nell, screen="phone")
             hpg.emulate_media(forced_colors="active")
             open_post(hpg, post)
             hpg.wait_for_timeout(300)
-            hc = hpg.evaluate("""(id) => { const li = document.getElementById('c-' + id), h = li.querySelector('svg.cm-hand'), bub = li.querySelector('.cm-bubble');
-                return { hand: h ? getComputedStyle(h).display : null, outline: getComputedStyle(bub).outlineStyle }; }""", long_c)
+            hc = hpg.evaluate("""(id) => { const li = document.getElementById('c-' + id), main = li.querySelector(':scope > .cm-main');
+                const sep = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
+                const a = getComputedStyle(sep, '::after'), m = getComputedStyle(main, '::before');
+                const t = document.createElement('span'); t.style.color = 'CanvasText'; document.body.appendChild(t);
+                const ink = getComputedStyle(t).color; t.remove();
+                return { sep: [a.backgroundColor, a.opacity], run: [m.backgroundColor, m.opacity], ink }; }""", long_c)
             close_ctx(hctx, hpg)
-            check("Windows' High Contrast: the drawn line steps aside and the balloon is its outline in the mode's own ink",
-                  hc["hand"] == "none" and hc["outline"] == "solid", json.dumps(hc))
+            check("Windows' High Contrast: the pen line between conversations and the thread's line are drawn in the mode's"
+                  " own ink, whole",
+                  hc["sep"] == [hc["ink"], "1"] and hc["run"] == [hc["ink"], "1"], json.dumps(hc))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(51, exc)
 
