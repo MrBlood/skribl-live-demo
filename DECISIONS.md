@@ -61455,3 +61455,61 @@ name both; the mark in the wrong ink; its blush period lost; the mark 5.4px
 lower (its tail at 628); the site asked inside Skribl's own app (only the
 own-app row); Flip wearing Skribl's signature at the site's address (only
 Flip's row).
+
+## After v331 -- Handoff, Dec 10 morning: the night's red fixed, "blooby." under a shared drawing, main green
+
+The session that began at Dec 9 afternoon's handoff ran on to Dec 10, about
+6:30 AM; "Handoff, Dec 9 night", above, has the evening (the cohesion
+review's 2 to 5 and the link answer, #1270 to #1273). The container
+restarted more than once overnight (the running jobs went each time; the
+scratchpad, its side copies and the local branches stayed). Not sealed
+since v331, and that is fine.
+
+MERGED SINCE THAT HANDOFF (Mountain Time), each with its entry above:
+- #1274, that handoff (12:24 AM).
+- #1276, a red main fixed (1:22 AM): verify_editpost reads your own post's
+  ⋯ as it is since Copy drawing link, scrolling within itself to Delete
+  post on a phone (58px, in CI's face).
+- #1277, the strip under a shared drawing says "blooby." at the site's
+  address (5:21 AM), with the owner's "Yes" to the ⋯'s scroll.
+
+MAIN: green after #1277 (5:21 AM's merge; its run finished 6:16 AM). Red
+overnight after #1273, in verify_editpost on both databases (#1276 fixed
+it) and verify_hold in one postgres shard (the box: 74/74 alone), and
+after the handoff #1274 (its tree came before the fix); green again after
+#1276. The main watch opened its issue for that red and closed it itself.
+
+THE OWNER'S ANSWERS, Dec 10, to the night's report: "1. Yes" (your own
+post's ⋯ keeps its short scroll to Delete post) and '2. Just "blooby." No
+blooby icon' (the mock, claude.ai artifact 8TVhEDEjQU3sS8yxo4wMTT, which
+now shows what was built at its top). Both done.
+
+WAITING ON THE OWNER: nothing.
+
+WORTH KNOWING:
+- A drawing posted at the site's address from now on shows "blooby." under
+  it when shared; drawings posted before keep ✶ Skribl Pad (the card is
+  painted once, at posting). Skribl's own app and the demo's own name keep
+  Skribl's, and so does a face made from a drawing (painted on the site's
+  face page, which wears no editor's header).
+- Not seen on the live site, nor on an iPhone: blooby.app is not reachable
+  from this box's network, and there is no WebKit here. The owner has a
+  one-glance tell: a new drawing's link, pasted in a message.
+- The session's hourly check-in is switched off, not deleted: deleting a
+  scheduled task was refused from the session, and switching it off does
+  the job. It still shows in the owner's list of scheduled tasks.
+
+FOR THE NEXT SESSION, LEARNED OVERNIGHT:
+- A mock says only what it measured. The link mock said your own post's ⋯
+  "already scrolls to Delete"; its own still of the menu as it was showed
+  Delete post in view. A claim about a screen in a mock is read off that
+  screen first.
+- A row in a post's ⋯ runs verify_editpost (WORKING-AGREEMENTS.md, with the
+  three that list the menu word for word): it reads how the sheet holds
+  your own post's menu on a phone.
+- A check that scrolls scrolls as a person does, with the wheel or a
+  finger: a script's scrollTo moves a box nobody can scroll, and the first
+  version of the new row stayed green on exactly that break.
+- The card painter (lib/postedcard.js) draws a host's mark off the page's
+  own header, as paths; a mark that is not paths keeps Skribl's. A new host
+  mark needs nothing more to reach the card.
