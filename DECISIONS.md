@@ -61823,8 +61823,11 @@ drawing the words' column, nothing drawn round it as painted, the type, 22px
 before a new conversation, the rooms 322 and 292, the thread's pieces centred
 under the faces); verify_socialposts 23 (a comment's words plain on the page);
 verify_socialactivity (a landed comment's words read on the tint itself);
-verify_socialmentions (the ground behind a mention, no balloon's card to look
-for). SHOWN RED, each break in its own copy of the tree: the old 20px (look,
+verify_socialmentions (a comment's mention reads as on the page, 7.63 light
+and 9.89 dark, and the ground beside it as painted is the page: its first
+turn read only the styled ground, which never saw the balloon's card, an SVG,
+and stayed green with main's balloon put back; read off the paint it goes red,
+4/5). SHOWN RED, each break in its own copy of the tree: the old 20px (look,
 no balloon, the thread's line, its paint, no script); main's balloon put back
 (16 rows across 15, 45 and 51); no pen line, and one at full strength (its
 rows and its paint); no room above the reply's face (the same room, no
