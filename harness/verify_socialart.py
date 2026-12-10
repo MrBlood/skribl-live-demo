@@ -80,7 +80,8 @@ server, with Chromium's virtual authenticator for the site's people.
      second decision, the owner's "All yes", Dec 9): the Pad's and Flip's
      own pages, come to from a page of the site, lead with a ‹ in the place
      and at the size of Make's ✕, the name beside it where Make's has it,
-     phone and desk; its ink the header's own, 4.5:1 and more, light and
+     phone and desk; laid out once (read on every frame from the first, the
+     name never moves); its ink the header's own, 4.5:1 and more, light and
      dark; with nothing before, or in Skribl's own app, no ‹ and the header
      as it was; pressed, back where you came from, the drawing kept; the ☰'s
      Library "Your page" (a person) and Public gallery "Gallery", "Everyone's
@@ -1963,6 +1964,30 @@ with sync_playwright() as p:
             check("the Pad's and Flip's own pages, come to from the site, lead with a ‹ in Make's ✕'s place at its size"
                   " (the Pad's 40px on a phone, 44 on a desk), the name beside it where it stands in Make: one header, in"
                   " Make or not", not bad11, json.dumps({k: lead11[k] for k in (bad11 or list(lead11))}))
+
+            # 1b. LAID OUT ONCE (kind transitions, never jumpy): read on every frame from the page's first, the name
+            # never moves, and the ‹ is there from the frame it is first seen (decided in the head, not by a script
+            # that comes after the first paint), the Pad and Flip.
+            FRAMES11 = r"""(() => { const seen = window.__lead11 = [];
+              const f = () => { const n = document.querySelector('.header .brand') || document.querySelector('.header .flip-word');
+                const b = document.getElementById('editorBackBtn');
+                if (n && n.getClientRects().length) seen.push([Math.round(n.getBoundingClientRect().left * 10) / 10,
+                                                              !!(b && b.getClientRects().length)]);
+                if (seen.length < 400) requestAnimationFrame(f); };
+              requestAnimationFrame(f); })();"""
+            once11 = {}
+            for kind, path in (("pad", "/skribl-pad"), ("flip", "/flip")):
+                ctx, pg = home11(dee, "phone")
+                ctx.add_init_script(FRAMES11)
+                own11(pg, path)
+                pg.wait_for_timeout(900)
+                seen = pg.evaluate("() => window.__lead11 || []")
+                close_ctx(ctx, pg)
+                once11[kind] = {"frames": len(seen), "places": sorted({x for x, _ in seen}), "back": sorted({b_ for _, b_ in seen})}
+            check("the header is laid out once: read on every frame from the first, the name never moves and the ‹ is there"
+                  " from the first frame it could be seen, the Pad and Flip",
+                  all(v["frames"] >= 20 and len(v["places"]) == 1 and v["back"] == [True] for v in once11.values()),
+                  json.dumps(once11))
 
             # 2. ITS INK: the header's own (Tune's), 4.5:1 and more on what is painted behind it, light and dark.
             INK11 = r"""() => { const rgba = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
