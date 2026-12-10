@@ -790,6 +790,16 @@ def _site_brand(app):
                 seen.update(key=key, v=hashlib.sha256(fh.read()).hexdigest()[:8])
         return url_for("social.static", filename=SITE_HELLO, v=seen["v"])
 
+    def drawing_home():
+        # A DRAWING'S LINK LEADS BACK TO ITS POST (the owner's "All yes" to the
+        # link mock, Dec 9): on Skribl's player page, its drawing's place on
+        # the site for this viewer (social.posts.drawing_home), else Home.
+        if not (request.endpoint or "").endswith(".skribl_player"):
+            return None
+        from social.posts import drawing_home as where
+        from social.security import current_person
+        return where((request.view_args or {}).get("public_id"), current_person())
+
     def brand():
         if not _at_home(request.host, homes):
             return None
@@ -805,9 +815,10 @@ def _site_brand(app):
                "gallery": {"href": url_for("social.explore"), "label": "Gallery",
                            "sub": "Everyone\u2019s art on Blooby"},
                # A DRAWING'S LINK HERE SHOWS THE WAY TO BLOOBY (the fifth
-               # decision): Skribl's own way home, "‹ Blooby", and "Make your
-               # own" opening Make on Home (compose.js, ?make=open).
-               "home": {"href": url_for("social.home"), "label": "Blooby"},
+               # decision): Skribl's own way home, "‹ Blooby", to the drawing's
+               # post (Home for one in no post), and "Make your own" opening
+               # Make on Home (compose.js, ?make=open).
+               "home": {"href": drawing_home() or url_for("social.home"), "label": "Blooby"},
                "make": {"href": url_for("social.home", make="open"), "label": "Make your own"}}
         url = hello_url()
         if url:

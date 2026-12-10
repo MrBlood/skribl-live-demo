@@ -91,7 +91,10 @@ server, with Chromium's virtual authenticator for the site's people.
      as they were.
  12. A DRAWING'S LINK THERE SHOWS THE WAY TO BLOOBY (the fifth decision):
      "‹ Blooby", Skribl's own pill, 36px tall at the corner, 7:1 and more off
-     the paint, light and dark, going to Home; "✶ Make your own" opening
+     the paint, light and dark, going to the drawing's post (the owner's
+     "All yes" to the link mock, Dec 9), to its own page where it is shown
+     outside a post, and Home for one nobody on the site made; pressed, it
+     goes there; "✶ Make your own" opening
      Make on Home, signed out too, the address forgetting the ask; the ⋯'s
      Gallery the site's, named as the ☰ names it; your own drawing's "Back
      to Pad" still the Pad's; Skribl's own app and the demo's own name as
@@ -2140,7 +2143,8 @@ with sync_playwright() as p:
             HOME12 = BASE.replace("localhost", "127.0.0.1")
             eli = someone(b, "eli12", "Eli Park")
             st12, j12 = art_post(eli, "Lantern at twelve", seed=121)
-            sk12 = skribl_of(j12.get("post") if isinstance(j12, dict) else None)
+            post12 = j12.get("post") if isinstance(j12, dict) else None
+            sk12 = skribl_of(post12)
             LINK12 = r"""() => { const a = document.querySelector('a.player-home'), c = document.querySelector('a.player-cta'),
                 g = document.getElementById('playerGalleryLink');
               const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10,
@@ -2188,15 +2192,46 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             ph = there12["phone"]
             check("a drawing's link at the site's address leads with \"‹ Blooby\", Skribl's own way home (36px tall, 12px from"
-                  " the corner), to Blooby's Home; \"✶ Make your own\" to Make; its ⋯'s Gallery the site's, named as the ☰"
-                  " names it; a phone and a desk",
+                  " the corner), to the drawing's post; \"✶ Make your own\" to Make; its ⋯'s Gallery the site's, named as"
+                  " the ☰ names it; a phone and a desk",
                   st12 == 200 and bool(sk12) and all(
-                      v["home"] and v["home"]["words"] == "Blooby" and v["home"]["href"] == "/social/"
+                      v["home"] and v["home"]["words"] == "Blooby" and v["home"]["href"] == f"/social/p/{post12}"
                       and v["home"]["name"] == "Back to Blooby" and v["room"]
                       and v["make"] == {"words": "✶ Make your own", "href": "/social/?make=open"}
                       and v["gallery"] == {"words": "Gallery", "href": "/social/explore"} for v in there12.values())
                   and ph["home"]["box"][1] == 12 and ph["home"]["box"][0] == 12 and ph["home"]["box"][3] == 36,
                   json.dumps(there12))
+
+            # 1b. WHERE IT GOES, FOR EACH KIND OF DRAWING (the owner's "All yes" to the link mock, Dec 9): a post's
+            # drawing to its post, one shown outside a post to its own page, one nobody on the site made to Home;
+            # pressed, there.
+            shown12 = make_drawing(eli, "Shown outside a post at twelve", seed=122)
+            octx, opg = browser_as(b, None, "desk", "light")
+            opg.goto(BASE + "/skribl-pad", wait_until="domcontentloaded")
+            ost, own12 = opg.evaluate(PAD, ["Nobody's at twelve", "public", 123])
+            close_ctx(octx, opg)
+            goes12 = {}
+            for name, sid in (("in a post", sk12), ("shown outside a post", shown12), ("nobody's on the site", own12)):
+                ctx, pg = browser_as(b, None, "phone", "light")
+                pg.goto(HOME12 + f"/s/{sid}", wait_until="load")
+                pg.wait_for_timeout(700)
+                href = pg.evaluate("() => { const a = document.querySelector('a.player-home'); return a ? a.getAttribute('href') : null; }")
+                landed = None
+                if href:
+                    try:
+                        with pg.expect_navigation(timeout=20000):
+                            pg.tap("a.player-home")
+                        landed = urllib.parse.urlsplit(pg.url).path
+                    except Exception as exc:  # noqa: BLE001 -- a way back that goes nowhere is this row's red
+                        landed = "stopped: " + str(exc).splitlines()[0][:60]
+                close_ctx(ctx, pg)
+                goes12[name] = [href, landed]
+            check("...\"‹ Blooby\" goes to the drawing's place on the site: a post's drawing to its post, one shown outside a"
+                  " post to its own page, one nobody on the site made to Home; pressed, it lands there",
+                  bool(shown12) and ost == 201 and goes12 == {
+                      "in a post": [f"/social/p/{post12}", f"/social/p/{post12}"],
+                      "shown outside a post": [f"/social/b/{shown12}", f"/social/b/{shown12}"],
+                      "nobody's on the site": ["/social/", "/social/"]}, json.dumps(goes12))
 
             # 2. ITS WORDS OFF THE PAINT, light and dark.
             read12 = {}
