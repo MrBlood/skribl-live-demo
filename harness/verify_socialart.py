@@ -99,6 +99,14 @@ server, with Chromium's virtual authenticator for the site's people.
      Gallery the site's, named as the ☰ names it; your own drawing's "Back
      to Pad" still the Pad's; Skribl's own app and the demo's own name as
      they were.
+ 13. A POST'S LINK, SHARED (the owner's "All yes" to the link mock, Dec 9):
+     a post's page carries a preview card (the drawing's picture as
+     Skribl's own card, its title or its words, who made it on Blooby; a
+     post of words alone, its words and Blooby's own picture), the picture
+     answering anybody; a post's ⋯ offers "Copy drawing link" under Copy
+     link where there is a drawing (two lines, 4.5:1 and more, light and
+     dark), none on words alone; it puts the drawing's own link on the
+     clipboard, whose "‹ Blooby" leads back to the post.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -2281,6 +2289,122 @@ with sync_playwright() as p:
                   json.dumps(else12))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(12, exc)
+
+    # ------------------------------------------------------------------ 13
+    if part(13, "a post's link, shared: its preview card, and Copy drawing link in its menu"):
+        # THE OWNER'S "ALL YES" TO THE LINK MOCK (Dec 9; docs/SOCIAL-SITE.md section 92): a post's link gets a preview
+        # card, the drawing's picture as Skribl's own card for it; a post's ⋯ offers the drawing's own link.
+        try:
+            HOME13 = BASE.replace("localhost", "127.0.0.1")
+            fay = someone(b, "fay13", "Fay Lin")
+            st13, j13 = art_post(fay, "Kite at thirteen", seed=131)
+            art13 = j13.get("post") if isinstance(j13, dict) else None
+            sk13 = skribl_of(art13)
+            said13 = make_post(fay, "Section 13: a walk, and a drawing of it", seed=132)
+            fc = fay.client()
+            fc.get("/social/")
+            wst, wj = fc.post_json("/social/posts", {"words": "Section 13: words alone, nothing drawn"})
+            words13 = wj.get("post") if wst == 200 and isinstance(wj, dict) else None
+
+            def og13(path):
+                with urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"X-Forwarded-For": address()}),
+                                            timeout=30) as r:
+                    page = r.read().decode("utf-8", "replace")
+                tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)"', page))
+                return {k: html_lib.unescape(v) for k, v in tags.items()}
+
+            cards13 = {"art": og13(f"/social/p/{art13}"), "said": og13(f"/social/p/{said13}"),
+                       "words": og13(f"/social/p/{words13}")}
+            a, w_, wd = cards13["art"], cards13["said"], cards13["words"]
+            check("a post's page carries a preview card: an art post its title, who made it on Blooby, the drawing's"
+                  " picture as Skribl's own card for it and the post's own address; a post with words, its words; a post"
+                  " of words alone, its words and Blooby's own picture",
+                  bool(art13 and said13 and words13 and sk13)
+                  and a.get("og:title") == "Kite at thirteen" and a.get("og:description") == "by Fay Lin on Blooby"
+                  and a.get("og:site_name") == "Blooby" and a.get("og:image") == f"{BASE}/s/{sk13}/card.png"
+                  and a.get("og:url") == f"{BASE}/social/p/{art13}" and a.get("twitter:card") == "summary_large_image"
+                  and w_.get("og:title") == "Section 13: a walk, and a drawing of it"
+                  and w_.get("twitter:card") == "summary_large_image"
+                  and wd.get("og:title") == "Section 13: words alone, nothing drawn" and wd.get("twitter:card") == "summary"
+                  and wd.get("og:image", "").startswith(f"{BASE}/social/static/blooby-icon-512.png"),
+                  json.dumps(cards13)[:900])
+            got13 = {}
+            for k, v in cards13.items():
+                try:
+                    with urllib.request.urlopen(v.get("og:image", ""), timeout=30) as r:
+                        got13[k] = [r.status, r.headers.get("Content-Type", "").split(";")[0]]
+                except Exception as exc:  # noqa: BLE001
+                    got13[k] = [str(exc)[:60]]
+            check("...each picture it names answers anybody, as an image",
+                  all(v[0] == 200 and v[1].startswith("image/") for v in got13.values()), json.dumps(got13))
+
+            # The ⋯ of each post: the rows it offers, and the new row's words off what is painted behind them.
+            ROWS13 = r"""() => { const rows = [...document.querySelectorAll('#postSheet .post-act')].filter(e => e.getClientRects().length);
+              const rgba = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
+              const lum = c => { const [r, g, b] = rgba(c).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+              const over = (top, under) => { const a = rgba(top), b = rgba(under); return 'rgb(' + [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).join(', ') + ')'; };
+              const ground = el => { const st = []; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor;
+                if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { st.push(c); if (rgba(c)[3] >= 1) break; } }
+                let g = 'rgb(255, 255, 255)'; for (let i = st.length - 1; i >= 0; i--) g = over(st[i], g); return g; };
+              const k = el => { const g = ground(el), x = lum(over(getComputedStyle(el).color, g)), y = lum(g);
+                return Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100; };
+              const art = document.querySelector('#postSheet [data-act="copy-art"]');
+              return { rows: rows.map(e => (e.querySelector('b') || e.querySelector('span') || e).textContent.trim()),
+                       art: art && art.getClientRects().length ? { say: art.querySelector('.mu-say').textContent.trim(),
+                         ink: [k(art.querySelector('b')), k(art.querySelector('.mu-say'))], h: Math.round(art.getBoundingClientRect().height) } : null }; }"""
+
+            def sheet13(post, scheme="light"):
+                ctx_, pg_ = browser_as(b, fay, "phone", scheme)
+                pg_.goto(BASE + f"/social/p/{post}")
+                ready(pg_)
+                pg_.wait_for_timeout(500)
+                pg_.locator(".post-more").first.tap()
+                pg_.wait_for_timeout(800)
+                got = pg_.evaluate(ROWS13)
+                close_ctx(ctx_, pg_)
+                return got
+
+            menus13 = {"art light": sheet13(art13), "art dark": sheet13(art13, "dark"), "said": sheet13(said13),
+                       "words alone": sheet13(words13)}
+            def after_copy(v):
+                rows = v["rows"]
+                return "Copy link" in rows and rows.index("Copy link") + 1 < len(rows) and rows[rows.index("Copy link") + 1] == "Copy drawing link"
+            check("a post's ⋯ offers \"Copy drawing link\" right under Copy link where the post has a drawing, its second"
+                  " line \"Just the drawing, playing full screen.\", its words 4.5:1 and more on what is painted behind them,"
+                  " light and dark; none on a post of words alone",
+                  all(after_copy(menus13[k]) and menus13[k]["art"] and menus13[k]["art"]["say"] == "Just the drawing, playing full screen."
+                      and min(menus13[k]["art"]["ink"]) >= 4.5 for k in ("art light", "art dark", "said"))
+                  and menus13["words alone"]["art"] is None and "Copy drawing link" not in menus13["words alone"]["rows"],
+                  json.dumps(menus13)[:900])
+
+            # Copied at the site's address: the drawing's own link there, said so; it leads back to the post.
+            ctx, pg = browser_as(b, None, "phone", "light")
+            ctx.add_cookies([dict({k: v for k, v in c.items() if k in ("name", "value", "path", "httpOnly", "sameSite",
+                                                                     "secure", "expires")}, domain="127.0.0.1")
+                             for c in fay.ctx.cookies(BASE)])
+            ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=HOME13)
+            pg.goto(HOME13 + f"/social/p/{art13}")
+            ready(pg)
+            pg.wait_for_timeout(500)
+            pg.locator(".post-more").first.tap()
+            pg.wait_for_timeout(800)
+            pg.tap('#postSheet [data-act="copy-art"]')
+            pg.wait_for_timeout(500)
+            copied13 = pg.evaluate("() => navigator.clipboard.readText()")
+            told13 = pg.evaluate("() => (document.querySelector('#postSheet [data-post-say]') || {}).textContent || ''")
+            back13 = None
+            if copied13:
+                pg.goto(copied13, wait_until="load")
+                pg.wait_for_timeout(700)
+                back13 = pg.evaluate("() => { const a = document.querySelector('a.player-home'); return a ? a.getAttribute('href') : null; }")
+            close_ctx(ctx, pg)
+            check("Copy drawing link puts the drawing's own link on the clipboard, at the address you are on, and says so;"
+                  " that link's \"‹ Blooby\" leads back to the post",
+                  copied13 == f"{HOME13}/s/{sk13}" and told13.strip() == "Link copied." and back13 == f"/social/p/{art13}",
+                  json.dumps({"copied": copied13, "said": told13, "way back": back13}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(13, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):
