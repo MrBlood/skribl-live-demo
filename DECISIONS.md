@@ -61292,5 +61292,6 @@ and the words as mocked. In this pull request, A's half on this screen:
 link (social.posts.drawing_home: its post where they may see it, its own
 page where it is shown outside a post, Home for a drawing nobody on the
 site made), asked by the site's brand answer for Skribl's player page;
-pressed, it lands there (verify_socialart 12). The preview card and Copy
-drawing link are the next pull request's.
+pressed, it lands there (verify_socialart 12; shown red with the way back
+always Home, and with no own page for a drawing shown outside a post). The
+preview card and Copy drawing link are the next pull request's.
