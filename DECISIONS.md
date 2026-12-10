@@ -61328,3 +61328,51 @@ last); no own page for a drawing shown outside a post; no preview card; the
 card's picture the poster; the row never shown; the row on words alone; the
 row copying the post's link; its second line faint; its icon short of a
 sheet's height.
+
+## After v331 -- Handoff, Dec 9 night: Blooby and Skribl are one place (2 to 5), and the link answer is in
+
+This session began at Dec 9 afternoon's handoff and ran past midnight,
+compacted once; the container restarted once mid-evening (the running jobs
+went; the scratchpad, its side copies and the local branches stayed). Not
+sealed since v331, and that is fine.
+
+MERGED (Mountain Time), each with its entry above:
+- #1270, signed out, Make is Make, and "drawing" (the cohesion review's 3
+  and 4; 9:30 PM). With it, a site without accounts answering again (500 on
+  every page since #1260, Dec 8; nothing asked such a site).
+- #1271, at Blooby's address Skribl's pages use Blooby's: the way back on
+  the Pad and Flip, Your page and Gallery in the ☰ (2; 10:13 PM).
+- #1272, a drawing's link there shows the way to Blooby, "‹ Blooby" to its
+  post, and Make your own (5, with the link answer's way back; 11:32 PM).
+- #1273, a post's link, shared: its preview card, and Copy drawing link
+  (the rest of the link answer; 12:18 AM).
+
+MAIN: green after #1270 and after #1271. The runs after #1272 and #1273
+were still running when this was written; read them first.
+
+THE OWNER'S QUESTION OF THE EVENING, "Can we make a link that links to the
+player as well as post?", which they called critical: mocked as A beside B
+(claude.ai artifact 68zuEdncsiLYUgC4jDfVJY), "All yes", built in #1272 and
+#1273.
+
+WAITING ON THE OWNER: the drawing's card (the picture a link's preview
+shows) still says "Skribl Pad" under the drawing, Blooby posts included; a
+card of Blooby's own is a small change if they want one. Nothing else.
+
+FOR THE NEXT SESSION, LEARNED TONIGHT:
+- Build the next piece in a side copy (a git worktree in the scratchpad, on
+  a local branch) while a battery runs on the main tree, and keep the main
+  tree still until the battery ends: a suite edited mid-run is what its
+  lone re-run reads.
+- Before a battery, grep the suites for what the change retires (the
+  two-door Make, a menu's rows listed word for word, a byte budget): most
+  of tonight's reds were expectations about the old thing, each a small,
+  known fix.
+- Two pull requests that need the same suites can share one run on the
+  second's tree (which holds both), with the first's own tree run for the
+  suites the second turns red; say so in both descriptions.
+- After a container restart, re-arm the background jobs with the same
+  commands; the side copies and their branches are still there.
+- A byte budget is paid first and raised only for a named cost; the
+  player's script budget lives in two suites (verify_jsstrip,
+  verify_player_isolation) and moves in both.
