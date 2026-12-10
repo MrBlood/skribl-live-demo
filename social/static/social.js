@@ -6,7 +6,9 @@
  * Make is a choice, not a page: a small sheet with two doors, Draw (Skribl's
  * Pad) and Flip (Skribl's Flip), raised by the bar's Make on a phone, the
  * rail's on a desk, and Home's "Make a skribl". The owner's yes, Nov 10.
- * That is Make for somebody signed out (and on a site without accounts);
+ * That was Make for somebody signed out until Dec 9 (the cohesion review's
+ * third decision: signed out, Make is the member's Make, compose.js, and
+ * Home says "Make a drawing"); it is Make on a site without accounts now;
  * signed in, Make is the composer since Nov 14 (compose.js, _compose.html),
  * which is this same sheet made tall, and its two doors are its tools.
  *
@@ -823,6 +825,10 @@
       },
       art: function (x) { pad.art(x); },
       refuse: function (words) { pad.refuse(words); },
+      /* Art kept, not posted (compose.js SIGNED OUT): the editor's sheet goes
+         away, then the editor, as the scrim puts it away. */
+      kept: function () { pad.kept(); },
+      close: function () { pad.close(); },
       isOpen: function () { return open; }
     };
   }

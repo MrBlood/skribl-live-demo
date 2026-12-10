@@ -2023,7 +2023,11 @@ with sync_playwright() as sp:
     #   offer any host that posts art needs. Spent first: the offer passed on
     #   as the host gives it (the editor checks every word of it), and refuse
     #   written in place (-287 B). 4,120 B measured, against 3,778 before it.
-    COMPOSE_RATCHET = 4_120
+    # KEPT, AND PAID FOR (signed out, Make is Make: the cohesion review's third
+    #   decision, Dec 9): kept() (+41 B, the host saying the art was kept, not
+    #   posted, so the editor's sheet goes away) paid by destroy() clearing
+    #   through clear(), the same lines (-133 B). 4,028 B measured.
+    COMPOSE_RATCHET = 4_028
     _ch = [u for u in _all_urls if "composehost.js" in u]
     check("the feed page loads lib/composehost.js exactly once",
           len(_ch) == 1, str(_ch))

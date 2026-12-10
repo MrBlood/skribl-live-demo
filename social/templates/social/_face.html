@@ -54,7 +54,7 @@
   </button>
   <button class="make-door face-way" type="button" data-face-go="pick">
     <span class="make-ic is-pen">{{ ic.face_made() }}</span>
-    <span class="make-words"><b>Use one you made</b><span class="sr">Pick a skribl, then place it in the circle.</span></span>
+    <span class="make-words"><b>Use one you made</b><span class="sr">Pick a drawing, then place it in the circle.</span></span>
   </button>
 </div>
 {%- endmacro %}
@@ -100,10 +100,10 @@
       <button class="btn btn-wide make-cancel" type="button" data-make-close>Cancel</button>
     </div>
     <div class="face-step" data-step="pick" hidden>
-      <h2 class="make-title" id="facePickTitle">Pick a skribl</h2>
+      <h2 class="make-title" id="facePickTitle">Pick a drawing</h2>
       <div class="face-scroll" data-face-scroll>
         <div class="face-grid" data-face-grid role="group" aria-labelledby="facePickTitle"></div>
-        <p class="face-none" data-face-none hidden>No skribls of yours yet. The ones you post while you’re signed in show here.</p>
+        <p class="face-none" data-face-none hidden>No drawings of yours yet. The ones you post while you’re signed in show here.</p>
         <button class="btn btn-wide face-more" type="button" data-face-more hidden>Load more</button>
       </div>
       <button class="make-door" type="button" data-face-file>
@@ -147,13 +147,13 @@
   <span data-word="network">{{ site_words.network }}</span>
   <span data-word="copied">Link copied.</span>
   <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>
-  <span data-word="list_failed">Your skribls didn’t load. Try again?</span>
+  <span data-word="list_failed">Your drawings didn’t load. Try again?</span>
   <span data-word="opening">Opening it…</span>
   <span data-word="making">Making your face…</span>
   <span data-word="flip">That one’s a Flip. Faces are drawings for now, so pick another.</span>
   <span data-word="photo">That one has a picture under it, and faces can’t use those yet. Pick another, or draw a new one.</span>
   <span data-word="empty">There’s nothing drawn in that one yet. Pick another?</span>
-  <span data-word="unreadable">That file isn’t a skribl we can read. Try another?</span>
+  <span data-word="unreadable">That file isn’t a drawing we can read. Try another?</span>
   <span data-word="gone">That one isn’t there anymore. Pick another?</span>
   <span data-word="open_failed">That one didn’t open. Try again?</span>
   <span data-word="not_photo">That one isn’t a photo the Pad can use. Try a JPG or PNG?</span>

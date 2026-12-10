@@ -83,6 +83,10 @@
  *                                            the person chose art
  *   host   -> editor skribl:compose:refused  {words} the host could not post
  *                                            the art: the sheet says why
+ *   host   -> editor skribl:compose:kept     the host kept the art without
+ *                                            posting it (somebody signed out:
+ *                                            it asks them to sign in): the
+ *                                            sheet goes away, as it was
  *   host   -> editor skribl:compose:sheet    open the Post sheet on the
  *                                            drawing laid in (a host's Edit
  *                                            post: Wrap it again, inside it)
@@ -377,6 +381,15 @@
     s.setState('error');
     if (typeof d.words === 'string' && d.words) s.refuse(d.words.slice(0, 240));
   }
+  /* KEPT, NOT POSTED (a host's Make for somebody signed out holds the art and
+     asks them to sign in): the sheet goes away, its button as it was, as it
+     does when a drawing is handed back. */
+  function onKept() {
+    var s = sheet();
+    if (!s) return;
+    s.setState('idle');
+    if (s.isOpen && s.isOpen()) s.close();
+  }
 
   global.addEventListener('message', function (e) {
     if (e.origin !== HOST_ORIGIN) return;
@@ -384,6 +397,7 @@
     if (d && d.type === 'skribl:compose:say') { onSay(d); return; }
     if (d && d.type === 'skribl:compose:art') { onArt(d); return; }
     if (d && d.type === 'skribl:compose:refused') { onRefused(d); return; }
+    if (d && d.type === 'skribl:compose:kept') { onKept(); return; }
     if (d && d.type === 'skribl:compose:sheet') { onSheet(); return; }
     /* A face's photo to trace: face mode alone has the guide (editor_face.js
        is loaded only there), so anywhere else this does nothing. */

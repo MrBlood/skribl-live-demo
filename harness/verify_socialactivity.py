@@ -42,7 +42,7 @@ virtual authenticator for the site's people.
      Reduce Motion nothing plays.
   9. THE EMPTY STATE: Blooby as his Home Screen icon (the site's own,
      blooby.app's, since Nov 15), "Nothing new yet", the
-     words, and Make a skribl, which opens Make's sheet (the composer, since
+     words, and Make a drawing, which opens Make's sheet (the composer, since
      Nov 14: verify_composer).
  10. WORDS AND TARGETS: every word on Activity (a list, and the empty page)
      at 4.5:1 on what is painted behind it, every target 44px, the rows 76px,
@@ -1348,7 +1348,7 @@ with sync_playwright() as p:
             stopped(8, exc)
 
     # ------------------------------------------------------------------ 9
-    if part(9, "the empty state: Blooby's icon, Nothing new yet, and Make a skribl"):
+    if part(9, "the empty state: Blooby's icon, Nothing new yet, and Make a drawing"):
         try:
             sky = someone(b, "sky", "Sky Rowe")
             got = {}
@@ -1377,13 +1377,13 @@ with sync_playwright() as p:
                     # likes (the likes mock), follows (the follow mock), reposts (the reposts
                     # mock) and mentions (the mentions mock): each is in Activity too
                     "words": "When someone follows you, likes or reposts your post, says something on it, draws back on it, replies to you or mentions you, you’ll see it here.",
-                    "button": "Make a skribl"}
+                    "button": "Make a drawing"}
             check("with nothing yet: Blooby as his Home Screen icon (64px, painted), \"Nothing new yet\", the words, and"
-                  " Make a skribl (52px); no New, no Earlier; phone and desk",
+                  " Make a drawing (52px); no New, no Earlier; phone and desk",
                   all(got[s] and all(got[s][k] == v for k, v in want.items()) and got[s]["w"] == 64 and got[s]["h"] == 64
                       and got[s]["painted"] and got[s]["bh"] >= 52 and got[s]["lists"] == 0 for s in ("phone", "desk")),
                   json.dumps({s: {k: v for k, v in (got[s] or {}).items() if k != 'sheet'} for s in got}))
-            check("Make a skribl opens the composer, Make's own since Nov 14, focus in it and its words' field there (a tap on a phone,"
+            check("Make a drawing opens the composer, Make's own since Nov 14, focus in it and its words' field there (a tap on a phone,"
                   " a click on a desk)",
                   all(got[s]["sheet"] == "Say something…" for s in ("phone", "desk")),
                   f"{got['phone']['sheet']} / {got['desk']['sheet']}")
@@ -1443,7 +1443,7 @@ with sync_playwright() as p:
             # first 24 characters): each row's say, the sections, the empty page's.
             musts = {"activity": ("New", "Earlier", "Kit and Jem said something on your post", "Kit replied to your comment",
                                   "Jem replied with a drawing", "Kit said something on your post"),
-                     "empty": ("Nothing new yet", "Make a skribl")}
+                     "empty": ("Nothing new yet", "Make a drawing")}
             missing = [(" ".join(k), w) for k, v in seen.items() for w in musts.get(k[2], ())
                        if not any(x == w or (len(w) > 22 and x[:22] == w[:22]) for x in v["words"])]
             short = {f"{k[0]} {k[1]}": [h for h, _, _ in v if h < 76] for k, v in rows.items()}

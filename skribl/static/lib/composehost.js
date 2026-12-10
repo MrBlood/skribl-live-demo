@@ -14,6 +14,7 @@
  *   pad.say({button, lead, rest, aside}); // what the host is making (below)
  *   pad.art({start, art, post, line, button, busy, untitled}); // post as art (below)
  *   pad.refuse(words);  // the art could not be posted: the editor's sheet says why
+ *   pad.kept();         // the art was kept, not posted: the editor's sheet goes away
  *
  * POST AS ART (the Skribl site's art posts: round six's A, its owner's "all
  * yes", Dec 8). A host that posts a drawing on its own, as art, offers it with
@@ -26,7 +27,10 @@
  * back as ever, with its title, to opts.onArt(payload, preview, title) and
  * NOT to onDone: the overlay stays up, its sheet saying the host's `busy`,
  * while the host posts it. Posted, the host goes on (opens the art); refused,
- * it calls refuse(words) and the sheet says them, its button Try again. A
+ * it calls refuse(words) and the sheet says them, its button Try again; kept
+ * without posting (the Skribl site's Make for somebody signed out, which
+ * holds the drawing and asks them to sign in), it calls kept() and the sheet
+ * goes away, its button as it was, before the host puts the editor away. A
  * host without onArt never offers it. Posting stays the host's (below).
  *
  * WHAT THE HOST IS MAKING, SAID IN THE EDITOR (Nov 26, the Skribl site's drawn
@@ -295,6 +299,8 @@
       art: art,
       /* The art could not be posted: the editor's sheet says why. */
       refuse: function (w) { post('refused', { words: String(w || '') }); },
+      /* The art was kept, not posted: the editor's sheet goes away. */
+      kept: function () { post('kept', {}); },
       close: close,
       clear: clear,
       isOpen: function () { return open_; },
@@ -305,16 +311,11 @@
       /* Re-editing a Skribl already on a saved post: give the module the
          payload before the first open and `ready` will carry it in. */
       setPayload: function (p, editor) { payload = p || null; payloadEditor = editor || 'pad'; },
+      /* Gone for good: the editor let go and everything held dropped, as
+         clear() drops it, and no message heard after. */
       destroy: function () {
         global.removeEventListener('message', onMessage);
-        frame.setAttribute('src', BLANK);
-        payload = null;
-        guideFile = null;
-        under = null;
-        words = null;
-        offer = null;
-        loaded = false;
-        current = null;
+        clear();
       }
     };
   }
