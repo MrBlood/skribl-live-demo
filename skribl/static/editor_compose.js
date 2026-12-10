@@ -167,6 +167,27 @@
   /* The page's Post sheet (lib/postsheet.js), for what the host says to it. */
   function sheet() { return global.SkriblPostSheet && global.SkriblPostSheet.current; }
 
+  /* AN EDITOR PUT AWAY IN FULL SCREEN TAKES ITS FULL SCREEN WITH IT (the
+   * owner, Dec 10: "see what happens if you go to full screen on draw and try
+   * to post from the full screen. it seems like I remember that causing a
+   * problem"). Draw in full screen (lib/drawfull.js) takes this page full
+   * screen, and inside a host's composer that makes the host's frame its own
+   * page's full screen. Handed back (Add) or put away (x), the host hid the
+   * frame and the frame kept the full screen: the host's page stood in a
+   * full-screen window with Esc its only way out, the button that says how
+   * out gone with the frame. Art stays: the host posts it, a refusal comes
+   * back to this sheet (still here, still full screen), and the host going
+   * on to the post's page leaves full screen by itself. */
+  function leaveFull() {
+    var on = doc.fullscreenElement || doc.webkitFullscreenElement;
+    var out = doc.exitFullscreen || doc.webkitExitFullscreen;
+    if (!on || !out) return;
+    try {
+      var p = out.call(doc);
+      if (p && p.catch) p.catch(function () { /* already out */ });
+    } catch (e) { /* already out */ }
+  }
+
   var api = {
     /* Called by editor_post.js's submit() once the payload is fully prepared.
      * Everything post-time has already happened by here. True when the
@@ -184,13 +205,14 @@
         editor: EDITOR
       };
       if (art) { msg.as = 'art'; msg.title = art.title; }
+      else leaveFull();
       send('skribl:compose:done', msg);
       return !!art;
     },
     /* The host closing the overlay itself does not need this; it is for a
      * Cancel inside the editor, so the host can drop a spinner or restore
      * focus without guessing. */
-    cancel: function () { send('skribl:compose:cancel'); }
+    cancel: function () { leaveFull(); send('skribl:compose:cancel'); }
   };
   global.SkriblCompose = api;
 

@@ -874,6 +874,112 @@ with sync_playwright() as sp:
           and _sp.evaluate("() => document.querySelector('#postBtn .btn-label').innerText.trim()") == "Post to Skribl")
     _sp.close()
 
+    # AN EDITOR PUT AWAY IN FULL SCREEN TAKES ITS FULL SCREEN WITH IT (the owner, Dec 10: "see
+    # what happens if you go to full screen on draw and try to post from the full screen. it
+    # seems like I remember that causing a problem"). Draw in full screen (lib/drawfull.js),
+    # inside a host's composer, makes the host's frame its page's full screen; handed back
+    # (Add to post) or put away (×), the frame was hidden and kept it, and the host's page
+    # stood in a full-screen window with Esc its only way out (editor_compose.js leaveFull).
+    # On a desk with a mouse, where the button is; every press a person's.
+    print("\nCOMPOSE — Add and × in full screen take the full screen with them")
+    FULL = """() => { const f = document.fullscreenElement || document.webkitFullscreenElement;
+      return f ? (f.id || f.tagName) : null; }"""
+    HOSTED = """() => ({ overlay: document.getElementById('padOverlay').hidden,
+      attached: !document.getElementById('postBtn').disabled })"""
+    _fserrs = []
+
+    def _desk_feed():
+        c = b.new_context(viewport={"width": 1366, "height": 760})
+        p = c.new_page()
+        p.on("pageerror", lambda e: _fserrs.append(str(e)))
+        browsing.goto(p, BASE, "/feed")
+        p.click("#padBtn")
+        frame_booted(p, "pad")
+        _cur(p).evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+        return c, p
+
+    def _go_full(p):
+        """The editor's own Draw in full screen, pressed: what the host's page holds full screen."""
+        p.frame_locator("#padFrame").locator("#drawFullBtn").click()
+        p.wait_for_timeout(700)
+        return p.evaluate(FULL)
+
+    def _line_on(p, sel):
+        bx = p.frame_locator("#padFrame").locator(sel).bounding_box()
+        cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
+        p.mouse.move(cx - 60, cy)
+        p.mouse.down()
+        for i in range(30):
+            p.mouse.move(cx - 60 + i * 4, cy + math.sin(i / 5) * 20)
+            p.wait_for_timeout(15)
+        p.mouse.up()
+        p.wait_for_timeout(400)
+
+    def _add(p):
+        fr = p.frame_locator("#padFrame")
+        done = fr.get_by_role("button", name=re.compile(r"^\s*Done\s*$"))
+        if done.count() and done.first.is_visible():
+            done.first.click()
+            p.wait_for_timeout(700)
+        fr.locator("#postBtn").click()
+        p.wait_for_timeout(700)
+        fr.locator("#postSubmitBtn").click()
+        p.wait_for_timeout(1500)
+
+    # Each editor's case runs to its end or says where it stopped, as a red row: with the full
+    # screen left behind, the host's page takes no press at all ("<html> intercepts pointer
+    # events"), so the step after a failure cannot go on.
+    try:
+        _dc, _dp = _desk_feed()
+        _was = _go_full(_dp)
+        _line_on(_dp, "#canvas")
+        _add(_dp)
+        _now, _host = _dp.evaluate(FULL), _dp.evaluate(HOSTED)
+        try:   # the host's page takes a press again: its own Skribl button, as a person presses it
+            _dp.click("#padBtn", timeout=4000)
+            _press = True
+        except Exception:  # noqa: BLE001 -- held by a full screen nobody can see
+            _press = False
+        check("the Pad in a host's composer, in full screen: Add to post hands the drawing back and leaves full"
+              " screen with the editor (the host's page no longer full screen, its overlay away, the drawing"
+              " attached), and the host's page takes a press again",
+              _was == "padFrame" and _now is None and _host["overlay"] is True and _host["attached"] is True
+              and _press, f"full screen {_was} -> {_now}; host {_host}; pressed again {_press}")
+        _dp.wait_for_timeout(1500)
+        _was2 = _go_full(_dp)
+        _dp.frame_locator("#padFrame").locator("#composeCloseBtn").click()
+        _dp.wait_for_timeout(1200)
+        _now2, _host2 = _dp.evaluate(FULL), _dp.evaluate(HOSTED)
+        check("...and put away with its × in full screen, it leaves full screen with the editor too, the drawing"
+              " still attached",
+              _was2 == "padFrame" and _now2 is None and _host2["overlay"] is True and _host2["attached"] is True,
+              f"full screen {_was2} -> {_now2}; host {_host2}")
+        _dc.close()
+    except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+        check("the Pad in a host's composer, in full screen: Add to post, then its ×, could go on to the end",
+              False, str(exc).splitlines()[0][:200])
+
+    try:
+        _dc, _dp = _desk_feed()
+        _df = _cur(_dp)
+        _df.evaluate("() => { localStorage.removeItem('skribl_flip_autosave_v1'); document.getElementById('menuBtn').click(); }")
+        _dp.wait_for_timeout(400)
+        _df.evaluate("() => document.getElementById('flipBtn').click()")
+        frame_booted(_dp, "flip")
+        _cur(_dp).evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+        _was3 = _go_full(_dp)
+        _line_on(_dp, "#pad")
+        _add(_dp)
+        _now3, _host3 = _dp.evaluate(FULL), _dp.evaluate(HOSTED)
+        check("Flip in a host's composer, in full screen: Add to post leaves full screen with the editor, the"
+              " animation attached; no page errors on the way, Pad or Flip",
+              _was3 == "padFrame" and _now3 is None and _host3["overlay"] is True and _host3["attached"] is True
+              and not _fserrs, f"full screen {_was3} -> {_now3}; host {_host3}; errors {_fserrs[:3]}")
+        _dc.close()
+    except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+        check("Flip in a host's composer, in full screen: Add to post could go on to the end",
+              False, str(exc).splitlines()[0][:200])
+
     b.close()
 
 passed = sum(1 for ok, _ in results if ok)
