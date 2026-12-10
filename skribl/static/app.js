@@ -3373,7 +3373,7 @@ function showPlayerError(msg, canRetry) {
     let mine = !!hashMatch;
     try { mine = mine || JSON.parse(localStorage.getItem('skribl_posted_v1') || '[]').some(e => e && e.id === pid); } catch (e) {}
     if (cta && mine) {
-      const to = new URL(flip ? cta.dataset.flip : (cta.dataset.pad || cta.getAttribute('href')), location.href);
+      const to = new URL(flip ? cta.dataset.flip : cta.dataset.pad, location.href);
       cta.href = to.href;
       cta.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Back to ' + (flip ? 'Flip' : 'Pad');
       cta.addEventListener('click', (e) => {

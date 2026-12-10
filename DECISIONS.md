@@ -61267,7 +61267,9 @@ the page as it was.
 
 HOW: two more keys on the brand resolver (`home`, `make`; skribl/brand.py,
 docs/INTEGRATION.md), the link page asking it as the editors do (never in
-Skribl's own app).
+Skribl's own app). The link page's budgets: its HTML +18 B (the Pad's
+address on the button, data-pad; verify_player_isolation's ratchet 14,457),
+its script -9 B (app.js reading it there; verify_jsstrip's 161,354).
 
 SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW
 (verify_socialart 12, verify_hostseams): the site's answer without `home`;
