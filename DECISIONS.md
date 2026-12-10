@@ -61648,9 +61648,9 @@ narrows instead (clearApply), never under the drawer; its page bar then
 scrolls to reach Delete there. The drawer keeps the window's height
 (styles.css: no --side-max, which nothing sets now).
 
-FOUND, NOT CHANGED: on a window that narrow (1024x768 measured) the strip's
-left end has run off the window's edge with a drawer beside since Nov 25 (39px
-there), the drawing's own slide taking it past; the owner is asked.
+FOUND, NOT CHANGED: on a window that narrow (1024x768 measured, on main as
+it was) the strip's left end runs off the window's edge with a drawer beside
+(39px there), the drawing's own slide taking it past; the owner is asked.
 
 THE CHECKS (verify_drawerside, its strip rows turned round): on 1366x768,
 1440x900 and 1366x600, with Pen, Photo, Music or Text beside, the strip slid
