@@ -5869,3 +5869,27 @@ link page as it was. Through the seam Skribl gives any host for this
 
 Checks: `verify_socialart.py` 12, `verify_hostseams.py` (the seam),
 `verify_linkpage.py` (the pill for any host).
+
+## 92. A post's link, shared (Dec 9)
+
+The owner's "All yes" (Dec 9) to the link mock (DECISIONS.md, "A drawing's
+link shows the way to Blooby, built": the owner's "Can we make a link that
+links to the player as well as post?", "it is critical"). Two links, each
+saying what it gives, and a preview card for the post's.
+
+A POST'S PREVIEW CARD: Blooby's pages carried none, so a post's link pasted
+in a message showed its title and, at most, Blooby's icon. A post's page now
+says, for whatever draws the preview: its title (art) or its words (cut at
+90 characters), "by <name> on Blooby", the post's own address, and the
+drawing's picture as Skribl's own card for it (`/s/<id>/card.png`, the one a
+drawing's link has); a post of words alone, Blooby's own picture. Nothing on
+the page itself changes.
+
+COPY DRAWING LINK, in a post's ⋯ right under Copy link, on a post with a
+drawing: "Copy drawing link", "Just the drawing, playing full screen." It
+copies the drawing's own link at the address you are on (`/s/<id>`: the art
+alone, Skribl's player), whose "‹ Blooby" leads back to the post (section
+91). Copy link and Share… still give the post.
+
+Checks: `verify_socialart.py` 13, `verify_icons.py` (the row's icon, a
+sheet's one height).
