@@ -2094,8 +2094,9 @@ is the post's drawing: ONE DRAWING, ONE CONVERSATION, its hearts and
 comments moving onto the post in the same transaction, its own page
 (`/social/b/<id>`) sending people to the post, Activity naming the post at
 the times it always had (nothing new, nobody told twice). A drawing in a
-post is not offered again. Signed out, Make keeps its two doors into
-Skribl's own Pad and Flip, whose own share stays Skribl's.
+post is not offered again. Signed out, Make kept its two doors into
+Skribl's own Pad and Flip until Dec 9; since then it is this same composer,
+its Post asking you to sign in (section 89).
 
 **The page is Pad's** (the owner, Nov 14: "background color on /social? Here's
 flip and pad", then "Yes, A", choosing the site to follow the editors rather than
@@ -5760,3 +5761,47 @@ hearts and comments, and the first stays as it was.
     /social/p/<id>/again    GET: your post's drawing whole, for the copy (its
                             photo and music as data), the editor that made
                             it, and its two pictures' addresses
+
+## 89. Signed out, Make is Make (Dec 9)
+
+The cohesion review walked Blooby and Skribl as nine kinds of people
+(DECISIONS.md, "Blooby and Skribl, walked"); its third and fourth decisions,
+mocked and answered "All yes" (Dec 9, "Blooby and Skribl, decisions 2 to 5,
+mocked"), are built: somebody signed out meets the Make a member does, not a
+sheet with two doors, and the words say drawing. DECISIONS.md, "Signed out,
+Make is Make, built".
+
+MAKE: Home's "Make a drawing", the bar's Make and the rail's open the
+composer without a face or Yours (nothing of yours yet): the words, Draw and
+Flip, Skribl's editor rising over it as for anybody. Post asks instead of
+posting, on the site's own sheet: "Post this?" for words alone, "Post your
+drawing?" with a drawing, then "Sign in to post it. It stays right here
+while you do.", Not now and Sign in. Not now leaves Make as it was; Sign in
+comes back to `/social/?make=kept`.
+
+KEPT ACROSS SIGNING IN: what Make holds signed out is kept on the device as
+a member's is (the composer's kept store, IndexedDB `blooby-compose`), under
+a key of its own, `~out`. Sign in's way back opens Make on it, kept under
+the member's own key from then on, and the signed-out copy goes. A member's
+own words kept from before are never put over: they come back, and what was
+kept signed out waits.
+
+POST AS ART, signed out, in the Pad's or Flip's own Post sheet: the drawing
+is handed back to Make, Skribl's compose protocol telling the editor it was
+kept (`skribl:compose:kept`, `pad.kept()`: docs/INTEGRATION.md), so the
+editor puts its sheet away as it was, never left saying "Posting…"; the
+editor goes down, and the ask comes up over Make holding the drawing.
+
+THE WORDS: "drawing", not "skribl", where a person reads them: Make a
+drawing (Home, Activity's empty page), the face picker's five lines, and the
+rules' line about the Gallery. Skribl's own pages keep their words, and
+"Skribl on your Home Screen" its name.
+
+A SITE WITHOUT ACCOUNTS (no session handed to `init_social`) keeps Make's
+two doors into Skribl's Pad and Flip: there is nobody to post as. Found on
+the way: from #1260 (Dec 8) every page of such a site answered 500, base.html
+asking for How it works' address, which only a site with accounts has; it
+asks only with accounts now, and verify_social 3 serves such a site and asks
+its two doors there.
+
+Checks: `verify_composer.py` 1 and 13, `verify_social.py` 1, 3, 6 and 7.

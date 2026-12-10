@@ -61127,3 +61127,59 @@ FOR THE NEXT SESSION, LEARNED TODAY:
   up; look with `fuser`/`ss` before reading a port as free.
 - Contrast on a glass pill fixed over the page: read it off the paint, not
   the DOM's ancestors (1.18:1 by the DOM, 16.7:1 as painted).
+
+## After v331 -- Signed out, Make is Make, built (the cohesion review's third and fourth decisions, Dec 9)
+
+The owner's "All yes" (Dec 9, about 7:10 PM) to the mock of the cohesion
+review's 2 to 5 ("Blooby and Skribl, decisions 2 to 5, mocked", above). This
+is 3 and 4, one pull request (they share Home's button); 2 and 5 follow.
+
+3. SIGNED OUT, MAKE IS MAKE. The bar's Make, the rail's and Home's button
+   open the member's composer without a face or Yours (nothing of yours yet):
+   the words, Draw and Flip, Skribl's editor rising over it. Post asks on
+   the site's own signed-out sheet (`#composeOutSheet`, in the shape of the
+   site's other small sheets): "Post this?" for words alone, "Post your
+   drawing?" with a drawing, then "Sign in to post it. It stays right here
+   while you do.", Not now and Sign in (5.33:1 light and dark, read off the
+   paint). Sign in's `next` is `/social/?make=kept`. What Make holds signed
+   out is kept on the device as a member's is (the kept store, IndexedDB
+   `blooby-compose`) under its own key, `~out`; at `?make=kept` Make opens
+   on it under the member's key and the signed-out copy goes, but a
+   member's own words kept from before are never put over (they come back;
+   the signed-out copy waits). Post as art in the editors' own Post sheet,
+   signed out, hands the drawing back to Make and puts the editor away: a
+   new message in Skribl's compose protocol, `skribl:compose:kept`
+   (`pad.kept()`, lib/composehost.js; editor_compose.js puts its Post sheet
+   away as it was, never left saying "Posting…").
+4. "DRAWING", NOT "SKRIBL": Make a drawing (Home, Activity's empty page),
+   the face picker's five lines, the rules' line about the Gallery. The link
+   page's "Make your own Skribl" at Blooby's address goes with 5.
+
+FLIP: shared. The Post sheet and the compose protocol are one module for
+both editors (editor_compose.js); verify_composer 13 asks Post as art from
+the Pad and from Flip.
+
+FOUND ON THE WAY, FIXED: a site without accounts (no session handed to
+`init_social`) answered 500 on every page from #1260 (Dec 8): base.html
+asked for How it works' address, which only a site with accounts has.
+Nothing asked such a site; now that Make's two doors live only there,
+verify_social 3 serves one itself (the demo's app, its session taken away,
+on a port and a database of its own) and asks its pages and its two doors.
+It asks the address only with accounts now.
+
+THE SUITES THAT READ THE OLD MAKE, brought along: verify_social 1 (the
+site's page carries the composer), 3 (above), 6 (every word on Make,
+signed out, is the composer's) and 7 (Make's Draw brings the Pad up over the
+page and closes it, no CSP violation in either frame; through a door into
+the Pad's own page and back until now); verify_socialsettings 7 (the Pad's
+own switch, from its own page); verify_socialactivity 9 and
+verify_socialposts' first visit (Make a drawing).
+
+SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW (verify_composer
+1 and 13): the two-door sheet back signed out; a face, and Yours, in
+signed-out Make; Post posting signed out; one title for both asks; no key
+of its own; nothing adopted after signing in; a member's own words put
+over; Post as art posting signed out; the editor not told it was kept; the
+ask's words faint; Sign in not coming back. And verify_social 3's first row
+red without the fix (500), and red with the composer forced onto a site
+without accounts.
