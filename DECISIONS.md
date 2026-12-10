@@ -61815,8 +61815,8 @@ lib/photofit.js, whose geometry it uses):
   and reads the drawing's own width off its canvas (the player keeps its
   size to itself). The first build put it all in lib/photofit.js, which every
   host loads for every post: verify_inline's budget went 4,430 B over (the
-  module 1,155 -> 5,528 B), and the coordinator sent it back to be split the
-  codebase's way.
+  module 1,155 -> 5,528 B), so before it merged it was split the codebase's
+  way, as lib/recolorplay.js is.
 - WHAT IT COSTS. A host's in-post player: 14 B less than before (84,881,
   the ratchet following it down), paid for in inlineplayer.js: the four
   modules it fetches for some posts share one loader (need), it uses the
