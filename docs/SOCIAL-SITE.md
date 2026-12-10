@@ -5893,3 +5893,21 @@ alone, Skribl's player), whose "‹ Blooby" leads back to the post (section
 
 Checks: `verify_socialart.py` 13, `verify_icons.py` (the row's icon, a
 sheet's one height).
+
+## 93. The strip under a shared drawing says "blooby." (Dec 10)
+
+The owner, Dec 10, of the strip under the drawing on that card (the mock,
+claude.ai artifact 8TVhEDEjQU3sS8yxo4wMTT): 'Just "blooby." No blooby icon'.
+The card is painted by the editor that posts the drawing (Skribl's
+`lib/postedcard.js`, one module for the Pad and Flip); where the page wears a
+host's mark at its top, as the Pad and Flip wear the site's at its own address
+(`brand_resolver`'s `mark`, docs/INTEGRATION.md), the card wears that mark
+under the drawing in place of Skribl's star and name: the site's word drawn in
+Skribl's hand, in the purple that reads on the card's dark ground (#8f74ff,
+5.3:1), its period in Blooby's blush (6.9:1), centred, the y's tail clear of
+the edge. A drawing posted from Make, from the Pad or from Flip at the site's
+address shows it when shared; Skribl's own app, and the demo's own name, keep
+Skribl's. Drawings posted before keep the card they were posted with: it is
+painted once, at posting.
+
+Checks: `verify_socialart.py` 14 (read off the card's paint).

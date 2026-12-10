@@ -2234,7 +2234,14 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   under 15 or over 60 units tall is a mark drawn at another scale, and is
   refused. It is pressed into the header as the signature is; its
   `currentColor` is Skribl's purple, and whatever your markup colours itself
-  keeps its own colour.
+  keeps its own colour. An `<svg>` drawn in paths (and groups) also stands
+  under the drawing on the card a drawing posted from that page shows when
+  shared (`lib/postedcard.js`), in place of Skribl's star and name: the hand at
+  54px, the middle of its tall letters on the strip's middle line, your box
+  centred across, `currentColor` there the purple that reads on the card's
+  dark ground (#8f74ff) and your own colours your own. Drawn as paths, never
+  as a picture of your SVG, so a card is never tainted and always saved. Any
+  other markup (an `<img>`, a circle, text) leaves the card Skribl's.
 - **`label`**: what names it, 1 to 40 characters. The lockup and the page's
   heading read "Example Pad" and "Example Flip", and your hello is "Example's
   signature". The words that name the app the person is in say it too: the

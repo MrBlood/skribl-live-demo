@@ -61414,3 +61414,44 @@ THE HABIT. A row in a post's ⋯ runs verify_editpost beside the three that
 list the menu word for word; it is in WORKING-AGREEMENTS.md now.
 
 Pad and Flip: not touched.
+
+## After v331 -- The strip under a shared drawing says "blooby.", built; your own post's ⋯ keeps its scroll (Dec 10)
+
+The owner's two answers, early on Dec 10, to the night's report:
+
+1. "Yes": your own post's ⋯ keeps its short scroll to Delete post (since
+   Copy drawing link, "A red main, fixed: your own post's ⋯ scrolls to
+   Delete post", above). Nothing to build.
+2. 'Just "blooby." No blooby icon', of the strip under the drawing on the
+   card a shared drawing shows (the mock, claude.ai artifact
+   8TVhEDEjQU3sS8yxo4wMTT: now, B his icon and his word, C nothing). B
+   without the icon: the site's word alone.
+
+BUILT. The card is painted by the editor that posts the drawing
+(lib/postedcard.js, one module for the Pad and Flip: shared, so Flip has it
+too). Where the page wears a host's mark at its top (_skribl_brand_own.html),
+the card wears that mark under the drawing in place of Skribl's star and
+name, read off the page as the host gave it: an <svg> drawn in paths (and
+groups), as the site's "blooby." is; any other markup leaves the card
+Skribl's. Drawn as paths on the canvas, never as a picture of the SVG,
+which can taint a canvas in some browsers and cost the post its picture.
+The hand at 54px for its 30 units (its line 4.1px, as heavy as Skribl's
+name), the middle of its tall letters on the strip's middle line, the box
+centred across: the mock's place and size, without the icon. currentColor
+there is #8f74ff, 5.3:1 on the card's dark ground; the blush period keeps
+its own, 6.9:1. Read off the card's paint: ink from x 551 to 647 (its
+middle 599), y 568 to 623, the tail 7px from the card's edge.
+
+WHERE IT SHOWS. A drawing posted at the site's address, from Make, the Pad
+or Flip, shows "blooby." when shared. Skribl's own app there and the demo's
+own name keep ✶ Skribl Pad, and so does a face made from a drawing (painted
+on the site's face page, which wears no editor's header; a face is shown cut
+to its drawing). Drawings posted before keep the card they were posted
+with: it is painted once, at posting.
+
+SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW
+(verify_socialart 14): the host's mark never read; the mark and Skribl's
+name both; the mark in the wrong ink; its blush period lost; the mark 5.4px
+lower (its tail at 628); the site asked inside Skribl's own app (only the
+own-app row); Flip wearing Skribl's signature at the site's address (only
+Flip's row).

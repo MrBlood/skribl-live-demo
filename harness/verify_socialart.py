@@ -107,6 +107,12 @@ server, with Chromium's virtual authenticator for the site's people.
      link where there is a drawing (two lines, 4.5:1 and more, light and
      dark), none on words alone; it puts the drawing's own link on the
      clipboard, whose "‹ Blooby" leads back to the post.
+ 14. THE STRIP UNDER A SHARED DRAWING THERE (the owner, Dec 10: 'Just
+     "blooby." No blooby icon'): the card the Pad, Flip and Make's Pad paint
+     at the site's address wears the site's word under the drawing, its
+     purple and its blush period, no star and no "Skribl Pad", centred, its
+     tail clear of the edge; the demo's own name and Skribl's own app keep
+     Skribl's star and name. Read off the card's paint.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -2405,6 +2411,78 @@ with sync_playwright() as p:
                   json.dumps({"copied": copied13, "said": told13, "way back": back13}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(13, exc)
+
+    # ------------------------------------------------------------------ 14
+    if part(14, "the strip under a shared drawing at the site's own address: just \"blooby.\""):
+        # THE OWNER, Dec 10, of the strip under the drawing on the card a shared drawing shows (the mock, claude.ai
+        # artifact 8TVhEDEjQU3sS8yxo4wMTT): 'Just "blooby." No blooby icon'. The card is painted by the editor that
+        # posts it (lib/postedcard.js, one module for both); at the site's address (127.0.0.1 here) the Pad and Flip
+        # wear the site's mark at their top, and the card wears it under the drawing. Skribl's own app there, and the
+        # demo's own name (localhost), keep Skribl's star and name. Read off the paint of the card each page makes:
+        # the site's purple, its blush, and Skribl's white letters, in the strip under the drawing.
+        try:
+            HOME14 = BASE.replace("localhost", "127.0.0.1")
+            STRIP14 = r"""async () => {
+              const PC = window.SkriblPostedCard;
+              if (!PC || !PC.build) return { none: true };
+              const f = document.createElement('canvas'); f.width = 400; f.height = 300;
+              const x = f.getContext('2d'); x.fillStyle = '#f6f2e9'; x.fillRect(0, 0, 400, 300);
+              x.strokeStyle = '#1b1530'; x.lineWidth = 6; x.beginPath(); x.arc(200, 150, 80, 0, 7); x.stroke();
+              const url = PC.build(f);
+              if (!url) return { none: true };
+              const im = new Image(); im.src = url; await im.decode();
+              const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+              const cx = c.getContext('2d'); cx.drawImage(im, 0, 0);
+              const top = c.height - 84, d = cx.getImageData(0, top, c.width, 84).data;
+              const near = (i, r, g, b) => Math.abs(d[i] - r) + Math.abs(d[i + 1] - g) + Math.abs(d[i + 2] - b) < 70;
+              let purple = 0, blush = 0, white = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+              for (let i = 0; i < d.length; i += 4) {
+                const p = near(i, 0x8f, 0x74, 0xff), bl = near(i, 0xff, 0x6f, 0x91);
+                const w = d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200;
+                if (p) purple++; if (bl) blush++; if (w) white++;
+                if (p || bl || w) { const px = (i / 4) % c.width, py = Math.floor(i / 4 / c.width) + top;
+                  if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+              }
+              return { size: [c.width, c.height], purple, blush, white, ink: x1 < 0 ? null : [x0, y0, x1, y1],
+                       wears: !!document.querySelector('.brand-own > svg') };
+            }"""
+
+            def strip14(base, path):
+                ctx_, pg_ = browser_as(b, None, "phone", "light")
+                try:
+                    pg_.goto(base + path, wait_until="load")
+                    pg_.wait_for_function("() => !!window.SkriblPostedCard", timeout=20000)
+                    return pg_.evaluate(STRIP14)
+                finally:
+                    close_ctx(ctx_, pg_)
+
+            got14 = {"pad": strip14(HOME14, "/skribl-pad"), "flip": strip14(HOME14, "/flip"),
+                     "make": strip14(HOME14, "/skribl-pad?compose=1"),
+                     "demo": strip14(BASE, "/skribl-pad"), "demoflip": strip14(BASE, "/flip"),
+                     "own": strip14(HOME14, "/skribl-pad?app=1")}
+
+            def blooby14(s):
+                ink = (s or {}).get("ink")
+                return bool(s and ink and s.get("size") == [1200, 630] and s["purple"] >= 200 and s["blush"] >= 5
+                            and s["white"] == 0 and abs((ink[0] + ink[2]) / 2 - 600) <= 4
+                            and ink[1] >= 556 and ink[3] <= 627)
+
+            def skribl14(s):
+                return bool(s and s.get("size") == [1200, 630] and s["white"] >= 200 and s["blush"] == 0)
+
+            check("at the site's own address the card the Pad paints says just \"blooby.\" under the drawing: the"
+                  " site's word in its purple and its blush period, no star and no \"Skribl Pad\"; centred, its tail"
+                  " clear of the edge",
+                  blooby14(got14["pad"]), json.dumps(got14["pad"]))
+            check("...Flip's the same (one module, both editors), and the Pad's in Make",
+                  blooby14(got14["flip"]) and blooby14(got14["make"]),
+                  json.dumps({k: got14[k] for k in ("flip", "make")}))
+            check("at the demo's own name, and in Skribl's own app at the site's address, the card keeps Skribl's"
+                  " star and its name",
+                  skribl14(got14["demo"]) and skribl14(got14["demoflip"]) and skribl14(got14["own"]),
+                  json.dumps({k: got14[k] for k in ("demo", "demoflip", "own")}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(14, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):
