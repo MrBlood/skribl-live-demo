@@ -61722,3 +61722,45 @@ today's flat Flows, in a copy of the tree: its top and foot exactly its fill,
 no brighten.
 
 Pad and Flip: not touched (the site's chip).
+
+## After v331 -- CI: Ubuntu's archive put back where GitHub's new runner image left it out (Dec 10)
+
+FOUND, Dec 10 afternoon (MST), reading main's runs after #1283 and #1284:
+two jobs red before a single suite ran, the sqlite 2/8 shard after #1283
+and the WebKit lane after #1284, both at `playwright install --with-deps`
+("E: Unable to locate package fonts-unifont" and twenty more, exit 100).
+Both ran on GitHub's ubuntu-26.04 image version 20261207.23.1, whose apt
+fetched packages.microsoft.com and nothing else: no mirror list, no
+archive.ubuntu.com. The same jobs on version 20261129.15.1, whose apt reads
+/etc/apt/apt-mirrors.txt, installed and passed an hour earlier; nothing in
+the tree had changed. The image rolls out runner by runner, so every browser
+job was a coin toss on which one it got, the PR smoke job included (it
+installs Chromium too).
+
+THE FIX (harness/ci-apt-sources.sh, a step before each of the six browser
+installs in harness.yml): where apt's sources name Ubuntu's archive for the
+release (an enabled entry for its own codename at an ubuntu.com host, or
+GitHub's mirror list), nothing happens. Where they do not, a warning on the
+run names the image, the archive is written for the release
+(archive.ubuntu.com for the release, -updates and -backports;
+security.ubuntu.com for -security; ports.ubuntu.com on an arm runner) and apt
+is updated once. It exits 0 whatever happens: a job that would have passed is
+untouched, and one it cannot rescue fails at the install, where it failed
+before.
+
+THE CHECKS (verify_docs, five rows, in the PR smoke job): each job that
+installs a browser runs the script first, read off the workflow; and the
+script, run on apt setups of its own in a temp directory, leaves the good
+image's mirror list alone, writes the archive where Microsoft's is alone,
+takes an archive turned off, commented out or for another release as none,
+and exits 0 when apt's update fails. Each shown red on its own break in a
+copy of the tree (the WebKit job's step taken out; the archive never found;
+always found; no update; Enabled: no ignored; any suite counting; the job
+failed when apt is). Against this box's own apt (Ubuntu 24.04, a copy of
+/etc/apt) it does nothing.
+
+NOT TESTED HERE: the new image itself, which this box cannot boot. A
+dispatch of the workflow on the branch tries it on whichever images its jobs
+draw.
+
+Pad and Flip: not touched (CI only).
