@@ -4390,10 +4390,16 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
    Flows keeps its size. Where the row fits, nothing moves. */
 .wt-row > .fo-seg { min-width: 0; }
 .page-head.has-watch { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* FLOWS WEARS MAKE'S ENAMEL (the owner, Dec 10: "can you give the flows
+   button the same treatment as the make treatment?", then "yes, give flows
+   the enamel"): the light along its top and the one close line under it
+   that Make's purple wears (--fill-drop, CRISP's fill: no glow), and under
+   a mouse Make's little brightening. Nothing moves: a shadow takes no room. */
 .wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
-  background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; }
+  background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: var(--fill-drop); }
 .wt-go .ic { width: 18px; height: 18px; }
 .wt-go:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@media (hover: hover) { .wt-go:hover { filter: brightness(1.08); } }
 
 /* THE GALLERY IS ART, ON A WALL OF ITS OWN (the map, part three, step 3:
    round three of the art posts mock, its art-only wall and its b; the

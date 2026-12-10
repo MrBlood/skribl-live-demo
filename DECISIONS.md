@@ -61664,3 +61664,28 @@ drawer capped short of the window.
 
 Pad: not touched (it names nothing to clear; verify_drawerside's Pad rows
 unchanged). Flip only.
+
+## After v331 -- Flows wears Make's enamel (the owner's "yes, give flows the enamel", Dec 10)
+
+The owner, Dec 10, about 1 PM, with a screenshot of Home's Flows button in
+dark: "can you give the flows button the same treatment as the make
+treatment?" Read off the page: Make's purple (the bar's 44px circle on a
+phone, the rail's pill on a desk) wears CRISP's enamel, `--fill-drop`: a line
+of light along its top, a close line under it, and under a mouse on a desk a
+little brighter (1.08). Flows, the same purple, wore neither. The picture,
+now beside the enamel with Make beside them, phone and desk, light and dark,
+went in the conversation; the owner, about 1:20 PM: "yes, give flows the
+enamel".
+
+BUILT (social.css .wt-go): `box-shadow: var(--fill-drop)`, and under a mouse
+(hover: hover) brightness 1.08, wherever the chip shows: Home's row and the
+Gallery's head. Nothing moves; not a soft shadow (CRISP's fill, 2px).
+
+THE CHECK (verify_socialposts 35, run in the second file): Home's Flows wears
+the shadow Make's purple wears, phone and desk, light and dark, read off the
+paint at 2x (a line of light inside its top 51 above its fill, a darker one
+inside its foot 23.5 below), and brightens under a mouse on a desk. Red on
+today's flat Flows, in a copy of the tree: its top and foot exactly its fill,
+no brighten.
+
+Pad and Flip: not touched (the site's chip).
