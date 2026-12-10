@@ -61321,3 +61321,10 @@ a drawing with a drawing, never on words alone or a comment; it copies the
 drawing's own link at the address you are on and says "Link copied." as
 Copy link does. Measured in the mock: 17.95:1 and 7.56:1 light, 14.05:1 and
 8.59:1 dark; read again by verify_socialart 13, light and dark.
+
+SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW (verify_socialart
+12 and 13, verify_icons): the way back always Home (12's two rows and 13's
+last); no own page for a drawing shown outside a post; no preview card; the
+card's picture the poster; the row never shown; the row on words alone; the
+row copying the post's link; its second line faint; its icon short of a
+sheet's height.
