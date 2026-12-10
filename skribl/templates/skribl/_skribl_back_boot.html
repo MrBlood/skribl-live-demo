@@ -1,0 +1,17 @@
+{# THE WAY BACK, BEFORE THE FIRST PAINT (the cohesion review's second
+   decision, the owner's "All yes" to its mock, Dec 9). Where a host's brand
+   asks for it (skribl/brand.py `back`), the Pad's and Flip's own pages lead
+   with a ‹ in the place and at the size of the close they lead with in a
+   host's composer, going back where the person came from. It is there only
+   when the page before was one of this site's (not this same page) and
+   there is a step back to take; opened fresh (a link from elsewhere, a new
+   tab, a Home Screen icon) there is nothing to go back to, and no ‹. Decided
+   here, inline in <head> as the app boot is, so the header is laid out once,
+   from the first frame: a ‹ that came with the deferred scripts would push
+   the name over as it arrived. A press is history's own Back, so the page
+   before comes back as it was left, the drawing kept as on any leaving (the
+   editors' pagehide flush); the site's arrows do the same (social.js, BACK
+   GOES WHERE YOU WERE). Tiny and total: anything that throws leaves no ‹. -#}
+<script nonce="{{ csp_nonce }}">
+(function(){try{var r=document.referrer,u=r?new URL(r):null,h=document.documentElement;if(u&&u.origin===location.origin&&u.pathname+u.search!==location.pathname+location.search&&history.length>1){h.setAttribute('data-skribl-back','');document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.editor-back'):null;if(!b||e.defaultPrevented)return;e.preventDefault();history.back();});}}catch(e){}})();
+</script>

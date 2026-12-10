@@ -8031,6 +8031,14 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
 .compose-lead { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .compose-close { flex: 0 0 auto; margin-left: -4px; }
 .compose-close svg { width: 22px; height: 22px; }
+/* THE WAY BACK (the cohesion review's second decision, Dec 9; brand.py
+   `back`): at a host's address the editors' own pages lead with a ‹ where
+   the composer's × is, in its place and at its size (it is a .compose-close
+   in a .compose-lead). Until the page before is known to be this site's
+   (_skribl_back_boot.html marks <html> data-skribl-back before the first
+   paint) neither the ‹ nor its lead is laid out: the header is as it was. */
+html:not([data-skribl-back]) .editor-lead { display: contents; }
+html:not([data-skribl-back]) .editor-back { display: none; }
 /* Tune's name is a drawer's section label, as More's were in the music
    drawer (.mt-sect, 14px and 600 in the sheet's ink, gone with the four
    doors), and its rows are parted by the menu's rule: Tune is the menu's

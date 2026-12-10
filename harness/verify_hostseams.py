@@ -1102,6 +1102,54 @@ check("a brand of a mark alone keeps Skribl's hello and key; of a hello alone, S
       and "brand-own" not in _ho and 'id="skink-m101"' in _ho and 'aria-label="Skribl Pad"' in _ho
       and "getItem('example.hello.v1')" in _ho and 'aria-label="Example\'s signature"' in _ho)
 
+# A HOST'S OWN PLACES (brand.py `back`, `library` and `gallery`; the
+# cohesion review's second decision, the owner's "All yes", Dec 9: at the
+# site's own address the Pad's and Flip's own pages lead with a way back, and
+# the ☰'s Library and Public gallery are the site's). The rows here read what
+# is sent; where the ‹ stands, when it shows and where it goes are
+# verify_socialart's 11, in a browser.
+_PLACES = {"back": True,
+           "library": {"href": "/people/me", "label": "Your page", "name": "Your page on Example"},
+           "gallery": {"href": "/art?all=1", "label": "Gallery", "sub": "Everyone\u2019s art on Example"}}
+_placed = _brand_host(_for_host(dict(_BRAND, **_PLACES)))
+_places_only = _brand_host(_for_host(_PLACES))
+_PERSON = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.6 7.5-5.6s6.1 2 7.5 5.6"/>'
+_wayback, _rows = {}, {}
+for _route, _mode, _sw in _EDITORS:
+    _h = _page(_placed, _route)[1]
+    _c = _page(_placed, _route + "?compose=1")[1]
+    _wayback[_mode] = {"lead": '<div class="compose-lead editor-lead">' in _h,
+                       "back": _h.count('id="editorBackBtn"') == 1 and 'aria-label="Back"' in _h,
+                       "boot": "setAttribute('data-skribl-back'" in _h,
+                       "not in a composer": "editorBackBtn" not in _c and "data-skribl-back" not in _c
+                                            and 'id="composeCloseBtn"' in _c}
+    _lid, _gid = ("postedItem", "galleryItem") if _mode == "Pad" else ("miPosted", "miGallery")
+    _rows[_mode] = {"tile": f'<a href="/people/me" class="menu-tile" id="{_lid}" aria-label="Your page on Example">' in _h
+                            and _PERSON in _h and "<span>Your page</span>" in _h and 'aria-label="Your Skribl Library"' not in _h,
+                    "row": f'<a href="/art?all=1" id="{_gid}" class="menu-item">' in _h
+                           and 'Gallery<span class="menu-item-sub">Everyone\u2019s art on Example</span>' in _h
+                           and '<span class="menu-item-text">Public gallery<' not in _h}
+check("a host's places: `back` puts a way back on the Pad's and Flip's own pages, in the lead their composer's"
+      " close has, decided in the head (_skribl_back_boot.html); never in a composer, where the close is",
+      all(all(v.values()) for v in _wayback.values()), json.dumps(_wayback))
+check("...`library` and `gallery` are the ☰'s Library tile and Public gallery row: the host's address and words,"
+      " a person for the tile's icon; the ids each editor's menu gives them kept",
+      all(all(v.values()) for v in _rows.values()), json.dumps(_rows))
+_sent = {}
+for _route in ("/library", "/gallery"):
+    _r = _placed.test_client().get(_route, base_url="http://brand.example")
+    _own = _placed.test_client().get(_route + "?app=1", base_url="http://brand.example")
+    _else = _placed.test_client().get(_route, base_url="http://other.example")
+    _sent[_route] = [_r.status_code, _r.headers.get("Location"), _own.status_code, _else.status_code]
+check("...and Skribl's own Library and Gallery send people to them (302) at the host's address; in Skribl's own"
+      " app, and at any other address, they are Skribl's own pages",
+      _sent == {"/library": [302, "/people/me", 200, 200], "/gallery": [302, "/art?all=1", 200, 200]},
+      json.dumps(_sent))
+_po = _page(_places_only, "/skribl-pad")[1]
+check("...places alone need no label: the mark, the name and the hello stay Skribl's, the way back and the rows the host's",
+      'id="skink-m101"' in _po and 'aria-label="Skribl Pad"' in _po and "getItem('skribl.hello.v2')" in _po
+      and 'id="editorBackBtn"' in _po and "<span>Your page</span>" in _po, "")
+
 # A WRONG ANSWER FAILS LOUDLY, on the first page that asks, naming what is
 # wrong: never half a brand, and never a key or an address written into the
 # page that could break out of where it is written.
@@ -1120,14 +1168,22 @@ _WRONG = {
     "a label of 41 characters": dict(_BRAND, label="x" * 41),
     "a mark drawn at another scale": dict(_BRAND, mark=_HM.replace('viewBox="0 0 50 34"', 'viewBox="0 0 300 150"')),
     "an answer that is not a mapping": ["mark"],
+    "a way back that is not True or False": dict(_BRAND, back="yes"),
+    "a place missing a word": dict(_BRAND, library={"href": "/x", "label": "X"}),
+    "a place with a word too many": dict(_BRAND, gallery={"href": "/x", "label": "X", "sub": "y", "icon": "z"}),
+    "a place on another site": dict(_BRAND, gallery={"href": "https://elsewhere.example/", "label": "X", "sub": "y"}),
+    "a place with a quote in its address": dict(_BRAND, library={"href": '/x" onclick="y', "label": "X", "name": "n"}),
+    "a place's word of 25 characters": dict(_BRAND, library={"href": "/x", "label": "x" * 25, "name": "n"}),
+    "a place that is not a mapping": dict(_BRAND, library="/x"),
 }
 _loud = {}
 for _why, _ans in _WRONG.items():
     try:
         _brand_host(lambda _a=_ans: _a).test_client().get("/skribl-pad")
         _loud[_why] = "rendered"
-    except (ValueError, TypeError) as exc:
-        _loud[_why] = None if "brand" in str(exc) else f"raised, unnamed: {exc}"
+    except Exception as exc:  # noqa: BLE001 -- any other error is this row's red (unnamed), never a stop
+        _loud[_why] = (None if isinstance(exc, (ValueError, TypeError)) and "brand" in str(exc)
+                       else f"raised, unnamed: {exc!r}")
 check("a wrong answer fails loudly on the first page that asks, saying what is wrong: "
       + ", ".join(_WRONG), not any(_loud.values()), str({k: v for k, v in _loud.items() if v}))
 try:

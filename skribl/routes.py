@@ -512,6 +512,14 @@ def register_routes(bp, *, index_route=False):
         # posted -- the same list "Your Skribls" in the menu keeps
         # (lib/posted.js), unlisted posts included, because they are yours.
         # The gallery is the public page; this one never was.
+        #
+        # A HOST'S OWN PLACE (skribl/brand.py `library`): where a host's brand
+        # names its own page for a person's drawings at this address, the
+        # Library sends people there, as the ☰'s tile does. Never in Skribl's
+        # own app, where the resolver is not asked: this page is Skribl's.
+        brand = page_brand()
+        if brand and brand["library"]:
+            return redirect(brand["library"]["href"], 302)
         return render_template("skribl/skribl_library.html",
                                library_user_id=bp.skribl_current_user_id())
 
@@ -530,6 +538,13 @@ def register_routes(bp, *, index_route=False):
         # the same tuple, so the sheet cannot offer one the server refuses:
         # the section reads them from the app-wide `skribl_report` global
         # (init_skribl), which a host's Skribls page has too (after v330, B).
+        #
+        # A HOST'S OWN GALLERY (skribl/brand.py `gallery`): sent there, as
+        # the ☰'s row is, where the host's brand names one; Skribl's own in
+        # Skribl's own app.
+        brand = page_brand()
+        if brand and brand["gallery"]:
+            return redirect(brand["gallery"]["href"], 302)
         return render_template("skribl/skribl_gallery.html")
 
     @bp.get("/feed")

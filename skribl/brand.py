@@ -36,6 +36,24 @@ a mapping of:
                    Skribl's own, so somebody who met Skribl's hello still
                    meets the host's once. Given with `hello`, never without.
 
+and, any of them with or without the five above, the host's own places:
+
+    back           True: the Pad's and Flip's own pages lead with a back
+                   arrow, in the place and at the size of the close they lead
+                   with in a host's composer, going back where the person
+                   came from: shown only when the page before was this
+                   site's and there is a step back to take
+                   (_skribl_back_boot.html); never in a composer;
+    library        the ☰'s Library tile goes to the host's own page for a
+                   person's drawings: a mapping of `href` (a path on this
+                   site), `label` (its word, 1 to 24 characters) and `name`
+                   (what it is called aloud, 1 to 60); the tile wears a
+                   person, for a person's own page. Skribl's Library
+                   (/library) sends people there;
+    gallery        the ☰'s Public gallery goes to the host's own: `href`,
+                   `label` (1 to 24) and `sub` (its second line, 1 to 60).
+                   Skribl's Gallery (/gallery) sends people there.
+
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
 (_skribl_brand_mark.html: the baseline at 23.4, a pen 2.3 wide), drawn at the
@@ -49,9 +67,10 @@ Skribl's purple; what the markup colours itself keeps its own colour
 SKRIBL'S OWN APP IS SKRIBL'S. Opened from Skribl's own Home Screen icon (its
 manifest's start address carries ?app=1, and the rest of that app's visit
 keeps it in a cookie: routes.py, skribl_manifest and _keep_own_app), the Pad
-and Flip on their own pages wear Skribl's mark and say Skribl's hello, and
-the resolver is not asked. In a host's composer (compose=1) it is asked as
-ever: that is the host's page, wherever it was opened.
+and Flip on their own pages wear Skribl's mark and say Skribl's hello, their
+☰ keeps Skribl's Library and Gallery, and those pages are Skribl's own: the
+resolver is not asked. In a host's composer (compose=1) it is asked as ever:
+that is the host's page, wherever it was opened.
 
 FAILS LOUDLY. A wrong answer (an unknown key, a hello without its key, a key
 or an address Skribl cannot put in the page safely, a box drawn at another
@@ -85,7 +104,12 @@ UNITS_RANGE = (15.0, 60.0)
 APP_PARAM = "app"
 APP_COOKIE = "skribl_app"
 
-_KEYS = ("mark", "mark_template", "label", "hello", "hello_key")
+_LOOK = ("mark", "mark_template", "label", "hello", "hello_key")
+#: A host's own places (the ☰'s Library and Public gallery): the words each
+#: takes, the address first, and how long each of the others may be.
+_PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
+           "gallery": (("href", 0), ("label", 24), ("sub", 60))}
+_KEYS = _LOOK + ("back",) + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
 _UNSET = object()
@@ -136,16 +160,34 @@ def _units(markup):
     return h
 
 
-def _path(url):
-    """The hello's address as given, if it is a path on this site Skribl can
-    put in the page and fetch; else ValueError."""
+def _path(url, what="hello"):
+    """An address as given (the hello's, a place's), if it is a path on this
+    site Skribl can put in the page; else ValueError."""
     u = url.strip() if isinstance(url, str) else ""
     if (not u.startswith("/") or u.startswith("//") or len(u) > 2048
             or any(c in u for c in " \\\"'<>`") or any(ord(c) < 32 or ord(c) == 127 for c in u)):
         raise ValueError(
-            "brand hello: a path on this site, starting with '/' (Skribl's pages fetch "
+            f"brand {what}: a path on this site, starting with '/' (Skribl's pages fetch "
             f"from their own origin only). Got {url!r}.")
     return u
+
+
+def _place(key, got):
+    """A host's own place for the ☰'s Library or Public gallery, checked:
+    every word it takes, nothing else, the address a path on this site."""
+    parts = _PLACES[key]
+    names = [n for n, _cap in parts]
+    if not isinstance(got, Mapping):
+        raise TypeError(f"brand resolver: `{key}` is a mapping of {names}, not {type(got).__name__}")
+    if set(got) != set(names):
+        raise ValueError(f"brand resolver: `{key}` takes {names}, every one; got {sorted(got)}")
+    out = {"href": _path(got["href"], f"{key} href")}
+    for name, cap in parts[1:]:
+        v = got[name]
+        if not isinstance(v, str) or not 1 <= len(v.strip()) <= cap:
+            raise ValueError(f"brand resolver: `{key}`'s `{name}` is 1 to {cap} characters. Got {v!r}.")
+        out[name] = v.strip()
+    return out
 
 
 def in_own_app():
@@ -171,8 +213,10 @@ def keep_own_app(response, path):
 
 def page_brand(composing=False):
     """The host's brand for this request's editor page, checked; or None for
-    Skribl's own. Called by the editors' routes, once a page. In Skribl's own
-    app the editors are Skribl's, unless the page is a host's composer's."""
+    Skribl's own. Called by the editors' routes, once a page, and by the
+    Library's and the Gallery's, which a host's own places send on. In
+    Skribl's own app the editors are Skribl's, unless the page is a host's
+    composer's."""
     if not composing and in_own_app():
         return None
     fn = _resolver()
@@ -193,12 +237,23 @@ def page_brand(composing=False):
     if ("hello" in got) != ("hello_key" in got):
         raise ValueError("brand resolver: `hello` and `hello_key` go together (a hello of "
                          "the host's own is remembered by a key of its own)")
+    out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
+           "back": False, "library": None, "gallery": None}
+    if "back" in got:
+        if not isinstance(got["back"], bool):
+            raise ValueError(f"brand resolver: `back` is True or False. Got {got['back']!r}.")
+        out["back"] = got["back"]
+    for key in _PLACES:
+        if key in got:
+            out[key] = _place(key, got[key])
+    if not set(got) & set(_LOOK):
+        return out
     label = got.get("label")
     if not isinstance(label, str) or not 1 <= len(label.strip()) <= 40:
         raise ValueError(f"brand resolver: `label` names the brand, 1 to 40 characters. Got {label!r}.")
     if not ({"mark", "mark_template", "hello"} & set(got)):
         raise ValueError("brand resolver: a `label` names a mark or a hello; give one")
-    out = {"label": label.strip(), "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None}
+    out["label"] = label.strip()
     if "mark_template" in got:
         name = got["mark_template"]
         if not isinstance(name, str) or not name.strip():
