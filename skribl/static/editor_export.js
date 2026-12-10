@@ -321,13 +321,14 @@
   // the arithmetic agreed on cover/contain but not on the third mode's NAME,
   // which is how a value one surface posts became unreadable to the other.
   // And its softening, in the drawing's own pixels (w / authoredW of the
-  // file's to one of them) with no rim: lib/photofit.js, THE BLUR. Every
+  // file's to one of them) with no rim: lib/photoblur.js. Every
   // caller here draws the Pad's own photo, so the blur is the Pad's.
   function drawPhotoFitted(c, img, w, h, fit, ox, oy, zoom) {
     const iw = img.naturalWidth || w, ih = img.naturalHeight || h;
     const r = window.SkriblPhotoFit.rect(iw, ih, w, h,
       { fit: fit, offX: ox, offY: oy, zoom: zoom });
-    window.SkriblPhotoFit.paint(c, img, r, photoBlur_, w / (authoredW || w), w, h);
+    const PB = window.SkriblPhotoBlur;
+    if (PB) PB.paint(c, img, r, photoBlur_, w / (authoredW || w), w, h); else c.drawImage(img, r.x, r.y, r.w, r.h);
   }
 
   // ---- PNG export ----

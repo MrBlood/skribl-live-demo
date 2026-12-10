@@ -1971,7 +1971,16 @@ with sync_playwright() as sp:
     #   PAYS: every page that shows a post, for a box whose paper plays a tune.
     #   Spent first: nothing to spend; it is one property read. 84,895 B
     #   measured, against 84,820 before it.
-    EMBED_RATCHET = 84_895
+    # LOWERED (the photo's blur in the drawing's own pixels: the owner's "Yes
+    #   on the blur", Dec 10), -14 B, all inlineplayer.js: a post whose photo
+    #   is softened waits for lib/photoblur.js (NOT here: fetched for such a
+    #   post only, verify_jsstrip pins it) and paints it in the drawing's own
+    #   pixels with no rim; paid for in this file, the four modules it fetches
+    #   for some posts now sharing one loader (need), the document it already
+    #   named (doc) where it spelled it out, and the warning when
+    #   lib/photofit.js is missing said in fewer words. 84,881 B measured;
+    #   the ratchet follows it down.
+    EMBED_RATCHET = 84_881
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

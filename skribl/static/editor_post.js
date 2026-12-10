@@ -378,9 +378,9 @@
           r = { x: (w-dw)*fx, y: (h-dh)*fy, w: dw, h: dh };
         }
         // Softened in the drawing's own pixels, w / authoredW of this
-        // picture's to one of them, with no rim (lib/photofit.js, THE BLUR).
-        const PF = window.SkriblPhotoFit;
-        if (PF && PF.paint) PF.paint(octx, photoBgImg, r, photoBlur_, w / (authoredW || w), w, h);
+        // picture's to one of them, with no rim (lib/photoblur.js).
+        const PB = window.SkriblPhotoBlur;
+        if (PB) PB.paint(octx, photoBgImg, r, photoBlur_, w / (authoredW || w), w, h);
         else octx.drawImage(photoBgImg, r.x, r.y, r.w, r.h);
         octx.restore();
       }

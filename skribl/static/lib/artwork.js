@@ -59,11 +59,12 @@
       c.save();
       if (ph.opacity != null) c.globalAlpha = ph.opacity;
       // Softened in the drawing's own pixels (this stage is drawn in them, w x
-      // h), with no rim: lib/photofit.js, THE BLUR. ctx.filter is absent on
+      // h), with no rim: lib/photoblur.js. ctx.filter is absent on
       // older Safari, where paint() draws it unsoftened: blur shifts a sampled
       // colour only slightly, so that is a fair approximation, and far better
       // than the previous answer, which was the backdrop.
-      try { window.SkriblPhotoFit.paint(c, ph.img, r, ph.blur, 1, w, h); } catch (e) {}
+      var PB = window.SkriblPhotoBlur;
+      try { if (PB) PB.paint(c, ph.img, r, ph.blur, 1, w, h); else c.drawImage(ph.img, r.x, r.y, r.w, r.h); } catch (e) {}
       c.restore();
     }
 

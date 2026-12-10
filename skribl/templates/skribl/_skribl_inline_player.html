@@ -100,8 +100,10 @@
    for it. Absent, a post plays in its finished colours, as it did before.
    data-wrapopen: lib/wrapopen.js, which takes a wrapped drawing's paper off
    (Wrap, step 3), fetched the same way, only for a box the macro wrapped
-   (skribl_inline's `wrap`). #}
-<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" defer></script>
+   (skribl_inline's `wrap`). data-photoblur: lib/photoblur.js, a photo softened in
+   the drawing's own pixels with no rim, fetched the same way, only for a post whose
+   photo is softened. #}
+<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" defer></script>
 {%- endmacro %}
 
 {#  A POST'S FULL SCREEN (the owner's "yes to A", Nov 16): what a page that

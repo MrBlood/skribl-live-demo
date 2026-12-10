@@ -61779,7 +61779,8 @@ the drawing's own pixels, the ruler its pen sizes use, everywhere (1.78% at
 Blur 6), and the slider reaches 40 where it reached 20, so the softest look
 a phone showed (13.1% at 20) is still there (40 is 12.4%).
 
-BUILT, ONE RULE FOR BOTH EDITORS AND EVERY PLAYER (lib/photofit.js, THE BLUR):
+BUILT, ONE RULE FOR BOTH EDITORS AND EVERY PLAYER (lib/photoblur.js, beside
+lib/photofit.js, whose geometry it uses):
 - paint(ctx, img, r, blur, u, w, h) softens the photo by `blur` of the
   drawing's pixels whatever the surface: a canvas's filter works in its
   bitmap's pixels whatever the transform (Chromium, measured), so it reads
@@ -61804,14 +61805,28 @@ BUILT, ONE RULE FOR BOTH EDITORS AND EVERY PLAYER (lib/photofit.js, THE BLUR):
   editors set them), so nothing that moves the photo had to change.
   app.js applyPhotoFilter() sets it, and the img's own CSS blur in the
   drawing's pixels until then.
-- THE LINK PAGE fetches lib/photofit.js for a softened photo only
-  (SKRIBL_PHOTOFIT, as lib/recolorplay.js is fetched for a recoloured
-  drawing), and reads the drawing's own width off its canvas (the player
-  keeps its size to itself). The player's script: +158 B (161,512 parsed, 33
-  B under verify_jsstrip's target line), spent first on one loader for the
-  four modules the page fetches for the drawing that needs one, where each
-  wrote its own; its page +74 B (14,531). Both ratchets moved with their
-  reasons, and lib/photofit.js has its own pin (5,528 B), as the other
+- ITS OWN MODULE, FETCHED FOR A SOFTENED PHOTO ONLY. The editors load
+  lib/photoblur.js as a tag. A post's player (inlineplayer.js) fetches it,
+  named on its tag as the recolour module is (data-photoblur, the in-post
+  macro and the Library's hand-kept list), the first time a post whose photo
+  is softened arrives, and the post waits for it before its first frame
+  (needs), so its card at rest and playing match. The link page fetches it
+  with lib/photofit.js, whose geometry it uses (SKRIBL_PHOTOBLUR, one list),
+  and reads the drawing's own width off its canvas (the player keeps its
+  size to itself). The first build put it all in lib/photofit.js, which every
+  host loads for every post: verify_inline's budget went 4,430 B over (the
+  module 1,155 -> 5,528 B), and the coordinator sent it back to be split the
+  codebase's way.
+- WHAT IT COSTS. A host's in-post player: 14 B less than before (84,881,
+  the ratchet following it down), paid for in inlineplayer.js: the four
+  modules it fetches for some posts share one loader (need), it uses the
+  document it already named (doc), and the warning when lib/photofit.js is
+  missing says it in fewer words. A fetch that failed is now asked for again
+  the next time a post needs it, the paper's and its tune's too. The link
+  page's script: +165 B (161,519 parsed, 26 B under verify_jsstrip's target
+  line), spent first on one loader for the four modules it fetches for the
+  drawing that needs one; its page +123 B (14,580). Both ratchets moved with
+  their reasons; lib/photoblur.js has its own pin (4,460 B), as the other
   fetched-for-one modules do.
 - THE SLIDER (the shared image drawer) reaches 40, in steps of 1, "Npx".
   Nothing else capped a stored blur, here or on the server: a drawing's 40
@@ -61840,7 +61855,7 @@ the link page's with it), its posted picture (8, the cards with it), its PNG
 width (2), its fetched module (the link page's rims), the slider (14), and the
 edges carried on (10 rims).
 
-PAD AND FLIP: shared, one module (lib/photofit.js) for both and every player.
+PAD AND FLIP: shared, one module (lib/photoblur.js) for both and every player.
 
 Not tested here: an iPhone's Safari (a canvas filter came to Safari in 18;
 whether WebKit's works in the bitmap's pixels is not known here), and

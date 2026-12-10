@@ -1,6 +1,6 @@
 """A photo's Blur is the drawing's own pixels, everywhere it shows, with no
 rim (the owner's "Yes on the blur", Dec 10: option A of the Photo Blur mock;
-FUTURE.md 6au; lib/photofit.js THE BLUR).
+FUTURE.md 6au; lib/photoblur.js).
 
 THE ASK. The mock measured one number showing seven softnesses: Blur 6 was
 3.97% of a 4:3 drawing's width in the Pad on a 3x phone, 0.59% in the picture
@@ -87,9 +87,9 @@ PHONE = ("a phone, 3x", dict(viewport={"width": 402, "height": 874}, is_mobile=T
 DESK1 = ("a desk, 1x", dict(viewport={"width": 1440, "height": 900}, device_scale_factor=1), 1)
 DESK15 = ("a desk, 1.5x", dict(viewport={"width": 1366, "height": 768}, device_scale_factor=1.5), 1.5)
 ED = {"Pad": {"route": "/skribl-pad", "cv": "#canvas", "input": "#photoInput", "blur": "() => photoBlur_",
-              "ready": "() => typeof loadSkribl === 'function' && !!window.SkriblPhotoFit"},
+              "ready": "() => typeof loadSkribl === 'function' && !!window.SkriblPhotoFit && !!window.SkriblPhotoBlur"},
       "Flip": {"route": "/flip", "cv": "#pad", "input": "#imageInput", "blur": "() => photoBlur",
-               "ready": "() => typeof drawFrameTo === 'function' && !!window.SkriblPhotoFit"}}
+               "ready": "() => typeof drawFrameTo === 'function' && !!window.SkriblPhotoFit && !!window.SkriblPhotoBlur"}}
 
 
 def photo_png():

@@ -252,10 +252,11 @@
        changed), lib/wrapopen.js for a wrapped one (the paper comes off,
        Wrap step 3), which fetches its own sheet, wrapopen.css,
        lib/gifttune.js for a wrap that plays a tune (step 4), and
-       lib/photofit.js for a softened photo (painted in the drawing's own
-       pixels with no rim at its edges: the owner's "Yes on the blur",
-       Dec 10). Said here, not in the script, so no page carries it. #}
-    window.SKRIBL_PHOTOFIT = {{ skribl_asset('lib/photofit.js') | tojson }};
+       lib/photoblur.js for a softened photo, with lib/photofit.js, whose
+       geometry it uses, the two in one list (painted in the drawing's own
+       pixels with no rim at its edges: the owner's "Yes on the blur", Dec
+       10). Said here, not in the script, so no page carries it. #}
+    window.SKRIBL_PHOTOBLUR = [{{ skribl_asset('lib/photofit.js') | tojson }}, {{ skribl_asset('lib/photoblur.js') | tojson }}];
     window.SKRIBL_RECOLORPLAY = {{ skribl_asset('lib/recolorplay.js') | tojson }};
     window.SKRIBL_WRAPOPEN = {{ skribl_asset('lib/wrapopen.js') | tojson }};
     window.SKRIBL_WRAPOPEN_CSS = {{ skribl_asset('wrapopen.css') | tojson }};
@@ -287,8 +288,8 @@
      for sound. #}
   <script src="{{ skribl_asset('lib/audiosession.js') }}" defer></script>
   {# lib/photofit.js IS NOT LOADED HERE, not as a tag every viewer pays for.
-     A drawing whose photo is softened fetches it (SKRIBL_PHOTOFIT above), to
-     paint the photo with no rim; any other drawing's photo is a DOM layer
+     A drawing whose photo is softened fetches it with lib/photoblur.js
+     (SKRIBL_PHOTOBLUR above), to paint the photo with no rim; any other drawing's photo is a DOM layer
      fitted in CSS, and lib/artwork.js, which composites the editors' canvas,
      is not on this page.
 

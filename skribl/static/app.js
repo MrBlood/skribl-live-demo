@@ -2680,17 +2680,17 @@ function updateSliderFill(input) {
   input.style.setProperty('--slider-fill', pct + '%');
 }
 
-// The blur is the drawing's own pixels (lib/photofit.js, THE BLUR): shown,
-// so many as the photo shows of them, less its zoom, which a CSS filter takes
-// on. A canvas over the photo paints it softened, with no rim, once
-// lib/photofit.js is here (always in the Pad; on the link page for a blurred
-// photo); this CSS is only until then. The drawing's own width is the Pad's
+// The blur is the drawing's own pixels (lib/photoblur.js): shown, so many as
+// the photo shows of them, less its zoom, which a CSS filter takes on. A
+// canvas over the photo paints it softened, with no rim, once lib/photoblur.js
+// is here (always in the Pad; on the link page for a softened photo); this
+// CSS is only until then. The drawing's own width is the Pad's
 // authoredW, or on the link page its canvas's own (the player keeps its size
 // to itself, and makes the canvas that many of the screen's pixels).
 function applyPhotoFilter() {
-  const b = photoBlur_ > 0 ? photoBlur_ : 0, PF = window.SkriblPhotoFit, own = () => authoredW || canvas.width / devicePixelRatio;
+  const b = photoBlur_ > 0 ? photoBlur_ : 0, PB = window.SkriblPhotoBlur, own = () => authoredW || canvas.width / devicePixelRatio;
   photoBgImg.style.filter = b ? `blur(${b * photoBgImg.clientWidth / own() / (photoFit === 'cover' && photoZoom || 1)}px)` : '';
-  if (PF && PF.screen) PF.screen(photoBgImg, own, b);
+  if (PB) PB.screen(photoBgImg, own, b);
 }
 
 const photoOpacityEl = _authoringCtl('photoOpacity', 'input');
@@ -3616,9 +3616,9 @@ function showPlayerError(msg, canRetry) {
   // four the page names (SKRIBL_RECOLORPLAY and its neighbours).
   const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
   if (recolors.length && !window.SkriblRecolorPlay && window.SKRIBL_RECOLORPLAY) await fetchJs(window.SKRIBL_RECOLORPLAY);
-  // ...and a softened photo the module that paints it with no rim
-  // (lib/photofit.js, SKRIBL_PHOTOFIT): most drawings have none.
-  if (photoBlur_ > 0 && window.SKRIBL_PHOTOFIT) { await fetchJs(window.SKRIBL_PHOTOFIT); applyPhotoFilter(); }
+  // ...and a softened photo the module that paints it with no rim, and the
+  // geometry it uses (lib/photoblur.js, lib/photofit.js): most have none.
+  if (photoBlur_ > 0 && window.SKRIBL_PHOTOBLUR) { await Promise.all(window.SKRIBL_PHOTOBLUR.map(fetchJs)); applyPhotoFilter(); }
 
   // ---- Player-owned playback orchestrator ----
   // Reuses the shared timeline + replayTimelineToCanvas core (NO second replay

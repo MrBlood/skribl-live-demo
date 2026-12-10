@@ -1133,15 +1133,15 @@ with sync_playwright() as sp:
     #   Pad's address off the button (data-pad) and no longer falls back to
     #   its href, -9 B; verify_jsstrip's line moves with this one (161,354).
     # RAISED (the photo's blur in the drawing's own pixels: the owner's "Yes
-    #   on the blur", Dec 10), for one named cost: +158 B, all app.js -- the
+    #   on the blur", Dec 10), for one named cost: +165 B, all app.js -- the
     #   link page softens a photo by the drawing's pixels it shows (its own
     #   width read off the canvas, the player keeping its size to itself),
-    #   and fetches lib/photofit.js for a softened photo only, to paint it
-    #   with no rim (SKRIBL_PHOTOFIT). Spent first: the four modules the page
-    #   fetches for the drawing that needs one share one loader (fetchJs),
-    #   where each wrote its own. 161,512 measured, 33 B under
-    #   verify_jsstrip's target line, which moves with this one.
-    BYTES_RATCHET, BYTES_TARGET = 161_512, 153_800
+    #   and fetches lib/photoblur.js with lib/photofit.js for a softened photo
+    #   only, to paint it with no rim (SKRIBL_PHOTOBLUR). Spent first: the
+    #   four modules the page fetches for the drawing that needs one share one
+    #   loader (fetchJs), where each wrote its own. 161,519 measured, 26 B
+    #   under verify_jsstrip's target line, which moves with this one.
+    BYTES_RATCHET, BYTES_TARGET = 161_519, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1220,10 +1220,11 @@ with sync_playwright() as sp:
     # button's href (-9 B of the player's script, verify_jsstrip). 14,457
     # measured.
     # RAISED (the photo's blur in the drawing's own pixels, Dec 10), for one
-    # named cost: +74 B -- the page names lib/photofit.js for app.js to fetch
-    # for a softened photo, its note beside the other three in the template
-    # comment no page carries. 14,531 measured.
-    HTML_RATCHET = 14_531
+    # named cost: +123 B -- the page names lib/photoblur.js and
+    # lib/photofit.js, in one list, for app.js to fetch for a softened photo,
+    # its note beside the other three in the template comment no page
+    # carries. 14,580 measured.
+    HTML_RATCHET = 14_580
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",
