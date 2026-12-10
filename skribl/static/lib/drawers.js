@@ -135,17 +135,22 @@
     // WHAT MUST CLEAR THE DRAWER SLIDES ON UNTIL IT DOES (side.clear, Flip's
     // strip, wider than its drawing on a 1366 desk): the drawing, the strip
     // and the dock go on left together, one column, until the strip too ends
-    // SIDE_EDGE short of the drawer's column, as far as the room on their left
-    // allows (SIDE_EDGE from the window's edge); clearApply narrows it by
-    // whatever is left, only on a desk too narrow for that.
-    var edge = W - SIDE_W - 2 * SIDE_EDGE;
+    // SIDE_EDGE short of the drawer's column, where the room on their left
+    // allows it (SIDE_EDGE from the window's edge). WHERE IT DOES NOT (a phone
+    // held sideways, a window under about 1110px), nothing slides on: the strip
+    // runs under the drawer to its right edge, whole, and the drawer ends above
+    // it, as both did before Dec 10 (clearApply's `under`). Narrowed to clear
+    // the drawer there instead (#1281), the strip lost Under and Delete off its
+    // page bar and its left end ran off the screen.
+    var edge = W - SIDE_W - 2 * SIDE_EDGE, under = false, more = shift;
     clears(side).forEach(function (el) {
       var b = el.getBoundingClientRect(), own = b.width;
-      clearNow.forEach(function (u) { if (u[0] === el) own = u[1]; });
+      clearNow.forEach(function (u) { if (u[0] === el) own = u[1]; });   // its own width, not as clearApply left it
       var want = (b.left - off + own) - edge, most = Math.min(b.left - off, left) - SIDE_EDGE;
-      shift = Math.max(shift, Math.min(want, most));
+      if (want > most) under = true; else more = Math.max(more, want);
     });
-    return { shift: Math.ceil(shift), top: Math.round(Math.max(SIDE_EDGE, r.top + (window.scrollY || 0))) };
+    if (!under) shift = more;
+    return { shift: Math.ceil(shift), top: Math.round(Math.max(SIDE_EDGE, r.top + (window.scrollY || 0))), under: under };
   }
   function clears(side) { return side.clear ? Array.prototype.slice.call(document.querySelectorAll(side.clear)) : []; }
   /* ROOM FOR THE DRAWER (the owner's "All yes", Nov 26, to the Room for the
@@ -220,10 +225,11 @@
   // it (on that desk the strip went 49px in under a tall drawer), whatever
   // the drawer's height, so it holds still as a tile opens; the drawer keeps
   // the window's height (styles.css). The column slides on first (sideFit),
-  // so the strip keeps its width and its page bar whole; only where the room
-  // on the left runs out does it narrow here, its end gliding in with the
-  // slide and out again with the drawer.
-  var clearNow = [];                    // [element, its own width, how much it gives up]
+  // so the strip keeps its width and its page bar whole; where the room on
+  // the left runs out (a phone held sideways, a window under about 1110px),
+  // the strip runs under the drawer as it did before, and the drawer ends
+  // above it: its end gliding out with the slide and home with the drawer.
+  var clearNow = [];                    // [element, its own width, how far it reaches under the drawer]
   function clearApply(side, box, fit, glide) {
     var els = clears(side);
     if (!els.length) return;
@@ -231,19 +237,30 @@
     clearNow = [];
     els.forEach(function (el) {
       el.getAnimations && el.getAnimations().forEach(function (a) { if (a.id === 'clear') a.cancel(); });
-      el.style.width = '';
+      el.style.width = ''; el.style.maxWidth = ''; el.style.marginRight = '';
     });
-    if (fit && box) {
-      var edge = fixedRight() - SIDE_W - 2 * SIDE_EDGE;   // the drawer's column, less its gap
+    document.documentElement.style.removeProperty('--side-max');
+    if (fit && box && fit.under) {
+      // UNDER THE DRAWER, AS BEFORE DEC 10, only where the column could not
+      // slide clear (sideFit): the strip reaches right to the drawer's own
+      // right edge, and the drawer ends above it, scrolling inside itself
+      // when it is taller (--side-max, read by the drawer's rule in
+      // styles.css; Text's sheet sets its own max-height as a keyboard comes
+      // and goes, so the drawer's is not touched here).
+      var W = fixedRight(), top = Infinity;
       els.forEach(function (el) {
         var r = el.getBoundingClientRect(), now = parseFloat(getComputedStyle(el).left) || 0;
-        var cut = Math.max(0, Math.ceil((r.right - now - fit.shift) - edge));
+        var reach = Math.max(0, Math.floor(W - SIDE_EDGE - (r.right - now - fit.shift)));
         // (a pixel's rounding on a decision without a glide is kept as it was, as the slide's is)
-        was.forEach(function (u) { if (!glide && u[0] === el && Math.abs(u[2] - cut) <= 1) cut = u[2]; });
-        if (cut < 1) return;
-        el.style.width = (r.width - cut) + 'px';
-        clearNow.push([el, r.width, cut]);
+        was.forEach(function (u) { if (!glide && u[0] === el && Math.abs(u[2] - reach) <= 1) reach = u[2]; });
+        top = Math.min(top, r.top + (window.scrollY || 0));
+        if (reach < 1) return;
+        el.style.maxWidth = 'none';
+        el.style.width = (r.width + reach) + 'px';
+        el.style.marginRight = (-reach) + 'px';
+        clearNow.push([el, r.width, reach]);
       });
+      if (top < Infinity) document.documentElement.style.setProperty('--side-max', Math.max(120, Math.floor(top - fit.top - 12)) + 'px');
     }
     if (!glide || still()) return;
     els.forEach(function (el) {
@@ -252,8 +269,10 @@
       clearNow.forEach(function (u) { if (u[0] === el) b = u; });
       if (!el.animate || (!a && !b)) return;
       var own = (b || a)[1];
-      var at = function (u) { return { width: (u ? u[1] - u[2] : own) + 'px' }; };
-      el.animate([at(a), at(b)], { duration: SIDE_MS, easing: SIDE_EASE, id: 'clear' });
+      var at = function (u) { return u ? { width: (u[1] + u[2]) + 'px', marginRight: (-u[2]) + 'px' } : { width: own + 'px', marginRight: '0px' }; };
+      if (!b) el.style.maxWidth = 'none';   // held while it glides home, as wide as it was
+      var go = el.animate([at(a), at(b)], { duration: SIDE_MS, easing: SIDE_EASE, id: 'clear' });
+      if (!b) go.onfinish = function () { if (!clearNow.some(function (u) { return u[0] === el; })) el.style.maxWidth = ''; };
     });
   }
   /* A DRAWER CLOSED BESIDE THE DRAWING SLIDES AWAY (the same mock: "Click the

@@ -65,8 +65,9 @@ Drawer mock, after "why is the drawer opening on the bottom?"):
   window's height, nothing under it (on a short desk it runs down beside
   the strip); closed, the strip is as it was, and it glides there and
   home, its width the same on every frame. Where the window is too narrow
-  for the column to slide clear (1100 wide), the strip narrows instead,
-  still 16px short of the drawer.
+  for the column to slide clear (1100 wide, and a phone held sideways), the
+  strip runs under the drawer to its right edge, whole, its page bar's
+  Delete on the screen, and the drawer ends above it, as before Dec 10.
 
 THE DRAWER'S TAB (the owner's "All yes on A", Nov 26, to the Drawer Tab
 mock, after "Put a tab on the drawer in addition to clicking pen again (and
@@ -572,21 +573,34 @@ with sync_playwright() as pw:
               all(clear(g) for g in got.values()) and all(abs(x - y) <= 0.5 for x, y in zip(back["moved"][0], st0)) and beside,
               json.dumps({"strip": st0, **{k: [g["beside"], g["moved"][0], g["drawer"], g["box"]] for k, g in got.items()},
                           "back": back["moved"][0]})[:900])
-    # WHERE THE WINDOW IS TOO NARROW FOR THE COLUMN TO SLIDE CLEAR (1100 wide): the strip narrows instead, still
-    # 16px short of the drawer, never under it; closed, its own width again.
-    c, q = boot(b, "Flip", (1100, 800))
-    rest = look(q, "Flip")
-    open_(q, "Flip", "draw")
-    nar = look(q, "Flip")
-    close_(q, "Flip")
-    home = look(q, "Flip")
-    c.close()
-    st0, st, d = rest["moved"][0], nar["moved"][0], nar["drawer"]
-    check("Flip 1100x800, too narrow for the column to slide clear: the strip narrows, ending 16px or more short of the"
-          " drawer, never under it; closed, its own width again",
-          nar["beside"] and d is not None and st[2] < st0[2] - 1 and d[0] - (st[0] + st[2]) >= 15.5
-          and abs(home["moved"][0][2] - st0[2]) <= 0.5,
-          json.dumps({"strip": st0, "beside": nar["beside"], "now": st, "drawer": d, "home": home["moved"][0]}))
+    # WHERE THE WINDOW IS TOO NARROW FOR THE COLUMN TO SLIDE CLEAR, the strip runs under the drawer to its right edge,
+    # whole, and the drawer ends above it, as before Dec 10: a 1100x800 desk, and a phone held sideways (874x402, a
+    # finger), where #1281's narrowed strip lost Under and Delete off its page bar and ran off the screen's left.
+    # Closed, its own width again.
+    DELETE = """() => { const d = [...document.querySelectorAll('.pagebar button')].find(e => /Delete/.test(e.textContent) && e.getClientRects().length && e.getBoundingClientRect().width > 0);
+      if (!d) return null; const r = d.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { r: [r.left, r.top, r.width, r.height], painted: !!h && (h === d || d.contains(h)), inside: r.left >= 0 && r.right <= innerWidth }; }"""
+    for size, phone in (((1100, 800), False), ((874, 402), True)):
+        c, q = boot(b, "Flip", size, phone=phone)
+        rest = look(q, "Flip")
+        open_(q, "Flip", "draw")
+        nar = look(q, "Flip")
+        box = q.evaluate(SIDEBOX)
+        # read where it rests, the page at its top: scrolled, the drawer, which holds its place on the screen,
+        # stands over the strip's end on a phone held sideways, as it did before Dec 10
+        dl = q.evaluate(DELETE)
+        close_(q, "Flip")
+        home = look(q, "Flip")
+        c.close()
+        st0, st, d = rest["moved"][0], nar["moved"][0], nar["drawer"]
+        check(f"Flip {size[0]}x{size[1]}{' (a phone held sideways)' if phone else ''}, too narrow for the column to slide"
+              " clear: the strip runs under the drawer to its right edge, whole (its page bar's Delete painted, on the"
+              " screen), and the drawer ends above it, as before Dec 10; closed, its own width again",
+              nar["beside"] and d is not None and box is not None and st[2] >= st0[2] - 0.5
+              and abs((st[0] + st[2]) - (d[0] + d[2])) <= 2 and d[1] + d[3] <= st[1] - 11 and bool(box["capped"])
+              and bool(dl) and dl["painted"] and dl["inside"] and abs(home["moved"][0][2] - st0[2]) <= 0.5,
+              json.dumps({"strip": st0, "beside": nar["beside"], "now": st, "drawer": d, "box": box, "delete": dl,
+                          "home": home["moved"][0]})[:700])
     c, q = boot(b, "Flip", (1366, 768))
     trace_s = """() => { const s = document.querySelector('.strip-wrap'), out = [], at = [], w = []; window.__ts = out; window.__tst = at; window.__tsw = w;
       const t0 = performance.now();
