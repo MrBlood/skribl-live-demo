@@ -5913,3 +5913,40 @@ Skribl's. Drawings posted before keep the card they were posted with: it is
 painted once, at posting.
 
 Checks: `verify_socialart.py` 14 (read off the card's paint).
+
+## 94. Comments: rows, drawn apart (Dec 10)
+
+The owner, Dec 10: "I also want to fix the comment section. I'm not really
+happy with the way it looks now ... it just seems kinda goofy. lets make it
+more high end, but still with a tiny artsy sloppy skribl style." Of the three
+looks mocked on the real post page (claude.ai artifact XxpwxYjaKvnLhkVc8uFeFK:
+A rows, B paper tiles, C quiet bubbles), "I like A", with two changes to its
+thread line: the same room above the next face as under the first, and "not
+perfectly straight, but don't put the squiggle".
+
+- **No balloon.** Nothing is drawn round a comment's words: the drawn
+  balloons (section 51, Nov 27), the hand-drawn line (section 55, Nov 28)
+  and the Pen Loop (Dec 3) are gone, with `--balloon-ink` and
+  `--balloon-line`; `comments.js` draws nothing. A comment is its face, then
+  12px, its name (15px, 600), its time (14px), its words, its drawing and its
+  row.
+- **The pen line between conversations**: the feed's hand-drawn line over
+  every conversation but the first, in the sheets' violet at 55% (1.51:1 on
+  the light page, 1.91:1 on the dark), 22px from the row above to the next
+  face. None over a reply.
+- **The thread's line**: 4px under a face, 4px above the next face (or a
+  muted reply's eye, a place's ring, the ⊕ of Read more); its run down from
+  a face drawn by hand (a slow waver under a pixel either way), the short
+  piece into the next face straight, so the two meet as one line and never
+  squiggle; the sheets' violet at 70%.
+- **A drawing in a comment is the whole row**, the words' column, before it
+  plays and after (322px on a phone, 292 on a desk).
+- A landed comment's glow and a hidden comment's quiet line start 12px above
+  the face, under the pen line; High Contrast draws the lines in its ink.
+
+Not changed: the comment you opened on its own page (its band), the way to
+it, the box, the answer bar, Pad and Flip.
+
+Checks: `verify_socialcomments.py` 51 (and 15, 38, 39, 45, 47 turned to the
+rows), `verify_socialposts.py` 23, `verify_socialactivity.py` (a landed
+comment's words on the tint), `verify_socialmentions.py`.
