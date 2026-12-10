@@ -2043,8 +2043,11 @@ with sync_playwright() as p:
             pg.evaluate("() => { const r = document.getElementById('recordBtn'); if (typeof recording !== 'undefined' && recording && r) r.click(); }")
             pg.wait_for_timeout(300)
             drawn11 = pg.evaluate("() => strokes.length")
-            with pg.expect_navigation(timeout=30000):
-                pg.tap("#editorBackBtn")
+            try:
+                with pg.expect_navigation(timeout=15000):
+                    pg.tap("#editorBackBtn")
+            except Exception:  # noqa: BLE001 -- a ‹ that goes nowhere is this row's red, never a stop
+                pass
             pg.wait_for_timeout(600)
             back11 = urllib.parse.urlsplit(pg.url).path
             own11(pg, "/skribl-pad", before=None)
