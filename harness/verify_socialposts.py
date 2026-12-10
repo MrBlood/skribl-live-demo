@@ -174,6 +174,11 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      by themselves leave a wrapped one for a tap: a post's own page, Flows, a
      comment's drawing landed on, a letter's first draw. A Flip opens the
      same way.
+ 35. FLOWS WEARS MAKE'S ENAMEL (the owner's "yes, give flows the enamel",
+     Dec 10): Home's Flows chip wears the shadow Make's purple wears, phone
+     and desk, light and dark, read off the paint at 2x (a line of light
+     inside its top, a darker one inside its foot, against its fill), and
+     brightens under a mouse on a desk as Make does.
 
 SOCIALPOSTS_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
@@ -7528,6 +7533,54 @@ registerProcessor('skr-rec', SkrRec);"""
                   json.dumps({k: r.get("order") for k, r in rows34.items()}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(34, exc)
+
+    # FLOWS WEARS MAKE'S ENAMEL (the owner's "yes, give flows the enamel", Dec 10): Home's Flows chip wears the
+    # shadow Make's purple wears (the bar's circle on a phone, the rail's pill on a desk), read as painted at 2x:
+    # a line of light just inside its top and a darker one just inside its foot, against its fill; under a mouse
+    # on a desk it brightens as Make does.
+    if part(35, "Flows wears Make's enamel: the light along its top and the line under it, as Make's purple does; brighter under a mouse"):
+        try:
+            ENAMEL35 = """() => { const f = document.querySelector('.wt-row .wt-go');
+              const m = [...document.querySelectorAll('.nav .tab-make')].find(e => e.getClientRects().length);
+              const mi = m && m.querySelector('.tab-ic'), made = mi && getComputedStyle(mi).boxShadow !== 'none' ? mi : m;
+              if (!f || !made) return null; const b = f.getBoundingClientRect(), cs = getComputedStyle(f);
+              const ic = f.querySelector('.ic').getBoundingClientRect();
+              return { flows: cs.boxShadow, make: getComputedStyle(made).boxShadow, filter: cs.filter,
+                       box: [b.left, b.top, b.width, b.height], icLeft: ic.left }; }"""
+            fl = someone(b, "flo35", "Flo Reyes")
+            rows35, hover35 = {}, {}
+            for screen in ("phone", "desk"):
+                for scheme in ("light", "dark"):
+                    ctx, pg = browser_as(b, fl, screen=screen, scheme=scheme, scale=2)
+                    pg.goto(BASE + "/social/")
+                    pg.wait_for_timeout(700)
+                    m35 = pg.evaluate(ENAMEL35)
+                    if m35:
+                        img35 = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+                        x0, y0, w0, h0 = m35["box"]
+                        lum = lambda p: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]
+                        # the fill: the chip's left padding, half way down, clear of the play mark
+                        fill = img35.getpixel((round((x0 + (m35["icLeft"] - x0) / 2) * 2), round((y0 + h0 / 2) * 2)))
+                        # just inside its top and its foot, at its middle (its sides round off)
+                        top = img35.getpixel((round((x0 + w0 / 2) * 2), round(y0 * 2) + 1))
+                        foot = img35.getpixel((round((x0 + w0 / 2) * 2), round((y0 + h0) * 2) - 2))
+                        m35.update(fill=fill, top=top, foot=foot, lit=round(lum(top) - lum(fill), 1), dark=round(lum(fill) - lum(foot), 1))
+                    rows35[f"{screen} {scheme}"] = m35
+                    if screen == "desk" and m35:
+                        pg.mouse.move(m35["box"][0] + m35["box"][2] / 2, m35["box"][1] + m35["box"][3] / 2)
+                        pg.wait_for_timeout(250)
+                        hover35[scheme] = pg.evaluate("() => getComputedStyle(document.querySelector('.wt-row .wt-go')).filter")
+                    close_ctx(ctx, pg)
+            bad35 = [k for k, r in rows35.items()
+                     if not r or r["flows"] == "none" or r["flows"] != r["make"] or r["lit"] < 8 or r["dark"] < 8]
+            check("Home's Flows wears Make's enamel, phone and desk, light and dark: the shadow Make's purple wears,"
+                  " read as painted at 2x as a line of light just inside its top and a darker one inside its foot",
+                  not bad35, json.dumps({k: (r and {q: r[q] for q in ("lit", "dark", "fill", "top", "foot")}) for k, r in rows35.items()}
+                                        | {"unlike": bad35, "flows": (rows35.get("phone light") or {}).get("flows")})[:700])
+            check("...and under a mouse on a desk it brightens as Make does (brightness 1.08), light and dark",
+                  hover35 and all(v == "brightness(1.08)" for v in hover35.values()), json.dumps(hover35))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(35, exc)
 
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
