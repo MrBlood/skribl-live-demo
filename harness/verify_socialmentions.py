@@ -1774,10 +1774,17 @@ with app.app_context():
             mock = {("light", "card"): 7.63, ("dark", "card"): 9.89, ("light", "comment"): 7.63, ("dark", "comment"): 9.89}
             off = {" ".join(k): v for k, v in calcs.items() if k[1] in ("card", "comment")
                    and v != mock[(k[0].split()[1], k[1])]}
+            # The ground as painted, not as styled: a balloon's card was drawn behind the words (an SVG), which no
+            # computed background shows, so a comment's mention is held to the page's own colour beside it.
+            page_px = {"light": (247, 245, 250), "dark": (15, 18, 24)}
+            not_page = {" ".join(k): v and v["ground"] for k, v in paints.items() if k[1] == "comment"
+                        and not (v and max(abs(a - b) for a, b in zip(v["ground"], page_px[k[0].split()[1]])) <= 3)}
             check("the mention's ink against what it sits on: on a post in Home's feed, the page since the sheets (Nov 28),"
                   " 7.63:1 light and 9.89 dark, as on a post's own page; in a comment, on the page too since the owner's A"
-                  " (Dec 10: no balloon), the same 7.63 and 9.89; phone and desk",
-                  len([k for k in calcs if k[1] in ("card", "comment")]) == 8 and not off, json.dumps({"off": off}))
+                  " (Dec 10: no balloon), the same 7.63 and 9.89, the ground beside it as painted the page itself; phone"
+                  " and desk",
+                  len([k for k in calcs if k[1] in ("card", "comment")]) == 8 and not off and not not_page,
+                  json.dumps({"off": off, "not the page": not_page}))
             check("...and read off the paint, 4.5:1 or more against the ground beside it, on a post in the feed and on a"
                   " comment's ground, phone and desk, light and dark",
                   all(v and v["best"] >= 4.5 for k, v in paints.items() if k[1] in ("card", "comment"))
