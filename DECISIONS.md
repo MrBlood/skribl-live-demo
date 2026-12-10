@@ -61175,6 +61175,17 @@ the Pad's own page and back until now); verify_socialsettings 7 (the Pad's
 own switch, from its own page); verify_socialactivity 9 and
 verify_socialposts' first visit (Make a drawing).
 
+WHAT FOLLOWS FROM IT, found by the site's suites: How it works' "The Pad"
+and "Flip" rows, for a visitor, now open the editor over the page with its
+How it works showing, as a member's do (they went to the editor's own page
+while a visitor's Make was two doors; verify_socialapp 11); a signed-out
+Home's Make is the composer, with no box at its top (verify_socialposts 1);
+and verify_social 6 reads the composer's own words (Cancel, Post, Draw,
+Flip) where it read the two doors'. The script a host's composer loads
+(lib/composehost.js) gained kept() (+41 B) and stays under its budget by
+destroy() clearing through clear(), the same lines (-133 B): 4,028 B, the
+ratchet set there (verify_inline).
+
 SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW (verify_composer
 1 and 13): the two-door sheet back signed out; a face, and Yours, in
 signed-out Make; Post posting signed out; one title for both asks; no key

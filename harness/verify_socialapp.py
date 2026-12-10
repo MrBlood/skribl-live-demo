@@ -93,7 +93,9 @@ Chromium's virtual authenticator for the site's people.
      with nothing to tap, and a line with Sign in. THE DRAWING TOOLS: signed
      in, the Pad or Flip inside a post with its own How it works showing,
      only the editor seen, its × back on the page, asked again without a
-     reload; a visitor, the editor's own page with it. EVERY WORD at 4.5:1,
+     reload; a visitor the same since Dec 9 (their Make is the member's: the
+     cohesion review's third decision; the editor's own page until then).
+     EVERY WORD at 4.5:1,
      every row 44px and more, phone and desk, light and dark.
   12. THE BAR STAYS AT THE SCREEN'S FOOT (the owner, Nov 21, from the Home
      Screen app: "When I scroll the bottom menu scrolls too?"). An iPhone's
@@ -1924,38 +1926,42 @@ with sync_playwright() as pw:
             IN11 = """() => ({ at: location.pathname + location.search, help: !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open'),
               home: !document.getElementById('helpWatch').hidden, add: document.getElementById('postBtn').textContent.replace(/\\s+/g, ' ').trim(),
               mark: (window.__mark = window.__mark || String(Math.random())) })"""
-            opened = {}
-            ctx, pg = browser_as(b, mira)
-            go(pg, "/social/how")
-            for kind, path, wrap_id in (("pad", "/skribl-pad", "composePad"), ("flip", "/flip", "composeFlip")):
-                got = opened[kind] = {"wrap": wrap_id}
-                try:
-                    row = f'[data-how-editor="{kind}"]'
-                    pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", row)
-                    pg.tap(row)
-                    fr = editor11(pg, path)
-                    fr.wait_for_function("() => !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open')",
-                                         timeout=15000)
-                    pg.wait_for_timeout(900)
-                    got["up"], got["in"] = pg.evaluate(HOST11, kind), fr.evaluate(IN11)
-                    fr.evaluate("() => closeHelpDrawer()")
-                    pg.wait_for_timeout(600)
-                    fr.click("#composeCloseBtn")
-                    pg.wait_for_timeout(1300)
-                    got["after"] = pg.evaluate(HOST11, kind)
-                    # Asked again: the editor is there already, so it is asked at once.
-                    pg.tap(row)
-                    fr.wait_for_function("() => !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open')",
-                                         timeout=15000)
-                    pg.wait_for_timeout(600)
-                    got["again"] = fr.evaluate(IN11)
-                    fr.evaluate("() => closeHelpDrawer()")
-                    pg.wait_for_timeout(600)
-                    fr.click("#composeCloseBtn")
-                    pg.wait_for_timeout(1300)
-                except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
-                    got["stopped"] = str(exc).splitlines()[0][:200]
-            close_ctx(ctx, pg)
+            def opened_for(who):
+                """The Pad's and Flip's rows pressed by `who` (None, a visitor): what the page and the editor say."""
+                out = {}
+                ctx, pg = browser_as(b, who)
+                go(pg, "/social/how")
+                for kind, path, wrap_id in (("pad", "/skribl-pad", "composePad"), ("flip", "/flip", "composeFlip")):
+                    got = out[kind] = {"wrap": wrap_id}
+                    try:
+                        row = f'[data-how-editor="{kind}"]'
+                        pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", row)
+                        pg.tap(row)
+                        fr = editor11(pg, path)
+                        fr.wait_for_function("() => !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open')",
+                                             timeout=15000)
+                        pg.wait_for_timeout(900)
+                        got["up"], got["in"] = pg.evaluate(HOST11, kind), fr.evaluate(IN11)
+                        fr.evaluate("() => closeHelpDrawer()")
+                        pg.wait_for_timeout(600)
+                        fr.click("#composeCloseBtn")
+                        pg.wait_for_timeout(1300)
+                        got["after"] = pg.evaluate(HOST11, kind)
+                        # Asked again: the editor is there already, so it is asked at once.
+                        pg.tap(row)
+                        fr.wait_for_function("() => !document.getElementById('helpDrawer').hidden && document.getElementById('helpDrawer').classList.contains('open')",
+                                             timeout=15000)
+                        pg.wait_for_timeout(600)
+                        got["again"] = fr.evaluate(IN11)
+                        fr.evaluate("() => closeHelpDrawer()")
+                        pg.wait_for_timeout(600)
+                        fr.click("#composeCloseBtn")
+                        pg.wait_for_timeout(1300)
+                    except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                        got["stopped"] = str(exc).splitlines()[0][:200]
+                close_ctx(ctx, pg)
+                return out
+            opened = opened_for(mira)
 
             def tool_ok(v, at):
                 u, i, a, g = v.get("up") or {}, v.get("in") or {}, v.get("after") or {}, v.get("again") or {}
@@ -2015,23 +2021,14 @@ with sync_playwright() as pw:
                       and v.get("then ×") == BACK11
                       for v, w in ((closed["pad"], "composePad"), (closed["flip"], "composeFlip"))),
                   json.dumps(closed)[:1400])
-            walked = {}
-            for kind, path in (("pad", "/skribl-pad"), ("flip", "/flip")):
-                ctx, pg = browser_as(b, None)
-                go(pg, "/social/how")
-                try:
-                    pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", f'[data-how-editor="{kind}"]')
-                    with pg.expect_navigation(timeout=20000):
-                        pg.tap(f'[data-how-editor="{kind}"]')
-                    pg.wait_for_function("() => !!document.getElementById('helpDrawer') && !document.getElementById('helpDrawer').hidden"
-                                         " && document.getElementById('helpDrawer').classList.contains('open')", timeout=20000)
-                    walked[kind] = pg.evaluate("() => ({ at: location.pathname + location.search, home: !document.getElementById('helpWatch').hidden })")
-                except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
-                    walked[kind] = {"stopped": str(exc).splitlines()[0][:160]}
-                close_ctx(ctx, pg)
-            check("a visitor's rows go to the editor's own page with its How it works showing (their only Pad is that page,"
-                  " as Make's two doors are), the asking gone from the address",
-                  walked == {"pad": {"at": "/skribl-pad", "home": True}, "flip": {"at": "/flip", "home": True}}, json.dumps(walked))
+            # A VISITOR'S ROWS: since Dec 9 a visitor's Make is the member's (the cohesion review's third decision),
+            # so their rows open the editor over the page as a member's do. Until then a visitor's only Pad was the
+            # editor's own page, as Make's two doors were, and the rows went there.
+            visited = opened_for(None)
+            check("a visitor's rows do as a member's: the editor inside a post over the page, its own How it works showing,"
+                  " only the editor seen; its × back on the page with nothing attached; asked again, the same editor (a"
+                  " visitor's Make is the member's since Dec 9)",
+                  tool_ok(visited["pad"], "/skribl-pad") and tool_ok(visited["flip"], "/flip"), json.dumps(visited)[:1200])
 
             # ---- EVERY WORD, EVERY ROW ---------------------------------------------
             words = {}

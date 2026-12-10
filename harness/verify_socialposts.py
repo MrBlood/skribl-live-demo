@@ -956,15 +956,17 @@ with sync_playwright() as p:
         nctx, npg = browser_as(b, None)
         npg.goto(BASE + "/social/")
         npg.wait_for_timeout(400)
-        nobody = npg.evaluate("() => ({ hello: !!document.querySelector('.hello'), composer: !!document.querySelector('[data-compose-row], #composeSheet') })")
+        nobody = npg.evaluate("() => ({ hello: !!document.querySelector('.hello'), box: !!document.querySelector('[data-compose-row]'),"
+                              " composer: !!document.getElementById('composeSheet') })")
         close_ctx(nctx, npg)
         check("Home signed in has no box at the top (the owner's \"All yes\", Nov 14): Make opens the composer, on a"
               " touch phone calm, focus on the sheet itself; an empty feed says to tap Make, kindly; there Post with nothing said or drawn says what is"
-              " missing and sends nothing; signed out, Home is the first visit, as before",
+              " missing and sends nothing; signed out, Home is the first visit, as before, no box at its top either, and its"
+              " Make the member's composer (since Dec 9, the cohesion review's third decision)",
               home["box"] == 0 and sheet == {"open": True, "field": True}
               and home["none"] == "No posts yet. Tap the pencil to share your first one."
               and not home["hello"] and said == "Say something or draw something first, then Post." and not sent
-              and nobody["hello"] and not nobody["composer"],
+              and nobody == {"hello": True, "box": False, "composer": True},
               f"home {home}; sheet {sheet}; said {said!r}; posted {len(sent)}; signed out {nobody}")
 
     # ------------------------------------------------------------------ 2

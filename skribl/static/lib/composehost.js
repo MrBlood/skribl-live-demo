@@ -311,16 +311,11 @@
       /* Re-editing a Skribl already on a saved post: give the module the
          payload before the first open and `ready` will carry it in. */
       setPayload: function (p, editor) { payload = p || null; payloadEditor = editor || 'pad'; },
+      /* Gone for good: the editor let go and everything held dropped, as
+         clear() drops it, and no message heard after. */
       destroy: function () {
         global.removeEventListener('message', onMessage);
-        frame.setAttribute('src', BLANK);
-        payload = null;
-        guideFile = null;
-        under = null;
-        words = null;
-        offer = null;
-        loaded = false;
-        current = null;
+        clear();
       }
     };
   }

@@ -381,7 +381,9 @@ READ = """() => {
     return g; };
   const out = { page: Math.round(lum(ground(document.body)) * 100) / 100, read: [], low: [] };
   document.querySelectorAll('.nav .tab-name, .hello-title, .lede, .cta .btn, .fine, .sec, .page-title, .page-sub, '
-                            + '.make-title, .make-words b, .make-words span, .make-cancel').forEach(e => {
+                            + '.make-title, .make-words b, .make-words span, .make-cancel, '
+                            + '#composeSheet [data-compose-cancel], #composeSheet .cmp-post, #composeSheet .cmp-tools .chip span, '
+                            + '#composeSheet [data-compose-left]').forEach(e => {
     if (!e.getClientRects().length || !e.textContent.trim()) return;
     const r = e.getBoundingClientRect(), c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!c || !(c === e || e.contains(c) || c.contains(e))) return;          // not painted where it is
@@ -1360,9 +1362,13 @@ with sync_playwright() as p:
         reads = sum(len(v["read"]) for v in looks.values())
         lowest = min((float(x.rsplit(" ", 1)[1]), f"{k[0]} {k[1]} {k[2]} {x}") for k, v in looks.items() for x in v["read"]) \
             if reads else (0, "nothing read")
+        made = {f"{k[0]} {k[1]}": [w for w in ("Cancel", "Post", "Draw", "Flip")
+                                    if not any(r.startswith(w + " ") for r in v["read"])]
+                for k, v in looks.items() if k[2] == "make"}
         check("every word of the site's own reads at 4.5:1 or more on what is painted behind it: phone and desk,"
-              " light and dark, Home, Explore and the Make sheet", reads >= 60 and not low,
-              f"{reads} read, the lowest {lowest[1]}; under 4.5: {low[:4]}")
+              " light and dark, Home, Explore and Make (the member's, signed out too since Dec 9: its Cancel, Post,"
+              " Draw and Flip read on every screen)", reads >= 60 and not low and not any(made.values()),
+              f"{reads} read, the lowest {lowest[1]}; under 4.5: {low[:4]}; Make's words not read: {made}")
 
     # ------------------------------------------------------------------ 7
     if part(7, "no page errors, no CSP errors"):
