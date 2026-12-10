@@ -5805,3 +5805,37 @@ asks only with accounts now, and verify_social 3 serves such a site and asks
 its two doors there.
 
 Checks: `verify_composer.py` 1 and 13, `verify_social.py` 1, 3, 6 and 7.
+
+## 90. Skribl's pages use Blooby's places at its address (Dec 9)
+
+The cohesion review's second decision, mocked and answered "All yes" (Dec 9,
+"Blooby and Skribl, decisions 2 to 5, mocked"): at the site's own address
+(`SKRIBL_SOCIAL_HOME_HOSTS`, blooby.app), Skribl's own pages stop being a
+separate place. DECISIONS.md, "Skribl's pages use Blooby's places, built".
+
+THE WAY BACK: the Pad's and Flip's own pages, come to from a page of the
+site, lead with a ‹ in the place and at the size of the ✕ they lead with in
+Make (the Pad's 40px button on a phone, 44 on a desk, the name beside it at
+the same 58px), so the Pad wears one header in Make or not. It goes back
+where you came from, the browser's own Back, and the drawing is kept as on
+any leaving. Opened fresh, or from Skribl's own Home Screen icon, there is
+nothing to go back to, and no ‹: the header is as it was.
+
+THE ☰'S ROWS say where they go: the Library tile is "Your page" (a person for
+its icon), your page on Blooby; Public gallery is "Gallery", "Everyone's art on
+Blooby", the site's Gallery. Flip's ☰ is the same menu.
+
+SKRIBL'S GALLERY AND LIBRARY THERE send people on: `/gallery` to the site's
+Gallery, `/library` to your page (`/social/you/page`: your profile, or Sign
+in first and then back to it).
+
+    /social/you/page        GET: your page, whoever you are: your profile, or
+                            Sign in first and then your profile
+
+SKRIBL'S OWN APP AND THE DEMO'S OWN NAME keep Skribl's: no ‹, Library and
+Public gallery, Skribl's own pages. Through the seam Skribl gives any host for
+this (`brand_resolver`'s `back`, `library` and `gallery`, docs/INTEGRATION.md
+"Your brand on Skribl's editors").
+
+Checks: `verify_socialart.py` 11 (and 9, Skribl's own Gallery page in
+Skribl's own app), `verify_hostseams.py` (the seam).

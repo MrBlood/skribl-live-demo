@@ -2219,8 +2219,9 @@ skribl.init_skribl(app, ..., brand_resolver=our_brand)
 ```
 
 It is called in the request, once for each editor page (the Pad, Flip, and
-the Pad at `/` if you asked for that route). Answer `None`, or nothing at all,
-and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
+the Pad at `/` if you asked for that route), and on Skribl's Library and
+Gallery, which your own places send on (below). Answer `None`, or nothing at
+all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
 
 - **`mark`** or **`mark_template`**: your mark, as markup (trusted as your own
   HTML) or as the name of a template your app's loader finds, rendered in the
@@ -2252,6 +2253,27 @@ and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   the hello is Skribl's: once only, a tap, a click or any key skips it, still
   and fading under Reduce Motion, never in a composer's frame.
 
+Your own places, with or without a mark (places alone need no `label`):
+
+- **`back`**: `True`, and the Pad's and Flip's own pages lead with a back
+  arrow, in the place and at the size of the close they lead with in your
+  composer, going back where the person came from with the browser's own
+  Back. It is there only when the page before was your site's (not the same
+  page) and there is a step back to take; opened fresh, from a link
+  elsewhere, a new tab or a Home Screen icon, there is none, and the header
+  is as it was. Decided in the page's head (`_skribl_back_boot.html`), so the
+  header is laid out once; never in a composer, where the close is.
+- **`library`**: `{"href", "label", "name"}`. The ☰'s Library tile goes to
+  your own page for a person's drawings, its word `label` (1 to 24
+  characters), its name aloud `name` (1 to 60), a person for its icon; and
+  Skribl's Library (`/library`) sends people there (302).
+- **`gallery`**: `{"href", "label", "sub"}`. The ☰'s Public gallery goes to
+  your own Gallery, its words `label` (1 to 24) and its second line `sub` (1
+  to 60); and Skribl's Gallery (`/gallery`) sends people there (302).
+
+Each `href` is a path on your site. In Skribl's own app (below) none of this
+is asked: its ☰ and its Library and Gallery are Skribl's.
+
 **Skribl's own app stays Skribl's.** Added to a Home Screen from the Pad,
 Skribl is its own app (its manifest, its name and its icon), and it opens the
 Pad with `?app=1`; the first page of that app's visit sets a cookie of
@@ -2280,9 +2302,11 @@ resolver that raises is not caught, as a feed filter's is not.
 `verify_hostseams.py` holds the seam, Skribl's own app among it
 (`verify_identity.py` its manifest's start). The demo wires it for its own site
 (`app.py`, `_site_brand`: at the addresses `SKRIBL_SOCIAL_HOME_HOSTS` names, the
-site's wordmark `social/_blooby_mark.html` and its hello), and
-`verify_hello.py` reads that in the browser, painted and played, and Skribl's
-own app at the site's address Skribl's.
+site's wordmark `social/_blooby_mark.html` and its hello, the way back, and
+its own places, "Your page" and its Gallery), and `verify_hello.py` reads that
+in the browser, painted and played, and Skribl's own app at the site's
+address Skribl's; `verify_socialart.py` (section 11) the way back and the
+places.
 
 ### Where a Gallery card opens (`card_url`)
 

@@ -63,7 +63,9 @@ server, with Chromium's virtual authenticator for the site's people.
      server names 127.0.0.1 the site's address for the run, every other
      section asking at localhost): Skribl's listing there is the site's
      Gallery, newest first; at the demo's name Skribl's own; its search finds
-     art by its title; a mute narrows it; Skribl's Gallery page shows them.
+     art by its title; a mute narrows it; Skribl's Gallery page shows them
+     in Skribl's own app (elsewhere at that address it sends people to the
+     site's Gallery: 11).
  10. POSTING FROM SKRIBL'S OWN APP THERE (step 4, piece two; round nine):
      signed out, the Pad's Post is a sheet that asks to sign in, in the
      site's words, over the drawing's picture, phone and desk, light and
@@ -74,6 +76,18 @@ server, with Chromium's virtual authenticator for the site's people.
      with words; back
      from signing in with ?post=1; Flip the same; the demo's name Skribl's
      own, and Make never carrying it.
+ 11. SKRIBL'S PAGES USE THE SITE'S PLACES THERE (the cohesion review's
+     second decision, the owner's "All yes", Dec 9): the Pad's and Flip's
+     own pages, come to from a page of the site, lead with a ‹ in the place
+     and at the size of Make's ✕, the name beside it where Make's has it,
+     phone and desk; its ink the header's own, 4.5:1 and more, light and
+     dark; with nothing before, or in Skribl's own app, no ‹ and the header
+     as it was; pressed, back where you came from, the drawing kept; the ☰'s
+     Library "Your page" (a person) and Public gallery "Gallery", "Everyone's
+     art on Blooby", the same tile and row as before, going there; Skribl's
+     /gallery to the site's Gallery and /library to your page, signed out
+     through Sign in and back to it; Skribl's own app and the demo's own name
+     as they were.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -1508,13 +1522,15 @@ with sync_playwright() as p:
             check("...and the viewer's mute still narrows it: Uma, who muted Wes, is not shown his art there",
                   muted_st == 200 and sk["wes"] not in uma_home and sk["art"] in uma_home,
                   json.dumps({"muted": muted_st, "listed": [x for x in uma_home if x in set(sk.values())]}))
-            # Skribl's own Gallery page there: Skribl's look, the site's art.
+            # Skribl's own Gallery page there, in Skribl's own app (?app=1): Skribl's look, the site's art. Outside
+            # it the address sends people to the site's own Gallery (section 11).
             ctx, pg = browser_as(b, None, "desk", "light")
-            pg.goto(HOME9 + "/gallery", wait_until="networkidle")
+            pg.goto(HOME9 + "/gallery?app=1", wait_until="networkidle")
             pg.wait_for_timeout(1500)
             tiles9 = pg.evaluate("() => [...document.querySelectorAll('#galleryList .tile')].map(t => t.getAttribute('data-id'))")
             close_ctx(ctx, pg)
-            check("...Skribl's own Gallery page at the site's address shows them, in its own look (its tiles)",
+            check("...Skribl's own Gallery page at the site's address, in Skribl's own app, shows them, in its own look"
+                  " (its tiles)",
                   [x for x in tiles9 if x in set(sk.values()) | {d9, anon9}] == held, json.dumps(tiles9[:12]))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(9, exc)
@@ -1848,6 +1864,236 @@ with sync_playwright() as p:
                               "make": in_make}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(10, exc)
+
+    # ------------------------------------------------------------------ 11
+    if part(11, "at the site's own address Skribl's pages use the site's places: the way back, the menu's rows, Gallery and Library"):
+        # THE COHESION REVIEW'S SECOND DECISION (the owner's "All yes" to its mock, Dec 9; docs/SOCIAL-SITE.md section
+        # 90): at the site's own address (127.0.0.1 here) the Pad's and Flip's own pages lead with a ‹ in the place and
+        # at the size of Make's ✕, going back where you came from, absent with nothing before; the ☰'s Library is
+        # "Your page" and its Public gallery the site's Gallery; Skribl's /library and /gallery send people there.
+        # Skribl's own app, and the demo's own name (localhost), keep Skribl's.
+        try:
+            HOME11 = BASE.replace("localhost", "127.0.0.1")
+            dee = someone(b, "dee11", "Dee Hart")
+            DOC11 = drawing(n=40, seed=111)
+
+            def home11(who, screen="phone", scheme="light"):
+                """A browser at the site's own address, signed in as `who` (their cookies, at that address) or nobody."""
+                ctx_, pg_ = browser_as(b, None, screen, scheme)
+                if who is not None:
+                    ctx_.add_cookies([dict({k: v for k, v in c.items() if k in ("name", "value", "path", "httpOnly",
+                                                                            "sameSite", "secure", "expires")},
+                                           domain="127.0.0.1") for c in who.ctx.cookies(BASE)])
+                return ctx_, pg_
+
+            def booted11(fr_):
+                fr_.wait_for_function("() => !!(window.__skriblBoot && (window.__skriblBoot.pad || window.__skriblBoot.flip))",
+                                      timeout=30000)
+                fr_.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); }")
+
+            def own11(pg_, path, base=None, before="/social/"):
+                """The editor's own page; come to from a page of the site (a link followed: the page before is the
+                site's), or with `before` None, opened fresh."""
+                base = base or HOME11
+                if before:
+                    pg_.goto(base + before, wait_until="domcontentloaded")
+                    pg_.wait_for_timeout(500)
+                    with pg_.expect_navigation(timeout=30000):
+                        pg_.evaluate("(p) => { location.href = p; }", path)
+                else:
+                    pg_.goto(base + path, wait_until="domcontentloaded")
+                booted11(pg_)
+                pg_.wait_for_timeout(500)
+
+            def make11(pg_, kind):
+                """The editor over Make: the composer's Draw or Flip, at the site's address; its frame."""
+                pg_.goto(HOME11 + "/social/", wait_until="domcontentloaded")
+                ready(pg_)
+                pg_.wait_for_timeout(400)
+                pg_.evaluate("""() => { const b = [...document.querySelectorAll('[data-make]')].find(e => e.getClientRects().length
+                  && getComputedStyle(e).visibility !== 'hidden'); b.click(); }""")
+                pg_.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')", timeout=15000)
+                pg_.wait_for_timeout(600)
+                pg_.click(f"#composeSheet [data-compose-open={kind}]")
+                end = time.time() + 30
+                while time.time() < end:
+                    fr_ = next((f for f in pg_.frames if "compose=1" in (f.url or "")
+                                and ("/flip" in f.url) == (kind == "flip")), None)
+                    if fr_:
+                        try:
+                            booted11(fr_)
+                            pg_.wait_for_timeout(900)
+                            return fr_
+                        except Exception:  # noqa: BLE001
+                            pass
+                    pg_.wait_for_timeout(200)
+                return None
+
+            LEAD11 = r"""() => { const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect();
+                return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
+              const btn = document.getElementById('editorBackBtn') || document.getElementById('composeCloseBtn');
+              const name = document.querySelector('.header .brand') || document.querySelector('.header .flip-word');
+              return { btn: r(btn), name: r(name), marked: document.documentElement.hasAttribute('data-skribl-back'),
+                       inPage: !!document.getElementById('editorBackBtn') }; }"""
+
+            def near(a, b_, tol=0.6):
+                return bool(a) and bool(b_) and len(a) == len(b_) and all(abs(x - y) <= tol for x, y in zip(a, b_))
+
+            # 1. THE ‹ WHERE MAKE'S ✕ IS: the Pad's and Flip's own pages, come to from the site's Home, beside the same
+            # editor over Make, a phone and a desk.
+            lead11 = {}
+            for screen in ("phone", "desk"):
+                for kind, path in (("pad", "/skribl-pad"), ("flip", "/flip")):
+                    ctx, pg = home11(dee, screen)
+                    own11(pg, path)
+                    own = pg.evaluate(LEAD11)
+                    close_ctx(ctx, pg)
+                    ctx, pg = home11(dee, screen)
+                    fr = make11(pg, kind)
+                    made = fr.evaluate(LEAD11) if fr else None
+                    close_ctx(ctx, pg)
+                    lead11[f"{screen} {kind}"] = {"own": own, "make": made}
+            want_size = {"phone": 40, "desk": 44}
+            # The Pad's ✕ is its 40px button (44 on a desk), as the mock measured; Flip's is its own tool button,
+            # whatever size it is in Make: the ‹ is the same box as the ✕ in each.
+            bad11 = [k for k, v in lead11.items()
+                     if not (v["own"] and v["own"]["marked"] and v["make"] and near(v["own"]["btn"], v["make"]["btn"])
+                             and near(v["own"]["name"], v["make"]["name"])
+                             and (k.endswith("flip") or v["own"]["btn"][2] == want_size[k.split()[0]] == v["own"]["btn"][3]))]
+            check("the Pad's and Flip's own pages, come to from the site, lead with a ‹ in Make's ✕'s place at its size"
+                  " (the Pad's 40px on a phone, 44 on a desk), the name beside it where it stands in Make: one header, in"
+                  " Make or not", not bad11, json.dumps({k: lead11[k] for k in (bad11 or list(lead11))}))
+
+            # 2. ITS INK: the header's own (Tune's), 4.5:1 and more on what is painted behind it, light and dark.
+            INK11 = r"""() => { const rgba = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
+              const lum = c => { const [r, g, b] = rgba(c).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+              const over = (top, under) => { const a = rgba(top), b = rgba(under); return 'rgb(' + [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).join(', ') + ')'; };
+              const ground = el => { const st = []; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor;
+                if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { st.push(c); if (rgba(c)[3] >= 1) break; } }
+                let g = getComputedStyle(document.body).backgroundColor; if (!g || rgba(g)[3] < 1) g = 'rgb(255, 255, 255)';
+                for (let i = st.length - 1; i >= 0; i--) g = over(st[i], g); return g; };
+              const btn = document.getElementById('editorBackBtn'), tune = document.getElementById('tuneBtn');
+              if (!btn) return null; const g = ground(btn), ink = over(getComputedStyle(btn).color, g);
+              const x = lum(ink), y = lum(g);
+              return { ink: getComputedStyle(btn).color, tune: tune ? getComputedStyle(tune).color : null,
+                       ratio: Math.round(100 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 100 }; }"""
+            ink11 = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = home11(dee, "phone", scheme)
+                own11(pg, "/skribl-pad")
+                ink11[scheme] = pg.evaluate(INK11)
+                close_ctx(ctx, pg)
+            check("its ink is the header's own (Tune's), 4.5:1 and more on what is painted behind it, light and dark",
+                  all(v and v["ink"] == v["tune"] and v["ratio"] >= 4.5 for v in ink11.values()), json.dumps(ink11))
+
+            # 3. NOTHING BEFORE, NO ‹: opened fresh at the site's address, and in Skribl's own app there; the name
+            # where it stands at the demo's own name, the header as it was.
+            fresh11 = {}
+            for kind, path in (("pad", "/skribl-pad"), ("flip", "/flip")):
+                ctx, pg = home11(dee, "phone")
+                own11(pg, path, before=None)
+                fresh11[f"{kind} fresh"] = pg.evaluate(LEAD11)
+                own11(pg, path + "?app=1")
+                fresh11[f"{kind} in Skribl's app"] = pg.evaluate(LEAD11)
+                close_ctx(ctx, pg)
+                ctx, pg = browser_as(b, dee, "phone", "light")
+                own11(pg, path, base=BASE)
+                fresh11[f"{kind} at the demo's name"] = pg.evaluate(LEAD11)
+                close_ctx(ctx, pg)
+            check("with nothing before (opened fresh) there is no ‹ and no lead, the name where it stands at the demo's own"
+                  " name; in Skribl's own app at the site's address, none in the page; at the demo's own name, none",
+                  all(not fresh11[f"{k} fresh"]["marked"] and fresh11[f"{k} fresh"]["btn"] is None
+                      and fresh11[f"{k} fresh"]["inPage"]
+                      and near(fresh11[f"{k} fresh"]["name"][:2], fresh11[f"{k} at the demo's name"]["name"][:2])
+                      and not fresh11[f"{k} in Skribl's app"]["inPage"] and not fresh11[f"{k} at the demo's name"]["inPage"]
+                      for k in ("pad", "flip")), json.dumps(fresh11))
+
+            # 4. PRESSED, BACK WHERE YOU CAME FROM, THE DRAWING KEPT: from the site's Gallery to the Pad, a drawing put
+            # on it, the ‹ pressed; the Gallery again, and the Pad, opened again, holds the drawing.
+            ctx, pg = home11(dee, "phone")
+            own11(pg, "/skribl-pad", before="/social/explore")
+            pg.evaluate("(d) => loadSkribl(d)", DOC11)
+            pg.wait_for_timeout(700)
+            pg.evaluate("() => { const r = document.getElementById('recordBtn'); if (typeof recording !== 'undefined' && recording && r) r.click(); }")
+            pg.wait_for_timeout(300)
+            drawn11 = pg.evaluate("() => strokes.length")
+            with pg.expect_navigation(timeout=30000):
+                pg.tap("#editorBackBtn")
+            pg.wait_for_timeout(600)
+            back11 = urllib.parse.urlsplit(pg.url).path
+            own11(pg, "/skribl-pad", before=None)
+            kept11 = pg.evaluate("() => strokes.length")
+            close_ctx(ctx, pg)
+            check("pressed, it goes back where you came from (the site's Gallery), and the drawing is kept: the Pad, opened"
+                  " again, holds it", drawn11 > 0 and back11 == "/social/explore" and kept11 == drawn11,
+                  json.dumps({"drawn": drawn11, "back at": back11, "kept": kept11}))
+
+            # 5. THE ☰'S ROWS: "Your page" (a person for its icon) and "Gallery", "Everyone's art on Blooby", the same
+            # tile and row at the same sizes as Library and Public gallery at the demo's name, going there; Flip's too.
+            ROWS11 = r"""() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
+              const lib = document.getElementById('postedItem') || document.getElementById('miPosted');
+              const gal = document.getElementById('galleryItem') || document.getElementById('miGallery');
+              const txt = gal && gal.querySelector('.menu-item-text'), sub = gal && gal.querySelector('.menu-item-sub');
+              return { lib: lib && { words: lib.textContent.trim(), name: lib.getAttribute('aria-label'), href: lib.getAttribute('href'),
+                                     person: !!lib.querySelector('svg circle[r="4"]'), box: r(lib) },
+                       gal: gal && { words: txt ? txt.firstChild.textContent.trim() : null, sub: sub ? sub.textContent.trim() : null,
+                                     href: gal.getAttribute('href'), box: r(gal) } }; }"""
+            rows11 = {}
+            for kind, path, menu in (("pad", "/skribl-pad", "#menuBtn"), ("flip", "/flip", "#moreBtn")):
+                for where, base in (("site", HOME11), ("demo", BASE)):
+                    ctx, pg = home11(dee, "phone") if where == "site" else browser_as(b, dee, "phone", "light")
+                    own11(pg, path, base=base, before=None)
+                    pg.click(menu)
+                    pg.wait_for_timeout(700)
+                    rows11[f"{kind} {where}"] = pg.evaluate(ROWS11)
+                    close_ctx(ctx, pg)
+            ok11 = all(rows11[f"{k} site"]["lib"] == {"words": "Your page", "name": "Your page on Blooby",
+                                                       "href": "/social/you/page", "person": True,
+                                                       "box": rows11[f"{k} demo"]["lib"]["box"]}
+                       and rows11[f"{k} site"]["gal"] == {"words": "Gallery", "sub": "Everyone’s art on Blooby",
+                                                          "href": "/social/explore", "box": rows11[f"{k} demo"]["gal"]["box"]}
+                       and rows11[f"{k} demo"]["lib"]["words"] == "Library"
+                       and rows11[f"{k} demo"]["gal"]["words"] == "Public gallery" for k in ("pad", "flip"))
+            check("the ☰'s Library is \"Your page\", a person for its icon, and its Public gallery \"Gallery\", \"Everyone's"
+                  " art on Blooby\": the same tile and row, the same sizes, going to your page and the site's Gallery;"
+                  " Flip's ☰ the same", ok11, json.dumps(rows11))
+
+            # 6. SKRIBL'S GALLERY AND LIBRARY THERE SEND PEOPLE ON: /gallery to the site's Gallery, /library to your page,
+            # signed out through Sign in, which brings you back to your page; in Skribl's own app and at the demo's own
+            # name, Skribl's own pages.
+            def at11(url, who=None):
+                h = {"X-Forwarded-For": address()}
+                if who is not None:
+                    h["Cookie"] = "; ".join(f"{c['name']}={c['value']}" for c in who.ctx.cookies(BASE))
+
+                class _Stay(urllib.request.HTTPRedirectHandler):
+                    def redirect_request(self, *a, **k):
+                        return None
+                try:
+                    with urllib.request.build_opener(_Stay).open(urllib.request.Request(url, headers=h), timeout=30) as r:
+                        return [r.status, None]
+                except urllib.error.HTTPError as e:
+                    return [e.code, e.headers.get("Location")]
+            sent11 = {"gallery": at11(HOME11 + "/gallery"), "library": at11(HOME11 + "/library"),
+                      "your page, signed out": at11(HOME11 + "/social/you/page"),
+                      "your page, signed in": at11(HOME11 + "/social/you/page", dee),
+                      "Sign in, once signed in": at11(HOME11 + "/social/signin?next=/social/you/page", dee),
+                      "gallery in Skribl's app": at11(HOME11 + "/gallery?app=1"),
+                      "library in Skribl's app": at11(HOME11 + "/library?app=1"),
+                      "gallery at the demo's name": at11(BASE + "/gallery"), "library at the demo's name": at11(BASE + "/library")}
+            check("Skribl's /gallery there goes to the site's Gallery and /library to your page; signed out, your page is"
+                  " Sign in first, which brings you back to it; in Skribl's own app and at the demo's own name, Skribl's own"
+                  " pages, as they were",
+                  sent11["gallery"] == [302, "/social/explore"] and sent11["library"] == [302, "/social/you/page"]
+                  and sent11["your page, signed out"] == [303, "/social/signin?next=/social/you/page"]
+                  and sent11["your page, signed in"] == [303, "/social/@dee11"]
+                  and sent11["Sign in, once signed in"] == [303, "/social/you/page"]
+                  and all(sent11[k] == [200, None] for k in ("gallery in Skribl's app", "library in Skribl's app",
+                                                             "gallery at the demo's name", "library at the demo's name")),
+                  json.dumps(sent11))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(11, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):

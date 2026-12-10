@@ -61194,3 +61194,44 @@ over; Post as art posting signed out; the editor not told it was kept; the
 ask's words faint; Sign in not coming back. And verify_social 3's first row
 red without the fix (500), and red with the composer forced onto a site
 without accounts.
+
+## After v331 -- Skribl's pages use Blooby's places, built (the cohesion review's second decision, Dec 9)
+
+The owner's "All yes" (Dec 9, about 7:10 PM) to the mock of the cohesion
+review's 2 to 5 ("Blooby and Skribl, decisions 2 to 5, mocked", above). This
+is 2: at the site's own address, Skribl's own pages stop being a separate
+place.
+
+THE WAY BACK. The Pad's and Flip's own pages, come to from a page of the
+site, lead with a ‹ where Make's ✕ is: the same box, measured beside the
+editor over Make (the Pad's 16, 24, 40 by 40 on a phone, the name at 58, as
+mocked; 44 on a desk; Flip's its own tool button, 36 by 44, the same box as
+its ✕), its ink the header's own (Tune's: 9.31:1 light, 10.12:1 dark, read
+off what is painted behind it). It is history's own Back, and the drawing is
+kept (the editors' pagehide flush: the Pad opened again holds it). Opened
+fresh, or in Skribl's own app, there is no ‹ and no lead: the name stands
+where it does at the demo's own name. Whether there is a page before is
+decided in the head before the first paint (`_skribl_back_boot.html`: the
+referrer this site's, not this page, and a step back to take), so the header
+is laid out once, never pushed over by a ‹ arriving late.
+
+THE ☰'S ROWS: "Your page", a person for its icon, and "Gallery",
+"Everyone's art on Blooby"; the same tile and row, the same sizes as Library
+and Public gallery at the demo's name; Flip's ☰ the same (one menu).
+
+SKRIBL'S GALLERY AND LIBRARY THERE: /gallery to the site's Gallery, /library
+to `/social/you/page`, a new address that is your page whoever you are (your
+profile, or Sign in first and back to it, the decision's "signed out, to Sign
+in and back").
+
+HOW: through the seam Skribl already gave a host for its mark, the brand
+resolver, three new keys any host can use (`back`, `library`, `gallery`;
+skribl/brand.py, docs/INTEGRATION.md), places alone needing no label. In
+Skribl's own app the resolver is not asked, so the app keeps Skribl's ☰ and
+Skribl's own Library and Gallery pages: a person who opened Skribl's own icon
+is never sent into the site with no way back to the Pad (verify_socialart 9's
+last row now opens Skribl's Gallery page there, ?app=1).
+
+FLIP: shared. One menu, one boot, one rule in styles.css; the ‹ takes Flip's
+✕'s place, so Flip's header holds what it holds in a composer (its note
+about the arrow it shed at v293 says so).
