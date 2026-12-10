@@ -61513,3 +61513,60 @@ FOR THE NEXT SESSION, LEARNED OVERNIGHT:
 - The card painter (lib/postedcard.js) draws a host's mark off the page's
   own header, as paths; a mark that is not paths keeps Skribl's. A new host
   mark needs nothing more to reach the card.
+
+## After v331 -- "Edited", a little note: the word on the site's note lilac, built (the owner's "A lilac, build it", Dec 10)
+
+The owner, Dec 10, about 9:40 AM, with a screenshot of one of their art
+posts' heads in dark on a desk (its title, the gold Art pill, and under them
+"… · 2h · edited · 3 plays"): "where it says edited, maybe put a light
+background color so it stands out a little so people know it was edited.
+mock a couple unobtrusive, yet noticeable colors."
+
+THE MOCK (claude.ai artifact MJpwnBhEJqPmzvjD3QboZL): the real site, a
+fresh server with one person joined by passkey, an art post and a post with
+words, both edited, each colour laid into the page beside now, a touch phone
+and a desk, light and dark, measured. A, lilac: the site's note lilac
+(--tint) with its small violet words (--accent-ink), the pair a face not
+drawn yet already wears. B, sky. C, blush: Blooby's blush made pale, the
+family of Activity's dot for something new, so it can read as "new". Each
+solid (No dinge); the words on it 6.25:1 to 8.58:1; each 1.15:1 to 1.18:1
+from the page in light and 1.33:1 to 1.49:1 in dark. Cal's pick, A. The
+owner, about 10:30 AM: "A lilac, build it".
+
+BUILT. One macro for the three places "edited" shows, an art post's head, a
+post's head and the date line on a post's own page (_post.html edited(),
+which post.html imports): the word in a span of its own inside the part's
+span, " · " before it, so the dot stays the line's own and every word of the
+time's link stays inside an element, above a draw-back's link's reach
+(social.css, ITS WORDS TAKE THEIR OWN TAPS). social.css, "EDITED", A LITTLE
+NOTE: .edited-note, padding 1px 6px, fully round, --tint behind
+--accent-ink; inline, so nothing moves up or down; in forced colours, an
+outline.
+
+MEASURED, as painted, a touch phone at 402 and a desk at 1280, light and
+dark, every place: nothing moved up or down (the line, the time, the drawing
+under it, the head's height: 0.00px); no line broke that had not (an art
+post's line on a phone already breaks before the time, as before); the line
+12px longer; the pill 21px on the 19.5px line, the word's own box and 1px;
+the words 6.49:1 on it in light and 6.87:1 in dark, the lilac 1.18:1 and
+1.44:1 from the page. Drawn here in Inter: SF and Segoe UI not seen.
+
+THE CHECK (verify_editpost 7; EDITPOST_PART=7 alone): the note in all three
+places, light and dark on a touch phone, the word alone with the dot
+outside, the two tokens as the page resolves them and the lilac painted so,
+the words 4.5:1 or more on it and the lilac 1.08:1 or more from the page as
+painted, a pill 6px each side; nothing moving (a head and a date line as
+tall as a post's not edited, the time where theirs is, as many lines, the
+pill the word's box and 1px); a post never edited saying nothing of it.
+Shown red on five breaks, each in a copy of the tree, each turning only its
+own rows: the colour taken off (painted the page's own, 1.00:1 from it), the
+dot inside the lilac, the pill growing the line (inline-block, 4px: a head
+51.50px tall where one not edited is 44.00), grey words (--ink-2), and the
+note on every post (posts never edited said it). Green as built.
+
+LEARNED: a line's count is read off its words' own boxes, never an
+element's. The mock's first run counted the note's padding, standing 1px
+above its words, as a second line on a desk where nothing had broken; its
+picture showed one line.
+
+Pad and Flip: not touched (the site's post line only).

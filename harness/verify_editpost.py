@@ -47,6 +47,14 @@ people and the owner's two-hands switch on.
      anybody draws (nothing laid, nothing sent); and where a host says its
      post holds a drawing (HOSTED, a process of its own), its key refused
      too, 409.
+  7. "EDITED", A LITTLE NOTE (the owner's "A lilac, build it", Dec 10): on
+     an art post's head, a post's head and a post's own date line, light and
+     dark on a touch phone, the word alone (the dot before it outside) on
+     the site's note lilac with violet words, read as painted: 4.5:1 and
+     more on it, 1.08:1 and more from the page, a pill 6px each side;
+     nothing moving (a head and a date line as tall as one not edited, the
+     time where it was, as many lines, the pill the word's box and 1px);
+     a post never edited saying nothing of it.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 EDITPOST_PART=<n>[,<m>] runs those sections only (calibration). Every row was
@@ -728,6 +736,52 @@ SHEET3 = r"""() => { const d = document, seg = d.getElementById('postAs'), t = d
            check: !!(path && (path.getAttribute('d') || '').indexOf('M5 12.5') === 0),
            top: (d.querySelector('#postBtn .btn-label') || {}).textContent,
            topCheck: !!d.querySelector('#postBtn path[d^="M5 12.5"]') }; }"""
+
+
+# "EDITED", A LITTLE NOTE (section 7): the two tokens as this page resolves them, and what a line holds.
+TINT7 = r"""() => { const s = document.createElement('span');
+  s.style.setProperty('background-color', 'var(--tint)'); s.style.setProperty('color', 'var(--accent-ink)');
+  document.body.appendChild(s); const cs = getComputedStyle(s);
+  const out = { bg: cs.backgroundColor, ink: cs.color }; s.remove(); return out; }"""
+
+NOTE7 = r"""sel => { const box = document.querySelector(sel), meta = box.matches('.post-meta');
+  const line = meta ? box : box.querySelector('.post-head .post-sub'), held = meta ? box : box.querySelector('.post-head');
+  const time = line.querySelector('time'), ed = line.querySelector('.post-edited'), note = line.querySelector('.edited-note');
+  // LINES ARE COUNTED BY THE WORDS' OWN BOXES, never an element's: the note's padding stands 1px above its words
+  const ends = [], tw = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const q of r.getClientRects()) if (q.width > 0.5) ends.push(q.bottom);
+  }
+  ends.sort((a, c) => a - c);
+  const hb = held.getBoundingClientRect(), tb = time.getBoundingClientRect();
+  const nb = note ? note.getClientRects()[0] : null, eb = ed ? ed.getBoundingClientRect() : null;
+  const cs = note ? getComputedStyle(note) : null;
+  return { boxH: hb.height, timeTop: tb.top - hb.top, timeH: tb.height,
+           lines: ends.filter((v, i) => i === 0 || v - ends[i - 1] > 6).length,
+           text: ed ? ed.textContent : null, noteText: note ? note.textContent : null,
+           before: note && note.previousSibling ? note.previousSibling.textContent : null,
+           note: nb ? { x: nb.x, y: nb.y, w: nb.width, h: nb.height } : null,
+           ed: eb ? { x: eb.x, y: eb.y, w: eb.width, h: eb.height } : null,
+           bg: cs ? cs.backgroundColor : null, ink: cs ? cs.color : null,
+           radius: cs ? parseFloat(cs.borderTopLeftRadius) : null,
+           padL: cs ? cs.paddingLeft : null, padR: cs ? cs.paddingRight : null }; }"""
+
+
+def rgb_of(css):
+    """'rgb(231, 224, 255)' as (231, 224, 255)."""
+    return tuple(int(round(float(v))) for v in re.findall(r"[\d.]+", css or "")[:3])
+
+
+def contrast(a, b):
+    """WCAG's contrast of two painted colours."""
+    def lum(c):
+        ch = [v / 255 for v in c]
+        ch = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    la, lb = lum(a), lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
 with sync_playwright() as p:
@@ -1447,6 +1501,93 @@ with sync_playwright() as p:
                   json.dumps(hp)[:400])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(6, exc)
+
+    # ------------------------------------------------------------------ 7
+    if part(7, "\"edited\", a little note: the word alone on the note lilac, nothing moving"):
+        try:
+            # Ana's own, newest first on her Home: a post edited (its words saved again, as section 1 saves
+            # them) and one left as it is, then the same two as art, the edited one marked in its row
+            # (the art's save is section 3's; here what is read is the note alone).
+            e_post = make_post(ana, "A quiet line, about to change.", seed=71)
+            st7, _ = edit(ana, e_post, {"words": "A quiet line, changed."})
+            n_post = make_post(ana, "A quiet line, left as it is.", seed=72)
+            c7 = ana.client()
+            c7.get("/social/")
+            arts7 = []
+            for t7, sd7 in (("Note cat", 73), ("Plain cat", 74)):
+                s7, j7 = c7.post_json("/social/posts", {"art": True, "title": t7, "payload": drawing(seed=sd7)})
+                arts7.append(j7.get("post") if s7 == 200 and isinstance(j7, dict) else None)
+            e_art, n_art = arts7
+            db_write("update social_posts set edited_at = created_at where public_id = ?", (e_art or "",))
+            seen7, notes7, plain7 = {}, [], []
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, ana, "phone", scheme)
+                want = None
+                for where, path, sel in (("art", "/social/", card(e_art)), ("art, not edited", None, card(n_art)),
+                                         ("post", None, card(e_post)), ("post, not edited", None, card(n_post)),
+                                         ("page", f"/social/p/{e_post}", ".post-page .post-meta"),
+                                         ("page, not edited", f"/social/p/{n_post}", ".post-page .post-meta")):
+                    if path:
+                        go(pg, path, wait=500)
+                        want = pg.evaluate(TINT7)
+                    pg.evaluate("s => document.querySelector(s).scrollIntoView({ block: 'center' })", sel)
+                    pg.wait_for_timeout(250)
+                    m7 = pg.evaluate(NOTE7, sel)
+                    shot7 = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+                    m7["want"] = want
+                    if m7.get("note"):
+                        nb7, eb7 = m7["note"], m7["ed"]
+                        m7["ground"] = shot7.getpixel((round(nb7["x"] + 2.5), round(nb7["y"] + nb7["h"] / 2)))
+                        m7["page"] = shot7.getpixel((round(eb7["x"] + 1.5), round(eb7["y"] + eb7["h"] / 2)))
+                    seen7[(scheme, where)] = m7
+                close_ctx(ctx, pg)
+            for scheme in ("light", "dark"):
+                bad7 = []
+                for where in ("art", "post", "page"):
+                    m7 = seen7[(scheme, where)]
+                    if not m7.get("note"):
+                        bad7.append(f"{where}: no note ({m7.get('text')!r})")
+                        continue
+                    want_bg, want_ink = rgb_of(m7["want"]["bg"]), rgb_of(m7["want"]["ink"])
+                    ink7, ground7, page7 = rgb_of(m7["ink"]), tuple(m7["ground"]), tuple(m7["page"])
+                    words7, apart7 = contrast(ink7, ground7), contrast(ground7, page7)
+                    notes7.append(f"{scheme} {where}: {words7:.2f}:1 on it, {apart7:.2f}:1 from the page")
+                    if m7["noteText"] != "edited" or m7["before"] != " · " or m7["text"] != " · edited":
+                        bad7.append(f"{where}: the words {m7['before']!r}+{m7['noteText']!r} ({m7['text']!r})")
+                    if rgb_of(m7["bg"]) != want_bg or ink7 != want_ink:
+                        bad7.append(f"{where}: wears {m7['bg']} / {m7['ink']}, the tokens {m7['want']}")
+                    if max(abs(a - c) for a, c in zip(ground7, want_bg)) > 2:
+                        bad7.append(f"{where}: painted {ground7}, --tint {want_bg}")
+                    if words7 < 4.5 or apart7 < 1.08:
+                        bad7.append(f"{where}: {words7:.2f}:1 on it, {apart7:.2f}:1 from the page")
+                    if m7["radius"] < m7["note"]["h"] / 2 or m7["padL"] != "6px" or m7["padR"] != "6px":
+                        bad7.append(f"{where}: radius {m7['radius']} on {m7['note']['h']:.2f}, padding {m7['padL']} {m7['padR']}")
+                check(f"\"edited\" is the word alone on the note lilac ({scheme}, a touch phone): on an art post's head,"
+                      " a post's head and a post's own date line, the dot before it outside; the site's --tint with"
+                      " words in --accent-ink, the lilac painted so; the words 4.5:1 or more on it and the lilac"
+                      " 1.08:1 or more from the page, as painted; a pill, 6px each side",
+                      st7 == 200 and not bad7, f"{bad7 or [n for n in notes7 if n.startswith(scheme)]}")
+            moved7 = []
+            for scheme in ("light", "dark"):
+                for kind, a7, z7 in (("art", "art", "art, not edited"), ("post", "post", "post, not edited"),
+                                     ("page", "page", "page, not edited")):
+                    e7, n7 = seen7[(scheme, a7)], seen7[(scheme, z7)]
+                    if abs(e7["boxH"] - n7["boxH"]) > 0.01 or abs(e7["timeTop"] - n7["timeTop"]) > 0.01 \
+                            or e7["lines"] != n7["lines"] or (e7.get("note") and abs(e7["note"]["h"] - e7["timeH"] - 2) > 0.05):
+                        moved7.append(f"{scheme} {kind}: box {e7['boxH']:.2f}/{n7['boxH']:.2f} time {e7['timeTop']:.2f}/"
+                                      f"{n7['timeTop']:.2f} lines {e7['lines']}/{n7['lines']} note {e7.get('note')} time {e7['timeH']}")
+            check("nothing moves for it: an edited post's head, art or not, is as tall as one not edited, its time"
+                  " where theirs is, on as many lines; a post's own date line as tall as one not edited's; the pill"
+                  " the word's own box and 1px (light and dark, a touch phone)",
+                  bool(seen7) and not moved7, f"{moved7 or 'level'}")
+            for scheme in ("light", "dark"):
+                for where in ("art, not edited", "post, not edited", "page, not edited"):
+                    if seen7[(scheme, where)].get("text") is not None or seen7[(scheme, where)].get("note"):
+                        plain7.append(f"{scheme} {where}")
+            check("a post never edited says nothing of it: no \"edited\" and no note, on a head, art or not, or on"
+                  " its own date line", not plain7, f"{plain7}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(7, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors and no CSP violations"):

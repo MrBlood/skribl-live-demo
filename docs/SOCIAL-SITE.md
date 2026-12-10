@@ -5740,7 +5740,9 @@ nothing changes, and what Make held for a post of your own is back.
 
 SAVED: the post keeps its place on Home and everywhere (its time is its
 posting's), its link, hearts, comments, reposts and bookmarks, and says
-"edited" by its time on its page and its card. Nobody is told; somebody its
+"edited" by its time on its page and its card (since Dec 10, the word alone
+on the site's note lilac, the dot before it the line's own: the owner's "A
+lilac, build it"; DECISIONS.md, "'Edited', a little note"). Nobody is told; somebody its
 new words newly name is told as a mention is. A changed drawing is Skribl's
 newest version (docs/INTEGRATION.md, "Changing a posted drawing"): its date
 and plays with it, its old link sending people on, the version a draw-back
