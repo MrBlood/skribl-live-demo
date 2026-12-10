@@ -635,13 +635,19 @@ with sync_playwright() as pw:
 
         def on_edge(g, t):
             cv = g["canvas"]
+            gap = t["tab"][0] - (cv[0] + cv[2])
+            # THE DRAWING ENDS 16PX FROM THE TAB, or, on Flip, further only where the column slid on until its strip
+            # ended 16px short of the drawer (Flip's strip under the drawing, Dec 10; its own rows above)
+            st = g["moved"][0] if ed == "Flip" else None
+            slid_on = st is not None and gap > EDGE + 1.5 and abs(t["drawer"][0] - (st[0] + st[2]) - EDGE) <= 1.5
             return (t["shown"] and t["button"] and t["name"] == "Close the drawer" and t["before"] and t["painted"]
                     and abs(t["tab"][2] - TAB) <= 0.5 and abs(t["tab"][3] - 56) <= 0.5
                     and abs(t["tab"][0] + t["tab"][2] - t["drawer"][0]) <= 0.5 and abs(t["tab"][1] - (t["drawer"][1] + 22)) <= 0.5
-                    and abs(t["tab"][0] - (cv[0] + cv[2]) - EDGE) <= 1.5 and abs(cv[2] - rest["canvas"][2]) <= 1)
+                    and (abs(gap - EDGE) <= 1.5 or slid_on) and abs(cv[2] - rest["canvas"][2]) <= 1)
         check(f"{ed} 1366x768: with Pen, Photo, Music or Text beside the drawing, the drawer wears a tab on its edge facing the"
               " drawing, 22px below its top, 24x56, ending where the drawer begins: a button named \"Close the drawer\", painted,"
-              " just before the drawer in the page's order; the drawing, its own size, slides on to end 16px from the tab",
+              " just before the drawer in the page's order; the drawing, its own size, slides on to end 16px from the tab"
+              + (", or further where its strip must end 16px short of the drawer" if ed == "Flip" else ""),
               all(on_edge(g, t) for g, t in got.values()),
               json.dumps({k: [t, g["canvas"]] for k, (g, t) in got.items()})[:900])
     # JOINED, NOT LAID ON, read off the screen at 2x, screen dot by screen dot: across the tab, 8px under its top, the
