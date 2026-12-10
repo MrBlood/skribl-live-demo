@@ -391,6 +391,10 @@ that local run is what justifies CI's PR-side trim.
 - **WHAT A LIBRARY ROW OFFERS, OR THE LIBRARY'S WORDS, RUNS `verify_galib`
   AND `verify_names`** beside `verify_library` and `verify_posted`: they read
   the row's ⋯ and the page's subtitle word for word. (Main red after #1266.)
+- **A ROW IN A POST'S ⋯ RUNS `verify_editpost`** beside `verify_socialposts`,
+  `verify_socialmute` and `verify_socialsafety`, which list the menu word for
+  word: it opens your own post's ⋯ on a phone and reads how the sheet holds
+  it. (Main red after #1273.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
