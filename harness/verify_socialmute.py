@@ -1176,10 +1176,12 @@ with sync_playwright() as p:
                   json.dumps({s: names[(s, "person")] for s in ("phone", "desk")}))
             # MUTE'S ROW IS THE ONE THAT SAYS WHETHER THEY ARE MUTED (data-muted), not its look: Quiet this post
             # (Nov 28, quiet.py) wears the same two-line row (.mu-act), on a post's ⋯ and not a drawing's.
-            want = {"post": ["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @ben", "Report this post", "Block @ben"],
-                    "drawing": ["Bookmark", "Copy link", "Share…", "Mute @ben", "Report this post", "Block @ben"]}
+            want = {"post": ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @ben",
+                             "Report this post", "Block @ben"],
+                    "drawing": ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Mute @ben", "Report this post",
+                                "Block @ben"]}
             check("on their post's ⋯ (its card on Home and its own page) and their drawing's (on its own page), Mute @ben"
-                  " comes after Bookmark (bookmarks), Copy link and Share… (and a post's Quiet this post), before Report"
+                  " comes after Bookmark (bookmarks), Copy link, Copy drawing link and Share… (and a post's Quiet this post), before Report"
                   " and Block, so the two danger rows stay together, with its line",
                   all(names[(s, k)] == want["drawing" if k == "drawing" else "post"]
                       and next((r for r in rows[(s, k)] if r["mute"]), {}).get("say") == SAY
@@ -1219,7 +1221,7 @@ with sync_playwright() as p:
             um = next((r for r in (mq or []) if r["mute"]), None)
             check("muted, their page's ⋯ and their post's say Unmute @ben, “Everything comes back, just as it was.”",
                   mp and mp[0]["name"] == "Unmute @ben" and mp[0]["say"] == UN and mp[0]["muted"] == "true"
-                  and len(mq) == 7 and um is not None and um["name"] == "Unmute @ben" and um["say"] == UN
+                  and len(mq) == 8 and um is not None and um["name"] == "Unmute @ben" and um["say"] == UN
                   and um["muted"] == "true",
                   json.dumps([(r["name"], r["say"]) for r in (mp or [])[:1] + ([um] if um else [])]))
             ctx, pg = browser_as(b, ann)
@@ -1248,16 +1250,17 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             # Edit post first on your own post, where Wrap it again was (the Edit post mock's
             # first answer, Dec 9, DECISIONS.md "Edit post, built").
-            check("never on your own post (Edit post, Bookmark, Pin to your page, Copy link, Share…, Quiet this"
-                  " post, Delete post), on Home or your own page's Posts,"
+            check("never on your own post (Edit post, Bookmark, Pin to your page, Copy link, Copy drawing link, Share…,"
+                  " Quiet this post, Delete post), on Home or your own page's Posts,"
                   " nor of you on your own page (no ⋯ of yours, no Mute @ann in it); never signed out (a person's ⋯ says"
-                  " Report @ben alone, a post's Bookmark, Copy link, Share…, Report this post)",
-                  own_card == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post",
-                               "Delete post"]
+                  " Report @ben alone, a post's Bookmark, Copy link, Copy drawing link, Share…, Report this post)",
+                  own_card == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
+                               "Quiet this post", "Delete post"]
                   and not own_page["more"] and not own_page["self"]
-                  and own_page.get("card") == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Share…",
-                                               "Quiet this post", "Delete post"]
-                  and out_person == ["Report @ben"] and out_post == ["Bookmark", "Copy link", "Share…", "Report this post"],
+                  and own_page.get("card") == ["Edit post", "Bookmark", "Pin to your page", "Copy link",
+                                               "Copy drawing link", "Share…", "Quiet this post", "Delete post"]
+                  and out_person == ["Report @ben"]
+                  and out_post == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Report this post"],
                   f"own card {own_card}; own page {own_page}; signed out {out_person} / {out_post}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(1, exc)

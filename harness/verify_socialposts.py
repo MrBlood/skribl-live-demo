@@ -438,11 +438,13 @@ class Person:
             return []
 
 
-def browser_as(b, who, screen="phone", scheme="light", reduced=False, scale=None):
+def browser_as(b, who, screen="phone", scheme="light", reduced=False, scale=None, tall=None):
     kw = {"reduced_motion": "reduce"} if reduced else {}
     opts = dict(PHONE if screen == "phone" else DESK)
     if scale:
         opts["device_scale_factor"] = scale
+    if tall:
+        opts["viewport"] = dict(opts["viewport"], height=tall)
     ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
                         **opts, **kw)
     ctx.add_init_script(WATCH)
@@ -1254,11 +1256,14 @@ with sync_playwright() as p:
         thanks = jp.evaluate("() => document.querySelector('[data-report-say]').textContent")
         reported = db("select reason, note from social_reports where kind = 'post' and target = ?", (pid,))
         check("your own post's ⋯ says Edit post (where Wrap it again was: DECISIONS.md \"Edit post, built\"), Bookmark"
-              " (bookmarks), Pin to your page (pins), Copy link, Share…, Quiet this post (quiet), Delete post; Copy"
-              " link gives the link (or says it to copy by hand); somebody else's says Bookmark, Copy link, Share…,"
-              " Quiet this post, Mute @them (mutes), Report this post",
-              mine == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Share…", "Quiet this post", "Delete post"]
-              and theirs == ["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @mira", "Report this post", "Block @mira"]
+              " (bookmarks), Pin to your page (pins), Copy link, Copy drawing link (the owner's \"All yes\" to the link"
+              " mock, Dec 9), Share…, Quiet this post (quiet), Delete post; Copy link gives the link (or says it to copy"
+              " by hand); somebody else's says Bookmark, Copy link, Copy drawing link, Share…, Quiet this post, Mute"
+              " @them (mutes), Report this post",
+              mine == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
+                       "Quiet this post", "Delete post"]
+              and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @mira",
+                             "Report this post", "Block @mira"]
               and (copied == "Link copied." or copied.startswith("Here’s the link to copy: " + BASE + f"/social/p/{pid}")),
               f"mine {mine}; theirs {theirs}; copied {copied!r}")
         check("Report this post rises as a sheet of its own with the Gallery's reasons and A child's safety, none"
@@ -1687,9 +1692,10 @@ with sync_playwright() as p:
               and (playing[:1] == ["playing"] or played[:1] == [True])
               and bool(another) and bool(g_post) and page["more"] == 0
               and f"/social/b/{another}" not in page["links"] and f"/social/p/{g_post}" not in page["links"]
-              and theirs == ["Bookmark", "Copy link", "Share…", "Mute @mira", "Report this post", "Block @mira"]
+              and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Mute @mira", "Report this post", "Block @mira"]
               and landed == f"/social/p/{g_post}"
-              and mine == ["Bookmark", "Copy link", "Share…", "Delete post"] and ask.get("open") and "stopped" not in ask
+              and mine == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Delete post"] and ask.get("open")
+              and "stopped" not in ask
               and ask.get("lede") == ["The drawing goes for good, from your page too. This can’t be undone."]
               and after["url"] == "/social/?note=deleted_drawing" and after["note"] == "Your drawing is gone." and gone,
               f"page {page}; players {playing}, played {played}; theirs {theirs}; a post's drawing lands {landed}; mine {mine};"
@@ -3693,10 +3699,11 @@ print("PLAN " + json.dumps(out))
             # Quiet this post (Nov 28, quiet.py) in the first card of every post's ⋯, yours and theirs; and on
             # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22).
             # And Edit post first on yours, where Wrap it again was (Dec 9, DECISIONS.md "Edit post, built").
-            WANT16 = {"your post's ⋯": [["Edit post", "Bookmark", "Pin to your page", "Copy link", "Share…",
-                                         "Quiet this post"],
+            WANT16 = {"your post's ⋯": [["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
+                                         "Share…", "Quiet this post"],
                                         ["Who can draw back"], ["Who can quote"], ["Delete post"]],
-                      "their post's ⋯": [["Bookmark", "Copy link", "Share…", "Quiet this post", "Mute @ben"],
+                      "their post's ⋯": [["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post",
+                                          "Mute @ben"],
                                          ["Report this post", "Block @ben"]],
                       "a comment's ⋯": [["Bookmark", "Copy link", "Share…", "Hide from my post"],
                                         ["Remove from my post", "Report this comment"]],
@@ -3729,7 +3736,11 @@ print("PLAN " + json.dumps(out))
                         if phone_only and screen != "phone":
                             continue
                         key = (screen, scheme, name)
-                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True)
+                        # ON A SCREEN TALL ENOUGH TO HOLD THE TALLEST SHEET WHOLE (your own post's ⋯, since Copy
+                        # drawing link: the owner's "All yes" to the link mock, Dec 9), a phone's and a desk's: this
+                        # check is each card's paint, read off the screen; a sheet taller than its screen scrolls to
+                        # its foot (TALL16's).
+                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1200 if screen == "phone" else 1100)
                         try:
                             open16(cpg, page, steps, wrap)
                             got = cpg.evaluate(ONECARD, f"#{wrap} .make-sheet")
@@ -3853,9 +3864,10 @@ print("PLAN " + json.dumps(out))
                   " for an admin, whose ☰ holds Your reports)",
                   len(px3) >= 3 and all(isinstance(v, (int, float)) and abs(v - 1) <= 0.05 for v in px3), f"{px3}")
             check("the risky rows (Report, Block, Delete, Remove) are a card of their own, the last, 12px under the one"
-                  " before, its rows the risky ones alone: your post's Copy link, Share… | Who can draw back (a card of"
-                  " its own between the two, on a post that can be drawn back on) | Delete post; somebody else's Copy"
-                  " link, Share…, Mute | Report, Block; a comment's ⋯ only its risky card; a person's Mute | Report,"
+                  " before, its rows the risky ones alone: your post's Copy link, Copy drawing link, Share… | Who can draw"
+                  " back (a card of its own between the two, on a post that can be drawn back on) | Delete post; somebody"
+                  " else's Copy link, Copy drawing link, Share…, Mute | Report, Block; a comment's ⋯ only its risky card;"
+                  " a person's Mute | Report,"
                   " Block; the ☰ one card with nothing risky; Report's reasons one card",
                   read16 == 22 and not bad_risky, "; ".join(bad_risky)[:1400])
             check("no Cancel under a menu sheet (the ☰'s, a post's ⋯, a comment's ⋯, a person's ⋯); Report keeps"

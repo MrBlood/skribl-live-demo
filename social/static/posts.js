@@ -312,6 +312,10 @@
         qt.querySelector('[data-quiet-name]').textContent = say(current.quiet ? 'qt_remove' : 'qt_add');
         qt.querySelector('[data-quiet-say]').textContent = say(current.quiet ? 'qt_remove_say' : 'qt_add_say');
       }
+      /* COPY DRAWING LINK: on a post or a drawing with a drawing (its card's
+         data-skribl), never a comment's row here. */
+      var ca = menuWrap.querySelector('[data-act="copy-art"]');
+      if (ca) ca.hidden = !(current.skribl && current.kind !== 'c' && menuWrap.hasAttribute('data-art-link'));
       /* EDIT POST: on your own post, not taken down (its card's data-edit). */
       var ed = menuWrap.querySelector('[data-act="edit"]');
       if (ed) ed.hidden = !(current.mine && current.edit && current.kind === 'p');
@@ -415,6 +419,10 @@
       if (!a || !current) return;
       var act = a.getAttribute('data-act'), box = menuWrap.querySelector('[data-post-say]');
       if (act === 'copy') copy(current.url, box);
+      /* The drawing's own link (Skribl's page for it, at this address). */
+      else if (act === 'copy-art' && current.skribl) {
+        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box);
+      }
       else if (act === 'share') share(current.url, box);
       else if (act === 'bookmark') {
         if (markOut) {

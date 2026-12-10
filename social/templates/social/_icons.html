@@ -407,6 +407,14 @@
 {{ _svg('<path d="M 12,15.04 V 3.89 M 7.94,7.94 L 12,3.89 L 16.06,7.94"/><path d="M 4.9,12.51 V 18.09 A 2.03,2.03 0 0 0 6.93,20.11 H 17.07 A 2.03,2.03 0 0 0 19.1,18.09 V 12.51"/>') }}
 {%- endmacro %}
 
+{# A drawing's own link (the owner's "All yes" to the link mock, Dec 9): a
+   frame with the play in it, the drawing alone, playing. A sheet's height
+   (18.33 at its longer side, the line included) and centred, as every
+   sheet's row icon is (verify_icons). #}
+{% macro art_link() -%}
+{{ _svg('<rect x="3.885" y="5.8" width="16.23" height="12.4" rx="2.4"/><path d="M 10.55,9.55 V 14.45 L 14.75,12 Z"/>') }}
+{%- endmacro %}
+
 {# A link, for the invite links an admin makes. #}
 {% macro link() -%}
 {{ _svg('<path d="M 10.14,13.86 A 4.19,4.19 0 0 0 16.1,13.86 L 18.89,11.07 A 4.19,4.19 0 0 0 12.93,5.11 L 12,6.04"/><path d="M 13.86,10.14 A 4.19,4.19 0 0 0 7.9,10.14 L 5.11,12.93 A 4.19,4.19 0 0 0 11.07,18.89 L 12,17.96"/>') }}

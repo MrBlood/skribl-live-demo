@@ -61297,3 +61297,34 @@ site made), asked by the site's brand answer for Skribl's player page;
 pressed, it lands there (verify_socialart 12; shown red with the way back
 always Home, and with no own page for a drawing shown outside a post). The
 preview card and Copy drawing link are the next pull request's.
+
+## After v331 -- A post's link, shared: its preview card and Copy drawing link, built (Dec 9)
+
+The owner's "All yes" (Dec 9, about 8:47 PM) to the link mock (claude.ai
+artifact 68zuEdncsiLYUgC4jDfVJY; "A drawing's link shows the way to Blooby,
+built", above): the card, A, and the words. The drawing's page leading back
+to its post came with decision 5; this is the rest.
+
+A POST'S PREVIEW CARD (post.html's head, posts.py `_post_page`): Open Graph
+and Twitter's tags, read by whatever draws a link's preview: the art's title
+or the post's words (90 characters, cut with an ellipsis), "by <name> on
+Blooby", the post's own address, and the drawing's picture as Skribl's own
+card (1200 by 630, the one a drawing's link unfurls with), or Blooby's own
+picture (512) for words alone. The card still says "Skribl Pad" under the
+drawing, as it always has: a card of Blooby's own is a question for the
+owner, not taken here.
+
+COPY DRAWING LINK (_post.html, posts.js, the icon `art_link`: a frame with
+the play in it, a sheet's height, centred): under Copy link, two lines,
+"Copy drawing link", "Just the drawing, playing full screen.", on a post or
+a drawing with a drawing, never on words alone or a comment; it copies the
+drawing's own link at the address you are on and says "Link copied." as
+Copy link does. Measured in the mock: 17.95:1 and 7.56:1 light, 14.05:1 and
+8.59:1 dark; read again by verify_socialart 13, light and dark.
+
+SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW (verify_socialart
+12 and 13, verify_icons): the way back always Home (12's two rows and 13's
+last); no own page for a drawing shown outside a post; no preview card; the
+card's picture the poster; the row never shown; the row on words alone; the
+row copying the post's link; its second line faint; its icon short of a
+sheet's height.

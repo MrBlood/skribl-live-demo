@@ -1853,9 +1853,16 @@ def register(bp, skribl_blueprint="skribl"):
         # (started_with), while the one it answers is there.
         on = card.get("drawn_on")
         start = started_with(card["post"], me) if card["kind"] == "p" and on and not on.get("gone") else None
+        # A POST'S LINK, SHARED (the owner's "All yes" to the link mock, Dec 9):
+        # its preview card, the drawing's picture as Skribl's own card for it
+        # (the one a drawing's link unfurls with), or Blooby's own for words
+        # alone; post.html writes it with the title or the words and who made it.
+        sid = card["post"].skribl_id
+        share_pic = public_origin() + (url_for(skribl_blueprint + ".skribl_card", public_id=sid) if sid
+                                       else url_for("social.static", filename="blooby-icon-512.png"))
         return _page("post.html", here="post", card=card, backs=backs, backs_shown=shown, backs_hidden=hidden,
                      backs_every=every, start=start, share_url=public_origin() + card["url"], token=csrf_token(), cm=cm,
-                     lk=lk, signin_here=url_for("social.signin", next=card["url"]))
+                     lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic)
 
     def _seen_post(public_id):
         """(its card, me) for a post this viewer may see, or None: as gone to

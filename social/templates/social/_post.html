@@ -441,7 +441,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     "B, equal lines", Nov 14); posts.js shows the rows for whose post it is,
     and each card always holds one. No Cancel: its grip, a tap outside it, a
     swipe down and Esc close it, as on the Pad's menu. #}
-<div class="make post-sheet" id="postSheet" hidden{% if me %} data-pin="{{ url_for('social.pin_post', public_id='__ID__') }}" data-bookmark-p="{{ url_for('social.bookmark_post', public_id='__ID__') }}"
+<div class="make post-sheet" id="postSheet" hidden data-art-link="{{ url_for(skribl_bp ~ '.skribl_player', public_id='__ID__') }}"{% if me %} data-pin="{{ url_for('social.pin_post', public_id='__ID__') }}" data-bookmark-p="{{ url_for('social.bookmark_post', public_id='__ID__') }}"
      data-quiet="{{ url_for('social.quiet_post', public_id='__ID__') }}" data-bookmark-s="{{ url_for('social.bookmark_drawing', skribl_id='__ID__') }}"
      data-bookmark-c="{{ url_for('social.bookmark_comment', public_id='__ID__') }}"{% endif %}>
   <div class="make-scrim" data-make-close></div>
@@ -463,6 +463,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
           data-pinned). #}
       {% if me %}<button class="post-act pin-act" type="button" data-act="pin" hidden>{{ ic.pin() }}<span data-pin-words>Pin to your page</span></button>{% endif %}
       <button class="post-act" type="button" data-act="copy">{{ ic.link() }}<span>Copy link</span></button>
+      {#- COPY DRAWING LINK (the owner's "All yes" to the link mock, Dec 9):
+          on a post with a drawing, the drawing's own link, the art alone,
+          playing full screen, whose page leads back to this post (app.py
+          _site_brand); posts.js shows it where the card has a drawing. #}
+      <button class="post-act mu-act" type="button" data-act="copy-art" hidden>{{ ic.art_link() }}<span class="mu-words"><b>Copy drawing link</b><span class="mu-say">Just the drawing, playing full screen.</span></span></button>
       <button class="post-act" type="button" data-act="share">{{ ic.share() }}<span>Share…</span></button>
       {#- QUIET THIS POST (quiet.py; the owner's "all yes" to Talking,
           mocked): on any post, yours or theirs; once quiet, "Hear about this

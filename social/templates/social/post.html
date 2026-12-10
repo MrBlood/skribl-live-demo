@@ -66,6 +66,25 @@
 
 
 {% block title %}{% if card.art %}{{ card.title }} by {% endif %}{{ who.display_name }} on Blooby{% endblock %}
+{#- A POST'S LINK, SHARED (the owner's "All yes" to the link mock, Dec 9): a
+    preview card for a message, which Blooby's pages never had (a shared post
+    showed no picture). The drawing's picture (Skribl's own card for it, as a
+    drawing's link has), its title, or its words, and who made it on Blooby;
+    a post of words alone, Blooby's own picture. Read by whatever draws the
+    preview; nothing on the page. -#}
+{% block head %}{% set _said = card.title if card.art else ((p.words|truncate(90, true, '…', 0)) if p.words else 'A drawing') %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blooby">
+<meta property="og:title" content="{{ _said }}">
+<meta property="og:description" content="by {{ who.display_name }} on Blooby">
+<meta property="og:url" content="{{ share_url }}">
+<meta property="og:image" content="{{ share_pic }}">
+{% if p.skribl_id %}<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">{% endif %}
+<meta name="twitter:card" content="{{ 'summary_large_image' if p.skribl_id else 'summary' }}">
+<meta name="twitter:title" content="{{ _said }}">
+<meta name="twitter:description" content="by {{ who.display_name }} on Blooby">
+<meta name="twitter:image" content="{{ share_pic }}">{% endblock %}
 {# A drawing answer (phase 2): the Pad and Flip over the post, run by
    Skribl's lib/composehost.js, as the composer's are; base.html loads it on
    every page of somebody signed in, the only one who can make one. #}
