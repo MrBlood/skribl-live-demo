@@ -71,11 +71,6 @@
   /* A card's ring (THE EDGES) lies outside it, over the page, where its line
      used to lie over the card: the line as it looked there, made solid. */
   --card-edge: color-mix(in srgb, rgb(124 92 255) 34%, var(--card));
-  /* A COMMENT'S BALLOON (the Pen Loop, Dec 3: the owner's "go with the softer lavender", the light
-     line from their first spec, over the "Artist" purple, so it pairs with dark's pale lavender and
-     leaves the drawings the hero). It was the dark ink at 78% (the owner's "All yes (my row)", Nov 27).
-     3.6:1 on the page, 3.9:1 on the card: a drawn line's 3:1, not a word's. */
-  --balloon-ink: #8b74c9;
   /* THE SAME WELL ON THE PAGE (the owner's "I like a", Nov 28, to One Quote
      Look): a quote on its post's own page, where no card is round it, is the
      well too, its lilac one step from the page as the well is from its card
@@ -236,7 +231,6 @@
      while soft shadows did the work. The editors' --menu-card-line is the same step (styles.css). */
   --card-line: rgba(167, 146, 255, 0.26);
   --card-edge: color-mix(in srgb, rgb(167 146 255) 26%, var(--card));
-  --balloon-ink: #cebde2;   /* the Pen Loop's pale lavender (Dec 2 spec): 10.7:1 on the page, 9.1:1 on the card */
   --card-drop: 0 1px 0 rgba(255, 255, 255, 0.07) inset;
   --float-drop: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
   --sheet-top: rgba(255, 255, 255, 0.10);
@@ -302,7 +296,6 @@
     --card: #231e3b;
     --card-line: rgba(167, 146, 255, 0.26);
     --card-edge: color-mix(in srgb, rgb(167 146 255) 26%, var(--card));
-    --balloon-ink: #cebde2;
     --card-drop: 0 1px 0 rgba(255, 255, 255, 0.07) inset;
     --float-drop: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 22px -12px rgba(0, 0, 0, 0.8);
     --sheet-top: rgba(255, 255, 255, 0.10);
@@ -2366,20 +2359,6 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 @media (min-resolution: 2.625dppx) { :root { --tile-line: 1.1429px; } }
 @media (min-resolution: 2.75dppx) { :root { --tile-line: 1.0909px; } }
 @media (min-resolution: 3dppx) { :root { --tile-line: 1px; } }
-/* A COMMENT'S BALLOON IN WHOLE SCREEN PIXELS TOO (the tiles' rule, Nov 26, for the line the owner said yes to
-   on Nov 27): the mock's 1.5px, rounded to the screen's own pixels at each density, the nearer whole number
-   (a tie the heavier, as the tail's and the neck's 1.5px curves read): two at 1x, 1.25x and 1.5x, three at
-   1.75x to 2.25x, four from 2.5x, five at 3x. */
-:root { --balloon-line: 2px; }
-@media (min-resolution: 1.25dppx) { :root { --balloon-line: 1.6px; } }
-@media (min-resolution: 1.5dppx) { :root { --balloon-line: 1.3334px; } }
-@media (min-resolution: 1.75dppx) { :root { --balloon-line: 1.7143px; } }
-@media (min-resolution: 2dppx) { :root { --balloon-line: 1.5px; } }
-@media (min-resolution: 2.25dppx) { :root { --balloon-line: 1.3334px; } }
-@media (min-resolution: 2.5dppx) { :root { --balloon-line: 1.6px; } }
-@media (min-resolution: 2.625dppx) { :root { --balloon-line: 1.5239px; } }
-@media (min-resolution: 2.75dppx) { :root { --balloon-line: 1.4546px; } }
-@media (min-resolution: 3dppx) { :root { --balloon-line: 1.6667px; } }
 /* THE EDGES (the owner, Nov 15, "The edges", B): every outline the site
    draws is one screen pixel, the rows' thin line given to every edge. A
    border cannot draw it (Chromium rounds a border, and an outline, under
@@ -3016,20 +2995,37 @@ a.post-face { text-decoration: none; }
   .cm-art:has(> .skribl-inline-line:not(.is-waiting)) { width: var(--cm-rest); }
 }
 .cm-list, .cm-chain { margin: 0; padding: 0; list-style: none; }
-/* ROOM FOR THE TAIL (the owner's C, Nov 28: the balloon drawn by hand, its
-   tail a point at the middle of the face): 20px between a face and its
-   balloon (it was 12), so the tail is long enough to read as a tail. */
-.cm { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 20px; padding: 12px 0 0; }
+/* ROWS, DRAWN APART (the owner's A, Dec 10: "I'm not really happy with the
+   way it looks now ... it just seems kinda goofy. lets make it more high
+   end, but still with a tiny artsy sloppy skribl style"; then "I like A",
+   to the Comments mock): no balloon. A comment is its face, then its name,
+   its words, its drawing and its row, 12px from the face (the balloon's
+   tail had needed 20). Skribl's hand is in its lines alone: the pen line
+   between two conversations and the thread's line (below). */
+.cm { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; padding: 12px 0 0; }
 /* MORE ROOM BEFORE A NEW CONVERSATION THAN INSIDE ONE (the walkthrough's
    mocks, choice 5, the owner's "all yes", Nov 19): 30px between one
    comment's conversation and the next comment, 12 between a comment and the
    replies followed down under it. It was 12 everywhere, and a long thread
-   read as one run. */
-.cm-list > .cm + .cm { margin-top: 18px; }
+   read as one run. ROWS, DRAWN APART (Dec 10): no balloon sets a comment
+   apart now, so a conversation is parted from the next by the feed's pen
+   line, drawn by hand across the list (the owner's "looks great with the
+   hand drawn lines separators", Nov 28), in the sheets' violet at a little
+   over half (1.51:1 on the light page, 1.91:1 on the dark: there to part,
+   not to read), 22px from the row above to the next face. */
+.cm-list > .cm + .cm { position: relative; padding-top: 22px; }
+.cm-list > .cm + .cm::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 14px; pointer-events: none;
+  background: var(--sheet-line); opacity: 0.55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
 .cm .face-ring { --skribl-face-size: 36px; width: 36px; height: 36px; }
 .cm-main { min-width: 0; }
-.cm-head { display: flex; align-items: baseline; gap: 6px; min-height: 22px; line-height: 1.3; }
-.cm-name { min-width: 0; color: var(--ink); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+/* The name at 15px in the site's 600, the time at 14 (A, Dec 10: type and
+   space do the work a balloon did). */
+.cm-head { display: flex; align-items: baseline; gap: 8px; min-height: 22px; line-height: 1.3; }
+.cm-name { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 /* "ARTIST" (the owner's "All yes", Nov 28, to the mock): beside the name of
    whoever the post is, in its comments. Small violet words on lilac
    (--accent-ink on --btn2-bg: 6.49:1 light, 6.87:1 dark), on the name's own
@@ -3041,17 +3037,17 @@ a.post-face { text-decoration: none; }
    own), so the bubble keeps its size and the words their place. */
 .cm-when {
   position: relative; flex: none; display: inline-block; padding: 12px 0 12px 28px; margin: -12px 0 -12px -28px;
-  color: var(--ink-2); font-size: 15px; line-height: 20px; text-decoration: none;
+  color: var(--ink-2); font-size: 14px; line-height: 20px; text-decoration: none;
 }
 .cm-when:hover { text-decoration: underline; }
 /* The words as typed: their line breaks kept, a long word broken before the page is. */
-.cm-words { margin: 3px 0 0; font-size: 16px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.cm-words { margin: 2px 0 0; font-size: 16px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .cm-down { margin: 6px 0 0; }
 /* THE ROW UNDER THE BUBBLE, the post's own (the owner's yes, Nov 17):
    Reply, the word beside its icon on a desk and the icon alone on a phone
    ("no need to show the words on a phone"; the word stays for a screen
    reader), then ⋯; each a 44px tap, in the row's second ink. */
-.cm-acts { display: flex; align-items: center; margin: 2px 0 0 -10px; }
+.cm-acts { display: flex; align-items: center; margin: 4px 0 0 -10px; }
 .cm-act {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 44px;
   padding: 0 10px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600;
@@ -3093,116 +3089,74 @@ a.post-face { text-decoration: none; }
   .cm-act .cm-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .cm-chain { grid-column: 1 / -1; }
-/* THE BALLOON, THE PEN LOOP (the owner's Pen Loop screenshot and written
-   directions, Dec 2; built on their friend's patch, Dec 3, and their
-   artist's notes, matched by overlay to the screenshot): every comment a
-   speech balloon drawn as one quick pen line, a jellybean with a big round
-   right end and a small open loop beside the face where the tail was. It
-   follows THE BALLOON (the owner's "All yes (my row)", Nov 27: every comment
-   a balloon drawn in ink; "I like B, bubbles", Nov 17) and the drawn line of
-   their C ("I like C. It looks imperfect like I want", Nov 28). As wide as
-   its words; the name, when and the words in it; no lines between comments,
-   the balloons set them apart; the row under it is the owner's (Nov 17 and
-   18). The 22px at its left is room for the line, which bows in toward the
-   words below the loop. What is here is the first frame and the no-script
-   balloon; comments.js draws the line (THE PEN LOOP there). */
-.cm-bubble {
-  position: relative; box-sizing: border-box; width: fit-content; max-width: 100%; margin-top: -9px; padding: 9px 18px 10px 22px; border-radius: 24px 40px 40px 24px;
-  background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink);
-}
-.cm-bubble .cm-words { margin-top: 1px; }
-.cm-tail { position: absolute; left: -20px; top: 9px; width: 22px; height: 26px;
-           overflow: visible; pointer-events: none; }
-.cm-tail-line { fill: none; stroke: var(--balloon-ink); stroke-width: var(--balloon-line); stroke-linecap: round; stroke-linejoin: round; }
-/* A DRAWING AND WORDS, before the line is drawn and with no script: the
-   drawing on the card in its own line under the words, reaching back toward
-   the face. Once drawn (below), the words and the drawing are one balloon:
-   the line comes down from the loop in an S and round the drawing. */
-.cm-main > .cm-art {
-  position: relative; box-sizing: content-box; max-width: calc(100% - 17px); margin: 8px 0 3px -15px; padding: 7px;
-  border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--balloon-line) var(--balloon-ink); --radius: 18px;
-}
-.cm-main:has(> .cm-art) > .cm-bubble { min-width: 76px; }
-/* THE DRAWING IS THE WHOLE ROW, THE WORDS' BALLOON FITS ITS WORDS (the
-   owner, Dec 3: "the comment container can be small while the image
-   container is larger"). The same drawing is one size whatever is said with
-   it: at its own shape, from just past the face to 8px past the row's right
-   edge, its line (5px off it, comments.js) going round it. The words' balloon
-   above is as wide as its words, as any comment is, up to the whole row. A
-   strip of the page shows between the words and the drawing's top. */
-.cm > .cm-main:has(> .cm-art) { width: auto; max-width: 100%; }
-.cm > .cm-main:has(> .cm-art) > .cm-bubble { width: fit-content; max-width: 100%; box-sizing: border-box; padding-right: 16px; padding-bottom: 16px; }
-.cm > .cm-main:has(> .cm-art) > .cm-bubble .cm-words { margin-top: 4px; }
-.cm > .cm-main > .cm-art {
-  box-sizing: border-box; width: calc(100% + 4px); max-width: none; margin: 10px 0 9px -12px;
-  padding: 0; --radius: 16px 16px 22px 22px; contain: inline-size;
-}
-/* ...and, until the line is drawn, a sloping join between the two. */
-.cm-main > .cm-art::before {
-  content: ""; position: absolute; left: 11px; top: -10px; width: 21px; height: 11px;
-  background: var(--card); border-inline: var(--balloon-line) solid var(--balloon-ink);
-  transform: skewX(-36deg); pointer-events: none;
-}
-/* A DRAWING ALONE: under its name in the one balloon, on the same 7px of the
-   card each side and under it, as round as the linked drawing's. The balloon
-   is the whole row (the drawing does not shrink to its name's width), and
-   the line goes round the drawing (comments.js). */
-.cm-bubble.is-pic { padding: 9px 14px 7px; width: 100%; box-sizing: border-box; }
-.cm-bubble > .cm-art { margin: 6px -7px 0; max-width: calc(100% + 14px); --radius: 18px; }
-.cm-bubble.is-pic > .cm-art, .cm-bubble.is-pic > .cm-art:has(> .skribl-inline-line:not(.is-waiting)) { width: calc(100% + 14px); }
-/* HIGH CONTRAST (Windows' forced colours) paints no ring and no mask's
-   colour: each balloon is its outline in the mode's own ink instead, and the
-   tail and the neck step aside rather than show as gaps. */
+/* NO BALLOON (A, Dec 10; it takes back THE PEN LOOP of Dec 2 and 3 and the
+   drawn balloons before it, Nov 27 and 28). The words sit on the page under
+   the name; the bubble is their box and a way to the comment's own page, and
+   nothing is drawn round it. */
+.cm-bubble { position: relative; min-width: 0; }
+/* A DRAWING IN A COMMENT IS THE WHOLE ROW (the owner, Dec 3, kept by A): at
+   its own shape, the width of the words' column, alone under the name or
+   under the words, 10px down, 14px round as the post's own is; still until
+   tapped, the same size before it plays and after. Its ring alone, no lift
+   (as the Comments mock showed it). */
+.cm-main > .cm-art, .cm-bubble > .cm-art { box-sizing: border-box; width: 100%; max-width: 100%; margin: 10px 0 2px; }
+.cm-bubble > .cm-art:has(> .skribl-inline-line:not(.is-waiting)),
+.cm-main > .cm-art:has(> .skribl-inline-line:not(.is-waiting)) { width: 100%; }
+/* HIGH CONTRAST (Windows' forced colours) paints no mask's colour: the lines
+   between conversations and down a thread are drawn in the mode's own ink. */
 @media (forced-colors: active) {
-  .cm-bubble, .cm-main > .cm-art { outline: 1.5px solid CanvasText; }
-  .cm-tail, .cm-main > .cm-art::before, .cm-main > .cm-art::after, .cm-hand { display: none; }
+  .cm-list > .cm + .cm::after { forced-color-adjust: none; background: CanvasText; opacity: 1; }
 }
-/* THE LINE, DRAWN (THE PEN LOOP, comments.js): once comments.js has drawn
-   a comment's balloon (.is-hand), its one line is the SVG behind the comment
-   (.cm-hand): the card inside it (the loop's eye left open, the page showing
-   through), the strip of the page between the words and a drawing, and the
-   pen's line as its own shape, so it carries the pen's weight. The CSS line,
-   the loop and the join step aside for it; the comment's own parts stay
-   where they were, so nothing moves when it is drawn. */
-.cm-main.is-hand { position: relative; isolation: isolate; }
-.cm-main.is-hand > .cm-bubble, .cm-main.is-hand > .cm-art { background: transparent; box-shadow: none; }
-.cm-main.is-hand .cm-tail, .cm-main.is-hand > .cm-art::before, .cm-main.is-hand > .cm-art::after { display: none; }
-.cm-hand { position: absolute; left: 0; top: 0; z-index: -1; overflow: visible; pointer-events: none; }
-.cm-hand-card { fill: var(--card); }
-.cm-hand-line { fill: var(--balloon-ink); stroke: none; }   /* the pen's line, its own shape: it carries the pen's weight */
-.cm-hand-ring { fill: var(--page); }                         /* the narrow strip of page between the S and a drawing */
-.cm-hand-ring[hidden] { display: none; }
 /* A FACE NOT DRAWN YET shows its initial on the site's disc, the letter in
    the small violet words' ink (6.5:1 light, 6.9:1 dark). */
 .face-blank.has-initial { background: var(--tint); color: var(--accent-ink); font-size: 16px; font-weight: 700; line-height: 1; }
-/* THE THREAD'S LINE: a soft lilac, 2px of the card's edge (1.47:1 light,
-   1.45:1 dark: there to be followed, not read). BLUESKY'S WAY, OUR LOOK
-   (the owner's yes, Nov 18): under a comment its conversation is followed
-   down in the same column (.cm-chain), and the line runs straight down
-   from face to face, never stepping in and never curving, into the ⊕ of
-   "Read N more replies" where it stops with more. Each piece is drawn from
-   its own: down from a face to the foot of its bubble's row, and into the
-   next face from the top of its room (a place's ring, a muted one's eye),
-   so the landing's glow keeps each comment's own ::before. */
+/* THE THREAD'S LINE. BLUESKY'S WAY, OUR LOOK (the owner's yes, Nov 18):
+   under a comment its conversation is followed down in the same column
+   (.cm-chain), the line running down from face to face, never stepping in,
+   into the ⊕ of "Read N more replies" where it stops with more. DRAWN BY
+   HAND, AND THE SAME ROOM AT BOTH ENDS (the owner's A, Dec 10: "add the
+   space that you have on top beneath the avatar circle to the bottom above
+   the avatar circle ... it's cool if the line is not perfectly straight,
+   but don't put the squiggle"): it leaves a face 4px under it and meets the
+   next face, eye, place's ring or ⊕ 4px above it; its long run wavers once
+   or twice, under a pixel either way, and the short piece into the next
+   face is straight, so the two meet as one line, never a squiggle. In the
+   sheets' violet at 70% (the pen line between conversations at 55%). Each
+   piece is drawn from its own: down from a face to the foot of its row,
+   and into the next face from the top of its room, so the landing's glow
+   keeps each comment's own ::before. */
 .cm:has(> .cm-chain) > .cm-main, .cm-chain > .cm:not(:last-child) > .cm-main { position: relative; }
 .cm:has(> .cm-chain) > .cm-main::before, .cm-chain > .cm:not(:last-child) > .cm-main::before {
-  content: ""; position: absolute; left: -39px; top: 40px; bottom: 0; border-left: 2px solid var(--card-edge);
+  content: ""; position: absolute; left: -33px; top: 40px; bottom: 0; width: 6px; pointer-events: none;
+  background: var(--sheet-line); opacity: 0.7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0C2 20 4.2 38 2.8 60S3.6 86 3 100' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0C2 20 4.2 38 2.8 60S3.6 86 3 100' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 .cm-chain > .cm > :is(.face-ring, .cm-gone-face), .cm-fold-ic { position: relative; }
 .cm-chain > .cm > :is(.face-ring, .cm-gone-face)::before {
-  content: ""; position: absolute; left: 17px; top: -12px; height: 12px; border-left: 2px solid var(--card-edge);
+  content: ""; position: absolute; left: 17px; top: -12px; width: 2px; height: 8px; pointer-events: none;
+  background: var(--sheet-line); opacity: 0.7;
 }
 /* A muted one shows its eye where its face is: the line meets the eye,
-   and goes on under it when the conversation does. */
+   and goes on under it when the conversation does, 4px from it both ways. */
 .cm-chain > .cm > .cm-fold-line .cm-fold-ic::before,
 :is(.cm:has(> .cm-chain), .cm-chain > .cm:not(:last-child)) > .cm-fold-line .cm-fold-ic::after {
-  content: ""; position: absolute; left: 17px; height: 40px; border-left: 2px solid var(--card-edge);
+  content: ""; position: absolute; left: 17px; width: 2px; height: 36px; pointer-events: none;
+  background: var(--sheet-line); opacity: 0.7;
 }
-.cm-chain > .cm > .cm-fold-line .cm-fold-ic::before { bottom: 100%; }
-:is(.cm:has(> .cm-chain), .cm-chain > .cm:not(:last-child)) > .cm-fold-line .cm-fold-ic::after { top: 100%; }
+.cm-chain > .cm > .cm-fold-line .cm-fold-ic::before { bottom: calc(100% + 4px); }
+:is(.cm:has(> .cm-chain), .cm-chain > .cm:not(:last-child)) > .cm-fold-line .cm-fold-ic::after { top: calc(100% + 4px); }
 .cm-chain > .cm-rm { position: relative; }
 .cm-chain > .cm-rm::before {
-  content: ""; position: absolute; left: 17px; top: 0; height: 15px; border-left: 2px solid var(--card-edge);
+  content: ""; position: absolute; left: 17px; top: 0; width: 2px; height: 11px; pointer-events: none;
+  background: var(--sheet-line); opacity: 0.7;
+}
+@media (forced-colors: active) {
+  .cm:has(> .cm-chain) > .cm-main::before, .cm-chain > .cm:not(:last-child) > .cm-main::before,
+  .cm-chain > .cm > :is(.face-ring, .cm-gone-face)::before, .cm-chain > .cm-rm::before,
+  .cm-chain > .cm > .cm-fold-line .cm-fold-ic::before,
+  :is(.cm:has(> .cm-chain), .cm-chain > .cm:not(:last-child)) > .cm-fold-line .cm-fold-ic::after {
+    forced-color-adjust: none; background: CanvasText; opacity: 1; }
 }
 /* Its ⊕ sits on the line, centred under the faces. */
 .cm-chain > .cm-rm .rm-link { margin-left: 0; padding-left: 9px; }
@@ -3411,6 +3365,9 @@ a.post-face { text-decoration: none; }
   border-radius: 16px; background: var(--tint); transition: opacity 1.5s ease;
 }
 .cm.is-landed.is-fading::before { opacity: 0; }
+/* Under the pen line (ROWS, DRAWN APART), the glow starts where it always
+   did, 12px above the face, and leaves the line to the page. */
+.cm-list > .cm + .cm.is-landed::before { top: 10px; height: calc(var(--cm-own, 100%) - 10px); }
 
 /* ---- LIKES (phase 2; the likes mock and the owner's "I like d.", Nov 13,
    then way 3, "Yes"), in the mock's own sizes. THE HEART in our pen
@@ -3967,8 +3924,8 @@ button.fo-n {
 @media (min-width: 900px) { .mu-line { justify-content: flex-start; } }
 
 /* A COMMENT FOLDED AWAY: where it was, one quiet line, the eye where the face
-   would be (its words the tail's 20px from it, where the balloons start since
-   the owner's C), in Activity's own voice, and Show. The whole line is the button
+   would be (its words 12px from it, where a comment's words start since the
+   owner's A, Dec 10), in Activity's own voice, and Show. The whole line is the button
    (56px at least); its words wrap if a column is narrow, and the line grows
    with them (comments.js measures it: --cm-fold-h). The comment's own parts
    wait under it, hidden for real (no tap and no screen reader reaches its
@@ -3979,8 +3936,11 @@ button.fo-n {
 .cm.is-quiet > .face-ring, .cm.is-quiet > .cm-main { opacity: 0; visibility: hidden; }
 /* Its room is the line's: a comment's 12px above and its own height under it. */
 .cm.is-quiet > .cm-main { height: calc(var(--cm-fold-h, 56px) - 12px); overflow: hidden; }
+/* Under the pen line between conversations (ROWS, DRAWN APART) the line
+   starts 12px above where the face would be, as it does on the first. */
+.cm-list > .cm + .cm.is-quiet > .cm-fold-line { top: 10px; }
 .cm-fold-line {
-  position: absolute; z-index: 1; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 20px;
+  position: absolute; z-index: 1; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px;
   min-height: 56px; margin: 0; padding: 6px 0; border: 0; background: none; color: var(--ink-2);
   font: 400 15px/1.35 var(--font); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
