@@ -1187,6 +1187,27 @@ def shown_elsewhere(skribl_id, viewer, skribl_blueprint="skribl"):
     return url_for(skribl_blueprint + ".skribl_player", public_id=sid)
 
 
+def drawing_home(skribl_id, viewer):
+    """Where a drawing lives on the site for `viewer`: its post's page, where
+    a post holds it and they may see the post (comments.on_post, the post's
+    own page's rule); its own page, where it is shown outside a post and they
+    may see it (bloob); else None. THE WAY BACK FROM A DRAWING'S LINK (the
+    owner's "All yes" to the link mock, Dec 9: a drawing's link at the site's
+    address leads back to its post, Home for a drawing in no post): app.py
+    _site_brand asks it for Skribl's player page. Never Skribl's own page
+    for a drawing nobody on the site made (shown_elsewhere): that is the
+    link itself."""
+    sid = str(skribl_id or "")
+    if not sid:
+        return None
+    sess = site().session()
+    post = sess.execute(sa.select(Post).where(Post.skribl_id == sid)).scalar_one_or_none()
+    if post is not None:
+        from .comments import on_post
+        return url_for("social.post_page", public_id=post.public_id) if on_post(viewer, post_id=post.id) is not None else None
+    return url_for("social.bloob_page", skribl_id=sid) if bloob(sid, viewer) is not None else None
+
+
 @_rests()
 def home_page(skribl_blueprint="skribl"):
     """Home for somebody signed in: the row that opens the composer (the

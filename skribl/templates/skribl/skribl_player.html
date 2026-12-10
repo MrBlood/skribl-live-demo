@@ -154,7 +154,7 @@
     <div class="player-error-title" id="playerErrorMsg">Couldn't load this Skribl.</div>
     <div class="player-error-actions">
       <button type="button" id="playerRetryBtn" class="player-error-btn primary">Try again</button>
-      <a href="{{ url_for('.skribl_editor') }}" class="player-error-btn">Make your own Skribl</a>
+      <a href="{{ player_make.href if player_make else url_for('.skribl_editor') }}" class="player-error-btn">{{ player_make.label if player_make else 'Make your own Skribl' }}</a>
     </div>
   </div>
 

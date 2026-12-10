@@ -52,7 +52,13 @@ and, any of them with or without the five above, the host's own places:
                    (/library) sends people there;
     gallery        the ☰'s Public gallery goes to the host's own: `href`,
                    `label` (1 to 24) and `sub` (its second line, 1 to 60).
-                   Skribl's Gallery (/gallery) sends people there.
+                   Skribl's Gallery (/gallery) sends people there, and a
+                   drawing's link page's ⋯ names it as the ☰ does;
+    home           a drawing's link page leads with the way home to the
+                   host (`href`, and `label`, 1 to 24: "‹ <label>"), the
+                   pill create_blueprint's home_url gives, for this request;
+    make           its "Make your own Skribl" goes to the host's own place
+                   to make one and says so: `href` and `label` (1 to 40).
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
@@ -108,7 +114,9 @@ _LOOK = ("mark", "mark_template", "label", "hello", "hello_key")
 #: A host's own places (the ☰'s Library and Public gallery): the words each
 #: takes, the address first, and how long each of the others may be.
 _PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
-           "gallery": (("href", 0), ("label", 24), ("sub", 60))}
+           "gallery": (("href", 0), ("label", 24), ("sub", 60)),
+           "home": (("href", 0), ("label", 24)),
+           "make": (("href", 0), ("label", 40))}
 _KEYS = _LOOK + ("back",) + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
@@ -213,9 +221,10 @@ def keep_own_app(response, path):
 
 def page_brand(composing=False):
     """The host's brand for this request's editor page, checked; or None for
-    Skribl's own. Called by the editors' routes, once a page, and by the
-    Library's and the Gallery's, which a host's own places send on. In
-    Skribl's own app the editors are Skribl's, unless the page is a host's
+    Skribl's own. Called by the editors' routes, once a page, by the
+    Library's and the Gallery's, which a host's own places send on, and by a
+    drawing's link page, which a host's places lead home from. In Skribl's
+    own app those pages are Skribl's, unless the page is a host's
     composer's."""
     if not composing and in_own_app():
         return None
@@ -238,7 +247,7 @@ def page_brand(composing=False):
         raise ValueError("brand resolver: `hello` and `hello_key` go together (a hello of "
                          "the host's own is remembered by a key of its own)")
     out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
-           "back": False, "library": None, "gallery": None}
+           "back": False, "library": None, "gallery": None, "home": None, "make": None}
     if "back" in got:
         if not isinstance(got["back"], bool):
             raise ValueError(f"brand resolver: `back` is True or False. Got {got['back']!r}.")

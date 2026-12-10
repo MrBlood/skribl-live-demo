@@ -89,6 +89,16 @@ server, with Chromium's virtual authenticator for the site's people.
      /gallery to the site's Gallery and /library to your page, signed out
      through Sign in and back to it; Skribl's own app and the demo's own name
      as they were.
+ 12. A DRAWING'S LINK THERE SHOWS THE WAY TO BLOOBY (the fifth decision):
+     "‹ Blooby", Skribl's own pill, 36px tall at the corner, 7:1 and more off
+     the paint, light and dark, going to the drawing's post (the owner's
+     "All yes" to the link mock, Dec 9), to its own page where it is shown
+     outside a post, and Home for one nobody on the site made; pressed, it
+     goes there; "✶ Make your own" opening
+     Make on Home, signed out too, the address forgetting the ask; the ⋯'s
+     Gallery the site's, named as the ☰ names it; your own drawing's "Back
+     to Pad" still the Pad's; Skribl's own app and the demo's own name as
+     they were.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -2122,6 +2132,155 @@ with sync_playwright() as p:
                   json.dumps(sent11))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(11, exc)
+
+    # ------------------------------------------------------------------ 12
+    if part(12, "a drawing's link at the site's own address shows the way to Blooby: ‹ Blooby, Make your own, the menu's Gallery"):
+        # THE COHESION REVIEW'S FIFTH DECISION (the owner's "All yes" to its mock, Dec 9; docs/SOCIAL-SITE.md section
+        # 91): a Skribl link at the site's own address (127.0.0.1 here) leads with Skribl's own way home, "‹ Blooby",
+        # and its "Make your own" opens Make on Home; its ⋯'s gallery is the site's, as the ☰'s is (section 11).
+        # Skribl's own app, and the demo's own name (localhost), keep Skribl's link page.
+        try:
+            HOME12 = BASE.replace("localhost", "127.0.0.1")
+            eli = someone(b, "eli12", "Eli Park")
+            st12, j12 = art_post(eli, "Lantern at twelve", seed=121)
+            post12 = j12.get("post") if isinstance(j12, dict) else None
+            sk12 = skribl_of(post12)
+            LINK12 = r"""() => { const a = document.querySelector('a.player-home'), c = document.querySelector('a.player-cta'),
+                g = document.getElementById('playerGalleryLink');
+              const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10,
+                Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
+              return { home: a && { words: a.textContent.trim(), href: a.getAttribute('href'), name: a.getAttribute('aria-label'), box: r(a) },
+                       make: c && { words: c.textContent.replace(/\s+/g, ' ').trim(), href: c.getAttribute('href') },
+                       gallery: g && { words: g.textContent.trim(), href: g.getAttribute('href') },
+                       room: document.body.classList.contains('has-home') }; }"""
+
+            def link12(base, screen="phone", scheme="light", query="", init=None):
+                ctx_, pg_ = browser_as(b, None, screen, scheme, init=init)
+                pg_.goto(base + f"/s/{sk12}{query}", wait_until="load")
+                pg_.wait_for_function("() => !document.getElementById('playerShell').hidden", timeout=20000)
+                pg_.wait_for_timeout(900)
+                return ctx_, pg_
+
+            def worst12(pg_, sel, scale):
+                """The words' ink against what is painted behind them, at nine points of their box (verify_linkpage's
+                way: the words hidden for the photograph)."""
+                box = pg_.evaluate("""(s) => { const e = document.querySelector(s); if (!e) return null;
+                  const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect();
+                  const c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number);
+                  return { l: b.left, t: b.top, r: b.right, b: b.bottom, ink: c }; }""", sel)
+                if not box:
+                    return None
+                st_ = pg_.add_style_tag(content="body * { color: transparent !important; }")
+                pg_.wait_for_timeout(80)
+                im = Image.open(io.BytesIO(pg_.screenshot())).convert("RGB")
+                st_.evaluate("s => s.remove()")
+                a = box["ink"][3] if len(box["ink"]) > 3 else 1
+                low = None
+                for i in range(3):
+                    for j in range(3):
+                        g = im.getpixel((int((box["l"] + (box["r"] - box["l"]) * (i + .5) / 3) * scale),
+                                         int((box["t"] + (box["b"] - box["t"]) * (j + .5) / 3) * scale)))
+                        v = ratio(tuple(box["ink"][k] * a + g[k] * (1 - a) for k in range(3)), g)
+                        low = v if low is None else min(low, v)
+                return low
+
+            # 1. THERE: the way home, Make your own and the ⋯'s Gallery, a phone and a desk.
+            there12 = {}
+            for screen in ("phone", "desk"):
+                ctx, pg = link12(HOME12, screen)
+                there12[screen] = pg.evaluate(LINK12)
+                close_ctx(ctx, pg)
+            ph = there12["phone"]
+            check("a drawing's link at the site's address leads with \"‹ Blooby\", Skribl's own way home (36px tall, 12px from"
+                  " the corner), to the drawing's post; \"✶ Make your own\" to Make; its ⋯'s Gallery the site's, named as"
+                  " the ☰ names it; a phone and a desk",
+                  st12 == 200 and bool(sk12) and all(
+                      v["home"] and v["home"]["words"] == "Blooby" and v["home"]["href"] == f"/social/p/{post12}"
+                      and v["home"]["name"] == "Back to Blooby" and v["room"]
+                      and v["make"] == {"words": "✶ Make your own", "href": "/social/?make=open"}
+                      and v["gallery"] == {"words": "Gallery", "href": "/social/explore"} for v in there12.values())
+                  and ph["home"]["box"][1] == 12 and ph["home"]["box"][0] == 12 and ph["home"]["box"][3] == 36,
+                  json.dumps(there12))
+
+            # 1b. WHERE IT GOES, FOR EACH KIND OF DRAWING (the owner's "All yes" to the link mock, Dec 9): a post's
+            # drawing to its post, one shown outside a post to its own page, one nobody on the site made to Home;
+            # pressed, there.
+            shown12 = make_drawing(eli, "Shown outside a post at twelve", seed=122)
+            octx, opg = browser_as(b, None, "desk", "light")
+            opg.goto(BASE + "/skribl-pad", wait_until="domcontentloaded")
+            ost, own12 = opg.evaluate(PAD, ["Nobody's at twelve", "public", 123])
+            close_ctx(octx, opg)
+            goes12 = {}
+            for name, sid in (("in a post", sk12), ("shown outside a post", shown12), ("nobody's on the site", own12)):
+                ctx, pg = browser_as(b, None, "phone", "light")
+                pg.goto(HOME12 + f"/s/{sid}", wait_until="load")
+                pg.wait_for_timeout(700)
+                href = pg.evaluate("() => { const a = document.querySelector('a.player-home'); return a ? a.getAttribute('href') : null; }")
+                landed = None
+                if href:
+                    try:
+                        with pg.expect_navigation(timeout=20000):
+                            pg.tap("a.player-home")
+                        landed = urllib.parse.urlsplit(pg.url).path
+                    except Exception as exc:  # noqa: BLE001 -- a way back that goes nowhere is this row's red
+                        landed = "stopped: " + str(exc).splitlines()[0][:60]
+                close_ctx(ctx, pg)
+                goes12[name] = [href, landed]
+            check("...\"‹ Blooby\" goes to the drawing's place on the site: a post's drawing to its post, one shown outside a"
+                  " post to its own page, one nobody on the site made to Home; pressed, it lands there",
+                  bool(shown12) and ost == 201 and goes12 == {
+                      "in a post": [f"/social/p/{post12}", f"/social/p/{post12}"],
+                      "shown outside a post": [f"/social/b/{shown12}", f"/social/b/{shown12}"],
+                      "nobody's on the site": ["/social/", "/social/"]}, json.dumps(goes12))
+
+            # 2. ITS WORDS OFF THE PAINT, light and dark.
+            read12 = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = link12(HOME12, "phone", scheme)
+                read12[scheme] = worst12(pg, "a.player-home", PHONE.get("device_scale_factor", 1))
+                close_ctx(ctx, pg)
+            check("...\"Blooby\" reads 7:1 and more on what is painted behind it, light and dark",
+                  all(v is not None and v >= 7 for v in read12.values()),
+                  json.dumps({k: v and round(v, 2) for k, v in read12.items()}))
+
+            # 3. MAKE YOUR OWN, PRESSED: Home, Make open, the address forgetting the ask; signed out (nobody here).
+            ctx, pg = link12(HOME12, "phone")
+            with pg.expect_navigation(timeout=30000):
+                pg.tap("a.player-cta")
+            try:   # a Make that does not open is this row's red, never a stop
+                ready(pg)
+                pg.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')",
+                                     timeout=10000)
+            except Exception:  # noqa: BLE001
+                pass
+            made12 = pg.evaluate("""() => { const s = document.getElementById('composeSheet');
+              return { at: location.pathname + location.search, open: !!s && s.classList.contains('is-open'),
+                       out: !!s && s.hasAttribute('data-out') }; }""")
+            close_ctx(ctx, pg)
+            check("...\"Make your own\", pressed, opens Make on Blooby's Home (signed out too), and the address forgets the ask",
+                  made12 == {"at": "/social/", "open": True, "out": True}, json.dumps(made12))
+
+            # 4. YOUR OWN DRAWING: "Back to Pad" goes to the Pad, never to Make (the editors' own addresses kept).
+            MINE12 = "try { localStorage.setItem('skribl_posted_v1', JSON.stringify([{ id: '%s' }])); } catch (e) {}" % sk12
+            ctx, pg = link12(HOME12, "phone", init=MINE12)
+            mine12 = pg.evaluate("() => { const c = document.querySelector('a.player-cta'); return [c.textContent.trim(), new URL(c.href).pathname]; }")
+            close_ctx(ctx, pg)
+            check("...a drawing this browser made still says \"Back to Pad\", to the Pad, not to Make",
+                  mine12 == ["Back to Pad", "/skribl-pad"], json.dumps(mine12))
+
+            # 5. SKRIBL'S OWN, ELSEWHERE: the demo's own name, and Skribl's own app at the site's address.
+            else12 = {}
+            for name, base, query in (("the demo's own name", BASE, ""), ("Skribl's own app", HOME12, "?app=1")):
+                ctx, pg = link12(base, "phone", query=query)
+                else12[name] = pg.evaluate(LINK12)
+                close_ctx(ctx, pg)
+            check("at the demo's own name, and in Skribl's own app at the site's address, the link page is Skribl's: no way"
+                  " home, \"✶ Make your own Skribl\" to the Pad, the ⋯'s Public gallery",
+                  all(v["home"] is None and not v["room"] and v["make"] == {"words": "✶ Make your own Skribl", "href": "/skribl-pad"}
+                      and v["gallery"] == {"words": "Public gallery", "href": "/gallery"} for v in else12.values()),
+                  json.dumps(else12))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(12, exc)
 
     # ------------------------------------------------------------------ 6
     if part(6, "no page errors, no console errors and no CSP violations"):

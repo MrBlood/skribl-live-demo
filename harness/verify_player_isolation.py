@@ -1129,7 +1129,10 @@ with sync_playwright() as sp:
     #   hands the paper's `fade` to lib/gifttune.js (its own pin, in
     #   verify_jsstrip, moves too). No carve paid for it: 161,363 measured,
     #   182 B under verify_jsstrip's target line, which moves with this one.
-    BYTES_RATCHET, BYTES_TARGET = 161_363, 153_800
+    # LOWERED (a drawing's link at a host's address, Dec 9): app.js reads the
+    #   Pad's address off the button (data-pad) and no longer falls back to
+    #   its href, -9 B; verify_jsstrip's line moves with this one (161,354).
+    BYTES_RATCHET, BYTES_TARGET = 161_354, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1199,7 +1202,15 @@ with sync_playwright() as sp:
     # the page names lib/gifttune.js for app.js to fetch for a wrap that
     # plays a tune, its note beside the other two in the template comment
     # no page carries. 14,439 measured.
-    HTML_RATCHET = 14_439
+    # RAISED (a drawing's link at a host's address: the cohesion review's
+    # fifth decision, Dec 9), for one named cost: +18 B -- "Make your own"
+    # may go to the host's own place to make one (brand.py `make`), so the
+    # Pad's own address rides on the button as data-pad, for the way back to
+    # a drawing of your own (app.js "Back to Pad"), as Flip's always has.
+    # Spent first: app.js reads it there and no longer falls back to the
+    # button's href (-9 B of the player's script, verify_jsstrip). 14,457
+    # measured.
+    HTML_RATCHET = 14_457
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",

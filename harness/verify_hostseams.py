@@ -1145,6 +1145,30 @@ check("...and Skribl's own Library and Gallery send people to them (302) at the 
       " app, and at any other address, they are Skribl's own pages",
       _sent == {"/library": [302, "/people/me", 200, 200], "/gallery": [302, "/art?all=1", 200, 200]},
       json.dumps(_sent))
+# A DRAWING'S LINK (brand.py `home`, `make`; the cohesion review's fifth
+# decision, Dec 9): the way home to the host, its own place to make one, and
+# the ⋯'s gallery as the ☰ names it; Skribl's own in Skribl's own app.
+_LINK = dict(_PLACES, home={"href": "/home", "label": "Example"},
+             make={"href": "/make?new=1", "label": "Make one too"})
+_linked = _brand_host(_for_host(_LINK))
+_lp = _page(_linked, "/s/AAAAAAAAAAA")[1]
+_lp_own = _page(_linked, "/s/AAAAAAAAAAA?app=1")[1]
+_lp_plain = _page(_plain, "/s/AAAAAAAAAAA")[1]
+_link_said = {
+    "home": '<body class="player-mode has-home">' in _lp
+            and '<a class="player-home" href="/home" target="_top" aria-label="Back to Example">' in _lp,
+    "make": '<a href="/make?new=1" data-pad="/skribl-pad" data-flip="/flip" class="player-cta">' in _lp
+            and '<a href="/make?new=1" class="player-error-btn">Make one too</a>' in _lp
+            and "Make your own Skribl" not in _lp,
+    "gallery": '<a href="/art?all=1" class="menu-item" id="playerGalleryLink">' in _lp
+               and "</svg>Gallery</a>" in _lp,
+    "Skribl's own app": "player-home" not in _lp_own.split("</head>", 1)[-1].split("<script", 1)[0]
+                        and "Make your own Skribl" in _lp_own and "has-home" not in _lp_own,
+    "no answer": "has-home" not in _lp_plain and "Make your own Skribl" in _lp_plain}
+check("a drawing's link: `home` leads it with the way home to the host, `make` sends its Make your own to the host's"
+      " own place in the host's words (the editors' own kept for the way back to yours), and `gallery` names its ⋯'s"
+      " gallery; in Skribl's own app, and with no answer, Skribl's own",
+      all(_link_said.values()), json.dumps(_link_said))
 _po = _page(_places_only, "/skribl-pad")[1]
 check("...places alone need no label: the mark, the name and the hello stay Skribl's, the way back and the rows the host's",
       'id="skink-m101"' in _po and 'aria-label="Skribl Pad"' in _po and "getItem('skribl.hello.v2')" in _po
@@ -1175,6 +1199,9 @@ _WRONG = {
     "a place with a quote in its address": dict(_BRAND, library={"href": '/x" onclick="y', "label": "X", "name": "n"}),
     "a place's word of 25 characters": dict(_BRAND, library={"href": "/x", "label": "x" * 25, "name": "n"}),
     "a place that is not a mapping": dict(_BRAND, library="/x"),
+    "a way home on another site": dict(_BRAND, home={"href": "https://elsewhere.example/", "label": "X"}),
+    "a way home without its label": dict(_BRAND, home={"href": "/"}),
+    "a Make of 41 characters": dict(_BRAND, make={"href": "/m", "label": "m" * 41}),
 }
 _loud = {}
 for _why, _ans in _WRONG.items():

@@ -61247,3 +61247,53 @@ place's words not checked. Two instruments were made sharper on the way: a
 ‹ that goes nowhere stopped the section instead of failing its row, and a
 wrong answer raising anything unnamed stopped verify_hostseams instead of
 failing its row; each now fails its own row.
+
+## After v331 -- A drawing's link shows the way to Blooby, built (the cohesion review's fifth decision, Dec 9)
+
+The owner's "All yes" (Dec 9, about 7:10 PM) to the mock of the cohesion
+review's 2 to 5 ("Blooby and Skribl, decisions 2 to 5, mocked", above). This
+is 5, with 4's last words ("✶ Make your own Skribl" becomes "✶ Make your
+own" at the site's address).
+
+A Skribl link at the site's own address leads with "‹ Blooby" (Skribl's own
+pill, built for a host and never on here; to Home), and its "✶ Make your
+own" opens Make on Home, signed out too (?make=open, forgotten at once). The
+⋯'s "Public gallery" there is the site's "Gallery", as the ☰'s is since 2;
+the button on a link whose drawing is gone says "Make your own" too. A
+drawing this browser made still says "Back to Pad" and goes to the Pad: the
+editors' own addresses stay on the button (data-pad, app.js), so a host's
+Make never takes their place. Skribl's own app and the demo's own name keep
+the page as it was.
+
+HOW: two more keys on the brand resolver (`home`, `make`; skribl/brand.py,
+docs/INTEGRATION.md), the link page asking it as the editors do (never in
+Skribl's own app). The link page's budgets: its HTML +18 B (the Pad's
+address on the button, data-pad; verify_player_isolation's ratchet 14,457),
+its script -9 B (app.js reading it there; verify_jsstrip's 161,354).
+
+SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW
+(verify_socialart 12, verify_hostseams): the site's answer without `home`;
+without `make`; Home not opening Make at ?make=open; the ask kept in the
+address; the editors' own address gone from the button (Back to Pad going
+to Make); the ⋯'s gallery Skribl's own; the resolver asked in Skribl's own
+app; the error panel's button Skribl's own; "Blooby" faint.
+
+THE LINK ANSWER: the owner's question of the evening, "Can we make a link
+that links to the player as well as post?" (and, after, "it is critical").
+Answered in chat: a post's Copy link and Share give the post; the Skribl
+link is the art alone; nothing in Blooby hands that one out. And found on
+the way: Blooby's pages carry no preview card, so a post's link shared in a
+message shows no picture (its title and Blooby's icon at most), while a
+drawing's link has its card ("Skribl Pad" on it, even at blooby.app).
+Mocked (claude.ai artifact 68zuEdncsiLYUgC4jDfVJY): a post's link getting a
+preview card either way; A, "Copy drawing link" in a post's ⋯ and the
+drawing's page leading back to its post; B, a post's link that plays the
+drawing first. The owner's "All yes" (Dec 9, about 8:47 PM): the card, A,
+and the words as mocked. In this pull request, A's half on this screen:
+"‹ Blooby" goes to the drawing's place on the site for whoever opened the
+link (social.posts.drawing_home: its post where they may see it, its own
+page where it is shown outside a post, Home for a drawing nobody on the
+site made), asked by the site's brand answer for Skribl's player page;
+pressed, it lands there (verify_socialart 12; shown red with the way back
+always Home, and with no own page for a drawing shown outside a post). The
+preview card and Copy drawing link are the next pull request's.

@@ -377,8 +377,11 @@ with sync_playwright() as sp:
     # together, by the artist's Fade (the owner's B, Dec 5: a Fade row on the
     # Wrap card), +28 B, all app.js: the link page hands the paper's `fade`
     # to lib/gifttune.js (161,363 measured, 182 B under the target line).
+    # And LOWERED by the link page's way back to your own drawing reading the
+    # Pad's address off the button (data-pad, which a host's "Make your own"
+    # leaves the editors' own), -9 B, all app.js (161,354 measured).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 161_363,
+          lean_total <= 161_354,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
