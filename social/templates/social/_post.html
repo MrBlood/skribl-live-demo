@@ -382,6 +382,16 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 <span class="art-tag">{{ ic.palette() }}<span>Art</span></span>
 {%- endmacro %}
 
+{#  "EDITED", A LITTLE NOTE (the owner, Dec 10: "where it says edited, maybe
+    put a light background color so it stands out a little so people know it
+    was edited"; "A lilac, build it", of the mock's lilac, sky and blush):
+    the word alone wears the site's note lilac, the dot before it the line's
+    own, as each part of the line keeps its dot in its own span. One macro for
+    the three places it shows: an art post's head, a post's head and the date
+    line on a post's own page (social.css, "EDITED", A LITTLE NOTE). One line,
+    so it adds no space where it is called. #}
+{% macro edited(p) %}{% if p.edited_at %}<span class="post-edited"> · <span class="edited-note">edited</span></span>{% endif %}{% endmacro %}
+
 {#  AN ART POST'S HEAD (the same mock): where a post's says its maker's name,
     its title, in bold italics, with the Art pill; under it the artist, when
     and its plays ("Ana Ruiz · @ana · now"). The face and the artist's name
@@ -391,7 +401,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- set p = c.post %}{% set who = c.who -%}
 <div class="post-who art-who">
   <span class="art-line"><span class="art-title" id="pn-{{ p.public_id }}">{{ c.title }}</span>{{ art_pill() }}</span>
-  <span class="post-sub"><a class="art-by" href="{{ c.profile }}">{{ who.display_name }}</a> · @{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if p.edited_at %}<span class="post-edited"> · edited</span>{% endif %}{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
+  <span class="post-sub"><a class="art-by" href="{{ c.profile }}">{{ who.display_name }}</a> · @{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{{ edited(p) }}{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
 </div>
 {%- endmacro %}
 
@@ -417,7 +427,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     {%- if c.art %}{{ art_who(c) }}{% else %}
     <div class="post-who" data-at="@{{ who.handle }}">
       <a class="post-name" id="pn-{{ p.public_id }}" href="{{ c.profile }}">{{ who.display_name }}</a>
-      <span class="post-sub">@{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{% if p.edited_at %}<span class="post-edited"> · edited</span>{% endif %}{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
+      <span class="post-sub">@{{ who.handle }} · <a class="post-when" href="{{ c.url }}"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time>{{ edited(p) }}{% if c.plays %}<span class="post-plays-n"> · {{ c.plays }}</span>{% endif %}</a></span>
       {%- if c.drawn_on %}{{ drawn_on(c) }}{% endif %}
     </div>{% endif %}
   </header>

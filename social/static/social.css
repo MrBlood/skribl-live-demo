@@ -2157,6 +2157,19 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
 }
 .art-tag .ic { width: 16px; height: 16px; }
 @media (forced-colors: active) { .art-tag { border: 1px solid CanvasText; box-shadow: none; } }
+/* "EDITED", A LITTLE NOTE (the owner, Dec 10: "where it says edited, maybe
+   put a light background color so it stands out a little so people know it
+   was edited"; "A lilac, build it", of the mock's lilac, sky and blush;
+   _post.html edited()): the word alone, never the dot before it, on the
+   site's note lilac (--tint) in the small violet words (--accent-ink), the
+   pair a face not drawn yet wears; as painted, the words 6.49:1 on it in
+   light and 6.87:1 in dark, the lilac 1.18:1 and 1.44:1 from the page.
+   INLINE, SO NOTHING MOVES UP OR DOWN: the pill is the word's own box and
+   1px, standing 0.75px past the line's 19.5px either side; the line is 12px
+   longer. One rule for an art post's head, a post's head and the date line
+   on a post's own page. Where a tint cannot show, an edge. */
+.edited-note { padding: 1px 6px; border-radius: 999px; background: var(--tint); color: var(--accent-ink); }
+@media (forced-colors: active) { .edited-note { outline: 1px solid CanvasText; } }
 .art-by {
   position: relative; display: inline-block; min-width: 44px;
   padding-bottom: calc(44px - 15px * 1.3); margin-bottom: calc(15px * 1.3 - 44px);
