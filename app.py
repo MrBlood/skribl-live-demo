@@ -793,7 +793,17 @@ def _site_brand(app):
     def brand():
         if not _at_home(request.host, homes):
             return None
-        out = {"mark_template": "social/_blooby_mark.html", "label": "Blooby"}
+        # SKRIBL'S PAGES USE BLOOBY'S PLACES HERE (the cohesion review's
+        # second decision, the owner's "All yes" to its mock, Dec 9): the Pad's
+        # and Flip's own pages lead with a way back where Make's close is, the
+        # ☰'s Library is your page and its Public gallery Blooby's Gallery, and
+        # Skribl's Library and Gallery send people to them (skribl/brand.py).
+        # Skribl's own app keeps Skribl's: the resolver is not asked there.
+        out = {"mark_template": "social/_blooby_mark.html", "label": "Blooby", "back": True,
+               "library": {"href": url_for("social.your_page"), "label": "Your page",
+                           "name": "Your page on Blooby"},
+               "gallery": {"href": url_for("social.explore"), "label": "Gallery",
+                           "sub": "Everyone\u2019s art on Blooby"}}
         url = hello_url()
         if url:
             out.update(hello=url, hello_key=SITE_HELLO_KEY)

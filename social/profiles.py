@@ -358,6 +358,20 @@ def register(bp, skribl_blueprint="skribl"):
                      face_compose=(url_for(skribl_blueprint + ".skribl_editor", compose=1, face=1)
                                    if mine else None))
 
+    @bp.get("/you/page")
+    @_rests()
+    def your_page():
+        """Your page, whoever you are: your profile, or Sign in first and then your profile."""
+        # WHERE SKRIBL'S LIBRARY GOES AT THE SITE'S OWN ADDRESS (the cohesion
+        # review's second decision, the owner's "All yes", Dec 9; app.py
+        # _site_brand): the ☰'s "Your page" and Skribl's /library come here,
+        # which knows nobody's handle before the person is known. Signed out,
+        # Sign in brings you back here, and so to your page.
+        me = current_person()
+        if me is None:
+            return redirect(url_for("social.signin", next=request.path), 303)
+        return redirect(url_for("social.profile", handle=me.handle), 303)
+
     @bp.get("/you/edit")
     @_rests()
     def edit_profile():

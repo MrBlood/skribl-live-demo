@@ -21,6 +21,7 @@
    else: the editor switch, the canvas shape, Tips, Theme. FUTURE.md 6o.
    ===================================================================== #}
 {% import 'skribl/_skribl_homescreen.html' as hs with context %}
+{% set _lib = skribl_brand.library if skribl_brand else None %}{% set _gal = skribl_brand.gallery if skribl_brand else None %}
 {% set is_flip = (kind == 'flip') %}
 {% set ids = {
   'help':   'miInfo'     if is_flip else 'helpItem',
@@ -71,7 +72,10 @@
        drawing on the canvas went with it, nothing asked, and that page has
        no way back to the post. A host has its own place for what somebody
        posted. The tiles share the row equally, three or four. #}
-    {% if not compose %}<a href="{{ url_for('.skribl_library') }}" class="menu-tile" id="{{ ids.lib }}" aria-label="Your Skribl Library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Library</span></a>{% endif %}
+    {# A HOST'S OWN PLACE (brand.py `library`; the cohesion review's second
+       decision, Dec 9): where a host's brand names its own page for your
+       drawings, the tile goes there and says so, a person for its icon. #}
+    {% if not compose %}{% if _lib %}<a href="{{ _lib.href }}" class="menu-tile" id="{{ ids.lib }}" aria-label="{{ _lib.name }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.6 7.5-5.6s6.1 2 7.5 5.6"/></svg><span>{{ _lib.label }}</span></a>{% else %}<a href="{{ url_for('.skribl_library') }}" class="menu-tile" id="{{ ids.lib }}" aria-label="Your Skribl Library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Library</span></a>{% endif %}{% endif %}
   </div>
 
   <div class="menu-list">
@@ -83,7 +87,7 @@
        choice"): the drafts sheet holds this drawing's name and Save, every
        saved draft, and the .skribl file both ways. #}
     <button type="button" class="menu-item" id="openCloudDraftItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 13h8M8 16h5"/></svg><span class="menu-item-text">Your drafts<span class="menu-item-sub">Open, rename, keep as a file</span></span>{{ chev }}</button>
-    {% if not compose %}<a href="{{ url_for('.skribl_gallery') }}" id="{{ ids.gal }}" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="menu-item-text">Public gallery<span class="menu-item-sub">What people chose to show</span></span>{{ chev }}</a>{% endif %}
+    {% if not compose %}{% if _gal %}<a href="{{ _gal.href }}" id="{{ ids.gal }}" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="menu-item-text">{{ _gal.label }}<span class="menu-item-sub">{{ _gal.sub }}</span></span>{{ chev }}</a>{% else %}<a href="{{ url_for('.skribl_gallery') }}" id="{{ ids.gal }}" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="menu-item-text">Public gallery<span class="menu-item-sub">What people chose to show</span></span>{{ chev }}</a>{% endif %}{% endif %}
     <button type="button" class="menu-item" data-menu-go="settings" id="menuSettingsItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.09 2.59 L13.91 2.59 L14.13 5.12 L15.36 5.63 L17.30 4.00 L20.00 6.70 L18.37 8.64 L18.88 9.87 L21.41 10.09 L21.41 13.91 L18.88 14.13 L18.37 15.36 L20.00 17.30 L17.30 20.00 L15.36 18.37 L14.13 18.88 L13.91 21.41 L10.09 21.41 L9.87 18.88 L8.64 18.37 L6.70 20.00 L4.00 17.30 L5.63 15.36 L5.12 14.13 L2.59 13.91 L2.59 10.09 L5.12 9.87 L5.63 8.64 L4.00 6.70 L6.70 4.00 L8.64 5.63 L9.87 5.12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="menu-item-text">Settings<span class="menu-item-sub">Theme, tips and canvas</span></span>{{ chev }}</button>
   </div>
 
