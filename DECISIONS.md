@@ -61613,3 +61613,54 @@ NOT SEEN HERE: a full-screen window on Windows. Headless, the page goes full
 screen and the window does not grow; the API's answers are the same.
 
 Pad and Flip: shared (editor_compose.js).
+
+## After v331 -- Flip's page strip under the drawing again, the drawer the window's height (the owner, Dec 10)
+
+The owner, Dec 10, about 10:55 AM: "on flip desktop when the tool bars open
+up to the right of the drawing, i said to extend the slides under the
+column. I would like to rescind that. it forces too many of them to scroll
+(or scroll too much). I would like to go back to the slides not being under
+that column. does that make sense?" Taking back the third of Nov 26's Room
+for the Drawer ("Flip's page strip runs under the drawer to its right edge,
+and the drawer ends above it"); the other two (Make's editor filling the
+window, a wide drawing a little smaller) stay.
+
+MEASURED, FLIP ON A DESK, EVERY DRAWER AND EACH OF ITS TILES (Pen, and its
+Brush, Size, Feel and Eraser; Photo with a photo in; Music with a song, and
+its Length and Beat; Text), 1366x768, 1440x900 and 1920x1080. With the strip
+under the drawer, the drawer ended above it: on 1366x768 eight of the ten
+states scrolled inside the drawer, by 49 to 337px; on 1440x900 six; on
+1920x1080 one. With the strip under the drawing alone: on 1366x768 three, by
+25 to 60px (Feel; Music's Length and Beat); none on the others. The strip
+shows 6 pages whole where it showed 9 or 10.
+
+NOT QUITE "BACK". Taken out alone, the strip (694px, wider than the drawing
+on a 1366 desk) ran 49px in under the drawer, now that the drawer runs the
+window's height: the old fault, which before Nov 26 showed as the drawer
+reaching onto the strip's corner in the owner's Segoe UI. Narrowed to clear
+it, the strip's page bar lost its Delete off its edge. So the drawing, the
+strip and the dock slide left as one column until the strip too ends 16px
+short of the drawer, keeping its own width (lib/drawers.js sideFit,
+`side.clear`; flip.js names its strip); on 1366x768 that is 65px further
+than the drawing alone needs, with about 240px still to its left. Where the
+window is too narrow for that slide (under about 1110px wide) the strip
+narrows instead (clearApply), never under the drawer; its page bar then
+scrolls to reach Delete there. The drawer keeps the window's height
+(styles.css: no --side-max, which nothing sets now).
+
+FOUND, NOT CHANGED: on a window that narrow (1024x768 measured) the strip's
+left end has run off the window's edge with a drawer beside since Nov 25 (39px
+there), the drawing's own slide taking it past; the owner is asked.
+
+THE CHECKS (verify_drawerside, its strip rows turned round): on 1366x768,
+1440x900 and 1366x600, with Pen, Photo, Music or Text beside, the strip slid
+with the drawing as one column, its own width, 16px or more short of the
+drawer, the drawer the window's height with nothing under it (on the short
+desk running down beside the strip), and as it was once closed; on 1100x800
+the strip narrowed, still clear; on 1366x768 its glide, its width the same on
+every frame. Shown red, each break in a copy of the tree: Nov 26's rule put
+back; the column's further slide taken out; the narrowing taken out; the
+drawer capped short of the window.
+
+Pad: not touched (it names nothing to clear; verify_drawerside's Pad rows
+unchanged). Flip only.
