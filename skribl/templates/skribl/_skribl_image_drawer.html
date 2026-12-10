@@ -90,7 +90,12 @@
     </div>
     <div class="photo-opacity-row">
       <label class="size-label slider-label" for="photoBlur">Blur</label>
-      <input type="range" id="photoBlur" min="0" max="20" value="0" class="slider" title="Soften the photo so it does not compete with the drawing">
+      {# Blur is the drawing's own pixels, everywhere it shows (lib/photofit.js,
+         THE BLUR), and reaches 40 where it was 20: the owner's "Yes on the
+         blur", Dec 10, option A of the Photo Blur mock, so the softest look a
+         phone showed (20 of its screen's pixels, 13.1% of a drawing's width)
+         is still there (40 is 12.4%). #}
+      <input type="range" id="photoBlur" min="0" max="40" value="0" class="slider" title="Soften the photo so it does not compete with the drawing">
       <span id="photoBlurVal" class="size-label slider-val">0px</span>
     </div>
     <button type="button" id="resetPhotoBtn" class="panel-btn">Reset adjustments</button>

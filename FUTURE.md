@@ -2695,7 +2695,7 @@ drawing, the time and plays on every tile's own line under the name, a
 draw-back's on a lilac foot with the pen's wave for its edge and the db
 mark (DECISIONS.md, "The Gallery's tiles: nothing on the drawing").
 
-## 6au. One photo blur, three softnesses (found building Wrap, Dec 4; for the owner)
+## 6au. One photo blur, three softnesses (found building Wrap, Dec 4; for the owner) — BUILT Dec 10 (A: the drawing's own pixels, the slider to 40; DECISIONS.md, "Photo blur in the drawing's own pixels")
 
 FOUND, NOT FIXED: the same blur number shows three different softnesses.
 The Pad blurs a photo in the screen's pixels, so on a phone, where the

@@ -1321,13 +1321,18 @@
            drawn immediately after it, which is a far worse defect than the
            one this fixes. */
         ctx.globalAlpha = under.op;
-        if (under.bl > 0) ctx.filter = 'blur(' + under.bl + 'px)';
-        if (PF) {
+        if (PF && PF.paint) {
+          /* SOFTENED IN THE DRAWING'S OWN PIXELS, with no rim: the card's
+           * own drawing units, one to a drawing pixel, whatever its size
+           * (lib/photofit.js, THE BLUR). The blur was this canvas's
+           * pixels, so a card playing was softer or sharper than its
+           * picture at rest, by its size and the screen's density. */
           var r = PF.rect(iw, ih, size.w, size.h,
                           { fit: under.fit, offX: under.offX,
                             offY: under.offY, zoom: under.zoom });
-          ctx.drawImage(under.image, r.x, r.y, r.w, r.h);
+          PF.paint(ctx, under.image, r, under.bl, 1, size.w, size.h);
         } else {
+          if (under.bl > 0) ctx.filter = 'blur(' + under.bl * Math.abs(ctx.getTransform().a) + 'px)';
           var k = Math.max(size.w / iw, size.h / ih);
           var dw = iw * k, dh = ih * k;
           ctx.drawImage(under.image, (size.w - dw) / 2, (size.h - dh) / 2, dw, dh);

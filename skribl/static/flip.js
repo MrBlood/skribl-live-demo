@@ -2007,9 +2007,11 @@ function drawBackdrop(c){
   if (photoEnabled && bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth){
     const r = photoRect(bgImageObj.naturalWidth, bgImageObj.naturalHeight);
     c.globalAlpha = photoOpacity;
-    if (photoBlur > 0) c.filter = 'blur(' + photoBlur + 'px)';
-    c.drawImage(bgImageObj, r.x, r.y, r.w, r.h);
-    c.filter = 'none'; c.globalAlpha = 1;
+    // Softened in the drawing's own pixels (CW x CH, one unit each), with no
+    // rim, the Pad's rule (lib/photofit.js, THE BLUR). It was this canvas's
+    // pixels: Blur 6 was 0.89% of the drawing's width on a 3x phone.
+    window.SkriblPhotoFit.paint(c, bgImageObj, r, photoBlur, 1, CW, CH);
+    c.globalAlpha = 1;
   }
   c.restore();
 }

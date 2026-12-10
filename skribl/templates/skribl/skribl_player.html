@@ -246,13 +246,16 @@
     window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
     window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
-    {# Three modules app.js fetches only for the drawing that needs one, so
+    {# Four modules app.js fetches only for the drawing that needs one, so
        most pages never do: lib/recolorplay.js for a drawing with recolours
        (a line recoloured on the Pad changes colour in the replay when it was
        changed), lib/wrapopen.js for a wrapped one (the paper comes off,
-       Wrap step 3), which fetches its own sheet, wrapopen.css, and
-       lib/gifttune.js for a wrap that plays a tune (step 4). Said here, not
-       in the script, so no page carries it. #}
+       Wrap step 3), which fetches its own sheet, wrapopen.css,
+       lib/gifttune.js for a wrap that plays a tune (step 4), and
+       lib/photofit.js for a softened photo (painted in the drawing's own
+       pixels with no rim at its edges: the owner's "Yes on the blur",
+       Dec 10). Said here, not in the script, so no page carries it. #}
+    window.SKRIBL_PHOTOFIT = {{ skribl_asset('lib/photofit.js') | tojson }};
     window.SKRIBL_RECOLORPLAY = {{ skribl_asset('lib/recolorplay.js') | tojson }};
     window.SKRIBL_WRAPOPEN = {{ skribl_asset('lib/wrapopen.js') | tojson }};
     window.SKRIBL_WRAPOPEN_CSS = {{ skribl_asset('wrapopen.css') | tojson }};
@@ -283,10 +286,11 @@
      to silent. Holds a playback session, claimed only on a gesture that asks
      for sound. #}
   <script src="{{ skribl_asset('lib/audiosession.js') }}" defer></script>
-  {# lib/photofit.js IS NOT LOADED HERE. Its only consumer is lib/artwork.js,
-     which composites the editors' canvas and is not on this page — app.js
-     reaches it through window.SkriblArtwork.stage(), a Pad-authoring path the
-     player never enters. The player's photo is a DOM layer fitted in CSS.
+  {# lib/photofit.js IS NOT LOADED HERE, not as a tag every viewer pays for.
+     A drawing whose photo is softened fetches it (SKRIBL_PHOTOFIT above), to
+     paint the photo with no rim; any other drawing's photo is a DOM layer
+     fitted in CSS, and lib/artwork.js, which composites the editors' canvas,
+     is not on this page.
 
      It was loaded from the v190 player cut until v281, 1,155 B of a 152,000 B
      JS ratchet that had SIX BYTES of headroom left. Removing it took the

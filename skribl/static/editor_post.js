@@ -365,18 +365,23 @@
       if (!window.SKRIBL_FACE && photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
         octx.save();
         octx.globalAlpha = photoOpacityVal_ != null ? photoOpacityVal_ : 1;
-        if (photoBlur_ > 0 && 'filter' in octx) octx.filter = `blur(${photoBlur_}px)`;
         const iw = photoBgImg.naturalWidth || w, ih = photoBgImg.naturalHeight || h;
+        let r;
         if (photoFit === 'stretch') {
-          octx.drawImage(photoBgImg, 0, 0, w, h);
+          r = { x: 0, y: 0, w: w, h: h };
         } else {
           let scale = photoFit === 'contain' ? Math.min(w/iw, h/ih) : Math.max(w/iw, h/ih);
           if (photoFit === 'cover') scale *= photoZoom;
           const dw = iw * scale, dh = ih * scale;
           const fx = photoFit === 'cover' ? photoOffsetX : 0.5;
           const fy = photoFit === 'cover' ? photoOffsetY : 0.5;
-          octx.drawImage(photoBgImg, (w-dw)*fx, (h-dh)*fy, dw, dh);
+          r = { x: (w-dw)*fx, y: (h-dh)*fy, w: dw, h: dh };
         }
+        // Softened in the drawing's own pixels, w / authoredW of this
+        // picture's to one of them, with no rim (lib/photofit.js, THE BLUR).
+        const PF = window.SkriblPhotoFit;
+        if (PF && PF.paint) PF.paint(octx, photoBgImg, r, photoBlur_, w / (authoredW || w), w, h);
+        else octx.drawImage(photoBgImg, r.x, r.y, r.w, r.h);
         octx.restore();
       }
       /* DRAWING BACK (lib/drawback.js): her drawing under his lines, as the

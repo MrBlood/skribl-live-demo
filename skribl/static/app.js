@@ -2680,9 +2680,17 @@ function updateSliderFill(input) {
   input.style.setProperty('--slider-fill', pct + '%');
 }
 
-// Blur lives on the same filter property; keep it as the single source.
+// The blur is the drawing's own pixels (lib/photofit.js, THE BLUR): shown,
+// so many as the photo shows of them, less its zoom, which a CSS filter takes
+// on. A canvas over the photo paints it softened, with no rim, once
+// lib/photofit.js is here (always in the Pad; on the link page for a blurred
+// photo); this CSS is only until then. The drawing's own width is the Pad's
+// authoredW, or on the link page its canvas's own (the player keeps its size
+// to itself, and makes the canvas that many of the screen's pixels).
 function applyPhotoFilter() {
-  photoBgImg.style.filter = photoBlur_ > 0 ? `blur(${photoBlur_}px)` : '';
+  const b = photoBlur_ > 0 ? photoBlur_ : 0, PF = window.SkriblPhotoFit, own = () => authoredW || canvas.width / devicePixelRatio;
+  photoBgImg.style.filter = b ? `blur(${b * photoBgImg.clientWidth / own() / (photoFit === 'cover' && photoZoom || 1)}px)` : '';
+  if (PF && PF.screen) PF.screen(photoBgImg, own, b);
 }
 
 const photoOpacityEl = _authoringCtl('photoOpacity', 'input');
@@ -3104,12 +3112,12 @@ function loadSkribl(data, said) {
     photoOpacityVal_ = data.photo.opacity != null ? data.photo.opacity : 1;
     photoBgImg.style.opacity = photoOpacityVal_;
     photoBlur_ = data.photo.blur != null ? data.photo.blur : 0;
-    photoBgImg.style.filter = photoBlur_ > 0 ? `blur(${photoBlur_}px)` : '';
     const _off = data.photo.offset || {};
     photoOffsetX = _off.x != null ? _off.x : 0.5;
     photoOffsetY = _off.y != null ? _off.y : 0.5;
     photoZoom = clampPhotoZoom(data.photo.zoom);
     applyPhotoPosition();
+    applyPhotoFilter();
 
     // State above, drawer UI below — the same split the music branch has.
     // Every line below touches markup only the editor has; v190 removed it from
@@ -3604,9 +3612,13 @@ function showPlayerError(msg, canRetry) {
   if (inkWhole && !strokes.length && !data.baseSnapshot) inkWhole();   // nothing to paint
   // A drawing with recolours brings the module that plays them, and only one
   // that has them: most have none (lib/recolorplay.js, SKRIBL_RECOLORPLAY).
-  if (recolors.length && !window.SkriblRecolorPlay && window.SKRIBL_RECOLORPLAY) {
-    await new Promise(r => { const s = document.createElement('script'); s.src = window.SKRIBL_RECOLORPLAY; s.onload = s.onerror = r; document.head.appendChild(s); });
-  }
+  // One way to fetch each (settled whether it came or not), shared by the
+  // four the page names (SKRIBL_RECOLORPLAY and its neighbours).
+  const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
+  if (recolors.length && !window.SkriblRecolorPlay && window.SKRIBL_RECOLORPLAY) await fetchJs(window.SKRIBL_RECOLORPLAY);
+  // ...and a softened photo the module that paints it with no rim
+  // (lib/photofit.js, SKRIBL_PHOTOFIT): most drawings have none.
+  if (photoBlur_ > 0 && window.SKRIBL_PHOTOFIT) { await fetchJs(window.SKRIBL_PHOTOFIT); applyPhotoFilter(); }
 
   // ---- Player-owned playback orchestrator ----
   // Reuses the shared timeline + replayTimelineToCanvas core (NO second replay
@@ -3831,13 +3843,8 @@ function showPlayerError(msg, canRetry) {
   // open() gives, so the drawing begins a third of the way in; a scrub lets
   // it go at once. Until the module is here, the paper just goes.
   let opener = null;
-  if (paper && window.SKRIBL_WRAPOPEN) {
-    const s = document.createElement('script');
-    s.src = window.SKRIBL_WRAPOPEN;
-    // The nib rides the drawing, so it is what stays under the paper.
-    s.onload = () => { if (paper && window.SkriblWrapOpen) opener = SkriblWrapOpen.cover(paper, data.wrap.paper, () => play(), pPlay, nib); };
-    document.head.appendChild(s);
-  }
+  // The nib rides the drawing, so it is what stays under the paper.
+  if (paper && window.SKRIBL_WRAPOPEN) fetchJs(window.SKRIBL_WRAPOPEN).then(() => { if (paper && window.SkriblWrapOpen) opener = SkriblWrapOpen.cover(paper, data.wrap.paper, () => play(), pPlay, nib); });
   // ITS TUNE (Wrap, step 4: lib/gifttune.js, fetched only for a wrap whose
   // paper plays one): it plays as the paper comes off and hands over to the
   // drawing's own music, which waits for it (musicAt) and rises as the tune
@@ -3846,12 +3853,7 @@ function showPlayerError(msg, canRetry) {
   // the tap, never before.
   const giftTune = !!(paper && data.wrap.paper.tune === true && window.SKRIBL_GIFTTUNE);
   const giftSrc = window.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(window.SKRIBL_PLAYER_ID) + '/paper/tune';
-  if (giftTune) {
-    const s = document.createElement('script');
-    s.src = window.SKRIBL_GIFTTUNE;
-    s.onload = () => { if (!muted && window.SkriblGiftTune) SkriblGiftTune.ask(giftSrc); };
-    document.head.appendChild(s);
-  }
+  if (giftTune) fetchJs(window.SKRIBL_GIFTTUNE).then(() => { if (!muted && window.SkriblGiftTune) SkriblGiftTune.ask(giftSrc); });
   let gift = null, musicAt = 0, musicXf = 0;
   const unwrap = (quick) => {
     let lead = 0;

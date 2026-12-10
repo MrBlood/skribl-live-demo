@@ -379,9 +379,15 @@ with sync_playwright() as sp:
     # to lib/gifttune.js (161,363 measured, 182 B under the target line).
     # And LOWERED by the link page's way back to your own drawing reading the
     # Pad's address off the button (data-pad, which a host's "Make your own"
-    # leaves the editors' own), -9 B, all app.js (161,354 measured).
+    # leaves the editors' own), -9 B, all app.js (161,354 measured). And
+    # RAISED, in both places together, by the photo's blur in the drawing's
+    # own pixels (the owner's "Yes on the blur", Dec 10), +158 B, all app.js:
+    # the link page softens a photo by the drawing's pixels it shows, and
+    # fetches lib/photofit.js for a softened photo only, to paint it with no
+    # rim; spent first, the four modules fetched for the drawing that needs
+    # one share one loader (161,512 measured, 33 B under the target line).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 161_354,
+          lean_total <= 161_512,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -389,6 +395,14 @@ with sync_playwright() as sp:
     _rc = len(strip_bytes((STATIC / "lib" / "recolorplay.js").read_bytes(), "lib/recolorplay.js"))
     check("the recolour module a recoloured drawing fetches stays under its own ratchet",
           _rc <= 10_120, f"{_rc:,} B parsed")
+    # THE MODULE ONLY A SOFTENED PHOTO FETCHES (lib/photofit.js, by app.js on
+    # the link page, to paint the photo in the drawing's own pixels with no
+    # rim: the owner's "Yes on the blur", Dec 10), pinned the same way. The
+    # editors, the Library and a post's player load it as a tag, where it is
+    # theirs to carry. 5,528 measured.
+    _pf = len(strip_bytes((STATIC / "lib" / "photofit.js").read_bytes(), "lib/photofit.js"))
+    check("the photo module a softened photo fetches stays under its own ratchet",
+          _pf <= 5_528, f"{_pf:,} B parsed")
     # THE MODULE ONLY A WRAPPED DRAWING FETCHES (lib/wrapopen.js, by app.js on
     # the link page: the paper coming off, Wrap step 3), pinned the same way,
     # and the sheet it fetches with it (wrapopen.css, its rules: CSS in a

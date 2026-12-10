@@ -305,11 +305,10 @@
     // Background color
     targetCtx.fillStyle = bgColor || '#0d0f14';
     targetCtx.fillRect(0, 0, w, h);
-    // Photo (respect fit + opacity + blur)
+    // Photo (respect fit + opacity + blur; the blur in drawPhotoFitted)
     if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
       targetCtx.save();
       targetCtx.globalAlpha = photoOpacityVal_ != null ? photoOpacityVal_ : 1;
-      if (photoBlur_ > 0 && 'filter' in targetCtx) targetCtx.filter = `blur(${photoBlur_}px)`;
       drawPhotoFitted(targetCtx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
       targetCtx.restore();
     }
@@ -321,11 +320,14 @@
   // function is now just "compute the rect, then draw it". The two copies of
   // the arithmetic agreed on cover/contain but not on the third mode's NAME,
   // which is how a value one surface posts became unreadable to the other.
+  // And its softening, in the drawing's own pixels (w / authoredW of the
+  // file's to one of them) with no rim: lib/photofit.js, THE BLUR. Every
+  // caller here draws the Pad's own photo, so the blur is the Pad's.
   function drawPhotoFitted(c, img, w, h, fit, ox, oy, zoom) {
     const iw = img.naturalWidth || w, ih = img.naturalHeight || h;
     const r = window.SkriblPhotoFit.rect(iw, ih, w, h,
       { fit: fit, offX: ox, offY: oy, zoom: zoom });
-    c.drawImage(img, r.x, r.y, r.w, r.h);
+    window.SkriblPhotoFit.paint(c, img, r, photoBlur_, w / (authoredW || w), w, h);
   }
 
   // ---- PNG export ----
@@ -448,7 +450,6 @@
         rctx.fillStyle = bgColor || '#0d0f14'; rctx.fillRect(0, 0, w, h);
         if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
           rctx.save(); rctx.globalAlpha = (photoOpacityVal_ != null ? photoOpacityVal_ : 1);
-          if (photoBlur_ > 0 && 'filter' in rctx) rctx.filter = 'blur(' + photoBlur_ + 'px)';
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
@@ -557,7 +558,6 @@
         if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
           rctx.save();
           rctx.globalAlpha = photoOpacityVal_ != null ? photoOpacityVal_ : 1;
-          if (photoBlur_ > 0 && 'filter' in rctx) rctx.filter = `blur(${photoBlur_}px)`;
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
