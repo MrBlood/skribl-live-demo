@@ -25,13 +25,20 @@ what it promises, through the demo's own server:
      its curve; under Reduce Motion it is there whole); every target is 44px
      or more; nothing of the frame covers the page; and no id is on a page
      twice.
-  3. MAKE: the sheet opens from the bar on a phone, the rail on a desk and
-     Home's button; its doors are Skribl's own Pad and Flip (url_for's own
-     addresses, and they open); a door picked, Esc, a tap outside, a tap on
-     its grip and a swipe down close it, giving focus back, and Tab stays
-     inside it meanwhile; the page the back button keeps comes back with it
-     closed; it glides, read on every frame, never a jump, up and down; under
-     Reduce Motion it does not move, opening or closing.
+  3. MAKE WITH TWO DOORS, ON A SITE WITHOUT ACCOUNTS: signed out on a site
+     with accounts, Make is the member's since Dec 9 (the cohesion review's
+     third decision: verify_composer 1 and 13), so the sheet with two doors
+     is asked where it still is, a site with no session handed to
+     init_social, on a server of this part's own: its pages answer (from
+     #1260 to Dec 9 every one was a 500, and nothing asked), Make the two
+     doors and no composer; the sheet opens from the bar on a phone, the
+     rail on a desk and Home's button; its doors are Skribl's own Pad and
+     Flip (url_for's own addresses, and they open); a door picked, Esc, a
+     tap outside, a tap on its grip and a swipe down close it, giving focus
+     back, and Tab stays inside it meanwhile; the page the back button keeps
+     comes back with it closed; it glides, read on every frame, never a
+     jump, up and down; under Reduce Motion it does not move, opening or
+     closing.
   4. THE FIRST VISIT: Blooby's card plays in Skribl's real player, ink
      appearing over time; under Reduce Motion it rests, finished; and under
      it "Fresh from everyone", the Gallery of everyone's newest (the owner's
@@ -44,10 +51,12 @@ what it promises, through the demo's own server:
      signed out no Following | Everyone (Home has none), and none of
      Skribl's Gallery section (its tiles are verify_socialposts' 13).
   6. EVERY WORD OF THE SITE'S OWN reads at 4.5:1 or more on what is painted
-     behind it: phone and desk, light and dark, the Make sheet included.
+     behind it: phone and desk, light and dark, Make included (the
+     member's, signed out, since Dec 9).
   7. NO PAGE ERRORS AND NO CSP ERRORS on the site's pages, Make and the
-     first visit's player running, and through Draw's door into the Pad and
-     back.
+     first visit's player running, and Make's Draw opening Skribl's Pad over
+     the page and closing it (through a door into the Pad's own page and
+     back until Dec 9).
   8. THE LAYERS: no module under skribl/ imports social; social/ imports
      from skribl only documented public names (create_post and delete_post
      with their exceptions, since piece 3's faces); its templates reach only
@@ -68,10 +77,12 @@ import json
 import math
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from http.cookiejar import CookieJar
 from pathlib import Path
@@ -188,6 +199,59 @@ def ask_app(env=None, prelude=""):
                              capture_output=True, text=True, timeout=120)
     got = next((json.loads(ln[7:]) for ln in out.stdout.splitlines() if ln.startswith("RESULT ")), None)
     return got, out.stderr
+
+
+# A SITE WITHOUT ACCOUNTS (part 3): the demo's own app with no session handed
+# to init_social, served by a process of this suite's own, on a port and a
+# database of its own. Make there is still the sheet with two doors.
+NO_ACCOUNTS = r"""
+import sys
+import social
+_mount = social.init_social
+def _without_accounts(app, **kw):
+    kw["session"] = None
+    return _mount(app, **kw)
+social.init_social = _without_accounts
+from app import app, db
+with app.app_context():
+    db.create_all()
+app.run(host="127.0.0.1", port=int(sys.argv[1]), use_reloader=False, threaded=True)
+"""
+_alone = []
+
+
+def without_accounts():
+    """The address of a site without accounts, once its server answers
+    (Skribl's API, which answers whatever the site's pages do), or None."""
+    if _alone:
+        return _alone[0]
+    with socket.socket() as s_:
+        s_.bind(("127.0.0.1", 0))
+        port = s_.getsockname()[1]
+    tmp = tempfile.mkdtemp(prefix="social-without-accounts-")
+    env = dict(os.environ, DATABASE_URL="sqlite:///" + os.path.join(tmp, "site.db"), SKRIBL_STAND_IN="0",
+               SECRET_KEY="verify-social-only", SKRIBL_ALLOW_SQLITE="1")
+    for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_SOCIAL_HOME_HOSTS"):
+        env.pop(k, None)
+    log = open(os.path.join(tmp, "server.log"), "w")
+    proc = subprocess.Popen([sys.executable, "-c", NO_ACCOUNTS, str(port)], cwd=ROOT, env=env,
+                            stdout=log, stderr=subprocess.STDOUT)
+    import atexit
+    atexit.register(lambda: (proc.terminate(), proc.wait(10)))
+    base = f"http://127.0.0.1:{port}"
+    for _ in range(240):
+        try:
+            with urllib.request.urlopen(base + "/api/skribls?limit=1", timeout=2) as r:
+                if r.status == 200:
+                    _alone.append(base)
+                    return base
+        except Exception:
+            if proc.poll() is not None:
+                break
+            time.sleep(0.25)
+    print(f"  the site without accounts did not start: {open(log.name).read()[-600:]}")
+    _alone.append(None)
+    return None
 
 
 def post_public(title, caption):
@@ -371,9 +435,10 @@ def first_visit(ctx):
     return pg, trace, label, shown
 
 
-def fresh(pg, path):
-    """A page of the site, loaded anew: each step of a section starts here."""
-    pg.goto(SITE + path)
+def fresh(pg, path, site=None):
+    """A page of the site (or of `site`), loaded anew: each step of a
+    section starts here."""
+    pg.goto((site or SITE) + path)
     pg.wait_for_timeout(400)
 
 
@@ -407,9 +472,10 @@ with sync_playwright() as p:
         pg = c.new_page()
         resp = pg.goto(SITE)
         shape = pg.evaluate("""() => ({ at: location.pathname, title: document.title,
-            nav: !!document.querySelector('nav.nav'), make: !!document.getElementById('makeSheet'),
+            nav: !!document.querySelector('nav.nav'), make: !!document.getElementById('composeSheet'),
             sheet: [...document.querySelectorAll('link[rel=stylesheet]')].map(l => new URL(l.href).pathname) })""")
-        check("/social answers with the site's own page: its frame, its Make sheet and its own stylesheet",
+        check("/social answers with the site's own page: its frame, its Make (the member's, signed out too, since"
+              " Dec 9) and its own stylesheet",
               resp is not None and resp.status == 200 and shape["at"] == "/social/" and shape["title"] == "Blooby"
               and shape["nav"] and shape["make"] and "/social/static/social.css" in shape["sheet"],
               f"status {resp.status if resp else None}; {json.dumps(shape)[:240]}")
@@ -850,14 +916,39 @@ with sync_playwright() as p:
                                        for v in behind.values()), json.dumps(behind))
 
     # ------------------------------------------------------------------ 3
-    if part(3, "Make: two doors into Skribl's Pad and Flip"):
+    # Signed out on a site with accounts, Make is the member's since Dec 9
+    # (verify_composer 1 and 13), so the sheet with two doors is asked where
+    # it still is: a site without accounts, on a server of this part's own.
+    alone = None
+    if part(3, "Make with two doors, on a site without accounts"):
+        alone = without_accounts()
+        ALONE = (alone or "http://127.0.0.1:9") + "/social"
+        shapes = {}
+        for path in ("/", "/explore"):
+            try:
+                with urllib.request.urlopen(ALONE + path, timeout=30) as r:
+                    st, body = r.status, r.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as exc:
+                st, body = exc.code, ""
+            except Exception as exc:  # noqa: BLE001
+                st, body = str(exc).splitlines()[0][:60], ""
+            shapes[path] = {"status": st, "two doors": 'id="makeSheet"' in body, "doors": body.count('class="make-door"'),
+                            "composer": 'id="composeSheet"' in body, "sign in": "/social/signin" in body}
+        check("a site without accounts (no session handed to init_social) answers its pages, Home and the Gallery, and"
+              " its Make is the sheet with two doors: no composer, no way to sign in (from #1260 to Dec 9 every page"
+              " there was a 500, and nothing asked)",
+              bool(alone) and all(v["status"] == 200 and v["two doors"] and v["doors"] == 2 and not v["composer"]
+                                  and not v["sign in"] for v in shapes.values()), json.dumps(shapes))
+        if not alone or any(v["status"] != 200 for v in shapes.values()):
+            alone = None
+    if alone:
         # EACH STEP FROM A PAGE OF ITS OWN, freshly loaded: a part that fails
         # (a sheet that will not close) must show red in its own row and not
         # leave the next step pressing at a page it has made inert.
         c = b.new_context(**PHONE)
         pg = c.new_page()
         pg.on("pageerror", lambda e: errs.append(f"make: {e}"))
-        fresh(pg, "/")
+        fresh(pg, "/", ALONE)
         frames = pg.evaluate(GLIDE, [".nav .tab-make", 900])
         opened = pg.evaluate(SHEET)
         up = glide(frames, opened["top"], 874)
@@ -882,7 +973,7 @@ with sync_playwright() as p:
         # Tab stays inside, both ways round: from the first door (where opening
         # puts focus) forward past Cancel back to Draw, and backward past Draw
         # to Cancel. Nothing behind the sheet takes a turn.
-        fresh(pg, "/explore")
+        fresh(pg, "/explore", ALONE)
         press(pg, ".nav .tab-make")
         pg.wait_for_timeout(600)
         FOCUSED = """() => { const a = document.activeElement, s = document.querySelector('#makeSheet .make-sheet');
@@ -896,7 +987,7 @@ with sync_playwright() as p:
               ring == ["Flip", "Cancel", "Draw", "Flip", "Draw", "Cancel"], f"focus went {ring}")
         closers = {}
         for how in ("outside", "grip", "swipe"):
-            fresh(pg, "/explore")
+            fresh(pg, "/explore", ALONE)
             press(pg, ".nav .tab-make")
             pg.wait_for_timeout(600)
             try:
@@ -910,7 +1001,7 @@ with sync_playwright() as p:
                 closers[how + " (could not)"] = str(exc).splitlines()[0][:80]
             pg.wait_for_timeout(700)
             closers[how] = pg.evaluate(SHEET)["hidden"]
-        fresh(pg, "/explore")
+        fresh(pg, "/explore", ALONE)
         press(pg, ".nav .tab-make")
         pg.wait_for_timeout(600)
         pg.evaluate(TOUCH, [[10, 16, 20], 90])
@@ -918,7 +1009,7 @@ with sync_playwright() as p:
         check("a tap outside it, a tap on its grip and a swipe down each close it; a short drag lets it glide back up",
               all(v is True for v in closers.values()) and held["open"] and held["top"] == opened["top"],
               f"closed: {closers}; after a short drag open {held['open']} at {held['top']} (rests at {opened['top']})")
-        # Home's own Make a skribl, and a door picked. The sheet goes down as
+        # Home's own Make a drawing, and a door picked. The sheet goes down as
         # the door opens Skribl's Pad, so the page a phone's back button brings
         # back whole has it closed. Read twice: with the door's navigation held
         # back, the sheet as the door leaves it; and through the door and back
@@ -926,7 +1017,7 @@ with sync_playwright() as p:
         # (Playwright starts its headless shell with that cache switched off,
         # and there the page came back new, and closed, whatever the door did;
         # Chromium's own build, the cache allowed, keeps it.)
-        fresh(pg, "/")
+        fresh(pg, "/", ALONE)
         press(pg, ".cta [data-make]")
         pg.wait_for_timeout(600)
         from_home = pg.evaluate(SHEET)
@@ -948,7 +1039,7 @@ with sync_playwright() as p:
             q = kc.new_page()
             q.on("pageerror", lambda e: errs.append(f"make, the kept page: {e}"))
             try:
-                fresh(q, "/")
+                fresh(q, "/", ALONE)
                 press(q, ".cta [data-make]")
                 q.wait_for_timeout(600)
                 with q.expect_navigation(timeout=30000):
@@ -963,7 +1054,7 @@ with sync_playwright() as p:
             except Exception as exc:
                 landed = {"could not": str(exc).splitlines()[0][:80]}
             kb.close()
-        check("Home's Make a skribl opens it too; a door picked closes it as Draw opens Skribl's Pad, and the page"
+        check("Home's Make a drawing opens it too; a door picked closes it as Draw opens Skribl's Pad, and the page"
               " the back button keeps comes back with it closed",
               from_home["open"] and picked["hidden"] and bool(landed) and landed.get("at") == pad_url
               and landed.get("pad") and bool(back) and back["hidden"] and kept,
@@ -972,7 +1063,7 @@ with sync_playwright() as p:
         c = b.new_context(**DESK)
         pg = c.new_page()
         pg.on("pageerror", lambda e: errs.append(f"make desk: {e}"))
-        fresh(pg, "/explore")
+        fresh(pg, "/explore", ALONE)
         press(pg, ".nav .tab-make")
         pg.wait_for_timeout(600)
         desk = pg.evaluate(SHEET)
@@ -985,14 +1076,14 @@ with sync_playwright() as p:
               and abs(mid[1] - 430) <= 2 and desk_shut["hidden"] and desk_shut["focus"] == "tab tab-make",
               f"open {desk['open']}, centre {mid}, doors {desk['doors']}; after Esc hidden {desk_shut['hidden']}, focus {desk_shut['focus']}")
         flip_door = dict(desk["doors"]).get("Flip") or "/nowhere"
-        flip_page = pg.request.get(BASE + flip_door)
+        flip_page = pg.request.get(alone + flip_door)
         flip_title = re.search(r"<title>([^<]*)", flip_page.text()) if flip_page.ok else None
         check("Flip's door opens Skribl's Flip", bool(flip_title) and flip_title.group(1).strip() == "Skribl · Flip",
               f"{flip_door} -> {flip_page.status}, titled {flip_title.group(1) if flip_title else None!r}")
         c.close()
         c = b.new_context(reduced_motion="reduce", **PHONE)
         pg = c.new_page()
-        fresh(pg, "/")
+        fresh(pg, "/", ALONE)
         frames = pg.evaluate(GLIDE, [".nav .tab-make", 700])
         still = pg.evaluate(SHEET)
         gone = pg.evaluate(GLIDE, ["Escape", 700])
@@ -1041,7 +1132,7 @@ with sync_playwright() as p:
                 c2 = b.new_context(color_scheme=scheme, **opts)
                 p2 = c2.new_page()
                 p2.on("pageerror", lambda e: errs.append(f"make, side by side: {e}"))
-                fresh(p2, "/")
+                fresh(p2, "/", ALONE)
                 if (scheme, screen) == ("light", "phone"):
                     offs = [o for o in p2.evaluate(MAKE_PEN, 1400) if o is not None]
                 else:
@@ -1051,7 +1142,7 @@ with sync_playwright() as p:
                 c2.close()
         c3 = b.new_context(reduced_motion="reduce", **PHONE)
         p3 = c3.new_page()
-        fresh(p3, "/")
+        fresh(p3, "/", ALONE)
         stilled = [o for o in p3.evaluate(MAKE_PEN, 900) if o is not None]
         c3.close()
         bad = []
@@ -1293,23 +1384,39 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(500)
                 v = pg.evaluate("() => window.__csp || []")
                 noted += [f"{screen} {path} violation: {x}" for x in v]
-            # Through a door into Skribl's Pad and back: the way between the
-            # site and Skribl's own pages is the site's too.
+            # Make's Draw: Skribl's Pad rising over the page in a frame of its
+            # own, and closed (the member's Make, signed out too since Dec 9;
+            # through a door into the Pad's own page and back until then): the
+            # way between the site and Skribl's own pages is the site's too.
             press(pg, ".nav .tab-make")
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(600)
             try:
-                with pg.expect_navigation(timeout=30000):
-                    pg.click("#makeSheet a.make-door >> nth=0", timeout=5000)
-                pg.wait_for_timeout(1200)
-                pg.go_back()
-                pg.wait_for_timeout(1200)
-            except Exception as exc:
-                noted.append(f"{screen} could not go through Draw's door and back: {str(exc).splitlines()[0][:100]}")
-            noted += [f"{screen} back from the Pad, violation: {x}" for x in pg.evaluate("() => window.__csp || []")]
+                press(pg, '#composeSheet [data-compose-open="pad"]')
+                over = None
+                for _ in range(150):
+                    fr = next((f for f in pg.frames if "compose=1" in (f.url or "")), None)
+                    if fr:
+                        try:
+                            fr.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad)", timeout=1000)
+                            over = fr
+                            break
+                        except Exception:  # noqa: BLE001
+                            pass
+                    pg.wait_for_timeout(200)
+                if over is None:
+                    noted.append(f"{screen} Make's Draw did not bring Skribl's Pad up over the page")
+                else:
+                    pg.wait_for_timeout(800)
+                    noted += [f"{screen} the Pad over Make, violation: {x}" for x in over.evaluate("() => window.__csp || []")]
+                    over.click("#composeCloseBtn", timeout=5000)
+                    pg.wait_for_timeout(900)
+            except Exception as exc:  # noqa: BLE001
+                noted.append(f"{screen} could not open the Pad from Make and close it: {str(exc).splitlines()[0][:100]}")
+            noted += [f"{screen} after the Pad, violation: {x}" for x in pg.evaluate("() => window.__csp || []")]
             heads = pg.request.get(SITE + "/").headers
             c.close()
         check("no page errors, no console errors and no CSP violations on the site's pages, phone and desk,"
-              " the first visit playing, Make opened, and through Draw's door into the Pad and back",
+              " the first visit playing, Make opened, and its Draw bringing Skribl's Pad up over the page and closing it",
               not noted, "; ".join(noted[:3]))
         # ONE INLINE SCRIPT, SKRIBL'S THEME BOOT (Settings, after v330): it must
         # run in <head> before the first paint, so the site's policy allows it

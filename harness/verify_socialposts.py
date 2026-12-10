@@ -3294,7 +3294,7 @@ print("PLAN " + json.dumps(out))
         fv_p = firsts.get("phone") or {}
         shown14 = {re.sub(r"^.*/s/([A-Za-z0-9_-]+)/poster.*$", r"\1", x or "") for v in firsts.values() for x in v.get("srcs", [])}
         want14 = [lone14] + list(reversed(made14))[:5]
-        check("THE FIRST VISIT keeps its welcome (Blooby's card, Make a skribl), and under \"Fresh from everyone\" the six"
+        check("THE FIRST VISIT keeps its welcome (Blooby's card, Make a drawing), and under \"Fresh from everyone\" the six"
               " newest tiles of the Gallery of everyone: the first six /social/explore shows signed out, read against the"
               " database itself, phone and desk; six at most though more are shared",
               made_ok and all(v.get("welcome") and v.get("heading") == "Fresh from everyone" and v.get("inOrder")

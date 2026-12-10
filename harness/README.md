@@ -1672,7 +1672,7 @@ stays a sleep.
   deleted or gone, and the dot agreeing; a row's tap landing on its comment,
   which glows in the tint and fades, read on every frame (Load more and a
   glide for one on a later page, still under Reduce Motion); a drawing answer
-  drawing itself once; the empty state and Make a skribl; every word at
+  drawing itself once; the empty state and Make a drawing; every word at
   4.5:1 and every target 44px, phone (touch) and desk, light and dark; the
   chain on a populated database, the bell's query plan on its indexes, and an
   account's deletion in code with the cascade off; no page, console or CSP

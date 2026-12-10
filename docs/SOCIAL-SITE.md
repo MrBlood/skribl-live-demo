@@ -396,7 +396,7 @@ left out: the demo never depends on it.
 
 | Where | What it is |
 |---|---|
-| `/social/` | **Home.** For now the first visit, for everyone: Blooby draws his card (How it works' own Flip, in Skribl's own player, resting finished under Reduce Motion), "Drawings that draw themselves", **Make a skribl** and **Look around**, and the newest public skribls under it, in Skribl's own Gallery section. |
+| `/social/` | **Home.** For now the first visit, for everyone: Blooby draws his card (How it works' own Flip, in Skribl's own player, resting finished under Reduce Motion), "Drawings that draw themselves", **Make a drawing** (Make a skribl until Dec 9) and **Look around**, and the newest public skribls under it, in Skribl's own Gallery section. |
 | `/social/explore` | **Explore:** Skribl's own Gallery section, New and Hot, search, Report, Load more. A card opens the drawing's page here from anywhere on it (`/social/b/<id>`, on to its post where it is a post's; "Every card opens its post", below). |
 | Make | Not a page: a small sheet with two doors, **Draw** (Skribl's Pad) and **Flip** (Skribl's Flip), from the bar on a phone, the rail on a desk and Home's button. |
 
@@ -1175,8 +1175,8 @@ nothing plays.
 
 **Nothing yet:** Blooby as his Home Screen icon in small, "Nothing new yet",
 "When someone says something on your post, or answers you, you’ll see it
-here.", and "Make a skribl", which opens Make's sheet, as the first visit's
-button of the same name does.
+here.", and "Make a drawing" ("Make a skribl" until Dec 9), which opens Make's
+sheet, as the first visit's button of the same name does.
 
 **Data.** Worked out from the comments, not kept: there is no table of
 notifications to keep in step, so a comment deleted, removed or hidden takes

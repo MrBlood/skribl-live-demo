@@ -286,10 +286,12 @@
     never runs them): in a template, not a script, so the page keeps its one
     inline script, the theme boot (verify_social): each icon's name and
     sentence (social/cards.py), and
-    More, How it works. Draw back's example is How it works' own draw-back,
+    More, How it works (a site without accounts has no How it works, so no
+    More: asking its address there made every page of such a site a 500
+    from #1260 until Dec 9, verify_social 3). Draw back's example is How it works' own draw-back,
     held here as the editors hold theirs, in a template, so its player is not
     in the page until a card plays it. #}
-<template id="skriblLearnHost">{{ {'more': url_for('social.how'), 'cards': help_cards}|tojson }}</template>
+<template id="skriblLearnHost">{{ {'more': url_for('social.how') if accounts else None, 'cards': help_cards}|tojson }}</template>
 <template id="helpWatch" data-player-css="{{ skribl_asset('inlineplayer.css') }}" data-player-js="{{ skribl_asset('inlineplayer.js') }}">
   <figure class="learn-card" data-demo="{{ social_asset('how/drawback.json') }}" data-demo-name="drawback">
     <div class="learn-stage">{{ skribl_inline_draft(controls=false, progress=false, shaped=false) }}</div>

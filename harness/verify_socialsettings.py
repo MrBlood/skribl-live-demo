@@ -37,7 +37,7 @@ site's people. The owner's "Yes to all" on the Settings mock (Nov 13).
      pages it leads to; a phone's bar keeps its five places; (c), the ☰ on a
      phone, came with the map's step 5, and is section 10.
   7. SIGNED OUT, NOTHING NEW: no switch and no Settings anywhere; the device
-     decides; the Pad's own switch (through Make) sets the one choice.
+     decides; the Pad's own switch (on its own page) sets the one choice.
   8. THE DARK RAMP, WRITTEN TWICE, IS ONE: social.css's two copies (dark
      chosen; nothing stamped on a dark device) word for word; every token the
      same in the three ways to dark and in the two ways to light.
@@ -1262,19 +1262,18 @@ with sync_playwright() as p:
                   " it was (Home, Gallery, Make, Search, Sign in) and a desk's rail with How it works above Sign in, and the device"
                   " decides",
                   all(o for o, _ in outs), "; ".join(w for o, w in outs if not o) or f"{len(outs)} pages")
+            # The Pad on its own page, as Skribl's own address and its Home
+            # Screen icon open it (signed out, Make has been the member's
+            # since Dec 9, the Pad rising over it: verify_composer 13).
             ctx, pg = browser_as(b, None, "phone", "light", theme=None)
             go(pg, "/social/")
-            press(pg, ".nav .tab-make")
-            pg.wait_for_timeout(500)
-            with pg.expect_navigation(timeout=30000):
-                press(pg, "#makeSheet a.make-door >> nth=0")
-            editor(pg)
+            editor(pg, "/skribl-pad")
             editor_choose(pg, "dark", "#menuBtn")
             pad = pg.evaluate(EDITOR)
             go(pg, "/social/")
             home = pg.evaluate(STATE)
             close_ctx(ctx, pg)
-            check("signed out, the Pad's own switch (Make, Draw, its menu) sets the one choice: Dark there is Dark on"
+            check("signed out, the Pad's own switch (on its own page, its menu) sets the one choice: Dark there is Dark on"
                   " Blooby's Home", pad["mode"] == "dark" and pad["on"] == ["dark"] and home["stamp"] == "dark"
                   and home["page"] == PAGE_RGB["dark"] and home["kept"] == "dark", f"the Pad {pad}; Home {home}")
         except Exception as exc:  # noqa: BLE001
