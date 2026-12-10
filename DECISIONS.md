@@ -61235,3 +61235,15 @@ last row now opens Skribl's Gallery page there, ?app=1).
 FLIP: shared. One menu, one boot, one rule in styles.css; the ‹ takes Flip's
 ✕'s place, so Flip's header holds what it holds in a composer (its note
 about the arrow it shed at v293 says so).
+
+SHOWN RED, EACH BREAK IN A COPY OF THE TREE, ON ITS OWN ROW
+(verify_socialart 9 and 11, verify_hostseams): the site's answer without
+`back`; the ‹ out of the close's lead; no boot; the boot showing it with
+nothing before; the boot run late (the laid-out-once row, read on every
+frame); the resolver asked in Skribl's own app; a ‹ that goes nowhere; the ‹
+in an ink of its own; the menu ignoring the places; Library and Gallery not
+sent on; your page not going to Sign in; places alone needing a label; a
+place's words not checked. Two instruments were made sharper on the way: a
+‹ that goes nowhere stopped the section instead of failing its row, and a
+wrong answer raising anything unnamed stopped verify_hostseams instead of
+failing its row; each now fails its own row.
