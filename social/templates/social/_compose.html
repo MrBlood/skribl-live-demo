@@ -74,7 +74,7 @@
 {% from 'social/_follow.html' import compose_pill with context %}
 {% from 'social/_mentions.html' import mention_list %}
 {% from 'social/_who.html' import who_switch %}
-<div class="make cmp" id="composeSheet" hidden{% if me %} data-keep="{{ me.public_id }}" data-who-start="{{ me.new_drawback_by or 'everyone' }}"{% endif %} data-post-new="{{ url_for('social.post_new') }}" data-drawback-url="{{ url_for('social.post_drawback', public_id='__ID__') }}"
+<div class="make cmp" id="composeSheet" hidden{% if me %} data-keep="{{ me.public_id }}" data-who-start="{{ me.new_drawback_by or 'everyone' }}"{% else %} data-keep="~out" data-out{% endif %} data-post-new="{{ url_for('social.post_new') }}" data-drawback-url="{{ url_for('social.post_drawback', public_id='__ID__') }}"
      data-yours="{{ url_for('social.compose_yours') }}" data-skribl-api="{{ url_for(skribl_bp ~ '.create_skribl') }}">
   <div class="make-scrim" data-make-close></div>
   <div class="make-sheet cmp-sheet" role="dialog" aria-modal="true" aria-labelledby="composeTitle" tabindex="-1">
@@ -90,7 +90,7 @@
       <div class="cmp-scroll">
         <p class="cmp-back" data-compose-backline hidden></p>
         <div class="cmp-body">
-          {{ face(me, 'cmp-face') }}
+          {% if me %}{{ face(me, 'cmp-face') }}{% endif %}
           <label class="sr" for="composeWords">Say something</label>
           <textarea class="cmp-words" id="composeWords" rows="3" data-limit="500" placeholder="Say something…"
                     data-compose-words aria-autocomplete="list" aria-controls="composeMentions" aria-expanded="false"></textarea>
@@ -118,7 +118,7 @@
                 aria-expanded="false">{{ ic.make_draw() }}<span>Draw</span></button>
         <button class="chip" type="button" data-compose-open="flip" aria-haspopup="dialog" aria-controls="composeFlip"
                 aria-expanded="false">{{ ic.make_flip() }}<span>Flip</span></button>
-        <button class="chip" type="button" data-compose-yours>{{ ic.make_yours() }}<span>Yours</span></button>
+        {% if me %}<button class="chip" type="button" data-compose-yours>{{ ic.make_yours() }}<span>Yours</span></button>{% endif %}
         <span class="cmp-left"><span data-compose-left>500</span><span class="sr"> characters left</span></span>
       </div>
     </section>
@@ -246,3 +246,26 @@
   <span data-word="cmp_drawback_on">Drawing back on</span>
   <span data-word="cmp_drawback_own">your own drawing</span>
 </div>
+{#  SIGNED OUT, MAKE IS MAKE (the cohesion review's third decision; the
+    owner's "All yes" to its mock, Dec 9; DECISIONS.md "Blooby and Skribl,
+    decisions 2 to 5, mocked"). The member's Make opens for somebody signed
+    out too (base.html's `composing`), without a face or Yours; what it holds
+    is kept on this device under its own key (data-keep "~out", compose.js
+    KEPT). Post, or Post as art in the Pad's own sheet, asks this instead of
+    posting: the site's own signed-out sheet, as Repost's is. Sign in comes
+    back to Home with Make open and the drawing in it (?make=kept, compose.js
+    SIGNED OUT). The title says what is there: the drawing, or the words. #}
+{% if not me %}
+<div class="make post-sheet bm-out" id="composeOutSheet" hidden data-title-drawing="Post your drawing?" data-title-words="Post this?">
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="composeOutTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="composeOutTitle">Post your drawing?</h2>
+    <p class="post-lede">Sign in to post it. It stays right here while you do.</p>
+    <div class="post-sheet-acts">
+      <button class="btn btn-big" type="button" data-make-close>Not now</button>
+      <a class="btn btn-primary btn-big" href="{{ url_for('social.signin', next=url_for('social.home', make='kept')) }}" data-compose-signin>Sign in</a>
+    </div>
+  </div>
+</div>
+{% endif %}

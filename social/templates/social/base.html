@@ -80,9 +80,12 @@
     editors), and the bar's and the rail's Make open it, as Home's row does.
     An @ typed in its words, or in a comment's box, shows the list of people
     under the line (mentions.js, the list under an @).
-    Signed out, or on a site without accounts, there is nobody to post as:
-    Make keeps its sheet with two doors into Skribl's own Pad and Flip
-    (_make.html, social.js).
+    SIGNED OUT TOO, since Dec 9 (the cohesion review's third decision, the
+    owner's "All yes" to its mock): the same Make, without a face or Yours,
+    and Post asks you to sign in, the drawing kept (_compose.html's ask,
+    compose.js SIGNED OUT). Only a site without accounts, where there is
+    nobody ever to post as, keeps the sheet with two doors into Skribl's own
+    Pad and Flip (_make.html, social.js).
 
     ONE SCRIPT IN THE PAGE, SKRIBL'S THEME BOOT. The site's own policy
     (social/__init__.py, site_csp) is script-src 'self' and this page's own
@@ -90,7 +93,7 @@
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_assets, skribl_inline_draft, skribl_full_assets %}
 {% from 'skribl/_skribl_face.html' import skribl_face_assets, skribl_face %}
 {% import 'social/_icons.html' as ic %}
-{% set composing = accounts and me and not hide_nav %}
+{% set composing = accounts and not hide_nav %}
 <!doctype html>
 <html lang="en">
 <head>

@@ -11,8 +11,7 @@ Skribl's real Pad.
      page behind inert. Home's row opens the same sheet, its words with the
      field ready and its Draw with the Pad rising over it. On a phone the
      sheet rises almost to the top (5vh short of it), on a desk it is a
-     600px card in the middle. Signed out Make keeps its two doors, and the
-     page holds no composer.
+     600px card in the middle. Signed out, the same composer (13).
   2. IT GLIDES, NEVER A JUMP, read on every frame: up from below the screen
      and back down on Cancel (focus back on Make); a desk's card rising a
      little as it fades in; under Reduce Motion it never moves, it fades.
@@ -74,12 +73,22 @@ Skribl's real Pad.
      they are, the drawing is there after Close, and Add attaches it
      (Skribl's side, both editors and every frame of the glide:
      verify_text 23).
+ 13. SIGNED OUT, MAKE IS MAKE (the cohesion review's third decision, the
+     owner's "All yes" to its mock, Dec 9): Home's "Make a drawing" opens the
+     member's Make without a face or Yours; Post asks instead of posting,
+     "Post this?" for words and "Post your drawing?" for a drawing, Sign in
+     coming back with ?make=kept, Not now leaving Make as it was, nothing
+     posted, everything kept on the device under its own key; signed in at
+     that address, Make opens on it, the signed-out copy gone, and a
+     member's own kept words are never put over; Post as art in the Pad's
+     sheet asks the same; the ask's words 4.5:1, light and dark.
   8. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 COMPOSER_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
 green as built: DECISIONS.md, "The composer: one Make, and an older
-drawing's conversation comes with it".
+drawing's conversation comes with it" (and for 13, "Signed out, Make is
+Make, built").
 """
 import json
 import math
@@ -775,14 +784,13 @@ with sync_playwright() as p:
             raw = urllib.request.urlopen(BASE + "/social/explore", timeout=20).read().decode()
             press(npg, "nav.nav .tab-make")
             npg.wait_for_timeout(700)
-            nobody = npg.evaluate("""() => { const m = document.getElementById('makeSheet');
-              return { two: !!m && m.classList.contains('is-open') && [...m.querySelectorAll('a.make-door b')].map(b => b.textContent),
-                       composer: !!document.getElementById('composeSheet') }; }""")
+            nobody = npg.evaluate("""() => { const c = document.getElementById('composeSheet');
+              return { two: !!document.getElementById('makeSheet'), composer: !!c && c.classList.contains('is-open') }; }""")
             close_ctx(nctx, npg)
-            check("signed out there is nobody to post as: Make keeps its two doors into Skribl's own Pad and Flip, and the"
-                  " page holds no composer, in the page or its source",
-                  nobody == {"two": ["Draw", "Flip"], "composer": False} and "composeSheet" not in raw and "compose.js" not in raw,
-                  f"{nobody}; composer in the source {'composeSheet' in raw}")
+            # SIGNED OUT, MAKE IS MAKE since Dec 9 (the cohesion review's third decision; section 13).
+            check("signed out, the bar's Make opens the same composer (section 13 says the rest), and no page holds the"
+                  " two-door sheet, in the page or its source",
+                  nobody == {"two": False, "composer": True} and "composeSheet" in raw and "makeSheet" not in raw, f"{nobody}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(1, exc)
 
@@ -1675,6 +1683,168 @@ with sync_playwright() as p:
                   json.dumps({"sheet": sheet, "inside": inside}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(11, exc)
+
+    # ------------------------------------------------------------------ 13
+    if part(13, "signed out, Make is Make: Post asks you to sign in, the drawing kept, and back in Make after"):
+        try:
+            KEPT_OUT = """() => new Promise(res => { try { const r = indexedDB.open('blooby-compose', 1);
+              r.onupgradeneeded = () => r.result.createObjectStore('kept');
+              r.onsuccess = () => { const g = r.result.transaction('kept').objectStore('kept').get('~out');
+                g.onsuccess = () => res(g.result ? { words: g.result.words, drawing: !!g.result.att } : null);
+                g.onerror = () => res('err'); };
+              r.onerror = () => res('err'); } catch (e) { res('err'); } })"""
+            ASK = """() => { const w = document.getElementById('composeOutSheet'); if (!w) return null;
+              const t = e => e ? e.textContent.replace(/\\s+/g, ' ').trim() : null, a = w.querySelector('[data-compose-signin]');
+              return { open: !w.hidden && w.classList.contains('is-open'), title: t(w.querySelector('#composeOutTitle')),
+                       line: t(w.querySelector('.post-lede')), acts: [...w.querySelectorAll('.post-sheet-acts > *')].map(t),
+                       signin: a ? a.getAttribute('href') : null,
+                       make: document.getElementById('composeSheet').classList.contains('is-open'),
+                       att: !!(window.SocialComposer && SocialComposer.attached()) }; }"""
+            SIGNIN = "/social/signin?next=/social/?make%3Dkept"
+            gil = someone(b, "gil", "Gil Ortega")
+            # Counted once the person is there: the site's first person to join gets Blooby's welcome post.
+            posts_before = db("select count(*) from social_posts")[0][0]
+
+            def sign_in(ctx):
+                ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly",
+                                                                     "sameSite", "secure", "expires")}
+                                 for c in gil.ctx.cookies(BASE)])
+
+            def drawing_in(pg, as_art=False):
+                """Draw in the Pad over Make and hand it on: Add to a post, or Post as art."""
+                press(pg, "#composeSheet [data-compose-open=pad]")
+                fr = editor_frame(pg, "skribl-pad")
+                if not as_art:
+                    add_from_pad(pg, fr)
+                    return
+                fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen'); }")
+                artdraw.draw(InFrame(pg, fr), CIRCLE, tempo=2.5, pause_tempo=3)
+                pg.wait_for_timeout(400)
+                if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
+                    fr.click("#recordBtn")
+                    pg.wait_for_timeout(400)
+                fr.click("#postBtn")
+                pg.wait_for_timeout(700)
+                fr.evaluate("() => { const b = document.querySelector('#postAs:not([hidden]) button[data-as=art]'); if (b) b.click(); }")
+                pg.wait_for_timeout(300)
+                fr.click("#postSubmitBtn")
+                pg.wait_for_timeout(1400)
+
+            # Home's button, signed out: the member's Make, without a face or Yours.
+            ctx, pg = browser_as(b, None)
+            go(pg, "/social/")
+            home = pg.evaluate("""() => { const m = document.querySelector('.hello .cta [data-make]');
+              return m ? { words: m.textContent.trim(), controls: m.getAttribute('aria-controls') } : null; }""")
+            press(pg, ".hello .cta [data-make]")
+            pg.wait_for_timeout(800)
+            made = pg.evaluate(SHEET)
+            shape = pg.evaluate("""() => { const s = document.getElementById('composeSheet');
+              return { face: !!s.querySelector('.cmp-face'), yours: !!s.querySelector('[data-compose-yours]'),
+                       tools: [...s.querySelectorAll('.cmp-tools [data-compose-open]')].map(b => b.textContent.trim()),
+                       keep: s.getAttribute('data-keep'), two: !!document.getElementById('makeSheet') }; }""")
+            check("signed out, Home's \"Make a drawing\" opens the member's Make (the cohesion review's third decision): the"
+                  " composer, no face and no Yours (nothing of yours yet), Draw and Flip, no two-door sheet on the page",
+                  home == {"words": "Make a drawing", "controls": "composeSheet"} and bool(made) and made["open"]
+                  and shape == {"face": False, "yours": False, "tools": ["Draw", "Flip"], "keep": "~out", "two": False},
+                  f"{home} {made and made['open']} {shape}")
+            # Words only: Post asks; Not now leaves Make as it was.
+            pg.fill("#composeSheet [data-compose-words]", "Hello, nobody yet.")
+            press(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_timeout(800)
+            words_ask = pg.evaluate(ASK)
+            press(pg, "#composeOutSheet .post-sheet-acts [data-make-close]")
+            pg.wait_for_timeout(700)
+            after = pg.evaluate("""() => ({ ask: document.getElementById('composeOutSheet').classList.contains('is-open'),
+              make: document.getElementById('composeSheet').classList.contains('is-open'),
+              words: document.querySelector('#composeSheet [data-compose-words]').value })""")
+            check("...Post asks instead of posting: \"Post this?\" (words only), \"Sign in to post it. It stays right here while"
+                  " you do.\", Not now and Sign in, Sign in coming back to Home with Make (?make=kept); Not now leaves Make"
+                  " as it was",
+                  bool(words_ask) and words_ask["open"] and words_ask["title"] == "Post this?"
+                  and words_ask["line"] == "Sign in to post it. It stays right here while you do."
+                  and words_ask["acts"] == ["Not now", "Sign in"] and words_ask["signin"] == SIGNIN
+                  and after == {"ask": False, "make": True, "words": "Hello, nobody yet."}, f"{words_ask} {after}")
+            # A drawing: Draw, Add to a post, Post.
+            drawing_in(pg)
+            press(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_timeout(800)
+            draw_ask = pg.evaluate(ASK)
+            kept = pg.evaluate(KEPT_OUT)
+            census = {"light": pg.evaluate(CENSUS, "#composeOutSheet .make-sheet")}
+            check("...with a drawing it asks \"Post your drawing?\" over Make holding it; nothing is posted; the words and the"
+                  " drawing are kept on this device, under a key of their own",
+                  bool(draw_ask) and draw_ask["open"] and draw_ask["title"] == "Post your drawing?" and draw_ask["make"]
+                  and draw_ask["att"] and db("select count(*) from social_posts")[0][0] == posts_before
+                  and kept == {"words": "Hello, nobody yet.", "drawing": True}, f"{draw_ask} kept {kept}")
+            # Signed in, at the address Sign in comes back to.
+            sign_in(ctx)
+            go(pg, "/social/?make=kept", wait=1800)
+            back = pg.evaluate("""() => ({ at: location.pathname + location.search,
+              open: document.getElementById('composeSheet').classList.contains('is-open'),
+              words: document.querySelector('#composeSheet [data-compose-words]').value,
+              att: !!(window.SocialComposer && SocialComposer.attached()),
+              keep: document.getElementById('composeSheet').getAttribute('data-keep') })""")
+            left = pg.evaluate(KEPT_OUT)
+            close_ctx(ctx, pg)
+            check("signed in at Sign in's address: Make opens on what was kept signed out, the words and the drawing, under"
+                  " the member's own key; the address forgets the ask, and the signed-out copy is gone",
+                  back["at"] == "/social/" and back["open"] and back["words"] == "Hello, nobody yet." and back["att"]
+                  and (back["keep"] or "").startswith("site:") and left is None, f"{back} left {left}")
+            # A member's own kept words are never put over: theirs come back, the signed-out copy waits.
+            ctx, pg = browser_as(b, None)
+            go(pg, "/social/")
+            press(pg, ".hello .cta [data-make]")
+            pg.wait_for_timeout(800)
+            pg.fill("#composeSheet [data-compose-words]", "Signed out words.")
+            press(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_timeout(800)
+            sign_in(ctx)
+            go(pg, "/social/", wait=1200)
+            open_composer(pg)
+            pg.fill("#composeSheet [data-compose-words]", "Mine, from before.")
+            pg.wait_for_timeout(900)
+            go(pg, "/social/?make=kept", wait=1800)
+            theirs = pg.evaluate("() => document.querySelector('#composeSheet [data-compose-words]').value")
+            waiting = pg.evaluate(KEPT_OUT)
+            close_ctx(ctx, pg)
+            check("...where the member had words of their own kept, those come back and are never put over; what was kept"
+                  " signed out waits",
+                  theirs == "Mine, from before." and waiting == {"words": "Signed out words.", "drawing": False},
+                  f"{theirs!r} {waiting}")
+            # Post as art, signed out: the drawing kept in Make, the Pad put away, the ask.
+            ctx, pg = browser_as(b, None)
+            go(pg, "/social/")
+            press(pg, ".hello .cta [data-make]")
+            pg.wait_for_timeout(800)
+            drawing_in(pg, as_art=True)
+            art_ask = pg.evaluate(ASK)
+            pad_away = pg.evaluate("() => { const o = document.getElementById('composePad'); return !o || o.hidden || !o.classList.contains('is-open'); }")
+            # The Pad's own sheet put away as it was, not left saying Posting… (skribl:compose:kept).
+            fr = editor_frame(pg, "skribl-pad")
+            pad_sheet = fr.evaluate("""() => { const o = document.getElementById('postOverlay'), st = document.getElementById('postStatus');
+              return { up: !!o && !o.hidden, busy: !!st && !st.hidden && /Posting/.test(st.textContent) }; }""")
+            close_ctx(ctx, pg)
+            check("...Post as art in the Pad's own sheet asks the same: the Pad and its sheet put away (the sheet as it was,"
+                  " not saying Posting…), the drawing in Make, \"Post your drawing?\", nothing posted",
+                  bool(art_ask) and art_ask["open"] and art_ask["title"] == "Post your drawing?" and art_ask["att"] and pad_away
+                  and pad_sheet == {"up": False, "busy": False}
+                  and db("select count(*) from social_posts")[0][0] == posts_before, f"{art_ask} pad away {pad_away} sheet {pad_sheet}")
+            # Its words, read off the paint, light and dark.
+            ctx, pg = browser_as(b, None, scheme="dark")
+            go(pg, "/social/")
+            press(pg, ".hello .cta [data-make]")
+            pg.wait_for_timeout(800)
+            pg.fill("#composeSheet [data-compose-words]", "Dark words.")
+            press(pg, "#composeSheet [data-compose-post]")
+            pg.wait_for_timeout(800)
+            census["dark"] = pg.evaluate(CENSUS, "#composeOutSheet .make-sheet")
+            close_ctx(ctx, pg)
+            bad = {k: {x: v[x] for x in ("low", "small") if v and v[x]} for k, v in census.items()
+                   if not v or v["low"] or v["small"] or v["read"] < 4}
+            check("the ask's words read 4.5:1 or more on what is painted behind them, light and dark, every control 44px",
+                  len(census) == 2 and not bad, json.dumps({k: (v or {}).get("lowest") for k, v in census.items()}) + " " + json.dumps(bad)[:300])
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(13, exc)
 
     # ------------------------------------------------------------------ 8
     # ------------------------------------------------------------------ 12

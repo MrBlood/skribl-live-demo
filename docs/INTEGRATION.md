@@ -1077,8 +1077,10 @@ and your `button` with an artist's palette. Chosen, the drawing comes back
 with its title to `onArt`, not `onDone`, and your overlay stays up, its sheet
 saying `busy`, while you post it. Posted, go on (the Skribl site opens the
 art's page); refused, call `pad.refuse(words)` and the sheet says them, with
-Try again on its button, which hands the drawing back to `onArt` again. The
-editor still publishes nothing. It is never offered on a face, a paper or a
+Try again on its button, which hands the drawing back to `onArt` again; kept
+without posting (the Skribl site holds the drawing for somebody signed out
+and asks them to sign in), call `pad.kept()` and the sheet goes away as it
+was, then `pad.close()`. The editor still publishes nothing. It is never offered on a face, a paper or a
 tune, and an editor drawing back takes no offer. A host without `onArt`
 never sees one.
 
@@ -1129,6 +1131,8 @@ you are not using the module:
                                              busy, untitled} offer art; any
                                              other start takes it back
     host   -> editor skribl:compose:refused  {words} the art was not posted
+    host   -> editor skribl:compose:kept     the art was kept, not posted:
+                                             the sheet goes away as it was
 
 `guide` is the face mode's alone ("A photo to trace", below); anywhere else
 the Pad ignores it. `help` is the next paragraph's.

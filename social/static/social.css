@@ -3515,7 +3515,7 @@ a.post-face { text-decoration: none; }
    the top's ink (17.5:1 light, 17.2:1 dark) and in the rail the rail's
    (7.36:1 and 10.49:1; lit, 17.5:1 and 19.4:1). SAME ROLE, SAME TOKEN: the
    rows are the comments' (their rule, the first ink and the second, the
-   faces' circles), Make a skribl the action. ---- */
+   faces' circles), Make a drawing the action. ---- */
 .ic-bell .act-dot { fill: var(--new-dot); stroke: var(--page); stroke-width: 1.8; transition: opacity 0.4s ease; }
 /* The dot goes as you look: tapped, it fades while Activity opens
    (social.js), so a page the back button brings back whole has it gone too;

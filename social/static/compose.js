@@ -450,6 +450,15 @@
   var artKey = '';
   function postArt(payload, title, over) {
     if (sending) return;
+    if (signedOut) {
+      /* Kept, not posted: in Make, the editor's sheet and the editor put
+         away, and the ask over Make (SIGNED OUT, below). */
+      if (!att) attachPayload(payload, over);
+      if (over && over.kept) over.kept();
+      if (over && over.close) over.close();
+      askSignIn(null);
+      return;
+    }
     sending = true;
     if (!artKey) artKey = newKey();
     post(wrap.getAttribute('data-post-new'), { art: true, title: title, payload: payload, key: artKey }).then(function (j) {
@@ -495,6 +504,7 @@
     if (editing) { saveWords(); return; }
     if (!can()) { tell(sayBox, say(back ? 'drawback_empty' : quoted ? 'quote_empty' : 'empty')); return; }
     if (counted(words.value) > LIMIT) { tell(sayBox, say('words_long')); return; }
+    if (signedOut) { askSignIn(postBtn); return; }
     sending = true;
     postBtn.setAttribute('aria-busy', 'true');
     tell(sayBox, say('posting'));
@@ -610,7 +620,8 @@
     tell(pickSay, '');
     ask(which);
   }
-  yoursBtn.addEventListener('click', function () {
+  /* Signed out there is no Yours (_compose.html): nothing of yours yet. */
+  if (yoursBtn) yoursBtn.addEventListener('click', function () {
     if (sending) return;
     if (att) { tell(sayBox, say('one_drawing')); return; }
     tell(sayBox, '');
@@ -985,7 +996,59 @@
       ready();
     } finally { restoring = false; }
   }
-  store(function (os) {
+  /* ---- SIGNED OUT (the cohesion review's third decision, the owner's "All
+     yes" to its mock, Dec 9) -------------------------------------------------- */
+  /* Make opens for somebody signed out as it does for a member, and what it
+     holds is kept on this device under its own key (data-keep "~out"). Post,
+     or Post as art in the Pad's own sheet, asks instead of posting: "Post
+     your drawing?" (or "Post this?" where there are only words), "Sign in to
+     post it. It stays right here while you do." (_compose.html). Sign in
+     comes back to Home with ?make=kept: the member's Make takes what was
+     kept signed out (when it holds nothing of the member's own, so nothing
+     of theirs is put over), opens on it, and the address forgets the ask. */
+  var signedOut = wrap.hasAttribute('data-out');
+  var outWrap = doc.getElementById('composeOutSheet');
+  var outSheet = outWrap && window.SocialSheet ? window.SocialSheet(outWrap, {
+    doorCloses: false, first: function () { return outWrap.querySelector('[data-compose-signin]'); }
+  }) : null;
+  function askSignIn(from) {
+    keepNow(true);
+    if (!outSheet) return;
+    var title = outWrap.querySelector('#composeOutTitle');
+    if (title) title.textContent = outWrap.getAttribute(att ? 'data-title-drawing' : 'data-title-words') || title.textContent;
+    outSheet.open(from || postBtn);
+  }
+  var kept = !signedOut && /(?:^|[?&])make=kept(?:&|$)/.test(window.location.search);
+  if (kept) {
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.delete('make');
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* the address keeps it: harmless */ }
+  }
+  function adopt(then) {
+    if (!keepKey || !window.indexedDB) { then(); return; }
+    try {
+      var r = window.indexedDB.open(KEEP_DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(KEEP_STORE); };
+      r.onsuccess = function () {
+        var os;
+        try { os = r.result.transaction(KEEP_STORE, 'readwrite').objectStore(KEEP_STORE); } catch (e) { then(); return; }
+        var mine = os.get(keepKey);
+        mine.onsuccess = function () {
+          if (mine.result) { putBack(mine.result); then(); return; }
+          var o = os.get('~out');
+          o.onsuccess = function () {
+            if (o.result) { putBack(o.result); os.delete('~out'); keepNow(); }
+            then();
+          };
+        };
+      };
+      r.onerror = function () { then(); };
+    } catch (e) { then(); }
+  }
+  if (kept) adopt(function () { sheet.open(null); lift(); grow(); });
+  else store(function (os) {
     var g = os.get(keepKey);
     g.onsuccess = function () { putBack(g.result); };
   });
