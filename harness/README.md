@@ -33,6 +33,11 @@ posting rate limit the way `run_harness.sh` does, and leaves a server on port
 5001 for suites driven directly. It writes no run record.
 `docs/SESSION-CONTEXT.md` covers the rest of the environment.
 
+In CI, every job that installs a browser first runs `harness/ci-apt-sources.sh`:
+a runner image that came up without Ubuntu's archive in apt's sources (GitHub's
+ubuntu-26.04 image 20261207.23.1, Dec 10) gets it back before Playwright looks
+for a browser's libraries; on an image that has it, the script does nothing.
+
 ## Running
 
     ./harness/run_harness.sh verify_move.py verify_pages.py   # name them
