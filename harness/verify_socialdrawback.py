@@ -6495,6 +6495,208 @@ with app.test_request_context("/social/"):
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(25, exc)
 
+    # ----------------------------------------------------------------- 26
+    if part(26, "the answered moment (the owner's picks, Dec 11): a chain's quiet row for everyone earlier in it, by"
+                " every row's rules, never twice, never the dot or a nudge; and a draw-back's row plays in place (A): a"
+                " play button on its picture, a tap plays it under the row, another folds it, and so does scrolling away"):
+        try:
+            # People of its own (a person may post forty times an hour, and Ana and Theo post in every section).
+            mo = someone(b, "mo26", "Mo Reyes")         # began the chain
+            ida = someone(b, "ida26", "Ida Cole")       # drew back on Mo's
+            pax = someone(b, "pax26", "Pax Hill")       # on Ida's
+            zed = someone(b, "zed26", "Zed Ruiz")       # on Pax's
+            bly = someone(b, "bly26", "Bly Shaw")       # whom Mo blocks
+            kai = someone(b, "kai26", "Kai Lund")       # draws back on Mo's own draw-back
+            wes = someone(b, "wes26", "Wes Amar")       # comes after Mo looked
+            cat = post_payload(mo, "Section 26, the cat", CAT)
+            # An older row of Mo's, under the draw-backs' (where a folding card's screen is read).
+            wc = wes.client()
+            wc.get("/social/")
+            wc.post_json("/social/@mo26/follow", {"following": True})
+            time.sleep(1.1)
+            i1 = (draw_back(ida, cat, answer(n=12, seed=261))[1] or {}).get("post")
+            p1 = (draw_back(pax, i1, answer(n=12, seed=262))[1] or {}).get("post")
+            z1 = (draw_back(zed, p1, answer(n=12, seed=263))[1] or {}).get("post")
+            c = mo.client()
+            c.get("/social/")
+            bst, _ = c.post_json("/social/@bly26/block", {})
+            draw_back(bly, i1, answer(n=12, seed=264))                  # under a block: never Mo's to hear
+            m1 = (draw_back(mo, z1, answer(n=12, seed=265))[1] or {}).get("post")    # Mo, in the middle too
+            k1 = (draw_back(kai, m1, answer(n=12, seed=266))[1] or {}).get("post")   # on Mo's own: his row, not a chain's
+
+            SAID = """() => [...document.querySelectorAll('.act-list > li')].map(li => { const a = li.querySelector('a.act-row');
+              const c = a.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach(e => e.remove());
+              return { text: c.textContent.replace(/\\s+/g, ' ').trim(), href: new URL(a.href).pathname,
+                       pen: !!a.querySelector('.db-badge svg'), isNew: a.classList.contains('is-new'), play: !!li.querySelector('[data-act-play]') }; })"""
+
+            def activity(who):
+                ctx_, pg_ = browser_as(b, who)
+                pg_.goto(BASE + "/social/activity")
+                ready(pg_)
+                got = pg_.evaluate(SAID)
+                close_ctx(ctx_, pg_)
+                return got
+
+            def chain_rows(rows):
+                return [r for r in rows if "on the chain you" in r["text"]]
+
+            mo_rows, ida_rows, pax_rows = activity(mo), activity(ida), activity(pax)
+            mc, ic_, pc = chain_rows(mo_rows), chain_rows(ida_rows), chain_rows(pax_rows)
+            check("the one who began it hears the chain quietly in Activity: one row, \"New: Zed and Pax drew back on the"
+                  " chain you started\", the newest in front, Draw back's pen on the faces, opening Zed's draw-back; none"
+                  " for Bly, whom Mo blocked, nor for Kai, whose draw-back is on Mo's own and is his own row",
+                  bst == 200 and len(mc) == 1 and mc[0]["text"].startswith("New: Zed and Pax drew back on the chain you started")
+                  and mc[0]["href"] == f"/social/p/{z1}" and mc[0]["pen"] and mc[0]["isNew"] and not mc[0]["play"]
+                  and not any("Bly" in r["text"] for r in mo_rows)
+                  and any(r["text"].startswith("New: Kai drew back on your drawing") for r in mo_rows),
+                  json.dumps(mo_rows)[:700])
+            check("a hand in the middle hears it too, \"...on the chain you're in\": Ida, of Kai's, Mo's and Zed's (two or"
+                  " more below hers), \"Kai and 2 others\"; Pax's is her own row, drawn on hers. Pax, of Kai's and Mo's,"
+                  " never Zed's, which is his own row",
+                  len(ic_) == 1 and ic_[0]["text"].startswith("New: Kai and 2 others drew back on the chain you\u2019re in")
+                  and ic_[0]["href"] == f"/social/p/{k1}"
+                  and any(r["text"].startswith("New: Pax drew back on your drawing") for r in ida_rows)
+                  and len(pc) == 1 and pc[0]["text"].startswith("New: Kai and Mo drew back on the chain you\u2019re in")
+                  and any(r["text"].startswith("New: Zed drew back on your drawing") for r in pax_rows),
+                  json.dumps({"ida": ida_rows, "pax": pax_rows})[:700])
+
+            # QUIET: once Mo has looked, Wes draws back on Zed's; the dot stays off and no nudge says it.
+            ctx, pg = browser_as(b, mo)
+            pg.goto(BASE + "/social/activity")
+            ready(pg)
+            close_ctx(ctx, pg)
+            time.sleep(1.1)
+            draw_back(wes, z1, answer(n=12, seed=267))
+            QUIET = r"""
+import json
+from datetime import timedelta
+from app import create_app
+app = create_app()
+with app.test_request_context("/social/"):
+    from social.models import Person, utcnow
+    from social.activity import dot, listing
+    from social.push import nudges_for
+    import sqlalchemy as sa
+    from social.security import site
+    me = site().session().execute(sa.select(Person).where(Person.handle_key == "mo26")).scalar_one()
+    fresh, _ = listing(me)
+    got = nudges_for(me, utcnow() - timedelta(minutes=10), {"replies", "mentions"})
+    print(json.dumps({"dot": bool(dot(me)), "fresh": [r["kind"] for r in fresh],
+                      "nudges": [p["title"] for p, sw, _ in got]}))
+"""
+            probe = subprocess.run([sys.executable, "-c", QUIET], cwd=ROOT, capture_output=True, text=True, timeout=180, env=ENV)
+            try:
+                quiet = json.loads(probe.stdout.strip().splitlines()[-1])
+            except Exception:  # noqa: BLE001
+                quiet = {"error": probe.stderr[-300:]}
+            ctx, pg = browser_as(b, mo, screen="desk")
+            pg.goto(BASE + "/social/activity")
+            ready(pg)
+            quiet["rail"] = pg.evaluate("() => { const d = document.querySelector('nav.nav .tab-activity .act-dot');"
+                                        " return d ? { going: d.classList.contains('is-going') } : null; }")
+            close_ctx(ctx, pg)
+            check("a chain never lights the dot nor nudges: with only Wes's draw-back new (on Zed's, three below Mo's),"
+                  " Mo's Activity has it as a quiet row, no dot (the bell's, nor the desk rail's as Activity opens), and"
+                  " no nudge says it",
+                  quiet.get("fresh") == ["chain_started"] and quiet.get("dot") is False and quiet.get("nudges") == []
+                  and quiet.get("rail") is None,
+                  json.dumps(quiet)[:400])
+
+            # HER SAY, ALL THE WAY DOWN: Ida hides Pax's draw-back from her post; the chain below it goes quiet.
+            hc = ida.client()
+            hc.get(f"/social/p/{i1}")
+            hid = hc.post_json(f"/social/p/{p1}/shown", {"shown": False})[0]
+            after = chain_rows(activity(mo)) + chain_rows(activity(ida))
+            check("a draw-back hidden by the maker of what it answers takes the chain below it out of everyone's"
+                  " Activity: once Ida hid Pax's from her post, neither Mo nor Ida hears of Pax's, Zed's or Wes's",
+                  hid == 200 and not after, json.dumps({"status": hid, "chain rows left": after})[:400])
+            hc.post_json(f"/social/p/{p1}/shown", {"shown": True})
+
+            # PLAYS IN PLACE: Mo's Activity, Ida's row.
+            ROWBOX = """() => { const li = [...document.querySelectorAll('.act-list > li')].find(l => /Ida drew back on your drawing/.test(l.textContent));
+              const b = li && li.querySelector('[data-act-play]'); if (!b) return { button: false };
+              const box = document.getElementById(b.getAttribute('aria-controls')), pic = li.querySelector('.act-pic').getBoundingClientRect();
+              const q = b.getBoundingClientRect(), txt = li.querySelector('.act-text').getBoundingClientRect();
+              const el = box.querySelector('[data-skribl-id]'), p = el && SkriblInline.find(el.getAttribute('data-skribl-id'));
+              const ib = box.querySelector('.skribl-inline'), ir = ib && ib.getBoundingClientRect();
+              const hit = document.elementFromPoint(pic.left + pic.width / 2, pic.top + pic.height / 2);
+              return { button: true, over: [q.left - pic.left, q.top - pic.top, q.width, q.height].map(v => Math.round(v * 10) / 10),
+                       hit: !!hit && b.contains(hit), label: b.getAttribute('aria-label'), expanded: b.getAttribute('aria-expanded'),
+                       mark: getComputedStyle(b.querySelector('.act-play-mark')).visibility, hidden: box.hidden,
+                       edge: ir ? Math.round((ir.left - txt.left) * 10) / 10 : null, state: p ? p.state().state : null,
+                       others: [...document.querySelectorAll('[data-act-play]')].length }; }"""
+            ctx, pg = browser_as(b, mo)
+            pg.goto(BASE + "/social/activity")
+            ready(pg)
+            pg.wait_for_timeout(400)
+            shut = pg.evaluate(ROWBOX)
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            pg.wait_for_timeout(1200)
+            opened = pg.evaluate(ROWBOX)
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            pg.wait_for_timeout(700)
+            folded = pg.evaluate(ROWBOX)
+            check("a draw-back's row has a play button over its small picture (the picture's own 52px, the one tapped"
+                  " there), \"Play Ida's draw-back here\"; no other row has one",
+                  shut.get("button") and shut["over"] == [0, 0, 52, 52] and shut["hit"] and shut["expanded"] == "false"
+                  and shut["label"] == "Play Ida’s draw-back here" and shut["hidden"] and shut["mark"] == "visible"
+                  and shut["others"] == 2,
+                  json.dumps(shut))
+            check("a tap opens the draw-back's own card under the row, from the words' edge, and plays it; the mark goes"
+                  " and the button says \"Fold Ida's draw-back away\"; another tap folds it and stops it",
+                  opened.get("hidden") is False and opened["expanded"] == "true" and opened["state"] == "playing"
+                  and opened["edge"] is not None and abs(opened["edge"]) <= 0.5 and opened["mark"] == "hidden" and opened["label"] == "Fold Ida’s draw-back away"
+                  and folded.get("hidden") is True and folded["expanded"] == "false" and folded["state"] != "playing",
+                  json.dumps({"opened": opened, "folded": folded}))
+            # OPENED AT THE SCREEN'S FOOT: the row the last thing on the screen, its card opening below it.
+            pg.evaluate("() => { document.querySelector('main, .act').style.paddingBottom = '2400px'; }")
+            pg.evaluate("""() => { const li = [...document.querySelectorAll('.act-list > li')].find(l => /Ida drew back on your drawing/.test(l.textContent));
+              const r = li.querySelector('.act-row').getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.bottom - window.innerHeight + 4); }""")
+            pg.wait_for_timeout(300)
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            pg.wait_for_timeout(1500)
+            foot = pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));
+              const box = document.getElementById(b.getAttribute('aria-controls')), r = box.getBoundingClientRect();
+              return { hidden: box.hidden, expanded: b.getAttribute('aria-expanded'), top: Math.round(r.top), bottom: Math.round(r.bottom), h: window.innerHeight }; }""")
+            check("opened at the screen's foot it stays open and comes into view, all of it on the screen",
+                  foot.get("hidden") is False and foot.get("expanded") == "true" and foot["top"] >= 0 and foot["bottom"] <= foot["h"] + 1,
+                  json.dumps(foot))
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            pg.wait_for_timeout(700)
+            # SCROLLED AWAY: open, then the page scrolled past it, in a browser that keeps no place of its own.
+            pg.evaluate("() => { document.documentElement.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';"
+                        " document.querySelector('main, .act').style.paddingBottom = '2400px'; }")
+            pg.evaluate("() => window.scrollTo(0, 0)")
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            pg.wait_for_timeout(1200)
+            away = pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));
+              const box = document.getElementById(b.getAttribute('aria-controls')), y = box.getBoundingClientRect().bottom + window.scrollY + 2;
+              window.scrollTo(0, y);
+              const rows = [...document.querySelectorAll('.act-row')], first = rows.find(r => r.getBoundingClientRect().bottom > 0);
+              window.__anchor = first; return { at: Math.round(first.getBoundingClientRect().top), y: Math.round(y) }; }""")
+            pg.wait_for_timeout(900)
+            away.update(pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));
+              const box = document.getElementById(b.getAttribute('aria-controls'));
+              return { hidden: box.hidden, expanded: b.getAttribute('aria-expanded'), after: Math.round(window.__anchor.getBoundingClientRect().top) }; }"""))
+            close_ctx(ctx, pg)
+            check("scrolled away it folds, and what is on the screen stays where it was (in a browser that keeps no"
+                  " place of its own): the first row in view as high as before it folded",
+                  away.get("hidden") is True and away.get("expanded") == "false" and abs(away["after"] - away["at"]) <= 1,
+                  json.dumps(away))
+            # REDUCE MOTION: it opens where it stands, fading, never growing.
+            ctx, pg = browser_as(b, mo, reduced=True)
+            pg.goto(BASE + "/social/activity")
+            ready(pg)
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            frames = pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));
+              const box = document.getElementById(b.getAttribute('aria-controls'));
+              return box.getAnimations().map(a => a.effect.getKeyframes().map(k => Object.keys(k).filter(n => ['height', 'opacity'].includes(n)).sort().join('+'))); }""")
+            close_ctx(ctx, pg)
+            check("under Reduce Motion it opens where it stands: a fade, no growing",
+                  bool(frames) and all(all(k == "opacity" for k in f) for f in frames), json.dumps(frames))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(26, exc)
+
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:

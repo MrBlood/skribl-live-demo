@@ -3860,6 +3860,32 @@ button.fo-n {
 .rp-badge { color: var(--accent-ink); }
 .rp-badge .ic { width: 15px; height: 15px; }
 .act-pic.is-none { visibility: hidden; }
+/* A DRAW-BACK PLAYS IN PLACE (the answered moment, the owner's A, Dec 11).
+   The list item is a grid of one column: the row in its cell, the button in
+   the same cell at its end, centred on the row over the small picture (the
+   picture is the button: 52px), its mark the mock's, a 26px disc of the night
+   ink at 72% ringed in white, a white play (8.3:1 on its disc, the disc 7.3:1
+   on the picture, both themes), gone while the card is open; and under the
+   row, from the words' edge (8 + 12 + 44 + 12), the draw-back's own card. */
+.act-list > li.has-play { display: grid; grid-template-columns: minmax(0, 1fr); }
+.has-play > .act-row { grid-area: 1 / 1; }
+.act-play-btn {
+  grid-area: 1 / 1; justify-self: end; align-self: center; display: grid; place-items: center;
+  width: 52px; height: 52px; margin-top: 1px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* ...centred on the row's content, as the picture is: a row's top edge is a
+   1px transparent border (the first row's none), so the cell's middle is
+   half a pixel above the picture's. */
+.act-list > li.has-play:first-child > .act-play-btn { margin-top: 0; }
+.act-play-mark {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(15, 12, 30, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.act-play-mark svg { width: 14px; height: 14px; fill: #fff; }
+.act-play-btn[aria-expanded="true"] .act-play-mark { visibility: hidden; }
+.act-play { grid-area: 2 / 1; padding: 0 0 12px 76px; }
+.act-play[hidden] { display: none; }
 
 /* ---- MENTIONS (the map, part two, item 4; the mentions mock and the owner's
    "All yes", Nov 15; mentions.py, mentions.js). SAME ROLE, SAME TOKEN, no
