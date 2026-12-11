@@ -62175,7 +62175,8 @@ row); the landing glow round (its row); High Contrast keeping the drawn
 groove (its row); and in verify_socialmentions 10, D's band back (the
 mention's row).
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: every site suite side by side (social.css changed): 23 of 23
+ok, nothing red, nothing re-run; and verify_docs. Not sealed since v331.
 
 LEARNED. "Lighter" on a dark screen meant less there, not more light: three
 rounds of mocks went the other way before "I guess I meant darker". When a
