@@ -62017,8 +62017,18 @@ MERGED TODAY (Mountain Time), each with its entry above:
   slider to 40 (the owner's "Yes on the blur") (5:39 PM).
 
 MAIN: green after #1286 (issue #1285, "main is red at 3135d4b", closed
-itself at 4:48 PM) and after #1287. The runs after #1288 and #1289 were
-running when this was written; read them first.
+itself at 4:48 PM) and after #1287. The run after #1288 was red in two
+places, both read and both INTERMITTENT, and opened issue #1290:
+- webkit_smoke (the iPhone lane): "the Library boots and lists both, in the
+  browser that posted them", Flip's post listed as "Untitled Skribl" where
+  "webkit smoke, Flip" was looked for. The lane was green in the next run
+  (after #1289), on the same code. #1288 added only script tags to the
+  editors' and the Library's pages; a race between the smoke's own title and
+  Flip's default name is the likeliest reading. If it comes back, chase it.
+- verify_compose on sqlite 7/8: the Pad in the composer's frame did not
+  show its Record button in 30s (it stopped at the frame's boot). Its
+  postgresql twin was green in the same run, and alone here 95/95.
+The run after #1289 was running when this was written; read it first.
 
 WAITING ON THE OWNER: nothing. The comments mocks (claude.ai artifacts
 XxpwxYjaKvnLhkVc8uFeFK, then V4Rj77B3mektQYQZB3VL2o) and the blur mock
