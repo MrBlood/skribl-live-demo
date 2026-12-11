@@ -61986,3 +61986,111 @@ band on every conversation (the same three); bands by position (the arrival
 alone: the flip); an arrival taking the band of the one under it (the
 arrival); the old waver (the line); the glow and the quiet line each put back
 (their row); and for the mentions row, no band (4/5).
+
+## After v331 -- Handoff, Dec 10 evening: comments as banded rows, one blur everywhere, the composer check waits for the pen
+
+The session that began at "Handoff, Dec 10 morning" ran through the day to
+about 8 PM (Mountain Time). The container restarted three times in the
+afternoon; each time the running batteries went and the scratchpad, the
+worktrees and the pushed branches stayed. Not sealed since v331, and that is
+fine.
+
+MERGED TODAY (Mountain Time), each with its entry above:
+- #1279, "edited" in the site's note lilac (11:16 AM).
+- #1280, an editor put away in full screen takes its full screen with it:
+  Make's Draw and Flip on Home no longer leave the page frozen (11:36 AM).
+- #1281, Flip's page strip under the drawing, no longer under a drawer
+  beside it (12:45 PM); #1283, its fix for a phone held sideways, where the
+  strip runs under the drawer again, whole (1:51 PM).
+- #1284, Flows wears Make's enamel (2:26 PM).
+- #1286, CI: harness/ci-apt-sources.sh before every browser install (3:55
+  PM). Some ubuntu-26.04 runners on AWS came up with apt fetching only
+  packages.microsoft.com; on those the install failed before a suite ran.
+  The script adds Ubuntu's archive where apt's sources lack it. Its repair
+  path has not yet run on a broken host for real: if the failure comes back
+  with "nothing to do" in its log, ask apt's own index next, not its sources.
+- #1287, Comments: rows, drawn apart (the owner's A) (4:27 PM); then
+  #1289, every other conversation on a band, the pen line gone, the
+  thread's line at a third of its waver (the owner's D, after seeing #1287
+  on their phone: "The vertical line looks too wiggly") (6:36 PM).
+- #1288, Photo blur in the drawing's own pixels, everywhere, no rim, the
+  slider to 40 (the owner's "Yes on the blur") (5:39 PM).
+
+MAIN: green after #1286 (issue #1285, "main is red at 3135d4b", closed
+itself at 4:48 PM) and after #1287. The run after #1288 was red in two
+places, both read and both INTERMITTENT, and opened issue #1290:
+- webkit_smoke (the iPhone lane): "the Library boots and lists both, in the
+  browser that posted them", Flip's post listed as "Untitled Skribl" where
+  "webkit smoke, Flip" was looked for. The lane was green in the next run
+  (after #1289), on the same code. #1288 added only script tags to the
+  editors' and the Library's pages; a race between the smoke's own title and
+  Flip's default name is the likeliest reading. If it comes back, chase it.
+- verify_compose on sqlite 7/8: the Pad in the composer's frame did not
+  show its Record button in 30s, after the check's first stroke. Its
+  postgresql twin was green in the same run, and alone here 95/95.
+The run after #1289 was red in one place, and it was verify_compose again,
+now on postgresql 7/8, the same 30 s. Two in a row, where main's 60 runs
+before (Dec 5 to 10) had none, so it was chased, not named intermittent a
+second time. It is the check's wait, not the Pad: the check drew 300 ms
+after the Pad's boot mark, which app.js raises on its last line, but the
+canvas's pen handlers are editor_draw.js's, a later script, so whenever a
+script after app.js came late the stroke found nothing listening. Holding
+back editor_draw.js alone shows it (Record never showed, 2 of 2). This
+handoff's PR makes frame_booted wait for the frame's DOMContentLoaded to
+end as well (Record showed, 2 of 2; verify_compose 95/95, verify_composer
+59/59). Not known: what made CI's scripts come late. With #1288 the check
+moved from shard 6/8 to 7/8 (the shard table took verify_photoblur), behind
+verify_cardfade, which posts five drawings to the feed the check opens;
+behind it here the check passed (2 of 2), and a slower CPU alone did not
+lose a stroke. Issue #1290 closes itself on the next fully green run.
+
+WAITING ON THE OWNER: one pick. After seeing D on their phone in dark (7 PM):
+"Maybe lighter and fade from top to bottom with a little groove line." The
+mock (claude.ai artifact KWkAyXSKYNHfzJBk2WU8BU) lays three strengths over D,
+on the banded conversations only. G1: the band's top a step lighter in dark
+(#212235, 1.18:1 from the page where D is 1.06:1), a linear-gradient to
+transparent by the conversation's end. G2: lighter still, a clear violet
+(#282546, 1.26:1), the same fade. G3: G1's colour, transparent by 55%. In
+light the band's top stays white (it can be no lighter) and only fades, so
+G1 and G2 are one look there. Then the owner: "No boarder radius either". So
+in all three the band's corners are square (and the landing glow in the
+list, which glows on the band's shape, goes square with it), and the groove
+runs across the band's whole top: 1px of rgba(0, 0, 0, 0.55) over 1px of
+rgba(255, 255, 255, 0.08) in dark, 1px of rgba(60, 40, 140, 0.16) in light.
+Every word stays at 13:1 or more and every time and button at 8:1 or more,
+and nothing moves. Cal's pick is G2 (the clear colour, by No dinge). Build
+after a plain yes: section 51 of verify_socialcomments reads D's flat band
+(1.03 to 1.15:1 from the page) and will need to read the fade and the groove.
+The comments mocks before it (claude.ai artifacts XxpwxYjaKvnLhkVc8uFeFK,
+then V4Rj77B3mektQYQZB3VL2o) and the blur mock (GnFUMSUp8taVZQs8P4yK6C) are
+answered and built. One-glance tells for their
+phone: a post's comments have no balloons and no purple line between them,
+every other conversation on a faint band, the line down a conversation all
+but straight; a photo at Blur 6 in the Pad on a phone is about half as soft
+as it was, its slider goes to 40, and it matches the posted picture.
+
+FOR THE NEXT SESSION, LEARNED TODAY:
+- A container restart takes every running job: keep work committed and
+  pushed often, read a battery's log for what finished, and run only what is
+  missing (the blur's battery ran in three pieces).
+- Joining main with `git merge -s ours` is right only when the branch's own
+  work is what main just squash-merged. Once main holds another branch's work
+  (#1288, from the helper's branch) it keeps the older files and drops theirs:
+  bring the files to main's with `git read-tree -u --reset origin/main`, and
+  see `git diff origin/main` empty before pushing.
+- A check that reads a styled ground cannot see a drawn one (the balloon's
+  card was an SVG): verify_socialmentions stayed green with the balloon put
+  back until it read the paint beside the mention.
+- Code that only some drawings need goes in a module fetched for them (as
+  lib/recolorplay.js and now lib/photoblur.js): the in-post player's byte
+  budget is a host's, and verify_inline holds it.
+- A look that alternates by position flips everything under a new arrival:
+  each item gets its state once (the page) and keeps it (comments.js
+  band()), and the check reads what is painted before and after an arrival.
+- A boot mark says a file reached its end, not that the page is ready for
+  the next step: wait for what that step needs (verify_compose now waits for
+  DOMContentLoaded's end, after every deferred script). browsing.goto and
+  verify_composer wait on boot marks the same way and were not changed.
+- Holding back one request in Playwright's sync API (a route that sleeps)
+  holds back every request, and the instrument shows nothing: hold one back
+  with the async API.
