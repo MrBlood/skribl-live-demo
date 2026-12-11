@@ -62404,7 +62404,17 @@ red beside others and alone.
 
 PAD AND FLIP: not touched. The composer opens them as before.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: side by side (run_parallel -j 3), 26/26 suites green in 39.6
+minutes, none red: verify_composer 59/59, verify_compose 95/95,
+verify_editpost 44/44, and every site suite (social.css is on every page):
+verify_social 56/56, socialactivity 51/51, socialapp 137/137, socialart
+93/93, socialauth 77/77, socialbookmarks 37/37, socialcomments 181/181,
+socialdrawback 225/225, socialfirst 33/33, socialfollow 87/87, socialinput
+13/13, socialletters 49/49, sociallikes 112/112, socialmentions 51/51,
+socialmute 70/70, socialposts 86/86, socialposts2 138/138, socialprofile
+109/109, socialpush 118/118, socialreposts 116/116, socialsafety 40/40,
+socialsearch 48/48, socialsettings 61/61. The full battery was not run;
+main's full run after the merge covers it.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
