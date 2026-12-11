@@ -62522,3 +62522,54 @@ main's full run after the merge covers it.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
+
+## After v331 -- The answered moment: a draw-back plays in place in Activity, and a chain's quiet row (the owner's picks, Dec 11)
+
+THE ASK. The owner's picks on the choices page (claude.ai artifact
+8fkexcLj3tb4Sv2u1mPEap), Dec 11, to the "answered moment" mock (claude.ai
+artifact K6Xzv93NiEprmQrPETJxRE): the draw-back's row in Activity, "A · tap
+to play" (my pick was B, the newest playing once by itself; the owner chose
+the calmer A); and the chain's quiet row, "Yes, a quiet row".
+
+WHAT IS BUILT.
+- A DRAW-BACK PLAYS IN PLACE. A play button over the row's small picture
+  (the picture is the button, 52px, the mock's mark); a tap opens the
+  draw-back's own card under the row, from the words' edge, Home's player
+  read as Home reads it (posts.cards, for the newest 24 draw-back rows), and
+  plays it; another tap folds it and stops it, and so does the row scrolled
+  away, the rows on the screen kept where they were (activity.js measures a
+  row before and after, so a browser with scroll anchoring and one without
+  end the same). The list item is a grid of one column, the button in the
+  row's own cell, so the row stays the list item's link, as every row is
+  (five suites read rows so).
+- A CHAIN'S QUIET ROW. Everyone earlier in a chain hears a draw-back two or
+  more steps below a post of theirs: "Kit drew back on the chain you
+  started", "...on the chain you're in", one row a chain, the newest in
+  front, opening the newest. Read from the draw-backs, a recursive read down
+  from the person's posts, nothing kept, by every row's rules all the way
+  down; never the one drawn on (their own row), never the dot (bell or rail)
+  or a nudge.
+
+FOUND ON THE WAY: a nudge picks a person's newest row under each switch, and
+a kind it does not know falls under Replies, so a chain's row would have
+become a nudge's words (push.switches_of says nothing for it now). The
+play button sat half a pixel above the picture: a row's top is a 1px
+transparent border, so the cell's middle is not the picture's (the button
+takes a 1px margin, the first row none, as its border).
+
+PAD AND FLIP: not touched. A Flip's draw-back plays in its row the same
+way: the card is the feed's player for both.
+
+THE CHECKS. verify_socialdrawback 26 (nine rows): the one who began it, one
+row, "Zed and Pax"; a hand in the middle, "...you're in", and the one drawn
+on with no chain row; never twice (Kai's on Mo's own draw-back is his row
+alone); a block and a hidden draw-back cut the walk; quiet (no dot, no rail
+dot, no nudge); the button over the picture; the card opening from the
+words' edge, playing, folding; opened at the screen's foot; scrolled away
+with the screen kept (in a browser keeping no place of its own); a fade
+under Reduce Motion. CALIBRATION_PENDING
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
+site.
