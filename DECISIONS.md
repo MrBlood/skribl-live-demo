@@ -61990,7 +61990,7 @@ arrival); the old waver (the line); the glow and the quiet line each put back
 ## After v331 -- Handoff, Dec 10 evening: comments as banded rows, one blur everywhere, the composer check waits for the pen
 
 The session that began at "Handoff, Dec 10 morning" ran through the day to
-about 8:15 PM (Mountain Time). The container restarted three times in the
+about 8 PM (Mountain Time). The container restarted three times in the
 afternoon; each time the running batteries went and the scratchpad, the
 worktrees and the pushed branches stayed. Not sealed since v331, and that is
 fine.
