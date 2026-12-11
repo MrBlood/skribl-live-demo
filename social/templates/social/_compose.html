@@ -87,6 +87,24 @@
         <p class="cmp-edit-title" data-compose-editing hidden>Edit post</p>
         <button class="btn btn-primary cmp-post" type="button" data-compose-post aria-disabled="true">Post</button>
       </div>
+      {#- THE DRAWING FIRST (the owner's 1A, Dec 11, to "Drawing first"): Draw
+          and Flip lead the sheet as two equal cards, Make's own doors (Nov 11:
+          the Pad and Flip are siblings, so neither leads), under the top and
+          over the words. Each opens its editor over the sheet, as the foot's
+          chips did (compose.js, the tools), and follows their rules: drawing
+          back, only the editor that draws back on it; editing, neither. Once a
+          drawing is attached they step aside (social.css): a post holds one,
+          and Edit drawing is right there. Yours stays at the foot. #}
+      <div class="make-ways cmp-doors">
+        <button class="make-door" type="button" data-compose-open="pad" aria-haspopup="dialog" aria-controls="composePad" aria-expanded="false">
+          <span class="make-ic is-pen">{{ ic.make_draw() }}</span>
+          <span class="make-words"><b>Draw</b><span>It plays back the way you drew it.</span></span>
+        </button>
+        <button class="make-door" type="button" data-compose-open="flip" aria-haspopup="dialog" aria-controls="composeFlip" aria-expanded="false">
+          <span class="make-ic is-pen">{{ ic.make_flip() }}</span>
+          <span class="make-words"><b>Flip</b><span>A flip book: draw page by page, and it moves.</span></span>
+        </button>
+      </div>
       <div class="cmp-scroll">
         <p class="cmp-back" data-compose-backline hidden></p>
         <div class="cmp-body">
@@ -114,10 +132,6 @@
         <p class="say cmp-say" data-compose-say role="status" hidden></p>
       </div>
       <div class="cmp-tools">
-        <button class="chip" type="button" data-compose-open="pad" aria-haspopup="dialog" aria-controls="composePad"
-                aria-expanded="false">{{ ic.make_draw() }}<span>Draw</span></button>
-        <button class="chip" type="button" data-compose-open="flip" aria-haspopup="dialog" aria-controls="composeFlip"
-                aria-expanded="false">{{ ic.make_flip() }}<span>Flip</span></button>
         {% if me %}<button class="chip" type="button" data-compose-yours>{{ ic.make_yours() }}<span>Yours</span></button>{% endif %}
         <span class="cmp-left"><span data-compose-left>500</span><span class="sr"> characters left</span></span>
       </div>

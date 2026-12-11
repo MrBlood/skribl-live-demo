@@ -19,9 +19,10 @@ Skribl's real Pad.
      view fading out before the other fades in.
   3. THE SHEET, as the mock drew it: Cancel at the top left and Post at the
      top right, dim until a drawing is attached (a press says what is
-     missing and sends nothing); your face beside "Say something…" at 18px;
-     Draw, Flip and Yours along the bottom and the characters left at their
-     end, 500, counting down as words are typed. On a phone's keyboard
+     missing and sends nothing); Draw and Flip as two equal cards under its
+     top and over the words (the owner's 1A, Dec 11); your face beside "Say
+     something…" at 18px; Yours along the bottom and the characters left at
+     its end, 500, counting down as words are typed. On a phone's keyboard
      (stood in) its tools ride above it and ITS PAPER RUNS DOWN BEHIND IT
      to the screen's foot (the owner's picture, Nov 20: no strip of Home
      under the sheet), and a pinch's zoom is no keyboard.
@@ -563,7 +564,10 @@ PARTS = """() => { const s = document.querySelector('#composeSheet .make-sheet')
              bg: getComputedStyle(e).backgroundColor, ink: getComputedStyle(e).color }; };
   const w = s.querySelector('[data-compose-words]'), cs = getComputedStyle(w);
   const tools = [...s.querySelectorAll('.cmp-tools > *')].filter(e => e.getClientRects().length).map(e => (e.textContent || '').trim().replace(/\\s+/g, ' '));
-  return { cancel: one('[data-compose-cancel]'), post: one('[data-compose-post]'), face: one('.cmp-face'), words: one('[data-compose-words]'),
+  const doors = [...s.querySelectorAll('.cmp-doors .make-door')].filter(e => e.getClientRects().length).map(e => { const q = e.getBoundingClientRect();
+    return { name: e.querySelector('b').textContent.trim(), kind: e.getAttribute('data-compose-open'), x: Math.round(q.left - r.left), y: Math.round(q.top - r.top),
+             w: Math.round(q.width), h: Math.round(q.height) }; });
+  return { cancel: one('[data-compose-cancel]'), post: one('[data-compose-post]'), face: one('.cmp-face'), words: one('[data-compose-words]'), doors,
            tools, toolsBox: one('.cmp-tools'), left: one('.cmp-left'), disabled: s.querySelector('[data-compose-post]').getAttribute('aria-disabled'),
            field: { size: cs.fontSize, placeholder: w.getAttribute('placeholder'), max: w.getAttribute('data-limit') },
            say: (s.querySelector('[data-compose-say]') || {}).textContent || '' }; }"""
@@ -858,7 +862,7 @@ with sync_playwright() as p:
             stopped(2, exc)
 
     # ------------------------------------------------------------------ 3
-    if part(3, "the sheet: Cancel and Post, your face beside the words, Draw, Flip, Yours and 500; the keyboard"):
+    if part(3, "the sheet: Cancel and Post, Draw and Flip at its top, your face beside the words, Yours and 500; the keyboard"):
         try:
             mira = someone(b, "mira", "Mira Okafor")
             looks = {}
@@ -897,7 +901,11 @@ with sync_playwright() as p:
                       and po["bg"] == WAIT[k.split()[1]][0] and po["ink"] == WAIT[k.split()[1]][1]
                       and v["face"] and v["face"]["w"] == 40 and v["words"] and v["words"]["x"] == v["face"]["x"] + 52
                       and v["field"] == {"size": "18px", "placeholder": "Say something…", "max": "500"}
-                      and v["tools"] == ["Draw", "Flip", "Yours", "500 characters left"] and v["toolsBox"]["bottom"] <= 32
+                      and v["tools"] == ["Yours", "500 characters left"] and v["toolsBox"]["bottom"] <= 32
+                      and [(d["name"], d["kind"]) for d in v["doors"]] == [("Draw", "pad"), ("Flip", "flip")]
+                      and abs(v["doors"][0]["w"] - v["doors"][1]["w"]) <= 1 and v["doors"][0]["y"] == v["doors"][1]["y"]
+                      and v["doors"][1]["x"] >= v["doors"][0]["x"] + v["doors"][0]["w"]
+                      and v["doors"][0]["y"] >= c["y"] + c["h"] and v["doors"][0]["y"] + v["doors"][0]["h"] < v["words"]["y"]
                       and v["left"]["right"] <= 16 and v["pressed"] == "Say something or draw something first, then Post."
                       and v["typed"] == "467 characters left" and v["lit"] == "false" and v["sent"] == 0)
                 if not ok:
@@ -905,8 +913,9 @@ with sync_playwright() as p:
             check("as the mock drew it: Cancel at the top left and Post at the top right on its line, waiting on the"
                   " second button's lilac in the chosen violet at full strength (No dinge) with nothing said or drawn, a press saying what is missing and sending nothing, and lit once there are words"
                   " (words alone are a post: the owner's \"I like your pick\", Nov 16); your face (40) beside \"Say"
-                  " something…\" (18px, 500 at most); Draw, Flip and Yours along the bottom, the characters left at their"
-                  " end, 500, then 467 after 33 typed; phone and desk, light and dark",
+                  " something…\" (18px, 500 at most); Draw and Flip as two equal cards side by side under the top and over"
+                  " the words (the owner's 1A, Dec 11), Yours along the bottom, the characters left at its end, 500, then 467"
+                  " after 33 typed; phone and desk, light and dark",
                   not bad, json.dumps(bad)[:1200])
             ringed = {k: v["ring"] for k, v in looks.items() if v["ring"] != {"focused": True, "visible": True, "outline": "none", "shadow": "none"}}
             check("no box around the words: \"Say something…\" in focus wears no ring (the sheet is the box, the caret says"
@@ -1030,9 +1039,10 @@ with sync_playwright() as p:
                   f"src {src}; sheet {sheet}; attached {got['att']}; player {state}; Post aria-disabled {parts_['disabled']}; focus {got['focus']}")
             pg.evaluate("""() => { window.__loads = 0; const f = document.querySelector('#composePad iframe');
               f.contentWindow.addEventListener('message', e => { if (e.data && e.data.type === 'skribl:compose:load') window.__loads++; }); }""")
-            tap(pg, "#composeSheet [data-compose-open=flip]")
+            doors_with = pg.evaluate("() => [...document.querySelectorAll('#composeSheet [data-compose-open]')].filter(e => e.getClientRects().length).length")
+            tap(pg, "#composeSheet [data-compose-yours]")
             pg.wait_for_timeout(500)
-            one = pg.evaluate("() => ({ said: document.querySelector('[data-compose-say]').textContent, flip: !document.getElementById('composeFlip').hidden })")
+            one = pg.evaluate("() => ({ said: document.querySelector('[data-compose-say]').textContent, flip: !document.getElementById('composeFlip').hidden, doors: " + str(doors_with) + " })")
             tap(pg, "#composeSheet [data-compose-edit]")
             pg.wait_for_timeout(900)
             reopened = pg.evaluate("() => ({ open: !document.getElementById('composePad').hidden, loads: window.__loads })")
@@ -1057,9 +1067,10 @@ with sync_playwright() as p:
                   and g_in.get("box") == rgb(g_in["token"]) and g_in["box"] != g_in.get("wait")
                   and g_out.get("token") == "" and g_out.get("box") == g_out.get("wait"),
                   f"attached {g_in}; removed {g_out}")
-            check("with a drawing attached a tool says a post holds one and opens nothing; Edit drawing reopens the Pad with the"
-                  " drawing put back in it (a load message); Remove takes it away, Post dim again, and the frame is let go",
-                  one == {"said": "A post holds one drawing. Remove this one to use another.", "flip": False}
+            check("with a drawing attached Draw and Flip step aside (a post holds one) and Yours says so and opens nothing;"
+                  " Edit drawing reopens the Pad with the drawing put back in it (a load message); Remove takes it away, Post"
+                  " dim again, and the frame is let go",
+                  one == {"said": "A post holds one drawing. Remove this one to use another.", "flip": False, "doors": 0}
                   and reopened["open"] and reopened["loads"] >= 1
                   and removed == {"att": None, "shown": False, "post": "true", "frame": "about:blank"},
                   f"a second tool {one}; reopened {reopened}; removed {removed}")
@@ -1742,7 +1753,7 @@ with sync_playwright() as p:
             made = pg.evaluate(SHEET)
             shape = pg.evaluate("""() => { const s = document.getElementById('composeSheet');
               return { face: !!s.querySelector('.cmp-face'), yours: !!s.querySelector('[data-compose-yours]'),
-                       tools: [...s.querySelectorAll('.cmp-tools [data-compose-open]')].map(b => b.textContent.trim()),
+                       tools: [...s.querySelectorAll('.cmp-doors [data-compose-open]')].map(b => b.querySelector('b').textContent.trim()),
                        keep: s.getAttribute('data-keep'), two: !!document.getElementById('makeSheet') }; }""")
             check("signed out, Home's \"Make a drawing\" opens the member's Make (the cohesion review's third decision): the"
                   " composer, no face and no Yours (nothing of yours yet), Draw and Flip, no two-door sheet on the page",

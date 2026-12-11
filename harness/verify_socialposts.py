@@ -991,7 +991,7 @@ with sync_playwright() as p:
         drafted = pg.evaluate("""() => { const d = document.querySelector('[data-compose-draft]');
           const box = d && d.querySelector('[data-skribl-inline]');
           return { shown: !!d && !d.hidden, attached: !!(box && box._skriblInline),
-                   chips: [...document.querySelectorAll('#composeSheet [data-compose-open]')].map(c => c.hidden),
+                   chips: [...document.querySelectorAll('#composeSheet [data-compose-open]')].map(c => !c.getClientRects().length),
                    overlay: document.getElementById('composePad').hidden,
                    focus: document.activeElement ? document.activeElement.textContent.trim() : null }; }""")
         loads = []
@@ -1007,7 +1007,7 @@ with sync_playwright() as p:
         pg.click("#composeSheet [data-compose-remove]")
         pg.wait_for_timeout(400)
         removed = pg.evaluate("""() => ({ draft: document.querySelector('[data-compose-draft]').hidden,
-          chips: [...document.querySelectorAll('#composeSheet [data-compose-open]')].map(c => c.hidden),
+          chips: [...document.querySelectorAll('#composeSheet [data-compose-open]')].map(c => !c.getClientRects().length),
           frame: document.querySelector('#composePad iframe').getAttribute('src') })""")
         # NO GALLERY TICK (the walkthrough's mocks, choice 2, the owner's "all
         # yes", Nov 19): the site asked the editors for "Show in the Skribls
@@ -1020,16 +1020,16 @@ with sync_playwright() as p:
         # version asked for no label with that word and failed on it.)
         check("Home's Draw opens Skribl's Pad over the composer in compose mode, asking for no gallery tick (compose=1,"
               " no gallery=1): its sheet says Add to post, holds no gallery checkbox and still asks Viewers start at;"
-              " Add hands the drawing back into the composer's own in-post player, Draw and Flip still along its foot"
-              " (a post holds one: they say so), and focus lands on Edit drawing",
+              " Add hands the drawing back into the composer's own in-post player, Draw and Flip stepping aside while it"
+              " is there (a post holds one: the owner's 1A, Dec 11), and focus lands on Edit drawing",
               bool(fr) and "compose=1" in (src or "") and "gallery=1" not in (src or "")
               and sheet.get("label") == "Add to post" and sheet.get("box") is False
               and sheet.get("speed") is True
-              and drafted["shown"] and drafted["attached"] and drafted["chips"] == [False, False] and drafted["overlay"]
+              and drafted["shown"] and drafted["attached"] and drafted["chips"] == [True, True] and drafted["overlay"]
               and drafted["focus"] == "Edit drawing",
               f"src {src}; sheet {sheet}; drafted {drafted}")
         check("Edit drawing reopens the Pad with the drawing put back in it (a load message); Remove takes the"
-              " drawing away, Draw and Flip there, and the frame is let go (about:blank)",
+              " drawing away, Draw and Flip back, painted, and the frame is let go (about:blank)",
               reopened["open"] and reopened["loads"] >= 1
               and removed["draft"] and removed["chips"] == [False, False] and removed["frame"] == "about:blank",
               f"reopened {reopened}; removed {removed}")
