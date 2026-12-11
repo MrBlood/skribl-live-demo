@@ -90,16 +90,30 @@ EDITOR_INK = """() => {
 
 
 def frame_booted(page, key, timeout=30000):
-    """Wait until the editor in #padFrame says it is ready: app.js raises
-    __skriblBoot.pad on its last line, flip.js __skriblBoot.flip. Fixed waits
-    of 3-4 s stood in for this, and in the v323 seal's second release run a
-    stroke drawn after one landed before the Pad was listening: no stroke, so
-    Record stayed hidden through the click's whole 30 s. A frame that has just
-    switched editors is waited on by the new one's key, which the old document
-    never carried."""
+    """Wait until the editor in #padFrame is ready to be drawn on: its boot
+    mark is up (app.js raises __skriblBoot.pad on its last line, flip.js
+    __skriblBoot.flip) AND its DOMContentLoaded has run to its end, which is
+    after every deferred script. Fixed waits of 3-4 s stood in for this, and
+    in the v323 seal's second release run a stroke drawn after one landed
+    before the Pad was listening: no stroke, so Record stayed hidden through
+    the click's whole 30 s. A frame that has just switched editors is waited
+    on by the new one's key, which the old document never carried.
+
+    THE BOOT MARK IS NOT THE CANVAS LISTENING (main after #1288 and #1289,
+    Dec 10: the same 30 s, on sqlite 7/8 and then on postgresql 7/8). The
+    mark proves app.js reached its end; the canvas's pen handlers are
+    editor_draw.js's, a later deferred script, so a stroke made 300 ms after
+    the mark found no listener whenever a script after app.js came late from
+    a busy server. Shown here: editor_draw.js held back 1.5 s and nothing
+    else, the mark and 300 ms drew too soon and Record never showed (2 of 2);
+    waiting for DOMContentLoaded's end, it did (2 of 2). A slower CPU alone
+    did not lose a stroke here (6, 10 and 14 times slower, 3 of 3 each), and
+    what made CI's scripts come late is not known."""
     page.wait_for_function("""k => { const f = document.getElementById('padFrame');
         const w = f && f.contentWindow;
-        return !!(w && w.__skriblBoot && w.__skriblBoot[k]); }""", arg=key, timeout=timeout)
+        if (!(w && w.__skriblBoot && w.__skriblBoot[k])) return false;
+        const nav = w.performance.getEntriesByType('navigation')[0];
+        return !!(nav && nav.domContentLoadedEventEnd > 0); }""", arg=key, timeout=timeout)
     page.wait_for_timeout(300)
 
 

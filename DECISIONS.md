@@ -61987,10 +61987,10 @@ alone: the flip); an arrival taking the band of the one under it (the
 arrival); the old waver (the line); the glow and the quiet line each put back
 (their row); and for the mentions row, no band (4/5).
 
-## After v331 -- Handoff, Dec 10 evening: comments as banded rows, one blur everywhere, main green
+## After v331 -- Handoff, Dec 10 evening: comments as banded rows, one blur everywhere, the composer check waits for the pen
 
 The session that began at "Handoff, Dec 10 morning" ran through the day to
-about 7:30 PM (Mountain Time). The container restarted three times in the
+about 8:15 PM (Mountain Time). The container restarted three times in the
 afternoon; each time the running batteries went and the scratchpad, the
 worktrees and the pushed branches stayed. Not sealed since v331, and that is
 fine.
@@ -62026,9 +62026,23 @@ places, both read and both INTERMITTENT, and opened issue #1290:
   editors' and the Library's pages; a race between the smoke's own title and
   Flip's default name is the likeliest reading. If it comes back, chase it.
 - verify_compose on sqlite 7/8: the Pad in the composer's frame did not
-  show its Record button in 30s (it stopped at the frame's boot). Its
+  show its Record button in 30s, after the check's first stroke. Its
   postgresql twin was green in the same run, and alone here 95/95.
-The run after #1289 was running when this was written; read it first.
+The run after #1289 was red in one place, and it was verify_compose again,
+now on postgresql 7/8, the same 30 s. Two in a row, where main's 60 runs
+before (Dec 5 to 10) had none, so it was chased, not named intermittent a
+second time. It is the check's wait, not the Pad: the check drew 300 ms
+after the Pad's boot mark, which app.js raises on its last line, but the
+canvas's pen handlers are editor_draw.js's, a later script, so whenever a
+script after app.js came late the stroke found nothing listening. Holding
+back editor_draw.js alone shows it (Record never showed, 2 of 2). This
+handoff's PR makes frame_booted wait for the frame's DOMContentLoaded to
+end as well (Record showed, 2 of 2; verify_compose 95/95, verify_composer
+59/59). Not known: what made CI's scripts come late. With #1288 the check
+moved from shard 6/8 to 7/8 (the shard table took verify_photoblur), behind
+verify_cardfade, which posts five drawings to the feed the check opens;
+behind it here the check passed (2 of 2), and a slower CPU alone did not
+lose a stroke. Issue #1290 closes itself on the next fully green run.
 
 WAITING ON THE OWNER: one pick. After seeing D on their phone in dark (7 PM):
 "Maybe lighter and fade from top to bottom with a little groove line." The
@@ -62073,3 +62087,10 @@ FOR THE NEXT SESSION, LEARNED TODAY:
 - A look that alternates by position flips everything under a new arrival:
   each item gets its state once (the page) and keeps it (comments.js
   band()), and the check reads what is painted before and after an arrival.
+- A boot mark says a file reached its end, not that the page is ready for
+  the next step: wait for what that step needs (verify_compose now waits for
+  DOMContentLoaded's end, after every deferred script). browsing.goto and
+  verify_composer wait on boot marks the same way and were not changed.
+- Holding back one request in Playwright's sync API (a route that sleeps)
+  holds back every request, and the instrument shows nothing: hold one back
+  with the async API.
