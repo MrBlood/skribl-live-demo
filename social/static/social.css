@@ -2027,6 +2027,17 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
   padding-top: 12px; border-top: 1px solid transparent; box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--rule);
 }
 .cmp-left { margin-left: auto; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* THE DRAWING FIRST (the owner's 1A, Dec 11, to "Drawing first"): Make's own
+   doors, Draw and Flip as equals (.make-ways, Nov 11), lead the sheet under
+   its top and over the words, where the mock laid them. With a drawing
+   attached they step aside: a post holds one, and Edit drawing and Remove are
+   its own. Drawing back, the one left (the editor that draws back on it)
+   takes the row; editing, neither shows, and nor does their room. */
+.cmp-doors { flex: none; margin: 14px 0 6px; }
+.cmp-doors .make-door[hidden] { display: none; }
+.cmp-doors:has(> .make-door[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.cmp-view:has(.cmp-att:not([hidden])) > .cmp-doors,
+.cmp-doors:not(:has(> .make-door:not([hidden]))) { display: none; }
 /* "USE ONE YOU MADE" (Yours): Back where Cancel was, its title, the one pill
    (Drafts | Drawings), and the tiles under it, two across on a phone and
    three on a desk, scrolling inside the sheet, a ring's room kept round

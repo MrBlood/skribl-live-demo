@@ -6070,3 +6070,29 @@ Checks: `verify_icons.py` THE BELL (one closed line and no second line
 across its feet, the clapper solid and clear of the rim, the body filled on
 Activity's page only; the old bell read first as the instrument's known
 answer); `verify_socialactivity.py` 1 reads filled off the bell's body.
+
+## 99. The composer, the drawing first (Dec 11)
+
+The owner's "I like 1A", Dec 11, to the "Drawing first" mock, which came
+from the review "Blooby, walked by six people": the purple pencil (Make)
+opened "Say something…", the canvas a second tap at the foot. Of three ways
+(now; A, the composer with the drawing first; B, the Pad at once), 1A.
+
+- **Make still opens the composer** (Nov 14), calm as it opens (Nov 20).
+- **Draw and Flip lead it as two equal cards**, Make's own doors (Nov 11:
+  the Pad and Flip are siblings, so neither leads), under its top and over
+  the words: each its pen icon on the tint, its name, and the one line that
+  says what it makes. Yours stays at the foot with the characters left.
+- **They follow the chips' rules**, being the same openers
+  (`data-compose-open`): drawing back, only the editor that draws back on
+  it; editing a post, neither.
+- **With a drawing attached they step aside**: a post holds one, and Edit
+  drawing and Remove are its own. Removed, they come back.
+- Signed out, the same cards, with no face and no Yours.
+
+Checks: `verify_composer.py` 3 (the cards where they are painted: two,
+Draw and Flip, equal, side by side, under the top and over the words; Yours
+and the count at the foot), 4 (with a drawing attached the openers step
+aside and Yours says a post holds one) and 13 (signed out, the same two);
+`verify_socialposts.py` 2 (gone while a drawing is attached, back after
+Remove).
