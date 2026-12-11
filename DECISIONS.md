@@ -62418,3 +62418,107 @@ main's full run after the merge covers it.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
+
+## After v331 -- Draw back, Done, Post: a draw-back goes straight back, its start and Wrap as lines under it (the owner's 2A, Dec 11)
+
+THE ASK. The owner, Dec 11, to the second half of the "Drawing first" mock
+(claude.ai artifact GoApNNNCGAtPySRzjJg2Fu): "when answering in a drawing,
+it should be A: Draw back, Done, Post (three taps, with the start speed and
+Wrap as lines under the drawing)". Answering was five taps: Draw back, Done,
+Add, the Post sheet's Add to post, then Post draw-back, the sheet in the
+middle of a reply.
+
+WHAT IS BUILT.
+- DONE HANDS IT BACK. Drawing back for a host that asks (the underlay's
+  `lines`, composehost.js), the Pad's Done and either editor's Add hand the
+  drawing straight back to the composer, without the Post sheet: one rule in
+  lib/postsheet.js (`straight`, `press`), the Pad's Done held at the press in
+  editor_compose.js (doneHandsBack), as the Draw on it layer's paper goes back
+  in one tap. Nothing changes under the finger while the editor goes: the
+  take is left as it stands and ends out of sight, without its "Saved" toast,
+  when the drawing is laid in again (Edit drawing, a Change). Flip has no
+  Done; its Add is the second tap. The player's own code (app.js) is not
+  touched.
+- THE LINES, under the drawing after "Anyone can draw back · Change", in its
+  look (the whole line a 44px button, their words under its words, 46px
+  apart, as the mock): "Viewers start at Auto · Change" (the Pad's; Flip asks
+  none) and "Before Play: the finished drawing · Change". Their words are the
+  editor's, sent with the drawing (`lines` on done, lib/postsheet.js lines,
+  each editor's `start` and wrap `line`): Auto, As drawn, Fit or a rate; the
+  finished drawing, the drawing at 0:12, page 3 of 8, wrapping paper. Each
+  opens the editor's own Post sheet on the drawing (the overlay's `sheet`, as
+  Wrap it again does), every control there; Add to post brings it back.
+- ASKED FOR, NEVER ASSUMED. A host that does not show the lines keeps the
+  sheet, so its choices are never lost: drawn letters, which draw back too
+  ("Writing back to Ana"), would otherwise have sent a letter on Done. Found
+  reading the letters suite before it went red.
+- THE SITE KEEPS THE WRAP (drawback.py `_wrapped`). The join left it out:
+  the sheet offered Wrap while drawing back, the card showed it, and the
+  drawing never did. A moment of his is hers and his up to it (her points
+  on), a Flip's page the same page, a paper as sent with its picture beside
+  the post; a moment that is not the end of a line of his is no wrap, never a
+  refusal. Two hands (behind the owner's switch) is as it was.
+- FLIP, AS THE PAD. Flip sends its wrapping paper while drawing back (it left
+  it off, `_db ? null`, which mattered nothing while the site dropped every
+  wrap), its draw-back's card is the wrap (dbFlat: the page chosen, the paper
+  over it), and its sheet shows her page under his line, as the Pad's shows
+  the two (it was his line on blank paper).
+- THE SHEET WAITS FOR THE DRAWING. Asked for by the host (`sheet`), it opened
+  while the Pad's canvas was clear, its paper being laid in again from its
+  picture, and its picture showed her drawing alone (Wrap it again's could
+  show the paper alone). It opens once the canvas holds the drawing
+  (editor_compose.js onSheet, app.js baseReadyNow).
+
+FOUND, NOT CHANGED: the Pad says "Draft loaded" whenever the host lays a
+drawing in again (Edit drawing, a Change), as Edit drawing always has. The
+composer's own preview of a draw-back rests on the finished drawing, not on
+its wrap. Answering a comment with a drawing still has its sheet: the mock
+and the owner's words were Draw back's.
+
+PAD AND FLIP: shared. One rule (lib/postsheet.js) and one glue
+(editor_compose.js) for both; the Pad's Done is the Pad's alone (Flip has
+none). Flip next: nothing.
+
+THE CHECKS. verify_socialdrawback 25 (eleven rows): Done hands back, the
+sheet never opened, nothing said; the three lines as painted; a Change opens
+the Pad's sheet on both hands (his lines counted where he drew, at 2x), the
+take ended quietly; Fit and a moment come back as lines; posted at Fit,
+resting on the moment, her 726 points on; on Flip, Add hands back, one line,
+its sheet on her page, its card on page 4, page 4 and then kraft paper as
+lines and kept, the card kraft; a paper and its picture kept through the
+site's way in, a moment mid-line posted unwrapped. Section 4 and two hands'
+walks now three taps. As built, 11 of 11. SHOWN RED, EACH BREAK IN ITS OWN
+COPY OF THE TREE (sixteen): Add opening the sheet (`straight` off); the
+lines hidden; the sheet not waiting (red once the picture was read where he
+drew: her cat's eyes are purple too, and a whole-picture count stayed green);
+the join dropping the wrap (three rows); Flip's sheet without her page; the
+take's toast on the way back; Done not held; the host not asking; the start's
+words, the moment's, the page's and the paper's, each wrong; Flip leaving
+its paper off; its card on page 1; its card without the paper; and the host
+asking for letters too (verify_socialletters 14 red: Done sent the letter).
+
+THE SUITES: side by side (run_parallel -j 3), 41 suites in 69.7 minutes, 38
+green and three not, each named: verify_socialdrawback 225/226 beside others
+and alone (section 25's two people had posted in every section before it, past
+the site's limit a person may post in a while, posts.py over("post"), 429
+"limited"; run alone they never had: a check of Cal's, given people of its
+own, as section 24's are), verify_socialfirst 29/30 beside and alone (its
+section 6 walked the first steps' Draw back with Add after Done, and Add is
+gone: the walk is three taps now, and the four rows the stop had hidden came
+back), and verify_socialfollow 86/87 beside others, 87/87 alone (the pill's
+glide read on every frame: the box's load, not a defect). Run again side by
+side on the fixed tree: socialdrawback 236/236, socialfirst 33/33,
+socialfollow 87/87. The rest: socialletters 49/49, compose 95/95, editpost
+44/44, wrap 9/9, composer 59/59, wrapopen 42/42, rewrap 7/7, sheetstill 28/28,
+wrappaper 48/48, replayspeed 192/192, flipmeta 70/70, audio 11/11, example
+59/59, onepill 3225/3225, gallery 234/234, a11y 478/478, tips 72/72, tween
+161/161, social 56/56, socialactivity 51/51, musictimeline 184/184, socialauth
+77/77, socialart 93/93, socialapp 137/137, socialbookmarks 37/37, socialinput
+13/13, sociallikes 112/112, socialmentions 51/51, socialcomments 181/181,
+socialmute 70/70, socialposts 86/86, socialposts2 138/138, socialprofile
+109/109, socialpush 118/118, socialsafety 40/40, socialsearch 48/48,
+socialreposts 116/116, socialsettings 61/61. The full battery was not run;
+main's full run after the merge covers it.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
+site.

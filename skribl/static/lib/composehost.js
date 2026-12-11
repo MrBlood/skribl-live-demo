@@ -3,18 +3,28 @@
  *   var pad = SkriblComposeHost.create({
  *     frame: document.getElementById('padFrame'),
  *     src:   document.body.getAttribute('data-skribl-compose'),
- *     onDone: function (payload, preview, hasAudio) { ... },
+ *     onDone: function (payload, preview, hasAudio, lines) { ... },
  *     onCancel: function () { ... }
  *   });
  *   padButton.addEventListener('click', pad.open);
  *
  *   pad.guide(file);   // a face's only: open it with a photo to trace
  *   pad.openDraft(id); // one of the person's saved drafts, in the editor
- *   pad.underlay({payload, first}); // draw back: a drawing faint under the pen
+ *   pad.underlay({payload, first, lines}); // draw back: a drawing faint under the pen
  *   pad.say({button, lead, rest, aside}); // what the host is making (below)
  *   pad.art({start, art, post, line, button, busy, untitled}); // post as art (below)
  *   pad.refuse(words);  // the art could not be posted: the editor's sheet says why
  *   pad.kept();         // the art was kept, not posted: the editor's sheet goes away
+ *
+ * DRAWING BACK IN THREE TAPS (the Skribl site's Draw back, Done, Post: its
+ * owner's 2A, Dec 11). A host that says the Post sheet's choices under the
+ * drawing itself asks for it with underlay's `lines: true`: the editor then
+ * hands a draw-back straight back on Add and the Pad's Done, without its Post
+ * sheet, and onDone's `lines` is {start, before}, where a viewer starts and
+ * what shows before Play in a few words (null for either the editor does not
+ * ask), each line the host's own button opening the sheet (the editor's
+ * `skribl:compose:sheet`, editor_compose.js). Without `lines` the sheet asks
+ * them, as ever: a host that does not show them never loses them.
  *
  * POST AS ART (the Skribl site's art posts: round six's A, its owner's "all
  * yes", Dec 8). A host that posts a drawing on its own, as art, offers it with
@@ -191,7 +201,7 @@
         payload = d.payload;
         payloadEditor = d.editor || 'pad';
         close();
-        if (opts.onDone) opts.onDone(d.payload, d.preview, d.hasAudio);
+        if (opts.onDone) opts.onDone(d.payload, d.preview, d.hasAudio, d.lines || null);
       } else if (kind === 'cancel') {
         close();
         if (opts.onCancel) opts.onCancel();
@@ -231,7 +241,7 @@
     /* DRAW BACK (lib/drawback.js): a fresh editor with `o.payload` faint under
        the pen. Whatever the frame held goes, as openDraft's does. */
     function underlay(o) {
-      under = (o && o.payload) ? { payload: o.payload, first: o.first || '', own: !!o.own, paper: !!o.paper } : null;
+      under = (o && o.payload) ? { payload: o.payload, first: o.first || '', own: !!o.own, paper: !!o.paper, lines: !!o.lines } : null;
       payload = null;
       guideFile = null;
       payloadEditor = frameEditor = 'pad';

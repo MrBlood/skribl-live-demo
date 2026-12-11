@@ -12,7 +12,10 @@
    already are. What stays with each editor is what genuinely differs: the
    payload, the network call and what a post leaves behind (the Pad's
    editor_post.js, Flip's shareSkribl). Both drive the sheet through the handle
-   attach() returns.
+   attach() returns: each binds its Add to the handle's press(), which opens
+   the sheet, or, drawing back inside a host's composer, hands the drawing
+   straight back (DRAWING BACK, NO SHEET, below; cfg.start says where a
+   viewer starts, for the host's line about it).
 
    Everything below was editor_post.js's, moved rather than copied, comments and
    all, so the Pad behaves exactly as it did. */
@@ -994,6 +997,8 @@
          steps(), at(), set(i), say(i): the count, the step it stands on,
                   choose one, and the words under the row
          tile(i, canvas): Flip paints page i's small picture into it
+         line(i): the step in a few words, for a host's line under a
+                  draw-back ("the drawing at 0:12", "page 3 of 8"; lines())
        and cfg.preview() already answers with the wrap, so the big picture is
        the wrap: changing the step only asks it again, one paint a frame. */
     var wrapRow = $('postWrap'), wrapScrub = $('postWrapScrub'), wrapRange = $('postWrapRange'),
@@ -1610,8 +1615,46 @@
         close: close, canClose: function () { return !posting; } });
     }
 
+    /* DRAWING BACK, NO SHEET (the owner's 2A, Dec 11: "Draw back, Done,
+     * Post", three taps). Inside a host's composer that asks for it (its
+     * underlay's `lines`: editor_compose.js straight), an editor drawing back
+     * on somebody's drawing (lib/drawback.js) hands it straight back to the
+     * post when Add is pressed (and the Pad's Done: editor_compose.js), as
+     * the Draw on it layer's paper goes back in one tap. The host shows
+     * where viewers start and what shows before Play as lines under it, each
+     * a Change that opens this sheet on the drawing (the host's `sheet`,
+     * which opens it rather than pressing Add). Posts somebody makes keep the
+     * sheet: Post as art, the gallery's tick and the rest are asked there;
+     * and so does a host that asks nothing (a letter written back). */
+    function straight() {
+      return !!(cfg.compose && cfg.submit && window.SkriblCompose && window.SkriblCompose.straight
+                && window.SkriblCompose.straight() && !window.SKRIBL_PAPER && !window.SKRIBL_TUNE && !artOffer);
+    }
+    /* What the editor's Add does: hands it back, or opens the sheet. */
+    function press() {
+      if (straight()) { cfg.submit(); return; }
+      open();
+    }
+    /* WHAT IT SHOWS, IN TWO LINES (2A): where a viewer starts, as the speed
+     * row's pill says it (the editor's own `start`; null where it has no
+     * speed row: Flip), and what shows before Play in a few words (the
+     * editor's wrap `line`, or a wrapping paper; null with no Wrap row). Sent
+     * with the drawing as it goes back (editor_compose.js deliver), for the
+     * host's lines. */
+    function lines() {
+      var W = cfg.wrap, k = wrapRow && W && W.kind ? W.kind() : null;
+      var st = WP && WP.state ? WP.state() : null;
+      return {
+        start: cfg.start ? cfg.start() || null : null,
+        before: !k ? null : st && st.name ? 'wrapping paper' : W.line ? W.line(W.at()) || null : null
+      };
+    }
+
     var handle = {
       open: open,
+      press: press,
+      straight: straight,
+      lines: lines,
       close: close,
       setState: setState,
       refuse: refuse,

@@ -1084,6 +1084,24 @@ was, then `pad.close()`. The editor still publishes nothing. It is never offered
 tune, and an editor drawing back takes no offer. A host without `onArt`
 never sees one.
 
+**Drawing back, in three taps.** `pad.underlay({payload, first, own})` opens
+a fresh editor with somebody's drawing faint under the pen (Draw back:
+`lib/drawback.js`); what comes back on done is the new drawing alone, and
+joining the two is yours (the Skribl site's `social/drawback.py`). Pass
+`lines: true` as well and the editor hands the drawing straight back when
+the Pad's Done or either editor's Add is pressed, without its Post sheet,
+and `onDone`'s fourth argument says in a few words what that sheet would
+have asked: `{start, before}`, where a viewer starts ("Auto", "Fit", "2×";
+null on Flip, which asks none) and what shows before Play ("the finished
+drawing", "the drawing at 0:12", "page 3 of 8", "wrapping paper"). Say them
+under the drawing, each a button that calls `pad.open()` and then posts
+`skribl:compose:sheet` to the frame (the Skribl site's overlay `sheet` does
+both), which opens the editor's own sheet on the drawing; Add to post hands
+it back again with the lines as chosen. Without `lines` the sheet asks them,
+as ever: a host that does not show them never loses them. The Skribl site's
+Draw back does this (the owner's 2A, Dec 11; `docs/SOCIAL-SITE.md` section
+100).
+
 **One button, both editors.** Your composer needs one Skribl button, not two.
 The Pad opens; its ⋯ menu's "Flip Mode" row, while composing, opens Flip in
 the same frame, in compose mode, and Flip's "Skribl Pad" row comes back.
@@ -1121,9 +1139,16 @@ you are not using the module:
 
     editor -> host   skribl:compose:ready    up; send a payload if re-editing
     host   -> editor skribl:compose:load     {payload} put this back on canvas
-    editor -> host   skribl:compose:done     {payload, preview, hasAudio},
-                                             and {as: 'art', title} when art
-                                             was chosen where it was offered
+    editor -> host   skribl:compose:done     {payload, preview, hasAudio,
+                                             editor, lines}, and {as: 'art',
+                                             title} when art was chosen
+                                             where it was offered
+    host   -> editor skribl:compose:underlay {payload, first, own, lines}
+                                             draw back: a drawing faint under
+                                             the pen; `lines`, handed back
+                                             without the Post sheet
+    host   -> editor skribl:compose:sheet    open the Post sheet on the
+                                             drawing laid in
     editor -> host   skribl:compose:cancel   closed without attaching
     host   -> editor skribl:compose:guide    {file} a face's photo to trace
     host   -> editor skribl:compose:help     open the editor's How it works

@@ -57,7 +57,8 @@
  *   editor -> host   skribl:compose:ready    {editor} the editor is up; send
  *                                            a payload now if this is a re-edit
  *   host   -> editor skribl:compose:load     {payload} put this back on canvas
- *   editor -> host   skribl:compose:done     {payload, preview, hasAudio, editor}
+ *   editor -> host   skribl:compose:done     {payload, preview, hasAudio, editor,
+ *                                            lines}
  *
  * `editor` is 'pad' or 'flip' (v316). Composing, the Pad's ⋯ "Flip Mode" row
  * opens Flip in the same frame and Flip's "Skribl Pad" row comes back, so the
@@ -66,7 +67,7 @@
  * so the payload cannot say which it is, and the message does.
  *   editor -> host   skribl:compose:cancel   closed without attaching
  *   host   -> editor skribl:compose:guide    {file} a face's photo to trace
- *   host   -> editor skribl:compose:underlay {payload, first} draw back: a
+ *   host   -> editor skribl:compose:underlay {payload, first, lines} draw back: a
  *                                            drawing faint under the pen
  *                                            (lib/drawback.js)
  *   host   -> editor skribl:compose:say      {button, lead, rest, aside}
@@ -89,7 +90,17 @@
  *                                            sheet goes away, as it was
  *   host   -> editor skribl:compose:sheet    open the Post sheet on the
  *                                            drawing laid in (a host's Edit
- *                                            post: Wrap it again, inside it)
+ *                                            post: Wrap it again, inside it;
+ *                                            a Change under a draw-back)
+ *
+ * `lines` on done is {start, before}: where a viewer starts and what shows
+ * before Play, each in a few words or null (lib/postsheet.js lines), for a
+ * host that says them under a draw-back (the owner's 2A, Dec 11). A host
+ * that does asks with underlay's `lines: true`, and drawing back for it the
+ * drawing goes straight back without the Post sheet, on Add and on the
+ * Pad's Done (DONE HANDS IT BACK, below): three taps, Draw back, Done, Post.
+ * The host's own lines open the sheet, `sheet`, for what it asks. Without
+ * `lines` (a letter written back, say) the sheet asks them, as ever.
  *
  * `art` with `only: true` (start 'art', with `head`, `title` and `top`) is a
  * host saving art where it is (its Edit post): no pill, the host's `head`
@@ -202,7 +213,10 @@
         payload: payload,
         preview: preview || null,
         hasAudio: !!(media && media.music && media.music.data),
-        editor: EDITOR
+        editor: EDITOR,
+        /* Where a viewer starts and what shows before Play, in a few words
+           (the owner's 2A: lib/postsheet.js lines). */
+        lines: s && s.lines ? s.lines() : null
       };
       if (art) { msg.as = 'art'; msg.title = art.title; }
       else leaveFull();
@@ -212,8 +226,14 @@
     /* The host closing the overlay itself does not need this; it is for a
      * Cancel inside the editor, so the host can drop a spinner or restore
      * focus without guessing. */
-    cancel: function () { leaveFull(); send('skribl:compose:cancel'); }
+    cancel: function () { leaveFull(); send('skribl:compose:cancel'); },
+    /* DRAWING BACK IN THREE TAPS (the owner's 2A): drawing back for a host
+       that asked for it (the underlay's `lines`), the drawing goes straight
+       back, without the Post sheet (lib/postsheet.js press, and the Pad's
+       Done below). */
+    straight: function () { return linesAsked && !!(global.SkriblDrawBack && global.SkriblDrawBack.state()); }
   };
+  var linesAsked = false;
   global.SkriblCompose = api;
 
   /* ---- what the host is making (skribl:compose:say) --------------------- */
@@ -383,15 +403,22 @@
       topWas = null;
     }
   }
-  /* WRAP IT AGAIN, INSIDE A HOST'S EDIT (skribl:compose:sheet): the Post
-     sheet opened on the drawing laid in just before, as Add opens it. Asked
+  /* WRAP IT AGAIN, INSIDE A HOST'S EDIT (skribl:compose:sheet), and A CHANGE
+     UNDER A DRAW-BACK (the owner's 2A): the Post sheet opened on the drawing
+     laid in just before. Opened itself, not by pressing Add: drawing back,
+     Add hands the drawing straight back (lib/postsheet.js press). Asked
      again for a few frames while a drawing is still being laid in (Flip lays
-     its pages in after its images). */
+     its pages in after its images), and on the Pad until its canvas holds
+     the drawing again (app.js baseReadyNow): laid in, the canvas is cleared
+     while its base decodes, and the sheet's picture is made from the
+     canvas, so a sheet opened at once showed the paper without the lines
+     (a draw-back's, her drawing alone: found walking the owner's 2A). */
   function onSheet() {
     var tries = 0;
     (function again() {
-      var pb = doc.getElementById('postBtn');
-      if (pb && !pb.disabled) { pb.click(); return; }
+      var pb = doc.getElementById('postBtn'), s = sheet();
+      var laid = typeof baseReadyNow !== 'function' || baseReadyNow();
+      if (pb && !pb.disabled && s && laid) { if (!s.isOpen()) s.open(); return; }
       if (++tries < 40) setTimeout(again, 75);
     })();
   }
@@ -431,6 +458,9 @@
        its shape and paper the canvas's. Sent before a re-edit's `load`, so
        the drawing comes back onto the original's shape. */
     if (d && d.type === 'skribl:compose:underlay') {
+      /* `lines`: the host says the Post sheet's choices under the drawing
+         itself, and a draw-back goes straight back (api.straight). */
+      linesAsked = !!d.lines;
       if (d.payload && global.SkriblDrawBack) global.SkriblDrawBack.take({ payload: d.payload, first: d.first, own: !!d.own, paper: !!(d.paper && global.SKRIBL_PAPER) });
       return;
     }
@@ -444,6 +474,14 @@
       return;
     }
     if (!d || d.type !== 'skribl:compose:load' || !d.payload) return;
+    /* A TAKE HANDED BACK BY DONE (below) ends here, out of sight and without
+       its "Saved" toast, before the drawing is laid in again (Edit drawing,
+       or a Change under it): the Pad comes up as after any Done, Keep
+       drawing on its canvas. */
+    if (handedBack) {
+      handedBack = false;
+      if (typeof recording !== 'undefined' && recording && typeof endRecordingTake === 'function') endRecordingTake(true);
+    }
     /* Re-editing. loadSkribl() is the same function the player and the
      * draft-restore path use, so a re-opened drawing is restored exactly as a
      * loaded draft is — including its pauseMode, which decides replay timing.
@@ -546,9 +584,36 @@
     }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
   }
 
+  /* DONE HANDS IT BACK (the owner's 2A, Dec 11: "Draw back, Done, Post").
+     The Pad's Done, while drawing back on somebody's drawing, hands it
+     straight back to the post (lib/postsheet.js straight), as a paper goes
+     back from its layer in one tap (app.js). Held at the press, before the
+     Pad's own handler, so nothing of the Pad's changes under the finger
+     while the editor goes: the take is left as it stands and ends out of
+     sight, quietly, when the drawing is laid in again (`load`, above).
+     Nothing drawn, Done does what it always does. Flip has no Done: its Add
+     hands it back (flip.js openShareCompose). */
+  var handedBack = false;
+  function doneHandsBack() {
+    if (!doc.getElementById('recordBtn') || typeof endRecordingTake !== 'function') return;
+    doc.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest || !e.target.closest('#recordBtn')) return;
+      var s = sheet(), pb = doc.getElementById('postBtn');
+      if (typeof recording === 'undefined' || !recording || !pb || !s || !s.straight || !s.straight()) return;
+      if (global.SkriblCapture) global.SkriblCapture.commitActiveStroke();
+      if (typeof strokes === 'undefined' || !strokes.length) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      handedBack = true;
+      pb.disabled = false;
+      pb.click();
+    }, true);
+  }
+
   function ready() {
     hideDuplicateFields();
     addAlwaysReady();
+    doneHandsBack();
     watchErrand();
     /* The header's × (compose mode only): back to the host's post. The host
      * closes its overlay on cancel and keeps the frame, so the drawing is
