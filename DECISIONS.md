@@ -62341,7 +62341,10 @@ beside others and alone.
 
 PAD AND FLIP: not touched. The bell is the site's; the editors draw none.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: verify_icons and every site suite side by side (the bell is on
+every page): 24 of 24 ok, nothing red, nothing re-run; verify_icons 83/83,
+verify_socialactivity 51/51, verify_socialletters 49/49; and verify_docs.
+Not sealed since v331.
 
 LEARNED. A probe that asks whether an icon is filled by looking for any
 filled part asks the wrong thing the day a part is solid on purpose; ask the
