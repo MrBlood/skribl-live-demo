@@ -62192,3 +62192,47 @@ an instrument for a drawn line follows an edge, not a weighted middle: the
 middle of a groove over a light read a sway in a straight line (0.3 to 0.99
 px) until it followed where the line meets its glint (0.0 straight, 1.0
 drawn).
+
+## After v331 -- Blooby in the spotlight on a desk's first visit to Home (Dec 11)
+
+THE ASK. The splash, Blooby in the spotlight (the owner's "All yes, B with
+the stage spotlight", Nov 15, and the dark opening of Dec 5), was the Home
+Screen app's alone, once a launch; a browser's tab never showed it, by
+design (splash-boot.js). The owner, Dec 11: "Also, why no blooby with
+spotlight on desktop?" Cal: the app's opening by design, the replay link
+(?splash=again) to see it, and an offer: once, on a person's first visit to
+Home, so a shared link never waits behind it. Then: "It should show blooby
+with spotlight on first visit on desktop. When you're done with comments,
+do that." Built after #1292 merged. No mock: the show is the one already
+chosen; only when it plays is new.
+
+WHAT IT IS (splash-boot.js, A PERSON'S FIRST VISIT ON A DESK; section 97 of
+docs/SOCIAL-SITE.md). In a browser's tab with a mouse ((hover: hover) and
+(pointer: fine)), on Home (base.html marks the head's splash-boot.js tag
+data-home where here is 'home': the front door signed out, the feed signed
+in), the first time this browser has been there (no blooby.splash.v1, which
+splash.js sets as the show leaves), the page opens on the first-time show,
+once; a click or a key skips it, as in the app. A phone's tab, a first
+visit to any other page, and automation (navigator.webdriver) never meet it,
+unless automation asks (window.__bloobySplashDesk, as Skribl's hello and
+hop are asked for), so no suite's desk browser is held up by it. The app's
+once-a-launch and the replay link are unchanged. Tried on a fresh server:
+the show over the whole desk window, gone by itself and remembered; a click
+skipped it; the Gallery first had none and Home after it played it; a phone
+none; automation none.
+
+THE CHECKS. verify_socialapp 20, four rows: a person's first visit to Home
+on a desk plays the first-time show over the whole window, not the app,
+goes by itself and is remembered, and a later visit in a new tab of the same
+browser (its own sessionStorage, the same localStorage) has none; a click
+skips it and that is remembered; only on Home (the Gallery first, none;
+Home after, the show); never on a phone, never for automation unless it
+asks. A person is a browser whose navigator.webdriver is false, stood in
+for by an init script. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE:
+Home's tag removed (all four rows); the Home condition removed (Home only);
+the desk condition removed (the phone's row); the automation guard removed
+(the same row); "once" removed (the first row: a new tab showed it again);
+the skip removed from splash.js (the skip's row). As built, sections 8, 20
+and 10: 28 of 28.
+
+THE SUITES: BATTERY_PENDING

@@ -2325,7 +2325,8 @@ not come never holds the page, and the page's own drawings wait for it).
 The replay link (the owner's "Sure", Dec 5, as the editors' hello has
 `?hello=again`): any of the site's pages opened with `?splash=again` plays
 the first-time show, in the app or any browser's tab, on every load that
-carries it. The light is what lets his dark outline show (standing, 4.5:1
+carries it. Since Dec 11 a person's first visit to Home in a desk's browser
+plays the first-time show too, once (section 97). The light is what lets his dark outline show (standing, 4.5:1
 and more for nearly all of it; in the air, where his hands reach the cone's soft edge,
 1.8:1 and more for nearly all of it; 1.1:1 on the night alone). The Pad's and Flip's hello at blooby.app falls the same way
 now. THE APP'S TOP EDGE (the owner, Nov 15: "the top bar is fuzzy on top"):
@@ -6012,3 +6013,27 @@ every conversation, the groove as styled and as painted, its sway read where
 its line meets its glint, light mode matched to dark, the arrival, the
 landing glow, High Contrast); `verify_socialmentions.py` 10 (a mention in the
 first conversation reads on the page, 7.63 light and 9.89 dark).
+
+## 97. Blooby in the spotlight on a desk's first visit (Dec 11)
+
+The owner, Dec 11, of the splash (section 17's THE SPLASH, until then the
+Home Screen app's alone): "why no blooby with spotlight on desktop?", then,
+offered it once on a first visit to Home: "It should show blooby with
+spotlight on first visit on desktop."
+
+- **A person's first visit to Home in a desk's browser** plays the
+  first-time show once: the word writing itself in the dark, the lamp, the
+  light on Blooby, his jump, the wink. A desk is a browser with a mouse
+  (`(hover: hover) and (pointer: fine)`); Home says so on the head's
+  `splash-boot.js` tag (`data-home`), so a shared link to a drawing never
+  waits behind the show; "first" is the browser's `blooby.splash.v1`, which
+  the show sets as it goes.
+- **A click or a key skips it**, as in the app, and that is remembered too.
+- **Never on a phone's tab, never on another page first, never for
+  automation** (navigator.webdriver) unless it asks
+  (`window.__bloobySplashDesk`); the app, once a launch, and the replay link
+  (`?splash=again`) are as they were.
+
+Checks: `verify_socialapp.py` 20 (a person's first visit, its going and
+being remembered across tabs, the skip, Home only, a phone, automation and
+asking); section 8's rows as before.
