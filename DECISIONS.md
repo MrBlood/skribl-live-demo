@@ -62235,4 +62235,6 @@ the desk condition removed (the phone's row); the automation guard removed
 the skip removed from splash.js (the skip's row). As built, sections 8, 20
 and 10: 28 of 28.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: every site suite side by side (base.html and splash-boot.js are
+on every page): 23 of 23 ok, nothing red, nothing re-run; verify_socialapp
+137/137; and verify_docs. Not sealed since v331.
