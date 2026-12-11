@@ -17,7 +17,8 @@
  * blooby-hello.json, the site's hello, played by Skribl's in-post player as
  * a draft) and Blooby's strip (brand/blooby-splash-jump.webp, his seven poses
  * drawn by the real Pad, the lamp's light on each: harness/tools/
- * lamplight.py), fetched only here, so a browser tab never downloads it.
+ * lamplight.py), fetched only here, so a page that shows no splash never
+ * downloads it.
  * Then (is-on, is-lamp, is-lit: social.css):
  * - THE FIRST TIME EVER, in the dark, "blooby." draws itself and its period
  *   falls, as skribl's i-dot does. A beat, and the lamp over the stage warms
