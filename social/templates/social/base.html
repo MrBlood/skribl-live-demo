@@ -154,7 +154,7 @@
    so the page keeps its one inline script. For a splash, it asks for the
    show's two pictures at once (the same addresses as the splash's own,
    below). splash.js plays it. #}
-<script src="{{ social_asset('splash-boot.js') }}" data-word="{{ social_asset('brand/blooby-hello.json') }}" data-jump="{{ social_asset('brand/blooby-splash-jump.webp') }}"></script>
+<script src="{{ social_asset('splash-boot.js') }}" data-word="{{ social_asset('brand/blooby-hello.json') }}" data-jump="{{ social_asset('brand/blooby-splash-jump.webp') }}"{% if here == 'home' %} data-home{% endif %}></script>
 <script src="{{ skribl_asset('lib/theme.js') }}" defer></script>
 {% if composing %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>
 {#- A drawing handed over from Skribl's own pages (Add to a post there: step 4,
@@ -178,15 +178,17 @@
 {# THE BLOOBY APP'S SPLASH (the owner, Nov 15: "make a splash screen load
    first and show blooby", on the dark ground "with no stars", then "All yes,
    B with the stage spotlight"): over the page while <html> is-splashing
-   (splash-boot.js: the Home Screen app, once a launch, or any page opened
-   with ?splash=again, the replay link), and nothing at all otherwise
+   (splash-boot.js: the Home Screen app, once a launch; a person's first
+   visit to Home in a desk's browser, once ever; or any page opened with
+   ?splash=again, the replay link), and nothing at all otherwise
    (social.css, THE SPLASH). Its dark opening (the owner, Dec 5): "blooby."
    writes itself in the dark under the stage, its blush falling as skribl's
    i-dot does, played by Skribl's own player as a draft; a lamp comes on over
    the stage and its light comes up on Blooby; he jumps, hands thrown up, and
    the period winks (splash.js, which paints the lamp and its light). His
    strip is named, not loaded: splash.js fetches it only for a splash, so a
-   browser tab never downloads it unless the replay link asks for the show. #}
+   browser tab never downloads it unless it shows one (a desk's first visit to
+   Home, or the replay link). #}
 <div class="splash" id="bloobySplash" role="img" aria-label="Blooby" data-splash="{{ social_asset('brand/blooby-hello.json') }}">
   <div class="splash-show">
     <div class="splash-beam" aria-hidden="true"><i></i></div>

@@ -12,8 +12,16 @@
  * and loses when it is closed): <html> gets is-splashing, which shows the
  * splash (social.css, THE SPLASH), and is-splash-first the first time ever
  * (localStorage), when the word writes itself in the dark and the period
- * winks; after that the word is there and the period blinks. A browser tab
- * never shows it. Storage that throws shows nothing.
+ * winks; after that the word is there and the period blinks. Storage that
+ * throws shows nothing.
+ *
+ * AND A PERSON'S FIRST VISIT ON A DESK (the owner, Dec 11: "It should show
+ * blooby with spotlight on first visit on desktop"): a browser's tab with a
+ * mouse (hover and a fine pointer: a desk, not a phone), on Home (data-home
+ * on this script's tag, so a shared link to a drawing never waits behind
+ * it), the first time this browser has been there (no blooby.splash.v1, which
+ * the show sets as it goes): the first-time show, once; a click or a key
+ * skips it (splash.js). Otherwise a browser's tab never shows it.
  *
  * THE REPLAY LINK (the owner's "Sure", Dec 5, as the Pad's and Flip's hello
  * has ?hello=again): an address with ?splash=again plays the first-time show
@@ -44,7 +52,10 @@
  * THE APP'S TOP EDGE).
  *
  * Automation asks for it (window.__bloobySplashForce, before the page loads),
- * as Skribl's hello is asked for: every suite's browser is a tab. */
+ * as Skribl's hello is asked for: every suite's browser is a tab, and a desk's
+ * with a mouse, so it never meets the first visit's show either unless it asks
+ * for that one (window.__bloobySplashDesk) or says it is a person (no
+ * navigator.webdriver). */
 (function () {
   'use strict';
   var LONGEST = 9000;
@@ -54,7 +65,14 @@
   try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
   var again = false;
   try { again = /[?&]splash=again(&|$)/.test(window.location.search); } catch (e) { /* none, then */ }
-  if (!app && !again) return;
+  var desk = false;
+  if (!app && !again && me && me.hasAttribute('data-home') && (!nav.webdriver || window.__bloobySplashDesk === true)) {
+    try {
+      desk = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        && !window.localStorage.getItem('blooby.splash.v1');
+    } catch (e) { desk = false; }
+  }
+  if (!app && !again && !desk) return;
   if (app) root.classList.add('is-app');
   try {
     var launched = window.sessionStorage.getItem('blooby.splash.launch');

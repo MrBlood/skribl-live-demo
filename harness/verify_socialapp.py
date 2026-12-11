@@ -3146,6 +3146,70 @@ with sync_playwright() as pw:
         except Exception as exc:  # noqa: BLE001
             stopped(18, exc)
 
+    if part(20, "the splash on a desk: a person's first visit to Home plays the first-time show, once; a click skips it;"
+                " only on Home; never on a phone; never for automation unless it asks"):
+        # THE OWNER, Dec 11: "It should show blooby with spotlight on first visit on desktop" (splash-boot.js, A PERSON'S
+        # FIRST VISIT ON A DESK). A person is a browser that does not say it is automation: navigator.webdriver false,
+        # stood in for here by an init script. A later visit is a new tab of the same browser (its own sessionStorage,
+        # the same localStorage), so "once" is held across visits and not by the tab's own launch.
+        try:
+            PERSON20 = "Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });"
+            READ20 = r"""() => ({ cls: document.documentElement.className.split(/\s+/)
+                .filter(c => c.startsWith('is-splash') || c === 'is-app').sort(),
+              seen: localStorage.getItem('blooby.splash.v1') })"""
+            FIRST20 = ["is-splash-first", "is-splashing"]
+            ctx, pg = browser_as(b, None, screen="desk", scheme="dark", init=(PERSON20,))
+            pg.goto(BASE + "/social/")
+            first20 = pg.evaluate(READ20)
+            painted20 = pg.evaluate("""() => { const s = document.getElementById('bloobySplash');
+              return !!s && getComputedStyle(s).display !== 'none' && s.getBoundingClientRect().width >= innerWidth - 1; }""")
+            pg.wait_for_function("() => !document.documentElement.classList.contains('is-splashing')", timeout=12000)
+            after20 = pg.evaluate(READ20)
+            later = ctx.new_page()
+            later.goto(BASE + "/social/")
+            later20 = later.evaluate(READ20)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, screen="desk", init=(PERSON20,))
+            pg.goto(BASE + "/social/")
+            pg.wait_for_timeout(1200)
+            pg.mouse.click(640, 430)
+            pg.wait_for_timeout(900)
+            skipped20 = pg.evaluate(READ20)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, screen="desk", init=(PERSON20,))
+            pg.goto(BASE + "/social/explore")
+            elsewhere20 = pg.evaluate(READ20)
+            pg.goto(BASE + "/social/")
+            home20 = pg.evaluate(READ20)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, screen="phone", init=(PERSON20,))
+            pg.goto(BASE + "/social/")
+            phone20 = pg.evaluate(READ20)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, screen="desk")
+            pg.goto(BASE + "/social/")
+            bot20 = pg.evaluate(READ20)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, screen="desk", init=("window.__bloobySplashDesk = true;",))
+            pg.goto(BASE + "/social/")
+            asked20 = pg.evaluate(READ20)
+            close_ctx(ctx, pg)
+            check("A PERSON'S FIRST VISIT TO HOME ON A DESK (the owner, Dec 11: \"It should show blooby with spotlight on first"
+                  " visit on desktop\"): the first-time show plays over the whole window (a tab, not the app), goes by itself"
+                  " and is remembered; a later visit, in a new tab of the same browser, has none",
+                  first20["cls"] == FIRST20 and painted20 and after20 == {"cls": [], "seen": "1"} and later20["cls"] == [],
+                  json.dumps({"first": first20, "painted": painted20, "after": after20, "later": later20}))
+            check("...a click skips it, and that is remembered too", skipped20 == {"cls": [], "seen": "1"}, json.dumps(skipped20))
+            check("...only on Home, so a shared link never waits behind it: a first visit to the Gallery has none, and Home"
+                  " after it plays it", elsewhere20 == {"cls": [], "seen": None} and home20["cls"] == FIRST20,
+                  json.dumps({"gallery": elsewhere20, "then Home": home20}))
+            check("...never on a phone (a touch screen), and never for automation unless it asks (every suite's browser is a"
+                  " desk's tab): window.__bloobySplashDesk asks",
+                  phone20["cls"] == [] and bot20["cls"] == [] and asked20["cls"] == FIRST20,
+                  json.dumps({"phone": phone20, "automation": bot20, "asked": asked20}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(20, exc)
+
     if part(10, "no page errors, no console errors and no CSP violations"):
         try:
             check("no page errors, no console errors and no CSP violations, in every browser the suite opened",
