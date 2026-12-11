@@ -100,6 +100,18 @@
      dark one at the foot, are gone. On a phone (3x) it is the 1px it was. */
   --row-band: #ffffff;
   --row-band-sheet: #ffffff;
+  /* THE COMMENTS' LIGHT AND GROOVE (the owner's E1, light mode matched to dark, Dec 11, below): the
+     page's own purple under every conversation, 4% here and 6% in dark, so the two read the same (1.04:1
+     at its brightest); and the groove drawn by hand, a line with its glint just under it, in two wavers
+     taken in turn (a, b): in light its line #3c288c at 8%, in dark black at 55% over a glint of white at
+     8%. The art for each is written once here and the theme picks it. */
+  --cm-glow: rgba(124, 92, 255, 0.04);
+  --cm-groove-a: var(--cm-groove-light-a);
+  --cm-groove-b: var(--cm-groove-light-b);
+  --cm-groove-light-a: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 6%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M4 2.72C70 1.64 132 3.56 206 2.48S332 1.52 396 2.60%27 fill=%27none%27 stroke=%27%233c288c%27 stroke-opacity=%270.08%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M4 3.62C70 2.54 132 4.46 206 3.38S332 2.42 396 3.50%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-opacity=%271%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3C/svg%3E");
+  --cm-groove-light-b: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 6%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M4 2.24C60 3.08 140 1.52 210 2.54S340 3.26 396 2.12%27 fill=%27none%27 stroke=%27%233c288c%27 stroke-opacity=%270.08%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M4 3.14C60 3.98 140 2.42 210 3.44S340 4.16 396 3.02%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-opacity=%271%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3C/svg%3E");
+  --cm-groove-dark-a: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 6%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M4 2.72C70 1.64 132 3.56 206 2.48S332 1.52 396 2.60%27 fill=%27none%27 stroke=%27%23000000%27 stroke-opacity=%270.55%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M4 3.62C70 2.54 132 4.46 206 3.38S332 2.42 396 3.50%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-opacity=%270.08%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3C/svg%3E");
+  --cm-groove-dark-b: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 6%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M4 2.24C60 3.08 140 1.52 210 2.54S340 3.26 396 2.12%27 fill=%27none%27 stroke=%27%23000000%27 stroke-opacity=%270.55%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M4 3.14C60 3.98 140 2.42 210 3.44S340 4.16 396 3.02%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-opacity=%270.08%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3C/svg%3E");
   --tile-line: 1px;
   --tile-edge: #dfdcf0;
   /* The tile's edge under a mouse (THE TILE ANSWERS A MOUSE, below): the site's own hover line, the one a face
@@ -219,6 +231,9 @@
   --draw-wait: #2e2650;             /* No dinge: a deep violet, it was near-black */
   --row-band: #171723;              /* obsidian (ENAMEL, above): 1.06:1 from the page */
   --row-band-sheet: #171723;
+  --cm-glow: rgba(124, 92, 255, 0.06);   /* the comments' light, 6% where light mode has 4% (E1, Dec 11) */
+  --cm-groove-a: var(--cm-groove-dark-a);
+  --cm-groove-b: var(--cm-groove-dark-b);
   --tile-edge: color-mix(in srgb, rgb(226 224 255) 10%, var(--row-band));
   --quote-page: #201b3c;            /* the well on the page: a clear violet, 1.15:1 on it (Nov 28) */
   --sheet-line: color-mix(in srgb, rgb(124 92 255) 90%, var(--page));
@@ -287,6 +302,9 @@
     --draw-wait: #2e2650;
     --row-band: #171723;
     --row-band-sheet: #171723;
+    --cm-glow: rgba(124, 92, 255, 0.06);
+    --cm-groove-a: var(--cm-groove-dark-a);
+    --cm-groove-b: var(--cm-groove-dark-b);
     --tile-edge: color-mix(in srgb, rgb(226 224 255) 10%, var(--row-band));
     --quote-page: #201b3c;
     --sheet-line: color-mix(in srgb, rgb(124 92 255) 90%, var(--page));
@@ -3011,17 +3029,43 @@ a.post-face { text-decoration: none; }
    of the rows on their phone: "Remove the horizontal purple line separating
    the replies. Then maybe each diff comment should have super subtle
    background color that alternates?"; then "D and a third looks good", to
-   the mock): the feed's pen line between conversations is gone, and every
-   other conversation, a comment with the replies under it, sits on a band of
-   the Gallery tiles' colour (--row-band: white in light, obsidian in dark,
-   1.08:1 and 1.06:1 from the page, the "almost imperceptible but enough" of
-   the Gallery's rows), 16px round, reaching 10px past the words and the
-   faces each side so nothing moves; 4px between two conversations. Which
-   ones are banded the page says once (_comments.html) and comments.js keeps
-   (band()), so nothing changes colour as comments come. */
-.cm-list > .cm { margin: 0 -10px; padding: 12px 10px 4px; border-radius: 16px; }
+   the mock): the feed's pen line between conversations is gone. A
+   conversation, a comment with the replies under it, reaches 10px past the
+   words and the faces each side so nothing moves; 4px between two.
+   THE LIGHT UNDER EVERY CONVERSATION, THE GROOVE DRAWN BY HAND (the owner,
+   Dec 11: lighter, then "I want it almost imperceptible"; then, of the light
+   the page wears at its top, "show me same as top illumination fade, but from
+   bottom up"; then, of Bluesky's line on every post, "if we do everyone the
+   light probably should be fainter, and can line be hand drawn with groove?",
+   "I like E1", and "Yes, build matched"): no band. Every conversation is lit
+   from below by that light (body, THE PAGE IS PAD'S: Skribl purple, an oval
+   brightest at its middle), turned over and fainter (--cm-glow: 6% in dark,
+   4% in light, so the two themes read the same, 1.04:1 at its brightest), in
+   the conversation's own proportions, gone before its sides and its top;
+   square ("No boarder radius either"). Under every one but the last, edge to
+   edge, a groove drawn by hand, Home's way with its line between posts: a fine
+   line with its glint just under it, its waver under a pixel either way, one
+   of two (--cm-groove-a, -b) taken in turn so two neighbours never match.
+   Which one each takes the page says once (_comments.html, is-band, every
+   other conversation from the first) and comments.js keeps (band()), so
+   nothing changes as comments come. */
+.cm-list > .cm {
+  position: relative; margin: 0 -10px; padding: 12px 10px 4px;
+  background: radial-gradient(115% 100% at 50% 106%, var(--cm-glow) 0%, transparent 60%);
+}
 .cm-list > .cm + .cm { margin-top: 4px; }
-.cm-list > .cm.is-band { background: var(--row-band); }
+.cm-list > .cm:not(:last-child)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; pointer-events: none;
+  background: var(--cm-groove-b) center / 100% 100% no-repeat;
+}
+.cm-list > .cm.is-band:not(:last-child)::after { background-image: var(--cm-groove-a); }
+/* Windows' High Contrast puts the light away and would keep the drawn groove in colours it cannot set, so
+   the groove is a line in the mode's own ink there, as Home's line between posts is. */
+@media (forced-colors: active) {
+  .cm-list > .cm:not(:last-child)::after, .cm-list > .cm.is-band:not(:last-child)::after {
+    forced-color-adjust: none; bottom: 0; height: 1px; background: CanvasText;
+  }
+}
 .cm .face-ring { --skribl-face-size: 36px; width: 36px; height: 36px; }
 .cm-main { min-width: 0; }
 /* The name at 15px in the site's 600, the time at 14 (A, Dec 10: type and
@@ -3366,8 +3410,9 @@ a.post-face { text-decoration: none; }
 }
 .cm.is-landed.is-fading::before { opacity: 0; }
 /* A conversation in the list glows on its band's own shape (EVERY OTHER
-   CONVERSATION ON A BAND): the band reaches 10px past the words already. */
-.cm-list > .cm.is-landed::before { left: 0; right: 0; }
+   CONVERSATION ON A BAND): the band reaches 10px past the words already, and
+   is square (the owner's I, Dec 11). */
+.cm-list > .cm.is-landed::before { left: 0; right: 0; border-radius: 0; }
 
 /* ---- LIKES (phase 2; the likes mock and the owner's "I like d.", Nov 13,
    then way 3, "Yes"), in the mock's own sizes. THE HEART in our pen

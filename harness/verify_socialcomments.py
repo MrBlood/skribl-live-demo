@@ -1559,45 +1559,78 @@ ROWS51 = """(ids) => ids.map(id => { const li = document.getElementById('c-' + i
            ground: cs.backgroundColor, ring: cs.boxShadow, border: cs.borderTopStyle, outline: cs.outlineStyle,
            room: Math.round((m.left - f.right) * 100) / 100,
            art: art ? Math.round((art.getBoundingClientRect().width - m.width) * 100) / 100 : null }; })"""
-# EVERY OTHER CONVERSATION ON A BAND (section 51): each conversation in the
-# list, its band (its class, its ground against the band's token, its round,
-# its padding, its margins, the room above it), what is painted over it (its
-# ::after: nothing since the pen line went), and each reply's ground (none).
+# EVERY CONVERSATION LIT, A GROOVE UNDER EACH (section 51): each conversation
+# in the list, its class (is-band: which of the two drawn grooves it takes),
+# its ground (none) and its light (its background image), its round, its
+# padding, its margins, the room above it, and its groove (its ::after: where
+# it lies and what it paints); each reply's ground and light (none); the
+# light's token, the purple the page wears at its top (body's), and the two
+# grooves' tokens, each read as the page resolves it.
 BANDS51 = """() => { const list = document.querySelector('[data-cm-list]');
   const tops = [...list.children].filter(e => e.classList.contains('cm'));
-  const tok = document.createElement('span'); tok.style.backgroundColor = 'var(--row-band)'; list.appendChild(tok);
-  const band = getComputedStyle(tok).backgroundColor; tok.remove();
-  const one = li => { const cs = getComputedStyle(li);
-    return { cls: li.classList.contains('is-band'), ground: cs.backgroundColor, round: cs.borderTopLeftRadius,
+  const probe = (prop, v) => { const t = document.createElement('span'); t.style[prop] = v; list.appendChild(t);
+    const c = getComputedStyle(t)[prop]; t.remove(); return c; };
+  const page = (getComputedStyle(document.body).backgroundImage.match(/rgba?\\([^)]*\\)/) || [''])[0];
+  const one = li => { const cs = getComputedStyle(li), a = getComputedStyle(li, '::after');
+    return { cls: li.classList.contains('is-band'), ground: cs.backgroundColor, light: cs.backgroundImage, round: cs.borderTopLeftRadius,
              pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].join(' '), side: [cs.marginLeft, cs.marginRight].join(' '),
-             above: cs.marginTop, after: getComputedStyle(li, '::after').content }; };
-  return { band, tops: tops.map(one), replies: [...list.querySelectorAll('.cm-chain > .cm')].map(li => getComputedStyle(li).backgroundColor) }; }"""
+             above: cs.marginTop, after: a.content, groove: [a.left, a.right, a.bottom, a.height].join(' '), gpaint: a.backgroundImage }; };
+  return { glow: probe('color', 'var(--cm-glow)'), page, a: probe('backgroundImage', 'var(--cm-groove-a)'),
+           b: probe('backgroundImage', 'var(--cm-groove-b)'), tops: tops.map(one),
+           replies: [...list.querySelectorAll('.cm-chain > .cm')].map(li => [getComputedStyle(li).backgroundColor, getComputedStyle(li).backgroundImage]) }; }"""
 
 
-def band_paint51(pg):
-    """A BAND AS PAINTED (section 51): inside the first conversation's band (its
-    top-left, in the 10px past the faces) against the page just outside it, as
-    a contrast; and the second conversation's own top-left, the page itself."""
+def glow_paint51(pg):
+    """THE LIGHT AND THE GROOVE AS PAINTED (section 51; a rect is not a paint),
+    in the first two conversations, whole pixels of the screen's own, each spot
+    brought to the middle of the screen before it is read (a conversation may
+    be a tall drawing): the light at the middle of each one's floor (8px over
+    its foot) against the page (the second's top, where its light has gone),
+    and the first's at its side (4px in) and its top (4px down); and each
+    one's groove, at twelve points across it (6% to 94%): its strongest pixel
+    against the light just over it, and where its dark line meets the glint
+    under it (the strip's sharpest rise), whose sway says it is drawn by hand
+    (a straight one keeps one row) and whose largest step from one point to
+    the next says it never kinks."""
     from PIL import Image
     import io
-    box = pg.evaluate("""() => { const t = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'));
-      t[0].scrollIntoView({ block: 'center' }); const a = t[0].getBoundingClientRect(), b = t[1].getBoundingClientRect();
-      return { a: [a.left, a.top, a.width, a.height], b: [b.left, b.top, b.width, b.height], vw: innerWidth }; }""")
-    pg.wait_for_timeout(250)
-    box = pg.evaluate("""() => { const t = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'));
-      const a = t[0].getBoundingClientRect(), b = t[1].getBoundingClientRect();
-      return { a: [a.left, a.top, a.width, a.height], b: [b.left, b.top, b.width, b.height], vw: innerWidth }; }""")
-    im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
-    k = im.size[0] / box["vw"]
+    boxes = pg.evaluate("""() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))
+      .slice(0, 2).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width, r.height]; })""")
 
-    def px(x, y):
-        return im.getpixel((min(max(round(x * k), 0), im.size[0] - 1), min(max(round(y * k), 0), im.size[1] - 1)))
-    ax, ay, _aw, ah = box["a"]
-    bx, by, _bw, _bh = box["b"]
-    inside, outside = px(ax + 5, ay + ah / 2), px(ax - 3, ay + ah / 2)
-    second = px(bx + 5, by + 20)
-    return {"band": round(contrast(inside, outside), 3), "second": round(contrast(second, outside), 3),
-            "inside": inside, "page": outside}
+    def shot(doc_y):
+        top = pg.evaluate("(y) => { window.scrollTo(0, Math.max(0, y - innerHeight / 2)); return scrollY; }", doc_y)
+        pg.wait_for_timeout(200)
+        im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+        k = im.size[0] / pg.evaluate("() => innerWidth")
+        top = pg.evaluate("() => scrollY")
+
+        def px(x, y):
+            return im.getpixel((min(max(int(x * k), 0), im.size[0] - 1), min(max(int((y - top) * k), 0), im.size[1] - 1)))
+        return im, k, top, px
+    (ax, ay, aw, ah), (bx, by, bw, bh) = boxes
+    _im, _k, _t, px = shot(by + 4)
+    page = px(bx + bw / 2, by + 4)
+    _im, _k, _t, px = shot(ay + 4)
+    out = {"floor": [], "side": None, "top": round(contrast(px(ax + aw / 2, ay + 4), page), 3), "strong": [], "sway": [], "step": []}
+    for n, (x, y, w, h) in enumerate(boxes):
+        foot = y + h
+        im, k, top, px = shot(foot)
+        out["floor"].append(round(contrast(px(x + w / 2, foot - 8), page), 3))
+        if n == 0:
+            out["side"] = round(contrast(px(x + 4, foot - 8), page), 3)
+        edges, strong = [], 1.0
+        for i in range(12):
+            xx = int((x + w * (0.06 + 0.88 * i / 11)) * k)
+            ref = im.getpixel((xx, int((foot - 5 - top) * k)))
+            ys = list(range(int((foot - 3.5 - top) * k), int((foot + 3.5 - top) * k)))
+            ls = [lum(im.getpixel((xx, yy))) for yy in ys]
+            j = max(range(len(ls) - 1), key=lambda q: ls[q + 1] - ls[q])
+            edges.append((ys[j] + 1) / k + top - foot)
+            strong = max(strong, max(contrast(im.getpixel((xx, yy)), ref) for yy in ys))
+        out["strong"].append(round(strong, 3))
+        out["sway"].append(round(max(edges) - min(edges), 2))
+        out["step"].append(round(max(abs(b_ - a_) for a_, b_ in zip(edges, edges[1:])), 2))
+    return out
 
 
 # THE THREAD'S LINE UNDER COMMENT `id` (section 51), as laid out: where its run
@@ -5965,7 +5998,7 @@ with sync_playwright() as p:
                     cpg.wait_for_timeout(500)
                     seen[f"{screen} {scheme}"] = {"rows": cpg.evaluate(ROWS51, kinds), "bands": cpg.evaluate(BANDS51),
                                                   "thread": cpg.evaluate(THREAD51, long_c),
-                                                  "paint": thread_paint51(cpg, long_c, scale), "bandp": band_paint51(cpg)}
+                                                  "paint": thread_paint51(cpg, long_c, scale), "glowp": glow_paint51(cpg)}
                     close_ctx(cctx, cpg)
             one = seen["phone light"]
             check("NO BALLOON (the owner's A, Dec 10): nothing of one on the page (no drawn line, no tail), each comment's"
@@ -5981,22 +6014,47 @@ with sync_playwright() as p:
                   all(v["rows"][k] and v["rows"][k]["art"] is not None and abs(v["rows"][k]["art"]) <= 0.5 for v in seen.values() for k in (2, 3)),
                   json.dumps({k: [r["art"] for r in v["rows"]] for k, v in seen.items()}))
             bands = {k: v["bands"] for k, v in seen.items()}
-            check("EVERY OTHER CONVERSATION ON A BAND (the owner's \"Remove the horizontal purple line separating the"
-                  " replies ... each diff comment should have super subtle background color that alternates?\", then \"D"
-                  " and a third looks good\", Dec 10): the first conversation on the band, then every other one, a"
-                  " conversation and its replies together (a reply no ground of its own), the Gallery tiles' colour"
-                  " (--row-band), 16px round, 12px over and 4px under the conversation, 10px past it each side, 4px between"
-                  " two; no pen line over any of them: phone and desk, light and dark",
-                  all(len(v["tops"]) >= 3
-                      and all(t["cls"] == (i % 2 == 0) and t["ground"] == (v["band"] if i % 2 == 0 else "rgba(0, 0, 0, 0)")
-                              and t["round"] == "16px" and t["pad"] == "12px 10px 4px 10px" and t["side"] == "-10px -10px"
-                              and t["after"] == "none" and (i == 0 or t["above"] == "4px") for i, t in enumerate(v["tops"]))
-                      and all(g == "rgba(0, 0, 0, 0)" for g in v["replies"]) for v in bands.values()),
-                  json.dumps(bands["phone light"])[:700])
-            check("...and as painted it is almost imperceptible but there: the band 1.03 to 1.15 to 1 from the page round"
-                  " it (1.08 light, 1.06 dark as built), the next conversation the page itself, phone and desk",
-                  all(v["bandp"] and 1.03 <= v["bandp"]["band"] <= 1.15 and v["bandp"]["second"] <= 1.01 for v in seen.values()),
-                  json.dumps({k: v["bandp"] for k, v in seen.items()}))
+            check("EVERY CONVERSATION LIT FROM BELOW, A GROOVE DRAWN UNDER EACH (the owner's E1, Dec 11: \"if we do everyone"
+                  " the light probably should be fainter, and can line be hand drawn with groove?\", \"I like E1\", \"Yes,"
+                  " build matched\"): every conversation lit from the middle of its floor by the light the page wears at its"
+                  " top, its own purple (body's), fainter (--cm-glow: 6% in dark, 4% in light), in its own proportions, gone"
+                  " by 60% of the way; no ground; square; under every one but the last, edge to edge, a groove drawn by hand"
+                  " (its 6px box straddling the foot), one of two (--cm-groove-a on every other from the first, -b on the"
+                  " rest) so two neighbours never match, and nothing under the last; 12px over and 4px under the"
+                  " conversation, 10px past it each side, 4px between two; a reply no light or groove of its own: phone and"
+                  " desk, light and dark",
+                  all(len(v["tops"]) >= 3 and v["page"].startswith("rgba(124, 92, 255,")
+                      and v["glow"] == ("rgba(124, 92, 255, 0.04)" if k.endswith("light") else "rgba(124, 92, 255, 0.06)")
+                      and v["a"].startswith('url("data:image/svg+xml') and v["b"].startswith('url("data:image/svg+xml')
+                      and v["a"] != v["b"]
+                      and all(t["cls"] == (i % 2 == 0) and t["ground"] == "rgba(0, 0, 0, 0)"
+                              and t["light"] == f"radial-gradient(115% 100% at 50% 106%, {v['glow']} 0%, rgba(0, 0, 0, 0) 60%)"
+                              and t["round"] == "0px" and t["pad"] == "12px 10px 4px 10px" and t["side"] == "-10px -10px"
+                              and ((t["after"] == '""' and t["groove"] == "0px 0px -3px 6px"
+                                    and t["gpaint"] == (v["a"] if i % 2 == 0 else v["b"]))
+                                   if i < len(v["tops"]) - 1 else t["after"] == "none")
+                              and (i == 0 or t["above"] == "4px") for i, t in enumerate(v["tops"]))
+                      and all(g == ["rgba(0, 0, 0, 0)", "none"] for g in v["replies"]) for k, v in bands.items()),
+                  json.dumps({k: {x: (y[:60] if isinstance(y, str) else y) for x, y in v.items() if x in ("glow", "page")}
+                              for k, v in bands.items()}) + " " + json.dumps(bands["phone light"]["tops"][:2])[:600])
+            gp = {k: v["glowp"] for k, v in seen.items()}
+            check("...and as painted almost imperceptible but there: under every conversation the light at the middle of"
+                  " its floor 1.025 to 1.06 from the page (1.04 as built, light and dark), less at its side, none at its top;"
+                  " its groove 1.1 or more against the light over it, and drawn by hand: where its line meets its glint"
+                  " sways 0.3 to 1.6px across the conversation (a screen row or more at any density; a straight groove keeps one, 0)"
+                  " and never steps more than 1px from one point to the next, a twelfth of the way on: phone and desk, light"
+                  " and dark",
+                  all(g and all(1.025 <= f <= 1.06 for f in g["floor"]) and g["side"] < g["floor"][0] and g["top"] <= 1.01
+                      and all(x >= 1.1 for x in g["strong"]) and all(0.3 <= x <= 1.6 for x in g["sway"])
+                      and all(x <= 1.0 for x in g["step"]) for g in gp.values()),
+                  json.dumps(gp))
+            check("LIGHT MODE MATCHED TO DARK (\"Is it me or is light theme more visible?\", then \"Yes, build matched\"): on"
+                  " each screen the light at the middle of a floor reads the same in both themes, within 0.02, and the groove"
+                  " within 0.1",
+                  all(gp[f"{sc} light"] and gp[f"{sc} dark"]
+                      and abs(gp[f"{sc} light"]["floor"][0] - gp[f"{sc} dark"]["floor"][0]) <= 0.02
+                      and abs(gp[f"{sc} light"]["strong"][0] - gp[f"{sc} dark"]["strong"][0]) <= 0.1 for sc in ("phone", "desk")),
+                  json.dumps({k: (v["floor"][0], v["strong"][0]) if v else None for k, v in gp.items()}))
             th = {k: v["thread"] for k, v in seen.items()}
             check("THE THREAD'S LINE, THE SAME ROOM AT BOTH ENDS (\"add the space that you have on top beneath the avatar"
                   " circle to the bottom above the avatar circle\"): it leaves the face 4px under it and meets the reply's"
@@ -6022,19 +6080,19 @@ with sync_playwright() as p:
             # there changes colour.
             actx, apg = browser_as(b, nell, screen="phone")
             open_post(apg, post)
-            before51 = apg.evaluate("() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).map(e => [e.dataset.comment, getComputedStyle(e).backgroundColor])")
+            before51 = apg.evaluate("() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).map(e => [e.dataset.comment, getComputedStyle(e).backgroundImage, getComputedStyle(e, '::after').backgroundImage])")
             open_box(apg)
             apg.fill("[data-cm-words]", "Section 51, one more, posted while you watch")
             came = apg.evaluate(POST_AND_WATCH)
             apg.wait_for_function(GONE, timeout=8000)
             apg.wait_for_timeout(500)
-            after51 = apg.evaluate("() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).map(e => [e.dataset.comment, getComputedStyle(e).backgroundColor])")
+            after51 = apg.evaluate("() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).map(e => [e.dataset.comment, getComputedStyle(e).backgroundImage, getComputedStyle(e, '::after').backgroundImage])")
             close_ctx(actx, apg)
-            check("A CONVERSATION ARRIVES AND NOTHING CHANGES COLOUR: posted through the box, the new one at the top in"
-                  " the ground the one under it does not wear, every one already there in the ground it had (as styled,"
-                  " band or page)",
+            check("A CONVERSATION ARRIVES AND NOTHING CHANGES: posted through the box, the new one at the top in the"
+                  " light every one wears and with the groove the one under it does not draw, every one already there as"
+                  " it was (as styled, its light and its groove)",
                   bool(came.get("id")) and len(after51) == len(before51) + 1 and after51[0][0] == came["id"]
-                  and after51[0][1] != after51[1][1] and after51[1:] == before51,
+                  and after51[0][1] == after51[1][1] != "none" and after51[0][2] != after51[1][2] and after51[1:] == before51,
                   json.dumps({"before": before51, "after": after51}))
             # A drawing played: it keeps the words' column (nothing grows into a balloon's room now).
             gctx, gpg = browser_as(b, nell, screen="phone", scale=3)
@@ -6067,14 +6125,15 @@ with sync_playwright() as p:
             open_post(lpg, post)
             land = lpg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
               li.style.setProperty('--cm-own', '100px'); li.classList.add('is-landed'); const cs = getComputedStyle(li, '::before');
-              const glow = { top: cs.top, h: cs.height, left: cs.left, right: cs.right };   // read now: a computed style is live
+              const glow = { top: cs.top, h: cs.height, left: cs.left, right: cs.right, round: cs.borderTopLeftRadius };   // read now: a computed style is live
               const fl = document.createElement('button'); fl.className = 'cm-fold-line'; li.classList.add('is-quiet'); li.prepend(fl);
               const fs = getComputedStyle(fl), q = [fs.top, fs.left, fs.right].join(' '); fl.remove(); li.classList.remove('is-quiet', 'is-landed');
-              return { glow: [glow.top, glow.h, glow.left, glow.right].join(' '), quiet: q }; }""")
+              return { glow: [glow.top, glow.h, glow.left, glow.right, glow.round].join(' '), quiet: q }; }""")
             close_ctx(lctx, lpg)
-            check("a conversation you land on glows on its band's own shape (from its top, its own height, edge to edge of"
-                  " the band), and a hidden one's quiet line keeps inside the band, its eye where the face would be",
-                  land == {"glow": "0px 100px 0px 0px", "quiet": "0px 10px 10px"}, json.dumps(land))
+            check("a conversation you land on glows on its own shape (from its top, its own height, edge to edge, square"
+                  " as it is since the owner's I), and a hidden one's quiet line keeps inside it, its eye where the face"
+                  " would be",
+                  land == {"glow": "0px 100px 0px 0px 0px", "quiet": "0px 10px 10px"}, json.dumps(land))
             hctx, hpg = browser_as(b, nell, screen="phone")
             hpg.emulate_media(forced_colors="active")
             open_post(hpg, post)
@@ -6083,10 +6142,13 @@ with sync_playwright() as p:
                 const m = getComputedStyle(main, '::before');
                 const t = document.createElement('span'); t.style.color = 'CanvasText'; document.body.appendChild(t);
                 const ink = getComputedStyle(t).color; t.remove();
-                return { run: [m.backgroundColor, m.opacity], ink }; }""", long_c)
+                const top = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[0];
+                const g = getComputedStyle(top, '::after');
+                return { run: [m.backgroundColor, m.opacity], ink, groove: [g.backgroundColor, g.height, g.backgroundImage] }; }""", long_c)
             close_ctx(hctx, hpg)
-            check("Windows' High Contrast: the thread's line is drawn in the mode's own ink, whole",
-                  hc["run"] == [hc["ink"], "1"], json.dumps(hc))
+            check("Windows' High Contrast: the thread's line is drawn in the mode's own ink, whole; and the groove, whose"
+                  " drawn colours it cannot set, is a 1px line in that ink",
+                  hc["run"] == [hc["ink"], "1"] and hc["groove"] == [hc["ink"], "1px", "none"], json.dumps(hc))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(51, exc)
 
