@@ -62497,7 +62497,28 @@ words, the moment's, the page's and the paper's, each wrong; Flip leaving
 its paper off; its card on page 1; its card without the paper; and the host
 asking for letters too (verify_socialletters 14 red: Done sent the letter).
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: side by side (run_parallel -j 3), 41 suites in 69.7 minutes, 38
+green and three not, each named: verify_socialdrawback 225/226 beside others
+and alone (section 25's two people had posted in every section before it, past
+the site's limit a person may post in a while, posts.py over("post"), 429
+"limited"; run alone they never had: a check of Cal's, given people of its
+own, as section 24's are), verify_socialfirst 29/30 beside and alone (its
+section 6 walked the first steps' Draw back with Add after Done, and Add is
+gone: the walk is three taps now, and the four rows the stop had hidden came
+back), and verify_socialfollow 86/87 beside others, 87/87 alone (the pill's
+glide read on every frame: the box's load, not a defect). Run again side by
+side on the fixed tree: socialdrawback 236/236, socialfirst 33/33,
+socialfollow 87/87. The rest: socialletters 49/49, compose 95/95, editpost
+44/44, wrap 9/9, composer 59/59, wrapopen 42/42, rewrap 7/7, sheetstill 28/28,
+wrappaper 48/48, replayspeed 192/192, flipmeta 70/70, audio 11/11, example
+59/59, onepill 3225/3225, gallery 234/234, a11y 478/478, tips 72/72, tween
+161/161, social 56/56, socialactivity 51/51, musictimeline 184/184, socialauth
+77/77, socialart 93/93, socialapp 137/137, socialbookmarks 37/37, socialinput
+13/13, sociallikes 112/112, socialmentions 51/51, socialcomments 181/181,
+socialmute 70/70, socialposts 86/86, socialposts2 138/138, socialprofile
+109/109, socialpush 118/118, socialsafety 40/40, socialsearch 48/48,
+socialreposts 116/116, socialsettings 61/61. The full battery was not run;
+main's full run after the merge covers it.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.

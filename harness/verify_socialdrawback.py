@@ -6238,8 +6238,10 @@ with app.test_request_context("/social/"):
                 " straight back, no sheet; where viewers start and what shows before Play two lines under it, each"
                 " opening the editor's own sheet; posted as chosen, the wrap kept on hers and his"):
         try:
-            ana25 = someone(b, "ana", "Ana Ruiz")
-            theo25 = someone(b, "theo", "Theo Lin")
+            # People of its own: by here Ana and Theo have posted in every section, past the site's limit a
+            # person may post in a while (posts.py over("post"), 429 "limited"), as section 24's are.
+            ana25 = someone(b, "ivy25", "Ivy Ward")
+            theo25 = someone(b, "jo25", "Jo Lark")
             cat25 = post_payload(ana25, "Section 25, the cat", CAT)
             # In the editor: whether its Post sheet ever opens, and what it says, from here on.
             WATCH25 = """() => { const o = document.getElementById('postOverlay');

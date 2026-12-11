@@ -459,9 +459,15 @@ TO_POST = ("() => { const b = document.querySelector('#postAs:not([hidden]) butt
 
 
 def add_in_pad(pg, frame):
-    """End the take, open the Pad's sheet and press its button, as a person does."""
+    """End the take, open the Pad's sheet and press its button, as a person does. Drawing back, Done
+    hands the drawing straight to the composer (the owner's 2A, Dec 11: Draw back, Done, Post), with
+    no sheet to press."""
+    straight = frame.evaluate("() => !!(window.SkriblCompose && SkriblCompose.straight && SkriblCompose.straight())")
     if frame.evaluate("() => typeof recording !== 'undefined' && !!recording"):
         frame.click("#recordBtn", timeout=5000)
+        if straight:
+            pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=20000)
+            return
         pg.wait_for_timeout(400)
     frame.click("#postBtn", timeout=5000)
     pg.wait_for_timeout(700)
