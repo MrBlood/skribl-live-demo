@@ -61836,3 +61836,99 @@ waver in the piece into the face (39 and 51); a drawing at 80% (15, 45, 51);
 the glow over the pen line; High Contrast left to the page's colours. The
 first straight break stayed green: it took the prefixed mask away and left
 the plain one; with both gone it went red.
+
+## After v331 -- Photo blur in the drawing's own pixels (the owner's "Yes on the blur", Dec 10)
+
+The owner, Dec 10, about 3:10 PM, to the Photo Blur mock (claude.ai artifact
+GnFUMSUp8taVZQs8P4yK6C; FUTURE.md 6au): "Yes on the blur", Cal's pick, A. The
+mock measured one number showing seven softnesses. At Blur 6, as the soft
+edge's width in a 4:3 drawing's width: the Pad 3.97% on a 3x phone, 1.52% on
+a 1x desk; Flip 0.89% on the phone; the picture a Pad post carried 0.59% from
+the phone (seven times sharper than the Pad had shown it); and a Pad post's
+card 0.62% at rest, then 0.88% (phone) or 1.78% (desk) the moment it began
+to play. Each surface read the number in its own pixels. A: the number is
+the drawing's own pixels, the ruler its pen sizes use, everywhere (1.78% at
+Blur 6), and the slider reaches 40 where it reached 20, so the softest look
+a phone showed (13.1% at 20) is still there (40 is 12.4%).
+
+BUILT, ONE RULE FOR BOTH EDITORS AND EVERY PLAYER (lib/photoblur.js, beside
+lib/photofit.js, whose geometry it uses):
+- paint(ctx, img, r, blur, u, w, h) softens the photo by `blur` of the
+  drawing's pixels whatever the surface: a canvas's filter works in its
+  bitmap's pixels whatever the transform (Chromium, measured), so it reads
+  the transform's scale itself, and the caller says only its units (u of them
+  to a drawing pixel). The softened photo is kept, a few per image, so a
+  replay or Flip painting it every frame does not soften it every frame.
+- NO RIM: a blur, a canvas's or a CSS one, fades a picture into whatever lies
+  under its edges (measured: a white image on black, blurred 10px, read 133 at
+  its edge in both). Where the photo meets or passes the surface's edge, its
+  own last row and column are carried on over the blur's reach before it is
+  softened and laid back clipped: the photo keeps its colour to the drawing's
+  edge. A contained photo's own edge, inside the drawing, softens into the
+  ground, as a photo's edge would.
+- Its callers: Flip's backdrop (screen, pages, posted page, files), the Pad's
+  posted picture (editor_post.js) and its PNG and video (editor_export.js
+  drawPhotoFitted), a post's player (inlineplayer.js), the artwork stage
+  (lib/artwork.js).
+- screen(img, own, blur): the Pad's photo, and the link page's, is an <img>
+  fitted in CSS, and a CSS blur rims it too, so while it is softened a canvas
+  laid just over it paints it through paint(), following the img by itself
+  (its box, fit, place, zoom, showing and opacity, read off the img as the
+  editors set them), so nothing that moves the photo had to change.
+  app.js applyPhotoFilter() sets it, and the img's own CSS blur in the
+  drawing's pixels until then.
+- ITS OWN MODULE, FETCHED FOR A SOFTENED PHOTO ONLY. The editors load
+  lib/photoblur.js as a tag. A post's player (inlineplayer.js) fetches it,
+  named on its tag as the recolour module is (data-photoblur, the in-post
+  macro and the Library's hand-kept list), the first time a post whose photo
+  is softened arrives, and the post waits for it before its first frame
+  (needs), so its card at rest and playing match. The link page fetches it
+  with lib/photofit.js, whose geometry it uses (SKRIBL_PHOTOBLUR, one list),
+  and reads the drawing's own width off its canvas (the player keeps its
+  size to itself). The first build put it all in lib/photofit.js, which every
+  host loads for every post: verify_inline's budget went 4,430 B over (the
+  module 1,155 -> 5,528 B), so before it merged it was split the codebase's
+  way, as lib/recolorplay.js is.
+- WHAT IT COSTS. A host's in-post player: 14 B less than before (84,881,
+  the ratchet following it down), paid for in inlineplayer.js: the four
+  modules it fetches for some posts share one loader (need), it uses the
+  document it already named (doc), and the warning when lib/photofit.js is
+  missing says it in fewer words. A fetch that failed is now asked for again
+  the next time a post needs it, the paper's and its tune's too. The link
+  page's script: +165 B (161,519 parsed, 26 B under verify_jsstrip's target
+  line), spent first on one loader for the four modules it fetches for the
+  drawing that needs one; its page +123 B (14,580). Both ratchets moved with
+  their reasons; lib/photoblur.js has its own pin (4,460 B), as the other
+  fetched-for-one modules do.
+- THE SLIDER (the shared image drawer) reaches 40, in steps of 1, "Npx".
+  Nothing else capped a stored blur, here or on the server: a drawing's 40
+  comes back as 40.
+
+WHAT DID NOT CHANGE: a draw-back's and a paper drawing's photo (lib/drawback.js,
+lib/paperdraws.js) were already in the drawing's pixels and are as they were,
+their edges included. DRAWINGS ALREADY POSTED keep the pictures they were
+posted with; their replays now soften in the drawing's pixels, so on those a
+card can still change softness as it starts to play, until they are posted
+again. Opacity, fit, zoom and position: not touched.
+
+THE CHECK (verify_photoblur.py, 52 rows): the photo's soft edge read off the
+paint, against a canvas softening the same photo at one pixel to a drawing
+pixel in the same browser, within 12% (a screen that shows the drawing smaller
+than its own size adds a little softness as it shrinks the photo: +9% on a 1x
+desk's link page): the Pad and Flip on a touch phone at 3x and desks at 1x and
+1.5x, at Blur 6 and 40; what each posts, the Pad's PNG; no rim at 40 (on
+screen and in the posted picture); the slider and a drawing's 40 coming back;
+an upright post made on the phone (531 wide, so the link page has to know the
+drawing's own width) on a feed at rest and playing, phone and desk, and on its
+link page. On main: 16/52 passed, 36 rows red. Each part put back to main's way alone, in a
+copy of the tree, went red on exactly its own rows: the Pad's screen (10 rows,
+the link page's with it), its posted picture (8, the cards with it), its PNG
+(2), Flip (8), a post's player (the phone's card playing), the link page's
+width (2), its fetched module (the link page's rims), the slider (14), and the
+edges carried on (10 rims).
+
+PAD AND FLIP: shared, one module (lib/photoblur.js) for both and every player.
+
+Not tested here: an iPhone's Safari (a canvas filter came to Safari in 18;
+whether WebKit's works in the bitmap's pixels is not known here), and
+Windows' Segoe UI (no words change).

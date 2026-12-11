@@ -1051,7 +1051,9 @@
   <script src="{{ skribl_asset('lib/replayline.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/scrubkeys.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/seekcache.js') }}" defer></script>
-  <script src="{{ skribl_asset('inlineplayer.js') }}" defer></script>
+  {# data-photoblur: lib/photoblur.js, fetched only for a drawing whose photo is softened,
+     as the in-post player's macro names it (its photo in the drawing's own pixels, no rim). #}
+  <script src="{{ skribl_asset('inlineplayer.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" defer></script>
   {# lib/posted.js: the list this browser kept of what it posted -- the
      profile's population when there are no accounts (v304; see the route). #}
   <script src="{{ skribl_asset('lib/posted.js') }}" defer></script>

@@ -131,6 +131,10 @@ MEASURED = {
     # Dec 9, Edit post: about 3 minutes here, whole (three people, the Pad and
     # Flip through the site, a store of its own); CI runs slower.
     "verify_editpost.py": 300,
+    # Dec 10, the photo's blur in the drawing's own pixels: about a minute
+    # here, whole (the Pad and Flip on three screens, a post, a feed, a link
+    # page); CI runs slower.
+    "verify_photoblur.py": 120,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 

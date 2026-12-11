@@ -254,6 +254,7 @@ BATCHES = [
     ["verify_drawtiles.py"],               # measures — painted targets, the fold read on every frame
     ["verify_drawerreveal.py"],            # measures — the page read on every frame as each tile and door opens
     ["verify_drawerside.py"],              # measures — the drawing's slide read on every frame, drawers beside it
+    ["verify_photoblur.py"],               # measures — the photo's soft edge read off the paint, every surface it shows on
     ["verify_recolorplay.py"],             # measures — every replay read on every frame, the exports decoded
     ["verify_menu.py"],                    # measures — painted targets, waits out each page and Undo
     ["verify_contrast.py"],                # measures — painted grounds, photographed with the words hidden (light)

@@ -1389,7 +1389,6 @@ if (typeof pendingMusicMeta !== 'undefined') {
       }
       if (meta.blur != null) {
         photoBlur_ = meta.blur;
-        photoBgImg.style.filter = photoBlur_ > 0 ? `blur(${photoBlur_}px)` : '';
         const blEl = document.getElementById('photoBlur');
         blEl.value = photoBlur_;
         _authoringCtl('photoBlurVal').textContent = photoBlur_ + 'px';
@@ -1402,6 +1401,7 @@ if (typeof pendingMusicMeta !== 'undefined') {
       photoZoom = clampPhotoZoom(meta.zoom);
       setZoomSliderUI();
       applyPhotoPosition();
+      applyPhotoFilter();   // in the drawing's own pixels, once its zoom is known (lib/photofit.js)
       updateRepositionUI();
       // The file row says the fit this just brought back (editor_photo.js).
       if (typeof padPhotoRow === 'function') padPhotoRow();

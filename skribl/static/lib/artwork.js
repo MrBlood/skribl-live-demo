@@ -58,11 +58,13 @@
         { fit: ph.fit, offX: ph.offX, offY: ph.offY, zoom: ph.zoom });
       c.save();
       if (ph.opacity != null) c.globalAlpha = ph.opacity;
-      // ctx.filter is absent on older Safari. Blur shifts a sampled colour only
-      // slightly, so an unblurred draw is a fair approximation — and far better
+      // Softened in the drawing's own pixels (this stage is drawn in them, w x
+      // h), with no rim: lib/photoblur.js. ctx.filter is absent on
+      // older Safari, where paint() draws it unsoftened: blur shifts a sampled
+      // colour only slightly, so that is a fair approximation, and far better
       // than the previous answer, which was the backdrop.
-      if (ph.blur > 0 && 'filter' in c) c.filter = 'blur(' + ph.blur + 'px)';
-      try { c.drawImage(ph.img, r.x, r.y, r.w, r.h); } catch (e) {}
+      var PB = window.SkriblPhotoBlur;
+      try { if (PB) PB.paint(c, ph.img, r, ph.blur, 1, w, h); else c.drawImage(ph.img, r.x, r.y, r.w, r.h); } catch (e) {}
       c.restore();
     }
 
