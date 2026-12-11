@@ -6648,21 +6648,6 @@ with app.test_request_context("/social/"):
                   and opened["edge"] is not None and abs(opened["edge"]) <= 0.5 and opened["mark"] == "hidden" and opened["label"] == "Fold Ida’s draw-back away"
                   and folded.get("hidden") is True and folded["expanded"] == "false" and folded["state"] != "playing",
                   json.dumps({"opened": opened, "folded": folded}))
-            # OPENED AT THE SCREEN'S FOOT: the row the last thing on the screen, its card opening below it.
-            pg.evaluate("() => { document.querySelector('main, .act').style.paddingBottom = '2400px'; }")
-            pg.evaluate("""() => { const li = [...document.querySelectorAll('.act-list > li')].find(l => /Ida drew back on your drawing/.test(l.textContent));
-              const r = li.querySelector('.act-row').getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.bottom - window.innerHeight + 4); }""")
-            pg.wait_for_timeout(300)
-            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
-            pg.wait_for_timeout(1500)
-            foot = pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));
-              const box = document.getElementById(b.getAttribute('aria-controls')), r = box.getBoundingClientRect();
-              return { hidden: box.hidden, expanded: b.getAttribute('aria-expanded'), top: Math.round(r.top), bottom: Math.round(r.bottom), h: window.innerHeight }; }""")
-            check("opened at the screen's foot it stays open and comes into view, all of it on the screen",
-                  foot.get("hidden") is False and foot.get("expanded") == "true" and foot["top"] >= 0 and foot["bottom"] <= foot["h"] + 1,
-                  json.dumps(foot))
-            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
-            pg.wait_for_timeout(700)
             # SCROLLED AWAY: open, then the page scrolled past it, in a browser that keeps no place of its own.
             pg.evaluate("() => { document.documentElement.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';"
                         " document.querySelector('main, .act').style.paddingBottom = '2400px'; }")
@@ -6683,6 +6668,27 @@ with app.test_request_context("/social/"):
                   " place of its own): the first row in view as high as before it folded",
                   away.get("hidden") is True and away.get("expanded") == "false" and abs(away["after"] - away["at"]) <= 1,
                   json.dumps(away))
+            # OPENED AT THE WINDOW'S FOOT, on a desk (a phone's row at its foot is under the tab bar, where its card
+            # opens on the screen): the window ends a pixel above the row's foot, the row pushed down so the card,
+            # opening wholly below the window, can come all into it.
+            ctx, pg = browser_as(b, mo, screen="desk")
+            pg.goto(BASE + "/social/activity")
+            ready(pg)
+            pg.evaluate("() => { const a = document.querySelector('.act'); a.style.paddingTop = '600px'; a.style.paddingBottom = '2400px'; }")
+            foot_at = pg.evaluate("""() => { const li = [...document.querySelectorAll('.act-list > li')].find(l => /Ida drew back on your drawing/.test(l.textContent));
+              return Math.floor(li.querySelector('.act-row').getBoundingClientRect().bottom); }""")
+            pg.set_viewport_size({"width": 1280, "height": foot_at - 1})
+            pg.wait_for_timeout(300)
+            pg.click("li:has-text('Ida drew back on your drawing') [data-act-play]")
+            pg.wait_for_timeout(1500)
+            foot = pg.evaluate("""() => { const b = [...document.querySelectorAll('[data-act-play]')].find(x => /Ida/.test(x.getAttribute('aria-label')));
+              const box = document.getElementById(b.getAttribute('aria-controls')), r = box.getBoundingClientRect();
+              return { hidden: box.hidden, expanded: b.getAttribute('aria-expanded'), top: Math.round(r.top), bottom: Math.round(r.bottom), h: window.innerHeight }; }""")
+            close_ctx(ctx, pg)
+            check("opened at the window's foot (its card wholly below the window as it opens, on a desk) it stays open and"
+                  " comes into view, all of it in the window",
+                  foot.get("hidden") is False and foot.get("expanded") == "true" and foot["top"] >= 0 and foot["bottom"] <= foot["h"] + 1,
+                  json.dumps(dict(foot, row_foot=foot_at)))
             # REDUCE MOTION: it opens where it stands, fading, never growing.
             ctx, pg = browser_as(b, mo, reduced=True)
             pg.goto(BASE + "/social/activity")

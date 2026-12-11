@@ -62567,7 +62567,17 @@ alone); a block and a hidden draw-back cut the walk; quiet (no dot, no rail
 dot, no nudge); the button over the picture; the card opening from the
 words' edge, playing, folding; opened at the screen's foot; scrolled away
 with the screen kept (in a browser keeping no place of its own); a fade
-under Reduce Motion. CALIBRATION_PENDING
+under Reduce Motion. As built, 9 of 9. SHOWN RED, EACH BREAK IN ITS OWN COPY OF
+THE TREE (fifteen): no chains (three rows red); the walk past a block (two);
+past a hidden draw-back (one); told twice (three); the two words swapped
+(three); not quiet (the rail's dot); a chain's nudge (one); no button (the
+section stopped); no script (three); no fold scrolled away (one); no screen
+kept (one, in a browser keeping no place of its own); the seen guard and the
+scroll into view (the window's foot, each, once the check opened a card
+wholly below a desk's window: on a phone a focused button is scrolled clear
+of the tab bar's room, and the card opens on the screen, so the first try
+could not tell them apart); the half pixel (the button's row); Reduce Motion
+(its row).
 
 THE SUITES: BATTERY_PENDING
 
