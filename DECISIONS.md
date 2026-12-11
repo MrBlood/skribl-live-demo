@@ -61990,7 +61990,7 @@ arrival); the old waver (the line); the glow and the quiet line each put back
 ## After v331 -- Handoff, Dec 10 evening: comments as banded rows, one blur everywhere, main green
 
 The session that began at "Handoff, Dec 10 morning" ran through the day to
-about 6:45 PM (Mountain Time). The container restarted three times in the
+about 7:30 PM (Mountain Time). The container restarted three times in the
 afternoon; each time the running batteries went and the scratchpad, the
 worktrees and the pushed branches stayed. Not sealed since v331, and that is
 fine.
@@ -62030,9 +62030,24 @@ places, both read and both INTERMITTENT, and opened issue #1290:
   postgresql twin was green in the same run, and alone here 95/95.
 The run after #1289 was running when this was written; read it first.
 
-WAITING ON THE OWNER: nothing. The comments mocks (claude.ai artifacts
-XxpwxYjaKvnLhkVc8uFeFK, then V4Rj77B3mektQYQZB3VL2o) and the blur mock
-(GnFUMSUp8taVZQs8P4yK6C) are answered and built. One-glance tells for their
+WAITING ON THE OWNER: one pick. After seeing D on their phone in dark (7 PM):
+"Maybe lighter and fade from top to bottom with a little groove line." The
+mock (claude.ai artifact KWkAyXSKYNHfzJBk2WU8BU) lays three strengths over D,
+on the banded conversations only. G1: the band's top a step lighter in dark
+(#212235, 1.18:1 from the page where D is 1.06:1), a linear-gradient to
+transparent by the conversation's end. G2: lighter still, a clear violet
+(#282546, 1.26:1), the same fade. G3: G1's colour, transparent by 55%. In
+light the band's top stays white (it can be no lighter) and only fades, so
+G1 and G2 are one look there. Each has a groove across its top, 16px in from
+each end to clear the round corners: 1px of rgba(0, 0, 0, 0.55) over 1px of
+rgba(255, 255, 255, 0.08) in dark, 1px of rgba(60, 40, 140, 0.16) in light.
+Every word stays at 13:1 or more and every time and button at 8:1 or more,
+and nothing moves. Cal's pick is G2 (the clear colour, by No dinge). Build
+after a plain yes: section 51 of verify_socialcomments reads D's flat band
+(1.03 to 1.15:1 from the page) and will need to read the fade and the groove.
+The comments mocks before it (claude.ai artifacts XxpwxYjaKvnLhkVc8uFeFK,
+then V4Rj77B3mektQYQZB3VL2o) and the blur mock (GnFUMSUp8taVZQs8P4yK6C) are
+answered and built. One-glance tells for their
 phone: a post's comments have no balloons and no purple line between them,
 every other conversation on a faint band, the line down a conversation all
 but straight; a photo at Blur 6 in the Pad on a phone is about half as soft
