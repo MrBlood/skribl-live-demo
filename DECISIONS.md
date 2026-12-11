@@ -62095,7 +62095,7 @@ FOR THE NEXT SESSION, LEARNED TODAY:
   holds back every request, and the instrument shows nothing: hold one back
   with the async API.
 
-## After v331 -- Comments: the page's top light from below (the owner's I, Dec 11)
+## After v331 -- Comments: the light under every conversation, the groove drawn by hand (the owner's E1, matched, Dec 11)
 
 THE ASK, AND HOW IT WAS FOUND. Of the bands of #1289 in dark on their phone
 (Dec 10, 7 PM): "Maybe lighter and fade from top to bottom with a little
@@ -62106,51 +62106,74 @@ Show me 3 lighter"), each lighter in the literal sense, more visible. Then:
 "It seems like you're getting darker. I want it almost imperceptible. I
 guess I meant darker". S (near the page) followed, "I like the faintest";
 then, with a screenshot of the light behind the Gallery's header, "show me
-same as top illumination fade, but from bottom up?", and "All yes" to I.
-The mocks, in order: claude.ai artifacts KWkAyXSKYNHfzJBk2WU8BU (G, square),
+same as top illumination fade, but from bottom up?", and "All yes" to I,
+the page's top light turned over under every other conversation. I was built
+on #1292 and held there, its 23 site suites green, never merged: the owner
+then asked how Bluesky divides its posts (their code: a hairline over every
+post but the first, one screen pixel in the app, their border grey, no fade),
+saw it beside a finer groove of ours with and without our light, and asked:
+"I like the groove with light but like Bluesky (isn't it on everyone?).
+Also, if we do everyone the light probably should be fainter, and can line
+be hand drawn with groove?" Of E1 to E3: "I like E1. Is it me or is light
+theme more visible?" It was (1.07:1 at its brightest in light, 1.04 in
+dark; the groove 1.41 to 1.21); matched, then "Yes, build matched". The
+mocks, in order: claude.ai artifacts KWkAyXSKYNHfzJBk2WU8BU (G, square),
 73i6ybquXAZpUzHfMubP1c (H), CxLyY1AHYcX2Hgr8BWTNyc (L),
 7oXHL61XGBmTDxw6JGPBVy (S), U5RmUQDsMfqFq2CBqp1GAr (the wall's way: no
-band, a groove under every conversation; not taken) and
-15RsQe36ogeZTZLcNUy4TR (I).
+band, a groove under every conversation; not taken), 15RsQe36ogeZTZLcNUy4TR
+(I), 4o2KDU8ny9Zgm3VcDjTQxC (Bluesky's line, a finer groove, each with our
+light), G7JsoPtWLtHpSaFLwmTkPU (E1 to E3) and RhS3KQso6LoM8U5aRLnXhT (E1,
+light mode matched).
 
-WHAT IT IS (social.css, after EVERY OTHER CONVERSATION ON A BAND; section 96
-of docs/SOCIAL-SITE.md). Every other conversation, the same ones as D's, is
-lit from below by the light the page wears at its top (body, THE PAGE IS
-PAD'S: Skribl purple at 10%, an oval), turned over: radial-gradient(115%
-100% at 50% 106%, ... 0%, transparent 60%), so in the conversation's own
-proportions, brightest at the middle of its floor (1.11 to 1.13:1 from the
-page in light, 1.08 in dark, as painted), about 1.03 at its sides, nothing
-at its top or behind its words. No flat band; square, and the list's
-landing glow with it. Under it, edge to edge, a groove: 1px of --cm-groove
-over 1px of --cm-groove-glint (dark: black at 55%, about the page's own
-colour, over white at 8%; light: the lilac hairline rgba(60, 40, 140, 0.16)
-over white), new tokens in light and in both dark copies. The build matched
-the mock of I pixel for pixel on a phone, light and dark, and on a desk in
-dark (on a desk in light, a 6 by 26 spot of type by 2 levels). Windows'
-High Contrast puts the light and the groove away, as it does the page's own
-light and as it did D's band: the conversations keep their room and the
-thread's line, as before.
+WHAT IT IS (social.css, after the comments' ROWS; section 96 of
+docs/SOCIAL-SITE.md). No band. Every conversation is lit from below by the
+light the page wears at its top (body, THE PAGE IS PAD'S: Skribl purple, an
+oval), turned over and fainter: radial-gradient(115% 100% at 50% 106%,
+var(--cm-glow) 0%, transparent 60%), --cm-glow 6% in dark and 4% in light,
+so the two themes read the same (1.04:1 from the page at the middle of a
+floor, as painted, in both), nothing at its sides' edge or its top. Square,
+and the list's landing glow with it. Under every one but the last, edge to
+edge, a groove drawn by hand, Home's way with its line between posts: a
+0.9px line with its glint just under it, its waver under a pixel either
+way, the art in a 6px box straddling the conversation's foot; one of two
+wavers (--cm-groove-a and -b, each art written once in :root for light and
+for dark and picked by the theme) taken in turn by the page's own
+every-other marking (is-band, which _comments.html sets and comments.js
+band() keeps), so two neighbours never match and nothing shifts as comments
+come. In light its line is #3c288c at 8% over white; in dark black at 55%
+over white at 8%. Windows' High Contrast puts the light away, as it does the
+page's own, and the groove, whose drawn colours it cannot set, is a 1px line
+in the mode's own ink, as Home's line between posts is there. The build
+matched the mock pixel for pixel in the first two conversations on a phone
+and a desk, light and dark; further down, only the grooves differ, where
+the mock took three wavers by position and the build takes two that never
+move.
 
-THE CHECKS. verify_socialcomments 51: the light as styled (each banded
-conversation's background image is the body's own colour stop in that
-gradient, read off the page, and nothing else is lit; no ground; square;
-its groove, where it lies and the two tokens it paints, and no groove on
-the others); then as painted, at the floor's middle 1.05 to 1.15 from the
-page, its side 1.05 or under and below the middle, its top 1.01 or under,
-the groove's line 1.08 or more and its glint 1.1 or more against the light
-over them; the arrival row reads each conversation's light; the landing
-glow square. verify_socialmentions 10: a mention in the first conversation
-reads on the page again (7.63 light, 9.89 dark), the ground beside it as
-painted the page's own colour. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE
-TREE: D's flat band back (the styled row, the painted row and the arrival
-row); the light from the top, not turned over (styled, painted, and the
-thread's sway as painted, the light behind the line's start); no groove
-(styled, painted); round corners back (styled: as painted a faded corner
-cannot show, so the computed corner is its pin); the groove under every
-conversation (styled); a light of its own colour, purple at 16% (styled,
-painted); the landing glow round (its row); an arrival given the light of
-the one under it, and conversations lit by position (the arrival row); and
-in verify_socialmentions 10, D's band back (the mention's row).
+THE CHECKS. verify_socialcomments 51: every conversation's light as styled
+(its token, 6% dark and 4% light, the page's own purple read off body), no
+ground, square, and its groove (where it lies, the art it paints, a and b
+in turn, none under the last); as painted, the light at the middle of a
+floor 1.025 to 1.06 from the page, less at the side, none at the top; the
+groove 1.1 or more against the light over it, and drawn by hand: where its
+line meets its glint sways 0.3 to 1.6px across the conversation (a straight
+one keeps one row, 0.0 at every point measured) and never steps more than
+1px; light mode matched to dark as painted (the light within 0.02, the
+groove within 0.1, on each screen); the arrival (the new one's light the
+same, its groove the other one, nothing else changing); the landing glow
+square; High Contrast's groove a 1px line in its ink. verify_socialmentions
+10: a mention in the first conversation reads on the page (7.63 light, 9.89
+dark). SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE: the light on every other
+conversation only, I's (the styled row, the painted row, the arrival); the
+light at 10% in dark (styled, painted, the themes matched); light mode not
+matched, 6% (styled, painted, matched); a light of another purple than the
+page's (styled: as painted the strength is the same, so the computed colour
+is its pin); the groove straight (styled, painted, matched, the arrival); no
+groove (styled, painted); the groove under the last too (styled); one waver
+for all (styled, the arrival); round corners back (styled); an arrival given
+the waver of the one under it, and the wavers by position (the arrival
+row); the landing glow round (its row); High Contrast keeping the drawn
+groove (its row); and in verify_socialmentions 10, D's band back (the
+mention's row).
 
 THE SUITES: BATTERY_PENDING
 
@@ -62158,6 +62181,13 @@ LEARNED. "Lighter" on a dark screen meant less there, not more light: three
 rounds of mocks went the other way before "I guess I meant darker". When a
 word about a colour can point both ways (lighter, darker, stronger, softer),
 show one step each way in the first mock and let the pictures settle it.
-And read the record before naming a match: Cal recommended S2 as "the
-Gallery's own step" and "matching" the Gallery, whose tiles had gone with
-the wall on Dec 8 (#1251); the owner caught it from their phone.
+And one colour on two grounds is two strengths: the same purple read 1.07
+on the lilac page and 1.04 on the dark one, and the owner saw it on their
+phone before any number did; a look meant to whisper in both themes is
+matched as painted, a value for each. Read the record before naming a
+match: Cal recommended S2 as "the Gallery's own step", whose tiles had gone
+with the wall on Dec 8 (#1251); the owner caught it from their phone. And
+an instrument for a drawn line follows an edge, not a weighted middle: the
+middle of a groove over a light read a sway in a straight line (0.3 to 0.99
+px) until it followed where the line meets its glint (0.0 straight, 1.0
+drawn).

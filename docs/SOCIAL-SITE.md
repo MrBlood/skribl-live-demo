@@ -5981,33 +5981,34 @@ colour as a comment arrives, the line's sway as painted, 0.15 to 0.5px) and 38
 (20px before a new conversation); `verify_socialmentions.py` (a mention in the
 first conversation reads on its band).
 
-## 96. Comments: the page's top light from below (Dec 11)
+## 96. Comments: the light under every conversation, the groove drawn by hand (Dec 11)
 
 The owner, of section 95's bands in dark on their phone: "Maybe lighter and
-fade from top to bottom with a little groove line". Mocked lighter (claude.ai
-artifacts KWkAyXSKYNHfzJBk2WU8BU, 73i6ybquXAZpUzHfMubP1c and
-CxLyY1AHYcX2Hgr8BWTNyc), then: "No boarder radius either", "Fade bottom up..
-opposite", and "I guess I meant darker", "I want it almost imperceptible".
-Of the near-invisible steps (7oXHL61XGBmTDxw6JGPBVy) "I like the faintest";
-then "show me same as top illumination fade, but from bottom up"
-(15RsQe36ogeZTZLcNUy4TR), and "All yes" to I.
+fade from top to bottom with a little groove line"; then, after mocks that
+went lighter ("I guess I meant darker", "I want it almost imperceptible"),
+"show me same as top illumination fade, but from bottom up"; then, of
+Bluesky's line on every post: "I like the groove with light but like Bluesky
+(isn't it on everyone?). Also, if we do everyone the light probably should
+be fainter, and can line be hand drawn with groove?"; "I like E1"; and, of
+light mode being more visible, "Yes, build matched". The mocks are listed in
+DECISIONS.md's entry of the same name.
 
-- **No flat band.** Every other conversation (section 95's, still kept as
-  comments come) is lit from below by the light the page wears at its top
-  (`body`: Skribl purple at 10%, an oval brightest at its middle; Pad's and
-  Flip's), turned over: from the middle of the conversation's floor, in its
-  own proportions, gone by 60% of the way, so 1.13:1 from the page at its
-  brightest in light and 1.08 in dark, about 1.03 at its sides, and none at its
-  top or behind its words.
-- **Square** ("No boarder radius either"), and the list's landing glow with it.
-- **A groove under it**, edge to edge: 1px of its line over 1px of a glint
-  (`--cm-groove`, `--cm-groove-glint`; in dark a line about the page's own
-  colour and a light one under it, in light a lilac hairline).
-- Windows' High Contrast puts the light and the groove away, as it does the
-  page's own light: the conversations keep their room and the thread's line.
+- **No band.** Every conversation is lit from below by the light the page
+  wears at its top (`body`: Skribl purple, an oval; Pad's and Flip's), turned
+  over and fainter: `--cm-glow`, 6% in dark and 4% in light, so the two read
+  the same (1.04:1 from the page at the middle of a floor), in the
+  conversation's own proportions, gone by 60% of the way.
+- **A groove drawn by hand** under every conversation but the last, edge to
+  edge: a fine line with its glint just under it, waving under a pixel,
+  Home's way with its line between posts; two wavers (`--cm-groove-a`, `-b`)
+  taken in turn by section 95's every-other marking, so neighbours never
+  match and nothing shifts as comments come.
+- **Square** ("No boarder radius either"), and the landing glow with it.
+- Windows' High Contrast puts the light away and draws the groove as a 1px
+  line in its own ink.
 
-Checks: `verify_socialcomments.py` 51 (the light as styled, the body's own
-colour, the groove and the corners; then as painted, the floor's middle, its
-side and its top, the groove's line and glint; nothing changing as a comment
-arrives; the landing glow square); `verify_socialmentions.py` 10 (a mention in
-the first conversation reads on the page again, 7.63 light and 9.89 dark).
+Checks: `verify_socialcomments.py` 51 (the light as styled and as painted on
+every conversation, the groove as styled and as painted, its sway read where
+its line meets its glint, light mode matched to dark, the arrival, the
+landing glow, High Contrast); `verify_socialmentions.py` 10 (a mention in the
+first conversation reads on the page, 7.63 light and 9.89 dark).
