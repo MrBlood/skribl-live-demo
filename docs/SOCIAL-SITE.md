@@ -5980,3 +5980,34 @@ Checks: `verify_socialcomments.py` 51 (the bands, as painted, nothing changing
 colour as a comment arrives, the line's sway as painted, 0.15 to 0.5px) and 38
 (20px before a new conversation); `verify_socialmentions.py` (a mention in the
 first conversation reads on its band).
+
+## 96. Comments: the page's top light from below (Dec 11)
+
+The owner, of section 95's bands in dark on their phone: "Maybe lighter and
+fade from top to bottom with a little groove line". Mocked lighter (claude.ai
+artifacts KWkAyXSKYNHfzJBk2WU8BU, 73i6ybquXAZpUzHfMubP1c and
+CxLyY1AHYcX2Hgr8BWTNyc), then: "No boarder radius either", "Fade bottom up..
+opposite", and "I guess I meant darker", "I want it almost imperceptible".
+Of the near-invisible steps (7oXHL61XGBmTDxw6JGPBVy) "I like the faintest";
+then "show me same as top illumination fade, but from bottom up"
+(15RsQe36ogeZTZLcNUy4TR), and "All yes" to I.
+
+- **No flat band.** Every other conversation (section 95's, still kept as
+  comments come) is lit from below by the light the page wears at its top
+  (`body`: Skribl purple at 10%, an oval brightest at its middle; Pad's and
+  Flip's), turned over: from the middle of the conversation's floor, in its
+  own proportions, gone by 60% of the way, so 1.13:1 from the page at its
+  brightest in light and 1.08 in dark, about 1.03 at its sides, and none at its
+  top or behind its words.
+- **Square** ("No boarder radius either"), and the list's landing glow with it.
+- **A groove under it**, edge to edge: 1px of its line over 1px of a glint
+  (`--cm-groove`, `--cm-groove-glint`; in dark a line about the page's own
+  colour and a light one under it, in light a lilac hairline).
+- Windows' High Contrast puts the light and the groove away, as it does the
+  page's own light: the conversations keep their room and the thread's line.
+
+Checks: `verify_socialcomments.py` 51 (the light as styled, the body's own
+colour, the groove and the corners; then as painted, the floor's middle, its
+side and its top, the groove's line and glint; nothing changing as a comment
+arrives; the landing glow square); `verify_socialmentions.py` 10 (a mention in
+the first conversation reads on the page again, 7.63 light and 9.89 dark).
