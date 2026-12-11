@@ -437,7 +437,8 @@ def _join_pages(original, answer):
     # flip.js's card), as the Pad's.
     if isinstance(answer.get("thumbnail"), str) and answer["thumbnail"]:
         out["thumbnail"] = answer["thumbnail"]
-    return out
+    # ITS WRAP: the same page, page for page (_wrapped).
+    return _wrapped(out, answer)
 
 
 def _own_pages(original, answer):
@@ -477,9 +478,9 @@ def _his_pages(original, mine):
 def join(original, answer):
     """The draw-back's drawing: `original`'s strokes first, as it plays,
     squeezed to OVERTURE_MS at most, then `answer`'s at its own pace; the
-    original's shape and ground, the answer's pause rule and speed. Both
-    drawable(). Each point keeps everything it carries but its time. A
-    Flip's, page for page (_join_pages)."""
+    original's shape and ground, the answer's pause rule and speed, and
+    its wrap (_wrapped). Both drawable(). Each point keeps everything it
+    carries but its time. A Flip's, page for page (_join_pages)."""
     if flip_pages(original) is not None:
         return _join_pages(original, answer)
     of, af = _frame0(original), _frame0(answer)
@@ -535,6 +536,44 @@ def join(original, answer):
     # empty box (the owner, Nov 19: "there's no image on the drawbacks").
     if isinstance(answer.get("thumbnail"), str) and answer["thumbnail"]:
         out["thumbnail"] = answer["thumbnail"]
+    # ITS WRAP: a moment of his is hers and his up to it (_wrapped).
+    raw = af.get("strokes") if isinstance(af.get("strokes"), list) else []
+    return _wrapped(out, answer, len(ops), aps if len(raw) == len(aps) else [])
+
+
+#: What an answer's Post sheet sends of its wrapping paper beside the drawing
+#: (Skribl keeps them beside the post, never in it: creation._take_wrap_paper).
+_PAPER_KEYS = ("wrapPaper", "wrapPaperDrawing", "wrapPaperTune")
+
+
+def _wrapped(out, answer, offset=0, points=None):
+    """WRAP, KEPT ON A DRAW-BACK (the owner's 2A, Dec 11: answered in three
+    taps, its Wrap a line under the drawing). What the answer's Post sheet
+    chose to show before Play, on the drawing posted (`out`): a moment, the
+    end of a line of his (`points`, the Pad's), `offset` points on, since
+    hers plays first; a page, the same page (a Flip's, page for page); and a
+    wrapping paper as the editor sent it, its pictures beside it. Anything
+    else is no wrap: a draw-back is never refused for its wrap (Skribl checks
+    what is kept, wrapping.check_wrap). Until Dec 11 the join left it out,
+    so a wrapped draw-back's card showed its wrap and its drawing never did."""
+    w = answer.get("wrap")
+    if not isinstance(w, dict):
+        return out
+    keep = {}
+    at, page = w.get("at"), w.get("page")
+    if (points is not None and isinstance(at, int) and not isinstance(at, bool)
+            and 0 < at < len(points) and points[at].get("start")):
+        keep["at"] = offset + at
+    if (points is None and isinstance(page, int) and not isinstance(page, bool)
+            and 0 <= page < len(out.get("frames") or [])):
+        keep["page"] = page
+    if isinstance(w.get("paper"), dict):
+        keep["paper"] = w["paper"]
+        for k in _PAPER_KEYS:
+            if k in answer:
+                out[k] = answer[k]
+    if keep:
+        out["wrap"] = keep
     return out
 
 

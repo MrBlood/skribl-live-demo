@@ -6096,3 +6096,53 @@ and the count at the foot), 4 (with a drawing attached the openers step
 aside and Yours says a post holds one) and 13 (signed out, the same two);
 `verify_socialposts.py` 2 (gone while a drawing is attached, back after
 Remove).
+
+## 100. Draw back, Done, Post (Dec 11)
+
+The owner's 2A, Dec 11, to the same mock: "when answering in a drawing, it
+should be A: Draw back, Done, Post (three taps, with the start speed and Wrap
+as lines under the drawing)". It was five: Draw back, Done, Add, the Post
+sheet's Add to post, then Post draw-back.
+
+- **Done hands it back.** Drawing back, the Pad's Done (and Add, on either
+  editor; Flip has no Done) hands the drawing straight to the composer,
+  without the editor's Post sheet (Skribl's `lib/postsheet.js` press,
+  `editor_compose.js` doneHandsBack). The Pad's take is left as it stood
+  while the editor goes, so nothing changes under the finger, and ends out
+  of sight, without its "Saved" toast, when the drawing is laid in again.
+- **Asked for by the composer**, with the underlay's `lines`
+  (`lib/composehost.js`): a host that does not say the sheet's choices
+  under the drawing keeps the sheet, and so does a letter written back.
+- **Two lines under the drawing**, after "Anyone can draw back · Change",
+  in its look (15px, the second ink, Change in the small violet words, the
+  whole line a 44px button, their words under its words, 46px apart):
+  "Viewers start at Auto · Change" (the Pad's; Flip asks none) and "Before
+  Play: the finished drawing · Change". The words are the editor's, sent
+  with the drawing (`lines` on done): Auto, As drawn, Fit or a rate; the
+  finished drawing, the drawing at 0:12, page 3 of 8, or wrapping paper.
+- **Change opens the editor's own Post sheet** on the drawing (the
+  overlay's `sheet`, as Wrap it again does), every control in it; Add to
+  post brings the drawing back and the line says what was chosen. The sheet
+  opens once the Pad's canvas holds the drawing again (`baseReadyNow`): it
+  opened on the paper alone before, Wrap it again's too.
+- **The site keeps the wrap** (`drawback.py` `_wrapped`): it was left out
+  of the joined drawing, so a wrapped draw-back's card showed its wrap and
+  the drawing never did. A moment of his is hers and his up to it (her
+  points on), a Flip's page the same page, a paper as sent, its picture kept
+  beside the post; a moment that is not the end of a line of his is no wrap,
+  never a refusal. Flip sends its paper while drawing back too, as the Pad
+  always did, and its draw-back's card is the wrap (the page chosen, the
+  paper over it; `flip.js` dbFlat), and its sheet shows her page under his
+  line, as the Pad's shows the two.
+- Posts of your own keep the sheet: Post as art, the gallery's tick and the
+  rest are asked there.
+
+Checks: `verify_socialdrawback.py` 25 (Done hands back, the sheet never
+opened, nothing said; the three lines as painted; Change opens the Pad's
+sheet on both hands, the take ended quietly; Fit and a moment come back as
+lines; posted at Fit, resting on the moment, her 726 points on; on Flip, Add
+hands back, one line, its sheet on her page, page 4 and then kraft paper,
+the card on page 4 and then kraft; a paper and its picture kept through the
+site's way in, a moment mid-line posted unwrapped), and 4 (the whole way, in
+three taps); `verify_socialletters.py` 14 (a letter written back keeps its
+sheet).

@@ -128,6 +128,14 @@
           <button class="cmp-who" type="button" data-compose-who-line aria-expanded="false" aria-controls="composeWho">{{ ic.drawback() }}<span><span data-compose-who-words data-says-everyone="Anyone can draw back" data-says-follow="People you follow can draw back" data-says-nobody="Nobody else can draw back">Anyone can draw back</span> · <b>Change</b></span></button>
           <div class="cmp-who-open" id="composeWho" data-compose-who-card hidden>{{ who_switch('composeWhoTitle') }}</div>
         </div>
+        {#- WHAT IT SHOWS (the owner's 2A, Dec 11: "Draw back, Done, Post"): a
+            draw-back comes straight back from the editor, without its Post
+            sheet, so the sheet's two choices are lines here, in the editor's
+            words, each opening that sheet on the drawing (compose.js). #}
+        <div class="cmp-shows" data-compose-shows hidden>
+          <button class="cmp-who cmp-show" type="button" data-compose-show="start" hidden><span>Viewers start at <span data-compose-show-words></span> · <b>Change</b></span></button>
+          <button class="cmp-who cmp-show" type="button" data-compose-show="before" hidden><span>Before Play: <span data-compose-show-words></span> · <b>Change</b></span></button>
+        </div>
         <div class="cmp-quote" data-compose-quote hidden></div>
         <p class="say cmp-say" data-compose-say role="status" hidden></p>
       </div>

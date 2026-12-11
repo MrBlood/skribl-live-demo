@@ -654,7 +654,12 @@
    *   over.art(o)              // post as art, offered in the editor's Post
    *                            // sheet (composehost art; o null takes it back)
    *   over.refuse(words)       // the art could not be posted: its sheet says why
+   *   over.sheet(back)         // the editor with its own Post sheet open on
+   *                            // its drawing (Wrap it again, a Change)
    *
+   * `onDone(payload, preview, hasAudio, lines)`: a drawing handed back, with
+   * where a viewer starts and what shows before Play in a few words
+   * (composehost's `lines`; compose.js says them under a draw-back).
    * `onArt(payload, preview, title)`: art chosen where it was offered; the
    * overlay stays up while the composer posts it (compose.js).
    *
@@ -778,7 +783,7 @@
         if (wantSheet) askSheet();
         if (o.onReady) o.onReady();
       },
-      onDone: function (payload, preview, hasAudio) { if (o.onDone) o.onDone(payload, preview, hasAudio); },
+      onDone: function (payload, preview, hasAudio, lines) { if (o.onDone) o.onDone(payload, preview, hasAudio, lines); },
       onArt: o.onArt ? function (payload, preview, title) { o.onArt(payload, preview, title); } : null,
       onCancel: function () { if (o.onAway) o.onAway(); }
     });
@@ -814,8 +819,9 @@
         moved(function () { pad.open(); });
         if (heard) askHelp();
       },
-      /* WRAP IT AGAIN, inside an edit (compose.js EDITING): the editor with
-         its own Post sheet open on the drawing, the Wrap row first. */
+      /* WRAP IT AGAIN, inside an edit (compose.js EDITING), and a Change
+         under a draw-back (compose.js WHAT IT SHOWS): the editor with its
+         own Post sheet open on the drawing, the Wrap row first. */
       sheet: function (back) {
         from = back || null;
         wantHelp = false;

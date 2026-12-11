@@ -1206,13 +1206,8 @@ with sync_playwright() as p:
                     pg.mouse.move(x0 + s_ * 3 * k, y0 + (s_ % 4) * 6 * k)
                 pg.mouse.up()
                 pg.wait_for_timeout(120)
+            # DONE HANDS IT BACK (the owner's 2A, Dec 11: Draw back, Done, Post): no Add, no sheet.
             fr.click("#recordBtn")
-            pg.wait_for_timeout(500)
-            fr.click("#postBtn")
-            pg.wait_for_timeout(600)
-            sub = fr.query_selector("#postSubmitBtn")
-            if sub and sub.is_visible():
-                sub.click()
             pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=20000)
             line = pg.evaluate("() => { const l = document.querySelector('[data-compose-backline]'); return l && !l.hidden ? l.textContent : null; }")
             says = pg.evaluate("() => { const b = document.querySelector('[data-compose-post]'), r = b.getBoundingClientRect(); return [b.textContent.trim(), r.right <= innerWidth, Math.round(r.height)]; }")
@@ -1232,7 +1227,7 @@ with sync_playwright() as p:
                   says[0] == "Post draw-back" and says[1] and says[2] >= 44 and plain == "Post", f"{says}; then {plain!r}")
             row = stored(landed.rsplit("/", 1)[-1])
             pts = ((row or {}).get("payload") or {}).get("frames", [{}])[0].get("strokes") or []
-            check("drawn, Done, Add and Post (the sheet saying \"Drawing back on Ana’s\" at its top): it lands on the new"
+            check("drawn, Done and Post (the sheet saying \"Drawing back on Ana’s\" at its top): it lands on the new"
                   " post, a draw-back on hers, whose drawing holds her 726 points and then his",
                   line == "Drawing back on Ana’s" and landed.startswith("/social/p/") and row and row["is_drawback"]
                   and row["on"] == post_id(cat) and len(pts) > 726 and xy(pts[:726]) == xy(CAT["frames"][0]["strokes"]),
@@ -1348,13 +1343,7 @@ with sync_playwright() as p:
                 pg.mouse.move(x0 + s_ * 3 * k5, y0 + (s_ % 3) * 5 * k5)
             pg.mouse.up()
             pg.wait_for_timeout(150)
-            fr5.click("#recordBtn")
-            pg.wait_for_timeout(500)
-            fr5.click("#postBtn")
-            pg.wait_for_timeout(600)
-            sub5 = fr5.query_selector("#postSubmitBtn")
-            if sub5 and sub5.is_visible():
-                sub5.click()
+            fr5.click("#recordBtn")      # Done hands it back (the owner's 2A)
             pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=20000)
             pg.wait_for_timeout(1200)
             red = pg.evaluate("""() => { const c = document.querySelector('[data-compose-draft] .skribl-inline canvas'); if (!c) return null;
@@ -4007,13 +3996,7 @@ with app.app_context():
                     g11.mouse.move(x0 + s_ * 3 * k, y0 + (s_ % 4) * 6 * k)
                 g11.mouse.up()
                 g11.wait_for_timeout(120)
-            fr.click("#recordBtn")
-            g11.wait_for_timeout(500)
-            fr.click("#postBtn")
-            g11.wait_for_timeout(600)
-            sub = fr.query_selector("#postSubmitBtn")
-            if sub and sub.is_visible():
-                sub.click()
+            fr.click("#recordBtn")      # Done hands it back (the owner's 2A)
             g11.wait_for_function("() => !!window.SocialComposer.attached()", timeout=20000)
             with g11.expect_navigation(timeout=20000):
                 g11.click("[data-compose-post]")
@@ -6249,6 +6232,266 @@ with app.test_request_context("/social/"):
                               "in the first visit": [k for k, v in first24v.items() if v]}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(24, exc)
+
+    # ----------------------------------------------------------------- 25
+    if part(25, "Draw back, Done, Post (the owner's 2A, Dec 11): Done on the Pad and Add on Flip hand a draw-back"
+                " straight back, no sheet; where viewers start and what shows before Play two lines under it, each"
+                " opening the editor's own sheet; posted as chosen, the wrap kept on hers and his"):
+        try:
+            ana25 = someone(b, "ana", "Ana Ruiz")
+            theo25 = someone(b, "theo", "Theo Lin")
+            cat25 = post_payload(ana25, "Section 25, the cat", CAT)
+            # In the editor: whether its Post sheet ever opens, and what it says, from here on.
+            WATCH25 = """() => { const o = document.getElementById('postOverlay');
+              window.__w25 = { sheet: !o.hidden, toasts: [] };
+              new MutationObserver(() => { if (!o.hidden) window.__w25.sheet = true; }).observe(o, { attributes: true, attributeFilter: ['hidden'] });
+              const t0 = window.showToast;
+              if (t0) window.showToast = function (m) { window.__w25.toasts.push(String(m)); return t0.apply(this, arguments); };
+              const ch = window.chip;
+              if (ch) window.chip = function (m) { window.__w25.toasts.push(String(m)); return ch.apply(this, arguments); };
+              const d = SkriblCompose.deliver;
+              SkriblCompose.deliver = (p, pv) => { window.__w25.wrap = p.wrap || null; return d.call(SkriblCompose, p, pv); }; }"""
+            # The composer's lines as painted: words, top, height, where their words start.
+            LINES25 = """() => [...document.querySelectorAll('#composeSheet .cmp-who, #composeSheet .cmp-show')]
+              .filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect();
+                const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode()) && !t.textContent.trim()) {}
+                const g = document.createRange(); if (t) g.selectNodeContents(t); const q = t ? g.getClientRects()[0] : null;
+                return { says: b.textContent.replace(/\\s+/g, ' ').trim(), y: Math.round(r.top * 2) / 2, h: Math.round(r.height),
+                         x: q ? Math.round(q.left * 2) / 2 : null, tag: b.tagName }; })"""
+            # The sheet's picture: her dark ink, counted off it, and purple where he drew alone (the Pad's walk
+            # draws its lines at x 640 to 730, y 120 to 145 of her 816; her cat has none there, its eyes purple too).
+            PIC25 = """() => new Promise(res => { const i = document.getElementById('postPreviewImg');
+              const go = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+                const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+                const k_ = c.width / 816; let purple = 0, his = 0, dark = 0;
+                for (let k = 0; k < d.length; k += 4) {
+                  const px = (k / 4) % c.width / k_, py = Math.floor(k / 4 / c.width) / k_;
+                  const p_ = d[k + 2] > 200 && d[k] > 80 && d[k] < 170 && d[k + 1] < 140;
+                  if (p_) { purple++; if (px > 620 && px < 790 && py > 100 && py < 175) his++; }
+                  if (d[k] < 70 && d[k + 1] < 70 && d[k + 2] < 90) dark++; }
+                res({ purple, his, dark, w: c.width }); };
+              if (i.complete && i.naturalWidth) go(); else i.onload = go; })"""
+
+            def pad_lines(fr, fe, pg, n=3):
+                box = fr.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return [r.left, r.top, r.width]; }")
+                fb = fe.bounding_box()
+                k = box[2] / 816
+                for i in range(n):
+                    x0, y0 = fb["x"] + box[0] + (640 + i * 30) * k, fb["y"] + box[1] + 120 * k
+                    pg.mouse.move(x0, y0)
+                    pg.mouse.down()
+                    for s_ in range(1, 12):
+                        pg.mouse.move(x0 + s_ * 3 * k, y0 + (s_ % 4) * 6 * k)
+                    pg.mouse.up()
+                    pg.wait_for_timeout(350)
+
+            def gone(pg, box):
+                pg.wait_for_function("(s) => !document.querySelector(s).classList.contains('is-open')", arg=box, timeout=20000)
+                pg.wait_for_timeout(700)
+
+            # THE PAD: Draw back, Done; at 2x, nearer a phone (the owner's is 3x).
+            ctx, pg = browser_as(b, theo25, dpr=2)
+            home(pg)
+            pen = f'.post-card[data-post="{cat25}"] .db-pen'
+            pg.locator(pen).scroll_into_view_if_needed()
+            pg.click(pen)
+            fe = pg.wait_for_selector("#composePad .facepad-frame", state="attached", timeout=15000)
+            pg.wait_for_function("() => document.querySelector('#composePad').classList.contains('is-ready')", timeout=30000)
+            fr = fe.content_frame()
+            fr.wait_for_function("() => !!window.SkriblDrawBack && !!SkriblDrawBack.state()", timeout=15000)
+            pg.wait_for_timeout(500)
+            fr.evaluate(WATCH25)
+            pad_lines(fr, fe, pg)
+            fr.click("#recordBtn")
+            pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=20000)
+            gone(pg, "#composePad")
+            w1 = fr.evaluate("() => ({ sheet: window.__w25.sheet, toasts: window.__w25.toasts.slice(), recording: !!recording })")
+            check("Done hands the drawing straight back (Draw back, Done, Post): the composer holds it and the Pad has"
+                  " gone, its Post sheet never opened and nothing said on the way; the take left as it stood while it"
+                  " went (it ends out of sight)",
+                  w1["sheet"] is False and w1["toasts"] == [] and w1["recording"] is True, json.dumps(w1))
+            L1 = pg.evaluate(LINES25)
+            says1 = [l["says"] for l in L1]
+            check("under it, three lines: \"Anyone can draw back · Change\", \"Viewers start at Auto · Change\", \"Before"
+                  " Play: the finished drawing · Change\"; each the whole line a 44px button, 46px apart, the two new"
+                  " lines' words starting where the first's do",
+                  says1 == ["Anyone can draw back · Change", "Viewers start at Auto · Change",
+                            "Before Play: the finished drawing · Change"]
+                  and all(l["h"] == 44 and l["tag"] == "BUTTON" for l in L1)
+                  and [L1[i + 1]["y"] - L1[i]["y"] for i in range(2)] == [46, 46]
+                  and L1[0]["x"] is not None and all(abs(l["x"] - L1[0]["x"]) <= 0.5 for l in L1[1:]),
+                  json.dumps(L1))
+
+            # CHANGE: the Pad's own sheet, on the drawing (its picture made from the canvas, which is clear while
+            # the take's paper is laid in again: opened then, the sheet showed her drawing alone).
+            pg.click('[data-compose-show="start"]')
+            fr.wait_for_function("() => SkriblPostSheet.current.isOpen()", timeout=20000)
+            pg.wait_for_timeout(1200)
+            pic = fr.evaluate(PIC25)
+            w2 = fr.evaluate("() => ({ toasts: window.__w25.toasts.slice(), recording: !!recording, speed: !!document.querySelector('#postSpeedSeg'),"
+                             " wrap: !document.getElementById('postWrap').hidden })")
+            check("\"Viewers start at · Change\" opens the Pad's own Post sheet on the drawing, its start and its Wrap"
+                  " there; its picture both hands (her cat's dark ink and his purple lines, laid in before it opened);"
+                  " the take ended without its \"Saved\" toast",
+                  pic["his"] > 40 and pic["dark"] > 400 and w2["speed"] and w2["wrap"] and w2["recording"] is False
+                  and not any(t.startswith("Saved") for t in w2["toasts"]),
+                  json.dumps({"picture": pic, "pad": w2}))
+            fr.click('#postSpeedSeg button[data-speed="fit"]')
+            pg.wait_for_timeout(300)
+            fr.click("#postWrapBack")
+            pg.wait_for_timeout(400)
+            hint = fr.evaluate("() => document.getElementById('postWrapHint').textContent")
+            fr.click("#postSubmitBtn")
+            gone(pg, "#composePad")
+            his_wrap = fr.evaluate("() => window.__w25.wrap")
+            L2 = pg.evaluate(LINES25)
+            says2 = [l["says"] for l in L2]
+            at_said = re.match(r"(\d+:\d\d) of ", hint or "")
+            check("chosen in the sheet (Fit, a line back) and Add to post: \"Viewers start at Fit · Change\", and \"Before"
+                  " Play: the drawing at\" the moment the sheet said",
+                  len(says2) == 3 and says2[1] == "Viewers start at Fit · Change" and at_said
+                  and says2[2] == f"Before Play: the drawing at {at_said.group(1)} · Change",
+                  json.dumps({"lines": says2, "sheet said": hint}))
+            with pg.expect_navigation(timeout=20000):
+                pg.click("[data-compose-post]")
+            pg.wait_for_timeout(600)
+            landed = urllib.parse.urlparse(pg.url).path.rsplit("/", 1)[-1]
+            close_ctx(ctx, pg)
+            pl = ((stored(landed) or {}).get("payload") or {})
+            pts = (pl.get("frames") or [{}])[0].get("strokes") or []
+            n_her = len(CAT["frames"][0]["strokes"])
+            wk = pl.get("wrap") or {}
+            check("Post draw-back: it starts at Fit, and rests before Play on hers and his up to that line (the"
+                  " moment he chose, her 726 points on: the start of a line of his)",
+                  pl.get("playSpeed") == "fit" and isinstance((his_wrap or {}).get("at"), int)
+                  and wk == {"at": n_her + his_wrap["at"]} and len(pts) > wk["at"] and pts[wk["at"]].get("start") is True,
+                  json.dumps({"playSpeed": pl.get("playSpeed"), "stored": wk, "his": his_wrap, "points": len(pts)}))
+
+            # FLIP: Draw back, Add, Post; one line (Flip asks no start), its page.
+            BALL25 = json.loads((ROOT / "skribl/static/help/demos/flip-bounce.json").read_text())
+            BALL25.pop("thumbnail", None)
+            NB = len(BALL25["frames"])
+            fl25 = post_payload(ana25, "Section 25, the ball", BALL25)
+            ctx, pg = browser_as(b, theo25)
+            home(pg)
+            pen = f'.post-card[data-post="{fl25}"] .db-pen'
+            pg.locator(pen).scroll_into_view_if_needed()
+            pg.click(pen)
+            fe = pg.wait_for_selector("#composeFlip .facepad-frame", state="attached", timeout=15000)
+            pg.wait_for_function("() => document.querySelector('#composeFlip').classList.contains('is-ready')", timeout=30000)
+            fr = fe.content_frame()
+            fr.wait_for_function("() => !!window.SkriblDrawBack && !!SkriblDrawBack.state()", timeout=15000)
+            pg.wait_for_timeout(500)
+            fr.evaluate(WATCH25)
+            box = fr.evaluate("() => { const r = padBox(); return [r.left, r.top, r.width]; }")
+            fb = fe.bounding_box()
+            k = box[2] / 816
+            x0, y0 = fb["x"] + box[0] + 200 * k, fb["y"] + box[1] + 80 * k
+            pg.mouse.move(x0, y0)
+            pg.mouse.down()
+            for s_ in range(1, 12):
+                pg.mouse.move(x0 + s_ * 30 * k, y0 + (s_ % 3) * 3 * k)
+            pg.mouse.up()
+            pg.wait_for_timeout(500)
+            fr.click("#postBtn")
+            pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=20000)
+            gone(pg, "#composeFlip")
+            f1 = fr.evaluate("() => ({ sheet: window.__w25.sheet, toasts: window.__w25.toasts.slice() })")
+            F1 = [l["says"] for l in pg.evaluate(LINES25)]
+            check("on Flip, Add hands it straight back, its sheet never opened; under it \"Before Play: page 1 of 10 ·"
+                  " Change\" and no start (Flip asks none)",
+                  f1["sheet"] is False and F1 == ["Anyone can draw back · Change", f"Before Play: page 1 of {NB} · Change"],
+                  json.dumps({"flip": f1, "lines": F1}))
+            pg.click('[data-compose-show="before"]')
+            fr.wait_for_function("() => SkriblPostSheet.current.isOpen()", timeout=20000)
+            pg.wait_for_timeout(900)
+            fpic = fr.evaluate(PIC25)
+            strip = fr.evaluate("() => document.querySelectorAll('#postWrapPages .post-wrap-page').length")
+            check("\"Before Play · Change\" opens Flip's own sheet on its pages, its picture her page under his line"
+                  " (her ball's dark outline there, as the Pad's shows the two)",
+                  strip == NB and fpic["dark"] > 200, json.dumps({"picture": fpic, "pages": strip}))
+            fr.click('#postWrapPages .post-wrap-page[data-page="3"]')
+            pg.wait_for_timeout(400)
+            fr.click("#postSubmitBtn")
+            gone(pg, "#composeFlip")
+            F2 = [l["says"] for l in pg.evaluate(LINES25)]
+            # The picture a Flip draw-back rests on (flip.js dbFlat): the page chosen, her ball there (her purple).
+            card4 = fr.evaluate("""() => { const c = dbFlat(false), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+              let n = 0, sy = 0; for (let k = 0; k < x.length; k += 4)
+                if (x[k + 2] > 200 && x[k] > 80 && x[k] < 170 && x[k + 1] < 140) { n++; sy += Math.floor(k / 4 / c.width); }
+              return { n: n, y: n ? Math.round(sy / n * 612 / c.height) : null }; }""")
+            her_y = {i: sum(q["y"] for q in f["strokes"] if q.get("color") == "#7c5cff")
+                     / max(1, sum(1 for q in f["strokes"] if q.get("color") == "#7c5cff")) for i, f in enumerate(BALL25["frames"][:4])}
+            check("its card rests on the page chosen: her ball where she drew it on page 4, not page 1's",
+                  card4["n"] > 500 and card4["y"] is not None and abs(card4["y"] - her_y[3]) < abs(card4["y"] - her_y[0]),
+                  json.dumps({"card": card4, "her ball, page 1 and 4": [round(her_y[0]), round(her_y[3])]}))
+            # ...and then wrapped in paper, the page kept under it.
+            pg.click('[data-compose-show="before"]')
+            fr.wait_for_function("() => SkriblPostSheet.current.isOpen()", timeout=20000)
+            pg.wait_for_timeout(700)
+            fr.click('#postWrapMode button[data-mode="paper"]')
+            pg.wait_for_timeout(500)
+            fr.click('#postWrapReady .post-wrap-tile[data-paper="kraft"]')
+            pg.wait_for_timeout(700)
+            fr.click("#postSubmitBtn")
+            gone(pg, "#composeFlip")
+            F3 = [l["says"] for l in pg.evaluate(LINES25)]
+            with pg.expect_navigation(timeout=20000):
+                pg.click("[data-compose-post]")
+            pg.wait_for_timeout(600)
+            landed = urllib.parse.urlparse(pg.url).path.rsplit("/", 1)[-1]
+            close_ctx(ctx, pg)
+            fp = ((stored(landed) or {}).get("payload") or {})
+            fw = fp.get("wrap") or {}
+            check("page 4 chosen: \"Before Play: page 4 of 10 · Change\"; a paper then: \"Before Play: wrapping paper ·"
+                  " Change\"; posted, the Flip keeps both, its page 4 under the kraft paper",
+                  F2[-1:] == [f"Before Play: page 4 of {NB} · Change"] and F3[-1:] == ["Before Play: wrapping paper · Change"]
+                  and fw.get("page") == 3 and (fw.get("paper") or {}).get("ready") == "kraft"
+                  and len(fp.get("frames") or []) == NB,
+                  json.dumps({"lines": [F2, F3], "wrap": fw}))
+            # Its card is the wrap: the kraft paper over the middle of it (brown, where her cream paper was).
+            brown, kindp = None, None
+            try:
+                ctx, pg = browser_as(b, theo25)
+                pg.goto(BASE + "/social/p/" + landed)
+                pg.wait_for_timeout(1200)
+                poster = pg.evaluate("() => { const i = document.querySelector('.post-page .skribl-inline-poster'); return i ? i.getAttribute('src') : null; }")
+                close_ctx(ctx, pg)
+                with urllib.request.urlopen(BASE + poster if poster and poster.startswith("/") else (poster or ""), timeout=20) as r:
+                    kindp = r.headers.get("Content-Type")
+                    raw = r.read()
+                from PIL import Image
+                import io
+                im = Image.open(io.BytesIO(raw)).convert("RGB")
+                w_, h_ = im.size
+                box_ = im.crop((int(w_ * 0.38), int(h_ * 0.32), int(w_ * 0.62), int(h_ * 0.68)))
+                px_ = list(box_.getdata())
+                brown = round(sum(1 for r_, g_, b_ in px_ if r_ > 150 and g_ > 110 and b_ < 130 and r_ - b_ > 50) / len(px_), 3)
+            except Exception as exc:  # noqa: BLE001
+                kindp = f"unread: {exc}"
+            check("its card is the wrap, as a Flip's own is: the kraft paper over the middle of it",
+                  brown is not None and brown > 0.8, json.dumps({"brown": brown, "type": kindp}))
+
+            # WHAT THE SERVER KEEPS (drawback.py _wrapped): a paper and its picture; a moment not at a line's end, none.
+            pic1 = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQ"
+                    "AAAABJRU5ErkJggg==")
+            mine = answer(n=30, seed=25)
+            st_p, j_p = draw_back(theo25, cat25, dict(mine, wrap={"paper": {"see": 0, "ready": "kraft"}}, wrapPaper=pic1))
+            bp = j_p.get("post") if isinstance(j_p, dict) else None
+            kept_p = ((stored(bp) or {}).get("payload") or {}).get("wrap")
+            papers = db("select count(*) from skribl_post_papers pp join skribl_posts sp on sp.id = pp.post_id"
+                        " join social_posts so on so.skribl_id = sp.public_id where so.public_id = ?", (bp or "",))
+            mid = next(i for i, q in enumerate(mine["frames"][0]["strokes"]) if i and not q.get("start"))
+            st_m, j_m = draw_back(theo25, cat25, dict(answer(n=30, seed=26), wrap={"at": mid}))
+            bm = j_m.get("post") if isinstance(j_m, dict) else None
+            kept_m = ((stored(bm) or {}).get("payload") or {}).get("wrap")
+            check("a draw-back wrapped in paper keeps its paper and its picture; one whose moment is not the end of a"
+                  " line of his is posted unwrapped, never refused",
+                  st_p == 200 and kept_p == {"paper": {"see": 0, "ready": "kraft"}} and papers and papers[0][0] == 1
+                  and st_m == 200 and kept_m is None,
+                  json.dumps({"paper": [st_p, kept_p, papers], "mid-line": [st_m, kept_m]}))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(25, exc)
 
     # ----------------------------------------------------------------- 10
     if part(10, "no page errors, no console errors and no CSP violations"):

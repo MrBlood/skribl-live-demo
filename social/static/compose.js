@@ -230,8 +230,10 @@
   function playIt() {
     if (player && player.play && !still()) player.play();
   }
-  function attachPayload(payload, over) {
-    att = { kind: 'payload', payload: payload, over: over };
+  function attachPayload(payload, over, lines) {
+    /* `lines`: where a viewer starts and what shows before Play, in the
+       editor's words (WHAT IT SHOWS, below). */
+    att = { kind: 'payload', payload: payload, over: over, lines: lines || null };
     /* A draft added from the picker: the words come back under the editor as
        it goes, unseen (it still covers the sheet in this frame). */
     if (view !== 'write') show('write', true);
@@ -263,6 +265,7 @@
     tell(sayBox, '');
     ready();
     whoFit();
+    showsFit();
   }
   function unattach() {
     if (att && att.over) att.over.pad.clear();
@@ -377,6 +380,40 @@
     });
   }
 
+  /* ---- WHAT IT SHOWS (the owner's 2A, Dec 11: "Draw back, Done, Post") ----- */
+  /* A draw-back comes straight back from the editor, without its Post sheet
+     (asked with the underlay's `lines`: Skribl's lib/postsheet.js press,
+     three taps, Draw back, Done, Post), so
+     the sheet's two choices are lines under it, as who can draw back is:
+     where viewers start (the Pad's; a Flip has none) and what shows before
+     Play, in the editor's own words (composehost's `lines`). Each is a
+     button, its Change in the small violet words, and opens the editor's
+     own Post sheet on the drawing (the overlay's `sheet`, as Wrap it again
+     does): what is chosen there comes back with the drawing, and the line
+     says it. Posts of your own keep the sheet, and have no lines. */
+  var shows = q('[data-compose-shows]');
+  var showStart = q('[data-compose-show="start"]'), showBefore = q('[data-compose-show="before"]');
+  function showsFit() {
+    if (!shows) return;
+    var L = !editing && back && att && att.kind === 'payload' && att.over ? att.lines : null;
+    showSay(showStart, L && L.start);
+    showSay(showBefore, L && L.before);
+    shows.hidden = !(L && (L.start || L.before));
+  }
+  function showSay(btn, said) {
+    if (!btn) return;
+    btn.hidden = !said;
+    var w = btn.querySelector('[data-compose-show-words]');
+    if (w) w.textContent = said || '';
+  }
+  [showStart, showBefore].forEach(function (btn) {
+    if (btn) btn.addEventListener('click', function () {
+      if (!att || !att.over || sending) return;
+      att.over.art(null);
+      att.over.sheet(btn);
+    });
+  });
+
   editBtn.addEventListener('click', function () {
     if (att && att.over && !sending) { att.over.art(artOffer()); att.over.open(editBtn); }
   });
@@ -392,14 +429,14 @@
     var kind = chip.getAttribute('data-compose-open');
     var over = window.SocialPadOverlay ? window.SocialPadOverlay(doc.getElementById(kind === 'flip' ? 'composeFlip' : 'composePad'), {
       openers: [chip],
-      onDone: function (payload) {
+      onDone: function (payload, preview, hasAudio, lines) {
         /* EDITING: the drawing is changed (Save sends it). */
         if (editing) editing.changed = true;
         /* What a draft's tile opened this sheet to hold has come: seen now,
            under the editor as it goes. */
         tiled = null;
         wrap.classList.remove('is-under');
-        attachPayload(payload, over);
+        attachPayload(payload, over, lines);
       },
       /* Put away without Add. A draft's tile on the page opened this sheet
          only to hold what Add brings: with nothing brought, it goes too. */
@@ -423,7 +460,7 @@
       tell(sayBox, '');
       /* Drawing back, Draw opens the Pad with theirs under the pen again
          (Flip, a Flip's pages). */
-      if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay({ payload: back.payload, first: back.first, own: !!back.own }, chip); return; }
+      if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay({ payload: back.payload, first: back.first, own: !!back.own, lines: true }, chip); return; }
       over.art(artOffer());
       over.open(chip);
     });
@@ -766,6 +803,7 @@
     /* The button says what it makes (the owner's "All yes", Nov 19, choice 3:
        Post says "Post draw-back"). */
     postBtn.textContent = say(next ? 'post_drawback' : 'post');
+    showsFit();
     ready();
     keep();
   }
@@ -799,7 +837,7 @@
         if (j.first) back.first = j.first;
         if (j.own) back.own = true;
         drawingBack(back);
-        if (overs[back.kind]) { overs[back.kind].art(null); overs[back.kind].underlay({ payload: back.payload, first: back.first, own: !!back.own }, o.from || null); }
+        if (overs[back.kind]) { overs[back.kind].art(null); overs[back.kind].underlay({ payload: back.payload, first: back.first, own: !!back.own, lines: true }, o.from || null); }
       });
   }
 
@@ -946,7 +984,7 @@
     var a = null;
     if (att && att.kind === 'payload') {
       var made = att.over && att.over.pad && att.over.pad.editor ? att.over.pad.editor() : null;
-      a = { kind: 'payload', payload: att.payload, editor: made || (pagesOf(att.payload) ? 'flip' : 'pad') };
+      a = { kind: 'payload', payload: att.payload, editor: made || (pagesOf(att.payload) ? 'flip' : 'pad'), lines: att.lines || null };
     } else if (att) a = { kind: 'skribl', id: att.id, shows: att.shows };
     var b = back && back.payload ? { id: back.id, first: back.first, own: !!back.own, kind: back.kind, payload: back.payload } : null;
     var qd = quoted ? { kind: quoted.kind, id: quoted.id, html: quoteBox.innerHTML } : null;
@@ -987,7 +1025,7 @@
       if (s.att && s.att.kind === 'payload') {
         var over = overs[s.att.editor] || overs.pad;
         if (over && over.pad && over.pad.setPayload) over.pad.setPayload(s.att.payload, s.att.editor);
-        attachPayload(s.att.payload, over);
+        attachPayload(s.att.payload, over, s.att.lines);
       } else if (s.att && s.att.kind === 'skribl') attachSkribl(s.att.id, s.att.shows);
       if (s.who && whoSw) {
         who = s.who;
@@ -1134,6 +1172,7 @@
     tools.forEach(function (c) { c.hidden = on; });
     if (yoursBtn) yoursBtn.hidden = on;
     if (whoWrap && on) whoWrap.hidden = true;
+    if (shows && on) shows.hidden = true;
   }
   /* What the sheet held, aside while editing (nothing of it is lost). */
   function stash() {

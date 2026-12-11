@@ -45,6 +45,16 @@
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing, unwrapped
     },
     onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
+    // WHERE A VIEWER STARTS, as the speed row's pill says it (renderSpeed),
+    // for a host's line under a draw-back (the owner's 2A, lib/postsheet.js
+    // lines): Auto, As drawn, Fit, or a rate.
+    start: () => {
+      if (!speedSeg) return null;
+      const cur = authorSpeed || 'auto';
+      if (typeof cur === 'number') return window.SkriblReplayLine ? SkriblReplayLine.label(cur) : null;
+      const b = speedSeg.querySelector('button[data-speed="' + cur + '"]');
+      return b ? b.textContent.trim() : null;
+    },
     // Draw on it (Wrap, step 2; lib/drawpaper.js): the drawing, faint under
     // a wrapping paper's pen.
     under: () => serializeSkribl(),
@@ -74,6 +84,12 @@
         if (k >= st.length) return 'The finished drawing.' + (st.length > 1 ? ' Drag to any moment, or step a line at a time.' : '');
         const at = (strokes[st[k] - 1].t || 0) - t0, all = (strokes[strokes.length - 1].t || 0) - t0;
         return C ? C.clock(at) + ' of ' + C.clock(all) + '. Play starts it from the first line.' : '';
+      },
+      // ...and in a few words, for a host's line under a draw-back (2A).
+      line: (k) => {
+        const st = wrapLineStarts(), C = window.SkriblReplayLine;
+        if (k >= st.length) return 'the finished drawing';
+        return !C ? null : 'the drawing at ' + C.clock((strokes[st[k] - 1].t || 0) - (strokes[0].t || 0));
       }
     }
   });
@@ -777,8 +793,10 @@
   // it is "Use this paper" and hands the paper straight back: the editor's own
   // sheet shows it on the drawing the moment the layer goes, so this one
   // would only show it twice (the owner's A, Dec 3: one tap, not three).
-  // Add a tune's "Use this tune" the same (useTune).
-  postBtn.addEventListener('click', (window.SKRIBL_PAPER || window.SKRIBL_TUNE) ? () => submit() : ui.open);
+  // Add a tune's "Use this tune" the same (useTune). Drawing back inside a
+  // host's composer, Add hands the drawing straight back too (the owner's 2A,
+  // Dec 11: lib/postsheet.js press).
+  postBtn.addEventListener('click', (window.SKRIBL_PAPER || window.SKRIBL_TUNE) ? () => submit() : ui.press);
 
   /* WRAP IT AGAIN (lib/rewrap.js): the posted drawing laid on the Pad and the
      sheet opened wrap-only; Save sends the wrap and the pictures a post would

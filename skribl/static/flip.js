@@ -7036,13 +7036,19 @@ function dbConform(){
    card, for a host that keeps two hands: the Pad's thumbnailOwn). */
 function dbFlat(own){
   const inked = i => (frames[i] && frames[i].strokes.length) || (!own && _db && _db.pages[i] && _db.pages[i].ink);
-  let pick = 0;
-  for(let i = 0; i < frames.length; i++) if(inked(i)){ pick = i; break; }
+  // ITS WRAP (the owner's 2A, Dec 11: kept on a draw-back): the page the
+  // artist chose to show before Play, and its wrapping paper over it, as a
+  // Flip's own card is (posterPage, _shareCardPair); his lines alone
+  // (`own`) never wrapped.
+  const w = !own && wrapFrame ? frames.indexOf(wrapFrame) : -1;
+  let pick = w >= 0 ? w : 0;
+  if(w < 0) for(let i = 0; i < frames.length; i++) if(inked(i)){ pick = i; break; }
   const flat = document.createElement('canvas'); flat.width = CW; flat.height = CH;
   const c = flat.getContext('2d');
   if(own){ c.fillStyle = bgColor; c.fillRect(0, 0, CW, CH); }
   else { drawBackdrop(c); if(window.SkriblDrawBack) window.SkriblDrawBack.inkPage(c, pick, 1); }
   paintFrame(c, frames[pick].strokes);
+  if(!own && window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);
   return flat;
 }
 function dbCard(own){
@@ -7197,8 +7203,11 @@ function buildSharePayload(){
   if (_cards && _cards.full && _cards.small) _payload.thumbnailSmall = _cards.small;
   /* ITS WRAPPING PAPER (Wrap, step 2), as the Pad's: how see-through in the
      wrap, the paper alone beside it (`wrapPaper`, kept beside the post), and
-     the gift's tune beside it (`wrapPaperTune`, step 4). */
-  const _paper = _db ? null : flipPaperOut();
+     the gift's tune beside it (`wrapPaperTune`, step 4). Drawing back too,
+     as the Pad's always went: a draw-back's wrap is kept by the site since
+     the owner's 2A (Dec 11), its Wrap a line under it in the composer, and
+     its card is the wrap (dbFlat). */
+  const _paper = flipPaperOut();
   if (_paper){ _payload.wrap = Object.assign({}, _payload.wrap || {}, { paper: _paper.json }); _payload.wrapPaper = _paper.picture; }
   if (_paper && _paper.drawing) _payload.wrapPaperDrawing = _paper.drawing;
   if (_paper && _paper.tune) _payload.wrapPaperTune = _paper.tune;
@@ -7301,6 +7310,7 @@ async function shareSkribl(){
      only Flip knows -- how much of the length its generated pages are. */
   if(_B && _B.overBudget(frames)){
     const d = _B.describe(frames, f => !!genRecipe.get(f));
+    sheetUp();
     if(postUI) postUI.offerBackup(SkriblPostSheet.failure('long', d.generatedPages
       ? 'Its ' + d.generatedPages + ' generated page'
         + (d.generatedPages === 1 ? ' is ' : 's make up ')
@@ -7509,7 +7519,14 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       const pick = posterPage();
       if(!pick) return null;
       const flat = document.createElement('canvas'); flat.width = CW; flat.height = CH;
-      drawFrameTo(flat.getContext('2d'), pick);
+      const c = flat.getContext('2d');
+      // DRAWING BACK, her page under his lines, as the Pad's sheet shows the
+      // two (editor_post.js buildPreviewCanvas) and as the host is handed
+      // them (dbFlat), on the page people see first: a Change under a
+      // draw-back opens this sheet (the owner's 2A), where his page alone
+      // was a line on blank paper.
+      if(_db && window.SkriblDrawBack){ drawBackdrop(c); window.SkriblDrawBack.inkPage(c, Math.max(0, frames.indexOf(pick)), 1); paintFrame(c, pick.strokes); }
+      else drawFrameTo(c, pick);
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on
       return { src: flat.toDataURL('image/png'), ratio: CW / CH, bg: bgColor };
     }catch(_){ return null; }
@@ -7534,8 +7551,14 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       wrapFrame = (i === plain) ? null : frames[i] || null;
     },
     say: (i) => 'Page ' + (i + 1) + ' of ' + frames.length + '.' + (frames.length > 1 ? ' Tap the page people see first.' : ''),
+    // ...and in a few words, for a host's line under a draw-back (the
+    // owner's 2A, lib/postsheet.js lines).
+    line: (i) => (frames.length > 1 ? 'page ' + (i + 1) + ' of ' + frames.length : 'the finished drawing'),
     tile: (i, c) => { if(frames[i]) drawThumb(c, frames[i]); }
-  }
+  },
+  // Opened by its host (a Change under a draw-back, Wrap it again), as Add
+  // opened it: nothing plays under it (openShareCompose).
+  onOpen: () => { if(playing) stop(); }
 }) : null;
 if(window.SkriblRewrap && postUI) setTimeout(() => SkriblRewrap.start({
   load: (d) => applyFlipDraftObject(d), open: (title) => postUI.rewrap(title), toast: (m) => chip(m) }), 0);
@@ -7546,10 +7569,15 @@ if(window.SkriblReedit && postUI) setTimeout(() => SkriblReedit.start({
   toast: (m) => chip(m) }), 0);
 /* A refusal before anything is sent (the page and point budgets): the remedy
    is to change the drawing, so the button keeps its word. */
-function showShareError(msg){ if(postUI) postUI.refuse(msg); }
+function showShareError(msg){ if(postUI){ sheetUp(); postUI.refuse(msg); } }
+/* DRAWING BACK, NO SHEET (the owner's 2A): Add handed the animation straight
+   back (lib/postsheet.js press), so the sheet opens to say why, as the Pad's
+   does for a paper (editor_post.js submit). */
+function sheetUp(){ if(postUI && !postUI.isOpen()) postUI.open(); }
 /* A failure in the sending: the Pad's error state, which offers Try again. */
 function showShareFailure(msg){
   if(!postUI) return;
+  sheetUp();
   postUI.setState('error');
   postUI.el.statusLabel.textContent = msg;
 }
@@ -7579,7 +7607,9 @@ function openShareCompose(){
     chip('Posting is unavailable — please reload');
     return;
   }
-  postUI.open();
+  // The sheet, or, drawing back inside a host's composer, the animation
+  // straight back to the post (the owner's 2A, lib/postsheet.js press).
+  postUI.press();
 }
 function closeShare(){ if(postUI && postUI.isOpen()) postUI.close(); }
 KeyRegistry.register({surface:'flip', label:'close the post sheet',
