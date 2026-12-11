@@ -62352,3 +62352,59 @@ part the rule is about (the body), and give it a name to be asked by.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
+
+## After v331 -- The composer, the drawing first: Draw and Flip as two equal cards at its top (the owner's 1A, Dec 11)
+
+THE ASK. The owner, Dec 11, asked Cal to "act as an experienced ui/ux
+engineer" and use the site as an artist, a poster, a reply guy, an
+aesthetic dilettante, a stylist and a regular joe: "What is wanting, what
+could be better?" The review ("Blooby, walked by six people", a claude.ai
+artifact, every finding on a screenshot of a real walk and each idea read
+against the record first) found, first of six, that the purple pencil
+opened "Say something…" and the canvas was a second tap, at the foot. The
+owner's "All yes" to mocking it first, then the rest in order.
+
+THE MOCK, "Drawing first" (claude.ai artifact GoApNNNCGAtPySRzjJg2Fu), on
+the real site, a phone and a desk, light and dark, now beside each, built
+from parts the site already has: 1A, the composer with Draw and Flip as two
+equal cards at its top (Make's own doors, Nov 11), the words under them;
+1B, the Pad at once with a Draw / Flip / Words switch in its own pill (Cal's
+pick, saying it lets the Pad open first where Nov 11 said neither leads).
+The owner: "I like 1A". (Part 2 of the same mock, answering in a drawing
+in three taps, is asked on its own.)
+
+WHAT IS BUILT (_compose.html, social.css THE DRAWING FIRST). The two
+cards, Make's door markup (.make-ways, .make-door, the make_draw and
+make_flip pens, their lines), under the composer's top and over the words;
+the foot keeps Yours and the characters left. They are the same openers as
+the chips were (data-compose-open), so compose.js treats them as before:
+drawing back, the editor that draws back on it alone (and it takes the row);
+editing, neither (and nor does their room). CAL'S READING, the owner's to
+undo: with a drawing attached they step aside, by the stylesheet (a post
+holds one; Edit drawing and Remove are its own), where the chips stayed and
+a tap said so; Yours still says so. As built, the cards stand where the mock
+laid them: 181 by 187 each on a phone at the mock's 122px from the top, 280
+by 168 on a desk; the sheet matches the mock's pictures but for a few dozen
+pixels of the pens, which now draw themselves in as the sheet rises.
+
+THE CHECKS, moved with the design. verify_composer 3 reads the cards where
+they are painted (two, Draw then Flip, their openers pad and flip, equal
+widths, side by side, under the top and over the words) and the foot as
+Yours and the count; 4, with a drawing attached, counts the openers painted
+(none) and taps Yours for "A post holds one drawing"; 13, signed out, the
+two cards' names. verify_socialposts 2 read the openers' hidden attribute,
+which a stylesheet's stepping aside never sets: it reads what is painted
+now (gone while a drawing is attached, back after Remove). The composer's
+parts 3, 4, 7 and 13 as built: 21 of 21; the posts' part 2, 3 of 3. SHOWN RED, EACH
+BREAK IN ITS OWN COPY OF THE TREE: the old foot (main's template: the sheet's
+row, the stepping aside and the signed-out cards, three red); the cards not
+stepping aside (the composer's row 4 and the posts' row); unequal cards (2fr
+and 1fr: the sheet's row); the cards under the words (the sheet's row). Each
+red beside others and alone.
+
+PAD AND FLIP: not touched. The composer opens them as before.
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
+site.
