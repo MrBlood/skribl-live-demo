@@ -138,19 +138,23 @@
 </svg>
 {%- endmacro %}
 
-{# Activity's bell, in the pen (notifications; the owner's "all yes", Nov 12):
-   the bell in one line, up its side, over and down; its mouth a line of its
-   own, a little wider each side and sagging a touch, as a bell's lip is seen
-   from just below; a short stem; the clapper a small smile. Its ink centred
-   across its box. Filled on its own page, as Home is. `dot`: "new" rings the
+{# Activity's bell, in the pen (notifications; the owner's "all yes", Nov 12),
+   redrawn Dec 11 (the owner's B, then "All yes" to its clapper 2): the bell
+   in one line that closes on itself, up its side, over, down, and back along
+   its lip, the lip turned under at each end in a soft round foot, so the bell
+   and its mouth are one piece (its lip was a second line laid across its
+   feet, its two ends past its sides); a short stem; the clapper a solid
+   half-moon, its flat side up, hanging clear of the rim (it was an open smile
+   with its ends on the rim, which read as a little cup). Its ink centred
+   across its box. Filled on its own page, as Home is: the body (.bell-body)
+   fills; the clapper (.bell-clap) is solid in both. `dot`: "new" rings the
    dot for something new on its shoulder, in the page's own ground (social.css,
    --new-dot); "going" lets it fade, on Activity's own page, as you look. #}
 {% macro bell(filled=false, dot=none) -%}
 <svg class="ic pen-ic ic-bell{% if dot %} is-new{% endif %}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-{%- if filled %}<path pathLength="1" d="M 6.1,16.5 C 6.9,15.3 7.0,13.8 7.0,11.6 C 7.0,8.0 9.1,5.5 12.0,5.5 C 14.9,5.5 17.0,8.0 17.0,11.6 C 17.0,13.8 17.1,15.3 17.9,16.5 Z" fill="currentColor"/>
-{%- else %}<path pathLength="1" d="M 6.1,16.5 C 6.9,15.3 7.0,13.8 7.0,11.6 C 7.0,8.0 9.1,5.5 12.0,5.5 C 14.9,5.5 17.0,8.0 17.0,11.6 C 17.0,13.8 17.1,15.3 17.9,16.5"/>{% endif -%}
-<path pathLength="1" d="M 4.6,16.9 C 8.6,17.6 15.4,17.6 19.4,16.9"/><path pathLength="1" d="M 12.0,5.4 L 12.0,3.6"/><path pathLength="1" d="M 10.1,19.6 C 10.6,20.6 11.3,21.0 12.0,21.0 C 12.7,21.0 13.4,20.6 13.9,19.6"/>
-{%- if dot %}<circle class="act-dot{% if dot == 'going' %} is-going{% endif %}" cx="18.4" cy="5.6" r="3.6"/>{% endif -%}
+<path class="bell-body" pathLength="1" d="M 12.0,4.85 C 15.0,4.85 17.0,7.4 17.0,11.0 C 17.0,13.3 17.25,14.4 18.55,15.35 C 19.75,16.2 19.4,16.85 18.25,16.9 C 14.2,17.25 9.8,17.25 5.75,16.9 C 4.6,16.85 4.25,16.2 5.45,15.35 C 6.75,14.4 7.0,13.3 7.0,11.0 C 7.0,7.4 9.0,4.85 12.0,4.85 Z"{% if filled %} fill="currentColor"{% endif %}/>
+<path pathLength="1" d="M 12.0,4.75 L 12.0,3.0"/><path class="bell-clap" pathLength="1" d="M 10.45,20.0 C 11.5,20.0 12.5,20.0 13.55,20.0 C 13.55,20.65 12.9,21.0 12.0,21.0 C 11.1,21.0 10.45,20.65 10.45,20.0 Z" fill="currentColor"/>
+{%- if dot %}<circle class="act-dot{% if dot == 'going' %} is-going{% endif %}" cx="18.4" cy="5.0" r="3.6"/>{% endif -%}
 </svg>
 {%- endmacro %}
 

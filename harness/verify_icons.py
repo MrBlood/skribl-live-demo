@@ -723,6 +723,57 @@ _now = _hole_off(_gd, float(_gc.group(1)), float(_gc.group(2)))
 check("the gear's hole sits at its teeth's middle (the owner: \"the circle in the gear icon looks off-center\")",
       abs(_now[0]) < 0.05 and abs(_now[1]) < 0.05, f"hole off by {_now[0]:+.2f}, {_now[1]:+.2f}")
 
+# ---------------------------------------------------------------------------
+# THE BELL (the owner, Dec 11, of the bell at the top of Home: "Show me some
+# slightly different bells"; then "I like B, but the tongue/clapper could be
+# better", and "All yes" to the clapper mock's 2). B is the bell in one line
+# that closes on itself, its lip turned under at each end in a soft round
+# foot, where its lip had been a second line laid across its feet; its
+# clapper a solid half-moon hanging clear of the rim, where it had been an
+# open smile with its ends on the rim. Read from the source by its geometry,
+# not its classes: the bell is its largest part, the clapper the part that
+# starts lowest, and the rim whatever is drawn above the clapper's span.
+print("\nTHE BELL — one shape, its clapper solid and clear of the rim")
+
+
+def _bell_read(html):
+    """The bell as drawn: one closed line and no second line across its feet;
+    its clapper closed and solid; the clapper's clearance under the rim (its
+    ink's top to the lowest ink above its span, in units); the body filled."""
+    els = []
+    for attrs in _ends_re.findall(r"<path\b([^>]*?)/?>", html):
+        a = dict(_ends_re.findall(r'([\w-]+)="([^"]*)"', attrs))
+        pts = [q for p, _c in _ie.path_polylines(a["d"]) for q in p]
+        els.append({"closed": a["d"].rstrip().upper().endswith("Z"), "fill": a.get("fill"), "pts": pts,
+                    "x0": min(x for x, _ in pts), "x1": max(x for x, _ in pts),
+                    "y0": min(y for _, y in pts), "y1": max(y for _, y in pts)})
+    big = max(els, key=lambda e: (e["x1"] - e["x0"]) * (e["y1"] - e["y0"]))
+    low = max(els, key=lambda e: e["y0"])
+    lips = [e for e in els if e is not big and e is not low and e["x1"] - e["x0"] > (big["x1"] - big["x0"]) / 2]
+    above = [y for e in els if e is not low for x, y in e["pts"] if low["x0"] <= x <= low["x1"]]
+    return {"one": big["closed"] and not lips, "solid": low["closed"] and low["fill"] == "currentColor",
+            "gap": round((low["y0"] - 1.05) - (max(above) + 1.05), 2), "filled": big["fill"] == "currentColor"}
+
+
+# The instrument first, on the bell as it was (main before Dec 11).
+_BELL_WAS = _svg24('<path d="M 6.1,16.5 C 6.9,15.3 7.0,13.8 7.0,11.6 C 7.0,8.0 9.1,5.5 12.0,5.5 C 14.9,5.5 17.0,8.0 17.0,11.6'
+                   ' C 17.0,13.8 17.1,15.3 17.9,16.5"/><path d="M 4.6,16.9 C 8.6,17.6 15.4,17.6 19.4,16.9"/>'
+                   '<path d="M 12.0,5.4 L 12.0,3.6"/><path d="M 10.1,19.6 C 10.6,20.6 11.3,21.0 12.0,21.0 C 12.7,21.0 13.4,20.6'
+                   ' 13.9,19.6"/>', "2.1")
+_was = _bell_read(_BELL_WAS)
+check("the instrument: the bell as it was reads as a dome with a second line across its feet, its clapper an open smile"
+      " all but on the rim (0.07 units under it, a tenth of a pixel)",
+      not _was["one"] and not _was["solid"] and abs(_was["gap"] - 0.07) < 0.02, json.dumps(_was))
+_bells = {"line": _bell_read(str(_mod.bell())), "filled": _bell_read(str(_mod.bell(filled=True))),
+          "with its dot": _bell_read(str(_mod.bell(dot="new")))}
+check("the bell is one line that closes on itself, its lip turned under in round feet, no second line across them;"
+      " in its line, with its dot, and filled",
+      all(v["one"] for v in _bells.values()), json.dumps(_bells))
+check("its clapper is solid, and hangs clear of the rim by at least half a unit (0.74: 0.8px at the top's 26px)",
+      all(v["solid"] and v["gap"] >= 0.5 for v in _bells.values()), json.dumps(_bells))
+check("its body fills on Activity's own page and nowhere else", _bells["filled"]["filled"]
+      and not _bells["line"]["filled"] and not _bells["with its dot"]["filled"], json.dumps(_bells))
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(n for _, n in bad)))

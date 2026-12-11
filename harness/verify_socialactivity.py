@@ -482,6 +482,9 @@ WHOLE = r"""() => [...document.querySelectorAll('a.act-row .face-blank.has-initi
 # A bell (the phone's top, or the rail's Activity): its box, whether it is
 # painted where it stands, its icon, its name, its line against its ground;
 # and its dot, when it has one: its paint, its colours and its contrast.
+# Filled is its body's fill (.bell-body): its clapper is solid in both (the
+# owner's B and its clapper, Dec 11), so any filled part would read a bell
+# drawn in its line as lit.
 BELL = r"""(sel) => { const a = document.querySelector(sel); if (!a || !a.getClientRects().length) return null;
   const rgba = s => { const m = (s.match(/[\d.]+/g) || []).map(Number); return m.length >= 3 ? [m[0], m[1], m[2], m.length > 3 ? m[3] : 1] : null; };
   const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
@@ -501,7 +504,7 @@ BELL = r"""(sel) => { const a = document.querySelector(sel); if (!a || !a.getCli
   const out = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, right: Math.round(innerWidth - r.right),
     mid: Math.round((r.top + r.height / 2 - (top.top + top.height / 2)) * 10) / 10,
     label: a.getAttribute('aria-label'), href: new URL(a.href).pathname, hit: !!at && (at === a || a.contains(at)),
-    pen: !!svg && svg.classList.contains('pen-ic'), filled: !!svg && !!svg.querySelector('path[fill="currentColor"]'),
+    pen: !!svg && svg.classList.contains('pen-ic'), filled: !!svg && !!svg.querySelector('path.bell-body[fill="currentColor"]'),
     current: a.getAttribute('aria-current'), line: svg ? ratio(over(rgba(getComputedStyle(svg).color), g), g) : null, dot: null,
     ring: (() => { const g = a.querySelector('.tab-ic > .ring'), p = g && g.getClientRects().length && g.querySelector('.ring-pen'); if (!p) return false; const L = p.getTotalLength(), m = p.getScreenCTM(), was = [g.style.pointerEvents, p.style.pointerEvents]; g.style.pointerEvents = p.style.pointerEvents = 'visiblePainted'; let n = 0; for (const f of [0.35, 0.5, 0.65]) { const q = p.getPointAtLength(L * f); if (document.elementFromPoint(m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f) === p) n++; } g.style.pointerEvents = was[0]; p.style.pointerEvents = was[1]; return n >= 2; })(), wordLine: !!a.querySelector('.tab-name .pen-line') };
   const d = a.querySelector('.act-dot');
