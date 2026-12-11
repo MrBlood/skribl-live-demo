@@ -5374,14 +5374,14 @@ print("PLAN " + json.dumps(out))
                                                "the fill": cpg.evaluate(OF23, ".nav .tab-make .tab-ic"), "the pill": cpg.evaluate(OF23, ".skribl-inline-play")}
                             sheet23[scheme] = cpg.evaluate(SHEET23)
                         if screen == "phone" and name == "a post":
-                            # SINCE THE OWNER'S C (Nov 28) a balloon's line is drawn by hand (comments.js): the balloon
-                            # itself casts nothing, and its line is the drawing behind it, nothing round it (since the
-                            # Pen Loop, Dec 3, a pen's line: its own shape, filled, no stroke).
+                            # ROWS, DRAWN APART (the owner's A, Dec 10): a comment's words sit on the page, nothing
+                            # round them and nothing under them (no balloon drawn, no card, no line, no shadow).
                             heights[scheme].update({"a balloon": cpg.evaluate(OF23, ".cm-bubble"),
-                                                    "drawn": cpg.evaluate("""() => { const m = document.querySelector('.cm-main.is-hand'),
-                                                        s = m && m.querySelector(':scope > svg.cm-hand'), l = s && s.querySelector('.cm-hand-line');
-                                                        return !!l && getComputedStyle(l).stroke === 'none' && getComputedStyle(l).fill !== 'none' && getComputedStyle(s).filter === 'none'
-                                                          && getComputedStyle(s).boxShadow === 'none'; }"""),
+                                                    "plain": cpg.evaluate("""() => { const b = document.querySelector('#comments .cm-bubble');
+                                                        if (!b) return null; const cs = getComputedStyle(b);
+                                                        return !document.querySelector('#comments svg.cm-hand, #comments .cm-tail')
+                                                          && /rgba\\(.*, 0\\)$|transparent/.test(cs.backgroundColor) && cs.boxShadow === 'none'
+                                                          && cs.borderTopStyle === 'none' && cs.outlineStyle === 'none'; }"""),
                                                     "in a balloon": cpg.evaluate(OF23, ".cm-bubble .skribl-inline, .cm-main > .cm-art .skribl-inline"),
                                                     "on the page": cpg.evaluate(OF23, ".post-page > .post-art .skribl-inline")})
                         if screen == "phone" and name == "the Gallery":
@@ -5434,16 +5434,15 @@ print("PLAN " + json.dumps(out))
                 fill = h.get("the fill") or []
                 return (all(len(v) == 2 and ring(v[0]) and line(v[1], tone) for v in on_page)
                         and len(wall) == 1 and ring(wall[0])
-                        and balloon == [] and h.get("drawn") is True
+                        and balloon == [] and h.get("plain") is True
                         and len(in_card) == 1 and ring(in_card[0])
                         and all(len(p) == 2 and ring(p[0]) and line(p[1], "light") if tone == "light" else len(p) == 1 and ring(p[0]) for p in plates)
                         and len(fill) == 3 and fill[0] == ["in", 0, 1, 0, 0] and fill[1] == ["in", 0, -1, 0, 0] and fill[2] == ["out", 0, 1, 2, 0])
             check("THREE HEIGHTS, read off what is painted: ON THE PAGE (a card, as Settings' panels; a tile, in Search"
                   " since step 3) the edge and one line under it, 1px with no blur (in dark a line of light inside the"
-                  " top), art on the Gallery's wall its one crisp edge alone (round three's b), and a comment's balloon"
-                  " its drawn line alone (no lift: the owner's \"All yes (my row)\", Nov 27; drawn by hand since the owner's"
-                  " C, Nov 28, its line the drawing behind it, nothing round it); IN A BALLOON (a comment's drawing) the"
-                  " edge alone; a post's drawing on its own page, and on a sheet in a feed since the sheets (Nov 28), as a"
+                  " top), art on the Gallery's wall its one crisp edge alone (round three's b), and a comment's words"
+                  " on the page with nothing round or under them (the owner's A, Dec 10: no balloon); a comment's drawing"
+                  " the edge alone; a post's drawing on its own page, and on a sheet in a feed since the sheets (Nov 28), as a"
                   " card on the page (the edge alone in dark); THE FILL enamel: light on its top edge, shade on its foot,"
                   " 1px/2px under it, no glow",
                   three("light") and three("dark"), json.dumps(heights)[:900])

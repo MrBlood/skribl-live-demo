@@ -610,15 +610,12 @@ ON_TINT = r"""(id) => { const li = document.getElementById('c-' + id); if (!li) 
   const tint = rgba(getComputedStyle(li, '::before').backgroundColor), page = rgba(getComputedStyle(document.body).backgroundColor);
   if (!tint || !li.classList.contains('is-landed')) return { landed: false };
   const g = over(tint, page);
-  // THE BUBBLE (the comment thread, step 1) is the card, opaque: the words in it read on it, and the row under
-  // it on the tint round it.
-  // DRAWN BY HAND since the owner's C (Nov 28): the balloon's ground is the card drawn behind it.
-  const bub = li.querySelector(':scope > .cm-main > .cm-bubble'), hc = li.querySelector(':scope > .cm-main.is-hand > svg.cm-hand .cm-hand-card');
-  const card = hc ? rgba(getComputedStyle(hc).fill) : bub ? rgba(getComputedStyle(bub).backgroundColor) : null;
+  // ROWS, DRAWN APART (the owner's A, Dec 10): no balloon behind the words, so they, the name, the time and the
+  // row all read on the tint itself. A bubble painted opaque again (a balloon put back) says so.
+  const bub = li.querySelector(':scope > .cm-main > .cm-bubble'), bb = bub ? rgba(getComputedStyle(bub).backgroundColor) : null;
   const k = (sel, on) => { const e = li.querySelector(':scope > .cm-main ' + sel); return e ? ratio(over(rgba(getComputedStyle(e).color), on), on) : null; };
-  if (!card || card[3] < 1) return { landed: true, bubble: false };
-  return { landed: true, bubble: true, words: k('.cm-words', card), name: k('.cm-name', card), when: k('.cm-when', card),
-           answer: k('[data-cm-answer]', g) }; }"""
+  return { landed: true, balloon: !!(bb && bb[3] > 0) || !!li.querySelector('svg.cm-hand, .cm-tail'),
+           words: k('.cm-words', g), name: k('.cm-name', g), when: k('.cm-when', g), answer: k('[data-cm-answer]', g) }; }"""
 
 
 def tap_row(pg, words):
@@ -1465,9 +1462,10 @@ with sync_playwright() as p:
                   all(v is not None and v >= 3 for v in ks.values()) and len(lines) == 4
                   and all(v >= 3 for v in lines.values()),
                   f"dots {ks}; lines {lines}")
-            check("a landed comment glows round its bubble: its words, name and time read 4.5:1 or more on the bubble, and"
-                  " its Reply on the tint, phone and desk, light and dark",
-                  all(v and v.get("landed") and v.get("bubble") and all(v[k] is not None and v[k] >= 4.5 for k in ("words", "name", "when", "answer"))
+            check("a landed comment glows round its words, no balloon behind them (the owner's A, Dec 10): its words,"
+                  " name, time and Reply read 4.5:1 or more on the tint, phone and desk, light and dark",
+                  all(v and v.get("landed") and v.get("balloon") is False
+                      and all(v[k] is not None and v[k] >= 4.5 for k in ("words", "name", "when", "answer"))
                       for v in tints.values()),
                   json.dumps({" ".join(k): v for k, v in tints.items()}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
