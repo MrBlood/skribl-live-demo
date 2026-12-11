@@ -62276,7 +62276,11 @@ line back; the line off the middle; the other waver (--cm-groove-b); no line
 Flip: not for Flip. This is the site's post page, which the editors have no
 part in.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: every site suite side by side (social.css is on every page): 23
+of 23 ok, nothing red, nothing re-run (seventeen in one run, which stopped
+at the session's 30-minute limit for a background command, and the other
+six in a second on the same tree); verify_socialdrawback 225/225; and
+verify_docs. Not sealed since v331.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
