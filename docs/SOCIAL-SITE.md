@@ -1123,7 +1123,8 @@ bar keeps its four places: Activity is not in it, and on Activity's own page
 a phone's top says "Activity" with the way back, as a post's says "Post". The
 bell has a dot when something is new since you last looked, and the dot goes
 once you look: a tap on the bell lets it fade as Activity opens, and on a
-desk's Activity page the rail's fades once the page is there.
+desk's Activity page the rail's fades once the page is there. Since Dec 11
+the bell is one shape with a solid clapper (section 98).
 
 **The dot's colour** is a new token for a new job, `--new-dot`: Blooby's
 blush a shade deeper on light (`#e64a78`, 3.64:1 on the page, where his own
@@ -6045,3 +6046,27 @@ spotlight on first visit on desktop."
 Checks: `verify_socialapp.py` 20 (a person's first visit, its going and
 being remembered across tabs, the skip, Home only, a phone, automation and
 asking); section 8's rows as before.
+
+## 98. The bell: one shape, a solid clapper (Dec 11)
+
+The owner, Dec 11, with a phone screenshot of the bell at the top right of
+Home: "Show me some slightly different bells"; of the four (now, A tidier,
+B one shape, C ringing), "I like B, but the tongue/clapper could be better.
+Don't you think? Show me a couple"; then "All yes" to the clapper mock's 2.
+
+- **One shape.** The bell is one line that closes on itself: up its side,
+  over, down, and back along its lip, the lip turned under at each end in a
+  soft round foot. Its lip had been a second line laid across its feet, its
+  two ends past its sides.
+- **A solid clapper.** A half-moon, its flat side up, hanging clear of the
+  rim by 0.74 units (0.8px at the top's 26px). It had been an open smile with
+  its ends on the rim, which read as a little cup.
+- The pen's line (2.1), the stem, the dot and the inks are as they were; the
+  drawing is centred in its box (the old one sat 0.3 units low), so it
+  stands a third of a pixel higher, and the dot moves up with it. On Activity's own page the body fills (`.bell-body`);
+  the clapper (`.bell-clap`) is solid in both.
+
+Checks: `verify_icons.py` THE BELL (one closed line and no second line
+across its feet, the clapper solid and clear of the rim, the body filled on
+Activity's page only; the old bell read first as the instrument's known
+answer); `verify_socialactivity.py` 1 reads filled off the bell's body.
