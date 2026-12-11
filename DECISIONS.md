@@ -62284,3 +62284,68 @@ verify_docs. Not sealed since v331.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
+
+## After v331 -- The bell: one shape, its clapper a solid half-moon (Dec 11)
+
+THE ASK. The owner, Dec 11, with a phone screenshot of the bell at the top
+right of Home (Activity's, drawn Nov 12): "Show me some slightly different
+bells".
+
+THE MOCKS. "The bell: three slightly different, beside now", each on a
+phone's top (the owner's own crop, with and without the dot) and a desk's
+rail (on Home, and filled in its ring on Activity's page), light and dark,
+and big: A tidier (a rounder crown, the lip only just past the sides), B one
+shape (the bell and its lip in one closed line, round feet), C ringing (B
+leaning 9 degrees, its clapper lagging). Cal recommended B: the lip was a
+second line whose two ends stuck out past the bell's sides, and filled on
+Activity's page the bell was a dome on a bar. The owner: "On the bell, I
+like B, but the tongue/clapper could be better. Don't you think? Show me a
+couple". Cal agreed: the smile was an open U, so it read as a little cup,
+and under B's rim its ends touched it, so at a phone's size it ran into the
+bell. "Bell B's clapper: three, beside the smile": 1 the smile clear of the
+rim, 2 a solid half-moon, 3 a solid ball, each 0.74 units clear (0.8px, 2.4
+of the owner's phone's pixels) and the same depth. Cal recommended 2: a
+clapper at a glance, its flat top along the rim, nearly the smile's width;
+the ball read as a dot under the bell, the smile clear of the rim was still
+an open U. The owner: "All yes".
+
+WHAT IS BUILT (social/_icons.html, bell()). The bell in one line that
+closes on itself, its lip turned under at each end in a soft round foot; a
+short stem; the clapper a solid half-moon, its flat side up, 0.74 units
+under the rim's lower edge. Centred in its box: 20.1 units tall where the
+old one was 19.5 (16.7 wide where it was 16.9), its middle on the box's
+where the old one's sat 0.3 low, so it stands a third of a pixel higher at
+the top's 26px; the dot moved up with it (cy 5.0). On Activity's own page the body (.bell-body) fills; the
+clapper (.bell-clap) is solid in both. The pen's line, the stem, the dot's
+colours and the inks are unchanged, so contrast is: as painted, the line on
+a phone's top 16.6:1 in light and in dark, in a desk's rail 7.4:1 and 10.5:1,
+lit 17.5:1 and 19.4:1.
+
+THE CHECKS. verify_icons THE BELL, read from the source by geometry, not
+classes (the bell its largest part, the clapper the part that starts
+lowest): the instrument first, the bell as it was read as a dome with a
+second line across its feet and an open smile 0.07 units under its rim (a
+tenth of a pixel); then, in its line, with its dot and filled, one closed
+line and no second line across its feet; the clapper solid and at least
+half a unit clear of the rim; the body filled on Activity's page only. As
+built 4 of 4. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE: the old
+bell (the shape's and the clapper's rows); the clapper touching the rim;
+an open clapper (each the clapper's row); an open body (the shape's); a
+second lip line (the shape's and the clapper's: it sat above the clapper);
+the body always filled (the fill's row). verify_socialactivity's bell probe
+read "filled" off any part drawn filled, which the solid clapper would have
+made true of every bell; it reads the body now (.bell-body). Sections 1 and 2, as built: 9 of 9; with the
+old probe, the phone's bell and the rail's read as filled (2 red); with the
+body never filled, Activity's lit place reads unfilled (1 red); each red
+beside others and alone.
+
+PAD AND FLIP: not touched. The bell is the site's; the editors draw none.
+
+THE SUITES: BATTERY_PENDING
+
+LEARNED. A probe that asks whether an icon is filled by looking for any
+filled part asks the wrong thing the day a part is solid on purpose; ask the
+part the rule is about (the body), and give it a name to be asked by.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
+site.
