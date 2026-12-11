@@ -62238,3 +62238,49 @@ and 10: 28 of 28.
 THE SUITES: every site suite side by side (base.html and splash-boot.js are
 on every page): 23 of 23 ok, nothing red, nothing re-run; verify_socialapp
 137/137; and verify_docs. Not sealed since v331.
+
+## After v331 -- The line under a post's date drawn as the comments' groove (Dec 11)
+
+THE ASK. The owner, Dec 11, with a phone screenshot of a post's own page,
+the faint line under its date circled in red: "What should we do with the
+line highlighted in red? Should it go away?" It was Dec 3's line ("Maybe a
+separator line so we can not have so much space, but still have
+separation"): the feed's pen line in the page's faint rule, over what answers
+the post. Since E1 (#1292) every conversation under it ends in the groove,
+so the screen had two kinds of line.
+
+THE MOCK, "The line under a post's date: now, as the groove, or none", on a
+phone and a desk, light and dark, close up and whole: now (the pen line); A,
+drawn as the groove; B, no line (30px from the date to the label). Cal
+recommended A: the line's job from Dec 3 still stands, and drawn as the
+groove the page has one quiet mark, the same between the post and its
+answers as between two conversations. Measured at its strongest against the
+page, light / dark: now 1.18 / 1.19, as the groove 1.15 / 1.21. The owner:
+"All yes".
+
+WHAT IS BUILT (social.css, A FAINT LINE UNDER THE DATE). The groove's own
+art, --cm-groove-a (a fine line with its glint just under it, drawn by
+hand), in a 6px box whose middle is where the pen line's was: 30px from the
+date (on a desk, the answer bar) to the label, the line at 15, as before. A
+post nothing answers still has none; a comment's own page is not changed.
+Windows' High Contrast: a 1px line in the mode's own ink at the same middle,
+as the comments' groove is there.
+
+THE CHECKS. verify_socialdrawback 23, its rows reworded: the line drawn as
+the comments' groove (the background is --cm-groove-a's own art; no pen
+line's mask; 6px), 30px with the line at the middle, its own pixels painted.
+As built: 4 of 4. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE: the pen
+line back; the line off the middle; the other waver (--cm-groove-b); no line
+(which also turns the one-line row red).
+
+Flip: not for Flip. This is the site's post page, which the editors have no
+part in.
+
+THE SUITES: every site suite side by side (social.css is on every page): 23
+of 23 ok, nothing red, nothing re-run (seventeen in one run, which stopped
+at the session's 30-minute limit for a background command, and the other
+six in a second on the same tree); verify_socialdrawback 225/225; and
+verify_docs. Not sealed since v331.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
+site.
