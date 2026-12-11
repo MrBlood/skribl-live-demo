@@ -5894,12 +5894,13 @@ with app.test_request_context("/social/"):
             stopped(22, exc)
 
     # ----------------------------------------------------------------- 23
-    if part(23, "a faint pen line under the date, over what answers the post: the draw-backs, or else its comments;"
-                " none where nothing answers it"):
+    if part(23, "a faint line under the date, drawn as the comments' groove, over what answers the post: the draw-backs,"
+                " or else its comments; none where nothing answers it"):
         # The owner, Dec 3, of the 42px between a post's date and "1 draw-back": "Maybe a separator line so we can
         # not have so much space, but still have separation"; to the mock, "yes, build it A, faint like B": the
         # feed's pen line in the page's faint rule (--rule), 30px from the date (the answer bar, on a desk) to the
-        # label, the line at the middle. Four posts of Vera's: nothing on it, a draw-back, a comment, and both.
+        # label, the line at the middle. Since the owner's E1 (Dec 11: "All yes" to drawing it as the comments' groove) it
+        # is the groove's own art. Four posts of Vera's: nothing on it, a draw-back, a comment, and both.
         try:
             vera = someone(b, "vera23", "Vera Holt")
             wes = someone(b, "wes23", "Wes Mori")
@@ -5913,14 +5914,15 @@ with app.test_request_context("/social/"):
                 ans = page.querySelector(':scope > .ans'), strip = page.querySelector(':scope > .db-strip'), cm = page.querySelector(':scope > .comments');
               const above = Math.max(meta.getBoundingClientRect().bottom, ans ? ans.getBoundingClientRect().bottom : 0);
               const lined = [strip, cm].filter(e => e && getComputedStyle(e, '::before').content !== 'none');
-              const probe = document.createElement('i'); probe.style.color = 'var(--rule)'; document.body.appendChild(probe);
-              const rule = getComputedStyle(probe).color; probe.remove();
+              const probe = document.createElement('i'); probe.style.backgroundImage = 'var(--cm-groove-a)'; document.body.appendChild(probe);
+              const groove = getComputedStyle(probe).backgroundImage; probe.remove();
               if (lined.length !== 1) return { lines: lined.length, on: lined.map(e => e.className) };
               const e = lined[0], ps = getComputedStyle(e, '::before'), r = e.getBoundingClientRect();
               const top = r.top + parseFloat(ps.top), h = parseFloat(ps.height);
               const label = e.querySelector(':scope > .db-head, :scope > .pp-label:not([hidden])').getBoundingClientRect().top;  // the label's line (with a mouse, its arrows' 36px)
               return { lines: 1, on: e.className, gap: Math.round((label - above) * 10) / 10, mid: Math.round((top + h / 2 - above) * 10) / 10,
-                       ink: ps.backgroundColor === rule, pen: (ps.maskImage || ps.webkitMaskImage || '').includes('svg'),
+                       ink: groove.startsWith('url(') && ps.backgroundImage === groove,
+                       pen: (ps.maskImage || ps.webkitMaskImage || 'none') === 'none' && ps.height === '6px',
                        box: [r.left + parseFloat(ps.left), top, r.width - parseFloat(ps.left) - parseFloat(ps.right), h],
                        bg: getComputedStyle(document.body).backgroundColor }; }"""
             seen23 = {}
@@ -5958,8 +5960,9 @@ with app.test_request_context("/social/"):
                   all(v["lines"] == 1 and ("db-strip" in v["on"]) == (not k.endswith("said")) for k, v in seen23.items()
                       if not k.endswith("bare")),
                   json.dumps({k: [v["lines"], v["on"]] for k, v in seen23.items()}))
-            check("30px from the date (on a desk, the answer bar) to the label's line, the line at the middle, in the page's"
-                  " faint rule and drawn by hand (the feed's pen line), its own pixels painted on the page",
+            check("30px from the date (on a desk, the answer bar) to the label's line, the line at the middle, drawn as the"
+                  " comments' groove (their own art, --cm-groove-a, in its 6px box; no pen line's mask), its own pixels"
+                  " painted on the page",
                   all(abs(v.get("gap", 99) - 30) <= 0.5 and abs(v.get("mid", 99) - 15) <= 0.5 and v.get("ink") and v.get("pen") and v.get("paint", 0) >= 6
                       for k, v in seen23.items() if not k.endswith("bare")),
                   json.dumps({k: [v.get("gap"), v.get("mid"), v.get("ink"), v.get("pen"), v.get("paint")] for k, v in seen23.items()

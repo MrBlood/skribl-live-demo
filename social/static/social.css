@@ -2697,27 +2697,32 @@ a.post-face { text-decoration: none; }
    none there is no strip (post.html). "Draw back" in words is the answer
    bar's. */
 .db-strip { margin-top: 20px; }
-/* A FAINT PEN LINE UNDER THE DATE (the owner, Dec 3, of the 42px between
-   a post's date and "1 draw-back": "Maybe a separator line so we can not
-   have so much space, but still have separation"; then, to the mock, "yes,
-   build it A, faint like B"): the feed's pen line between two posts, drawn
-   by hand, in the page's faint rule (--rule) rather than its violet. It
-   sits over what answers the post, the draw-backs or else its comments,
-   30px from the date (or the answer bar, on a desk) to the label, the line
-   at the middle. A post nothing answers has no line: nothing to separate.
-   Read by verify_socialdrawback (section 23). */
+/* A FAINT LINE UNDER THE DATE (the owner, Dec 3, of the 42px between a
+   post's date and "1 draw-back": "Maybe a separator line so we can not have
+   so much space, but still have separation"; then, to the mock, "yes, build
+   it A, faint like B"). It sits over what answers the post, the draw-backs
+   or else its comments, 30px from the date (or the answer bar, on a desk) to
+   the label, the line at the middle. A post nothing answers has no line:
+   nothing to separate. DRAWN AS THE COMMENTS' GROOVE since the owner's E1
+   (Dec 11: of the pen line it was, beside the groove under every
+   conversation, "What should we do with the line highlighted in red?", then
+   "All yes" to A): the same art (--cm-groove-a), a fine line with its glint
+   just under it, its 6px box's middle where the pen line's was, so the page
+   has one kind of line. Read by verify_socialdrawback (section 23). */
 .post-page:not(.cm-page) > .db-strip { position: relative; margin-top: 8px; }
 .post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden])) { position: relative; margin-top: 30px; }
 .post-page:not(.cm-page) > .db-strip::before,
 .post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden]))::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 16px; pointer-events: none; background: var(--rule);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 6px; pointer-events: none;
+  background: var(--cm-groove-a) center / 100% 100% no-repeat;
 }
-.post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden]))::before { top: -23px; }
+.post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden]))::before { top: -18px; }
+/* Windows' High Contrast: a 1px line in the mode's own ink at the same middle, as the comments' groove is there. */
 @media (forced-colors: active) {
   .post-page:not(.cm-page) > .db-strip::before,
-  .post-page:not(.cm-page) > .comments::before { forced-color-adjust: none; background: CanvasText; }
+  .post-page:not(.cm-page) > .comments::before { forced-color-adjust: none; height: 1px; background: CanvasText; }
+  .post-page:not(.cm-page) > .db-strip::before { top: 7px; }
+  .post-page:not(.cm-page):not(:has(> .db-strip)) > .comments:has(> .comments-title:not([hidden]))::before { top: -15px; }
 }
 .db-word { flex: none; margin-left: auto; }
 .db-row {
