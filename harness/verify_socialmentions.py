@@ -56,7 +56,7 @@ people.
      Home's cards asks once.
  10. CONTRAST AND TARGETS, read off the paint: the mention on the card and on
      a comment's ground, phone and desk, light and dark (the page's 7.63 /
-     9.89, in a comment too since the owner's A, Dec 10); every word of the list (its highlighted row too)
+     9.89; in a comment on a band since the owner's D, Dec 10, 8.26 / 9.36); every word of the list (its highlighted row too)
      and of Activity's mention row at 4.5:1, the badge's @ at 3:1 or more;
      every target 44px or more but the mentions, links inside words (WCAG's
      inline exception), each painted where it is.
@@ -1767,24 +1767,26 @@ with app.app_context():
                     smalls += [f"{tag} {w}: {x}" for w, r in got for x in r["small"]]
                     inline += [(tag, w, x) for w, r in got for x in r["inline"]]
             # A COMMENT SAT IN A BUBBLE from the comment thread (step 1, Nov 17), the site's card, so a mention in one
-            # read 8.26:1 light and 8.39 dark; since the owner's A (Dec 10: rows, drawn apart) a comment's words sit on
-            # the page, as a post's on its own page, so a mention in one reads as there. A POST IN A FEED IS A SHEET since the owner's
+            # read 8.26:1 light and 8.39 dark; since the owner's A (Dec 10: rows, drawn apart) a comment's words sat on
+            # the page, and since their D (the same evening) every other conversation, the first among them, sits on a
+            # band of the Gallery tiles' colour: this one is the first, so it reads on the band, 8.26 light (white) and
+            # 9.36 dark (obsidian). A POST IN A FEED IS A SHEET since the owner's
             # "The sheets look right" (Nov 28): no card round it, so its mention sits on the page, as on its post's own
             # page (#F7F5FA light, 7.63:1; the dark page, 9.89).
-            mock = {("light", "card"): 7.63, ("dark", "card"): 9.89, ("light", "comment"): 7.63, ("dark", "comment"): 9.89}
+            mock = {("light", "card"): 7.63, ("dark", "card"): 9.89, ("light", "comment"): 8.26, ("dark", "comment"): 9.36}
             off = {" ".join(k): v for k, v in calcs.items() if k[1] in ("card", "comment")
                    and v != mock[(k[0].split()[1], k[1])]}
             # The ground as painted, not as styled: a balloon's card was drawn behind the words (an SVG), which no
-            # computed background shows, so a comment's mention is held to the page's own colour beside it.
-            page_px = {"light": (247, 245, 250), "dark": (15, 18, 24)}
-            not_page = {" ".join(k): v and v["ground"] for k, v in paints.items() if k[1] == "comment"
-                        and not (v and max(abs(a - b) for a, b in zip(v["ground"], page_px[k[0].split()[1]])) <= 3)}
+            # computed background shows, so a comment's mention is held to its band's own colour beside it.
+            band_px = {"light": (255, 255, 255), "dark": (23, 23, 35)}
+            not_band = {" ".join(k): v and v["ground"] for k, v in paints.items() if k[1] == "comment"
+                        and not (v and max(abs(a - b) for a, b in zip(v["ground"], band_px[k[0].split()[1]])) <= 3)}
             check("the mention's ink against what it sits on: on a post in Home's feed, the page since the sheets (Nov 28),"
-                  " 7.63:1 light and 9.89 dark, as on a post's own page; in a comment, on the page too since the owner's A"
-                  " (Dec 10: no balloon), the same 7.63 and 9.89, the ground beside it as painted the page itself; phone"
-                  " and desk",
-                  len([k for k in calcs if k[1] in ("card", "comment")]) == 8 and not off and not not_page,
-                  json.dumps({"off": off, "not the page": not_page}))
+                  " 7.63:1 light and 9.89 dark, as on a post's own page; in a comment, the first conversation, on its band"
+                  " since the owner's D (Dec 10: every other conversation on the Gallery tiles' colour), 8.26 light and 9.36"
+                  " dark, the ground beside it as painted the band itself; phone and desk",
+                  len([k for k in calcs if k[1] in ("card", "comment")]) == 8 and not off and not not_band,
+                  json.dumps({"off": off, "not the band": not_band}))
             check("...and read off the paint, 4.5:1 or more against the ground beside it, on a post in the feed and on a"
                   " comment's ground, phone and desk, light and dark",
                   all(v and v["best"] >= 4.5 for k, v in paints.items() if k[1] in ("card", "comment"))

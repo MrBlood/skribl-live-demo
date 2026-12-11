@@ -3000,26 +3000,28 @@ a.post-face { text-decoration: none; }
    end, but still with a tiny artsy sloppy skribl style"; then "I like A",
    to the Comments mock): no balloon. A comment is its face, then its name,
    its words, its drawing and its row, 12px from the face (the balloon's
-   tail had needed 20). Skribl's hand is in its lines alone: the pen line
-   between two conversations and the thread's line (below). */
+   tail had needed 20). Skribl's hand is in the thread's line (below); every
+   other conversation sits on a band (below). */
 .cm { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; padding: 12px 0 0; }
 /* MORE ROOM BEFORE A NEW CONVERSATION THAN INSIDE ONE (the walkthrough's
    mocks, choice 5, the owner's "all yes", Nov 19): 30px between one
    comment's conversation and the next comment, 12 between a comment and the
    replies followed down under it. It was 12 everywhere, and a long thread
-   read as one run. ROWS, DRAWN APART (Dec 10): no balloon sets a comment
-   apart now, so a conversation is parted from the next by the feed's pen
-   line, drawn by hand across the list (the owner's "looks great with the
-   hand drawn lines separators", Nov 28), in the sheets' violet at a little
-   over half (1.51:1 on the light page, 1.91:1 on the dark: there to part,
-   not to read), 22px from the row above to the next face. */
-.cm-list > .cm + .cm { position: relative; padding-top: 22px; }
-.cm-list > .cm + .cm::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 14px; pointer-events: none;
-  background: var(--sheet-line); opacity: 0.55;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M4 9.2C70 7.4 132 10.6 206 8.8S332 7.2 396 9' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-}
+   read as one run. EVERY OTHER CONVERSATION ON A BAND (the owner, Dec 10,
+   of the rows on their phone: "Remove the horizontal purple line separating
+   the replies. Then maybe each diff comment should have super subtle
+   background color that alternates?"; then "D and a third looks good", to
+   the mock): the feed's pen line between conversations is gone, and every
+   other conversation, a comment with the replies under it, sits on a band of
+   the Gallery tiles' colour (--row-band: white in light, obsidian in dark,
+   1.08:1 and 1.06:1 from the page, the "almost imperceptible but enough" of
+   the Gallery's rows), 16px round, reaching 10px past the words and the
+   faces each side so nothing moves; 4px between two conversations. Which
+   ones are banded the page says once (_comments.html) and comments.js keeps
+   (band()), so nothing changes colour as comments come. */
+.cm-list > .cm { margin: 0 -10px; padding: 12px 10px 4px; border-radius: 16px; }
+.cm-list > .cm + .cm { margin-top: 4px; }
+.cm-list > .cm.is-band { background: var(--row-band); }
 .cm .face-ring { --skribl-face-size: 36px; width: 36px; height: 36px; }
 .cm-main { min-width: 0; }
 /* The name at 15px in the site's 600, the time at 14 (A, Dec 10: type and
@@ -3102,11 +3104,7 @@ a.post-face { text-decoration: none; }
 .cm-main > .cm-art, .cm-bubble > .cm-art { box-sizing: border-box; width: 100%; max-width: 100%; margin: 10px 0 2px; }
 .cm-bubble > .cm-art:has(> .skribl-inline-line:not(.is-waiting)),
 .cm-main > .cm-art:has(> .skribl-inline-line:not(.is-waiting)) { width: 100%; }
-/* HIGH CONTRAST (Windows' forced colours) paints no mask's colour: the lines
-   between conversations and down a thread are drawn in the mode's own ink. */
-@media (forced-colors: active) {
-  .cm-list > .cm + .cm::after { forced-color-adjust: none; background: CanvasText; opacity: 1; }
-}
+
 /* A FACE NOT DRAWN YET shows its initial on the site's disc, the letter in
    the small violet words' ink (6.5:1 light, 6.9:1 dark). */
 .face-blank.has-initial { background: var(--tint); color: var(--accent-ink); font-size: 16px; font-weight: 700; line-height: 1; }
@@ -3119,9 +3117,11 @@ a.post-face { text-decoration: none; }
    the avatar circle ... it's cool if the line is not perfectly straight,
    but don't put the squiggle"): it leaves a face 4px under it and meets the
    next face, eye, place's ring or ⊕ 4px above it; its long run wavers once
-   or twice, under a pixel either way, and the short piece into the next
-   face is straight, so the two meet as one line, never a squiggle. In the
-   sheets' violet at 70% (the pen line between conversations at 55%). Each
+   or twice, and the short piece into the next face is straight, so the two
+   meet as one line, never a squiggle. A THIRD OF THAT WAVER since the
+   owner's "The vertical line looks too wiggly" (on their phone, Dec 10)
+   and "a third" to the mock: a third of a pixel either way, the hand still
+   in it. In the sheets' violet at 70%. Each
    piece is drawn from its own: down from a face to the foot of its row,
    and into the next face from the top of its room, so the landing's glow
    keeps each comment's own ::before. */
@@ -3129,8 +3129,8 @@ a.post-face { text-decoration: none; }
 .cm:has(> .cm-chain) > .cm-main::before, .cm-chain > .cm:not(:last-child) > .cm-main::before {
   content: ""; position: absolute; left: -33px; top: 40px; bottom: 0; width: 6px; pointer-events: none;
   background: var(--sheet-line); opacity: 0.7;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0C2 20 4.2 38 2.8 60S3.6 86 3 100' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0C2 20 4.2 38 2.8 60S3.6 86 3 100' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0C2.67 20 3.4 38 2.93 60S3.2 86 3 100' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 0C2.67 20 3.4 38 2.93 60S3.2 86 3 100' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 .cm-chain > .cm > :is(.face-ring, .cm-gone-face), .cm-fold-ic { position: relative; }
 .cm-chain > .cm > :is(.face-ring, .cm-gone-face)::before {
@@ -3365,9 +3365,9 @@ a.post-face { text-decoration: none; }
   border-radius: 16px; background: var(--tint); transition: opacity 1.5s ease;
 }
 .cm.is-landed.is-fading::before { opacity: 0; }
-/* Under the pen line (ROWS, DRAWN APART), the glow starts where it always
-   did, 12px above the face, and leaves the line to the page. */
-.cm-list > .cm + .cm.is-landed::before { top: 10px; height: calc(var(--cm-own, 100%) - 10px); }
+/* A conversation in the list glows on its band's own shape (EVERY OTHER
+   CONVERSATION ON A BAND): the band reaches 10px past the words already. */
+.cm-list > .cm.is-landed::before { left: 0; right: 0; }
 
 /* ---- LIKES (phase 2; the likes mock and the owner's "I like d.", Nov 13,
    then way 3, "Yes"), in the mock's own sizes. THE HEART in our pen
@@ -3936,9 +3936,9 @@ button.fo-n {
 .cm.is-quiet > .face-ring, .cm.is-quiet > .cm-main { opacity: 0; visibility: hidden; }
 /* Its room is the line's: a comment's 12px above and its own height under it. */
 .cm.is-quiet > .cm-main { height: calc(var(--cm-fold-h, 56px) - 12px); overflow: hidden; }
-/* Under the pen line between conversations (ROWS, DRAWN APART) the line
-   starts 12px above where the face would be, as it does on the first. */
-.cm-list > .cm + .cm.is-quiet > .cm-fold-line { top: 10px; }
+/* In the list, inside the band's 10px each side (EVERY OTHER CONVERSATION
+   ON A BAND), its eye where the face would be. */
+.cm-list > .cm.is-quiet > .cm-fold-line { left: 10px; right: 10px; }
 .cm-fold-line {
   position: absolute; z-index: 1; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px;
   min-height: 56px; margin: 0; padding: 6px 0; border: 0; background: none; color: var(--ink-2);

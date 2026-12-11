@@ -268,6 +268,22 @@
     return { parent: chain, before: null };
   }
 
+  /* EVERY OTHER CONVERSATION ON A BAND (the owner's D, Dec 10: "maybe each
+     diff comment should have super subtle background color that alternates?";
+     then "D and a third looks good"), and each keeps its band once it is on
+     the page: the server bands the first page (the first conversation, then
+     every other one); a conversation that arrives takes the opposite of the
+     one before it, or, at the top, of the one after it, and a page loaded
+     below goes on from the last. Nothing already there changes colour, so
+     posting a comment never flips the list under it. */
+  function band(li) {
+    if (!li || !li.parentNode || !li.parentNode.hasAttribute || !li.parentNode.hasAttribute('data-cm-list')) return;
+    var prev = li.previousElementSibling, next = li.nextElementSibling;
+    while (prev && !prev.classList.contains('cm')) prev = prev.previousElementSibling;
+    while (next && !next.classList.contains('cm')) next = next.nextElementSibling;
+    li.classList.toggle('is-band', prev ? !prev.classList.contains('is-band') : next ? !next.classList.contains('is-band') : true);
+  }
+
   /* What arrives later is said as what was there: its times, and its
      drawing's player (still until tapped, as Skribl asks of a feed that adds
      posts later). */
@@ -788,6 +804,7 @@
     li.style.clipPath = 'inset(0 ' + x + ' 100% ' + x + ')';
     var was = parent.getBoundingClientRect().height;
     parent.insertBefore(li, before);
+    band(li);
     /* Settled before it is measured: its times said as the page says them
        ("now" for the server's day) can take a line off a narrow head. */
     settle(li);
@@ -1237,7 +1254,7 @@
       .then(function (j) {
         var holder = doc.createElement('div');
         holder.innerHTML = j.html || '';
-        Array.prototype.slice.call(holder.children).forEach(function (li) { list.appendChild(li); settle(li); });
+        Array.prototype.slice.call(holder.children).forEach(function (li) { list.appendChild(li); band(li); settle(li); });
         if (j.next) more.setAttribute('data-cm-next', j.next);
         else { more.setAttribute('data-cm-next', ''); more.hidden = true; }
         more.disabled = false;
