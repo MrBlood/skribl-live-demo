@@ -374,9 +374,8 @@
    * it is fetched once, the first time a post with recolours arrives, so a
    * page of posts without any pays nothing for it. Not there, or not
    * loading, the post plays in its finished colours, as it always did. */
-  var CUR = global.document && global.document.currentScript;
-  var RECOLOR_SRC = (CUR && CUR.getAttribute('data-recolorplay')) || null;
-  var recolorLoad = null;
+  var CUR = doc && doc.currentScript;
+  var RECOLOR_SRC = CUR && CUR.getAttribute('data-recolorplay');
   /* THE PAPER COMES OFF, ONLY FOR A WRAPPED BOX (Wrap, step 3; DECISIONS.md,
    * "Wrap, mocked", answer 7: "On a card, the tag does what Play does
    * today"). lib/wrapopen.js, named on this script's tag as the recolour
@@ -385,28 +384,39 @@
    * drawing and sets me.opening, which unwrap() calls once. Not there (or
    * not yet, at a quick tap), a wrapped box plays as any does: its picture
    * wears the paper, and it goes at Play. */
-  var WRAP_SRC = CUR && CUR.getAttribute('data-wrapopen'), wrapLoad = null;
+  var WRAP_SRC = CUR && CUR.getAttribute('data-wrapopen');
   /* AND ITS TUNE (Wrap, step 4): lib/gifttune.js, named in the box's own
    * wrap (`gift`) by the macro for a paper that plays one, fetched once for
    * the page, the first time such a box is attached. */
   var giftLoad = null;
-  function recolorFor(p) {
-    var f = framesOf(p || {})[0];
-    if (global.SkriblRecolorPlay || !RECOLOR_SRC || !f || !Array.isArray(f.recolors) || !f.recolors.length) {
-      return null;   // nothing to wait for: the caller goes on at once
-    }
-    return recolorLoad || (recolorLoad = script(RECOLOR_SRC, function () { recolorLoad = null; }));
+  /* THE PHOTO'S SOFTENING, ONLY FOR A POST WHOSE PHOTO IS SOFTENED: in the
+   * drawing's own pixels with no rim at its edges (lib/photoblur.js, the
+   * owner's "Yes on the blur", Dec 10), named on this script's tag as the
+   * recolour module is, and fetched once, the first time such a post
+   * arrives, so a page of posts without one pays nothing for it. */
+  var BLUR_SRC = CUR && CUR.getAttribute('data-photoblur');
+  /* What a post waits for before it is laid out, so its first frame is
+   * already the one it plays in: the modules it needs, or nothing to wait
+   * for (falsy), and the caller goes on at once. */
+  function needs(p) {
+    var f = framesOf(p || {})[0] || {},
+        a = !global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
+        b = !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC);
+    return a && b ? Promise.all([a, b]) : a || b;
   }
   /* A module this player fetches for some posts alone (the recolours', the
-   * paper's): once, and on, loaded or not (onerr first, if it fails). */
-  function script(src, onerr) {
-    return new Promise(function (done) {
-      var sc = global.document.createElement('script');
+   * paper's, its tune's, a softened photo's): once for the page, and on,
+   * loaded or not; one that failed is asked for again the next time a post
+   * needs it (the paper's and its tune's were not, until Dec 10). */
+  var loads = {};
+  function need(src) {
+    return loads[src] || (loads[src] = new Promise(function (done) {
+      var sc = doc.createElement('script');
       sc.src = src;
       sc.onload = done;
-      sc.onerror = function () { if (onerr) onerr(); done(); };
-      global.document.head.appendChild(sc);
-    });
+      sc.onerror = function () { loads[src] = null; done(); };
+      doc.head.appendChild(sc);
+    }));
   }
 
   function buildTimeline(strokes, pauseMode) {
@@ -891,7 +901,7 @@
       applySound: applySound,
       /* Read by verify_inline.py. A player that can only be checked by looking
        * at it is a player nothing can hold to a number. */
-      adopt: function (p) { var w = recolorFor(p); if (w) w.then(function () { adopt(p); }); else adopt(p); },
+      adopt: function (p) { var w = needs(p); if (w) w.then(function () { adopt(p); }); else adopt(p); },
       /* TRANSPORT, for a surface that is allowed one. A post is not — see
        * inlineplayer.css — but the profile's Skribls tab is a page ABOUT the
        * drawings, where scrubbing and restarting are the point. It drives this
@@ -1088,7 +1098,7 @@
            * column is called and what this file assumed first: the box played
            * a zero-length nothing and reported totalMs 0. A host proxy that
            * hands back the drawing bare still works. */
-          var p = (body && (body.skribl || body.payload)) || body, w = recolorFor(p);
+          var p = (body && (body.skribl || body.payload)) || body, w = needs(p);
           return w ? w.then(function () { return p; }) : p;
         })
         .then(function (p) {
@@ -1307,13 +1317,9 @@
          * failing open. A host who omits the module now gets a warning naming
          * it; the templates in this tree are held to it by verify_library.py,
          * which reads the script tags rather than trusting this comment. */
-        if (!PF && !global.__skriblPhotoFitWarned) {
+        if (!PF && !global.__skriblPhotoFitWarned && global.console) {
           global.__skriblPhotoFitWarned = true;
-          if (global.console && console.warn) {
-            console.warn('skribl: lib/photofit.js is not loaded; the ' +
-                         'background photo will be centred and cropped ' +
-                         'instead of using the fit its author chose.');
-          }
+          console.warn('skribl: lib/photofit.js is not loaded; a photo is centred and cropped, not fitted.');
         }
         /* Set around BOTH branches, so the fallback cannot quietly paint a
            photo at full strength while the module path fades it. Restored
@@ -1321,12 +1327,21 @@
            drawn immediately after it, which is a far worse defect than the
            one this fixes. */
         ctx.globalAlpha = under.op;
-        if (under.bl > 0) ctx.filter = 'blur(' + under.bl + 'px)';
+        /* SOFTENED IN THE DRAWING'S OWN PIXELS, with no rim, by
+         * lib/photoblur.js, which a post whose photo is softened waits for
+         * (needs) before its first frame: the card's own drawing units, one
+         * to a drawing pixel, whatever its size. The blur was this canvas's
+         * pixels, so a card playing was softer or sharper than its picture at
+         * rest. Without the module (a page that names none, or a fetch that
+         * failed), as it was. */
+        var PB = global.SkriblPhotoBlur;
+        if (under.bl > 0 && !PB) ctx.filter = 'blur(' + under.bl + 'px)';
         if (PF) {
           var r = PF.rect(iw, ih, size.w, size.h,
                           { fit: under.fit, offX: under.offX,
                             offY: under.offY, zoom: under.zoom });
-          ctx.drawImage(under.image, r.x, r.y, r.w, r.h);
+          if (PB) PB.paint(ctx, under.image, r, under.bl, 1, size.w, size.h);
+          else ctx.drawImage(under.image, r.x, r.y, r.w, r.h);
         } else {
           var k = Math.max(size.w / iw, size.h / ih);
           var dw = iw * k, dh = ih * k;
@@ -1357,7 +1372,7 @@
     function recolorRepaint(pts, c) {
       if (!c) { clear(); paintStatic(ctx, pts, canvas, pixelRatio); return; }
       c.finish();
-      var ink = global.document.createElement('canvas');
+      var ink = doc.createElement('canvas');
       ink.width = canvas.width; ink.height = canvas.height;
       var ictx = ink.getContext('2d');
       ictx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -1409,7 +1424,7 @@
         if (underPage && idx >= underPage.from && idx <= underPage.to) {
           if (!underPageCv) {
             var fu = flipFrames[underPage.page];
-            underPageCv = global.document.createElement('canvas');
+            underPageCv = doc.createElement('canvas');
             underPageCv.width = canvas.width; underPageCv.height = canvas.height;
             var uctx = underPageCv.getContext('2d');
             uctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -2162,7 +2177,7 @@
      * (is-silent, below). */
     try {
       var gw = JSON.parse(el.getAttribute('data-skribl-wrap') || 'null');
-      if (gw && gw.tune === true && gw.gift && gw.src) { giftSrc = gw.src + '/tune'; giftLoad = giftLoad || script(gw.gift); }
+      if (gw && gw.tune === true && gw.gift && gw.src) { giftSrc = gw.src + '/tune'; giftLoad = need(gw.gift); }
     } catch (e) {}
     /* No line under it (the Gallery's cards), or one that waits: the play
      * button says it, and so does its name, which the words in the pill are
@@ -2331,7 +2346,7 @@
     var wr = el.getAttribute('data-skribl-wrap');
     if (wr) {
       me.opening = function () { return 0; };
-      if (WRAP_SRC) (wrapLoad = wrapLoad || script(WRAP_SRC)).then(function () { if (global.SkriblWrapOpen) global.SkriblWrapOpen.card(el, me, wr); });
+      if (WRAP_SRC) need(WRAP_SRC).then(function () { if (global.SkriblWrapOpen) global.SkriblWrapOpen.card(el, me, wr); });
     }
 
     applySound();
