@@ -5950,3 +5950,33 @@ it, the box, the answer bar, Pad and Flip.
 Checks: `verify_socialcomments.py` 51 (and 15, 38, 39, 45, 47 turned to the
 rows), `verify_socialposts.py` 23, `verify_socialactivity.py` (a landed
 comment's words on the tint), `verify_socialmentions.py`.
+
+## 95. Comments: every other conversation on a band, a calmer line (Dec 10)
+
+The owner, Dec 10, the same evening, with section 94's rows on their phone:
+"The vertical line looks too wiggly. Remove the horizontal purple line
+separating the replies. Then maybe each diff comment should have super subtle
+background color that alternates? Mock some new looks." Of the mock
+(claude.ai artifact V4Rj77B3mektQYQZB3VL2o: D every other conversation on a
+band, E every other comment, F every conversation; the line now, a third, or
+straight): "D and a third looks good".
+
+- **No pen line** between conversations.
+- **Every other conversation on a band**: the first, then every other one, a
+  comment with the replies under it, in the Gallery tiles' colour
+  (`--row-band`: white in light, obsidian in dark; 1.08:1 and 1.06:1 from the
+  page), 16px round, reaching 10px past the faces and the words each side,
+  4px between two conversations.
+- **Each keeps its band**: the page bands its first page (`_comments.html`),
+  and `comments.js` (`band()`) gives a comment that arrives the band the one
+  beside it does not wear, at the top or a page loaded below, so posting never
+  flips the list under it.
+- **The thread's line at a third of its waver**: about a third of a pixel
+  either way, the piece into the next face straight; still 4px from each face.
+- A conversation you land on glows on its band's own shape; a hidden one's
+  quiet line keeps inside the band.
+
+Checks: `verify_socialcomments.py` 51 (the bands, as painted, nothing changing
+colour as a comment arrives, the line's sway as painted, 0.15 to 0.5px) and 38
+(20px before a new conversation); `verify_socialmentions.py` (a mention in the
+first conversation reads on its band).

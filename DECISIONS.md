@@ -61932,3 +61932,57 @@ PAD AND FLIP: shared, one module (lib/photoblur.js) for both and every player.
 Not tested here: an iPhone's Safari (a canvas filter came to Safari in 18;
 whether WebKit's works in the bitmap's pixels is not known here), and
 Windows' Segoe UI (no words change).
+
+## After v331 -- Comments: every other conversation on a band, the line at a third (the owner's D, Dec 10)
+
+The owner, Dec 10, about 5:41 PM (Mountain Time), with a phone screenshot of
+#1287's rows in dark, the thread's line circled: "The vertical line looks too
+wiggly. Remove the horizontal purple line separating the replies. Then maybe
+each diff comment should have super subtle background color that alternates?
+Mock some new looks." The mock (claude.ai artifact V4Rj77B3mektQYQZB3VL2o) laid
+three bands over the real page, phone and desk, light and dark, beside now,
+the pen line gone and the line straight in each: D every other conversation
+(a comment and its replies together), E every other comment (a conversation in
+stripes), F every conversation; and the line three ways (now, a third, straight).
+Measured: the band 1.08:1 from the light page and 1.06:1 from the dark (the
+Gallery tiles' colour, the "almost imperceptible but enough" of the Gallery's
+rows), every word 15.7:1 or more on it. Cal's pick D with a third. The owner:
+"D and a third looks good".
+
+BUILT (social.css EVERY OTHER CONVERSATION ON A BAND, THE THREAD'S LINE;
+_comments.html; comments.js band()):
+- The pen line between conversations is gone (its rule, its High Contrast
+  line).
+- Every other conversation, the first among them, sits on --row-band, 16px
+  round, 12px over and 4px under it, reaching 10px past the faces and the
+  words each side so nothing moves, 4px between two conversations.
+- EACH KEEPS ITS BAND, which the mock did not show: bands by position alone
+  would flip every conversation under a comment posted at the top (the
+  owner's "no transitions should be jumpy"). The page bands its first page
+  (the list's own loop), and comments.js gives an arriving conversation the
+  band the one beside it does not wear: under the one before it, or at the top
+  over the one after it, and a page loaded below goes on from the last.
+- The thread's line wavers a third as much (its path's every offset from the
+  middle a third), still drawn by hand, the piece into the next face straight,
+  4px from each face. As painted at 3x, its middle sways 0.27 to 0.29px; the
+  waver before it 0.83 to 0.85; a straight line 0.
+- A conversation you land on glows on its band's own shape; a hidden one's
+  quiet line keeps inside the band, its eye where the face would be.
+
+Pad and Flip: not touched.
+
+THE CHECKS. verify_socialcomments 51: the bands (class, ground, round,
+padding, margins, nothing over them), as painted 1.03 to 1.15:1 from the page
+and the next conversation the page itself; a comment posted through the box
+comes in on the other ground and nothing already there changes (read off
+each one's computed ground, so bands by position are seen too); the line's
+painted sway 0.15 to 0.5px, never more than 0.6 from the faces' middle, a
+tenth of a pixel at most from one screen row to the next; the glow and the
+quiet line; High Contrast the line alone. 38: 20px before a new conversation.
+verify_socialmentions: the first conversation's mention reads on its band,
+8.26 light and 9.36 dark, its painted ground the band. SHOWN RED, each break in
+its own copy of the tree: no band (the bands, their paint, the arrival); a
+band on every conversation (the same three); bands by position (the arrival
+alone: the flip); an arrival taking the band of the one under it (the
+arrival); the old waver (the line); the glow and the quiet line each put back
+(their row); and for the mentions row, no band (4/5).
