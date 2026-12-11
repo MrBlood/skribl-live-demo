@@ -6007,12 +6007,20 @@ DECISIONS.md's entry of the same name.
 - **Square** ("No boarder radius either"), and the landing glow with it.
 - Windows' High Contrast puts the light away and draws the groove as a 1px
   line in its own ink.
+- **The line under a post's date** (Dec 3's faint pen line, over what
+  answers a post on its own page: its draw-backs, else its comments) is
+  drawn as the groove too, since the owner's A the same day ("What should we
+  do with the line highlighted in red?", then "All yes"): the same art
+  (`--cm-groove-a`) in a 6px box whose middle is where the pen line's was,
+  so the page has one kind of line; a 1px line in High Contrast.
 
 Checks: `verify_socialcomments.py` 51 (the light as styled and as painted on
 every conversation, the groove as styled and as painted, its sway read where
 its line meets its glint, light mode matched to dark, the arrival, the
 landing glow, High Contrast); `verify_socialmentions.py` 10 (a mention in the
-first conversation reads on the page, 7.63 light and 9.89 dark).
+first conversation reads on the page, 7.63 light and 9.89 dark);
+`verify_socialdrawback.py` 23 (the line under the date in the groove's art,
+one where something answers the post, none where nothing does).
 
 ## 97. Blooby in the spotlight on a desk's first visit (Dec 11)
 
