@@ -109,7 +109,7 @@
     column (chain_of: its first reply, the first reply to that, ten deep,
     then "Read N more replies"), each this macro again; a tap on it opens
     its own page (comments.js). #}
-{% macro comment(it, can, post_mine) -%}
+{% macro comment(it, can, post_mine, band=false) -%}
 {%- set c = it.c %}{% set who = it.who -%}
 {%- set url = url_for('social.comment_page', public_id=c.public_id) -%}
 {%- if it.gone %}
@@ -118,13 +118,13 @@
     its face was, "This reply was deleted" (or "removed") in the row's second
     ink, no bubble and no row. A tap on it opens its own page, as on a
     comment. #}
-<li class="cm is-gone" id="c-{{ c.public_id }}" data-comment="{{ c.public_id }}" data-url="{{ url }}"{% if it.more %} data-replies="{{ it.more }}"{% endif %}>
+<li class="cm is-gone{% if band %} is-band{% endif %}" id="c-{{ c.public_id }}" data-comment="{{ c.public_id }}" data-url="{{ url }}"{% if it.more %} data-replies="{{ it.more }}"{% endif %}>
   <span class="cm-gone-face" aria-hidden="true"></span>
   <div class="cm-main"><p class="cm-gone">{{ it.gone }}</p></div>
   {{- chain_of(it, can, post_mine) }}
 </li>
 {%- else %}
-<li class="cm{% if it.quiet or it.hid %} is-quiet{% endif %}" id="c-{{ c.public_id }}" data-comment="{{ c.public_id }}" data-first="{{ who.display_name|first_name }}" data-url="{{ url }}"{% if it.more %} data-replies="{{ it.more }}"{% endif %}{% if me and me.id == c.person_id %} data-mine{% endif %}{% if me and c.owner_hidden_at and me.id == c.owner_id %} data-hid{% endif %}{% if c.parent_id %} data-reply{% endif %}{{ share_data(it) }}>
+<li class="cm{% if it.quiet or it.hid %} is-quiet{% endif %}{% if band %} is-band{% endif %}" id="c-{{ c.public_id }}" data-comment="{{ c.public_id }}" data-first="{{ who.display_name|first_name }}" data-url="{{ url }}"{% if it.more %} data-replies="{{ it.more }}"{% endif %}{% if me and me.id == c.person_id %} data-mine{% endif %}{% if me and c.owner_hidden_at and me.id == c.owner_id %} data-hid{% endif %}{% if c.parent_id %} data-reply{% endif %}{{ share_data(it) }}>
   {%- if it.hid %}
   {#- HID (Talking, mocked): one you hid from your post, one quiet line for
       you; nobody else but its author sees it there. #}
@@ -324,7 +324,10 @@
 <section class="comments" id="comments" aria-labelledby="commentsTitle" data-comments data-new="{{ cm.new }}"
          data-more="{{ cm.more }}" data-drop="{{ cm.drop }}" data-hide="{{ cm.hide }}"{% if cm.post_mine %} data-post-mine{% endif %}{% if cm.subject %} data-subject="{{ cm.subject }}"{% endif %}>
   <h2 class="pp-label comments-title" id="commentsTitle" data-cm-head{% if not cm.count %} hidden{% endif %}><span class="cm-count" data-cm-count>{{ cm.count }}</span> <span data-cm-noun data-one="{{ noun[0] }}" data-many="{{ noun[1] }}">{{ noun[0] if cm.count == 1 else noun[1] }}</span></h2>
-  <ol class="cm-list" data-cm-list>{% for it in cm.cards %}{{ comment(it, cm.can, cm.post_mine) }}{% endfor %}</ol>
+  {#- EVERY OTHER CONVERSATION ON A BAND (the owner's D, Dec 10): the first,
+      then every other one, on the page's first render; comments.js keeps each
+      one's band as comments arrive or a page more is loaded. #}
+  <ol class="cm-list" data-cm-list>{% for it in cm.cards %}{{ comment(it, cm.can, cm.post_mine, band=loop.index0 is even) }}{% endfor %}</ol>
   <button class="btn btn-wide feed-more cm-more" type="button" data-cm-next="{{ cm.next or '' }}"{% if not cm.next %} hidden{% endif %}>Load more</button>
   <p class="say" data-cm-page-say role="status" hidden></p>
 </section>

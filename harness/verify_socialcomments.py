@@ -134,8 +134,8 @@ mock; docs/SOCIAL-SITE.md section 18):
      (ROWS, DRAWN APART, the owner's A, Dec 10), the name 15px in 600 and
      the time 14px, 12px from the face, an initial in a face not drawn yet,
      the count plain in its small label, the row under the words (Reply
-     spelled out on a desk only, 44px), 22px and the pen line before a new
-     conversation, 12px before a reply: read against their tokens, phone and
+     spelled out on a desk only, 44px), 20px before a new conversation
+     (every other one on a band), 12px before a reply: read against their tokens, phone and
      desk, light and dark.
  39. THE LIST (the owner, Nov 17; Bluesky's way since Nov 18): a reply
      keeps the reply it answers; a list shows the direct replies, each with
@@ -193,16 +193,17 @@ built, tried and set aside; docs/SOCIAL-SITE.md section 18):
      nine points of it, and not one of them covered by either bar.
 
  51. ROWS, DRAWN APART (the owner's A, Dec 10; it took back THE BALLOON,
-     DRAWN BY HAND of Nov 28 and the Pen Loop of Dec 3): no balloon, nothing
+     DRAWN BY HAND of Nov 28 and the Pen Loop of Dec 3), EVERY OTHER
+     CONVERSATION ON A BAND (the owner's D, Dec 10): no balloon, nothing
      round a comment's words, 12px from its face; a drawing the whole row,
-     before and after it plays; the feed's pen line over every conversation
-     but the first (drawn by hand, the sheets' violet at 55%, 1.3 to 2.4:1
-     from the page as painted), none over a reply; the thread's line 4px
+     before and after it plays; the first conversation on the band, then
+     every other one, its replies with it, the Gallery tiles' colour, 1.03 to
+     1.15:1 from the page as painted, no pen line; the thread's line 4px
      under a face and 4px above the next, centred under them, its run drawn
-     by hand and swaying under a pixel or two as painted, never kinking (no
-     squiggle), the piece into a face straight; the same with no script; a
-     landing's glow and a quiet line under the pen line; High Contrast the
-     lines in the mode's ink.
+     by hand and swaying a third of a pixel as painted (0.15 to 0.5px),
+     never kinking, the piece into a face straight; the same with no script;
+     a landing's glow on the band's shape and a quiet line inside it; High
+     Contrast the line in the mode's ink.
 
 SOCIALCOMMENTS_PART=<n>[,<m>] runs those sections only (calibration); a
 section makes the people it needs. Every row was shown red by breaking one
@@ -1558,16 +1559,47 @@ ROWS51 = """(ids) => ids.map(id => { const li = document.getElementById('c-' + i
            ground: cs.backgroundColor, ring: cs.boxShadow, border: cs.borderTopStyle, outline: cs.outlineStyle,
            room: Math.round((m.left - f.right) * 100) / 100,
            art: art ? Math.round((art.getBoundingClientRect().width - m.width) * 100) / 100 : null }; })"""
-# THE PEN LINE BETWEEN CONVERSATIONS (section 51): each comment in the list, its
-# ::after (the line over it), and each reply's (none).
-SEPS51 = """() => { const list = document.querySelector('[data-cm-list]');
+# EVERY OTHER CONVERSATION ON A BAND (section 51): each conversation in the
+# list, its band (its class, its ground against the band's token, its round,
+# its padding, its margins, the room above it), what is painted over it (its
+# ::after: nothing since the pen line went), and each reply's ground (none).
+BANDS51 = """() => { const list = document.querySelector('[data-cm-list]');
   const tops = [...list.children].filter(e => e.classList.contains('cm'));
-  const one = li => { const cs = getComputedStyle(li, '::after');
-    return { content: cs.content, mask: (cs.webkitMaskImage || cs.maskImage || 'none').slice(0, 26), opacity: cs.opacity,
-             ink: cs.backgroundColor, top: cs.top, h: cs.height, pad: getComputedStyle(li).paddingTop }; };
-  const tok = document.createElement('span'); tok.style.color = 'var(--sheet-line)'; list.appendChild(tok);
-  const ink = getComputedStyle(tok).color; tok.remove();
-  return { tops: tops.map(one), ink, replies: [...list.querySelectorAll('.cm-chain > .cm')].map(li => getComputedStyle(li, '::after').content) }; }"""
+  const tok = document.createElement('span'); tok.style.backgroundColor = 'var(--row-band)'; list.appendChild(tok);
+  const band = getComputedStyle(tok).backgroundColor; tok.remove();
+  const one = li => { const cs = getComputedStyle(li);
+    return { cls: li.classList.contains('is-band'), ground: cs.backgroundColor, round: cs.borderTopLeftRadius,
+             pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].join(' '), side: [cs.marginLeft, cs.marginRight].join(' '),
+             above: cs.marginTop, after: getComputedStyle(li, '::after').content }; };
+  return { band, tops: tops.map(one), replies: [...list.querySelectorAll('.cm-chain > .cm')].map(li => getComputedStyle(li).backgroundColor) }; }"""
+
+
+def band_paint51(pg):
+    """A BAND AS PAINTED (section 51): inside the first conversation's band (its
+    top-left, in the 10px past the faces) against the page just outside it, as
+    a contrast; and the second conversation's own top-left, the page itself."""
+    from PIL import Image
+    import io
+    box = pg.evaluate("""() => { const t = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'));
+      t[0].scrollIntoView({ block: 'center' }); const a = t[0].getBoundingClientRect(), b = t[1].getBoundingClientRect();
+      return { a: [a.left, a.top, a.width, a.height], b: [b.left, b.top, b.width, b.height], vw: innerWidth }; }""")
+    pg.wait_for_timeout(250)
+    box = pg.evaluate("""() => { const t = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'));
+      const a = t[0].getBoundingClientRect(), b = t[1].getBoundingClientRect();
+      return { a: [a.left, a.top, a.width, a.height], b: [b.left, b.top, b.width, b.height], vw: innerWidth }; }""")
+    im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+    k = im.size[0] / box["vw"]
+
+    def px(x, y):
+        return im.getpixel((min(max(round(x * k), 0), im.size[0] - 1), min(max(round(y * k), 0), im.size[1] - 1)))
+    ax, ay, _aw, ah = box["a"]
+    bx, by, _bw, _bh = box["b"]
+    inside, outside = px(ax + 5, ay + ah / 2), px(ax - 3, ay + ah / 2)
+    second = px(bx + 5, by + 20)
+    return {"band": round(contrast(inside, outside), 3), "second": round(contrast(second, outside), 3),
+            "inside": inside, "page": outside}
+
+
 # THE THREAD'S LINE UNDER COMMENT `id` (section 51), as laid out: where its run
 # down from the face starts and ends, where the straight piece into the reply's
 # face starts and ends, against the two faces; their middles against the faces'
@@ -1616,27 +1648,6 @@ def thread_paint51(pg, cid, scale):
     return {"rows": len(mids), "of": im.height, "sway": round(max(mids) - min(mids), 2),
             "most": round(max(abs(x) for x in mids), 2),
             "step": round(max(abs(b_ - a_) for a_, b_ in zip(mids, mids[1:])), 3)}
-
-
-def sep_paint51(pg):
-    """THE PEN LINE AS PAINTED (section 51): over the second comment in the list,
-    in the band its ::after paints, the line's core against the page, column by
-    column across the middle of the row, as a contrast (the median column)."""
-    from PIL import Image
-    import io
-    box = pg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
-      if (!li) return null; li.scrollIntoView({ block: 'center' }); const r = li.getBoundingClientRect();
-      return { x: r.left, y: r.top, w: r.width }; }""")
-    if not box:
-        return None
-    pg.wait_for_timeout(250)
-    box = pg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
-      const r = li.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; }""")
-    im = Image.open(io.BytesIO(pg.screenshot(clip={"x": box["x"], "y": box["y"], "width": box["w"], "height": 20}))).convert("RGB")
-    page = im.getpixel((2, im.height - 2))
-    cores = sorted(max(contrast(im.getpixel((x, y)), page) for y in range(im.height))
-                   for x in range(int(im.width * 0.3), int(im.width * 0.7)))
-    return round(cores[len(cores) // 2], 2)
 
 
 # The count by each talk cloud, for each of `ids`: what it says, Reply's name,
@@ -4776,7 +4787,7 @@ with sync_playwright() as p:
     # replies in place (section 47).
 
     # ------------------------------------------------------------------ 38
-    if part(38, "the thread's look: rows drawn apart, initials, the count plain in its label, the pen line between conversations; phone and desk, light and dark"):
+    if part(38, "the thread's look: rows drawn apart, initials, the count plain in its label, every other conversation on a band; phone and desk, light and dark"):
         try:
             ana = someone(b, "aria", "Aria Reyes")
             eli = someone(b, "elio", "Elio Moss")
@@ -4826,12 +4837,13 @@ with sync_playwright() as p:
                   return all.slice(1).map((e, i) => [e.parentElement.matches('[data-cm-list]') ? 'new' : 'same',
                                                     Math.round(main(e).top - main(all[i]).bottom)]); }""")
                 close_ctx(cctx, cpg)
-            # ROWS, DRAWN APART (Dec 10): 22px before a new conversation, the pen line across it (section 51 reads the
-            # line); it was 30px of air while the balloons set the comments apart.
-            check("there is more room before a new conversation than inside one: 22px between a conversation's end and the"
-                  " next comment, the pen line across it, 12px between a comment and each reply followed down under it; a"
-                  " phone and a desk",
-                  all(sorted(set(k for k, _ in g)) == ["new", "same"] and all(abs(v - (22 if k == "new" else 12)) <= 1 for k, v in g)
+            # EVERY OTHER CONVERSATION ON A BAND (the owner's D, Dec 10): 20px before a new conversation, its band's
+            # 4px under the last, 4px between two and the next one's 12px (section 51 reads the bands); it was 30px
+            # of air while the balloons set the comments apart, then 22px across the pen line.
+            check("there is more room before a new conversation than inside one: 20px between a conversation's end and the"
+                  " next comment (every other one on a band), 12px between a comment and each reply followed down under"
+                  " it; a phone and a desk",
+                  all(sorted(set(k for k, _ in g)) == ["new", "same"] and all(abs(v - (20 if k == "new" else 12)) <= 1 for k, v in g)
                       for g in gaps.values()) and bool(r38), f"{gaps}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(38, exc)
@@ -5923,7 +5935,7 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(50, exc)
 
-    if part(51, "rows, drawn apart: no balloon, the pen line between conversations, the thread's line the same room at both ends, drawn by hand"):
+    if part(51, "rows, drawn apart: no balloon, every other conversation on a band, the thread's line the same room at both ends, a third of a waver"):
         # ROWS, DRAWN APART (the owner, Dec 10: "I'm not really happy with the way it looks now ... it just seems
         # kinda goofy. lets make it more high end, but still with a tiny artsy sloppy skribl style"; "I like A",
         # to the Comments mock; then "add the space that you have on top beneath the avatar circle to the bottom
@@ -5951,9 +5963,9 @@ with sync_playwright() as p:
                     cctx, cpg = browser_as(b, nell, screen=screen, scheme=scheme, scale=scale)
                     open_post(cpg, post)
                     cpg.wait_for_timeout(500)
-                    seen[f"{screen} {scheme}"] = {"rows": cpg.evaluate(ROWS51, kinds), "seps": cpg.evaluate(SEPS51),
+                    seen[f"{screen} {scheme}"] = {"rows": cpg.evaluate(ROWS51, kinds), "bands": cpg.evaluate(BANDS51),
                                                   "thread": cpg.evaluate(THREAD51, long_c),
-                                                  "paint": thread_paint51(cpg, long_c, scale), "sep": sep_paint51(cpg)}
+                                                  "paint": thread_paint51(cpg, long_c, scale), "bandp": band_paint51(cpg)}
                     close_ctx(cctx, cpg)
             one = seen["phone light"]
             check("NO BALLOON (the owner's A, Dec 10): nothing of one on the page (no drawn line, no tail), each comment's"
@@ -5968,20 +5980,23 @@ with sync_playwright() as p:
                   " and dark",
                   all(v["rows"][k] and v["rows"][k]["art"] is not None and abs(v["rows"][k]["art"]) <= 0.5 for v in seen.values() for k in (2, 3)),
                   json.dumps({k: [r["art"] for r in v["rows"]] for k, v in seen.items()}))
-            seps = {k: v["seps"] for k, v in seen.items()}
-            check("THE PEN LINE BETWEEN CONVERSATIONS (\"looks great with the hand drawn lines separators\", Nov 28): over"
-                  " every comment but the first, the feed's pen line drawn by hand (a mask), the sheets' violet at 55%,"
-                  " 2px down in the 22px above the next face; none over the first, none over a reply: phone and desk,"
-                  " light and dark",
-                  all(len(v["tops"]) >= 3 and v["tops"][0]["content"] == "none"
-                      and all(t["content"] != "none" and t["mask"].startswith('url("data:image/svg') and t["opacity"] == "0.55"
-                              and t["ink"] == v["ink"] and t["top"] == "2px" and t["pad"] == "22px" for t in v["tops"][1:])
-                      and all(c == "none" for c in v["replies"]) for v in seps.values()),
-                  json.dumps(seps["phone light"])[:600])
-            check("...and as painted it parts, it is not read: its core 1.3 to 2.4 to 1 from the page (1.51 light, 1.91"
-                  " dark as built), phone and desk",
-                  all(v["sep"] is not None and 1.3 <= v["sep"] <= 2.4 for v in seen.values()),
-                  json.dumps({k: v["sep"] for k, v in seen.items()}))
+            bands = {k: v["bands"] for k, v in seen.items()}
+            check("EVERY OTHER CONVERSATION ON A BAND (the owner's \"Remove the horizontal purple line separating the"
+                  " replies ... each diff comment should have super subtle background color that alternates?\", then \"D"
+                  " and a third looks good\", Dec 10): the first conversation on the band, then every other one, a"
+                  " conversation and its replies together (a reply no ground of its own), the Gallery tiles' colour"
+                  " (--row-band), 16px round, 12px over and 4px under the conversation, 10px past it each side, 4px between"
+                  " two; no pen line over any of them: phone and desk, light and dark",
+                  all(len(v["tops"]) >= 3
+                      and all(t["cls"] == (i % 2 == 0) and t["ground"] == (v["band"] if i % 2 == 0 else "rgba(0, 0, 0, 0)")
+                              and t["round"] == "16px" and t["pad"] == "12px 10px 4px 10px" and t["side"] == "-10px -10px"
+                              and t["after"] == "none" and (i == 0 or t["above"] == "4px") for i, t in enumerate(v["tops"]))
+                      and all(g == "rgba(0, 0, 0, 0)" for g in v["replies"]) for v in bands.values()),
+                  json.dumps(bands["phone light"])[:700])
+            check("...and as painted it is almost imperceptible but there: the band 1.03 to 1.15 to 1 from the page round"
+                  " it (1.08 light, 1.06 dark as built), the next conversation the page itself, phone and desk",
+                  all(v["bandp"] and 1.03 <= v["bandp"]["band"] <= 1.15 and v["bandp"]["second"] <= 1.01 for v in seen.values()),
+                  json.dumps({k: v["bandp"] for k, v in seen.items()}))
             th = {k: v["thread"] for k, v in seen.items()}
             check("THE THREAD'S LINE, THE SAME ROOM AT BOTH ENDS (\"add the space that you have on top beneath the avatar"
                   " circle to the bottom above the avatar circle\"): it leaves the face 4px under it and meets the reply's"
@@ -5991,15 +6006,36 @@ with sync_playwright() as p:
                       and abs(t["runX"]) <= 0.5 and abs(t["inX"]) <= 0.5 for t in th.values()),
                   json.dumps(th["phone light"]))
             paints = {k: v["paint"] for k, v in seen.items()}
-            check("NOT PERFECTLY STRAIGHT, NEVER A SQUIGGLE (\"it's cool if the line is not perfectly straight, but don't"
-                  " put the squiggle\"): its run is drawn by hand (a mask) and the piece into the next face is straight (none);"
-                  " as painted down the run, its middle sways 0.2 to 2px and never more than 1.5px from the faces' middle,"
-                  " moving at most half a pixel from one of the screen's rows to the next: phone (3 to 1) and desk (2 to"
-                  " 1), light and dark",
+            # A THIRD OF THE WAVER (the owner, Dec 10, on their phone: "The vertical line looks too wiggly"; then "a
+            # third" to the mock): as painted, a third sways about 0.28px, the waver before it 0.84, a straight line 0.
+            check("NOT PERFECTLY STRAIGHT, NOT WIGGLY, NEVER A SQUIGGLE (\"it's cool if the line is not perfectly"
+                  " straight, but don't put the squiggle\"; then \"too wiggly\" and \"a third\"): its run is drawn by hand (a"
+                  " mask) and the piece into the next face is straight (none); as painted down the run, its middle sways"
+                  " 0.15 to 0.5px and never more than 0.6px from the faces' middle, moving at most a tenth of a pixel from"
+                  " one of the screen's rows to the next: phone (3 to 1) and desk (2 to 1), light and dark",
                   all(t and t["runMask"].startswith('url("data:image/svg') and t["inMask"] == "none" for t in th.values())
-                  and all(p and p.get("rows", 0) >= 0.8 * p.get("of", 1) and 0.2 <= p["sway"] <= 2 and p["most"] <= 1.5
-                          and p["step"] <= 0.5 for p in paints.values()),
+                  and all(p and p.get("rows", 0) >= 0.8 * p.get("of", 1) and 0.15 <= p["sway"] <= 0.5 and p["most"] <= 0.6
+                          and p["step"] <= 0.1 for p in paints.values()),
                   json.dumps(paints))
+            # EACH KEEPS ITS BAND AS A COMMENT ARRIVES (the owner's "never jumpy"): posted through the box, a new
+            # conversation comes in at the top on the band the one under it does not wear, and nothing already
+            # there changes colour.
+            actx, apg = browser_as(b, nell, screen="phone")
+            open_post(apg, post)
+            before51 = apg.evaluate("() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).map(e => [e.dataset.comment, getComputedStyle(e).backgroundColor])")
+            open_box(apg)
+            apg.fill("[data-cm-words]", "Section 51, one more, posted while you watch")
+            came = apg.evaluate(POST_AND_WATCH)
+            apg.wait_for_function(GONE, timeout=8000)
+            apg.wait_for_timeout(500)
+            after51 = apg.evaluate("() => [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).map(e => [e.dataset.comment, getComputedStyle(e).backgroundColor])")
+            close_ctx(actx, apg)
+            check("A CONVERSATION ARRIVES AND NOTHING CHANGES COLOUR: posted through the box, the new one at the top in"
+                  " the ground the one under it does not wear, every one already there in the ground it had (as styled,"
+                  " band or page)",
+                  bool(came.get("id")) and len(after51) == len(before51) + 1 and after51[0][0] == came["id"]
+                  and after51[0][1] != after51[1][1] and after51[1:] == before51,
+                  json.dumps({"before": before51, "after": after51}))
             # A drawing played: it keeps the words' column (nothing grows into a balloon's room now).
             gctx, gpg = browser_as(b, nell, screen="phone", scale=3)
             open_post(gpg, post)
@@ -6026,33 +6062,31 @@ with sync_playwright() as p:
                   all(r and r["balloon"] is False and abs(r["room"] - 12) <= 0.5 for r in bare)
                   and bool(nth) and abs(nth["under"] - 4) <= 0.5 and abs(nth["above"] - 4) <= 0.5,
                   json.dumps({"rows": bare, "thread": nth}))
-            # LANDING (Activity, #c-<id>) and a hidden comment's quiet line start 12px above the face under the pen line.
+            # LANDING (Activity, #c-<id>) glows on the band's own shape, and a hidden comment's quiet line keeps to it.
             lctx, lpg = browser_as(b, nell, screen="phone")
             open_post(lpg, post)
             land = lpg.evaluate("""() => { const li = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
               li.style.setProperty('--cm-own', '100px'); li.classList.add('is-landed'); const cs = getComputedStyle(li, '::before');
-              const glow = { top: cs.top, h: cs.height };   // read now: a computed style is live
+              const glow = { top: cs.top, h: cs.height, left: cs.left, right: cs.right };   // read now: a computed style is live
               const fl = document.createElement('button'); fl.className = 'cm-fold-line'; li.classList.add('is-quiet'); li.prepend(fl);
-              const q = getComputedStyle(fl).top; fl.remove(); li.classList.remove('is-quiet', 'is-landed');
-              return { top: glow.top, h: glow.h, quiet: q }; }""")
+              const fs = getComputedStyle(fl), q = [fs.top, fs.left, fs.right].join(' '); fl.remove(); li.classList.remove('is-quiet', 'is-landed');
+              return { glow: [glow.top, glow.h, glow.left, glow.right].join(' '), quiet: q }; }""")
             close_ctx(lctx, lpg)
-            check("a comment you land on glows from 12px above its face, and a hidden one's quiet line starts there: under"
-                  " the pen line, which stays the page's",
-                  land == {"top": "10px", "h": "90px", "quiet": "10px"}, json.dumps(land))
+            check("a conversation you land on glows on its band's own shape (from its top, its own height, edge to edge of"
+                  " the band), and a hidden one's quiet line keeps inside the band, its eye where the face would be",
+                  land == {"glow": "0px 100px 0px 0px", "quiet": "0px 10px 10px"}, json.dumps(land))
             hctx, hpg = browser_as(b, nell, screen="phone")
             hpg.emulate_media(forced_colors="active")
             open_post(hpg, post)
             hpg.wait_for_timeout(300)
             hc = hpg.evaluate("""(id) => { const li = document.getElementById('c-' + id), main = li.querySelector(':scope > .cm-main');
-                const sep = [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm'))[1];
-                const a = getComputedStyle(sep, '::after'), m = getComputedStyle(main, '::before');
+                const m = getComputedStyle(main, '::before');
                 const t = document.createElement('span'); t.style.color = 'CanvasText'; document.body.appendChild(t);
                 const ink = getComputedStyle(t).color; t.remove();
-                return { sep: [a.backgroundColor, a.opacity], run: [m.backgroundColor, m.opacity], ink }; }""", long_c)
+                return { run: [m.backgroundColor, m.opacity], ink }; }""", long_c)
             close_ctx(hctx, hpg)
-            check("Windows' High Contrast: the pen line between conversations and the thread's line are drawn in the mode's"
-                  " own ink, whole",
-                  hc["sep"] == [hc["ink"], "1"] and hc["run"] == [hc["ink"], "1"], json.dumps(hc))
+            check("Windows' High Contrast: the thread's line is drawn in the mode's own ink, whole",
+                  hc["run"] == [hc["ink"], "1"], json.dumps(hc))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(51, exc)
 
