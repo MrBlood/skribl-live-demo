@@ -90,14 +90,23 @@
   /* THE PAPERS ARE THE PEN'S. Another tool takes the canvas's taps (Flip's
    * Fill and Stamp land where you tap, Text puts its words there, Recolor
    * picks a line): while one is the tool, or Text is open, the papers fade
-   * out of the way, out of reach, and come back with the pen. The words stay. */
+   * out of the way, out of reach, and come back with the pen. The words stay.
+   * AND NOT OVER A PHOTO: a photo on the canvas covers its paper, so
+   * "Everyone sees it on this paper" would not be true, and the papers sat
+   * on the photo's middle (main red after #1301, verify_photoblur: the edge
+   * it reads runs down that middle). While the photo drawer's drop zone says
+   * one is on (`loaded`, both editors: _skribl_image_drawer.html), they step
+   * aside the same way, and come back when it is removed. */
   var pen = document.getElementById('penToolBtn');
+  var photo = document.getElementById('photoUploadBtn');
   function aside() {
     var b = document.body.classList;
     pick.classList.toggle('is-aside', !!((pen && !pen.classList.contains('active'))
+      || (photo && photo.classList.contains('loaded'))
       || b.contains('text-open') || b.contains('text-placing') || b.contains('text-writing') || b.contains('recoloring')));
   }
   if (pen) new MutationObserver(aside).observe(pen, { attributes: true, attributeFilter: ['class'] });
+  if (photo) new MutationObserver(aside).observe(photo, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(aside).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   aside();
 })();

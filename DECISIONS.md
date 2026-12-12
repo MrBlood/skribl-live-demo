@@ -62826,3 +62826,34 @@ late.
 THE SUITES: BATTERY_PENDING
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- Main red after #1301: the papers over a photo
+
+Main's run after the paper (#1301) was red in one suite, in both databases'
+shard 2: verify_photoblur 50/52, the Pad on a desk at 1.5x reading Blur 6 as
+18.78 drawing pixels (14.55 asked) and Blur 40 as 49.31 (99.2). A photo put
+on a new drawing's empty canvas leaves the Pad's words there (a photo is not
+a stroke), and the papers stayed with them, over the photo, on the middle of
+the canvas, which is where verify_photoblur reads the photo's edge; on the
+1366 x 768 desk the canvas is short enough that they crossed three of its five
+rows. And they said what was no longer true: a photo covers the paper, so the
+paper is not what everyone sees. Flip never showed them over a photo: its
+words go when a photo comes (its own rule).
+
+THE FIX (lib/paperpick.js): while a photo is on (the photo drawer's drop zone
+`loaded`, both editors' one template), the papers step aside as they do for
+another tool, out of sight and out of reach, the words staying where the Pad
+keeps them; the photo removed, they come back. A fade, as for a tool: they
+keep their room, so the words do not move.
+
+THE CHECK (verify_theme, the paper, said): a photo put on the empty canvas
+puts the papers out of sight and reach, and its removal (the bin's two taps,
+lib/pendingcards.js) brings them back, both editors. Shown red without the
+fix, in its own copy of the tree: the Pad's row (Flip's stays green, its words
+and papers going with a photo by its own rule, said plainly); as fixed, 47 of
+47 (the section). verify_photoblur, here: 50/52 without the fix, the same two
+rows as main's; 52/52 with it.
+
+Cal's miss: the paper's battery named the suites that read the empty canvas's
+words, and none of them puts a photo on it. verify_photoblur does, and it was
+not named. A change to what the empty canvas shows runs verify_photoblur.
