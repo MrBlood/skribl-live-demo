@@ -51,6 +51,7 @@ That is how the nine translucent `rgba()` surfaces were caught, which the first
 pass missed entirely because Phase 1 had only converted `rgba(255,255,255,a)`.
 """
 import base64
+import json
 import pathlib
 import re
 import sys
@@ -825,6 +826,220 @@ with sync_playwright() as p:
           near(_px, PAPER), f"painted {_px} with every script file blocked — a dark "
           f"frame first is a flash on every load of a new drawing")
     naked.close()
+
+    print("\nTHEME — the paper, said (the owner's B, Dec 11): a new drawing's papers on its empty canvas")
+    # The rule stays (a new drawing starts on the theme's ground, "Do Paper.")
+    # and the empty canvas says it, under its words: Dark, Paper and White,
+    # the one it is on ringed, and "Everyone sees it on this paper"
+    # (_skribl_paper_pick.html; DECISIONS.md, "The paper, said"). A tap is the
+    # draw drawer's own pick (lib/paperpick.js presses the drawer's swatch), so
+    # the ground is read as every check above reads one: on() is painted,
+    # held, lit and saved. Both editors, through the one file each way.
+    _PVP = {"width": 1000, "height": 900}
+    _PICK = """() => { const p = document.querySelector('[data-paper-pick]'); if (!p) return null;
+        const hint = p.closest('.canvas-empty-hint');
+        const opts = [...p.querySelectorAll('[data-paper]')].map(b => { const r = b.getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+          return { name: b.textContent.trim(), hex: b.dataset.paper, pressed: b.getAttribute('aria-pressed'),
+                   w: r.width, h: r.height, x: x, y: y, reach: !!hit && b.contains(hit),
+                   vis: getComputedStyle(b).visibility, ink: getComputedStyle(b.querySelector('.paper-name')).color }; });
+        const say = p.querySelector('.paper-say');
+        return { opts: opts, say: say.textContent.trim(), sayH: say.getBoundingClientRect().height,
+                 sayInk: getComputedStyle(say).color, hidden: hint.classList.contains('hidden'),
+                 group: p.getAttribute('role') + ':' + p.getAttribute('aria-label') }; }"""
+    _INK = """() => { const f = typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0];
+        return (f.strokes || []).length; }"""
+
+    def _at(st, name):
+        return next(o for o in st["opts"] if o["name"] == name)
+
+    def _pressed(st):
+        return [o["pressed"] for o in st["opts"]] if st else None
+
+    def _laid(colour, px):
+        # The words' ink as painted: see-through, laid on the ground under it.
+        m = re.findall(r"[\d.]+", colour or "")
+        if len(m) < 3 or px is None:
+            return None
+        c, a = [float(v) for v in m[:3]], (float(m[3]) if len(m) > 3 else 1.0)
+        return tuple(c[i] * a + px[i] * (1 - a) for i in range(3))
+
+    for label, path in SURFACES:
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
+        st = pg.evaluate(_PICK)
+        ok = (bool(st) and [o["name"] for o in st["opts"]] == ["Dark", "Paper", "White"]
+              and [o["hex"] for o in st["opts"]] == [DARK_GROUND, PAPER, WHITE]
+              and st["say"] == "Everyone sees it on this paper" and st["group"] == "group:Paper")
+        check(f"{label}: a new drawing's empty canvas says its papers under its words: Dark, Paper and White, "
+              f"and \"Everyone sees it on this paper\"", ok, json.dumps(st)[:500])
+        check(f"{label}: ...in the dark theme the dark canvas is ringed, alone; each paper painted where it is (the "
+              f"page's own hit at its middle) and the line under them a line high",
+              ok and _pressed(st) == ["true", "false", "false"] and all(o["reach"] for o in st["opts"])
+              and st["sayH"] >= 13, json.dumps(st)[:500])
+        if not ok:
+            # Without the row the rest asks nothing it can answer: red once, above.
+            pg.close()
+            continue
+        # A TAP ON EACH, and the words read as painted on each paper.
+        reads = {}
+        for name, hexc in (("Dark", DARK_GROUND), ("Paper", PAPER), ("White", WHITE)):
+            if name != "Dark":
+                o = _at(pg.evaluate(_PICK), name)
+                pg.mouse.click(o["x"], o["y"])
+                pg.wait_for_timeout(250)
+            gst = ground(pg, label)
+            st = pg.evaluate(_PICK)
+            inks = [_laid(c, gst["px"]) for c in [o["ink"] for o in st["opts"]] + [st["sayInk"]]]
+            reads[name] = round(min(ratio(i, gst["px"]) for i in inks), 2) if all(inks) else None
+            if name != "Dark":
+                check(f"{label}: a tap on {name} puts the drawing on it as the drawer's own swatch does (painted, "
+                      f"held, lit, saved), rings it alone, and draws nothing",
+                      on(gst, hexc) and _pressed(st) == [str(o["name"] == name).lower() for o in st["opts"]]
+                      and pg.evaluate(_INK) == 0, f"{gst}; pressed {_pressed(st)}")
+        check(f"{label}: the papers' names and the line read 4.5:1 or more as painted, on each of the three "
+              f"(the mock's 5.8 on the dark canvas, 5.7 on Paper)",
+              all(v is not None and v >= 4.5 for v in reads.values()), json.dumps(reads))
+        # A PICK IS THE PERSON'S: Paper tapped in the dark theme stays through light and back, as a drawer pick does.
+        o = _at(pg.evaluate(_PICK), "Paper")
+        pg.mouse.click(o["x"], o["y"])
+        pg.wait_for_timeout(250)
+        theme(pg, "light")
+        st_l = ground(pg, label)
+        theme(pg, "dark")
+        st_d = ground(pg, label)
+        check(f"{label}: Paper tapped there in the dark theme is the person's, kept through light and back",
+              on(st_l, PAPER) and on(st_d, PAPER), f"in light {st_l}; back in dark {st_d}")
+        # THE RING IS THE DRAWER'S: navy, which the row does not carry, rings none; White rings White.
+        pg.evaluate("() => document.querySelector('#bgGroup .bg-swatch[data-bg=\"#1a1a2e\"]').click()")
+        pg.wait_for_timeout(200)
+        p_navy = _pressed(pg.evaluate(_PICK))
+        pg.evaluate("(c) => document.querySelector(`#bgGroup .bg-swatch[data-bg=\"${c}\"]`).click()", WHITE)
+        pg.wait_for_timeout(200)
+        p_white = _pressed(pg.evaluate(_PICK))
+        check(f"{label}: the ring follows the drawer: navy picked there rings none of the three, White rings White",
+              p_navy == ["false", "false", "false"] and p_white == ["false", "false", "true"],
+              f"navy {p_navy}; white {p_white}")
+        # A STROKE THAT STARTS ON A PAPER IS A STROKE: drawn where it began, the paper left as it was, and the
+        # first stroke takes the papers away with the words, out of reach and out of the keyboard's order.
+        o = _at(pg.evaluate(_PICK), "Dark")
+        pg.mouse.move(o["x"], o["y"])
+        pg.mouse.down()
+        for i in range(1, 13):
+            pg.mouse.move(o["x"] + i * 12, o["y"] + (i % 3) * 3)
+        pg.mouse.up()
+        pg.wait_for_timeout(600)
+        st = pg.evaluate(_PICK)
+        after = ground(pg, label)
+        n = pg.evaluate(_INK)
+        check(f"{label}: a stroke that starts on a paper is drawn, from its first point, and picks nothing",
+              n >= 12 and on(after, WHITE), f"{n} points; {after}")
+        check(f"{label}: ...and the first stroke takes the papers away with the words: hidden, out of reach where "
+              f"they were and out of the keyboard's order",
+              st["hidden"] and not any(o["reach"] for o in st["opts"]) and all(o["vis"] == "hidden" for o in st["opts"]),
+              json.dumps(st)[:500])
+        pg.close()
+        # A SCRIBBLE THAT ENDS ON THE PAPER IT BEGAN ON is a stroke too, never a pick: its lift is on that
+        # paper, and so is the click a browser may send after it.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
+        o = _at(pg.evaluate(_PICK), "Paper")
+        pg.mouse.move(o["x"], o["y"])
+        pg.mouse.down()
+        for dx, dy in ((8, 3), (16, 10), (10, 18), (2, 12), (0, 4), (0, 0)):
+            pg.mouse.move(o["x"] + dx, o["y"] + dy)
+        pg.mouse.up()
+        pg.wait_for_timeout(500)
+        loop = ground(pg, label)
+        n = pg.evaluate(_INK)
+        check(f"{label}: a scribble that starts and ends on Paper is drawn and picks nothing (the dark canvas stays)",
+              n >= 5 and on(loop, DARK_GROUND), f"{n} points; {loop}")
+        pg.close()
+        # THE PAPERS ARE THE PEN'S: another tool (the Eraser here; Flip's Fill and Stamp, which land where you
+        # tap, are tools as it is) and Text open take them out of the way and out of reach, the words staying;
+        # the pen, and Text closed, bring them back.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
+
+        def _aside():
+            st = pg.evaluate(_PICK)
+            return bool(st) and not st["hidden"] and all(not o["reach"] and o["vis"] == "hidden" for o in st["opts"])
+
+        def _back():
+            st = pg.evaluate(_PICK)
+            return bool(st) and all(o["reach"] and o["vis"] == "visible" for o in st["opts"])
+        pg.click("#eraserToolBtn")
+        pg.wait_for_timeout(450)
+        a_eraser = _aside()
+        pg.click("#penToolBtn")
+        pg.wait_for_timeout(450)
+        b_pen = _back()
+        # Text, chosen as a person chooses it (the Shape tool's own row, as verify_text chooses it).
+        pg.evaluate("() => document.querySelector('#shapeSeg [data-shape=\"text\"]').click()")
+        pg.wait_for_timeout(450)
+        a_text = _aside()
+        pg.click("#penToolBtn")
+        pg.wait_for_timeout(450)
+        b_text = _back()
+        check(f"{label}: the papers are the pen's: the Eraser picked, they step out of the way and out of reach "
+              f"(the words staying), the pen brings them back; Text chosen, the same, and back with the pen",
+              a_eraser and b_pen and a_text and b_text,
+              json.dumps({"eraser": a_eraser, "pen": b_pen, "text": a_text, "pen again": b_text}))
+        pg.close()
+        # A BLANK CANVAS FOLLOWS THE THEME, and the ring with it.
+        pg = browser.new_page(viewport=_PVP, color_scheme="light")
+        browsing.goto(pg, BASE, path, settle=400)
+        p_light = _pressed(pg.evaluate(_PICK))
+        theme(pg, "dark")
+        p_dark = _pressed(pg.evaluate(_PICK))
+        check(f"{label}: in the light theme Paper is ringed, and when the blank canvas follows a switch to dark, "
+              f"the ring goes with it to Dark",
+              p_light == ["false", "true", "false"] and p_dark == ["true", "false", "false"],
+              f"light {p_light}; after the switch {p_dark}")
+        pg.close()
+        # A FINGER'S ROOM, on a touch phone: a tap picks, a finger's stroke from a paper draws and moves no page.
+        pg = browser.new_page(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
+                              device_scale_factor=2, color_scheme="light")
+        browsing.goto(pg, BASE, path, settle=400)
+        st = pg.evaluate(_PICK)
+        check(f"{label}: on a touch phone each paper is a finger's 44px or more, and all three are on the canvas",
+              bool(st) and all(o["w"] >= 44 and o["h"] >= 44 and o["reach"] for o in st["opts"]),
+              json.dumps([(o["name"], round(o["w"]), round(o["h"]), o["reach"]) for o in (st or {}).get("opts", [])]))
+        cdp = pg.context.new_cdp_session(pg)
+
+        def _touch(kind, pts):
+            cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [
+                {"x": x, "y": y, "id": 1, "radiusX": 4, "radiusY": 4, "force": 0.5} for x, y in pts]})
+        o = _at(st, "White")
+        _touch("touchStart", [(o["x"], o["y"])])
+        pg.wait_for_timeout(60)
+        _touch("touchEnd", [])
+        pg.wait_for_timeout(400)
+        tapped = ground(pg, label)
+        o = _at(pg.evaluate(_PICK), "Paper")
+        _touch("touchStart", [(o["x"], o["y"])])
+        for i in range(1, 15):
+            _touch("touchMove", [(o["x"] + i * 9, o["y"] - i * 6)])
+            pg.wait_for_timeout(16)
+        _touch("touchEnd", [])
+        pg.wait_for_timeout(600)
+        drawn = ground(pg, label)
+        n = pg.evaluate(_INK)
+        moved = pg.evaluate("() => [scrollX, scrollY, visualViewport.scale]")
+        check(f"{label}: on a touch phone a tap on White picks it, and a finger's stroke from Paper draws "
+              f"and picks nothing, the page not scrolled or zoomed",
+              on(tapped, WHITE) and on(drawn, WHITE) and n >= 12 and moved == [0, 0, 1],
+              f"tap {tapped}; stroke {n} points, {drawn}; page {moved}")
+        pg.close()
+
+    # NOT WHERE THE PAPER IS NOT THE DRAWING'S OWN QUESTION: a face, a wrapping paper, a tune, letters.
+    for q in ("compose=1&face=1", "compose=1&paper=1", "compose=1&tune=1", "letters=1"):
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        pg.goto(BASE + "/skribl-pad?" + q, wait_until="domcontentloaded")
+        n = pg.evaluate("() => document.querySelectorAll('[data-paper-pick]').length")
+        check(f"Pad ?{q}: no papers on its empty canvas, the paper not being the drawing's own question there",
+              n == 0, f"{n} rows")
+        pg.close()
 
     print("\nTHEME — one setting, shared by the two surfaces")
     page = browser.new_page(viewport={"width": 1000, "height": 900})

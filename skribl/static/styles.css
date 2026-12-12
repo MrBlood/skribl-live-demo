@@ -1537,6 +1537,54 @@ body.playback-paused .tap-paused { display: grid; }
 .canvas-empty-hint.hidden {
   opacity: 0;
 }
+/* THE PAPER, SAID (the owner's B, Dec 11; _skribl_paper_pick.html,
+   lib/paperpick.js): under the empty canvas's words, the three main papers,
+   the one it is on ringed, and "Everyone sees it on this paper", in the
+   words' own ink, which follows the canvas's lightness (.light-bg below):
+   the mock read the names and the line 5.8:1 on the dark canvas and 5.7:1 on
+   Paper, as painted. The words let every touch through to the canvas; the
+   papers alone take one, each a finger's 44px and more, and only while they
+   show: as the words fade at the first stroke the papers go out of reach,
+   and out of the keyboard's order once gone. Each dot is the draw drawer's
+   swatch, its size and its ring (.bg-swatch, below). */
+.paper-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.paper-row { display: flex; gap: 6px; }
+.paper-opt {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.1;
+  cursor: pointer;
+  /* A finger here moves nothing but the pen: a stroke that starts on a paper
+     is the canvas's (lib/paperpick.js hands it over), as the canvas's own. */
+  touch-action: none;
+}
+/* Its own line height: Flip's words sit in a box of none (flip.css). */
+.paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; }
+.canvas-empty-hint.hidden .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
+/* ...and they are the pen's: with another tool, or Text open, they fade out
+   of the way and out of reach, and come back with the pen (lib/paperpick.js). */
+.paper-pick { transition: opacity 0.3s ease; }
+.paper-pick.is-aside { opacity: 0; }
+.paper-pick.is-aside .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
 /* A FACE'S PHOTO TO TRACE (the Pad's ?face=1, editor_face.js): the guide's
    two lines sit on one soft backing of the canvas's own lightness, so they
    read over whatever the photo has under them. In the canvas's see-through
@@ -2244,7 +2292,8 @@ body.replaying .tab-panel > * { opacity: var(--drawer-rest); }
   width: 100%;
 }
 
-.bg-swatch {
+/* ...and the empty canvas's papers wear the same (THE PAPER, SAID, above). */
+.bg-swatch, .paper-dot {
   width: 30px;
   height: 30px;
   border-radius: var(--r-control);
@@ -2257,9 +2306,10 @@ body.replaying .tab-panel > * { opacity: var(--drawer-rest); }
   flex-shrink: 0;
 }
 
-@media (hover: hover) { .bg-swatch:hover { transform: scale(1.08); } }
-.bg-swatch:active { transform: scale(0.94); }
-.bg-swatch.active { border-color: var(--ui-line); }
+@media (hover: hover) { .bg-swatch:hover, .paper-opt:hover .paper-dot { transform: scale(1.08); } }
+.bg-swatch:active, .paper-opt:active .paper-dot { transform: scale(0.94); }
+.bg-swatch.active, .paper-opt[aria-pressed="true"] .paper-dot { border-color: var(--ui-line); }
+.paper-dot { display: block; box-sizing: border-box; }
 
 /* --- Photo reposition (Fill mode) --- */
 .reposition-btn {
@@ -2973,7 +3023,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
      320), so the pen row steps down to 24px and is back to ~10px at 390.
      Background swatches have their own row and keep 26. Taps stay ≥44 via
      the bumped --tap-grow / input overhang below. */
-  .color-dot, .bg-swatch { width: 26px; height: 26px; }
+  .color-dot, .bg-swatch, .paper-dot { width: 26px; height: 26px; }
   #colorGroup .color-dot { width: 24px; height: 24px; }
   /* (The eyedropper stepped down with them while it closed the row. It and
      Recolor sit beside the Pen | Background switch now, at their own size:
