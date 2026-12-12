@@ -6314,13 +6314,14 @@ with app.test_request_context("/social/"):
                   w1["sheet"] is False and w1["toasts"] == [] and w1["recording"] is True, json.dumps(w1))
             L1 = pg.evaluate(LINES25)
             says1 = [l["says"] for l in L1]
-            check("under it, three lines: \"Anyone can draw back · Change\", \"Viewers start at Auto · Change\", \"Before"
-                  " Play: the finished drawing · Change\"; each the whole line a 44px button, 46px apart, the two new"
-                  " lines' words starting where the first's do",
+            check("under it, four lines: \"Anyone can draw back · Change\", \"Viewers start at Auto · Change\", \"Before"
+                  " Play: the finished drawing · Change\" and its wrapping paper, a line of its own (the owner's \"C for the"
+                  " wrapper\", Dec 12): \"Wrapping paper: none · Add\"; each the whole line a 44px button, 46px apart,"
+                  " the new lines' words starting where the first's do",
                   says1 == ["Anyone can draw back · Change", "Viewers start at Auto · Change",
-                            "Before Play: the finished drawing · Change"]
+                            "Before Play: the finished drawing · Change", "Wrapping paper: none · Add"]
                   and all(l["h"] == 44 and l["tag"] == "BUTTON" for l in L1)
-                  and [L1[i + 1]["y"] - L1[i]["y"] for i in range(2)] == [46, 46]
+                  and [L1[i + 1]["y"] - L1[i]["y"] for i in range(3)] == [46, 46, 46]
                   and L1[0]["x"] is not None and all(abs(l["x"] - L1[0]["x"]) <= 0.5 for l in L1[1:]),
                   json.dumps(L1))
 
@@ -6351,8 +6352,9 @@ with app.test_request_context("/social/"):
             at_said = re.match(r"(\d+:\d\d) of ", hint or "")
             check("chosen in the sheet (Fit, a line back) and Add to post: \"Viewers start at Fit · Change\", and \"Before"
                   " Play: the drawing at\" the moment the sheet said",
-                  len(says2) == 3 and says2[1] == "Viewers start at Fit · Change" and at_said
-                  and says2[2] == f"Before Play: the drawing at {at_said.group(1)} · Change",
+                  len(says2) == 4 and says2[1] == "Viewers start at Fit · Change" and at_said
+                  and says2[2] == f"Before Play: the drawing at {at_said.group(1)} · Change"
+                  and says2[3] == "Wrapping paper: none · Add",
                   json.dumps({"lines": says2, "sheet said": hint}))
             with pg.expect_navigation(timeout=20000):
                 pg.click("[data-compose-post]")
@@ -6402,7 +6404,8 @@ with app.test_request_context("/social/"):
             F1 = [l["says"] for l in pg.evaluate(LINES25)]
             check("on Flip, Add hands it straight back, its sheet never opened; under it \"Before Play: page 1 of 10 ·"
                   " Change\" and no start (Flip asks none)",
-                  f1["sheet"] is False and F1 == ["Anyone can draw back · Change", f"Before Play: page 1 of {NB} · Change"],
+                  f1["sheet"] is False and F1 == ["Anyone can draw back · Change", f"Before Play: page 1 of {NB} · Change",
+                                                  "Wrapping paper: none · Add"],
                   json.dumps({"flip": f1, "lines": F1}))
             pg.click('[data-compose-show="before"]')
             fr.wait_for_function("() => SkriblPostSheet.current.isOpen()", timeout=20000)
@@ -6427,12 +6430,13 @@ with app.test_request_context("/social/"):
             check("its card rests on the page chosen: her ball where she drew it on page 4, not page 1's",
                   card4["n"] > 500 and card4["y"] is not None and abs(card4["y"] - her_y[3]) < abs(card4["y"] - her_y[0]),
                   json.dumps({"card": card4, "her ball, page 1 and 4": [round(her_y[0]), round(her_y[3])]}))
-            # ...and then wrapped in paper, the page kept under it.
-            pg.click('[data-compose-show="before"]')
+            # ...and then wrapped in paper, the page kept under it: from its own line, which opens the sheet
+            # already on its papers (the owner's "C for the wrapper", Dec 12).
+            pg.click('[data-compose-show="paper"]')
             fr.wait_for_function("() => SkriblPostSheet.current.isOpen()", timeout=20000)
             pg.wait_for_timeout(700)
-            fr.click('#postWrapMode button[data-mode="paper"]')
-            pg.wait_for_timeout(500)
+            on3 = fr.evaluate("""() => { const m = document.querySelector('#postWrapMode [data-mode="paper"]'),
+              p = document.getElementById('postWrapPaper'); return { paper: !!m && m.classList.contains('on'), shelf: !!p && !p.hidden }; }""")
             fr.click('#postWrapReady .post-wrap-tile[data-paper="kraft"]')
             pg.wait_for_timeout(700)
             fr.click("#postSubmitBtn")
@@ -6445,12 +6449,15 @@ with app.test_request_context("/social/"):
             close_ctx(ctx, pg)
             fp = ((stored(landed) or {}).get("payload") or {})
             fw = fp.get("wrap") or {}
-            check("page 4 chosen: \"Before Play: page 4 of 10 · Change\"; a paper then: \"Before Play: wrapping paper ·"
-                  " Change\"; posted, the Flip keeps both, its page 4 under the kraft paper",
-                  F2[-1:] == [f"Before Play: page 4 of {NB} · Change"] and F3[-1:] == ["Before Play: wrapping paper · Change"]
+            check("page 4 chosen: \"Before Play: page 4 of 10 · Change\"; a paper then, a line of its own naming it,"
+                  " \"Wrapping paper: Kraft with string · Change\", Before Play stepping aside (the paper is what shows"
+                  " before Play); posted, the Flip keeps both, its page 4 under the kraft paper",
+                  F2[-2:] == [f"Before Play: page 4 of {NB} · Change", "Wrapping paper: none · Add"]
+                  and F3[-1:] == ["Wrapping paper: Kraft with string · Change"]
+                  and not any(l.startswith("Before Play") for l in F3) and on3.get("paper") and on3.get("shelf")
                   and fw.get("page") == 3 and (fw.get("paper") or {}).get("ready") == "kraft"
                   and len(fp.get("frames") or []) == NB,
-                  json.dumps({"lines": [F2, F3], "wrap": fw}))
+                  json.dumps({"lines": [F2, F3], "wrap": fw, "opened on its papers": on3}))
             # Its card is the wrap: the kraft paper over the middle of it (brown, where her cream paper was).
             brown, kindp = None, None
             try:
