@@ -32,6 +32,7 @@ repeat the mistake.
 """
 import io
 import json
+import re
 import os
 import sys
 import urllib.request
@@ -872,6 +873,31 @@ check("everywhere Draw and Flip appear draws the one partial: Make's cards, the 
       " copy of the nib's drawing sits anywhere else",
       all(v[0] and v[1] == 1 and v[2] == 1 and not v[3] for v in _at.values()) and not _copies,
       json.dumps({"places": _at, "copies": _copies}))
+
+# FLIP'S BOOK WHEREVER A FLIP IS MARKED (main red after #1310: verify_posted, "the tray's Flip icon is the same
+# book that opens Flip", the switch's book changed and the Library's mark did not). "A Flip is marked with a book
+# everywhere in this product" (gallery.js): the Library's rows (lib/postedui.js), the Gallery's tiles
+# (gallery.js) and the drafts sheet (lib/savedrafts.js) write the book out, as they write their marks, and the
+# page menu draws the partial; each the switch's book element for element, and the old line book nowhere.
+_book_els = _ends_re.findall(r"<(?:path|circle)\b[^>]*?/>", _book_html)
+_marks = {}
+for _rel in ("skribl/static/lib/postedui.js", "skribl/static/gallery.js", "skribl/static/lib/savedrafts.js"):
+    _src = re.sub(r"'\s*\+\s*'", "", open(os.path.join(_ng.ROOT, _rel), encoding="utf-8").read())
+    _marks[_rel] = all(el in _src for el in _book_els)
+_pm = open(os.path.join(_ng.ROOT, "skribl/templates/skribl/_skribl_page_menu.html"), encoding="utf-8").read()
+_marks["skribl/templates/skribl/_skribl_page_menu.html"] = ("from 'skribl/_skribl_nib.html' import book" in _pm
+                                                          and "{{ book() }}<span class=\"pm-text\">Skribl Flip" in _pm)
+_old_book = []
+for _pat in ("social/templates/social/*.html", "skribl/templates/skribl/*.html", "skribl/static/*.js",
+             "skribl/static/lib/*.js", "social/static/*.js"):
+    for _f in _ends_pl.Path(_ng.ROOT).glob(_pat):
+        if "M12 6.5C9.5 4.9 6.4 4.6 3 5.2v13" in _f.read_text(encoding="utf-8"):
+            _old_book.append(str(_f.relative_to(_ng.ROOT)))
+check("a Flip is marked with the one book everywhere: the Library's rows, the Gallery's tiles and the drafts sheet"
+      " write out the switch's book element for element, the page menu draws the partial, and the old line book is"
+      " nowhere",
+      len(_book_els) == 4 and all(_marks.values()) and not _old_book,
+      json.dumps({"marks": _marks, "old book in": _old_book}))
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
