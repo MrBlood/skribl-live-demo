@@ -1203,24 +1203,28 @@ CAT = [S([(354 + 150 * math.cos(a / 10), 300 + 130 * math.sin(a / 10)) for a in 
        S([(400, 280), (412, 292)], "detail", artdraw.PURPLE, size=14)]
 
 
+# What the box says of a drawing waiting in it: the lines under it that show, in their words.
+CM_LINES = """() => { const sh = document.querySelector('[data-cm-shows]'); if (!sh || sh.hidden) return [];
+  return [...sh.querySelectorAll('[data-cm-show]')].filter(b => !b.hidden).map(b => b.textContent.replace(/\\s+/g, ' ').trim()); }"""
+# The Post sheet in the editor's frame, watched: whether it was ever shown.
+SHEET_WATCH = """() => { window.__sheetSeen = false; const o = document.getElementById('postOverlay'); if (!o) return;
+  new MutationObserver(() => { if (!o.hidden) window.__sheetSeen = true; }).observe(o, { attributes: true, attributeFilter: ['hidden'] }); }"""
+GONE = """(id) => { const o = document.getElementById(id); return o.hidden || !o.classList.contains('is-open'); }"""
+
+
 def add_from_pad(pg, fr):
-    """Draw with a pen, end the take, and press Add: what its sheet said."""
+    """Draw with a pen and press Done: THREE TAPS (the owner's yes, Dec 12, to a drawing in a comment: Draw, Done,
+    Post). The drawing comes straight back into the box, without the Post sheet; what was seen on the way."""
     fr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); setTool('pen');"
                 " if (window.SkriblPressure) SkriblPressure.setEnabled(true); }")
     artdraw.draw(InFrame(pg, fr), CAT, tempo=2.5, pause_tempo=3)
     pg.wait_for_timeout(400)
+    fr.evaluate(SHEET_WATCH)
     if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
         fr.click("#recordBtn")
-        pg.wait_for_timeout(400)
-    fr.click("#postBtn")
-    pg.wait_for_timeout(700)
-    # What the sheet SHOWS about the gallery: a hidden field's label is in the page either way.
-    sheet = fr.evaluate("""() => ({ label: (document.getElementById('postSubmitLabel') || {}).textContent,
-      tick: [...document.querySelectorAll('#postSheet label')].filter(l => l.getClientRects().length)
-              .map(l => l.textContent.trim()).filter(t => /gallery/i.test(t)) })""")
-    fr.click("#postSubmitBtn")
-    pg.wait_for_timeout(1400)
-    return sheet
+    pg.wait_for_function(GONE, arg="commentPad", timeout=10000)
+    pg.wait_for_timeout(900)
+    return {"straight": not fr.evaluate("() => !!window.__sheetSeen"), "lines": pg.evaluate(CM_LINES)}
 
 
 # ...AND ITS BOX'S GROUND (A of the drawing's edge, the owner, Nov 21; social.js SocialGround): what the box's
@@ -2852,13 +2856,12 @@ with sync_playwright() as p:
             got, err = steps(draw)
             src, sheet, drafted = got.get("src") or "", got.get("sheet") or {}, got.get("drafted") or {}
             check("Draw opens Skribl's Pad over the post in compose mode, without the gallery tick (a drawing answer is"
-                  " unlisted); Add hands the drawing back into the box's own in-post player, Draw and Flip step aside, and"
-                  " focus lands on Edit drawing",
+                  " unlisted); Done hands the drawing straight back into the box's own in-post player (three taps:"
+                  " section 54), Draw and Flip step aside, and focus lands on Edit drawing",
                   err is None and got["fr"] and "compose=1" in src and "gallery=1" not in src
-                  and sheet.get("label") == "Add to post" and not sheet.get("tick")
-                  and drafted.get("shown") and drafted.get("attached") and drafted.get("chips") == [True, True]
-                  and drafted.get("overlay") and drafted.get("focus") == "Edit drawing",
-                  f"src {src}; sheet {sheet}; drafted {drafted}; stopped {err}")
+                  and sheet.get("straight") and drafted.get("shown") and drafted.get("attached")
+                  and drafted.get("chips") == [True, True] and drafted.get("overlay") and drafted.get("focus") == "Edit drawing",
+                  f"src {src}; on the way {sheet}; drafted {drafted}; stopped {err}")
 
             def edit_and_remove():
                 pg.evaluate("""() => { window.__loads = 0; const f = document.querySelector('#commentPad iframe');
@@ -3409,10 +3412,10 @@ with sync_playwright() as p:
             shown = pg.evaluate(ART, cid or "") if cid else None
             sheet_said = {k: v for k, v in got.items() if k != "got"}   # not `said`: that is the module's helper
             check("a drawing answer on a drawing: Draw opens the real Pad over the drawing's page in compose mode, no"
-                  " gallery tick; Post sends it with the words through create_post, unlisted, the person its author,"
+                  " gallery tick, Done handing it straight back; Post sends it with the words through create_post, unlisted, the person its author,"
                   " titled by the words; its comment is on the drawing; it arrives in Skribl's in-post player",
                   err is None and got.get("fr") and "compose=1" in got.get("src", "")
-                  and "gallery=1" not in got.get("src", "") and not (got.get("sheet") or {}).get("tick")
+                  and "gallery=1" not in got.get("src", "") and (got.get("sheet") or {}).get("straight")
                   and bool(skr) and on_row(cid) == (None, sid, "juno", None)
                   and sk == [("unlisted", pid_of("mira")[1], "Section 21, a drawing back")] and shown == skr,
                   f"{sheet_said}; comment {cid}, row {on_row(cid)}; skribl {sk}; on the page {shown}; stopped {err}")
@@ -6418,6 +6421,136 @@ with sync_playwright() as p:
                               "same": p1 + p2 == want, "missing": len(set(want) - set(p1 + p2)), "twice": len(p1 + p2) - len(set(p1 + p2))}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(53, exc)
+
+    # ------------------------------------------------------------------ 54
+    # THREE TAPS FOR A DRAWING IN A COMMENT (the owner's yes, Dec 12, to the mock: "Draw, Done, Post", as Draw back
+    # goes). The box's editors ask for it (comments.py: lines=1, into=comment; Skribl's routes.py _composing_for):
+    # the drawing comes straight back from Done (the Pad) and Add (Flip), and the sheet's two choices are lines
+    # under it, each a Change that opens the sheet, which says the drawing goes into a comment.
+    if part(54, "three taps for a drawing in a comment: Draw, Done, Post; its two choices as lines under it, each a Change"
+                " opening the sheet, which says comment"):
+        try:
+            juno = someone(b, "juno", "Juno Park")
+            mira = someone(b, "mira", "Mira Okafor")
+            p54 = make_post(juno, "Section 54, a sun", seed=541)
+            pg = mira.pg
+            open_post(pg, p54)
+            sheet_js = """() => ({ open: !!document.getElementById('postOverlay') && !document.getElementById('postOverlay').hidden,
+              head: (document.querySelector('.post-head-words') || {}).textContent, sub: (document.getElementById('postSub') || {}).textContent,
+              button: (document.getElementById('postSubmitLabel') || {}).textContent,
+              tick: [...document.querySelectorAll('#postSheet label')].filter(l => l.getClientRects().length)
+                      .map(l => l.textContent.trim()).filter(t => /gallery/i.test(t)) })"""
+
+            def done_back():
+                open_box(pg)
+                pg.click("[data-cm-open=pad]", timeout=8000)
+                fr = editor_frame(pg, "skribl-pad")
+                src = pg.evaluate("() => document.querySelector('#commentPad iframe').getAttribute('src')")
+                back = add_from_pad(pg, fr) if fr else {}
+                return {"src": src or "", "back": back, "drafted": pg.evaluate(DRAFT)}
+
+            got, err = steps(done_back)
+            back, drafted = got.get("back") or {}, got.get("drafted") or {}
+            check("Draw opens the Pad asking for three taps (lines=1, into=comment), and Done hands the drawing straight"
+                  " back into the box, no sheet on the way, its two choices as lines under it: Viewers start at Auto and"
+                  " Before Play: the finished drawing, each with its Change",
+                  err is None and "lines=1" in got.get("src", "") and "into=comment" in got.get("src", "")
+                  and back.get("straight") and drafted.get("shown") and drafted.get("attached")
+                  and back.get("lines") == ["Viewers start at Auto · Change", "Before Play: the finished drawing · Change"],
+                  f"{got}; stopped {err}")
+
+            def change_before():
+                pg.click('[data-cm-show="before"]', timeout=8000)
+                fr = editor_frame(pg, "skribl-pad")
+                fr.wait_for_function("() => { const o = document.getElementById('postOverlay'); return !!o && !o.hidden; }",
+                                     timeout=10000)
+                pg.wait_for_timeout(600)
+                said = fr.evaluate(sheet_js)
+                fr.evaluate("() => { const r = document.getElementById('postWrapRange'); r.value = '1';"
+                            " r.dispatchEvent(new Event('input', { bubbles: true })); }")
+                pg.wait_for_timeout(400)
+                fr.click("#postSubmitBtn")
+                pg.wait_for_function(GONE, arg="commentPad", timeout=10000)
+                pg.wait_for_timeout(700)
+                return {"said": said, "lines": pg.evaluate(CM_LINES)}
+
+            got, err = steps(change_before)
+            said, lines = got.get("said") or {}, got.get("lines") or []
+            check("a Change under Before Play opens the editor's own sheet on the drawing, saying it goes into a comment"
+                  " (Add to your comment; It goes in your comment, and plays there; Add to comment), no gallery tick;"
+                  " the first line chosen there and Add, the line says it",
+                  err is None and said.get("open") and said.get("head") == "Add to your comment"
+                  and said.get("sub") == "It goes in your comment, and plays there" and said.get("button") == "Add to comment"
+                  and not said.get("tick") and len(lines) == 2 and lines[0] == "Viewers start at Auto · Change"
+                  and re.fullmatch(r"Before Play: the drawing at \d+:\d\d · Change", lines[1] or "") is not None,
+                  f"{got}; stopped {err}")
+
+            def change_start():
+                pg.click('[data-cm-show="start"]', timeout=8000)
+                fr = editor_frame(pg, "skribl-pad")
+                fr.wait_for_function("() => { const o = document.getElementById('postOverlay'); return !!o && !o.hidden; }",
+                                     timeout=10000)
+                pg.wait_for_timeout(500)
+                fr.click('#postSpeedSeg button[data-speed="fit"]')
+                pg.wait_for_timeout(300)
+                fr.click("#postSubmitBtn")
+                pg.wait_for_function(GONE, arg="commentPad", timeout=10000)
+                pg.wait_for_timeout(700)
+                lines = pg.evaluate(CM_LINES)
+                pg.fill("[data-cm-words]", "Section 54, three taps")
+                posted = pg.evaluate(POST_AND_WATCH)
+                return {"lines": lines, "id": posted.get("id")}
+
+            got, err = steps(change_start)
+            cid = got.get("id")
+            row = db("select skribl_id from social_comments where public_id = ?", (cid or "",))
+            skr = row[0][0] if row else None
+            pay = db("select payload_json from skribl_posts where public_id = ?", (skr or "",))
+            pj = json.loads(pay[0][0]) if pay and isinstance(pay[0][0], str) else (pay[0][0] if pay else {})
+            lines = got.get("lines") or []
+            check("a Change under Viewers start opens the sheet too: Fit chosen there and Add, the line says Fit; Post sends"
+                  " the comment with its drawing, which carries both choices (wrap at its first line, playSpeed fit)",
+                  err is None and lines[:1] == ["Viewers start at Fit · Change"] and bool(cid) and bool(skr)
+                  and (pj.get("wrap") or {}).get("at", 0) > 0 and pj.get("playSpeed") == "fit",
+                  f"lines {lines}; comment {cid}; skribl {skr}; wrap {(pj or {}).get('wrap')}, playSpeed {(pj or {}).get('playSpeed')};"
+                  f" stopped {err}")
+
+            def flip_back():
+                open_box(pg)
+                pg.click("[data-cm-open=flip]", timeout=8000)
+                ffr = editor_frame(pg, "/flip?", timeout=20)
+                src = pg.evaluate("() => document.querySelector('#commentFlip iframe').getAttribute('src')")
+                ffr.evaluate("() => { if (window.SkriblHints) window.SkriblHints.hide(); }")
+                fe = pg.locator("#commentFlip iframe").bounding_box()
+                bx = ffr.evaluate("() => { const r = document.getElementById('pad').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                x0, y0 = fe["x"] + bx[0] + bx[2] * 0.3, fe["y"] + bx[1] + bx[3] * 0.4
+                pg.mouse.move(x0, y0)
+                pg.mouse.down()
+                for i in range(1, 14):
+                    pg.mouse.move(x0 + i * bx[2] * 0.03, y0 + (i % 3) * 3)
+                pg.mouse.up()
+                pg.wait_for_timeout(500)
+                ffr.evaluate(SHEET_WATCH)
+                ffr.click("#postBtn")
+                pg.wait_for_function(GONE, arg="commentFlip", timeout=10000)
+                pg.wait_for_timeout(900)
+                return {"src": src or "", "straight": not ffr.evaluate("() => !!window.__sheetSeen"),
+                        "lines": pg.evaluate(CM_LINES), "shown": pg.evaluate(DRAFT).get("shown")}
+
+            got, err = steps(flip_back)
+            fl = got.get("lines") or []
+            check("on Flip, Add hands the flip book straight back the same way (lines=1, into=comment), no sheet on the"
+                  " way, with the one line Flip has: what shows before Play (Flip has no speed row)",
+                  err is None and "lines=1" in got.get("src", "") and got.get("straight") and got.get("shown")
+                  and len(fl) == 1 and fl[0].startswith("Before Play: ") and fl[0].endswith(" · Change"),
+                  f"{got}; stopped {err}")
+            # A POST OF YOUR OWN KEEPS ITS SHEET: Home's composer asks for nothing of the kind.
+            pg.goto(BASE + "/social/", wait_until="domcontentloaded")
+            mk = pg.evaluate("() => { const w = document.getElementById('composePad'); return w ? w.getAttribute('data-compose') : null; }")
+            check("a post of your own keeps its sheet: Home's composer asks its Pad for no three taps (no lines=1, no"
+                  " into=comment)", bool(mk) and "lines=1" not in mk and "into=" not in mk, f"composer's Pad {mk}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(54, exc)
 
     if part(19, "no page errors, no console errors and no CSP violations"):
         try:

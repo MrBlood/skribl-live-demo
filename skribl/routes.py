@@ -384,6 +384,19 @@ def register_routes(bp, *, index_route=False):
             return render_template("skribl/skribl_editor.html", skribl_brand=page_brand(),
                                    post_target=page_post_target())
 
+    def _composing_for(compose):
+        """What a host's composer says about the drawing it asks for (the Skribl site's comment box:
+        its owner's yes, Dec 12, to three taps for a drawing in a comment). ?lines=1: the host shows
+        where viewers start and what shows before Play under the drawing itself, so Add, and the
+        Pad's Done, hand the drawing straight back without the Post sheet (lib/postsheet.js press),
+        as a draw-back's underlay `lines` does; the host's own lines open the sheet. ?into=comment:
+        the sheet, opened, says the drawing goes into a comment, not a post. Only with compose=1,
+        and never for a face, a wrapping paper or a tune, which hand back something else."""
+        if not compose:
+            return False, None
+        return (request.args.get("lines") == "1",
+                "comment" if request.args.get("into") == "comment" else None)
+
     def _rewrap_id(other_mode):
         """WRAP IT AGAIN (lib/rewrap.js): ?wrap=<id> opens the editor on that
         posted drawing, its sheet wrap-only. Only a well-formed id, and never
@@ -466,7 +479,8 @@ def register_routes(bp, *, index_route=False):
         # alone, never one in a composer, Your hand or Wrap it again.
         rewrap = _rewrap_id(compose or face or letters)
         reedit = _reedit_id(compose or face or letters or paper or tune)
-        return render_template("skribl/skribl_editor.html", compose=compose,
+        straight, into = _composing_for(compose and not (face or paper or tune))
+        return render_template("skribl/skribl_editor.html", compose=compose, straight=straight, into=into,
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
                                gallery_choice=(compose and not face and not paper and not tune
@@ -488,7 +502,8 @@ def register_routes(bp, *, index_route=False):
         compose = request.args.get("compose") == "1"
         rewrap = _rewrap_id(compose)
         reedit = _reedit_id(compose)
-        return render_template("skribl/skribl_flip.html", compose=compose,
+        straight, into = _composing_for(compose)
+        return render_template("skribl/skribl_flip.html", compose=compose, straight=straight, into=into,
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),
                                gallery_choice=compose and request.args.get("gallery") == "1")

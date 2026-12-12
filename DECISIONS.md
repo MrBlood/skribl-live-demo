@@ -63000,3 +63000,50 @@ verify_socialdrawback 245/245. The full battery was not run; main's run after
 the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- A drawing in a comment, in three taps (the owner's yes, Dec 12)
+
+The owner, Dec 12, about 6:45 AM: "Yes on draw in comment", to the mock
+(https://claude.ai/artifact/3ugY3gcvHaAtckNtKAJ8rC): answering in a drawing in
+the comments goes the way Draw back does since the owner's 2A, Draw, Done,
+Post. It was five taps and a settings sheet: Draw, Done, Add, the sheet's Add,
+Post.
+
+AS BUILT, AS MOCKED (docs/SOCIAL-SITE.md section 105): the comment box's
+editors hand the drawing straight back on the Pad's Done and Flip's Add, and
+the sheet's two choices are lines under it in the box, "Viewers start at Auto
+· Change" (the Pad's) and "Before Play: the finished drawing · Change", each
+opening the editor's own sheet on the drawing; what is chosen there comes
+back and the line says it. Inside a comment the sheet says comment: "Add to
+your comment", "It goes in your comment, and plays there", "Add to comment"
+(found in the mock: it said "Add to your post" there). Edit drawing and
+Remove stay; a post of your own keeps its sheet.
+
+HOW A HOST ASKS (docs/INTEGRATION.md, "Any drawing, in three taps"): the
+editors' own address, `?compose=1&lines=1&into=comment`, as a host already
+asks `gallery=1`, read by skribl/routes.py `_composing_for` (never for a face,
+a paper or a tune) into `SKRIBL_LINES` (editor_compose.js straight: any
+drawing for such a host, a draw-back for one that asked with its underlay)
+and the sheet's words (_skribl_post.html, both editors' Add). Not a new
+message: lib/composehost.js is not touched, so its weight is not either.
+
+PAD AND FLIP: shared, as Draw back is: the Pad's Done and Flip's Add hand back
+by the one rule (lib/postsheet.js press, editor_compose.js straight); Flip
+has no speed row, so one line.
+
+FOUND ON THE WAY: the lines under the drawing stood 30px in, under the
+composer's pen line that a comment's box does not have, and "· Change" could
+wrap alone onto a line of its own; in the box they start at the drawing's
+own left edge, and "· Change" keeps to the word before it.
+
+THE CHECKS: verify_socialcomments 54 (five rows: Done straight back with its
+two lines; a Change under Before Play opening the sheet that says comment, no
+gallery tick, the first line chosen and said; a Change under Viewers start,
+Fit chosen and said, and the comment posted carrying both, wrap and
+playSpeed; Flip's Add straight back with its one line; Home's composer asking
+nothing of the kind); 14 and 21 by three taps (their helper presses Done,
+not Add and the sheet's Add). CALIB_PENDING
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

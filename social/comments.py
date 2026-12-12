@@ -919,8 +919,13 @@ def section(on, viewer, skribl_blueprint="skribl", focus=None):
             "new": new, "more": more,
             "drop": url_for("social.comment_delete", public_id="__ID__"),
             "hide": url_for("social.comment_hide", public_id="__ID__"),
-            "pad": url_for(skribl_blueprint + ".skribl_editor", compose=1),
-            "flip": url_for(skribl_blueprint + ".skribl_flip", compose=1),
+            # A DRAWING IN A COMMENT IN THREE TAPS (the owner's yes, Dec 12):
+            # Draw, Done, Post. The editor hands the drawing straight back
+            # (lines=1) and the box says its two choices under it, each a
+            # Change opening the sheet, which says it goes into a comment
+            # (into=comment; Skribl's skribl/routes.py _composing_for).
+            "pad": url_for(skribl_blueprint + ".skribl_editor", compose=1, lines=1, into="comment"),
+            "flip": url_for(skribl_blueprint + ".skribl_flip", compose=1, lines=1, into="comment"),
             # Signing in comes back to the page with the box open (#say:
             # comments.js), and nothing is posted until Post.
             "signin": url_for("social.signin", next=(
