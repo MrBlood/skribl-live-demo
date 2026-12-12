@@ -22,6 +22,9 @@
   var group = document.getElementById('bgGroup');
   if (!pick || !group) return;
   var opts = Array.prototype.slice.call(pick.querySelectorAll('[data-paper]'));
+  var any = pick.querySelector('[data-paper-any]'), anyIn = any && any.querySelector('input[type="color"]');
+  var anyDot = any && any.querySelector('.paper-dot');
+  var custom = document.getElementById('customBgInput'), customBtn = document.getElementById('customBgBtn');
 
   function lit() {
     var on = group.querySelector('.bg-swatch.active[data-bg]');
@@ -29,6 +32,13 @@
     opts.forEach(function (b) {
       b.setAttribute('aria-pressed', String(String(b.getAttribute('data-paper')).toLowerCase() === hex));
     });
+    // The rainbow is ringed when the drawer's own is (a colour picked there or here), its middle that colour.
+    if (any) {
+      var mine = !!(customBtn && customBtn.classList.contains('active')), c = customBtn && customBtn.style.getPropertyValue('--custom-color');
+      any.classList.toggle('is-on', mine);
+      anyDot.classList.toggle('has-color', !!(mine && c));
+      if (mine && c) anyDot.style.setProperty('--custom-color', c);
+    }
   }
 
   /* A TAP PICKS, A STROKE DRAWS. The papers sit in the canvas's middle, where
@@ -55,7 +65,7 @@
     });
   }
   pick.addEventListener('pointerdown', function (e) {
-    if (!e.target.closest('[data-paper]') || (e.button != null && e.button !== 0)) return;
+    if (!e.target.closest('[data-paper], [data-paper-any]') || (e.button != null && e.button !== 0)) return;
     press = e;
     handed = false;
   });
@@ -82,7 +92,46 @@
     });
     if (sw) sw.click();
     lit();
+    chosen();
   });
+
+  /* ANY COLOR (the owner, Dec 12: "one of the choices should be the rainbow
+   * choose a color circle"): the draw drawer's own rainbow, its picker the
+   * option itself, invisible over it, as the drawer's is. What it picks is
+   * the drawer's custom colour, handed to the drawer's own picker
+   * (#customBgInput), so the editor paints, rings and saves it as a pick in
+   * the drawer does, and lib/canvasground.js hears it as the person's. The
+   * canvas clears once the colour is set (its change: the picker closed). */
+  if (anyIn && custom) {
+    anyIn.value = custom.value;
+    anyIn.addEventListener('input', function () {
+      custom.value = anyIn.value;
+      custom.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    anyIn.addEventListener('change', function () {
+      custom.value = anyIn.value;
+      custom.dispatchEvent(new Event('change', { bubbles: true }));
+      chosen();
+    });
+  } else if (any) {
+    any.hidden = true;
+  }
+
+  /* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12: "once you select
+   * paper the canvas should clear"). The words and the papers go as the
+   * first stroke takes them, in the same fade (styles.css), and come back
+   * only with a canvas made empty again after it had a line: the editors'
+   * own rule lifting `hidden` (Undo to nothing, a new drawing). */
+  var hint = pick.closest('.canvas-empty-hint');
+  function chosen() { if (hint) hint.classList.add('is-picked'); }
+  if (hint) {
+    var wasHidden = hint.classList.contains('hidden');
+    new MutationObserver(function () {
+      var h = hint.classList.contains('hidden');
+      if (wasHidden && !h) hint.classList.remove('is-picked');
+      wasHidden = h;
+    }).observe(hint, { attributes: true, attributeFilter: ['class'] });
+  }
 
   new MutationObserver(lit).observe(group, { subtree: true, attributes: true, attributeFilter: ['class'] });
   lit();

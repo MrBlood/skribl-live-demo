@@ -63078,3 +63078,56 @@ verify_socialcomments whole, alone: 186/186. The full battery was not run;
 main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The paper row: a pick clears the canvas, and the rainbow (the owner, Dec 12)
+
+The owner, Dec 12, about 6:30 AM, on #1301 (The paper, said): "once you
+select paper the canvas should clear, also one of the choices should be the
+rainbow choose a color circle". Shown built, with pictures
+(https://claude.ai/artifact/4KARUicG14Reet1wJ3Hm2g), and the one word Cal
+chose asked: "Yes, Color is good, merge the paper row".
+
+AS BUILT (Pad and Flip, the one row: _skribl_paper_pick.html,
+lib/paperpick.js, styles.css):
+- A PICK CLEARS THE CANVAS. A tap on Dark, Paper or White puts the drawing on
+  it as the drawer's own swatch does, and the words and the papers go, in the
+  first stroke's own fade, out of reach as they go (`.is-picked` on the
+  empty canvas's words). They come back only with a canvas made empty again
+  after it had a line: the editors' own rule lifting `hidden` (Undo to
+  nothing, a new drawing), the picked paper still ringed. A pick in the draw
+  drawer leaves them where they are: the drawer is its own place.
+- THE RAINBOW, FOURTH, NAMED COLOR. The draw drawer's own rainbow (its rule,
+  `.bg-custom`, not a copy of its colours), its colour picker the choice
+  itself, invisible over it, as the drawer's is over its swatch. What it picks
+  is handed to the drawer's own picker (#customBgInput), so the editor paints,
+  rings and saves it as a pick in the drawer does, and lib/canvasground.js
+  hears it as the person's (kept through a theme switch). The canvas clears
+  once the colour is set (the picker's change, as it closes). Ringed when the
+  drawer's own is, its middle that colour.
+
+MEASURED: four 52px targets, all reachable on the canvas, phone and desk; the
+names, Color and the line 5.89:1 on the dark canvas, 5.7 on Paper and 5.97
+on White, as painted (unchanged). No new colour.
+
+THE CHECKS (verify_theme, the paper, said; a page of its own for each tap now,
+as a tap takes the papers away): the fourth choice the drawer's rainbow,
+named Color, 44px, its picker the choice itself; the names, Color and the
+line 4.5:1 or more on each paper (put on through the drawer, which leaves the
+words in view); the ring following the drawer, a colour of its own picker
+ringing the rainbow alone; a tap on Paper and on White picking it and
+clearing the canvas; a line drawn and undone to nothing bringing the words
+and papers back, White still ringed; Paper tapped in dark kept through light
+and back; a colour picked with the rainbow the drawer's own, the person's
+through a switch, the canvas clearing; a stroke from a paper still a stroke;
+on a touch phone all four a finger's 44px, a tap on White picking and
+clearing, a finger's stroke from Paper drawing with the page unmoved. As
+built, 53 of 53 (the section). SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE
+TREE: the code as merged (sixteen rows); no clear (eight); the words and
+papers never coming back (two); the rainbow's colour not handed to the
+drawer (two); the rainbow never ringed (four); the rainbow without the
+drawer's look (two).
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone's Safari (its own colour picker, and whether its
+change comes as the picker closes), SF, Windows and Segoe UI, the live site.
