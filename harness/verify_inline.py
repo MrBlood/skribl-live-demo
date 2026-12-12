@@ -2036,7 +2036,12 @@ with sync_playwright() as sp:
     #   decision, Dec 9): kept() (+41 B, the host saying the art was kept, not
     #   posted, so the editor's sheet goes away) paid by destroy() clearing
     #   through clear(), the same lines (-133 B). 4,028 B measured.
-    COMPOSE_RATCHET = 4_028
+    # LINES, AND PAID FOR (Draw back, Done, Post: the owner's 2A, Dec 11):
+    #   underlay's `lines` and onDone's fourth argument (+35 B, which took main
+    #   red after #1298: 4,063 B served), paid by create()'s refusal saying its
+    #   reason in a comment, stripped before serving, and its few words in the
+    #   error (-80 B). 3,983 B measured.
+    COMPOSE_RATCHET = 3_983
     _ch = [u for u in _all_urls if "composehost.js" in u]
     check("the feed page loads lib/composehost.js exactly once",
           len(_ch) == 1, str(_ch))

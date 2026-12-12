@@ -62579,7 +62579,26 @@ of the tab bar's room, and the card opens on the screen, so the first try
 could not tell them apart); the half pixel (the button's row); Reduce Motion
 (its row).
 
-THE SUITES: BATTERY_PENDING
+THE SUITES: every site suite side by side (run_parallel -j 3; social.css is
+on every page), 24 suites in 35.8 minutes, all green: socialdrawback 245/245,
+socialactivity 51/51, social 56/56, socialart 93/93, socialapp 137/137,
+socialauth 77/77, socialbookmarks 37/37, socialfirst 33/33, socialinput 13/13,
+socialletters 49/49, socialfollow 87/87, socialmentions 51/51, sociallikes
+112/112, socialcomments 181/181, socialmute 70/70, socialposts 86/86,
+socialposts2 138/138, socialprofile 109/109, socialpush 118/118, socialsafety
+40/40, socialsearch 48/48, socialreposts 116/116, socialsettings 61/61, docs
+164/164. The full battery was not run; main's full run after the merge covers
+it.
+
+AND MAIN, RED AFTER #1298, GREEN AGAIN HERE: verify_inline's compose cost (the
+bytes lib/composehost.js costs a host's composer page, on its own ratchet) was
+4,063 B served against 4,028 on main's sqlite 1/8 and postgresql 1/8, every
+other job green: #1298's `lines` (underlay's, and onDone's fourth) were 35 B
+of it, and verify_inline was not among #1298's suites. Paid for: create()'s
+refusal says its reason in a comment, stripped before serving, and a few
+words in the error (-80 B); 3,983 B measured, the ratchet's new mark.
+verify_inline 229/229 and verify_compose 95/95 here, side by side. Cal's miss: a change to lib/composehost.js runs
+verify_inline, which weighs it.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
