@@ -6182,3 +6182,41 @@ quiet: no dot, no rail dot, no nudge; the play button over the picture, the
 card from the words' edge playing and folding, opened at the screen's foot,
 folded scrolled away with the screen kept, a fade under Reduce Motion).
 
+
+## 102. Bringing a friend: three invites each (Dec 11)
+
+The owner's picks, Dec 11, to the invites mock (claude.ai artifact
+J3v4pscR5iM7G5HhQwW6qe): A, each member has a few invites; three each.
+
+- **Invite a friend, first on a member's Settings.** "You have 3 invites.
+  Each link works once, for 14 days, and says it's from you." and Make an
+  invite link (`POST /social/you/invite`): the owner's own kind of link
+  (once, 14 days), shown once in the card to copy; each link still waiting
+  with Take back (`/social/you/invite/<invite_id>/back`: it stops working,
+  and the invite comes back); "Lou Grant joined with one of yours" for each
+  who did (nobody taken down, nobody across a block). The site's owner has
+  Invites instead, and no card.
+- **Three held at most** (`accounts.MEMBER_INVITES`): a link waiting, or one
+  somebody joined with, holds one; a link that ran out unused, or was taken
+  back by the member or the owner, gives it back. Written first, then
+  counted (security.over's rule): two made at the very same instant are
+  never both let past three. The try is also under the owner's own limit on
+  links a while (`invite-make`).
+- **The join page names who sent it.** `/join/check` answers with the
+  maker's name (`by`), and the page says "Theo Lane invited you." over the
+  welcome, the lede then without "You're invited." (`passkey.js`, as text).
+  A link made at the command line names nobody.
+- **The owner sees every one** on Invites, a member's as "Invite link from
+  @theo", and takes back any unused one there.
+- **A member who is taken down loses theirs**: their links stop working
+  (`accounts._find_invite`), and they make no new one; undone, the links
+  work again. "Help someone back in" stays the owner's alone.
+
+Checks: `verify_socialauth.py` 19 (the card first, its words; a link shown
+once, 14 days, never shown again, on the owner's Invites from its maker; the
+join page naming him, a command-line link naming nobody; joined, the line;
+Take back stopping the link; three at most, asked anyway nothing made;
+another member unable to take one back, the owner able; taken down, the
+links stopped and nothing made, undone, working again; two at the very same
+instant never past three); `verify_socialsettings.py` 1 (Theme first for the
+owner, the panel after Invite a friend for a member).

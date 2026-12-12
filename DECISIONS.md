@@ -62711,3 +62711,66 @@ top (four rows), moved 30px by a stray margin (three), the words not painted
 alone: 143/143. The full battery was not run; main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- Bringing a friend: three invites each, the join page naming who sent it (the owner's A, Dec 11)
+
+The owner, Dec 11, on the choices page, after the invites mock
+(https://claude.ai/artifact/J3v4pscR5iM7G5HhQwW6qe): "Invites: A · each
+member gets a few", and "Invites each: Three". The six-person review had
+found nobody could bring a friend: invites were the site owner's alone,
+while the sign-in page told a visitor "a friend on Blooby can send you a
+link" (now true), and on the live site everything on the front door was by
+one artist.
+
+AS BUILT, AS MOCKED (docs/SOCIAL-SITE.md section 102): Invite a friend first
+on a member's Settings, "You have 3 invites. Each link works once, for 14
+days, and says it's from you.", Make an invite link; the link shown once in
+the card; the join page saying "Theo Lane invited you." over the welcome;
+"Lou Grant joined with one of yours" in the card. The owner sees every one
+on Invites ("Invite link from @theo") and takes back any unused one; a member
+taken down loses theirs; "Help someone back in" stays the owner's.
+
+BEYOND THE MOCK, SMALL, SAID HERE: each link still waiting shows in the card
+with Take back. A link is shown once, so one lost would otherwise hold an
+invite for its 14 days with no way to free it; taken back, it stops working
+and the invite comes back. Three is three held: a link waiting or one
+somebody joined with holds one, a link that ran out unused or was taken back
+gives it back.
+
+FOUND ON THE WAY, TWO, BOTH MADE RIGHT:
+- The first make answered "resting" (503). The site's limiter writes on a
+  connection of its own and asks to be called before the request reads
+  anything through its session (security.over), and the route read first (is
+  this person taken down?); on SQLite the open read kept the limiter's commit
+  waiting until it gave up. Counted first now, as the owner's own Invites
+  route does.
+- A double tap on Make an invite link could answer its second with the
+  resting page: each request read (how many held) and then wrote in one
+  transaction, and two such at once wait on each other until SQLite fails
+  one ("one statement a transaction", security.over's own note). The reads
+  end before the write now. And the cap is "written first, then counted",
+  the limiter's own rule, not a row lock SQLite does not have: two links made
+  at the very same instant are never both let past three; at the edge both
+  may be refused, and the page says so plainly ("Two at once, so neither
+  link was made. Try once more.").
+
+PAD AND FLIP: not touched.
+
+THE CHECKS: verify_socialauth 19, nine rows, as built 9 of 9;
+verify_socialsettings 1 (Theme first for the owner, and the panel after
+Invite a friend for a member: it used to require Theme first for anybody),
+5 of 5. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE (fourteen): a taken-down
+member's links still working; the check naming nobody, and the page showing
+no name; Take back keeping the link; the owner's list without "from @";
+the owner given a card; another member able to take one back; the joined
+lines gone; the count never coming down; no cap at all (three rows);
+the recount gone with two made at once (the window held open, as
+section 17 holds its own); the reads left open before the write (a resting
+answer at once); and the card moved off Settings' top (verify_socialsettings
+1). TWO THAT STAY GREEN ALONE, SAID PLAINLY: the count before making and the
+recount after are two layers, each enough alone in turn-by-turn tries, so
+taking out one of them changes nothing a check can see.
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
