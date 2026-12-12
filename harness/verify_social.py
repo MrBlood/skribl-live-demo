@@ -1523,7 +1523,7 @@ with sync_playwright() as p:
         # host, and each macro it imports from one is named there too.
         SEAMS = {"skribl/_skribl_inline_player.html", "skribl/_skribl_gallery_section.html",
                  "skribl/_skribl_brand_mark.html", "skribl/_skribl_face.html",
-                 "skribl/_skribl_theme_boot.html"}
+                 "skribl/_skribl_theme_boot.html", "skribl/_skribl_nib.html"}
         tpl_out, files, asked = [], set(), []
         for t in sorted((ROOT / "social" / "templates").rglob("*.html")):
             body = re.sub(r"\{#.*?#\}", "", t.read_text(encoding="utf-8"), flags=re.S)
@@ -1537,7 +1537,8 @@ with sync_playwright() as p:
             files |= set(re.findall(r"skribl_asset\(\s*['\"]([^'\"]+)['\"]\s*\)", body))
         missing = sorted(f for f in files if not (ROOT / "skribl" / "static" / f).is_file())
         check("the site's templates reach Skribl only through the partials docs/INTEGRATION.md documents"
-              " (the player's, the Gallery section's, the signature's, the face player's, the theme's boot), with"
+              " (the player's, the Gallery section's, the signature's, the face player's, the theme's boot, Draw and"
+              " Flip's icons), with"
               " documented macros",
               asked and not tpl_out, f"reached {sorted(set(asked))}; undocumented: {tpl_out}")
         check("every Skribl file the site names (skribl_asset) is there",
