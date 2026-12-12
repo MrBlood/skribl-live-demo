@@ -63249,7 +63249,38 @@ old icons, the violet ink, the name under the tile), with the name under the
 tile, with the old icon, with the nib not riding (17 units off its line's
 head), without the Reduce Motion rule, and in the violet ink.
 
-THE SUITES: NIB_BATTERY_PENDING
+THE BATTERY FOUND ONE: the site reaches Skribl only through the partials
+docs/INTEGRATION.md documents for a host (verify_social 8), and the nib's
+was not there. It is now ("Draw and Flip's icons on your page": nib() and
+book(), their classes, their ink, how a sheet draws them in) and is named
+among the seams. SHOWN RED: the seam named but the partial undocumented, in
+its own copy of the tree (one row); green documented.
+
+THE SUITES, side by side (harness/run_parallel.py -j 3) on the nib's code
+before that fix, the full battery not run (main's CI runs it after the
+merge): 38 in 62 minutes, 37 green, and verify_social 56/57, the row above
+(its re-run alone, 57/57, ran after the fix had been copied in, so it is not
+counted as an intermittent: the red was the defect). On the branch as
+committed, verify_social 57/57. The rest: verify_socialactivity 51/51,
+verify_socialauth 87/87, verify_socialapp 137/137, verify_socialart 93/93,
+verify_socialbookmarks 37/37, verify_socialfirst 33/33, verify_socialfollow
+87/87, verify_socialinput 13/13, verify_socialletters 49/49,
+verify_socialdrawback 245/245, verify_socialcomments 186/186,
+verify_socialmentions 51/51, verify_sociallikes 112/112, verify_socialmute
+70/70, verify_socialprofile 109/109, verify_socialposts 86/86,
+verify_socialposts2 139/139, verify_socialpush 118/118, verify_socialsafety
+40/40, verify_socialsearch 48/48, verify_socialreposts 116/116,
+verify_socialsettings 61/61, verify_icons 87/87, verify_menu 78/78,
+verify_composer 59/59, verify_parity 436/436, verify_helpclaims 47/47,
+verify_galib 192/192, verify_contrast 361/361, verify_contrastdark 361/361,
+verify_a11y 478/478, verify_a11ypages 162/162, verify_layout 257/257,
+verify_hostseams 171/171, verify_editpost 44/44, verify_player_isolation
+85/85, verify_docs 164/164. player.css unchanged.
+
+MAIN, MEANWHILE: the run after #1307 was red on one shard (sqlite 6/8):
+verify_viewedges timed out waiting for a Flip to start on the Library's
+stage. Alone on main's tree here, 19/19; its job re-run on CI, green. Named
+red-then-green: CI's load, not a defect. The run after #1309, green.
 
 Not tested here: an iPhone's Safari (a CSS transform on an SVG group, the
 dotted trail's pathLength), SF, Windows and Segoe UI, the live site.
