@@ -63447,3 +63447,46 @@ verify_composer 59/59, verify_hello 52/52. The full battery was not run;
 main's run after the merge runs it.
 
 Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The nib marks a Pad drawing everywhere (the owner's yes, Dec 12)
+
+THE ASK. Once main's fix (#1313) put Flip's new book wherever a Flip is
+marked, the Pad's mark beside it was still the small pencil. Cal asked; the
+owner: "Show me". Each place mocked with the pencil as it is and with the
+nib (claude.ai artifact 1D5i35jmqw5a5QpYdxR4gQ): the Library's rows, the
+Gallery's tiles, the drafts sheet's Open in Pad, the page menu. Cal's pick,
+the nib: one pen everywhere, a pair with the book, and the pencil already
+means Edit on the site. The owner: "Yes".
+
+AS BUILT. The partial's nib (skribl/_skribl_nib.html nib()): the page
+menu's Pad row draws it; lib/postedui.js (ICON_PAD: a row's sub line, and the
+tile of a row with no picture), gallery.js (ICON_PAD) and lib/savedrafts.js
+(NIB, Open in Pad) write it out, as they write their marks. Sized as the
+mock: by its height, a hair under the icon it replaces (12px in a row's sub
+line, 15 on a tile, 14 in the Gallery, 16 in the drafts sheet, 20 in the
+page menu), as wide as its shape asks. One thing the mock did not do: in the
+two menus, where the icons stand in a column, its wider nib pushed that
+row's words 9px (the drafts sheet) and 12px (the page menu) right of the
+others'. Built, the nib is centred on the icon column with its extra width
+held out of the flow (negative inline margins), so every row's words start
+in one column: measured, the page menu's at 50px in all four rows and the
+drafts sheet's at 44 in all three, each icon's middle on the column's. The
+pencil stays the Library row's Edit, an action, not a kind. In the Gallery
+the kind mark is as wide as the nib (its rule in skribl_gallery.html's own
+styles, gallerysection.css emitted from them).
+
+THE CHECK. verify_icons THE NIB, a row of its own: each module's Pad mark,
+read off the mechanism (postedui.js's and gallery.js's ICON_PAD, savedrafts.js's
+NIB and its sheet's choice between NIB and BOOK), is the partial's nib to the
+character, and the page menu's Pad row draws the partial. The "no copy" row
+lets those three modules through, held by the new one; anywhere else the
+nib's drawing is still a copy. The book row read the page menu's import word
+for word and now takes "import nib, book". SHOWN RED, EACH BREAK IN ITS OWN
+COPY OF THE TREE: main (all five parts), one coordinate of gallery.js's nib
+moved a tenth of a unit (that part alone), the drafts sheet drawing BOOK for a
+Pad (that part alone), the page menu's pencil put back (that part alone); and
+the nib's drawing pasted into another module reddens the "no copy" row.
+
+FLIP: shared. A Flip's mark is the book since #1313; nothing changes for Flip.
+
+THE SUITES: NIB_BATTERY_PENDING
