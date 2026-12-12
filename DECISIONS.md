@@ -62915,6 +62915,33 @@ your own); verify_compose (re-opening says nothing; a draft opened in the Pad
 still says "Draft loaded"). SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE
 (five): each fix taken back, one at a time, its own row red.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES, every site suite and the compose and editor suites the quiet load
+reaches, side by side (run_parallel, three at a time, 38 minutes): 34 of 35
+green. verify_social 57/57, verify_socialactivity 51/51, verify_socialauth
+87/87, verify_socialbookmarks 37/37, verify_socialapp 137/137,
+verify_socialart 93/93, verify_socialfirst 33/33, verify_socialfollow 87/87,
+verify_socialinput 13/13, verify_socialletters 49/49, verify_socialdrawback
+245/245, verify_socialcomments 181/181, verify_socialmentions 51/51,
+verify_sociallikes 112/112, verify_socialmute 70/70, verify_socialposts 86/86,
+verify_socialprofile 109/109, verify_socialposts2 139/139, verify_socialpush
+118/118, verify_socialsafety 40/40, verify_socialsearch 48/48, verify_compose
+97/97, verify_socialreposts 116/116, verify_socialsettings 61/61,
+verify_inline 229/229, verify_composer 59/59, verify_rewrap 7/7,
+verify_surfaces 16/16, verify_docs 164/164, verify_seam 565/565,
+verify_editpost 44/44, verify_previewcache 51/51, verify_drafts 101/101,
+verify_hello 52/52.
+
+RED, AND IT WAS THE BUDGET, NOT THE BOX: verify_jsstrip 38/39, "stripping
+keeps the player's JS under its ratchet": 161,539 B against 161,519. The quiet
+load is 20 B of app.js, which the player loads too (`if (said !== false)`).
+Looked for a spend first: the cheapest is one helper for app.js's twelve
+`document.body.classList.contains('player-mode')` (about 400 B), too wide to
+ride with a one-line fix, so it is named as the next spend; the ratchet RAISED
+by the named 20 B in both places together (verify_jsstrip,
+verify_player_isolation's BYTES_RATCHET), 6 B under the target line. Then
+verify_jsstrip 39/39 and verify_player_isolation 85/85, side by side
+(verify_player_isolation was not in the first run, and would have been red
+there too: Cal's miss, caught by the ratchet's own "both places" note). The
+full battery was not run; main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

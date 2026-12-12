@@ -386,9 +386,16 @@ with sync_playwright() as sp:
     # fetches lib/photoblur.js with lib/photofit.js for a softened photo
     # only, to paint it with no rim; spent first, the four modules fetched for
     # the drawing that needs one share one loader (161,519 measured, 26 B
-    # under the target line).
+    # under the target line). And RAISED, in both places together, by
+    # nothing said inside a post (the owner's "Say nothing inside a post",
+    # Dec 11), +20 B, all app.js: loadSkribl says nothing when a host lays
+    # its own drawing in again (`said` false, editor_compose.js). Looked for
+    # a spend first: the cheapest is one helper for app.js's twelve
+    # `document.body.classList.contains('player-mode')` (about 400 B), too
+    # wide to ride with a one-line fix, and named here as the next spend
+    # (161,539 measured, 6 B under the target line).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 161_519,
+          lean_total <= 161_539,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
