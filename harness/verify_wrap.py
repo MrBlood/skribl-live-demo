@@ -14,7 +14,7 @@ WHAT IS ASKED, AND HOW IT IS READ
     words say where in its time, and the drawing behind the sheet is still
     whole (the canvas's ink, before and after); the step back and on move one
     line, the step back stops at the first line.
-  * A NEW DRAWING, DRAWN THERE (the owner, Dec 11): the same on lines drawn
+  * A NEW DRAWING, DRAWN THERE (the owner, Dec 12): the same on lines drawn
     on the Pad, not laid in: the moment from the sheet's first open, and the
     post's card the moment (a drawing's base decoded before it is asked for).
   * IT IS POSTED: the payload carries `wrap: { at }`, the points of the lines
@@ -226,7 +226,7 @@ with sync_playwright() as p:
                   {"rest": rest, "after Play": start, "at the end": done})
 
     if part("fresh"):
-        # A NEW DRAWING, DRAWN THERE (the owner, Dec 11, of Add to your post: "Trying to show a diff spot and image
+        # A NEW DRAWING, DRAWN THERE (the owner, Dec 12, of Add to your post: "Trying to show a diff spot and image
         # doesn't change", until Add, Edit and Add again). The section above lays its drawing in with loadSkribl,
         # which decodes the base a moment is painted on; a drawing made on the Pad has a base too (its first stroke
         # keeps the empty canvas as one) and nothing decoded it, so the moment fell back to the finished drawing,

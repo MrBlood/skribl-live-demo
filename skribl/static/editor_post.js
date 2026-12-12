@@ -425,7 +425,7 @@
      Only when the base can be laid at once (baseReadyNow): a base still
      decoding would make both lays late, and the picture is then the finished
      drawing, as before Wrap. */
-  /* THE BASE, DECODED BEFORE A MOMENT IS ASKED FOR (the owner, Dec 11, of
+  /* THE BASE, DECODED BEFORE A MOMENT IS ASKED FOR (the owner, Dec 12, of
      Add to your post: the slider moved and the picture stayed the finished
      drawing, until Add, Edit and Add again). A moment is painted on the
      drawing's base (momentPixels), which is a picture even on a new drawing:
