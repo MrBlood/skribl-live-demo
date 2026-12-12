@@ -1,4 +1,4 @@
-/* THE PAPER, SAID (the owner's B, Dec 11; DECISIONS.md, "The paper, said").
+/* The papers on a new drawing's empty canvas, said: a tap is the draw drawer's own pick, and a stroke that starts on one is a stroke (THE PAPER, SAID: the owner's B, Dec 11; DECISIONS.md, "The paper, said").
  * The empty canvas's own words carry the three main papers and "Everyone
  * sees it on this paper" (_skribl_paper_pick.html, a new drawing's only).
  * Shared by the Pad and Flip, which both build their papers from the draw
