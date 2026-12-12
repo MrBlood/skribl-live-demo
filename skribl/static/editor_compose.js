@@ -230,8 +230,12 @@
     /* DRAWING BACK IN THREE TAPS (the owner's 2A): drawing back for a host
        that asked for it (the underlay's `lines`), the drawing goes straight
        back, without the Post sheet (lib/postsheet.js press, and the Pad's
-       Done below). */
-    straight: function () { return linesAsked && !!(global.SkriblDrawBack && global.SkriblDrawBack.state()); }
+       Done below). AND ANY DRAWING, for a host that asked it of the editor
+       itself (?lines=1: the Skribl site's comment box, its owner's yes, Dec
+       12, to three taps for a drawing in a comment; SKRIBL_LINES). */
+    straight: function () {
+      return !!global.SKRIBL_LINES || (linesAsked && !!(global.SkriblDrawBack && global.SkriblDrawBack.state()));
+    }
   };
   var linesAsked = false;
   global.SkriblCompose = api;

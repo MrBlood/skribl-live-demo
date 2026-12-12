@@ -58,14 +58,15 @@
       {% endif %}
       <div class="post-top">
         <div class="post-top-words">
-          <div class="export-head"><span class="post-head-words">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your post" if compose else "Post your Skribl" }}</span><span
+          <div class="export-head"><span class="post-head-words">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your comment" if into == "comment" else "Add to your post" if compose else "Post your Skribl" }}</span><span
                class="post-sound" id="postSound" hidden>{{ music_glyph() }}<span
                class="tab-dot" id="postSoundDot"></span><span class="post-sound-sr"
                id="postSoundText"></span></span></div>
           {% if (compose or post_target) and not face and not paper and not tune %}<span class="seg post-wrap-mode post-as" id="postAs" role="group" aria-label="Post it how" hidden><span class="seg-slider"></span><button type="button" data-as="art" data-bold="Post as art">Post as art</button><button type="button" data-as="post" class="on" data-bold="Add to a post">Add to a post</button></span>{% endif %}
           <div class="export-sub" id="postSub">{{ "It draws itself once, the way you drew it, when someone opens your profile"
                                      if face else "It wraps your drawing until someone opens it"
-                                     if paper else "It goes inline in the post, and plays there"
+                                     if paper else "It goes in your comment, and plays there"
+                                     if into == "comment" else "It goes inline in the post, and plays there"
                                      if compose else "Add a title and share it to " ~ _bn }}</div>
         </div>
       </div>
@@ -198,7 +199,7 @@
       <button type="button" class="post-submit" id="postSubmitBtn">
         <svg aria-hidden="true" id="postSubmitIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         <svg aria-hidden="true" id="postBackupIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span id="postSubmitLabel">{{ "Use this face" if face else "Use this paper" if paper else "Add to post" if (compose or post_target) else "Post to " ~ _bn }}</span>
+        <span id="postSubmitLabel">{{ "Use this face" if face else "Use this paper" if paper else "Add to comment" if into == "comment" else "Add to post" if (compose or post_target) else "Post to " ~ _bn }}</span>
       </button>
       {# Posting is the one flow where "did that work?" has a real cost, and
          it announced nothing: started, succeeded and failed were all silent.

@@ -63000,3 +63000,81 @@ verify_socialdrawback 245/245. The full battery was not run; main's run after
 the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- A drawing in a comment, in three taps (the owner's yes, Dec 12)
+
+The owner, Dec 12, about 6:45 AM: "Yes on draw in comment", to the mock
+(https://claude.ai/artifact/3ugY3gcvHaAtckNtKAJ8rC): answering in a drawing in
+the comments goes the way Draw back does since the owner's 2A, Draw, Done,
+Post. It was five taps and a settings sheet: Draw, Done, Add, the sheet's Add,
+Post.
+
+AS BUILT, AS MOCKED (docs/SOCIAL-SITE.md section 105): the comment box's
+editors hand the drawing straight back on the Pad's Done and Flip's Add, and
+the sheet's two choices are lines under it in the box, "Viewers start at Auto
+· Change" (the Pad's) and "Before Play: the finished drawing · Change", each
+opening the editor's own sheet on the drawing; what is chosen there comes
+back and the line says it. Inside a comment the sheet says comment: "Add to
+your comment", "It goes in your comment, and plays there", "Add to comment"
+(found in the mock: it said "Add to your post" there). Edit drawing and
+Remove stay; a post of your own keeps its sheet.
+
+HOW A HOST ASKS (docs/INTEGRATION.md, "Any drawing, in three taps"): the
+editors' own address, `?compose=1&lines=1&into=comment`, as a host already
+asks `gallery=1`, read by skribl/routes.py `_composing_for` (never for a face,
+a paper or a tune) into `SKRIBL_LINES` (editor_compose.js straight: any
+drawing for such a host, a draw-back for one that asked with its underlay)
+and the sheet's words (_skribl_post.html, both editors' Add). Not a new
+message: lib/composehost.js is not touched, so its weight is not either.
+
+PAD AND FLIP: shared, as Draw back is: the Pad's Done and Flip's Add hand back
+by the one rule (lib/postsheet.js press, editor_compose.js straight); Flip
+has no speed row, so one line.
+
+FOUND ON THE WAY: the lines under the drawing stood 30px in, under the
+composer's pen line that a comment's box does not have, and "· Change" could
+wrap alone onto a line of its own; in the box they start at the drawing's
+own left edge, and "· Change" keeps to the word before it.
+
+THE CHECKS: verify_socialcomments 54 (five rows: Done straight back with its
+two lines; a Change under Before Play opening the sheet that says comment, no
+gallery tick, the first line chosen and said; a Change under Viewers start,
+Fit chosen and said, and the comment posted carrying both, wrap and
+playSpeed; Flip's Add straight back with its one line; Home's composer asking
+nothing of the kind); 14 and 21 by three taps (their helper presses Done,
+not Add and the sheet's Add).
+SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE (section 54 alone): the tree
+as merged, four rows (all but Home's composer, which never asked); the
+editors' straight rule without SKRIBL_LINES, four; the lines never said in the
+box, four (their Change buttons hidden too); the sheet without its comment
+words, the Change row; Flip's page without the flag, Flip's row; the box's
+addresses without lines=1 and into=comment, four; a Change wired to nothing,
+three. As built, 5 of 5, and with sections 14 and 21, 11 of 11.
+
+THE SUITES, every site suite and the compose and editor suites the change
+reaches, side by side (run_parallel, three at a time, 61 minutes): 40 of 41
+green. verify_social 57/57, verify_socialactivity 51/51, verify_socialauth
+87/87, verify_socialapp 137/137, verify_socialbookmarks 37/37,
+verify_socialart 93/93, verify_socialfirst 33/33, verify_socialfollow 87/87,
+verify_socialinput 13/13, verify_socialletters 49/49, verify_socialdrawback
+245/245, verify_socialmentions 51/51, verify_sociallikes 112/112,
+verify_socialmute 70/70, verify_socialposts 86/86, verify_socialprofile
+109/109, verify_socialposts2 139/139, verify_socialpush 118/118,
+verify_socialsafety 40/40, verify_socialsearch 48/48, verify_compose 97/97,
+verify_socialreposts 116/116, verify_socialsettings 61/61, verify_editpost
+44/44, verify_rewrap 7/7, verify_clouddrafts 120/120, verify_standin 22/22,
+verify_composer 59/59, verify_wrap 11/11, verify_player_isolation 85/85,
+verify_jsstrip 39/39, verify_seam 565/565, verify_docs 164/164,
+verify_surfaces 16/16, verify_text 245/245, verify_previewcache 51/51,
+verify_hello 52/52, verify_inline 229/229, verify_hostseams 171/171,
+verify_parity 436/436. RED, AND IT WAS CAL'S TEST, NOT THE SITE:
+verify_socialcomments 136/155 beside the others and alone. The new section's
+helper GONE replaced the suite's own (the comment box going away), so every
+section that waits for the box to go read an editor's overlay by an id it
+never gave; and section 53 names a list `steps`, which hid the suite's steps()
+helper from section 54 after it (run alone, the section was green). The helper
+is EDITOR_GONE now and section 53's list is `drops`; then
+verify_socialcomments whole, alone: 186/186. The full battery was not run;
+main's run after the merge is.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

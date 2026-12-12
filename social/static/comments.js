@@ -748,9 +748,10 @@
   }
 
   /* ---- a drawing answer: the editor over the post, the drawing in the box -- */
-  function attach(payload, over) {
+  function attach(payload, over, lines) {
     draft = { payload: payload, over: over };
     draftWrap.hidden = false;
+    showsSay(lines || null);
     var drawn = draftBox && window.SkriblInline ? window.SkriblInline.attach(draftBox, payload) : null;
     if (window.SocialGround) window.SocialGround(draftWrap, drawn);
     chips.forEach(function (c) { c.hidden = true; });
@@ -761,16 +762,47 @@
   function unattach(focus) {
     if (draft && draft.over) draft.over.pad.clear();
     draft = null;
+    showsSay(null);
     if (draftWrap) draftWrap.hidden = true;
     if (window.SocialGround) window.SocialGround(draftWrap, null);
     chips.forEach(function (c) { c.hidden = false; });
     if (focus && chips[0]) chips[0].focus({ preventScroll: true });
   }
+  /* WHAT IT SHOWS (the owner's yes, Dec 12, to three taps for a drawing in a
+     comment: Draw, Done, Post). The editor hands the drawing straight back,
+     without its Post sheet (the box's editors ask it: lines=1, comments.py),
+     so the sheet's two choices are lines under the drawing, as under a
+     draw-back in the composer (compose.js WHAT IT SHOWS): where viewers start
+     (the Pad's; a Flip has none) and what shows before Play, in the editor's
+     own words. Each is a button, its Change in the small violet words, and
+     opens the editor's sheet on the drawing (the overlay's `sheet`): what is
+     chosen there comes back with the drawing, and the line says it. */
+  var shows = box ? box.querySelector('[data-cm-shows]') : null;
+  var showStart = box ? box.querySelector('[data-cm-show="start"]') : null;
+  var showBefore = box ? box.querySelector('[data-cm-show="before"]') : null;
+  function showSay(btn, said) {
+    if (!btn) return;
+    btn.hidden = !said;
+    var w = btn.querySelector('[data-cm-show-words]');
+    if (w) w.textContent = said || '';
+  }
+  function showsSay(L) {
+    if (!shows) return;
+    showSay(showStart, L && L.start);
+    showSay(showBefore, L && L.before);
+    shows.hidden = !(L && (L.start || L.before));
+  }
+  [showStart, showBefore].forEach(function (btn) {
+    if (btn) btn.addEventListener('click', function () {
+      if (!draft || !draft.over || sending) return;
+      draft.over.sheet(btn);
+    });
+  });
   chips.forEach(function (chip) {
     var wrap = doc.getElementById(chip.getAttribute('data-cm-open') === 'flip' ? 'commentFlip' : 'commentPad');
     var over = window.SocialPadOverlay ? window.SocialPadOverlay(wrap, {
       openers: [chip],
-      onDone: function (payload) { attach(payload, over); }
+      onDone: function (payload, preview, hasAudio, lines) { attach(payload, over, lines); }
     }) : null;
     chip.addEventListener('click', function () {
       if (!over || sending) return;

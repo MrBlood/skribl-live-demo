@@ -6258,3 +6258,35 @@ The owner's yes to all four of the fixes mock (claude.ai artifact
 
 Checks: `verify_socialauth.py` 3, `verify_social.py` 5,
 `verify_socialposts.py` 30, `verify_socialprofile.py` 4, `verify_compose.py`.
+
+## 105. A drawing in a comment, in three taps (Dec 12)
+
+The owner's yes, Dec 12 ("Yes on draw in comment"), to the mock (claude.ai
+artifact 3ugY3gcvHaAtckNtKAJ8rC): answering in a drawing in the comments goes
+the way Draw back does, Draw, Done, Post.
+
+- **Done hands it straight back.** The comment box's editors ask for it
+  (`comments.py`: the Pad and Flip at `compose=1&lines=1&into=comment`;
+  Skribl's `skribl/routes.py` `_composing_for`): the Pad's Done, and Flip's
+  Add, put the drawing in the box at once, without the Post sheet.
+- **The sheet's two choices are lines under the drawing**, as under a
+  draw-back in the composer: "Viewers start at Auto · Change" (the Pad's;
+  Flip has no speed row) and "Before Play: the finished drawing · Change",
+  in the editor's own words (`comments.js`, `_comments.html` `[data-cm-shows]`),
+  from the drawing's own left edge (social.css `.cm-shows`). "· Change"
+  keeps to the word before it, so a line that wraps never leaves Change alone.
+- **A Change opens the editor's own sheet** on the drawing (the overlay's
+  `sheet`); what is chosen there comes back with the drawing and the line
+  says it ("the drawing at 0:12", "Fit").
+- **Inside a comment the sheet says comment:** "Add to your comment", "It
+  goes in your comment, and plays there", its button "Add to comment", and
+  the editor's own Add "Add to comment".
+- Edit drawing and Remove stay where they were. A post of your own, from
+  Home's composer, keeps its sheet.
+
+Checks: `verify_socialcomments.py` 54 (Done straight back with the two lines;
+a Change under Before Play opening the sheet that says comment, no gallery
+tick, the first line chosen and said; a Change under Viewers start, Fit
+chosen and said, the comment posted carrying both; Flip's Add straight back
+with its one line; Home's composer asking nothing of the kind), and 14 and
+21 (the drawing answer, by three taps).

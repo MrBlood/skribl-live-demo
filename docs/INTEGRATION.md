@@ -1102,6 +1102,19 @@ as ever: a host that does not show them never loses them. The Skribl site's
 Draw back does this (the owner's 2A, Dec 11; `docs/SOCIAL-SITE.md` section
 100).
 
+**Any drawing, in three taps, and what it goes into.** A drawing that is not
+drawn back can come straight back too: open the editor at
+`/skribl-pad?compose=1&lines=1` (and `/flip?compose=1&lines=1`), and the Pad's
+Done and either editor's Add hand it back without the Post sheet, `onDone`'s
+fourth argument carrying the same `{start, before}` to say under it, each line
+opening the sheet as above. Add `&into=comment` where the drawing goes into a
+comment rather than a post, and the sheet, when it is opened, says so ("Add to
+your comment", "It goes in your comment, and plays there", its button "Add to
+comment"). Neither applies to a face, a wrapping paper or a tune, which hand
+back something else. The Skribl site's comment box does both (its owner's
+yes, Dec 12; `docs/SOCIAL-SITE.md` section 105); its composer, where people
+post their own, keeps the sheet.
+
 **One button, both editors.** Your composer needs one Skribl button, not two.
 The Pad opens; its ⋯ menu's "Flip Mode" row, while composing, opens Flip in
 the same frame, in compose mode, and Flip's "Skribl Pad" row comes back.

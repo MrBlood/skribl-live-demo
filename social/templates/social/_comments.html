@@ -253,6 +253,16 @@
   </div>
   <div class="composer-draft" data-cm-draft hidden>
     {{ skribl_inline_draft('commentDraft') }}
+    {#- WHAT IT SHOWS (the owner's yes, Dec 12, to three taps for a drawing
+        in a comment: Draw, Done, Post): the drawing comes straight back from
+        the editor, so the sheet's two choices are lines under it, as under a
+        draw-back in the composer, in the editor's own words; each opens the
+        editor's sheet on the drawing (comments.js). "· Change" keeps to the
+        word before it, so a line that wraps never leaves Change alone. #}
+    <div class="cmp-shows cm-shows" data-cm-shows hidden>
+      <button class="cmp-who cmp-show" type="button" data-cm-show="start" hidden><span>Viewers start at <span data-cm-show-words></span>&nbsp;·&nbsp;<b>Change</b></span></button>
+      <button class="cmp-who cmp-show" type="button" data-cm-show="before" hidden><span>Before Play: <span data-cm-show-words></span>&nbsp;·&nbsp;<b>Change</b></span></button>
+    </div>
     <div class="composer-draft-acts">
       <button class="btn btn-small" type="button" data-cm-edit>{{ ic.pen() }}<span>Edit drawing</span></button>
       <button class="btn btn-small btn-quiet-danger" type="button" data-cm-remove>{{ ic.close() }}<span>Remove</span></button>

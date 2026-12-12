@@ -2797,6 +2797,13 @@ and "never busy".
 
 Not started.
 
+MOCKED, THEN ON HOLD (Dec 12). The mock (https://claude.ai/artifact/8pjBP4tGfe25uB7X2EBvH2)
+drew the owner's flourish through the real Pad: A, a pen pressed (thick and thin with the hand);
+B, a finger's even line; C, the owner's own hand, drawn once in the Pad and kept as recorded (Cal's
+pick, with A standing in). Then the owner, Dec 12: "Hold on the flourish and doodle" (Blooby's
+daily doodle, mocked Dec 11, https://claude.ai/artifact/6yqbcCZiTALYmPStrJb26L, holds too).
+Nothing is built from either until the owner says.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

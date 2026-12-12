@@ -145,7 +145,7 @@
         {# In compose mode nothing is published here: the drawing goes back to
            the host's post, and THEIR Post button publishes it. #}
         {# A FACE (?face=1) is not added to a post: it is kept as your face. #}
-        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use this paper{% elif tune %}Use this tune{% elif compose %}Add<span class="post-long"> to post</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
+        <span class="btn-label">{% if face %}Use<span class="post-long"> this face</span>{% elif paper %}Use this paper{% elif tune %}Use this tune{% elif compose %}Add<span class="post-long"> to {{ into or "post" }}</span>{% else %}Post<span class="post-long"> to {{ _brand_name }}</span>{% endif %}</span>
       </button>
       {# Tune (the tune drawer; "Canvas settings" until after v323, a name the canvas shape was never in) — in the header, mirroring Flip exactly,
          so the drawer slides down FROM the bar that opens it. It sits AFTER
@@ -475,6 +475,10 @@
     {% if paper %}window.SKRIBL_PAPER = true;{% endif %}
     {# ...and a gift's tune (?tune=1) hands back the stretch of a song (lib/drawpaper.js). #}
     {% if tune %}window.SKRIBL_TUNE = true;{% endif %}
+    {# ...and a host that says the sheet's choices under the drawing itself
+       (?lines=1: the Skribl site's comment box) has it straight back on Add
+       and Done (editor_compose.js straight; skribl/routes.py _composing_for). #}
+    {% if straight %}window.SKRIBL_LINES = true;{% endif %}
     {# The letter sheet (editor_letters.js). editor_draft.js reads it to keep
        no Pad draft there, as compose keeps none. #}
     {% if letters %}window.SKRIBL_LETTERS = true;{% endif %}
