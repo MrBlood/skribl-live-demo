@@ -6322,3 +6322,30 @@ Checks: `verify_icons.py` THE NIB (the drawing the pen button's, part by
 part; the book; every place drawing the one partial, no copy anywhere) and
 `verify_social.py` 3 (the doors side by side, each name beside its tile, the
 nib in the page's ink, its ride read every frame, still under Reduce Motion).
+
+## 107. Wrapping paper, a line of its own (Dec 12)
+
+The owner: "When I draw a comment I get the new screen, but wrapping paper
+default is not there? Should it be? It's there if I hit change on something,
+otherwise it's hidden". Mocked beside now as B ("· Wrap it" at the end of
+Before Play) and C (a line of its own), claude.ai artifact
+HfKkTuqkn2ptJ4Q5voGsbb; the owner's "C for the wrapper".
+
+- **Under a drawing handed straight back** (a comment's Draw and Done, a
+  draw-back's Draw back and Done), after Before Play: "Wrapping paper:
+  none · Add", the same 44px line as the others.
+- **Add opens the editor's sheet already on its papers:** the Wrap row on
+  Wrapping paper, the shelf in view, a paper ringed as a tap on Wrapping
+  paper rings one. Add to comment (or post) brings it back.
+- **With a paper on, the line names it** ("Wrapping paper: Kraft with string
+  · Change"; the one you drew, one of yours, a photo) and Before Play steps
+  aside: the paper is what shows before Play.
+- **Pad and Flip:** one sheet (Skribl's `lib/postsheet.js` `lines()` sends
+  `paper`, `onPaper()` opens on the papers), one host message
+  (`skribl:compose:sheet` with `on: 'paper'`, `docs/INTEGRATION.md`).
+
+Checks: `verify_socialcomments.py` 55 (the line after Done; Add opening the
+sheet on its papers; Kraft named, Before Play aside, posted with the paper)
+and 54 (three lines, Flip's two); `verify_socialdrawback.py` 25 (four lines
+under a draw-back; Flip's paper from its own line, opened on its papers,
+named, Before Play aside).
