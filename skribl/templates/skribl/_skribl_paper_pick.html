@@ -16,8 +16,10 @@
    its own: a tap presses the draw drawer's own swatch, and the ring follows
    the drawer's (lib/paperpick.js), so a paper is picked one way, everywhere.
    The papers are the drawer's: Dark, Paper and White, and its rainbow.
+   Two fingers on them are a pinch, as two on the canvas are: the row is
+   marked data-on-canvas, which lib/canvaszoom.js counts as the canvas.
 #}
-<div class="paper-pick" role="group" aria-label="Paper" data-paper-pick>
+<div class="paper-pick" role="group" aria-label="Paper" data-paper-pick data-on-canvas>
   <div class="paper-row">
     <button type="button" class="paper-opt" data-paper="#0d0f14" aria-pressed="false"><span class="paper-dot" style="background:#0d0f14;" aria-hidden="true"></span><span class="paper-name">Dark</span></button>
     <button type="button" class="paper-opt" data-paper="#f6f2ea" aria-pressed="false"><span class="paper-dot" style="background:#f6f2ea;" aria-hidden="true"></span><span class="paper-name">Paper</span></button>

@@ -1553,8 +1553,12 @@ body.playback-paused .tap-paused { display: grid; }
   align-items: center;
   gap: 4px;
   margin-top: 8px;
+  /* Four papers on the narrowest canvas (Flip with the music drawer open on
+     a 375px phone, 235px): the row keeps 10px from the canvas's edges, each
+     paper giving up a few of its 52px, never under a finger's 44. */
+  max-width: calc(100% - 20px);
 }
-.paper-row { display: flex; gap: 6px; }
+.paper-row { display: flex; gap: 6px; max-width: 100%; }
 .paper-opt {
   pointer-events: auto;
   display: flex;
@@ -1562,7 +1566,8 @@ body.playback-paused .tap-paused { display: grid; }
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-width: 52px;
+  width: 52px;
+  min-width: 44px;
   min-height: 52px;
   padding: 3px 4px;
   border: 0;
@@ -1578,7 +1583,7 @@ body.playback-paused .tap-paused { display: grid; }
   touch-action: none;
 }
 /* Its own line height: Flip's words sit in a box of none (flip.css). */
-.paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; }
+.paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; text-align: center; }
 .canvas-empty-hint.hidden .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
 /* ...and they are the pen's: with another tool, or Text open, they fade out
    of the way and out of reach, and come back with the pen (lib/paperpick.js). */
