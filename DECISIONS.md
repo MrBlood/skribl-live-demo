@@ -63431,7 +63431,7 @@ strength (both).
 
 THE SUITES, side by side, three at a time (harness/run_parallel.py -j 3), 28
 of 28 green in 36 minutes: every verify_social*.py (the change is to
-social.css, which every page of the site loads) and the four others that
+social.css, which every page of the site loads) and the five others that
 read social.css or the comment list: verify_social 57/57,
 verify_socialactivity 51/51, verify_socialart 93/93, verify_socialapp
 137/137, verify_socialauth 87/87, verify_socialbookmarks 37/37,
