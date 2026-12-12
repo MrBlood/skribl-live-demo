@@ -63284,3 +63284,76 @@ red-then-green: CI's load, not a defect. The run after #1309, green.
 
 Not tested here: an iPhone's Safari (a CSS transform on an SVG group, the
 dotted trail's pathLength), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- Wrapping paper, a line of its own under a drawing (the owner's "C for the wrapper", Dec 12)
+
+THE ASK. The owner, Dec 12, after drawing a comment in three taps: "When I
+draw a comment I get the new screen, but wrapping paper default is not
+there? Should it be? It's there if I hit change on something, otherwise it's
+hidden". It was there only as one of Before Play's states, behind Change.
+Cal offered A (keep), B ("· Wrap it" at the end of Before Play, Cal's lean)
+and C (a line of its own); the owner: "Mock the wrapping paper B and C".
+Built on the real comment box and under a draw-back, B's line broke on a
+phone and squeezed two taps together, so Cal's pick turned to C
+(https://claude.ai/artifact/HfKkTuqkn2ptJ4Q5voGsbb). The owner: "C for the
+wrapper".
+
+AS BUILT:
+- THE LINE. Under a drawing handed straight back, after Before Play:
+  "Wrapping paper: none · Add", the lines' own 44px button, their own ink
+  (8.6:1 and 7.6:1, its Add 8.4:1 and 8.3:1, as painted; no new colour). In
+  a comment (_comments.html, comments.js) and under a draw-back
+  (_compose.html, compose.js).
+- ADD OPENS THE SHEET ON ITS PAPERS. The site's overlay `sheet(back, on)`
+  sends `skribl:compose:sheet` with `on: 'paper'` (social.js); the editor
+  opens its sheet and puts its Wrap row on Wrapping paper, as a tap there
+  does (editor_compose.js onSheet, lib/postsheet.js onPaper), the shelf in
+  view as it rises, a paper ringed as that tap rings one.
+- WITH A PAPER ON, the line names it ("Kraft with string"; "the one you
+  drew", "one of yours", "a photo") and its action is Change; Before Play
+  steps aside, since the paper is what shows before Play.
+- THE CONTRACT. The editor's `lines` carry `paper` beside `start` and
+  `before`: '' with none on, the paper's own name with one, null where the
+  sheet has no Wrap row (no line). A host on an older Skribl, which sends no
+  `paper`, shows no line. docs/INTEGRATION.md, composehost.js and
+  editor_compose.js say so.
+
+PAD AND FLIP: shared. One sheet module for both, one message; Flip's comment
+and its draw-back get the line as the Pad's do.
+
+THE CHECKS: verify_socialcomments 55 (the line after Done; Add opening the
+sheet on its papers, still saying comment; Kraft and Add: the line names it,
+Before Play aside, and the posted comment's drawing carries the kraft paper),
+3 of 3; 54's rows now with the third line, and Flip's two, 5 of 5;
+verify_socialdrawback 25 (four lines under a draw-back, 46px apart; Fit and
+a moment kept with the paper line; Flip's two; Flip's paper from its own
+line, the sheet on its papers, named, Before Play aside, posted under it),
+11 of 11. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE: 55 on main's
+code (three rows); `paper` left out of the lines (three); Before Play not
+stepping aside (one); the editor ignoring `on` (three: the shelf never
+showed, so Kraft could not be picked); the site not sending it (three); the
+action always Change (one); and the draw-back's line not asking for the
+papers (verify_socialdrawback 25: its section stopped where the kraft tile
+was never shown).
+
+THE SUITES, side by side (harness/run_parallel.py -j 3), the full battery not
+run (main's CI runs it after the merge): 44 in 66 minutes, 43 green:
+verify_social 57/57, verify_socialactivity 51/51, verify_socialdrawback 245/245,
+verify_socialcomments 189/189, verify_socialapp 137/137, verify_socialauth 87/87,
+verify_socialbookmarks 37/37, verify_socialart 93/93, verify_socialfirst 33/33,
+verify_socialinput 13/13, verify_socialletters 49/49, verify_socialfollow 87/87,
+verify_socialmentions 51/51, verify_sociallikes 112/112, verify_socialmute 70/70,
+verify_socialposts 86/86, verify_socialposts2 139/139, verify_socialprofile 109/109,
+verify_socialpush 118/118, verify_socialsearch 48/48, verify_socialsafety 40/40,
+verify_socialreposts 116/116, verify_socialsettings 61/61, verify_compose 97/97,
+verify_composer 59/59, verify_editpost 44/44, verify_rewrap 7/7, verify_hostseams
+171/171, verify_wrap 11/11, verify_wrappaper 48/48, verify_wrapopen 42/42,
+verify_postmoment 82/82, verify_letters 97/97, verify_linkpage 61/61,
+verify_sheetstill 28/28, verify_sheetfit 36/36, verify_parity 436/436, verify_a11y
+478/478, verify_contrast 361/361, verify_contrastdark 361/361, verify_jsstrip 39/39,
+verify_player_isolation 85/85, verify_docs 164/164. And
+verify_posted 163/164: main's own red after #1310 (the Library's Flip mark
+not the switch's new book), not this change's; fixed by the next PR (Flip's
+one book), where it is 164/164.
+
+Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.

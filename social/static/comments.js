@@ -780,22 +780,37 @@
   var shows = box ? box.querySelector('[data-cm-shows]') : null;
   var showStart = box ? box.querySelector('[data-cm-show="start"]') : null;
   var showBefore = box ? box.querySelector('[data-cm-show="before"]') : null;
+  var showPaper = box ? box.querySelector('[data-cm-show="paper"]') : null;
   function showSay(btn, said) {
     if (!btn) return;
     btn.hidden = !said;
     var w = btn.querySelector('[data-cm-show-words]');
     if (w) w.textContent = said || '';
   }
+  /* ITS WRAPPING PAPER, A LINE OF ITS OWN (the owner's "C for the wrapper",
+     Dec 12): the editor's `paper` is '' with none on ("Wrapping paper: none
+     · Add"), the paper's name with one ("Kraft with string · Change"), and
+     null where its sheet has no Wrap row (no line). With a paper on, Before
+     Play steps aside: the paper is what shows before Play. */
+  function paperSay(btn, paper) {
+    if (!btn) return;
+    btn.hidden = paper === null;
+    var w = btn.querySelector('[data-cm-show-words]'), act = btn.querySelector('[data-cm-show-act]');
+    if (w) w.textContent = paper || 'none';
+    if (act) act.textContent = paper ? 'Change' : 'Add';
+  }
   function showsSay(L) {
     if (!shows) return;
+    var paper = L && typeof L.paper === 'string' ? L.paper : null;
     showSay(showStart, L && L.start);
-    showSay(showBefore, L && L.before);
-    shows.hidden = !(L && (L.start || L.before));
+    showSay(showBefore, paper ? null : L && L.before);
+    paperSay(showPaper, paper);
+    shows.hidden = !(L && (L.start || L.before || paper !== null));
   }
-  [showStart, showBefore].forEach(function (btn) {
+  [showStart, showBefore, showPaper].forEach(function (btn) {
     if (btn) btn.addEventListener('click', function () {
       if (!draft || !draft.over || sending) return;
-      draft.over.sheet(btn);
+      draft.over.sheet(btn, btn === showPaper ? 'paper' : null);
     });
   });
   chips.forEach(function (chip) {

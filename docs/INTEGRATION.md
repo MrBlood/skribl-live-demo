@@ -1117,13 +1117,22 @@ joining the two is yours (the Skribl site's `social/drawback.py`). Pass
 `lines: true` as well and the editor hands the drawing straight back when
 the Pad's Done or either editor's Add is pressed, without its Post sheet,
 and `onDone`'s fourth argument says in a few words what that sheet would
-have asked: `{start, before}`, where a viewer starts ("Auto", "Fit", "2×";
+have asked: `{start, before, paper}`, where a viewer starts ("Auto", "Fit", "2×";
 null on Flip, which asks none) and what shows before Play ("the finished
 drawing", "the drawing at 0:12", "page 3 of 8", "wrapping paper"). Say them
 under the drawing, each a button that calls `pad.open()` and then posts
 `skribl:compose:sheet` to the frame (the Skribl site's overlay `sheet` does
 both), which opens the editor's own sheet on the drawing; Add to post hands
-it back again with the lines as chosen. Without `lines` the sheet asks them,
+it back again with the lines as chosen. The same argument carries `paper`,
+its wrapping paper: `''` with none on, the paper's own name with one ("Kraft
+with string"; "the one you drew", "one of yours", "a photo"), and null where
+the sheet has no Wrap row. Say it as a line of its own ("Wrapping paper:
+none · Add"; with one on, its name and Change, and Before Play steps aside,
+since the paper is what shows before Play), and post `skribl:compose:sheet`
+with `on: 'paper'` from it: the sheet opens with its Wrap row on Wrapping
+paper, the shelf in view (the Skribl site's comment box and Draw back: its
+owner's "C for the wrapper", Dec 12; `docs/SOCIAL-SITE.md` section 107).
+Without `lines` the sheet asks them,
 as ever: a host that does not show them never loses them. The Skribl site's
 Draw back does this (the owner's 2A, Dec 11; `docs/SOCIAL-SITE.md` section
 100).
@@ -1132,7 +1141,7 @@ Draw back does this (the owner's 2A, Dec 11; `docs/SOCIAL-SITE.md` section
 drawn back can come straight back too: open the editor at
 `/skribl-pad?compose=1&lines=1` (and `/flip?compose=1&lines=1`), and the Pad's
 Done and either editor's Add hand it back without the Post sheet, `onDone`'s
-fourth argument carrying the same `{start, before}` to say under it, each line
+fourth argument carrying the same `{start, before, paper}` to say under it, each line
 opening the sheet as above. Add `&into=comment` where the drawing goes into a
 comment rather than a post, and the sheet, when it is opened, says so ("Add to
 your comment", "It goes in your comment, and plays there", its button "Add to
@@ -1186,8 +1195,9 @@ you are not using the module:
                                              draw back: a drawing faint under
                                              the pen; `lines`, handed back
                                              without the Post sheet
-    host   -> editor skribl:compose:sheet    open the Post sheet on the
-                                             drawing laid in
+    host   -> editor skribl:compose:sheet    {on} open the Post sheet on the
+                                             drawing laid in; on: 'paper',
+                                             its Wrap row on Wrapping paper
     editor -> host   skribl:compose:cancel   closed without attaching
     host   -> editor skribl:compose:guide    {file} a face's photo to trace
     host   -> editor skribl:compose:help     open the editor's How it works

@@ -20,10 +20,13 @@
  * owner's 2A, Dec 11). A host that says the Post sheet's choices under the
  * drawing itself asks for it with underlay's `lines: true`: the editor then
  * hands a draw-back straight back on Add and the Pad's Done, without its Post
- * sheet, and onDone's `lines` is {start, before}, where a viewer starts and
- * what shows before Play in a few words (null for either the editor does not
- * ask), each line the host's own button opening the sheet (the editor's
- * `skribl:compose:sheet`, editor_compose.js). Without `lines` the sheet asks
+ * sheet, and onDone's `lines` is {start, before, paper}, where a viewer starts
+ * and what shows before Play in a few words (null for either the editor does
+ * not ask), and its wrapping paper ('' with none on, its name with one, null
+ * with no Wrap row: the site's own line, its owner's C, Dec 12), each line
+ * the host's own button opening the sheet (the editor's
+ * `skribl:compose:sheet`, `on: 'paper'` for the paper's line, on its papers:
+ * editor_compose.js). Without `lines` the sheet asks
  * them, as ever: a host that does not show them never loses them.
  *
  * POST AS ART (the Skribl site's art posts: round six's A, its owner's "all

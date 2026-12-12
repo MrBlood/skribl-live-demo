@@ -654,8 +654,10 @@
    *   over.art(o)              // post as art, offered in the editor's Post
    *                            // sheet (composehost art; o null takes it back)
    *   over.refuse(words)       // the art could not be posted: its sheet says why
-   *   over.sheet(back)         // the editor with its own Post sheet open on
-   *                            // its drawing (Wrap it again, a Change)
+   *   over.sheet(back, on)     // the editor with its own Post sheet open on
+   *                            // its drawing (Wrap it again, a Change);
+   *                            // on 'paper': on its papers (a drawing's
+   *                            // "Wrapping paper" line)
    *
    * `onDone(payload, preview, hasAudio, lines)`: a drawing handed back, with
    * where a viewer starts and what shows before Play in a few words
@@ -681,7 +683,7 @@
        help once it can hear. `heard`: the editor in the frame has said ready
        since the frame last took an address, so it can be asked at once;
        otherwise the asking waits for that ready. */
-    var heard = false, wantHelp = false, wantSheet = false;
+    var heard = false, wantHelp = false, wantSheet = false, sheetOn = null;
     function askHelp() {
       wantHelp = false;
       /* One message, to this page's own origin, as composehost's are. */
@@ -693,7 +695,7 @@
        reopen alike), so the sheet opens on it. */
     function askSheet() {
       wantSheet = false;
-      try { frame.contentWindow.postMessage({ type: 'skribl:compose:sheet' }, window.location.origin); }
+      try { frame.contentWindow.postMessage({ type: 'skribl:compose:sheet', on: sheetOn }, window.location.origin); }
       catch (e) { /* the frame is gone: nothing to ask */ }
     }
     /* Whatever `go` does to the frame: a new address means a new editor,
@@ -822,10 +824,13 @@
       /* WRAP IT AGAIN, inside an edit (compose.js EDITING), and a Change
          under a draw-back (compose.js WHAT IT SHOWS): the editor with its
          own Post sheet open on the drawing, the Wrap row first. */
-      sheet: function (back) {
+      sheet: function (back, on) {
         from = back || null;
         wantHelp = false;
         wantSheet = true;
+        /* `on`: 'paper' opens it on its papers (a drawing's "Wrapping paper"
+           line, the owner's C, Dec 12); anything else, as it opens. */
+        sheetOn = on === 'paper' ? 'paper' : null;
         moved(function () { pad.open(); });
         if (heard) askSheet();
       },

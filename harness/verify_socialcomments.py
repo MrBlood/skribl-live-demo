@@ -204,6 +204,13 @@ built, tried and set aside; docs/SOCIAL-SITE.md section 18):
      never kinking, the piece into a face straight; the same with no script;
      a landing's glow on the band's shape and a quiet line inside it; High
      Contrast the line in the mode's ink.
+ 54. THREE TAPS FOR A DRAWING IN A COMMENT (the owner's yes, Dec 12): Draw,
+     Done, Post; the sheet's choices lines under the drawing, each a Change
+     opening the sheet, which says comment; Flip's Add the same.
+ 55. ITS WRAPPING PAPER, A LINE OF ITS OWN (the owner's "C for the wrapper",
+     Dec 12): "Wrapping paper: none · Add" under Before Play, opening the
+     sheet already on its papers; Kraft picked, the line names it and Before
+     Play steps aside; posted, the comment's drawing carries the paper.
 
 SOCIALCOMMENTS_PART=<n>[,<m>] runs those sections only (calibration); a
 section makes the people it needs. Every row was shown red by breaking one
@@ -6454,11 +6461,12 @@ with sync_playwright() as p:
             got, err = steps(done_back)
             back, drafted = got.get("back") or {}, got.get("drafted") or {}
             check("Draw opens the Pad asking for three taps (lines=1, into=comment), and Done hands the drawing straight"
-                  " back into the box, no sheet on the way, its two choices as lines under it: Viewers start at Auto and"
-                  " Before Play: the finished drawing, each with its Change",
+                  " back into the box, no sheet on the way, its choices as lines under it: Viewers start at Auto,"
+                  " Before Play: the finished drawing, each with its Change, and its wrapping paper, none, Add",
                   err is None and "lines=1" in got.get("src", "") and "into=comment" in got.get("src", "")
                   and back.get("straight") and drafted.get("shown") and drafted.get("attached")
-                  and back.get("lines") == ["Viewers start at Auto · Change", "Before Play: the finished drawing · Change"],
+                  and back.get("lines") == ["Viewers start at Auto · Change", "Before Play: the finished drawing · Change",
+                                            "Wrapping paper: none · Add"],
                   f"{got}; stopped {err}")
 
             def change_before():
@@ -6483,8 +6491,9 @@ with sync_playwright() as p:
                   " the first line chosen there and Add, the line says it",
                   err is None and said.get("open") and said.get("head") == "Add to your comment"
                   and said.get("sub") == "It goes in your comment, and plays there" and said.get("button") == "Add to comment"
-                  and not said.get("tick") and len(lines) == 2 and lines[0] == "Viewers start at Auto · Change"
-                  and re.fullmatch(r"Before Play: the drawing at \d+:\d\d · Change", lines[1] or "") is not None,
+                  and not said.get("tick") and len(lines) == 3 and lines[0] == "Viewers start at Auto · Change"
+                  and re.fullmatch(r"Before Play: the drawing at \d+:\d\d · Change", lines[1] or "") is not None
+                  and lines[2] == "Wrapping paper: none · Add",
                   f"{got}; stopped {err}")
 
             def change_start():
@@ -6542,9 +6551,10 @@ with sync_playwright() as p:
             got, err = steps(flip_back)
             fl = got.get("lines") or []
             check("on Flip, Add hands the flip book straight back the same way (lines=1, into=comment), no sheet on the"
-                  " way, with the one line Flip has: what shows before Play (Flip has no speed row)",
+                  " way, with what Flip has: what shows before Play, and its wrapping paper (Flip has no speed row)",
                   err is None and "lines=1" in got.get("src", "") and got.get("straight") and got.get("shown")
-                  and len(fl) == 1 and fl[0].startswith("Before Play: ") and fl[0].endswith(" · Change"),
+                  and len(fl) == 2 and fl[0].startswith("Before Play: ") and fl[0].endswith(" · Change")
+                  and fl[1] == "Wrapping paper: none · Add",
                   f"{got}; stopped {err}")
             # A POST OF YOUR OWN KEEPS ITS SHEET: Home's composer asks for nothing of the kind.
             pg.goto(BASE + "/social/", wait_until="domcontentloaded")
@@ -6553,6 +6563,73 @@ with sync_playwright() as p:
                   " into=comment)", bool(mk) and "lines=1" not in mk and "into=" not in mk, f"composer's Pad {mk}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(54, exc)
+
+    # ITS WRAPPING PAPER, A LINE OF ITS OWN (the owner, Dec 12: "When I draw a comment I get the new screen, but
+    # wrapping paper default is not there? Should it be? It's there if I hit change on something, otherwise it's
+    # hidden"; mocked beside now as B and C, claude.ai artifact HfKkTuqkn2ptJ4Q5voGsbb; "C for the wrapper"). Under
+    # a drawing handed straight back, "Wrapping paper: none · Add", which opens the editor's sheet already on its
+    # papers; Kraft picked and Add, the line names it and Before Play steps aside (the paper is what shows before
+    # Play); posted, the comment's drawing carries the paper.
+    PAPER_ON = """() => { const o = document.getElementById('postOverlay'), m = document.querySelector('#postWrapMode [data-mode="paper"]'),
+      shelf = document.getElementById('postWrapPaper'), t = document.querySelector('#postWrapReady .post-wrap-tile[aria-pressed="true"]');
+      return { open: !!o && !o.hidden, paper: !!m && m.classList.contains('on'), shelf: !!shelf && !shelf.hidden,
+               ringed: t ? t.getAttribute('data-paper') : null, head: (document.querySelector('.post-head-words') || {}).textContent }; }"""
+    if part(55, "its wrapping paper, a line of its own: none and Add, opening the sheet on its papers; a paper named,"
+                " Before Play aside; posted with the drawing"):
+        try:
+            juno = someone(b, "juno", "Juno Park")
+            mira = someone(b, "mira", "Mira Okafor")
+            p55 = make_post(juno, "Section 55, a gift", seed=551)
+            pg = mira.pg
+            open_post(pg, p55)
+
+            def wrapped():
+                open_box(pg)
+                pg.click("[data-cm-open=pad]", timeout=8000)
+                fr = editor_frame(pg, "skribl-pad")
+                back = add_from_pad(pg, fr) if fr else {}
+                pg.click('[data-cm-show="paper"]', timeout=8000)
+                fr = editor_frame(pg, "skribl-pad")
+                fr.wait_for_function("() => { const o = document.getElementById('postOverlay'); return !!o && !o.hidden; }",
+                                     timeout=10000)
+                pg.wait_for_timeout(700)
+                on = fr.evaluate(PAPER_ON)
+                fr.click('#postWrapReady .post-wrap-tile[data-paper="kraft"]')
+                pg.wait_for_timeout(600)
+                fr.click("#postSubmitBtn")
+                pg.wait_for_function(EDITOR_GONE, arg="commentPad", timeout=10000)
+                pg.wait_for_timeout(700)
+                after = pg.evaluate(CM_LINES)
+                pg.fill("[data-cm-words]", "Section 55, wrapped")
+                posted = pg.evaluate(POST_AND_WATCH)
+                return {"back": back, "on": on, "after": after, "id": posted.get("id")}
+
+            got, err = steps(wrapped)
+            back, on, after = got.get("back") or {}, got.get("on") or {}, got.get("after") or []
+            check("after Draw and Done, its wrapping paper is a line of its own under Before Play: \"Wrapping paper: none"
+                  " · Add\"",
+                  err is None and back.get("straight")
+                  and back.get("lines") == ["Viewers start at Auto · Change", "Before Play: the finished drawing · Change",
+                                            "Wrapping paper: none · Add"],
+                  f"{back}; stopped {err}")
+            check("...and Add opens the editor's sheet already on its papers: the Wrap row on Wrapping paper, the shelf"
+                  " showing, a paper ringed as a tap on Wrapping paper rings one, the sheet still saying comment",
+                  err is None and on.get("open") and on.get("paper") and on.get("shelf") and bool(on.get("ringed"))
+                  and on.get("head") == "Add to your comment", f"{on}; stopped {err}")
+            cid = got.get("id")
+            row = db("select skribl_id from social_comments where public_id = ?", (cid or "",))
+            skr = row[0][0] if row else None
+            pay = db("select payload_json from skribl_posts where public_id = ?", (skr or "",))
+            pj = json.loads(pay[0][0]) if pay and isinstance(pay[0][0], str) else (pay[0][0] if pay else {})
+            wp = ((pj or {}).get("wrap") or {}).get("paper") or {}
+            check("...Kraft picked and Add: the line names it, \"Wrapping paper: Kraft with string · Change\", and Before"
+                  " Play steps aside (the paper is what shows before Play); posted, the comment's drawing carries the"
+                  " kraft paper",
+                  err is None and after == ["Viewers start at Auto · Change", "Wrapping paper: Kraft with string · Change"]
+                  and bool(cid) and wp.get("ready") == "kraft",
+                  f"lines {after}; comment {cid}; skribl {skr}; wrap {(pj or {}).get('wrap')}; stopped {err}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(55, exc)
 
     if part(19, "no page errors, no console errors and no CSP violations"):
         try:

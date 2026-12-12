@@ -1635,19 +1635,40 @@
       if (straight()) { cfg.submit(); return; }
       open();
     }
-    /* WHAT IT SHOWS, IN TWO LINES (2A): where a viewer starts, as the speed
+    /* WHAT IT SHOWS, IN LINES (2A): where a viewer starts, as the speed
      * row's pill says it (the editor's own `start`; null where it has no
      * speed row: Flip), and what shows before Play in a few words (the
      * editor's wrap `line`, or a wrapping paper; null with no Wrap row). Sent
      * with the drawing as it goes back (editor_compose.js deliver), for the
-     * host's lines. */
+     * host's lines. AND ITS WRAPPING PAPER, A LINE OF ITS OWN (the owner's
+     * C, Dec 12: "When I draw a comment ... wrapping paper default is not
+     * there?", then "C for the wrapper"): `paper` is '' with none on, so a
+     * host can say "Wrapping paper: none", the paper's own name with one
+     * ("Kraft with string"; the one you drew, one of yours, a photo), and
+     * null with no Wrap row. */
+    function paperSaid(st) {
+      if (!st || !st.name) return '';
+      if (st.photo) return 'a photo';
+      if (st.name === 'new') return 'the one you drew';
+      if (st.name === 'yours' || st.name.indexOf('mine:') === 0) return 'one of yours';
+      return st.label || 'a paper';
+    }
     function lines() {
       var W = cfg.wrap, k = wrapRow && W && W.kind ? W.kind() : null;
       var st = WP && WP.state ? WP.state() : null;
       return {
         start: cfg.start ? cfg.start() || null : null,
-        before: !k ? null : st && st.name ? 'wrapping paper' : W.line ? W.line(W.at()) || null : null
+        before: !k ? null : st && st.name ? 'wrapping paper' : W.line ? W.line(W.at()) || null : null,
+        paper: !k || !WP ? null : paperSaid(st)
       };
+    }
+    /* ...AND OPENED ON THE PAPERS: a host's "Wrapping paper" line asks for
+     * the sheet with the Wrap row on Wrapping paper and its shelf showing,
+     * as a tap on it would (the Wrap row leads the sheet, so the shelf is in
+     * view as it rises). Already on a paper, it stays on that paper. */
+    function onPaper() {
+      var b = wrapMode && wrapMode.querySelector('[data-mode="paper"]');
+      if (b && !b.classList.contains('on') && !b.disabled && !(wrapRow && wrapRow.hidden)) b.click();
     }
 
     var handle = {
@@ -1655,6 +1676,7 @@
       press: press,
       straight: straight,
       lines: lines,
+      onPaper: onPaper,
       close: close,
       setState: setState,
       refuse: refuse,
