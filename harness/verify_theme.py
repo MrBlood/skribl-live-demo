@@ -877,6 +877,10 @@ with sync_playwright() as p:
               f"page's own hit at its middle) and the line under them a line high",
               ok and _pressed(st) == ["true", "false", "false"] and all(o["reach"] for o in st["opts"])
               and st["sayH"] >= 13, json.dumps(st)[:500])
+        if not ok:
+            # Without the row the rest asks nothing it can answer: red once, above.
+            pg.close()
+            continue
         # A TAP ON EACH, and the words read as painted on each paper.
         reads = {}
         for name, hexc in (("Dark", DARK_GROUND), ("Paper", PAPER), ("White", WHITE)):
@@ -950,6 +954,37 @@ with sync_playwright() as p:
         n = pg.evaluate(_INK)
         check(f"{label}: a scribble that starts and ends on Paper is drawn and picks nothing (the dark canvas stays)",
               n >= 5 and on(loop, DARK_GROUND), f"{n} points; {loop}")
+        pg.close()
+        # THE PAPERS ARE THE PEN'S: another tool (the Eraser here; Flip's Fill and Stamp, which land where you
+        # tap, are tools as it is) and Text open take them out of the way and out of reach, the words staying;
+        # the pen, and Text closed, bring them back.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
+
+        def _aside():
+            st = pg.evaluate(_PICK)
+            return bool(st) and not st["hidden"] and all(not o["reach"] and o["vis"] == "hidden" for o in st["opts"])
+
+        def _back():
+            st = pg.evaluate(_PICK)
+            return bool(st) and all(o["reach"] and o["vis"] == "visible" for o in st["opts"])
+        pg.click("#eraserToolBtn")
+        pg.wait_for_timeout(450)
+        a_eraser = _aside()
+        pg.click("#penToolBtn")
+        pg.wait_for_timeout(450)
+        b_pen = _back()
+        # Text, chosen as a person chooses it (the Shape tool's own row, as verify_text chooses it).
+        pg.evaluate("() => document.querySelector('#shapeSeg [data-shape=\"text\"]').click()")
+        pg.wait_for_timeout(450)
+        a_text = _aside()
+        pg.click("#penToolBtn")
+        pg.wait_for_timeout(450)
+        b_text = _back()
+        check(f"{label}: the papers are the pen's: the Eraser picked, they step out of the way and out of reach "
+              f"(the words staying), the pen brings them back; Text chosen, the same, and back with the pen",
+              a_eraser and b_pen and a_text and b_text,
+              json.dumps({"eraser": a_eraser, "pen": b_pen, "text": a_text, "pen again": b_text}))
         pg.close()
         # A BLANK CANVAS FOLLOWS THE THEME, and the ring with it.
         pg = browser.new_page(viewport=_PVP, color_scheme="light")

@@ -37,8 +37,8 @@
    * where it began (the editor's own pointerdown at the press's first point,
    * then the move that showed it was one; the editor captures the pointer
    * there, as it does any stroke, so the rest of it arrives on the canvas
-   * itself) and nothing is picked. Only a press that lifts where it landed is
-   * a tap. A finger on a paper scrolls and zooms nothing: the canvas's own
+   * itself, and the click its lift brings goes there too) and nothing is
+   * picked. Only a press that lifts where it landed is a tap. A finger on a paper scrolls and zooms nothing: the canvas's own
    * rule (touch-action in the stylesheet; a touchmove refused here, as the
    * canvas refuses one, for iOS). */
   var SLOP = 6;
@@ -68,20 +68,12 @@
     c.dispatchEvent(again('pointerdown', press, press.clientX, press.clientY));
     c.dispatchEvent(again('pointermove', e, e.clientX, e.clientY));
   }, true);
-  function lift(e) {
-    if (!press || e.pointerId !== press.pointerId) return;
-    press = null;
-    // Past the click this lift may bring (it comes in the same turn), a
-    // handed stroke is over: the next press on a paper is a tap again.
-    if (handed) setTimeout(function () { handed = false; }, 0);
-  }
+  function lift(e) { if (press && e.pointerId === press.pointerId) press = null; }
   document.addEventListener('pointerup', lift, true);
   document.addEventListener('pointercancel', lift, true);
   pick.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
   pick.addEventListener('click', function (e) {
-    // The click a handed stroke ends in is the stroke's, never a pick.
-    if (handed) { handed = false; return; }
     var b = e.target && e.target.closest && e.target.closest('[data-paper]');
     if (!b) return;
     var hex = String(b.getAttribute('data-paper')).toLowerCase();
@@ -94,4 +86,18 @@
 
   new MutationObserver(lit).observe(group, { subtree: true, attributes: true, attributeFilter: ['class'] });
   lit();
+
+  /* THE PAPERS ARE THE PEN'S. Another tool takes the canvas's taps (Flip's
+   * Fill and Stamp land where you tap, Text puts its words there, Recolor
+   * picks a line): while one is the tool, or Text is open, the papers fade
+   * out of the way, out of reach, and come back with the pen. The words stay. */
+  var pen = document.getElementById('penToolBtn');
+  function aside() {
+    var b = document.body.classList;
+    pick.classList.toggle('is-aside', !!((pen && !pen.classList.contains('active'))
+      || b.contains('text-open') || b.contains('text-placing') || b.contains('text-writing') || b.contains('recoloring')));
+  }
+  if (pen) new MutationObserver(aside).observe(pen, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(aside).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  aside();
 })();

@@ -1580,6 +1580,11 @@ body.playback-paused .tap-paused { display: grid; }
 /* Its own line height: Flip's words sit in a box of none (flip.css). */
 .paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; }
 .canvas-empty-hint.hidden .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
+/* ...and they are the pen's: with another tool, or Text open, they fade out
+   of the way and out of reach, and come back with the pen (lib/paperpick.js). */
+.paper-pick { transition: opacity 0.3s ease; }
+.paper-pick.is-aside { opacity: 0; }
+.paper-pick.is-aside .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
 /* A FACE'S PHOTO TO TRACE (the Pad's ?face=1, editor_face.js): the guide's
    two lines sit on one soft backing of the canvas's own lightness, so they
    read over whatever the photo has under them. In the canvas's see-through

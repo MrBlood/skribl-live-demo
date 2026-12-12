@@ -62610,3 +62610,66 @@ and --pic-mark-ink, the same values; 13 again. Run again on it: verify_surfaces
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
+
+## After v331 -- The paper, said: a new drawing's papers on its empty canvas (the owner's B, Dec 11)
+
+The owner, Dec 11, on the choices page (its "The paper" question, after the
+paper mock, https://claude.ai/artifact/Rknj7t2KkDWsbiwEG7S45M): "B · your
+rule, said". The six-person review (Dec 11) had found Theo's drawing posted
+on black paper in a light feed because his phone was in dark mode: the rule
+from around v320 ("Do Paper.": a new drawing starts on the theme's own
+ground, Paper in light and the dark canvas in dark) was right, and nobody
+could see it at the moment it mattered. A, Paper in both themes, would have
+decided for the artist; B keeps the rule and says it.
+
+AS BUILT, AS MOCKED: under the empty canvas's words ("Draw anything" on the
+Pad, "Draw page 1" on Flip) the three main papers, Dark, Paper and White,
+the one the canvas is on ringed, and "Everyone sees it on this paper", in the
+words' own ink (5.89:1 on the dark canvas, 5.7 on Paper, 5.97 on White, as
+painted). One tap changes it; the first stroke takes it away with the words.
+Every paper is still in the draw drawer. Only on a new drawing: not a face,
+a wrapping paper, a tune or letters (not drawing back either, whose words
+already step aside: her paper is hers).
+
+ONE WAY TO PICK A PAPER. The row picks nothing of its own: a tap presses the
+draw drawer's own swatch (`lib/paperpick.js`), so the editor paints, lights
+and saves it as a tap in the drawer does, and `lib/canvasground.js` hears a
+ground picked by hand (kept through a theme switch, as a drawer pick is). The
+ring is the drawer's: whatever the drawer has lit, the row lights, so a blank
+canvas following a theme switch takes the ring with it, and a paper the row
+does not carry (navy) rings none.
+
+FOUND ON THE WAY, AND MADE RIGHT:
+- A STROKE THAT STARTS ON A PAPER. The papers sit in the canvas's middle,
+  where a first stroke often starts, and in the mock a press there was the
+  button's: the stroke was lost, and one that ended where it began picked the
+  paper. Now a press that moves before it lifts is a stroke, handed to the
+  canvas where it began (the editor's own pointerdown at its first point,
+  then the move that showed it was one; the editor captures the pointer, as
+  for any stroke), and nothing is picked; only a press that lifts where it
+  landed is a tap. A finger on a paper scrolls and zooms nothing (the
+  canvas's touch-action, and a touchmove refused, for iOS).
+- FLIP'S WORDS SIT IN A BOX OF NO LINE HEIGHT (flip.css, `.flip-wrap`), so
+  the row's last line had none, and sat on the names. It has its own.
+
+PAD AND FLIP: shared. One partial (`_skribl_paper_pick.html`), one module
+(`lib/paperpick.js`), one set of rules in styles.css, each dot the drawer
+swatch's own size and ring. Flip next: nothing.
+
+THE CHECKS (verify_theme, "the paper, said", both editors): the row's words
+and order; Dark ringed alone in the dark theme, each paper painted where it
+is and the line a line high; a tap on Paper and on White is the drawer's own
+pick (painted, held, lit, saved), rung alone, drawing nothing; the words 4.5:1
+or more as painted on all three; Paper tapped in dark kept through light and
+back; the ring following the drawer (navy none, White White); a stroke from a
+paper drawn from its first point, picking nothing, and the first stroke
+taking the papers out of sight, reach and the keyboard's order; a scribble
+that ends on the paper it began on still a stroke; Paper ringed in light and
+the ring following a blank canvas to Dark; on a touch phone, 44px or more each,
+a tap picking White and a finger's stroke from Paper drawing with the page
+unmoved; no row for a face, a wrapping paper, a tune or letters. As built,
+CALIB_PENDING
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
