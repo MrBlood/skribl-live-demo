@@ -2756,6 +2756,42 @@ CAL'S VIEW, which the owner has not answered beyond the question:
 Each, when the owner picks it up: mocked first, light and dark, phone and
 desk, now beside it, and weighed against the four pillars.
 
+## 6aw. The flourish under words, a real mark (owner, Dec 11: "Make a note")
+
+The owner, Dec 11, of the flourish under the welcome's "draw themselves" (a
+screenshot of the front door in dark): "Remember that we need to make this
+look like a real mark. It looks fake and cheesy. We need it to look
+authentic. Make a note."
+
+WHAT IT IS: the owner's flourish (Nov 29, "all yes for the lines under
+words"; DECISIONS.md, "The owner's flourish under words"), read once off the
+owner's own picture by harness/tools/make_flourish.py into
+social/templates/social/_flourish.html: one centre line of even width,
+clipped to an outline whose two ends lift, drawn on in 0.3s. The same mark in
+two sizes: `hand` under "draw themselves" on the front door, `tab` under a
+profile's chosen tab.
+
+WHY IT MAY READ FAKE (Cal's reading, to check with the owner, not a
+verdict): between its two ends nothing changes the way a pen's line does.
+Its width is the same all along, where a hand presses into a turn and
+lightens on a fast run; its curves are a vector's, too even; the little
+zigzag at its end too regular; and it draws at one speed, where a hand slows
+into the hairpin and flicks the tail. The Pad's own bar for a good replay is
+the measure (WORKING-AGREEMENTS, "What good looks like in a replay":
+pressure that changes along each stroke, natural speed, ends tapered by
+pressure, a little wobble, never jitter).
+
+A DIRECTION, NOT DECIDED: the mark drawn by a real hand in the Pad, the
+owner's own if they like (as "Draw anything" is in the owner's own letters,
+a recording the page draws: lib/handwords.js), kept with its pressure and
+its timing, so it is a real stroke and draws itself as it was drawn; the
+profile tab's size its own drawing, or the same one scaled. Mocked first,
+beside now, on a phone and a desk, light and dark, before anything changes,
+and weighed against "crisp, not blurry" (a real pen's edge, not a soft glow)
+and "never busy".
+
+Not started.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
