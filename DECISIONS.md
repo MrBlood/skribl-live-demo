@@ -63382,4 +63382,15 @@ the switch's book element for element, the page menu draws the partial, and
 the old line book is in no template or script. SHOWN RED: on main (the old
 book in all four places) and with one module's ball drawn larger.
 
-THE SUITES: FIX_BATTERY_PENDING
+THE SUITES, side by side, two at a time (harness/run_parallel.py -j 2),
+21 of 21 green in 42 minutes: verify_icons 88/88, verify_posted 164/164,
+verify_contrast 361/361, verify_contrastdark 361/361, verify_gallery
+234/234, verify_library 248/248, verify_galib 192/192, verify_menu 78/78,
+verify_a11y 478/478, verify_socialprofile 109/109, verify_clouddrafts
+120/120, verify_amber 112/112, verify_mediaauthz 52/52, verify_seam 565/565,
+verify_hostseams 171/171, verify_words 34/34, verify_sheetswipe 247/247,
+verify_jsstrip 39/39, verify_player_isolation 85/85, verify_wrappaper 48/48,
+verify_docs 164/164. The full battery was not run; main's run after the
+merge runs it.
+
+Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
