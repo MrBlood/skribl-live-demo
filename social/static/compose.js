@@ -393,12 +393,15 @@
      says it. Posts of your own keep the sheet, and have no lines. */
   var shows = q('[data-compose-shows]');
   var showStart = q('[data-compose-show="start"]'), showBefore = q('[data-compose-show="before"]');
+  var showPaper = q('[data-compose-show="paper"]');
   function showsFit() {
     if (!shows) return;
     var L = !editing && back && att && att.kind === 'payload' && att.over ? att.lines : null;
+    var paper = L && typeof L.paper === 'string' ? L.paper : null;
     showSay(showStart, L && L.start);
-    showSay(showBefore, L && L.before);
-    shows.hidden = !(L && (L.start || L.before));
+    showSay(showBefore, paper ? null : L && L.before);
+    paperSay(showPaper, paper);
+    shows.hidden = !(L && (L.start || L.before || paper !== null));
   }
   function showSay(btn, said) {
     if (!btn) return;
@@ -406,11 +409,22 @@
     var w = btn.querySelector('[data-compose-show-words]');
     if (w) w.textContent = said || '';
   }
-  [showStart, showBefore].forEach(function (btn) {
+  /* ITS WRAPPING PAPER, A LINE OF ITS OWN (the owner's "C for the wrapper",
+     Dec 12), as in a comment (comments.js paperSay): '' is none, "Add"; a
+     name is the paper on, "Change", and Before Play steps aside; null, no
+     Wrap row, no line. It opens the sheet on its papers. */
+  function paperSay(btn, paper) {
+    if (!btn) return;
+    btn.hidden = paper === null;
+    var w = btn.querySelector('[data-compose-show-words]'), act = btn.querySelector('[data-compose-show-act]');
+    if (w) w.textContent = paper || 'none';
+    if (act) act.textContent = paper ? 'Change' : 'Add';
+  }
+  [showStart, showBefore, showPaper].forEach(function (btn) {
     if (btn) btn.addEventListener('click', function () {
       if (!att || !att.over || sending) return;
       att.over.art(null);
-      att.over.sheet(btn);
+      att.over.sheet(btn, btn === showPaper ? 'paper' : null);
     });
   });
 

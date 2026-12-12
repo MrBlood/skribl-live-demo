@@ -93,8 +93,9 @@
  *                                            post: Wrap it again, inside it;
  *                                            a Change under a draw-back)
  *
- * `lines` on done is {start, before}: where a viewer starts and what shows
- * before Play, each in a few words or null (lib/postsheet.js lines), for a
+ * `lines` on done is {start, before, paper}: where a viewer starts and what
+ * shows before Play, each in a few words or null, and its wrapping paper ('',
+ * none; its name; null, no Wrap row: lib/postsheet.js lines), for a
  * host that says them under a draw-back (the owner's 2A, Dec 11). A host
  * that does asks with underlay's `lines: true`, and drawing back for it the
  * drawing goes straight back without the Post sheet, on Add and on the
@@ -417,12 +418,18 @@
      while its base decodes, and the sheet's picture is made from the
      canvas, so a sheet opened at once showed the paper without the lines
      (a draw-back's, her drawing alone: found walking the owner's 2A). */
-  function onSheet() {
-    var tries = 0;
+  function onSheet(d) {
+    var tries = 0, on = d && d.on === 'paper' ? 'paper' : null;
     (function again() {
       var pb = doc.getElementById('postBtn'), s = sheet();
       var laid = typeof baseReadyNow !== 'function' || baseReadyNow();
-      if (pb && !pb.disabled && s && laid) { if (!s.isOpen()) s.open(); return; }
+      if (pb && !pb.disabled && s && laid) {
+        if (!s.isOpen()) s.open();
+        /* ON ITS PAPERS (the owner's C, Dec 12): the host's "Wrapping
+           paper" line, the Wrap row on Wrapping paper (lib/postsheet.js). */
+        if (on && s.onPaper) s.onPaper();
+        return;
+      }
       if (++tries < 40) setTimeout(again, 75);
     })();
   }
@@ -451,7 +458,7 @@
     if (d && d.type === 'skribl:compose:art') { onArt(d); return; }
     if (d && d.type === 'skribl:compose:refused') { onRefused(d); return; }
     if (d && d.type === 'skribl:compose:kept') { onKept(); return; }
-    if (d && d.type === 'skribl:compose:sheet') { onSheet(); return; }
+    if (d && d.type === 'skribl:compose:sheet') { onSheet(d); return; }
     /* A face's photo to trace: face mode alone has the guide (editor_face.js
        is loaded only there), so anywhere else this does nothing. */
     if (d && d.type === 'skribl:compose:guide') {
