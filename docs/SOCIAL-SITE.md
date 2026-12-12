@@ -5997,9 +5997,11 @@ DECISIONS.md's entry of the same name.
 
 - **No band.** Every conversation is lit from below by the light the page
   wears at its top (`body`: Skribl purple, an oval; Pad's and Flip's), turned
-  over and fainter: `--cm-glow`, 6% in dark and 4% in light, so the two read
-  the same (1.04:1 from the page at the middle of a floor), in the
-  conversation's own proportions, gone by 60% of the way.
+  over and fainter: `--cm-glow`, 3% in dark and 2% in light since the
+  owner's F3 (section 108; 6% and 4% until then, reaching past halfway), so
+  the two read the same (about 1.02:1 from the page at the middle of a
+  floor), as wide as the conversation and half its height, gone a quarter
+  of the way up.
 - **A groove drawn by hand** under every conversation but the last, edge to
   edge: a fine line with its glint just under it, waving under a pixel,
   Home's way with its line between posts; two wavers (`--cm-groove-a`, `-b`)
@@ -6349,3 +6351,24 @@ sheet on its papers; Kraft named, Before Play aside, posted with the paper)
 and 54 (three lines, Flip's two); `verify_socialdrawback.py` 25 (four lines
 under a draw-back; Flip's paper from its own line, opened on its papers,
 named, Before Play aside).
+
+## 108. The light under each comment, fainter (Dec 12)
+
+The owner, of a post's comments in dark on their phone: "The fade up shows
+up too much, maybe less - even fainter?" Mocked beside now (section 96's E1)
+as F1 (two-thirds as strong), F2 (half, the same shape) and F3 (half, and
+rising half as high), claude.ai artifact 14AT8Du4gDx9u6Fsph9ypW; the
+owner's "F3".
+
+- **Half as strong:** `--cm-glow` 3% in dark and 2% in light (6% and 4%
+  before), so the two still read the same.
+- **Kept down at the line:** the light's oval as wide as the conversation
+  and half its height (`radial-gradient(115% 50% at 50% 106%, ...)`, gone
+  at 60%), so it lifts the groove and is gone a quarter of the way up,
+  out of the comment's words.
+- Square, the groove, High Contrast and the landing glow as they were.
+
+Checks: `verify_socialcomments.py` 51 (the token and the oval as styled; as
+painted at the middle of a conversation 8px over its foot, no more than
+1.03:1 from the page and there in light; none at its side or top; gone a
+third of the way up, read with the conversation's own contents hidden).
