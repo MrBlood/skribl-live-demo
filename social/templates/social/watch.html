@@ -31,7 +31,13 @@
 <div class="wt" data-watch data-show="{{ show }}" data-more="{{ url_for('social.watch_more') }}" data-next="{{ next or '' }}">
   {% for c in cards %}<section class="wt-slide" aria-roledescription="drawing">{{ post_card(c) }}</section>{% endfor %}
   <section class="wt-slide wt-last" data-wt-last{% if next %} hidden{% endif %}>
-    {% set at_end = "That’s every drawing here for now." %}<p class="wt-none" data-end="{{ at_end }}">{% if cards %}{{ at_end }}{% else %}No drawings here yet.{% endif %}</p>
+    {#- KEEP WATCHING (the owner's yes to the four small fixes, Dec 11): the end
+        of Moving or Following was a dead end even when Everyone had more. It
+        says which list ended, and offers Everyone, Back to Home under it;
+        from Everyone the end is as it was. #}
+    {% set named = {'moving': 'Moving', 'following': 'Following'}.get(show) %}
+    {% set at_end = ("That’s every drawing in " ~ named ~ " for now.") if named else "That’s every drawing here for now." %}<p class="wt-none" data-end="{{ at_end }}">{% if cards %}{{ at_end }}{% else %}No drawings here yet.{% endif %}</p>
+    {% if named %}<a class="btn btn-big btn-primary" href="{{ url_for('social.watch', show='everyone') }}" data-wt-more>Keep watching: Everyone</a>{% endif %}
     <a class="btn btn-big" href="{{ url_for('social.home') }}">Back to Home</a>
   </section>
 </div>

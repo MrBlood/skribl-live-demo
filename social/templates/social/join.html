@@ -67,6 +67,18 @@
       <p class="fine center legal-agree">Joining means you agree to the Terms and the Community rules. Privacy says what we keep.</p>
       <nav class="legal-foot" aria-label="The rules"><a href="{{ url_for('social.terms') }}">Terms</a><a href="{{ url_for('social.privacy') }}">Privacy</a><a href="{{ url_for('social.rules') }}">Community rules</a></nav>
     </div>
+    {#- NO LINK AT ALL (the owner's yes to the four small fixes, Dec 11): somebody
+        who opens /social/join with nothing after the # never had a link, so
+        "doesn't work anymore" was untrue. The truth, kindly, in the invites'
+        own words (a friend can send one, since the owner's A, three each). #}
+    <div class="link-none" data-link-none hidden>
+      <h1 class="si-title" id="noneTitle">Blooby is invite-only for now</h1>
+      <p class="si-lede">A friend on Blooby can send you a link. Looking around is for everyone, and so is making a drawing.</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-big" href="{{ url_for('social.home') }}">Look around Blooby</a>
+        <a class="btn btn-big" href="{{ url_for('social.signin') }}">Sign in</a>
+      </div>
+    </div>
     {% include 'social/_gone.html' %}
   </section>
 </div>

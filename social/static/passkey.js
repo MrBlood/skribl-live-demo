@@ -228,7 +228,15 @@
        a page does not load again for that: this one does, and checks it. */
     window.addEventListener('hashchange', function () { window.location.reload(); });
     try { linkCode = decodeURIComponent(window.location.hash.replace(/^#/, '')); } catch (e) { linkCode = ''; }
-    if (!linkCode || linkCode.length > 200 || !window.fetch) {
+    if (!linkCode && card.querySelector('[data-link-none]')) {
+      /* No link at all (the join page opened bare): not a link that stopped
+         working, the site being invite-only (join.html). */
+      var ok0 = card.querySelector('[data-link-ok]'), none = card.querySelector('[data-link-none]');
+      if (ok0) ok0.hidden = true;
+      none.hidden = false;
+      card.setAttribute('aria-labelledby', 'noneTitle');
+      card.classList.remove('is-checking');
+    } else if (!linkCode || linkCode.length > 200 || !window.fetch) {
       linkGone();
     } else {
       post(card.getAttribute('data-link'), { code: linkCode }).then(function (j) {

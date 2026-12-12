@@ -488,7 +488,11 @@
      * Flip supplies its own loader (window.SkriblComposeLoad). */
     if (typeof global.SkriblComposeLoad === 'function') global.SkriblComposeLoad(d.payload);
     else if (typeof loadSkribl === 'function') {
-      loadSkribl(d.payload);
+      /* SAYS NOTHING (the owner's pick, Dec 11): the host laying its drawing
+         in again (Edit drawing, a Change under a draw-back) is not a draft
+         being loaded, so the Pad does not say "Draft loaded". A file or a
+         draft opened in the Pad still says so. Flip's loader says nothing. */
+      loadSkribl(d.payload, false);
       /* ...and Undo reaches every line it came with (editor_draft.js
          padUndoAfterLoad). Flip's own load keeps each page's lines undoable. */
       if (typeof global.padUndoAfterLoad === 'function') global.padUndoAfterLoad();

@@ -3186,6 +3186,8 @@ a.post-face { text-decoration: none; }
 /* A FACE NOT DRAWN YET shows its initial on the site's disc, the letter in
    the small violet words' ink (6.5:1 light, 6.9:1 dark). */
 .face-blank.has-initial { background: var(--tint); color: var(--accent-ink); font-size: 16px; font-weight: 700; line-height: 1; }
+/* ...and on a person's page, sized to its disc (the owner's yes to the four small fixes, Dec 11). */
+.prof-face .face-blank.has-initial { font-size: calc(var(--skribl-face-size) * 0.38); }
 /* THE THREAD'S LINE. BLUESKY'S WAY, OUR LOOK (the owner's yes, Nov 18):
    under a comment its conversation is followed down in the same column
    (.cm-chain), the line running down from face to face, never stepping in,
