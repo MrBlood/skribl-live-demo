@@ -62771,6 +62771,28 @@ answer at once); and the card moved off Settings' top (verify_socialsettings
 recount after are two layers, each enough alone in turn-by-turn tries, so
 taking out one of them changes nothing a check can see.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES, every site suite and the others the change reaches, side by side
+(run_parallel, three at a time, 37 minutes): 30 of 31 green. verify_social
+56/56, verify_socialactivity 51/51, verify_socialauth 86/86,
+verify_socialbookmarks 37/37, verify_socialapp 137/137, verify_socialart
+93/93, verify_socialfirst 33/33, verify_socialfollow 87/87, verify_socialinput
+13/13, verify_socialletters 49/49, verify_socialdrawback 245/245,
+verify_socialcomments 181/181, verify_socialmentions 51/51, verify_sociallikes
+112/112, verify_socialmute 70/70, verify_socialposts 86/86,
+verify_socialprofile 109/109, verify_socialposts2 138/138, verify_socialsafety
+40/40, verify_socialsearch 48/48, verify_socialreposts 116/116,
+verify_socialsettings 61/61, verify_rewrap 7/7, verify_surfaces 16/16,
+verify_docs 164/164, verify_editpost 44/44, verify_previewcache 51/51,
+verify_seam 565/565, verify_composer 59/59, verify_hello 52/52.
+
+RED, A CHECK'S DEFECT, NOT THE BOX'S: verify_socialpush 114/118 beside the
+others and 114/118 alone. Its four rows that hold Notifications under Theme
+asked for Theme first on Settings, and for a member Invite a friend now comes
+first (as mocked and picked). The rows now ask for the panel right under
+Theme, wherever Theme is; Theme's own place is verify_socialsettings 1's to
+hold. Shown red in its own copy of the tree, the panel moved below New posts
+(the row red, 19 of 20); green as built, 20 of 20 (the section, one look).
+Then verify_socialpush whole, alone: 118/118. The full battery was not run;
+main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

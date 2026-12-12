@@ -6219,4 +6219,5 @@ Take back stopping the link; three at most, asked anyway nothing made;
 another member unable to take one back, the owner able; taken down, the
 links stopped and nothing made, undone, working again; two at the very same
 instant never past three); `verify_socialsettings.py` 1 (Theme first for the
-owner, the panel after Invite a friend for a member).
+owner, the panel after Invite a friend for a member); `verify_socialpush.py` 7
+(Notifications right under Theme, wherever Theme is).

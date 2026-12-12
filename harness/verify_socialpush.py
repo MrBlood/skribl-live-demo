@@ -83,6 +83,12 @@ results = []
 check = make_check(results, with_detail=True)
 
 
+def _under_theme(order):
+    """The notifications' panel right under Theme, wherever Theme is: first for the site's owner, and after
+    Invite a friend for a member (the owner's invites A, Dec 11; verify_socialsettings 1 holds Theme's place)."""
+    return "themeTitle" in order and order[order.index("themeTitle"):][:2] == ["themeTitle", "push"]
+
+
 def part(n, label):
     if PART and str(n) not in PART.split(","):
         return False
@@ -1114,7 +1120,7 @@ with sync_playwright() as p:
                           and [r[0] for r in pan["rows"]] == ["Replies and comments", "Mentions", "Likes", "New followers",
                                                               "Reposts and quotes", "Letters", "The number on the icon"]
                           and [r[2] for r in pan["rows"]] == ["On", "On", "Off", "Off", "Off", "On", "On"]
-                          and all(pan["pills"]) and pan["order"][:2] == ["themeTitle", "push"]
+                          and all(pan["pills"]) and _under_theme(pan["order"])
                           and pan["shown"] == ["on"], json.dumps(pan)[:400])
                     check(f"{look}: only that state is drawn: no Turn on above switches that are on",
                           pan["shown"] == ["on"], str(pan["shown"]))
