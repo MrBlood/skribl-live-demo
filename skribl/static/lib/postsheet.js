@@ -1670,6 +1670,10 @@
       edit: edit,
       rewrapDone: function () { rewrapping = false; },
       isPosting: function () { return posting; },
+      // The editor's picture asked for again, a frame later: the Pad's,
+      // once the drawing's base it lays a moment on has decoded (its
+      // baseDecoded, editor_post.js).
+      repaint: wrapRepaint,
       // A change of the editor's own to the sheet's height (the Pad's speeds
       // and the line under them) glides as the sheet's own do (settle()).
       settle: settle,

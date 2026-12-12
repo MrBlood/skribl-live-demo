@@ -44,7 +44,10 @@
       clearAllWithUndo();
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.none();   // a new drawing, unwrapped
     },
-    onOpen: () => { pendingLocalId = null; openChips(false); renderSpeed(); },
+    onOpen: () => {
+      pendingLocalId = null; openChips(false); renderSpeed();
+      baseDecoded().then((late) => { if (late && ui.isOpen()) ui.repaint(); });   // (baseDecoded, below)
+    },
     // WHERE A VIEWER STARTS, as the speed row's pill says it (renderSpeed),
     // for a host's line under a draw-back (the owner's 2A, lib/postsheet.js
     // lines): Auto, As drawn, Fit, or a rate.
@@ -422,6 +425,28 @@
      Only when the base can be laid at once (baseReadyNow): a base still
      decoding would make both lays late, and the picture is then the finished
      drawing, as before Wrap. */
+  /* THE BASE, DECODED BEFORE A MOMENT IS ASKED FOR (the owner, Dec 11, of
+     Add to your post: the slider moved and the picture stayed the finished
+     drawing, until Add, Edit and Add again). A moment is painted on the
+     drawing's base (momentPixels), which is a picture even on a new drawing:
+     its first stroke keeps what was on the canvas as one (beginRecording).
+     It can be laid only once it is decoded (baseReadyNow), and nothing
+     decoded it until a replay, an Undo or the drawing laid in again did, so
+     a moment fell back to the finished drawing, on the sheet and on the
+     post's card alike. The sheet decodes it as it opens and asks for its
+     picture again when it lands (onOpen, above); a post and a wrap saved
+     again wait for it before their card is made. Answers whether it had to
+     decode one. */
+  function baseDecoded() {
+    if (baseReadyNow()) return Promise.resolve(false);
+    const src = preRecordSnapshot, img = new Image();
+    return new Promise((resolve) => {
+      img.onload = () => { if (!baseReadyNow()) _baseImgCache = { src, img }; resolve(true); };
+      img.onerror = () => resolve(false);
+      img.src = src;
+    });
+  }
+
   function momentPixels() {
     const n = wrapPoints();
     if (!n || !baseReadyNow()) return null;
@@ -544,6 +569,7 @@
     // Its small one beside it (the speed check, Nov 29), for the tiles: the
     // server serves it at /s/<id>/poster?w=s, and the card where there is
     // none.
+    await baseDecoded();   // a moment's card is laid on the base (baseDecoded, above)
     const cards = buildShareCardPair();
     if (cards && cards.full) payload.thumbnail = cards.full;
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
@@ -803,6 +829,7 @@
      carry (buildShareCardPair, the moment's when there is one). */
   async function saveRewrap() {
     ui.rewrapSaving(true);
+    await baseDecoded();
     const n = wrapPoints(), paper = wrapPaperOut();
     const wrap = Object.assign({}, n ? { at: n } : {}, paper ? { paper: paper.json } : {});
     const why = await SkriblRewrap.save(Object.keys(wrap).length ? wrap : null, buildShareCardPair(), paper && paper.picture, paper && paper.drawing,
