@@ -14,6 +14,9 @@ WHAT IS ASKED, AND HOW IT IS READ
     words say where in its time, and the drawing behind the sheet is still
     whole (the canvas's ink, before and after); the step back and on move one
     line, the step back stops at the first line.
+  * A NEW DRAWING, DRAWN THERE (the owner, Dec 12): the same on lines drawn
+    on the Pad, not laid in: the moment from the sheet's first open, and the
+    post's card the moment (a drawing's base decoded before it is asked for).
   * IT IS POSTED: the payload carries `wrap: { at }`, the points of the lines
     chosen, and its share card is the moment (pixels apart from the card of
     a post of the end; the card's own frame is the same ink, so ink alone
@@ -221,6 +224,71 @@ with sync_playwright() as p:
                   0 < rest["moment"] < rest["end"] * 0.97 and start < rest["moment"] * 0.5
                   and abs(done - rest["end"]) <= max(5, rest["end"] * 0.03),
                   {"rest": rest, "after Play": start, "at the end": done})
+
+    if part("fresh"):
+        # A NEW DRAWING, DRAWN THERE (the owner, Dec 12, of Add to your post: "Trying to show a diff spot and image
+        # doesn't change", until Add, Edit and Add again). The section above lays its drawing in with loadSkribl,
+        # which decodes the base a moment is painted on; a drawing made on the Pad has a base too (its first stroke
+        # keeps the empty canvas as one) and nothing decoded it, so the moment fell back to the finished drawing,
+        # on the sheet and on the post's card (editor_post.js baseDecoded). Drawn here as a person draws, the same
+        # three lines twice: one posted at its first line, one left on the end.
+        print("\nA NEW DRAWING, DRAWN THERE: the moment from the sheet's first open, and on the post's card")
+
+        def fresh_pad():
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            goto(pg, "/")
+            cv = pg.locator("#canvas").bounding_box()
+            for x0, y0, x1, y1 in ((0.2, 0.2, 0.8, 0.25), (0.2, 0.5, 0.8, 0.55), (0.2, 0.8, 0.8, 0.85)):
+                pg.mouse.move(cv["x"] + cv["width"] * x0, cv["y"] + cv["height"] * y0)
+                pg.mouse.down()
+                for i in range(1, 13):
+                    pg.mouse.move(cv["x"] + cv["width"] * (x0 + (x1 - x0) * i / 12),
+                                  cv["y"] + cv["height"] * (y0 + (y1 - y0) * i / 12))
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_timeout(250)
+            pg.wait_for_timeout(400)
+            pg.click("#recordBtn")   # Done, as a person ends the take; then the post's button
+            pg.wait_for_timeout(500)
+            pg.click("#postBtn")
+            pg.wait_for_selector("#postSheet", state="visible")
+            pg.wait_for_timeout(700)
+            return ctx, pg
+
+        # Its lines are the Pad's own purple, which INK (dark ink) does not count: here a line is any pixel
+        # apart from the picture's commonest colour, its paper.
+        LINES = """(src) => new Promise(res => { const im = new Image(); im.onload = () => {
+          const c = document.createElement('canvas'); c.width = 200; c.height = Math.round(200 * im.height / im.width);
+          const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+          const d = x.getImageData(0, 0, c.width, c.height).data, seen = new Map(); let best = null, most = 0;
+          for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2], n = (seen.get(k) || 0) + 1;
+            seen.set(k, n); if (n > most) { most = n; best = [d[i], d[i + 1], d[i + 2]]; } }
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - best[0]) + Math.abs(d[i + 1] - best[1]) + Math.abs(d[i + 2] - best[2]) > 90) n++;
+          res(n); }; im.onerror = () => res(-1); im.src = src; })"""
+        ctx, pg = fresh_pad()
+        f0 = row(pg)
+        f_end = pg.evaluate(LINES, f0["src"])
+        set_range(pg, 1)
+        pg.wait_for_timeout(400)
+        f1 = row(pg)
+        f_one = pg.evaluate(LINES, f1["src"])
+        check("a drawing made on the Pad, its sheet just opened: the slider moved to the first line, the picture is"
+              " the drawing as it stood then (one line's ink of three), not the finished drawing",
+              f0["lines"] == 3 and f1["src"] != f0["src"] and 0 < f_one < f_end * 0.6 and f1["wrapAt"] > 0,
+              {"lines": f0["lines"], "end_ink": f_end, "first_line_ink": f_one, "hint": f1["hint"],
+               "wrapAt": f1["wrapAt"]})
+        fid = post(pg, "Drawn there, wrapped at its first line")
+        ctx.close()
+        ctx, pg = fresh_pad()
+        fid_end = post(pg, "Drawn there, left on the end")
+        fcd = card_diff(pg, fid, fid_end) if fid and fid_end else -1
+        ctx.close()
+        fpay = payload_of(fid) if fid else {}
+        check("...posted, it carries the moment and its card is the moment (pixels apart from the same lines' card"
+              " left on the end)", bool(fpay.get("wrap", {}).get("at")) and fcd > 40,
+              {"wrap": fpay.get("wrap"), "card pixels apart": fcd})
 
     if part("flip"):
         print("\nFLIP: the strip, the picture, the post, the link page")

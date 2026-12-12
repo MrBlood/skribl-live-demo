@@ -62945,3 +62945,58 @@ there too: Cal's miss, caught by the ratchet's own "both places" note). The
 full battery was not run; main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The moment on a new drawing: the slider's picture, and the post's card (the owner's screenshots, Dec 12)
+
+The owner, Dec 12, about 6 AM, two screenshots of Add to your post: "Trying
+to show a diff spot and image doesn't change, but when I click add to post,
+then edit from there, it goes back to drawing, I click add and it shows
+image and allows me to select a moment and it displays the moment." The first
+time the sheet opened, Wrap's slider moved and its words followed ("0:03 of
+0:04") while the picture stayed the finished drawing; after Add, Edit and Add
+again, the picture followed.
+
+WHY: a moment is painted on the drawing's base (editor_post.js momentPixels),
+and the base is a picture even on a new drawing: its first stroke keeps what
+was on the canvas as one (app.js beginRecording). A moment can be laid only
+once that picture is decoded (baseReadyNow), and nothing decoded it until a
+replay, an Undo or the drawing laid in again (Edit) did; until then the moment
+fell back to the finished drawing. Not only on the sheet: the post's card is
+made the same way, so a moment chosen on a drawing made there was posted with
+the finished drawing as its card (the tiles, the link's preview), the wrap
+itself carried right. Reproduced here in Chromium, so not an iPhone quirk.
+verify_wrap never saw it: it lays its drawing in with loadSkribl, which
+decodes the base.
+
+THE FIX (editor_post.js, lib/postsheet.js; the player loads neither): the
+sheet decodes the base as it opens and asks for its picture again when it
+lands (the sheet's new `repaint`); a post and a wrap saved again wait for it
+before their card is made. A drawing whose base is decoded already pays
+nothing. Flip: not touched; its Wrap is a page, painted from the page.
+
+THE CHECK (verify_wrap, "A NEW DRAWING, DRAWN THERE"): three lines drawn on the
+Pad as a person draws them, Done, the sheet opened, the slider to the first
+line: the picture is the drawing as it stood (a third of the lines' ink:
+286 of 852), and posted, its card is pixels apart from the same lines' card
+left on the end (53). SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE: the
+tree as merged, both rows (the card 0 pixels apart: the moment ignored); the
+sheet not decoding the base as it opens, the sheet's row. ONE THAT STAYS GREEN
+ALONE, SAID PLAINLY: a post waiting for the base is a second layer, as the
+sheet's open has decoded it before Post can be pressed; it is there for a
+post whose sheet did not (a moment restored with a draft, posted straight).
+
+THE SUITES, the thirty that open or post through the sheet, or Wrap it, side
+by side (run_parallel, three at a time, 32 minutes): 30 of 30 green.
+verify_rewrap 7/7, verify_wrap 11/11, verify_sharecard 36/36, verify_wrapopen
+42/42, verify_wrappaper 48/48, verify_postmoment 82/82, verify_posttitle
+18/18, verify_posted 164/164, verify_editpost 44/44, verify_compose 97/97,
+verify_sheetstill 28/28, verify_sheetfit 36/36, verify_composer 59/59,
+verify_sheetswipe 247/247, verify_linkpage 61/61, verify_library 248/248,
+verify_captions 76/76, verify_layout 257/257, verify_parity 436/436,
+verify_seam 565/565, verify_docs 164/164, verify_ux 491/491, verify_inline
+229/229, verify_a11y 478/478, verify_jsstrip 39/39, verify_firstlook 43/43,
+verify_words 34/34, verify_audiostate 33/33, verify_music 37/37,
+verify_socialdrawback 245/245. The full battery was not run; main's run after
+the merge is.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
