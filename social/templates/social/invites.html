@@ -69,11 +69,12 @@
     <h2 class="panel-title" id="waitTitle">Waiting to be used</h2>
     {% if waiting %}
     <ul class="links">
-      {% for inv, handle in waiting %}
+      {% for inv, handle, by in waiting %}
       <li class="link-row">
         <span class="key-ic">{{ ic.link() }}</span>
         <div class="key-body">
-          <p class="key-name">{% if inv.kind == 'join' %}Invite link{% else %}Sign-in link for @{{ handle }}{% endif %}</p>
+          {#- A member's link says whose it is (the owner's A, three each): yours say nothing more. #}
+          <p class="key-name">{% if inv.kind == 'join' %}Invite link{% if by and by != me.handle %} from @{{ by }}{% endif %}{% else %}Sign-in link for @{{ handle }}{% endif %}</p>
           <p class="key-meta">Made <time datetime="{{ when_iso(inv.created_at) }}">{{ when_day(inv.created_at) }}</time> · works until <time datetime="{{ when_iso(inv.expires_at) }}" data-time>{{ when_day(inv.expires_at) }}</time></p>
         </div>
         <form method="post" action="{{ url_for('social.invites_revoke', invite_id=inv.public_id) }}">

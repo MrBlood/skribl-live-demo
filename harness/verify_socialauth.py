@@ -2090,6 +2090,185 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
               and ((jhome.get("options") or {}).get("rpId") in (None, "localhost")),
               f"elsewhere {st_far} {str(jfar)[:120]}; home {st_home} {str(jhome)[:120]}")
 
+    # ------------------------------------------------------------------ 19
+    if part(19, "a member's three invites: the card, a link shown once, the join page naming them, taken back, never past three"):
+        # The owner's A, three each (Dec 11; DECISIONS.md, "Bringing a friend"):
+        # Invite a friend first on a member's Settings; the owner's own link,
+        # once, 14 days; the join page saying who sent it; Take back; three
+        # held at most (a link waiting, or one somebody joined with); every one
+        # on the owner's Invites, any unused one taken back there; a member
+        # taken down, their links stopped.
+        owner = admin(b)
+        theo, _ = new_member(b, "theo19", "Theo Lane")
+        kit, _ = new_member(b, "kit19", "Kit Moreno")
+        CARD = """() => { const c = document.querySelector('.inv-panel'); if (!c) return null;
+            const panels = [...document.querySelectorAll('.acct > section.panel')];
+            return { index: panels.indexOf(c), title: c.querySelector('h2').textContent.trim(),
+                     subs: [...c.querySelectorAll('.panel-sub')].map(p => p.textContent.replace(/\\s+/g, ' ').trim()),
+                     link: (c.querySelector('[data-made-link]') || {}).value || null,
+                     waiting: [...c.querySelectorAll('.inv-waiting .link-row')].map(r => r.querySelector('form').getAttribute('action')),
+                     button: !!c.querySelector('form[action$="/you/invite"] button') }; }"""
+
+        def card(p):
+            p.pg.goto(BASE + "/social/you")
+            p.pg.wait_for_load_state()
+            return p.pg.evaluate(CARD)
+
+        def make(p):
+            p.pg.goto(BASE + "/social/you")
+            p.pg.click("form[action$='/social/you/invite'] button[type=submit]")
+            p.pg.wait_for_load_state()
+            return p.pg.evaluate(CARD)
+
+        def theo_links():
+            return db("select i.public_id, i.used_at is not null from social_invites i join social_people p"
+                      " on p.id = i.created_by_id where p.handle_key = 'theo19' and i.kind = 'join'")
+
+        def check_code(code):
+            c = Client()
+            c.get("/social/join")
+            st, j = c.post("/social/join/check", {"code": code})
+            return st, (j if isinstance(j, dict) else {})
+
+        c0 = card(theo)
+        owner_card = card(owner)
+        check("a member's Settings opens on Invite a friend: three invites, the same link as the owner's, saying it is"
+              " from them, and Make an invite link; the site's owner has Invites instead, and no card",
+              bool(c0) and c0["index"] == 0 and c0["title"] == "Invite a friend"
+              and c0["subs"] == ["You have 3 invites. Each link works once, for 14 days, and says it’s from you."]
+              and c0["button"] and not c0["link"] and not c0["waiting"] and owner_card is None,
+              json.dumps({"theo": c0, "owner": owner_card}))
+
+        m1 = make(theo)
+        link1 = (m1 or {}).get("link") or ""
+        row1 = db("select kind, julianday(expires_at) - julianday(created_at) from social_invites where code_hash = ?",
+                  (hashed(code_of(link1)),))
+        again = card(theo)
+        owner.pg.goto(BASE + "/social/invites")
+        listed = owner.pg.evaluate("() => [...document.querySelectorAll('.links .key-name')].map(e => e.textContent.trim())")
+        check("Make an invite link: the link shown once, in the card, its code after the #; two left and the one"
+              " waiting, with Take back; kept as a join link for 14 days; not shown again; on the owner's Invites"
+              " as \"Invite link from @theo19\"",
+              link1.startswith(BASE + "/social/join#") and m1["subs"][1].startswith("You have 2 invites.")
+              and len(m1["waiting"]) == 1 and [(k, round(d * 24, 2)) for k, d in row1] == [("join", 336.0)]
+              and again and not again["link"] and code_of(link1) not in theo.pg.content()
+              and "Invite link from @theo19" in listed,
+              json.dumps({"made": m1, "row": row1, "again": again, "listed": listed}))
+
+        stranger = Person(b)
+        stranger.pg.goto(link1)
+        st1 = link_state(stranger.pg)
+        by1 = stranger.pg.evaluate("""() => { const b = document.querySelector('[data-link-by]'), i = document.querySelector('[data-link-invited]');
+            return { shown: !!b && !b.hidden, words: b ? b.textContent.replace(/\\s+/g, ' ').trim() : null, invited: !!i && !i.hidden }; }""")
+        cli_link, _ = cli("invite")
+        stranger.pg.goto(cli_link)
+        link_state(stranger.pg)
+        by_cli = stranger.pg.evaluate("() => { const b = document.querySelector('[data-link-by]'); return !!b && !b.hidden; }")
+        check("the join page names who sent it, over the welcome (\"Theo Lane invited you.\"), and the lede no longer"
+              " says \"You're invited.\"; a link made at the command line names nobody",
+              bool(st1) and st1["ok"] and by1["shown"] and by1["words"] == "Theo Lane invited you."
+              and not by1["invited"] and by_cli is False,
+              json.dumps({"state": st1, "by": by1, "cli named": by_cli}))
+        stranger.close()
+
+        lou = Person(b)
+        said = join(lou, link1, "Lou Grant", "lou19")
+        c2 = card(theo)
+        check("Lou joins with it: Theo still has two to give, and his card says \"Lou Grant joined with one of"
+              " yours\"",
+              said.get("path") == "/social/first" and c2 and c2["subs"][0].startswith("You have 2 invites.")
+              and any(s.startswith("Lou Grant joined with one of yours,") for s in c2["subs"]) and not c2["waiting"],
+              json.dumps({"joined": said.get("path"), "card": c2}))
+
+        m2 = make(theo)
+        code2 = code_of((m2 or {}).get("link") or "")
+        theo.pg.click(".inv-waiting .link-row form button")
+        theo.pg.wait_for_load_state()
+        note = text_of(theo.pg, ".note")
+        c3 = theo.pg.evaluate(CARD)
+        st_back, j_back = check_code(code2)
+        check("Take back: the link stops working (the check's one answer for a link that does not work), it is said"
+              " kindly, and the invite is his to give again (two)",
+              st_back == 404 and "Taken back." in note and c3 and c3["subs"][0].startswith("You have 2 invites.")
+              and not c3["waiting"],
+              json.dumps({"check": [st_back, j_back], "note": note, "card": c3}))
+
+        made = [make(theo), make(theo)]
+        full = card(theo)
+        theo.pg.goto(BASE + "/social/you")
+        token = theo.pg.evaluate("() => (document.querySelector('form[action$=\"/social/you/invite\"] input[name=csrf]')"
+                                 " || document.querySelector('input[name=csrf]')).value")
+        r = theo.ctx.request.post(BASE + "/social/you/invite", form={"csrf": token},
+                                  headers={"Origin": BASE, "X-Forwarded-For": theo.xff}, max_redirects=0)
+        held_rows = theo_links()
+        check("three at most: with one used and two waiting, the card says all three are given and offers no button;"
+              " asked anyway, nothing is made and it says so",
+              full and not full["button"] and full["subs"][0].startswith("You’ve given all three of your invites.")
+              and len(full["waiting"]) == 2 and r.status == 303 and "note=no_invites" in (r.headers.get("location") or "")
+              and len(held_rows) == 3,
+              json.dumps({"card": full, "asked": [r.status, r.headers.get("location")], "held": held_rows}))
+
+        waiting_ids = [a.rsplit("/", 2)[-2] for a in (full or {}).get("waiting", [])]
+        kit.pg.goto(BASE + "/social/you")
+        ktoken = kit.pg.evaluate("() => document.querySelector('input[name=csrf]').value")
+        rk = kit.ctx.request.post(BASE + f"/social/you/invite/{waiting_ids[0]}/back" if waiting_ids else BASE + "/social/you",
+                                  form={"csrf": ktoken}, headers={"Origin": BASE, "X-Forwarded-For": kit.xff}, max_redirects=0)
+        kept = len(theo_links())
+        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.click(f"form[action$='/social/invites/{waiting_ids[0]}/revoke'] button" if waiting_ids else "body")
+        owner.pg.wait_for_load_state()
+        after_owner = card(theo)
+        codes = [code_of((m or {}).get("link") or "") for m in made]
+        gone = [check_code(c)[0] for c in codes]
+        check("another member cannot take back Theo's link (nothing goes); the owner can, from Invites: it stops"
+              " working, and Theo has one to give again",
+              len(waiting_ids) == 2 and kept == 3 and after_owner and after_owner["subs"][0].startswith("You have 1 invite.")
+              and sorted(gone) == [200, 404],
+              json.dumps({"kit": rk.status, "kept": kept, "card": after_owner, "checks": gone}))
+
+        live = next((c for c, g in zip(codes, gone) if g == 200), "")
+        db("update social_people set taken_down_at = ? where handle_key = 'theo19'", ("2026-01-01 00:00:00",), write=True)
+        st_down, _ = check_code(live)
+        theo.pg.goto(BASE + "/social/you")
+        n_before = len(theo_links())
+        r2 = theo.ctx.request.post(BASE + "/social/you/invite", form={"csrf": token},
+                                   headers={"Origin": BASE, "X-Forwarded-For": theo.xff}, max_redirects=0)
+        n_after = len(theo_links())
+        db("update social_people set taken_down_at = null where handle_key = 'theo19'", write=True)
+        st_up, _ = check_code(live)
+        check("a member taken down loses theirs: their waiting link stops working and they make no new one; the"
+              " takedown undone, the link works again",
+              st_down == 404 and n_after == n_before and st_up == 200,
+              json.dumps({"down": st_down, "made while down": n_after - n_before, "undone": st_up}))
+
+        # TWO AT THE VERY SAME INSTANT, at the edge (one left): never past three.
+        import threading
+        cookie = "; ".join(f"{c['name']}={c['value']}" for c in theo.ctx.cookies(BASE))
+        theo.pg.goto(BASE + "/social/you")
+        t2 = theo.pg.evaluate("() => document.querySelector('input[name=csrf]').value")
+        gate = threading.Barrier(2)
+        codes_got = []
+
+        def at_once():
+            req = urllib.request.Request(BASE + "/social/you/invite", data=urllib.parse.urlencode({"csrf": t2}).encode(),
+                                         method="POST", headers={"Cookie": cookie, "Origin": BASE, "X-Forwarded-For": theo.xff,
+                                                                 "Content-Type": "application/x-www-form-urlencoded"})
+            gate.wait()
+            try:
+                with urllib.request.build_opener(_NoRedirect()).open(req, timeout=30) as resp:
+                    codes_got.append(resp.status)
+            except urllib.error.HTTPError as e:
+                codes_got.append(e.code)
+        ts = [threading.Thread(target=at_once) for _ in range(2)]
+        for x in ts:
+            x.start()
+        for x in ts:
+            x.join()
+        check("two made at the very same instant with one left: never past three held",
+              len(theo_links()) <= 3 and len(codes_got) == 2, json.dumps({"answers": codes_got, "held": len(theo_links())}))
+        for p_ in (theo, kit, lou):
+            p_.close()
+
     if part(16, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on the site's sign-in pages, through every"
               " ceremony above (a refused request's own status line aside)",

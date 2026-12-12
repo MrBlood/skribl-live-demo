@@ -1286,6 +1286,10 @@ body.focus .top { justify-content: center; }
 .si-title { margin: 0 0 8px; text-align: center; font: 700 28px/1.15 var(--font); letter-spacing: -0.015em; text-wrap: balance; }
 .si-lede { margin: 0 0 20px; text-align: center; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 .si-lede b { color: var(--ink); }
+/* WHO SENT IT (the owner's A, three each): "Theo Lane invited you." over the
+   welcome, in the lede's own words and inks, held close to the title. */
+.si-by { margin: 0 0 2px; text-align: center; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.si-by b { color: var(--ink); }
 .si-go { display: flex; flex-direction: column; }
 .si-or { display: flex; align-items: center; gap: 12px; margin: 24px 0 6px; font-size: 14px; font-weight: 600; line-height: 1.45; }
 .si-or::before, .si-or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
