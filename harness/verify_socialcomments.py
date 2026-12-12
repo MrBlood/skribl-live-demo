@@ -1209,7 +1209,8 @@ CM_LINES = """() => { const sh = document.querySelector('[data-cm-shows]'); if (
 # The Post sheet in the editor's frame, watched: whether it was ever shown.
 SHEET_WATCH = """() => { window.__sheetSeen = false; const o = document.getElementById('postOverlay'); if (!o) return;
   new MutationObserver(() => { if (!o.hidden) window.__sheetSeen = true; }).observe(o, { attributes: true, attributeFilter: ['hidden'] }); }"""
-GONE = """(id) => { const o = document.getElementById(id); return o.hidden || !o.classList.contains('is-open'); }"""
+# An editor's overlay over the page, put away (its id). Not GONE: that one is the comment box's sheet (above).
+EDITOR_GONE = """(id) => { const o = document.getElementById(id); return o.hidden || !o.classList.contains('is-open'); }"""
 
 
 def add_from_pad(pg, fr):
@@ -1222,7 +1223,7 @@ def add_from_pad(pg, fr):
     fr.evaluate(SHEET_WATCH)
     if fr.evaluate("() => typeof recording !== 'undefined' && !!recording"):
         fr.click("#recordBtn")
-    pg.wait_for_function(GONE, arg="commentPad", timeout=10000)
+    pg.wait_for_function(EDITOR_GONE, arg="commentPad", timeout=10000)
     pg.wait_for_timeout(900)
     return {"straight": not fr.evaluate("() => !!window.__sheetSeen"), "lines": pg.evaluate(CM_LINES)}
 
@@ -6209,8 +6210,9 @@ with sync_playwright() as p:
                        line: f ? f.innerText.replace(/\\s+/g, ' ').trim() : null }; }""", jon_c)
             toast = ivy.pg.evaluate("() => { const t = document.querySelector('[data-site-toasts]'); return t ? t.innerText.replace(/\\s+/g, ' ').trim() : null; }")
             kept = db("select owner_hidden_at is not null from social_comments where public_id = ?", (jon_c,))
-            steps = [frames[i] - frames[i + 1] for i in range(len(frames) - 1)]
-            moved = [d for d in steps if abs(d) > 0.05]
+            # Not `steps`: that is the suite's own helper, and a later section calls it.
+            drops = [frames[i] - frames[i + 1] for i in range(len(frames) - 1)]
+            moved = [d for d in drops if abs(d) > 0.05]
             span = (frames[0] - frames[-1]) if frames else 0
             check("in her ⋯ on somebody's comment, \"Hide from my post\" with its line; a tap: the sheet goes, the comment"
                   " folds to one quiet line (\"A comment you hid. Show\"), its room closing over several frames, never"
@@ -6218,10 +6220,10 @@ with sync_playwright() as p:
                   row == ["Hide from my post", "Only you and they will see it. Nobody is told."]
                   and fold == {"quiet": True, "hid": True, "line": "A comment you hid. Show"}
                   and toast is not None and "Hidden from your post. Nobody is told." in toast and "Undo" in toast
-                  and kept == [(1,)] and span > 20 and len(moved) >= 6 and all(d >= -0.05 for d in steps)
+                  and kept == [(1,)] and span > 20 and len(moved) >= 6 and all(d >= -0.05 for d in drops)
                   and max(moved or [span]) <= span / 2,
                   json.dumps({"row": row, "fold": fold, "toast": toast, "kept": kept, "span": span, "moving": len(moved),
-                              "biggest": max(moved) if moved else None, "back": [d for d in steps if d < -0.05][:3]}))
+                              "biggest": max(moved) if moved else None, "back": [d for d in drops if d < -0.05][:3]}))
             others = {"kit (wrote under it)": seen52(kit), "jon (wrote it)": seen52(jon), "ivy": seen52(ivy)}
             nctx, npg = browser_as(b, None)
             open_post(npg, post)
@@ -6470,7 +6472,7 @@ with sync_playwright() as p:
                             " r.dispatchEvent(new Event('input', { bubbles: true })); }")
                 pg.wait_for_timeout(400)
                 fr.click("#postSubmitBtn")
-                pg.wait_for_function(GONE, arg="commentPad", timeout=10000)
+                pg.wait_for_function(EDITOR_GONE, arg="commentPad", timeout=10000)
                 pg.wait_for_timeout(700)
                 return {"said": said, "lines": pg.evaluate(CM_LINES)}
 
@@ -6494,7 +6496,7 @@ with sync_playwright() as p:
                 fr.click('#postSpeedSeg button[data-speed="fit"]')
                 pg.wait_for_timeout(300)
                 fr.click("#postSubmitBtn")
-                pg.wait_for_function(GONE, arg="commentPad", timeout=10000)
+                pg.wait_for_function(EDITOR_GONE, arg="commentPad", timeout=10000)
                 pg.wait_for_timeout(700)
                 lines = pg.evaluate(CM_LINES)
                 pg.fill("[data-cm-words]", "Section 54, three taps")
@@ -6532,7 +6534,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(500)
                 ffr.evaluate(SHEET_WATCH)
                 ffr.click("#postBtn")
-                pg.wait_for_function(GONE, arg="commentFlip", timeout=10000)
+                pg.wait_for_function(EDITOR_GONE, arg="commentFlip", timeout=10000)
                 pg.wait_for_timeout(900)
                 return {"src": src or "", "straight": not ffr.evaluate("() => !!window.__sheetSeen"),
                         "lines": pg.evaluate(CM_LINES), "shown": pg.evaluate(DRAFT).get("shown")}
