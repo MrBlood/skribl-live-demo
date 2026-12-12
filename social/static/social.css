@@ -107,11 +107,12 @@
   --row-band: #ffffff;
   --row-band-sheet: #ffffff;
   /* THE COMMENTS' LIGHT AND GROOVE (the owner's E1, light mode matched to dark, Dec 11, below): the
-     page's own purple under every conversation, 4% here and 6% in dark, so the two read the same (1.04:1
-     at its brightest); and the groove drawn by hand, a line with its glint just under it, in two wavers
+     page's own purple under every conversation, 2% here and 3% in dark, so the two read the same, kept
+     down at the line (the owner's F3, Dec 12: "The fade up shows up too much, maybe less - even
+     fainter?"; it was 4% and 6%, 1.04:1, risen twice as high); and the groove drawn by hand, a line with its glint just under it, in two wavers
      taken in turn (a, b): in light its line #3c288c at 8%, in dark black at 55% over a glint of white at
      8%. The art for each is written once here and the theme picks it. */
-  --cm-glow: rgba(124, 92, 255, 0.04);
+  --cm-glow: rgba(124, 92, 255, 0.02);
   --cm-groove-a: var(--cm-groove-light-a);
   --cm-groove-b: var(--cm-groove-light-b);
   --cm-groove-light-a: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 6%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M4 2.72C70 1.64 132 3.56 206 2.48S332 1.52 396 2.60%27 fill=%27none%27 stroke=%27%233c288c%27 stroke-opacity=%270.08%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M4 3.62C70 2.54 132 4.46 206 3.38S332 2.42 396 3.50%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-opacity=%271%27 stroke-width=%270.9%27 stroke-linecap=%27round%27/%3E%3C/svg%3E");
@@ -237,7 +238,7 @@
   --draw-wait: #2e2650;             /* No dinge: a deep violet, it was near-black */
   --row-band: #171723;              /* obsidian (ENAMEL, above): 1.06:1 from the page */
   --row-band-sheet: #171723;
-  --cm-glow: rgba(124, 92, 255, 0.06);   /* the comments' light, 6% where light mode has 4% (E1, Dec 11) */
+  --cm-glow: rgba(124, 92, 255, 0.03);   /* the comments' light, 3% where light mode has 2% (F3, Dec 12; E1's was 6% and 4%) */
   --cm-groove-a: var(--cm-groove-dark-a);
   --cm-groove-b: var(--cm-groove-dark-b);
   --tile-edge: color-mix(in srgb, rgb(226 224 255) 10%, var(--row-band));
@@ -308,7 +309,7 @@
     --draw-wait: #2e2650;
     --row-band: #171723;
     --row-band-sheet: #171723;
-    --cm-glow: rgba(124, 92, 255, 0.06);
+    --cm-glow: rgba(124, 92, 255, 0.03);
     --cm-groove-a: var(--cm-groove-dark-a);
     --cm-groove-b: var(--cm-groove-dark-b);
     --tile-edge: color-mix(in srgb, rgb(226 224 255) 10%, var(--row-band));
@@ -3107,10 +3108,13 @@ a.post-face { text-decoration: none; }
    light probably should be fainter, and can line be hand drawn with groove?",
    "I like E1", and "Yes, build matched"): no band. Every conversation is lit
    from below by that light (body, THE PAGE IS PAD'S: Skribl purple, an oval
-   brightest at its middle), turned over and fainter (--cm-glow: 6% in dark,
-   4% in light, so the two themes read the same, 1.04:1 at its brightest), in
-   the conversation's own proportions, gone before its sides and its top;
-   square ("No boarder radius either"). Under every one but the last, edge to
+   brightest at its middle), turned over and fainter (--cm-glow: 3% in dark,
+   2% in light, so the two themes read the same), as wide as the
+   conversation and half its height, so it stays down at the line: gone a
+   quarter of the way up, before its sides and its top (the owner's F3, Dec
+   12: "The fade up shows up too much, maybe less - even fainter?"; E1's was
+   6% and 4%, 1.04:1, and rose past halfway); square ("No boarder
+   radius either"). Under every one but the last, edge to
    edge, a groove drawn by hand, Home's way with its line between posts: a fine
    line with its glint just under it, its waver under a pixel either way, one
    of two (--cm-groove-a, -b) taken in turn so two neighbours never match.
@@ -3119,7 +3123,7 @@ a.post-face { text-decoration: none; }
    nothing changes as comments come. */
 .cm-list > .cm {
   position: relative; margin: 0 -10px; padding: 12px 10px 4px;
-  background: radial-gradient(115% 100% at 50% 106%, var(--cm-glow) 0%, transparent 60%);
+  background: radial-gradient(115% 50% at 50% 106%, var(--cm-glow) 0%, transparent 60%);
 }
 .cm-list > .cm + .cm { margin-top: 4px; }
 .cm-list > .cm:not(:last-child)::after {

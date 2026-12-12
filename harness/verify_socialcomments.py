@@ -1599,7 +1599,9 @@ def glow_paint51(pg):
     be a tall drawing): the light at the middle of each one's floor (8px over
     its foot) against the page (the second's top, where its light has gone),
     and the first's at its side (4px in) and its top (4px down); and each
-    one's groove, at twelve points across it (6% to 94%): its strongest pixel
+    one's groove, at twelve points across it (6% to 94%); and, at each one's
+    middle a third of the way up (`reach`), whether any light is left there
+    (the owner's F3, Dec 12: it stays down at the line); its strongest pixel
     against the light just over it, and where its dark line meets the glint
     under it (the strip's sharpest rise), whose sway says it is drawn by hand
     (a straight one keeps one row) and whose largest step from one point to
@@ -1623,7 +1625,8 @@ def glow_paint51(pg):
     _im, _k, _t, px = shot(by + 4)
     page = px(bx + bw / 2, by + 4)
     _im, _k, _t, px = shot(ay + 4)
-    out = {"floor": [], "side": None, "top": round(contrast(px(ax + aw / 2, ay + 4), page), 3), "strong": [], "sway": [], "step": []}
+    out = {"floor": [], "side": None, "top": round(contrast(px(ax + aw / 2, ay + 4), page), 3), "strong": [], "sway": [], "step": [],
+           "reach": []}
     for n, (x, y, w, h) in enumerate(boxes):
         foot = y + h
         im, k, top, px = shot(foot)
@@ -1642,6 +1645,15 @@ def glow_paint51(pg):
         out["strong"].append(round(strong, 3))
         out["sway"].append(round(max(edges) - min(edges), 2))
         out["step"].append(round(max(abs(b_ - a_) for a_, b_ in zip(edges, edges[1:])), 2))
+    # The reach: a third of the way up, with each conversation's own contents hidden (they keep their room),
+    # so what is read is the light alone, never a word or a drawing that happens to sit there.
+    HIDE = """(on) => { for (const c of [...document.querySelector('[data-cm-list]').children].filter(e => e.classList.contains('cm')).slice(0, 2))
+      for (const k of c.children) k.style.visibility = on ? 'hidden' : ''; }"""
+    pg.evaluate(HIDE, True)
+    for (x, y, w, h) in boxes:
+        im, k, top, px = shot(y + h - h / 3)
+        out["reach"].append(round(contrast(px(x + w / 2, y + h - h / 3), page), 3))
+    pg.evaluate(HIDE, False)
     return out
 
 
@@ -6028,18 +6040,19 @@ with sync_playwright() as p:
             check("EVERY CONVERSATION LIT FROM BELOW, A GROOVE DRAWN UNDER EACH (the owner's E1, Dec 11: \"if we do everyone"
                   " the light probably should be fainter, and can line be hand drawn with groove?\", \"I like E1\", \"Yes,"
                   " build matched\"): every conversation lit from the middle of its floor by the light the page wears at its"
-                  " top, its own purple (body's), fainter (--cm-glow: 6% in dark, 4% in light), in its own proportions, gone"
-                  " by 60% of the way; no ground; square; under every one but the last, edge to edge, a groove drawn by hand"
+                  " top, its own purple (body's), fainter (--cm-glow: 3% in dark, 2% in light: the owner's F3, Dec 12, \"The"
+                  " fade up shows up too much, maybe less - even fainter?\"), as wide as the conversation and half its height,"
+                  " gone a quarter of the way up; no ground; square; under every one but the last, edge to edge, a groove drawn by hand"
                   " (its 6px box straddling the foot), one of two (--cm-groove-a on every other from the first, -b on the"
                   " rest) so two neighbours never match, and nothing under the last; 12px over and 4px under the"
                   " conversation, 10px past it each side, 4px between two; a reply no light or groove of its own: phone and"
                   " desk, light and dark",
                   all(len(v["tops"]) >= 3 and v["page"].startswith("rgba(124, 92, 255,")
-                      and v["glow"] == ("rgba(124, 92, 255, 0.04)" if k.endswith("light") else "rgba(124, 92, 255, 0.06)")
+                      and v["glow"] == ("rgba(124, 92, 255, 0.02)" if k.endswith("light") else "rgba(124, 92, 255, 0.03)")
                       and v["a"].startswith('url("data:image/svg+xml') and v["b"].startswith('url("data:image/svg+xml')
                       and v["a"] != v["b"]
                       and all(t["cls"] == (i % 2 == 0) and t["ground"] == "rgba(0, 0, 0, 0)"
-                              and t["light"] == f"radial-gradient(115% 100% at 50% 106%, {v['glow']} 0%, rgba(0, 0, 0, 0) 60%)"
+                              and t["light"] == f"radial-gradient(115% 50% at 50% 106%, {v['glow']} 0%, rgba(0, 0, 0, 0) 60%)"
                               and t["round"] == "0px" and t["pad"] == "12px 10px 4px 10px" and t["side"] == "-10px -10px"
                               and ((t["after"] == '""' and t["groove"] == "0px 0px -3px 6px"
                                     and t["gpaint"] == (v["a"] if i % 2 == 0 else v["b"]))
@@ -6049,15 +6062,17 @@ with sync_playwright() as p:
                   json.dumps({k: {x: (y[:60] if isinstance(y, str) else y) for x, y in v.items() if x in ("glow", "page")}
                               for k, v in bands.items()}) + " " + json.dumps(bands["phone light"]["tops"][:2])[:600])
             gp = {k: v["glowp"] for k, v in seen.items()}
-            check("...and as painted almost imperceptible but there: under every conversation the light at the middle of"
-                  " its floor 1.025 to 1.06 from the page (1.04 as built, light and dark), less at its side, none at its top;"
-                  " its groove 1.1 or more against the light over it, and drawn by hand: where its line meets its glint"
-                  " sways 0.3 to 1.6px across the conversation (a screen row or more at any density; a straight groove keeps one, 0)"
-                  " and never steps more than 1px from one point to the next, a twelfth of the way on: phone and desk, light"
-                  " and dark",
-                  all(g and all(1.025 <= f <= 1.06 for f in g["floor"]) and g["side"] < g["floor"][0] and g["top"] <= 1.01
+            check("...and as painted almost imperceptible, kept down at the line: under every conversation the light at"
+                  " the middle of its floor no more than 1.03 from the page (E1's was 1.04), there in light (1.008 or more;"
+                  " dark's is a screen level or so), none at its side or its top, and gone a third of the way up (1.004 or"
+                  " less: E1's reached past halfway); its groove 1.1 or more against the light over it, and drawn by hand:"
+                  " where its line meets its glint sways 0.3 to 1.6px across the conversation (a screen row or more at any"
+                  " density; a straight groove keeps one, 0) and never steps more than 1px from one point to the next, a"
+                  " twelfth of the way on: phone and desk, light and dark",
+                  all(g and all(1.0 <= f <= 1.03 for f in g["floor"]) and (k.endswith("dark") or all(f >= 1.008 for f in g["floor"]))
+                      and g["side"] <= g["floor"][0] and g["top"] <= 1.01 and all(r <= 1.004 for r in g["reach"])
                       and all(x >= 1.1 for x in g["strong"]) and all(0.3 <= x <= 1.6 for x in g["sway"])
-                      and all(x <= 1.0 for x in g["step"]) for g in gp.values()),
+                      and all(x <= 1.0 for x in g["step"]) for k, g in gp.items()),
                   json.dumps(gp))
             check("LIGHT MODE MATCHED TO DARK (\"Is it me or is light theme more visible?\", then \"Yes, build matched\"): on"
                   " each screen the light at the middle of a floor reads the same in both themes, within 0.02, and the groove"
