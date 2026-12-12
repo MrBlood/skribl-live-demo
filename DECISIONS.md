@@ -62667,8 +62667,23 @@ taking the papers out of sight, reach and the keyboard's order; a scribble
 that ends on the paper it began on still a stroke; Paper ringed in light and
 the ring following a blank canvas to Dark; on a touch phone, 44px or more each,
 a tap picking White and a finger's stroke from Paper drawing with the page
-unmoved; no row for a face, a wrapping paper, a tune or letters. As built,
-CALIB_PENDING
+unmoved; no row for a face, a wrapping paper, a tune or letters; the papers
+the pen's, stepping aside for the Eraser and for Text and back with the pen.
+As built, 45 of 45 (the section alone, trimmed for calibration). SHOWN RED,
+EACH BREAK IN ITS OWN COPY OF THE TREE (twelve): a tap not pressing the
+drawer's swatch (eight rows); the ring not following the drawer (four); no
+hand-off (eight: the stroke from a paper, the scribble, the finger's); the row
+left in reach after the first stroke (two); the row in every mode (four); Flip
+without it (its rows); the line with no height of its own (Flip's); papers of
+40px (two); fainter words (the contrast, two); papers out of reach altogether
+(twelve); the papers staying for another tool, by the script (two) and by the
+stylesheet (two). TWO THAT CANNOT GO RED HERE, SAID PLAINLY: a finger on a
+paper moving no page (touch-action, and the touchmove refused): Chromium has
+nothing to scroll or zoom there, so the finger's stroke drew without them;
+kept for iOS, where the canvas itself needed the same, and not tested here.
+And a guard that a stroke's own click never picks a paper: in Chromium that
+click goes where the stroke was captured and never reached the papers, so
+the guard was taken out rather than kept unproven.
 
 THE SUITES: BATTERY_PENDING
 
