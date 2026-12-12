@@ -63180,3 +63180,76 @@ unchanged.
 
 Not tested here: an iPhone's Safari (its own colour picker, and whether its
 change comes as the picker closes), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The nib, with the words beside (the owner, Dec 12)
+
+The owner, Dec 12, about 6:30 AM, of Make's cards and their icons ("Are these
+appropriate icons? I like how they draw themselves, but they look kinda
+random?"): shown three pairs and then three pens, they asked, with a
+screenshot of the Pad's own pen button, "why doesn't it say flip or draw next
+to the icon? It looks like there's room. Also, if you want it big for the
+button, why not use the pen nib with purple ink under it like screenshot".
+Mocked beside now and the earlier pencil with the words beside
+(https://claude.ai/artifact/B9LgHFC59ZbyMTVVwprSC2, "Your nib, and the words
+beside"); the owner: "Yes, the nib with the words beside".
+
+AS BUILT:
+- DRAW IS THE PAD'S OWN NIB. The fountain-pen nib the pen button paints
+  (lib/penswoosh.js, THE NIB), drawn as an SVG from its own numbers: its body
+  and collar turned 45 degrees as the button turns them (the turn baked into
+  the coordinates, so every reader of an icon reads it as drawn), the tip
+  dipped in Skribl purple where the button's clip cuts it (cut as a path, so
+  no clipPath id is shared between copies), the slit and the hole, and the
+  line it has just drawn trailing off the tip, drawn toward the tip.
+  harness/tools/nibgeom.py works the button's numbers through, read off the
+  file. FLIP IS A BOOK TO MATCH: two paper pages edged in the word's ink, and
+  on them, in the same purple, a ball and the dotted trail it came by.
+- ONE DRAWING, skribl/templates/skribl/_skribl_nib.html (nib(), book()),
+  everywhere Draw and Flip appear: Make's two cards (_make.html), the
+  composer's (_compose.html), a comment's Draw and Flip (_comments.html) and
+  the switch between the editors (_skribl_menu.html, so the Pad and Flip
+  both). Skribl's, so the site borrows it and Skribl never needs the site.
+  The old pen icons (_icons.html make_draw, make_flip) are gone.
+- THE WORDS BESIDE: on Make's cards each name sits beside its 60px tile, on
+  the tile's middle, and the line that says what it makes runs under both
+  (`.make-words` is display: contents there, so the markup and every reader
+  of it are unchanged). Each card 28px shorter: 158px on a phone, 139 on a
+  desk (187 and 168).
+- IT DRAWS ITSELF AS THE SHEET RISES: the line draws toward the tip and the
+  nib rides at its head, the same half second and easing as before, so the
+  pen is always at the end of its line; Flip's trail shows and its ball lands.
+  Under Reduce Motion both are simply there.
+
+MEASURED, as painted, on the tile: the nib 11.5:1 in dark and 14.1:1 in
+light (the old icons 6.9:1 and 6.5:1); its purple line 3.0:1 and 3.4:1, the
+pen button's own ink on its own kind of tile (the nib carries the shape);
+Flip's pages 13.0:1 on the dark tile, and on light's lilac (1.3:1) their edge
+does the separating at 14.1:1; the ball on its page 4.35:1. A comment's Draw,
+Flip and Post stay one row at 375px and 402px. In the switch the nib is 27px
+by 16.1 and the book 21 by 17.3, under the switch's 18px icons' height.
+
+PAD AND FLIP: shared. One partial for both editors' switch; the Pad's own
+pen button is the drawing's source, so a change to it is a red until the
+site's follows (verify_icons THE NIB).
+
+THE CHECKS: verify_icons THE NIB (the instrument: the button's body not
+turned, or turned and a twentieth off, is not it; the nib the button's part
+by part, its box round its ink; the book, paper pages, a purple ball and
+trail, centred; every place drawing the one partial once each, nothing
+drawing the old icons, no copy of the nib anywhere else), 4 of 4; verify_social
+3, the doors' row rewritten (side by side as equals, each name beside its
+tile, Draw the nib and Flip the book in the page's ink on the tint, 4.5:1 or
+more, the line drawn in read every frame with the nib riding at its head,
+still under Reduce Motion), section 13 of 13. SHOWN RED, EACH BREAK IN ITS
+OWN COPY OF THE TREE: THE NIB on main (no partial), the pen button's collar
+moved (one row), the slit run through the tip (one), a copy of the nib pasted
+into a comment (one), the editors' switch back to its own icon (one), the
+ball recoloured (one), the box off its ink (two); the doors' row on main (the
+old icons, the violet ink, the name under the tile), with the name under the
+tile, with the old icon, with the nib not riding (17 units off its line's
+head), without the Reduce Motion rule, and in the violet ink.
+
+THE SUITES: NIB_BATTERY_PENDING
+
+Not tested here: an iPhone's Safari (a CSS transform on an SVG group, the
+dotted trail's pathLength), SF, Windows and Segoe UI, the live site.

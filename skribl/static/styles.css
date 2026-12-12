@@ -7756,6 +7756,11 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
 .menu-editor-seg > a.menu-editor { position: relative; z-index: 1; color: var(--text-soft);
   border-radius: var(--seg-pill-r); -webkit-tap-highlight-color: transparent; }
 .menu-editor-seg > .menu-editor svg { width: 18px; height: 18px; flex: none; }
+/* The switch's two are the site's Draw and Flip (skribl/_skribl_nib.html, the
+   owner's "Yes, the nib with the words beside", Dec 12): wider than tall, so
+   set by their width, at the 18px icons' height and under it. */
+.menu-editor-seg > .menu-editor svg.nib-ic { width: 27px; height: auto; }
+.menu-editor-seg > .menu-editor svg.book-ic { width: 21px; height: auto; }
 .menu-editor-seg > .menu-editor:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
 @media (hover: hover) { .menu-editor-seg > a.menu-editor:hover { color: var(--text-primary); } }
 /* Going to the other editor (lib/editorswitch.js): its name lights as the pill arrives. */

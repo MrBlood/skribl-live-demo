@@ -1108,30 +1108,39 @@ with sync_playwright() as p:
               f" opacities in the fades {fades}")
         c.close()
 
-        # SIDE BY SIDE, AS EQUALS, DRAWN IN OUR PEN (the owner's "all yes" on
-        # mock C after v330): Draw and Flip the same size on one line, each
-        # still saying what it makes; their icons the pen's, in the small
-        # violet ink on the tint; drawn in once as the sheet rises, read every
-        # frame from the bar's Make; still under Reduce Motion.
+        # SIDE BY SIDE, AS EQUALS (the owner's "all yes" on mock C after v330):
+        # Draw and Flip the same size on one line, each still saying what it
+        # makes. THE NIB WITH THE WORDS BESIDE (the owner, Dec 12: "why doesn't
+        # it say flip or draw next to the icon? It looks like there's room",
+        # then "Yes, the nib with the words beside"): each name beside its
+        # tile, on the tile's middle, the line under both; Draw's icon the
+        # Pad's own nib (verify_icons THE NIB holds the drawing) in the page's
+        # ink on the tint, Flip's the book. Drawn in once as the sheet rises,
+        # read every frame from the bar's Make: the line draws toward the tip
+        # and the nib rides at its head, as a pen draws; still under Reduce
+        # Motion.
         MAKE_PEN = """(ms) => new Promise(res => { const out = [], t0 = performance.now();
           document.querySelector('.nav .tab-make').click();
-          (function f() { const p = document.querySelector('#makeSheet a[href*="flip"] svg.pen-ic path:not(.faint)');
-            out.push(p ? parseFloat(getComputedStyle(p).strokeDashoffset) || 0 : null);
+          (function f() { const d = document.querySelector('#makeSheet .make-door'), l = d && d.querySelector('.nib-line'), g = d && d.querySelector('.nib-pen');
+            if (l && g) { const m = new DOMMatrixReadOnly(getComputedStyle(g).transform === 'none' ? undefined : getComputedStyle(g).transform);
+              out.push([parseFloat(getComputedStyle(l).strokeDashoffset) || 0, m.e]); } else out.push(null);
             if (performance.now() - t0 < ms) requestAnimationFrame(f); else res(out); })(); })"""
         MAKE_LOOK = """() => { const rgba = s => { const m = (s.match(/[\\d.]+/g) || []).map(Number); return m.length >= 3 ? [m[0], m[1], m[2], m.length > 3 ? m[3] : 1] : null; };
           const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
                              return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
           const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-          const probe = document.createElement('span'); probe.style.color = 'var(--accent-ink)'; document.body.appendChild(probe);
-          const accent = getComputedStyle(probe).color; probe.remove();
+          const probe = document.createElement('span'); probe.style.color = 'var(--ink)'; document.body.appendChild(probe);
+          const page = getComputedStyle(probe).color; probe.remove();
           return [...document.querySelectorAll('#makeSheet .make-door')].map(d => { const r = d.getBoundingClientRect();
-            const t = d.querySelector('.make-ic'), svg = t && t.querySelector('svg'), said = d.querySelector('.make-words > span');
+            const t = d.querySelector('.make-ic'), svg = t && t.querySelector('svg'), said = d.querySelector('.make-words > span'), b = d.querySelector('b');
+            const tr = t.getBoundingClientRect(), br = b.getBoundingClientRect(), sr = said.getBoundingClientRect();
             const tile = rgba(getComputedStyle(t).backgroundColor), row = rgba(getComputedStyle(d).backgroundColor), ink = rgba(getComputedStyle(svg).color);
             const ground = [0, 1, 2].map(k => tile[k] * tile[3] + row[k] * (1 - tile[3]));
-            return { name: d.querySelector('b').textContent, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
-                     pen: svg.classList.contains('pen-ic'), ink: getComputedStyle(svg).color, accent, k: Math.round(ratio(ink, ground) * 100) / 100,
-                     faint: svg.querySelectorAll('path.faint').length, said: said && said.getClientRects().length ? said.textContent.trim() : '' }; }); }"""
-        look, offs = {}, []
+            return { name: b.textContent, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
+                     kind: svg.getAttribute('class'), ink: getComputedStyle(svg).color, page, k: Math.round(ratio(ink, ground) * 100) / 100,
+                     beside: Math.round(((br.top + br.bottom) / 2 - (tr.top + tr.bottom) / 2) * 10) / 10, gap: Math.round(br.left - tr.right),
+                     under: Math.round(sr.top - tr.bottom), said: said && said.getClientRects().length ? said.textContent.trim() : '' }; }); }"""
+        look, ride = {}, []
         for scheme in ("light", "dark"):
             for screen, opts in (("phone", PHONE), ("desk", DESK)):
                 c2 = b.new_context(color_scheme=scheme, **opts)
@@ -1139,7 +1148,7 @@ with sync_playwright() as p:
                 p2.on("pageerror", lambda e: errs.append(f"make, side by side: {e}"))
                 fresh(p2, "/", ALONE)
                 if (scheme, screen) == ("light", "phone"):
-                    offs = [o for o in p2.evaluate(MAKE_PEN, 1400) if o is not None]
+                    ride = [o for o in p2.evaluate(MAKE_PEN, 1400) if o is not None]
                 else:
                     press(p2, ".nav .tab-make")
                     p2.wait_for_timeout(900)
@@ -1159,20 +1168,28 @@ with sync_playwright() as p:
             if not (abs(dr["y"] - fl["y"]) <= 1 and dr["x"] < fl["x"] and abs(dr["w"] - fl["w"]) <= 1 and abs(dr["h"] - fl["h"]) <= 1
                     and min(dr["w"], dr["h"]) >= 44):
                 bad.append(f"{scheme} {screen}: not side by side as equals {[(d['x'], d['y'], d['w'], d['h']) for d in ds]}")
-            for d in ds:
-                if not (d["pen"] and d["ink"] == d["accent"] and d["k"] >= 4.5 and d["faint"] >= 1 and d["said"]):
-                    bad.append(f"{scheme} {screen} {d['name']}: pen {d['pen']}, ink {d['ink']} (accent {d['accent']}), {d['k']}:1,"
-                               f" faint {d['faint']}, says {d['said']!r}")
+            for d, kind in ((dr, "nib-ic"), (fl, "book-ic")):
+                if not (d["kind"] == kind and d["ink"] == d["page"] and d["k"] >= 4.5 and d["said"]
+                        and abs(d["beside"]) <= 1 and d["gap"] >= 8 and d["under"] >= 0):
+                    bad.append(f"{scheme} {screen} {d['name']}: {d['kind']}, ink {d['ink']} (the page's {d['page']}), {d['k']}:1,"
+                               f" its name {d['beside']}px off the tile's middle, {d['gap']}px right of it, its line {d['under']}px under it,"
+                               f" says {d['said']!r}")
+        offs = [o[0] for o in ride]
         steps = [z - a for a, z in zip(offs, offs[1:])]
-        check("Make's two doors sit side by side as equals (one line, the same size), each still saying what it makes;"
-              " their icons drawn in our pen in the small violet ink on the tint, 4.5:1 or more, what is already there"
-              " faint; each draws itself once as the sheet rises (read every frame), and is there at once under"
-              " Reduce Motion: light and dark, phone and desk",
+        rides = [round(tx + 17 * off, 2) for off, tx in ride]
+        check("Make's two doors sit side by side as equals (one line, the same size), each still saying what it makes; each"
+              " name beside its tile on the tile's middle, its line under both (the owner's \"Yes, the nib with the words"
+              " beside\"); Draw's icon the Pad's nib and Flip's the book, in the page's ink on the tint, 4.5:1 or more; Draw"
+              " draws itself once as the sheet rises (read every frame), its line toward the tip with the nib riding at its"
+              " head, and is there at once under Reduce Motion: light and dark, phone and desk",
               len(look) == 4 and not bad and bool(offs) and offs[0] >= 0.9 and offs[-1] <= 0.001
               and all(s_ <= 1e-6 for s_ in steps) and len({round(o, 3) for o in offs}) >= 8
-              and bool(stilled) and all(o <= 0.001 for o in stilled),
+              and ride[0][1] <= -15 and abs(ride[-1][1]) <= 0.01 and max(abs(r_) for r_ in rides) <= 0.6
+              and bool(stilled) and all(o[0] <= 0.001 and abs(o[1]) <= 0.01 for o in stilled),
               f"wrong: {bad[:4]}; drawn in {[round(o, 2) for o in offs[:3]]}..{[round(o, 2) for o in offs[-2:]]} on"
-              f" {len({round(o, 3) for o in offs})} values; under Reduce Motion {sorted({round(o, 3) for o in stilled})[:3]}")
+              f" {len({round(o, 3) for o in offs})} values; the nib {[round(o[1], 1) for o in ride[:3]]}..{[round(o[1], 1) for o in ride[-2:]]},"
+              f" off its line's head by at most {max((abs(r_) for r_ in rides), default=None)}; under Reduce Motion"
+              f" {sorted({(round(o[0], 3), round(o[1], 2)) for o in stilled})[:3]}")
 
     # ------------------------------------------------------------------ 4
     if part(4, "the first visit: Blooby draws his card, the Gallery's newest under it"):

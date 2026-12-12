@@ -6290,3 +6290,35 @@ tick, the first line chosen and said; a Change under Viewers start, Fit
 chosen and said, the comment posted carrying both; Flip's Add straight back
 with its one line; Home's composer asking nothing of the kind), and 14 and
 21 (the drawing answer, by three taps).
+
+## 106. The nib, with the words beside (Dec 12)
+
+The owner, with a screenshot of the Pad's pen button: "why doesn't it say
+flip or draw next to the icon? It looks like there's room. Also, if you want
+it big for the button, why not use the pen nib with purple ink under it like
+screenshot". Mocked beside now and the earlier pencil; the owner's "Yes, the
+nib with the words beside".
+
+- **Draw is the Pad's own nib.** The fountain-pen nib the Pad's pen button
+  paints (`lib/penswoosh.js`, THE NIB), drawn as an SVG from its own numbers:
+  turned as the button turns it, the tip dipped in Skribl purple, the ink up
+  the slit into the hole, and the line it has just drawn trailing off the
+  tip. **Flip is a book to match:** paper pages, and on them, in the same
+  purple, a ball and the trail it came by.
+- **One drawing, everywhere Draw and Flip appear**
+  (`skribl/templates/skribl/_skribl_nib.html`): Make's two cards, the
+  composer's, a comment's Draw and Flip, and the switch between the editors.
+  The nib's body and the book's edge take the ink of the word beside them.
+- **On Make's cards the name sits beside its tile**, on the tile's middle,
+  and the line that says what it makes under both: each card 28px shorter
+  (158px on a phone, 139 on a desk). The nib is in the page's ink on the tint,
+  11.5:1 in dark and 14.1:1 in light; its purple line 3.0:1 and 3.4:1, the
+  pen button's own ink on its own tile.
+- **It draws itself as the sheet rises:** the line draws toward the tip and
+  the nib rides at its head, as a pen draws; Flip's trail shows and its ball
+  lands. Under Reduce Motion both are simply there.
+
+Checks: `verify_icons.py` THE NIB (the drawing the pen button's, part by
+part; the book; every place drawing the one partial, no copy anywhere) and
+`verify_social.py` 3 (the doors side by side, each name beside its tile, the
+nib in the page's ink, its ride read every frame, still under Reduce Motion).
