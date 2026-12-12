@@ -62796,3 +62796,33 @@ Then verify_socialpush whole, alone: 118/118. The full battery was not run;
 main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The front door's first second: the card starts where Blooby begins (the owner's A, Dec 11)
+
+The owner, Dec 11, on the choices page, after the door mock
+(https://claude.ai/artifact/Pa322CPLKLJYMZWSCiCnya): "The front door: A ·
+start where Blooby begins". The six-person review had found the front door's
+first second was Blooby's card before it drew: the Flip's first page is the
+card's frame, eight seconds of it, so a visitor deciding in a second or two
+saw an empty frame, on the live site as on ours.
+
+AS BUILT (docs/SOCIAL-SITE.md section 103): the card starts drawn, at his
+first page's start on the player's own clock (8,000 ms of its 17,000, read
+from the same plan the player times a Flip by: lib/holdtiming.js plan, the
+same payload, fps and loop), and he draws himself over it, his purple in
+within the first second, whole in about four, then waving. Under Reduce
+Motion it rests finished, as before. The sign-in page's desk card is the same
+script and starts the same way. It is the same Flip: a tap, the replay's
+line and Watch again reach the frame's drawing.
+
+PAD AND FLIP: not touched.
+
+THE CHECKS: verify_social 4, a new row (the first read on the clock at his
+first page's start, the frame already whole, his purple coming in from
+there), 8 of 8 as built. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE
+(two): no seek (the card from its start, as before); a seek three seconds
+late.
+
+THE SUITES: BATTERY_PENDING
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

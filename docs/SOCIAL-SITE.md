@@ -6221,3 +6221,19 @@ links stopped and nothing made, undone, working again; two at the very same
 instant never past three); `verify_socialsettings.py` 1 (Theme first for the
 owner, the panel after Invite a friend for a member); `verify_socialpush.py` 7
 (Notifications right under Theme, wherever Theme is).
+
+## 103. The front door's first second (Dec 11)
+
+The owner's pick, Dec 11, to the door mock (claude.ai artifact
+Pa322CPLKLJYMZWSCiCnya): A, start where Blooby begins.
+
+- **The card starts drawn.** Blooby's card is a Flip whose first page is
+  the card's frame (eight seconds of it); `hello.js` seeks to his first
+  page's start on the player's own clock, read from the same plan the player
+  times a Flip by (`SkriblHold.plan`, the payload's own fps and loop), and
+  plays from there: he draws himself over the frame, whole in about four
+  seconds, then waves. Under Reduce Motion it rests finished, as before. The
+  sign-in page's desk card is the same script.
+
+Checks: `verify_social.py` 4 (the first read on the clock at his first
+page's start, the frame already whole, his purple coming in).
