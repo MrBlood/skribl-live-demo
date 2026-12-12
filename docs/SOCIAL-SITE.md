@@ -6237,3 +6237,24 @@ Pa322CPLKLJYMZWSCiCnya): A, start where Blooby begins.
 
 Checks: `verify_social.py` 4 (the first read on the clock at his first
 page's start, the frame already whole, his purple coming in).
+
+## 104. Four small fixes, and nothing said inside a post (Dec 11)
+
+The owner's yes to all four of the fixes mock (claude.ai artifact
+7MfQroucfpW4BhAbfGJNzQ), and "say nothing inside a post":
+
+- **The join page with no link** (`/social/join`, nothing after the #):
+  "Blooby is invite-only for now", that a friend on Blooby can send a link,
+  and that looking around and making a drawing are for everyone; Look around
+  and Sign in (`join.html` `[data-link-none]`, `passkey.js`).
+- **The Gallery's line:** "Everyone's art. Tap one to watch it come alive."
+- **The end of Flows** from Moving or Following: "That's every drawing in
+  Moving for now.", Keep watching: Everyone, then Back to Home; from
+  Everyone, as it was (`watch.html`).
+- **An empty face on a person's page:** their initial, sized to the disc,
+  as cards show it; your own keeps "Add your face".
+- **"Draft loaded"** is no longer said when a post hands the Pad its drawing
+  back; a draft or a file opened in the Pad still says it.
+
+Checks: `verify_socialauth.py` 3, `verify_social.py` 5,
+`verify_socialposts.py` 30, `verify_socialprofile.py` 4, `verify_compose.py`.
