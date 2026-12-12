@@ -2109,6 +2109,19 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                      waiting: [...c.querySelectorAll('.inv-waiting .link-row')].map(r => r.querySelector('form').getAttribute('action')),
                      button: !!c.querySelector('form[action$="/you/invite"] button') }; }"""
 
+        def tap(pg, sel):
+            """Press `sel` and wait for the page it brings; False where there is
+            nothing to press: a page that is not the one expected is a red row,
+            never a stopped section."""
+            try:
+                if not pg.locator(sel).count():
+                    return False
+                pg.click(sel, timeout=5000)
+                pg.wait_for_load_state()
+                return True
+            except Exception:
+                return False
+
         def card(p):
             p.pg.goto(BASE + "/social/you")
             p.pg.wait_for_load_state()
@@ -2116,8 +2129,8 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
 
         def make(p):
             p.pg.goto(BASE + "/social/you")
-            p.pg.click("form[action$='/social/you/invite'] button[type=submit]")
-            p.pg.wait_for_load_state()
+            if not tap(p.pg, "form[action$='/social/you/invite'] button[type=submit]"):
+                return None
             return p.pg.evaluate(CARD)
 
         def theo_links():
@@ -2182,14 +2195,13 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
 
         m2 = make(theo)
         code2 = code_of((m2 or {}).get("link") or "")
-        theo.pg.click(".inv-waiting .link-row form button")
-        theo.pg.wait_for_load_state()
+        tapped_back = tap(theo.pg, ".inv-waiting .link-row form button")
         note = text_of(theo.pg, ".note")
         c3 = theo.pg.evaluate(CARD)
         st_back, j_back = check_code(code2)
         check("Take back: the link stops working (the check's one answer for a link that does not work), it is said"
               " kindly, and the invite is his to give again (two)",
-              st_back == 404 and "Taken back." in note and c3 and c3["subs"][0].startswith("You have 2 invites.")
+              tapped_back and st_back == 404 and "Taken back." in note and c3 and c3["subs"][0].startswith("You have 2 invites.")
               and not c3["waiting"],
               json.dumps({"check": [st_back, j_back], "note": note, "card": c3}))
 
@@ -2215,16 +2227,15 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                                   form={"csrf": ktoken}, headers={"Origin": BASE, "X-Forwarded-For": kit.xff}, max_redirects=0)
         kept = len(theo_links())
         owner.pg.goto(BASE + "/social/invites")
-        owner.pg.click(f"form[action$='/social/invites/{waiting_ids[0]}/revoke'] button" if waiting_ids else "body")
-        owner.pg.wait_for_load_state()
+        revoked = bool(waiting_ids) and tap(owner.pg, f"form[action$='/social/invites/{waiting_ids[0]}/revoke'] button")
         after_owner = card(theo)
         codes = [code_of((m or {}).get("link") or "") for m in made]
         gone = [check_code(c)[0] for c in codes]
         check("another member cannot take back Theo's link (nothing goes); the owner can, from Invites: it stops"
               " working, and Theo has one to give again",
-              len(waiting_ids) == 2 and kept == 3 and after_owner and after_owner["subs"][0].startswith("You have 1 invite.")
+              len(waiting_ids) == 2 and kept == 3 and revoked and after_owner and after_owner["subs"][0].startswith("You have 1 invite.")
               and sorted(gone) == [200, 404],
-              json.dumps({"kit": rk.status, "kept": kept, "card": after_owner, "checks": gone}))
+              json.dumps({"kit": rk.status, "kept": kept, "revoked": revoked, "card": after_owner, "checks": gone}))
 
         live = next((c for c, g in zip(codes, gone) if g == 200), "")
         db("update social_people set taken_down_at = ? where handle_key = 'theo19'", ("2026-01-01 00:00:00",), write=True)
