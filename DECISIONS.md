@@ -62522,3 +62522,91 @@ main's full run after the merge covers it.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
+
+## After v331 -- The answered moment: a draw-back plays in place in Activity, and a chain's quiet row (the owner's picks, Dec 11)
+
+THE ASK. The owner's picks on the choices page (claude.ai artifact
+8fkexcLj3tb4Sv2u1mPEap), Dec 11, to the "answered moment" mock (claude.ai
+artifact K6Xzv93NiEprmQrPETJxRE): the draw-back's row in Activity, "A · tap
+to play" (my pick was B, the newest playing once by itself; the owner chose
+the calmer A); and the chain's quiet row, "Yes, a quiet row".
+
+WHAT IS BUILT.
+- A DRAW-BACK PLAYS IN PLACE. A play button over the row's small picture
+  (the picture is the button, 52px, the mock's mark); a tap opens the
+  draw-back's own card under the row, from the words' edge, Home's player
+  read as Home reads it (posts.cards, for the newest 24 draw-back rows), and
+  plays it; another tap folds it and stops it, and so does the row scrolled
+  away, the rows on the screen kept where they were (activity.js measures a
+  row before and after, so a browser with scroll anchoring and one without
+  end the same). The list item is a grid of one column, the button in the
+  row's own cell, so the row stays the list item's link, as every row is
+  (five suites read rows so).
+- A CHAIN'S QUIET ROW. Everyone earlier in a chain hears a draw-back two or
+  more steps below a post of theirs: "Kit drew back on the chain you
+  started", "...on the chain you're in", one row a chain, the newest in
+  front, opening the newest. Read from the draw-backs, a recursive read down
+  from the person's posts, nothing kept, by every row's rules all the way
+  down; never the one drawn on (their own row), never the dot (bell or rail)
+  or a nudge.
+
+FOUND ON THE WAY: a nudge picks a person's newest row under each switch, and
+a kind it does not know falls under Replies, so a chain's row would have
+become a nudge's words (push.switches_of says nothing for it now). The
+play button sat half a pixel above the picture: a row's top is a 1px
+transparent border, so the cell's middle is not the picture's (the button
+takes a 1px margin, the first row none, as its border).
+
+PAD AND FLIP: not touched. A Flip's draw-back plays in its row the same
+way: the card is the feed's player for both.
+
+THE CHECKS. verify_socialdrawback 26 (nine rows): the one who began it, one
+row, "Zed and Pax"; a hand in the middle, "...you're in", and the one drawn
+on with no chain row; never twice (Kai's on Mo's own draw-back is his row
+alone); a block and a hidden draw-back cut the walk; quiet (no dot, no rail
+dot, no nudge); the button over the picture; the card opening from the
+words' edge, playing, folding; opened at the screen's foot; scrolled away
+with the screen kept (in a browser keeping no place of its own); a fade
+under Reduce Motion. As built, 9 of 9. SHOWN RED, EACH BREAK IN ITS OWN COPY OF
+THE TREE (fifteen): no chains (three rows red); the walk past a block (two);
+past a hidden draw-back (one); told twice (three); the two words swapped
+(three); not quiet (the rail's dot); a chain's nudge (one); no button (the
+section stopped); no script (three); no fold scrolled away (one); no screen
+kept (one, in a browser keeping no place of its own); the seen guard and the
+scroll into view (the window's foot, each, once the check opened a card
+wholly below a desk's window: on a phone a focused button is scrolled clear
+of the tab bar's room, and the card opens on the screen, so the first try
+could not tell them apart); the half pixel (the button's row); Reduce Motion
+(its row).
+
+THE SUITES: every site suite side by side (run_parallel -j 3; social.css is
+on every page), 24 suites in 35.8 minutes, all green: socialdrawback 245/245,
+socialactivity 51/51, social 56/56, socialart 93/93, socialapp 137/137,
+socialauth 77/77, socialbookmarks 37/37, socialfirst 33/33, socialinput 13/13,
+socialletters 49/49, socialfollow 87/87, socialmentions 51/51, sociallikes
+112/112, socialcomments 181/181, socialmute 70/70, socialposts 86/86,
+socialposts2 138/138, socialprofile 109/109, socialpush 118/118, socialsafety
+40/40, socialsearch 48/48, socialreposts 116/116, socialsettings 61/61, docs
+164/164. The full battery was not run; main's full run after the merge covers
+it.
+
+AND MAIN, RED AFTER #1298, GREEN AGAIN HERE: verify_inline's compose cost (the
+bytes lib/composehost.js costs a host's composer page, on its own ratchet) was
+4,063 B served against 4,028 on main's sqlite 1/8 and postgresql 1/8, every
+other job green: #1298's `lines` (underlay's, and onDone's fourth) were 35 B
+of it, and verify_inline was not among #1298's suites. Paid for: create()'s
+refusal says its reason in a comment, stripped before serving, and a few
+words in the error (-80 B); 3,983 B measured, the ratchet's new mark.
+verify_inline 229/229 and verify_compose 95/95 here, side by side. Cal's miss: a change to lib/composehost.js runs
+verify_inline, which weighs it.
+
+AND THIS PR'S OWN SMOKE, RED ONCE: verify_surfaces 15/16, the site's sheet
+writing 16 colours straight into its rules against its ceiling of 13 (the
+owner's Nov 22 rule: a new colour is a named token). The play mark's three
+(its disc, its ring, its white) are tokens now, --pic-mark, --pic-mark-ring
+and --pic-mark-ink, the same values; 13 again. Run again on it: verify_surfaces
+16/16, verify_socialdrawback 26 9/9, verify_socialactivity 51/51, verify_docs
+164/164 (the whole site battery above ran on the colours as written).
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
+site.

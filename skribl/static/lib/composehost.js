@@ -129,9 +129,11 @@
     var frame = opts.frame;
     var src = opts.src;
     if (!frame || !src) {
-      throw new Error('SkriblComposeHost.create needs {frame, src}. The src is '
-                      + 'the editor URL the SERVER rendered (url_for), because '
-                      + 'only the server knows the mount prefix.');
+      // The src is the editor URL the SERVER rendered (url_for), because only
+      // the server knows the mount prefix. Said here, where it is stripped
+      // before serving, so every host page does not carry the sentence
+      // (verify_inline, THE COMPOSE COST).
+      throw new Error('SkriblComposeHost.create needs {frame, src}: src is the URL the server rendered');
     }
     /* The host's own origin by default. A host serving Skribl from a different
        origin passes it, and must also set window.SKRIBL_COMPOSE_ORIGIN on the

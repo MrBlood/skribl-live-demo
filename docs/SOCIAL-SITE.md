@@ -6146,3 +6146,39 @@ the card on page 4 and then kraft; a paper and its picture kept through the
 site's way in, a moment mid-line posted unwrapped), and 4 (the whole way, in
 three taps); `verify_socialletters.py` 14 (a letter written back keeps its
 sheet).
+
+## 101. The answered moment (Dec 11)
+
+The owner's picks, Dec 11, to the "answered moment" mock (claude.ai artifact
+K6Xzv93NiEprmQrPETJxRE): the draw-back's row, A; the chain's quiet row, yes.
+
+- **A draw-back plays in place.** Its row is as calm as ever, with a play
+  button over its small picture (the picture is the button, 52px; its mark
+  the mock's, a 26px disc of the night ink at 72% ringed in white, a white
+  play). A tap opens the draw-back's own card under the row, from the words'
+  edge, Home's player (`posts.cards`, read for the newest 24 draw-back rows),
+  and plays it, hers then theirs; the mark goes while it is open. Another
+  tap folds it and stops it; so does the row scrolled away, once it has been
+  seen, the rows on the screen kept where they were (`social/static/activity.js`).
+  Opened at the screen's foot, it comes into view. Under Reduce Motion it
+  fades where it stands. The rest of the row opens the draw-back's page.
+- **A chain is heard by everyone earlier in it.** Somebody drawing back on a
+  draw-back two or more steps below a post of yours: "Kit drew back on the
+  chain you started" where your post began it, "...on the chain you're in"
+  where it is a draw-back of yours; one row a chain since you last looked
+  ("Kit and 3 others ...", the newest in front), one row a chain before, Draw
+  back's pen on the faces, opening the newest. Read from the draw-backs
+  themselves, a recursive read down from your posts (`activity._chains`),
+  nothing kept: by every row's rules all the way down (nobody a block either
+  way, a takedown or a mute hides; nothing taken down or hidden by the maker
+  of what it answers; nothing under a post you quieted). The one drawn on has
+  their own row and nudge, and no chain row for it.
+- **Quiet.** A chain never lights the dot, the bell's nor the desk rail's,
+  and never nudges (`push.switches_of`).
+
+Checks: `verify_socialdrawback.py` 26 (the chain's rows for who began it and
+a hand in the middle, never twice, cut by a block and by a hidden draw-back;
+quiet: no dot, no rail dot, no nudge; the play button over the picture, the
+card from the words' edge playing and folding, opened at the screen's foot,
+folded scrolled away with the screen kept, a fade under Reduce Motion).
+

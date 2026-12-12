@@ -95,6 +95,26 @@ comment's row; a quote of what you made, which mentions you too, is the
 quote's row. MENTIONS LIGHT THE DOT, as a comment does: somebody spoke to
 you.
 
+A DRAW-BACK (draw back; the owner's "All yes", Nov 19) is a row each, "Ana
+drew back on your drawing", and since the owner's A to the answered moment
+(Dec 11) it plays in place: a play button over its small picture opens the
+draw-back's own card under the row, Home's player, and plays it, hers and
+then theirs; a second tap, or the row scrolled away, folds it again
+(activity.js). The rest of the row opens the draw-back's page, as ever.
+
+A CHAIN TOO (the owner's yes, Dec 11, to the answered moment's quiet row):
+somebody drawing back on a draw-back further down a chain of yours, two or
+more steps below a post of yours (_chains): "Kit drew back on the chain you
+started" where your post is the drawing it began with, "...on the chain
+you're in" where it is a draw-back of yours. The one drawn on has today's
+row and nudge; everyone earlier hears it here, quietly. One row a chain
+since you last looked ("Kit and 3 others drew back on the chain you
+started", the newest in front), one row a chain before; it opens the
+newest. Read by the same rules as every row, all the way down: nobody hidden
+from you (a block either way, a takedown) or muted anywhere on the way,
+nothing on the way taken down or hidden by the maker of what it answers,
+nothing under a post you quieted. A CHAIN NEVER LIGHTS THE DOT, nor nudges.
+
 NEVER IN IT: yourself; anybody hidden from you (a block either way, or
 taken down: safety.hidden_ids); a comment taken down, or an answer under a
 comment you are not shown; anything on a post or a drawing whose page you
@@ -158,6 +178,13 @@ _DESCRIBE = 200
 #: Under Earlier, the follows within this of the newest of them are one row
 #: (follows: "a day's follows stay one row").
 FOLLOW_DAY = timedelta(hours=24)
+
+#: A CHAIN (_chains): how far below a post of yours a chain is followed.
+CHAIN_DEPTH = 30
+
+#: A DRAW-BACK PLAYS IN PLACE (the answered moment): the newest this many
+#: draw-back rows carry their card; an older one opens its page, as before.
+PLAY_IN_PLACE = 24
 
 
 # ---- what may be a row ---------------------------------------------------------
@@ -406,6 +433,42 @@ def _drawbacks(me, hidden, since=None, limit=READ):
     return site().session().execute(q).all()
 
 
+def _chains(me, hidden, limit=READ):
+    """A CHAIN (the answered moment; the owner's yes, Dec 11): the
+    draw-backs below a post of `me`'s, none drawn on a post of theirs (one
+    step down is the draw-back's own row, "Kit drew back on your drawing",
+    so every one here is two or more below). Not theirs, nobody in `hidden` (blocks, takedowns and
+    mutes) anywhere on the way down, nothing on the way taken down or hidden
+    by the maker of what it answers (drawn_on_hidden_at). Newest first, each
+    draw-back once, under the highest post of theirs it is below: [(draw-back,
+    its author, that post of `me`'s, whether that post began the chain)]."""
+    hid = sorted(hidden)
+    C = sa.orm.aliased(Post)
+    T = sa.orm.aliased(Post)
+    down = (sa.select(Post.id.label("id"), Post.id.label("top"), sa.literal(0).label("depth"))
+            .where(Post.person_id == me.id, Post.taken_down_at.is_(None))
+            .cte("chain_down", recursive=True))
+    step = (sa.select(C.id, down.c.top, down.c.depth + 1)
+            .join(down, C.drawn_on_id == down.c.id)
+            .where(C.is_drawback.is_(True), C.taken_down_at.is_(None), C.drawn_on_hidden_at.is_(None),
+                   down.c.depth < CHAIN_DEPTH))
+    if hid:
+        step = step.where(C.person_id.notin_(hid))
+    down = down.union_all(step)
+    q = (sa.select(Post, Person, T, down.c.depth)
+         .join(down, down.c.id == Post.id)
+         .join(Person, Person.id == Post.person_id)
+         .join(T, T.id == down.c.top)
+         .where(Post.person_id != me.id, Post.drawn_on_owner_id != me.id)
+         .order_by(Post.created_at.desc(), Post.id.desc()).limit(limit * 4))
+    best = {}
+    for p, who, top, depth in site().session().execute(q).all():
+        if p.id not in best or depth > best[p.id][3]:
+            best[p.id] = (p, who, top, depth)
+    rows = sorted(best.values(), key=lambda r: (as_utc(r[0].created_at), r[0].id), reverse=True)[:limit]
+    return [(p, who, top, not top.is_drawback) for p, who, top, _ in rows]
+
+
 #: MILESTONES FOR THE ARTIST (Draw-backs on Home, round two: the owner's
 #: "Milestones for the artist" at "5, 10, 25, 50, 100", Nov 29): the
 #: celebrations on top of each draw-back's own row.
@@ -548,7 +611,10 @@ def _drawings_shown(me, drawing_ids, sk):
 #: comment's too: step 3).
 #: A MILESTONE among them: the draw-back that made it lights the dot, and it is
 #: a celebration to find in Activity, never a second buzz.
-QUIET_KINDS = ("like", "like_comment", "follow", "repost", "repost_comment", "quote", "quote_comment", "milestone")
+#: A CHAIN (the answered moment) among them: the one drawn on is told; the
+#: rest of the chain hears it here, quietly.
+QUIET_KINDS = ("like", "like_comment", "follow", "repost", "repost_comment", "quote", "quote_comment", "milestone",
+               "chain_started", "chain_in")
 
 #: What each row says after who: Activity's rows and the nudges a phone shows
 #: (push.py) alike, so a nudge and its row always match (the owner's "as
@@ -558,7 +624,8 @@ SAYS = {"comment": "said something on your post", "answer": "replied to your com
         "like": "liked your post", "like_comment": "liked your comment", "follow": "followed you",
         "repost": "reposted your post", "repost_comment": "reposted your comment",
         "quote": "quoted your post", "quote_comment": "quoted your comment", "mention": "mentioned you",
-        "drawback": "drew back on your drawing"}
+        "drawback": "drew back on your drawing",
+        "chain_started": "drew back on the chain you started", "chain_in": "drew back on the chain you\u2019re in"}
 
 
 def sentence(row):
@@ -701,6 +768,8 @@ def listing(me, skribl_blueprint="skribl"):
     drawn = _drawbacks(me, hidden | quiet)
     # MILESTONES: by the number's own rules, mutes or not (a number is everybody's).
     miles = _milestones(me)
+    # A CHAIN (the answered moment): nobody muted either, anywhere on the way.
+    chained = _chains(me, hidden | quiet)
     # QUIET THIS POST (quiet.py; the owner's "all yes" to Talking, mocked): a
     # post you quieted says nothing here, nor as a nudge (they are these
     # rows): its comments and replies, draw-backs, likes, reposts, quotes,
@@ -715,6 +784,7 @@ def listing(me, skribl_blueprint="skribl"):
         named = [r for r in named if not ((r[3] is not None and r[3].post_id in hush) or (r[2] is not None and r[2].id in hush))]
         drawn = [d for d in drawn if d[0].drawn_on_id not in hush]
         miles = [m for m in miles if m[0].id not in hush]
+        chained = [c for c in chained if c[2].id not in hush]
     drawings = ([r[0].drawing_id for r in items if r[0].drawing_id] + [g["drawing_id"] for g in liked if g["drawing_id"]]
                 + [g["comment"].drawing_id for g in liked if g.get("comment") is not None and g["comment"].drawing_id]
                 + [q.quoted_drawing_id for q, *_ in quoted if q.quoted_drawing_id]
@@ -735,7 +805,8 @@ def listing(me, skribl_blueprint="skribl"):
     sk = _described(me, drawings + list(pics.values()) + [g["skribl_id"] for g in liked]
                     + [g["skribl_id"] for g in shared] + list(qpics.values()) + list(mpics.values())
                     + list(rpics.values()) + [d.skribl_id for d, _ in drawn if d.skribl_id]
-                    + [m.skribl_id for m, _, _ in miles if m.skribl_id])
+                    + [m.skribl_id for m, _, _ in miles if m.skribl_id]
+                    + [p.skribl_id for p, *_ in chained if p.skribl_id])
     shown = _drawings_shown(me, drawings, sk)
 
     def page(post_public, drawing_id):
@@ -856,7 +927,27 @@ def listing(me, skribl_blueprint="skribl"):
             "kind": "drawback", "new": new, "when": d.created_at, "words": d.words or None, "people": [who],
             "names": [first_name(who.display_name)], "n": 1,
             "href": url_for("social.post_page", public_id=d.public_id),
-            "pic": _pic(d.skribl_id, sk.get(d.skribl_id), skribl_blueprint) if d.skribl_id else None})
+            "pic": _pic(d.skribl_id, sk.get(d.skribl_id), skribl_blueprint) if d.skribl_id else None,
+            "post": d})
+    # A CHAIN: since you last looked one row a chain (the post of yours at its
+    # top), "Kit and 3 others drew back on the chain you started", the newest
+    # in front; before, one row a chain as well. It opens the newest.
+    chains = {}
+    for p, who, top, started in chained:
+        new = since is None or as_utc(p.created_at) > since
+        row = chains.get((new, top.id))
+        if row is None:
+            row = chains[(new, top.id)] = {
+                "kind": "chain_started" if started else "chain_in", "new": new, "when": p.created_at,
+                "words": p.words or None, "people": [], "names": [], "n": 0,
+                "href": url_for("social.post_page", public_id=p.public_id),
+                "pic": _pic(p.skribl_id, sk.get(p.skribl_id), skribl_blueprint) if p.skribl_id else None}
+        if all(x.id != who.id for x in row["people"]):
+            row["people"].append(who)
+            row["names"].append(first_name(who.display_name))
+            row["n"] += 1
+    for row in chains.values():
+        sections[0 if row["new"] else 1].append(row)
     # MILESTONES: "Your drawing has been drawn back on 25 times", its words and
     # its picture; it opens the drawing's page of every draw-back. New as the
     # draw-back that made it is new.
@@ -892,6 +983,15 @@ def register(bp, skribl_blueprint="skribl"):
         # comment made meanwhile is still new next time.
         now = utcnow()
         fresh, earlier = listing(me, skribl_blueprint)
+        # A DRAW-BACK PLAYS IN PLACE (the answered moment, the owner's A):
+        # the newest draw-back rows carry their own card, Home's, read as
+        # Home reads it (posts.cards), its player under the row when asked.
+        from .posts import _entry, cards
+        backs = [r for r in fresh + earlier if r["kind"] == "drawback" and r.get("post") is not None][:PLAY_IN_PLACE]
+        if backs:
+            for r, c in zip(backs, cards([_entry(r["post"], r["people"][0]) for r in backs], me, words=False, aligned=True)):
+                if c and c.get("sk"):
+                    r["card"] = c
         sess = site().session()
         sess.execute(sa.update(Person).where(Person.id == me.id).values(activity_seen_at=now))
         sess.flush()

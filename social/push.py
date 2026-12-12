@@ -339,6 +339,8 @@ def switches_of(row):
         return {"letters"}
     if row["kind"] == "milestone":
         return set()            # a celebration in Activity; the draw-back that made it nudged already
+    if row["kind"] in ("chain_started", "chain_in"):
+        return set()            # a chain is heard in Activity, quietly (the answered moment)
     return {SWITCH_OF.get(row["kind"], "replies")} | ({"mentions"} if row.get("mentioned") else set())
 
 
