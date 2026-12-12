@@ -774,6 +774,105 @@ check("its clapper is solid, and hangs clear of the rim by at least half a unit 
 check("its body fills on Activity's own page and nowhere else", _bells["filled"]["filled"]
       and not _bells["line"]["filled"] and not _bells["with its dot"]["filled"], json.dumps(_bells))
 
+# ---------------------------------------------------------------------------
+# THE NIB (the owner, Dec 12, with a screenshot of the Pad's pen button: "if
+# you want it big for the button, why not use the pen nib with purple ink
+# under it like screenshot", then "Yes, the nib with the words beside"). Draw
+# is the Pad's own nib, drawn as an SVG (skribl/_skribl_nib.html) everywhere
+# Draw and Flip appear: Make's two cards, the composer's, a comment's Draw and
+# Flip, and the switch between the editors; Flip the book beside it. Held to
+# the pen button's own numbers (lib/penswoosh.js, read off the file and worked
+# through by harness/tools/nibgeom.py: the 45 degree turn, the dipped tip, the
+# slit, the hole, the line it leaves), so a change to either is a red until
+# the other follows; and every place draws the one partial, never a copy.
+print("\nTHE NIB — Draw is the Pad's own nib, one drawing everywhere Draw and Flip appear")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+import nibgeom as _ng  # noqa: E402
+import jinja2 as _nj  # noqa: E402
+
+_nibmod = _nj.Environment(loader=_nj.FileSystemLoader(os.path.join(_ng.ROOT, "skribl/templates"))) \
+    .get_template("skribl/_skribl_nib.html").module
+
+
+def _nib_parts(html):
+    """The drawing part by part, by class: a path's d and its paint, a circle's middle and size."""
+    out = {}
+    for tag, attrs in _ends_re.findall(r"<(path|circle)\b([^>]*?)/?>", html):
+        a = dict(_ends_re.findall(r'([\w-]+)="([^"]*)"', attrs))
+        out.setdefault(a.get("class", ""), []).append(a)
+    return out
+
+
+def _same(d1, d2, tol=0.011):
+    """Two paths of M, L, C and Z the same to a hundredth of a unit."""
+    p1, p2 = _ng.parse(d1), _ng.parse(d2)
+    if [c for c, _ in p1] != [c for c, _ in p2]:
+        return False
+    return all(len(a) == len(b) and all(abs(x1 - x2) <= tol and abs(y1 - y2) <= tol for (x1, y1), (x2, y2) in zip(a, b))
+               for (_, a), (_, b) in zip(p1, p2))
+
+
+def _nib_read(html):
+    """Each of the nib's parts against the pen button's: True where the same."""
+    want, got = _ng.drawing(), _nib_parts(html)
+    one = lambda k: (got.get(k) or [{}])[0]
+    vb = _ends_re.search(r'viewBox="([^"]+)"', html).group(1)
+    hole = one("nib-hole")
+    return {"body": _same(one("nib-body").get("d", "M 0 0"), want["body"]) and one("nib-body").get("fill") == "currentColor",
+            "collar": _same(one("nib-collar").get("d", "M 0 0"), want["collar"]) and one("nib-collar").get("fill") == "currentColor",
+            "dipped": _same(one("nib-dip").get("d", "M 0 0"), want["dip"]) and one("nib-dip").get("fill") == "#7c5cff",
+            "slit": _same(one("nib-slit").get("d", "M 0 0"), want["slit"]) and one("nib-slit").get("stroke") == "#7c5cff"
+                    and float(one("nib-slit").get("stroke-width", 0)) == want["slit_w"],
+            "hole": (hole.get("cx"), hole.get("cy"), hole.get("r")) == want["hole"] and hole.get("fill") == "#7c5cff",
+            "line": _same(one("nib-line").get("d", "M 0 0"), want["line"]) and one("nib-line").get("stroke") == "#7c5cff"
+                    and float(one("nib-line").get("stroke-width", 0)) == want["line_w"] and one("nib-line").get("pathLength") == "1",
+            "box": vb == _ng.viewbox(want)}
+
+
+# The instrument first: the pen button's nib unturned, and turned but a hair off, are not it.
+_want = _ng.drawing()
+check("the instrument: the pen button's own body, not turned, is not the turned nib; a turned nib moved"
+      " a twentieth of a unit is not it either; the turned nib is",
+      not _same(_ng.swoosh()["body"], _want["body"])
+      and not _same(_want["body"].replace("2.19 -7.71", "2.24 -7.71"), _want["body"]) and _same(_want["body"], _want["body"]),
+      _want["body"])
+_nib_html, _book_html = str(_nibmod.nib()), str(_nibmod.book())
+_nr = _nib_read(_nib_html)
+check("Draw's nib is the Pad's pen button's, part by part: its body and collar in the word's ink, turned as the button"
+      " turns them; the tip dipped in Skribl purple where the button's clip cuts it; the slit and the hole; the line it"
+      " leaves (2 wide, drawn toward the tip, one unit long to draw in); its box round its ink",
+      all(_nr.values()), json.dumps(_nr))
+_nl, _ndx, _ndy, _ = _box(_nib_html)
+_bl, _bdx, _bdy, _ = _box(_book_html)
+_bp = _nib_parts(_book_html)
+check("Flip's book beside it: two paper pages edged in the word's ink, a purple ball and the trail it came by;"
+      " each drawing's ink centred in its box",
+      len(_bp.get("book-page", [])) == 2 and all(p.get("fill") == "#fff" and p.get("stroke") == "currentColor" for p in _bp["book-page"])
+      and len(_bp.get("book-ball", [])) == 1 and _bp["book-ball"][0].get("fill") == "#7c5cff"
+      and len(_bp.get("book-trail", [])) == 1 and _bp["book-trail"][0].get("stroke") == "#7c5cff"
+      and max(abs(_ndx), abs(_ndy), abs(_bdx), abs(_bdy)) <= 0.05,
+      f"nib off {_ndx:+.2f},{_ndy:+.2f}; book off {_bdx:+.2f},{_bdy:+.2f}; book parts {sorted(_bp)}")
+# Every place Draw and Flip appear draws the one partial; no copy of the nib anywhere else.
+_NIB_AT = {"social/templates/social/_make.html": 1, "social/templates/social/_compose.html": 1,
+           "social/templates/social/_comments.html": 1, "skribl/templates/skribl/_skribl_menu.html": 1}
+_at = {}
+for _rel in _NIB_AT:
+    _t = open(os.path.join(_ng.ROOT, _rel), encoding="utf-8").read()
+    _at[_rel] = ("from 'skribl/_skribl_nib.html' import nib, book" in _t, len(_ends_re.findall(r"{{\s*nib\(\)\s*}}", _t)),
+                 len(_ends_re.findall(r"{{\s*book\(\)\s*}}", _t)), "make_draw" in _t or "make_flip" in _t)
+_body_d = _want["body"].split(" C ")[0]
+_copies = []
+for _pat in ("social/templates/social/*.html", "skribl/templates/skribl/*.html", "skribl/static/*.js", "skribl/static/lib/*.js",
+             "social/static/*.js", "social/static/*.css", "skribl/static/*.css"):
+    for _f in _ends_pl.Path(_ng.ROOT).glob(_pat):
+        if _f.name != "_skribl_nib.html" and _body_d in _f.read_text(encoding="utf-8"):
+            _copies.append(str(_f.relative_to(_ng.ROOT)))
+check("everywhere Draw and Flip appear draws the one partial: Make's cards, the composer's, a comment's Draw and"
+      " Flip, the editors' switch, each the nib and the book once; nothing still draws the old pen icons, and no"
+      " copy of the nib's drawing sits anywhere else",
+      all(v[0] and v[1] == 1 and v[2] == 1 and not v[3] for v in _at.values()) and not _copies,
+      json.dumps({"places": _at, "copies": _copies}))
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(n for _, n in bad)))

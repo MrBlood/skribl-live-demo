@@ -12,10 +12,12 @@
     behind it is inert, so a keyboard or a screen reader stays inside.
 
     SIDE BY SIDE, AS EQUALS (the owner's "all yes" on mock C, Nov 11): the Pad
-    and Flip are siblings, so neither door leads. Their icons are drawn in our
-    pen (_icons.html: your line across a blank page; onion skin, as Flip
-    shows it) and draw themselves once as the sheet rises. #}
-{% import 'social/_icons.html' as ic %}
+    and Flip are siblings, so neither door leads. Their icons are the Pad's
+    own nib drawing its line and a book with a ball bouncing across it, each
+    with its word beside it (the owner's "Yes, the nib with the words beside",
+    Dec 12; skribl/_skribl_nib.html), and draw themselves once as the sheet
+    rises. #}
+{% from 'skribl/_skribl_nib.html' import nib, book %}
 <div class="make" id="makeSheet" hidden>
   <div class="make-scrim" data-make-close></div>
   <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="makeTitle">
@@ -23,11 +25,11 @@
     <h2 class="make-title" id="makeTitle">Make something</h2>
     <div class="make-ways">
       <a class="make-door" href="{{ pad_url }}">
-        <span class="make-ic is-pen">{{ ic.make_draw() }}</span>
+        <span class="make-ic is-pen">{{ nib() }}</span>
         <span class="make-words"><b>Draw</b><span>It plays back the way you drew it.</span></span>
       </a>
       <a class="make-door" href="{{ flip_url }}">
-        <span class="make-ic is-pen">{{ ic.make_flip() }}</span>
+        <span class="make-ic is-pen">{{ book() }}</span>
         <span class="make-words"><b>Flip</b><span>A flip book: draw page by page, and it moves.</span></span>
       </a>
     </div>

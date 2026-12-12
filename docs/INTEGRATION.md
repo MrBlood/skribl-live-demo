@@ -894,6 +894,32 @@ page and at the top of a desk's rail (docs/SOCIAL-SITE.md), and
 documents. The other way round, your mark on Skribl's own editors, is
 `brand_resolver` ("Your brand on Skribl's editors", below).
 
+## Draw and Flip's icons on your page
+
+The Pad's own nib and Flip's book, for where your page offers the two
+editors (the owner's "Yes, the nib with the words beside", Dec 12):
+
+```jinja
+{% from 'skribl/_skribl_nib.html' import nib, book %}
+<a href="/skribl-pad">{{ nib() }}<span>Draw</span></a>
+<a href="/flip">{{ book() }}<span>Flip</span></a>
+```
+
+`nib()` draws the fountain-pen nib the Pad's pen button paints
+(`skribl/static/lib/penswoosh.js`), its tip dipped in Skribl purple, trailing
+the line it has just drawn; `book()` an open book of paper pages with a
+purple ball and its trail on them. Each is an inline SVG (`nib-ic`,
+`book-ic`), wider than tall: give it a width in your CSS and its height
+follows. The nib's body and the book's edge are `currentColor`, the ink of
+the word beside them; the purple stays the Pad's. Each is hidden from a
+screen reader, beside a word that says the same. To draw the nib in, draw
+`.nib-line` (one unit long, `pathLength`) and ride `.nib-pen` along it, 17
+units from its start: the site's `social.css` does it as Make's sheet rises.
+The site at `/social` shows them on Make's cards, the composer's and a
+comment's Draw and Flip (docs/SOCIAL-SITE.md, section 106), and Skribl's own
+editors in their switch; `verify_icons.py` (THE NIB) holds the drawing to the
+pen button's own.
+
 ## Skribl's theme on your pages
 
 Skribl keeps one light-or-dark choice for its pages: System, Dark or Light,

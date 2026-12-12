@@ -66,6 +66,7 @@
     page's me, skribl_bp, when_iso and when_day. comments.js holds the moving
     parts; the words are here. #}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline, skribl_inline_draft %}
+{% from 'skribl/_skribl_nib.html' import nib, book %}
 {% from 'social/_post.html' import face, repost, play_label with context %}
 {% from 'social/_mentions.html' import mention_list %}
 {% import 'social/_icons.html' as ic %}
@@ -270,9 +271,9 @@
   </div>
   <div class="composer-acts">
     <button class="chip" type="button" data-cm-open="pad" aria-haspopup="dialog" aria-controls="commentPad"
-            aria-expanded="false">{{ ic.make_draw() }}<span>Draw</span></button>
+            aria-expanded="false">{{ nib() }}<span>Draw</span></button>
     <button class="chip" type="button" data-cm-open="flip" aria-haspopup="dialog" aria-controls="commentFlip"
-            aria-expanded="false">{{ ic.make_flip() }}<span>Flip</span></button>
+            aria-expanded="false">{{ book() }}<span>Flip</span></button>
     <span class="composer-left" data-cm-left></span>
     <button class="btn btn-primary composer-post" type="button" data-cm-post>Post</button>
   </div>

@@ -1842,29 +1842,54 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
 .face-ways .make-words b { font-size: 15px; line-height: 1.25; }
 .make-ic.is-pen { background: var(--tint); color: var(--accent-ink); box-shadow: none; }
 .make-ic.is-pen .pen-ic { width: 28px; height: 28px; }
-.make.is-open .face-step .pen-ic path, .make.is-open .make-ways .pen-ic path {
+.make.is-open .face-step .pen-ic path {
   stroke-dasharray: 1; animation: pen-in 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
-.make.is-open .face-ways .make-door:nth-child(2) .pen-ic path,
-.make.is-open .make-ways .make-door:nth-child(2) .pen-ic path { animation-delay: 70ms; }
+.make.is-open .face-ways .make-door:nth-child(2) .pen-ic path { animation-delay: 70ms; }
 .make.is-open .face-ways .make-door:nth-child(3) .pen-ic path { animation-delay: 140ms; }
 @keyframes pen-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .make.is-open .face-step .pen-ic path, .make.is-open .make-ways .pen-ic path { animation: none; }
+  .make.is-open .face-step .pen-ic path { animation: none; }
 }
 
 /* MAKE'S TWO DOORS, SIDE BY SIDE AS EQUALS (the owner's "all yes" on mock C,
- * Nov 11): the Pad and Flip are siblings, so neither leads. Each is a card,
- * its icon drawn in our pen on the tint (as Your face's, 7.1:1 and 6.83:1),
- * its name, and the one line that says what it makes. */
+ * Nov 11): the Pad and Flip are siblings, so neither leads. Each is a card:
+ * its icon on the tint, its name BESIDE it, and under both the one line that
+ * says what it makes (the owner, Dec 12: "why doesn't it say flip or draw
+ * next to the icon? It looks like there's room", then "Yes, the nib with the
+ * words beside"; each card 28px shorter). The icons are Skribl's own
+ * (skribl/_skribl_nib.html): Draw the Pad's nib in the page's ink (11.5:1 on
+ * the tint in dark, 14.1:1 in light), dipped in Skribl purple and trailing
+ * its line (3.0:1 and 3.4:1, the Pad's pen button's ink on its own tile);
+ * Flip a book of paper pages, its edge in the page's ink, a purple ball and
+ * its trail on it. */
 .make-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
 .make-ways .make-door {
-  flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; min-height: 168px; margin: 0;
-  padding: 16px 14px 14px;
+  display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; align-content: start;
+  column-gap: 12px; row-gap: 10px; min-width: 0; margin: 0; padding: 16px 14px 14px; text-align: start;
 }
+.make-ways .make-words { display: contents; }
+.make-ways .make-words b { grid-column: 2; grid-row: 1; font-size: 19px; }
+.make-ways .make-words > span { grid-column: 1 / -1; grid-row: 2; align-self: start; }
 .make-ways .make-ic { width: 60px; height: 60px; border-radius: 18px; }
-.make-ways .make-ic .pen-ic { width: 36px; height: 36px; }
-.make-ways .make-words b { font-size: 19px; }
+.make-ways .make-ic.is-pen { color: var(--ink); }
+.make-ways .nib-ic { width: 46px; height: auto; }
+.make-ways .book-ic { width: 40px; height: auto; }
+/* ...each drawn in once as the sheet rises, as a pen draws: the nib rides in
+   along its line, its own 17 units across, and leaves the line behind it;
+   Flip's trail shows and its ball lands on the page. Under Reduce Motion they
+   are simply there. */
+.make.is-open .make-ways .nib-line { stroke-dasharray: 1 2; animation: pen-in 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.make.is-open .make-ways .nib-pen { animation: nib-ride 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.make.is-open .make-ways .book-trail { animation: trail-in 0.3s ease-out 70ms both; }
+.make.is-open .make-ways .book-ball { transform-box: fill-box; transform-origin: center;
+  animation: ball-in 0.38s cubic-bezier(0.3, 1.5, 0.5, 1) 0.27s both; }
+@keyframes nib-ride { from { transform: translate(-17px, 0); } }
+@keyframes trail-in { from { opacity: 0; } }
+@keyframes ball-in { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .make.is-open .make-ways :is(.nib-line, .nib-pen, .book-trail, .book-ball) { animation: none; }
+}
 
 /* ---- POSTS (piece 4; the approved mocks, and the owner's "all yes" to piece
    4's choices, Nov 11): Home's composer and feed, a post's own page, its ⋯.
@@ -1922,6 +1947,10 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
 }
 .chip[hidden] { display: none; }
 .chip .ic { width: 20px; height: 20px; }
+/* A comment's Draw and Flip: the nib and the book (skribl/_skribl_nib.html),
+   wider than tall, at the icons' height, in the chip's own ink. */
+.chip .nib-ic { width: 28px; height: auto; }
+.chip .book-ic { width: 22px; height: auto; }
 .composer-left { margin-left: auto; color: var(--ink-2); font-size: 14px; }
 .composer-post { min-width: 96px; }
 .composer-say { text-align: left; }

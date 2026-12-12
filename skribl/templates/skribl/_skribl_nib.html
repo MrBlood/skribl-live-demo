@@ -1,0 +1,43 @@
+{# DRAW'S NIB AND FLIP'S BOOK (the owner, Dec 12, with a screenshot of the
+   Pad's pen button: "if you want it big for the button, why not use the pen
+   nib with purple ink under it", then "Yes, the nib with the words beside").
+
+   nib()   the Pad's own nib: lib/penswoosh.js's NIB and COLLAR, turned 45
+           degrees as the pen button turns them so the tip points down-left,
+           the tip dipped in Skribl purple, the ink up the slit into the hole,
+           and the line it has just drawn trailing off the tip. Its numbers
+           are the pen button's, worked through once
+           (harness/tools/nibgeom.py: the turn baked into the coordinates, the
+           dip cut where the pen button's clip cuts it), and verify_icons THE
+           NIB holds this drawing to it.
+   book()  Flip, to match: an open book (the editors' own, its two pages
+           solid paper), and on them, in the same purple, a ball and the trail
+           it came by: a drawing that moves, page to page.
+
+   One drawing for everywhere Draw and Flip appear: Make's two cards (the
+   site's _make.html and _compose.html), a comment's Draw and Flip
+   (_comments.html) and the switch between the editors (_skribl_menu.html).
+   The nib's body and the book's edge are currentColor, the ink of the word
+   beside them; the purple is the Pad's first pen colour. Wider than tall, so
+   each place sizes it (social.css .make-ways and .chip; styles.css
+   .menu-editor-seg). Decoration beside a word that says the same, so hidden
+   from a screen reader. A sheet that draws it in (social.css, .make-ways)
+   rides .nib-pen along its line and draws .nib-line, pathLength 1. #}
+{% macro nib() -%}
+<svg class="nib-ic" viewBox="-28.78 -11.21 39.99 23.85" aria-hidden="true" focusable="false">
+<path class="nib-line" pathLength="1" d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linecap="round"/>
+<g class="nib-pen"><path class="nib-body" d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor"/>
+<path class="nib-collar" d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor"/>
+<path class="nib-dip" d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff"/>
+<path class="nib-slit" d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"/>
+<circle class="nib-hole" cx="-1.13" cy="1.13" r="1.75" fill="#7c5cff"/></g>
+</svg>
+{%- endmacro %}
+{% macro book() -%}
+<svg class="book-ic" viewBox="1.85 4.09 20.3 16.71" aria-hidden="true" focusable="false">
+<path class="book-page" d="M 11.25 6.75 C 8.85 5.3 6.1 4.95 3 5.45 L 3 18.35 C 6.1 17.85 8.85 18.2 11.25 19.65 Z" fill="#fff" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+<path class="book-page" d="M 12.75 6.75 C 15.15 5.3 17.9 4.95 21 5.45 L 21 18.35 C 17.9 17.85 15.15 18.2 12.75 19.65 Z" fill="#fff" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+<path class="book-trail" pathLength="1" d="M 5.6 15.2 C 6.9 9.4 10.9 8.4 14.1 12.4" fill="none" stroke="#7c5cff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.001 0.12" opacity=".75"/>
+<circle class="book-ball" cx="16" cy="14.1" r="2.05" fill="#7c5cff"/>
+</svg>
+{%- endmacro %}

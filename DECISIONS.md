@@ -63180,3 +63180,107 @@ unchanged.
 
 Not tested here: an iPhone's Safari (its own colour picker, and whether its
 change comes as the picker closes), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The nib, with the words beside (the owner, Dec 12)
+
+The owner, Dec 12, about 6:30 AM, of Make's cards and their icons ("Are these
+appropriate icons? I like how they draw themselves, but they look kinda
+random?"): shown three pairs and then three pens, they asked, with a
+screenshot of the Pad's own pen button, "why doesn't it say flip or draw next
+to the icon? It looks like there's room. Also, if you want it big for the
+button, why not use the pen nib with purple ink under it like screenshot".
+Mocked beside now and the earlier pencil with the words beside
+(https://claude.ai/artifact/B9LgHFC59ZbyMTVVwprSC2, "Your nib, and the words
+beside"); the owner: "Yes, the nib with the words beside".
+
+AS BUILT:
+- DRAW IS THE PAD'S OWN NIB. The fountain-pen nib the pen button paints
+  (lib/penswoosh.js, THE NIB), drawn as an SVG from its own numbers: its body
+  and collar turned 45 degrees as the button turns them (the turn baked into
+  the coordinates, so every reader of an icon reads it as drawn), the tip
+  dipped in Skribl purple where the button's clip cuts it (cut as a path, so
+  no clipPath id is shared between copies), the slit and the hole, and the
+  line it has just drawn trailing off the tip, drawn toward the tip.
+  harness/tools/nibgeom.py works the button's numbers through, read off the
+  file. FLIP IS A BOOK TO MATCH: two paper pages edged in the word's ink, and
+  on them, in the same purple, a ball and the dotted trail it came by.
+- ONE DRAWING, skribl/templates/skribl/_skribl_nib.html (nib(), book()),
+  everywhere Draw and Flip appear: Make's two cards (_make.html), the
+  composer's (_compose.html), a comment's Draw and Flip (_comments.html) and
+  the switch between the editors (_skribl_menu.html, so the Pad and Flip
+  both). Skribl's, so the site borrows it and Skribl never needs the site.
+  The old pen icons (_icons.html make_draw, make_flip) are gone.
+- THE WORDS BESIDE: on Make's cards each name sits beside its 60px tile, on
+  the tile's middle, and the line that says what it makes runs under both
+  (`.make-words` is display: contents there, so the markup and every reader
+  of it are unchanged). Each card 28px shorter: 158px on a phone, 139 on a
+  desk (187 and 168).
+- IT DRAWS ITSELF AS THE SHEET RISES: the line draws toward the tip and the
+  nib rides at its head, the same half second and easing as before, so the
+  pen is always at the end of its line; Flip's trail shows and its ball lands.
+  Under Reduce Motion both are simply there.
+
+MEASURED, as painted, on the tile: the nib 11.5:1 in dark and 14.1:1 in
+light (the old icons 6.9:1 and 6.5:1); its purple line 3.0:1 and 3.4:1, the
+pen button's own ink on its own kind of tile (the nib carries the shape);
+Flip's pages 13.0:1 on the dark tile, and on light's lilac (1.3:1) their edge
+does the separating at 14.1:1; the ball on its page 4.35:1. A comment's Draw,
+Flip and Post stay one row at 375px and 402px. In the switch the nib is 27px
+by 16.1 and the book 21 by 17.3, under the switch's 18px icons' height.
+
+PAD AND FLIP: shared. One partial for both editors' switch; the Pad's own
+pen button is the drawing's source, so a change to it is a red until the
+site's follows (verify_icons THE NIB).
+
+THE CHECKS: verify_icons THE NIB (the instrument: the button's body not
+turned, or turned and a twentieth off, is not it; the nib the button's part
+by part, its box round its ink; the book, paper pages, a purple ball and
+trail, centred; every place drawing the one partial once each, nothing
+drawing the old icons, no copy of the nib anywhere else), 4 of 4; verify_social
+3, the doors' row rewritten (side by side as equals, each name beside its
+tile, Draw the nib and Flip the book in the page's ink on the tint, 4.5:1 or
+more, the line drawn in read every frame with the nib riding at its head,
+still under Reduce Motion), section 13 of 13. SHOWN RED, EACH BREAK IN ITS
+OWN COPY OF THE TREE: THE NIB on main (no partial), the pen button's collar
+moved (one row), the slit run through the tip (one), a copy of the nib pasted
+into a comment (one), the editors' switch back to its own icon (one), the
+ball recoloured (one), the box off its ink (two); the doors' row on main (the
+old icons, the violet ink, the name under the tile), with the name under the
+tile, with the old icon, with the nib not riding (17 units off its line's
+head), without the Reduce Motion rule, and in the violet ink.
+
+THE BATTERY FOUND ONE: the site reaches Skribl only through the partials
+docs/INTEGRATION.md documents for a host (verify_social 8), and the nib's
+was not there. It is now ("Draw and Flip's icons on your page": nib() and
+book(), their classes, their ink, how a sheet draws them in) and is named
+among the seams. SHOWN RED: the seam named but the partial undocumented, in
+its own copy of the tree (one row); green documented.
+
+THE SUITES, side by side (harness/run_parallel.py -j 3) on the nib's code
+before that fix, the full battery not run (main's CI runs it after the
+merge): 38 in 62 minutes, 37 green, and verify_social 56/57, the row above
+(its re-run alone, 57/57, ran after the fix had been copied in, so it is not
+counted as an intermittent: the red was the defect). On the branch as
+committed, verify_social 57/57. The rest: verify_socialactivity 51/51,
+verify_socialauth 87/87, verify_socialapp 137/137, verify_socialart 93/93,
+verify_socialbookmarks 37/37, verify_socialfirst 33/33, verify_socialfollow
+87/87, verify_socialinput 13/13, verify_socialletters 49/49,
+verify_socialdrawback 245/245, verify_socialcomments 186/186,
+verify_socialmentions 51/51, verify_sociallikes 112/112, verify_socialmute
+70/70, verify_socialprofile 109/109, verify_socialposts 86/86,
+verify_socialposts2 139/139, verify_socialpush 118/118, verify_socialsafety
+40/40, verify_socialsearch 48/48, verify_socialreposts 116/116,
+verify_socialsettings 61/61, verify_icons 87/87, verify_menu 78/78,
+verify_composer 59/59, verify_parity 436/436, verify_helpclaims 47/47,
+verify_galib 192/192, verify_contrast 361/361, verify_contrastdark 361/361,
+verify_a11y 478/478, verify_a11ypages 162/162, verify_layout 257/257,
+verify_hostseams 171/171, verify_editpost 44/44, verify_player_isolation
+85/85, verify_docs 164/164. player.css unchanged.
+
+MAIN, MEANWHILE: the run after #1307 was red on one shard (sqlite 6/8):
+verify_viewedges timed out waiting for a Flip to start on the Library's
+stage. Alone on main's tree here, 19/19; its job re-run on CI, green. Named
+red-then-green: CI's load, not a defect. The run after #1309, green.
+
+Not tested here: an iPhone's Safari (a CSS transform on an SVG group, the
+dotted trail's pathLength), SF, Windows and Segoe UI, the live site.

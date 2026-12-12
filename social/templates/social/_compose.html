@@ -69,6 +69,7 @@
     IT CALM"), and the keyboard comes when the words are tapped. On a desk
     the words take focus as it opens. #}
 {% import 'social/_icons.html' as ic %}
+{% from 'skribl/_skribl_nib.html' import nib, book %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% from 'social/_post.html' import face with context %}
 {% from 'social/_follow.html' import compose_pill with context %}
@@ -97,11 +98,11 @@
           and Edit drawing is right there. Yours stays at the foot. #}
       <div class="make-ways cmp-doors">
         <button class="make-door" type="button" data-compose-open="pad" aria-haspopup="dialog" aria-controls="composePad" aria-expanded="false">
-          <span class="make-ic is-pen">{{ ic.make_draw() }}</span>
+          <span class="make-ic is-pen">{{ nib() }}</span>
           <span class="make-words"><b>Draw</b><span>It plays back the way you drew it.</span></span>
         </button>
         <button class="make-door" type="button" data-compose-open="flip" aria-haspopup="dialog" aria-controls="composeFlip" aria-expanded="false">
-          <span class="make-ic is-pen">{{ ic.make_flip() }}</span>
+          <span class="make-ic is-pen">{{ book() }}</span>
           <span class="make-words"><b>Flip</b><span>A flip book: draw page by page, and it moves.</span></span>
         </button>
       </div>
