@@ -63394,3 +63394,39 @@ verify_docs 164/164. The full battery was not run; main's run after the
 merge runs it.
 
 Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The light under each comment, half as strong and kept down at the line (the owner's F3, Dec 12)
+
+THE ASK. The owner, Dec 12, with a screenshot of a post's comments in dark
+on their phone: "The fade up shows up too much, maybe less - even fainter?"
+Mocked beside now (E1: --cm-glow 6% in dark, 4% in light, the light rising
+past halfway) as F1 (two-thirds), F2 (half, the same shape) and F3 (half, and
+rising half as high), with an exaggerated view to show where each light sat
+(https://claude.ai/artifact/14AT8Du4gDx9u6Fsph9ypW); Cal's pick F3, as the
+owner named the fade up. The owner: "F3".
+
+AS BUILT (social.css): --cm-glow 3% in dark and 2% in light, so the two
+still read the same; the light's oval as wide as the conversation and half
+its height (radial-gradient(115% 50% at 50% 106%, ...), transparent at 60%),
+so it is gone a quarter of the way up: it lifts the groove and stays out of
+the comment. Square, its groove, High Contrast and the landing glow as they
+were.
+
+MEASURED, as painted at the middle of a conversation 8px over its foot (the
+section's own reading): 1.013 to 1.023:1 from the page, phone and desk, light
+and dark (E1's was about 1.04), none at its top, and 1.000 a third of the
+way up (E1's light reached past halfway). On the mock's word comments: 1.004
+in dark and 1.016 in light just over the line.
+
+THE CHECK (verify_socialcomments 51, moved to F3): styled, the token 3% and
+2% and the oval half the height; as painted, no more than 1.03 at the floor,
+there in light (1.008 or more; dark's is a screen level or so), none at its
+side or top, and gone a third of the way up (1.004 or less), that read with
+each conversation's own contents hidden so the light alone is read (the
+first reading, with them showing, read a comment's words: 16.8:1). Light
+mode matched to dark within 0.02, as before. 12 of 12. SHOWN RED, EACH BREAK
+IN ITS OWN COPY OF THE TREE: E1 as it was (the styled row and the painted
+one), F2's full height at half strength (both), and F3's height at E1's
+strength (both).
+
+THE SUITES: F3_BATTERY_PENDING
