@@ -849,6 +849,16 @@ with sync_playwright() as p:
                  group: p.getAttribute('role') + ':' + p.getAttribute('aria-label') }; }"""
     _INK = """() => { const f = typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0];
         return (f.strokes || []).length; }"""
+    _ANY = """() => { const a = document.querySelector('[data-paper-any]'); if (!a) return null;
+        const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+        const dot = a.querySelector('.paper-dot'), i = a.querySelector('input[type="color"]');
+        return { name: a.textContent.trim(), w: r.width, h: r.height, reach: !!hit && a.contains(hit), input: !!i && hit === i,
+                 bg: getComputedStyle(dot).backgroundImage, on: a.classList.contains('is-on'),
+                 ink: getComputedStyle(a.querySelector('.paper-name')).color }; }"""
+    # The empty canvas's words and papers: cleared (faded and out of reach) or shown.
+    _CLEAR = """() => { const p = document.querySelector('[data-paper-pick]'), h = p.closest('.canvas-empty-hint'), cs = getComputedStyle(h);
+        return { clear: h.classList.contains('is-picked') && +cs.opacity === 0, shown: +cs.opacity === 1 && !h.classList.contains('hidden'),
+                 picked: h.classList.contains('is-picked'), opacity: cs.opacity }; }"""
 
     def _at(st, name):
         return next(o for o in st["opts"] if o["name"] == name)
@@ -881,26 +891,83 @@ with sync_playwright() as p:
             # Without the row the rest asks nothing it can answer: red once, above.
             pg.close()
             continue
-        # A TAP ON EACH, and the words read as painted on each paper.
+        # THE RAINBOW, FOURTH (the owner, Dec 12: "one of the choices should be the rainbow choose a color
+        # circle"): named Color, the drawer's own rainbow (.bg-custom's look), a finger's room, on the canvas.
+        an = pg.evaluate(_ANY)
+        check(f"{label}: the fourth choice is the drawer's rainbow, named Color: its own look, a finger's 44px, "
+              f"painted where it is, its picker the choice itself",
+              bool(an) and an["name"] == "Color" and "conic-gradient" in an["bg"] and an["w"] >= 44 and an["h"] >= 44
+              and an["reach"] and an["input"], json.dumps(an))
+        # THE WORDS READ AS PAINTED ON EACH PAPER: each put on through the drawer, which leaves them in view.
         reads = {}
         for name, hexc in (("Dark", DARK_GROUND), ("Paper", PAPER), ("White", WHITE)):
             if name != "Dark":
-                o = _at(pg.evaluate(_PICK), name)
-                pg.mouse.click(o["x"], o["y"])
+                pg.evaluate("(c) => document.querySelector(`#bgGroup .bg-swatch[data-bg=\"${c}\"]`).click()", hexc)
                 pg.wait_for_timeout(250)
             gst = ground(pg, label)
             st = pg.evaluate(_PICK)
-            inks = [_laid(c, gst["px"]) for c in [o["ink"] for o in st["opts"]] + [st["sayInk"]]]
+            an = pg.evaluate(_ANY) or {}
+            inks = [_laid(c, gst["px"]) for c in [o["ink"] for o in st["opts"]] + [st["sayInk"], an.get("ink")]]
             reads[name] = round(min(ratio(i, gst["px"]) for i in inks), 2) if all(inks) else None
-            if name != "Dark":
-                check(f"{label}: a tap on {name} puts the drawing on it as the drawer's own swatch does (painted, "
-                      f"held, lit, saved), rings it alone, and draws nothing",
-                      on(gst, hexc) and _pressed(st) == [str(o["name"] == name).lower() for o in st["opts"]]
-                      and pg.evaluate(_INK) == 0, f"{gst}; pressed {_pressed(st)}")
-        check(f"{label}: the papers' names and the line read 4.5:1 or more as painted, on each of the three "
+        check(f"{label}: the papers' names, Color and the line read 4.5:1 or more as painted, on each of the three "
               f"(the mock's 5.8 on the dark canvas, 5.7 on Paper)",
               all(v is not None and v >= 4.5 for v in reads.values()), json.dumps(reads))
+        # THE RING IS THE DRAWER'S: navy, which the row does not carry, rings none; White rings White; a colour
+        # of the drawer's own picker rings the rainbow, alone.
+        pg.evaluate("() => document.querySelector('#bgGroup .bg-swatch[data-bg=\"#1a1a2e\"]').click()")
+        pg.wait_for_timeout(200)
+        p_navy = _pressed(pg.evaluate(_PICK)) + [(pg.evaluate(_ANY) or {}).get("on")]
+        pg.evaluate("(c) => document.querySelector(`#bgGroup .bg-swatch[data-bg=\"${c}\"]`).click()", WHITE)
+        pg.wait_for_timeout(200)
+        p_white = _pressed(pg.evaluate(_PICK)) + [(pg.evaluate(_ANY) or {}).get("on")]
+        pg.evaluate("""() => { const i = document.getElementById('customBgInput'); i.value = '#ffd9e8';
+            i.dispatchEvent(new Event('input', { bubbles: true })); }""")
+        pg.wait_for_timeout(200)
+        p_mine = _pressed(pg.evaluate(_PICK)) + [(pg.evaluate(_ANY) or {}).get("on")]
+        check(f"{label}: the ring follows the drawer: navy picked there rings none, White rings White, and a colour "
+              f"of its own picker rings the rainbow alone",
+              p_navy == ["false", "false", "false", False] and p_white == ["false", "false", "true", False]
+              and p_mine == ["false", "false", "false", True], f"navy {p_navy}; white {p_white}; its own {p_mine}")
+        pg.close()
+        # A TAP ON A PAPER puts the drawing on it as the drawer's own swatch does, and CLEARS THE CANVAS (the owner,
+        # Dec 12: "once you select paper the canvas should clear"): the words and the papers go, out of reach, in
+        # the first stroke's fade. Each on a page of its own, as a tap takes the papers away.
+        for name, hexc in (("Paper", PAPER), ("White", WHITE)):
+            pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+            browsing.goto(pg, BASE, path, settle=400)
+            o = _at(pg.evaluate(_PICK), name)
+            pg.mouse.click(o["x"], o["y"])
+            pg.wait_for_timeout(600)
+            gst = ground(pg, label)
+            st = pg.evaluate(_PICK)
+            gone = pg.evaluate(_CLEAR)
+            check(f"{label}: a tap on {name} puts the drawing on it as the drawer's own swatch does (painted, held, "
+                  f"lit, saved), rings it alone, draws nothing, and clears the canvas: the words and the papers gone, "
+                  f"out of reach",
+                  on(gst, hexc) and _pressed(st) == [str(o["name"] == name).lower() for o in st["opts"]]
+                  and pg.evaluate(_INK) == 0 and gone["clear"] and not any(o["reach"] for o in st["opts"])
+                  and all(o["vis"] == "hidden" for o in st["opts"]), f"{gst}; pressed {_pressed(st)}; {gone}")
+            if name == "White":
+                # ...AND THEY COME BACK WITH AN EMPTY CANVAS AGAIN: a line drawn, and undone to nothing.
+                cv = pg.locator("#canvas" if label == "Pad" else "#pad").bounding_box()
+                pg.mouse.move(cv["x"] + cv["width"] * 0.2, cv["y"] + cv["height"] * 0.15)
+                pg.mouse.down()
+                for i in range(1, 10):
+                    pg.mouse.move(cv["x"] + cv["width"] * (0.2 + 0.05 * i), cv["y"] + cv["height"] * 0.15)
+                pg.mouse.up()
+                pg.wait_for_timeout(500)
+                pg.click("#undoBtn" if label == "Pad" else "#undo")
+                pg.wait_for_timeout(700)
+                back = pg.evaluate(_CLEAR)
+                st = pg.evaluate(_PICK)
+                check(f"{label}: ...and a line drawn and undone to nothing brings the words and the papers back, "
+                      f"White still ringed",
+                      not back["clear"] and back["shown"] and all(o["reach"] for o in st["opts"])
+                      and _pressed(st) == ["false", "false", "true"], f"{back}; pressed {_pressed(st)}")
+            pg.close()
         # A PICK IS THE PERSON'S: Paper tapped in the dark theme stays through light and back, as a drawer pick does.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
         o = _at(pg.evaluate(_PICK), "Paper")
         pg.mouse.click(o["x"], o["y"])
         pg.wait_for_timeout(250)
@@ -910,18 +977,31 @@ with sync_playwright() as p:
         st_d = ground(pg, label)
         check(f"{label}: Paper tapped there in the dark theme is the person's, kept through light and back",
               on(st_l, PAPER) and on(st_d, PAPER), f"in light {st_l}; back in dark {st_d}")
-        # THE RING IS THE DRAWER'S: navy, which the row does not carry, rings none; White rings White.
-        pg.evaluate("() => document.querySelector('#bgGroup .bg-swatch[data-bg=\"#1a1a2e\"]').click()")
-        pg.wait_for_timeout(200)
-        p_navy = _pressed(pg.evaluate(_PICK))
-        pg.evaluate("(c) => document.querySelector(`#bgGroup .bg-swatch[data-bg=\"${c}\"]`).click()", WHITE)
-        pg.wait_for_timeout(200)
-        p_white = _pressed(pg.evaluate(_PICK))
-        check(f"{label}: the ring follows the drawer: navy picked there rings none of the three, White rings White",
-              p_navy == ["false", "false", "false"] and p_white == ["false", "false", "true"],
-              f"navy {p_navy}; white {p_white}")
+        pg.close()
+        # ANY COLOR: a colour picked with the rainbow is the drawer's own custom colour (painted, held, its
+        # rainbow lit, saved), the person's through a theme switch, and the canvas clears once it is set.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
+        pg.evaluate("""() => { const i = document.querySelector('[data-paper-any] input[type="color"]'); if (!i) return; i.value = '#ffd9e8';
+            i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }""")
+        pg.wait_for_timeout(600)
+        mine = ground(pg, label)
+        gone = pg.evaluate(_CLEAR)
+        theme(pg, "light")
+        mine_l = ground(pg, label)
+        theme(pg, "dark")
+
+        def _mine(g):
+            return near(g["px"], "#ffd9e8") and g["bg"] == "#ffd9e8" and g["lit"] == ["custom"] and g["saved"] == "#ffd9e8"
+        check(f"{label}: a colour picked with the rainbow is the drawer's own (painted, held, its rainbow lit, saved), "
+              f"the person's through a switch to light, and the canvas clears",
+              _mine(mine) and _mine(mine_l) and gone["clear"] and (pg.evaluate(_ANY) or {}).get("on"),
+              f"{mine}; in light {mine_l}; {gone}")
+        pg.close()
         # A STROKE THAT STARTS ON A PAPER IS A STROKE: drawn where it began, the paper left as it was, and the
         # first stroke takes the papers away with the words, out of reach and out of the keyboard's order.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
         o = _at(pg.evaluate(_PICK), "Dark")
         pg.mouse.move(o["x"], o["y"])
         pg.mouse.down()
@@ -933,7 +1013,7 @@ with sync_playwright() as p:
         after = ground(pg, label)
         n = pg.evaluate(_INK)
         check(f"{label}: a stroke that starts on a paper is drawn, from its first point, and picks nothing",
-              n >= 12 and on(after, WHITE), f"{n} points; {after}")
+              n >= 12 and on(after, DARK_GROUND), f"{n} points; {after}")
         check(f"{label}: ...and the first stroke takes the papers away with the words: hidden, out of reach where "
               f"they were and out of the keyboard's order",
               st["hidden"] and not any(o["reach"] for o in st["opts"]) and all(o["vis"] == "hidden" for o in st["opts"]),
@@ -1027,9 +1107,12 @@ with sync_playwright() as p:
                               device_scale_factor=2, color_scheme="light")
         browsing.goto(pg, BASE, path, settle=400)
         st = pg.evaluate(_PICK)
-        check(f"{label}: on a touch phone each paper is a finger's 44px or more, and all three are on the canvas",
-              bool(st) and all(o["w"] >= 44 and o["h"] >= 44 and o["reach"] for o in st["opts"]),
-              json.dumps([(o["name"], round(o["w"]), round(o["h"]), o["reach"]) for o in (st or {}).get("opts", [])]))
+        an = pg.evaluate(_ANY)
+        check(f"{label}: on a touch phone each paper and the rainbow is a finger's 44px or more, all four on the canvas",
+              bool(st) and all(o["w"] >= 44 and o["h"] >= 44 and o["reach"] for o in st["opts"])
+              and bool(an) and an["w"] >= 44 and an["h"] >= 44 and an["reach"],
+              json.dumps([(o["name"], round(o["w"]), round(o["h"]), o["reach"]) for o in (st or {}).get("opts", [])]
+                         + [(an or {}).get("name"), (an or {}).get("reach")]))
         cdp = pg.context.new_cdp_session(pg)
 
         def _touch(kind, pts):
@@ -1041,6 +1124,15 @@ with sync_playwright() as p:
         _touch("touchEnd", [])
         pg.wait_for_timeout(400)
         tapped = ground(pg, label)
+        tap_clear = pg.evaluate(_CLEAR)["clear"]
+        pg.close()
+        # The finger's stroke on a page of its own: the tap above took the papers away.
+        pg = browser.new_page(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
+                              device_scale_factor=2, color_scheme="light")
+        browsing.goto(pg, BASE, path, settle=400)
+        pg.evaluate("(c) => document.querySelector(`#bgGroup .bg-swatch[data-bg=\"${c}\"]`).click()", WHITE)
+        pg.wait_for_timeout(200)
+        cdp = pg.context.new_cdp_session(pg)
         o = _at(pg.evaluate(_PICK), "Paper")
         _touch("touchStart", [(o["x"], o["y"])])
         for i in range(1, 15):
@@ -1051,10 +1143,10 @@ with sync_playwright() as p:
         drawn = ground(pg, label)
         n = pg.evaluate(_INK)
         moved = pg.evaluate("() => [scrollX, scrollY, visualViewport.scale]")
-        check(f"{label}: on a touch phone a tap on White picks it, and a finger's stroke from Paper draws "
-              f"and picks nothing, the page not scrolled or zoomed",
-              on(tapped, WHITE) and on(drawn, WHITE) and n >= 12 and moved == [0, 0, 1],
-              f"tap {tapped}; stroke {n} points, {drawn}; page {moved}")
+        check(f"{label}: on a touch phone a tap on White picks it and clears the canvas, and a finger's stroke from "
+              f"Paper draws and picks nothing, the page not scrolled or zoomed",
+              on(tapped, WHITE) and tap_clear and on(drawn, WHITE) and n >= 12 and moved == [0, 0, 1],
+              f"tap {tapped}, cleared {tap_clear}; stroke {n} points, {drawn}; page {moved}")
         pg.close()
 
     # NOT WHERE THE PAPER IS NOT THE DRAWING'S OWN QUESTION: a face, a wrapping paper, a tune, letters.

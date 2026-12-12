@@ -4,21 +4,30 @@
    canvas in dark (lib/canvasground.js, the owner's "Do Paper."), and that
    ground is what everyone sees it on. So the empty canvas says it where it
    matters: under its words, the three main papers, the one it is on ringed,
-   and "Everyone sees it on this paper". One tap changes it; the first stroke
-   takes it away with the words. Every paper is still in the draw drawer.
+   and "Everyone sees it on this paper". One tap changes it, and clears the
+   canvas: the words and the papers go, as the first stroke takes them (the
+   owner, Dec 12: "once you select paper the canvas should clear"). The
+   rainbow picks any colour (the owner, Dec 12: "the rainbow choose a color
+   circle"). Every paper is still in the draw drawer.
 
    One row for both editors (the Pad's skribl_editor.html and Flip's
    skribl_flip.html put it in their empty canvas's words, a new drawing's
    only: not a face, a wrapping paper, a tune or letters). It sets nothing of
    its own: a tap presses the draw drawer's own swatch, and the ring follows
    the drawer's (lib/paperpick.js), so a paper is picked one way, everywhere.
-   The papers are the drawer's: Dark, Paper and White.
+   The papers are the drawer's: Dark, Paper and White, and its rainbow.
+   Two fingers on them are a pinch, as two on the canvas are: the row is
+   marked data-on-canvas, which lib/canvaszoom.js counts as the canvas.
 #}
-<div class="paper-pick" role="group" aria-label="Paper" data-paper-pick>
+<div class="paper-pick" role="group" aria-label="Paper" data-paper-pick data-on-canvas>
   <div class="paper-row">
     <button type="button" class="paper-opt" data-paper="#0d0f14" aria-pressed="false"><span class="paper-dot" style="background:#0d0f14;" aria-hidden="true"></span><span class="paper-name">Dark</span></button>
     <button type="button" class="paper-opt" data-paper="#f6f2ea" aria-pressed="false"><span class="paper-dot" style="background:#f6f2ea;" aria-hidden="true"></span><span class="paper-name">Paper</span></button>
     <button type="button" class="paper-opt" data-paper="#ffffff" aria-pressed="false"><span class="paper-dot" style="background:#ffffff;" aria-hidden="true"></span><span class="paper-name">White</span></button>
+    {#- ANY COLOR (the owner, Dec 12): the drawer's own rainbow, its picker the
+        option itself, as the drawer's is (lib/paperpick.js hands what it picks
+        to the drawer's #customBgInput). #}
+    <label class="paper-opt paper-any" data-paper-any><input type="color" value="#2d1b4e" aria-label="Any color for the paper"><span class="paper-dot paper-rainbow" aria-hidden="true"></span><span class="paper-name">Color</span></label>
   </div>
   <p class="paper-say">Everyone sees it on this paper</p>
 </div>

@@ -375,6 +375,28 @@
         var t = e.targetTouches || e.touches;
         if (t && t.length >= 2) view.beginPinch(e);
       }, { passive: false });
+      // WHAT IS DRAWN ON THE CANVAS IS THE CANVAS (Dec 12). The empty canvas's
+      // papers (_skribl_paper_pick.html) sit in its middle, where a pinch
+      // starts, and a contact belongs to what it landed on: a finger on a
+      // paper was not the canvas's, so a pinch begun there magnified nothing
+      // (the rainbow, a fourth paper, put two papers under the fingers of
+      // verify_pointerpad's phone pinch). A contact that landed in this
+      // canvas's [data-on-canvas] counts as the canvas's; one anywhere else,
+      // a thumb resting on the header, still does not (editor_draw.js,
+      // "targetTouches, NOT touches"). Two on the canvas itself are its own
+      // listener's, above.
+      global.document.addEventListener('touchstart', function (e) {
+        if (pinch || !e.touches) return;
+        var on = [], over = false;
+        for (var i = 0; i < e.touches.length; i++) {
+          var c = e.touches[i], el = c.target;
+          if (el === P.surface) on.push(c);
+          else if (el && el.closest && el.closest('[data-on-canvas]') && wrap.contains(el)) { on.push(c); over = true; }
+        }
+        if (!over || on.length < 2) return;
+        view.beginPinch({ targetTouches: on, touches: e.touches, cancelable: e.cancelable,
+                          preventDefault: function () { e.preventDefault(); } });
+      }, { capture: true, passive: false });
       global.addEventListener('touchmove', function (e) {
         if (!pinch) return;
         var pair = global.SkriblPinch.pair(e, pinch.ids);

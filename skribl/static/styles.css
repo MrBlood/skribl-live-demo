@@ -1553,8 +1553,12 @@ body.playback-paused .tap-paused { display: grid; }
   align-items: center;
   gap: 4px;
   margin-top: 8px;
+  /* Four papers on the narrowest canvas (Flip with the music drawer open on
+     a 375px phone, 235px): the row keeps 10px from the canvas's edges, each
+     paper giving up a few of its 52px, never under a finger's 44. */
+  max-width: calc(100% - 20px);
 }
-.paper-row { display: flex; gap: 6px; }
+.paper-row { display: flex; gap: 6px; max-width: 100%; }
 .paper-opt {
   pointer-events: auto;
   display: flex;
@@ -1562,7 +1566,8 @@ body.playback-paused .tap-paused { display: grid; }
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-width: 52px;
+  width: 52px;
+  min-width: 44px;
   min-height: 52px;
   padding: 3px 4px;
   border: 0;
@@ -1578,13 +1583,24 @@ body.playback-paused .tap-paused { display: grid; }
   touch-action: none;
 }
 /* Its own line height: Flip's words sit in a box of none (flip.css). */
-.paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; }
+.paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; text-align: center; }
 .canvas-empty-hint.hidden .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
 /* ...and they are the pen's: with another tool, or Text open, they fade out
    of the way and out of reach, and come back with the pen (lib/paperpick.js). */
 .paper-pick { transition: opacity 0.3s ease; }
 .paper-pick.is-aside { opacity: 0; }
 .paper-pick.is-aside .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
+/* ANY COLOR (the owner, Dec 12): the drawer's own rainbow (.paper-rainbow
+   wears .bg-custom's rules, below), its picker the option itself, invisible
+   over all of it, as the drawer's is over its swatch (lib/paperpick.js). */
+.paper-any { position: relative; }
+.paper-any input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+                                 border: 0; opacity: 0; cursor: pointer; }
+/* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12): the words and the
+   papers go in the first stroke's own fade (.canvas-empty-hint.hidden), out
+   of reach as they go, until the canvas is empty again after a line. */
+.canvas-empty-hint.is-picked { opacity: 0; }
+.canvas-empty-hint.is-picked .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
 /* A FACE'S PHOTO TO TRACE (the Pad's ?face=1, editor_face.js): the guide's
    two lines sit on one soft backing of the canvas's own lightness, so they
    read over whatever the photo has under them. In the canvas's see-through
@@ -3136,7 +3152,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
    by itself and the badge is gone). border: 0 matters: the base swatch's
    2.5px transparent border let the gradient bleed past the 12px radius as
    loose colour slivers at the edges. */
-.color-custom, .bg-custom {
+.color-custom, .bg-custom, .paper-rainbow {
   border: 0;
   box-shadow: none;
   background: conic-gradient(from 0deg, #f43f5e, #f59e0b, #facc15, #22c55e,
@@ -3148,7 +3164,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
    that that is the color selector after you pick a color — it just looks
    like a blue now"). JS sets --custom-color and this class rather than an
    inline background, which used to paint the rainbow out entirely. */
-.color-custom.has-color, .bg-custom.has-color {
+.color-custom.has-color, .bg-custom.has-color, .paper-rainbow.has-color {
   background:
     radial-gradient(closest-side, var(--custom-color) 58%, transparent calc(58% + 1.5px)),
     conic-gradient(from 0deg, #f43f5e, #f59e0b, #facc15, #22c55e,
@@ -3160,7 +3176,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
    in the row looked chosen (both editors; the pick-one census). The same
    2.5px ring, drawn inside the box as the presets' border is, with a hair of
    the drawer between it and the spectrum so it reads on the violet arc too. */
-.bg-custom.active {
+.bg-custom.active, .paper-any.is-on .paper-rainbow {
   box-shadow: inset 0 0 0 2.5px var(--ui-line), inset 0 0 0 4px var(--surface-raised);
 }
 

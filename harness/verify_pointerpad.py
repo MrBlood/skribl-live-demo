@@ -16,6 +16,8 @@ What each row pins, and what it replaced:
   * a second pointer mid-stroke neither restarts nor joins it (the ownership
     rule Flip already had);
   * two fingers on the canvas pinch-zoom and draw nothing;
+  * ...and two that start on the empty canvas's papers too (Pad and Flip),
+    where a thumb resting off the drawing is still not a second finger;
   * an Apple-Pencil-like pen varies the width, and a finger does not -- the
     end-to-end plumbing verify_pressure could only mark UNVERIFIED while Pad
     was on touch events;
@@ -421,6 +423,82 @@ with sync_playwright() as sp:
           not h3["shown"] and abs(h3["zoom"] - 1) < 0.01, str(h3))
     check("no page errors from the phone pinch", not perrs, "; ".join(perrs[:2]))
     pctx.close()
+
+    # A PINCH THAT STARTS ON A PAPER IS A PINCH (Dec 12). The empty canvas's
+    # papers sit in its middle, where a pinch starts, and a contact belongs to
+    # what it landed on: a finger on a paper was not the canvas's, so a pinch
+    # begun there magnified nothing, and its moving finger was handed to the
+    # canvas as a stroke (lib/paperpick.js): lines where the person meant to
+    # zoom. Four papers put two of them under the phone pinch above. The row
+    # is marked data-on-canvas and lib/canvaszoom.js counts it as the canvas;
+    # a thumb resting off the drawing is still not a second finger. Both
+    # editors, real touches on a phone, a fresh page for each gesture.
+    print("\nPOINTER PAD AND FLIP — a pinch that starts on a paper is a pinch")
+    QTHUMB = (8, 870)                    # at the foot of the glass, off the drawing, as above
+    for name, route in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
+        qerrs = []
+
+        def qopen():
+            c = b.new_context(viewport={"width": 402, "height": 874}, has_touch=True, is_mobile=True)
+            p = c.new_page()
+            p.on("pageerror", lambda e: qerrs.append(str(e)))
+            p.goto(BASE + route, wait_until="load")
+            p.wait_for_function("() => typeof ZoomView !== 'undefined' && !!ZoomView", timeout=15000)
+            p.wait_for_timeout(400)
+            g = p.evaluate("""() => {
+                const mid = (o) => { const r = o.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+                const s = document.querySelector('#canvas, #pad').getBoundingClientRect();
+                return { papers: [...document.querySelectorAll('[data-paper-pick] .paper-opt')].map(mid),
+                         plain: [s.left + s.width / 2, s.top + s.height * 0.25] }; }""")
+            return c, p, c.new_cdp_session(p), g
+
+        def qtouch(cdp, kind, pts):
+            # As above: a touchStart or touchMove lists every touch that is down;
+            # a touchEnd lists the touches that lift.
+            cdp.send("Input.dispatchTouchEvent",
+                     {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in pts]})
+
+        QSTATE = """() => ({ zoom: ZoomView.get().zoom, papers: document.querySelectorAll('[data-paper-pick] .paper-opt').length,
+            strokes: (typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0]).strokes.length })"""
+
+        def qspread(on_papers):
+            c, p, cdp, g = qopen()
+            a = g["papers"][1]
+            z = g["papers"][2] if on_papers else g["plain"]
+            qtouch(cdp, "touchStart", [(1, a)])
+            qtouch(cdp, "touchStart", [(1, a), (2, z)])
+            mx, my = (a[0] + z[0]) / 2, (a[1] + z[1]) / 2
+            for i in range(1, 8):
+                f = 1 + 1.5 * i / 7
+                qtouch(cdp, "touchMove", [(1, (mx + (a[0] - mx) * f, my + (a[1] - my) * f)),
+                                          (2, (mx + (z[0] - mx) * f, my + (z[1] - my) * f))])
+            qtouch(cdp, "touchEnd", [(1, a), (2, z)])
+            p.wait_for_timeout(300)
+            st = p.evaluate(QSTATE)
+            c.close()
+            return st
+
+        s1 = qspread(False)
+        check(f"{name}: a pinch with one finger on a paper and one on the canvas magnifies, and draws nothing",
+              s1["papers"] == 4 and s1["zoom"] > 1.1 and s1["strokes"] == 0, str(s1))
+        s2 = qspread(True)
+        check(f"{name}: ...and with both fingers on papers",
+              s2["zoom"] > 1.1 and s2["strokes"] == 0, str(s2))
+        # The thumb's rule holds on a paper too: a finger moving from one draws.
+        c, p, cdp, g = qopen()
+        px, py = g["papers"][1]
+        qtouch(cdp, "touchStart", [(9, QTHUMB)])
+        qtouch(cdp, "touchStart", [(9, QTHUMB), (1, (px, py))])
+        for k in range(1, 9):
+            qtouch(cdp, "touchMove", [(9, QTHUMB), (1, (px + k * 12, py - k * 14))])
+        qtouch(cdp, "touchEnd", [(1, (px + 96, py - 112))])
+        qtouch(cdp, "touchEnd", [(9, QTHUMB)])
+        p.wait_for_timeout(300)
+        s3 = p.evaluate(QSTATE)
+        c.close()
+        check(f"{name}: ...but with a thumb resting off the drawing, one finger moving from a paper draws, unmagnified",
+              s3["zoom"] < 1.01 and s3["strokes"] >= 1, str(s3))
+        check(f"{name}: no page errors from the pinches on the papers", not qerrs, "; ".join(qerrs[:2]))
 
     print("\nPOINTER PAD — a pen's pressure reaches the line; a mouse's does not")
     ctx, pg, errs, box = fresh(b)
