@@ -250,6 +250,10 @@
       {%- if face %} data-guide-words="Trace your face" data-guide-sub="Draw over your photo. Only your lines are kept."{% endif %}>
       {% if hand %}<span style="width: {{ hand.width }}px">{{ hand.svg }}</span>{% else %}<span>{{ empty_words }}</span>{% endif %}
       <span class="canvas-empty-sub">{{ _brand_name ~ (' records as you go — your face draws itself the same way' if face else ' records as you go — post it and it replays') }}</span>
+      {#- THE PAPER, SAID (the owner's B, Dec 11): a new drawing's papers,
+          under its words; not a face's, a wrapping paper's, a tune's or a
+          letter's (_skribl_paper_pick.html, lib/paperpick.js). #}
+      {% if not (face or paper or tune or letters) %}{% include 'skribl/_skribl_paper_pick.html' %}{% endif %}
     </div>
     {% if compose %}{% with once_src='brand/hint-snail.json', once_rate=2, once_end='rest', once_share=0.62, once_max=320 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
     </div>
@@ -633,6 +637,8 @@
   <script src="{{ skribl_asset('lib/theme.js') }}" defer></script>
   {# lib/canvasground.js: a new drawing starts on Paper in the light theme, the dark canvas in the dark. #}
   <script src="{{ skribl_asset('lib/canvasground.js') }}" defer></script>
+  {# lib/paperpick.js: those papers, said on a new drawing's empty canvas (the owner's B). #}
+  {% if not (face or paper or tune or letters) %}<script src="{{ skribl_asset('lib/paperpick.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/palette.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/pillfit.js') }}" defer></script>
   {# lib/audiosession.js: iOS silences Web Audio when the ringer switch is off
