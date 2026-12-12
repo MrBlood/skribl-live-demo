@@ -2275,8 +2275,10 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
             x.start()
         for x in ts:
             x.join()
-        check("two made at the very same instant with one left: never past three held",
-              len(theo_links()) <= 3 and len(codes_got) == 2, json.dumps({"answers": codes_got, "held": len(theo_links())}))
+        check("two made at the very same instant with one left: never past three held, and neither answered with the"
+              " resting page (the reads end before the write: a double tap's second is never \"database is locked\")",
+              len(theo_links()) <= 3 and len(codes_got) == 2 and all(c_ in (200, 303) for c_ in codes_got),
+              json.dumps({"answers": codes_got, "held": len(theo_links())}))
         for p_ in (theo, kit, lou):
             p_.close()
 

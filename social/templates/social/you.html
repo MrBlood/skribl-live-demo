@@ -63,7 +63,8 @@
   {% elif note == 'unblocked' %}<p class="note" role="status">Unblocked. You’ll see each other’s posts and drawings again.</p>
   {% elif note == 'limited' %}<p class="note" role="status">Lots of that in a short while. Wait a little, then try again.</p>
   {% elif note == 'taken_back' %}<p class="note" role="status">Taken back. That link won’t work now, and the invite is yours to give again.</p>
-  {% elif note == 'no_invites' %}<p class="note" role="status">You’ve given all three of your invites.</p>{% endif %}
+  {% elif note == 'no_invites' %}<p class="note" role="status">You’ve given all three of your invites.</p>
+  {% elif note == 'twice' %}<p class="note" role="status">Two at once, so neither link was made. Try once more.</p>{% endif %}
 
   {#  INVITE A FRIEND (the owner's A, three each, Dec 11; DECISIONS.md,
       "Bringing a friend"), first on a member's Settings, as mocked: how many

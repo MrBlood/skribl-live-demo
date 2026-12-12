@@ -840,7 +840,7 @@ def register(bp):
                      invite=member_invites(sess, person), made=made,
                      note=note if note in ("added", "renamed", "removed", "last", "name",
                                            "unmuted", "unblocked", "limited", "taken_back",
-                                           "no_invites") else None)
+                                           "no_invites", "twice") else None)
 
     # -- invite a friend (the owner's A, three each, Dec 11) --------------------
     #
@@ -868,17 +868,23 @@ def register(bp):
         have = member_invites(sess, person)
         if have is None or have["held"] >= MEMBER_INVITES:
             return redirect(url_for("social.you", note="no_invites"), 303)
+        # THE READS END BEFORE THE WRITE BEGINS (security.over's "one statement
+        # a transaction"): a transaction that read and then writes can wait on
+        # another doing the same, and SQLite fails one of the two at once, a
+        # double tap's second answered with the resting page.
+        sess.commit()
         # WRITTEN FIRST, THEN COUNTED (security.over's rule, no lock of either
         # database's): the link is kept, then every link of theirs is counted,
         # so two made at the very same instant are never both let past three;
-        # the one past it is taken back out. At the edge both may be refused.
+        # past it, this one is taken back out. At the edge both may be, and
+        # the page says so plainly (`twice`).
         code, inv = make_invite(sess, "join", created_by_id=person.id)
         made_id = inv.id
         sess.commit()
         if member_invites(sess, person)["held"] > MEMBER_INVITES:
             sess.execute(sa.delete(Invite).where(Invite.id == made_id))
             sess.commit()
-            return redirect(url_for("social.you", note="no_invites"), 303)
+            return redirect(url_for("social.you", note="twice"), 303)
         return you(made=link_for(code, "join"))
 
     @bp.post("/you/invite/<invite_id>/back")
