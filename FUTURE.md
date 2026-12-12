@@ -2761,7 +2761,12 @@ desk, now beside it, and weighed against the four pillars.
 The owner, Dec 11, of the flourish under the welcome's "draw themselves" (a
 screenshot of the front door in dark): "Remember that we need to make this
 look like a real mark. It looks fake and cheesy. We need it to look
-authentic. Make a note."
+authentic. Make a note." And then: "The flourish is just too perfect."
+
+Too perfect is the diagnosis, and it is Blooby's lesson again
+(WORKING-AGREEMENTS, "Blooby is the face of the brand, and he is
+hand-drawn": "you made him perfect and changed the vibe completely"). What
+makes a hand's mark real is what a tool smooths away; keep it.
 
 WHAT IT IS: the owner's flourish (Nov 29, "all yes for the lines under
 words"; DECISIONS.md, "The owner's flourish under words"), read once off the
