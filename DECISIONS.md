@@ -62685,6 +62685,29 @@ And a guard that a stroke's own click never picks a paper: in Chromium that
 click goes where the stroke was captured and never reached the papers, so
 the guard was taken out rather than kept unproven.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES, the editors' side by side (run_parallel, three at a time, 34
+minutes): 28 of 29 green. verify_pointerpad 56/56, verify_theme 159/159,
+verify_layout 257/257, verify_sizeclass 89/89, verify_ux 491/491,
+verify_parity 436/436, verify_a11ypages 162/162, verify_a11y 478/478,
+verify_text 245/245, verify_hello 52/52, verify_emptytake 12/12, verify_tools
+142/142, verify_contrast 361/361, verify_contrastdark 361/361,
+verify_surfaces 16/16, verify_seam 565/565, verify_tray 153/153, verify_docs
+164/164, verify_jsstrip 39/39, verify_letters 97/97, verify_flipmotion 27/27,
+verify_pages 103/103, verify_newundo 12/12, verify_smudgeblur 95/95,
+verify_drafts 101/101, verify_under 29/29, verify_player_isolation 85/85,
+verify_socialprofile 109/109.
+
+RED ONCE, A CHECK'S DEFECT, NOT THE BOX'S: verify_identity 140/143. Its
+three rows that hold the empty canvas's words at the canvas's middle read
+every span in the words' box as the words, so the papers' names counted and
+their line did not, and the box they made sat 13px above the middle. The
+words, the papers and the line are centred together, as the mock the owner
+picked showed them, so the rows now ask the middle of the whole group (every
+child of the words' box that is painted), and look for ink in the words' own
+box alone, so a paper's dot never stands in for words that did not show.
+Shown red, each break in its own copy of the tree: the group at the canvas's
+top (four rows), moved 30px by a stray margin (three), the words not painted
+(three); green as built, 7 of 7 (the section). Then verify_identity whole,
+alone: 143/143. The full battery was not run; main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

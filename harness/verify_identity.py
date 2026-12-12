@@ -517,16 +517,24 @@ def _lilac(pg, box):
     return sum(1 for r, g, b_ in px if b_ > r + 12 and b_ > g + 12) / max(1, len(px))
 
 
-# The empty canvas's words: no picture among them, where they sit against the
-# canvas's middle, and their box to look for ink in.
+# The empty canvas's words: no picture among them, where what the canvas holds
+# sits against its middle, and the words' own box to look for ink in. THE
+# PAPER, SAID (the owner's B, Dec 11): a new drawing's papers and their line
+# sit under the words, and the three are centred together, as the mock the
+# owner picked showed them; so the middle asked of is the whole group's (every
+# child of the hint that is painted), and the ink is still the words' alone,
+# never a paper's dot standing in for words that did not show.
 _HINT = """(o) => { const h = document.getElementById(o.hint), c = document.querySelector(o.cv); if (!h || !c) return null;
-    const cr = c.getBoundingClientRect(), r = [...h.querySelectorAll('span')].map(s => s.getBoundingClientRect()).filter(x => x.width);
+    const cr = c.getBoundingClientRect();
+    const span = (els) => { const r = els.map(s => s.getBoundingClientRect()).filter(x => x.width && x.height); if (!r.length) return null;
+        const top = Math.min(...r.map(x => x.top)), bot = Math.max(...r.map(x => x.bottom));
+        const left = Math.min(...r.map(x => x.left)), right = Math.max(...r.map(x => x.right));
+        return [left, top, right - left, bot - top]; };
+    const words = span([...h.querySelectorAll('span')].filter(s => !s.closest('.paper-pick')));
+    const all = span([...h.children]);
     const pics = h.querySelectorAll('img, svg:not(.canvas-empty-hand), picture').length;
-    if (!r.length) return { pictures: pics, off: null, box: null };
-    const top = Math.min(...r.map(x => x.top)), bot = Math.max(...r.map(x => x.bottom));
-    const left = Math.min(...r.map(x => x.left)), right = Math.max(...r.map(x => x.right));
-    return { pictures: pics,
-             off: Math.round((top + bot) / 2 - (cr.top + cr.height / 2)), box: [left, top, right - left, bot - top] }; }"""
+    return { pictures: pics, papers: !!h.querySelector('.paper-pick'),
+             off: all ? Math.round(all[1] + all[3] / 2 - (cr.top + cr.height / 2)) : null, box: words }; }"""
 
 
 def _written(pg, timeout=8000):
@@ -560,7 +568,7 @@ with sync_playwright() as p:
         _written(pg)
         s = pg.evaluate(_HINT, {"hint": "canvasEmptyHint", "cv": "#canvas"})
         ink = _inked(pg, s and s["box"])
-        check(f"Pad, {theme}: 'Draw anything' on the empty canvas, no other picture, painted at its middle",
+        check(f"Pad, {theme}: 'Draw anything' on the empty canvas, no other picture, painted, and with a new drawing's papers under it at its middle",
               bool(s) and s["pictures"] == 0 and s["off"] is not None and abs(s["off"]) <= 3 and ink > 0.02,
               f"{s} ink {ink:.1%}")
         if theme == "light":
@@ -582,7 +590,7 @@ with sync_playwright() as p:
     _written(pg)
     s = pg.evaluate(_HINT, {"hint": "flipEmptyHint", "cv": "#pad"})
     ink = _inked(pg, s and s["box"])
-    check("Flip: 'Draw page 1' the same way, no other picture, painted at the canvas's middle",
+    check("Flip: 'Draw page 1' the same way, no other picture, painted, and with its papers under it at the canvas's middle",
           bool(s) and s["pictures"] == 0 and s["off"] is not None and abs(s["off"]) <= 3 and ink > 0.02,
           f"{s} ink {ink:.1%}")
     c.close()
