@@ -61,7 +61,60 @@
   {% elif note == 'name' %}<p class="note" role="status">A passkey’s name can be 1 to 40 characters. Try again?</p>
   {% elif note == 'unmuted' %}<p class="note" role="status">Unmuted. Everything comes back, just as it was.</p>
   {% elif note == 'unblocked' %}<p class="note" role="status">Unblocked. You’ll see each other’s posts and drawings again.</p>
-  {% elif note == 'limited' %}<p class="note" role="status">Lots of that in a short while. Wait a little, then try again.</p>{% endif %}
+  {% elif note == 'limited' %}<p class="note" role="status">Lots of that in a short while. Wait a little, then try again.</p>
+  {% elif note == 'taken_back' %}<p class="note" role="status">Taken back. That link won’t work now, and the invite is yours to give again.</p>
+  {% elif note == 'no_invites' %}<p class="note" role="status">You’ve given all three of your invites.</p>
+  {% elif note == 'twice' %}<p class="note" role="status">Two at once, so neither link was made. Try once more.</p>{% endif %}
+
+  {#  INVITE A FRIEND (the owner's A, three each, Dec 11; DECISIONS.md,
+      "Bringing a friend"), first on a member's Settings, as mocked: how many
+      are left, the same link as the site owner's (once, 14 days), its join
+      page naming you; a link just made shown this once, to copy; each link
+      still waiting with Take back (it stops working, and the invite comes
+      back); and who joined with one. The site's owner has Invites instead
+      (below), and nobody taken down makes one (accounts.you_invite). #}
+  {% if invite %}
+  <section class="panel inv-panel" aria-labelledby="invMineTitle">
+    <h2 class="panel-title" id="invMineTitle">Invite a friend</h2>
+    {% if made %}
+    <p class="panel-sub">Here’s your link. Copy it now: it won’t be shown again. Send it to one person.</p>
+    <div class="copyrow">
+      <label class="sr" for="madeLink">Your invite link</label>
+      <input id="madeLink" class="linkfield" type="text" value="{{ made }}" readonly data-made-link>
+      <button class="btn btn-primary" type="button" data-copy="madeLink" data-copied="Copied">Copy link</button>
+    </div>
+    {% endif %}
+    {% if invite.left %}
+    <p class="panel-sub">You have {{ invite.left }} invite{{ '' if invite.left == 1 else 's' }}. Each link works once, for 14 days, and says it’s from you.</p>
+    <form method="post" action="{{ url_for('social.you_invite') }}">
+      <input type="hidden" name="csrf" value="{{ token }}">
+      <button class="btn btn-primary btn-wide" type="submit">{{ ic.link() }}<span>Make an invite link</span></button>
+    </form>
+    {% else %}
+    <p class="panel-sub">You’ve given all three of your invites. Thank you for bringing your people.</p>
+    {% endif %}
+    {% if invite.waiting %}
+    <ul class="links inv-waiting">
+      {% for inv in invite.waiting %}
+      <li class="link-row">
+        <span class="key-ic">{{ ic.link() }}</span>
+        <div class="key-body">
+          <p class="key-name">A link waiting</p>
+          <p class="key-meta">Made <time datetime="{{ when_iso(inv.created_at) }}">{{ when_day(inv.created_at) }}</time> · works until <time datetime="{{ when_iso(inv.expires_at) }}" data-time>{{ when_day(inv.expires_at) }}</time></p>
+        </div>
+        <form method="post" action="{{ url_for('social.you_invite_back', invite_id=inv.public_id) }}">
+          <input type="hidden" name="csrf" value="{{ token }}">
+          <button class="btn btn-small" type="submit">Take back</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% for who, when in invite.joined %}
+    <p class="panel-sub inv-joined">{{ who.display_name }} joined with one of yours, <time datetime="{{ when_iso(when) }}">{{ when_day(when) }}</time>.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
 
   <section class="panel theme-panel" aria-labelledby="themeTitle">
     <div class="theme-row">

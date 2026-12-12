@@ -26,8 +26,12 @@
   <section class="si-card is-checking" aria-labelledby="joinTitle" data-link="{{ url_for('social.join_check') }}">
     <img class="si-icon" src="{{ social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
     <div class="link-ok" data-link-ok>
+      {#- WHO SENT IT (the owner's A, three each): "Theo Lane invited you." over
+          the welcome, the name the check answers with (passkey.js), and then
+          the lede has no need to say "You’re invited". #}
+      <p class="si-by" data-link-by hidden><b data-link-by-name></b> invited you.</p>
       <h1 class="si-title" id="joinTitle">Welcome to Blooby</h1>
-      <p class="si-lede">You’re invited. Pick your name and handle, then make a passkey. No password, ever.</p>
+      <p class="si-lede"><span data-link-invited>You’re invited. </span>Pick your name and handle, then make a passkey. No password, ever.</p>
       <p class="note" data-link-first hidden>You’re the first one here, so this account looks after the site: it makes the invites.</p>
       <form class="form" data-passkey="join" novalidate
             data-options="{{ url_for('social.join_options') }}"

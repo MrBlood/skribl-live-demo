@@ -395,7 +395,8 @@ ROW = r"""() => { """ + LINE_OF + r"""const sw = document.querySelector('[data-t
                                                                 Math.round(r.width * 100) / 100, Math.round(r.height * 100) / 100]; };
   const pill = sw.querySelector('.theme-pill'), on = sw.querySelector('button[aria-pressed="true"]');
   const title = document.getElementById(sw.getAttribute('aria-labelledby') || '');
-  return { first: panels[0] === panel, index: panels.indexOf(panel), card: q(panel), next: panels[1] ? q(panels[1]) : null,
+  return { first: panels[0] === panel, index: panels.indexOf(panel), inv: !!panels[0] && panels[0].classList.contains('inv-panel'),
+    card: q(panel), next: panels[1] ? q(panels[1]) : null,
     title: panel.querySelector('h2') ? panel.querySelector('h2').textContent.trim() : null,
     line: panel.querySelector('.panel-sub') ? panel.querySelector('.panel-sub').textContent.trim() : null,
     role: sw.getAttribute('role'), name: title ? title.textContent.trim() : null, box: q(sw),
@@ -776,7 +777,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
 
     # ------------------------------------------------------------------ 1
-    if part(1, "the Theme row, first on Settings: Pad's words, order and switch; its own card; the one pill"):
+    if part(1, "the Theme row, first on Settings after a member's Invite a friend: Pad's words, order and switch; its own card; the one pill"):
         try:
             nico = someone(b, "nico", "Nico Reyes")
             pad = {}
@@ -794,16 +795,26 @@ with sync_playwright() as p:
                 go(pg, "/social/you")
                 rows[screen] = pg.evaluate(ROW)
                 close_ctx(ctx, pg)
-            ok_words = all(r and r["first"] and r["title"] == "Theme" and r["line"] == "For Blooby, Pad and Flip"
+            # FIRST, AFTER A MEMBER'S INVITE A FRIEND (the owner's A, three each,
+            # Dec 11): the site's owner (whoever came first: Nico, run alone)
+            # has no such card, and Theme is first; a member's Settings opens on
+            # the card, and Theme is the panel after it.
+            nell = someone(b, "nell", "Nell Ito")
+            ctx, pg = browser_as(b, nell, "phone", "light", theme=None)
+            go(pg, "/social/you")
+            mrow = pg.evaluate(ROW)
+            close_ctx(ctx, pg)
+            ok_words = bool(mrow) and mrow["inv"] is True and mrow["index"] == 1 and mrow["title"] == "Theme" and all(
+                r and r["index"] == (1 if r["inv"] else 0) and r["title"] == "Theme" and r["line"] == "For Blooby, Pad and Flip"
                            and [o["words"] for o in r["options"]] == ["System", "Dark", "Light"]
                            and [o["choice"] for o in r["options"]] == ["system", "dark", "light"] for r in rows.values())
             pad_words = [[w for w, _, _ in v] for v in pad.values()]
             pad_tip = {v[0][2] for v in pad.values()}
-            check("first on Settings, its own card: Theme, \"For Blooby, Pad and Flip\" under it, then System, Dark and"
-                  " Light, the Pad's and Flip's own words in their own order",
+            check("first on Settings after a member's Invite a friend, its own card: Theme, \"For Blooby, Pad and Flip\""
+                  " under it, then System, Dark and Light, the Pad's and Flip's own words in their own order",
                   ok_words and pad_words == [["System", "Dark", "Light"]] * 2,
-                  f"{json.dumps({k: (v and [v['first'], v['title'], v['line'], [o['words'] for o in v['options']]]) for k, v in rows.items()})};"
-                  f" the Pad's and Flip's {pad_words}")
+                  f"{json.dumps({k: (v and [v['index'], v['inv'], v['title'], v['line'], [o['words'] for o in v['options']]]) for k, v in rows.items()})};"
+                  f" a member's {mrow and [mrow['index'], mrow['inv'], mrow['title']]}; the Pad's and Flip's {pad_words}")
             check("System keeps the Pad's tip, the Pad's and Flip's own words to the letter (\"Follow the device's"
                   " appearance setting\"), and the others carry none, as there",
                   all(r and r["options"][0]["tip"] in pad_tip and len(pad_tip) == 1 and r["options"][0]["tip"]

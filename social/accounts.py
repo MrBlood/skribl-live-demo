@@ -62,6 +62,12 @@ from .security import (client_subject, csrf_token, current_person, guard, origin
 
 JOIN_FOR = timedelta(days=14)
 RECOVER_FOR = timedelta(hours=1)
+#: How many invites each member has to give (the owner's A, "Three", Dec 11;
+#: DECISIONS.md, "Bringing a friend"): a link waiting, or one somebody joined
+#: with, holds one; a link that ran out unused, or was taken back, gives it
+#: back. The site's owner makes as many as they like from Invites, and "Help
+#: someone back in" stays theirs alone.
+MEMBER_INVITES = 3
 
 HANDLE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]{2,19}")
 #: Handles kept for the site itself, or that would read as if they were.
@@ -240,7 +246,34 @@ def _find_invite(sess, code, kind):
     inv = sess.execute(sa.select(Invite).where(Invite.code_hash == _hash_code(code))).scalar_one_or_none()
     if inv is None or inv.kind != kind or inv.used_at is not None or as_utc(inv.expires_at) <= utcnow():
         return None
+    # A MEMBER WHO IS TAKEN DOWN LOSES THEIRS (the owner's A): their links stop
+    # working, and work again if the takedown is undone.
+    if kind == "join" and inv.created_by_id is not None:
+        by = sess.get(Person, inv.created_by_id)
+        if by is not None and by.taken_down_at is not None:
+            return None
     return inv
+
+
+def member_invites(sess, person):
+    """A member's invites, for Settings' Invite a friend (the owner's A):
+    how many are left to give, their links still waiting (newest first), and
+    who joined with one [(person, when)], newest first, nobody taken down and
+    nobody across a block. None for the site's owner, who has Invites."""
+    if person is None or person.is_admin:
+        return None
+    now = utcnow()
+    mine = sess.execute(sa.select(Invite).where(Invite.kind == "join", Invite.created_by_id == person.id,
+                                                sa.or_(Invite.used_at.is_not(None), Invite.expires_at > now))
+                        .order_by(Invite.created_at.desc(), Invite.id.desc())).scalars().all()
+    from .safety import between
+    joined = []
+    for inv in sorted((i for i in mine if i.used_at is not None), key=lambda i: as_utc(i.used_at), reverse=True):
+        who = sess.get(Person, inv.used_by_id) if inv.used_by_id else None
+        if who is not None and who.taken_down_at is None and not between(person, who):
+            joined.append((who, inv.used_at))
+    return {"left": max(0, MEMBER_INVITES - len(mine)), "held": len(mine),
+            "waiting": [i for i in mine if i.used_at is None], "joined": joined}
 
 
 def _is_first_invite(sess, code):
@@ -569,9 +602,12 @@ def register(bp):
             return _json_error("limited", 429)
         sess = site().session()
         first = _is_first_invite(sess, code)
-        if not first and _find_invite(sess, code, "join") is None:
+        inv = None if first else _find_invite(sess, code, "join")
+        if not first and inv is None:
             return _json_error("gone", 404)
-        return jsonify({"ok": True, "first": first})
+        # WHO SENT IT (the owner's A): "Theo Lane invited you", over the welcome.
+        by = sess.get(Person, inv.created_by_id) if inv is not None and inv.created_by_id else None
+        return jsonify({"ok": True, "first": first, "by": by.display_name if by is not None else None})
 
     @bp.post("/join/options")
     @_rests(json_answer=True)
@@ -779,9 +815,10 @@ def register(bp):
 
     @bp.get("/you")
     @_rests()
-    def you():
+    def you(made=None):
         """Settings: the theme (Skribl's one choice, set in the page by you.js),
-        your passkeys, who you blocked, signing out, deleting."""
+        your passkeys, who you blocked, signing out, deleting; a member's
+        invites (`made`: the link just made, shown this once)."""
         person, away = me_or_signin()
         if away:
             return away
@@ -800,8 +837,75 @@ def register(bp):
                      moving_over=moving_over,
                      muted=muted_people(person), blocked=blocked_people(person),
                      open_reports=open_count() if person.is_admin else 0,
+                     invite=member_invites(sess, person), made=made,
                      note=note if note in ("added", "renamed", "removed", "last", "name",
-                                           "unmuted", "unblocked", "limited") else None)
+                                           "unmuted", "unblocked", "limited", "taken_back",
+                                           "no_invites", "twice") else None)
+
+    # -- invite a friend (the owner's A, three each, Dec 11) --------------------
+    #
+    # A member's own invites, from Settings: the same link as the owner's
+    # (once, 14 days), the join page naming who sent it, three to give. The
+    # owner sees every one on Invites and can take back any not yet used.
+
+    @bp.post("/you/invite")
+    @_rests()
+    def you_invite():
+        """Make one of your invite links: shown once, in Settings."""
+        person, away = me_or_signin()
+        if away:
+            return away
+        if not origin_ok() or not token_ok():
+            return _refused_page()
+        # The try is counted before anything is read through the session
+        # (security.over: on SQLite a read held open keeps its commit waiting).
+        if over("invite-make", "person|" + person.public_id):
+            return redirect(url_for("social.you", note="limited"), 303)
+        from .comments import may_comment
+        if person.is_admin or not may_comment(person):
+            return redirect(url_for("social.you"), 303)
+        sess = site().session()
+        have = member_invites(sess, person)
+        if have is None or have["held"] >= MEMBER_INVITES:
+            return redirect(url_for("social.you", note="no_invites"), 303)
+        # THE READS END BEFORE THE WRITE BEGINS (security.over's "one statement
+        # a transaction"): a transaction that read and then writes can wait on
+        # another doing the same, and SQLite fails one of the two at once, a
+        # double tap's second answered with the resting page.
+        sess.commit()
+        # WRITTEN FIRST, THEN COUNTED (security.over's rule, no lock of either
+        # database's): the link is kept, then every link of theirs is counted,
+        # so two made at the very same instant are never both let past three;
+        # past it, this one is taken back out. At the edge both may be, and
+        # the page says so plainly (`twice`).
+        code, inv = make_invite(sess, "join", created_by_id=person.id)
+        made_id = inv.id
+        sess.commit()
+        if member_invites(sess, person)["held"] > MEMBER_INVITES:
+            sess.execute(sa.delete(Invite).where(Invite.id == made_id))
+            sess.commit()
+            return redirect(url_for("social.you", note="twice"), 303)
+        return you(made=link_for(code, "join"))
+
+    @bp.post("/you/invite/<invite_id>/back")
+    @_rests()
+    def you_invite_back(invite_id):
+        """Take back one of your links nobody has used: it stops working, its
+        row goes, and the invite is yours to give again."""
+        person, away = me_or_signin()
+        if away:
+            return away
+        if not origin_ok() or not token_ok():
+            return _refused_page()
+        sess = site().session()
+        inv = sess.execute(sa.select(Invite).where(Invite.public_id == invite_id, Invite.kind == "join",
+                                                   Invite.created_by_id == person.id,
+                                                   Invite.used_at.is_(None))).scalar_one_or_none()
+        if inv is not None:
+            sess.execute(sa.delete(Challenge).where(Challenge.invite_id == inv.id))
+            sess.delete(inv)
+            sess.flush()
+        return redirect(url_for("social.you", note="taken_back"), 303)
 
     @bp.post("/you/passkeys/options")
     @_rests(json_answer=True)
@@ -969,8 +1073,11 @@ def register(bp):
         # Links nobody used before they ran out are deleted as the list is read.
         sess.execute(sa.delete(Invite).where(Invite.used_at.is_(None), Invite.expires_at <= now)
                      .execution_options(synchronize_session=False))
-        rows = sess.execute(sa.select(Invite, Person.handle)
+        # Whose each is too: a member's own (the owner's A) say "from @them".
+        by = sa.orm.aliased(Person)
+        rows = sess.execute(sa.select(Invite, Person.handle, by.handle)
                             .outerjoin(Person, Person.id == Invite.for_person_id)
+                            .outerjoin(by, by.id == Invite.created_by_id)
                             .where(Invite.used_at.is_(None))
                             .order_by(Invite.created_at.desc(), Invite.id.desc()).limit(100)).all()
         return _page("invites.html", status, here="invites", me=person, waiting=rows, made=made,

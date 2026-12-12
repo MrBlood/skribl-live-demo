@@ -240,6 +240,12 @@
           show(box, say(why(j)));
         }
         if (j.first) { var f = card.querySelector('[data-link-first]'); if (f) f.hidden = false; }
+        /* WHO SENT IT (the owner's A): their name over the welcome, as text. */
+        if (j.by) {
+          var by = card.querySelector('[data-link-by]'), nm = by && by.querySelector('[data-link-by-name]');
+          if (nm) { nm.textContent = j.by; by.hidden = false; }
+          var inv = card.querySelector('[data-link-invited]'); if (inv) inv.hidden = true;
+        }
         if (j.handle) { var h = card.querySelector('[data-link-handle]'); if (h) h.textContent = '@' + j.handle; }
         card.classList.remove('is-checking');
       });
