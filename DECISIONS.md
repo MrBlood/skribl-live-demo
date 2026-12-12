@@ -63429,4 +63429,21 @@ IN ITS OWN COPY OF THE TREE: E1 as it was (the styled row and the painted
 one), F2's full height at half strength (both), and F3's height at E1's
 strength (both).
 
-THE SUITES: F3_BATTERY_PENDING
+THE SUITES, side by side, three at a time (harness/run_parallel.py -j 3), 28
+of 28 green in 36 minutes: every verify_social*.py (the change is to
+social.css, which every page of the site loads) and the four others that
+read social.css or the comment list: verify_social 57/57,
+verify_socialactivity 51/51, verify_socialart 93/93, verify_socialapp
+137/137, verify_socialauth 87/87, verify_socialbookmarks 37/37,
+verify_socialcomments 189/189, verify_socialfirst 33/33, verify_socialinput
+13/13, verify_socialletters 49/49, verify_socialfollow 87/87,
+verify_socialmentions 51/51, verify_sociallikes 112/112,
+verify_socialdrawback 245/245, verify_socialmute 70/70, verify_socialposts2
+139/139, verify_socialposts 86/86, verify_socialprofile 109/109,
+verify_socialpush 118/118, verify_socialsafety 40/40, verify_socialsearch
+48/48, verify_socialreposts 116/116, verify_socialsettings 61/61,
+verify_surfaces 16/16, verify_previewcache 51/51, verify_seam 565/565,
+verify_composer 59/59, verify_hello 52/52. The full battery was not run;
+main's run after the merge runs it.
+
+Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
