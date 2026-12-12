@@ -63127,7 +63127,56 @@ papers never coming back (two); the rainbow's colour not handed to the
 drawer (two); the rainbow never ringed (four); the rainbow without the
 drawer's look (two).
 
-THE SUITES: BATTERY_PENDING
+TWO THINGS THE BATTERY FOUND, FIXED BEFORE IT WENT IN:
+- A PINCH THAT STARTS ON A PAPER IS A PINCH (both editors; verify_pointerpad
+  red alone on the branch, green on main). A contact belongs to what it
+  landed on: a finger on a paper was not the canvas's, so a pinch begun
+  there magnified nothing, and its moving finger was handed to the canvas as
+  a stroke (lib/paperpick.js): eight or nine lines where the person meant to
+  zoom. It was so on main with three papers too; four put two of them under
+  the suite's centred phone pinch. The row is marked data-on-canvas, and
+  lib/canvaszoom.js counts a contact that landed in it as the canvas's, so
+  the magnifier takes the pinch and the editors refuse the handed press as
+  they refuse any press mid-pinch; a thumb resting off the drawing is still
+  not a second finger (editor_draw.js, "targetTouches, NOT touches").
+- FOUR PAPERS ON THE NARROWEST CANVAS (verify_ux, the phone audit: Flip with
+  the music drawer open at 375 and 390, a 235px canvas; the row of 226px came
+  within 4.5px of its edge, where the rule is 6). There each paper gives up a
+  few of its 52px, never under a finger's 44, and the row keeps 10px from the
+  canvas's edges (`.paper-pick` max-width, `.paper-opt` width 52 and
+  min-width 44); everywhere else they are 52 as before, and the line under
+  them stays one line, in this box's faces and in CI's.
+THE CHECK (verify_pointerpad, a pinch that starts on a paper is a pinch, Pad
+and Flip, real touches on a phone, a fresh page for each gesture): a pinch
+with one finger on a paper and one on the canvas magnifies and draws
+nothing; so does one with both fingers on papers; with a thumb resting off
+the drawing, one finger moving from a paper draws, unmagnified. 14 of 14 (a
+trimmed copy). SHOWN RED: the branch before the fix (four rows); the row
+unmarked (four); the listener taken out (four); every contact counted, the
+thumb's too (two: the thumb's rows). The phone audit's own rows are the
+check for the room: red before (two), green after.
+
+THE SUITES, side by side (harness/run_parallel.py -j 3), the full battery not
+run (main's CI runs it after the merge). BEFORE THE FIXES, 30: 26 ok; two
+INTERMITTENT, red beside others and green alone, load and not a defect (the
+same Reduce Motion frame timing, one frame of 118ms): verify_text (244/245,
+then 245/245 alone) and verify_hello (51/52, then 52/52 alone); and the two
+real reds, fixed above: verify_pointerpad (the pinch) and verify_ux (the
+room, two rows). AFTER THE FIXES, 31, all green: verify_pointerpad 64/64,
+verify_theme 167/167, verify_ux 491/491, verify_contrast 361/361,
+verify_contrastdark 361/361, verify_parity 436/436, verify_layout 257/257,
+verify_a11y 478/478, verify_a11ypages 162/162, verify_identity 143/143,
+verify_emptytake 12/12, verify_sizeclass 89/89, verify_letters 97/97,
+verify_text 245/245, verify_drawfull 48/48, verify_flipedges 22/22,
+verify_tools 142/142, verify_helpdemos 138/138, verify_helpclaims 47/47,
+verify_tips 72/72, verify_watchfull 86/86, verify_onepill 3225/3225,
+verify_wrapopen 42/42, verify_wrappaper 48/48, verify_socialdrawback 245/245,
+verify_socialprofile 109/109, verify_seam 565/565, verify_jsstrip 39/39,
+verify_player_isolation 85/85, verify_docs 164/164, and verify_hello 52/52
+(51/52 beside others in the first of the two runs, the same load: the first
+run was stopped at thirty minutes by Cal's own limit on a background job,
+not by a suite, and the fifteen it had not finished ran again). player.css
+unchanged.
 
 Not tested here: an iPhone's Safari (its own colour picker, and whether its
 change comes as the picker closes), SF, Windows and Segoe UI, the live site.
