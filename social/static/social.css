@@ -59,6 +59,12 @@
   --grip: rgba(20, 23, 29, 0.2);
   --scrim: rgba(23, 20, 42, 0.36);
   --draw-wait: #ece6ff;             /* where a drawing will be, before it is; an empty face (No dinge: lilac, it was a flat grey) */
+  /* A mark ON a drawing (Activity's play, the answered moment): a disc of the
+     night ink at 72% ringed in white, a white mark on it, in either theme,
+     because what is under it is the drawing, not the page. */
+  --pic-mark: rgba(15, 12, 30, 0.72);
+  --pic-mark-ring: rgba(255, 255, 255, 0.5);
+  --pic-mark-ink: #ffffff;
   /* A drawing's edge (THE EDGES, part four): its line (the player's border, at
      8% of the ink) as it looked over the box's own ground, made solid, for a
      ring of one screen pixel; and its lift, the cards' own on the light page,
@@ -3880,9 +3886,9 @@ button.fo-n {
 .act-list > li.has-play:first-child > .act-play-btn { margin-top: 0; }
 .act-play-mark {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  background: rgba(15, 12, 30, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+  background: var(--pic-mark); box-shadow: 0 0 0 1px var(--pic-mark-ring);
 }
-.act-play-mark svg { width: 14px; height: 14px; fill: #fff; }
+.act-play-mark svg { width: 14px; height: 14px; fill: var(--pic-mark-ink); }
 .act-play-btn[aria-expanded="true"] .act-play-mark { visibility: hidden; }
 .act-play { grid-area: 2 / 1; padding: 0 0 12px 76px; }
 .act-play[hidden] { display: none; }

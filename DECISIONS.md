@@ -62600,5 +62600,13 @@ words in the error (-80 B); 3,983 B measured, the ratchet's new mark.
 verify_inline 229/229 and verify_compose 95/95 here, side by side. Cal's miss: a change to lib/composehost.js runs
 verify_inline, which weighs it.
 
+AND THIS PR'S OWN SMOKE, RED ONCE: verify_surfaces 15/16, the site's sheet
+writing 16 colours straight into its rules against its ceiling of 13 (the
+owner's Nov 22 rule: a new colour is a named token). The play mark's three
+(its disc, its ring, its white) are tokens now, --pic-mark, --pic-mark-ring
+and --pic-mark-ink, the same values; 13 again. Run again on it: verify_surfaces
+16/16, verify_socialdrawback 26 9/9, verify_socialactivity 51/51, verify_docs
+164/164 (the whole site battery above ran on the colours as written).
+
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live
 site.
