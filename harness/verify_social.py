@@ -397,9 +397,12 @@ READ = """() => {
 # card's paper ground (#e6dfd1), which is the drawing's own background.
 INK = """() => { const e = document.getElementById('helloCard'), p = e && e._skriblInline, c = e && e.querySelector('canvas');
   if (!p || !c || !c.width || c.hidden) return null;
-  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
-  for (let i = 0; i < d.length; i += 16) if (Math.abs(d[i] - 230) + Math.abs(d[i + 1] - 223) + Math.abs(d[i + 2] - 209) > 40) n++;
-  const s = p.state(); return { ink: n, state: s.state, at: Math.round(s.elapsedMs), kind: s.kind, loaded: s.loaded }; }"""
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, blooby = 0;
+  for (let i = 0; i < d.length; i += 16) {
+    if (Math.abs(d[i] - 230) + Math.abs(d[i + 1] - 223) + Math.abs(d[i + 2] - 209) > 40) n++;
+    if (d[i + 2] > 180 && d[i] > 90 && d[i] < 150 && d[i + 1] < 120) blooby++;   // his own purple (#7c5cff), not the card's lilac
+  }
+  const s = p.state(); return { ink: n, blooby: blooby, state: s.state, at: Math.round(s.elapsedMs), kind: s.kind, loaded: s.loaded }; }"""
 TRACE = """([ms, every]) => new Promise(res => { const out = [], t0 = performance.now(), read = %s;
   (function f() { out.push(read()); if (performance.now() - t0 < ms) setTimeout(f, every); else res(out); })(); })""" % INK
 
@@ -1184,6 +1187,23 @@ with sync_playwright() as p:
               and moving[-1]["at"] - moving[0]["at"] >= 2500 and shown and (label or "").startswith("Pause"),
               f"{len(moving)} of {len(trace)} reads playing; clock {moving[0]['at'] if moving else None} ->"
               f" {moving[-1]['at'] if moving else None} ms; shown {shown}; named {label!r}")
+        # IT STARTS WHERE BLOOBY BEGINS (the owner's A, Dec 11): the Flip's first
+        # page is the card's frame, eight seconds of it, so the card starts
+        # drawn, at his first page's start on the player's own clock (read here
+        # as the player reads it: lib/holdtiming.js plan, from the same payload),
+        # and his purple comes in from there.
+        begins = pg.evaluate("""async () => { const r = await fetch(document.querySelector('[data-hello]').dataset.hello);
+            const p = await r.json(); const P = SkriblHold.plan(p.frames, p.fps || 12, p.loop);
+            return P.starts[P.slots.indexOf(1)]; }""")
+        first = next((t for t in trace if t), None)
+        most = max((t["blooby"] for t in trace if t), default=0)
+        check("it starts where Blooby begins (the owner's A): its first read on the clock at his first page's start,"
+              " the card's frame already whole, and his purple coming in from there",
+              bool(first) and isinstance(begins, (int, float)) and begins > 1000
+              and begins <= first["at"] < begins + 1500
+              and first["ink"] >= 0.97 * max((t["ink"] for t in trace if t), default=1)
+              and most >= 3 * max(1, first["blooby"]),
+              json.dumps({"his first page starts at": begins, "first read": first, "his purple at most": most}))
         # The drawing coming in, PHOTOGRAPHED, from the start of its replay
         # (put back there and played on: how soon after arriving the first
         # read happens depends on the machine; the replay's start does not).

@@ -62796,3 +62796,81 @@ Then verify_socialpush whole, alone: 118/118. The full battery was not run;
 main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The front door's first second: the card starts where Blooby begins (the owner's A, Dec 11)
+
+The owner, Dec 11, on the choices page, after the door mock
+(https://claude.ai/artifact/Pa322CPLKLJYMZWSCiCnya): "The front door: A ·
+start where Blooby begins". The six-person review had found the front door's
+first second was Blooby's card before it drew: the Flip's first page is the
+card's frame, eight seconds of it, so a visitor deciding in a second or two
+saw an empty frame, on the live site as on ours.
+
+AS BUILT (docs/SOCIAL-SITE.md section 103): the card starts drawn, at his
+first page's start on the player's own clock (8,000 ms of its 17,000, read
+from the same plan the player times a Flip by: lib/holdtiming.js plan, the
+same payload, fps and loop), and he draws himself over it, his purple in
+within the first second, whole in about four, then waving. Under Reduce
+Motion it rests finished, as before. The sign-in page's desk card is the same
+script and starts the same way. It is the same Flip: a tap, the replay's
+line and Watch again reach the frame's drawing.
+
+PAD AND FLIP: not touched.
+
+THE CHECKS: verify_social 4, a new row (the first read on the clock at his
+first page's start, the frame already whole, his purple coming in from
+there), 8 of 8 as built. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE
+(two): no seek (the card from its start, as before); a seek three seconds
+late.
+
+THE SUITES, those that load the card's script, side by side (run_parallel,
+three at a time, 9 minutes): 7 of 7 green. verify_social 57/57,
+verify_socialauth 86/86, verify_socialfirst 33/33, verify_socialapp 137/137,
+verify_docs 164/164, verify_hello 52/52, verify_socialposts 86/86. The full
+battery was not run; main's run after the merge is.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
+
+## After v331 -- Main red after #1301: the papers over a photo
+
+Main's run after the paper (#1301) was red in one suite, in both databases'
+shard 2: verify_photoblur 50/52, the Pad on a desk at 1.5x reading Blur 6 as
+18.78 drawing pixels (14.55 asked) and Blur 40 as 49.31 (99.2). A photo put
+on a new drawing's empty canvas leaves the Pad's words there (a photo is not
+a stroke), and the papers stayed with them, over the photo, on the middle of
+the canvas, which is where verify_photoblur reads the photo's edge; on the
+1366 x 768 desk the canvas is short enough that they crossed three of its five
+rows. And they said what was no longer true: a photo covers the paper, so the
+paper is not what everyone sees. Flip never showed them over a photo: its
+words go when a photo comes (its own rule).
+
+THE FIX (lib/paperpick.js): while a photo is on (the photo drawer's drop zone
+`loaded`, both editors' one template), the papers step aside as they do for
+another tool, out of sight and out of reach, the words staying where the Pad
+keeps them; the photo removed, they come back. A fade, as for a tool: they
+keep their room, so the words do not move.
+
+THE CHECK (verify_theme, the paper, said): a photo put on the empty canvas
+puts the papers out of sight and reach, and its removal (the bin's two taps,
+lib/pendingcards.js) brings them back, both editors. Shown red without the
+fix, in its own copy of the tree: the Pad's row (Flip's stays green, its words
+and papers going with a photo by its own rule, said plainly); as fixed, 47 of
+47 (the section). verify_photoblur, here: 50/52 without the fix, the same two
+rows as main's; 52/52 with it.
+
+Cal's miss: the paper's battery named the suites that read the empty canvas's
+words, and none of them puts a photo on it. verify_photoblur does, and it was
+not named. A change to what the empty canvas shows runs verify_photoblur.
+
+THE SUITES, every one that puts a photo on the Pad or Flip, and the paper's
+own, side by side (run_parallel, three at a time, 29 minutes): 28 of 28 green.
+verify_photoblur 52/52, verify_theme 161/161, verify_amber 112/112,
+verify_clouddrafts 120/120, verify_a11y 478/478, verify_fill 28/28,
+verify_fullsmart 45/45, verify_drafts 101/101, verify_helpclaims 47/47,
+verify_layout 257/257, verify_music 37/37, verify_padedges 17/17,
+verify_onepill 3225/3225, verify_player_isolation 85/85, verify_player_photo
+9/9, verify_pointerpad 56/56, verify_contrast 361/361, verify_review 292/292,
+verify_smudgeblur 95/95, verify_parity 436/436, verify_visual 81/81,
+verify_tools 142/142, verify_identity 143/143, verify_docs 164/164,
+verify_seam 565/565, verify_wrappaper 48/48, verify_ux 491/491, verify_jsstrip
+39/39. The full battery was not run; main's run after the merge is.

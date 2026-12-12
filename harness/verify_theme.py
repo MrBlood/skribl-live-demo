@@ -986,6 +986,31 @@ with sync_playwright() as p:
               a_eraser and b_pen and a_text and b_text,
               json.dumps({"eraser": a_eraser, "pen": b_pen, "text": a_text, "pen again": b_text}))
         pg.close()
+        # ...AND NOT OVER A PHOTO: a photo on the canvas covers its paper, so the papers step aside while one is
+        # on (out of sight and out of reach) and come back when it is removed. Main red after #1301: over a photo
+        # they sat on the middle of the canvas, where verify_photoblur reads the photo's edge, and said a paper
+        # was what everyone sees.
+        pg = browser.new_page(viewport=_PVP, color_scheme="dark")
+        browsing.goto(pg, BASE, path, settle=400)
+        import io as _pio
+        from PIL import Image as _PImage
+        _png = _pio.BytesIO()
+        _PImage.new("RGB", (64, 48), (200, 120, 60)).save(_png, format="PNG")
+        pg.set_input_files("#photoInput" if label == "Pad" else "#imageInput",
+                           files=[{"name": "photo.png", "mimeType": "image/png", "buffer": _png.getvalue()}])
+        pg.wait_for_function("() => document.getElementById('photoUploadBtn').classList.contains('loaded')", timeout=8000)
+        pg.wait_for_timeout(450)
+        st = pg.evaluate(_PICK)
+        a_photo = bool(st) and all(not o["reach"] and o["vis"] == "hidden" for o in st["opts"])
+        # The bin asks first (lib/pendingcards.js): a tap arms it, the second removes the photo.
+        pg.evaluate("() => { const bin = document.getElementById('photoRemove'); bin.click(); bin.click(); }")
+        pg.wait_for_function("() => !document.getElementById('photoUploadBtn').classList.contains('loaded')", timeout=8000)
+        pg.wait_for_timeout(450)
+        b_photo = _back()
+        check(f"{label}: ...and not over a photo: one put on the empty canvas covers its paper, so the papers step "
+              f"out of sight and out of reach, and come back when it is removed",
+              a_photo and b_photo, json.dumps({"photo": a_photo, "removed": b_photo, "words": not st["hidden"]}))
+        pg.close()
         # A BLANK CANVAS FOLLOWS THE THEME, and the ring with it.
         pg = browser.new_page(viewport=_PVP, color_scheme="light")
         browsing.goto(pg, BASE, path, settle=400)
