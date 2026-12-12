@@ -756,10 +756,16 @@
   }
   // The kinds' own marks (lib/postedui.js), the download arrow, the one bin.
   var MARK = {
-    pad: '<path d="M17 3.5a2.1 2.1 0 0 1 3 3L8.5 18 4 20l2-4.5z"/>',
-    flip: '<path d="M12 6.5C9.5 4.9 6.4 4.6 3 5.2v13c3.4-.6 6.5-.3 9 1.3 2.5-1.6 5.6-1.9 9-1.3v-13c-3.4-.6-6.5-.3-9 1.3z"/>'
-        + '<path d="M12 6.5v13"/>'
+    pad: '<path d="M17 3.5a2.1 2.1 0 0 1 3 3L8.5 18 4 20l2-4.5z"/>'
   };
+  // Flip's book as the editors' switch draws it (skribl/_skribl_nib.html book(), the owner's "Yes, the nib
+  // with the words beside", Dec 12): paper pages, a purple ball and its trail, in its own box.
+  var BOOK = '<svg class="draft-ico book-ic" viewBox="1.85 4.09 20.3 16.71" aria-hidden="true" focusable="false">' +
+    '<path class="book-page" d="M 11.25 6.75 C 8.85 5.3 6.1 4.95 3 5.45 L 3 18.35 C 6.1 17.85 8.85 18.2 11.25 19.65 Z" fill="#fff" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path class="book-page" d="M 12.75 6.75 C 15.15 5.3 17.9 4.95 21 5.45 L 21 18.35 C 17.9 17.85 15.15 18.2 12.75 19.65 Z" fill="#fff" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path class="book-trail" pathLength="1" d="M 5.6 15.2 C 6.9 9.4 10.9 8.4 14.1 12.4" fill="none" stroke="#7c5cff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.001 0.12" opacity=".75"/>' +
+    '<circle class="book-ball" cx="16" cy="14.1" r="2.05" fill="#7c5cff"/>' +
+    '</svg>';
   var DOWN = '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>';
   var BIN_D = '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>';
 
@@ -882,7 +888,7 @@
     var go = el(how.href ? 'a' : 'button', 'draft-act draft-go');
     if (how.href) go.href = how.href;
     else { go.type = 'button'; go.addEventListener('click', function () { rowMenu(null); how.open(); }); }
-    go.innerHTML = ico(flip ? MARK.flip : MARK.pad) + '<span class="draft-lbl">Open in ' + (flip ? 'Flip' : 'Pad') + '</span>';
+    go.innerHTML = (flip ? BOOK : ico(MARK.pad)) + '<span class="draft-lbl">Open in ' + (flip ? 'Flip' : 'Pad') + '</span>';
     var file = el('button', 'draft-act draft-file');
     file.type = 'button';
     file.setAttribute('aria-label', 'Save ' + title + ' as a .skribl file');

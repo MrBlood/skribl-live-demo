@@ -63357,3 +63357,40 @@ not the switch's new book), not this change's; fixed by the next PR (Flip's
 one book), where it is 164/164.
 
 Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
+
+## After v331 -- Main red after #1310: Flip's one book wherever a Flip is marked (Dec 12)
+
+WHAT WENT RED. Main's full run after #1310 (the nib) was red on shard 6, in
+both databases: verify_posted, "the tray's Flip icon is the same book that
+opens Flip". The nib gave the editors' switch the new book (paper pages, a
+purple ball and its trail) and left the Library's rows on the old line book;
+the check compares the two by their paths. Cal's miss: the nib's battery
+named the suites that read the doors, the switch and the comment buttons, and
+not the one that reads the tray against the switch.
+
+THE FIX. "A Flip is marked with a book everywhere in this product"
+(gallery.js), so every Flip mark draws the switch's book: the Library's rows
+(lib/postedui.js), the Gallery's tiles (gallery.js) and the drafts sheet's
+Open in Flip (lib/savedrafts.js) write it out, as those modules write their
+marks, and the page menu draws the partial (skribl/_skribl_nib.html book()).
+The owner's yes was "everywhere Draw and Flip appear"; these are where a Flip
+is named. The Pad's mark there (the pencil) is unchanged and asked about
+separately (claude.ai artifact 1D5i35jmqw5a5QpYdxR4gQ).
+
+THE CHECK. verify_icons THE NIB, a row of its own: the three modules write
+the switch's book element for element, the page menu draws the partial, and
+the old line book is in no template or script. SHOWN RED: on main (the old
+book in all four places) and with one module's ball drawn larger.
+
+THE SUITES, side by side, two at a time (harness/run_parallel.py -j 2),
+21 of 21 green in 42 minutes: verify_icons 88/88, verify_posted 164/164,
+verify_contrast 361/361, verify_contrastdark 361/361, verify_gallery
+234/234, verify_library 248/248, verify_galib 192/192, verify_menu 78/78,
+verify_a11y 478/478, verify_socialprofile 109/109, verify_clouddrafts
+120/120, verify_amber 112/112, verify_mediaauthz 52/52, verify_seam 565/565,
+verify_hostseams 171/171, verify_words 34/34, verify_sheetswipe 247/247,
+verify_jsstrip 39/39, verify_player_isolation 85/85, verify_wrappaper 48/48,
+verify_docs 164/164. The full battery was not run; main's run after the
+merge runs it.
+
+Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.

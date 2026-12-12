@@ -330,11 +330,15 @@
      because postedui.js is the profile's module and this page does not load
      it -- three lines of path data against a dependency on a module built for
      a different surface. */
+  /* Flip's book, the one that opens Flip (skribl/_skribl_nib.html book(),
+     the owner's "Yes, the nib with the words beside", Dec 12). */
   var ICON_FLIP =
-    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"'
-    + ' stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M12 6.5C9.5 4.9 6.4 4.6 3 5.2v13c3.4-.6 6.5-.3 9 1.3 2.5-1.6 5.6-1.9 9-1.3v-13c-3.4-.6-6.5-.3-9 1.3z"/>'
-    + '<path d="M12 6.5v13"/></svg>';
+    '<svg class="book-ic" viewBox="1.85 4.09 20.3 16.71" aria-hidden="true" focusable="false">' +
+    '<path class="book-page" d="M 11.25 6.75 C 8.85 5.3 6.1 4.95 3 5.45 L 3 18.35 C 6.1 17.85 8.85 18.2 11.25 19.65 Z" fill="#fff" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path class="book-page" d="M 12.75 6.75 C 15.15 5.3 17.9 4.95 21 5.45 L 21 18.35 C 17.9 17.85 15.15 18.2 12.75 19.65 Z" fill="#fff" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path class="book-trail" pathLength="1" d="M 5.6 15.2 C 6.9 9.4 10.9 8.4 14.1 12.4" fill="none" stroke="#7c5cff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.001 0.12" opacity=".75"/>' +
+    '<circle class="book-ball" cx="16" cy="14.1" r="2.05" fill="#7c5cff"/>' +
+    '</svg>';
   var ICON_PAD =
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"'
     + ' stroke-linecap="round" stroke-linejoin="round">'
