@@ -62823,7 +62823,11 @@ there), 8 of 8 as built. SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE
 (two): no seek (the card from its start, as before); a seek three seconds
 late.
 
-THE SUITES: BATTERY_PENDING
+THE SUITES, those that load the card's script, side by side (run_parallel,
+three at a time, 9 minutes): 7 of 7 green. verify_social 57/57,
+verify_socialauth 86/86, verify_socialfirst 33/33, verify_socialapp 137/137,
+verify_docs 164/164, verify_hello 52/52, verify_socialposts 86/86. The full
+battery was not run; main's run after the merge is.
 
 Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.
 
@@ -62857,3 +62861,16 @@ rows as main's; 52/52 with it.
 Cal's miss: the paper's battery named the suites that read the empty canvas's
 words, and none of them puts a photo on it. verify_photoblur does, and it was
 not named. A change to what the empty canvas shows runs verify_photoblur.
+
+THE SUITES, every one that puts a photo on the Pad or Flip, and the paper's
+own, side by side (run_parallel, three at a time, 29 minutes): 28 of 28 green.
+verify_photoblur 52/52, verify_theme 161/161, verify_amber 112/112,
+verify_clouddrafts 120/120, verify_a11y 478/478, verify_fill 28/28,
+verify_fullsmart 45/45, verify_drafts 101/101, verify_helpclaims 47/47,
+verify_layout 257/257, verify_music 37/37, verify_padedges 17/17,
+verify_onepill 3225/3225, verify_player_isolation 85/85, verify_player_photo
+9/9, verify_pointerpad 56/56, verify_contrast 361/361, verify_review 292/292,
+verify_smudgeblur 95/95, verify_parity 436/436, verify_visual 81/81,
+verify_tools 142/142, verify_identity 143/143, verify_docs 164/164,
+verify_seam 565/565, verify_wrappaper 48/48, verify_ux 491/491, verify_jsstrip
+39/39. The full battery was not run; main's run after the merge is.
