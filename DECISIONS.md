@@ -63336,6 +63336,24 @@ action always Change (one); and the draw-back's line not asking for the
 papers (verify_socialdrawback 25: its section stopped where the kraft tile
 was never shown).
 
-THE SUITES: C_BATTERY_PENDING
+THE SUITES, side by side (harness/run_parallel.py -j 3), the full battery not
+run (main's CI runs it after the merge): 44 in 66 minutes, 43 green:
+verify_social 57/57, verify_socialactivity 51/51, verify_socialdrawback 245/245,
+verify_socialcomments 189/189, verify_socialapp 137/137, verify_socialauth 87/87,
+verify_socialbookmarks 37/37, verify_socialart 93/93, verify_socialfirst 33/33,
+verify_socialinput 13/13, verify_socialletters 49/49, verify_socialfollow 87/87,
+verify_socialmentions 51/51, verify_sociallikes 112/112, verify_socialmute 70/70,
+verify_socialposts 86/86, verify_socialposts2 139/139, verify_socialprofile 109/109,
+verify_socialpush 118/118, verify_socialsearch 48/48, verify_socialsafety 40/40,
+verify_socialreposts 116/116, verify_socialsettings 61/61, verify_compose 97/97,
+verify_composer 59/59, verify_editpost 44/44, verify_rewrap 7/7, verify_hostseams
+171/171, verify_wrap 11/11, verify_wrappaper 48/48, verify_wrapopen 42/42,
+verify_postmoment 82/82, verify_letters 97/97, verify_linkpage 61/61,
+verify_sheetstill 28/28, verify_sheetfit 36/36, verify_parity 436/436, verify_a11y
+478/478, verify_contrast 361/361, verify_contrastdark 361/361, verify_jsstrip 39/39,
+verify_player_isolation 85/85, verify_docs 164/164. And
+verify_posted 163/164: main's own red after #1310 (the Library's Flip mark
+not the switch's new book), not this change's; fixed by the next PR (Flip's
+one book), where it is 164/164.
 
 Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
