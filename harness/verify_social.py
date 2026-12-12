@@ -1333,13 +1333,13 @@ with sync_playwright() as p:
                      picks: pick ? [...pick.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed'), b.title]) : null,
                      box: q ? [q.type, q.getAttribute('aria-label'), q.placeholder, parseFloat(getComputedStyle(q).fontSize), Math.round(r.height)] : null,
                      grid: !!document.querySelector('[data-gal-grid]') }; }""")
-        check("Explore is the Gallery of everyone, the site's own page: its head says Gallery and \"Everyone's drawings"
-              " and Flips. Tap one to watch it come alive.\"; signed out, the one slider without Following (as Home"
+        check("Explore is the Gallery of everyone, the site's own page: its head says Gallery and \"Everyone's art."
+              " Tap one to watch it come alive.\" (art since Dec 8; the owner's yes to the four small fixes, Dec 11); signed out, the one slider without Following (as Home"
               " has none): Everyone | Hot | Moving, Everyone pressed, each with its tip; and the search box, saying it finds"
               " people and drawings (\"Search people and drawings\", to the eye and to a screen reader alike, since"
               " finding people), 16px or more, 44px tall; and nothing of Skribl's Gallery section on it",
               sec["title"] == "Gallery · Blooby" and sec["head"] == "Gallery"
-              and sec["sub"] == "Everyone’s drawings and Flips. Tap one to watch it come alive."
+              and sec["sub"] == "Everyone’s art. Tap one to watch it come alive."
               and not sec["skribls"] and not sec["following"] and sec["grid"]
               and sec["picks"] == [["Everyone", "true", "Newest first"], ["Hot", "false", "Most played in the last seven days"],
                                    ["Moving", "false", "Drawn back on most in the last seven days"]]

@@ -6209,6 +6209,28 @@ print("PLAN " + json.dumps(out))
             cf.get("/social/")
             made30 = [cf.post_json("/social/posts", {"words": f"Section 30, drawing {i}", "payload": drawing(seed=3000 + i)})
                       for i in range(3)]
+            # KEEP WATCHING (the owner's yes to the four small fixes, Dec 11): the end of Moving or Following says
+            # which list ended and offers Everyone (the site's purple button), Back to Home under it; the end of
+            # Everyone is as it was.
+            ends = {}
+            for show in ("moving", "following", "everyone"):
+                ectx, epg = browser_as(b, fl)
+                epg.goto(BASE + "/social/flows?show=" + show)
+                epg.wait_for_timeout(600)
+                ends[show] = epg.evaluate("""() => { const l = document.querySelector('[data-wt-last]'); if (!l) return null;
+                    return { end: l.querySelector('.wt-none').getAttribute('data-end'),
+                             links: [...l.querySelectorAll('a')].map(a => [a.textContent.trim(), new URL(a.href).pathname + new URL(a.href).search,
+                                                                          a.classList.contains('btn-primary')]) }; }""")
+                close_ctx(ectx, epg)
+            home = urllib.parse.urlparse(BASE + "/social/").path
+            check("the end of Moving or Following says which list ended and offers Keep watching: Everyone (the purple"
+                  " button) with Back to Home under it; the end of Everyone is as it was, Back to Home alone",
+                  ends["moving"] == {"end": "That’s every drawing in Moving for now.",
+                                     "links": [["Keep watching: Everyone", "/social/flows?show=everyone", True], ["Back to Home", home, False]]}
+                  and ends["following"] == {"end": "That’s every drawing in Following for now.",
+                                            "links": [["Keep watching: Everyone", "/social/flows?show=everyone", True], ["Back to Home", home, False]]}
+                  and ends["everyone"] == {"end": "That’s every drawing here for now.", "links": [["Back to Home", home, False]]},
+                  json.dumps(ends))
             SLIDE = re.compile(r'<section class="wt-slide" aria-roledescription="drawing">.*?</section>', re.S)
             FL = """() => { const sl = [...document.querySelectorAll('.wt-slide:not([data-wt-last])')];
               const ids = sl.map(s => (s.querySelector('.post-card') || {getAttribute: () => null}).getAttribute('data-post'));

@@ -62874,3 +62874,74 @@ verify_smudgeblur 95/95, verify_parity 436/436, verify_visual 81/81,
 verify_tools 142/142, verify_identity 143/143, verify_docs 164/164,
 verify_seam 565/565, verify_wrappaper 48/48, verify_ux 491/491, verify_jsstrip
 39/39. The full battery was not run; main's run after the merge is.
+
+## After v331 -- Four small fixes, and nothing said inside a post (the owner's yes, Dec 11)
+
+The owner, Dec 11, on the choices page, after the fixes mock
+(https://claude.ai/artifact/7MfQroucfpW4BhAbfGJNzQ): "Fix: join page: Yes",
+"Fix: Gallery line: Yes", "Fix: end of Flows: Yes", "Fix: empty face: Yes";
+and of the Pad saying "Draft loaded" when a post hands its drawing back,
+"Say nothing inside a post".
+
+AS BUILT (docs/SOCIAL-SITE.md section 104):
+- THE JOIN PAGE WITH NO LINK said "This link doesn't work anymore" to
+  somebody who never had one. Opened with nothing after the #, it says
+  "Blooby is invite-only for now", "A friend on Blooby can send you a link.
+  Looking around is for everyone, and so is making a drawing." (the invites'
+  own words, since the owner's A, three each), Look around and Sign in. A link
+  that stopped working keeps its own card.
+- THE GALLERY'S LINE: art since Dec 8, it said "Everyone's drawings and
+  Flips"; now "Everyone's art. Tap one to watch it come alive."
+- THE END OF FLOWS: from Moving or Following it was a dead end even when
+  Everyone had more. It says which list ended ("That's every drawing in Moving
+  for now."), then Keep watching: Everyone (the site's purple button), Back to
+  Home under it. From Everyone, the end is as it was.
+- AN EMPTY FACE ON A PERSON'S PAGE: the owner's decision 9 put a face not yet
+  drawn as its initial on cards, post pages and Activity; a person's page
+  kept the older empty circle. It shows their initial too, in the same small
+  violet ink, sized to the disc (0.38 of it, the face's own token). Your own
+  page keeps "Add your face".
+- NOTHING SAID INSIDE A POST: the host laying its drawing in again (Edit
+  drawing, a Change under a draw-back) is not a draft being loaded, so the Pad
+  no longer says "Draft loaded" there (editor_compose.js, `loadSkribl(d,
+  false)`). A draft or a file opened in the Pad still says so. Flip's own
+  loader already said nothing: shared, now alike.
+
+THE CHECKS: verify_socialauth 3 (the bare join page's words, its two ways,
+never the form or "doesn't work anymore"); verify_social 5 (the Gallery's
+line); verify_socialposts 30 (the end of Moving and Following, and of
+Everyone as it was); verify_socialprofile 4 (their initial; Add your face on
+your own); verify_compose (re-opening says nothing; a draft opened in the Pad
+still says "Draft loaded"). SHOWN RED, EACH BREAK IN ITS OWN COPY OF THE TREE
+(five): each fix taken back, one at a time, its own row red.
+
+THE SUITES, every site suite and the compose and editor suites the quiet load
+reaches, side by side (run_parallel, three at a time, 38 minutes): 34 of 35
+green. verify_social 57/57, verify_socialactivity 51/51, verify_socialauth
+87/87, verify_socialbookmarks 37/37, verify_socialapp 137/137,
+verify_socialart 93/93, verify_socialfirst 33/33, verify_socialfollow 87/87,
+verify_socialinput 13/13, verify_socialletters 49/49, verify_socialdrawback
+245/245, verify_socialcomments 181/181, verify_socialmentions 51/51,
+verify_sociallikes 112/112, verify_socialmute 70/70, verify_socialposts 86/86,
+verify_socialprofile 109/109, verify_socialposts2 139/139, verify_socialpush
+118/118, verify_socialsafety 40/40, verify_socialsearch 48/48, verify_compose
+97/97, verify_socialreposts 116/116, verify_socialsettings 61/61,
+verify_inline 229/229, verify_composer 59/59, verify_rewrap 7/7,
+verify_surfaces 16/16, verify_docs 164/164, verify_seam 565/565,
+verify_editpost 44/44, verify_previewcache 51/51, verify_drafts 101/101,
+verify_hello 52/52.
+
+RED, AND IT WAS THE BUDGET, NOT THE BOX: verify_jsstrip 38/39, "stripping
+keeps the player's JS under its ratchet": 161,539 B against 161,519. The quiet
+load is 20 B of app.js, which the player loads too (`if (said !== false)`).
+Looked for a spend first: the cheapest is one helper for app.js's twelve
+`document.body.classList.contains('player-mode')` (about 400 B), too wide to
+ride with a one-line fix, so it is named as the next spend; the ratchet RAISED
+by the named 20 B in both places together (verify_jsstrip,
+verify_player_isolation's BYTES_RATCHET), 6 B under the target line. Then
+verify_jsstrip 39/39 and verify_player_isolation 85/85, side by side
+(verify_player_isolation was not in the first run, and would have been red
+there too: Cal's miss, caught by the ratchet's own "both places" note). The
+full battery was not run; main's run after the merge is.
+
+Not tested here: an iPhone (WebKit), SF, Windows and Segoe UI, the live site.

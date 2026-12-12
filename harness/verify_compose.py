@@ -224,6 +224,9 @@ with sync_playwright() as sp:
     pg.evaluate("""() => {
         var w = document.getElementById('padFrame').contentWindow;
         w.__skriblLoads = 0;
+        w.__skriblToasts = [];
+        var said = w.showToast;
+        w.showToast = function (m) { w.__skriblToasts.push(String(m)); return said.apply(this, arguments); };
         w.addEventListener('message', function (e) {
           if (e.data && e.data.type === 'skribl:compose:load') w.__skriblLoads++;
         });
@@ -241,6 +244,11 @@ with sync_playwright() as sp:
           restored > 500,
           f"{restored} inked pixels in the editor — without this, 'change it' "
           f"means 'draw it again'")
+    # SAYS NOTHING INSIDE A POST (the owner's pick, Dec 11): the host laying its
+    # drawing in again is not a draft being loaded, so no "Draft loaded".
+    toasts = pg.evaluate("() => document.getElementById('padFrame').contentWindow.__skriblToasts")
+    check("re-opening says nothing: the host laying its drawing in again is not a draft loaded, so no \"Draft loaded\"",
+          loads == 1 and "Draft loaded" not in toasts, f"toasts on the way back: {toasts}")
 
     draw(pg, fr.locator("#canvas").bounding_box(), turns=2)
     pg.wait_for_timeout(400)
@@ -993,6 +1001,23 @@ with sync_playwright() as sp:
     except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
         check("Flip in a host's composer, in full screen: Add to post could go on to the end",
               False, str(exc).splitlines()[0][:200])
+
+    # ...AND A DRAFT OR A FILE OPENED IN THE PAD STILL SAYS SO (the owner's
+    # pick was quiet inside a post only): the Pad's own load, as Your drafts
+    # opens one, says "Draft loaded"; the host's way in says nothing.
+    try:
+        _qp = b.new_page()
+        _qp.goto(BASE + "/skribl-pad")
+        _qp.wait_for_function("() => typeof loadSkribl === 'function' && typeof serializeSkribl === 'function'", timeout=20000)
+        _said = _qp.evaluate("""() => { const out = [], was = window.showToast;
+            window.showToast = function (m) { out.push(String(m)); return was.apply(this, arguments); };
+            const d = serializeSkribl(); loadSkribl(d); const first = out.slice(); loadSkribl(d, false);
+            return { own: first, host: out.slice(first.length) }; }""")
+        check("a draft opened in the Pad still says \"Draft loaded\"; the host's way in (said false) says nothing",
+              "Draft loaded" in _said["own"] and "Draft loaded" not in _said["host"], json.dumps(_said))
+        _qp.close()
+    except Exception as exc:  # noqa: BLE001 -- a red row, never a stop
+        check("a draft opened in the Pad still says \"Draft loaded\"", False, str(exc).splitlines()[0][:200])
 
     b.close()
 

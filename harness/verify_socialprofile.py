@@ -1862,11 +1862,11 @@ with sync_playwright() as p_:
         jav = opg.evaluate("(id) => { const a = document.querySelector('#galleryList > article.tile[data-id=\"' + id + '\"] .tavatar');"
                            " return a ? { text: a.textContent.trim(), img: !!a.querySelector('img') } : null; }", jcard)
         close_ctx(octx, opg)
-        check("before a face is drawn, an empty circle and never a stock silhouette: on your own profile it says Add"
-              " your face, to anybody else it is empty, and You in the bar is an empty circle too; a Gallery card keeps"
-              " Skribl's own initial",
+        check("before a face is drawn, never a stock silhouette: on your own profile it says Add your face, to anybody"
+              " else it is their initial (the owner's yes to the four small fixes, Dec 11: as cards and Activity show"
+              " it), and You in the bar is an empty circle; a Gallery card keeps Skribl's own initial",
               own["words"] == "Add your face" and not own["img"] and not own["svg"] and own["you"] and not own["youImg"]
-              and other["words"] == "" and other["blank"] and not other["img"]
+              and other["words"] == "J" and other["blank"] and not other["img"]
               and bool(jav) and jav["text"] == "J" and not jav["img"],
               f"own {own}; another's view {other}; her card {jav}")
 

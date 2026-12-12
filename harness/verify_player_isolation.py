@@ -1141,7 +1141,15 @@ with sync_playwright() as sp:
     #   four modules the page fetches for the drawing that needs one share one
     #   loader (fetchJs), where each wrote its own. 161,519 measured, 26 B
     #   under verify_jsstrip's target line, which moves with this one.
-    BYTES_RATCHET, BYTES_TARGET = 161_519, 153_800
+    # RAISED (nothing said inside a post: the owner's "Say nothing inside a
+    #   post", Dec 11), for one named cost: +20 B, all app.js -- loadSkribl
+    #   says nothing when a host lays its own drawing in again (`said` false,
+    #   editor_compose.js). Looked for a spend first: the cheapest is one
+    #   helper for app.js's twelve `document.body.classList.contains(
+    #   'player-mode')` (about 400 B), too wide to ride with a one-line fix,
+    #   and named here as the next spend. 161,539 measured, 6 B under
+    #   verify_jsstrip's target line; its ratchet moves with this one.
+    BYTES_RATCHET, BYTES_TARGET = 161_539, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

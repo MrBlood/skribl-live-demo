@@ -711,6 +711,24 @@ with sync_playwright() as p_:
         st_o, j_o = c.post("/social/join/options", {"code": code_of(used), "name": "Again", "handle": "again_x", "age13": True})
         check("a join begun on a spent invite is refused (410), and no person is made",
               st_o == 410 and not db("select id from social_people where handle_key = 'again_x'"), f"{st_o} {j_o}")
+        # NO LINK AT ALL (the owner's yes to the four small fixes, Dec 11): the join page opened bare was told
+        # "doesn't work anymore", about a link they never had. Now the truth, kindly, in the invites' own words.
+        look.pg.goto(BASE + "/social/signin")
+        look.pg.goto(BASE + "/social/join")
+        link_state(look.pg)
+        bare = look.pg.evaluate("""() => { const n = document.querySelector('[data-link-none]'), g = document.querySelector('[data-link-gone]'),
+            ok = document.querySelector('[data-link-ok]'), c = document.querySelector('[data-link]');
+            return { none: !!n && !n.hidden, gone: !!g && !g.hidden, ok: !!ok && !ok.hidden,
+                     words: n && !n.hidden ? n.innerText.replace(/\\s+/g, ' ').trim() : '', named: c && c.getAttribute('aria-labelledby'),
+                     links: n ? [...n.querySelectorAll('a')].map(a => [a.textContent.trim(), new URL(a.href).pathname]) : [] }; }""")
+        check("the join page opened with no link at all says Blooby is invite-only for now, that a friend on Blooby"
+              " can send one, and that looking around and making a drawing are for everyone; Look around and Sign in;"
+              " never \"doesn't work anymore\", never the form",
+              bare["none"] and not bare["gone"] and not bare["ok"] and bare["named"] == "noneTitle"
+              and bare["words"].startswith("Blooby is invite-only for now A friend on Blooby can send you a link.")
+              and "Looking around is for everyone, and so is making a drawing." in bare["words"]
+              and bare["links"] == [["Look around Blooby", "/social/"], ["Sign in", "/social/signin"]],
+              json.dumps(bare))
         look.close()
         u.close()
 

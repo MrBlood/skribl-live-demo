@@ -59,7 +59,7 @@
 {% else %}
 <div class="page-head{% if me %} has-watch{% endif %}">
   <div><h1 class="page-title">Gallery</h1>
-  <p class="page-sub">Everyone’s drawings and Flips. Tap one to watch it come alive.</p></div>
+  <p class="page-sub">Everyone’s art. Tap one to watch it come alive.</p></div>
   {%- if me %}<a class="wt-go" href="{{ url_for('social.watch', show='everyone') }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Flows</span></a>{% endif %}
 </div>
 {#  THE ONE SLIDER HAS ITS LINE, AND THE SEARCH BOX TAKES THE NEXT ONE WHOLE

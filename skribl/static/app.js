@@ -3239,7 +3239,8 @@ function loadSkribl(data, said) {
   updateEmptyHint();
   updateCanvasLockCue();
   if (!document.body.classList.contains('player-mode')) {
-    showToast(said || 'Draft loaded', menuBtn);
+    // `said` false: a host laying its own drawing in again (editor_compose.js), nothing to say.
+    if (said !== false) showToast(said || 'Draft loaded', menuBtn);
     // The loaded draft is now the active work — refresh autosave so a later
     // restore prompt reflects this, not a stale previous session.
     setTimeout(() => {

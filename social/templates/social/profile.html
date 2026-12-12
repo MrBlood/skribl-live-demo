@@ -113,7 +113,10 @@
          is everywhere (_post.html face). #}
       <img class="face-blooby" src="{{ social_asset('blooby-icon-192.png') }}" alt="">
       {% else %}
-      <span class="face-blank" aria-hidden="true"></span>
+      {#- THEIR INITIAL (the owner's yes to the four small fixes, Dec 11): the
+          owner's decision 9 put a face not drawn yet as its initial on cards,
+          post pages and Activity; this page kept the older empty circle. #}
+      <span class="face-blank has-initial" aria-hidden="true">{{ (who.display_name or '?')[:1]|upper }}</span>
       {% endif %}
     </div>
     <div class="prof-words">
