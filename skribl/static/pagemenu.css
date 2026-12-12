@@ -336,6 +336,11 @@ html.skribl-sheet { overscroll-behavior-y: none; }
 .pm-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .pm-item svg { width: 18px; height: 18px; flex: none; color: var(--text-2); }
 .pm-item[aria-current="page"] svg { color: var(--accent); }
+/* THE PAD'S NIB (skribl/_skribl_nib.html, the owner's "Yes", Dec 12): set by
+   its height, a hair under the row's 22px icons, and centred on their column
+   with its extra width held out of the flow on both sides, so the row's words
+   stay in the column the others' keep. */
+.pm-list > .pm-item svg.nib-ic { width: auto; height: 20px; margin-inline: calc((22px - 20px * 39.99 / 23.85) / 2); }
 .pm-text { display: flex; flex-direction: column; gap: 2px; }
 .pm-sub { font-size: 12px; font-weight: 400; color: var(--text-2); line-height: 1.35; }
 

@@ -84,6 +84,7 @@
 /* SVG now, not a font glyph: the two characters rendered at whatever weight and
    baseline the system font chose, so they sat unevenly beside each other. */
 .posted-thumb svg { width: 17px; height: 17px; display: block; }
+.posted-thumb svg.nib-ic { width: auto; height: 15px; }
 /* The drawer's thumb is a 42x34 glyph tile, not a poster, so the kind icon is
    the tile's whole content and the sound badge rides its top-right corner. */
 .posted-thumb { position: relative; }
@@ -137,6 +138,10 @@
    from the words. */
 .posted-sub svg { width: 13px; height: 13px; vertical-align: -2px;
   margin-right: 5px; }
+/* THE PAD'S NIB (the owner's "Yes", Dec 12, to the Pad's mark beside Flip's
+   book; skribl/_skribl_nib.html): wider than tall, so set by its height, a
+   hair under the line's 13px, and as wide as its shape asks. */
+.posted-sub svg.nib-ic { width: auto; height: 12px; }
 /* 12px BETWEEN WRAPPED ROWS, not 6. The strip wraps to two lines on a phone,
    and with a 6px row gap the 6px bands of the two rows met in the middle:
    whichever button came later in the DOM took the overlap, so Copy link --

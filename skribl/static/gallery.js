@@ -325,8 +325,8 @@
   }
 
   /* The two marks a tile can carry, in the app's own shapes: lib/postedui.js
-     draws the same pen and the same book on the profile's rows, and a Flip is
-     marked with a book everywhere in this product. Copied rather than shared
+     draws the same nib and the same book on the profile's rows, and a Pad is
+     marked with the nib and a Flip with the book everywhere in this product. Copied rather than shared
      because postedui.js is the profile's module and this page does not load
      it -- three lines of path data against a dependency on a module built for
      a different surface. */
@@ -339,10 +339,17 @@
     '<path class="book-trail" pathLength="1" d="M 5.6 15.2 C 6.9 9.4 10.9 8.4 14.1 12.4" fill="none" stroke="#7c5cff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.001 0.12" opacity=".75"/>' +
     '<circle class="book-ball" cx="16" cy="14.1" r="2.05" fill="#7c5cff"/>' +
     '</svg>';
+  /* The Pad's nib, the one that opens the Pad (skribl/_skribl_nib.html nib(),
+     the owner's "Yes", Dec 12, to the Pad's mark beside Flip's book). */
   var ICON_PAD =
-    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"'
-    + ' stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M17 3.5a2.1 2.1 0 0 1 3 3L8.5 18 4 20l2-4.5z"/></svg>';
+    '<svg class="nib-ic" viewBox="-28.78 -11.21 39.99 23.85" aria-hidden="true" focusable="false">' +
+    '<path class="nib-line" pathLength="1" d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linecap="round"/>' +
+    '<g class="nib-pen"><path class="nib-body" d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor"/>' +
+    '<path class="nib-collar" d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor"/>' +
+    '<path class="nib-dip" d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff"/>' +
+    '<path class="nib-slit" d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"/>' +
+    '<circle class="nib-hole" cx="-1.13" cy="1.13" r="1.75" fill="#7c5cff"/></g>' +
+    '</svg>';
 
   /* The module is loaded by the page and started here; it suppresses itself
      on coarse pointers, so on a phone this call does nothing by design. On

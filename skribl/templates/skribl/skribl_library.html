@@ -717,6 +717,8 @@
       .posted-row.has-more .posted-actions .posted-lbl, .draft-row.has-more .draft-long { display: inline; }
       .posted-row.has-more .posted-actions .posted-ico,
       .draft-row.has-more .draft-ico { display: block; width: 18px; height: 18px; color: var(--text-2); }
+      /* Open in Pad's nib, as the editors' drafts sheet sets it (styles.css). */
+      .draft-row.has-more .draft-ico.nib-ic { width: auto; height: 16px; margin-inline: calc((18px - 16px * 39.99 / 23.85) / 2); }
       .draft-row.has-more .draft-go { text-decoration: none; }
       .posted-row.has-more .posted-actions button.said .posted-ico { display: block; }
       .posted-row.has-more .posted-actions .posted-gallery.on { color: var(--seg-on-ink); background: none; }
