@@ -6737,7 +6737,10 @@ demo's address points to blooby.app" and "Old drawing links keep working"
 
 What the owner sets up, once: Render, the service's Environment, add
 `SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com`, then let it
-deploy. Taking it away again undoes it.
+deploy. Taking it away again undoes it. **LAST, AND ONLY ONCE BLOOBY.APP
+ANSWERS** (section 9, "The move to blooby.app"; found Dec 13: blooby.app
+was bought but not yet connected to the service, and this setting would have
+sent the Pad to an address that answers nothing).
 
 Checks: `verify_hostseams.py` (the seam), `verify_social.py` section 1 (the
 site's answer).
@@ -6821,12 +6824,15 @@ screen, Skribl in the code"):
   the app, and `page_words` says the rest); and Skribl at any other address,
   every word as it was.
 
-One word left: a drawing without sound, opened full screen on Blooby's own
-pages, still says "This Skribl has no sound" on its sound button (its hover
-label, and read aloud). Its title there is Blooby's already (the post's
-words or the artist's name, never "Untitled Skribl"), and the word can come
-the same way, in the full screen's own data, rather than a second script on
-Blooby's pages, which carry one (the theme boot) by their own rule.
+Nothing left on Blooby's screens that says Skribl, that Cal knows of: a
+drawing opened full screen on Blooby's own pages has Blooby's title (the
+post's words or the artist's name), and on one without sound its sound
+button steps aside; "This Skribl has no sound" is said only on Skribl's own
+Gallery's cards, which blooby.app never shows.
+
+All of this is at the site's home address, `SKRIBL_SOCIAL_HOME_HOSTS`:
+blooby.app, once it is connected (section 9, "The move to blooby.app").
+Until then the demo's own address is Skribl's, and shows none of it.
 
 Checks: `verify_studio.py` 17, `verify_hostseams.py` (the page's words, the
 link page, `how`), `verify_nametab.py` (a date name by either word).

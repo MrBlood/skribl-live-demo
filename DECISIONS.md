@@ -64385,13 +64385,25 @@ book's first page said "This is Skribl Pad" at blooby.app all along, its
 script writing over the template's "This is Blooby Pad"; it reads the words
 now.
 
-**Not done, said in the PR:** a drawing without sound, opened full screen
-on Blooby's own pages, still says "This Skribl has no sound" on its sound
-button (its hover label, and read aloud). Its title there was never
-"Untitled Skribl" (Cal said so to the owner at first, and took it back: the
-site gives that view the post's words or the artist's name). Blooby's pages
-carry one inline script, the theme boot, by their own rule, so the word
-comes next through the full screen's own data instead.
+**Nothing left, after two wrong turns.** Cal told the owner one place was
+left (a drawing opened full screen on Blooby's own pages saying "Untitled
+Skribl"), then one word ("This Skribl has no sound"), and took both back
+once the code was read: the site gives that view its title (the post's
+words or the artist's name), and its sound button steps aside on a drawing
+without sound; the "no sound" words are only on Skribl's own Gallery's
+cards, which blooby.app never shows. The lesson, again: read the code
+before telling the owner what is on the screen.
+
+**Where it shows: at the site's home address only.** The same afternoon the
+owner, stuck in a Pad that said "skribl pad", wrote "Blooby.app is an
+address I own, but it's not connected to anything": the live service had
+only ever answered at the demo's address, which is Skribl's own, so none of
+the brand's work (the Pad's mark and ‹, the Studio tile, posting to Blooby,
+this) had been showing. Cal had told the owner to add part C's
+`SKRIBL_SOCIAL_MOVED_HOSTS` and took it back at once: it would have sent the
+Pad to blooby.app, which answered nothing. The owner chose to connect
+blooby.app (docs/SOCIAL-SITE.md section 9's steps, written out for them in
+the chat); the moved setting comes last, once it answers.
 
 **The link page's budgets** (verify_player_isolation, verify_jsstrip) were
 red in the battery: its HTML 242 B, its JS 206 B and its CSS 281 B past
