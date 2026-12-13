@@ -317,6 +317,8 @@
 
 
   {% if not compose and not letters %}{{ hs.banner() }}{{ hs.steps() }}{% endif %}
+  {# WHERE SKRIBL MOVED, in its own app there: the old app's note, once (_skribl_moving.html). #}
+  {% include 'skribl/_skribl_moving.html' %}
   <div class="toolbar" id="toolBar">
     {# The shape picker lives ON the Shape button, not buried in the drawer.
        Tapping Shape selects the tool AND opens this; tapping a kind sets it and

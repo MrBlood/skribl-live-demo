@@ -650,6 +650,7 @@ def _mount_social(app):
     _site_gallery(app)
     _site_post_target(app)
     _site_studio(app)
+    _site_moved(app)
 
 
 def _health(app):
@@ -776,20 +777,39 @@ def _site_brand(app):
     folder = app.blueprints["social"].static_folder
     seen = {}
 
-    def hello_url():
+    def busted(filename):
         # Busted by its content, as the site's own files are (social_asset),
-        # so a new drawing is never an old one from a cache. None when the
-        # file is not there: the mark alone, and Skribl's hello.
-        path = os.path.join(folder, SITE_HELLO)
+        # so a new drawing or icon is never an old one from a cache. None
+        # when the file is not there.
+        path = os.path.join(folder, filename)
         try:
             st = os.stat(path)
         except OSError:
             return None
         key = (st.st_mtime_ns, st.st_size)
-        if seen.get("key") != key:
+        if seen.get(filename, (None,))[0] != key:
             with open(path, "rb") as fh:
-                seen.update(key=key, v=hashlib.sha256(fh.read()).hexdigest()[:8])
-        return url_for("social.static", filename=SITE_HELLO, v=seen["v"])
+                seen[filename] = (key, hashlib.sha256(fh.read()).hexdigest()[:8])
+        return url_for("social.static", filename=filename, v=seen[filename][1])
+
+    def hello_url():
+        # None when the file is not there: the mark alone, and Skribl's hello.
+        return busted(SITE_HELLO)
+
+    def door():
+        # THE WAY TO BLOOBY FROM SKRIBL'S OWN ICON (the owner's yes to the Pad
+        # mock's A, Dec 13: "a Blooby row, since an icon's first screen has no
+        # ‹ to go back with"): Home, signed in; signed out, signing in, and
+        # back to the page it was asked from. Blooby's own icon, small.
+        from social.security import current_person
+        icon = busted("blooby-icon-192.png")
+        if not icon:
+            return None
+        if current_person() is not None:
+            return {"href": url_for("social.home"), "label": "Blooby",
+                    "sub": "Home, your page and friends", "icon": icon}
+        return {"href": url_for("social.signin", next=request.path), "label": "Sign in to Blooby",
+                "sub": "For your Studio, and to post there", "icon": icon}
 
     def drawing_home():
         # A DRAWING'S LINK LEADS BACK TO ITS POST (the owner's "All yes" to the
@@ -809,8 +829,11 @@ def _site_brand(app):
         # and Flip's own pages lead with a way back where Make's close is, the
         # ☰'s Library is your page and its Public gallery Blooby's Gallery, and
         # Skribl's Library and Gallery send people to them (skribl/brand.py).
-        # Skribl's own app keeps Skribl's: the resolver is not asked there.
+        # AND IN SKRIBL'S OWN ICON TOO (the owner's yes to the Pad mock's A,
+        # Dec 13: "Blooby's Pad, the same everywhere"): `own_app`, and in its
+        # ☰ the door to Blooby.
         out = {"mark_template": "social/_blooby_mark.html", "label": "Blooby", "back": True,
+               "own_app": True,
                # ONE STUDIO (the owner's "Yes", Dec 13): Skribl's Library, its
                # /library, is the Studio here; signed out, the Studio asks them
                # to sign in and comes back.
@@ -827,6 +850,9 @@ def _site_brand(app):
         url = hello_url()
         if url:
             out.update(hello=url, hello_key=SITE_HELLO_KEY)
+        way = door()
+        if way:
+            out["door"] = way
         return out
 
     skribl.set_brand_resolver(brand, app=app)
@@ -938,6 +964,44 @@ def _site_studio(app):
         return {"href": url_for("social.studio")}
 
     skribl.set_studio(studio, app=app)
+
+
+def _site_moved(app):
+    """THE DEMO'S ADDRESS POINTS TO BLOOBY.APP (the owner's yes, Dec 13, to the
+    Pad mock's table: "In a browser, its pages (the Pad, the Library, the
+    Gallery) open the same place at blooby.app"; "Old drawing links keep
+    working"). At an address SKRIBL_SOCIAL_MOVED_HOSTS names (comma-separated,
+    as SKRIBL_SOCIAL_HOME_HOSTS: the demo's own onrender name, once the site's
+    home is blooby.app), Skribl's own pages send a browser on to the same page
+    at the first address SKRIBL_SOCIAL_HOME_HOSTS names (skribl.set_moved,
+    docs/INTEGRATION.md "Where Skribl moved"); a drawing's link there keeps
+    playing, the API answers, and Skribl's own app, the old icon, stays where
+    it is. Nothing set, nothing moves. Only once the site has started, as the
+    site's other seams."""
+    order = [h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_HOME_HOSTS", "").split(",")
+             if h.strip()]
+    moved = {h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_MOVED_HOSTS", "").split(",")
+             if h.strip()}
+    if not order or not moved:
+        return
+    home = order[0]
+    from flask import request, url_for
+
+    def where():
+        if not _at_home(request.host, moved):
+            return None
+        host = home
+        # A port only where the site's address has none and this request one
+        # (a test's own server; Render's addresses have none).
+        if ":" not in home and request.host.count(":") == 1:
+            host += ":" + request.host.rsplit(":", 1)[1]
+        # THE OLD ICON'S NOTE (part B, the owner's yes, Dec 13): its drawings
+        # are brought into the Studio there, and the note says why to go.
+        return {"href": f"{request.scheme}://{host}", "name": home, "bring": url_for("social.studio"),
+                "line": "Draw there and everything you make waits in your Studio, just you, until you "
+                        "release it."}
+
+    skribl.set_moved(where, app=app)
 
 
 # ---- THE SKRIBLS.NET STAND-IN, AT /host --------------------------------------

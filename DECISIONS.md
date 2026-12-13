@@ -64174,3 +64174,134 @@ saves a file under one) have new ones; every icon other pages draw renders
 byte for byte as before. And two of Cal's own rows were wrong, not the
 Studio: section 15 shared section 10's member (her own now), and section 7
 looked for tiles straight inside the grid after the ⋯ put each in a cell.
+
+## After v331 -- The Pad, Blooby's everywhere, part A: Skribl's own icon (the owner's "Yes", Dec 13)
+
+The map's second answer, mocked in pad.html; the owner's answer to its first
+question, A, "Blooby's Pad, the same everywhere". Part A of three (B: the
+old icon's note and Bring my drawings; C: the demo's address pointing to
+blooby.app). docs/SOCIAL-SITE.md section 119.
+
+**Built:** a Skribl icon added from the Pad at blooby.app opens the site's
+Pad there, as a browser does: its mark and hello, the Studio tile, Blooby's
+Gallery, Skribl's /library and /gallery sending people on, a drawing's link
+page with "‹ Blooby", the picture a link shows saying "blooby.". In its ☰,
+before Settings, a door to Blooby, since an icon's first screen has no ‹ to
+go back with: Blooby's own icon, "Blooby" and "Home, your page and friends"
+to Home; signed out "Sign in to Blooby" and "For your Studio, and to post
+there", and back to the page. Flip's the same; a browser has none. At every
+other address, the demo's own name among them, Skribl's icon is Skribl's.
+It serves icons already added at blooby.app: once "Blooby's icon only"
+(item 14 of "totally integrated") is built, Blooby's ☰ stops offering
+Skribl's.
+
+**How, in Skribl's seam** (skribl/brand.py, docs/INTEGRATION.md): two keys a
+host may answer. `own_app` says the brand dresses Skribl's own app too; the
+host's answer is asked there now, and counts only with it, so a host that
+does not say it gets Skribl's own app byte for byte as before. `door`
+(`href`, `label`, `sub`, `icon`) is that app's way to the host, shown in it
+alone, and refused without `own_app`. The site answers both at its own
+address (app.py `_site_brand`, `door`). The door's icon is drawn 22px, the
+size of every row's drawing, so its words line up with theirs (the mock had
+it at 24).
+
+**Checks:** `verify_hostseams.py`: its own-app rows turned round (asked, not
+counting without `own_app`), and three new: `own_app` dressing the app, the
+door in both editors before Settings and none in a browser, a wrong answer
+refused. `verify_hello.py`: the icon's Pad and hello at the site's address
+are the site's. `verify_socialart.py` 9, 11, 12 and 14 turned round (the
+Gallery and Library, the ‹ with nothing before, the link page, the card),
+and one new in 11: the site's door, signed in and out, painted and rounded.
+Each shown red by breaking its part: `own_app` ignored (hostseams 2 rows,
+hello 2, socialart 6); no door in the menu (hostseams and socialart, the door
+rows); the door in a browser too (the same two); a door without `own_app`
+taken (hostseams, the refusals); signed out, the signed-in door, and the
+icon not rounded (socialart, the door row); the site as before, no
+`own_app` and no door (hello 2, socialart 3).
+
+## After v331 -- The Pad, Blooby's everywhere, part C: the demo's address points to blooby.app (Dec 13)
+
+The Pad mock's table, said yes to with the map's second answer: "The demo's
+address points to blooby.app. In a browser, its pages (the Pad, the Library,
+the Gallery) open the same place at blooby.app", and "Old drawing links keep
+working". Part C of three; built before part B (the old icon's note and
+Bring my drawings), which uses the same answer to say where Skribl lives
+now. docs/SOCIAL-SITE.md section 120.
+
+**Built:** Skribl's seam `set_moved` (skribl/moved.py, docs/INTEGRATION.md):
+answered `{"href", "name"}`, the top, the Pad, Flip, the Library and the
+Gallery send a browser on to the same page at `href`, its path and query
+kept (302, since an old address may serve again). Never Skribl's own app,
+whose window an installed app would leave (part B tells it instead); never a
+composer's page; never a drawing's link page or the API. The site answers it
+at the addresses `SKRIBL_SOCIAL_MOVED_HOSTS` names, with the first address
+`SKRIBL_SOCIAL_HOME_HOSTS` names (app.py `_site_moved`), so nothing moves
+until the owner adds that setting on Render; taking it away undoes it.
+
+**Checks:** `verify_hostseams.py`, five new rows: sent on, the path and
+query kept; never the app, a composer's page, a link page or the API; byte
+for byte with no answer; a wrong answer refused; a documented name.
+`verify_social.py` section 1, one new row: the site's answer at a moved
+address, and nothing moving at its own address or with the setting unset.
+Each shown red by breaking its part: the seam not hooked (hostseams 2 rows,
+social 1); Skribl's own app sent on too, a composer's page sent on, every
+page sent on (each: hostseams' "never", social 1); the query dropped
+(hostseams' "sent on", social 1); an address with a path taken (hostseams'
+refusals); the site not answering (social 1).
+
+## After v331 -- The Pad, Blooby's everywhere, part B: the old icon's note, and Bring my drawings (Dec 13)
+
+The owner's answer to the Pad mock's second question, made the simplest for
+one person ("I'm only user right now"; then "Yes", there is something to
+bring): "The old Skribl icon shows one note, once: Skribl lives at
+blooby.app now", and on it Bring my drawings, which brings what the icon
+posted, made theirs, and its drafts into their Studio. Part B of three;
+docs/SOCIAL-SITE.md section 121.
+
+**Built:** in Skribl's own app at an address the host says Skribl moved
+from (set_moved, part C, with two optional keys now: `bring`, where at the
+new address the drawings are received, and `line`, the host's words under
+the note's title), a note rises once (_skribl_moving.html, lib/moving.js):
+Blooby's star, "Skribl lives at <name> now", the line, what the app holds to
+bring (the drawings it posted with their keys, its drafts), Bring my
+drawings and Not now; the ☰'s row opens it again. Bring my drawings sends
+them to Skribl's `POST /api/moving` (skribl/moving.py `pack`): a drawing
+comes only when its key fits and it has no owner; the drafts are parked
+under a name of their own (drafts.PARKED) until claimed; the answer is the
+Studio at the new address with a signed token (half an hour, the drawings'
+ids, never their keys). The Studio asks once ("From your old Skribl icon",
+each piece with its picture, the address forgetting the token, which waits
+through signing in in a cookie of the Studio's own), and Bring them into my
+Studio (`POST /social/studio/bring`, skribl.moving_claim) makes each
+drawing theirs and moves the drafts into theirs as many as fit; then the
+one step left, Blooby on the Home Screen and the old icon removed.
+
+**One thing the code decided, said plainly:** a drawing claimed loses its
+key. Skribl's own rule is that a drawing with an owner is authorised by its
+owner, never by a second, weaker key (SkriblPost.delete_token_hash), so
+"made yours, keys and all" means owned on Blooby; the old icon's key stops
+being needed, and works no more once the drawing is claimed.
+
+**Two of Cal's own expectations, corrected while checking:** the note
+counts every drawing the app holds a key for, since only the server can say
+which keys still fit (the Studio's ask then lists the ones that came); and
+the Studio's cookie lives at /social/studio, so it is read there, not at
+the site's top.
+
+**Not tested here:** an icon on an iPhone opening another address (Safari,
+signed in) is Apple's rule, not a run; the owner's first tap is the test.
+
+**Packing spends a post's slot.** Anybody can say they are Skribl's own app
+(?app=1), and packing parks what it is handed, so it spends the posting
+limit's slot as a post does, given back when nothing is packed.
+
+**Checks:** `verify_studio.py` 16, new, six rows; `verify_hostseams.py`, two
+new rows (the note's words from the answer; packing's slot) and the
+refusals' list longer. Each shown red by breaking its part: the note every
+time (row 1, and the walk after it, the note over the ☰); no row in the menu
+(row 1, and the walk after it); a key not checked (rows 3 and 4: the
+wrong-keyed drawing listed and claimed); the claim keeping the key (row 4);
+the token not kept through signing in (row 3, and the rows after it); the
+address keeping the token (row 5); packing in a browser too (row 6); the
+note's button not the host's (hostseams' note row); no slot spent, and a
+refused packing keeping its slot (hostseams' packing row).

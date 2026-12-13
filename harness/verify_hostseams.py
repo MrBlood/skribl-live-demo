@@ -1220,12 +1220,14 @@ except TypeError as exc:
     check("a resolver that is not callable is refused when it is set", True, str(exc))
 check("it is a documented name: set_brand_resolver in skribl.__all__, and init_skribl takes brand_resolver",
       "set_brand_resolver" in skribl.__all__ and callable(getattr(skribl, "set_brand_resolver", None)))
-# SKRIBL'S OWN APP IS SKRIBL'S (skribl/brand.py in_own_app; the Skribl site's
-# step 4, round nine: "skribl pad" when opened from Skribl's own icon, the
-# site's mark everywhere inside the site). Skribl's manifest opens the Pad with
-# ?app=1 (verify_identity), and the visit keeps it in a cookie: the Pad and
-# Flip on their own pages are Skribl's, and the resolver is not asked; a
-# host's composer is the host's, cookie and all.
+# SKRIBL'S OWN APP IS SKRIBL'S, UNLESS THE HOST SAYS `own_app` (skribl/brand.py
+# in_own_app; the Skribl site's step 4, round nine: "skribl pad" when opened
+# from Skribl's own icon; turned round for a host that asks, Dec 13: the
+# owner's yes to "Blooby's Pad, the same everywhere"). Skribl's manifest opens
+# the Pad with ?app=1 (verify_identity), and the visit keeps it in a cookie:
+# the Pad and Flip on their own pages are Skribl's, the host's answer, asked,
+# not counting without `own_app`; a host's composer is the host's, cookie and
+# all.
 _asked = []
 
 
@@ -1253,16 +1255,16 @@ _own_asked_make = len(_asked) - _own_asked_after
 _plain_pad = _page(_plain, "/skribl-pad")
 _plain_flip = _page(_plain, "/flip")
 check("Skribl's own app (its manifest's start address, ?app=1): the Pad is Skribl's own, byte for byte as with no"
-      " brand at all, and the resolver is not asked",
-      _own_first == _plain_pad and _own_asked_first == 0,
+      " brand at all: the host's answer, asked, does not count there without `own_app`",
+      _own_first == _plain_pad and _own_asked_first == 1,
       f"same: {_own_first == _plain_pad}; asked {_own_asked_first}")
 _set = [h for h in _own_cl.get("/skribl-pad?app=1", base_url="http://brand.example").headers.get_all("Set-Cookie")
         if h.startswith("skribl_app=")]
 _fresh_set = [h for h in _own.test_client().get("/skribl-pad?app=1", base_url="http://brand.example")
               .headers.get_all("Set-Cookie") if h.startswith("skribl_app=")]
 check("...the visit keeps it, in a cookie of Skribl's own (server-read, SameSite=Lax, on Skribl's path, for the visit"
-      " alone), set once: Flip and the Pad after it are Skribl's own too, never asking the resolver",
-      _own_flip == _plain_flip and _own_pad == _plain_pad and _own_asked_after == 0 and not _set
+      " alone), set once: Flip and the Pad after it are Skribl's own too, the answer not counting",
+      _own_flip == _plain_flip and _own_pad == _plain_pad and _own_asked_after == 3 and not _set
       and len(_fresh_set) == 1 and "HttpOnly" in _fresh_set[0] and "SameSite=Lax" in _fresh_set[0]
       and "Path=/" in _fresh_set[0] and "Expires" not in _fresh_set[0] and "Max-Age" not in _fresh_set[0],
       f"flip same {_own_flip == _plain_flip}, pad same {_own_pad == _plain_pad}, asked {_own_asked_after};"
@@ -1276,6 +1278,58 @@ _n = len(_asked)
 _other = _strip(_own.test_client().get("/skribl-pad", base_url="http://brand.example"))
 check("...and a browser that did not open it so (no ?app=1, no cookie) is the host's, as ever",
       _other[0] == 200 and "Example Pad" in _other[1] and len(_asked) - _n == 1, f"asked {len(_asked) - _n}")
+# `own_app` AND ITS `door` (the owner's yes, Dec 13, to the Pad mock's A: the
+# Pad is the site's in Skribl's own icon too, with "a Blooby row, since an
+# icon's first screen has no ‹ to go back with"). A host that says so dresses
+# Skribl's own app as it does a browser, and its door stands in the ☰ of both
+# editors before Settings, in that app alone.
+_DOOR = {"href": "/home", "label": "Example", "sub": "Home and your friends", "icon": "/static/example/icon.png?v=2"}
+_app_brand = dict(_BRAND, own_app=True, door=_DOOR,
+                  gallery={"href": "/explore", "label": "Gallery", "sub": "Everyone's art here"})
+_dressed = _brand_host(lambda: _app_brand)
+_d_cl = _dressed.test_client()
+_d_pad = _strip(_d_cl.get("/skribl-pad?app=1", base_url="http://brand.example"))
+_d_flip = _strip(_d_cl.get("/flip", base_url="http://brand.example"))
+_d_gal = _d_cl.get("/gallery", base_url="http://brand.example")
+_d_browser = _strip(_dressed.test_client().get("/skribl-pad", base_url="http://brand.example"))
+
+
+def _door_of(html, did):
+    m = _re.search(r'<a href="([^"]*)" class="menu-item menu-door" id="' + did + r'"><img src="([^"]*)"[^>]*>'
+                   r'<span class="menu-item-text">([^<]*)<span class="menu-item-sub">([^<]*)</span></span>', html)
+    return list(m.groups()) if m else None
+
+
+def _door_before_settings(html, did):
+    i, j = html.find('id="' + did + '"'), html.find('id="menuSettingsItem"')
+    return 0 <= i < j
+
+
+_want_door = ["/home", "/static/example/icon.png?v=2", "Example", "Home and your friends"]
+check("`own_app`: in Skribl's own app the host's brand counts as in a browser: the Pad and Flip wear its mark and"
+      " name, and Skribl's Gallery sends people to the host's",
+      _d_pad[0] == 200 and "Example Pad" in _d_pad[1] and _d_flip[0] == 200 and "Example Flip" in _d_flip[1]
+      and _d_gal.status_code in (301, 302, 303, 307, 308) and _d_gal.headers.get("Location", "").endswith("/explore"),
+      json.dumps({"pad": _d_pad[0], "flip": _d_flip[0], "gallery": [_d_gal.status_code, _d_gal.headers.get("Location")]}))
+check("...and its `door` stands in the ☰ of both editors, before Settings: the host's icon, its words and its"
+      " address (doorItem, miDoor); in a browser, none (it has its own way back)",
+      _door_of(_d_pad[1], "doorItem") == _want_door and _door_before_settings(_d_pad[1], "doorItem")
+      and _door_of(_d_flip[1], "miDoor") == _want_door and "menu-door" not in _d_browser[1]
+      and "Example Pad" in _d_browser[1],
+      json.dumps({"pad": _door_of(_d_pad[1], "doorItem"), "flip": _door_of(_d_flip[1], "miDoor"),
+                  "browser": "menu-door" in _d_browser[1]}))
+_door_refused = []
+for _what, _ans in (("a door without own_app", dict(_BRAND, door=_DOOR)),
+                    ("a door whose icon is not a path on this site", dict(_BRAND, own_app=True, door=dict(_DOOR, icon="https://elsewhere.example/i.png"))),
+                    ("a door's label past 24", dict(_BRAND, own_app=True, door=dict(_DOOR, label="x" * 25))),
+                    ("a door missing its icon", dict(_BRAND, own_app=True, door={k: v for k, v in _DOOR.items() if k != "icon"})),
+                    ("own_app that is not True or False", dict(_BRAND, own_app="yes"))):
+    _st, _body = _page(_brand_host(lambda a=_ans: a), "/skribl-pad?app=1")
+    if not (_st == 500 and _body.startswith("raised")):
+        _door_refused.append(f"{_what}: {_st}")
+check("...and a wrong answer is refused at once: a door without `own_app`, its icon not a path on this site, its"
+      " label past 24, a door missing a word, `own_app` not True or False",
+      not _door_refused, "; ".join(_door_refused))
 # SKRIBL NAMES NO HOST. The seam's own code and markup name nobody, and
 # nothing under skribl/ names the site's address, mark, hello or blush: the
 # site reaches Skribl through the seam, never the other way (verify_social
@@ -2032,6 +2086,94 @@ except TypeError:
     _st_refused = True
 check("...one that is not callable is refused, and it is a documented name (skribl.__all__)",
       _st_refused and "set_studio" in skribl.__all__)
+
+print("\nWHERE SKRIBL MOVED — set_moved(): a browser on Skribl's own pages sent on to the same page at the new address")
+# THE DEMO'S ADDRESS POINTS TO BLOOBY.APP (the owner's yes, Dec 13, to the Pad
+# mock's table; skribl/moved.py). Answered, the top, the Pad, Flip, the
+# Library and the Gallery send a browser on (302, the path and query kept);
+# never Skribl's own app, a composer's page, a drawing's link page or the API.
+# Unanswered, byte for byte as before.
+
+
+def _mv_host(resolver):
+    a = _brand_host()
+    if resolver is not None:
+        skribl.set_moved(resolver, app=a)
+    return a
+
+
+_MV = {"href": "https://new.example", "name": "new.example"}
+_mv = _mv_host(_for_host(_MV, "old.example"))
+_mv_sent = {}
+for _p in ("/skribl-pad?draft=AAAA", "/flip", "/library", "/gallery"):
+    _r = _mv.test_client().get(_p, base_url="http://old.example")
+    _mv_sent[_p] = [_r.status_code, _r.headers.get("Location")]
+_mv_kept = {}
+for _p in ("/skribl-pad?app=1", "/skribl-pad?compose=1", "/s/AAAAAAAAAAA", "/api/skribls?limit=1"):
+    _r = _mv.test_client().get(_p, base_url="http://old.example")
+    _mv_kept[_p] = _r.status_code
+_mv_cl = _mv.test_client()
+_mv_cl.get("/skribl-pad?app=1", base_url="http://old.example")          # Skribl's own app: its visit's cookie
+_mv_kept["the app's Flip, after"] = _mv_cl.get("/flip", base_url="http://old.example").status_code
+_mv_new = _mv.test_client().get("/skribl-pad", base_url="http://new.example")
+check("answered, Skribl's own pages there send a browser on to the same page at the new address, the path and query"
+      " kept (302): the Pad, Flip, the Library and the Gallery",
+      all(v == [302, "https://new.example" + p] for p, v in _mv_sent.items()), json.dumps(_mv_sent))
+check("...never Skribl's own app (its start, and Flip after it in the same visit), a composer's page, a drawing's"
+      " link page or the API, which answer there as ever; and an address it does not answer for is as it was",
+      all(v != 302 for v in _mv_kept.values()) and _mv_kept["/skribl-pad?app=1"] == 200
+      and _mv_kept["the app's Flip, after"] == 200 and _mv_new.status_code == 200,
+      json.dumps({"kept": _mv_kept, "the new address": _mv_new.status_code}))
+_mv_app = _mv_host(_for_host(dict(_MV, bring="/studio", line="Your work waits there."), "old.example"))
+_mv_note = _strip(_mv_app.test_client().get("/skribl-pad?app=1", base_url="http://old.example"))
+_mv_plain_note = _strip(_mv.test_client().get("/skribl-pad?app=1", base_url="http://old.example"))
+check("in Skribl's own app there, the note says where Skribl lives now and the host's line, and offers Bring my drawings"
+      " where the host says where they are received (`bring`); without it, Take me there",
+      _mv_note[0] == 200 and 'Skribl lives at new.example now' in _mv_note[1] and 'Your work waits there.' in _mv_note[1]
+      and 'data-bring="1"' in _mv_note[1] and '>Bring my drawings</button>' in _mv_note[1]
+      and 'id="movingItem"' in _mv_note[1]
+      and 'data-bring=""' in _mv_plain_note[1] and '>Take me there</button>' in _mv_plain_note[1],
+      json.dumps({"with bring": _mv_note[0], "plain": _mv_plain_note[0]}))
+check("unanswered, the Pad is byte for byte as with no seam at all",
+      _strip(_mv_host(lambda: None).test_client().get("/skribl-pad", base_url="http://old.example"))
+      == _strip(_brand_host().test_client().get("/skribl-pad", base_url="http://old.example")))
+_mv_raised = {}
+for _k, _v in (("not a mapping", "https://new.example"), ("an unknown key", dict(_MV, extra=1)),
+               ("no name", {"href": "https://new.example"}), ("a path after the address", dict(_MV, href="https://new.example/pad")),
+               ("no scheme", dict(_MV, href="new.example")), ("a name too long", dict(_MV, name="x" * 61)),
+               ("a bring that is not a path", dict(_MV, bring="https://elsewhere.example/in")),
+               ("a line too long", dict(_MV, line="x" * 141))):
+    try:
+        _mv_host(lambda v=_v: v).test_client().get("/skribl-pad", base_url="http://old.example")
+        _mv_raised[_k] = "sent"
+    except (ValueError, TypeError) as exc:
+        _mv_raised[_k] = type(exc).__name__ + (" named" if str(exc).startswith("moved") else " unnamed")
+check("a wrong answer raises on the first page that asks, naming it (not a mapping, an unknown key, no name, a path"
+      " after the address, no scheme, a name too long, a bring that is not a path, a line too long)",
+      all(v in ("ValueError named", "TypeError named") for v in _mv_raised.values()), json.dumps(_mv_raised))
+# PACKING SPENDS A POST'S SLOT (moving.pack parks what it is handed, and anybody
+# can say they are Skribl's own app: ?app=1): past the posting limit it is
+# refused, and a packing refused for its contents gives its slot back.
+_pk_app, _pk_db = host_app("packer")
+skribl.set_moved(lambda: {"href": "https://new.example", "name": "new.example", "bring": "/studio"}, app=_pk_app)
+_pk_app.config["SKRIBL_RATE_MAX_POSTS"] = 1
+_pk_cl, _pk_ip = _pk_app.test_client(), {"REMOTE_ADDR": "10.77.0.9"}
+_pk_draft = {"kind": "pad", "title": "Kept on the phone", "payload": _dpay(7)}
+_pk = [_pk_cl.post("/api/moving?app=1", json={"posts": [], "drafts": []}, environ_base=_pk_ip).status_code,
+       _pk_cl.post("/api/moving?app=1", json={"posts": [], "drafts": [_pk_draft]}, environ_base=_pk_ip).status_code,
+       _pk_cl.post("/api/moving?app=1", json={"posts": [], "drafts": [_pk_draft]}, environ_base=_pk_ip).status_code,
+       _pk_app.test_client().post("/api/moving", json={"posts": [], "drafts": [_pk_draft]},
+                                  environ_base={"REMOTE_ADDR": "10.77.0.10"}).status_code]
+check("packing in Skribl's own app there spends a post's slot: one with nothing that can come is refused and gives its"
+      " slot back, the next packs, and past the posting limit it is refused; outside the app, there is nothing to pack for",
+      _pk == [400, 200, 429, 404], json.dumps(_pk))
+try:
+    skribl.set_moved("not callable", app=_mv)
+    _mv_refused = False
+except TypeError:
+    _mv_refused = True
+check("...one that is not callable is refused, and it is a documented name (skribl.__all__)",
+      _mv_refused and "set_moved" in skribl.__all__)
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"

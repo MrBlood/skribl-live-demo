@@ -646,3 +646,72 @@
     }
   });
 })();
+
+/* WHAT SKRIBL'S OLD APP SENT ALONG (the bring sheet, studio.html; skribl/moving.py;
+ * the owner's yes, Dec 13: the old icon's "Bring my drawings"). Asked once, as
+ * the Studio opens with it: the address forgets the token at once, so a reload
+ * asks nothing. Bring them into my Studio claims them (POST /studio/bring);
+ * the sheet then says where they are and the one step left; Done, or closing
+ * it after, shows them in the Studio (the page again). A token that ran out
+ * says so where the button is, kindly. */
+(function () {
+  'use strict';
+  var doc = document;
+  var wrap = doc.getElementById('studioBringSheet');
+  if (!wrap || !window.SocialSheet || !window.fetch) return;
+  var W = wrap.dataset;
+  var sheet = window.SocialSheet(wrap, { first: function () {
+    return wrap.querySelector('[data-bring-go]') || wrap.querySelector('.btn[data-make-close]'); } });
+  var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
+  var siteToken = tokenMeta ? tokenMeta.getAttribute('content') : '';
+  var go = wrap.querySelector('[data-bring-go]');
+  var say = wrap.querySelector('[data-bring-say]');
+  var claimed = false;
+  function fill(t, n) { return String(t).replace('{n}', n); }
+  try {
+    var u = new URL(window.location.href);
+    if (u.searchParams.has('bring')) {
+      u.searchParams.delete('bring');
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) { /* an old browser keeps the address */ }
+
+  if (go) go.addEventListener('click', function () {
+    var was = go.textContent;
+    go.disabled = true;
+    go.textContent = W.wordBusy;
+    say.hidden = true;
+    fetch(W.bringUrl, { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': siteToken },
+      body: JSON.stringify({ token: W.token }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); })
+      .then(function (rj) {
+        var r = rj[0], j = rj[1];
+        if (r.status === 410) throw new Error('gone');
+        if (!r.ok || !j.ok) throw new Error('no');
+        claimed = true;
+        var a = j.posts ? (j.posts === 1 ? W.donePostsOne : fill(W.donePosts, j.posts)) : '';
+        var b = j.drafts ? (j.drafts === 1 ? W.doneDraftsOne : fill(W.doneDrafts, j.drafts)) : '';
+        var words = a && b ? a + '; ' + b + '.' : a ? a + '.' : b ? b.charAt(0).toUpperCase() + b.slice(1) + '.' : '';
+        if (j.left) words += (words ? ' ' : '') + fill(W.doneLeft, j.left);
+        wrap.querySelector('[data-bring-done-words]').textContent = words;
+        wrap.querySelector('[data-bring-ask]').hidden = true;
+        var done = wrap.querySelector('[data-bring-done]');
+        done.hidden = false;
+        var t = done.querySelector('[data-bring-done-title]');
+        if (t) t.focus();
+      })
+      .catch(function (e) {
+        go.disabled = false;
+        go.textContent = was;
+        say.textContent = e && e.message === 'gone' ? W.wordGone : W.wordFailed;
+        say.hidden = false;
+      });
+  });
+  var finish = wrap.querySelector('[data-bring-finish]');
+  if (finish) finish.addEventListener('click', function () { window.location.reload(); });
+  wrap.addEventListener('click', function (e) {
+    if (claimed && e.target.closest('[data-make-close]')) window.setTimeout(function () { window.location.reload(); }, 320);
+  });
+  window.setTimeout(function () { sheet.open(null); }, 300);
+})();

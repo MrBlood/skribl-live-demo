@@ -6693,3 +6693,79 @@ menus"):
   Studio too, and Skribl's /library opens the Studio.
 
 Checks: `verify_studio.py` 12 and 15; `verify_socialart.py` 11.
+
+## 119. The Pad in Skribl's own icon is Blooby's too (Dec 13)
+
+The owner's answer to the Pad mock's first question, A: "Blooby's Pad, the
+same everywhere" (DECISIONS.md, "The Pad, Blooby's everywhere, part A"):
+
+- **At Blooby's address, Skribl's own Home Screen icon** (an icon added
+  from the Pad there before, `?app=1`) opens Blooby's Pad, as a browser
+  there does: "blooby. pad" and Blooby's hello, the Studio tile, Blooby's
+  Gallery, a drawing's link page with "‹ Blooby", the picture a link shows
+  saying "blooby.". Skribl's seam gives a host `own_app` for this
+  (`skribl/brand.py`, docs/INTEGRATION.md); `app.py` `_site_brand` says it.
+- **A door to Blooby** in its ☰, before Settings, since an icon's first
+  screen has no ‹: Blooby's own icon, "Blooby", "Home, your page and
+  friends", to Home; signed out, "Sign in to Blooby", "For your Studio, and
+  to post there", and back to the Pad. Flip's ☰ the same; never in a
+  browser, which has its own Back (the seam's `door`).
+- **At every other address**, the demo's own name among them, Skribl's
+  icon is Skribl's, as it was.
+
+Checks: `verify_hostseams.py` (the seam), `verify_hello.py` (the icon's Pad
+and hello at the site's address), `verify_socialart.py` 9, 11, 12 and 14
+(its Gallery and Library, its door, its link page, its card).
+
+## 120. The demo's address points to blooby.app (Dec 13)
+
+The Pad mock's table, said yes to with the map's second answer: "The
+demo's address points to blooby.app" and "Old drawing links keep working"
+(DECISIONS.md, "The Pad, Blooby's everywhere, part C"):
+
+- **At the demo's own address**, in a browser, Skribl's own pages (the top,
+  the Pad, Flip, the Library and the Gallery) open the same page at
+  blooby.app, the address bar's path and query kept (302).
+- **What stays there:** a drawing's link (/s/…) keeps playing where it is;
+  Skribl's own app, the old icon, opens as it did (its note is part B); a
+  composer's Pad and Skribl's API answer as ever.
+- **How:** Skribl's seam `set_moved` (`skribl/moved.py`,
+  docs/INTEGRATION.md "Where Skribl moved"), which the site answers at the
+  addresses `SKRIBL_SOCIAL_MOVED_HOSTS` names, with the first address
+  `SKRIBL_SOCIAL_HOME_HOSTS` names (`app.py` `_site_moved`). Unset, nothing
+  moves.
+
+What the owner sets up, once: Render, the service's Environment, add
+`SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com`, then let it
+deploy. Taking it away again undoes it.
+
+Checks: `verify_hostseams.py` (the seam), `verify_social.py` section 1 (the
+site's answer).
+
+## 121. The old icon's note, and Bring my drawings (Dec 13)
+
+The owner's answer to the Pad mock's second question, made the simplest
+for one person ("I'm only user right now"), then "Yes": one note in the old
+icon, once, with Bring my drawings (DECISIONS.md, "The Pad, Blooby's
+everywhere, part B"):
+
+- **In the old icon** (Skribl's own app at the demo's address, once
+  `SKRIBL_SOCIAL_MOVED_HOSTS` names it), the first time it opens: Blooby's
+  star, "Skribl lives at blooby.app now", the site's line, what it holds to
+  bring (the drawings it posted with their keys, and its drafts), Bring my
+  drawings and Not now. Its ☰ has a row that opens the note again.
+- **Bring my drawings** packs them (Skribl's `POST /api/moving`: a drawing
+  comes only when its key fits) and opens the Studio at blooby.app, where
+  you're signed in in Safari (Apple's rule for an icon opening another
+  address; not tested here).
+- **The Studio asks once:** "From your old Skribl icon", each drawing with
+  its picture ("Posted, link only", or "Posted, in the Gallery") and each
+  draft ("A draft"); Bring them into my Studio (`POST
+  /social/studio/bring`) makes the drawings yours and puts the drafts with
+  your work in progress, as many as fit. Then: "They're in your Studio",
+  and the one step left: add Blooby to your Home Screen, then remove the old
+  icon. Signed out, the link waits through signing in.
+- **Nothing is lost:** the old icon keeps its own copies; a link used once
+  asks nothing again; one that ran out says so kindly.
+
+Checks: `verify_studio.py` 16, `verify_hostseams.py` (the note's words).

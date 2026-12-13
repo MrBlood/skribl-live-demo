@@ -51,6 +51,9 @@ from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)
 from .posttarget import set_post_target
+from .moved import set_moved
+from .moving import claim as moving_claim
+from .moving import read as moving_read
 from .studiolink import set_studio
 from .routes import register_routes
 from .security import register_security
@@ -157,7 +160,14 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # own pages (in Skribl's own app too): the ☰'s Library tile goes
            # there (skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on
            # Skribl's menu").
-           "set_studio"]
+           "set_studio",
+           "set_moved",
+           # What Skribl's own app at an address it moved from brings along
+           # (skribl/moving.py, docs/INTEGRATION.md "Bringing an old app's
+           # drawings along"): the host reads a token and claims it for the
+           # person signed in at the new address.
+           "moving_read",
+           "moving_claim"]
 
 
 _ASSET_CACHE = {}

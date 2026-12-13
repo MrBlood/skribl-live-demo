@@ -29,6 +29,9 @@ from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
 from .brand import APP_PARAM, keep_own_app, page_brand
 from .posttarget import page_post_target
+from .moved import app_moving, send_on
+from .moving import MovingRefused
+from .moving import pack as moving_pack
 from .studiolink import page_studio
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
@@ -383,7 +386,8 @@ def register_routes(bp, *, index_route=False):
         def home():
             """Standalone-site root, registered only when index_route=True."""
             return render_template("skribl/skribl_editor.html", skribl_brand=page_brand(),
-                                   post_target=page_post_target(), skribl_studio=page_studio())
+                                   post_target=page_post_target(), skribl_studio=page_studio(),
+                                   skribl_moving=app_moving())
 
     def _composing_for(compose):
         """What a host's composer says about the drawing it asks for (the Skribl site's comment box:
@@ -486,6 +490,8 @@ def register_routes(bp, *, index_route=False):
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
                                # A HOST'S STUDIO (skribl/studiolink.py): the ☰'s Library tile goes there.
                                skribl_studio=None if (compose or letters) else page_studio(),
+                               # WHERE SKRIBL MOVED, in its own app (moved.py, moving.py): the note.
+                               skribl_moving=None if letters else app_moving(compose),
                                gallery_choice=(compose and not face and not paper and not tune
                                                and request.args.get("gallery") == "1"),
                                face=face, paper=paper, tune=tune,
@@ -510,6 +516,7 @@ def register_routes(bp, *, index_route=False):
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),
                                skribl_studio=None if compose else page_studio(),
+                               skribl_moving=app_moving(compose),
                                gallery_choice=compose and request.args.get("gallery") == "1")
 
     @bp.get("/library")
@@ -534,8 +541,9 @@ def register_routes(bp, *, index_route=False):
         #
         # A HOST'S OWN PLACE (skribl/brand.py `library`): where a host's brand
         # names its own page for a person's drawings at this address, the
-        # Library sends people there, as the ☰'s tile does. Never in Skribl's
-        # own app, where the resolver is not asked: this page is Skribl's.
+        # Library sends people there, as the ☰'s tile does. In Skribl's own
+        # app only where the host says `own_app`: elsewhere this page is
+        # Skribl's there.
         brand = page_brand()
         if brand and brand["library"]:
             return redirect(brand["library"]["href"], 302)
@@ -560,7 +568,7 @@ def register_routes(bp, *, index_route=False):
         #
         # A HOST'S OWN GALLERY (skribl/brand.py `gallery`): sent there, as
         # the ☰'s row is, where the host's brand names one; Skribl's own in
-        # Skribl's own app.
+        # Skribl's own app, unless the host says `own_app`.
         brand = page_brand()
         if brand and brand["gallery"]:
             return redirect(brand["gallery"]["href"], 302)
@@ -583,6 +591,14 @@ def register_routes(bp, *, index_route=False):
         # the demonstration of them. Reads no request state and touches no
         # database, so leaving it unlinked is enough if you do not want it.
         return render_template("skribl/skribl_feed.html")
+
+    @bp.before_request
+    def _sent_on():
+        """WHERE SKRIBL HAS MOVED TO (moved.py, the host's `set_moved`): a
+        browser on one of Skribl's own pages there goes on to the same page at
+        the new address; its own app, a composer's page, a drawing's link page
+        and the API answer here as ever."""
+        return send_on((request.endpoint or "").rsplit(".", 1)[-1])
 
     @bp.after_request
     def _keep_own_app(response):
@@ -766,7 +782,8 @@ def register_routes(bp, *, index_route=False):
         # owner's "All yes", Dec 9): the way home to the host as the pill
         # home_url gives, "Make your own" to the host's own place to make one,
         # and the ⋯'s gallery named as the ☰ names it. Skribl's own in
-        # Skribl's own app, and wherever the host answers nothing.
+        # Skribl's own app unless the host says `own_app`, and wherever the
+        # host answers nothing.
         brand = page_brand()
         places = {}
         if brand and brand["home"]:
@@ -2022,6 +2039,40 @@ def register_routes(bp, *, index_route=False):
             return jsonify(rename_draft(bp.skribl_current_user_id(), draft_id, _draft_body().get("title")))
         except (DraftRejected, DraftNotFound) as exc:
             return _draft_error(exc)
+
+    @bp.post("/api/moving")
+    def skribl_moving():
+        """Pack what Skribl's own app holds for where Skribl has moved: its drawings' keys and its drafts (moving.pack)."""
+        # Only in Skribl's own app at an address the host says Skribl moved
+        # from, and only where the host says where the drawings are received
+        # (moved.py `bring`); anywhere else there is nothing to pack for.
+        if not _csrf_ok():
+            return _csrf_refusal()
+        if _rate_limited(_client_ip(), "attempts"):
+            return jsonify({"error": "Too many requests. Try again in a little while."}), 429
+        where = app_moving()
+        if where is None or not where["bring"]:
+            return jsonify({"error": "Skribl has not moved from here."}), 404
+        # PACKING STORES WHAT IT PARKS, as a post stores a drawing, so it
+        # spends a post's slot too (anybody can say they are Skribl's own app:
+        # ?app=1); given back if nothing is packed, as a post's is.
+        client_ip = _client_ip()
+        post_token = _rate_reserve_post(client_ip)
+        if post_token is None:
+            return jsonify({"error": "That's a lot of packing for now. Your drawings are still here: "
+                                     "try again in a little while."}), 429
+        g._skribl_post_reservation = (client_ip, post_token, False)
+        body = request.get_json(silent=True)
+        body = body if isinstance(body, dict) else {}
+        try:
+            got = moving_pack(body.get("posts"), body.get("drafts"))
+        except MovingRefused as exc:
+            return jsonify({"error": str(exc)}), 400
+        g._skribl_post_reservation = (client_ip, post_token, True)
+        resp = jsonify({"href": where["href"] + where["bring"] + "?bring=" + got["token"],
+                        "posts": got["posts"], "drafts": got["drafts"]})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @bp.delete("/api/drafts/<draft_id>")
     def delete_saved_draft(draft_id):

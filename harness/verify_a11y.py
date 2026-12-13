@@ -695,7 +695,21 @@ with sync_playwright() as p:
           not _idless, ", ".join(sorted(set(_idless))) +
           " — an id is how this suite addresses it; without one it cannot be "
           "enumerated and cannot be tested")
-    _untested = sorted(_tpl_modals - {k[1] for k in MODALS})
+    # A DIALOG BEHIND A HOST'S SEAM is never on this suite's pages: the old
+    # icon's note (lib/moving.js) is rendered only in Skribl's own app where a
+    # host says Skribl moved (skribl/moved.py). The suite that turns the seam
+    # on walks it as this census walks the rest (focus inside, Tab kept
+    # inside, Escape, focus back), and is named here; a name it does not
+    # walk there is red below.
+    SEAM_MODALS = {"movingSheet": "verify_studio.py"}
+    _unwalked = []
+    for _mid, _suite in SEAM_MODALS.items():
+        _src = (ROOT / "harness" / _suite).read_text(encoding="utf-8")
+        if not (f"getElementById('{_mid}')" in _src and 'press("Tab")' in _src and 'press("Escape")' in _src):
+            _unwalked.append(f"{_mid} ({_suite})")
+    check("a dialog behind a host's seam is walked, Tab and Escape, by the suite that turns the seam on",
+          not _unwalked, ", ".join(_unwalked))
+    _untested = sorted(_tpl_modals - {k[1] for k in MODALS} - set(SEAM_MODALS))
     check("every aria-modal in a template is recipe-backed",
           not _untested, ", ".join(_untested) +
           " — declared in markup, never opened by this suite; a dialog behind "
