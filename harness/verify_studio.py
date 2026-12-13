@@ -705,8 +705,17 @@ with sync_playwright() as p:
                     ("flip", f'[data-studio-works] .gal-tile[data-draft="{P["d2"]}"]', P["d2"], "/flip",
                      "serializeFlip({ recipes: true }).frames.length")):
                 ctx, pg = browser_as(b, ana, "phone", "light")
+                under = None
                 try:
                     studio(pg, wait_player=False)
+                    # A PERSON SCROLLS A TILE INTO VIEW BEFORE TAPPING IT, clear of Blooby's bar along the bottom (the
+                    # Studio wears it since Dec 13); how far below the bar's top it began is kept beside what opened.
+                    # WITH THE BAR CAME MAKE'S SHEET, whose script took a draft tile's tap into a new post (compose.js);
+                    # the Studio's own tiles are the artist's and open their editor, which this row asks of a Flip's.
+                    under = pg.evaluate("""(s) => { const t = document.querySelector(s), n = document.querySelector('nav.nav');
+                        if (!t) return null; const r = t.getBoundingClientRect(), top = n ? n.getBoundingClientRect().top : innerHeight;
+                        t.scrollIntoView({ block: 'center' }); return Math.round(r.bottom - top); }""", sel)
+                    pg.wait_for_timeout(300)
                     pg.tap(sel)
                     pg.wait_for_url(lambda u, p_=path: urllib.parse.urlsplit(u).path == p_, timeout=20000)
                     pg.wait_for_function("(id) => !!window.SkriblSavedDrafts && window.SkriblSavedDrafts.current() === id",
@@ -715,6 +724,7 @@ with sync_playwright() as p:
                                               " drawn: " + read + " })")
                 except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                     opened[key] = {"stopped": str(exc).splitlines()[0][:160]}
+                opened[key]["under the bar by"] = under
                 close_ctx(ctx, pg)
             check("Keep drawing opens the easel's piece in the Pad, open and drawn (?draft= gone once read); a Flip piece's"
                   " tile opens it in Flip with its three pages",
