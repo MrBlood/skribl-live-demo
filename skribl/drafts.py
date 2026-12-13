@@ -442,6 +442,9 @@ def rename_draft(author_id, public_id, title):
     if isinstance(inner, dict) and "title" in inner:
         inner["title"] = title
         d.payload_json = json.dumps(inner, separators=(",", ":")) if isinstance(raw, str) else inner
+        # Its size counted again, as save_draft counts it: the space the
+        # drafts hold (max_draft_bytes) is the sum of these.
+        d.size_bytes = len(json.dumps(inner, separators=(",", ":"))) + len(d.thumbnail or "")
     session().flush()
     return _summary(d)
 

@@ -1439,7 +1439,9 @@ with sync_playwright() as p:
             fay = member(b, "fay", "Fay Lund")
             # Two pieces in progress (the second on the easel) and two of art, hers alone, for this section to change.
             f1 = save_draft(fay, "pad", f"Fay's first {tag}", drawing(seed=81, n=30), thumb_of((124, 92, 255)))
-            f2 = save_draft(fay, "pad", f"Fay's easel {tag}", drawing(seed=82, n=30), thumb_of((31, 27, 46)))
+            # The easel's piece carries its name inside its drawing, as the editors' own save does (serializeAutosave).
+            f2 = save_draft(fay, "pad", f"Fay's easel {tag}", dict(drawing(seed=82, n=30), title=f"Fay's easel {tag}"),
+                            thumb_of((31, 27, 46)))
             fa = [post_art(fay, f"Fay's art {k} {tag}", 83 + k) for k in range(2)]
             MENU = "(s) => [...document.querySelectorAll(s + ' [data-work-act], ' + s + ' [data-piece-act]')].filter(b => !b.hidden).map(b => b.textContent.trim())"
             ctx, pg = browser_as(b, fay, "phone", "light")
@@ -1466,7 +1468,7 @@ with sync_playwright() as p:
                 pg.tap("#studioWorkSheet [data-work-act=rename]")
                 pg.wait_for_timeout(900)
                 seen["field"] = pg.evaluate("() => { const f = document.querySelector('[data-name-field]'); return [f.value, parseFloat(getComputedStyle(f).fontSize)]; }")
-                pg.fill("[data-name-field]", f"Fay renamed {tag}")
+                pg.fill("[data-name-field]", f"Fay's easel, renamed {tag}")
                 pg.tap("#studioNameSheet button[type=submit]")
                 pg.wait_for_timeout(1200)
                 seen["easel title"] = pg.evaluate("() => document.querySelector('#stEaselTitle').textContent")
@@ -1498,12 +1500,17 @@ with sync_playwright() as p:
             check("Save as a .skribl file saves its drawing whole, as a file named for it",
                   (seen.get("file") or [None])[0] == f"Fay's easel {tag}.skribl" and (seen.get("file") or [0, 0, 0])[2] == 30,
                   json.dumps(seen.get("file")))
+            renamed = f"Fay's easel, renamed {tag}"
+            size_now = len(json.dumps(inner, separators=(",", ":"))) + len(got.get("thumbnail") or "")
             check("Rename gives it a new name where it shows and inside its drawing, so the editor that opens it says the"
-                  " same; its drawing as it was; its field in type iOS does not magnify (16px or more)",
-                  seen.get("easel title") == f"Fay renamed {tag}" and got.get("title") == f"Fay renamed {tag}"
+                  " same and its file is named for it; its drawing as it was, its size counted again; its field in type"
+                  " iOS does not magnify (16px or more)",
+                  seen.get("easel title") == renamed and got.get("title") == renamed and inner.get("title") == renamed
                   and len(((inner.get("frames") or [{}])[0]).get("strokes") or []) == 30
+                  and got.get("sizeBytes") == size_now
                   and (seen.get("field") or [None, 0])[0] == f"Fay's easel {tag}" and (seen.get("field") or [None, 0])[1] >= 16,
-                  json.dumps({"title": seen.get("easel title"), "api": got.get("title"), "field": seen.get("field")}))
+                  json.dumps({"title": seen.get("easel title"), "api": got.get("title"), "inside": inner.get("title"),
+                              "size": [got.get("sizeBytes"), size_now], "field": seen.get("field")}))
             check("Delete asks once (\"Tap again to delete\"), then the piece is gone from the Studio and from Skribl's drafts",
                   seen.get("asks") == "Tap again to delete" and seen.get("still there") == [(1,)]
                   and seen.get("tiles after") == 0 and seen.get("gone") == [(0,)],
@@ -1523,7 +1530,7 @@ with sync_playwright() as p:
             check("a rename is its owner's alone (anybody else's draft is as missing as none), refuses a name too long,"
                   " and needs Skribl's own check",
                   other.status == 404 and long_.status == 400 and bare.status == 403
-                  and (fay.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {}).get("title") == f"Fay renamed {tag}",
+                  and (fay.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {}).get("title") == f"Fay's easel, renamed {tag}",
                   json.dumps({"someone else": other.status, "too long": long_.status, "no check": bare.status}))
 
             # A RELEASED PIECE'S ⋯, from its player: Hide tells the site; Delete asks once, then the post is gone.
