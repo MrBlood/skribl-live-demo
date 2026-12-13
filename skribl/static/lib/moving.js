@@ -25,6 +25,7 @@
   var SEEN_KEY = 'skribl_moved_note_v1';
   var note = doc.getElementById('movingNote');
   if (!note) return;
+  var sheet = doc.getElementById('movingSheet');
   var W = note.dataset;
   var go = note.querySelector('[data-mv-go]');
   var said = note.querySelector('[data-mv-said]');
@@ -94,12 +95,22 @@
     go.disabled = false;
     note.classList.toggle('mv-still', still());
     note.hidden = false;
-    global.requestAnimationFrame(function () { note.classList.add('is-open'); go.focus(); });
+    global.requestAnimationFrame(function () {
+      note.classList.add('is-open');
+      /* A DIALOG, AS EVERY SHEET HERE IS (lib/modalfocus.js): focus in, Tab
+         kept inside while it is up, and back to what opened it after. */
+      if (global.SkriblModal) global.SkriblModal.open(sheet, opener);
+      go.focus();
+    });
     write(SEEN_KEY, '1');
   }
   function close() {
     note.classList.remove('is-open');
-    var done = function () { note.hidden = true; if (opener && opener.focus) opener.focus(); };
+    var done = function () {
+      note.hidden = true;
+      if (global.SkriblModal) global.SkriblModal.close(sheet);
+      else if (opener && opener.focus) opener.focus();
+    };
     global.setTimeout(done, still() ? 200 : 280);
   }
 
@@ -142,7 +153,9 @@
     if (!row) return;
     /* The ☰ goes down first, as a row picked does (both editors' closeMenu). */
     if (typeof global.closeMenu === 'function') global.closeMenu(true);
-    open(row);
+    /* Focus comes back to the ☰'s button, as for every sheet the ☰ opens:
+       the row goes down with the ☰. */
+    open(doc.getElementById('menuBtn') || doc.getElementById('moreBtn') || row);
   });
 
   function boot() {
