@@ -6605,3 +6605,26 @@ its editor, never in a post.
 
 Checks: `verify_studio.py` 3 (the bar painted, with its tabs; no bell nor
 letters; the arrow back).
+
+## 116. One Studio: the shelf (Dec 13)
+
+The one Studio's second answer ("Yes"; DECISIONS.md, "One Studio: the
+owner's answers"), and what its table said just happens:
+
+- **Everything released**, newest first, a page of 24 at a time with the
+  site's own Load more (`studio.py` /studio/more, `_studio_tiles.html`,
+  `studio.js`). The Library's list, every posted drawing, is here now; no
+  See all goes off to the Gallery tab.
+- **The eye** on each released piece, the Gallery tab's own
+  (`_gallery.html` eye_button, eye_words; `eye.js`): one tap hides it from
+  the Gallery, and a hidden one fades and says Hidden; another brings it
+  back.
+- **The search**, past twelve pieces: the Gallery's own field under the
+  head, "Find a piece by its name" (`?q=`). It finds by a piece's name, case
+  aside, in progress and released alike; while it finds, Start something
+  steps aside, and when nothing is called that it says so once, with Show
+  everything.
+
+Checks: `verify_studio.py` 5 (everything released and Load more; the eye,
+told to the site and back; the field past twelve pieces; finding by name,
+and nothing found).
