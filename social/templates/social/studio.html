@@ -240,8 +240,8 @@
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="make-title" id="studioWorkTitle" data-work-title></h2>
     <div class="post-acts">
-      <button class="post-act" type="button" data-work-act="file">{{ ic.folder() }}<span>Save as a .skribl file</span></button>
-      <button class="post-act" type="button" data-work-act="rename">{{ ic.pen() }}<span>Rename</span></button>
+      <button class="post-act" type="button" data-work-act="file">{{ ic.download() }}<span>Save as a .skribl file</span></button>
+      <button class="post-act" type="button" data-work-act="rename">{{ ic.pen(fit=true) }}<span>Rename</span></button>
       <button class="post-act is-danger" type="button" data-work-act="delete">{{ ic.trash() }}<span data-work-delete-words>Delete</span></button>
     </div>
     <p class="say" data-work-say role="status" hidden></p>
@@ -273,10 +273,10 @@
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="make-title" id="studioPieceTitle" data-piece-title></h2>
     <div class="post-acts">
-      <button class="post-act" type="button" data-piece-act="edit">{{ ic.pen() }}<span>Edit</span></button>
+      <button class="post-act" type="button" data-piece-act="edit">{{ ic.pen(fit=true) }}<span>Edit</span></button>
       <button class="post-act" type="button" data-piece-act="share">{{ ic.share() }}<span>Share…</span></button>
-      <button class="post-act" type="button" data-piece-act="hide">{{ ic.eye_shut() }}<span>Hide from your Gallery</span></button>
-      <button class="post-act" type="button" data-piece-act="show">{{ ic.eye_open() }}<span>Show in your Gallery</span></button>
+      <button class="post-act" type="button" data-piece-act="hide">{{ ic.eye_shut(fit=true) }}<span>Hide from your Gallery</span></button>
+      <button class="post-act" type="button" data-piece-act="show">{{ ic.eye_open(fit=true) }}<span>Show in your Gallery</span></button>
       <button class="post-act is-danger" type="button" data-piece-act="delete">{{ ic.trash() }}<span data-piece-delete-words>Delete</span></button>
     </div>
     <p class="say" data-piece-say role="status" hidden></p>
