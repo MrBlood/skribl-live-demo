@@ -131,6 +131,9 @@ MEASURED = {
     # Dec 9, Edit post: about 3 minutes here, whole (three people, the Pad and
     # Flip through the site, a store of its own); CI runs slower.
     "verify_editpost.py": 300,
+    # Dec 12, the Studio: about 4 minutes here, whole (four people, a draft
+    # opened in the Pad and in Flip, four screens read); CI runs slower.
+    "verify_studio.py": 330,
     # Dec 10, the photo's blur in the drawing's own pixels: about a minute
     # here, whole (the Pad and Flip on three screens, a post, a feed, a link
     # page); CI runs slower.
