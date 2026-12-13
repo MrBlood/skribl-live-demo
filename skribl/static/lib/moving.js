@@ -72,7 +72,8 @@
       a && b ? W.sayAnd.replace('{a}', a).replace('{b}', b) : (a || b) + '.';
     var pics = note.querySelector('[data-mv-pics]');
     pics.textContent = '';
-    var srcs = held.posts.slice(0, 3).map(function (p) { return '/s/' + encodeURIComponent(p.id) + '/poster'; })
+    /* Each drawing's poster, its address the server's (the mount point is the host's to choose). */
+    var srcs = held.posts.slice(0, 3).map(function (p) { return W.poster.replace('__ID__', encodeURIComponent(p.id)); })
       .concat(held.drafts.map(function (d) { return d.thumbnail; }).filter(Boolean)).slice(0, 3);
     srcs.forEach(function (src) {
       var img = doc.createElement('img');
