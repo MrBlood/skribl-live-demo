@@ -6444,3 +6444,41 @@ its shape, the shelves, empty and partly, See all, Keep drawing opening
 it, a desk, every word 4.5:1 and every target 44px, no errors), and
 `verify_socialprofile.py` 15 to 17 (four tabs, the Studio's door yours
 alone, the old Drafts link to the Studio).
+
+## 110. The Studio, step 2: Release (Dec 12)
+
+Round two's first answer, "Release opens the Post sheet you know, and the
+piece moves to Released" (the owner's "All yes", about 6:25 PM; the mocks,
+claude.ai artifact 4Rch7pL1nJsSFPZv1ETgp3).
+
+- **Release, beside Keep drawing on the easel,** opens the piece in the
+  editor that made it with `&release=1` (`?draft=<id>&release=1`). Once that
+  draft is open on the canvas (an editor holding other work asks first, as
+  it always does), its Post sheet comes up (lib/savedrafts.js), on Post as
+  art, its title filled in from the draft's, Wrap and "Viewers start at"
+  there for the artist to set. The address loses both words once read.
+- **Posted as art, the draft goes with it, in one step:** the editor names
+  the draft it was opened to release (`SkriblSavedDrafts.releasing()`, the
+  draft still on the canvas), lib/posttarget.js sends it with the art
+  (`"draft"`), and the site lets it go in the same transaction as the post
+  (posts.py, through Skribl's new seam `skribl.drop_draft`: the poster's own
+  draft only; somebody else's, or one already gone, changes nothing). So the
+  piece is in one place, never both and never neither: it opens on its post,
+  leaves Working on, and is first under Released; the next piece takes the
+  easel.
+- **Add to a post** from that sheet hands the drawing to Make as before, and
+  the draft stays in Working on: a post with words is a conversation, not a
+  release, and nothing is let go until something is posted.
+- **Where the Pad posts to Skribl alone** (an address the site is not at the
+  top of: the demo's own name), its own Post sheet opens instead, and the
+  draft stays. (This and Add to a post's are read in the code, not checked
+  by a suite: neither path sends the draft.)
+
+**Pad and Flip:** shared (savedrafts.js and posttarget.js are both editors').
+
+Checks: `verify_studio.py` 10 (Release opens the Pad with the sheet up on
+Post as art and the title; a Flip piece's in Flip; posted, the draft gone,
+the one before it on the easel, it first under Released; Ben's art naming
+Fay's draft leaves it), `verify_hostseams.py` (drop_draft: the person's
+own, True and gone; somebody else's or none, False and nothing changes; it
+flushes and never commits; a documented name).

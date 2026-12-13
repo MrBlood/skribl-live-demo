@@ -63724,3 +63724,27 @@ grey line, a Flip's address turned to the Pad's, the button on somebody
 else's page, the old address not sent on); `verify_socialprofile.py` 15 to
 17 brought to four tabs and the Studio's door (two of its rows shown red
 the same way).
+
+## After v331 -- The Studio, step 2: Release (Dec 12 evening)
+
+Round two's first answer, built: docs/SOCIAL-SITE.md section 110. Release
+on the easel opens the piece in its editor with its Post sheet up on Post
+as art and its title; posted as art, the draft is let go in the same
+transaction as the post (`skribl.drop_draft`, a new host seam, documented
+in docs/INTEGRATION.md beside `list_drafts` and in the post target's
+contract as `"draft"`), so the piece moves from Working on to Released in
+one step. Add to a post leaves the draft where it is (a post with words is
+a conversation, not a release); where the Pad posts to Skribl alone, its
+own sheet opens and the draft stays.
+
+**Learned:** a command that restores files with `git checkout` was refused
+before it ran, rightly: those files held this step's work, uncommitted.
+Commit first, then mutate, then restore from the commit (`git show
+HEAD:<file>`), as WORKING-AGREEMENTS says. And a calibration that breaks two
+parts on one path can hide the second (no drop at all hid the drop of
+somebody else's draft): one at a time where the paths meet.
+
+**Checks:** `verify_studio.py` 10, new (four rows, each shown red: the drop
+left out, anyone's draft dropped, the sheet not opened, the address without
+&release=1); `verify_hostseams.py`, three rows for `drop_draft` (each shown
+red: anyone's draft dropped, a commit inside the seam).
