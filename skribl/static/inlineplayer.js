@@ -2313,6 +2313,8 @@
           map: function () { return clockFn; },
           frac: frac, seek: scrubTo, start: scrubStart, end: scrubEnd,
           shape: function () { return shapeCols; },
+          // THE SITTINGS, LIKE CHAPTERS (round four's A): where each one after the first began, over the replay.
+          sittings: function () { var b = info && info.begins, T = info && info.play; return b && T ? b.map(function (v) { return v / T; }) : null; },
           draw: drawPages,
           tip: function (f) { var n = pageCount(); return n ? 'Page ' + Math.min(n, Math.floor(f * n) + 1) + ' of ' + n : ''; }
         });

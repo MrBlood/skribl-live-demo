@@ -8,6 +8,7 @@
  *   SkriblReplayLine.attach(host, opts)        the line, its speed button and the speeds
  *   SkriblReplayLine.clockMap(timeline, pts)   replay ms -> the artist's ms
  *   SkriblReplayLine.scrub(bar, opts)          the drawing's shape in the bar, and dragging it
+ *   SkriblReplayLine.sitting(fracs, f)         "sitting 4 of 9" at f, or '' (round four's A)
  *
  * THE OWNER'S SPEC (WORKING-AGREEMENTS.md, "Skribl Pad first"): real time,
  * time-lapse and slow motion, about ¼× to 16× plus "fit", and say what you are
@@ -267,9 +268,11 @@
     var m = /^#([0-9a-f]{6})$/i.exec(c || '');
     if (m) return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4), 16), 1];
     m = /rgba?\(([^)]+)\)/.exec(c || '');
-    if (!m) return null;
-    var v = m[1].split(',').map(parseFloat);
-    return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1];
+    // color-mix()'s colour as the browser hands it back, color(srgb r g b / a), each 0 to 1
+    var s = !m && /color\(srgb ([^)]+)\)/.exec(c || '');
+    if (!m && !s) return null;
+    var v = (m || s)[1].split(/[\s,/]+/).map(parseFloat), k = s ? 255 : 1;
+    return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1];
   }
   function over(a, b) { return [0, 1, 2].map(function (k) { return a[k] * a[3] + b[k] * (1 - a[3]); }); }
   function lum(c) {
@@ -348,16 +351,18 @@
       drawnCol = at;
       var x = cv.getContext('2d'), cw = cv.width / n, H = cv.height;
       x.clearRect(0, 0, cv.width, H);
-      x.fillStyle = getComputedStyle(bar).color;
+      var ink = x.fillStyle = getComputedStyle(bar).color;
       if (o.draw && o.draw(x, f, cv.width, H, dpr) !== false) return;
+      var cuts = chapters(x, cv.width, H, dpr);
+      x.fillStyle = ink;
       at = Math.round(f * n);
       for (var k = 0; k < n; k++) {
-        if (!cols[k]) continue;
+        if (!cols[k] || cuts && cuts.some(function (c) { return Math.abs(c - (k + 0.5) * cw) < 2 * dpr + cw * 0.3; })) continue;
         var ch = Math.max(2 * dpr, (0.15 + 0.85 * cols[k]) * H * 0.78);
         x.globalAlpha = k < at ? 1 : 0.36;
         x.fillRect(k * cw + cw * 0.2, (H - ch) / 2, cw * 0.6, ch);
       }
-      var ms = moments(), track = ms.length ? behind(bar) : null, ink = x.fillStyle;
+      var ms = moments(), track = ms.length ? behind(bar) : null;
       for (k = 0; k < ms.length; k++) {
         var c = rgbOf(ms[k].c);
         if (!c) continue;
@@ -369,10 +374,39 @@
       }
       x.globalAlpha = 1; x.fillStyle = ink;
     }
+    /* THE SITTINGS, LIKE CHAPTERS (round four's A, the owner's "Yes", Dec 13):
+     * o.sittings() gives where each sitting after the first began, each a
+     * fraction of the replay (a post's line `begins` over its `play`; the Pad
+     * works out its own from its takes). The track breaks there, the page
+     * showing through, each sitting a track of its own with round ends, as
+     * chapters do; nothing snaps to one (the owner's "exact control"). The bar's
+     * own ground steps aside while it is drawn here, in the bar's own colour,
+     * so a break is truly open: on a page, a band or a drawing alike. The
+     * breaks, in the canvas's pixels, or null for a drawing of one sitting. */
+    function chapters(x, W, H, dpr) {
+      var g = o.sittings && o.sittings(), e = [0], k;
+      bar.style.background = '';
+      if (!g || !g.length) return null;
+      var st = getComputedStyle(bar), c = rgbOf(st.backgroundColor), gw = 3 * dpr,
+          rr = (parseFloat(st.borderTopLeftRadius) || 0) * dpr;   // each sitting rounded as the bar is
+      bar.style.background = 'none';
+      g.forEach(function (v) { e.push(v * W); });
+      e.push(W);
+      if (c) x.fillStyle = 'rgba(' + c + ')';
+      for (k = 1; c && k < e.length; k++) {
+        var a = e[k - 1] + (k > 1 ? gw / 2 : 0), b = e[k] - (k < e.length - 1 ? gw / 2 : 0);
+        if (b <= a) continue;
+        x.beginPath();
+        if (x.roundRect) x.roundRect(a, 0, b - a, H, Math.min(rr, H / 2, (b - a) / 2)); else x.rect(a, 0, b - a, H);
+        x.fill();
+      }
+      return e.slice(1, -1);
+    }
     // r is the bar's box; lift how far over it the bubble's foot wants to be.
     function say(f, fine, r, lift) {
-      var T = o.total() || 0, m = o.map && o.map(), vw = document.documentElement.clientWidth;
-      tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (fine < 1 ? '  · fine ' + label(fine) : '');
+      var T = o.total() || 0, m = o.map && o.map(), vw = document.documentElement.clientWidth,
+          w = sitting(o.sittings && o.sittings(), f);
+      tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '') + (fine < 1 ? '  · fine ' + label(fine) : '');
       var w = tip.offsetWidth / 2;
       tip.style.left = Math.max(w + 8, Math.min(vw - w - 8, r.left + f * r.width)) - r.left + 'px';
       tip.style.bottom = 'calc(100% + ' + Math.max(10, Math.min(lift, r.top - tip.offsetHeight - 8)) + 'px)';
@@ -431,9 +465,20 @@
     return { paint: paint, reset: function () { cols = null; }, drag: dragOn };
   }
 
+  /* WHICH SITTING YOU ARE WATCHING (round four's A): "sitting 4 of 9" at the
+   * fraction f of a replay whose sittings after the first began at the
+   * fractions g (o.sittings), or '' for a drawing made in one sitting. Said
+   * between the two clocks where a player has them, and in the bubble. */
+  function sitting(g, f) {
+    if (!g || !g.length) return '';
+    var n = 1;
+    g.forEach(function (v) { if (v <= f) n++; });
+    return 'sitting ' + n + ' of ' + (g.length + 1);
+  }
+
   global.SkriblReplayLine = {
     RATES: RATES, FIT_MS: FIT_MS, rate: rate, songRate: songRate, fromPost: fromPost,
     drawnMs: drawnMs, words: words, madeOver: madeOver, label: label, attach: attach,
-    clockMap: clockMap, clock: clock, scrub: scrub
+    clockMap: clockMap, clock: clock, scrub: scrub, sitting: sitting
   };
 })(window);

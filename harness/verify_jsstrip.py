@@ -401,9 +401,15 @@ with sync_playwright() as sp:
     # a loaded drawing's taken, and the link page's span from its line).
     # Spent first: the takes' cleaning and the drawing's own list moved to
     # editor_draft.js, which the link page never loads (app.js was +788 B
-    # before). 162,176 measured, 6 B under the target line.
+    # before). 162,176 measured, 6 B under the target line. And RAISED, in
+    # both places together, by watching the sittings (round four's A, the
+    # owner's "Yes", Dec 13), +1,569 B: lib/replayline.js +1,207 (each
+    # sitting a chapter of the strip, "sitting 4 of 9" in the bubble, and
+    # color-mix()'s colour read for the track), app.js +362 (the link page's
+    # line's places to its strip, and the words between its clocks). 163,745
+    # measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 162_176,
+          lean_total <= 163_745,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -577,7 +583,13 @@ with sync_playwright() as sp:
     # pill and in the line (lib/replayline.js +373, app.js +264; the takes'
     # own code went to editor_draft.js first). The carve named above is still
     # the first candidate.
-    _target = 162_182
+    #
+    # AND 1,569 B MORE, IN WRITING, at the owner's "Yes" to round four's A
+    # (Dec 13): watching the sittings, each one a chapter of the strip and
+    # "sitting 4 of 9" between the link page's clocks (lib/replayline.js
+    # +1,207, app.js +362). The carve named above is still the first
+    # candidate.
+    _target = 163_751
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

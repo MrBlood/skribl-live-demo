@@ -488,6 +488,10 @@ let takes = [];   // cleaned and read where a drawing is written (editor_draft.j
 // A posted drawing's span, from its line (the link page's, before its data):
 // what its replay line says after "Drawn in", "over 3 weeks".
 let madeOverMs = 0;
+// And where each of its sittings after the first began, each a fraction of the
+// replay (its line's `begins` over its `play`; round four's A): the breaks in
+// its strip, and "sitting 4 of 9" between the clocks.
+let sittingFracs = null;
 let startTime = null;
 let lastPos = null;
 let preRecordSnapshot = null;
@@ -3543,6 +3547,7 @@ function showPlayerError(msg, canRetry) {
     if (track) track.classList.add('rl-scrub');
     // Over how long it was made (the sittings): the post's line says it, its drawing keeps no takes.
     madeOverMs = (line && line.over) || 0;
+    sittingFracs = line && line.begins && line.play ? line.begins.map(v => v / line.play) : null;
     if (line && window.SkriblReplayLine) SkriblReplayLine.attach(document.getElementById('playerLine'), {
       choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn,
       madeMs: () => madeOverMs });
@@ -3915,6 +3920,9 @@ function showPlayerError(msg, canRetry) {
   const _map = isFlip ? null : SkriblReplayLine.clockMap(timeline, strokes);
   const atMs = ms => _map ? _map(ms) : ms;
   if (pDur) pDur.textContent = clock(atMs(totalMs));
+  // WHICH SITTING, BETWEEN THE CLOCKS (round four's A): "0:04 · sitting 4 of 9 ·
+  // 0:14", in the clocks' own ink, for a drawing made in more than one.
+  const pSit = !isFlip && sittingFracs && pDur ? pDur.parentNode.insertBefore(document.createElement('span'), pDur) : null;
   let strip = null;   // the scrubber (below), painted with the progress
 
   const ICON_PLAY_P = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -3961,6 +3969,7 @@ function showPlayerError(msg, canRetry) {
     barAt = frac;
     if (pFill) pFill.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
     if (pAt) pAt.textContent = clock(atMs(Math.max(0, Math.min(1, frac)) * totalMs));
+    if (pSit) pSit.textContent = SkriblReplayLine.sitting(sittingFracs, frac);
     if (strip) strip.paint(frac);
     // A slider that only reports its value on keypress is wrong the moment
     // playback moves on its own, which is most of the time.
@@ -4525,6 +4534,7 @@ function showPlayerError(msg, canRetry) {
   // was playing and is not at the very end.
   strip = pTrack && SkriblReplayLine.scrub(pTrack, {
     points: () => isFlip ? [] : timeline, total: () => totalMs, map: () => _map,
+    sittings: () => isFlip ? null : sittingFracs,
     frac: () => (totalMs ? Math.min(1, elapsedBase / totalMs) : 0),
     seek: seekTo,
     // A Play waiting on a race counts as playing; and the end is asked of
