@@ -1985,7 +1985,13 @@ with sync_playwright() as sp:
     #   so after its time, on the pill and in the line under it, +551 B served
     #   (lib/replayline.js +373, madeOver() and the line's madeMs; inlineplayer.js
     #   +178, the pill's words and the line's option), 85,432 B.
-    EMBED_RATCHET = 85_432
+    # RAISED (watching the sittings, round four's A, the owner's "Yes", Dec
+    #   13): each sitting a chapter of the strip under a post, and which one
+    #   is under your finger in the bubble, +1,348 B served (lib/replayline.js
+    #   +1,207: the chapters, "sitting 4 of 9", and color-mix()'s colour read
+    #   for the track; inlineplayer.js +141, its line's places handed to the
+    #   strip), 86,780 B.
+    EMBED_RATCHET = 86_780
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
