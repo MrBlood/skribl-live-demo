@@ -6664,8 +6664,8 @@ question about scrolling on a phone; DECISIONS.md, "One Studio, the
 player"):
 
 - **On a phone**, a released piece grows out of its tile into a sheet and
-  plays there, with the line its own page has (`studio.py` /studio/piece,
-  `_studio_piece.html`, `studio.js`). Swipe sideways for the next on the
+  plays there, with the line its own page has (`studio.py`
+  /studio/piece/<kind>/<key>, `_studio_piece.html`, `studio.js`). Swipe sideways for the next on the
   shelf; swipe down, the grip or Escape, and it shrinks back into its own
   tile. Reduce Motion: it fades in and out where it is.
 - **On a desk**, with work on the easel, the easel is the stage beside the

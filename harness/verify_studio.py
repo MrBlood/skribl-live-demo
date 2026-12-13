@@ -855,7 +855,7 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, P["ana"], "desk", "light")
             studio(pg)
             DESK_READ = """() => { const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().toJSON() : null; };
-              const tops = [...document.querySelectorAll('[data-studio-works] > .gal-tile')].map(t => Math.round(t.getBoundingClientRect().top));
+              const tops = [...document.querySelectorAll('[data-studio-works] > *')].map(t => Math.round(t.getBoundingClientRect().top));
               return { stage: r('[data-studio-easel]'), board: r('.st-board'), words: r('.st-words'), shelf: r('.st-shelf'), tops: tops }; }"""
             g = pg.evaluate(DESK_READ)
             pg.evaluate("() => window.scrollTo(0, 700)")
@@ -868,7 +868,9 @@ with sync_playwright() as p:
                   bool(st_) and bool(sh) and sh.get("left", 0) >= st_.get("right", 0) + 20 and wd.get("top", 0) >= bd.get("bottom", 1) - 1
                   and len(g["tops"]) == 3 and len(set(g["tops"][:2])) == 1 and g["tops"][2] > g["tops"][0]
                   and abs((g2.get("stage") or {}).get("top", -99) - 24) <= 1,
-                  json.dumps({"first": g, "scrolled stage": g2.get("stage")})[:500])
+                  json.dumps({"tops": g.get("tops"), "stage right": st_.get("right"), "shelf left": sh.get("left"),
+                              "board bottom": bd.get("bottom"), "words top": wd.get("top"),
+                              "scrolled stage top": (g2.get("stage") or {}).get("top")}))
         except Exception as exc:  # noqa: BLE001
             stopped(7, exc)
 
@@ -1436,15 +1438,15 @@ with sync_playwright() as p:
         try:
             P = people(b)
             tag = P["tag"]
-            fay = member(b, "fay", "Fay Lund")
+            ivy = member(b, "ivy", "Ivy Lund")   # her own: section 10 has a Fay of its own
             # Two pieces in progress (the second on the easel) and two of art, hers alone, for this section to change.
-            f1 = save_draft(fay, "pad", f"Fay's first {tag}", drawing(seed=81, n=30), thumb_of((124, 92, 255)))
+            f1 = save_draft(ivy, "pad", f"Ivy's first {tag}", drawing(seed=81, n=30), thumb_of((124, 92, 255)))
             # The easel's piece carries its name inside its drawing, as the editors' own save does (serializeAutosave).
-            f2 = save_draft(fay, "pad", f"Fay's easel {tag}", dict(drawing(seed=82, n=30), title=f"Fay's easel {tag}"),
+            f2 = save_draft(ivy, "pad", f"Ivy's easel {tag}", dict(drawing(seed=82, n=30), title=f"Ivy's easel {tag}"),
                             thumb_of((31, 27, 46)))
-            fa = [post_art(fay, f"Fay's art {k} {tag}", 83 + k) for k in range(2)]
+            fa = [post_art(ivy, f"Ivy's art {k} {tag}", 83 + k) for k in range(2)]
             MENU = "(s) => [...document.querySelectorAll(s + ' [data-work-act], ' + s + ' [data-piece-act]')].filter(b => !b.hidden).map(b => b.textContent.trim())"
-            ctx, pg = browser_as(b, fay, "phone", "light")
+            ctx, pg = browser_as(b, ivy, "phone", "light")
             seen = {}
             try:
                 studio(pg)
@@ -1468,7 +1470,7 @@ with sync_playwright() as p:
                 pg.tap("#studioWorkSheet [data-work-act=rename]")
                 pg.wait_for_timeout(900)
                 seen["field"] = pg.evaluate("() => { const f = document.querySelector('[data-name-field]'); return [f.value, parseFloat(getComputedStyle(f).fontSize)]; }")
-                pg.fill("[data-name-field]", f"Fay's easel, renamed {tag}")
+                pg.fill("[data-name-field]", f"Ivy's easel, renamed {tag}")
                 pg.tap("#studioNameSheet button[type=submit]")
                 pg.wait_for_timeout(1200)
                 seen["easel title"] = pg.evaluate("() => document.querySelector('#stEaselTitle').textContent")
@@ -1488,7 +1490,7 @@ with sync_playwright() as p:
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                 seen["stopped"] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, pg)
-            got = (fay.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {})
+            got = (ivy.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {})
             inner = got.get("payload")
             inner = json.loads(inner) if isinstance(inner, str) else (inner or {})
             ed, td = seen.get("easel dots") or [None, 0, 0], seen.get("tile dots") or []
@@ -1498,9 +1500,9 @@ with sync_playwright() as p:
                   and seen.get("work rows") == ["Save as a .skribl file", "Rename", "Delete"],
                   json.dumps({k: seen.get(k) for k in ("easel dots", "tile dots", "work rows", "stopped")}))
             check("Save as a .skribl file saves its drawing whole, as a file named for it",
-                  (seen.get("file") or [None])[0] == f"Fay's easel {tag}.skribl" and (seen.get("file") or [0, 0, 0])[2] == 30,
+                  (seen.get("file") or [None])[0] == f"Ivy's easel {tag}.skribl" and (seen.get("file") or [0, 0, 0])[2] == 30,
                   json.dumps(seen.get("file")))
-            renamed = f"Fay's easel, renamed {tag}"
+            renamed = f"Ivy's easel, renamed {tag}"
             size_now = len(json.dumps(inner, separators=(",", ":"))) + len(got.get("thumbnail") or "")
             check("Rename gives it a new name where it shows and inside its drawing, so the editor that opens it says the"
                   " same and its file is named for it; its drawing as it was, its size counted again; its field in type"
@@ -1508,7 +1510,7 @@ with sync_playwright() as p:
                   seen.get("easel title") == renamed and got.get("title") == renamed and inner.get("title") == renamed
                   and len(((inner.get("frames") or [{}])[0]).get("strokes") or []) == 30
                   and got.get("sizeBytes") == size_now
-                  and (seen.get("field") or [None, 0])[0] == f"Fay's easel {tag}" and (seen.get("field") or [None, 0])[1] >= 16,
+                  and (seen.get("field") or [None, 0])[0] == f"Ivy's easel {tag}" and (seen.get("field") or [None, 0])[1] >= 16,
                   json.dumps({"title": seen.get("easel title"), "api": got.get("title"), "inside": inner.get("title"),
                               "size": [got.get("sizeBytes"), size_now], "field": seen.get("field")}))
             check("Delete asks once (\"Tap again to delete\"), then the piece is gone from the Studio and from Skribl's drafts",
@@ -1521,20 +1523,20 @@ with sync_playwright() as p:
             btok = next((c["value"] for c in ben.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
             other = ben.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "not mine"}),
                                           headers={"Content-Type": "application/json", "X-Skribl-CSRF": btok})
-            fay.ctx.request.get(BASE + "/api/skribls?limit=1")
-            ftok = next((c["value"] for c in fay.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
-            long_ = fay.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "x" * 500}),
+            ivy.ctx.request.get(BASE + "/api/skribls?limit=1")
+            ftok = next((c["value"] for c in ivy.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+            long_ = ivy.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "x" * 500}),
                                           headers={"Content-Type": "application/json", "X-Skribl-CSRF": ftok})
-            bare = fay.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "no token"}),
+            bare = ivy.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "no token"}),
                                          headers={"Content-Type": "application/json"})
             check("a rename is its owner's alone (anybody else's draft is as missing as none), refuses a name too long,"
                   " and needs Skribl's own check",
                   other.status == 404 and long_.status == 400 and bare.status == 403
-                  and (fay.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {}).get("title") == f"Fay's easel, renamed {tag}",
+                  and (ivy.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {}).get("title") == f"Ivy's easel, renamed {tag}",
                   json.dumps({"someone else": other.status, "too long": long_.status, "no check": bare.status}))
 
             # A RELEASED PIECE'S ⋯, from its player: Hide tells the site; Delete asks once, then the post is gone.
-            ctx, pg = browser_as(b, fay, "phone", "light")
+            ctx, pg = browser_as(b, ivy, "phone", "light")
             rel = {}
             try:
                 studio(pg)
