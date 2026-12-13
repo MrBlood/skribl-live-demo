@@ -1,106 +1,76 @@
-/* THE STUDIO'S EASEL (studio.html; the owner's C, Dec 12): the piece last
- * saved, played by Skribl's own in-post player from its own drawing, as the
- * composer plays a draft (SkriblInline.attach: the same player, a payload with
- * no id). Its drawing comes from Skribl's own drafts address (yours alone,
- * signed in), once; until it is here the easel shows the piece's own small
- * picture (studio.html, .st-board::before), in the shape the player will give
- * it, so nothing moves when it plays. A drawing that cannot be read leaves the
- * picture, and Keep drawing is still there. */
+/* RELEASED'S LOAD MORE (the one Studio's shelf, the owner's "Yes", Dec 13):
+ * everything you put out, newest first, a page at a time (studio.py
+ * /studio/more): its tiles, each with its eye (eye.js listens on the whole
+ * page, so a new one's eye works as it lands), put after the last. */
 (function () {
   'use strict';
-  /* RELEASED'S LOAD MORE (the one Studio's shelf, the owner's "Yes", Dec 13):
-   * everything you put out, newest first, a page at a time (studio.py
-   * /studio/more): its tiles, each with its eye (eye.js listens on the whole
-   * page, so a new one's eye works as it lands), put after the last. */
   var more = document.querySelector('[data-studio-more]');
   var wall = document.querySelector('[data-studio-released]');
-  if (more && wall && window.fetch) {
-    more.addEventListener('click', function () {
-      var next = more.getAttribute('data-next');
-      if (!next || more.disabled) return;
-      more.disabled = true;
-      fetch(more.getAttribute('data-studio-more') + '?before=' + encodeURIComponent(next),
-            { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          more.disabled = false;
-          if (!j) return;
-          wall.insertAdjacentHTML('beforeend', j.html || '');
-          if (j.next) more.setAttribute('data-next', j.next);
-          else more.remove();
-        })
-        .catch(function () { more.disabled = false; });
-    });
-  }
-
-  var easel = document.querySelector('[data-studio-easel]');
-  var box = document.getElementById('studioEasel');
-  var api = easel ? easel.getAttribute('data-draft-api') : null;
-  if (!easel || !box || !api || !window.fetch) return;
-  function play(d) {
-    var payload = d && d.payload;
-    if (typeof payload === 'string') {
-      try { payload = JSON.parse(payload); } catch (e) { payload = null; }
-    }
-    if (!payload || typeof payload !== 'object' || !window.SkriblInline) return;
-    /* WHAT IT SAYS ON ITS PILL, as a post's does ("drawn in 4 min"; a Flip,
-     * its pages): the line a post's listing hands the player, worked out
-     * here from the drawing by the replay line's own measure. */
-    var frames = Array.isArray(payload.frames) ? payload.frames : [];
-    var RL = window.SkriblReplayLine;
-    var line = null;
-    if (frames.length > 1) line = { pages: frames.length };
-    else if (frames.length === 1 && RL && RL.drawnMs && Array.isArray(frames[0].strokes)) {
-      var drawn = RL.drawnMs(frames[0].strokes);
-      if (drawn > 0) line = { drawn: drawn };
-    }
-    /* OVER HOW LONG IT WAS MADE (the sittings, from the draft's own line,
-     * which the server keeps: studio.py `told`): "drawn in 4 hr 12 min, over
-     * 3 weeks", as a post's pill says it. */
-    var told = null;
-    try { told = JSON.parse(easel.getAttribute('data-told') || 'null'); } catch (e) { told = null; }
-    if (line && line.drawn && told && told.over > 0) line.over = told.over;
-    if (line) box.setAttribute('data-skribl-line', JSON.stringify(line));
-    /* ITS OWN PAPER TO ITS EDGE: the drawing's ground, as a post's box takes
-     * its from what Skribl says of it (social.js, --plate-ground). */
-    var bg = frames[0] && frames[0].background && frames[0].background.color;
-    if (typeof bg === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(bg)) box.parentNode.style.setProperty('--plate-ground', bg.toLowerCase());
-    if (window.SkriblInline.attach(box, payload)) easel.classList.add('is-playing-ready');
-  }
-  fetch(api, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(play)
-    .catch(function () {});
+  if (!more || !wall || !window.fetch) return;
+  more.addEventListener('click', function () {
+    var next = more.getAttribute('data-next');
+    if (!next || more.disabled) return;
+    more.disabled = true;
+    fetch(more.getAttribute('data-studio-more') + '?before=' + encodeURIComponent(next),
+          { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        more.disabled = false;
+        if (!j) return;
+        wall.insertAdjacentHTML('beforeend', j.html || '');
+        if (j.next) more.setAttribute('data-next', j.next);
+        else more.remove();
+      })
+      .catch(function () { more.disabled = false; });
+  });
 })();
 
-/* THE PLAYER (the one Studio, the owner's "Yes" to the player, Dec 13: "I'm
- * worried about the player. If on a phone there's a lot of scrolling, on
- * desktop it sits next to the list. How can we make it more friendly on
- * phone?"). Each released piece's own player and words come from the site
- * (studio.py /studio/piece: the player its own page plays, with its line).
+/* THE EASEL AND THE PLAYER (studio.html; round one's C, the easel, Dec 12; the
+ * one Studio's player, Dec 13: "I'm worried about the player. If on a phone
+ * there's a lot of scrolling, on desktop it sits next to the list"; and A,
+ * the easel takes any piece, the owner's "A on th easel", Dec 13, after "What
+ * is the point of the player on the left?").
  *
- * ON A PHONE the piece grows out of the tile you tapped into a sheet of the
- * site's own paper and plays there, the finished picture held in its box until
- * the drawing has begun to draw itself, then faded away; swipe sideways and the
- * next on the shelf slides in and draws itself; swipe down, tap the grip, or
- * Escape, and it shrinks back into its own tile, the shelf brought to it first
- * if it has moved out of sight, so you never lose your place.
+ * THE EASEL is the piece last saved, played by Skribl's own in-post player from
+ * its own drawing, as the composer plays a draft (SkriblInline.attach: the same
+ * player, a payload with no id). Its drawing comes from Skribl's own drafts
+ * address (yours alone, signed in), once; until it is here the easel shows the
+ * piece's own small picture (.st-board::before), in the shape the player will
+ * give it, so nothing moves when it plays.
+ *
+ * A TILE SHOWS ITS PIECE, released or in progress: each comes from the site
+ * (a released piece: studio.py /studio/piece, the player its own page plays,
+ * with its line; a piece in progress: its drawing from Skribl's drafts address,
+ * on the easel's own board and words, template[data-studio-work]).
+ *
+ * ON A PHONE it grows out of the tile you tapped into a sheet of the site's own
+ * paper and plays there, the finished picture held in its box until the drawing
+ * has begun to draw itself, then faded away; swipe sideways and the next on the
+ * same shelf slides in and draws itself; swipe down, tap the grip, or Escape,
+ * and it shrinks back into its own tile, the shelf brought to it first if it
+ * has moved out of sight, so you never lose your place.
  *
  * ON A DESK (900px and over, with something on the easel) it plays on the
- * stage beside the shelf, where the easel stands, as the Library's player does;
- * its tile says "Playing now", the arrow keys step through the shelf, and
- * "Back to your work in progress" brings the easel back.
+ * easel, which is the stage beside the shelf, as the Library's player was: a
+ * released piece's tile says "Playing now" and "Back to your work in progress"
+ * brings your work back; a piece in progress's tile says "On the easel" (the
+ * wall there is every piece, the easel's own first), and it stays on the easel
+ * as your work in progress. The arrow keys step through the shelf you chose
+ * from.
  *
  * Reduce Motion: nothing grows, slides or shrinks; it fades in where it lands
  * and out where it was. */
 (function () {
   'use strict';
   var doc = document;
+  var easel = doc.querySelector('[data-studio-easel]');
   var wall = doc.querySelector('[data-studio-released]');
   var base = wall && wall.getAttribute('data-studio-piece');
-  if (!wall || !base || !window.fetch) return;
+  var works = doc.querySelector('[data-studio-works]');
+  var draftBase = works && works.getAttribute('data-draft-base');
+  var workTpl = doc.querySelector('template[data-studio-work]');
+  if (!window.fetch || (!easel && !base)) return;
   var page = doc.querySelector('.st-page');
-  var easel = doc.querySelector('[data-studio-easel]');
   var desk = window.matchMedia('(min-width: 900px)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
@@ -108,40 +78,73 @@
   Array.prototype.forEach.call(doc.querySelectorAll('[data-studio-words] [data-word]'), function (w) {
     WORDS[w.getAttribute('data-word')] = w.textContent;
   });
-  var cache = {};
-  var layer = null, cur = null, busy = false, easelKids = null;
+  var cache = {}, drawings = {};
+  /* layer: the phone's sheet; cur: the tile it shows, or the released piece on the
+   * stage; easelKids: your work, put aside while a released piece is on the stage;
+   * onEasel: the piece in progress on the easel; chose: the shelf last chosen from. */
+  var layer = null, cur = null, busy = false, easelKids = null, chose = null;
+  var onEasel = easel ? (easel.getAttribute('data-draft-api') || '').split('/').pop() : null;
+  var replay = null;
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function frame() { return new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); }
-  function tiles() { return Array.prototype.slice.call(wall.querySelectorAll('a.st-out[data-piece]')); }
+  function idle() {
+    return new Promise(function (r) {
+      if (window.requestIdleCallback) window.requestIdleCallback(function () { r(); }, { timeout: 400 }); else setTimeout(r, 120);
+    });
+  }
+  function isWork(a) { return a.classList.contains('st-work'); }
+  function shown(t) { return t.getClientRects().length > 0; }
+  function tiles() { return wall ? Array.prototype.slice.call(wall.querySelectorAll('a.st-out[data-piece]')) : []; }
+  function workTiles() { return works ? Array.prototype.filter.call(works.querySelectorAll('a.st-work[data-draft]'), shown) : []; }
+  function shelfOf(a) { return isWork(a) ? workTiles() : tiles(); }
+  function workTile(id) { return works && id ? works.querySelector('a.st-work[data-draft="' + id + '"]') : null; }
   function rectOf(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
   function say(word, url) {
     var t = (WORDS[word] || '').replace('{url}', url || '');
     if (t && window.SocialToast) window.SocialToast.rise(t);
   }
+  function toldOf(el) {
+    try { return JSON.parse(el.getAttribute('data-told') || 'null'); } catch (e) { return null; }
+  }
 
-  function fetchPiece(key) {
-    if (cache[key]) return Promise.resolve(cache[key]);
-    var k = key.split(':');
-    return fetch(base.replace('__K__', k[0]).replace('__I__', encodeURIComponent(k[1])),
-                 { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.html) cache[key] = j; return j && j.html ? j : null; })
-      .catch(function () { return null; });
+  /* ---- the players --------------------------------------------------------- */
+  /* A piece in progress's player, as the easel's has always been put on: its pill's
+   * line worked out from its drawing by the replay line's own measure ("drawn in 4
+   * min", a Flip its pages), over how long it was made where its draft says so
+   * (studio.py `told`: "drawn in 4 hr 12 min, over 3 weeks"), and its own paper to
+   * its edge (the drawing's ground, as a post's box takes its own). */
+  function workPlayer(box, payload, over) {
+    if (!window.SkriblInline) return null;
+    var frames = Array.isArray(payload.frames) ? payload.frames : [];
+    var RL = window.SkriblReplayLine, line = null;
+    if (frames.length > 1) line = { pages: frames.length };
+    else if (frames.length === 1 && RL && RL.drawnMs && Array.isArray(frames[0].strokes)) {
+      var drawn = RL.drawnMs(frames[0].strokes);
+      if (drawn > 0) line = { drawn: drawn };
+    }
+    if (line && line.drawn && over > 0) line.over = over;
+    if (line) box.setAttribute('data-skribl-line', JSON.stringify(line));
+    var bg = frames[0] && frames[0].background && frames[0].background.color;
+    if (typeof bg === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(bg)) box.parentNode.style.setProperty('--plate-ground', bg.toLowerCase());
+    return window.SkriblInline.attach(box, payload);
   }
-  function pieceEl(j) {
-    var box = doc.createElement('div');
-    box.innerHTML = j.html;
-    return box.firstElementChild;
+  /* A drawing in progress, from Skribl's own drafts address, once per piece. */
+  function drawingOf(url) {
+    if (!drawings[url]) {
+      drawings[url] = fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var p = d && d.payload;
+          if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+          return p && typeof p === 'object' ? p : null;
+        })
+        .catch(function () { return null; });
+      drawings[url].then(function (p) { if (!p) delete drawings[url]; });
+    }
+    return drawings[url];
   }
-  /* Its player put on its box at once (the line says how long it took from
-   * the first paint), and played once the drawing has landed. */
-  function mountIn(el) {
-    if (!el.__player) el.__player = (window.SkriblInline && window.SkriblInline.mount(el) || [])[0] || null;
-    return el.__player;
-  }
-  function playIn(el) {
-    var p = mountIn(el);
+  function playThen(p) {
     if (!p) return Promise.resolve(null);
     p.play();
     return new Promise(function (done) {
@@ -152,18 +155,103 @@
       })();
     });
   }
+  /* A released piece's player put on its box at once (the line says how long it
+   * took from the first paint), and played once the drawing has landed. */
+  function mountIn(el) {
+    if (!el.__player) el.__player = (window.SkriblInline && window.SkriblInline.mount(el) || [])[0] || null;
+    return el.__player;
+  }
+  function fetchPiece(key) {
+    if (cache[key]) return Promise.resolve(cache[key]);
+    var k = key.split(':');
+    return fetch(base.replace('__K__', k[0]).replace('__I__', encodeURIComponent(k[1])),
+                 { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.html) cache[key] = j; return j && j.html ? j : null; })
+      .catch(function () { return null; });
+  }
+  /* A piece in progress on the easel's own board and words, from its tile. */
+  function workEl(a) {
+    var el = workTpl.content.firstElementChild.cloneNode(true);
+    var board = el.querySelector('.st-board'), img = a.querySelector('.gal-thumb');
+    board.style.setProperty('--st-ar', a.getAttribute('data-ar') || '4 / 3');
+    if (img) board.style.setProperty('--st-thumb', 'url("' + img.getAttribute('src') + '")');
+    var title = a.querySelector('.gal-title').textContent;
+    el.querySelector('.st-ttl').textContent = title;
+    el.querySelector('.st-line').textContent = a.getAttribute('data-began') || '';
+    var keep = el.querySelector('[data-work-keep]'), rel = el.querySelector('[data-work-release]'), dots = el.querySelector('[data-work-menu]');
+    keep.setAttribute('href', a.getAttribute('href'));
+    keep.setAttribute('aria-label', a.getAttribute('data-keep-label') || title);
+    rel.setAttribute('href', a.getAttribute('data-release') || a.getAttribute('href'));
+    rel.setAttribute('aria-label', a.getAttribute('data-release-label') || title);
+    dots.setAttribute('data-draft', a.getAttribute('data-draft'));
+    dots.setAttribute('data-kind', a.getAttribute('data-kind'));
+    dots.setAttribute('data-title', title);
+    dots.setAttribute('aria-label', 'More for ' + title);
+    return el;
+  }
+  /* WHAT A TILE SHOWS: {el, title, mount(), play()}, or null if it is gone. */
+  function prepare(a) {
+    if (isWork(a)) {
+      if (!workTpl || !draftBase) return Promise.resolve(null);
+      return drawingOf(draftBase.replace('__ID__', encodeURIComponent(a.getAttribute('data-draft')))).then(function (payload) {
+        if (!payload) return null;
+        var el = workEl(a), told = toldOf(a), p = null;
+        var it = { el: el, title: el.querySelector('.st-ttl').textContent, work: true };
+        it.mount = function () { if (!p) p = workPlayer(el.querySelector('.skribl-inline'), payload, told && told.over); return p; };
+        it.play = function () { return playThen(it.mount()); };
+        return it;
+      });
+    }
+    return fetchPiece(a.getAttribute('data-piece')).then(function (j) {
+      if (!j) return null;
+      var box = doc.createElement('div');
+      box.innerHTML = j.html;
+      var el = box.firstElementChild;
+      return { el: el, title: j.title, work: false,
+               mount: function () { return mountIn(el); }, play: function () { return playThen(mountIn(el)); } };
+    });
+  }
 
-  /* The tile's own picture: its plate, as the tile crops its card. */
+  /* THE EASEL'S OWN, the piece last saved: its drawing once, then its player. */
+  if (easel) {
+    var api0 = easel.getAttribute('data-draft-api'), box0 = easel.querySelector('.skribl-inline');
+    if (api0 && box0) drawingOf(api0).then(function (payload) {
+      if (!payload) return;
+      var p0 = workPlayer(box0, payload, (toldOf(easel) || {}).over);
+      if (p0) {
+        easel.classList.add('is-playing-ready');
+        replay = function () { return playThen(p0); };
+      }
+    });
+  }
+
+  /* ---- the pictures on their way ------------------------------------------- */
+  /* A released tile's picture is its plate, as the tile crops its card; a piece in
+   * progress's, its whole canvas (.is-whole), drawn contained in its tile. */
   function plateOf(a) { return a.querySelector('.gal-plate'); }
   function groundOf(a) { var g = a.querySelector('.gal-pic'); return g ? getComputedStyle(g).getPropertyValue('--plate-ground') : ''; }
+  function fromRect(a) {
+    var plate = plateOf(a);
+    if (plate) return rectOf(plate);
+    var img = a.querySelector('.gal-thumb') || a;
+    var r = img.getBoundingClientRect(), nw = img.naturalWidth || r.width, nh = img.naturalHeight || r.height;
+    var s = Math.min(r.width / nw, r.height / nh), w = nw * s, h = nh * s;
+    return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w: w, h: h };
+  }
   function picture(a, cls) {
-    var plate = plateOf(a), img = plate && plate.querySelector('img');
+    var plate = plateOf(a), src = plate ? plate.querySelector('img') : a.querySelector('.gal-thumb');
     var el = doc.createElement('div');
-    el.className = cls;
-    el.setAttribute('style', plate ? plate.getAttribute('style') || '' : '');
+    el.className = cls + (plate ? '' : ' is-whole');
+    if (plate) el.setAttribute('style', plate.getAttribute('style') || '');
     var g = groundOf(a);
     if (g) el.style.setProperty('--plate-ground', g);
-    if (img) el.innerHTML = '<img alt="" src="' + img.getAttribute('src') + '">';
+    if (src) {
+      var img = doc.createElement('img');
+      img.alt = '';
+      img.src = src.getAttribute('src');
+      el.appendChild(img);
+    }
     return el;
   }
   function flyer(a, from) {
@@ -188,8 +276,8 @@
   }
   /* The finished drawing, held in the player's box until it has begun to draw
    * itself, then faded away: never a blink to blank paper, never the ▶ between. */
-  function holdStill(panel, a) {
-    var box = panel.querySelector('.skribl-inline');
+  function holdStill(el, a) {
+    var box = el.querySelector('.skribl-inline');
     if (!box) return null;
     var c = picture(a, 'st-still');
     box.appendChild(c);
@@ -201,30 +289,30 @@
   }
 
   /* ---- ON A PHONE: the sheet ------------------------------------------- */
-  function panelFor(j) {
+  function panelFor(it) {
     var panel = doc.createElement('div');
     panel.className = 'st-view-panel';
-    panel.appendChild(pieceEl(j));
+    panel.appendChild(it.el);
     return panel;
   }
   function open(a) {
     if (busy || layer) return;
     busy = true;
-    fetchPiece(a.getAttribute('data-piece')).then(function (j) {
-      if (!j) { busy = false; say('gone'); return; }
+    prepare(a).then(function (it) {
+      if (!it) { busy = false; say('gone'); return; }
       cur = a;
       layer = doc.createElement('div');
       layer.className = 'st-view';
       layer.innerHTML = '<div class="st-view-scrim"></div><div class="st-view-sheet" role="dialog" aria-modal="true" tabindex="-1">' +
         '<div class="make-grip" aria-hidden="true"></div><div class="st-view-track"></div></div>';
       var sheet = layer.querySelector('.st-view-sheet');
-      sheet.setAttribute('aria-label', j.title);
-      var panel = panelFor(j);
+      sheet.setAttribute('aria-label', it.title);
+      var panel = panelFor(it);
       panel.classList.add('is-flying');
       layer.querySelector('.st-view-track').appendChild(panel);
       doc.body.appendChild(layer);
       doc.documentElement.style.overflow = 'hidden';   // the shelf stays put under the sheet
-      mountIn(panel);
+      it.mount();
       var c = holdStill(panel, a);
       wire(sheet);
       var landed = function () {
@@ -232,14 +320,14 @@
         panel.classList.add('is-landed');
         busy = false;
         sheet.focus({ preventScroll: true });
-        return playIn(panel).then(function () { return letGo(c); });
+        return it.play().then(function () { return letGo(c); });
       };
       if (still.matches) {
         frame().then(function () { layer.classList.add('is-open'); return landed(); });
         return;
       }
-      var box = panel.querySelector('.skribl-inline'), plate = plateOf(a);
-      var to = rectOf(box), from = plate ? rectOf(plate) : to;
+      var box = panel.querySelector('.skribl-inline');
+      var to = rectOf(box), from = fromRect(a);
       var f = flyer(a, from);
       a.classList.add('is-lifted');
       frame().then(function () {
@@ -254,21 +342,21 @@
   }
   function go(dir, dx) {
     if (busy || !layer || !cur) return;
-    var list = tiles(), i = list.indexOf(cur), next = list[i + dir];
+    var list = shelfOf(cur), i = list.indexOf(cur), next = list[i + dir];
     var track = layer.querySelector('.st-view-track'), old = track.querySelector('.st-view-panel');
     if (!next) { old.style.transition = 'transform 0.3s ' + EASE; old.style.transform = ''; return; }
     busy = true;
-    fetchPiece(next.getAttribute('data-piece')).then(function (j) {
-      if (!j) { busy = false; old.style.transform = ''; say('gone'); return; }
+    prepare(next).then(function (it) {
+      if (!it) { busy = false; old.style.transform = ''; say('gone'); return; }
       if (window.SkriblInline) window.SkriblInline.stopAll();
-      var w = track.clientWidth, panel = panelFor(j);
+      var w = track.clientWidth, panel = panelFor(it);
       panel.classList.add('is-landed');
       if (!still.matches) panel.style.transform = 'translateX(' + (dir * w + (dx || 0)) + 'px)';
       else panel.style.opacity = '0';
       track.appendChild(panel);
-      mountIn(panel);
+      it.mount();
       var c = holdStill(panel, next);
-      layer.querySelector('.st-view-sheet').setAttribute('aria-label', j.title);
+      layer.querySelector('.st-view-sheet').setAttribute('aria-label', it.title);
       frame().then(function () {
         if (still.matches) {
           panel.style.transition = old.style.transition = 'opacity 0.2s ease';
@@ -287,7 +375,7 @@
         cur = next;
         if (!still.matches) cur.classList.add('is-lifted');
         busy = false;
-        return playIn(panel).then(function () { return letGo(c); });
+        return it.play().then(function () { return letGo(c); });
       });
     });
   }
@@ -300,15 +388,16 @@
       a.classList.remove('is-lifted');
       layer.remove();
       layer = null;
+      cur = null;
       busy = false;
       a.focus({ preventScroll: true });
     };
     /* the shelf brought to its tile, under the sheet, when it has moved out of sight */
     doc.documentElement.style.overflow = '';
-    var to = rectOf(plateOf(a) || a);
+    var to = fromRect(a);
     if (to.y < 60 || to.y + to.h > window.innerHeight - 80) {
       window.scrollBy({ top: to.y - window.innerHeight * 0.35, behavior: 'instant' });
-      to = rectOf(plateOf(a) || a);
+      to = fromRect(a);
     }
     layer.classList.remove('is-open');
     if (panel) panel.classList.remove('is-landed');
@@ -361,55 +450,97 @@
     sheet.querySelector('.make-grip').addEventListener('click', close);
   }
 
-  /* ---- ON A DESK: the stage beside the shelf ------------------------------ */
+  /* ---- ON A DESK: the easel is the stage beside the shelf ------------------- */
+  /* One mark at a time: the piece on the stage says so on its tile, "On the
+   * easel" for your work in progress, "Playing now" for a released piece. */
   function mark(a) {
-    tiles().forEach(function (t) {
-      var w = t.querySelector('.ga-who');
-      t.classList.toggle('is-playing', t === a);
+    Array.prototype.forEach.call(doc.querySelectorAll('a.st-out[data-piece], a.st-work[data-draft]'), function (t) {
+      var w = t.querySelector('.ga-who'), on = t === a;
+      t.classList.toggle('is-playing', on);
       if (!w) return;
-      if (t === a) { if (w.getAttribute('data-was') === null) w.setAttribute('data-was', w.textContent); w.textContent = 'Playing now'; }
-      else if (w.getAttribute('data-was') !== null) { w.textContent = w.getAttribute('data-was'); w.removeAttribute('data-was'); }
+      if (on) {
+        if (w.getAttribute('data-was') === null) w.setAttribute('data-was', w.textContent);
+        w.textContent = isWork(t) ? (WORDS.on_easel || 'On the easel') : (WORDS.playing || 'Playing now');
+      } else if (w.getAttribute('data-was') !== null) { w.textContent = w.getAttribute('data-was'); w.removeAttribute('data-was'); }
     });
   }
   function turn(fill) {
     easel.classList.add('is-turning');
     return wait(still.matches ? 200 : 190).then(function () {
       if (window.SkriblInline) window.SkriblInline.stopAll();
-      /* What comes onto the stage has its style worked out inside fill (a piece's
-       * player put on, the easel's own focus handed back), under the turn, so it
-       * fades in: put there with nothing working it out, it popped in (Dec 13).
-       * verify_studio 14 asks both ways, without helping them. */
+      /* What comes onto the stage has its style worked out inside fill, under the
+       * turn, so it fades in: put there with nothing working it out, it popped in
+       * (Dec 13). verify_studio 14 and 17 ask, without helping them. */
       fill();
       return frame();
     }).then(function () { easel.classList.remove('is-turning'); });
   }
   function stage(a) {
     if (busy) return;
+    var work = isWork(a);
+    chose = work ? 'work' : 'out';
+    if (work && !easelKids && a.getAttribute('data-draft') === onEasel) {
+      /* already on the easel: it plays again from its start */
+      if (replay) replay();
+      return;
+    }
     busy = true;
-    fetchPiece(a.getAttribute('data-piece')).then(function (j) {
-      if (!j) { busy = false; say('gone'); return; }
-      var el = pieceEl(j), tpl = doc.querySelector('template[data-studio-back]');
-      if (tpl) {
-        var back = tpl.content.firstElementChild.cloneNode(true);
-        back.addEventListener('click', home);
-        el.querySelector('.st-words').appendChild(back);
+    prepare(a).then(function (it) {
+      if (!it) { busy = false; say('gone'); return; }
+      var c = null, holder = null, ready = Promise.resolve();
+      if (work) {
+        /* MADE READY OUT OF SIGHT, AT THE EASEL'S OWN WIDTH, before the turn: its
+         * player built (a photo under the drawing decoded there, the heaviest
+         * moment) while the piece before it still shows, so the turn itself is only
+         * a swap, with no empty easel between. */
+        holder = doc.createElement('div');
+        holder.className = 'st-ready';
+        holder.setAttribute('aria-hidden', 'true');
+        holder.style.width = easel.clientWidth + 'px';
+        holder.appendChild(it.el);
+        doc.body.appendChild(holder);
+        it.mount();
+        c = holdStill(it.el, a);
+        ready = idle();
+      } else {
+        var tpl = doc.querySelector('template[data-studio-back]');
+        if (tpl) {
+          var back = tpl.content.firstElementChild.cloneNode(true);
+          back.addEventListener('click', home);
+          it.el.querySelector('.st-words').appendChild(back);
+        }
       }
-      var c = null;
-      return turn(function () {
-        if (!easelKids) { easelKids = doc.createDocumentFragment(); while (easel.firstChild) easelKids.appendChild(easel.firstChild); }
-        else easel.textContent = '';
-        easel.appendChild(el);
-        /* Its finished picture held in its box until it has begun to draw itself,
-         * as on a phone (its player put on first, as there): never a blink to
-         * blank paper, never the ▶ between. */
-        mountIn(el);
-        c = holdStill(el, a);
-        easel.setAttribute('aria-label', j.title);
-        cur = a;
-        mark(a);
+      return ready.then(function () {
+        return turn(function () {
+          if (work) {
+            /* your work in progress now: what was put aside for a released piece goes */
+            easelKids = null;
+            easel.textContent = '';
+            it.el.querySelector('.st-ttl').id = 'stEaselTitle';
+            easel.appendChild(it.el);
+            holder.remove();
+            getComputedStyle(it.el).opacity;   // its style worked out here, under the turn
+            easel.removeAttribute('aria-label');
+            onEasel = a.getAttribute('data-draft');
+            replay = it.play;
+            cur = null;
+          } else {
+            if (!easelKids) { easelKids = doc.createDocumentFragment(); while (easel.firstChild) easelKids.appendChild(easel.firstChild); }
+            else easel.textContent = '';
+            easel.appendChild(it.el);
+            /* Its finished picture held in its box until it has begun to draw itself,
+             * as on a phone (its player put on first, as there): never a blink to
+             * blank paper, never the ▶ between. */
+            it.mount();
+            c = holdStill(it.el, a);
+            easel.setAttribute('aria-label', it.title);
+            cur = a;
+          }
+          mark(a);
+        });
       }).then(function () {
         busy = false;
-        return playIn(el).then(function () { return letGo(c); });
+        return it.play().then(function () { return letGo(c); });
       });
     });
   }
@@ -421,9 +552,10 @@
       easel.appendChild(easelKids);
       easelKids = null;
       easel.removeAttribute('aria-label');
-      mark(null);
+      mark(workTile(onEasel));
       var c = cur;
       cur = null;
+      chose = null;
       if (c) c.focus({ preventScroll: true });
     }).then(function () { busy = false; });
   }
@@ -437,19 +569,22 @@
       } else say('copy_by_hand', url);
       return;
     }
-    var a = e.target.closest && e.target.closest('[data-studio-released] a.st-out[data-piece]');
+    var a = e.target.closest && e.target.closest('[data-studio-released] a.st-out[data-piece], [data-studio-works] a.st-work[data-draft]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (isWork(a) && (!workTpl || !draftBase)) return;   // no easel's template: the tile's link, its editor
+    if (!isWork(a) && !base) return;
     e.preventDefault();
     if (desk.matches && easel && page && page.classList.contains('has-easel')) stage(a); else open(a);
   });
   doc.addEventListener('keydown', function (e) {
     if (layer && e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (layer && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); return; }
-    if (!layer && easelKids && cur && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
-        && !(e.target.closest && e.target.closest('input, textarea, select, .skribl-inline-line'))) {
-      var list = tiles(), next = list[list.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1)];
-      if (next) { e.preventDefault(); stage(next); }
-    }
+    if (layer || !chose || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, .skribl-inline-line')) return;
+    var now = chose === 'out' ? cur : workTile(onEasel);
+    if (!now) return;
+    var list = shelfOf(now), next = list[list.indexOf(now) + (e.key === 'ArrowRight' ? 1 : -1)];
+    if (next) { e.preventDefault(); stage(next); }
   });
 })();
 
@@ -544,9 +679,13 @@
       var t = el.querySelector && el.querySelector('.gal-title');
       if (t) t.textContent = title;
     });
-    var easel = doc.querySelector('[data-studio-easel]');
-    var dots = easel && easel.querySelector('[data-work-menu][data-draft="' + id + '"]');
-    if (dots) easel.querySelector('.st-ttl').textContent = title;
+    // Where it is shown big, on the easel or in a phone's sheet (A, Dec 13), its title there too.
+    Array.prototype.forEach.call(doc.querySelectorAll('.st-words [data-work-menu][data-draft="' + id + '"]'), function (b) {
+      var t = b.closest('.st-words').querySelector('.st-ttl');
+      if (t) t.textContent = title;
+      var sheet = b.closest('.st-view-sheet');
+      if (sheet) sheet.setAttribute('aria-label', title);
+    });
   }
   workWrap.addEventListener('click', function (e) {
     var a = e.target.closest('[data-work-act]');
@@ -575,6 +714,12 @@
         var easel = doc.querySelector('[data-studio-easel]');
         if (easel && easel.querySelector('[data-work-menu][data-draft="' + cur.id + '"]')) { location.reload(); return; }
         var cell = doc.querySelector('[data-work-cell="' + cur.id + '"]');
+        // Open in a phone's sheet (A, Dec 13): the sheet goes back into its tile first, then the tile goes.
+        if (doc.querySelector('.st-view [data-work-menu][data-draft="' + cur.id + '"]')) {
+          closeViewer();
+          setTimeout(function () { if (cell) cell.remove(); toast('deleted'); }, 450);
+          return;
+        }
         if (cell) cell.remove();
         toast('deleted');
       }, function () { a.disabled = false; say(box, WORDS.failed); });

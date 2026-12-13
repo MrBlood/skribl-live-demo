@@ -6852,3 +6852,40 @@ Until then the demo's own address is Skribl's, and shows none of it.
 
 Checks: `verify_studio.py` 17, `verify_hostseams.py` (the page's words, the
 link page, `how`), `verify_nametab.py` (a date name by either word).
+
+## 124. A, the easel takes any piece (Dec 13)
+
+The owner, at blooby.app on a desk: "I go to studio and click on a draft, it
+opens it in blooby. pad. What is the point of the player on the left?" The
+easel played the piece saved last and nothing else; every other piece's tile
+went straight to its editor. Mocked as A, B and C (the Studio mocks'
+easel.html), and the owner's "A on th easel" (DECISIONS.md, "A, the easel
+takes any piece"):
+
+- **On a desk** the wall beside the easel is every piece in progress,
+  "Working on", newest saved first, the easel's own first, its tile "On the
+  easel". A click on a piece puts it on the easel, where it draws itself,
+  with its title, "Started … · N sittings", Keep drawing, Release and its ⋯
+  (`studio.js` `stage`, from the tile's own data and
+  `template[data-studio-work]`); its tile then says "On the easel". It is made
+  ready out of sight before the easel turns (its player built, a photo under
+  it decoded, its finished picture over it), so the turn is only a swap,
+  then the picture is let go as it begins to draw. A released piece still
+  plays there with "Playing now", one mark at a time, and Back to your work
+  in progress brings back the piece put on the easel last. A click on the
+  piece already there plays it again; the arrow keys step through the shelf
+  chosen from.
+- **On a phone** the easel stays at the top and the wall is the rest, "Also
+  working on" (the easel's own tile is hidden there). A tap grows the piece
+  into the sheet, as a released piece's does, where it draws itself with
+  Keep drawing, Release and its ⋯; swipe sideways for the next piece in
+  progress, down to put it back into its tile.
+- **A tall piece** is kept to the player's own ceiling, `min(70vh, 640px)`,
+  as a released piece is, centred, so Keep drawing stays on the screen.
+- **A Flip** goes on the easel the same way and plays its pages; Keep
+  drawing opens it in Flip. Nothing changes inside the Pad or Flip.
+- A tile's link is still its editor (`?draft=<id>`), for a new tab and with
+  no script; it is named for its piece ("Fred, 4 sittings · 3 min"), and
+  Keep drawing keeps "Keep drawing Fred in the Pad".
+
+Checks: `verify_studio.py` 18 (and 3, 6, 7, 14, 15 read what A shows).
