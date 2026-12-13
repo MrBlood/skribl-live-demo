@@ -1,0 +1,752 @@
+#!/usr/bin/env python3
+"""The Studio (social/studio.py, studio.html, studio.js; the owner's big idea,
+Dec 12, "We're artists first... You're safe from the masses, until you're
+ready", and round one of the mocks, C, the easel: "All yes"; DECISIONS.md,
+"The Studio, the owner's big idea"; docs/SOCIAL-SITE.md section 109), through
+the demo's own server, with Chromium's virtual authenticator for the site's
+people.
+
+  1. THE WAY IN, AND NOBODY ELSE'S: signed out, /studio is the way in (Sign
+     in, back here); your own page has the Studio button beside Edit profile,
+     painted, with the Pad's nib, and nobody else's page has it; your tabs
+     are Posts, Gallery, Likes and Bookmarks (the Drafts tab moved in), its
+     old address sends you to the Studio and anybody else to your page; and
+     a Studio shows its own person's work and nobody else's, in the page and
+     in its source.
+  2. THE EASEL: the piece last saved, its title, "Started just now", Keep
+     drawing to the editor that made it (?draft=<id>); its board in the
+     drawing's own shape from the first paint (a tall one tall), and the
+     same once the player has it (nothing moves); played by the in-post
+     player from its own drawing, painted, its pill "drawn in N sec" and no
+     second time beside it; its ground the drawing's own; a Flip there says
+     its pages and opens in Flip.
+  3. THE SHELVES: "Also working on", the rest newest saved first, each to
+     its own editor with its line; Released, your art newest first ("Released
+     just now"), never a post with words nor anybody else's; "Start
+     something", Make's own Draw and Flip; quiet: no tab bar, no bell, the
+     arrow at the top's start, back to your page; a heading only over
+     something.
+  4. EMPTY, AND PARTLY: nothing yet, Draw and Flip under the head and one
+     quiet line, no heading; one piece and some art, no "Also working on".
+  5. SEE ALL: past twelve pieces of art, the twelve newest and See all, to
+     your Gallery tab; at twelve or fewer, none.
+  6. KEEP DRAWING OPENS IT: the Pad with the easel's draft open and drawn;
+     a Flip piece's tile opens Flip with its pages.
+  7. A DESK: the easel's drawing and its words side by side, the words at
+     the drawing's foot; the wall three across.
+  8. EVERY WORD 4.5:1 ON WHAT IS PAINTED BEHIND IT, every target 44px:
+     phone and desk, light and dark, full and empty.
+  9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
+
+STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
+shown red by breaking the part it reads, and green as built: DECISIONS.md,
+"The Studio, step 1".
+"""
+import base64
+import html
+import io
+import json
+import math
+import os
+import re
+import secrets
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.cookiejar import CookieJar
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from assertions import make_check
+
+ROOT = Path(__file__).resolve().parents[1]
+PART = os.environ.get("STUDIO_PART", "")
+results = []
+check = make_check(results, with_detail=True)
+
+
+def part(n, label):
+    if PART and str(n) not in PART.split(","):
+        return False
+    print(f"\nSTUDIO {n} — {label}")
+    return True
+
+
+def stopped(n, exc):
+    """A section whose steps could not go on says so as a red row, and the run goes on."""
+    check(f"section {n} ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc}")
+    print("No assertions were executed. This is NOT evidence the Studio works.")
+    raise SystemExit(77)
+try:
+    import webauthn  # noqa: F401  -- the site's own dependency (constraints.txt)
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc} (pip install -r constraints.txt --require-hashes)")
+    raise SystemExit(77)
+try:
+    from PIL import Image, ImageDraw
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc} (harness/requirements.txt: a draft's picture is made with Pillow here)")
+    raise SystemExit(77)
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+# ---- the demo's own server, with what the site's people need -------------------
+TMP = tempfile.mkdtemp(prefix="studio-")
+DB = os.path.join(TMP, "site.db")
+LOG = os.path.join(TMP, "server.log")
+PORT = free_port()
+BASE = f"http://localhost:{PORT}"
+FIRST = "first-" + secrets.token_urlsafe(18)
+ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-studio-" + secrets.token_hex(8),
+           SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
+           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
+for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
+          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
+    ENV.pop(k, None)
+subprocess.run([sys.executable, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
+               cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=120)
+_logf = open(LOG, "w")
+SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
+                          cwd=ROOT, env=ENV, stdout=_logf, stderr=subprocess.STDOUT)
+
+
+def _stop():
+    SERVER.terminate()
+    try:
+        SERVER.wait(10)
+    except subprocess.TimeoutExpired:
+        SERVER.kill()
+
+
+import atexit  # noqa: E402
+atexit.register(_stop)
+for _ in range(120):
+    try:
+        with urllib.request.urlopen(BASE + "/api/skribls?limit=1", timeout=2) as r:
+            if r.status == 200:
+                break
+    except Exception:
+        time.sleep(0.25)
+else:
+    print(f"server on {PORT} did not answer; {open(LOG).read()[-800:]}")
+    raise SystemExit(1)
+
+# A PHONE IS A TOUCH PHONE (WORKING-AGREEMENTS): is_mobile and has_touch, the owner's 402 x 874.
+PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
+DESK = dict(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+ERRS = []
+WATCH = ("document.addEventListener('securitypolicyviolation', e => "
+         "(window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));")
+# THE BOARD AT ITS FIRST PAINT: its height when the page is parsed, before the drawing is fetched (studio.js).
+FIRST_PAINT = ("document.addEventListener('DOMContentLoaded', () => { const b = document.querySelector('.st-board');"
+               " if (b) { const r = b.getBoundingClientRect(); window.__board0 = { w: r.width, h: r.height }; } });")
+_addr = [0]
+
+
+def address():
+    _addr[0] += 1
+    return f"10.{190 + _addr[0] // 250}.{_addr[0] % 250}.9"
+
+
+def db(sql, args=()):
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        return con.execute(sql, args).fetchall()
+    finally:
+        con.close()
+
+
+def cli(*args):
+    out = subprocess.run([sys.executable, "-m", "flask", "--app", "app", "social", *args, "--base", BASE],
+                         cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
+    return out.stdout.strip().splitlines()[-1] if out.returncode == 0 else None
+
+
+def drawing(seed=0, n=40, step=30, size=(816, 612), flip=False):
+    """A small drawing as the editors hand one back (`n` points `step` ms apart), or a Flip of three pages."""
+    pts = [{"x": round(size[0] / 2 + math.cos((i + seed) / 9) * (30 + i * 3), 1),
+            "y": round(size[1] / 2 + math.sin((i + seed) / 9) * (30 + i * 3), 1),
+            "color": "#7c5cff", "size": 6 + (i % 4), "t": i * step, "start": i == 0} for i in range(n)]
+    body = {"version": 2, "schemaVersion": 2, "playbackMode": "flip" if flip else "replay",
+            "canvasSize": {"cssWidth": size[0], "cssHeight": size[1]},
+            "frames": [{"strokes": pts, "strokeGroups": [n], "background": {"color": "#f6f2ea"}}]}
+    if flip:
+        body["fps"] = 12
+        body["frames"] += [{"strokes": [dict(p, x=p["x"] + 20 * k) for p in pts], "strokeGroups": [n],
+                            "background": {"color": "#f6f2ea"}} for k in (1, 2)]
+    return body
+
+
+def thumb_of(rgb, size=(240, 180)):
+    """A draft's small picture as the editors make one: a JPEG data URL of the canvas's shape, the paper and a line."""
+    w, h = size
+    im = Image.new("RGB", size, (246, 242, 234))
+    ImageDraw.Draw(im).line([(w * 0.15, h * 0.66), (w * 0.38, h * 0.27), (w * 0.62, h * 0.77), (w * 0.85, h * 0.32)],
+                            fill=rgb, width=8)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **kw):
+        return None
+
+
+class Client:
+    """The site's own requests, without a browser, as a signed-in person (or nobody)."""
+
+    def __init__(self, cookies=None, xff=None, origin=BASE):
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()), _NoRedirect())
+        self.xff = xff or address()
+        self.origin = origin
+        self.token = None
+        self.cookie_header = "; ".join(f"{c['name']}={c['value']}" for c in (cookies or []))
+
+    def _req(self, method, path, body=None, headers=None):
+        h = {"X-Forwarded-For": self.xff}
+        if self.cookie_header:
+            h["Cookie"] = self.cookie_header
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            h["Content-Type"] = "application/json"
+        if method == "POST" and self.origin:
+            h["Origin"] = self.origin
+        h.update(headers or {})
+        req = urllib.request.Request(BASE + path, data=data, method=method, headers=h)
+        try:
+            with self.op.open(req, timeout=60) as r:
+                return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode("utf-8", "replace"), dict(e.headers)
+
+    def get(self, path):
+        st, text, headers = self._req("GET", path)
+        m = re.search(r'<meta name="social-csrf" content="([^"]+)"', text)
+        if m:
+            self.token = m.group(1)
+        return st, text, headers
+
+    def post_json(self, path, body):
+        st, text, _ = self._req("POST", path, body=body, headers={"X-Social-CSRF": self.token or ""})
+        try:
+            return st, json.loads(text)
+        except ValueError:
+            return st, text
+
+
+class Person:
+    """One browser with its own passkey, from an address of its own."""
+
+    def __init__(self, b):
+        self.xff = address()
+        self.ctx = b.new_context(extra_http_headers={"X-Forwarded-For": self.xff}, **PHONE)
+        self.ctx.add_init_script(WATCH)
+        self.pg = self.ctx.new_page()
+        self.pg.on("pageerror", lambda e: ERRS.append(f"join pageerror: {e} @ {self.pg.url}"))
+        cdp = self.ctx.new_cdp_session(self.pg)
+        cdp.send("WebAuthn.enable")
+        cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+            "protocol": "ctap2", "transport": "internal", "hasResidentKey": True, "hasUserVerification": True,
+            "isUserVerified": True, "automaticPresenceSimulation": True}})
+        self.handle = None
+
+    def client(self):
+        return Client(cookies=self.ctx.cookies(BASE), xff=self.xff)
+
+
+def browser_as(b, who, screen="phone", scheme="light", reduced=False, init=None):
+    kw = {"reduced_motion": "reduce"} if reduced else {}
+    ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
+                        **(PHONE if screen == "phone" else DESK), **kw)
+    ctx.add_init_script(WATCH)
+    for s_ in ([init] if isinstance(init, str) else (init or [])):
+        ctx.add_init_script(s_)
+    if who:
+        ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly",
+                                                             "sameSite", "secure", "expires")}
+                         for c in who.ctx.cookies(BASE)])
+    pg = ctx.new_page()
+    tag = f"{screen}/{scheme}{' reduced' if reduced else ''} as {who.handle if who else 'nobody'}"
+    pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {pg.url}"))
+    pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
+          if m.type == "error" and "Failed to load resource" not in m.text else None)
+    return ctx, pg
+
+
+def close_ctx(ctx, pg):
+    try:
+        ERRS.extend(f"csp: {v}" for v in pg.evaluate("() => window.__csp || []"))
+    except Exception:
+        pass
+    ctx.close()
+
+
+_people = {}
+
+
+def member(b, handle, name):
+    """Somebody who joined through an invite (the first through the first invite code), signed in."""
+    if handle in _people:
+        return _people[handle]
+    p = Person(b)
+    link = (BASE + "/social/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
+    pg = p.pg
+    pg.goto(link)
+    pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
+                         timeout=15000)
+    pg.fill("#joinName", name)
+    pg.fill("#joinHandle", handle)
+    pg.check("#joinAge")
+    with pg.expect_navigation(timeout=20000):
+        pg.click("form[data-passkey] button[type=submit]")
+    p.handle = handle
+    _people[handle] = p
+    return p
+
+
+def save_draft(who, kind, title, payload, thumbnail):
+    """A draft saved to `who`'s account through Skribl's own API, as the editors' Save does: its id."""
+    ctx = who.ctx
+    ctx.request.get(BASE + "/api/skribls?limit=1")
+    tok = next((c["value"] for c in ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+    r = ctx.request.post(BASE + "/api/drafts", data=json.dumps({"kind": kind, "title": title, "payload": payload,
+                                                                "thumbnail": thumbnail}),
+                         headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok})
+    return r.json().get("id") if r.ok else f"refused {r.status} {r.text()[:120]}"
+
+
+def post_art(who, title, seed):
+    """Art, as Post as art sends it (/social/posts, art: true): its post's address, or None."""
+    c = who.client()
+    c.get("/social/")
+    st, j = c.post_json("/social/posts", {"art": True, "title": title, "payload": drawing(seed=seed)})
+    return j.get("post") if st == 200 and isinstance(j, dict) else None
+
+
+def post_words(who, words, seed):
+    """A post with words and a drawing (not art): its address, or None."""
+    c = who.client()
+    c.get("/social/")
+    st, j = c.post_json("/social/posts", {"words": words, "payload": drawing(seed=seed)})
+    return j.get("post") if st == 200 and isinstance(j, dict) else None
+
+
+def studio(pg, wait_player=True):
+    """The Studio opened, and (with a piece on the easel) its player ready."""
+    pg.goto(BASE + "/social/studio")
+    pg.wait_for_load_state("load")
+    if wait_player and pg.query_selector("[data-studio-easel]"):
+        try:
+            pg.wait_for_function("() => document.querySelector('[data-studio-easel]').classList.contains('is-playing-ready')",
+                                 timeout=15000)
+        except Exception:  # noqa: BLE001 -- a player that never came is the rows' red
+            pass
+    pg.wait_for_timeout(500)
+
+
+# What a Studio shows, read off the page: its parts in order, each painted where it is.
+READ_STUDIO = r"""() => {
+  const painted = e => { if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, innerHeight - r.top - 2);
+    if (y < 0 || y > innerHeight) return 'offscreen';
+    const at = document.elementFromPoint(x, y); return !!at && (at === e || e.contains(at)); };
+  const tiles = sel => [...document.querySelectorAll(sel + ' > .gal-tile')].map(a => ({
+    href: a.getAttribute('href'), draft: a.getAttribute('data-draft'), kind: a.getAttribute('data-kind'), post: a.getAttribute('data-post'),
+    title: (a.querySelector('.gal-title') || {}).textContent, line: (a.querySelector('.ga-who') || {}).textContent,
+    img: (() => { const i = a.querySelector('img'); return i ? { ok: i.complete && i.naturalWidth > 0, fit: getComputedStyle(i).objectFit } : null; })() }));
+  const easel = document.querySelector('[data-studio-easel]');
+  const board = easel && easel.querySelector('.st-board');
+  const box = document.getElementById('studioEasel');
+  const keep = easel && easel.querySelector('.st-acts a');
+  const dur = box && box.querySelector('.skribl-inline-dur');
+  const pill = box && box.querySelector('.skribl-inline-play');
+  // THE PILL IS SEEN, NOT TAPPED (the veil takes the tap, so a point there finds the veil): on the drawing,
+  // whole inside the board, and drawn (not hidden, not faded out).
+  const shown = e => { if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(), o = board.getBoundingClientRect(), c = getComputedStyle(e);
+    return r.left >= o.left - 0.5 && r.right <= o.right + 0.5 && r.top >= o.top - 0.5 && r.bottom <= o.bottom + 0.5
+           && c.visibility === 'visible' && +c.opacity > 0.9 && r.width > 40; };
+  let ink = null;
+  const cv = box && box.querySelector('canvas.skribl-inline-canvas');
+  if (cv && cv.width && cv.height) { try { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 16) { if (Math.abs(d[i] - 246) + Math.abs(d[i + 1] - 242) + Math.abs(d[i + 2] - 234) > 60) n++; } ink = n; } catch (e) { ink = 'unread'; } }
+  const back = document.querySelector('header.top a.top-back');
+  const br = board && board.getBoundingClientRect();
+  const doors = [...document.querySelectorAll('.st-ways .make-door')].map(a => ({ href: a.getAttribute('href'),
+    words: a.querySelector('.make-words').innerText.replace(/\s+/g, ' ').trim() }));
+  return {
+    title: (document.querySelector('.page-title') || {}).textContent, sub: (document.querySelector('.page-sub') || {}).textContent,
+    heads: [...document.querySelectorAll('.st-page h2.st-h')].map(h => h.textContent.trim()),
+    easel: easel ? { title: easel.querySelector('.st-ttl').textContent, line: easel.querySelector('.st-line').textContent,
+                     keep: keep && keep.getAttribute('href'), keepWords: keep && keep.textContent.trim(), keepPainted: painted(keep),
+                     ready: easel.classList.contains('is-playing-ready'), w: br.width, h: br.height,
+                     first: window.__board0 || null, boxAr: box ? box.style.aspectRatio : null,
+                     ground: getComputedStyle(board).getPropertyValue('--plate-ground').trim(),
+                     ink: ink, pill: pill ? pill.innerText.trim() : null, pillPainted: shown(pill),
+                     dur: dur ? (dur.getClientRects().length ? dur.getBoundingClientRect().width : 0) : 0 } : null,
+    works: tiles('[data-studio-works]'), released: tiles('[data-studio-released]'),
+    more: (() => { const m = document.querySelector('.st-more'); return m ? { href: m.getAttribute('href'), words: m.textContent.trim() } : null; })(),
+    doors: doors, empty: (document.querySelector('.st-empty') || {}).textContent || null,
+    order: [...document.querySelectorAll('.st-page > *')].map(e => e.className.split(' ')[0] || e.tagName),
+    nav: !!document.querySelector('nav.nav'), bell: !!document.querySelector('.top-bell, .top-letters'),
+    back: back ? { href: back.getAttribute('href'), label: back.getAttribute('aria-label'), left: back.getBoundingClientRect().left,
+                   painted: painted(back) } : null,
+  }; }"""
+
+READ = """(sel) => {
+  const rgba = s => { const m = (s.match(/[\\d.]+/g) || []).map(Number); return m.length >= 3 ? [m[0], m[1], m[2], m.length > 3 ? m[3] : 1] : null; };
+  const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+                     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const ground = e => { const layers = [];
+    for (let n = e; n; n = n.parentElement) { const b = rgba(getComputedStyle(n).backgroundColor);
+      if (b && b[3] > 0) { layers.push(b); if (b[3] >= 1) break; } }
+    let g = [255, 255, 255];
+    for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i]; g = [0, 1, 2].map(k => l[k] * l[3] + g[k] * (1 - l[3])); }
+    return g; };
+  const SKRIBLS = '.skribl-inline, .skribl-inline-line';
+  const out = { read: 0, low: [], small: [], lowest: 99 };
+  const roots = [...document.querySelectorAll(sel)];
+  roots.forEach(root => root.querySelectorAll('*').forEach(e => {
+    if (!e.getClientRects().length || e.closest('[hidden], .words, .sr, ' + SKRIBLS)) return;
+    const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!own) return;
+    const r = e.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return;
+    const c = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+    if (!c || !(c === e || e.contains(c) || c.contains(e))) return;
+    const st = getComputedStyle(e);
+    if (+st.opacity === 0) return;
+    const k = ratio(rgba(st.color), ground(e));
+    out.read++; out.lowest = Math.min(out.lowest, Math.round(k * 100) / 100);
+    if (k < 4.5) out.low.push((e.className || e.tagName) + ' "' + e.textContent.trim().slice(0, 24) + '" ' + k.toFixed(2));
+  }));
+  roots.forEach(root => root.querySelectorAll('a[href], button').forEach(e => {
+    if (!e.getClientRects().length || e.closest('[hidden], .words, ' + SKRIBLS)) return;
+    if (getComputedStyle(e).visibility === 'hidden') return;
+    const r = e.getBoundingClientRect();
+    if (r.width < 44 || r.height < 44) out.small.push((e.className || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }));
+  return out; }"""
+
+T = {}
+
+
+def people(b):
+    """Ana's work in progress and art, Ben's own, Cy with nothing, and Dee's thirteen pieces of art."""
+    if T:
+        return T
+    tag = secrets.token_hex(3)
+    ana, ben, cy, dee = (member(b, "ana", "Ana Ruiz"), member(b, "ben", "Ben Ode"), member(b, "cyd", "Cyd Park"),
+                         member(b, "dee", "Dee Fox"))
+    # HER DRAFTS, oldest saved first: the cat, the bike (a Flip), the snail, and last a tall one, on the easel.
+    d1 = save_draft(ana, "pad", f"Marlowe {tag}", drawing(seed=1), thumb_of((31, 27, 46)))
+    d2 = save_draft(ana, "flip", f"The bike {tag}", drawing(seed=2, flip=True), thumb_of((255, 111, 145)))
+    d3 = save_draft(ana, "pad", f"Slow going {tag}", drawing(seed=3), thumb_of((124, 92, 255)))
+    d4 = save_draft(ana, "pad", f"A tall one {tag}", drawing(seed=4, size=(612, 816)), thumb_of((124, 92, 255), (180, 240)))
+    art = [post_art(ana, f"Memento {tag}", 11), post_art(ana, f"Biscuit {tag}", 12)]
+    words = post_words(ana, f"Just words and a doodle {tag}", 13)
+    bd = save_draft(ben, "pad", f"Ben's own draft {tag}", drawing(seed=21), thumb_of((31, 27, 46)))
+    bart = post_art(ben, f"Ben's art {tag}", 22)
+    dart = [post_art(dee, f"Dee {k} {tag}", 30 + k) for k in range(13)]
+    T.update(tag=tag, ana=ana, ben=ben, cy=cy, dee=dee, d1=d1, d2=d2, d3=d3, d4=d4, art=art, words=words, bd=bd,
+             bart=bart, dart=dart)
+    made = [d1, d2, d3, d4, bd] + art + [words, bart] + dart
+    check("the Studio's people: Ana's four drafts (the last a tall one), her two pieces of art and a post with words;"
+          " Ben's draft and art; Cy with nothing; Dee's thirteen pieces of art",
+          all(isinstance(x, str) and not x.startswith("refused") for x in made), json.dumps(made)[:400])
+    return T
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+
+    # ------------------------------------------------------------------ 1
+    if part(1, "the way in, and nobody else's"):
+        try:
+            P = people(b)
+            ana, ben, tag = P["ana"], P["ben"], P["tag"]
+            st_, _, hd = Client()._req("GET", "/social/studio")
+            loc = urllib.parse.urlsplit(hd.get("Location") or "")
+            check("signed out, the Studio is the way in: Sign in, and back to the Studio after",
+                  st_ == 302 and loc.path == "/social/signin" and urllib.parse.parse_qs(loc.query).get("next") == ["/social/studio"],
+                  f"{st_} {hd.get('Location')}")
+            seen = {}
+            for who, path, label in ((ana, "/social/@ana", "her own"), (ben, "/social/@ana", "Ben's view"),
+                                     (None, "/social/@ana", "signed out"), (ben, "/social/@ben", "Ben's own")):
+                ctx, pg = browser_as(b, who)
+                pg.goto(BASE + path)
+                pg.wait_for_load_state("load")
+                pg.wait_for_timeout(300)
+                seen[label] = pg.evaluate("""() => { const a = document.querySelector('[data-studio-door]');
+                  const acts = a ? [...a.parentElement.children].filter(e => e.getClientRects().length).map(e => e.textContent.trim()) : null;
+                  let hit = false; if (a) { const r = a.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hit = !!at && (at === a || a.contains(at)); }
+                  return { door: a ? { href: a.getAttribute('href'), words: a.textContent.trim(), nib: !!a.querySelector('svg.nib-ic'),
+                                       painted: hit, h: a.getBoundingClientRect().height, acts: acts } : null,
+                           tabs: [...document.querySelectorAll('[data-prof-tabs] a')].map(t => t.textContent.trim()),
+                           src: document.documentElement.outerHTML.includes('/social/studio') }; }""")
+                close_ctx(ctx, pg)
+            own = seen["her own"]["door"]
+            check("her own page has the Studio button: beside Edit profile, \"Studio\" with the Pad's nib, painted, 44px"
+                  " tall or more, to /social/studio; Ben's own page has his",
+                  bool(own) and own["href"] == "/social/studio" and own["words"] == "Studio" and own["nib"] and own["painted"] is True
+                  and own["h"] >= 44 and (own["acts"] or [None, None])[0] == "Edit profile" and own["acts"][1] == "Studio"
+                  and bool(seen["Ben's own"]["door"]), json.dumps(seen)[:700])
+            check("nobody else's view of her page has it, nor its address, in the page or its source (Ben's, signed out)",
+                  all(not seen[k]["door"] and not seen[k]["src"] for k in ("Ben's view", "signed out")),
+                  json.dumps({k: (seen[k]["door"], seen[k]["src"]) for k in ("Ben's view", "signed out")}))
+            check("her tabs are Posts, Gallery, Likes and Bookmarks: the Drafts tab moved into the Studio",
+                  seen["her own"]["tabs"] == ["Posts", "Gallery", "Likes", "Bookmarks"], json.dumps(seen["her own"]["tabs"]))
+            ac, bc = ana.client(), ben.client()
+            a_old, _, a_hd = ac._req("GET", "/social/@ana/drafts")
+            b_old, _, b_hd = bc._req("GET", "/social/@ana/drafts")
+            more = ac._req("GET", "/social/@ana/more?tab=drafts")[0]
+            check("the Drafts tab's old address sends her to the Studio and anybody else to her page; its JSON answers 404",
+                  a_old == 302 and urllib.parse.urlsplit(a_hd.get("Location") or "").path == "/social/studio"
+                  and b_old == 302 and urllib.parse.urlsplit(b_hd.get("Location") or "").path == "/social/@ana" and more == 404,
+                  f"hers {a_old} {a_hd.get('Location')}; Ben {b_old} {b_hd.get('Location')}; JSON {more}")
+            # The source as it reads: a name's apostrophe is written &#39; there.
+            a_src = html.unescape(ac.get("/social/studio")[1])
+            b_src = html.unescape(bc.get("/social/studio")[1])
+            hers = [f"Marlowe {tag}", f"The bike {tag}", f"Slow going {tag}", f"A tall one {tag}", f"Memento {tag}",
+                    f"Biscuit {tag}", P["d1"], P["d2"], P["d3"], P["d4"]]
+            his = [f"Ben's own draft {tag}", f"Ben's art {tag}", P["bd"]]
+            check("a Studio is its own person's: Ben's has his draft and art and none of Ana's, in its source; Ana's has"
+                  " hers and none of Ben's",
+                  all(x in b_src for x in his) and not any(x in b_src for x in hers)
+                  and all(x in a_src for x in hers) and not any(x in a_src for x in his),
+                  f"Ben's has Ana's {[x for x in hers if x in b_src]}; Ana's has Ben's {[x for x in his if x in a_src]};"
+                  f" missing {[x for x in his if x not in b_src] + [x for x in hers if x not in a_src]}")
+        except Exception as exc:  # noqa: BLE001
+            stopped(1, exc)
+
+    # ------------------------------------------------------------------ 2
+    if part(2, "the easel: the piece last saved, its shape from the first paint, played and painted"):
+        try:
+            P = people(b)
+            ana, tag = P["ana"], P["tag"]
+            looks = {}
+            for scheme in ("light", "dark"):
+                ctx, pg = browser_as(b, ana, "phone", scheme, init=FIRST_PAINT)
+                studio(pg)
+                looks[scheme] = pg.evaluate(READ_STUDIO)
+                close_ctx(ctx, pg)
+            e = (looks["light"] or {}).get("easel") or {}
+            check("the easel holds the piece last saved (the tall one): its title, \"Started just now\", and Keep drawing,"
+                  " painted, to the Pad with ?draft=<its id>",
+                  e.get("title") == f"A tall one {tag}" and e.get("line") == "Started just now"
+                  and e.get("keep") == f"/skribl-pad?draft={P['d4']}" and e.get("keepWords") == "Keep drawing"
+                  and e.get("keepPainted") is True, json.dumps(e)[:500])
+            shapes = {k: (v.get("easel") or {}) for k, v in looks.items()}
+            check("its board is the drawing's own shape from the first paint (a tall one 3:4, from its picture) and the"
+                  " same once the player has it: nothing moves; light and dark",
+                  all(x.get("first") and abs(x["first"]["w"] / x["first"]["h"] - 0.75) <= 0.01
+                      and abs(x["first"]["h"] - x["h"]) <= 0.5 and abs(x["w"] / x["h"] - 0.75) <= 0.01
+                      and (x.get("boxAr") or "").replace(" ", "") in ("612/816",) for x in shapes.values()),
+                  json.dumps({k: (x.get("first"), x.get("w"), x.get("h"), x.get("boxAr")) for k, x in shapes.items()}))
+            check("it is played by the in-post player from its own drawing: ready, painted (its ink on the canvas), its"
+                  " pill \"drawn in N sec\" on the drawing, no second time beside it, its ground the drawing's own;"
+                  " light and dark",
+                  all(x.get("ready") and isinstance(x.get("ink"), int) and x["ink"] > 40
+                      and re.fullmatch(r"drawn in \d+ sec", x.get("pill") or "") and x.get("pillPainted") is True
+                      and not x.get("dur") and x.get("ground") == "#f6f2ea" for x in shapes.values()),
+                  json.dumps({k: {q: x.get(q) for q in ("ready", "ink", "pill", "pillPainted", "dur", "ground")}
+                              for k, x in shapes.items()}))
+            # A FLIP ON THE EASEL: Eve's one piece is a Flip; its pill says its pages, Keep drawing opens Flip.
+            eve = member(b, "eve", "Eve Lund")
+            ef = save_draft(eve, "flip", f"Eve's flip {tag}", drawing(seed=40, flip=True), thumb_of((255, 111, 145)))
+            ctx, pg = browser_as(b, eve, "phone", "light")
+            studio(pg)
+            f_ = (pg.evaluate(READ_STUDIO) or {}).get("easel") or {}
+            close_ctx(ctx, pg)
+            check("a Flip on the easel: played, painted, its pill \"3 pages\", and Keep drawing to Flip with ?draft=<its id>",
+                  f_.get("ready") and isinstance(f_.get("ink"), int) and f_["ink"] > 40 and f_.get("pill") == "3 pages"
+                  and f_.get("keep") == f"/flip?draft={ef}", json.dumps(f_)[:400])
+        except Exception as exc:  # noqa: BLE001
+            stopped(2, exc)
+
+    # ------------------------------------------------------------------ 3
+    if part(3, "the shelves: Also working on, Released, Start something; quiet"):
+        try:
+            P = people(b)
+            ana, tag = P["ana"], P["tag"]
+            ctx, pg = browser_as(b, ana, "phone", "light")
+            studio(pg)
+            s = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            want_w = [(P["d3"], "pad", f"/skribl-pad?draft={P['d3']}", f"Slow going {tag}", "Pad · saved just now"),
+                      (P["d2"], "flip", f"/flip?draft={P['d2']}", f"The bike {tag}", "Flip · saved just now"),
+                      (P["d1"], "pad", f"/skribl-pad?draft={P['d1']}", f"Marlowe {tag}", "Pad · saved just now")]
+            got_w = [(t["draft"], t["kind"], t["href"], t["title"], t["line"]) for t in s["works"]]
+            check("Also working on: the rest, newest saved first, each to the editor that made it (?draft=<id>), its"
+                  " title and \"Pad · saved just now\" (or Flip), its picture whole",
+                  got_w == want_w and all(t["img"] and t["img"]["ok"] and t["img"]["fit"] == "contain" for t in s["works"]),
+                  json.dumps(s["works"])[:600])
+            want_r = [(P["art"][1], f"/social/p/{P['art'][1]}", f"Biscuit {tag}", "Released just now"),
+                      (P["art"][0], f"/social/p/{P['art'][0]}", f"Memento {tag}", "Released just now")]
+            got_r = [(t["post"], t["href"], t["title"], t["line"]) for t in s["released"]]
+            check("Released: her art, newest first, each to its post, its title and \"Released just now\"; never her"
+                  " post with words, nor anybody else's art",
+                  got_r == want_r and P["words"] not in json.dumps(s["released"]) and P["bart"] not in json.dumps(s["released"]),
+                  json.dumps(s["released"])[:500])
+            check("Start something: Make's own Draw and Flip, word for word, to the Pad and to Flip",
+                  s["doors"] == [{"href": "/skribl-pad", "words": "Draw It plays back the way you drew it."},
+                                 {"href": "/flip", "words": "Flip A flip book: draw page by page, and it moves."}],
+                  json.dumps(s["doors"]))
+            check("a heading only over something, in the mock's order: the easel, Also working on, Released, Start something",
+                  s["heads"] == ["Also working on", "Released", "Start something"]
+                  and s["order"][:3] == ["page-head", "st-easel", "st-h"], json.dumps([s["heads"], s["order"]]))
+            back = s.get("back") or {}
+            check("quiet: no tab bar, no bell nor letters; the arrow at the top's start, painted, \"Back\", to her page;"
+                  " the head says \"Studio\" and, once, \"Just you in here. Nothing leaves until you release it.\"",
+                  not s["nav"] and not s["bell"] and back.get("href") == "/social/@ana" and back.get("label") == "Back"
+                  and back.get("left", 99) <= 24 and back.get("painted") is True and s["title"] == "Studio"
+                  and s["sub"] == "Just you in here. Nothing leaves until you release it.",
+                  json.dumps({k: s[k] for k in ("nav", "bell", "back", "title", "sub")}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(3, exc)
+
+    # ------------------------------------------------------------------ 4
+    if part(4, "empty, and partly"):
+        try:
+            P = people(b)
+            cy, ben, tag = P["cy"], P["ben"], P["tag"]
+            ctx, pg = browser_as(b, cy, "phone", "light")
+            studio(pg)
+            c = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            check("nothing yet: Draw and Flip under the head, then one quiet line, \"Room for a quick doodle, or a piece"
+                  " that takes months.\"; no easel, no heading, no wall",
+                  not c["easel"] and c["heads"] == [] and not c["works"] and not c["released"] and len(c["doors"]) == 2
+                  and c["order"] == ["page-head", "make-ways", "st-empty"]
+                  and c["empty"] == "Room for a quick doodle, or a piece that takes months.", json.dumps(c)[:500])
+            ctx, pg = browser_as(b, ben, "phone", "light")
+            studio(pg)
+            bn = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            check("one piece and some art: his piece on the easel, no \"Also working on\" (nothing under it), Released"
+                  " and Start something",
+                  (bn["easel"] or {}).get("title") == f"Ben's own draft {tag}" and bn["heads"] == ["Released", "Start something"]
+                  and [t["title"] for t in bn["released"]] == [f"Ben's art {tag}"], json.dumps(bn["heads"]))
+        except Exception as exc:  # noqa: BLE001
+            stopped(4, exc)
+
+    # ------------------------------------------------------------------ 5
+    if part(5, "see all: the newest twelve, then the Gallery tab"):
+        try:
+            P = people(b)
+            ctx, pg = browser_as(b, P["dee"], "phone", "light")
+            studio(pg)
+            d = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            want = [f"/social/p/{x}" for x in reversed(P["dart"])][:12]
+            ctx, pg = browser_as(b, P["ana"], "phone", "light")
+            studio(pg)
+            a = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            check("past twelve: the twelve newest and \"See all\", to her Gallery tab; at twelve or fewer, none",
+                  [t["href"] for t in d["released"]] == want and d["more"] == {"href": "/social/@dee/gallery", "words": "See all"}
+                  and a["more"] is None, json.dumps([len(d["released"]), d["more"], a["more"]]))
+        except Exception as exc:  # noqa: BLE001
+            stopped(5, exc)
+
+    # ------------------------------------------------------------------ 6
+    if part(6, "keep drawing opens it"):
+        try:
+            P = people(b)
+            ana = P["ana"]
+            opened = {}
+            for key, sel, did, path, read in (
+                    ("easel", "[data-studio-easel] .st-acts a", P["d4"], "/skribl-pad", "strokes.length"),
+                    ("flip", f'[data-studio-works] .gal-tile[data-draft="{P["d2"]}"]', P["d2"], "/flip",
+                     "serializeFlip({ recipes: true }).frames.length")):
+                ctx, pg = browser_as(b, ana, "phone", "light")
+                try:
+                    studio(pg, wait_player=False)
+                    pg.tap(sel)
+                    pg.wait_for_url(lambda u, p_=path: urllib.parse.urlsplit(u).path == p_, timeout=20000)
+                    pg.wait_for_function("(id) => !!window.SkriblSavedDrafts && window.SkriblSavedDrafts.current() === id",
+                                         arg=did, timeout=20000)
+                    opened[key] = pg.evaluate("() => ({ current: SkriblSavedDrafts.current(), at: location.pathname + location.search,"
+                                              " drawn: " + read + " })")
+                except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                    opened[key] = {"stopped": str(exc).splitlines()[0][:160]}
+                close_ctx(ctx, pg)
+            check("Keep drawing opens the easel's piece in the Pad, open and drawn (?draft= gone once read); a Flip piece's"
+                  " tile opens it in Flip with its three pages",
+                  opened.get("easel", {}).get("current") == P["d4"] and opened["easel"].get("at") == "/skribl-pad"
+                  and (opened["easel"].get("drawn") or 0) > 0 and opened.get("flip", {}).get("current") == P["d2"]
+                  and opened["flip"].get("at") == "/flip" and opened["flip"].get("drawn") == 3, json.dumps(opened))
+        except Exception as exc:  # noqa: BLE001
+            stopped(6, exc)
+
+    # ------------------------------------------------------------------ 7
+    if part(7, "a desk: the easel and its words side by side; the wall three across"):
+        try:
+            P = people(b)
+            ctx, pg = browser_as(b, P["ana"], "desk", "light")
+            studio(pg)
+            g = pg.evaluate("""() => { const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().toJSON() : null; };
+              const tops = [...document.querySelectorAll('[data-studio-works] > .gal-tile')].map(t => Math.round(t.getBoundingClientRect().top));
+              return { board: r('.st-board'), words: r('.st-words'), tops: tops }; }""")
+            close_ctx(ctx, pg)
+            bd, wd = g.get("board") or {}, g.get("words") or {}
+            check("a desk: the drawing and its words side by side, the words at the drawing's foot; the rest three across",
+                  bool(bd) and bool(wd) and wd["left"] >= bd["right"] + 20 and abs(wd["bottom"] - bd["bottom"]) <= 1
+                  and len(g["tops"]) == 3 and len(set(g["tops"])) == 1, json.dumps(g))
+        except Exception as exc:  # noqa: BLE001
+            stopped(7, exc)
+
+    # ------------------------------------------------------------------ 8
+    if part(8, "every word 4.5:1 on what is painted behind it, every target 44px"):
+        try:
+            P = people(b)
+            looks = {}
+            for who, label in ((P["ana"], "full"), (P["cy"], "empty")):
+                for screen in ("phone", "desk"):
+                    for scheme in ("light", "dark"):
+                        ctx, pg = browser_as(b, who, screen, scheme, reduced=True)
+                        studio(pg)
+                        for y in (0, 700, 1400, 2100):
+                            pg.evaluate(f"() => window.scrollTo(0, {y})")
+                            pg.wait_for_timeout(150)
+                            looks[(label, screen, scheme, y)] = pg.evaluate(READ, "main, header.top")
+                        close_ctx(ctx, pg)
+            low = [f"{' '.join(map(str, k))}: {x}" for k, v in looks.items() for x in v["low"]]
+            small = sorted({x for v in looks.values() for x in v["small"]})
+            reads = sum(v["read"] for v in looks.values())
+            check("every word in the Studio reads at 4.5:1 or more on what is painted behind it, and every link and button"
+                  " is 44px or more each way: phone and desk, light and dark, full and empty",
+                  reads >= 100 and not low and not small, f"{reads} read; under 4.5: {low[:5]}; small: {small[:5]}")
+        except Exception as exc:  # noqa: BLE001
+            stopped(8, exc)
+
+    # ------------------------------------------------------------------ 9
+    if part(9, "no page errors, no console errors, no CSP violations"):
+        check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))
+
+    b.close()
+
+bad = [(n, d) for ok, n, d in results if not ok]
+print("\n" + "=" * 62)
+print(f"{len(results) - len(bad)}/{len(results)} passed"
+      + (("  FAILURES: " + "; ".join(n for n, _ in bad)) if bad else ""))
+sys.exit(1 if bad else 0)

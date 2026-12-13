@@ -458,7 +458,8 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
 
     if site is not None:
         from . import (accounts, activity, bookmarks, comments, compose, first, follows, gallery, how, letters, likes,
-                       mentions, mutes, pins, posts, profiles, push, reports, reposts, rules, safety, watch, quiet)
+                       mentions, mutes, pins, posts, profiles, push, reports, reposts, rules, safety, studio, watch,
+                       quiet)
         accounts.register(bp)
         gallery.register(bp)
         profiles.register(bp, skribl_blueprint)
@@ -482,6 +483,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         reports.register(bp, skribl_blueprint)
         rules.register(bp)
         how.register(bp)
+        studio.register(bp, skribl_blueprint)
 
         @bp.before_request
         def _small_bodies():

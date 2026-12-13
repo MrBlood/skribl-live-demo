@@ -6372,3 +6372,75 @@ Checks: `verify_socialcomments.py` 51 (the token and the oval as styled; as
 painted at the middle of a conversation 8px over its foot, no more than
 1.03:1 from the page and there in light; none at its side or top; gone a
 third of the way up, read with the conversation's own contents hidden).
+
+## 109. The Studio, step 1: your own place, and its door (Dec 12)
+
+The owner's big idea, Dec 12 evening (DECISIONS.md, "The Studio, the
+owner's big idea", with their words whole): "We're artists first. We need
+to create a world away from the social media part, where artists can be
+alone creating art... You're safe from the masses, until you're ready."
+Two rounds of mocks, claude.ai artifact 4Rch7pL1nJsSFPZv1ETgp3 (its history
+keeps both), each "All yes". This is round one's: C, the easel; a Studio
+button by Edit profile, the Drafts tab moving inside; Released staying in
+the Studio. Round two's (Release, the sittings, the Pad's way in, room for
+100 drafts) come one at a time after it.
+
+**The page, `/studio`** (`social/studio.py`, `studio.html`, `studio.js`):
+the signed-in person's own; there is no address for anybody else's, and
+signed out it is Sign in and back. Quiet: `hide_nav` (no bar, no rail),
+no counts, no bell; the arrow at the top's start goes back where you came
+from (social.js, the way back), or to your page; under the head, once,
+"Just you in here. Nothing leaves until you release it."
+
+- **The easel:** your draft saved last (Skribl's `list_drafts`, A PERSON'S
+  DRAFTS), played by Skribl's own in-post player from its own drawing
+  (`SkriblInline.attach`, as the composer plays a draft; its drawing read
+  once from Skribl's drafts address), dressed as a post's drawing box (its
+  ground the drawing's own, the ring of `--edge` in the drawing's line).
+  Its board is the drawing's shape from the first paint, read off the
+  draft's own small picture (`studio.aspect`: PNG, JPEG or WebP; 4 / 3 when
+  it cannot be read), so nothing moves when the player shapes it; its pill
+  "drawn in N sec" (the replay line's own measure, handed as a post's
+  listing hands one), the corner's replay time left out so one time is
+  said. Under it its title, "Started 3 weeks ago" (the drafts' own words
+  for a time), and Keep drawing, to the editor that made it (`?draft=<id>`,
+  the editors' own hand-off). On a desk the drawing and its words side by
+  side, the words at its foot.
+- **Also working on:** the rest of your drafts, newest saved first, on the
+  Gallery's wall, each one link to its editor, "Pad · saved 2 hours ago"
+  (or Flip) under its title. A heading only when there is something under it.
+- **Released:** your art, newest first (your Gallery tab's own read,
+  `gallery.person_page`, the eye left out: the Studio shows, it does not
+  sort), "Released 3 days ago" under each title; the newest twelve, then
+  See all, to the Gallery tab.
+- **Start something:** Make's own Draw and Flip, word for word, opening the
+  editors themselves. With nothing yet they come first, under the head,
+  with one quiet line: "Room for a quick doodle, or a piece that takes
+  months."
+
+Its few rules are its own (the page's `<style>`, as the Gallery keeps its
+own): everything else is the site's (the wall, the doors, the page head,
+the drawing box's tokens), so a change here is this page's alone.
+
+**The door:** on your own page alone, the Studio button beside Edit
+profile, with the Pad's nib (sized there, 28px, as each place sizes it).
+Your tabs are Posts, Gallery, Likes and Bookmarks: the Drafts tab moved
+in, its old address sending you to the Studio (and anybody else to your
+page, as before), the four sharing a phone's room evenly.
+
+**What it replaces**, said so nobody restores it by accident: the Drafts
+tab (Nov 14), and its tile opening the draft inside a post (the owner's
+"All yes", Nov 19). That walk's worry, a draft opened by itself with "no
+bar, no way back, its button Post to Skribl", was answered since: at
+Blooby's address the Pad and Flip have their way back (section 90) and
+their Post is Make's Post sheet (section 86). The composer's "Use one you
+made" keeps your drafts, as before.
+
+**Pad and Flip:** shared. A Flip draft hangs on the same wall and opens in
+Flip; the easel plays a Flip's pages.
+
+Checks: `verify_studio.py` (the way in and nobody else's, the easel and
+its shape, the shelves, empty and partly, See all, Keep drawing opening
+it, a desk, every word 4.5:1 and every target 44px, no errors), and
+`verify_socialprofile.py` 15 to 17 (four tabs, the Studio's door yours
+alone, the old Drafts link to the Studio).

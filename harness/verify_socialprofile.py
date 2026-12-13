@@ -71,17 +71,18 @@ events with pressure, a hand's timing).
       dark); Use this face sends the lines alone (no photo in any frame, none
       on the card), and the site drops a photo sent anyway.
   15. A PROFILE'S TABS, THE STRIP (the map's step 4; the owner's "Yes" to its
-      mock, Nov 14): Posts · Gallery · Likes · Bookmarks · Drafts on your own
-      page (Bookmarks since the owner's "All yes", Nov 14), Posts · Gallery on
+      mock, Nov 14): Posts · Gallery · Likes · Bookmarks on your own page
+      (Bookmarks since the owner's "All yes", Nov 14; Drafts until Dec 12, when
+      they moved into the Studio, verify_studio.py), Posts · Gallery on
       anybody else's, on a touch phone and a desk, light and dark: painted,
       48px, the strip the screen's width on a phone and the column's on a
       desk; the chosen one in the first ink with the bar's pen line under it,
-      read off the paint, the others in the second ink; your own five SIZED
+      read off the paint, the others in the second ink; your own four SIZED
       TO THEIR WORDS on a touch phone (16px or more between the painted
       words in every face here, the outer words 16px in where the face
       allows, never past the screen), a desk's equal columns; the line under
       the chosen tab before any script runs (every script refused), on a
-      phone and a desk; Likes, Bookmarks and Drafts nowhere on anybody else's
+      phone and a desk; Likes, Bookmarks and the Studio's door nowhere on anybody else's
       page or in its source, their addresses sending anybody else to the
       person's page; each tab its own address, the back button and forward,
       a reload and a shared link landing on it; the switch read on every
@@ -95,10 +96,9 @@ events with pressure, a hand's timing).
       page, with its length, never a face or one kept link-only, each tile
       one link; Likes, yours alone, the posts you liked, newest liked first,
       Load more (posts only, nobody a block hides, nothing taken down, a mute
-      changing nothing); Drafts, yours alone, your account's drafts as tiles,
-      newest saved first, each a link to the Pad or Flip with that draft
-      (what a tap on one does is section 20); the reads on their indexes;
-      every tab's kind words when it holds nothing.
+      changing nothing); the reads on their indexes; every tab's kind words
+      when it holds nothing. (Your drafts were a tab here until Dec 12; the
+      Studio holds them now, verify_studio.py.)
   17. THE TABS' WORDS: every word on the strip and in every tab at 4.5:1 on
       what is painted behind it, every control 44px, phone and desk, light
       and dark.
@@ -120,17 +120,9 @@ events with pressure, a hand's timing).
       on every frame, and under Reduce Motion; its ink at 4.5:1 off the
       pixels; its guards; every tap counting when pressed fast. Nothing of it
       on anybody else's page or in its source.
-  20. A DRAFT'S TILE OPENS INSIDE A POST (the owner's "All yes", Nov 19, to
-      the walk of Save and Drafts): a tap keeps you on your page, the
-      composer's sheet and the editor that made the draft over it, nothing
-      of the sheet painted on any frame until Add (only the editor is seen
-      rising: a phone, a desk, Reduce Motion) and the words never taking
-      focus; the draft on its canvas, Add its button and its × there; put away without
-      Add (its ×, on a desk as on a phone: the editor fills the window there
-      since Nov 26, nothing beside it to tap) the sheet goes with it,
-      nothing attached, focus back on the tile; Add brings it attached,
-      the sheet under it; with a drawing attached already the sheet opens on
-      it and says a post holds one; a Flip draft in Flip the same.
+  20. (A DRAFT'S TILE OPENED INSIDE A POST here, the owner's "All yes", Nov
+      19, until the Drafts tab moved into the Studio, Dec 12: its pieces open
+      the editor that made them there, verify_studio.py 3 and 6.)
   21. THE PAGE BEHIND HOLDS STILL while the editor is over it (the owner's
       iPhone, Nov 22: each letter typed in Text scrolled the timeline behind
       the Pad): fixed where it stood, tries to scroll it moving nothing, and
@@ -1000,7 +992,7 @@ def pen_paint(pg, st):
 #: wider than any face the app is drawn in on a device, and the one CI draws
 #: in (system-ui on Linux), so the room between words is read in it too.
 TAB_FACES = ["Inter", "Liberation Sans", "FreeSans", "DejaVu Sans"]
-TAB_HAVE = """(faces) => faces.filter((f) => { const x = document.createElement('canvas').getContext('2d'), t = 'Posts Gallery Likes Bookmarks Drafts';
+TAB_HAVE = """(faces) => faces.filter((f) => { const x = document.createElement('canvas').getContext('2d'), t = 'Posts Gallery Likes Bookmarks';
   x.font = '600 40px monospace'; const a = x.measureText(t).width; x.font = '600 40px "' + f + '", monospace'; return Math.abs(x.measureText(t).width - a) > 0.5; })"""
 #: Whether anything is past the screen, as a touch phone shows it: a phone
 #: whose page is wider than it draws the whole page smaller to fit, so the
@@ -1450,6 +1442,7 @@ with sync_playwright() as p_:
                                    .map(e => e.matches('.fo-btn') ? 'follow' : e.matches('[data-share]') ? 'share'
                                         : e.matches('[data-person-menu]') ? 'more' : e.matches('[href$="/you/edit"]') ? 'edit'
                                         : e.matches('[data-face-sheet]') ? 'face' : e.matches('a[href$="/social/you"]') ? 'gear'
+                                        : e.matches('[data-studio-door]') ? 'studio'
                                         : e.tagName.toLowerCase()) }; }""")
             close_ctx(ctx, pg)
         # FOLLOWS (the owner's B, Nov 13): Follow first in the row on somebody
@@ -1458,10 +1451,12 @@ with sync_playwright() as p_:
         # that the empty circle is the door, so the row is Edit profile and
         # Share. Read from her row, so a section run alone still asks the
         # right question (section 2 pins the circle and, once she has drawn
-        # one, Change my face).
-        mine = ["edit", "face", "share"] if (person_row("mira") or [None] * 4)[3] else ["edit", "share"]
+        # one, Change my face). THE STUDIO beside Edit profile (the owner's
+        # "All yes", Dec 12: verify_studio.py 1 reads it).
+        mine = (["edit", "studio", "face", "share"] if (person_row("mira") or [None] * 4)[3]
+                else ["edit", "studio", "share"])
         check("the row of buttons: on somebody else's profile Follow, Share and ⋯ (follows: Follow first); on your own"
-              " Edit profile, your face once you have one, and Share (and on a desk the gear), no Follow",
+              " Edit profile, the Studio, your face once you have one, and Share (and on a desk the gear), no Follow",
               all(places[(s, "juno")]["acts"] == ["follow", "share", "more"] for s in ("phone", "desk"))
               and places[("phone", "mira")]["acts"] == mine
               and places[("desk", "mira")]["acts"] == mine + ["gear"],
@@ -3009,11 +3004,12 @@ with sync_playwright() as p_:
             wide[(screen, scheme, label)] = bool(st) and (
                 abs(st["left"] - span[0]) <= 0.5 and abs(st["right"] - span[1]) <= 0.5
                 and all(t["painted"] and abs(t["h"] - 48) <= 0.5 and t["w"] >= 44 for t in st["tabs"]))
-        check("the strip where the Skribls heading was: Posts · Gallery · Likes · Bookmarks · Drafts on your own page,"
+        check("the strip where the Skribls heading was: Posts · Gallery · Likes · Bookmarks on your own page (your drafts"
+              " moved into the Studio, Dec 12),"
               " Posts · Gallery on anybody else's and signed out, in that order; each tab painted where it is, 48px tall"
               " and more than 44 wide; the strip the screen's width on a touch phone and the column's on a desk; light"
               " and dark",
-              all(names[k] == (["Posts", "Gallery", "Likes", "Bookmarks", "Drafts"] if k[2] == "own" else ["Posts", "Gallery"])
+              all(names[k] == (["Posts", "Gallery", "Likes", "Bookmarks"] if k[2] == "own" else ["Posts", "Gallery"])
                   for k in strips) and all(wide.values()),
               f"names { {' '.join(k): v for k, v in names.items() if k[1] == 'light'} }; not so"
               f" { {' '.join(k): (strips[k] or {}).get('tabs') for k, v in wide.items() if not v} }"[:900])
@@ -3034,16 +3030,17 @@ with sync_playwright() as p_:
               f"paint {pens.get(('phone', 'light', 'own'))}; not so"
               f" { {' '.join(k): (pens.get(k), (strips[k] or {}).get('pen')) for k, v in inks.items() if not v} }"[:900])
 
-        # LIKES, BOOKMARKS AND DRAFTS ARE YOURS ALONE, in the page and in its
-        # source (her bookmark on Kai's drawing is on no page of hers but her
-        # own Bookmarks).
+        # LIKES AND BOOKMARKS ARE YOURS ALONE, in the page and in its source (her
+        # bookmark on Kai's drawing is on no page of hers but her own
+        # Bookmarks); and so is the way to your drafts, the Studio's door,
+        # since the Drafts tab moved in there (Dec 12; verify_studio.py).
         kc, nc, pc = kai.client(), Client(), pia.client()
         mine_src = pc.get("/social/@tabpia")[2]
         srcs = {(name, path): cl.get(path)[2] for name, cl in (("Kai", kc), ("nobody", nc))
                 for path in ("/social/@tabpia", "/social/@tabpia/gallery")}
         secret = [T["snail"], T["bike"], "A snail for Kai", "The bike, half done", 'data-tab="likes"',
                   'data-tab="bookmarks"', 'data-tab="drafts"', "/@tabpia/likes", "/@tabpia/bookmarks",
-                  "/@tabpia/drafts", T["luxp"], T["kai_d"], "data-marked"] + [
+                  "/@tabpia/drafts", "data-studio-door", T["luxp"], T["kai_d"], "data-marked"] + [
                   p for p in T["liked"] if p != T["posts"][4]]
         leaks = {f"{k[0]} {k[1]}": [x for x in secret if x in src] for k, src in srcs.items()}
         sends = {}
@@ -3052,13 +3049,13 @@ with sync_playwright() as p_:
                 st_, hd, _ = cl._req("GET", f"/social/@tabpia/{tab}")
                 js = cl._req("GET", f"/social/@tabpia/more?tab={tab}")
                 sends[f"{name} {tab}"] = (st_, (hd.get("Location") or "").split("?")[0], js[0], js[2][:60])
-        own_has = all(x in mine_src for x in ('data-tab="likes"', 'data-tab="bookmarks"', 'data-tab="drafts"',
-                                               "/social/@tabpia/likes", "/social/@tabpia/bookmarks",
-                                               "/social/@tabpia/drafts"))
-        check("Likes, Bookmarks and Drafts are yours alone: on Kai's view of Pia's page and a signed-out one there is no"
+        own_has = (all(x in mine_src for x in ('data-tab="likes"', 'data-tab="bookmarks"', "/social/@tabpia/likes",
+                                               "/social/@tabpia/bookmarks", "data-studio-door"))
+                   and not any(x in mine_src for x in ('data-tab="drafts"', "/social/@tabpia/drafts")))
+        check("Likes, Bookmarks and the Studio's door are yours alone: on Kai's view of Pia's page and a signed-out one there is no"
               " such tab, no address of any, no draft, nothing she liked and nothing she bookmarked, in the page or its"
               " source; their addresses send anybody else to her page (302), and the tab's own JSON answers them 404"
-              " with nothing; her own page has all three",
+              " with nothing; her own page has both, and the Studio's door in the Drafts tab's place",
               own_has and not any(leaks.values())
               and all(v[0] == 302 and v[1].endswith("/social/@tabpia") and v[2] == 404 and T["snail"] not in v[3]
                       for v in sends.values()),
@@ -3112,22 +3109,28 @@ with sync_playwright() as p_:
               json.dumps({k: (v if not isinstance(v, dict) else [v.get("tab"), v.get("chosen"), v.get("at")])
                           for k, v in trail.items()}))
         shared = {}
-        for name, who, screen, path in (("Kai", kai, "desk", G), ("nobody", None, "phone", G),
-                                        ("Pia's Drafts", pia, "desk", H + "/drafts")):
+        for name, who, screen, path in (("Kai", kai, "desk", G), ("nobody", None, "phone", G)):
             ctx, pg = browser_as(b, who, screen, "dark")
             pg.goto(BASE + path)
             shared[name] = pg.evaluate(PANEL)
             close_ctx(ctx, pg)
+        # HER OLD LINK TO HER DRAFTS opens her Studio, where they moved (Dec 12).
+        ctx, pg = browser_as(b, pia, "desk", "dark")
+        pg.goto(BASE + H + "/drafts")
+        old_drafts = urllib.parse.urlsplit(pg.url).path
+        close_ctx(ctx, pg)
         check("...and a shared link lands on its tab: Pia's Gallery, opened by Kai and signed out, on the Gallery, its"
-              " tiles there; her own link to her Drafts on her Drafts",
+              " tiles there; her own old link to her Drafts opens her Studio, where they moved",
               is_(shared.get("Kai"), "gallery", G) and is_(shared.get("nobody"), "gallery", G)
-              and len(shared["Kai"]["ids"]) == 24 and is_(shared.get("Pia's Drafts"), "drafts", H + "/drafts"),
-              json.dumps({k: v and [v.get("tab"), v.get("chosen"), v.get("at"), len(v.get("ids") or [])] for k, v in shared.items()}))
+              and len(shared["Kai"]["ids"]) == 24 and old_drafts == "/social/studio",
+              json.dumps({k: v and [v.get("tab"), v.get("chosen"), v.get("at"), len(v.get("ids") or [])] for k, v in shared.items()})
+              + f"; her old Drafts link at {old_drafts}")
 
-        # YOUR OWN FIVE ON A TOUCH PHONE, SIZED TO THEIR WORDS (the owner's "All
-        # yes", Nov 14: "Bookmarks" is wider than a fifth of a phone), read off
-        # the paint in the page's own face and in each of the faces here; a
-        # desk's five in equal columns.
+        # YOUR OWN FOUR ON A TOUCH PHONE, SIZED TO THEIR WORDS (the owner's "All
+        # yes", Nov 14: "Bookmarks" was wider than a fifth of a phone; four
+        # since the Drafts tab moved into the Studio, Dec 12), read off the
+        # paint in the page's own face and in each of the faces here; a desk's
+        # four in equal columns.
         fits, faced = {}, []
         for scheme in ("light", "dark"):
             ctx, pg = browser_as(b, pia, "phone", scheme)
@@ -3149,14 +3152,18 @@ with sync_playwright() as p_:
         told15 = {}
         for (scheme, f), (st, words, over) in fits.items():
             gaps = [round(z[0] - a[1], 1) for a, z in zip(words, words[1:])]
-            ok = (len(words) == 5 and min(gaps) >= 16 and words[0][0] >= 8 and st["vw"] - words[-1][1] >= 8
+            # FOUR SHARE THE ROOM EVENLY (five filled it, the outer words 16px in): the gaps alike within 2px,
+            # the outer words as far in from either edge within 2px.
+            ok = (len(words) == 4 and min(gaps) >= 16 and max(gaps) - min(gaps) <= 2 and words[0][0] >= 8
+                  and st["vw"] - words[-1][1] >= 8 and abs(words[0][0] - (st["vw"] - words[-1][1])) <= 2
                   and over["ok"] and all(tb["w"] >= 44 and tb["painted"] for tb in st["tabs"]))
             if f in ("Inter", "Liberation Sans", "FreeSans"):
-                ok = ok and abs(words[0][0] - 16) <= 2 and abs(st["vw"] - words[-1][1] - 16) <= 2
+                ok = ok and words[0][0] >= 16 and st["vw"] - words[-1][1] >= 16
             told15[f"{scheme} {f}"] = {"words": words, "gaps": gaps, "over": over, "ok": ok}
-        check("your own five on a 402px touch phone are sized to their words: 16px or more between every two painted"
-              " words (about 24 in this box's faces), the outer words 16px in from the screen's edges in the faces of"
-              " SF's, Arial's and Helvetica's widths and 8px at least in the widest (DejaVu Sans, CI's), every tab 44px"
+        check("your own four on a 402px touch phone are sized to their words and share the room evenly: 16px or more"
+              " between every two painted words, the gaps alike within 2px and the outer words as far in from either"
+              " edge, 16px or more in the faces of SF's, Arial's and Helvetica's widths and 8px at least in the widest"
+              " (DejaVu Sans, CI's), every tab 44px"
               " or more to a finger, nothing past the screen; in the page's own face and every face here, light and"
               " dark",
               len(faced) >= 4 and len(fits) == len(faced) + 1 and all(v["ok"] for v in told15.values()),
@@ -3184,7 +3191,7 @@ with sync_playwright() as p_:
             gaps = [round(z[0] - a[1], 1) for a, z in zip(words, words[1:])]
             past = pg.evaluate(PAST, 360)
             ok = past["ok"] and all(tb["painted"] for tb in st["tabs"]) and (
-                f not in ("Inter", "Liberation Sans", "FreeSans") or (len(words) == 5 and min(gaps) >= 12))
+                f not in ("Inter", "Liberation Sans", "FreeSans") or (len(words) == 4 and min(gaps) >= 12))
             narrow[f or "its own face"] = {"ok": ok, "gaps": gaps, "past": past}
         ctx.close()
         check("...and on a 360px touch phone, short of room, the edges give first and then the tabs' own room: nothing"
@@ -3198,8 +3205,8 @@ with sync_playwright() as p_:
         dst = pg.evaluate(STRIP)
         close_ctx(ctx, pg)
         widths = [round(tb["w"], 2) for tb in (dst or {}).get("tabs", [])]
-        check("a desk keeps equal columns: your own five the same width, across the column",
-              len(widths) == 5 and max(widths) - min(widths) <= 0.5
+        check("a desk keeps equal columns: your own four the same width, across the column",
+              len(widths) == 4 and max(widths) - min(widths) <= 0.5
               and abs(sum(widths) - (dst["inner"][1] - dst["inner"][0])) <= 1, f"{widths}; column {dst and dst['inner']}")
         # THE LINE BEFORE ANY SCRIPT RUNS: a browser that runs none of the
         # page's scripts, inline or not.
@@ -3270,7 +3277,7 @@ with sync_playwright() as p_:
     # WHAT EACH TAB HOLDS (the map's step 4): Posts, the Gallery, Likes and
     # Drafts, each read from the database's own order; the editors a draft
     # opens in; the reads' plans; the kind words.
-    if part(16, "what each tab holds: Posts, the Gallery, Likes and Drafts, Load more, the editors, the kind words"):
+    if part(16, "what each tab holds: Posts, the Gallery, Likes and Bookmarks, Load more, the kind words"):
         T = tab_people(b)
         pia, kai, ola = T["pia"], T["kai"], T["ola"]
         drawings = [i for k, i in T["seq"] if k == "s"]
@@ -3391,53 +3398,9 @@ with sync_playwright() as p_:
               f"unliked {un}, muted {muted}; {len(l3['ids'])} now; the two gone {[x in l3['ids'] for x in (gone, down)]};"
               f" Kai's still there {sum(1 for x in l3['ids'] if x in T['kais'])}")
 
-        # DRAFTS, Pia's own: the tiles, and the editors they open.
-        ctx, pg = browser_as(b, pia, "phone", "light")
-        pg.goto(BASE + "/social/@tabpia/drafts")
-        drafts_ = pg.evaluate("""() => [...document.querySelectorAll('[data-prof-list] > .gal-tile')].map(a => {
-            const pic = a.querySelector('.gal-pic'), r = pic.getBoundingClientRect(), img = a.querySelector('img'), b = a.querySelector('.gal-by b');
-            return { id: a.getAttribute('data-draft'), kind: a.getAttribute('data-kind'), href: a.getAttribute('href'),
-                     src: img ? img.getAttribute('src').slice(0, 23) : null, fit: img ? getComputedStyle(img).objectFit : null,
-                     chip: (a.querySelector('.gal-dur') || {}).innerText, pen: !!a.querySelector('.gal-dur svg'),
-                     title: b ? b.textContent : null, weight: b ? getComputedStyle(b).fontWeight : null,
-                     line: (a.querySelector('.gal-when') || {}).textContent, ratio: r.width / r.height }; })""")
-        close_ctx(ctx, pg)
-        tg = T["tag"]
-        want_d = [(T["snail"], "pad", f"/skribl-pad?draft={T['snail']}", f"A snail for Kai {tg}", "Pad · saved just now"),
-                  (T["bike"], "flip", f"/flip?draft={T['bike']}", f"The bike, half done {tg}", "Flip · saved just now")]
-        check("Drafts, on Pia's own page: the drafts on her account and nobody else's, newest saved first (the snail, saved"
-              " again after the bike), each a tile of the Gallery's shape: its own small picture whole on the paper,"
-              " \"✎ Draft\" where the ▶ sits, its title (600) and \"Pad · saved just now\" (or Flip) under it, one link"
-              " to the editor that made it with ?draft=<id>",
-              [(d_["id"], d_["kind"], d_["href"], d_["title"], d_["line"]) for d_ in drafts_] == want_d
-              and all(d_["src"] == "data:image/jpeg;base64," and d_["fit"] == "contain" and (d_["chip"] or "").strip() == "Draft"
-                      and d_["pen"] and d_["weight"] == "600" and abs(d_["ratio"] - 650 / 486) <= 0.01 for d_ in drafts_),
-              json.dumps(drafts_))
-        opened = {}
-        for key, did, path, read in (("pad", T["snail"], "/skribl-pad", "strokes.length"),
-                                     ("flip", T["bike"], "/flip", "serializeFlip({ recipes: true }).frames.length")):
-            ctx, pg = browser_as(b, pia, "phone", "light")
-            try:
-                pg.goto(BASE + "/social/@tabpia/drafts")
-                # The tile's own address, as a new tab opens it (a tap is section 20's).
-                pg.goto(BASE + pg.get_attribute(f'.gal-tile[data-draft="{did}"]', "href"))
-                pg.wait_for_url(lambda u, p=path: urllib.parse.urlsplit(u).path == p, timeout=20000)
-                pg.wait_for_function("(id) => !!window.SkriblSavedDrafts && window.SkriblSavedDrafts.current() === id",
-                                     arg=did, timeout=20000)
-                opened[key] = pg.evaluate("() => ({ current: SkriblSavedDrafts.current(), name: window.SkriblName ? SkriblName.get() : null,"
-                                          " at: location.pathname + location.search, drawn: " + read + " })")
-            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
-                opened[key] = {"stopped": str(exc).splitlines()[0][:160]}
-            close_ctx(ctx, pg)
-        check("a draft's own address (the tile's link, as a new tab opens it) opens it to keep drawing, as the editors'"
-              " own Your drafts does: the Pad at its address,"
-              " ?draft= gone once read, the draft open (the Pad's own draft, named as it is, its drawing on the canvas);"
-              " a Flip draft in Flip the same way, its three pages there",
-              opened.get("pad", {}).get("current") == T["snail"] and opened["pad"].get("at") == "/skribl-pad"
-              and opened["pad"].get("name") == f"A snail for Kai {tg}" and (opened["pad"].get("drawn") or 0) > 0
-              and opened.get("flip", {}).get("current") == T["bike"] and opened["flip"].get("at") == "/flip"
-              and opened["flip"].get("name") == f"The bike, half done {tg}" and opened["flip"].get("drawn") == 3,
-              json.dumps(opened))
+        # DRAFTS were a tab here until Dec 12: they moved into the Studio (the
+        # owner's big idea, round one's "All yes"), whose shelves and Keep
+        # drawing verify_studio.py 3 and 6 read, as these rows did here.
 
         # THE READS ON THEIR INDEXES (docs/SOCIAL-SITE.md section 3: every new
         # query's plan checked in its suite): Likes on the likes' own index for
@@ -3479,7 +3442,7 @@ print("PLAN " + json.dumps(out))
         # NOTHING THERE YET, KINDLY: Ola, who has nothing, and Kai at her page.
         empty = {}
         for path, who, label in (("", ola, "own posts"), ("/gallery", ola, "own gallery"), ("/likes", ola, "own likes"),
-                                 ("/drafts", ola, "own drafts"), ("", kai, "Kai's view, posts"),
+                                 ("", kai, "Kai's view, posts"),
                                  ("/gallery", kai, "Kai's view, gallery")):
             ctx, pg = browser_as(b, who, "phone", "light")
             pg.goto(BASE + "/social/@tabola" + path)
@@ -3489,8 +3452,6 @@ print("PLAN " + json.dumps(out))
                   "own gallery": "No art here yet. When you post a drawing as art, it shows up here.",
                   "own likes": "Nothing liked yet. Tap the heart on a post you love, and it’s kept here. Only you can"
                                " see your likes.",
-                  "own drafts": "No drafts yet. To finish a drawing later, open ⋯ in the Pad or Flip and tap Save. It"
-                                " waits here for you.",
                   "Kai's view, posts": "No posts from Ola yet. When Ola shares one, it shows up here.",
                   "Kai's view, gallery": "No art from Ola yet. When Ola posts some, it shows up here."}
         check("every tab says kindly when it holds nothing, in its own words: on your own page what puts something there,"
@@ -3533,12 +3494,12 @@ print("PLAN " + json.dumps(out))
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
                 for who, path, label in ((pia, "/social/@tabpia", "own Posts"), (pia, "/social/@tabpia/gallery", "own Gallery"),
-                                         (pia, "/social/@tabpia/likes", "own Likes"), (pia, "/social/@tabpia/drafts", "own Drafts"),
+                                         (pia, "/social/@tabpia/likes", "own Likes"),
                                          (pia, "/social/@tabpia/bookmarks", "own Bookmarks"),
                                          (ola, "/social/@tabola/bookmarks", "empty Bookmarks"),
                                          (kai, "/social/@tabpia", "Kai's view, Posts"),
                                          (None, "/social/@tabpia/gallery", "signed out, the Gallery"),
-                                         (ola, "/social/@tabola/likes", "empty Likes"), (ola, "/social/@tabola/drafts", "empty Drafts"),
+                                         (ola, "/social/@tabola/likes", "empty Likes"),
                                          (kai, "/social/@tabola", "Kai's view, empty Posts")):
                     ctx, pg = browser_as(b, who, screen, scheme, reduced=True)
                     pg.goto(BASE + path)
@@ -3550,7 +3511,7 @@ print("PLAN " + json.dumps(out))
         low = [f"{k[0]} {k[1]} {k[2]}: {x}" for k, v in looks.items() for x in v["low"]]
         reads = sum(v["read"] for v in looks.values())
         lowest = min(((v["lowest"], " ".join(k)) for k, v in looks.items()), default=(0, "nothing"))
-        check("every word on the strip and in every tab (a card's, a tile's, a draft's chip, title and when, each tab's kind"
+        check("every word on the strip and in every tab (a card's, a tile's, each tab's kind"
               " words) reads at 4.5:1 or more on what is painted behind it: phone and desk, light and dark, yours and"
               " somebody else's",
               reads >= 300 and not low, f"{reads} read, the lowest {lowest}; under 4.5: {low[:5]}")
@@ -4184,225 +4145,12 @@ print("PLAN " + json.dumps(out))
               json.dumps(fast19))
 
     # ------------------------------------------------------------------ 20
-    # A DRAFT'S TILE OPENS INSIDE A POST (the owner's "All yes", Nov 19, to
-    # the evening's walk of Save and Drafts; choice 4). The tile was a plain
-    # link to the editor by itself: out of the site, no bar, no way back, its
-    # button "Post to Skribl". A tap now opens the draft inside a post, as
-    # the picker's own tile does: the composer's sheet with the editor over
-    # it (compose.js, draft). THE SHEET IS THERE TO HOLD WHAT ADD BRINGS, SO
-    # UNTIL THEN IT IS NOT PAINTED, AND THAT IS READ ON EVERY FRAME (the
-    # owner: "No transitions should be jumpy"): the editor is all that is
-    # seen rising. As first built the two rose together; on a desk both
-    # cards faded in at once and the sheet showed through the editor's.
-    if part(20, "a draft's tile opens inside a post: only the editor seen as it rises, × back on your drafts, Add attached"):
-        T = tab_people(b)
-        pia = T["pia"]
-        tg20 = T["tag"]
-
-        def frame20(pg_, path, timeout=30):
-            """The editor at `path` in compose mode, over the page, once it is up."""
-            end = time.time() + timeout
-            while time.time() < end:
-                fr = next((f for f in pg_.frames if urllib.parse.urlsplit(f.url or "").path == path
-                           and "compose=1" in (f.url or "")), None)
-                if fr:
-                    try:
-                        fr.wait_for_function("() => !!(window.__skriblBoot && (window.__skriblBoot.pad || window.__skriblBoot.flip))",
-                                             timeout=1000)
-                        return fr
-                    except Exception:  # noqa: BLE001 -- not up yet
-                        pass
-                pg_.wait_for_timeout(200)
-            return None
-
-        HOST20 = """(id) => { const tile = document.querySelector('.gal-tile[data-draft="' + id + '"]');
-          const wrap = document.getElementById('composeSheet'), sheet = wrap.querySelector('.make-sheet');
-          const up = [document.getElementById('composePad'), document.getElementById('composeFlip')].find(o => !o.hidden) || null;
-          const fr = up && up.querySelector('iframe'), at = document.activeElement;
-          const mid = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-          return { at: location.pathname, sheet: window.SocialComposer.isOpen(),
-                   sheetSeen: !wrap.hidden && getComputedStyle(sheet).visibility === 'visible',
-                   editor: up ? up.id : null, src: fr ? fr.getAttribute('src') : null, front: !!fr && mid === fr,
-                   focus: at === fr ? 'the editor' : at === tile ? 'the tile' : at === sheet ? 'the sheet' : at && at.hasAttribute('data-compose-words') ? 'the words'
-                     : at && at.hasAttribute('data-compose-edit') ? 'Edit drawing' : at ? at.tagName : null,
-                   attached: window.SocialComposer.attached(), inert: document.getElementById('main').hasAttribute('inert'),
-                   says: ((document.querySelector('[data-compose-say]') || {}).textContent || '').trim() }; }"""
-        # Every frame from the tap (or the ×) on: whether the sheet or its
-        # scrim is painted, and where the editor's own sheet stands and how
-        # solid it is. [ms, sheet painted, the editor's top, its opacity]
-        # AND THE GLIDE'S OWN CLOCK (window.__glide): every transition the
-        # editor's sheet finishes, [what moved, for how many ms], as the
-        # browser reports it (transitionend's elapsedTime). The frames say
-        # what was painted; the clock says it glided, whatever the frames a
-        # busy machine got round to showing this page's script.
-        WATCH20 = """() => { window.__rise = []; window.__glide = [];
-          const t0 = performance.now(), wrap = document.getElementById('composeSheet');
-          const sheet = wrap.querySelector('.make-sheet'), scrim = wrap.querySelector('.make-scrim');
-          if (window.__words === undefined) { window.__words = 0;
-            wrap.querySelector('[data-compose-words]').addEventListener('focus', () => { window.__words += 1; });
-            document.addEventListener('transitionend', (e) => { if (e.target.classList && e.target.classList.contains('facepad-sheet'))
-              window.__glide.push([e.propertyName, Math.round(e.elapsedTime * 1000)]); }, true); }
-          (function step() {
-            const up = [document.getElementById('composePad'), document.getElementById('composeFlip')].find(o => !o.hidden) || null;
-            const ed = up && up.querySelector('.facepad-sheet');
-            const painted = !wrap.hidden && (getComputedStyle(sheet).visibility !== 'hidden' || +getComputedStyle(scrim).opacity > 0.001);
-            window.__rise.push([Math.round(performance.now() - t0), painted,
-                                ed ? Math.round(ed.getBoundingClientRect().top * 10) / 10 : null,
-                                ed ? Math.round(+getComputedStyle(ed).opacity * 100) / 100 : null]);
-            if (performance.now() - t0 < 1400) requestAnimationFrame(step); })(); }"""
-
-        def judge20(got, rising, glides=True):
-            """Nothing of the sheet painted on any frame; the editor gliding
-            one way (where it glides: not under Reduce Motion, which fades
-            it where it sits) and ending where it should (up: at rest and
-            solid; away: gone).
-
-            THE GLIDE IS READ FROM ITS OWN CLOCK, NOT FROM HOW MANY FRAMES
-            THIS PAGE'S SCRIPT WAS SHOWN (main's run after #1008, sqlite 7/7
-            alone: "pad, a desk" rose with 3 frames on which it had changed,
-            54 frames in 1.4 s, where 4 were asked; green beside it on
-            postgresql, the same tree). The editor's own page loads in the
-            same thread while its card rises, so on a busy machine the
-            frames this script is handed thin out, while the browser moves
-            the card all the same. What cannot thin out is the transition
-            itself: it ran its time, on what should move (transform where
-            it glides, opacity where it only fades). A jump has no
-            transition to report, however many frames there are. The frames
-            still say what they can say truly at any pace: nothing of the
-            sheet painted, never a step back, and where it ended."""
-            frames, clock = got["frames"], got["glide"]
-            seen = [f for f in frames if f[1]]
-            shown = [f for f in frames if f[2] is not None]
-            tops = [f[2] for f in shown]
-            # Told, not asked: on how many frames it stood somewhere new or
-            # was more (or less) solid than the frame before.
-            changing = [k for k in range(1, len(shown)) if abs(shown[k][2] - shown[k - 1][2]) > 0.5 or shown[k][3] != shown[k - 1][3]]
-            moving = [k for k in range(1, len(tops)) if abs(tops[k] - tops[k - 1]) > 0.5]
-            back = [k for k in range(1, len(tops)) if (tops[k] - tops[k - 1]) * (1 if rising else -1) > 0.5]
-            end_ok = (bool(tops) and frames[-1][3] == 1 and len(set(tops[-5:])) == 1) if rising else frames[-1][2] is None
-            ran = {}
-            for what, ms in clock:
-                ran[what] = max(ran.get(what, 0), ms)
-            glided = ran.get("transform" if glides else "opacity", 0) >= 150
-            # THE WATCH RAN ITS 1.4 s. How many frames it was shown is told,
-            # not asked: a frame is what gets painted, so however few a busy
-            # machine shows, each was read (at a twelfth of this machine's
-            # speed a desk showed 15, where 20 were asked until now).
-            watched = len(frames) > 4 and frames[-1][0] >= 1300
-            return {"ok": watched and not seen and glided and not back and end_ok,
-                    "frames": len(frames), "sheet painted": seen[:3], "ran": ran, "changing": len(changing),
-                    "moving": len(moving), "went back": len(back), "ends": frames[-1]}
-
-        seen20 = {}
-        for key, did, path, read, name, screen, reduced in (
-                ("pad", T["snail"], "/skribl-pad", "strokes.length", f"A snail for Kai {tg20}", "phone", False),
-                ("flip", T["bike"], "/flip", "serializeFlip({ recipes: true }).frames.length", f"The bike, half done {tg20}",
-                 "phone", False),
-                ("pad, a desk", T["snail"], "/skribl-pad", "strokes.length", f"A snail for Kai {tg20}", "desk", False),
-                ("pad, Reduce Motion", T["snail"], "/skribl-pad", "strokes.length", f"A snail for Kai {tg20}", "phone", True)):
-            got = seen20[key] = {"name": name, "id": did}
-            ctx, pg = browser_as(b, pia, screen, "dark" if screen == "desk" else "light", reduced=reduced)
-            press = pg.tap if screen == "phone" else pg.click
-            try:
-                pg.goto(BASE + "/social/@tabpia/drafts")
-                pg.wait_for_function("() => !!window.SocialComposer && document.readyState === 'complete'", timeout=15000)
-                tile = f'.gal-tile[data-draft="{did}"]'
-                pg.evaluate(WATCH20)
-                press(tile)
-                fr = frame20(pg, path)
-                fr.wait_for_function("(id) => !!window.SkriblSavedDrafts && window.SkriblSavedDrafts.current() === id", arg=did,
-                                     timeout=20000)
-                pg.wait_for_timeout(1500)
-                got["rise"] = judge20(pg.evaluate("() => ({ frames: window.__rise, glide: window.__glide })"), True, glides=not reduced)
-                got["up"] = pg.evaluate(HOST20, did)
-                got["up"]["words took focus"] = pg.evaluate("() => window.__words")
-                got["in"] = fr.evaluate("() => ({ current: SkriblSavedDrafts.current(), name: window.SkriblName ? SkriblName.get() : null,"
-                                        " drawn: " + read + ", add: document.getElementById('postBtn').textContent.trim(),"
-                                        " close: document.getElementById('composeCloseBtn').getClientRects().length > 0 })")
-                # Put away, nothing added: its ×. On a desk too: the editor
-                # fills the window there since Nov 26 (Room for the Drawer),
-                # and a click at the corner, which was beside its card, lands
-                # in the editor (green alone only where it found the × there).
-                pg.evaluate(WATCH20)
-                fr.click("#composeCloseBtn")
-                pg.wait_for_timeout(1500)
-                got["away"] = judge20(pg.evaluate("() => ({ frames: window.__rise, glide: window.__glide })"), False, glides=not reduced)
-                got["after"] = pg.evaluate(HOST20, did)
-                if key == "flip":
-                    # Make, after a draft's editor was put away: the sheet is seen.
-                    pg.tap("nav.nav .tab-make")
-                    pg.wait_for_timeout(900)
-                    got["make after"] = pg.evaluate(HOST20, did)
-                    pg.tap("#composeSheet [data-compose-cancel]")
-                    pg.wait_for_timeout(700)
-                if key == "pad":
-                    # Again, and Add: the draft comes back attached, the sheet under it.
-                    press(tile)
-                    fr = frame20(pg, path)
-                    fr.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0", timeout=20000)
-                    pg.wait_for_timeout(600)
-                    fr.click("#postBtn")
-                    pg.wait_for_timeout(700)
-                    fr.evaluate(TO_POST)
-                    fr.click("#postSubmitBtn")
-                    pg.wait_for_function("() => !!window.SocialComposer.attached()", timeout=25000)
-                    pg.wait_for_timeout(900)
-                    got["added"] = pg.evaluate(HOST20, did)
-                    got["post lit"] = pg.evaluate("() => document.querySelector('[data-compose-post]').getAttribute('aria-disabled')")
-                    # The sheet put away with the drawing still in it, then the
-                    # other draft's tile: a post holds one.
-                    pg.tap("#composeSheet [data-compose-cancel]")
-                    pg.wait_for_timeout(900)
-                    pg.tap(f'.gal-tile[data-draft="{T["bike"]}"]')
-                    pg.wait_for_timeout(1200)
-                    got["second"] = pg.evaluate(HOST20, T["bike"])
-            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
-                got["stopped"] = str(exc).splitlines()[0][:200]
-            close_ctx(ctx, pg)
-
-        def up_ok(v, wrap_id, drawn):
-            u, i = v.get("up") or {}, v.get("in") or {}
-            return bool(u.get("at") == "/social/@tabpia/drafts" and u.get("sheet") and u.get("editor") == wrap_id
-                        and "compose=1" in (u.get("src") or "") and (u.get("src") or "").endswith("draft=" + v["id"])
-                        and u.get("front") and u.get("focus") == "the editor" and u.get("words took focus") == 0
-                        and u.get("attached") is None
-                        and i.get("current") == v["id"] and i.get("name") == v["name"] and drawn(i.get("drawn") or 0)
-                        and i.get("add", "").startswith("Add") and i.get("close"))
-        check("a tap on a draft keeps you on your page and opens it INSIDE A POST: the composer's sheet and the editor that"
-              " made it over it (compose mode, ?draft=<id>), the editor painted at the screen's middle and holding focus"
-              " (the words never took it, counted, so no keyboard comes up under it), the draft on its canvas named as it"
-              " is, its button Add and its × there; a Flip draft in Flip the same, its three pages; a click on a desk the"
-              " same",
-              up_ok(seen20["pad"], "composePad", lambda n: n > 0) and up_ok(seen20["flip"], "composeFlip", lambda n: n == 3)
-              and up_ok(seen20["pad, a desk"], "composePad", lambda n: n > 0),
-              json.dumps({k: {x: v.get(x) for x in ("up", "in", "stopped")} for k, v in seen20.items()})[:900])
-        check("ONLY THE EDITOR IS SEEN, read on every frame: from the tap until it rests nothing of the sheet is painted, nor"
-              " its scrim, and the editor glides one way, never a step back, its own transition running its time (a phone"
-              " and a desk: up from the foot, the whole window; under Reduce Motion a fade where it"
-              " sits); put away without Add the same, until it is gone (the Pad and Flip on a phone, a desk, Reduce Motion)",
-              all((v.get("rise") or {}).get("ok") and (v.get("away") or {}).get("ok") for v in seen20.values()),
-              json.dumps({k: {x: v.get(x) for x in ("rise", "away")} for k, v in seen20.items()})[:2000])
-        want_after = {"at": "/social/@tabpia/drafts", "sheet": False, "sheetSeen": False, "editor": None, "focus": "the tile",
-                      "attached": None, "inert": False}
-        make_after = seen20["flip"].get("make after") or {}
-        check("put away without Add (its ×, on a phone and a desk): the sheet goes with it and you are"
-              " on your drafts as you were, nothing attached, the page in reach again and focus back on the tile; and Make,"
-              " pressed after that, opens the sheet SEEN, calm as Make opens it on a touch phone (focus on the sheet itself)",
-              all({k: (v.get("after") or {}).get(k) for k in want_after} == want_after for v in seen20.values())
-              and bool(make_after.get("sheet") and make_after.get("sheetSeen") and make_after.get("editor") is None
-                       and make_after.get("focus") == "the sheet"),
-              json.dumps({"after": {k: v.get("after") for k, v in seen20.items()}, "Make after": make_after})[:1100])
-        added, second = seen20["pad"].get("added") or {}, seen20["pad"].get("second") or {}
-        check("Add brings it back attached: the sheet seen now, there under the editor as it goes, the drawing in it, Edit"
-              " drawing in focus and Post lit; and with that drawing attached, a tap on another draft opens the sheet on it"
-              " (seen) and says a post holds one, no editor over it",
-              bool(added.get("sheet") and added.get("sheetSeen") and added.get("editor") is None
-                   and added.get("attached") == {"kind": "payload", "id": None}
-                   and added.get("focus") == "Edit drawing" and seen20["pad"].get("post lit") == "false"
-                   and second.get("sheet") and second.get("sheetSeen") and second.get("editor") is None
-                   and second.get("attached") == {"kind": "payload", "id": None}
-                   and second.get("says") == "A post holds one drawing. Remove this one to use another."),
-              json.dumps({"added": added, "post lit": seen20["pad"].get("post lit"), "second": second}))
+    # A DRAFT'S TILE OPENED INSIDE A POST here until Dec 12 (the owner's "All yes",
+    # Nov 19). The Drafts tab moved into the Studio that evening (the owner's
+    # big idea, and round one's "All yes": DECISIONS.md, "The Studio, the
+    # owner's big idea"), where a piece's Keep drawing and its tile open the
+    # editor that made it, away from the feed: verify_studio.py 3 and 6 hold
+    # that. Nothing of this section's is left to read on a profile.
 
     # ------------------------------------------------------------------ 21
     if part(21, "the page behind holds still while the editor is over it, and is where it stood once it goes"):

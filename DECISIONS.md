@@ -63671,3 +63671,56 @@ two cards, and a Flip in progress on the same shelves as a drawing. Next,
 round two, before anything is built: what Release does, the sittings, the
 way in from the Pad and from Skribl's own icon, and room for more drafts
 (which may cost: asked first).
+
+## After v331 -- The Studio, step 1: your own place (C, the easel) and its door (Dec 12 evening)
+
+Round one's "All yes" (the entry above), built: docs/SOCIAL-SITE.md
+section 109 says what the page is. The owner said "All yes" to round two
+too (about 6:25 PM: Release opens the Post sheet and the piece moves to
+Released; "over 3 weeks" in the chip; the Pad's Library tile becomes
+Studio; Skribl's icon keeps opening the Pad; room for 100 drafts each), to
+be built one at a time after this, in that order.
+
+**What was built:** `/studio` (social/studio.py, studio.html, studio.js),
+the person's own and nobody else's, quiet (`hide_nav`, the arrow at the
+top's start); the easel, the draft saved last, played by the in-post
+player from its own drawing in a board already its shape (read off the
+draft's own small picture, so nothing moves when the player shapes it),
+dressed as a post's drawing box, its pill "drawn in N sec" (a Flip's "3
+pages"); "Also working on", Released (the newest twelve and See all), and
+Make's own Draw and Flip; the Studio button by Edit profile on your own
+page; the Drafts tab gone from your tabs (four now, sharing a phone's room
+evenly), its old address sending you to the Studio.
+
+**Found while building, said so they are not found again:**
+- The site's page wraps a page's `main` block in `.col` already: a page
+  that opens its own `.col` gets double margins (32px a side on a phone).
+- A page's own `<style>` (its `head` block) comes before social.css, so a
+  rule that meets the site's on the same selector loses; say it more
+  exactly (`html body.focus .top`).
+- The in-post player's box brings its own dark ground and edge; a drawing
+  box on the site sets the player's tokens (`--border`, `--bg-elev`, the
+  ring), as a post's does, so it is its own paper to its edge.
+- The draft player's corner time ("0:11", the replay's length) beside a
+  pill that says "drawn in 23 sec" is two different times on one drawing:
+  the easel shows the pill's alone.
+- Relative times as the drafts say them ("Released 35 min ago") fit a
+  tile's line where the time it took ("· 22 sec") did not: one fact a line.
+- A test person's handle needs three letters ("cy" was refused, and the
+  join form's checkbox looked broken).
+
+**What it replaces:** the profile's Drafts tab and its tile opening the
+draft inside a post (the owner's "All yes", Nov 19). That walk's worry, a
+draft opened by itself with no way back and "Post to Skribl", was answered
+since: at Blooby's address the editors have their way back and Make's Post
+sheet. verify_socialprofile's section 20, which held that behaviour, is
+retired, its note pointing at verify_studio.
+
+**Checks:** `verify_studio.py`, new (nine sections; every row shown red by
+breaking the part it reads and green as built: another person's drafts in
+a Studio, the shape read as 4 / 3, the pill's line left out, the corner
+time shown, the bar back, a heading over nothing, the desk's grid gone, a
+grey line, a Flip's address turned to the Pad's, the button on somebody
+else's page, the old address not sent on); `verify_socialprofile.py` 15 to
+17 brought to four tabs and the Studio's door (two of its rows shown red
+the same way).
