@@ -64521,3 +64521,50 @@ works), sending anything that is off, since much of it is live there for
 the first time. Then the next big thing is theirs: watching a drawing come
 alive (the Pad's roots: speeds, time-lapse, the author's own replay speed),
 or the art's impact rewarded by its viewers (the owner has ideas: ask first).
+
+## After v331 -- The Studio's player glides as it says (a bug, found filming the easel's mock, Dec 13 afternoon)
+
+Filming the easel's mock (A, B and C, the first thing of the session after
+"Handoff, Dec 13"), the recordings showed today's Studio snapping in three
+places the owner had said yes to as glides ("swipe down and it shrinks back
+into its own tile"; "the easel fades to it and plays it"):
+- on a phone, a released piece swiped down landed in its tile in one frame
+  (two frames 40 ms apart: big in the pulled-down sheet, then already home),
+  the sheet fading around it;
+- on a desk, the piece put on the stage popped in at full strength after the
+  easel faded out, then its finished picture blinked to blank paper with its
+  ▶ before it began to draw itself (the phone's sheet holds the picture; the
+  stage never did).
+
+**Why:** each moving piece was put on the page and told where to go in the
+same instant. A new element has no style until the browser works one out,
+and one first worked out with its end already set has nothing to glide
+from. The grow had glided only because the player, put on first, happens to
+read the page's layout in the frame before.
+
+**Built:** studio.js `flyer()` works the flying picture's style out where it
+starts before it is told where to go (the grow and the shrink); the stage
+puts the piece's player on and holds its finished picture inside the swap
+(`holdStill` and `letGo`, the phone's own), which also works the piece's
+style out under the turn, so it fades in. A style read of the turn's own,
+added first, carried no weight (the swap already works the style out both
+ways, onto the stage and Back to your work in progress) and was taken out:
+no check could show it red.
+
+**Learned:** verify_studio 14 read the flying picture's box on every frame,
+and that read is exactly what works a new element's style out: under test
+the grow glided whatever the code did, and the shrink's row started from its
+own first sample, so a picture already home passed it, each frame "no
+further" than the last. WORKING-AGREEMENTS has the rule now: a check of
+motion must not help the motion.
+
+**Checks:** `verify_studio.py` 14: the shrink's row starts from the sheet's
+size; three new rows asked without helping them (each moving piece asked, two
+frames after it is put on the page, which transitions it has running, in a
+page that does not read it every frame): the grow and the shrink under way;
+the stage's piece fading in with its picture held and let go; Back fading
+the easel in. Each shown red: today's code (three rows), no start for the
+flying picture (two), the grow told where to go at once (three, the old grow
+row among them), no held picture (one), a Back that swaps with no turn (one).
+`verify_studio.py` 66/66 and `verify_docs.py` 164/164 side by side; the full
+battery not run (main's CI runs it after the merge).
