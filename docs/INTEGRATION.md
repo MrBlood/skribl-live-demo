@@ -2913,7 +2913,7 @@ Two notes worth having in advance:
 * `SKRIBL_MODE` is **not** a server switch. It is a client-side template flag
   distinguishing editor from player, and it gates nothing on the server.
 * Every ceiling is **process-wide**. The per-author numbers are
-  `SKRIBL_MAX_DRAFTS` (default 25), how many saved drafts one author keeps, and
+  `SKRIBL_MAX_DRAFTS` (default 100; 25 until Dec 12), how many saved drafts one author keeps, and
   `SKRIBL_MAX_DRAFT_BYTES` (default 200 MB), how much they may hold together.
 * The 20-second audio loop ceiling is enforced in the CLIENT only. Since v224
   the server also caps duration (`SKRIBL_MAX_AUDIO_SECONDS`, default 900) — but
