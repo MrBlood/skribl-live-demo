@@ -64329,4 +64329,8 @@ card anywhere, in a tab or in Blooby's app); `verify_socialart.py` 11, one
 new row (the Pad and Flip at the site's address link Blooby's manifest and
 icon and say Blooby, the demo's own name Skribl's); `verify_hostseams.py`,
 one new row (`app` at the host's address, Skribl's without it) and the
-refusals' list longer.
+refusals' list longer. Each shown red by breaking its part: the Skribl row
+back in the ☰ (socialapp 19); the site not saying its app (socialart 11);
+the identity tags, or the Home Screen words, not the host's (socialart 11
+and hostseams' `app` row, each); an app's name too long taken (hostseams'
+refusals).
