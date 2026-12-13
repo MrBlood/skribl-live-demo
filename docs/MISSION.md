@@ -21,8 +21,8 @@ or slowed down, from a 20-second doodle to a two-hour piece. Its two editors
 are siblings: the **Pad** for a drawing, **Flip** for pages that move. "It's a
 Skribl Pad first."
 
-And "We're artists first." The **Studio** (named Dec 12, still to be mocked)
-is where an artist makes art away from the social site: drafts, a body of
+And "We're artists first." The **Studio** (named Dec 12, built in Blooby that
+night) is where an artist makes art away from the social site: drafts, a body of
 work built over days, weeks or months, and a release when it's ready.
 Nobody sees anything until then. Fast fun art keeps its place too.
 
@@ -35,8 +35,9 @@ the draw-backs most of all, is known and rewarded wherever it shows.
 It should feel **powerful, playful, simple and kind**, kind first; look
 **crisp and luxurious, colourful and fun, never dingy**, "like a sophisticated
 hippy"; keep the canvas the hero and Blooby hand-drawn; and never look busy,
-never strand anyone, never jump. Skribl must always be able to stand on its
-own, with no host it depends on.
+never strand anyone, never jump. **Blooby is the one home, blooby.app only**
+(Dec 13): Skribl is its drawing engine, kept as a clean part of it; one place
+for each job, and nothing lost when two places become one.
 
 ## The principles on one page
 
@@ -55,7 +56,9 @@ Plain words, Cal's, each standing on quotes in the section after this one.
   art answering art. Before any feature every social site has, ask how it
   serves talking in drawings.
 - A drawing's impact should be felt at a glance and rewarded, everywhere.
-- Skribl always stands alone if it has to.
+- Blooby is the one home, blooby.app only: Skribl is its drawing engine, the
+  same everywhere. One place for each job, no doubles, and nothing lost when
+  two places become one.
 
 **How it feels**
 - Kind comes first: it has to feel good to use, in the words, in mistakes,
@@ -111,8 +114,8 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-198 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
-and one added Dec 12 (the Studio).
+201 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+one added Dec 12 (the Studio), and three Dec 13 (blooby.app only).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -199,7 +202,12 @@ bottom, so its numbers hold.
 - Asked for their ideas, Home first: "A person should know immediately", "More should feel more", it "Rewards both" (the artist and the people who answered), and "Maybe a place next to everyone and top, popular or something and other ways. Don't limit your creativity, just brainstorm" — Nov 29, evening — `DECISIONS.md:56334`
 - Of First steps' artists: "the month's most drawn-back, each with their drawing most drawn back on" — (Nov 29 entry) — `DECISIONS.md:56244`
 
-#### Skribl stands on its own
+#### Blooby is the one home (Dec 13)
+
+- "Skribl needs to be separate but integrated.  No things that are totally different.  It needs to run on same engine so it's consistent but feel separate (studio).  Also, I never want to lose functionality but I don't want redundancy or two separate things performing same function but differently?" — Dec 13, 5:40 AM, over the map of every place — `WORKING-AGREEMENTS.md:313`
+- "Yes, blooby.app only" — Dec 13, 6:02 AM, to Cal's "is blooby.app our only home, with skribls.net off the table?" — `WORKING-AGREEMENTS.md:318`
+
+#### Skribl stands on its own (until Dec 13, when blooby.app became the one home)
 
 - "if someday skribl needs to be its own site (say the skribls.net owner doesn't want to merge this) it can be - its own social media site that is independent of skribls.net" — Nov 10 — `WORKING-AGREEMENTS.md:298`
   - In the original, choosing the skribls.net stand-in: "I want the stand-in", and then: "make sure you do this so if someday skribl needs to be its own site (say the skribls.net owner doesn't want to merge this) it can be" — Nov 10 — `DECISIONS.md:32685`
@@ -213,7 +221,7 @@ bottom, so its numbers hold.
 - Artists first: a Studio of their own, away from the social site, where work is safe until they release it; room for art made over months, and for fast fun art.
 - Blooby is a real social site that looks like one, but what is new in it is art answering art: Draw back and drawn letters.
 - A drawing's impact (draw-backs most of all) should be felt at a glance and rewarded, everywhere in the app.
-- Skribl must always be able to stand alone, with no host it depends on.
+- Blooby is the one home, blooby.app only (Dec 13): Skribl is its drawing engine, a clean part of it, never a second world; one place for each job, and nothing lost when two places become one.
 
 ---
 
@@ -543,3 +551,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: about seventy findings beside Bluesky's open app; "I'd say yes to everything except things we do better and things you say to leave alone (for now)" (`DECISIONS.md:55783`); fixes went up as bug fixes, screen changes were mocked first (Watch, renamed Flows, first).
 17. "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first." (the whole of it is in section 1, *Artists first*) — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
     - What came of it: Cal's honest answer, *in feel, yes; in where the time went, not quite* (more than half of the fifty merges from Dec 8 to Dec 12 were the social site's), and that the studio of Nov 9 (item 5) never had a room of its own; the owner's yes to its name, the Studio, and to mocks first (`DECISIONS.md`, "The Studio, the owner's big idea").
+18. "I'll answer, but if we are not going to be a part of Skribls.net, but only blooby.app does it change our direction?  I feel like we've been riding the fence about our direction and it has confused us.  I want artists to be able to go to studio to be artist only, but also have conceptual integrity and be a part of blooby." — Dec 13, 6:00 AM — `WORKING-AGREEMENTS.md:318` (also `WORKING-AGREEMENTS.md:125`)
+    - What came of it: Cal's honest answer, *yes, and it makes things simpler*: building every screen to stand alone and to fit inside any host is where the doubles came from (Skribl's Library and Gallery beside Blooby's Studio and Gallery, the Pad acting differently by address). "Yes, blooby.app only" (6:02 AM): Blooby is the product and Skribl its drawing engine, one place for each job, nothing lost (WORKING-AGREEMENTS, *Blooby is the one home*); item 5's two front doors end here.
