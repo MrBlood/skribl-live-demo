@@ -1652,6 +1652,24 @@ with sync_playwright() as p:
                 og.click("#movingItem")
                 og.wait_for_timeout(700)
                 old["reopened"] = (og.evaluate(NOTE) or {}).get("shown")
+                # A DIALOG, AS verify_a11y's CENSUS WALKS ONE (its SEAM_MODALS names this walk): focus inside on
+                # open, Tab kept inside, Escape takes it down and focus goes back to the ☰'s button; and the ☰'s row
+                # opens it again for Bring my drawings.
+                keys = {"in": og.evaluate("() => document.getElementById('movingSheet').contains(document.activeElement)")}
+                stays = []
+                for _ in range(6):
+                    og.keyboard.press("Tab")
+                    stays.append(og.evaluate("() => document.getElementById('movingSheet').contains(document.activeElement)"))
+                keys["tab"] = stays
+                og.keyboard.press("Escape")
+                og.wait_for_timeout(700)
+                keys["down"] = og.evaluate("() => document.getElementById('movingNote').hidden")
+                keys["back"] = og.evaluate("() => document.activeElement && document.activeElement.id")
+                old["keys"] = keys
+                og.click("#menuBtn")
+                og.wait_for_timeout(700)
+                og.click("#movingItem")
+                og.wait_for_timeout(700)
                 went = []
                 og.on("request", lambda r: went.append(r.url) if r.is_navigation_request() and "bring=" in r.url else None)
                 og.click("#movingNote [data-mv-go]")
@@ -1672,6 +1690,11 @@ with sync_playwright() as p:
                   and not (old.get("again") or {}).get("shown")
                   and old.get("row") == ["Skribl lives at localhost now", "Bring your drawings there"] and old.get("reopened"),
                   json.dumps({k: old.get(k) for k in ("row", "reopened", "stopped", "first", "again")})[:700])
+            kk = old.get("keys") or {}
+            check("the note is a dialog as every sheet here is: focus inside when it opens, Tab kept inside, Escape takes"
+                  " it down and focus goes back to the ☰'s button that opened it",
+                  kk.get("in") is True and kk.get("tab") == [True] * 6 and kk.get("down") is True and kk.get("back") == "menuBtn",
+                  json.dumps(kk))
             went = old.get("went") or ""
             check("Bring my drawings packs them and opens the Studio at the site's address with a token",
                   went.startswith(BASE + "/social/studio?bring=") and len(went) > len(BASE + "/social/studio?bring=") + 20,
