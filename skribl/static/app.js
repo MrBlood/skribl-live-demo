@@ -478,6 +478,32 @@ let strokeGroups = [];
 // this list, shows the drawing as it was left; the list is what lets a replay
 // show the change at the moment it was made.
 let recolors = [];
+// THE SITTINGS (the Studio's, the owner's "All yes" to round two, Dec 12):
+// when each take began by the clock on the wall, and the first point it laid
+// down, {at, from}, so a drawing worked on across days can say "9 sittings"
+// and "over 3 weeks". A draft and its autosave keep them; a post keeps only
+// what they add up to (the server counts them and lets the times go:
+// validation._payload_line, creation.py).
+let takes = [];
+/* Takes as stored: each {at, from} a whole number, from ascending and inside
+   the points there are, one per first point (the later of two at one point:
+   an empty take that was continued). */
+function cleanTakes(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const k of list.slice(0, 2000)) {
+    if (!k || typeof k !== 'object') continue;
+    const at = Math.round(+k.at), from = Math.round(+k.from);
+    if (!(at > 0) || !(from >= 0)) continue;
+    if (out.length && from < out[out.length - 1].from) continue;
+    if (out.length && from === out[out.length - 1].from) out.pop();
+    out.push({ at, from });
+  }
+  return out;
+}
+/* What the drawing holds now: the takes that laid down points still there
+   (an undone take's go with its points). */
+function liveTakes() { return cleanTakes(takes).filter(k => k.from < strokes.length); }
 let startTime = null;
 let lastPos = null;
 let preRecordSnapshot = null;
@@ -1686,6 +1712,10 @@ function beginRecording(continueTake) {
   // new take appends on top. Never re-snapshot the base mid-Skribl, or the prior
   // takes would bake into the base and also replay (drawn twice).
   startTime = Date.now();
+  // A fresh drawing's first take, or one more on top (continueTake): when it
+  // began, and where its points start.
+  if (continueTake) takes.push({ at: startTime, from: strokes.length });
+  else takes = [{ at: startTime, from: 0 }];
   recording = true;
   recorded = false;
   finishedRecording = false;   // unlock: recording is active
@@ -3014,6 +3044,7 @@ function loadSkribl(data, said) {
   // this browser happens to be set.
   if (data.pauseMode) setPauseMode(data.pauseMode);
   authorSpeed = data.playSpeed;   // and where its author wants a viewer to start
+  takes = cleanTakes(data.takes); // and when each of its takes began (the sittings)
   // Adopt the loaded draft's name into the tab (blank leaves the auto-default).
   if (window.SkriblName && data.title && !/^Untitled Skribl$/.test(data.title)) window.SkriblName.set(data.title);
   clearCanvas();

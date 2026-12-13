@@ -2195,6 +2195,9 @@
     var ps = brief && Array.isArray(info.parts) ? info.parts : [];
     var hands = ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
     var says = (!line || waits) && RL && info && playEl && (info.pages > 1 ? info.pages + ' pages' : brief ? (info.by ? info.by + ' \u00b7 ' : 'drawn in ') + brief : '');
+    /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it says so after its time. */
+    var made = says && brief && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
+    if (made) says += ', ' + made;
     if (says) {
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);

@@ -4,6 +4,7 @@
  *   SkriblReplayLine.rate(choice, playMs)      a choice ('fit' or a rate) -> a number
  *   SkriblReplayLine.fromPost(v, drawnMs)      the author's pick in a post -> a choice
  *   SkriblReplayLine.drawnMs(points)           how long it took to draw
+ *   SkriblReplayLine.madeOver(ms)              "over 3 weeks": the sittings' span, or ''
  *   SkriblReplayLine.attach(host, opts)        the line, its speed button and the speeds
  *   SkriblReplayLine.clockMap(timeline, pts)   replay ms -> the artist's ms
  *   SkriblReplayLine.scrub(bar, opts)          the drawing's shape in the bar, and dragging it
@@ -78,6 +79,16 @@
     return s < 60 ? Math.max(1, s) + ' sec'
       : m < 60 ? m + ' min'
       : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+  }
+
+  /* OVER HOW LONG IT WAS MADE (the Studio's sittings, the owner's "All yes",
+     Dec 12): a line's `over` (skribl/validation.py _payload_sittings), as
+     the pill says it after the time: "over 3 weeks"; '' under two days, where
+     the time it took says enough. */
+  function madeOver(ms) {
+    var d = (+ms || 0) / 864e5;
+    return d < 2 ? '' : 'over ' + (d < 14 ? Math.round(d) + ' days' : d < 61 ? Math.round(d / 7) + ' weeks'
+      : d < 730 ? Math.round(d / 30.44) + ' months' : Math.round(d / 365.25) + ' years');
   }
 
   function label(r) {
@@ -419,7 +430,7 @@
 
   global.SkriblReplayLine = {
     RATES: RATES, FIT_MS: FIT_MS, rate: rate, songRate: songRate, fromPost: fromPost,
-    drawnMs: drawnMs, words: words, label: label, attach: attach,
+    drawnMs: drawnMs, words: words, madeOver: madeOver, label: label, attach: attach,
     clockMap: clockMap, clock: clock, scrub: scrub
   };
 })(window);
