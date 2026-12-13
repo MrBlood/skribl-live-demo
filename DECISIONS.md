@@ -64568,3 +64568,66 @@ flying picture (two), the grow told where to go at once (three, the old grow
 row among them), no held picture (one), a Back that swaps with no turn (one).
 `verify_studio.py` 66/66 and `verify_docs.py` 164/164 side by side; the full
 battery not run (main's CI runs it after the merge).
+
+## After v331 -- A, the easel takes any piece (the owner's "A on th easel", Dec 13 afternoon)
+
+The handoff's first thing ("mock A first thing in the new session"): the
+owner at blooby.app on a desk, "I go to studio and click on a draft, it
+opens it in blooby. pad. What is the point of the player on the left?" The
+easel played the piece saved last and nothing else; every other piece's tile
+went straight to its editor, while a released piece's tile played on the
+easel. Two tiles that looked the same and did different things.
+
+**The mock** (the Studio mocks' easel.html, claude.ai artifact
+4Rch7pL1nJsSFPZv1ETgp3, linked at the top of the map): shot on the real
+Studio at Blooby's address, as Ana, with the owner's own drawings from the
+live Gallery (Feather Mandala, Fred, Blooby waving card and Green with pink
+in progress; six released); phone and desk, light and dark, now beside each,
+four videos of A. A, every piece goes on the easel (Cal's pick: the easel
+becomes what its name says, every tile in the Studio does one thing, it
+keeps round one's easel, and it is Pad first); B, as it is; C, no easel, one
+plain wall (round one's easel taken back). Its contrast, as painted: every
+word in A on a colour the Studio already uses, each as its twin today ("On
+the easel" 7.6:1 light and 9.9:1 dark, as "Playing now"). The owner, about
+3:15 PM: "A on th easel". (Asked beside it, not answered yet: a 3D Blooby
+the owner sent for the Home Screen icon; Cal's view, the drawn Blooby with
+the 3D one's three strengths, offered as a mock.)
+
+**Built:** docs/SOCIAL-SITE.md section 124. One player in studio.js for both
+kinds of tile (`prepare`: a released piece from /studio/piece, a piece in
+progress from Skribl's drafts address on `template[data-studio-work]`, from
+its tile's own data: studio.py `works`). On a desk a piece in progress is
+made ready out of sight at the easel's width (its player built, a photo
+under it decoded, an idle moment waited for, its finished picture over it)
+before the easel turns, so the turn is only a swap; filmed without that, a
+photo's decode landed in the turn and held an empty easel for five frames.
+The board keeps a tall piece to the player's own ceiling, `min(70vh,
+640px)`, on the easel and in the sheet.
+
+**Learned:**
+- A row asking "made ready out of sight" when the piece arrives cannot tell
+  a player built before the turn from one built in the swap: the probe keeps
+  an order now (built and held away, then the turn), shown red on the swap.
+- A test's swipe that starts mid-drawing and moves 260px left ends off a
+  phone's screen, and its release never reaches the page: start where the
+  move stays on the screen (section 14 knew; 18 learned).
+- With the easel's own tile in the page but hidden on a phone, every row
+  that counts tiles or headings reads what is shown (`getClientRects`),
+  never everything in the page; one tapped the hidden tile's ⋯.
+
+**Main after #1335** (2:14 PM): red once, postgresql shard 1,
+`verify_musiclane` 43/44 (Flip on a desk: the lane caught 1 frame of the
+taller box's glide back, where it catches about ten, none of them wrong);
+green on its sqlite twin in the same run, and 44/44 alone here: the box, not
+a defect.
+
+**Checks:** `verify_studio.py` 18, new, eight rows, each shown red by
+breaking its part: the desk's wall without the easel's tile; no ceiling for
+a tall board; the tiles not taken (six rows); no mark (three); built and
+held in the swap; no style worked out in the swap (a pop); the put-aside
+work kept when a piece is chosen (Back); the phone's shelf counting the
+hidden tile. Sections 3, 6, 7, 14 and 15 read what A shows (a Flip's tile
+now shows it, its Keep drawing opens Flip; the desk's wall is every piece;
+Back marks the work "On the easel"). `verify_studio.py` 73/73 and
+`verify_docs.py` 164/164 side by side; the full battery not run (main's CI
+runs it after the merge).
