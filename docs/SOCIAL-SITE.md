@@ -6678,9 +6678,16 @@ player"):
   shelf; swipe down, the grip or Escape, and it shrinks back into its own
   tile. Reduce Motion: it fades in and out where it is.
 - **On a desk**, with work on the easel, the easel is the stage beside the
-  shelf (sticky); a released piece plays there, its tile "Playing now", the
-  arrow keys step through, and "Back to your work in progress" brings the
-  easel back. With nothing on the easel, the sheet stands in the middle.
+  shelf (sticky); a released piece fades in there and plays, its finished
+  picture held until it draws itself, its tile "Playing now", the arrow keys
+  step through, and "Back to your work in progress" brings the easel back.
+  With nothing on the easel, the sheet stands in the middle.
+- **Every move glides** (a bug fixed Dec 13, found filming the easel's
+  mock): the shrink had landed in its tile in one frame, and the stage's
+  piece popped in, because each was put on the page and told where to go in
+  the same instant. `verify_studio` 14 asks each move, two frames after it
+  starts, whether it is under way, in a page that does not read it on every
+  frame (that reading had made the snap glide under test).
 - Its words: its title, "Released … · in your Gallery" (or "not in your
   Gallery", or "link only"), Open its page and Copy link.
 

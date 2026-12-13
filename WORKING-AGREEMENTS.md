@@ -493,6 +493,14 @@ blank page as full, imports that parsed but did not import.)
   with CDP's platform fonts). (Main red after #1047.)
 - **An assertion that can only pass while the work is OUTSTANDING is a TODO in
   a test's clothes.** Invert it to guard the achievement.
+- **A CHECK OF MOTION MUST NOT HELP THE MOTION.** Reading a moving thing's box
+  on every frame works its style out, and a glide that would never start (a
+  new element told its end before it was ever styled) starts under test. Ask,
+  two frames after the move begins, whether it is under way
+  (`getAnimations()`), in a page that does not read it every frame; and film
+  it when in doubt, a recording reads nothing. (Dec 13: the Studio's shrink
+  had landed in one frame since it was built, under a check that read it
+  every frame and started from its own first sample.)
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 

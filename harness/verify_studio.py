@@ -71,10 +71,15 @@ people.
   14. THE PLAYER (the one Studio, the owner's "Yes", Dec 13): on a phone a
      released piece grows out of its tile into a sheet and plays there (read
      on every frame), Open its page and Copy link; swiped sideways, the next;
-     swiped down, back into its own tile (read on every frame), the tile
-     focused; with Reduce Motion nothing flies; on a desk it plays on the
-     stage beside the shelf, its tile "Playing now", the arrow key stepping
-     on, Back to your work in progress bringing the easel back.
+     swiped down, back into its own tile (read on every frame, from the
+     sheet's size), the tile focused; the grow and the shrink each under way
+     two frames after the picture is put on the page, asked without helping
+     them (the frame reader works the picture's style out, which made a
+     shrink that snapped look like a glide: Dec 13, filmed); with Reduce
+     Motion nothing flies; on a desk it plays on the stage beside the shelf,
+     fading in (asked the same way) with its finished picture held until it
+     draws itself, its tile "Playing now", the arrow key stepping on, Back to
+     your work in progress bringing the easel back.
   15. THE ⋯ MENUS (the one Studio's third answer, "Yes", Dec 13): a piece
      in progress has its ⋯ on the easel and each tile, Save as a .skribl file
      (its drawing whole, named for it), Rename (where it shows and inside its
@@ -1294,6 +1299,21 @@ with sync_playwright() as p:
             FLY = """window.__fly = []; (function tick() { const f = document.querySelector('.st-fly');
               if (f) { const r = f.getBoundingClientRect(); window.__fly.push([r.left, r.top, r.width, r.height]); }
               requestAnimationFrame(tick); })();"""
+            # DOES IT GLIDE, ASKED WITHOUT HELPING IT (Dec 13: filmed, the shrink landed in its tile in one frame and the
+            # stage's piece popped in). FLY above reads the picture's box on every frame, and that read works out its
+            # style where it starts, which is the very thing the code forgot: under FLY a glide that would snap glides.
+            # This asks each moving piece, two frames after it is put on the page (past the style change that starts a
+            # transition or doesn't), which transitions it has running; and notes the held picture coming and going.
+            PROBE = """window.__probe = []; window.__stills = [];
+              new MutationObserver(rs => rs.forEach(r => {
+                r.addedNodes.forEach(n => { if (!(n instanceof Element)) return;
+                  if (n.classList.contains('st-still')) window.__stills.push(['in', !!n.closest('.st-easel')]);
+                  const kind = n.classList.contains('st-fly') ? 'fly'
+                    : (n.parentElement && n.parentElement.matches('.st-easel')) ? (n.classList.contains('st-piece') ? 'stage' : 'easel') : null;
+                  if (kind) requestAnimationFrame(() => requestAnimationFrame(() => window.__probe.push({ kind,
+                    running: n.isConnected ? n.getAnimations().map(a => a.transitionProperty || 'other') : null }))); });
+                r.removedNodes.forEach(n => { if (n instanceof Element && n.classList.contains('st-still')) window.__stills.push(['out', null]); });
+              })).observe(document, { childList: true, subtree: true });"""
             RECT = "(s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }"
             VIEW = """() => { const v = document.querySelector('.st-view'); if (!v) return null;
               const box = v.querySelector('.st-view-panel .skribl-inline'), id = box && box.getAttribute('data-skribl-id');
@@ -1382,12 +1402,44 @@ with sync_playwright() as p:
                   nx.get("open") == tl[2][1] and nx.get("played") is True and seen.get("was") not in ("playing", None),
                   json.dumps({"next": nx, "was": seen.get("was")})[:400])
             af = seen.get("after") or {}
-            check("swiped down, it shrinks back into its own tile, read on every frame, the sheet gone; the tile has the"
-                  " focus and the page scrolls again",
-                  glide(seen.get("shrink"), (seen.get("shrink") or [None])[0], seen.get("home")) and len(seen.get("shrink") or []) >= 8
+            sk, hm_ = seen.get("shrink") or [], seen.get("home")
+            # FROM WHERE IT WAS: its first frame at the sheet's size, not already home (a picture that lands in one
+            # frame reads as home on every frame, each "no further" than the last).
+            big = bool(sk) and bool(hm_) and sk[0][2] >= 1.5 * hm_[2]
+            check("swiped down, it shrinks back into its own tile, read on every frame from the sheet's size to the tile's,"
+                  " the sheet gone; the tile has the focus and the page scrolls again",
+                  glide(sk, (sk or [None])[0], hm_) and big and len(sk) >= 8
                   and af.get("focus") == tl[2][0] and af.get("overflow") == "" and af.get("lifted") == 0,
-                  json.dumps({"frames": len(seen.get("shrink") or []), "last": (seen.get("shrink") or [None])[-1],
-                              "home": seen.get("home"), "after": af}))
+                  json.dumps({"frames": len(sk), "first": (sk or [None])[0], "last": (sk or [None])[-1],
+                              "home": hm_, "after": af}))
+
+            # THE SAME TWO MOVES, ASKED WITHOUT HELPING THEM (PROBE; no FLY in this page).
+            ctx, pg = browser_as(b, dee, "phone", "light", init=PROBE)
+            moved = []
+            try:
+                studio(pg)
+                pg.evaluate("() => { const h = [...document.querySelectorAll('.st-h')].find(e => e.textContent === 'Released');"
+                            " window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 70); }")
+                pg.wait_for_timeout(500)
+                pg.tap("[data-studio-released] a.st-out >> nth=1")
+                pg.wait_for_function("() => { const p = document.querySelector('.st-view-panel'); return p && p.classList.contains('is-landed'); }", timeout=15000)
+                pg.wait_for_timeout(1200)
+                bx = pg.evaluate(RECT, ".st-view-panel .skribl-inline") or [16, 69, 370, 277]
+                pg.mouse.move(bx[0] + bx[2] / 2, bx[1] + bx[3] * 0.3)
+                pg.mouse.down()
+                for k in range(1, 19):
+                    pg.mouse.move(bx[0] + bx[2] / 2 + 2, bx[1] + bx[3] * 0.3 + 20 * k)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_function("() => !document.querySelector('.st-view')", timeout=10000)
+                pg.wait_for_timeout(300)
+                moved = pg.evaluate("() => window.__probe.filter(p => p.kind === 'fly')")
+            except Exception as exc:  # noqa: BLE001
+                moved = [{"stopped": str(exc).splitlines()[0][:160]}]
+            close_ctx(ctx, pg)
+            check("asked without helping them, the grow and the shrink each have their move under way two frames after the"
+                  " flying picture is put on the page (a transition of its transform), so neither lands in one frame",
+                  len(moved) == 2 and all("transform" in (m.get("running") or []) for m in moved), json.dumps(moved)[:300])
 
             # REDUCE MOTION: nothing grows, slides or shrinks; it fades in where it lands.
             ctx, pg = browser_as(b, dee, "phone", "light", reduced=True, init=FLY)
@@ -1409,7 +1461,7 @@ with sync_playwright() as p:
 
             # ON A DESK: the stage beside the shelf.
             ana = P["ana"]
-            ctx, pg = browser_as(b, ana, "desk", "light")
+            ctx, pg = browser_as(b, ana, "desk", "light", init=PROBE)
             dk = {}
             STAGE = """() => { const e = document.querySelector('[data-studio-easel]'), box = e.querySelector('.skribl-inline[data-skribl-id]');
               const p = box && SkriblInline.find(box.getAttribute('data-skribl-id'));
@@ -1421,15 +1473,19 @@ with sync_playwright() as p:
                 studio(pg)
                 hrefs = pg.evaluate("() => [...document.querySelectorAll('[data-studio-released] a.st-out')].map(a => a.getAttribute('href'))")
                 easel0 = pg.evaluate("() => document.querySelector('[data-studio-easel] .st-ttl').textContent")
+                pg.evaluate("() => { window.__probe.length = 0; window.__stills.length = 0; }")
                 pg.click("[data-studio-released] a.st-out")
                 pg.wait_for_timeout(1800)
                 dk["picked"] = pg.evaluate(STAGE)
+                dk["moves"] = pg.evaluate("() => ({ stage: window.__probe.filter(p => p.kind === 'stage'), stills: window.__stills.slice() })")
                 pg.keyboard.press("ArrowRight")
                 pg.wait_for_timeout(1500)
                 dk["stepped"] = pg.evaluate(STAGE)
+                pg.evaluate("() => { window.__probe.length = 0; }")
                 pg.click(".st-back")
                 pg.wait_for_timeout(700)
                 dk["home"] = pg.evaluate(STAGE)
+                dk["back moves"] = pg.evaluate("() => window.__probe.filter(p => p.kind === 'easel')")
                 dk["hrefs"], dk["easel"] = hrefs, easel0
             except Exception as exc:  # noqa: BLE001
                 dk["stopped"] = str(exc).splitlines()[0][:160]
@@ -1443,6 +1499,17 @@ with sync_playwright() as p:
                   and pk.get("playing") == [[hr[0], "Playing now"]] and sp.get("playing") == [[hr[1], "Playing now"]]
                   and hm.get("title") == dk.get("easel") and hm.get("playing") == [] and not hm.get("back"),
                   json.dumps(dk)[:600])
+            mv = dk.get("moves") or {}
+            check("asked without helping it, the piece fades onto the stage (two frames after it is put there, its opacity"
+                  " is on its way), and its finished picture is held in its box until it has begun to draw itself, then let"
+                  " go: never a pop, never a blink to blank paper",
+                  len(mv.get("stage") or []) == 1 and "opacity" in ((mv.get("stage") or [{}])[0].get("running") or [])
+                  and (mv.get("stills") or [])[:2] == [["in", True], ["out", None]],
+                  json.dumps(mv)[:300])
+            bm = dk.get("back moves") or []
+            check("and Back to your work in progress fades the easel back the same way: its drawing and its words each on"
+                  " their way in two frames after they are put back, never a pop",
+                  len(bm) == 2 and all("opacity" in (m.get("running") or []) for m in bm), json.dumps(bm)[:300])
         except Exception as exc:  # noqa: BLE001
             stopped(14, exc)
 

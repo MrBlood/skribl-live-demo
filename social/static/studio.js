@@ -172,6 +172,13 @@
     f.style.height = from.h + 'px';
     f.style.transform = 'translate(' + from.x + 'px,' + from.y + 'px)';
     doc.body.appendChild(f);
+    /* ITS START, WORKED OUT BEFORE IT IS TOLD WHERE TO GO: a picture just put on
+     * the page has no style until the browser works one out, and one first worked
+     * out with its end already set has nothing to glide from, so it lands in one
+     * frame. The shrink did, on every phone, since it was built (Dec 13: filmed
+     * frame by frame; verify_studio 14 reads its box on every frame, which works
+     * the style out, so it never saw it). */
+    f.getBoundingClientRect();
     return f;
   }
   function flyTo(f, from, to, ms) {
@@ -368,6 +375,10 @@
     easel.classList.add('is-turning');
     return wait(still.matches ? 200 : 190).then(function () {
       if (window.SkriblInline) window.SkriblInline.stopAll();
+      /* What comes onto the stage has its style worked out inside fill (a piece's
+       * player put on, the easel's own focus handed back), under the turn, so it
+       * fades in: put there with nothing working it out, it popped in (Dec 13).
+       * verify_studio 14 asks both ways, without helping them. */
       fill();
       return frame();
     }).then(function () { easel.classList.remove('is-turning'); });
@@ -383,16 +394,22 @@
         back.addEventListener('click', home);
         el.querySelector('.st-words').appendChild(back);
       }
+      var c = null;
       return turn(function () {
         if (!easelKids) { easelKids = doc.createDocumentFragment(); while (easel.firstChild) easelKids.appendChild(easel.firstChild); }
         else easel.textContent = '';
         easel.appendChild(el);
+        /* Its finished picture held in its box until it has begun to draw itself,
+         * as on a phone (its player put on first, as there): never a blink to
+         * blank paper, never the ▶ between. */
+        mountIn(el);
+        c = holdStill(el, a);
         easel.setAttribute('aria-label', j.title);
         cur = a;
         mark(a);
       }).then(function () {
         busy = false;
-        return playIn(el);
+        return playIn(el).then(function () { return letGo(c); });
       });
     });
   }
