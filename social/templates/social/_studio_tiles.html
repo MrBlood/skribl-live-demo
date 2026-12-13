@@ -1,0 +1,20 @@
+{#  THE STUDIO'S RELEASED, its tiles (studio.py `released`): the Studio's page
+    draws its first page with them, and Load more its next (/studio/more).
+    Each is your Gallery tab's tile for a piece of art, its line "Released 3
+    days ago", and it wears the eye your Gallery tab has (the one Studio's
+    shelf, the owner's "Yes", Dec 13): one tap hides it from the Gallery, and
+    a hidden one fades and says Hidden (eye.js), as on the tab. #}
+{% from 'social/_gallery.html' import plate_frame, plate_ground, plate_fill, poster_src, turned_corner, eye_button with context %}
+
+{% macro released_tile(t) -%}
+{%- if t.eye %}<div class="gal-cell{% if t.hidden %} is-hidden{% endif %}" data-eye-cell>{% endif -%}
+<a class="gal-tile st-out" href="{{ t.url }}" data-post="{{ t.post }}" aria-label="{{ t.label }}"
+   {%- if t.eye %} data-label-shown="{{ t.shown_label }}" data-label-hidden="{{ t.hidden_label }}"{% endif %}>
+  <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async">{% if t.peel %}{{ turned_corner(t) }}{% endif %}</span></span>
+  <span class="gal-title">{{ t.title }}</span>
+  <span class="gal-artist"><span class="ga-who">{{ t.line }}</span></span>
+</a>
+{%- if t.eye %}{{ eye_button(t) }}</div>{% endif %}
+{%- endmacro %}
+
+{% for t in released %}{{ released_tile(t) }}{% endfor %}

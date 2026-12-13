@@ -11,7 +11,9 @@
     title, when it was started, Keep drawing and Release (round two: the
     editor that made it with its Post sheet up on Post as art; posted, the
     draft goes with it, posts.py); then "Also working on" on the
-    Gallery's wall; then Released, the newest twelve and See all; then
+    Gallery's wall; then Released, everything you put out, newest first, a
+    page at a time with Load more, each wearing your Gallery tab's eye (the
+    one Studio's shelf, the owner's "Yes", Dec 13); then
     "Start something", Make's own Draw and Flip. Empty: Draw and Flip under
     the head, and one quiet line. A heading is never over nothing.
 
@@ -21,21 +23,13 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'skribl/_skribl_nib.html' import nib, book %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
-{% from 'social/_gallery.html' import plate_frame, plate_ground, plate_fill, poster_src, turned_corner with context %}
+{% from 'social/_gallery.html' import eye_words with context %}
 
 {% macro work_tile(d) -%}
 <a class="gal-tile is-draft st-work" href="{{ d.url }}" data-draft="{{ d.id }}" data-kind="{{ d.kind }}" aria-label="{{ d.label }}">
   <span class="gal-pic">{% if d.thumbnail %}<img class="gal-thumb" src="{{ d.thumbnail }}" alt="" decoding="async">{% endif %}</span>
   <span class="gal-title">{{ d.title }}</span>
   <span class="gal-artist"><span class="ga-who">{{ d.line }}</span></span>
-</a>
-{%- endmacro %}
-
-{% macro released_tile(t) -%}
-<a class="gal-tile st-out" href="{{ t.url }}" data-post="{{ t.post }}" aria-label="{{ t.label }}">
-  <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async">{% if t.peel %}{{ turned_corner(t) }}{% endif %}</span></span>
-  <span class="gal-title">{{ t.title }}</span>
-  <span class="gal-artist"><span class="ga-who">{{ t.line }}</span></span>
 </a>
 {%- endmacro %}
 
@@ -74,8 +68,11 @@
 .st-line { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 .st-acts { display: flex; gap: 10px; margin: 14px 0 0; }
 .st-acts .btn { flex: 1 1 0; justify-content: center; }
-.st-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; color: var(--accent-ink);
-           font-size: 16px; font-weight: 600; text-decoration: none; }
+/* RELEASED'S LOAD MORE: the site's own (feed-more), a breath under the wall. */
+.st-more { margin-top: 14px; }
+/* THE SEARCH, the Gallery's own field (social.css .gal-bar), under the head. */
+.st-find { margin: 0 0 18px; }
+.st-clear { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .st-ways { margin: 6px 0 0; }
 .st-empty { margin: 34px 4px 0; text-align: center; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 @media (min-width: 900px) {
@@ -84,7 +81,8 @@
   .st-acts { flex-direction: column; align-items: stretch; }
 }
 </style>{% endblock %}
-{% block scripts %}<script src="{{ social_asset('studio.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ social_asset('studio.js') }}" defer></script>
+<script src="{{ social_asset('eye.js') }}" defer></script>{% endblock %}
 
 {% block top %}
 <a class="icon-btn top-back" href="{{ profile_url }}" aria-label="Back">{{ ic.back() }}</a>
@@ -96,6 +94,14 @@
     <h1 class="page-title">Studio</h1>
     <p class="page-sub">Just you in here. Nothing leaves until you release it.</p>
   </header>
+  {#- THE SEARCH (the one Studio's shelf, the owner's "Yes", Dec 13): past twelve
+      pieces, the Gallery's own field, finding pieces by name in progress and
+      released alike (studio.py, ?q=); while it finds, Start something steps
+      aside, and the page is the answer. #}
+  {% if find %}<div class="gal-bar st-find"><form class="gal-find" role="search" action="{{ url_for('social.studio') }}" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Find a piece by its name" aria-label="Find a piece by its name"
+           autocomplete="off" maxlength="80" enterkeyhint="search">
+  </form></div>{% endif %}
 
   {% if easel %}
   <section class="st-easel" aria-labelledby="stEaselTitle" data-studio-easel data-draft-api="{{ draft_api }}" data-told='{{ easel.told|tojson }}'>
@@ -115,20 +121,23 @@
   <h2 class="st-h">Also working on</h2>
   <div class="gal-grid is-wall" data-studio-works>{% for d in rest %}{{ work_tile(d) }}{% endfor %}</div>
   {% endif %}
-  {% else %}
+  {% elif not q %}
   {{ doors() }}
   {% if not released %}<p class="st-empty">Room for a quick doodle, or a piece that takes months.</p>{% endif %}
   {% endif %}
 
   {% if released %}
   <h2 class="st-h">Released</h2>
-  <div class="gal-grid is-wall" data-studio-released>{% for t in released %}{{ released_tile(t) }}{% endfor %}</div>
-  {% if more %}<a class="st-more" href="{{ gallery_url }}">See all</a>{% endif %}
+  <div class="gal-grid is-wall" data-studio-released>{% include 'social/_studio_tiles.html' %}</div>
+  {% if next %}<button class="btn btn-wide feed-more st-more" type="button" data-studio-more="{{ more_url }}" data-next="{{ next }}">Load more</button>{% endif %}
   {% endif %}
 
-  {% if easel %}
+  {% if q and not easel and not released %}
+  <p class="st-empty">Nothing here is called “{{ q }}”.<br><a class="st-clear" href="{{ url_for('social.studio') }}">Show everything</a></p>
+  {% elif easel and not q %}
   <h2 class="st-h">Start something</h2>
   {{ doors() }}
   {% endif %}
 </div>
+{{ eye_words() }}
 {% endblock %}

@@ -68,6 +68,7 @@
 {% from 'social/_likes.html' import like_sheets with context %}
 {% from 'social/_profile.html' import profile_tabs, tab_panel, tab_words with context %}
 {% from 'social/_face.html' import face_overlays, face_words with context %}
+{% from 'social/_gallery.html' import eye_words with context %}
 {% from 'skribl/_skribl_nib.html' import nib %}
 
 {% block title %}{{ who.display_name }} (@{{ who.handle }}) · Blooby{% endblock %}
@@ -184,17 +185,7 @@
 {% if not blocked_them %}{{ post_words() }}{{ tab_words() }}{% endif %}
 {#  THE EYE'S WORDS (eye.js), your own page alone, as the eye is: in the
     site's toast. "Hidden from the Gallery" and Undo, the tile-eye mock's. #}
-{% if mine %}<div class="words" data-eye-words hidden>
-  <span data-word="eye_hidden">Hidden from the Gallery</span>
-  <span data-word="eye_back">Back in the Gallery</span>
-  <span data-word="eye_stale">This page went stale. Reload it, then try again.</span>
-  <span data-word="eye_limited">Lots of that in a short while. Wait a little, then try again.</span>
-  <span data-word="eye_signed_out">You’ve been signed out. Sign in again, then try again.</span>
-  <span data-word="eye_gone">That one isn’t here anymore. Reload the page to see what’s new.</span>
-  <span data-word="eye_taken_down">That one was taken down, so it stays out of the Gallery.</span>
-  <span data-word="eye_network">{{ site_words.network }}</span>
-  <span data-word="eye_failed">{{ site_words.failed }}</span>
-</div>{% endif %}
+{% if mine %}{{ eye_words() }}{% endif %}
 {% endblock %}
 
 {% block overlays %}{% if mine %}
