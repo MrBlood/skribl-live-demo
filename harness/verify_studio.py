@@ -38,8 +38,9 @@ people.
      called that.
   6. KEEP DRAWING OPENS IT: the Pad with the easel's draft open and drawn;
      a Flip piece's tile opens Flip with its pages.
-  7. A DESK: the easel's drawing and its words side by side, the words at
-     the drawing's foot; the wall three across.
+  7. A DESK (the one Studio's player, Dec 13): the stage beside the shelf,
+     the easel at the left with its words under its drawing, the shelf at its
+     right two across, and the stage in view while the shelf scrolls.
   8. EVERY WORD 4.5:1 ON WHAT IS PAINTED BEHIND IT, every target 44px:
      phone and desk, light and dark, full and empty.
   10. RELEASE (round two, "All yes"): beside Keep drawing, it opens the
@@ -60,6 +61,13 @@ people.
      Skribl's own app and in a browser; a tap opens the Studio, and its arrow
      goes back to the Pad. Signed out, the tile is as it was (Skribl's
      Library in its own app, your page in a browser).
+  14. THE PLAYER (the one Studio, the owner's "Yes", Dec 13): on a phone a
+     released piece grows out of its tile into a sheet and plays there (read
+     on every frame), Open its page and Copy link; swiped sideways, the next;
+     swiped down, back into its own tile (read on every frame), the tile
+     focused; with Reduce Motion nothing flies; on a desk it plays on the
+     stage beside the shelf, its tile "Playing now", the arrow key stepping
+     on, Back to your work in progress bringing the easel back.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -439,7 +447,7 @@ READ_STUDIO = r"""() => {
     find: (() => { const i = document.querySelector('.st-find input[type=search]'); return i ? { value: i.value, placeholder: i.placeholder,
                                                                                                label: i.getAttribute('aria-label'), painted: painted(i) } : null; })(),
     doors: doors, empty: (document.querySelector('.st-empty') || {}).textContent || null,
-    order: [...document.querySelectorAll('.st-page > *')].map(e => e.className.split(' ')[0] || e.tagName),
+    order: [...document.querySelectorAll('.st-page > *:not(.st-shelf), .st-page > .st-shelf > *')].map(e => e.className.split(' ')[0] || e.tagName),
     nav: (() => { const n = document.querySelector('nav.nav'); if (!n || !n.getClientRects().length) return null;
                   const r = n.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                   return { painted: !!at && n.contains(at), tabs: n.querySelectorAll('a[href], button').length }; })(),
@@ -828,19 +836,26 @@ with sync_playwright() as p:
             stopped(6, exc)
 
     # ------------------------------------------------------------------ 7
-    if part(7, "a desk: the easel and its words side by side; the wall three across"):
+    if part(7, "a desk: the stage beside the shelf, in view while the shelf scrolls"):
         try:
             P = people(b)
             ctx, pg = browser_as(b, P["ana"], "desk", "light")
             studio(pg)
-            g = pg.evaluate("""() => { const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().toJSON() : null; };
+            DESK_READ = """() => { const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().toJSON() : null; };
               const tops = [...document.querySelectorAll('[data-studio-works] > .gal-tile')].map(t => Math.round(t.getBoundingClientRect().top));
-              return { board: r('.st-board'), words: r('.st-words'), tops: tops }; }""")
+              return { stage: r('[data-studio-easel]'), board: r('.st-board'), words: r('.st-words'), shelf: r('.st-shelf'), tops: tops }; }"""
+            g = pg.evaluate(DESK_READ)
+            pg.evaluate("() => window.scrollTo(0, 700)")
+            pg.wait_for_timeout(300)
+            g2 = pg.evaluate(DESK_READ)
             close_ctx(ctx, pg)
-            bd, wd = g.get("board") or {}, g.get("words") or {}
-            check("a desk: the drawing and its words side by side, the words at the drawing's foot; the rest three across",
-                  bool(bd) and bool(wd) and wd["left"] >= bd["right"] + 20 and abs(wd["bottom"] - bd["bottom"]) <= 1
-                  and len(g["tops"]) == 3 and len(set(g["tops"])) == 1, json.dumps(g))
+            st_, bd, wd, sh = (g.get(k) or {} for k in ("stage", "board", "words", "shelf"))
+            check("a desk: the stage beside the shelf, as the Library's player beside its list: the easel at the left, its"
+                  " words under its drawing; the shelf at its right, its work two across; scrolled, the stage stays in view",
+                  bool(st_) and bool(sh) and sh.get("left", 0) >= st_.get("right", 0) + 20 and wd.get("top", 0) >= bd.get("bottom", 1) - 1
+                  and len(g["tops"]) == 3 and len(set(g["tops"][:2])) == 1 and g["tops"][2] > g["tops"][0]
+                  and abs((g2.get("stage") or {}).get("top", -99) - 24) <= 1,
+                  json.dumps({"first": g, "scrolled stage": g2.get("stage")})[:500])
         except Exception as exc:  # noqa: BLE001
             stopped(7, exc)
 
@@ -1102,6 +1117,167 @@ with sync_playwright() as p:
                   walk.get("studio") and walk.get("back") == "/skribl-pad", json.dumps(walk))
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
+
+    # ------------------------------------------------------------------ 14
+    if part(14, "the player: it comes to you on a phone, and beside the shelf on a desk"):
+        try:
+            P = people(b)
+            dee = P["dee"]
+            # THE PICTURE ON ITS WAY, read on every animation frame from the first paint: the flying drawing's box.
+            FLY = """window.__fly = []; (function tick() { const f = document.querySelector('.st-fly');
+              if (f) { const r = f.getBoundingClientRect(); window.__fly.push([r.left, r.top, r.width, r.height]); }
+              requestAnimationFrame(tick); })();"""
+            RECT = "(s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }"
+            VIEW = """() => { const v = document.querySelector('.st-view'); if (!v) return null;
+              const box = v.querySelector('.st-view-panel .skribl-inline'), id = box && box.getAttribute('data-skribl-id');
+              const p = id && SkriblInline.find(id), sheet = v.querySelector('.st-view-sheet'), open = v.querySelector('.st-acts a');
+              // PLAYED, not "still playing": a short drawing has finished by the time it is read.
+              return { role: sheet.getAttribute('role'), label: sheet.getAttribute('aria-label'), id: id, state: p ? p.state().state : null,
+                       played: !!p && p.state().loaded && (p.state().state === 'playing' || p.state().elapsedMs > 0),
+                       line: !!v.querySelector('.skribl-inline-line .skribl-inline-scrub'), words: (v.querySelector('.st-line') || {}).textContent,
+                       open: open && open.getAttribute('href'), lifted: document.querySelectorAll('.gal-tile.is-lifted').length }; }"""
+            near = lambda a, b_, px=3: bool(a) and bool(b_) and all(abs(x - y) <= px for x, y in zip(a, b_))
+
+            def glide(samples, start, end):
+                """Each frame no further from where it is going than the one before, from the start to the end."""
+                if not samples or not start or not end:
+                    return False
+                dist = [sum(abs(x - y) for x, y in zip(s_, end)) for s_ in samples]
+                return near(samples[0], start, 4) and near(samples[-1], end, 3) and all(b_ <= a + 1 for a, b_ in zip(dist, dist[1:]))
+
+            ctx, pg = browser_as(b, dee, "phone", "light", init=FLY)
+            ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
+            seen = {}
+            try:
+                studio(pg)
+                pg.evaluate("() => { const h = [...document.querySelectorAll('.st-h')].find(e => e.textContent === 'Released');"
+                            " window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 70); }")
+                pg.wait_for_timeout(500)
+                tl = pg.evaluate("() => [...document.querySelectorAll('[data-studio-released] a.st-out')].slice(0, 3).map(a => [a.getAttribute('data-piece'), a.getAttribute('href')])")
+                first = f'[data-studio-released] a.st-out[data-piece="{tl[1][0]}"]'
+                seen["from"] = pg.evaluate(RECT, first + " .gal-plate")
+                pg.evaluate("() => { window.__fly = []; }")
+                pg.tap(first)
+                pg.wait_for_function("() => { const p = document.querySelector('.st-view-panel'); return p && p.classList.contains('is-landed'); }", timeout=15000)
+                pg.wait_for_timeout(1500)
+                seen["grow"] = pg.evaluate("() => window.__fly")
+                seen["to"] = pg.evaluate(RECT, ".st-view-panel .skribl-inline")
+                seen["view"] = pg.evaluate(VIEW)
+                pg.click(".st-view .st-acts [data-studio-copy]")
+                pg.wait_for_timeout(500)
+                seen["copied"] = pg.evaluate("() => navigator.clipboard.readText()")
+                # SIDEWAYS, ON THE DRAWING, as a finger does: the next on the shelf. (The line under it is the
+                # scrubber's, and a drag there scrubs.)
+                bx = seen["to"] or [16, 69, 370, 277]
+                cx, cy = bx[0] + bx[2] * 0.8, bx[1] + bx[3] / 2
+                pg.mouse.move(cx, cy)
+                pg.mouse.down()
+                for k in range(1, 15):
+                    pg.mouse.move(cx - 20 * k, cy + 2)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_timeout(2400)
+                seen["next"] = pg.evaluate(VIEW)
+                seen["was"] = pg.evaluate("(id) => { const p = SkriblInline.find(id); return p ? p.state().state : 'gone'; }", (seen["view"] or {}).get("id"))
+                # DOWN: back into its own tile.
+                pg.evaluate("() => { window.__fly = []; }")
+                pg.mouse.move(bx[0] + bx[2] / 2, bx[1] + bx[3] * 0.3)
+                pg.mouse.down()
+                for k in range(1, 19):
+                    pg.mouse.move(bx[0] + bx[2] / 2 + 2, bx[1] + bx[3] * 0.3 + 20 * k)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_function("() => !document.querySelector('.st-view')", timeout=10000)
+                pg.wait_for_timeout(300)
+                second = f'[data-studio-released] a.st-out[data-piece="{tl[2][0]}"]'
+                seen["shrink"] = pg.evaluate("() => window.__fly")
+                seen["home"] = pg.evaluate(RECT, second + " .gal-plate")
+                seen["after"] = pg.evaluate("() => ({ focus: document.activeElement && document.activeElement.getAttribute('data-piece'),"
+                                            " overflow: document.documentElement.style.overflow, lifted: document.querySelectorAll('.is-lifted').length })")
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                seen["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            v = seen.get("view") or {}
+            check("on a phone a released piece plays over the shelf when tapped: a dialog named for it, its own player and"
+                  " line (the post's own) having played it, \"Released … · in your Gallery\", Open its page to its post, and Copy"
+                  " link copying its address",
+                  v.get("role") == "dialog" and bool(v.get("label")) and v.get("played") is True and v.get("line") is True
+                  and (v.get("words") or "").startswith("Released") and (v.get("words") or "").endswith("· in your Gallery")
+                  and v.get("open") == tl[1][1] and (seen.get("copied") or "").endswith(tl[1][1]),
+                  json.dumps({"view": v, "copied": seen.get("copied"), "stopped": seen.get("stopped")})[:500])
+            check("it grows out of the tile it was tapped on, read on every frame: from the tile's own picture to the"
+                  " player's box, each frame nearer, never a jump back; its tile's picture lifted while it is up",
+                  glide(seen.get("grow"), seen.get("from"), seen.get("to")) and len(seen.get("grow") or []) >= 8 and v.get("lifted") == 1,
+                  json.dumps({"frames": len(seen.get("grow") or []), "first": (seen.get("grow") or [None])[0],
+                              "last": (seen.get("grow") or [None])[-1], "from": seen.get("from"), "to": seen.get("to")}))
+            nx = seen.get("next") or {}
+            check("swiped sideways on the drawing, the next on the shelf slides in and plays, and the one before stops",
+                  nx.get("open") == tl[2][1] and nx.get("played") is True and seen.get("was") not in ("playing", None),
+                  json.dumps({"next": nx, "was": seen.get("was")})[:400])
+            af = seen.get("after") or {}
+            check("swiped down, it shrinks back into its own tile, read on every frame, the sheet gone; the tile has the"
+                  " focus and the page scrolls again",
+                  glide(seen.get("shrink"), (seen.get("shrink") or [None])[0], seen.get("home")) and len(seen.get("shrink") or []) >= 8
+                  and af.get("focus") == tl[2][0] and af.get("overflow") == "" and af.get("lifted") == 0,
+                  json.dumps({"frames": len(seen.get("shrink") or []), "last": (seen.get("shrink") or [None])[-1],
+                              "home": seen.get("home"), "after": af}))
+
+            # REDUCE MOTION: nothing grows, slides or shrinks; it fades in where it lands.
+            ctx, pg = browser_as(b, dee, "phone", "light", reduced=True, init=FLY)
+            calm = {}
+            try:
+                studio(pg)
+                pg.evaluate("() => { window.__fly = []; document.querySelector('[data-studio-released] a.st-out').scrollIntoView({ block: 'center' }); }")
+                pg.wait_for_timeout(300)
+                pg.tap("[data-studio-released] a.st-out")
+                pg.wait_for_function("() => { const p = document.querySelector('.st-view-panel'); return p && p.classList.contains('is-landed'); }", timeout=15000)
+                pg.wait_for_timeout(800)
+                calm = {"frames": len(pg.evaluate("() => window.__fly")), "view": pg.evaluate(VIEW)}
+            except Exception as exc:  # noqa: BLE001
+                calm["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            check("with Reduce Motion nothing flies: the piece is simply there in its sheet, playing, its tile left in place",
+                  calm.get("frames") == 0 and (calm.get("view") or {}).get("played") is True and (calm.get("view") or {}).get("lifted") == 0,
+                  json.dumps(calm)[:300])
+
+            # ON A DESK: the stage beside the shelf.
+            ana = P["ana"]
+            ctx, pg = browser_as(b, ana, "desk", "light")
+            dk = {}
+            STAGE = """() => { const e = document.querySelector('[data-studio-easel]'), box = e.querySelector('.skribl-inline[data-skribl-id]');
+              const p = box && SkriblInline.find(box.getAttribute('data-skribl-id'));
+              return { title: (e.querySelector('.st-ttl') || {}).textContent, state: p ? p.state().state : null, back: !!e.querySelector('.st-back'),
+                       played: !!p && p.state().loaded && (p.state().state === 'playing' || p.state().elapsedMs > 0),
+                       playing: [...document.querySelectorAll('.gal-tile.is-playing')].map(a => [a.getAttribute('href'), (a.querySelector('.ga-who') || {}).textContent]),
+                       sheet: !!document.querySelector('.st-view') }; }"""
+            try:
+                studio(pg)
+                hrefs = pg.evaluate("() => [...document.querySelectorAll('[data-studio-released] a.st-out')].map(a => a.getAttribute('href'))")
+                easel0 = pg.evaluate("() => document.querySelector('[data-studio-easel] .st-ttl').textContent")
+                pg.click("[data-studio-released] a.st-out")
+                pg.wait_for_timeout(1800)
+                dk["picked"] = pg.evaluate(STAGE)
+                pg.keyboard.press("ArrowRight")
+                pg.wait_for_timeout(1500)
+                dk["stepped"] = pg.evaluate(STAGE)
+                pg.click(".st-back")
+                pg.wait_for_timeout(700)
+                dk["home"] = pg.evaluate(STAGE)
+                dk["hrefs"], dk["easel"] = hrefs, easel0
+            except Exception as exc:  # noqa: BLE001
+                dk["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            pk, sp, hm = (dk.get(k) or {} for k in ("picked", "stepped", "home"))
+            hr = dk.get("hrefs") or ["", ""]
+            check("on a desk a released piece plays on the stage beside the shelf, never a sheet: its title there, playing,"
+                  " its tile \"Playing now\"; the arrow key steps to the next; Back to your work in progress brings the"
+                  " easel back, nothing Playing now",
+                  pk.get("title") == f"Biscuit {P['tag']}" and pk.get("played") is True and pk.get("back") is True and not pk.get("sheet")
+                  and pk.get("playing") == [[hr[0], "Playing now"]] and sp.get("playing") == [[hr[1], "Playing now"]]
+                  and hm.get("title") == dk.get("easel") and hm.get("playing") == [] and not hm.get("back"),
+                  json.dumps(dk)[:600])
+        except Exception as exc:  # noqa: BLE001
+            stopped(14, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):
