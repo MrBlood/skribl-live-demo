@@ -558,7 +558,9 @@ def tiles(entries, viewer, eye=False):
         tile = {"post": c["post"].public_id, "kind": c["kind"], "url": c["url"], "who": who, "name": name,
                 "sk": sk, "says": said, "back": on is not None, "plays": plays, "likes": likes, "comments": comments,
                 "backs": backs, "label": label, "art": art, "title": title,
-                "peel": peel_corner(sk)}
+                "peel": peel_corner(sk),
+                # When it was put out: the Studio's Released says it (studio.py).
+                "at": getattr(c["post"], "created_at", None)}
         if eye and c["mine"]:
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"
                       else sk.get("visibility") != "public")

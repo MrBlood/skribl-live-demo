@@ -79,10 +79,10 @@ from .security import csrf_token, current_person, origin_ok, over, public_origin
 
 #: A profile's tabs, in their order (the map's step 4): Posts opens first;
 #: the last three, Likes, Bookmarks and Drafts, are yours alone (tabs_for).
-TABS = ("posts", "gallery", "likes", "bookmarks", "drafts")
+TABS = ("posts", "gallery", "likes", "bookmarks")
 
 #: What each tab is called.
-TAB_NAMES = {"posts": "Posts", "gallery": "Gallery", "likes": "Likes", "bookmarks": "Bookmarks", "drafts": "Drafts"}
+TAB_NAMES = {"posts": "Posts", "gallery": "Gallery", "likes": "Likes", "bookmarks": "Bookmarks"}
 
 #: A draft's own small picture, as Skribl keeps it (a raster data: URL it
 #: checked when it was saved); anything else is shown as no picture.
@@ -91,7 +91,8 @@ _THUMB_KINDS = ("data:image/jpeg;base64,", "data:image/png;base64,", "data:image
 
 def tabs_for(mine):
     """The tabs a profile shows: everybody's two, and on your own page the
-    three that are yours alone, on nobody else's page nor in its source."""
+    two that are yours alone, on nobody else's page nor in its source. (Your
+    drafts were a third until Dec 12: they moved into the Studio, studio.py.)"""
     return TABS if mine else TABS[:2]
 
 
@@ -186,10 +187,11 @@ def sorted_as(who, args):
 
 def tab_view(who, me, mine, tab, before=None, skribl_blueprint="skribl", sort="new", over="all"):
     """What a tab shows `me` on `who`'s page, a page at a time: {"tab",
-    "cards" (Posts, Likes, Bookmarks), "tiles" (Gallery), "drafts" (Drafts),
-    "next" (the cursor of the page after, or None), and for Posts "sort" and
-    "over" (sorted_as)}. Likes, Bookmarks and Drafts are asked only on your
-    own page (the caller's to see)."""
+    "cards" (Posts, Likes, Bookmarks), "tiles" (Gallery), "drafts" (always
+    empty since the Drafts tab moved into the Studio, Dec 12), "next" (the
+    cursor of the page after, or None), and for Posts "sort" and "over"
+    (sorted_as)}. Likes and Bookmarks are asked only on your own page (the
+    caller's to see)."""
     from . import bookmarks, gallery, likes, posts
     out = {"tab": tab, "cards": [], "tiles": [], "drafts": [], "next": None, "sort": sort, "over": over}
     if tab == "posts" and sort == "moving":
@@ -217,8 +219,6 @@ def tab_view(who, me, mine, tab, before=None, skribl_blueprint="skribl", sort="n
     elif tab == "bookmarks" and mine:
         entries, out["next"] = bookmarks.marked_page(me, before)
         out["cards"] = posts.cards(entries, me) if entries else []
-    elif tab == "drafts" and mine and not before:
-        out["drafts"] = draft_tiles(me, skribl_blueprint)
     return out
 
 #: The most a face may weigh on its way here: the Pad's whole payload, its
@@ -314,6 +314,10 @@ def register(bp, skribl_blueprint="skribl"):
         who, me, mine, blocked_them, refusal = whose(handle)
         if refusal is not None:
             return refusal
+        if tab == "drafts" and mine:
+            # THE DRAFTS TAB MOVED INTO THE STUDIO (the owner's "All yes",
+            # Dec 12): its old address, on your own page, goes there.
+            return redirect(url_for("social.studio"), 302)
         if tab not in tabs_for(mine):
             # LIKES, BOOKMARKS AND DRAFTS ARE YOURS ALONE: anybody else
             # (signed out too) is sent to the person's page, which shows none

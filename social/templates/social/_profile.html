@@ -4,8 +4,9 @@
     them.
 
     profile_tabs(tabs, tab, whose)   the strip, where the "Skribls" heading was:
-                        Posts · Gallery · Likes · Bookmarks · Drafts on your
-                        own page, Posts · Gallery on anybody else's, each tab
+                        Posts · Gallery · Likes · Bookmarks on your own page
+                        (your drafts moved into the Studio, Dec 12: studio.py),
+                        Posts · Gallery on anybody else's, each tab
                         48px tall and a link with its own address (the back
                         button and a shared link land on it). The chosen one
                         in the first ink, with the bar's own pen underline
@@ -14,14 +15,13 @@
                         TAB'S OWN (bookmarks, the owner's "All yes", Nov 14):
                         drawn inside it, so it is under it before any script
                         runs whatever its width, and moved into the next one,
-                        drawing itself there (tabs.js). Your own page's five
-                        are SIZED TO THEIR WORDS on a phone ("Bookmarks" is
-                        wider than a fifth of one), `is-words`; a desk, and
+                        drawing itself there (tabs.js). Your own page's four
+                        are SIZED TO THEIR WORDS on a phone (they were five,
+                        and "Bookmarks" wider than a fifth), `is-words`; a desk, and
                         anybody else's two, keep equal columns.
     tab_panel(p, who, mine)   what a tab holds, its first page: Posts, Likes
                         and Bookmarks as Home's one card, the Gallery as the
-                        Gallery's tiles, your Drafts as tiles of the same
-                        shape; then, when there is nothing, its kind words,
+                        Gallery's tiles; then, when there is nothing, its kind words,
                         each saying what happens next; then Load more. Over
                         the Posts, New | Moving and Moving's window
                         (_follow.html person_sorts; profiles.sorted_as).
@@ -31,7 +31,7 @@
     Import these WITH CONTEXT: the cards and the tiles read the page's me,
     skribl_bp, when_iso and when_day. #}
 {% from 'social/_post.html' import post_card with context %}
-{% from 'social/_gallery.html' import gallery_tile, draft_tile with context %}
+{% from 'social/_gallery.html' import gallery_tile with context %}
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_flourish.html' import flourish %}
 {% from 'social/_follow.html' import person_sorts with context %}
@@ -47,8 +47,7 @@
 
 {% macro tab_items(p) -%}
 {%- if p.tab in ('posts', 'likes', 'bookmarks') %}{% for c in p.cards %}{{ post_card(c) }}{% endfor %}
-{%- elif p.tab == 'gallery' %}{% for t in p.tiles %}{{ gallery_tile(t) }}{% endfor %}
-{%- else %}{% for d in p.drafts %}{{ draft_tile(d) }}{% endfor %}{% endif %}
+{%- else %}{% for t in p.tiles %}{{ gallery_tile(t) }}{% endfor %}{% endif %}
 {%- endmacro %}
 
 {#  NOTHING HERE YET, kindly, in each tab's own words: what puts something
@@ -67,25 +66,23 @@
 {{ 'No art here yet. When you post a drawing as art, it shows up here.' if mine else 'No art from ' ~ first ~ ' yet. When ' ~ first ~ ' posts some, it shows up here.' }}
 {%- elif p.tab == 'likes' -%}
 Nothing liked yet. Tap the heart on a post you love, and it’s kept here. Only you can see your likes.
-{%- elif p.tab == 'bookmarks' -%}
-Nothing bookmarked yet. Tap ⋯ on a post you want to come back to, then Bookmark, and it’s kept here. Only you can see your bookmarks.
 {%- else -%}
-No drafts yet. To finish a drawing later, open ⋯ in the Pad or Flip and tap Save. It waits here for you.
+Nothing bookmarked yet. Tap ⋯ on a post you want to come back to, then Bookmark, and it’s kept here. Only you can see your bookmarks.
 {%- endif -%}
 {%- endmacro %}
 
 {% macro tab_panel(p, who, mine) -%}
-{%- set filled = p.cards or p.tiles or p.drafts -%}
+{%- set filled = p.cards or p.tiles -%}
 <div class="prof-panel" data-prof-panel data-tab="{{ p.tab }}">
-  <h2 class="sr">{{ {'posts': 'Posts', 'gallery': 'Drawings and Flips', 'likes': 'Posts you liked', 'bookmarks': 'Your bookmarks', 'drafts': 'Your drafts'}[p.tab] }}</h2>
+  <h2 class="sr">{{ {'posts': 'Posts', 'gallery': 'Drawings and Flips', 'likes': 'Posts you liked', 'bookmarks': 'Your bookmarks'}[p.tab] }}</h2>
   {%- if p.tab == 'posts' %}
   {{ person_sorts(p.sort, p.over) }}
   {%- endif %}
   {#- What the tab shows under its pills: what a change of them fades out
       and back (tabs.js, .prof-body.is-out). #}
   <div class="prof-body" data-prof-body>
-  {#- A person's Gallery is art on its wall too (social.css, THE WALL); their drafts keep their tiles. #}
-  <div class="{{ 'feed' if p.tab in ('posts', 'likes', 'bookmarks') else 'gal-grid is-wall' if p.tab == 'gallery' else 'gal-grid' }}" data-prof-list>{{ tab_items(p) }}</div>
+  {#- A person's Gallery is art on its wall too (social.css, THE WALL). #}
+  <div class="{{ 'feed' if p.tab in ('posts', 'likes', 'bookmarks') else 'gal-grid is-wall' }}" data-prof-list>{{ tab_items(p) }}</div>
   <p class="feed-none prof-none" data-prof-none{% if filled %} hidden{% endif %}>{{ _none(p, who, mine) }}</p>
   <button class="btn btn-wide feed-more" type="button" data-prof-next="{{ p.next or '' }}"{% if not p.next %} hidden{% endif %}>Load more</button>
   </div>

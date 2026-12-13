@@ -1,0 +1,130 @@
+{#  THE STUDIO (studio.py; the owner's big idea, Dec 12, and round one of the
+    mocks, C, the easel: "All yes"). Your own place, away from the feed: no
+    tab bar (hide_nav), no counts, no bell; the arrow goes back where you came
+    from (social.js, the way back), or to your page. Said once, kindly: "Just
+    you in here. Nothing leaves until you release it."
+
+    With work in progress: the piece last saved on the easel, played by
+    Skribl's own in-post player from its own drawing (studio.js), its shape
+    held from the first paint (the board's aspect, from its picture), its
+    title, when it was started and Keep drawing; then "Also working on" on the
+    Gallery's wall; then Released, the newest twelve and See all; then
+    "Start something", Make's own Draw and Flip. Empty: Draw and Flip under
+    the head, and one quiet line. A heading is never over nothing.
+
+    Its few rules are its own, here (as the Gallery's are in its page): a
+    change here is this page's alone. Every colour is a token the site has. #}
+{% extends 'social/base.html' %}
+{% import 'social/_icons.html' as ic %}
+{% from 'skribl/_skribl_nib.html' import nib, book %}
+{% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
+{% from 'social/_gallery.html' import plate_frame, plate_ground, plate_fill, poster_src, turned_corner with context %}
+
+{% macro work_tile(d) -%}
+<a class="gal-tile is-draft st-work" href="{{ d.url }}" data-draft="{{ d.id }}" data-kind="{{ d.kind }}" aria-label="{{ d.label }}">
+  <span class="gal-pic">{% if d.thumbnail %}<img class="gal-thumb" src="{{ d.thumbnail }}" alt="" decoding="async">{% endif %}</span>
+  <span class="gal-title">{{ d.title }}</span>
+  <span class="gal-artist"><span class="ga-who">{{ d.line }}</span></span>
+</a>
+{%- endmacro %}
+
+{% macro released_tile(t) -%}
+<a class="gal-tile st-out" href="{{ t.url }}" data-post="{{ t.post }}" aria-label="{{ t.label }}">
+  <span class="gal-pic"{{ plate_ground(t.sk) }}>{{ plate_fill(t.sk) }}<span class="gal-plate" style="{{ plate_frame(t.sk) }}"><img src="{{ poster_src(t.sk) }}" alt="" loading="lazy" decoding="async">{% if t.peel %}{{ turned_corner(t) }}{% endif %}</span></span>
+  <span class="gal-title">{{ t.title }}</span>
+  <span class="gal-artist"><span class="ga-who">{{ t.line }}</span></span>
+</a>
+{%- endmacro %}
+
+{% macro doors() -%}
+{#- MAKE'S OWN TWO CARDS, word for word (_compose.html): the Pad and Flip are
+    siblings, so neither leads. Here they open the editors themselves. #}
+<div class="make-ways st-ways">
+  <a class="make-door" href="{{ draw_url }}"><span class="make-ic is-pen">{{ nib() }}</span><span class="make-words"><b>Draw</b><span>It plays back the way you drew it.</span></span></a>
+  <a class="make-door" href="{{ flip_url }}"><span class="make-ic is-pen">{{ book() }}</span><span class="make-words"><b>Flip</b><span>A flip book: draw page by page, and it moves.</span></span></a>
+</div>
+{%- endmacro %}
+
+{% block title %}Studio · Blooby{% endblock %}
+{% block head %}<style>
+/* THE STUDIO'S OWN (round one's C). The wall, the doors and the page head are the site's. */
+/* Its arrow at the top's start, as every screen's (a focused page's top holds its mark in the middle).
+   This block comes before social.css, so its rules that meet the site's say so more exactly. */
+html body.focus .top { justify-content: flex-start; }
+.st-page .page-head { margin-bottom: 18px; }
+.st-h { margin: 30px 0 14px; font: 700 17px/1.3 var(--font); color: var(--ink); }
+/* THE EASEL WEARS A POST'S DRAWING BOX (social.css, "A DRAWING'S BOX IS ITS OWN PAPER TO ITS EDGE"): the
+   player's border kept and its token transparent, its ground the drawing's own (--plate-ground, which studio.js
+   sets from the drawing) or the waiting colour, and one ring of --edge in the drawing's line with the lift. */
+.st-board { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: var(--st-ar, 4 / 3);
+            --border: transparent; --radius: 14px; --bg-elev: var(--plate-ground, var(--draw-wait));
+            --accent: #7c5cff; --accent-2: #7c5cff; --text-dim: var(--ink-2);
+            background: var(--plate-ground, var(--draw-wait)); box-shadow: 0 0 0 var(--edge) var(--draw-edge), var(--draw-lift); }
+.st-board > .skribl-inline, .st-board > .skribl-inline.is-shaped, .st-board > .skribl-inline.is-preview.is-shaped {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; border-radius: 0; }
+/* ONE TIME ON IT: the pill says how long it took to draw ("drawn in 23 sec"), as a post's does; the
+   corner's replay length beside it would be a second, different number. */
+.st-board .skribl-inline-dur { display: none; }
+/* ITS PICTURE UNTIL IT PLAYS: the piece's own small picture under the player, so the easel is never empty. */
+.st-board::before { content: ""; position: absolute; inset: 0; background: var(--st-thumb) center / contain no-repeat; }
+.st-ttl { margin: 14px 0 2px; font: italic 700 19px/1.3 var(--font); color: var(--ink); overflow-wrap: anywhere; }
+.st-line { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+.st-acts { display: flex; gap: 10px; margin: 14px 0 0; }
+.st-acts .btn { flex: 1 1 0; justify-content: center; }
+.st-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; color: var(--accent-ink);
+           font-size: 16px; font-weight: 600; text-decoration: none; }
+.st-ways { margin: 6px 0 0; }
+.st-empty { margin: 34px 4px 0; text-align: center; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+@media (min-width: 900px) {
+  .st-easel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 28px; align-items: end; }
+  .st-ttl { margin-top: 0; font-size: 21px; }
+  .st-acts { flex-direction: column; align-items: stretch; }
+}
+</style>{% endblock %}
+{% block scripts %}<script src="{{ social_asset('studio.js') }}" defer></script>{% endblock %}
+
+{% block top %}
+<a class="icon-btn top-back" href="{{ profile_url }}" aria-label="Back">{{ ic.back() }}</a>
+{% endblock %}
+
+{% block main %}
+<div class="st-page">
+  <header class="page-head">
+    <h1 class="page-title">Studio</h1>
+    <p class="page-sub">Just you in here. Nothing leaves until you release it.</p>
+  </header>
+
+  {% if easel %}
+  <section class="st-easel" aria-labelledby="stEaselTitle" data-studio-easel data-draft-api="{{ draft_api }}">
+    <div class="st-board" style="--st-ar: {{ easel.ar }}{% if easel.thumbnail %}; --st-thumb: url('{{ easel.thumbnail }}'){% endif %}">
+      {{ skribl_inline_draft('studioEasel') }}
+    </div>
+    <div class="st-words">
+      <h2 class="st-ttl" id="stEaselTitle">{{ easel.title }}</h2>
+      <p class="st-line">{{ easel.began }}</p>
+      <div class="st-acts">
+        <a class="btn btn-primary" href="{{ easel.url }}" aria-label="{{ easel.label }}">{{ ic.pen() }}<span>Keep drawing</span></a>
+      </div>
+    </div>
+  </section>
+  {% if rest %}
+  <h2 class="st-h">Also working on</h2>
+  <div class="gal-grid is-wall" data-studio-works>{% for d in rest %}{{ work_tile(d) }}{% endfor %}</div>
+  {% endif %}
+  {% else %}
+  {{ doors() }}
+  {% if not released %}<p class="st-empty">Room for a quick doodle, or a piece that takes months.</p>{% endif %}
+  {% endif %}
+
+  {% if released %}
+  <h2 class="st-h">Released</h2>
+  <div class="gal-grid is-wall" data-studio-released>{% for t in released %}{{ released_tile(t) }}{% endfor %}</div>
+  {% if more %}<a class="st-more" href="{{ gallery_url }}">See all</a>{% endif %}
+  {% endif %}
+
+  {% if easel %}
+  <h2 class="st-h">Start something</h2>
+  {{ doors() }}
+  {% endif %}
+</div>
+{% endblock %}

@@ -68,10 +68,13 @@
 {% from 'social/_likes.html' import like_sheets with context %}
 {% from 'social/_profile.html' import profile_tabs, tab_panel, tab_words with context %}
 {% from 'social/_face.html' import face_overlays, face_words with context %}
+{% from 'skribl/_skribl_nib.html' import nib %}
 
 {% block title %}{{ who.display_name }} (@{{ who.handle }}) · Blooby{% endblock %}
 {% block head %}<link rel="canonical" href="{{ canonical or share_url }}">
-{% if mine %}{{ skribl_face_maker_assets() }}{% endif %}{% endblock %}
+{% if mine %}{{ skribl_face_maker_assets() }}
+{#- THE STUDIO'S BUTTON (below): the Pad's nib, sized here, as each place sizes it (_skribl_nib.html). #}
+<style>.prof-acts .nib-ic { width: 28px; height: auto; flex: none; }</style>{% endif %}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('profile.js') }}" defer></script>
 <script src="{{ social_asset('follows.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
@@ -144,6 +147,10 @@
                 aria-label="Write {{ who.display_name }} a letter">{{ ic.envelope() }}<span>Write</span></button>{% endif %}
         {% if mine %}
         <a class="btn" href="{{ url_for('social.edit_profile') }}">Edit profile</a>
+        {#- THE STUDIO (the owner's big idea, Dec 12, and round one's "All yes"):
+            your own place away from the feed, on your own page alone, with
+            the Pad's nib; your drafts moved there from this page's tabs. #}
+        <a class="btn" href="{{ url_for('social.studio') }}" data-studio-door>{{ nib() }}<span>Studio</span></a>
         {% if who.face_id %}<button class="btn" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">{{ ic.pen() }}<span>Change my face</span></button>{% endif %}
         {% endif %}
         <button class="icon-btn boxed" type="button" data-share aria-label="Share {{ 'your' if mine else who.display_name ~ '’s' }} profile" title="Share">{{ ic.share() }}</button>
