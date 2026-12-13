@@ -1078,6 +1078,38 @@ with sync_playwright() as sp:
     check("with nothing on the stage the transport is disabled",
           _st["rows"] == 0 and all(_st[k] for k in ("btnPlay", "btnRestart", "btnLoop", "btnShare"))
           and _st["scrub"] == "true", str(_st))
+    # THE GROUND RUNS TO THE FOOT OF THE SCREEN (found mocking the Studio,
+    # Dec 12). The empty Library is shorter than a phone, and the page's two
+    # glows repeated under its content: where it ended, the second copy's
+    # purple top met the first one's blue foot, 6.4 levels in light and 7.4
+    # in dark, where the ground moves by 0.3 in the same distance anywhere
+    # else. Read as painted: the ground in a band just above where the
+    # content ends against a band just below, on a touch phone in both
+    # themes; and the page itself at least a screen tall.
+    from PIL import Image
+    import io
+
+    def _band(im, y0, y1):
+        px = [im.getpixel((x, y)) for y in range(max(0, y0), min(im.height, y1)) for x in range(8, im.width - 8, 4)]
+        return [sum(p[i] for p in px) / len(px) for i in range(3)]
+
+    _ground = {}
+    for _scheme in ("light", "dark"):
+        _gc = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
+                            color_scheme=_scheme)
+        _gp = _gc.new_page()
+        browsing.goto(_gp, BASE, "/library")
+        _gp.wait_for_timeout(1500)
+        _end, _tall, _screen = _gp.evaluate("() => [Math.round(document.querySelector('.wrap').getBoundingClientRect().bottom),"
+                                            " document.documentElement.getBoundingClientRect().height, innerHeight]")
+        _im = Image.open(io.BytesIO(_gp.screenshot())).convert("RGB")
+        _gc.close()
+        _step = max(abs(u - v) for u, v in zip(_band(_im, _end - 12, _end), _band(_im, _end, _end + 12)))
+        _ground[_scheme] = {"content ends": _end, "page": _tall, "screen": _screen, "step": round(_step, 2)}
+    check("the ground runs to the foot of the screen: on the empty Library, a phone, light and dark, no step where the"
+          " content ends (under 2 levels between the bands either side) and the page at least a screen tall",
+          all(v["content ends"] < v["screen"] and v["step"] < 2 and v["page"] >= v["screen"] for v in _ground.values()),
+          json.dumps(_ground))
     # ...AND COMES ALIVE. Asserting only the disabled half would pass on a
     # transport that is never usable at all.
     _live = ctx.new_page()

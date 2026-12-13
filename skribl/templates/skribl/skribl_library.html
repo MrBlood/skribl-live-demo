@@ -158,11 +158,22 @@
        editors; this page must too, or a closed overlay keeps covering the
        rows (verify_posted found it: an invisible dialog intercepting taps). */
     [hidden] { display: none !important; }
+    /* THE GROUND RUNS TO THE FOOT OF THE SCREEN (found mocking the Studio,
+       Dec 12). The two glows are sized to the page's own height, and they
+       repeated under it: on a page shorter than the screen (the empty
+       Library, 754px on a 874px phone) a second copy's purple top met the
+       first one's blue foot where the content ended, a step of 6 to 7
+       levels in a ground that moves by less than one. The page is a screen
+       tall at least now, and each glow is drawn once on the ground's own
+       colour, as the site's own pages draw theirs (social.css body). dvh
+       after vh: the screen as it is, toolbars and all, where it is known. */
     body {
       margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
       background:
-        radial-gradient(1200px 620px at 78% -8%, var(--ground-glow-a), transparent 60%),
-        radial-gradient(900px 500px at 8% 108%, var(--ground-glow-b), transparent 55%),
+        radial-gradient(1200px 620px at 78% -8%, var(--ground-glow-a), transparent 60%) no-repeat,
+        radial-gradient(900px 500px at 8% 108%, var(--ground-glow-b), transparent 55%) no-repeat,
         var(--base);
       color: var(--text);
       font-family: var(--font-ui);
