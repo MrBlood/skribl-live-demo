@@ -64305,3 +64305,28 @@ the token not kept through signing in (row 3, and the rows after it); the
 address keeping the token (row 5); packing in a browser too (row 6); the
 note's button not the host's (hostseams' note row); no slot spent, and a
 refused packing keeping its slot (hostseams' packing row).
+
+## After v331 -- Blooby's icon only (item 14 of "totally integrated", Dec 13)
+
+The owner's "One choice is Blooby's icon only, with the Pad one tap away"
+(Cal's correction: two taps, Make then Draw; the owner's "Yes, your picks"),
+mocked in words.html, and for its one question, "I'd pick adding Blooby":
+the Pad's own Add to Home Screen at blooby.app adds Blooby rather than
+going. docs/SOCIAL-SITE.md section 122.
+
+**Built:** Blooby's ☰ loses round nine's "Skribl on your Home Screen" row
+and the cohesion review's card for it in Blooby's own app (_menu.html,
+_homescreen.html, social.js). Skribl's seam learns `app` (skribl/brand.py:
+the host's `manifest`, `name` and `icon`): at the host's address the Pad
+and Flip link the host's manifest and icon in place of Skribl's, and their
+Add to Home Screen row, the Pad's one-time card and the steps say its name
+with its icon. The site answers it (app.py `_site_brand`): Blooby's manifest
+and its 180px icon. At the demo's own address everything is Skribl's.
+
+**Checks:** `verify_socialapp.py` 4's rows turned round (no Skribl row; the
+app's ☰ is How it works, Settings, Reload) and 19 rewritten (no row and no
+card anywhere, in a tab or in Blooby's app); `verify_socialart.py` 11, one
+new row (the Pad and Flip at the site's address link Blooby's manifest and
+icon and say Blooby, the demo's own name Skribl's); `verify_hostseams.py`,
+one new row (`app` at the host's address, Skribl's without it) and the
+refusals' list longer.

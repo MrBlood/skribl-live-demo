@@ -2168,6 +2168,46 @@ with sync_playwright() as p:
                           for k, p_ in (("pad", "/skribl-pad"), ("flip", "/flip"))),
                   json.dumps(door11))
 
+            # 5c. BLOOBY'S ICON ONLY (the owner's yes, Dec 13, item 14 of "totally integrated", and "I'd pick adding
+            # Blooby" for the Pad's own Add to Home Screen; app.py's brand `app`): at the site's address the Pad and
+            # Flip link Blooby's manifest and icon, so what Safari adds from them is Blooby; their ☰'s Add to Home
+            # Screen, its card and its steps say Blooby with Blooby's icon. At the demo's own name, Skribl's, as before.
+            def page11(url):
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Forwarded-For": address()}),
+                                            timeout=30) as r_:
+                    return r_.read().decode("utf-8", "replace")
+
+            def app11(html):
+                man = re.search(r'<link rel="manifest" href="([^"]+)"', html)
+                touch = re.search(r'<link rel="apple-touch-icon"[^>]*href="([^"]+)"', html)
+                sub = re.search(r'id="homeScreenItem".*?<span class="menu-item-sub">([^<]+)</span>', html, re.S)
+                title = re.search(r'<h2 id="homeScreenTitle">([^<]+)</h2>', html)
+                steps_img = re.search(r'<div class="hs-steps-head">\s*<img src="([^"]+)"', html)
+                return {"manifest": man.group(1) if man else None,
+                        "touch": touch.group(1).split("?")[0] if touch else None,
+                        "row": sub.group(1) if sub else None, "steps": title.group(1) if title else None,
+                        "steps icon": steps_img.group(1).split("?")[0] if steps_img else None,
+                        "card": "Keep Blooby on your Home Screen" in html, "skribl card": "Keep Skribl on your Home Screen" in html}
+            icon11 = {}
+            for name, url in (("pad", HOME11 + "/skribl-pad"), ("flip", HOME11 + "/flip"),
+                              ("demo pad", BASE + "/skribl-pad"), ("demo flip", BASE + "/flip")):
+                icon11[name] = app11(page11(url))
+            man11 = json.loads(page11(HOME11 + (icon11["pad"]["manifest"] or "/nowhere")))
+            WANT_BLOOBY = {"manifest": "/social/manifest.webmanifest", "touch": "/social/static/blooby-icon-180.png",
+                           "row": "Open Blooby like an app", "steps": "Add Blooby to your Home Screen",
+                           "steps icon": "/social/static/blooby-icon-180.png"}
+            check("at the site's address the Pad and Flip link Blooby's own manifest and icon, so what Safari adds from them"
+                  " is Blooby (named Blooby, opening on Home); their Add to Home Screen says \"Open Blooby like an app\", its"
+                  " steps \"Add Blooby to your Home Screen\" with Blooby's icon (the Pad's one-time card, \"Keep Blooby on"
+                  " your Home Screen\"); at the demo's own name, Skribl's, as before",
+                  all({k: icon11[e][k] for k in WANT_BLOOBY} == WANT_BLOOBY for e in ("pad", "flip"))
+                  and icon11["pad"]["card"] and not icon11["pad"]["skribl card"]
+                  and man11.get("name") == "Blooby" and man11.get("start_url") == "/social/"
+                  and all(icon11[e]["manifest"] == "/manifest.webmanifest" and icon11[e]["touch"].endswith("/apple-touch-icon.png")
+                          and icon11[e]["row"] == "Open Skribl like an app" and icon11[e]["steps"] == "Add Skribl to your Home Screen"
+                          for e in ("demo pad", "demo flip")),
+                  json.dumps({"pages": icon11, "manifest": {k: man11.get(k) for k in ("name", "start_url")}})[:700])
+
             # 6. SKRIBL'S GALLERY AND LIBRARY THERE SEND PEOPLE ON: /gallery to the site's Gallery, /library to the
             # Studio (one Studio, the owner's "Yes", Dec 13), signed out through Sign in, which brings you back to it; in
             # Skribl's own app too (Dec 13); at the demo's own name, Skribl's own pages.

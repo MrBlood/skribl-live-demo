@@ -6769,3 +6769,25 @@ everywhere, part B"):
   asks nothing again; one that ran out says so kindly.
 
 Checks: `verify_studio.py` 16, `verify_hostseams.py` (the note's words).
+
+## 122. Blooby's icon only (Dec 13)
+
+Item 14 of "totally integrated", the owner's "One choice is Blooby's icon
+only", and for the Pad's own Add to Home Screen, "I'd pick adding Blooby"
+(the mock: words.html; DECISIONS.md, "Blooby's icon only"):
+
+- **Blooby's ☰** has no "Skribl on your Home Screen" row any more, in a tab
+  or in Blooby's own app, and the card that sent Blooby's app to Safari for
+  Skribl's icon is gone. One icon, one sign-in.
+- **The Pad and Flip at blooby.app** link Blooby's own manifest and icon, so
+  what Safari adds from them is Blooby, opening on Home. Their ☰'s Add to
+  Home Screen says "Open Blooby like an app", its steps "Add Blooby to your
+  Home Screen" with Blooby's icon, and the Pad's one-time card "Keep Blooby
+  on your Home Screen" (Skribl's seam: the brand's `app`).
+- **At the demo's own address**, Skribl's own, as before.
+
+The Pad is two taps from anywhere in Blooby (Make, then Draw), and one from
+the Studio (Start something).
+
+Checks: `verify_socialapp.py` 4 and 19, `verify_socialart.py` 11,
+`verify_hostseams.py`.

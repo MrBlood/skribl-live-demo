@@ -1323,13 +1323,44 @@ for _what, _ans in (("a door without own_app", dict(_BRAND, door=_DOOR)),
                     ("a door whose icon is not a path on this site", dict(_BRAND, own_app=True, door=dict(_DOOR, icon="https://elsewhere.example/i.png"))),
                     ("a door's label past 24", dict(_BRAND, own_app=True, door=dict(_DOOR, label="x" * 25))),
                     ("a door missing its icon", dict(_BRAND, own_app=True, door={k: v for k, v in _DOOR.items() if k != "icon"})),
-                    ("own_app that is not True or False", dict(_BRAND, own_app="yes"))):
+                    ("own_app that is not True or False", dict(_BRAND, own_app="yes")),
+                    ("an app whose manifest is not a path on this site", dict(_BRAND, app={"manifest": "https://x.example/m.json", "name": "Example", "icon": "/i.png"})),
+                    ("an app's name past 24", dict(_BRAND, app={"manifest": "/m.json", "name": "x" * 25, "icon": "/i.png"})),
+                    ("an app missing its icon", dict(_BRAND, app={"manifest": "/m.json", "name": "Example"}))):
     _st, _body = _page(_brand_host(lambda a=_ans: a), "/skribl-pad?app=1")
     if not (_st == 500 and _body.startswith("raised")):
         _door_refused.append(f"{_what}: {_st}")
 check("...and a wrong answer is refused at once: a door without `own_app`, its icon not a path on this site, its"
-      " label past 24, a door missing a word, `own_app` not True or False",
+      " label past 24, a door missing a word, `own_app` not True or False; an app whose manifest is not a path on this"
+      " site, its name past 24, an app missing its icon",
       not _door_refused, "; ".join(_door_refused))
+# A HOST'S OWN APP (brand.py `app`; the owner's yes, Dec 13: "Blooby's icon only", and "I'd pick adding Blooby"):
+# at its address the Pad and Flip link the host's manifest and icon, and their Add to Home Screen row, card and
+# steps say its name with its icon, so what a phone adds there is the host's; without it, Skribl's own.
+_APP = {"manifest": "/site/manifest.webmanifest", "name": "Example", "icon": "/static/example/icon-180.png?v=3"}
+_apped = _brand_host(lambda: dict(_BRAND, app=_APP))
+_ap_pad = _page(_apped, "/skribl-pad")[1]
+_ap_flip = _page(_apped, "/flip")[1]
+_ap_plain = _page(_brand_host(lambda: _BRAND), "/skribl-pad")[1]
+
+
+def _app_of(html):
+    def one(rx):
+        m = _re.search(rx, html, _re.S)
+        return m.group(1) if m else None
+    return [one(r'<link rel="manifest" href="([^"]+)"'), one(r'<link rel="apple-touch-icon"[^>]*href="([^"]+)"'),
+            one(r'id="homeScreenItem".*?<span class="menu-item-sub">([^<]+)</span>'),
+            one(r'<h2 id="homeScreenTitle">([^<]+)</h2>'), one(r'<div class="hs-steps-head">\s*<img src="([^"]+)"')]
+
+
+_want_app = ["/site/manifest.webmanifest", "/static/example/icon-180.png?v=3", "Open Example like an app",
+             "Add Example to your Home Screen", "/static/example/icon-180.png?v=3"]
+check("`app`: at the host's address the Pad and Flip link the host's own manifest and icon in place of Skribl's, and"
+      " their Add to Home Screen row and steps say its name with its icon (the Pad's card too); without it, Skribl's own",
+      _app_of(_ap_pad) == _want_app and _app_of(_ap_flip) == _want_app and "Keep Example on your Home Screen" in _ap_pad
+      and _app_of(_ap_plain)[2] == "Open Skribl like an app" and _app_of(_ap_plain)[0].endswith("/manifest.webmanifest")
+      and not _app_of(_ap_plain)[0].startswith("/site/"),
+      json.dumps({"pad": _app_of(_ap_pad), "flip": _app_of(_ap_flip), "without": _app_of(_ap_plain)}))
 # SKRIBL NAMES NO HOST. The seam's own code and markup name nobody, and
 # nothing under skribl/ names the site's address, mark, hello or blush: the
 # site reaches Skribl through the seam, never the other way (verify_social
