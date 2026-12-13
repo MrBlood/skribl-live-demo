@@ -262,6 +262,14 @@ and stores no times, so nobody reading a posted drawing learns when its
 artist drew. The player says it after the time, "drawn in 4 hr 12 min, over
 3 weeks", on its pill and in the line under it, from two days on.
 
+And where each sitting after the first began (Dec 13, round four's A):
+`"begins"`, a list of places in the replay, each in ms at 1x on the replay's
+own clock (the one `"play"` is measured on), never a time of day. The
+scrubber under the drawing breaks there like chapters, its own ground
+stepping aside so the page shows through each break, and the link page says
+"sitting 4 of 9" between its two clocks; the bubble says it while scrubbing.
+A drawing of one sitting, or of 200 or more, has no `"begins"`.
+
 **Full screen on a post** (Nov 16: the owner's "yes to A", full screen on the
 Skribl site's posts). Pass `full=True` and the line ends in a full-screen
 button, after loop, that opens the link page's own full screen around this
