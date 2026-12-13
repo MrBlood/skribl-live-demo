@@ -64434,3 +64434,81 @@ Studio's untitled words, Blooby's How it works rows and the little book
 (round one: 17's three rows); the site giving no `how`, and the date name
 Skribl's (round two: the how row and the words row); `isAuto` knowing
 Skribl's word only (nametab, Pad and Flip).
+
+## After v331 -- Handoff, Dec 13: one home at blooby.app, totally integrated; main green
+
+The session that began after "Handoff, Dec 12 evening" ran through Dec 13,
+to about 2:30 PM (Mountain Time). It took in the owner's big idea from the
+evening before (the Studio), the direction "blooby.app only" (Blooby is the
+product, Skribl its drawing engine: a clean part in the code, never a second
+world on screen), and the sixteen things "totally integrated" named. The
+owner, at the end: "Once we finish up here, we need to tidy up and clean up
+so we can start a new session." Not sealed since v331, and that is fine.
+Every change below has its own entry above.
+
+MERGED (Mountain Time, Dec 13):
+- #1322, the Studio, step 3: the Pad's and Flip's Library tile becomes
+  Studio (12:22 AM). #1323, the Library's ground to the foot of the screen
+  (a bug; 12:26 AM). #1326, your face's pen (12:37 AM).
+- #1327, Blooby is the one home: "blooby.app only", in the record (6:08 AM).
+- #1328, the Studio wears Blooby's bar (7:22 AM).
+- #1329, watching the sittings: each one a chapter of the strip (8:25 AM).
+- #1330, One Studio, the shelf (9:30 AM). #1331, One Studio, the player and
+  the ⋯ menus (11:21 AM; main's run after #1330 was red once, sqlite shard
+  8, verify_sheetstill, and green re-run alone: the box, not a defect).
+- #1333, the Pad, Blooby's everywhere: its icon, the demo's address, and
+  Bring my drawings (12:20 PM). Its smoke caught two colours written into
+  styles.css (verify_surfaces), and the wider run the note's dialog with no
+  id (verify_a11y); both fixed in it.
+- #1334, Blooby's icon only (1:16 PM).
+- #1335, Blooby on screen, Skribl in the code; How the Pad works and How
+  Flip works, with this handoff.
+
+BLOOBY.APP, CONNECTED (Dec 13, about 1:15 to 1:40 PM). The owner bought it
+Nov 11, and docs/SOCIAL-SITE.md section 9 had the steps since, but it was
+never connected: the live service answered only at the demo's address,
+which is Skribl's own, so the brand's work (the Pad's mark and ‹, the
+Studio tile, posting to Blooby, the link page's way home, today's) had not
+been showing anywhere live. Found when the owner was stranded in a Pad that
+said "skribl pad" and wrote: "Blooby.app is an address I own, but it's not
+connected to anything." Then, step by step from the owner's screenshots:
+Render's Custom Domains, blooby.app and www.blooby.app (www sent on to
+blooby.app by Render), both verified, their certificates issued at the
+second try; Cloudflare's DNS, two CNAMEs, `@` and `www`, to
+skribl-live-demo.onrender.com, DNS only; Render's Environment,
+`SKRIBL_SOCIAL_HOSTS=blooby.app,skribl-live-demo.onrender.com`,
+`SKRIBL_SOCIAL_HOME_HOSTS=blooby.app`, and last, once blooby.app answered,
+`SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com`; the owner's
+passkey at blooby.app from a sign-in link (Settings, Invites and sign-in
+links, opened with blooby.app in place of the old address); one icon, Blooby
+from Safari at blooby.app. The owner's check: the Studio, a draft, "blooby.
+pad" with a ‹. The old Skribl icon was added before Dec 8, when its start
+address learned `?app=1`, so the moved setting sends it on to blooby.app as
+any browser, and its note never shows; the owner had nothing in it.
+
+LEARNED, FOR THE NEXT SESSION:
+- What a host's brand does shows only at the home address. Before telling
+  the owner what to look for on the phone, check that the live service
+  answers at that address (a page's own mark, or its `/` going to Home).
+  Cal told the owner to add `SKRIBL_SOCIAL_MOVED_HOSTS` while blooby.app
+  answered nothing, and took it back the next message.
+- Read the code before telling the owner what a screen says. Twice in an
+  hour Cal said one place was left on Blooby's pages that said Skribl, and
+  took both back once the code was read: there was none.
+- The link page's budgets sat exactly on main's measurement (JS 163,745, CSS
+  46,210 of 46,216): anything the link page loads needs spending first and a
+  raise in both suites together (verify_player_isolation, verify_jsstrip).
+- A dialog rendered only behind a host's seam is never in verify_a11y's
+  census: SEAM_MODALS names it and the suite that turns the seam on walks it.
+
+WAITING ON THE OWNER: nothing. ASKED AT THE END, NOT DECIDED: in the
+Studio a draft's tile opens the Pad; the owner asked what the easel is for,
+and Cal offered that a tile could put its draft on the easel to watch first,
+Keep drawing one click away. A question, not an OK: mock it before building.
+
+NEXT, the owner's: a walk around the new home at blooby.app on the phone
+(Make, draw, post; the Studio and its ⋯; a drawing's link page; How it
+works), sending anything that is off, since much of it is live there for
+the first time. Then the next big thing is theirs: watching a drawing come
+alive (the Pad's roots: speeds, time-lapse, the author's own replay speed),
+or the art's impact rewarded by its viewers (the owner has ideas: ask first).

@@ -912,6 +912,15 @@ first); the link is opened with `blooby.app` in place of the old address
 From a shell instead: `flask --app app social recover HANDLE --base
 https://blooby.app`. The old address keeps working meanwhile.
 
+**Done, Dec 13** (the owner, with Cal, step by step): Render's Custom
+Domains, blooby.app and www.blooby.app (www sent on to blooby.app);
+Cloudflare's two CNAMEs, `@` and `www`, to skribl-live-demo.onrender.com,
+DNS only; `SKRIBL_SOCIAL_HOSTS=blooby.app,skribl-live-demo.onrender.com`,
+`SKRIBL_SOCIAL_HOME_HOSTS=blooby.app`, and last, once blooby.app answered,
+`SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com` (section 120); the
+owner's passkey at blooby.app from a sign-in link. DECISIONS.md, "Handoff,
+Dec 13".
+
 ## 10. Built: phase 2, comments
 
 From the comments mock and the owner's "all yes on both" (Nov 12), in the
