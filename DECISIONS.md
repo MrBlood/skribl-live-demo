@@ -63489,4 +63489,21 @@ the nib's drawing pasted into another module reddens the "no copy" row.
 
 FLIP: shared. A Flip's mark is the book since #1313; nothing changes for Flip.
 
-THE SUITES: NIB_BATTERY_PENDING
+THE SUITES, side by side, three at a time (harness/run_parallel.py -j 3), 31
+of 31 green in 36 minutes: the 21 that #1313's book ran, and the ten others
+that read a file this change touches (gallerysection.css, pagemenu.css,
+posted.css, skribl_gallery.html, gallery.js): verify_icons 89/89,
+verify_posted 164/164, verify_gallery 234/234, verify_library 248/248,
+verify_galib 192/192, verify_menu 78/78, verify_contrast 361/361,
+verify_contrastdark 361/361, verify_clouddrafts 120/120, verify_a11y
+478/478, verify_mediaauthz 52/52, verify_seam 565/565, verify_hostseams
+171/171, verify_words 34/34, verify_socialprofile 109/109, verify_amber
+112/112, verify_player_isolation 85/85, verify_jsstrip 39/39,
+verify_sheetswipe 247/247, verify_docs 164/164, verify_previewcache 51/51,
+verify_surfaces 16/16, verify_theme 167/167, verify_wrappaper 48/48,
+verify_captions 76/76, verify_viewedges 19/19, verify_fullfade 70/70,
+verify_socialposts 86/86, verify_hot 56/56, verify_standin 22/22, verify_ux
+491/491. player.css unchanged. The full battery was not run; main's run
+after the merge runs it.
+
+Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
