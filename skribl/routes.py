@@ -535,8 +535,9 @@ def register_routes(bp, *, index_route=False):
         #
         # A HOST'S OWN PLACE (skribl/brand.py `library`): where a host's brand
         # names its own page for a person's drawings at this address, the
-        # Library sends people there, as the ☰'s tile does. Never in Skribl's
-        # own app, where the resolver is not asked: this page is Skribl's.
+        # Library sends people there, as the ☰'s tile does. In Skribl's own
+        # app only where the host says `own_app`: elsewhere this page is
+        # Skribl's there.
         brand = page_brand()
         if brand and brand["library"]:
             return redirect(brand["library"]["href"], 302)
@@ -561,7 +562,7 @@ def register_routes(bp, *, index_route=False):
         #
         # A HOST'S OWN GALLERY (skribl/brand.py `gallery`): sent there, as
         # the ☰'s row is, where the host's brand names one; Skribl's own in
-        # Skribl's own app.
+        # Skribl's own app, unless the host says `own_app`.
         brand = page_brand()
         if brand and brand["gallery"]:
             return redirect(brand["gallery"]["href"], 302)
@@ -775,7 +776,8 @@ def register_routes(bp, *, index_route=False):
         # owner's "All yes", Dec 9): the way home to the host as the pill
         # home_url gives, "Make your own" to the host's own place to make one,
         # and the ⋯'s gallery named as the ☰ names it. Skribl's own in
-        # Skribl's own app, and wherever the host answers nothing.
+        # Skribl's own app unless the host says `own_app`, and wherever the
+        # host answers nothing.
         brand = page_brand()
         places = {}
         if brand and brand["home"]:

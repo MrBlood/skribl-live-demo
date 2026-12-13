@@ -6693,3 +6693,26 @@ menus"):
   Studio too, and Skribl's /library opens the Studio.
 
 Checks: `verify_studio.py` 12 and 15; `verify_socialart.py` 11.
+
+## 119. The Pad in Skribl's own icon is Blooby's too (Dec 13)
+
+The owner's answer to the Pad mock's first question, A: "Blooby's Pad, the
+same everywhere" (DECISIONS.md, "The Pad, Blooby's everywhere, part A"):
+
+- **At Blooby's address, Skribl's own Home Screen icon** (an icon added
+  from the Pad there before, `?app=1`) opens Blooby's Pad, as a browser
+  there does: "blooby. pad" and Blooby's hello, the Studio tile, Blooby's
+  Gallery, a drawing's link page with "‹ Blooby", the picture a link shows
+  saying "blooby.". Skribl's seam gives a host `own_app` for this
+  (`skribl/brand.py`, docs/INTEGRATION.md); `app.py` `_site_brand` says it.
+- **A door to Blooby** in its ☰, before Settings, since an icon's first
+  screen has no ‹: Blooby's own icon, "Blooby", "Home, your page and
+  friends", to Home; signed out, "Sign in to Blooby", "For your Studio, and
+  to post there", and back to the Pad. Flip's ☰ the same; never in a
+  browser, which has its own Back (the seam's `door`).
+- **At every other address**, the demo's own name among them, Skribl's
+  icon is Skribl's, as it was.
+
+Checks: `verify_hostseams.py` (the seam), `verify_hello.py` (the icon's Pad
+and hello at the site's address), `verify_socialart.py` 9, 11, 12 and 14
+(its Gallery and Library, its door, its link page, its card).
