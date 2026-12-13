@@ -127,6 +127,11 @@ events with pressure, a hand's timing).
       iPhone, Nov 22: each letter typed in Text scrolled the timeline behind
       the Pad): fixed where it stood, tries to scroll it moving nothing, and
       scrolled back to that same place once the editor has gone.
+  23. YOUR FACE'S PEN (the owner's idea, Dec 12, and "All yes" to its mock):
+      on your own page, once you have a face, Change my face is a pen on the
+      face's lower right, 44px, named, opening Your face, the whole face its
+      target too; the row Edit profile, Studio and Share on one line; none of
+      it on anybody else's page.
 
 The layers (the site imports only Skribl's documented names, and its
 templates only documented partials, the face player's now among them) stay
@@ -1446,17 +1451,16 @@ with sync_playwright() as p_:
                                         : e.tagName.toLowerCase()) }; }""")
             close_ctx(ctx, pg)
         # FOLLOWS (the owner's B, Nov 13): Follow first in the row on somebody
-        # else's profile, before Share and ⋯; never on your own. YOUR FACE IN
-        # THE ROW ONLY ONCE THERE IS ONE (one "Add your face", Nov 29): before
-        # that the empty circle is the door, so the row is Edit profile and
-        # Share. Read from her row, so a section run alone still asks the
-        # right question (section 2 pins the circle and, once she has drawn
-        # one, Change my face). THE STUDIO beside Edit profile (the owner's
-        # "All yes", Dec 12: verify_studio.py 1 reads it).
-        mine = (["edit", "studio", "face", "share"] if (person_row("mira") or [None] * 4)[3]
-                else ["edit", "studio", "share"])
+        # else's profile, before Share and ⋯; never on your own. YOUR FACE IS
+        # NEVER IN THE ROW: before you have one the empty circle is the door
+        # (one "Add your face", Nov 29), and after, its pen on the circle
+        # (YOUR FACE'S PEN, the owner's idea and "All yes", Dec 12: section 23
+        # reads it), so the row is Edit profile, the Studio and Share. THE
+        # STUDIO beside Edit profile (the owner's "All yes", Dec 12:
+        # verify_studio.py 1 reads it).
+        mine = ["edit", "studio", "share"]
         check("the row of buttons: on somebody else's profile Follow, Share and ⋯ (follows: Follow first); on your own"
-              " Edit profile, the Studio, your face once you have one, and Share (and on a desk the gear), no Follow",
+              " Edit profile, the Studio and Share (and on a desk the gear), no Follow, and your face never in it",
               all(places[(s, "juno")]["acts"] == ["follow", "share", "more"] for s in ("phone", "desk"))
               and places[("phone", "mira")]["acts"] == mine
               and places[("desk", "mira")]["acts"] == mine + ["gear"],
@@ -1626,7 +1630,7 @@ with sync_playwright() as p_:
         back = pg.evaluate("""() => { const y = document.querySelector('nav.nav .tab-you .skribl-face'), i = y && y.querySelector('img');
             return { at: location.pathname + location.search, note: (document.querySelector('.note') || {}).textContent || '',
                      you: y ? y.getAttribute('data-play') : null, src: i ? i.getAttribute('src') : null,
-                     button: (document.querySelector('button[data-face-sheet]') || {}).textContent || '' }; }""")
+                     button: ((b) => b ? (b.getAttribute('aria-label') || b.textContent) : '')(document.querySelector('button[data-face-sheet]')) }; }""")
         check("the page comes back with a kind note, Change my face, and You in the bar wearing the new face, still",
               back["at"] == "/social/@theo?note=face" and "That’s your face now" in back["note"]
               and back["you"] == "still" and back["src"] == f"/s/{face}/poster?w=s" and "Change my face" in back["button"],
@@ -2158,7 +2162,7 @@ with sync_playwright() as p_:
                      height: Math.round(r.height), role: s.getAttribute('role'), modal: s.getAttribute('aria-modal'),
                      inert: ['body > .top', 'body > .nav', '#main'].map(q => { const e = document.querySelector(q); return !!e && e.hasAttribute('inert'); }),
                      doors: [...w.querySelectorAll('.face-step[data-step=doors] .make-words b')].map(e => e.textContent.trim()),
-                     button: (document.querySelector('button[data-face-sheet]') || {}).textContent.trim(),
+                     button: ((b) => b ? (b.getAttribute('aria-label') || b.textContent).trim() : '')(document.querySelector('button[data-face-sheet]')),
                      focus: a ? (a.closest('.make-door') ? 'door:' + a.textContent.trim().slice(0, 16) : a.tagName + (a.getAttribute('data-face-sheet') !== null ? '[face-sheet]' : '')) : null,
                      say: [...w.querySelectorAll('[data-face-say]')].filter(x => !x.hidden).map(x => x.textContent.trim()) }; }"""
         RISE = """(ms) => new Promise(res => { const s = document.querySelector('#faceSheet .make-sheet'), out = [];
@@ -2329,7 +2333,7 @@ with sync_playwright() as p_:
             pass
         pg.wait_for_timeout(300)
         again = pg.evaluate("() => [...document.querySelectorAll('#faceSheet .face-tile b')].map(b => b.textContent)")
-        label = pg.evaluate("() => document.querySelector('button[data-face-sheet]').textContent.trim()")
+        label = pg.evaluate("() => { const b = document.querySelector('button[data-face-sheet]'); return (b.getAttribute('aria-label') || b.textContent).trim(); }")
 
         # OPEN A FILE: a Flip and a drawing with a picture under it are said
         # kindly and the picker stays; a .skribl file is placed and kept.
@@ -4407,6 +4411,69 @@ with app.app_context():
                   out22.get("fk") == 0 and out22.get("post") == [1, 0] and out22.get("person") == [1, 0], json.dumps(out22)[:500])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             check("pin this post: the part ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+
+    # ----------------------------------------------------------------- 23
+    # YOUR FACE'S PEN (the owner's idea, Dec 12: "Let's use an icon attached
+    # to profile image? That way Change my face doesn't need a button so edit
+    # profile, studio and share fit on one line", then "All yes" to its mock:
+    # the pen, and a tap anywhere on the face). On your own page, once you
+    # have a face: a pen on the circle's lower right, 44px, named Change my
+    # face, opening Your face; the whole face its target too; the row Edit
+    # profile, Studio and Share on one line; nothing of it on anybody else's.
+    if part(23, "your face's pen: Change my face on the face itself, and the row on one line"):
+        try:
+            pen = _people.get("penpia") or member(b, "penpia", "Pen Pia")
+            vic = _people.get("penvic") or member(b, "penvic", "Vic Visitor")
+            face23 = post_skribl(pen, f"Pen Pia's face {secrets.token_hex(3)}", visibility=None)
+            db("update social_people set face_id = ?, face_w = 816, face_h = 612 where handle_key = 'penpia'", (face23,), write=True)
+            PEN23 = """() => { const f = document.querySelector('.prof-face'); if (!f) return null;
+              const p = f.querySelector('button.face-pen'), fr = f.getBoundingClientRect(), pr = p ? p.getBoundingClientRect() : null;
+              const hits = (x, y) => { const e = document.elementFromPoint(x, y); return !!p && !!e && (e === p || p.contains(e)); };
+              const row = [...document.querySelectorAll('.prof-acts > *')].filter(e => e.getClientRects().length);
+              return { pen: !!p, name: p ? p.getAttribute('aria-label') : null,
+                       sheet: !!p && p.hasAttribute('data-face-sheet') && p.getAttribute('aria-controls') === 'faceSheet',
+                       size: pr ? [Math.round(pr.width), Math.round(pr.height)] : null,
+                       place: pr ? [Math.round(pr.left + pr.width / 2 - (fr.left + fr.width * 0.8536)),
+                                    Math.round(pr.top + pr.height / 2 - (fr.top + fr.height * 0.8536))] : null,
+                       painted: pr ? hits(pr.left + pr.width / 2, pr.top + pr.height / 2) : false,
+                       face: [hits(fr.left + fr.width / 2, fr.top + fr.height / 2), hits(fr.left + fr.width * 0.3, fr.top + fr.height * 0.3)],
+                       row: row.map(e => e.matches('[data-share]') ? 'share' : e.matches('[href$="/you/edit"]') ? 'edit'
+                                    : e.matches('[data-studio-door]') ? 'studio' : e.matches('[data-face-sheet]') ? 'face'
+                                    : e.matches('a[href$="/social/you"]') ? 'gear' : e.tagName.toLowerCase()),
+                       lines: new Set(row.map(e => Math.round(e.getBoundingClientRect().top))).size }; }"""
+            got23 = {}
+            for who, screen in ((pen, "phone"), (pen, "desk"), (vic, "phone")):
+                ctx, pg = browser_as(b, who, screen)
+                pg.goto(BASE + "/social/@penpia")
+                pg.wait_for_timeout(1500)
+                got23[("own " if who is pen else "visitor ") + screen] = pg.evaluate(PEN23)
+                close_ctx(ctx, pg)
+            own, desk, other = got23["own phone"], got23["own desk"], got23["visitor phone"]
+            check("on your own page with a face, Change my face is a pen on the face: a button 44px, named Change my face,"
+                  " opening Your face, its middle on the ring at 45 degrees (lower right) and painted there; phone and desk",
+                  all(g and g["pen"] and g["name"] == "Change my face" and g["sheet"] and g["size"] == [44, 44]
+                      and all(abs(v) <= 1 for v in g["place"]) and g["painted"] for g in (own, desk)),
+                  json.dumps(got23)[:800])
+            check("...the whole face is its target too: a tap in the face's middle, and up to its left, lands on it",
+                  all(g and g["face"] == [True, True] for g in (own, desk)), json.dumps({k: v and v["face"] for k, v in got23.items()}))
+            check("...and your row is Edit profile, Studio and Share, one line on a phone (and the gear on a desk), the face"
+                  " nowhere in it", own and own["row"] == ["edit", "studio", "share"] and own["lines"] == 1
+                  and desk and desk["row"] == ["edit", "studio", "share", "gear"], json.dumps({"own": own, "desk": desk})[:500])
+            check("...nothing of it on anybody else's page: on her page, a visitor finds no pen, and her face is no button",
+                  other and not other["pen"] and other["face"] == [False, False], json.dumps(other)[:300])
+            ctx, pg = browser_as(b, pen, "phone")
+            pg.goto(BASE + "/social/@penpia")
+            pg.wait_for_timeout(1500)
+            mid = pg.evaluate("() => { const r = document.querySelector('.prof-face').getBoundingClientRect();"
+                              " return [r.left + r.width / 2, r.top + r.height / 2]; }")
+            pg.touchscreen.tap(mid[0], mid[1])
+            pg.wait_for_timeout(900)
+            opened = pg.evaluate("() => { const w = document.getElementById('faceSheet');"
+                                 " return !!w && !w.hidden && w.classList.contains('is-open'); }")
+            close_ctx(ctx, pg)
+            check("...and a finger in the middle of your face opens Your face, the sheet behind it", opened, str(opened))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            check("your face's pen: the part ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
 
     if part(10, "no page errors, no console errors, no CSP violations"):
         for p in list(_people.values()):

@@ -1164,11 +1164,10 @@ with sync_playwright() as p:
                     go(pg, "/social/@mira")
                     theirs[(screen, scheme)] = pg.evaluate(GEAR)
                     close_ctx(ctx, pg)
-            # Your own row: Edit profile, the Studio (its door, the owner's big idea, Dec 12), your face (Change my
-            # face, once there is one: before it, the empty circle is the one "Add your face", the owner's yes,
-            # Nov 29), Share.
-            has_face = bool((db("select face_id from social_people where handle_key = 'nico'") or [(None,)])[0][0])
-            want_row = ["edit", "studio", "face", "share"] if has_face else ["edit", "studio", "share"]
+            # Your own row: Edit profile, the Studio (its door, the owner's big idea, Dec 12), Share. Your face is
+            # never in it: before you have one the empty circle is the one "Add your face" (the owner's yes, Nov
+            # 29), and after, its pen on the circle (YOUR FACE'S PEN, the owner's idea and "All yes", Dec 12).
+            want_row = ["edit", "studio", "share"]
             # the second button's dress: tinted in light too since "Just a Border" (Nov 16),
             # solid since "No dinge" (Nov 16)
             BTN2 = {"light": ("rgb(231, 224, 255)", "rgba(124, 92, 255, 0.34)"),
@@ -1192,7 +1191,7 @@ with sync_playwright() as p:
                           and round(mine[("desk", s)]["row"][-1]["x"] - (mine[("desk", s)]["row"][-2]["x"] + mine[("desk", s)]["row"][-2]["w"]), 2) == 8
                           and same_colour(mine[("desk", s)]["row"][-1]["bg"], BTN2[s][0])
                           and not mine[("desk", s)]["top"] and mine[("desk", s)]["inMain"] == 1 for s in ("light", "dark"))
-            check("(a) on a desk, the boxed gear in your row of buttons says Settings: Edit profile, the Studio, your face, Share,"
+            check("(a) on a desk, the boxed gear in your row of buttons says Settings: Edit profile, the Studio, Share,"
                   " then Settings with the gear, 44px, 8px after Share, in the buttons' dress", desk_ok,
                   json.dumps({s: mine[("desk", s)]["row"] for s in ("light", "dark")}))
             moved = [(k, mine[k]["faceTop"], theirs[k]["faceTop"]) for k in mine if mine[k]["faceTop"] != theirs[k]["faceTop"]]

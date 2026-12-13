@@ -103,12 +103,19 @@
       {% if who.face_id %}
       {{ skribl_face(who.face_id, play='once', canvas_w=who.face_w, canvas_h=who.face_h,
                      alt=who.display_name ~ '’s face, drawn by ' ~ who.display_name, bp=skribl_bp) }}
+      {#- YOUR FACE'S PEN (the owner's idea, Dec 12, and "All yes" to its
+          mock: the pen, and a tap anywhere on the face): Change my face is
+          a pen on your face, the one the empty circle wears before there
+          is a face, so the circle is your face's door before and after,
+          and Edit profile, Studio and Share fit on one row. #}
+      {% if mine %}<button class="face-pen" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet"
+              aria-expanded="false" aria-label="Change my face"><span class="face-pen-disc" aria-hidden="true">{{ ic.pen() }}</span></button>{% endif %}
       {% elif mine %}
       {# YOUR EMPTY CIRCLE IS THE DOOR (the owner's yes, Nov 29, to the
          review's 4: "Add your face" was said twice, here and on a button
          beside Edit profile). It is the one button for a finger, a pointer, a
          keyboard and a screen reader: it opens Your face, the two doors. Once
-         there is a face, Change my face is the row's. #}
+         there is a face, its pen is (YOUR FACE'S PEN, above). #}
       <button class="face-blank face-ask" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">
         <span class="face-ask-ic" aria-hidden="true">{{ ic.pen() }}</span><span class="face-ask-words">Add your face</span></button>
       {% elif (who.handle or '')|lower == 'blooby' %}
@@ -151,7 +158,6 @@
             your own place away from the feed, on your own page alone, with
             the Pad's nib; your drafts moved there from this page's tabs. #}
         <a class="btn" href="{{ url_for('social.studio') }}" data-studio-door>{{ nib() }}<span>Studio</span></a>
-        {% if who.face_id %}<button class="btn" type="button" data-face-sheet aria-haspopup="dialog" aria-controls="faceSheet" aria-expanded="false">{{ ic.pen() }}<span>Change my face</span></button>{% endif %}
         {% endif %}
         <button class="icon-btn boxed" type="button" data-share aria-label="Share {{ 'your' if mine else who.display_name ~ '’s' }} profile" title="Share">{{ ic.share() }}</button>
         {% if mine %}<a class="btn desk-only" href="{{ url_for('social.you') }}">{{ ic.gear() }}<span>Settings</span></a>
