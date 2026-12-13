@@ -723,6 +723,8 @@
   {# Your hand, over the editor, inside a post: as on the Pad (lib/handover.js). #}
   <script src="{{ skribl_asset('lib/handover.js') }}" defer></script>{% endif %}
   {% if not compose %}{{ hs.steps() }}{% endif %}
+  {# WHERE SKRIBL MOVED, in its own app there: the old app's note, once (_skribl_moving.html). #}
+  {% include 'skribl/_skribl_moving.html' %}
 {{ mark_templates() }}
 </body>
 </html>

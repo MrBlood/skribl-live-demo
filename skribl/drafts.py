@@ -453,6 +453,43 @@ def rename_draft(author_id, public_id, title):
     return _summary(d)
 
 
+#: DRAFTS ON THEIR WAY (moving.py; the owner's yes, Dec 13: the old icon's
+#: "Bring my drawings"): Skribl's own app at an address it moved from parks
+#: its drafts under a name of their own, this and a nonce, until the person
+#: they are for claims them at the new address. Nobody signs in as one.
+PARKED = "moving:"
+
+
+def adopt_drafts(from_owner, to_owner):
+    """ONE OWNER'S DRAFTS MOVED TO ANOTHER, as many as fit (moving.claim: the
+    old icon's parked drafts into the person's own): newest first, within the
+    person's count and the room their drafts have; the rest stay where they
+    were. The drawings and when they were saved are as they were. (moved, left)."""
+    src, dst = normalise_user_id(from_owner), _owner(to_owner)
+    s = session()
+    have = s.query(SkriblDraft).filter(SkriblDraft.user_id == dst).count()
+    held = (s.query(sa.func.coalesce(sa.func.sum(SkriblDraft.size_bytes), 0))
+            .filter(SkriblDraft.user_id == dst).scalar())
+    moved = left = 0
+    for d in (s.query(SkriblDraft).filter(SkriblDraft.user_id == src)
+              .order_by(SkriblDraft.updated_at.desc(), SkriblDraft.id.desc()).all()):
+        if have + 1 > max_drafts() or held + (d.size_bytes or 0) > max_draft_bytes():
+            left += 1
+            continue
+        d.user_id = dst
+        have, held, moved = have + 1, held + (d.size_bytes or 0), moved + 1
+    s.flush()
+    return moved, left
+
+
+def drop_parked(before):
+    """Parked drafts nobody claimed by `before` (a datetime): gone. moving.pack
+    tidies so on each new parking. How many went."""
+    return (session().query(SkriblDraft)
+            .filter(SkriblDraft.user_id.like(PARKED + "%"), SkriblDraft.updated_at < before)
+            .delete(synchronize_session=False))
+
+
 def delete_draft(author_id, public_id):
     d = _find(_owner(author_id), public_id)
     session().delete(d)

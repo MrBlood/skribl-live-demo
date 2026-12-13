@@ -100,6 +100,10 @@
        icon's first screen has no way back (brand.py `door`, with `own_app`;
        the owner's yes to the Pad mock's A, Dec 13: "a Blooby row"): the
        host's own icon, small, in the place a row's drawing takes. #}
+    {# WHERE SKRIBL MOVED, in its own app there (moved.py; the old icon's
+       note, _skribl_moving.html): a row that opens the note again, in the
+       door's place and look, Blooby's star for its picture. #}
+    {% if not compose and skribl_moving is defined and skribl_moving %}<button type="button" class="menu-item menu-door" id="{{ 'miMoving' if is_flip else 'movingItem' }}" data-mv-open><img src="{{ skribl_asset('brand/blooby-star.webp') }}" alt="" width="22" height="22" decoding="async"><span class="menu-item-text">Skribl lives at {{ skribl_moving.name }} now<span class="menu-item-sub">{{ 'Bring your drawings there' if skribl_moving.bring else 'Open it there' }}</span></span>{{ chev }}</button>{% endif %}
     {% if not compose and _door %}<a href="{{ _door.href }}" class="menu-item menu-door" id="{{ 'miDoor' if is_flip else 'doorItem' }}"><img src="{{ _door.icon }}" alt="" width="22" height="22" decoding="async"><span class="menu-item-text">{{ _door.label }}<span class="menu-item-sub">{{ _door.sub }}</span></span>{{ chev }}</a>{% endif %}
     <button type="button" class="menu-item" data-menu-go="settings" id="menuSettingsItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.09 2.59 L13.91 2.59 L14.13 5.12 L15.36 5.63 L17.30 4.00 L20.00 6.70 L18.37 8.64 L18.88 9.87 L21.41 10.09 L21.41 13.91 L18.88 14.13 L18.37 15.36 L20.00 17.30 L17.30 20.00 L15.36 18.37 L14.13 18.88 L13.91 21.41 L10.09 21.41 L9.87 18.88 L8.64 18.37 L6.70 20.00 L4.00 17.30 L5.63 15.36 L5.12 14.13 L2.59 13.91 L2.59 10.09 L5.12 9.87 L5.63 8.64 L4.00 6.70 L6.70 4.00 L8.64 5.63 L9.87 5.12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="menu-item-text">Settings<span class="menu-item-sub">Theme, tips and canvas</span></span>{{ chev }}</button>
   </div>

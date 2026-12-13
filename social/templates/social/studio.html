@@ -146,6 +146,25 @@
 @media (prefers-reduced-motion: reduce) {
   .st-easel > *, .st-view-panel .st-words { transition: opacity 0.2s ease; }
 }
+/* WHAT THE OLD APP SENT ALONG (the bring sheet): a question with its pictures, then the one step left. */
+.st-bring-t { margin: 4px 4px 6px; color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.st-bring-t:focus { outline: none; }
+.st-bring-p { margin: 0 4px 14px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
+.st-bring-list { display: grid; gap: 10px; max-height: 40vh; margin: 0 0 12px; padding: 0 4px; overflow: auto; list-style: none; }
+.st-bring-list li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.st-bring-pic { flex: none; width: 64px; height: 48px; overflow: hidden; border-radius: 8px; background: #f6f2ea;
+                box-shadow: 0 0 0 1px var(--card-line); }
+.st-bring-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-bring-words { min-width: 0; }
+.st-bring-words b { display: block; overflow: hidden; color: var(--ink); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.st-bring-words span { color: var(--ink-2); font-size: 14px; }
+.st-bring-more { margin: -4px 4px 12px; color: var(--ink-2); font-size: 14px; }
+.st-bring-later { margin-top: 8px; }
+.st-bring-step { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 16px;
+                 background: var(--card); box-shadow: 0 0 0 1px var(--card-line); }
+.st-bring-step img { flex: none; border-radius: 10px; }
+.st-bring-step b { display: block; color: var(--ink); font-size: 16px; }
+.st-bring-step span { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
 </style>{% endblock %}
 {% block scripts %}<script src="{{ social_asset('studio.js') }}" defer></script>
 <script src="{{ social_asset('eye.js') }}" defer></script>{% endblock %}
@@ -229,6 +248,50 @@
 {% endblock %}
 
 {% block overlays %}
+{#- WHAT SKRIBL'S OLD APP SENT ALONG (skribl/moving.py; the owner's yes, Dec 13:
+    the old icon's "Bring my drawings"): asked once, over the Studio, in the
+    site's own sheet. Bring them into my Studio makes the drawings yours and
+    the drafts join yours (studio.js, POST /studio/bring); then the one step
+    left, Blooby on your Home Screen, and the old icon can go. A token that
+    ran out says so, kindly; one already brought asks nothing. #}
+{% if coming %}
+<div class="make post-sheet st-bring" id="studioBringSheet" hidden data-bring-url="{{ bring_url }}" data-token="{{ bring_token or '' }}"
+     data-word-busy="Bringing them…" data-word-failed="They couldn’t come just now. Try again in a moment."
+     data-word-gone="That link ran out. Open the old Skribl icon and tap Bring my drawings again."
+     data-done-posts-one="The 1 you posted is in Released, as it was" data-done-posts="The {n} you posted are in Released, as they were"
+     data-done-drafts-one="the draft is with your work in progress" data-done-drafts="the {n} drafts are with your work in progress"
+     data-done-left="{n} didn’t fit beside yours: make room, then bring them again from the old icon.">
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="studioBringTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    {% if coming.gone %}
+    <h2 class="st-bring-t" id="studioBringTitle">That link from your old icon ran out</h2>
+    <p class="st-bring-p">Open the old Skribl icon again and tap Bring my drawings. Everything there is just as it was.</p>
+    <button class="btn btn-primary btn-wide" type="button" data-make-close>Got it</button>
+    {% else %}
+    <div data-bring-ask>
+      <h2 class="st-bring-t" id="studioBringTitle">From your old Skribl icon</h2>
+      <p class="st-bring-p">Bring these into your Studio? They stay just as they were, and they become yours here.</p>
+      <ul class="st-bring-list" role="list">
+        {%- for it in coming['items'][:12] %}
+        <li><span class="st-bring-pic">{% if it.pic %}<img src="{{ it.pic }}" alt="" loading="lazy" decoding="async">{% endif %}</span><span class="st-bring-words"><b>{{ it.title }}</b><span>{{ it.what }}</span></span></li>
+        {%- endfor %}
+      </ul>
+      {% if coming['items']|length > 12 %}<p class="st-bring-more">and {{ coming['items']|length - 12 }} more</p>{% endif %}
+      <p class="say" data-bring-say role="status" hidden></p>
+      <button class="btn btn-primary btn-wide" type="button" data-bring-go>Bring them into my Studio</button>
+      <button class="btn btn-wide st-bring-later" type="button" data-make-close>Not now</button>
+    </div>
+    <div data-bring-done hidden>
+      <h2 class="st-bring-t" tabindex="-1" data-bring-done-title>They’re in your Studio</h2>
+      <p class="st-bring-p" data-bring-done-words></p>
+      <div class="st-bring-step"><img src="{{ social_asset('blooby-icon-192.png') }}" alt="" width="44" height="44" decoding="async"><span><b>One last step</b>Add Blooby to your Home Screen from here: <span aria-hidden="true">⋯</span> More, Share, then Add to Home Screen. Then you can remove the old icon.</span></div>
+      <button class="btn btn-primary btn-wide" type="button" data-bring-finish>Done</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 {#- THE ⋯ OF A PIECE IN PROGRESS (the one Studio's third answer): what the
     Library's Drafts had, Save as a .skribl file and Delete, which asks once,
     and Rename, as the editors' Your drafts names a drawing. The site's own

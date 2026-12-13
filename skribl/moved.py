@@ -15,6 +15,11 @@ byte for byte) or a mapping of:
     href    the new address: "https://" or "http://", a host, a port if
             it has one, and nothing after it
     name    what the new address is called on the page, 1 to 60 characters
+    bring   (optional) a path at the new address where Skribl's own app's
+            drawings are received (moving.py): with it, that app offers
+            "Bring my drawings", and goes there with a token
+    line    (optional) the host's own line under the note's title in that
+            app ("Skribl lives at <name> now"), 1 to 140 characters
 
 Answered, a browser there is sent on to the same page at `href`, its path
 and query kept (302: an old address may serve again). Never:
@@ -38,6 +43,7 @@ from collections.abc import Mapping
 from flask import current_app, redirect, request
 
 from .brand import in_own_app
+from .posttarget import _path
 
 _UNSET = object()
 _MOVED = None
@@ -80,15 +86,26 @@ def page_moved():
         return None
     if not isinstance(got, Mapping):
         raise TypeError(f"moved: answer None or a mapping, not {type(got).__name__}")
-    if set(got) != {"href", "name"}:
-        raise ValueError(f"moved: the keys are 'href' and 'name', every one; got {sorted(got)}")
+    if not {"href", "name"} <= set(got) or set(got) - {"href", "name", "bring", "line"}:
+        raise ValueError(f"moved: the keys are 'href' and 'name', and 'bring' and 'line' if you like; got {sorted(got)}")
     href, name = got["href"], got["name"]
     if not isinstance(href, str) or not _ORIGIN.match(href):
         raise ValueError(f"moved href: 'https://' or 'http://', a host and a port if it has one, nothing after. "
                          f"Got {href!r}.")
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 60:
         raise ValueError(f"moved name: 1 to 60 characters. Got {name!r}.")
-    return {"href": href, "name": name.strip()}
+    out = {"href": href, "name": name.strip(), "bring": None, "line": None}
+    if "bring" in got:
+        try:
+            out["bring"] = _path("bring", got["bring"])
+        except ValueError:
+            raise ValueError(f"moved bring: a path at the new address, starting with '/'. Got {got['bring']!r}.") from None
+    if "line" in got:
+        line = got["line"]
+        if not isinstance(line, str) or not 1 <= len(line.strip()) <= 140:
+            raise ValueError(f"moved line: 1 to 140 characters. Got {line!r}.")
+        out["line"] = line.strip()
+    return out
 
 
 def send_on(endpoint_name):
@@ -102,3 +119,12 @@ def send_on(endpoint_name):
     if got is None:
         return None
     return redirect(got["href"] + request.full_path.rstrip("?"), code=302)
+
+
+def app_moving(composing=False):
+    """IN SKRIBL'S OWN APP at an address the host says Skribl moved from: the
+    answer, for that app's note and its "Bring my drawings" (moving.py), or
+    None anywhere else (a browser there was sent on already)."""
+    if composing or not in_own_app():
+        return None
+    return page_moved()

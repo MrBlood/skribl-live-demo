@@ -985,7 +985,7 @@ def _site_moved(app):
     if not order or not moved:
         return
     home = order[0]
-    from flask import request
+    from flask import request, url_for
 
     def where():
         if not _at_home(request.host, moved):
@@ -995,7 +995,11 @@ def _site_moved(app):
         # (a test's own server; Render's addresses have none).
         if ":" not in home and request.host.count(":") == 1:
             host += ":" + request.host.rsplit(":", 1)[1]
-        return {"href": f"{request.scheme}://{host}", "name": home}
+        # THE OLD ICON'S NOTE (part B, the owner's yes, Dec 13): its drawings
+        # are brought into the Studio there, and the note says why to go.
+        return {"href": f"{request.scheme}://{host}", "name": home, "bring": url_for("social.studio"),
+                "line": "Draw there and everything you make waits in your Studio, just you, until you "
+                        "release it."}
 
     skribl.set_moved(where, app=app)
 

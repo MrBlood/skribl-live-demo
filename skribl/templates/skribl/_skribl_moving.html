@@ -1,0 +1,35 @@
+{# THE OLD APP'S NOTE (skribl/moved.py, skribl/moving.py, lib/moving.js; the
+   owner's yes, Dec 13: "The old Skribl icon shows one note, once: Skribl
+   lives at blooby.app now", and on it "Bring my drawings", which brings what
+   the icon posted, made theirs, and its drafts into their Studio there).
+   Only in Skribl's own app, at an address the host says Skribl moved from
+   (`skribl_moving`, routes.py: a browser there was sent on already). The
+   Pad's own paper and inks (styles.css, THE OLD APP'S NOTE); Blooby's star
+   says who is asking. lib/moving.js shows it once, by its key, says what
+   comes along (the drawings this app posted with their keys, and its
+   drafts), and packs them; the ☰'s row opens it again. With nothing to
+   bring, or no place named to bring them to, its button just goes there. #}
+{% if skribl_moving %}
+<div class="mv-note" id="movingNote" hidden data-there="{{ skribl_moving.href }}/" data-bring="{{ '1' if skribl_moving.bring else '' }}"
+     data-api="{{ url_for('.skribl_moving') }}"
+     data-word-bring="Bring my drawings" data-word-there="Take me there" data-word-busy="Packing them up…"
+     data-word-failed="Those couldn’t be packed up just now. Try again in a moment."
+     data-say-posts-one="The 1 you posted from this icon" data-say-posts="The {n} you posted from this icon"
+     data-say-drafts-one="1 draft" data-say-drafts="{n} drafts" data-say-and="{a}, and {b}.">
+  <div class="mv-scrim" data-mv-close></div>
+  <div class="mv-sheet" role="dialog" aria-modal="true" aria-labelledby="movingTitle">
+    <div class="mv-grip" data-mv-close aria-hidden="true"></div>
+    <img class="mv-star" src="{{ skribl_asset('brand/blooby-star.webp') }}" alt="" width="84" height="84" decoding="async">
+    <h2 class="mv-title" id="movingTitle">Skribl lives at {{ skribl_moving.name }} now</h2>
+    {% if skribl_moving.line %}<p class="mv-line">{{ skribl_moving.line }}</p>{% endif %}
+    <div class="mv-card" data-mv-card hidden>
+      <span class="mv-pics" data-mv-pics aria-hidden="true"></span>
+      <span class="mv-words"><b>Your drawings come with you</b><span class="mv-say" data-mv-say></span></span>
+    </div>
+    <p class="mv-said" data-mv-said role="status" aria-live="polite" hidden></p>
+    <button class="mv-go" type="button" data-mv-go>{{ 'Bring my drawings' if skribl_moving.bring else 'Take me there' }}</button>
+    <button class="mv-later" type="button" data-mv-close>Not now</button>
+  </div>
+</div>
+<script src="{{ skribl_asset('lib/moving.js') }}" defer></script>
+{% endif %}

@@ -23,10 +23,10 @@ bell, and an arrow that goes back where you came from; and Blooby's own bar
 (the owner's yes, Dec 13: "artist only, but ... be a part of blooby"), so it
 is never a dead end.
 """
-from flask import jsonify, redirect, render_template, request, url_for
+from flask import jsonify, make_response, redirect, render_template, request, url_for
 
 from .accounts import _json_error, _page, _rests
-from .security import current_person
+from .security import current_person, is_https, origin_ok, over, token_ok
 
 
 #: Released, a page at a time: the newest art, then Load more for the rest,
@@ -208,6 +208,30 @@ def piece(me, kind, key):
                   "edit": edit, "delete": card.get("delete"), "hidden": where != "in your Gallery"}
 
 
+#: WHAT SKRIBL'S OLD APP SENDS ALONG (skribl/moving.py; the owner's yes,
+#: Dec 13: the old icon's "Bring my drawings"): its token, at most this long,
+#: kept through signing in for half an hour in a cookie of the Studio's own.
+BRING_MAX = 8192
+BRING_COOKIE = "social_bring"
+BRING_AGE = 30 * 60
+
+
+def _coming(token, skribl_blueprint):
+    """What the token brings, for the Studio to ask about once: {"items": [{title,
+    what, pic}], "posts": n, "drafts": n}; {"gone": True} where it is not one or
+    has run out; None where everything in it has come already."""
+    from skribl import moving_read
+    got = moving_read(token)
+    if got is None:
+        return {"gone": True}
+    if not got["posts"] and not got["drafts"]:
+        return None
+    items = [{"title": p["title"], "what": "Posted, in the Gallery" if p["visibility"] == "public" else "Posted, link only",
+              "pic": url_for(skribl_blueprint + ".skribl_poster", public_id=p["id"])} for p in got["posts"]]
+    items += [{"title": d["title"], "what": "A draft", "pic": d.get("thumbnail")} for d in got["drafts"]]
+    return {"items": items, "posts": len(got["posts"]), "drafts": len(got["drafts"])}
+
+
 def register(bp, skribl_blueprint="skribl"):
     """Add the Studio's page to the site's blueprint."""
 
@@ -216,24 +240,63 @@ def register(bp, skribl_blueprint="skribl"):
     def studio():
         """Your Studio: your work in progress, the piece last saved on the
         easel, and what you have released. Signed out, Sign in, back here.
-        ?q= finds pieces by name, in progress and released alike."""
+        ?q= finds pieces by name, in progress and released alike. ?bring=
+        what Skribl's old app sent along, asked about once."""
         me = current_person()
+        token = (request.args.get("bring") or "")[:BRING_MAX]
         if me is None:
-            return redirect(url_for("social.signin", next=url_for("social.studio")), 302)
+            resp = redirect(url_for("social.signin", next=url_for("social.studio")), 302)
+            if token:
+                # THE OLD ICON'S DRAWINGS, KEPT THROUGH SIGNING IN: a token is
+                # longer than a way back may be (_safe_next), so it waits here.
+                resp.set_cookie(BRING_COOKIE, token, max_age=BRING_AGE, path=url_for("social.studio"),
+                                secure=is_https(), httponly=True, samesite="Lax")
+            return resp
+        held = request.cookies.get(BRING_COOKIE)
+        token = token or (held or "")[:BRING_MAX]
+        coming = _coming(token, skribl_blueprint) if token else None
         q = (request.args.get("q") or "").strip()[:80]
         mine = works(me, skribl_blueprint)
         if q:
             mine = [d for d in mine if _named(d.get("title"), q)]
         out, nxt = released(me, q=q)
         easel = mine[0] if mine else None
-        return _page("studio.html", here="studio", easel=easel, rest=mine[1:], released=out,
+        page = _page("studio.html", here="studio", easel=easel, rest=mine[1:], released=out,
                      next=nxt, more_url=url_for("social.studio_more"), q=q,
                      find=bool(q) or nxt is not None or len(mine) + len(out) > FIND_FROM,
                      profile_url=url_for("social.profile", handle=me.handle),
                      draft_api=(url_for(skribl_blueprint + ".get_saved_draft", draft_id=easel["id"])
                                 if easel else None),
                      draw_url=url_for(skribl_blueprint + ".skribl_editor"),
-                     flip_url=url_for(skribl_blueprint + ".skribl_flip"))
+                     flip_url=url_for(skribl_blueprint + ".skribl_flip"),
+                     coming=coming, bring_token=token if coming else None,
+                     bring_url=url_for("social.studio_bring"))
+        if held is not None:
+            page = make_response(page)
+            page.delete_cookie(BRING_COOKIE, path=url_for("social.studio"), secure=is_https(), httponly=True,
+                               samesite="Lax")
+        return page
+
+    @bp.post("/studio/bring")
+    @_rests(json_answer=True)
+    def studio_bring():
+        """Bring what Skribl's old app sent into your Studio (skribl.moving_claim): its drawings become yours, its drafts join yours, as many as fit. {posts, drafts, left}."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        token = body.get("token") if isinstance(body, dict) else None
+        from skribl import moving_claim
+        got = moving_claim(token if isinstance(token, str) else None, me.public_id)
+        if got is None:
+            return _json_error("gone", 410)
+        resp = jsonify(dict(got, ok=True))
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
 
     @bp.get("/studio/piece/<kind>/<key>")
     @_rests(json_answer=True)

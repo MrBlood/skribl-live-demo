@@ -7790,6 +7790,46 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
 /* The host's door (brand.py `door`, Skribl's own app only): its own icon in
    the place and at the size a row's drawing takes, rounded as an icon is. */
 .menu-list > .menu-item.menu-door > img { display: block; flex: none; width: 22px; height: 22px; border-radius: 5px; }
+
+/* THE OLD APP'S NOTE (_skribl_moving.html, lib/moving.js; the owner's yes,
+   Dec 13): Skribl's own sheet in the Pad's paper and inks, rising over the
+   canvas once, the first time Skribl's own app opens at an address Skribl
+   moved from. An edge does the separating; the scrim says it floats. */
+.mv-note { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
+.mv-note[hidden] { display: none; }
+.mv-scrim { position: absolute; inset: 0; background: rgba(20, 16, 40, .42); opacity: 0; transition: opacity .24s ease; }
+.mv-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 440px;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--menu-card-line);
+  border-bottom: 0; border-radius: 22px 22px 0 0; background: var(--menu-paper); color: var(--text-primary);
+  text-align: center; transform: translateY(100%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.mv-note.is-open .mv-scrim { opacity: 1; }
+.mv-note.is-open .mv-sheet { transform: none; }
+.mv-grip { width: 36px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--menu-card-line); }
+.mv-star { display: block; width: 84px; height: 84px; margin: 2px auto 8px; }
+.mv-title { margin: 0 0 6px; font-size: 21px; font-weight: 700; line-height: 1.25; }
+.mv-line { max-width: 34ch; margin: 0 auto 14px; color: var(--text-secondary); font-size: 16px; line-height: 1.45; }
+.mv-card { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px;
+  border: 1px solid var(--menu-card-line); border-radius: 16px; background: var(--menu-card); text-align: left; }
+.mv-card[hidden] { display: none; }
+.mv-pics { display: flex; flex: none; }
+.mv-pics img { display: block; width: 46px; height: 35px; border-radius: 6px; object-fit: cover; background: #f6f2ea;
+  box-shadow: 0 0 0 2px var(--menu-card); }
+.mv-pics img + img { margin-left: -14px; }
+.mv-words b { display: block; font-size: 16px; }
+.mv-say { color: var(--text-secondary); font-size: 14px; line-height: 1.4; }
+.mv-said { margin: -6px 0 12px; color: var(--text-secondary); font-size: 15px; }
+.mv-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; border: 0;
+  border-radius: 26px; background: var(--accent-fill); color: #fff; font-family: inherit; font-size: 17px;
+  font-weight: 600; cursor: pointer; }
+.mv-go:disabled { opacity: .7; }
+.mv-later { display: block; width: 100%; min-height: 48px; margin-top: 6px; border: 0; background: none;
+  color: var(--accent-ink); font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.mv-go:focus-visible, .mv-later:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
+/* Reduce Motion: it fades where it stands. Read by lib/moving.js (mv-still),
+   not a media query here: every Reduce Motion block ships to the player's
+   CSS, which has a byte budget, and this sheet is never the player's. */
+.mv-note.mv-still .mv-sheet { transform: none; opacity: 0; transition: opacity .2s ease; }
+.mv-note.mv-still.is-open .mv-sheet { opacity: 1; }
 .menu-list .menu-item-text { flex: 1 1 auto; min-width: 0; }
 .menu-list > .menu-item .menu-item-sub { font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
 .menu-list > .menu-item.menu-feature { margin: 0; border-radius: 0; }
