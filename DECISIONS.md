@@ -63794,3 +63794,22 @@ it is said on that page.
 **Checks:** `verify_studio.py` 11, four rows, each shown red: the Studio's
 lines left plain, the times kept on a post, the pill's words left out, a
 continued take not kept, the line's words left out.
+
+## After v331 -- The Library's ground runs to the foot of the screen (a bug, Dec 12 evening)
+
+Found while mocking the Studio for Skribl on its own (round three): on a
+page shorter than the screen, the empty Library among them, the background
+changed shade where the content ended. The page's two glows were sized to
+the page's own height and repeated under it, so a second copy's purple top
+met the first one's blue foot: a step of 6.4 levels in light and 7.4 in
+dark (6.9 and 8.0 in CI's font, where the empty Library is 777px tall on an
+874px phone), in a ground that moves by 0.3 over the same distance anywhere
+else. The page is at least a screen tall now (min-height 100vh, then
+100dvh), and each glow is drawn once on the ground's own colour, as the
+site's own pages draw theirs (social.css body). Skribl's Gallery has one
+flat ground and never had it.
+
+**Checks:** `verify_library.py`, one row: the ground in a band just above
+where the content ends against one just below, on a touch phone in light
+and dark, and the page at least a screen tall. Red on the old rule (6.87
+and 7.99, the page 777px), green on the fix (0.42 and 0.59, the page 874px).
