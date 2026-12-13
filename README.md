@@ -295,7 +295,7 @@ All optional in development, where safe defaults apply. **`SECRET_KEY` is requir
 | `SKRIBL_MAX_AUDIO_BYTES` | 12000000 | Per-item audio cap |
 | `SKRIBL_MAX_IMAGE_BYTES` | 8000000 | Per-item image cap |
 | `SKRIBL_RATE_MAX_POSTS` | 20 | Posts per IP per hour |
-| `SKRIBL_MAX_DRAFTS` | 25 | Saved drafts one signed-in author keeps |
+| `SKRIBL_MAX_DRAFTS` | 100 | Saved drafts one signed-in author keeps |
 | `SKRIBL_MAX_DRAFT_BYTES` | 209715200 | All of one author's saved drafts together (200 MB) |
 
 ## Deploy

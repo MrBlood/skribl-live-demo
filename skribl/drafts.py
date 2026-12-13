@@ -13,7 +13,8 @@ so the routes cannot leak which ids exist.
 THE SAME BOUNDS A POST HAS. A draft passes the three payload checks a post
 passes (structure, media, everything else), because a draft is a post that has
 not happened yet and the column it lands in is the same kind of column. On top
-of that, SKRIBL_MAX_DRAFTS per author (default 25), because drafts carry their
+of that, SKRIBL_MAX_DRAFTS per author (default 100 since Dec 12: room for a
+Studio, the owner's "All yes"; 25 before), because drafts carry their
 photo and music inline and would otherwise grow without anyone noticing.
 
 NO COMMIT HERE, as everywhere in this package: the host owns the transaction
@@ -43,7 +44,7 @@ MAX_THUMBNAIL_CHARS = 200_000
 
 
 def max_drafts():
-    return _env_int("SKRIBL_MAX_DRAFTS", 25, minimum=1)
+    return _env_int("SKRIBL_MAX_DRAFTS", 100, minimum=1)
 
 
 def max_draft_bytes():
