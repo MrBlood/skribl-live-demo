@@ -21,6 +21,11 @@ or slowed down, from a 20-second doodle to a two-hour piece. Its two editors
 are siblings: the **Pad** for a drawing, **Flip** for pages that move. "It's a
 Skribl Pad first."
 
+And "We're artists first." The **Studio** (named Dec 12, still to be mocked)
+is where an artist makes art away from the social site: drafts, a body of
+work built over days, weeks or months, and a release when it's ready.
+Nobody sees anything until then. Fast fun art keeps its place too.
+
 **Blooby** is the place people talk in drawings. It looks like a social site
 (cards, faces, a feed, Activity), but what is new in it is art answering art:
 **Draw back**, answering a drawing by drawing with it, theirs faint under your
@@ -43,6 +48,9 @@ Plain words, Cal's, each standing on quotes in the section after this one.
   quality, never too fast to follow.
 - Pad and Flip are siblings: change one, think about the other, share all you
   can.
+- Artists first: the Studio is a place of their own, away from the social
+  site, where work is safe until they release it. Serious art made over
+  months and fast fun art both have room.
 - Blooby is a real social site that looks like one, but what is new in it is
   art answering art. Before any feature every social site has, ask how it
   serves talking in drawings.
@@ -95,14 +103,16 @@ Plain words, Cal's, each standing on quotes in the section after this one.
 Asked "what are we doing here?", a new session might answer something like:
 "We're building Skribl, where a drawing is recorded as it's drawn and plays
 itself back, and Blooby, where people talk in drawings by drawing back on
-each other's art. Pad comes first, and everything is meant to feel
+each other's art. Pad comes first, artists first: the Studio is where
+they make art away from the crowd, until it's ready. Everything is meant to feel
 powerful, playful, simple and kind, and to look crisp and luxurious, never
 dingy. Right now we're at" (then the newest Handoff entry's state, and what
 is waiting on the owner).
 
 ## The owner's words, all of them
 
-197 quotes, gathered and checked against their sources on Dec 1, 2026.
+198 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+and one added Dec 12 (the Studio).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -154,6 +164,11 @@ bottom, so its numbers hold.
 - Of the demo drawings: "Slow down drawing speed a little, but I love them." — (undated) — `WORKING-AGREEMENTS.md:167`
 - Of How it works' step-by-step clips: "The technical examples go to fast it's hard to follow and they're small." — (undated; after #305) — `DECISIONS.md:13553`
 
+#### Artists first: the Studio, safe until you're ready
+
+- "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready" — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
+  - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
+
 #### Pad and Flip: siblings that must not drift
 
 - "Shouldn't Flip and Pad look the same? Flip is not as clean as Pad." — (undated) — `WORKING-AGREEMENTS.md:173`
@@ -195,6 +210,7 @@ bottom, so its numbers hold.
 - Pad comes first: a drawing is a performance to watch, fast, slow or as drawn, from a doodle to an artist's long piece.
 - Watching has to be the best it can be ("supreme quality"), never too fast to follow.
 - Pad and Flip are siblings: change one, think about the other, share all you can.
+- Artists first: a Studio of their own, away from the social site, where work is safe until they release it; room for art made over months, and for fast fun art.
 - Blooby is a real social site that looks like one, but what is new in it is art answering art: Draw back and drawn letters.
 - A drawing's impact (draw-backs most of all) should be felt at a glance and rewarded, everywhere in the app.
 - Skribl must always be able to stand alone, with no host it depends on.
@@ -525,3 +541,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: "Record these new ideas. Mock up the sketchbook look." (`DECISIONS.md:54931`): the ideas are FUTURE.md 6am; from the sketchbook mocks the light page became Skribl's lilac (#F7F5FA, "Go for it"), and posts became sheets with hand-drawn separators.
 16. "Are there any functions or menu items or arrangements or ui that Bluesky is doing that we should be emulating?", then "Dive deeper and do a more comprehensive check. I may have said no to things, but don't disregard them because of that. I might have been wrong. Also look how they handle processes." — Nov 28 — `DECISIONS.md:55774`
     - What came of it: about seventy findings beside Bluesky's open app; "I'd say yes to everything except things we do better and things you say to leave alone (for now)" (`DECISIONS.md:55783`); fixes went up as bug fixes, screen changes were mocked first (Watch, renamed Flows, first).
+17. "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first." (the whole of it is in section 1, *Artists first*) — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
+    - What came of it: Cal's honest answer, *in feel, yes; in where the time went, not quite* (more than half of the fifty merges from Dec 8 to Dec 12 were the social site's), and that the studio of Nov 9 (item 5) never had a room of its own; the owner's yes to its name, the Studio, and to mocks first (`DECISIONS.md`, "The Studio, the owner's big idea").
