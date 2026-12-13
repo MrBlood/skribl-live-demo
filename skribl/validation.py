@@ -251,6 +251,67 @@ def _payload_line(payload):
             "speed": speed, "shape": shape}
 
 
+#: Two takes this close are one sitting: a break to look, a drink, a call.
+SITTING_GAP_MS = 30 * 60 * 1000
+
+
+def _payload_sittings(payload):
+    """THE SITTINGS (the Studio's, the owner's "All yes" to round two, Dec
+    12): how many sittings a Pad drawing took and over how long, from its
+    `takes` (app.js: each take's start by the clock on the wall, and the first
+    point it laid down), as {"sittings": n, "over": ms}, or None.
+
+    A take's points count their time from its own start, so it ends at its
+    start plus its last point's time; two takes with no more than
+    SITTING_GAP_MS between one's end and the next's start are one sitting.
+    Points before the first take it knows (a drawing begun before takes were
+    kept) are one sitting more, its day unknown. `over` runs from the first
+    take's start to the last one's end.
+
+    Only these two numbers ever leave a draft: a post keeps them in its line
+    and lets the times go (creation.py, "what a post must not carry"), so
+    nobody can read when somebody drew. None for a Flip, for a drawing
+    without takes, and for takes that name no point."""
+    if not isinstance(payload, dict) or _payload_kind(payload) == "flip":
+        return None
+    takes = payload.get("takes")
+    if not isinstance(takes, list) or not takes:
+        return None
+    frames = payload.get("frames")
+    if isinstance(frames, list) and frames:
+        pts = frames[0].get("strokes") if isinstance(frames[0], dict) else None
+    else:
+        pts = payload.get("strokes")
+    if not isinstance(pts, list) or not pts:
+        return None
+    kept = []
+    for k in takes[:2000]:
+        if not isinstance(k, dict):
+            continue
+        at, frm = k.get("at"), k.get("from")
+        if (isinstance(at, bool) or isinstance(frm, bool) or not isinstance(at, (int, float))
+                or not isinstance(frm, (int, float)) or not math.isfinite(at) or not math.isfinite(frm)):
+            continue
+        at, frm = int(at), int(frm)
+        if at <= 0 or frm < 0 or frm >= len(pts) or (kept and frm < kept[-1][1]):
+            continue
+        if kept and frm == kept[-1][1]:
+            kept.pop()                     # an empty take, continued: the later one
+        kept.append((at, frm))
+    if not kept:
+        return None
+    ends = []
+    for i, (at, frm) in enumerate(kept):
+        to = kept[i + 1][1] if i + 1 < len(kept) else len(pts)
+        last = max((_line_num(p, "t") or 0) for p in pts[frm:to])
+        ends.append(at + max(0, int(last)))
+    sittings = 1 + (1 if kept[0][1] > 0 else 0)
+    for i in range(1, len(kept)):
+        if kept[i][0] - ends[i - 1] > SITTING_GAP_MS:
+            sittings += 1
+    return {"sittings": sittings, "over": max(0, ends[-1] - kept[0][0])}
+
+
 def _payload_canvas(payload):
     """The drawing's own size, as (w, h), or (None, None) when it has none.
 

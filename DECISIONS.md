@@ -63761,3 +63761,36 @@ sizes; a bigger plan, if it is ever needed, is asked about first. Where the
 live site sets `SKRIBL_MAX_DRAFTS` itself (Render's settings, not in this
 repository), that setting wins over the default. No suite read the old
 number: verify_clouddrafts and verify_postgres set their own.
+
+## After v331 -- The Studio, step 4: the sittings (Dec 12 evening)
+
+Round two's "over 3 weeks, in the chip" and round one's "9 sittings",
+built: docs/SOCIAL-SITE.md section 111. The Pad keeps when each take began;
+a sitting is takes no more than 30 minutes apart; a draft keeps its times
+and says "3 sittings · 52 min" in the Studio; a post keeps only how many and
+over how long, and the player says "drawn in 4 hr 12 min, over 3 weeks" from
+two days on.
+
+**A post keeps no times, Cal's choice, said here for the owner to
+overrule:** when somebody drew, day by day, is theirs. A draft is theirs
+alone, so it keeps them; a posted drawing can be fetched by anybody, so
+posting counts them into the two numbers the pill says and stores no times,
+beside where a photo was taken and a file's name.
+
+**What it costs:** a nullable column on skribl_drafts (migration
+b8e2f5c1a904, pinned in RELEASED.txt; no data work, nothing backfilled: a
+draft says its sittings once it is saved again), 551 bytes of the player a
+host pays for (verify_inline's ratchet raised to 85,432 with its note), and
+637 on the link page (verify_jsstrip's two lines raised with theirs, after
+the takes' own code went to editor_draft.js, which the link page never
+loads: app.js was 788 B more before that).
+
+**Learned:** lib/replayline.js already had a function named `over` (it lays
+one colour over another): a second one of the same name in that scope would
+have replaced it, so the words are `madeOver`. And a post's own page has a
+line under its drawing, so its pill says no words there: the line is where
+it is said on that page.
+
+**Checks:** `verify_studio.py` 11, four rows, each shown red: the Studio's
+lines left plain, the times kept on a post, the pill's words left out, a
+continued take not kept, the line's words left out.

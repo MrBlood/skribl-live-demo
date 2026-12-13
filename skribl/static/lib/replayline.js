@@ -4,6 +4,7 @@
  *   SkriblReplayLine.rate(choice, playMs)      a choice ('fit' or a rate) -> a number
  *   SkriblReplayLine.fromPost(v, drawnMs)      the author's pick in a post -> a choice
  *   SkriblReplayLine.drawnMs(points)           how long it took to draw
+ *   SkriblReplayLine.madeOver(ms)              "over 3 weeks": the sittings' span, or ''
  *   SkriblReplayLine.attach(host, opts)        the line, its speed button and the speeds
  *   SkriblReplayLine.clockMap(timeline, pts)   replay ms -> the artist's ms
  *   SkriblReplayLine.scrub(bar, opts)          the drawing's shape in the bar, and dragging it
@@ -80,6 +81,16 @@
       : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : '');
   }
 
+  /* OVER HOW LONG IT WAS MADE (the Studio's sittings, the owner's "All yes",
+     Dec 12): a line's `over` (skribl/validation.py _payload_sittings), as
+     the pill says it after the time: "over 3 weeks"; '' under two days, where
+     the time it took says enough. */
+  function madeOver(ms) {
+    var d = (+ms || 0) / 864e5;
+    return d < 2 ? '' : 'over ' + (d < 14 ? Math.round(d) + ' days' : d < 61 ? Math.round(d / 7) + ' weeks'
+      : d < 730 ? Math.round(d / 30.44) + ' months' : Math.round(d / 365.25) + ' years');
+  }
+
   function label(r) {
     return r === 0.25 ? '¼×' : r === 0.5 ? '½×'
       : (r < 10 ? Math.round(r * 10) / 10 : Math.round(r)) + '×';
@@ -93,6 +104,8 @@
    *   pick(c)    the caller applies a new choice (re-anchoring its own clock)
    *   playMs()   the replay's length at 1×, for Fit and its number
    *   drawnMs()  the artist's time, or null where it means nothing (a Flip)
+ *   madeMs()   over how long it was made (the sittings' span, a line's
+ *              `over`): "Drawn in 4 hr 12 min over 3 weeks"; omitted or 0, nothing
    *   fit        false to leave Fit out (a Flip loops; it has no "whole")
    *   lead()     what the line opens with when there is no drawn time -- the
    *              in-post player's "<b>12 pages</b> · " for a Flip -- or omitted
@@ -134,8 +147,9 @@
     function update() {
       var c = o.choice(), p = o.playMs(), d = o.drawnMs ? o.drawnMs() : null, r = rate(c, p);
       btn.firstChild.textContent = (c === 'fit' ? 'Fit · ' : '') + label(r);
-      drawn.innerHTML = d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b><span class="rl-m"> · </span>'
-        : o.lead ? o.lead() || '' : '';
+      var mo = d && o.madeMs ? madeOver(o.madeMs()) : '';
+      drawn.innerHTML = d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b>' + (mo ? '<span class="rl-m"> ' + mo + '</span>' : '') +
+        '<span class="rl-m"> · </span>' : o.lead ? o.lead() || '' : '';
       skip.hidden = !(d && d - p >= d / 10 && d - p >= 1000);
       // The speeds lit by the choice, the song's two (data-s) by what it is doing.
       var s = song && (o.songPick() || (songRate(r) === r ? 'with' : 'own'));
@@ -419,7 +433,7 @@
 
   global.SkriblReplayLine = {
     RATES: RATES, FIT_MS: FIT_MS, rate: rate, songRate: songRate, fromPost: fromPost,
-    drawnMs: drawnMs, words: words, label: label, attach: attach,
+    drawnMs: drawnMs, words: words, madeOver: madeOver, label: label, attach: attach,
     clockMap: clockMap, clock: clock, scrub: scrub
   };
 })(window);

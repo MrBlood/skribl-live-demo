@@ -393,9 +393,17 @@ with sync_playwright() as sp:
     # a spend first: the cheapest is one helper for app.js's twelve
     # `document.body.classList.contains('player-mode')` (about 400 B), too
     # wide to ride with a one-line fix, and named here as the next spend
-    # (161,539 measured, 6 B under the target line).
+    # (161,539 measured, 6 B under the target line). And RAISED, in both
+    # places together, by the Studio's sittings (the owner's "All yes" to
+    # round two, Dec 12: "over 3 weeks" in the chip), +637 B: lib/replayline.js
+    # +373 (madeOver(), and the line's madeMs, "Drawn in 4 hr 12 min over 3
+    # weeks"), app.js +264 (the takes beside the strokes, a take's start noted,
+    # a loaded drawing's taken, and the link page's span from its line).
+    # Spent first: the takes' cleaning and the drawing's own list moved to
+    # editor_draft.js, which the link page never loads (app.js was +788 B
+    # before). 162,176 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 161_539,
+          lean_total <= 162_176,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -563,7 +571,13 @@ with sync_playwright() as sp:
     # Song and Drafts": the Song choice with the speeds (lib/replayline.js
     # +626, app.js +181). The line is now 7,745 B over 153,800; the carve
     # named above is still the first candidate.
-    _target = 161_545
+    #
+    # AND 637 B MORE, IN WRITING, at the owner's "All yes" to round two of
+    # the Studio (Dec 12): the sittings, "over 3 weeks" after the time on the
+    # pill and in the line (lib/replayline.js +373, app.js +264; the takes'
+    # own code went to editor_draft.js first). The carve named above is still
+    # the first candidate.
+    _target = 162_182
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

@@ -29,6 +29,12 @@
       var drawn = RL.drawnMs(frames[0].strokes);
       if (drawn > 0) line = { drawn: drawn };
     }
+    /* OVER HOW LONG IT WAS MADE (the sittings, from the draft's own line,
+     * which the server keeps: studio.py `told`): "drawn in 4 hr 12 min, over
+     * 3 weeks", as a post's pill says it. */
+    var told = null;
+    try { told = JSON.parse(easel.getAttribute('data-told') || 'null'); } catch (e) { told = null; }
+    if (line && line.drawn && told && told.over > 0) line.over = told.over;
     if (line) box.setAttribute('data-skribl-line', JSON.stringify(line));
     /* ITS OWN PAPER TO ITS EDGE: the drawing's ground, as a post's box takes
      * its from what Skribl says of it (social.js, --plate-ground). */

@@ -692,6 +692,10 @@ class SkriblDraft(SkriblBase):
     title = Column(String(MAX_TITLE_CHARS), nullable=False)
     payload_json = Column(JSON, nullable=False)
     thumbnail = Column(Text, nullable=True)              # small data:image/jpeg
+    # Its line, for a list that never reads the drawing (the Studio's, Dec 12):
+    # {"drawn", "sittings", "over"}, as a post's line says them; NULL for a Flip
+    # and for a draft saved before (drafts.py _draft_line).
+    line_json = Column(Text, nullable=True)
     size_bytes = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)

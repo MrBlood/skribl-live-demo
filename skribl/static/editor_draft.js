@@ -344,6 +344,8 @@ function serializeAutosave() {
   // When lines took new colours (app.js `recolors`), so a reload's replay
   // still shows each change when it was made.
   if (recolors.length) rec.recolors = recolors.slice();
+  // When each take began (app.js `takes`), so a reload still knows the sittings.
+  if (liveTakes().length) rec.takes = liveTakes();
   if (pk) {
     rec.packed = pk;
     rec.redoPacked = rpk;
@@ -963,6 +965,27 @@ function forgetBlankBase(src) {
   img.src = src;
 }
 
+/* THE SITTINGS' TAKES (app.js `takes`), as a drawing is written: the editor's
+   alone, so the link page, which loads app.js too, pays nothing for them. */
+/* Takes as stored: each {at, from} a whole number, from ascending and inside
+   the points there are, one per first point (the later of two at one point:
+   an empty take that was continued). */
+function cleanTakes(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const k of list.slice(0, 2000)) {
+    if (!k || typeof k !== 'object') continue;
+    const at = Math.round(+k.at), from = Math.round(+k.from);
+    if (!(at > 0) || !(from >= 0)) continue;
+    if (out.length && from < out[out.length - 1].from) continue;
+    if (out.length && from === out[out.length - 1].from) out.pop();
+    out.push({ at, from });
+  }
+  return out;
+}
+/* What the drawing holds now: the takes that laid down points still there
+   (an undone take's go with its points). */
+function liveTakes() { return cleanTakes(takes).filter(k => k.from < strokes.length); }
 function restoreAutosave(data) {
   clearCanvas();
   // The drawing's name, its pauses and its viewers' speed, as loadSkribl adopts
@@ -970,6 +993,7 @@ function restoreAutosave(data) {
   if (data.title && window.SkriblName) window.SkriblName.set(data.title);
   if (data.pauseMode) { setPauseMode(data.pauseMode); if (window._skriblSyncPauseSeg) window._skriblSyncPauseSeg(); }
   if (data.playSpeed) authorSpeed = data.playSpeed;
+  takes = cleanTakes(data.takes);   // when each take began (the sittings)
   // Its own canvas before anything is painted, as loadSkribl and Flip's restore
   // do, so every stroke lands where it was drawn. An autosave from before it
   // carried one keeps the size this window chose, unless that would cut the
@@ -1604,6 +1628,9 @@ function serializeSkribl() {
     ...((w) => (w.at || w.paper) ? { wrap: w } : {})({
       ...(wrapPoints() ? { at: wrapPoints() } : {}),
       ...(window.SkriblWrapPaper && window.SkriblWrapPaper.keep() ? { paper: window.SkriblWrapPaper.keep() } : {}) }),
+    // WHEN EACH TAKE BEGAN (app.js `takes`, the sittings): a draft keeps
+    // them; a post's server counts them and keeps only what they add up to.
+    ...((k) => k.length ? { takes: k } : {})(liveTakes()),
     fps: null,              // replay Skribls don't use fps
     // The same rule Flip writes through — lib/pointwrite.js, so the two
     // surfaces cannot drift on how a point is spelled.

@@ -253,6 +253,15 @@ own route, so a drawing served from yours counts none.
 `describe_posts` gives each stored drawing, for the one you built, to pass
 as `line_info`. It reads nothing and stores nothing.
 
+A stored Pad drawing made across days says so in its line too (Dec 12, the
+Skribl site's Studio): `"sittings"`, how many, and `"over"`, in ms, from its
+first take's start to its last one's end. The Pad keeps each take's start by
+the clock (`"takes"`, `[{"at": ms since 1970, "from": its first point}]`) in
+the drawing while it is a draft; posting counts them into those two numbers
+and stores no times, so nobody reading a posted drawing learns when its
+artist drew. The player says it after the time, "drawn in 4 hr 12 min, over
+3 weeks", on its pill and in the line under it, from two days on.
+
 **Full screen on a post** (Nov 16: the owner's "yes to A", full screen on the
 Skribl site's posts). Pass `full=True` and the line ends in a full-screen
 button, after loop, that opens the link page's own full screen around this
@@ -1471,9 +1480,11 @@ rows keep drafts in that browser only, and the menu says which.
 its Drafts tab). `skribl.list_drafts(author_id)` hands back the person's
 saved drafts, newest saved first, the list the editors' Your drafts and the
 Library show: each `{id, kind, title, thumbnail, sizeBytes, createdAt,
-updatedAt}`, `kind` `"pad"` or `"flip"`, `thumbnail` the editor's own small
+updatedAt, line}`, `kind` `"pad"` or `"flip"`, `thumbnail` the editor's own small
 picture as a `data:` URL (a JPEG, PNG or WebP Skribl checked when it was
-saved) or `None`. No payload is read; it reads only, on your session, and
+saved) or `None`, `line` what Skribl read of the drawing when it was saved,
+`{"drawn"}` and, from the Pad's takes, `"sittings"` and `"over"` (each only
+when known; `None` for a draft saved before Dec 12, until it is saved again). No payload is read; it reads only, on your session, and
 flushes and commits nothing. Pass the id your `current_user_id` hands Skribl
 for that person, and show the list only on a page that is theirs alone: a
 draft is its author's and nobody else's. Asked for nobody (`None`) it

@@ -6482,3 +6482,45 @@ the one before it on the easel, it first under Released; Ben's art naming
 Fay's draft leaves it), `verify_hostseams.py` (drop_draft: the person's
 own, True and gone; somebody else's or none, False and nothing changes; it
 flushes and never commits; a documented name).
+
+## 111. The Studio, step 4: the sittings (Dec 12)
+
+Round two's "over 3 weeks, in the chip" (A, the owner's "All yes"), with
+round one's lines under each piece ("9 sittings · 4 hr 12 min").
+
+- **The Pad keeps when each take began** (app.js `takes`, `{at, from}`: the
+  wall clock at the take's start, and its first point). A fresh drawing's
+  first take starts the list; Keep drawing adds one; a take undone goes with
+  its points. The drawing carries them (serializeSkribl's `takes`), and so
+  does its autosave, so a reload keeps them.
+- **A sitting** is a run of takes with no more than 30 minutes between one's
+  end and the next's start (`validation.SITTING_GAP_MS`); points from before
+  the first take known (a drawing begun before takes were kept) are one
+  sitting more. **Over** runs from the first take's start to the last one's
+  end.
+- **A draft keeps its times; a post never does.** A draft's line is read
+  when it is saved (skribl_drafts.line_json, migration b8e2f5c1a904:
+  drawn, sittings, over), so the Studio says it without reading the drawing.
+  Posting counts the takes into the post's line (sittings, over) and lets
+  the times go before anything is stored, beside where a photo was taken
+  and a file's name (creation.py, "what a post must not carry"): nobody can
+  read when somebody drew.
+- **The Studio says it:** a tile "3 sittings · 52 min" (one: "1 sitting");
+  the easel "Started 3 weeks ago · 9 sittings" and its pill. A Flip, and a
+  draft saved before, say what they did ("Flip · saved 2 days ago").
+- **The player says it**, from two days on: the pill "drawn in 4 hr 12 min,
+  over 3 weeks" (lib/replayline.js `madeOver`: days, then weeks, months,
+  years), and the line under a drawing "Drawn in 4 hr 12 min over 3 weeks ·
+  watching at 8×", on a post and on its link page.
+
+**Pad and Flip:** Flip next. A Flip says its pages, not its time, and keeps
+no takes yet.
+
+Checks: `verify_studio.py` 11 (the real Pad keeps two takes, in the drawing
+and its autosave; a draft made over three weeks says "3 sittings" on the
+easel and its pill "drawn in 27 sec, over 3 weeks", one sitting on its
+tile; posted, its line has the count and the span, the drawing stored and
+the drawing anybody can fetch hold no takes, the pill on a card and the line
+on its page say it); `verify_hostseams.py` (a draft's line in the list);
+`verify_migrations.py` (the revision pinned); `verify_inline.py` (the
+player's cost, raised by what this adds).

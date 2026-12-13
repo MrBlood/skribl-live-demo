@@ -478,6 +478,16 @@ let strokeGroups = [];
 // this list, shows the drawing as it was left; the list is what lets a replay
 // show the change at the moment it was made.
 let recolors = [];
+// THE SITTINGS (the Studio's, the owner's "All yes" to round two, Dec 12):
+// when each take began by the clock on the wall, and the first point it laid
+// down, {at, from}, so a drawing worked on across days can say "9 sittings"
+// and "over 3 weeks". A draft and its autosave keep them; a post keeps only
+// what they add up to (the server counts them and lets the times go:
+// validation._payload_line, creation.py).
+let takes = [];   // cleaned and read where a drawing is written (editor_draft.js cleanTakes, liveTakes)
+// A posted drawing's span, from its line (the link page's, before its data):
+// what its replay line says after "Drawn in", "over 3 weeks".
+let madeOverMs = 0;
 let startTime = null;
 let lastPos = null;
 let preRecordSnapshot = null;
@@ -1686,6 +1696,9 @@ function beginRecording(continueTake) {
   // new take appends on top. Never re-snapshot the base mid-Skribl, or the prior
   // takes would bake into the base and also replay (drawn twice).
   startTime = Date.now();
+  // A fresh drawing's first take, or one more on top (continueTake): when it
+  // began, and where its points start.
+  takes = continueTake ? takes.concat([{ at: startTime, from: strokes.length }]) : [{ at: startTime, from: 0 }];
   recording = true;
   recorded = false;
   finishedRecording = false;   // unlock: recording is active
@@ -3014,6 +3027,7 @@ function loadSkribl(data, said) {
   // this browser happens to be set.
   if (data.pauseMode) setPauseMode(data.pauseMode);
   authorSpeed = data.playSpeed;   // and where its author wants a viewer to start
+  takes = data.takes || [];       // and when each of its takes began (the sittings)
   // Adopt the loaded draft's name into the tab (blank leaves the auto-default).
   if (window.SkriblName && data.title && !/^Untitled Skribl$/.test(data.title)) window.SkriblName.set(data.title);
   clearCanvas();
@@ -3527,8 +3541,11 @@ function showPlayerError(msg, canRetry) {
     // line in the post's own numbers (the real ones replace it).
     const track = document.getElementById('playerProgress'), line = pre.line;
     if (track) track.classList.add('rl-scrub');
+    // Over how long it was made (the sittings): the post's line says it, its drawing keeps no takes.
+    madeOverMs = (line && line.over) || 0;
     if (line && window.SkriblReplayLine) SkriblReplayLine.attach(document.getElementById('playerLine'), {
-      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn });
+      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn,
+      madeMs: () => madeOverMs });
     // Re-fit on a turn of the phone while the data is still coming (the same
     // listener initPlayer adds later, so it is added once).
     capWire();
@@ -4538,7 +4555,7 @@ function showPlayerError(msg, canRetry) {
   const _drawn = isFlip ? 0 : SkriblReplayLine.drawnMs(strokes);
   setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn), totalMs);
   SkriblReplayLine.attach(document.getElementById('playerLine'), {
-    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, fit: !isFlip,
+    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip,
     song: () => !!post.hasAudio, songPick: () => songPick,
     pickSong: (p) => { songPick = p; if (running) paStartAtElapsed(elapsedBase + segElapsed()); },
     pick: (c) => {

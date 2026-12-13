@@ -32,7 +32,8 @@ import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .models import SkriblDraft, normalise_user_id, session
-from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _validate_media_data_url,
+from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_line, _payload_sittings,
+                         _validate_media_data_url,
                          _validate_payload_complexity, _validate_payload_extra,
                          media_refusal)
 from .wrapping import MAX_TUNE_BYTES
@@ -260,11 +261,32 @@ def _without_kept_wrap(payload):
     return {**payload, "wrap": {**wrap, "paper": paper}}
 
 
+def _draft_line(payload):
+    """A draft's line as text for its column, or None: how long it took to
+    draw and, from the Pad's takes, in how many sittings over how long
+    (validation._payload_line and _payload_sittings, a post's own rules), so
+    a list says them without reading the drawing (the Studio's, Dec 12). A
+    draft keeps its takes' times; only these numbers leave it."""
+    line = _payload_line(payload) or {}
+    out = {"drawn": line["drawn"]} if isinstance(line.get("drawn"), int) else {}
+    out.update(_payload_sittings(payload) or {})
+    return json.dumps(out, separators=(",", ":")) if out else None
+
+
+def _line_of(d):
+    try:
+        got = json.loads(d.line_json) if d.line_json else None
+    except (TypeError, ValueError):
+        return None
+    return got if isinstance(got, dict) else None
+
+
 def _summary(d):
     return {"id": d.public_id, "kind": d.kind, "title": d.title,
             "thumbnail": d.thumbnail, "sizeBytes": d.size_bytes,
             "createdAt": d.created_at.isoformat() if d.created_at else None,
-            "updatedAt": d.updated_at.isoformat() if d.updated_at else None}
+            "updatedAt": d.updated_at.isoformat() if d.updated_at else None,
+            "line": _line_of(d)}
 
 
 def list_drafts(author_id):
@@ -376,6 +398,7 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
             s.query(SkriblDraft).filter(SkriblDraft.id == d.id).update(
                 {SkriblDraft.kind: kind, SkriblDraft.title: title,
                  SkriblDraft.payload_json: payload, SkriblDraft.thumbnail: thumbnail,
+                 SkriblDraft.line_json: _draft_line(payload),
                  SkriblDraft.size_bytes: size, SkriblDraft.updated_at: now},
                 synchronize_session="evaluate")
         except sa.exc.OperationalError as exc:
@@ -390,6 +413,7 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
             status=409)
     d = SkriblDraft(public_id=secrets.token_urlsafe(12), user_id=owner, kind=kind,
                     title=title, payload_json=payload, thumbnail=thumbnail,
+                    line_json=_draft_line(payload),
                     size_bytes=size, created_at=now, updated_at=now)
     s.add(d)
     s.flush()

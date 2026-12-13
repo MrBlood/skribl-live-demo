@@ -97,7 +97,7 @@ html body.focus .top { justify-content: flex-start; }
   </header>
 
   {% if easel %}
-  <section class="st-easel" aria-labelledby="stEaselTitle" data-studio-easel data-draft-api="{{ draft_api }}">
+  <section class="st-easel" aria-labelledby="stEaselTitle" data-studio-easel data-draft-api="{{ draft_api }}" data-told='{{ easel.told|tojson }}'>
     <div class="st-board" style="--st-ar: {{ easel.ar }}{% if easel.thumbnail %}; --st-thumb: url('{{ easel.thumbnail }}'){% endif %}">
       {{ skribl_inline_draft('studioEasel') }}
     </div>

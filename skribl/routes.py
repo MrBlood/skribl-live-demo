@@ -747,7 +747,7 @@ def register_routes(bp, *, index_route=False):
                     if post.kind in ("pad", "flip") and post.canvas_w and post.canvas_h:
                         line = {"drawn": 0, "play": 0, "speed": 1} if post.kind == "flip" else post.line
                         pre = {"w": post.canvas_w, "h": post.canvas_h,
-                               "line": {k: line[k] for k in ("drawn", "play", "speed") if k in line}
+                               "line": {k: line[k] for k in ("drawn", "play", "speed", "over") if k in line}
                                        if "drawn" in line else None}
         except Exception:
             # The savepoint has already unwound; the outer transaction — and

@@ -94,19 +94,35 @@ def aspect(thumbnail):
 def works(me, skribl_blueprint="skribl"):
     """The person's works in progress, newest saved first: each {id, kind,
     title, thumbnail, url (the editor that made it, ?draft=<id>), release
-    (the same, its Post sheet up: &release=1), line ("Pad · saved 2 hours
-    ago"), began ("Started 3 weeks ago"), label (a screen reader's words for
-    the link), ar (its shape)}. Their drafts, as the Drafts tab listed them
-    (profiles.draft_tiles), with when each was started."""
+    (the same, its Post sheet up: &release=1), line, began, label (a screen
+    reader's words for the link), ar (its shape)}. Their drafts, as the
+    Drafts tab listed them (profiles.draft_tiles), with when each was started
+    and what its line knows (skribl.list_drafts "line", THE SITTINGS, round
+    two's "All yes"): a tile's line "3 sittings · 52 min" and the easel's
+    "Started 3 weeks ago · 9 sittings" where the takes were kept; otherwise
+    "Pad · saved 2 hours ago" and "Started 3 weeks ago" (a Flip, and a draft
+    saved before the takes were)."""
     from skribl import list_drafts
+    from .gallery import duration_words
     from .profiles import draft_tiles
-    started = {d["id"]: _iso(d.get("createdAt")) for d in list_drafts(me.public_id)}
+    listed = {d["id"]: d for d in list_drafts(me.public_id)}
     out = []
     for d in draft_tiles(me, skribl_blueprint):
-        began = _ago(started.get(d["id"]))
+        meta = listed.get(d["id"]) or {}
+        began = _ago(_iso(meta.get("createdAt")))
+        began = f"Started {began}" if began else "Started"
+        line = meta.get("line") or {}
+        n, drawn = line.get("sittings"), line.get("drawn")
+        tile, easel_line = d["line"], began
+        if isinstance(n, int) and n > 0:
+            sat = f"{n} sitting" + ("" if n == 1 else "s")
+            tile = sat + (f" · {duration_words(drawn)}" if isinstance(drawn, int) and drawn > 0 else "")
+            easel_line = f"{began} · {sat}"
         # RELEASE (round two, "All yes"): the same editor, the Post sheet up on Post as art
         # (&release=1, lib/savedrafts.js), and what it posts lets this draft go (posts.py).
-        out.append(dict(d, began=f"Started {began}" if began else "Started", ar=aspect(d.get("thumbnail")),
+        # What its pill hears from the server (studio.js): over how long it was made.
+        told = {"over": line["over"]} if isinstance(line.get("over"), int) else {}
+        out.append(dict(d, line=tile, began=easel_line, told=told, ar=aspect(d.get("thumbnail")),
                         release=d["url"] + "&release=1", release_label=f"Release {d['title']}"))
     return out
 
