@@ -6716,3 +6716,28 @@ same everywhere" (DECISIONS.md, "The Pad, Blooby's everywhere, part A"):
 Checks: `verify_hostseams.py` (the seam), `verify_hello.py` (the icon's Pad
 and hello at the site's address), `verify_socialart.py` 9, 11, 12 and 14
 (its Gallery and Library, its door, its link page, its card).
+
+## 120. The demo's address points to blooby.app (Dec 13)
+
+The Pad mock's table, said yes to with the map's second answer: "The
+demo's address points to blooby.app" and "Old drawing links keep working"
+(DECISIONS.md, "The Pad, Blooby's everywhere, part C"):
+
+- **At the demo's own address**, in a browser, Skribl's own pages (the top,
+  the Pad, Flip, the Library and the Gallery) open the same page at
+  blooby.app, the address bar's path and query kept (302).
+- **What stays there:** a drawing's link (/s/…) keeps playing where it is;
+  Skribl's own app, the old icon, opens as it did (its note is part B); a
+  composer's Pad and Skribl's API answer as ever.
+- **How:** Skribl's seam `set_moved` (`skribl/moved.py`,
+  docs/INTEGRATION.md "Where Skribl moved"), which the site answers at the
+  addresses `SKRIBL_SOCIAL_MOVED_HOSTS` names, with the first address
+  `SKRIBL_SOCIAL_HOME_HOSTS` names (`app.py` `_site_moved`). Unset, nothing
+  moves.
+
+What the owner sets up, once: Render, the service's Environment, add
+`SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com`, then let it
+deploy. Taking it away again undoes it.
+
+Checks: `verify_hostseams.py` (the seam), `verify_social.py` section 1 (the
+site's answer).

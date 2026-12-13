@@ -64218,3 +64218,28 @@ rows); the door in a browser too (the same two); a door without `own_app`
 taken (hostseams, the refusals); signed out, the signed-in door, and the
 icon not rounded (socialart, the door row); the site as before, no
 `own_app` and no door (hello 2, socialart 3).
+
+## After v331 -- The Pad, Blooby's everywhere, part C: the demo's address points to blooby.app (Dec 13)
+
+The Pad mock's table, said yes to with the map's second answer: "The demo's
+address points to blooby.app. In a browser, its pages (the Pad, the Library,
+the Gallery) open the same place at blooby.app", and "Old drawing links keep
+working". Part C of three; built before part B (the old icon's note and
+Bring my drawings), which uses the same answer to say where Skribl lives
+now. docs/SOCIAL-SITE.md section 120.
+
+**Built:** Skribl's seam `set_moved` (skribl/moved.py, docs/INTEGRATION.md):
+answered `{"href", "name"}`, the top, the Pad, Flip, the Library and the
+Gallery send a browser on to the same page at `href`, its path and query
+kept (302, since an old address may serve again). Never Skribl's own app,
+whose window an installed app would leave (part B tells it instead); never a
+composer's page; never a drawing's link page or the API. The site answers it
+at the addresses `SKRIBL_SOCIAL_MOVED_HOSTS` names, with the first address
+`SKRIBL_SOCIAL_HOME_HOSTS` names (app.py `_site_moved`), so nothing moves
+until the owner adds that setting on Render; taking it away undoes it.
+
+**Checks:** `verify_hostseams.py`, five new rows: sent on, the path and
+query kept; never the app, a composer's page, a link page or the API; byte
+for byte with no answer; a wrong answer refused; a documented name.
+`verify_social.py` section 1, one new row: the site's answer at a moved
+address, and nothing moving at its own address or with the setting unset.
