@@ -1980,7 +1980,12 @@ with sync_playwright() as sp:
     #   named (doc) where it spelled it out, and the warning when
     #   lib/photofit.js is missing said in fewer words. 84,881 B measured;
     #   the ratchet follows it down.
-    EMBED_RATCHET = 84_881
+    # RAISED (the Studio's sittings, the owner's "All yes" to round two,
+    #   Dec 12: "over 3 weeks" in the chip): a drawing made across days says
+    #   so after its time, on the pill and in the line under it, +551 B served
+    #   (lib/replayline.js +373, madeOver() and the line's madeMs; inlineplayer.js
+    #   +178, the pill's words and the line's option), 85,432 B.
+    EMBED_RATCHET = 85_432
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

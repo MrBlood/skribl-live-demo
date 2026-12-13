@@ -1546,9 +1546,11 @@ _theirs = _cb.get(f"/api/drafts/{_first}")
 check("(setup) Ann's two drafts and Ben's one, saved through the editors' own API, Ann's first saved again after her"
       " second", all((_first, _flip, _bens)) and _again == _first, f"{_first} {_flip} {_again} {_bens}")
 check("list_drafts() is a person's own drafts, newest saved first (the one saved again first), each its id, kind,"
-      " title, small picture and times, never its payload; nobody else's",
+      " title, small picture, times and line (how long it took, read when it was saved: the Studio's, Dec 12), never"
+      " its payload; nobody else's",
       [(d["id"], d["kind"], d["title"]) for d in _listed] == [(_first, "pad", "Ann's snail"), (_flip, "flip", "Ann's bike")]
-      and all(set(d) == {"id", "kind", "title", "thumbnail", "sizeBytes", "createdAt", "updatedAt"} for d in _listed)
+      and all(set(d) == {"id", "kind", "title", "thumbnail", "sizeBytes", "createdAt", "updatedAt", "line"} for d in _listed)
+      and [d["line"] for d in _listed] == [{"drawn": 60}, {"drawn": 60}]
       and all(d["thumbnail"] == _thumb for d in _listed) and _bens not in [d["id"] for d in _listed],
       json.dumps([{k: v for k, v in d.items() if k != "thumbnail"} for d in _listed]))
 _dread = [x for x in _dstmts if "skribl_drafts" in x]
