@@ -63795,6 +63795,27 @@ it is said on that page.
 lines left plain, the times kept on a post, the pill's words left out, a
 continued take not kept, the line's words left out.
 
+## After v331 -- Main red after #1321: the player's budgets, in both places (Dec 12 night)
+
+Main's full run after #1321 (the sittings) went red on shard 1, SQLite and
+PostgreSQL alike: `verify_player_isolation` 83/85, the player's script over
+its budget (162,176 against 161,539) and the link page's HTML over its own
+(14,594 against 14,580). #1321 raised `verify_jsstrip`'s copy of the script
+budget by its named 637 B, and its note there even said "in both places
+together", but this suite keeps the same number in its own copy, and it was
+not run on the branch. The HTML's 14 B are the same change's: the drawing's
+line on its own page carries `over`, the span the pill says from two days
+on, and this suite's drawing, drawn in the real Pad, has one sitting of a
+few seconds. Both raised here with their notes; the HTML's names its spend
+(carry `over` only from two days on, where it is said).
+
+**Learned:** WORKING-AGREEMENTS has the rule now: what the player loads
+runs `verify_player_isolation` and `verify_jsstrip` together, and a budget
+raised in one is raised in both.
+
+**Checks:** `verify_player_isolation.py` 85/85 on the fix, at the sizes
+CI measured on main (83/85 there).
+
 ## After v331 -- The Studio, step 3: the Pad's way in, and "Yes to you" (Dec 12 evening)
 
 Asked at 8:30 PM, with Cal's pick beside each, the owner answered "Yes to

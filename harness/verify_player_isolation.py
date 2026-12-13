@@ -1149,7 +1149,16 @@ with sync_playwright() as sp:
     #   'player-mode')` (about 400 B), too wide to ride with a one-line fix,
     #   and named here as the next spend. 161,539 measured, 6 B under
     #   verify_jsstrip's target line; its ratchet moves with this one.
-    BYTES_RATCHET, BYTES_TARGET = 161_539, 153_800
+    # RAISED (the Studio's sittings: the owner's "All yes" to round two, Dec
+    #   12: "over 3 weeks" in the chip), for one named cost: +637 B --
+    #   lib/replayline.js +373 (madeOver(), and the line's madeMs), app.js
+    #   +264 (the takes beside the strokes, a take's start noted, a loaded
+    #   drawing's taken, and the link page's span from its line). Spent
+    #   first: the takes' cleaning went to editor_draft.js, which the link
+    #   page never loads (app.js was +788 B before). verify_jsstrip moved
+    #   with #1321 and this line did not (main red after #1321: its note
+    #   said "in both places together"); 162,176 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 162_176, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1232,7 +1241,14 @@ with sync_playwright() as sp:
     # lib/photofit.js, in one list, for app.js to fetch for a softened photo,
     # its note beside the other three in the template comment no page
     # carries. 14,580 measured.
-    HTML_RATCHET = 14_580
+    # RAISED (the Studio's sittings, Dec 12), for one named cost: +14 B --
+    # the drawing's line on its own page carries `over`, the span from its
+    # first sitting to its last (routes.py), so the pill and the line can say
+    # "over 3 weeks" from two days on; this suite's drawing, drawn in the
+    # real Pad, has one sitting of a few seconds (`, "over": 9876`). The
+    # spend to look at first: carry it only from two days on, where it is
+    # said. 14,594 measured (main red after #1321).
+    HTML_RATCHET = 14_594
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",
