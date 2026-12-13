@@ -23,9 +23,9 @@ people.
   3. THE SHELVES: "Also working on", the rest newest saved first, each to
      its own editor with its line; Released, your art newest first ("Released
      just now"), never a post with words nor anybody else's; "Start
-     something", Make's own Draw and Flip; quiet: no tab bar, no bell, the
-     arrow at the top's start, back to your page; a heading only over
-     something.
+     something", Make's own Draw and Flip; quiet: no bell nor letters, the
+     arrow at the top's start, back to your page, and Blooby's bar (the
+     owner's yes, Dec 13: never a dead end); a heading only over something.
   4. EMPTY, AND PARTLY: nothing yet, Draw and Flip under the head and one
      quiet line, no heading; one piece and some art, no "Also working on".
   5. SEE ALL: past twelve pieces of art, the twelve newest and See all, to
@@ -427,7 +427,10 @@ READ_STUDIO = r"""() => {
     more: (() => { const m = document.querySelector('.st-more'); return m ? { href: m.getAttribute('href'), words: m.textContent.trim() } : null; })(),
     doors: doors, empty: (document.querySelector('.st-empty') || {}).textContent || null,
     order: [...document.querySelectorAll('.st-page > *')].map(e => e.className.split(' ')[0] || e.tagName),
-    nav: !!document.querySelector('nav.nav'), bell: !!document.querySelector('.top-bell, .top-letters'),
+    nav: (() => { const n = document.querySelector('nav.nav'); if (!n || !n.getClientRects().length) return null;
+                  const r = n.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                  return { painted: !!at && n.contains(at), tabs: n.querySelectorAll('a[href], button').length }; })(),
+    bell: !!document.querySelector('.top-bell, .top-letters'),
     back: back ? { href: back.getAttribute('href'), label: back.getAttribute('aria-label'), left: back.getBoundingClientRect().left,
                    painted: painted(back) } : null,
   }; }"""
@@ -636,9 +639,11 @@ with sync_playwright() as p:
                   s["heads"] == ["Also working on", "Released", "Start something"]
                   and s["order"][:3] == ["page-head", "st-easel", "st-h"], json.dumps([s["heads"], s["order"]]))
             back = s.get("back") or {}
-            check("quiet: no tab bar, no bell nor letters; the arrow at the top's start, painted, \"Back\", to her page;"
+            check("quiet, and part of Blooby: Blooby's bar, painted, so it is never a dead end (the owner's yes, Dec 13);"
+                  " no bell nor letters; the arrow at the top's start, painted, \"Back\", to her page;"
                   " the head says \"Studio\" and, once, \"Just you in here. Nothing leaves until you release it.\"",
-                  not s["nav"] and not s["bell"] and back.get("href") == "/social/@ana" and back.get("label") == "Back"
+                  bool(s["nav"]) and s["nav"]["painted"] and s["nav"]["tabs"] >= 5
+                  and not s["bell"] and back.get("href") == "/social/@ana" and back.get("label") == "Back"
                   and back.get("left", 99) <= 24 and back.get("painted") is True and s["title"] == "Studio"
                   and s["sub"] == "Just you in here. Nothing leaves until you release it.",
                   json.dumps({k: s[k] for k in ("nav", "bell", "back", "title", "sub")}))

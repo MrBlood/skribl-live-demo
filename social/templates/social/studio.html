@@ -1,7 +1,8 @@
 {#  THE STUDIO (studio.py; the owner's big idea, Dec 12, and round one of the
     mocks, C, the easel: "All yes"). Your own place, away from the feed: no
-    tab bar (hide_nav), no counts, no bell; the arrow goes back where you came
-    from (social.js, the way back), or to your page. Said once, kindly: "Just
+    counts, no bell; the arrow goes back where you came from (social.js, the
+    way back), or to your page; and Blooby's bar, so it is plainly part of
+    Blooby and never a dead end (the owner's yes, Dec 13). Said once, kindly: "Just
     you in here. Nothing leaves until you release it."
 
     With work in progress: the piece last saved on the easel, played by
@@ -49,10 +50,10 @@
 
 {% block title %}Studio · Blooby{% endblock %}
 {% block head %}<style>
-/* THE STUDIO'S OWN (round one's C). The wall, the doors and the page head are the site's. */
-/* Its arrow at the top's start, as every screen's (a focused page's top holds its mark in the middle).
-   This block comes before social.css, so its rules that meet the site's say so more exactly. */
-html body.focus .top { justify-content: flex-start; }
+/* THE STUDIO'S OWN (round one's C). The wall, the doors and the page head are the site's. Its arrow sits at
+   the top's start as every screen's does, now that the Studio wears Blooby's bar (Dec 13) and its top is
+   an ordinary page's. This block comes before social.css, so its rules that meet the site's say so more
+   exactly. */
 .st-page .page-head { margin-bottom: 18px; }
 .st-h { margin: 30px 0 14px; font: 700 17px/1.3 var(--font); color: var(--ink); }
 /* THE EASEL WEARS A POST'S DRAWING BOX (social.css, "A DRAWING'S BOX IS ITS OWN PAPER TO ITS EDGE"): the

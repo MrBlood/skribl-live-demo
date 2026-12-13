@@ -6589,3 +6589,17 @@ its target; the row on one line without the face; none of it for a
 visitor; a finger in the middle of the face opens Your face), and the row
 rows of `verify_socialprofile.py` and `verify_socialsettings.py`, which no
 longer find the face in your row.
+
+## 114. The Studio wears Blooby's bar (Dec 13)
+
+The map's third answer ("Yes", 6:24 AM; DECISIONS.md, "The map's four
+answers"): the Studio is plainly part of Blooby and never a dead end. It is
+no longer a focused page (`studio.py` without `hide_nav`): Blooby's bar
+along the bottom on a phone, the rail at the side on a desk, as on every
+page of the site. Inside it stays artist-only: no feed, no counts, no bell
+nor letters at its top, only the arrow back where you came from, and
+nothing in it seen until it is released. Its own rule for a focused page's
+top went with the focus.
+
+Checks: `verify_studio.py` 3 (the bar painted, with its tabs; no bell nor
+letters; the arrow back).
