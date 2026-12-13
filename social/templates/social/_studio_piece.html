@@ -1,0 +1,20 @@
+{#  A RELEASED PIECE IN THE STUDIO'S PLAYER (studio.py `piece`; the one
+    Studio, the owner's "Yes" to the player, Dec 13): the post's own player
+    and line (_post.html `player`: the scrubber, the speeds, loop and full
+    screen), its title, when it was released and where it is now ("in your
+    Gallery", "not in your Gallery", "link only"), Open its page and Copy
+    link. studio.js lays it in its sheet on a phone, grown out of its tile,
+    and on the stage beside the shelf on a desk. #}
+{% from 'social/_post.html' import player, own_ground with context %}
+{% import 'social/_icons.html' as ic %}
+<div class="st-piece" data-piece="{{ kind }}:{{ key }}">
+  <div class="post-art"{{ own_ground(c.sk) }}>{{ player(c) }}</div>
+  <div class="st-words">
+    <h2 class="st-ttl">{{ title }}</h2>
+    <p class="st-line">{{ line }}</p>
+    <div class="st-acts">
+      <a class="btn" href="{{ c.url }}"><span>Open its page</span></a>
+      <button class="btn" type="button" data-studio-copy="{{ share }}">{{ ic.link() }}<span>Copy link</span></button>
+    </div>
+  </div>
+</div>

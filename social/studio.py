@@ -164,6 +164,45 @@ def released(me, before=None, q=""):
     return tiles, nxt
 
 
+def piece(me, kind, key):
+    """ONE RELEASED PIECE FOR THE STUDIO'S PLAYER (the one Studio, the owner's
+    "Yes" to the player, Dec 13): on a phone it grows out of its tile and plays
+    over the shelf; on a desk it plays on the stage beside it (studio.js). Its
+    card (posts.cards, the one a post's own page plays) and its words, or None:
+    yours alone (a post of yours, `kind` "p", or a drawing of yours shown
+    outside a post, "s"), never anybody else's, nothing taken down, nothing
+    whose drawing Skribl no longer gives."""
+    from datetime import datetime
+
+    import sqlalchemy as sa
+
+    from .models import Post, as_utc
+    from .posts import _entry, bloob, cards
+    from .security import site
+    entry = None
+    if kind == "p":
+        post = site().session().execute(sa.select(Post).where(Post.public_id == key, Post.person_id == me.id)
+                                        ).scalar_one_or_none()
+        if post is not None and post.taken_down_at is None:
+            entry = _entry(post, me)
+    elif kind == "s":
+        got = bloob(key, me)
+        if got is not None and got[1].id == me.id:
+            sk, who = got
+            entry = {"kind": "s", "at": as_utc(datetime.fromisoformat(sk["created_at"])), "key": "s" + sk["id"],
+                     "sk": sk, "who": who}
+    card = (cards([entry], me) or [None])[0] if entry else None
+    if not card or not card.get("sk") or card.get("down"):
+        return None
+    if kind == "p":
+        where = "not in your Gallery" if getattr(card["post"], "gallery_hidden_at", None) else "in your Gallery"
+    else:
+        where = "in your Gallery" if card["sk"].get("visibility") == "public" else "link only"
+    ago = _ago(entry["at"])
+    title = card.get("title") or (getattr(card["post"], "words", "") or "").split("\n", 1)[0].strip() or "Untitled"
+    return card, {"title": title, "line": (f"Released {ago}" if ago else "Released") + " · " + where}
+
+
 def register(bp, skribl_blueprint="skribl"):
     """Add the Studio's page to the site's blueprint."""
 
@@ -190,6 +229,28 @@ def register(bp, skribl_blueprint="skribl"):
                                 if easel else None),
                      draw_url=url_for(skribl_blueprint + ".skribl_editor"),
                      flip_url=url_for(skribl_blueprint + ".skribl_flip"))
+
+    @bp.get("/studio/piece/<kind>/<key>")
+    @_rests(json_answer=True)
+    def studio_piece(kind, key):
+        """A released piece of yours in the Studio's player: {html, title,
+        url}, its own player and line, its words and its two buttons
+        (_studio_piece.html). Anything not yours to show here, a kind 404."""
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if kind not in ("p", "s") or not key or len(key) > 64:
+            return _json_error("gone", 404)
+        got = piece(me, kind, key)
+        if got is None:
+            return _json_error("gone", 404)
+        card, words = got
+        from .security import public_origin
+        html = render_template("social/_studio_piece.html", c=card, me=me, kind=kind, key=key,
+                               share=public_origin() + card["url"], **words)
+        resp = jsonify({"html": html, "title": words["title"], "url": card["url"]})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
 
     @bp.get("/studio/more")
     @_rests(json_answer=True)

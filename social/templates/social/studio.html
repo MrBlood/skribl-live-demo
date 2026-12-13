@@ -75,10 +75,54 @@
 .st-clear { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .st-ways { margin: 6px 0 0; }
 .st-empty { margin: 34px 4px 0; text-align: center; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+/* THE PLAYER (the one Studio, the owner's "Yes" to the player, Dec 13; studio.js). ON A PHONE: a released piece
+   grows out of its tile into a sheet of the site's own paper, nearly the whole screen, and plays there; its words come
+   in once it lands. The flying picture and the one held in the player's box until it draws itself are the tile's own
+   plate (social.css .gal-plate img). */
+.st-view { position: fixed; inset: 0; z-index: 60; touch-action: none; }
+.st-view-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity 0.34s ease; }
+.st-view.is-open .st-view-scrim { opacity: 1; }
+.st-view-sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 40px; overflow: hidden; outline: none;
+                 background: var(--sheet-paper); color: var(--ink); border-radius: 22px 22px 0 0;
+                 box-shadow: inset 0 1px 0 var(--sheet-top); opacity: 0; transition: opacity 0.26s ease; }
+.st-view.is-open .st-view-sheet { opacity: 1; }
+.st-view .make-grip { margin: 0; }
+.st-view-track { position: absolute; left: 0; right: 0; top: 25px; bottom: 0; }
+.st-view-panel { position: absolute; inset: 0; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.st-view-panel .post-art { margin: 0; }
+.st-view-panel .st-words { opacity: 0; transition: opacity 0.22s ease; }
+.st-view-panel.is-landed .st-words { opacity: 1; }
+.st-view-panel.is-flying .skribl-inline { visibility: hidden; }
+.st-fly { position: fixed; z-index: 61; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden;
+          border-radius: var(--plate-r); background: var(--plate-ground, var(--blooby-paper)); }
+.st-still { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none;
+            background: var(--plate-ground, var(--blooby-paper)); transition: opacity 0.4s ease; }
+.st-fly img, .st-still img { position: absolute; left: var(--plate-x); top: var(--plate-y); display: block; width: var(--plate-w);
+                             max-width: none; height: auto; }
+.gal-tile.is-lifted .gal-plate { visibility: hidden; }
+.st-piece .st-acts .btn { min-width: 0; }
+/* A desk with nothing on the easel has no stage: the sheet there stands in the middle, the drawing big. */
 @media (min-width: 900px) {
-  .st-easel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 28px; align-items: end; }
-  .st-ttl { margin-top: 0; font-size: 21px; }
-  .st-acts { flex-direction: column; align-items: stretch; }
+  .st-view-sheet { left: 50%; right: auto; top: 5vh; bottom: 5vh; width: min(640px, 92vw); transform: translateX(-50%); border-radius: 22px; }
+}
+/* ON A DESK: the stage beside the shelf, as the Library's player sits beside its list. The easel is the stage: your
+   latest work at rest, the piece you click while you watch it, in view while the shelf scrolls. */
+.st-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 8px; padding: 0; border: 0;
+           background: none; color: var(--accent-ink); font: 600 16px/1 var(--font); cursor: pointer; }
+.st-back .ic { width: 18px; height: 18px; }
+@media (min-width: 900px) {
+  .st-page.has-easel { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .st-page.has-easel > .page-head, .st-page.has-easel > .st-find { grid-column: 1 / -1; }
+  .st-page.has-easel > .st-easel { grid-column: 1; position: sticky; top: 24px; }
+  .st-page.has-easel > .st-shelf { grid-column: 2; }
+  .st-page.has-easel .st-shelf > .st-h:first-child { margin-top: 0; }
+  .st-page.has-easel .gal-grid.is-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-easel > * { transition: opacity 0.18s ease; }
+  .st-easel.is-turning > * { opacity: 0; }
+  .gal-tile.is-playing .ga-who { color: var(--accent-ink); font-weight: 600; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-easel > *, .st-view-panel .st-words { transition: opacity 0.2s ease; }
 }
 </style>{% endblock %}
 {% block scripts %}<script src="{{ social_asset('studio.js') }}" defer></script>
@@ -89,7 +133,7 @@
 {% endblock %}
 
 {% block main %}
-<div class="st-page">
+<div class="st-page{% if easel %} has-easel{% endif %}">
   <header class="page-head">
     <h1 class="page-title">Studio</h1>
     <p class="page-sub">Just you in here. Nothing leaves until you release it.</p>
@@ -117,6 +161,10 @@
       </div>
     </div>
   </section>
+  {% endif %}
+  {#- THE SHELF: beside the stage on a desk (the player), under it on a phone. #}
+  <div class="st-shelf">
+  {% if easel %}
   {% if rest %}
   <h2 class="st-h">Also working on</h2>
   <div class="gal-grid is-wall" data-studio-works>{% for d in rest %}{{ work_tile(d) }}{% endfor %}</div>
@@ -128,7 +176,7 @@
 
   {% if released %}
   <h2 class="st-h">Released</h2>
-  <div class="gal-grid is-wall" data-studio-released>{% include 'social/_studio_tiles.html' %}</div>
+  <div class="gal-grid is-wall" data-studio-released data-studio-piece="{{ url_for('social.studio_piece', kind='__K__', key='__I__') }}">{% include 'social/_studio_tiles.html' %}</div>
   {% if next %}<button class="btn btn-wide feed-more st-more" type="button" data-studio-more="{{ more_url }}" data-next="{{ next }}">Load more</button>{% endif %}
   {% endif %}
 
@@ -138,6 +186,15 @@
   <h2 class="st-h">Start something</h2>
   {{ doors() }}
   {% endif %}
+  </div>
 </div>
 {{ eye_words() }}
+{#- THE PLAYER'S WORDS (studio.js): the site's own for a copied link, and for a
+    piece that could not be fetched. #}
+<div class="words" data-studio-words hidden>
+  <span data-word="copied">Link copied.</span>
+  <span data-word="copy_by_hand">Copy this link: {url}</span>
+  <span data-word="gone">That one isn’t here anymore. Reload the page to see what’s new.</span>
+</div>
+<template data-studio-back><button class="st-back" type="button">{{ ic.back() }}<span>Back to your work in progress</span></button></template>
 {% endblock %}
