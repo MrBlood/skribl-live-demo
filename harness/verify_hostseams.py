@@ -1570,6 +1570,30 @@ check("it is a documented name: list_drafts in skribl.__all__, its docstring nam
       "list_drafts" in skribl.__all__ and "?draft=<id>" in (skribl.list_drafts.__doc__ or "")
       and "host" in (skribl.list_drafts.__doc__ or ""))
 
+# ...AND ONE LET GO ONCE IT IS A POST (the Skribl site's Studio, its Release,
+# Dec 12): drop_draft() in the host's own transaction, the person's own draft
+# only. Asked as a host asks it, in its request's session: Ann's Flip let go,
+# Ben's draft and one that is not there asked for too, then the session rolled
+# back (the seam flushes; the host commits).
+with _dann.app_context():
+    _ds = _dann_db.session
+    _gone = skribl.drop_draft("drafts-ann", _flip)
+    _not_hers = skribl.drop_draft("drafts-ann", _bens)
+    _no_such = skribl.drop_draft("drafts-ann", "no-such-draft")
+    _after = [d["id"] for d in skribl.list_drafts("drafts-ann")]
+    _ben_after = [d["id"] for d in skribl.list_drafts("drafts-ben")]
+    _ds.rollback()
+    _rolled = [d["id"] for d in skribl.list_drafts("drafts-ann")]
+check("drop_draft() lets one of the person's own drafts go once it has become a post: True, and it is gone from"
+      " their list; somebody else's draft or one not there, False, and nothing changes (Ben's stays)",
+      _gone is True and _not_hers is False and _no_such is False and _flip not in _after and _first in _after
+      and _bens in _ben_after, f"{_gone} {_not_hers} {_no_such}; Ann's {_after}; Ben's {_ben_after}")
+check("...in the host's own transaction: it flushes and never commits (rolled back, the draft is there again)",
+      _flip in _rolled and _first in _rolled, f"after the rollback {_rolled}")
+check("it is a documented name: drop_draft in skribl.__all__, its docstring naming the host's transaction and a post",
+      "drop_draft" in skribl.__all__ and "transaction" in (skribl.drop_draft.__doc__ or "")
+      and "post" in (skribl.drop_draft.__doc__ or ""))
+
 print("\nWHAT PEOPLE SHARED — shared_skribls(): everything a host's people shared, beside its own posts (shared_skribls)")
 # The Skribl site's Gallery (Nov 14, the owner's "I thought gallery was only
 # skribls (pad or flip)?") lists every drawing its people shared, in a post or

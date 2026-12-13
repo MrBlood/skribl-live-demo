@@ -36,6 +36,12 @@ people.
      the drawing's foot; the wall three across.
   8. EVERY WORD 4.5:1 ON WHAT IS PAINTED BEHIND IT, every target 44px:
      phone and desk, light and dark, full and empty.
+  10. RELEASE (round two, "All yes"): beside Keep drawing, it opens the
+     piece in the editor that made it with its Post sheet up, Post as art
+     chosen and its title filled in, the address clean; posted, it opens its
+     post and the piece has moved: gone from the drafts, the one before it on
+     the easel, it first under Released; nobody lets go of anybody else's
+     draft; a Flip piece's Release the same, in Flip.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -116,7 +122,10 @@ BASE = f"http://localhost:{PORT}"
 FIRST = "first-" + secrets.token_urlsafe(18)
 ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-studio-" + secrets.token_hex(8),
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
-           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
+           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
+           # The site at the top of its own address, as blooby.app is: the Pad and Flip post on the site there
+           # (Post as art), which Release is (section 10).
+           SKRIBL_SOCIAL_HOME_HOSTS="localhost")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
           "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
     ENV.pop(k, None)
@@ -738,6 +747,84 @@ with sync_playwright() as p:
                   reads >= 100 and not low and not small, f"{reads} read; under 4.5: {low[:5]}; small: {small[:5]}")
         except Exception as exc:  # noqa: BLE001
             stopped(8, exc)
+
+    # ------------------------------------------------------------------ 10
+    if part(10, "release: the Post sheet up on Post as art; posted, the piece moves from Working on to Released"):
+        try:
+            P = people(b)
+            tag = P["tag"]
+            fay = member(b, "fay", "Fay Moss")
+            f1 = save_draft(fay, "pad", f"First piece {tag}", drawing(seed=50), thumb_of((31, 27, 46)))
+            f2 = save_draft(fay, "pad", f"Ready piece {tag}", drawing(seed=51), thumb_of((124, 92, 255)))
+            ff = save_draft(fay, "flip", f"A flip to go {tag}", drawing(seed=53, flip=True), thumb_of((255, 111, 145)))
+            # NOBODY ELSE'S: Ben's art naming Fay's draft is posted, and her draft stays.
+            bc = P["ben"].client()
+            bc.get("/social/")
+            ben_st, ben_j = bc.post_json("/social/posts", {"art": True, "title": f"Not hers {tag}", "payload": drawing(seed=52),
+                                                           "draft": f1})
+            OPEN = ("(id) => !!window.SkriblSavedDrafts && SkriblSavedDrafts.current() === id"
+                    " && !!document.querySelector('.open #postSheet, #postSheet.open')")
+            SHEET = ("() => ({ at: location.pathname + location.search, art: SkriblPostSheet.current.art(),"
+                     " title: document.getElementById('postTitleInput').value,"
+                     " button: document.getElementById('postSubmitLabel').textContent.trim(),"
+                     " releasing: SkriblSavedDrafts.releasing() })")
+            sheets = {}
+            # A FLIP PIECE'S RELEASE: on the easel (saved last), its own Flip with its sheet up; put away, nothing posted.
+            ctx, pg = browser_as(b, fay, "phone", "light")
+            try:
+                studio(pg, wait_player=False)
+                pg.tap("[data-studio-release]")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/flip", timeout=20000)
+                pg.wait_for_function(OPEN, arg=ff, timeout=20000)
+                sheets["flip"] = pg.evaluate(SHEET)
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                sheets["flip"] = {"stopped": str(exc).splitlines()[0][:160]}
+            close_ctx(ctx, pg)
+            # Its draft let go another way (the flip's row is read, not posted): the Pad's piece on the easel next.
+            fay.ctx.request.delete(BASE + f"/api/drafts/{ff}", headers={"X-Skribl-CSRF": next(
+                (c["value"] for c in fay.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")})
+            ctx, pg = browser_as(b, fay, "phone", "light")
+            try:
+                studio(pg, wait_player=False)
+                rel = pg.get_attribute("[data-studio-release]", "href")
+                pg.tap("[data-studio-release]")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/skribl-pad", timeout=20000)
+                pg.wait_for_function(OPEN, arg=f2, timeout=20000)
+                sheets["pad"] = dict(pg.evaluate(SHEET), href=rel)
+                pg.tap("#postSubmitBtn")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path.startswith("/social/p/"), timeout=20000)
+                sheets["landed"] = urllib.parse.urlsplit(pg.url).path
+            except Exception as exc:  # noqa: BLE001
+                sheets.setdefault("pad", {"stopped": str(exc).splitlines()[0][:160]})
+            close_ctx(ctx, pg)
+            left = [d_["id"] for d_ in (fay.ctx.request.get(BASE + "/api/drafts").json() or {}).get("items", [])]
+            ctx, pg = browser_as(b, fay, "phone", "light")
+            studio(pg)
+            after = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            pad_ = sheets.get("pad") or {}
+            check("Release, beside Keep drawing, opens the piece in the Pad with its Post sheet up: Post as art chosen,"
+                  " its title filled in, the address clean (no ?draft=, no &release=); a Flip piece's in Flip the same",
+                  pad_.get("href") == f"/skribl-pad?draft={f2}&release=1" and pad_.get("at") == "/skribl-pad"
+                  and pad_.get("art") == {"title": f"Ready piece {tag}"} and pad_.get("title") == f"Ready piece {tag}"
+                  and pad_.get("button") == "Post as art" and pad_.get("releasing") == f2
+                  and (sheets.get("flip") or {}).get("at") == "/flip"
+                  and (sheets.get("flip") or {}).get("art") == {"title": f"A flip to go {tag}"}
+                  and (sheets.get("flip") or {}).get("releasing") == ff, json.dumps(sheets)[:700])
+            new_post = (sheets.get("landed") or "").rsplit("/", 1)[-1]
+            check("posted as art, it opens its post, and the piece has moved: gone from her drafts, the one before it on"
+                  " the easel, and it first under Released, \"Released just now\"",
+                  bool(new_post) and f2 not in left and f1 in left
+                  and (after.get("easel") or {}).get("title") == f"First piece {tag}"
+                  and [(t["post"], t["title"], t["line"]) for t in after["released"]][:1]
+                  == [(new_post, f"Ready piece {tag}", "Released just now")],
+                  json.dumps({"landed": sheets.get("landed"), "left": left, "easel": (after.get("easel") or {}).get("title"),
+                              "released": after.get("released")})[:600])
+            check("nobody lets go of anybody else's draft: Ben's art naming Fay's draft is posted, and her draft stays",
+                  ben_st == 200 and isinstance(ben_j, dict) and ben_j.get("ok") and f1 in left,
+                  json.dumps([ben_st, ben_j, f1 in left])[:300])
+        except Exception as exc:  # noqa: BLE001
+            stopped(10, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):

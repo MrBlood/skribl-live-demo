@@ -399,3 +399,17 @@ def delete_draft(author_id, public_id):
     d = _find(_owner(author_id), public_id)
     session().delete(d)
     session().flush()
+
+
+def drop_draft(author_id, public_id):
+    """A HOST'S SEAM (the Studio's Release, the owner's "All yes", Dec 12):
+    the person's draft that has just become a post, let go in the host's own
+    transaction, so the piece is in one place, never both and never neither.
+    True when it was theirs and is gone; False when it was not there or was
+    somebody else's (nothing changes and nothing is said: the post stands all
+    the same). Flushes, never commits."""
+    try:
+        delete_draft(author_id, public_id)
+        return True
+    except (DraftNotFound, DraftRejected):
+        return False

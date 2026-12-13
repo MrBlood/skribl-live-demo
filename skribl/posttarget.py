@@ -15,7 +15,11 @@ and answers None (Skribl's own Post, as it is) or a mapping of:
     signed_in   whether the person is signed in to the host
     post_url    a path on this site the art goes to: a JSON POST of
                 {"art": true, "title", "payload", "key"}, answered
-                {"ok": true, "go": <a path>} or {"error": <a word>}
+                {"ok": true, "go": <a path>} or {"error": <a word>}; and
+                "draft", the person's saved draft, when the editor was opened
+                to release it (?draft=<id>&release=1, a host's own Studio:
+                lib/savedrafts.js), so the host may let it go with the post
+                (skribl.drop_draft)
     token       {"header": <a header name>, "value": <its value>}, sent with it
     signin_url  a path on this site that signs the person in and comes back
     add_url     a path on this site where a drawing handed over is added to a

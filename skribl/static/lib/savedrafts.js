@@ -577,16 +577,27 @@
     });
   }
 
-  /* ?draft=<id> on the way in: the other editor handed this one over. */
+  /* ?draft=<id> on the way in: the other editor handed this one over.
+     &release=1 with it (a host's Studio's Release, the owner's "All yes" to
+     round two, Dec 12): once that draft is open, its Post sheet comes up, and
+     what it posts as art names the draft (releasing(), lib/posttarget.js),
+     so the host lets the draft go with the post. */
+  var pendingRelease = null, releasingId = null;
   function openFromUrl() {
-    var id = null;
-    try { id = new URLSearchParams(global.location.search).get('draft'); } catch (e) { return; }
+    var id = null, release = false;
+    try {
+      var q = new URLSearchParams(global.location.search);
+      id = q.get('draft');
+      release = q.get('release') === '1';
+    } catch (e) { return; }
     if (!id) return;
     try {
       var u = new URL(global.location.href);
       u.searchParams.delete('draft');
+      u.searchParams.delete('release');
       global.history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (e) {}
+    if (release) pendingRelease = id;
     backend.load(id).then(function (rec) {
       /* WORK ON THE CANVAS IS ASKED ABOUT, never replaced (v317). Opening a
          draft from the Library lands on an editor that may be holding its own
@@ -614,6 +625,18 @@
     opts._base = rec.updatedAt || null;
     if (global.SkriblName && rec.title) global.SkriblName.set(rec.title);
     held(id);
+    if (pendingRelease && pendingRelease === id) { pendingRelease = null; releasingId = id; postWhenReady(); }
+  }
+  /* RELEASE: the draft on the canvas, the editor's own Post opens its sheet
+     (as ?post=1 does, lib/posttarget.js), once the Post button is ready for
+     it: the drawing is laid down a frame or two after load. */
+  function postWhenReady() {
+    var tries = 0;
+    (function go() {
+      var b = doc.getElementById('postBtn');
+      if (b && !b.disabled) { b.click(); return; }
+      if (++tries < 60) global.setTimeout(go, 100);
+    })();
   }
   /* THE DRAFT THE CANVAS WAS LAST, kept across a reload (this editor's kind,
      this browser), so a drawing that is already a saved draft, unchanged, is
@@ -1003,6 +1026,9 @@
     },
     resume: function (id) { if (opts && id) { opts._current = id; opts._base = opts._forgotBase || null; held(id); } },
     current: function () { return opts ? opts._current : null; },
+    /* The draft a host's Release opened, while it is still the one on the
+       canvas: what its Post as art names, so the host lets it go with the post. */
+    releasing: function () { return opts && releasingId && opts._current === releasingId ? releasingId : null; },
     where: function () { return backend.where; },
     /* For a page that lists drafts without editing one (the Library's Drafts
        tab, v317): the same storage the sheet reads, so the two cannot differ. */

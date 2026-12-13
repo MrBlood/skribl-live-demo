@@ -79,8 +79,12 @@
     var headers = { 'Content-Type': 'application/json' };
     headers[T.token.header] = T.token.value;
     if (!key) key = newKey();
-    fetch(T.post_url, { method: 'POST', credentials: 'same-origin', headers: headers,
-                        body: JSON.stringify({ art: true, title: title, payload: payload, key: key }) })
+    var body = { art: true, title: title, payload: payload, key: key };
+    // RELEASED FROM A STUDIO: the draft a host's Release opened (lib/savedrafts.js), named so the
+    // host lets it go with the post, in one step.
+    var D = global.SkriblSavedDrafts, releasing = D && D.releasing ? D.releasing() : null;
+    if (releasing) body.draft = releasing;
+    fetch(T.post_url, { method: 'POST', credentials: 'same-origin', headers: headers, body: JSON.stringify(body) })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!j || typeof j !== 'object') j = {};
