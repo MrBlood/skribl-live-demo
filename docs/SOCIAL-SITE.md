@@ -6599,7 +6599,9 @@ along the bottom on a phone, the rail at the side on a desk, as on every
 page of the site. Inside it stays artist-only: no feed, no counts, no bell
 nor letters at its top, only the arrow back where you came from, and
 nothing in it seen until it is released. Its own rule for a focused page's
-top went with the focus.
+top went with the focus. Make's sheet comes with the bar; its script leaves
+the Studio's own tiles alone (`compose.js`), so a work in progress opens in
+its editor, never in a post.
 
 Checks: `verify_studio.py` 3 (the bar painted, with its tabs; no bell nor
 letters; the arrow back).

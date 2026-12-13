@@ -63995,6 +63995,15 @@ longer a focused page: it wears Blooby's bar, its top still only the arrow
 back (no bell, no letters, no counts), its own rule for a focused page's
 top gone with the focus.
 
+**Learned:** with the bar comes Make's sheet, which every page with the bar
+carries, and its script took a tap on any draft tile into a new post
+(compose.js: the old Drafts tab's way, the owner's yes of Nov 19). On the
+Studio that would have opened a work in progress as a post. The Studio's
+own tiles now keep their link, to their editor; `verify_studio` 6 caught it
+(a Flip piece's tile no longer reached Flip), red with the bar alone and
+green with the fix.
+
 **Checks:** `verify_studio.py` 3, its quiet row turned round: Blooby's bar
 on the Studio, painted, with its tabs; no bell nor letters; the arrow.
-Shown red on today's page (no bar) and green with it.
+Shown red on today's page (no bar) and green with it. `verify_studio.py` 6
+taps the tile after scrolling it into view, as a person does.
