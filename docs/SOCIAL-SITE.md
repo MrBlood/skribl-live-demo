@@ -6524,3 +6524,33 @@ the drawing anybody can fetch hold no takes, the pill on a card and the line
 on its page say it); `verify_hostseams.py` (a draft's line in the list);
 `verify_migrations.py` (the revision pinned); `verify_inline.py` (the
 player's cost, raised by what this adds).
+
+## 113. Your face's pen (Dec 12)
+
+The owner, from their phone, with a screenshot of their profile and one of
+another app's Edit profile (a camera badge on the photo): "Let's use an icon
+attached to profile image? That way Change my face doesn't need a button so
+edit profile, studio and share fit on one line". The mock (the Studio mocks'
+face.html): A the pen, B the Pad's nib; and the whole face its target. "All
+yes".
+
+- **On your own page, once you have a face**, Change my face is a round pen
+  on the face's lower right, its middle on the ring at 45 degrees
+  (`profile.html` `.face-pen`, social.css YOUR FACE'S PEN): the pen the
+  empty circle wears before there is a face, in the second button's dress
+  (Share's), cut into the face's own halo. 44px to a finger, named "Change
+  my face", opening Your face as the row's button did; the whole face is
+  its target too (its `::before`, the face's own circle). The circle is your
+  face's one door, before you have a face and after.
+- **The row** is Edit profile, Studio and Share, one line on a phone (297px
+  on a 402px one; 320 in the face CI draws with), and the gear after them
+  on a desk.
+- **Nobody else** sees a pen on your face, and your face is no button on
+  their screen.
+
+Checks: `verify_socialprofile.py` 23 (the pen: 44px, named, the sheet's,
+on the ring at 45 degrees and painted there, phone and desk; the whole face
+its target; the row on one line without the face; none of it for a
+visitor; a finger in the middle of the face opens Your face), and the row
+rows of `verify_socialprofile.py` and `verify_socialsettings.py`, which no
+longer find the face in your row.

@@ -63794,3 +63794,35 @@ it is said on that page.
 **Checks:** `verify_studio.py` 11, four rows, each shown red: the Studio's
 lines left plain, the times kept on a post, the pill's words left out, a
 continued take not kept, the line's words left out.
+
+## After v331 -- Your face's pen (the owner's idea and "All yes", Dec 12 night)
+
+The owner, at 10:34 PM, with a screenshot of their own profile (Edit
+profile and Studio, then Change my face and Share, two rows) and one of
+another app's Edit profile with a camera badge on the photo: "Let's use an
+icon attached to profile image? That way Change my face doesn't need a
+button so edit profile, studio and share fit on one line". It reverses one
+of the evening's answers (keep the two rows, said "Yes to you" at 9:48 PM),
+so it was mocked first (the Studio mocks' face.html: A the pen, B the Pad's
+nib; the whole face its target or the badge alone), Cal's picks the pen and
+the whole face. "All yes".
+
+Built: docs/SOCIAL-SITE.md section 113. On your own page, once you have a
+face, a round pen on its lower right opens Your face, 44px, named Change my
+face, and a tap anywhere on the face does too; the row is Edit profile,
+Studio and Share. The pen is the one the empty circle wears before there is
+a face (the owner's Nov 29 yes: "Add your face" is the circle), so the
+circle is your face's one door either way. The other app's badge was the
+reference for how it behaves, never for its look: this one wears Share's
+dress.
+
+**Asked after it:** whether that "All yes" covered rounds three and four as
+well (Skribl's own Studio; the sittings on the strip). It came right after
+the face's questions, and a design waits for a plain yes, so they wait for
+the answer.
+
+**Checks:** `verify_socialprofile.py` 23, five rows, each shown red:
+today's page (the row's button, no pen: four rows), the face no target (two
+rows), the pen on anybody's page (one), the pen in the box's corner, not on
+the ring (one). The row rows of `verify_socialprofile` and
+`verify_socialsettings` no longer expect the face in your row.
