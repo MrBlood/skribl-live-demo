@@ -649,6 +649,7 @@ def _mount_social(app):
     _site_cards(app)
     _site_gallery(app)
     _site_post_target(app)
+    _site_studio(app)
 
 
 def _health(app):
@@ -908,6 +909,29 @@ def _site_post_target(app):
         return skribl_post_target(request.path)
 
     skribl.set_post_target(target, app=app)
+
+
+def _site_studio(app):
+    """THE PAD'S WAY INTO THE STUDIO (the owner's "Yes", Dec 12: "The Pad's
+    way in: the Library tile becomes Studio", then "Yes to you": in Safari at
+    blooby.app too). At an address SKRIBL_SOCIAL_HOME_HOSTS names, signed in,
+    the Pad's and Flip's ☰ has Studio where its Library was, in Skribl's own
+    app as in a browser (skribl.set_studio, docs/INTEGRATION.md "Your Studio
+    on Skribl's menu"): the person's Studio (social/studio.py). Signed out
+    there, and at every other address (the demo's own name among them), the
+    tile is as it was. Only once the site has started, as _site_post_target."""
+    homes = _site_homes()
+    if not homes:
+        return
+    from flask import request, url_for
+    from social.security import current_person
+
+    def studio():
+        if not _at_home(request.host, homes) or current_person() is None:
+            return None
+        return {"href": url_for("social.studio")}
+
+    skribl.set_studio(studio, app=app)
 
 
 # ---- THE SKRIBLS.NET STAND-IN, AT /host --------------------------------------

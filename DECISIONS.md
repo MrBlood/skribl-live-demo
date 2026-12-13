@@ -63815,3 +63815,45 @@ raised in one is raised in both.
 
 **Checks:** `verify_player_isolation.py` 85/85 on the fix, at the sizes
 CI measured on main (83/85 there).
+
+## After v331 -- The Studio, step 3: the Pad's way in, and "Yes to you" (Dec 12 evening)
+
+Asked at 8:30 PM, with Cal's pick beside each, the owner answered "Yes to
+you" at 9:48 PM:
+
+1. "Should the Pad's "Your page" tile (Safari, blooby.app) become Studio
+   too? My pick: yes." Yes: signed in at the site's address, the Pad's and
+   Flip's ☰ has Studio where its Library was, in Skribl's own app (round
+   two's A) and in a browser alike.
+2. "Keep your profile's two rows of buttons? My pick: yes." Yes: with a face
+   the row wraps, "Edit profile · Studio" over "Change my face · Share", and
+   it stays so. Nothing changes.
+3. Where next, in Cal's order: the Studio for Skribl on its own first ("it's
+   a promise, not a feature": Skribl must always be able to stand alone),
+   then watching the sittings (the scrubber marks where each sitting
+   began), then a piece's ⋯ in the Studio (rename, keep as a file, delete).
+   After those: Flip's sittings, and maybe a Release on a day you choose.
+
+Built for the first: docs/SOCIAL-SITE.md section 112. Skribl learns where a
+person's Studio is through a seam any host has (`skribl.set_studio`,
+skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on Skribl's menu"),
+asked per request on the Pad's and Flip's own pages and never in a
+composer; the site answers it at its own address for a person signed in
+(`app.py` `_site_studio`). Signed out, and at every other address, the tile
+is as it was. The tile wears the Pad's nib, as the Studio's door does.
+
+**Learned:** two of run_parallel's runners side by side share one log
+folder (`/tmp/run_parallel`, unless RUN_PARALLEL_LOGS says otherwise), so a
+calibration that runs two mutations at once reads one's rows as the
+other's: give each runner its own folder, or run them in turn. And
+verify_hostseams gives some short names twice (`_page`, `_plain` are a
+helper and a host early on, and something else later): a section near the
+end keeps its own.
+
+**Checks:** `verify_studio.py` 12, three rows (each shown red: the site
+never answering, answering signed out, the tile's name aloud, the tile
+sending no referrer so the Studio's arrow cannot step back);
+`verify_hostseams.py`, six rows for `set_studio` (each shown red: None
+changing the page, Flip's route passing no studio, the name aloud, the
+app not asked, a brand's place over the Studio, asked in a composer, a key
+it does not know, an address not checked, one not callable).

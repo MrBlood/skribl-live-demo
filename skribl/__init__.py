@@ -51,6 +51,7 @@ from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)
 from .posttarget import set_post_target
+from .studiolink import set_studio
 from .routes import register_routes
 from .security import register_security
 from .views import count_play, purge_views
@@ -151,7 +152,12 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # in, it offers the host's two ways (skribl/posttarget.py,
            # docs/INTEGRATION.md "Posting from Skribl's own pages"). Also
            # init_skribl's post_target=.
-           "set_post_target"]
+           "set_post_target",
+           # Where a person's Studio is, per request, on the Pad's and Flip's
+           # own pages (in Skribl's own app too): the ☰'s Library tile goes
+           # there (skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on
+           # Skribl's menu").
+           "set_studio"]
 
 
 _ASSET_CACHE = {}

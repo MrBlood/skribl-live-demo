@@ -48,6 +48,12 @@ people.
      weeks says "3 sittings" on the easel and on a tile, its pill "drawn in
      27 sec, over 3 weeks"; posted, its pill says the same and the drawing
      anybody can fetch holds no times.
+  12. THE PAD'S WAY IN (round two's A, then "Yes to you": in Safari too):
+     signed in at the site's address, the Pad's and Flip's ☰ has Studio
+     where its Library was, with the Pad's nib, named "Your Studio", in
+     Skribl's own app and in a browser; a tap opens the Studio, and its arrow
+     goes back to the Pad. Signed out, the tile is as it was (Skribl's
+     Library in its own app, your page in a browser).
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -938,6 +944,56 @@ with sync_playwright() as p:
                   and kept.get("auto") == tk, json.dumps(kept)[:400])
         except Exception as exc:  # noqa: BLE001
             stopped(11, exc)
+
+    # ------------------------------------------------------------------ 12
+    if part(12, "the Pad's way in: the menu's Library tile is the Studio, signed in at the site's address"):
+        try:
+            P = people(b)
+            ana = P["ana"]
+            TILE = """(id) => { const a = document.getElementById(id); if (!a) return null;
+              return { href: a.getAttribute('href'), words: a.textContent.trim(), label: a.getAttribute('aria-label'),
+                       nib: !!a.querySelector('svg.nib-ic'), studio: a.hasAttribute('data-studio-tile') }; }"""
+            tiles = {}
+            for who, path, tid, label in ((ana, "/skribl-pad?app=1", "postedItem", "app"), (ana, "/skribl-pad", "postedItem", "browser"),
+                                          (ana, "/flip", "miPosted", "flip"), (None, "/skribl-pad?app=1", "postedItem", "app, signed out"),
+                                          (None, "/skribl-pad", "postedItem", "browser, signed out")):
+                ctx, pg = browser_as(b, who, "phone", "light")
+                pg.goto(BASE + path)
+                pg.wait_for_load_state("load")
+                pg.wait_for_timeout(600)
+                tiles[label] = pg.evaluate(TILE, tid)
+                close_ctx(ctx, pg)
+            want = {"href": "/social/studio", "words": "Studio", "label": "Your Studio", "nib": True, "studio": True}
+            check("signed in at the site's address, the Pad's and Flip's menu has Studio where the Library was: to the"
+                  " Studio, the Pad's nib, \"Your Studio\" aloud; in Skribl's own app and in a browser",
+                  all(tiles.get(k) == want for k in ("app", "browser", "flip")), json.dumps(tiles)[:600])
+            check("signed out, the tile is as it was: Skribl's Library in its own app, your page on the site in a browser",
+                  (tiles.get("app, signed out") or {}).get("words") == "Library"
+                  and not (tiles.get("app, signed out") or {}).get("studio")
+                  and (tiles.get("browser, signed out") or {}).get("words") == "Your page"
+                  and not (tiles.get("browser, signed out") or {}).get("studio"), json.dumps(tiles)[-400:])
+            ctx, pg = browser_as(b, ana, "phone", "light")
+            walk = {}
+            try:
+                pg.goto(BASE + "/skribl-pad")
+                pg.wait_for_load_state("load")
+                pg.wait_for_timeout(600)
+                pg.tap("#menuBtn")
+                pg.wait_for_timeout(500)
+                pg.tap("#postedItem")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/social/studio", timeout=15000)
+                walk["studio"] = True
+                pg.wait_for_timeout(500)
+                pg.tap("header.top a.top-back")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/skribl-pad", timeout=15000)
+                walk["back"] = urllib.parse.urlsplit(pg.url).path
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                walk["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            check("a tap on it opens the Studio, and the Studio's arrow goes back to the Pad",
+                  walk.get("studio") and walk.get("back") == "/skribl-pad", json.dumps(walk))
+        except Exception as exc:  # noqa: BLE001
+            stopped(12, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):

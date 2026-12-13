@@ -6524,3 +6524,38 @@ the drawing anybody can fetch hold no takes, the pill on a card and the line
 on its page say it); `verify_hostseams.py` (a draft's line in the list);
 `verify_migrations.py` (the revision pinned); `verify_inline.py` (the
 player's cost, raised by what this adds).
+
+## 112. The Studio, step 3: the Pad's way in (Dec 12)
+
+Round two's "The Library tile becomes Studio" (A, the owner's "All yes"),
+then, asked whether Safari at blooby.app goes the same way ("Should the
+Pad's "Your page" tile (Safari, blooby.app) become Studio too? My pick:
+yes"), the owner's "Yes to you" (9:48 PM).
+
+- **Signed in at the site's address** (`SKRIBL_SOCIAL_HOME_HOSTS`,
+  blooby.app), the Pad's and Flip's ☰ has Studio where its Library was:
+  "Studio", the Pad's own nib for its icon (the Studio door's, by Edit
+  profile), "Your Studio" aloud, to `/social/studio`. In Skribl's own app
+  (the Home Screen icon, where the brand resolver is not asked) as in a
+  browser, where it stands over section 90's "Your page".
+- **Signed out**, and at every other address (the demo's own name among
+  them), the tile is as it was: Skribl's Library in Skribl's own app,
+  section 90's "Your page" in a browser at blooby.app.
+- **Through a seam any host has** (`skribl.set_studio`,
+  skribl/studiolink.py; docs/INTEGRATION.md "Your Studio on Skribl's
+  menu"): asked per request on the Pad's and Flip's own pages, never in a
+  composer; it answers None or `{"href"}`, a path on the site, and a wrong
+  answer raises. The site's answer is `app.py` `_site_studio`. Skribl knows
+  no host's Studio: it is told, and works without one.
+- **The way back:** the Studio's arrow is the browser's own Back while you
+  came from a page of this address (social.js, the way back), so it goes
+  back to the Pad, drawing kept, as a step back from any page the ☰ opens.
+
+**Pad and Flip:** shared. One menu partial (`_skribl_menu.html`) for both
+editors, the same tile in each, each with the id it always gave it.
+
+Checks: `verify_studio.py` 12 (signed in, the tile in the app, in a browser
+and on Flip; signed out, as it was in both; a tap into the Studio and its
+arrow back to the Pad); `verify_hostseams.py` (the seam: None byte for byte,
+an answer on both editors and in the app, over a brand's own place, never
+asked in a composer, six wrong answers, one not callable).
