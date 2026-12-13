@@ -63795,6 +63795,88 @@ it is said on that page.
 lines left plain, the times kept on a post, the pill's words left out, a
 continued take not kept, the line's words left out.
 
+## After v331 -- Main red after #1321: the player's budgets, in both places (Dec 12 night)
+
+Main's full run after #1321 (the sittings) went red on shard 1, SQLite and
+PostgreSQL alike: `verify_player_isolation` 83/85, the player's script over
+its budget (162,176 against 161,539) and the link page's HTML over its own
+(14,594 against 14,580). #1321 raised `verify_jsstrip`'s copy of the script
+budget by its named 637 B, and its note there even said "in both places
+together", but this suite keeps the same number in its own copy, and it was
+not run on the branch. The HTML's 14 B are the same change's: the drawing's
+line on its own page carries `over`, the span the pill says from two days
+on, and this suite's drawing, drawn in the real Pad, has one sitting of a
+few seconds. Both raised here with their notes; the HTML's names its spend
+(carry `over` only from two days on, where it is said).
+
+**Learned:** WORKING-AGREEMENTS has the rule now: what the player loads
+runs `verify_player_isolation` and `verify_jsstrip` together, and a budget
+raised in one is raised in both.
+
+**Checks:** `verify_player_isolation.py` 85/85 on the fix, at the sizes
+CI measured on main (83/85 there).
+
+## After v331 -- The Studio, step 3: the Pad's way in, and "Yes to you" (Dec 12 evening)
+
+Asked at 8:30 PM, with Cal's pick beside each, the owner answered "Yes to
+you" at 9:48 PM:
+
+1. "Should the Pad's "Your page" tile (Safari, blooby.app) become Studio
+   too? My pick: yes." Yes: signed in at the site's address, the Pad's and
+   Flip's ☰ has Studio where its Library was, in Skribl's own app (round
+   two's A) and in a browser alike.
+2. "Keep your profile's two rows of buttons? My pick: yes." Yes: with a face
+   the row wraps, "Edit profile · Studio" over "Change my face · Share", and
+   it stays so. Nothing changes.
+3. Where next, in Cal's order: the Studio for Skribl on its own first ("it's
+   a promise, not a feature": Skribl must always be able to stand alone),
+   then watching the sittings (the scrubber marks where each sitting
+   began), then a piece's ⋯ in the Studio (rename, keep as a file, delete).
+   After those: Flip's sittings, and maybe a Release on a day you choose.
+
+Built for the first: docs/SOCIAL-SITE.md section 112. Skribl learns where a
+person's Studio is through a seam any host has (`skribl.set_studio`,
+skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on Skribl's menu"),
+asked per request on the Pad's and Flip's own pages and never in a
+composer; the site answers it at its own address for a person signed in
+(`app.py` `_site_studio`). Signed out, and at every other address, the tile
+is as it was. The tile wears the Pad's nib, as the Studio's door does.
+
+**Learned:** two of run_parallel's runners side by side share one log
+folder (`/tmp/run_parallel`, unless RUN_PARALLEL_LOGS says otherwise), so a
+calibration that runs two mutations at once reads one's rows as the
+other's: give each runner its own folder, or run them in turn. And
+verify_hostseams gives some short names twice (`_page`, `_plain` are a
+helper and a host early on, and something else later): a section near the
+end keeps its own.
+
+**Checks:** `verify_studio.py` 12, three rows (each shown red: the site
+never answering, answering signed out, the tile's name aloud, the tile
+sending no referrer so the Studio's arrow cannot step back);
+`verify_hostseams.py`, six rows for `set_studio` (each shown red: None
+changing the page, Flip's route passing no studio, the name aloud, the
+app not asked, a brand's place over the Studio, asked in a composer, a key
+it does not know, an address not checked, one not callable).
+
+## After v331 -- The Library's ground runs to the foot of the screen (a bug, Dec 12 evening)
+
+Found while mocking the Studio for Skribl on its own (round three): on a
+page shorter than the screen, the empty Library among them, the background
+changed shade where the content ended. The page's two glows were sized to
+the page's own height and repeated under it, so a second copy's purple top
+met the first one's blue foot: a step of 6.4 levels in light and 7.4 in
+dark (6.9 and 8.0 in CI's font, where the empty Library is 777px tall on an
+874px phone), in a ground that moves by 0.3 over the same distance anywhere
+else. The page is at least a screen tall now (min-height 100vh, then
+100dvh), and each glow is drawn once on the ground's own colour, as the
+site's own pages draw theirs (social.css body). Skribl's Gallery has one
+flat ground and never had it.
+
+**Checks:** `verify_library.py`, one row: the ground in a band just above
+where the content ends against one just below, on a touch phone in light
+and dark, and the page at least a screen tall. Red on the old rule (6.87
+and 7.99, the page 777px), green on the fix (0.42 and 0.59, the page 874px).
+
 ## After v331 -- Your face's pen (the owner's idea and "All yes", Dec 12 night)
 
 The owner, at 10:34 PM, with a screenshot of their own profile (Edit

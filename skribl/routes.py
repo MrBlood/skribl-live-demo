@@ -29,6 +29,7 @@ from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
 from .brand import APP_PARAM, keep_own_app, page_brand
 from .posttarget import page_post_target
+from .studiolink import page_studio
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
@@ -382,7 +383,7 @@ def register_routes(bp, *, index_route=False):
         def home():
             """Standalone-site root, registered only when index_route=True."""
             return render_template("skribl/skribl_editor.html", skribl_brand=page_brand(),
-                                   post_target=page_post_target())
+                                   post_target=page_post_target(), skribl_studio=page_studio())
 
     def _composing_for(compose):
         """What a host's composer says about the drawing it asks for (the Skribl site's comment box:
@@ -483,6 +484,8 @@ def register_routes(bp, *, index_route=False):
         return render_template("skribl/skribl_editor.html", compose=compose, straight=straight, into=into,
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
+                               # A HOST'S STUDIO (skribl/studiolink.py): the ☰'s Library tile goes there.
+                               skribl_studio=None if (compose or letters) else page_studio(),
                                gallery_choice=(compose and not face and not paper and not tune
                                                and request.args.get("gallery") == "1"),
                                face=face, paper=paper, tune=tune,
@@ -506,6 +509,7 @@ def register_routes(bp, *, index_route=False):
         return render_template("skribl/skribl_flip.html", compose=compose, straight=straight, into=into,
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),
+                               skribl_studio=None if compose else page_studio(),
                                gallery_choice=compose and request.args.get("gallery") == "1")
 
     @bp.get("/library")
