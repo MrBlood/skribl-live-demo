@@ -408,6 +408,10 @@ that local run is what justifies CI's PR-side trim.
   `verify_socialmute` and `verify_socialsafety`, which list the menu word for
   word: it opens your own post's ⋯ on a phone and reads how the sheet holds
   it. (Main red after #1273.)
+- **WHAT THE PLAYER LOADS RUNS `verify_player_isolation` AND `verify_jsstrip`
+  TOGETHER**: they hold the same script budget, each in its own copy, and the
+  first also weighs the link page's HTML. A budget raised in one is raised in
+  both. (Main red after #1321.)
 - All work goes on the branch the session names; it is reused across PRs.
 
 **A TEXT CONTROL UNDER 16px MAKES iOS MAGNIFY THE PAGE.** Every `input`,
