@@ -112,6 +112,7 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `/` | Standalone-site root, registered only when index_route=True. |
 | `GET /api/drafts` | The signed-in author's saved drafts: a list, no payloads. |
 | `POST /api/drafts` | Save a draft to the signed-in author's account. |
+| `PATCH /api/drafts/<draft_id>` | Rename one of your saved drafts (`{"title"}`): its name in the list and inside its drawing, the drawing as it was. |
 | `DELETE /api/drafts/<draft_id>` | Delete one of your saved drafts. |
 | `GET /api/drafts/<draft_id>` | Open one of your saved drafts, with its payload. |
 | `PUT /api/drafts/<draft_id>` | Overwrite one of your saved drafts; 409 with conflict:true if it changed since `baseUpdatedAt`, or busy:true if another write held the database. |

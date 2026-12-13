@@ -6648,3 +6648,20 @@ player"):
   Gallery", or "link only"), Open its page and Copy link.
 
 Checks: `verify_studio.py` 7 and 14.
+
+## 118. One Studio: the ⋯ menus, and the Studio signed out too (Dec 13)
+
+The one Studio's third answer ("Yes"; DECISIONS.md, "One Studio, the ⋯
+menus"):
+
+- **A piece in progress** has its ⋯ on the easel and on each tile (the
+  eye's chip and place): Save as a .skribl file, Rename (Skribl's
+  `PATCH /api/drafts/<id>`, its name inside its drawing too) and Delete,
+  which asks once.
+- **A released piece**, from its player: Edit (a post's own), Share…, Hide
+  from your Gallery or Show in your Gallery (its tile's own eye), and Delete,
+  which asks once.
+- **Signed out**, at Blooby's address, the Pad's and Flip's tile is the
+  Studio too, and Skribl's /library opens the Studio.
+
+Checks: `verify_studio.py` 12 and 15; `verify_socialart.py` 11.

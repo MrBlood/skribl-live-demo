@@ -64088,3 +64088,40 @@ animation frame, each frame nearer, never a jump back; the swipe; Reduce
 Motion; the desk's stage), each row shown red by breaking its part (the
 piece not given; no grow; no slide; no shrink; no focus back; Reduce Motion
 ignored; no stage on a desk; the stage not staying in view).
+
+## After v331 -- One Studio, the ⋯ menus, and the Studio signed out too (Dec 13)
+
+The one Studio's third answer ("Yes": a ⋯ on each piece in progress, on the
+easel and each tile, with Save as a .skribl file, Rename, which Cal brought
+along from the editors' Your drafts, and Delete, which asks once) and its
+mock's released piece's ⋯ (Edit, Share…, Hide from your Gallery, Delete:
+the post's own actions), and from the mock's table, /library opening the
+Studio. docs/SOCIAL-SITE.md section 118.
+
+**Built:**
+- A piece in progress's ⋯ sits on the eye's own chip and in its place on
+  each tile, and beside Keep drawing and Release on the easel. Save as a
+  .skribl file is the file the editors' Save as a file makes. Rename is a
+  new address of Skribl's own, `PATCH /api/drafts/<id>`
+  (drafts.rename_draft): the name in the list and the name inside the
+  drawing, so the editor that opens it says the same, the drawing as it was
+  and when it was saved unmoved. Delete asks once ("Tap again to delete"),
+  as the Library's did.
+- A released piece's ⋯ rises over its player with the post's own Edit
+  (the site's composer, as on its page), Share…, Hide from your Gallery or
+  Show in your Gallery (its tile's own eye does the telling, with its
+  toast and Undo) and the post's own Delete, which asks once.
+- At Blooby's address the Pad's and Flip's tile is the Studio signed out
+  too (it asks them to sign in and comes back; app.py `_site_studio`), and
+  Skribl's /library goes to the Studio (the brand's `library`).
+
+**Waiting, said for the owner:** the Library's "N of 100 drafts" near the
+limit (the limit is not yet one of Skribl's seams), and the easel's own
+strip, sittings and all (its player has a progress hairline, not a line).
+
+**Checks:** `verify_studio.py` 15, new, six rows, and 12's signed-out row
+turned round; `verify_socialart.py` 11, the ☰ and /library rows turned
+round. Each shown red by breaking its part (no ⋯ on the tiles; the file
+without its drawing; a rename leaving the name; Delete not asking; a rename
+without Skribl's check; Hide not telling the site; the signed-out tile as
+it was).
