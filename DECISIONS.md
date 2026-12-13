@@ -64501,12 +64501,21 @@ LEARNED, FOR THE NEXT SESSION:
 - A dialog rendered only behind a host's seam is never in verify_a11y's
   census: SEAM_MODALS names it and the suite that turns the seam on walks it.
 
-WAITING ON THE OWNER: nothing. ASKED AT THE END, NOT DECIDED: in the
-Studio a draft's tile opens the Pad; the owner asked what the easel is for,
-and Cal offered that a tile could put its draft on the easel to watch first,
-Keep drawing one click away. A question, not an OK: mock it before building.
+WAITING ON THE OWNER: nothing.
 
-NEXT, the owner's: a walk around the new home at blooby.app on the phone
+FIRST THING NEXT SESSION, the owner's word ("mock A first thing in the new
+session", Dec 13, about 2:10 PM): the Studio's easel. The owner, at
+blooby.app on a desk: "I go to studio and click on a draft, it opens it in
+blooby. pad. What is the point of the player on the left?" The easel plays
+the newest piece only; any other draft's tile skips it for the Pad, so for
+work in progress it adds little (the owner is right). Mock A: a draft's tile
+puts it on the easel (it plays, Keep drawing one tap away), as a released
+piece already plays on the stage on a desk; beside it B (as it is) and C (no
+easel: the Studio a plain grid, a tap opens the piece), each with "now",
+phone and desk, light and dark, and Cal's pick (A) with its reason. The
+mock is not an OK: build on a plain yes.
+
+THEN, the owner's: a walk around the new home at blooby.app on the phone
 (Make, draw, post; the Studio and its ⋯; a drawing's link page; How it
 works), sending anything that is off, since much of it is live there for
 the first time. Then the next big thing is theirs: watching a drawing come
