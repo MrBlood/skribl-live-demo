@@ -1442,6 +1442,7 @@ with sync_playwright() as p_:
                                    .map(e => e.matches('.fo-btn') ? 'follow' : e.matches('[data-share]') ? 'share'
                                         : e.matches('[data-person-menu]') ? 'more' : e.matches('[href$="/you/edit"]') ? 'edit'
                                         : e.matches('[data-face-sheet]') ? 'face' : e.matches('a[href$="/social/you"]') ? 'gear'
+                                        : e.matches('[data-studio-door]') ? 'studio'
                                         : e.tagName.toLowerCase()) }; }""")
             close_ctx(ctx, pg)
         # FOLLOWS (the owner's B, Nov 13): Follow first in the row on somebody
@@ -1450,10 +1451,12 @@ with sync_playwright() as p_:
         # that the empty circle is the door, so the row is Edit profile and
         # Share. Read from her row, so a section run alone still asks the
         # right question (section 2 pins the circle and, once she has drawn
-        # one, Change my face).
-        mine = ["edit", "face", "share"] if (person_row("mira") or [None] * 4)[3] else ["edit", "share"]
+        # one, Change my face). THE STUDIO beside Edit profile (the owner's
+        # "All yes", Dec 12: verify_studio.py 1 reads it).
+        mine = (["edit", "studio", "face", "share"] if (person_row("mira") or [None] * 4)[3]
+                else ["edit", "studio", "share"])
         check("the row of buttons: on somebody else's profile Follow, Share and ⋯ (follows: Follow first); on your own"
-              " Edit profile, your face once you have one, and Share (and on a desk the gear), no Follow",
+              " Edit profile, the Studio, your face once you have one, and Share (and on a desk the gear), no Follow",
               all(places[(s, "juno")]["acts"] == ["follow", "share", "more"] for s in ("phone", "desk"))
               and places[("phone", "mira")]["acts"] == mine
               and places[("desk", "mira")]["acts"] == mine + ["gear"],
