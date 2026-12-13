@@ -226,9 +226,12 @@ def _coming(token, skribl_blueprint):
         return {"gone": True}
     if not got["posts"] and not got["drafts"]:
         return None
+    # A drawing's picture is its poster cut to its plate, as the site's tiles
+    # cut it (_gallery.html plate_frame); a draft's, its own thumbnail.
     items = [{"title": p["title"], "what": "Posted, in the Gallery" if p["visibility"] == "public" else "Posted, link only",
-              "pic": url_for(skribl_blueprint + ".skribl_poster", public_id=p["id"])} for p in got["posts"]]
-    items += [{"title": d["title"], "what": "A draft", "pic": d.get("thumbnail")} for d in got["drafts"]]
+              "pic": url_for(skribl_blueprint + ".skribl_poster", public_id=p["id"], w="s"),
+              "plate": {"canvas_w": p.get("canvas_w"), "canvas_h": p.get("canvas_h")}} for p in got["posts"]]
+    items += [{"title": d["title"], "what": "A draft", "pic": d.get("thumbnail"), "plate": None} for d in got["drafts"]]
     return {"items": items, "posts": len(got["posts"]), "drafts": len(got["drafts"])}
 
 

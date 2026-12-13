@@ -23,7 +23,7 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'skribl/_skribl_nib.html' import nib, book %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
-{% from 'social/_gallery.html' import eye_words with context %}
+{% from 'social/_gallery.html' import eye_words, plate_frame with context %}
 
 {#- A PIECE IN PROGRESS'S ⋯ (the one Studio's third answer, "Yes", Dec 13): on
     the eye's own chip and in its place, the tile and it side by side in one
@@ -152,9 +152,12 @@
 .st-bring-p { margin: 0 4px 14px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
 .st-bring-list { display: grid; gap: 10px; max-height: 40vh; margin: 0 0 12px; padding: 0 4px; overflow: auto; list-style: none; }
 .st-bring-list li { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.st-bring-pic { flex: none; width: 64px; height: 48px; overflow: hidden; border-radius: 8px; background: #f6f2ea;
-                box-shadow: 0 0 0 1px var(--card-line); }
-.st-bring-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-bring-pic { display: grid; flex: none; place-items: center; width: 64px; height: 48px; overflow: hidden; border-radius: 8px;
+                background: var(--blooby-paper, #f6f2ea); box-shadow: 0 0 0 1px var(--card-line); }
+.st-bring-pic > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-bring-plate { position: relative; overflow: hidden; aspect-ratio: var(--plate-a); width: min(100%, calc(48px * var(--plate-a))); }
+.st-bring-plate img { position: absolute; left: var(--plate-x); top: var(--plate-y); display: block; width: var(--plate-w);
+                      max-width: none; height: auto; }
 .st-bring-words { min-width: 0; }
 .st-bring-words b { display: block; overflow: hidden; color: var(--ink); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .st-bring-words span { color: var(--ink-2); font-size: 14px; }
@@ -274,7 +277,7 @@
       <p class="st-bring-p">Bring these into your Studio? They stay just as they were, and they become yours here.</p>
       <ul class="st-bring-list" role="list">
         {%- for it in coming['items'][:12] %}
-        <li><span class="st-bring-pic">{% if it.pic %}<img src="{{ it.pic }}" alt="" loading="lazy" decoding="async">{% endif %}</span><span class="st-bring-words"><b>{{ it.title }}</b><span>{{ it.what }}</span></span></li>
+        <li><span class="st-bring-pic">{% if it.plate %}<span class="st-bring-plate" style="{{ plate_frame(it.plate) }}"><img src="{{ it.pic }}" alt="" loading="lazy" decoding="async"></span>{% elif it.pic %}<img src="{{ it.pic }}" alt="" loading="lazy" decoding="async">{% endif %}</span><span class="st-bring-words"><b>{{ it.title }}</b><span>{{ it.what }}</span></span></li>
         {%- endfor %}
       </ul>
       {% if coming['items']|length > 12 %}<p class="st-bring-more">and {{ coming['items']|length - 12 }} more</p>{% endif %}

@@ -110,8 +110,8 @@ def pack(posts, drafts):
 def read(token):
     """AT THE NEW ADDRESS: what the token brings, as it is now, or None when it
     is not one or has run out: {"posts": [{"id", "title", "kind", "pages",
-    "visibility"}] (those still without an owner), "drafts": [the drafts'
-    summaries, as the drafts list gives them]}."""
+    "visibility", "canvas_w", "canvas_h"}] (those still without an owner),
+    "drafts": [the drafts' summaries, as the drafts list gives them]}."""
     got = _load(token)
     if got is None:
         return None
@@ -120,7 +120,7 @@ def read(token):
             .all() if got["p"] else [])
     order = {pid: i for i, pid in enumerate(got["p"])}
     posts = [{"id": r.public_id, "title": r.title or "Untitled Skribl", "kind": r.kind or "pad",
-              "pages": r.pages or 1, "visibility": r.visibility}
+              "pages": r.pages or 1, "visibility": r.visibility, "canvas_w": r.canvas_w, "canvas_h": r.canvas_h}
              for r in sorted(rows, key=lambda r: order.get(r.public_id, 0))]
     return {"posts": posts, "drafts": list_drafts(PARKED + got["k"])}
 
