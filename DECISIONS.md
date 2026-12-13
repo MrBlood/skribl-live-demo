@@ -64174,3 +64174,47 @@ saves a file under one) have new ones; every icon other pages draw renders
 byte for byte as before. And two of Cal's own rows were wrong, not the
 Studio: section 15 shared section 10's member (her own now), and section 7
 looked for tiles straight inside the grid after the ⋯ put each in a cell.
+
+## After v331 -- The Pad, Blooby's everywhere, part A: Skribl's own icon (the owner's "Yes", Dec 13)
+
+The map's second answer, mocked in pad.html; the owner's answer to its first
+question, A, "Blooby's Pad, the same everywhere". Part A of three (B: the
+old icon's note and Bring my drawings; C: the demo's address pointing to
+blooby.app). docs/SOCIAL-SITE.md section 119.
+
+**Built:** a Skribl icon added from the Pad at blooby.app opens the site's
+Pad there, as a browser does: its mark and hello, the Studio tile, Blooby's
+Gallery, Skribl's /library and /gallery sending people on, a drawing's link
+page with "‹ Blooby", the picture a link shows saying "blooby.". In its ☰,
+before Settings, a door to Blooby, since an icon's first screen has no ‹ to
+go back with: Blooby's own icon, "Blooby" and "Home, your page and friends"
+to Home; signed out "Sign in to Blooby" and "For your Studio, and to post
+there", and back to the page. Flip's the same; a browser has none. At every
+other address, the demo's own name among them, Skribl's icon is Skribl's.
+It serves icons already added at blooby.app: once "Blooby's icon only"
+(item 14 of "totally integrated") is built, Blooby's ☰ stops offering
+Skribl's.
+
+**How, in Skribl's seam** (skribl/brand.py, docs/INTEGRATION.md): two keys a
+host may answer. `own_app` says the brand dresses Skribl's own app too; the
+host's answer is asked there now, and counts only with it, so a host that
+does not say it gets Skribl's own app byte for byte as before. `door`
+(`href`, `label`, `sub`, `icon`) is that app's way to the host, shown in it
+alone, and refused without `own_app`. The site answers both at its own
+address (app.py `_site_brand`, `door`). The door's icon is drawn 22px, the
+size of every row's drawing, so its words line up with theirs (the mock had
+it at 24).
+
+**Checks:** `verify_hostseams.py`: its own-app rows turned round (asked, not
+counting without `own_app`), and three new: `own_app` dressing the app, the
+door in both editors before Settings and none in a browser, a wrong answer
+refused. `verify_hello.py`: the icon's Pad and hello at the site's address
+are the site's. `verify_socialart.py` 9, 11, 12 and 14 turned round (the
+Gallery and Library, the ‹ with nothing before, the link page, the card),
+and one new in 11: the site's door, signed in and out, painted and rounded.
+Each shown red by breaking its part: `own_app` ignored (hostseams 2 rows,
+hello 2, socialart 6); no door in the menu (hostseams and socialart, the door
+rows); the door in a browser too (the same two); a door without `own_app`
+taken (hostseams, the refusals); signed out, the signed-in door, and the
+icon not rounded (socialart, the door row); the site as before, no
+`own_app` and no door (hello 2, socialart 3).

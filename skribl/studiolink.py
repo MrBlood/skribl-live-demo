@@ -9,8 +9,8 @@ it is:
     skribl.set_studio(fn, app=app)
 
 `fn()` is called on the Pad's and Flip's own pages, in Skribl's own app too
-(where the brand resolver is not asked: a Studio is the person's own work,
-not a look), never in a host's composer, and answers None (the ☰ keeps
+(where a host's brand counts only with `own_app`: a Studio is the person's
+own work, not a look), never in a host's composer, and answers None (the ☰ keeps
 Skribl's Library, or the host's own place for a person's drawings,
 brand.py `library`) or a mapping of:
 
