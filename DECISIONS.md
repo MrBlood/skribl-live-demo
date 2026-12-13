@@ -63964,3 +63964,46 @@ the Studio in Blooby. Round four (the sittings on the strip) and "A way
 out of the Pad" wait behind it, one question at a time, as the owner asked.
 
 Docs only: no code, no check.
+
+## After v331 -- The map's four answers, and the Studio's bar (Dec 13 morning)
+
+The map's questions, one at a time as the owner asked, each with Cal's
+pick, each answered "Yes":
+1. 6:16 AM. Should the Library and the Studio become one place, the Studio
+   in Blooby, keeping everything the Library does (the big player, full
+   screen, search and filters, link-only drawings, files, delete keys)?
+   Yes. To be mocked before it is built.
+2. 6:19 AM. Should the Pad be Blooby's Pad everywhere: the Skribl icon
+   opening it at blooby.app with the Studio and Blooby's places in its ☰
+   and Post going to Blooby; the demo's own address pointing people to
+   blooby.app, old drawing links still working; the old icon given a
+   gentle note to add Skribl again from blooby.app? Yes. To be mocked
+   before it is built.
+3. 6:24 AM. Should the Studio show Blooby's tab bar (the rail on a desk),
+   so it is plainly part of Blooby and never a dead end, artist-only
+   inside: no feed, no counts, nothing seen until released? Yes, as "A way
+   out of the Pad" mocked it (D). Built here.
+4. 6:29 AM. Watching the sittings: gaps in the strip where each sitting
+   began, like chapters; "sitting 4 of 9" between the two clocks; a post
+   keeping where in the drawing each sitting began, never when; on the
+   Studio's easel and the Pad's replay (and a drawing's own page, where
+   round four showed it), not on cards in a feed? Yes, round four's A, as
+   mocked.
+
+Built for the third: docs/SOCIAL-SITE.md section 114. The Studio is no
+longer a focused page: it wears Blooby's bar, its top still only the arrow
+back (no bell, no letters, no counts), its own rule for a focused page's
+top gone with the focus.
+
+**Learned:** with the bar comes Make's sheet, which every page with the bar
+carries, and its script took a tap on any draft tile into a new post
+(compose.js: the old Drafts tab's way, the owner's yes of Nov 19). On the
+Studio that would have opened a work in progress as a post. The Studio's
+own tiles now keep their link, to their editor; `verify_studio` 6 caught it
+(a Flip piece's tile no longer reached Flip), red with the bar alone and
+green with the fix.
+
+**Checks:** `verify_studio.py` 3, its quiet row turned round: Blooby's bar
+on the Studio, painted, with its tabs; no bell nor letters; the arrow.
+Shown red on today's page (no bar) and green with it. `verify_studio.py` 6
+taps the tile after scrolling it into view, as a person does.

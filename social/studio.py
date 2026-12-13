@@ -18,8 +18,10 @@ composer plays a draft), its title, when it was started, and Keep drawing,
 which opens it in the editor that made it (?draft=<id>, the editors' own
 hand-off); then the rest of the work in progress on the Gallery's wall ("Also
 working on"), then Released, then Make's Draw and Flip ("Start something").
-Empty, Draw and Flip come first, with one quiet line. Quiet: no tab bar, no
-counts, no bell (hide_nav), and an arrow that goes back where you came from.
+Empty, Draw and Flip come first, with one quiet line. Quiet: no counts, no
+bell, and an arrow that goes back where you came from; and Blooby's own bar
+(the owner's yes, Dec 13: "artist only, but ... be a part of blooby"), so it
+is never a dead end.
 """
 from flask import redirect, url_for
 
@@ -157,7 +159,7 @@ def register(bp, skribl_blueprint="skribl"):
         mine = works(me, skribl_blueprint)
         out, more = released(me)
         easel = mine[0] if mine else None
-        return _page("studio.html", here="studio", hide_nav=True, easel=easel, rest=mine[1:], released=out,
+        return _page("studio.html", here="studio", easel=easel, rest=mine[1:], released=out,
                      more=more, gallery_url=url_for("social.profile_tab", handle=me.handle, tab="gallery"),
                      profile_url=url_for("social.profile", handle=me.handle),
                      draft_api=(url_for(skribl_blueprint + ".get_saved_draft", draft_id=easel["id"])

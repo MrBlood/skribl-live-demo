@@ -904,7 +904,11 @@
      link's own. */
   doc.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.gal-tile.is-draft[data-draft]') : null;
-    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    /* THE STUDIO'S OWN TILES GO TO THEIR EDITOR (round one: "each to its editor"). Since the Studio wears
+       Blooby's bar (the owner's yes, Dec 13) this sheet is on its page too; a piece there is the artist's
+       work in progress, never a post in the making, so its link is its own. */
+    if (!a || a.closest('[data-studio-works]')) return;
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (draft({ id: a.getAttribute('data-draft'), kind: a.getAttribute('data-kind'), from: a })) e.preventDefault();
   });
 
