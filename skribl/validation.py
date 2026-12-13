@@ -156,6 +156,55 @@ def _recolor_moments(pts, src):
     return [n for n, _ in out]
 
 
+def _play_times(payload):
+    """THE REPLAY'S CLOCK AT EVERY POINT of a Pad drawing, as the player runs
+    it at 1x (inlineplayer.js buildTimeline): (points, drawn, play_t, play,
+    moments), or None for a Flip and a drawing of fewer than two points.
+
+      drawn    every positive gap between consecutive points, uncapped
+      play_t   when each point is laid down in the replay: the same gaps, each
+               capped by the payload's pauseMode (Tight when it has none),
+               each recolour moment adding its RUN from the point it was made
+      play     how long the whole replay runs, the runs after the last point
+               included
+      moments  the recolour moments (_recolor_moments), for the line's shape
+
+    One function for the line under a drawing (_payload_line) and for where
+    each sitting began in it (_payload_sittings), so the two cannot disagree
+    about where a moment of the drawing is."""
+    if not isinstance(payload, dict) or _payload_kind(payload) == "flip":
+        return None
+    frames = payload.get("frames")
+    if isinstance(frames, list) and frames:
+        first = frames[0]
+        pts = first.get("strokes") if isinstance(first, dict) else None
+    else:
+        pts = payload.get("strokes")
+    if not isinstance(pts, list) or len(pts) < 2:
+        return None
+    mode = payload.get("pauseMode")
+    cap = _PAUSE_CAPS[mode] if isinstance(mode, str) and mode in _PAUSE_CAPS else _PAUSE_CAPS["tight"]
+    drawn = 0.0
+    play_t = [0.0]
+    for i in range(1, len(pts)):
+        a, b = _line_num(pts[i - 1], "t"), _line_num(pts[i], "t")
+        gap = (b - a) if (a is not None and b is not None) else 0
+        if gap > 0:
+            drawn += gap
+            play_t.append(play_t[-1] + (gap if cap is None else min(gap, cap)))
+        else:
+            play_t.append(play_t[-1])
+    moments = _recolor_moments(pts, first if isinstance(frames, list) and frames else payload)
+    shift = j = 0
+    for i in range(len(play_t)):
+        while j < len(moments) and moments[j] <= i:
+            shift += _RECOLOR_RUN_MS
+            j += 1
+        play_t[i] += shift
+    play = play_t[-1] + _RECOLOR_RUN_MS * (len(moments) - j)   # the runs after the last point
+    return pts, drawn, play_t, play, moments
+
+
 def _payload_line(payload):
     """The in-post line's summary for a Pad Skribl, as a dict, or None.
 
@@ -196,36 +245,10 @@ def _payload_line(payload):
 
     Pure + import-light so it can be unit-tested headless.
     """
-    if not isinstance(payload, dict) or _payload_kind(payload) == "flip":
+    timed = _play_times(payload)
+    if timed is None:
         return None
-    frames = payload.get("frames")
-    if isinstance(frames, list) and frames:
-        first = frames[0]
-        pts = first.get("strokes") if isinstance(first, dict) else None
-    else:
-        pts = payload.get("strokes")
-    if not isinstance(pts, list) or len(pts) < 2:
-        return None
-    mode = payload.get("pauseMode")
-    cap = _PAUSE_CAPS[mode] if isinstance(mode, str) and mode in _PAUSE_CAPS else _PAUSE_CAPS["tight"]
-    drawn = 0.0
-    play_t = [0.0]
-    for i in range(1, len(pts)):
-        a, b = _line_num(pts[i - 1], "t"), _line_num(pts[i], "t")
-        gap = (b - a) if (a is not None and b is not None) else 0
-        if gap > 0:
-            drawn += gap
-            play_t.append(play_t[-1] + (gap if cap is None else min(gap, cap)))
-        else:
-            play_t.append(play_t[-1])
-    moments = _recolor_moments(pts, first if isinstance(frames, list) and frames else payload)
-    shift = j = 0
-    for i in range(len(play_t)):
-        while j < len(moments) and moments[j] <= i:
-            shift += _RECOLOR_RUN_MS
-            j += 1
-        play_t[i] += shift
-    play = play_t[-1] + _RECOLOR_RUN_MS * (len(moments) - j)   # the runs after the last point
+    pts, drawn, play_t, play, moments = timed
     total = play or 1
     n = LINE_SHAPE_BINS
     ink = [0.0] * n
@@ -254,12 +277,17 @@ def _payload_line(payload):
 #: Two takes this close are one sitting: a break to look, a drink, a call.
 SITTING_GAP_MS = 30 * 60 * 1000
 
+#: Where each sitting began is kept for a piece of fewer sittings than this
+#: (_payload_sittings `begins`): a line rides in every listing of the drawing.
+MAX_SITTING_BEGINS = 200
+
 
 def _payload_sittings(payload):
     """THE SITTINGS (the Studio's, the owner's "All yes" to round two, Dec
     12): how many sittings a Pad drawing took and over how long, from its
     `takes` (app.js: each take's start by the clock on the wall, and the first
-    point it laid down), as {"sittings": n, "over": ms}, or None.
+    point it laid down), as {"sittings": n, "over": ms, "begins": [ms, ...]},
+    or None; `begins` only where there is more than one sitting.
 
     A take's points count their time from its own start, so it ends at its
     start plus its last point's time; two takes with no more than
@@ -268,7 +296,7 @@ def _payload_sittings(payload):
     kept) are one sitting more, its day unknown. `over` runs from the first
     take's start to the last one's end.
 
-    Only these two numbers ever leave a draft: a post keeps them in its line
+    Only these numbers ever leave a draft: a post keeps them in its line
     and lets the times go (creation.py, "what a post must not carry"), so
     nobody can read when somebody drew. None for a Flip, for a drawing
     without takes, and for takes that name no point."""
@@ -305,11 +333,22 @@ def _payload_sittings(payload):
         to = kept[i + 1][1] if i + 1 < len(kept) else len(pts)
         last = max((_line_num(p, "t") or 0) for p in pts[frm:to])
         ends.append(at + max(0, int(last)))
-    sittings = 1 + (1 if kept[0][1] > 0 else 0)
+    starts = [kept[0][1]] if kept[0][1] > 0 else []
     for i in range(1, len(kept)):
         if kept[i][0] - ends[i - 1] > SITTING_GAP_MS:
-            sittings += 1
-    return {"sittings": sittings, "over": max(0, ends[-1] - kept[0][0])}
+            starts.append(kept[i][1])
+    out = {"sittings": 1 + len(starts), "over": max(0, ends[-1] - kept[0][0])}
+    # WHERE EACH SITTING BEGAN (round four's A, the owner's "Yes", Dec 13): the
+    # point each sitting after the first started at, said as where the replay
+    # reaches it at 1x (_play_times), so the strip under the drawing can break
+    # there like chapters and its words can say "sitting 4 of 9" before the
+    # drawing is fetched. A place in the drawing, never a time on the clock.
+    # A piece of more than MAX_SITTING_BEGINS sittings keeps its count alone.
+    timed = _play_times(payload) if starts and len(starts) < MAX_SITTING_BEGINS else None
+    if timed is not None:
+        play_t = timed[2]
+        out["begins"] = [int(round(play_t[i])) for i in starts]
+    return out
 
 
 def _payload_canvas(payload):

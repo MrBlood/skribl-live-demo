@@ -1357,9 +1357,14 @@ window._skriblFullFit = () => { if (!padFull || !padFull.isOn()) return false; p
 // paused. Each Play builds a new timeline, so the shape and the clock are
 // rebuilt when the bar appears.
 let padMap = null;
+// Where each sitting after the first began, as fractions of this replay (round
+// four's A): the breaks in the strip, worked out when the bar appears
+// (editor_draft.js sittingStarts, the takes a post's line groups by its rule).
+let padSit = null;
 if (playScrub && window.SkriblReplayLine) {
   padStrip = SkriblReplayLine.scrub(playScrub, {
     points: () => playTimeline || [], total: () => playTotal, map: () => padMap,
+    sittings: () => padSit,
     frac: () => (playTotal ? (playPaused || scrubbing ? lastTargetMs
       : Math.min(playTotal, (performance.now() - playStart) * replayRate)) / playTotal : 0),
     seek: editorSeek,
@@ -1370,6 +1375,9 @@ if (playScrub && window.SkriblReplayLine) {
   new MutationObserver(() => {
     if (playScrub.hidden || !playTimeline) return;
     padMap = SkriblReplayLine.clockMap(playTimeline, strokes);
+    padSit = typeof sittingStarts === 'function' && playTotal
+      ? sittingStarts().map(p => { const e = playTimeline.find(q => q.i >= p); return (e ? e.playT : playTotal) / playTotal; }) : [];
+    if (!padSit.length) padSit = null;
     padStrip.reset();
     padStrip.paint(0);
   }).observe(playScrub, { attributes: true, attributeFilter: ['hidden'] });
