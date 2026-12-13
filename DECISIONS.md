@@ -63643,3 +63643,31 @@ wait to hear the big idea. 🩸"), and Cal read it as a request to open a
 new session and opened one. It was the primer for this one. The second
 session made no changes and was closed on the owner's word. A pasted
 goodbye from Cal is the record of where things stand, not a request.
+
+**Round one of the mocks, and the owner's "All yes"** (about 6:10 PM):
+https://claude.ai/artifact/4Rch7pL1nJsSFPZv1ETgp3, shot on a copy of the
+site with a test artist (Ana Ruiz) and the owner's own drawings, a 402px
+touch phone and a desk, light and dark, today's Drafts tab beside each.
+Three questions, each answered yes:
+1. **C, the easel.** The piece last worked on stands big at the top, ready
+   to play itself ("drawn in 4 h 12 min"), its title and story under it
+   ("Started Nov 3 · 9 sittings"), Keep drawing and Release; then the rest
+   of the work in progress on the Gallery's wall ("Also working on"), then
+   Released, then Make's Draw and Flip to start something. On a desk the
+   drawing and its words sit side by side. Quiet: no feed, no counts, no
+   bell, no tab bar; the arrow goes back where you came from; said once,
+   "Just you in here. Nothing leaves until you release it." Empty, on a
+   first visit: Draw and Flip, and "Room for a quick doodle, or a piece
+   that takes months." (Not chosen: A, shelves alone; B, one wall under a
+   Working on | Released switch.)
+2. **The way in from your profile:** a Studio button beside Edit profile,
+   with the Pad's nib, on your own profile only; the Drafts tab moves into
+   the Studio.
+3. **Released stays in the Studio**, so it holds the artist's whole body of
+   work.
+Every word in the mock is in the site's own inks (the small grey line
+6.98:1 on the lilac page in light, 10.12:1 in dark). Flip: shared, Make's
+two cards, and a Flip in progress on the same shelves as a drawing. Next,
+round two, before anything is built: what Release does, the sittings, the
+way in from the Pad and from Skribl's own icon, and room for more drafts
+(which may cost: asked first).
