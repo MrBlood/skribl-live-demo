@@ -104,6 +104,8 @@
    *   pick(c)    the caller applies a new choice (re-anchoring its own clock)
    *   playMs()   the replay's length at 1×, for Fit and its number
    *   drawnMs()  the artist's time, or null where it means nothing (a Flip)
+ *   madeMs()   over how long it was made (the sittings' span, a line's
+ *              `over`): "Drawn in 4 hr 12 min over 3 weeks"; omitted or 0, nothing
    *   fit        false to leave Fit out (a Flip loops; it has no "whole")
    *   lead()     what the line opens with when there is no drawn time -- the
    *              in-post player's "<b>12 pages</b> · " for a Flip -- or omitted
@@ -145,8 +147,9 @@
     function update() {
       var c = o.choice(), p = o.playMs(), d = o.drawnMs ? o.drawnMs() : null, r = rate(c, p);
       btn.firstChild.textContent = (c === 'fit' ? 'Fit · ' : '') + label(r);
-      drawn.innerHTML = d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b><span class="rl-m"> · </span>'
-        : o.lead ? o.lead() || '' : '';
+      var mo = d && o.madeMs ? madeOver(o.madeMs()) : '';
+      drawn.innerHTML = d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b>' + (mo ? '<span class="rl-m"> ' + mo + '</span>' : '') +
+        '<span class="rl-m"> · </span>' : o.lead ? o.lead() || '' : '';
       skip.hidden = !(d && d - p >= d / 10 && d - p >= 1000);
       // The speeds lit by the choice, the song's two (data-s) by what it is doing.
       var s = song && (o.songPick() || (songRate(r) === r ? 'with' : 'own'));

@@ -485,6 +485,9 @@ let recolors = [];
 // what they add up to (the server counts them and lets the times go:
 // validation._payload_line, creation.py).
 let takes = [];
+// A posted drawing's span, from its line (the link page's, before its data):
+// what its replay line says after "Drawn in", "over 3 weeks".
+let madeOverMs = 0;
 /* Takes as stored: each {at, from} a whole number, from ascending and inside
    the points there are, one per first point (the later of two at one point:
    an empty take that was continued). */
@@ -3558,8 +3561,11 @@ function showPlayerError(msg, canRetry) {
     // line in the post's own numbers (the real ones replace it).
     const track = document.getElementById('playerProgress'), line = pre.line;
     if (track) track.classList.add('rl-scrub');
+    // Over how long it was made (the sittings): the post's line says it, its drawing keeps no takes.
+    madeOverMs = (line && line.over) || 0;
     if (line && window.SkriblReplayLine) SkriblReplayLine.attach(document.getElementById('playerLine'), {
-      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn });
+      choice: () => SkriblReplayLine.fromPost(line.speed, line.drawn), playMs: () => line.play, drawnMs: () => line.drawn,
+      madeMs: () => madeOverMs });
     // Re-fit on a turn of the phone while the data is still coming (the same
     // listener initPlayer adds later, so it is added once).
     capWire();
@@ -4569,7 +4575,7 @@ function showPlayerError(msg, canRetry) {
   const _drawn = isFlip ? 0 : SkriblReplayLine.drawnMs(strokes);
   setReplayRate(isFlip ? 1 : SkriblReplayLine.fromPost(authorSpeed, _drawn), totalMs);
   SkriblReplayLine.attach(document.getElementById('playerLine'), {
-    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, fit: !isFlip,
+    choice: () => replayChoice, playMs: () => totalMs, drawnMs: () => _drawn, madeMs: () => madeOverMs, fit: !isFlip,
     song: () => !!post.hasAudio, songPick: () => songPick,
     pickSong: (p) => { songPick = p; if (running) paStartAtElapsed(elapsedBase + segElapsed()); },
     pick: (c) => {

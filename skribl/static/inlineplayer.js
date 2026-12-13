@@ -2332,6 +2332,8 @@
              steps aside (no number, so no "long pauses skipped" either) and
              the lead says each hand's time. */
           drawnMs: function () { return hands ? null : payload ? drawnMs : info ? info.drawn : null; },
+          // Over how long it was made (the sittings, its line's `over`): a post keeps no takes to count it from.
+          madeMs: function () { return hands || !info ? 0 : info.over; },
           lead: function () {
             var n = flipFrames ? flipFrames.length : payload ? 0 : pagesN;
             return n > 1 ? '<b>' + n + ' pages</b><span class="rl-m"> · </span>'

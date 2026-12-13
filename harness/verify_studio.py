@@ -42,6 +42,12 @@ people.
      post and the piece has moved: gone from the drafts, the one before it on
      the easel, it first under Released; nobody lets go of anybody else's
      draft; a Flip piece's Release the same, in Flip.
+  11. THE SITTINGS (round two, "All yes"): the Pad keeps when each take
+     began (a finished take, then Keep drawing: two, the second from the first
+     one's end), in the drawing and its autosave; a draft made over three
+     weeks says "3 sittings" on the easel and on a tile, its pill "drawn in
+     27 sec, over 3 weeks"; posted, its pill says the same and the drawing
+     anybody can fetch holds no times.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -825,6 +831,113 @@ with sync_playwright() as p:
                   json.dumps([ben_st, ben_j, f1 in left])[:300])
         except Exception as exc:  # noqa: BLE001
             stopped(10, exc)
+
+    # ------------------------------------------------------------------ 11
+    if part(11, "the sittings: kept by the Pad, said in the Studio and on the pill, never posted"):
+        try:
+            P = people(b)
+            tag = P["tag"]
+            DAY = 86400000
+            T0 = int(time.time() * 1000) - 30 * DAY
+
+            def weeks(seed):
+                """Three takes of ten points each, three weeks apart: each take's points count from its start."""
+                pts = []
+                for k in range(3):
+                    pts += [{"x": round(300 + i * 9 + k * 30, 1), "y": round(200 + math.sin((i + seed) / 3) * 40, 1),
+                             "color": "#7c5cff", "size": 6, "t": i * 1000, "start": i == 0} for i in range(10)]
+                body = drawing(seed=seed)
+                body["frames"][0]["strokes"], body["frames"][0]["strokeGroups"] = pts, [10, 10, 10]
+                body["takes"] = [{"at": T0, "from": 0}, {"at": T0 + 10 * DAY, "from": 10}, {"at": T0 + 21 * DAY, "from": 20}]
+                return body
+
+            gus = member(b, "gus", "Gus Hale")
+            one = drawing(seed=60, n=10, step=1000)
+            one["takes"] = [{"at": T0 + 25 * DAY, "from": 0}]
+            q = save_draft(gus, "pad", f"Quick one {tag}", one, thumb_of((31, 27, 46)))
+            w = save_draft(gus, "pad", f"Three weeks {tag}", weeks(61), thumb_of((124, 92, 255)))
+            ctx, pg = browser_as(b, gus, "phone", "light")
+            studio(pg)
+            g = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            e_ = g.get("easel") or {}
+            check("a draft made over three weeks says so: the easel \"Started just now · 3 sittings\" and its pill \"drawn"
+                  " in 27 sec, over 3 weeks\"; another, one sitting, \"1 sitting · 9 sec\" on its tile",
+                  e_.get("title") == f"Three weeks {tag}" and e_.get("line") == "Started just now · 3 sittings"
+                  and e_.get("pill") == "drawn in 27 sec, over 3 weeks"
+                  and [(t["title"], t["line"]) for t in g["works"]] == [(f"Quick one {tag}", "1 sitting · 9 sec")],
+                  json.dumps({"easel": {k: e_.get(k) for k in ("title", "line", "pill")}, "works": g["works"]})[:500])
+            # POSTED, as Release sends it: the line keeps the count and the span; the drawing holds no times.
+            gc = gus.client()
+            gc.get("/social/")
+            st_, j = gc.post_json("/social/posts", {"art": True, "title": f"Three weeks {tag}", "payload": weeks(61), "draft": w})
+            post = (j or {}).get("post") if isinstance(j, dict) else None
+            sk = db("select skribl_id from social_posts where public_id = ?", (post or "",))
+            sk = sk[0][0] if sk else None
+            stored = db("select payload_json, line_json from skribl_posts where public_id = ?", (sk or "",))
+            payload_s, line_s = (stored[0] if stored else ("", ""))
+            fetched = (gus.ctx.request.get(BASE + f"/api/skribls/{sk}").json() or {}) if sk else {}
+            # ON A CARD (his page's Posts, as the mock had it): the pill. ON ITS OWN PAGE: the line under the drawing.
+            ctx, pg = browser_as(b, gus, "phone", "light")
+            pg.goto(BASE + "/social/@gus")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(800)
+            pill = pg.evaluate("(id) => { const e = document.querySelector('.post-card[data-post=\"' + id + '\"] .skribl-inline-play span');"
+                               " return e ? e.textContent.trim() : null; }", post)
+            pg.goto(BASE + f"/social/p/{post}")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(1200)
+            said = pg.evaluate("() => { const e = document.querySelector('.post-art .rl-drawn'); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; }")
+            close_ctx(ctx, pg)
+            line = json.loads(line_s) if line_s else {}
+            check("posted, it keeps how many sittings and over how long, and never when: its line has sittings 3 and"
+                  " three weeks; the drawing stored and the drawing anybody can fetch hold no takes; on a card its pill"
+                  " says \"drawn in 27 sec, over 3 weeks\", and on its own page the line under it \"Drawn in 27 sec over"
+                  " 3 weeks · watching at …\"",
+                  st_ == 200 and line.get("sittings") == 3 and 21 * DAY <= line.get("over", 0) < 22 * DAY
+                  and "takes" not in json.loads(payload_s or "{}") and '"takes"' not in json.dumps(fetched)
+                  and pill == "drawn in 27 sec, over 3 weeks" and said == "Drawn in 27 sec over 3 weeks ·",
+                  json.dumps({"status": st_, "line": line, "stored has takes": '"takes"' in (payload_s or ""),
+                              "fetched has takes": '"takes"' in json.dumps(fetched), "pill": pill, "line words": said})[:600])
+            # THE PAD KEEPS THEM: a take, finished; Keep drawing; another.
+            ctx, pg = browser_as(b, None, "desk", "light")
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => typeof serializeSkribl === 'function' && !!document.getElementById('canvas')", timeout=20000)
+            pg.wait_for_timeout(600)
+            box = pg.eval_on_selector("#canvas", "c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }")
+
+            def stroke(dy):
+                pg.mouse.move(box["x"] + box["w"] * 0.3, box["y"] + box["h"] * 0.4 + dy)
+                pg.mouse.down()
+                for i in range(12):
+                    pg.mouse.move(box["x"] + box["w"] * (0.3 + i * 0.03), box["y"] + box["h"] * 0.4 + dy + (i % 3) * 4)
+                    pg.wait_for_timeout(16)
+                pg.mouse.up()
+                pg.wait_for_timeout(200)
+            kept = {}
+            try:
+                stroke(0)
+                first = pg.evaluate("() => strokes.length")
+                pg.click("#recordBtn")
+                pg.wait_for_selector("#addTakePill:not([hidden])", timeout=10000)
+                pg.wait_for_timeout(1100)
+                pg.click("#addTakePill")
+                pg.wait_for_timeout(300)
+                stroke(60)
+                kept = pg.evaluate("() => ({ now: Date.now(), takes: serializeSkribl().takes, auto: serializeAutosave().takes, n: strokes.length })")
+                kept["first"] = first
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                kept = {"stopped": str(exc).splitlines()[0][:160]}
+            close_ctx(ctx, pg)
+            tk = kept.get("takes") or []
+            check("the Pad keeps when each take began: a take finished, then Keep drawing, two takes, the first from its"
+                  " first point and the second from where the first one's lines end, a second or more apart, both now;"
+                  " in the drawing and in its autosave",
+                  len(tk) == 2 and tk[0]["from"] == 0 and tk[1]["from"] == kept.get("first") and 0 < kept["first"] < kept["n"]
+                  and tk[1]["at"] - tk[0]["at"] >= 1000 and all(abs(kept["now"] - k["at"]) < 120000 for k in tk)
+                  and kept.get("auto") == tk, json.dumps(kept)[:400])
+        except Exception as exc:  # noqa: BLE001
+            stopped(11, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):
