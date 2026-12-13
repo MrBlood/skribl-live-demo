@@ -64243,3 +64243,8 @@ query kept; never the app, a composer's page, a link page or the API; byte
 for byte with no answer; a wrong answer refused; a documented name.
 `verify_social.py` section 1, one new row: the site's answer at a moved
 address, and nothing moving at its own address or with the setting unset.
+Each shown red by breaking its part: the seam not hooked (hostseams 2 rows,
+social 1); Skribl's own app sent on too, a composer's page sent on, every
+page sent on (each: hostseams' "never", social 1); the query dropped
+(hostseams' "sent on", social 1); an address with a path taken (hostseams'
+refusals); the site not answering (social 1).
