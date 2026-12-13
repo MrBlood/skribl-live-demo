@@ -64052,3 +64052,39 @@ nothing is.
 breaking its part (no next page; Load more laying nothing; no eye; no field
 past twelve; the drafts not looked through; Start something staying while
 searching; nothing found saying nothing).
+
+## After v331 -- One Studio, the player: it comes to you (the owner's "Yes", Dec 13)
+
+The one Studio's first answer, made friendlier after the owner's question
+("I'm worried about the player. If on a phone there's a lot of scrolling,
+on desktop it sits next to the list. How can we make it more friendly on
+phone?"), mocked as two phone videos and desk pictures (the map's artifact,
+player.html), "Yes". docs/SOCIAL-SITE.md section 117.
+
+**Built:** on a phone a released piece grows out of the tile you tapped into
+a sheet of the site's paper, nearly the whole screen, and plays there: the
+player its own page plays, with its line (studio.py /studio/piece and
+_studio_piece.html, the post's own `player`), its words ("Released 3 days
+ago · in your Gallery", "not in your Gallery", "link only"), Open its page
+and Copy link. Its finished picture is held in the player's box until the
+drawing has begun to draw itself, then faded away, so it never blinks to
+blank paper. Swipe sideways and the next on the shelf slides in; swipe
+down, tap the grip or press Escape, and it shrinks back into its own tile,
+the shelf brought to it first if it moved out of sight, the tile given the
+focus. A swipe is never a tap: the click a mouse makes after one is not
+passed to the drawing, which pauses on a tap. With Reduce Motion nothing
+flies or slides; it fades in where it lands.
+
+On a desk (900px and over, with work on the easel) the page is the stage
+and the shelf: the easel at the left, sticky, the shelf at its right two
+across. A released piece plays on the stage, its tile "Playing now"; the
+arrow keys step through the shelf; "Back to your work in progress" brings
+the easel back. A desk with nothing on the easel has no stage, so the sheet
+stands in the middle there.
+
+**Checks:** `verify_studio.py` 7 (the stage beside the shelf, in view while
+the shelf scrolls) and 14 (the player: the grow and the shrink read on every
+animation frame, each frame nearer, never a jump back; the swipe; Reduce
+Motion; the desk's stage), each row shown red by breaking its part (the
+piece not given; no grow; no slide; no shrink; no focus back; Reduce Motion
+ignored; no stage on a desk; the stage not staying in view).

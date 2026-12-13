@@ -6628,3 +6628,23 @@ owner's answers"), and what its table said just happens:
 Checks: `verify_studio.py` 5 (everything released and Load more; the eye,
 told to the site and back; the field past twelve pieces; finding by name,
 and nothing found).
+
+## 117. One Studio: the player (Dec 13)
+
+The one Studio's first answer ("Yes", made friendlier after the owner's
+question about scrolling on a phone; DECISIONS.md, "One Studio, the
+player"):
+
+- **On a phone**, a released piece grows out of its tile into a sheet and
+  plays there, with the line its own page has (`studio.py` /studio/piece,
+  `_studio_piece.html`, `studio.js`). Swipe sideways for the next on the
+  shelf; swipe down, the grip or Escape, and it shrinks back into its own
+  tile. Reduce Motion: it fades in and out where it is.
+- **On a desk**, with work on the easel, the easel is the stage beside the
+  shelf (sticky); a released piece plays there, its tile "Playing now", the
+  arrow keys step through, and "Back to your work in progress" brings the
+  easel back. With nothing on the easel, the sheet stands in the middle.
+- Its words: its title, "Released … · in your Gallery" (or "not in your
+  Gallery", or "link only"), Open its page and Copy link.
+
+Checks: `verify_studio.py` 7 and 14.
