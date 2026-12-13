@@ -18,7 +18,8 @@ people.
      drawing's own shape from the first paint (a tall one tall), and the
      same once the player has it (nothing moves); played by the in-post
      player from its own drawing, painted, its pill "drawn in N sec" and no
-     second time beside it; its ground the drawing's own.
+     second time beside it; its ground the drawing's own; a Flip there says
+     its pages and opens in Flip.
   3. THE SHELVES: "Also working on", the rest newest saved first, each to
      its own editor with its line; Released, your art newest first ("Released
      just now"), never a post with words nor anybody else's; "Start
@@ -569,6 +570,16 @@ with sync_playwright() as p:
                       and not x.get("dur") and x.get("ground") == "#f6f2ea" for x in shapes.values()),
                   json.dumps({k: {q: x.get(q) for q in ("ready", "ink", "pill", "pillPainted", "dur", "ground")}
                               for k, x in shapes.items()}))
+            # A FLIP ON THE EASEL: Eve's one piece is a Flip; its pill says its pages, Keep drawing opens Flip.
+            eve = member(b, "eve", "Eve Lund")
+            ef = save_draft(eve, "flip", f"Eve's flip {tag}", drawing(seed=40, flip=True), thumb_of((255, 111, 145)))
+            ctx, pg = browser_as(b, eve, "phone", "light")
+            studio(pg)
+            f_ = (pg.evaluate(READ_STUDIO) or {}).get("easel") or {}
+            close_ctx(ctx, pg)
+            check("a Flip on the easel: played, painted, its pill \"3 pages\", and Keep drawing to Flip with ?draft=<its id>",
+                  f_.get("ready") and isinstance(f_.get("ink"), int) and f_["ink"] > 40 and f_.get("pill") == "3 pages"
+                  and f_.get("keep") == f"/flip?draft={ef}", json.dumps(f_)[:400])
         except Exception as exc:  # noqa: BLE001
             stopped(2, exc)
 
