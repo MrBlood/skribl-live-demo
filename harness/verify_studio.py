@@ -1309,7 +1309,7 @@ with sync_playwright() as p:
                 r.addedNodes.forEach(n => { if (!(n instanceof Element)) return;
                   if (n.classList.contains('st-still')) window.__stills.push(['in', !!n.closest('.st-easel')]);
                   const kind = n.classList.contains('st-fly') ? 'fly'
-                    : (n.parentElement && n.parentElement.matches('.st-easel') && n.classList.contains('st-piece')) ? 'stage' : null;
+                    : (n.parentElement && n.parentElement.matches('.st-easel')) ? (n.classList.contains('st-piece') ? 'stage' : 'easel') : null;
                   if (kind) requestAnimationFrame(() => requestAnimationFrame(() => window.__probe.push({ kind,
                     running: n.isConnected ? n.getAnimations().map(a => a.transitionProperty || 'other') : null }))); });
                 r.removedNodes.forEach(n => { if (n instanceof Element && n.classList.contains('st-still')) window.__stills.push(['out', null]); });
@@ -1481,9 +1481,11 @@ with sync_playwright() as p:
                 pg.keyboard.press("ArrowRight")
                 pg.wait_for_timeout(1500)
                 dk["stepped"] = pg.evaluate(STAGE)
+                pg.evaluate("() => { window.__probe.length = 0; }")
                 pg.click(".st-back")
                 pg.wait_for_timeout(700)
                 dk["home"] = pg.evaluate(STAGE)
+                dk["back moves"] = pg.evaluate("() => window.__probe.filter(p => p.kind === 'easel')")
                 dk["hrefs"], dk["easel"] = hrefs, easel0
             except Exception as exc:  # noqa: BLE001
                 dk["stopped"] = str(exc).splitlines()[0][:160]
@@ -1504,6 +1506,10 @@ with sync_playwright() as p:
                   len(mv.get("stage") or []) == 1 and "opacity" in ((mv.get("stage") or [{}])[0].get("running") or [])
                   and (mv.get("stills") or [])[:2] == [["in", True], ["out", None]],
                   json.dumps(mv)[:300])
+            bm = dk.get("back moves") or []
+            check("and Back to your work in progress fades the easel back the same way: its drawing and its words each on"
+                  " their way in two frames after they are put back, never a pop",
+                  len(bm) == 2 and all("opacity" in (m.get("running") or []) for m in bm), json.dumps(bm)[:300])
         except Exception as exc:  # noqa: BLE001
             stopped(14, exc)
 

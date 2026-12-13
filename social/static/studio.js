@@ -375,10 +375,11 @@
     easel.classList.add('is-turning');
     return wait(still.matches ? 200 : 190).then(function () {
       if (window.SkriblInline) window.SkriblInline.stopAll();
+      /* What comes onto the stage has its style worked out inside fill (a piece's
+       * player put on, the easel's own focus handed back), under the turn, so it
+       * fades in: put there with nothing working it out, it popped in (Dec 13).
+       * verify_studio 14 asks both ways, without helping them. */
       fill();
-      /* What comes onto the stage worked out at nothing first, under the turn, so
-       * it fades in; worked out first with the turn already gone, it popped in. */
-      Array.prototype.forEach.call(easel.children, function (k) { return getComputedStyle(k).opacity; });
       return frame();
     }).then(function () { easel.classList.remove('is-turning'); });
   }
