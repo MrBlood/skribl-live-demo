@@ -310,6 +310,9 @@
   --on-canvas-drop-rgb: 10,6,30;     /* the glass's drop shadow */
   --on-canvas-ink: #241a52;          /* words over a light ground */
   --on-canvas-violet: #3a24a8;       /* a control's ink over a light ground */
+  /* The old icon's note (lib/moving.js): the Pad dimmed under it, the same in
+     either theme. A token so the colour ratchets see it was a decision. */
+  --note-scrim: rgba(20, 16, 40, .42);
 
   /* Semantic colours. The danger red, the warn amber and the ok green were all
      picked to sit on a near-black ground, and on a white one they wash out:
@@ -7797,7 +7800,7 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
    moved from. An edge does the separating; the scrim says it floats. */
 .mv-note { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
 .mv-note[hidden] { display: none; }
-.mv-scrim { position: absolute; inset: 0; background: rgba(20, 16, 40, .42); opacity: 0; transition: opacity .24s ease; }
+.mv-scrim { position: absolute; inset: 0; background: var(--note-scrim); opacity: 0; transition: opacity .24s ease; }
 .mv-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 440px;
   padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--menu-card-line);
   border-bottom: 0; border-radius: 22px 22px 0 0; background: var(--menu-paper); color: var(--text-primary);
@@ -7812,7 +7815,7 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
   border: 1px solid var(--menu-card-line); border-radius: 16px; background: var(--menu-card); text-align: left; }
 .mv-card[hidden] { display: none; }
 .mv-pics { display: flex; flex: none; }
-.mv-pics img { display: block; width: 46px; height: 35px; border-radius: 6px; object-fit: cover; background: #f6f2ea;
+.mv-pics img { display: block; width: 46px; height: 35px; border-radius: 6px; object-fit: cover; background: var(--draw-wait);
   box-shadow: 0 0 0 2px var(--menu-card); }
 .mv-pics img + img { margin-left: -14px; }
 .mv-words b { display: block; font-size: 16px; }
