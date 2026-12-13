@@ -45,7 +45,8 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .describing import line_of, read_payload
-from .drafts import drop_draft, list_drafts
+from .drafts import list_drafts
+from .drafts import drop_draft
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)

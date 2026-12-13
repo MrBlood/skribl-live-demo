@@ -944,6 +944,21 @@ check("list_drafts is exported (skribl.__all__, from drafts.py) and reads only: 
       and "SkriblDraft.user_id == owner" in _ld_code and "defer(SkriblDraft.payload_json)" in _ld_code
       and "SkriblDraft.updated_at.desc()" in _ld_code
       and not re.search(r"\.add\(|\.delete\(|\.flush\(|\.commit\(|\.update\(|\.execute\(", _ld_code), _ld_code[:240])
+# ...AND ONE LET GO ONCE IT IS A POST (the Skribl site's Studio, its Release,
+# Dec 12; docs/INTEGRATION.md beside list_drafts): drop_draft goes through
+# delete_draft, which finds a draft by its owner, and never commits.
+_dd_fn = next((n for n in ast.parse(_drafts_src).body if isinstance(n, ast.FunctionDef) and n.name == "drop_draft"), None)
+_dd_code = ast.unparse(ast.Module(body=_dd_fn.body[1:], type_ignores=[])) if _dd_fn else ""
+_del_fn = next((n for n in ast.parse(_drafts_src).body if isinstance(n, ast.FunctionDef) and n.name == "delete_draft"), None)
+_del_code = ast.unparse(_del_fn) if _del_fn else ""
+check("drop_draft is exported (skribl.__all__, from drafts.py) and lets go only the author's own: through delete_draft,"
+      " which finds the draft by its owner (_find(_owner(author_id), ...)); not theirs or not there is False, not raised;"
+      " it flushes and never commits",
+      '"drop_draft"' in _init and "from .drafts import drop_draft" in _init and bool(_dd_fn)
+      and [a.arg for a in _dd_fn.args.args] == ["author_id", "public_id"]
+      and "delete_draft(author_id, public_id)" in _dd_code and "except (DraftNotFound, DraftRejected)" in _dd_code
+      and "_find(_owner(author_id), public_id)" in _del_code and not re.search(r"\.commit\(", _dd_code + _del_code),
+      _dd_code[:240])
 check("it is general: nothing in it names a host or a host's rows",
       bool(_ld_code) and not re.search(r"social|blooby|site:|Person|(?<!Skribl)Post\b", _ld_code), _ld_code[:120])
 _sdjs = strip_comments((_layout.STATIC_DIR / "lib" / "savedrafts.js").read_text(encoding="utf-8"))
