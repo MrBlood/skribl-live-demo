@@ -7787,6 +7787,9 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
   text-decoration: none; }
 .menu-list > .menu-item:not([hidden]) ~ .menu-item:not([hidden]) { border-top: 1px solid var(--hairline); }
 .menu-list > .menu-item > svg:first-child { width: 22px; height: 22px; }
+/* The host's door (brand.py `door`, Skribl's own app only): its own icon in
+   the place and at the size a row's drawing takes, rounded as an icon is. */
+.menu-list > .menu-item.menu-door > img { display: block; flex: none; width: 22px; height: 22px; border-radius: 5px; }
 .menu-list .menu-item-text { flex: 1 1 auto; min-width: 0; }
 .menu-list > .menu-item .menu-item-sub { font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
 .menu-list > .menu-item.menu-feature { margin: 0; border-radius: 0; }

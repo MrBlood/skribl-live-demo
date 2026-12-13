@@ -63,9 +63,9 @@ server, with Chromium's virtual authenticator for the site's people.
      server names 127.0.0.1 the site's address for the run, every other
      section asking at localhost): Skribl's listing there is the site's
      Gallery, newest first; at the demo's name Skribl's own; its search finds
-     art by its title; a mute narrows it; Skribl's Gallery page shows them
-     in Skribl's own app (elsewhere at that address it sends people to the
-     site's Gallery: 11).
+     art by its title; a mute narrows it; Skribl's Gallery page sends people
+     to the site's Gallery there, in Skribl's own app too (since Dec 13,
+     app.py `own_app`; in a browser: 11).
  10. POSTING FROM SKRIBL'S OWN APP THERE (step 4, piece two; round nine):
      signed out, the Pad's Post is a sheet that asks to sign in, in the
      site's words, over the drawing's picture, phone and desk, light and
@@ -82,15 +82,16 @@ server, with Chromium's virtual authenticator for the site's people.
      and at the size of Make's ✕, the name beside it where Make's has it,
      phone and desk; laid out once (read on every frame from the first, the
      name never moves); its ink the header's own, 4.5:1 and more, light and
-     dark; with nothing before, or in Skribl's own app, no ‹ and the header
-     as it was; pressed, back where you came from, the drawing kept; the ☰'s
+     dark; with nothing before, in a browser or in Skribl's own app, no ‹
+     and the header as it was; in Skribl's own app, the ☰'s door to Blooby
+     ("Blooby", or "Sign in to Blooby"), none in a browser; pressed, back where you came from, the drawing kept; the ☰'s
      Library the Studio, signed in and out (the Pad's nib; docs/SOCIAL-SITE.md
      sections 112 and 118), and Public gallery "Gallery",
      "Everyone's art on Blooby", the same tile and row as before, going
      there; Skribl's
-     /gallery to the site's Gallery and /library to your page, signed out
-     through Sign in and back to it; Skribl's own app and the demo's own name
-     as they were.
+     /gallery to the site's Gallery and /library to the Studio, signed out
+     through Sign in and back to it, in Skribl's own app as in a browser
+     (since Dec 13); the demo's own name as it was.
  12. A DRAWING'S LINK THERE SHOWS THE WAY TO BLOOBY (the fifth decision):
      "‹ Blooby", Skribl's own pill, 36px tall at the corner, 7:1 and more off
      the paint, light and dark, going to the drawing's post (the owner's
@@ -99,8 +100,8 @@ server, with Chromium's virtual authenticator for the site's people.
      goes there; "✶ Make your own" opening
      Make on Home, signed out too, the address forgetting the ask; the ⋯'s
      Gallery the site's, named as the ☰ names it; your own drawing's "Back
-     to Pad" still the Pad's; Skribl's own app and the demo's own name as
-     they were.
+     to Pad" still the Pad's; Skribl's own app there the same (since Dec
+     13); the demo's own name as it was.
  13. A POST'S LINK, SHARED (the owner's "All yes" to the link mock, Dec 9):
      a post's page carries a preview card (the drawing's picture as
      Skribl's own card, its title or its words, who made it on Blooby; a
@@ -113,8 +114,9 @@ server, with Chromium's virtual authenticator for the site's people.
      "blooby." No blooby icon'): the card the Pad, Flip and Make's Pad paint
      at the site's address wears the site's word under the drawing, its
      purple and its blush period, no star and no "Skribl Pad", centred, its
-     tail clear of the edge; the demo's own name and Skribl's own app keep
-     Skribl's star and name. Read off the card's paint.
+     tail clear of the edge, in Skribl's own app there too (since Dec 13);
+     the demo's own name keeps Skribl's star and name. Read off the card's
+     paint.
   6. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 SOCIALART_PART=<n>[,<m>] runs those sections only (calibration); a section
@@ -1549,16 +1551,17 @@ with sync_playwright() as p:
             check("...and the viewer's mute still narrows it: Uma, who muted Wes, is not shown his art there",
                   muted_st == 200 and sk["wes"] not in uma_home and sk["art"] in uma_home,
                   json.dumps({"muted": muted_st, "listed": [x for x in uma_home if x in set(sk.values())]}))
-            # Skribl's own Gallery page there, in Skribl's own app (?app=1): Skribl's look, the site's art. Outside
-            # it the address sends people to the site's own Gallery (section 11).
+            # Skribl's own Gallery page there, in Skribl's own app (?app=1): since Dec 13 (the owner's yes to
+            # "Blooby's Pad, the same everywhere", app.py `own_app`) the site's own Gallery, as in a browser there
+            # (section 11), showing them.
             ctx, pg = browser_as(b, None, "desk", "light")
             pg.goto(HOME9 + "/gallery?app=1", wait_until="networkidle")
             pg.wait_for_timeout(1500)
-            tiles9 = pg.evaluate("() => [...document.querySelectorAll('#galleryList .tile')].map(t => t.getAttribute('data-id'))")
+            landed9 = urllib.parse.urlsplit(pg.url).path
             close_ctx(ctx, pg)
-            check("...Skribl's own Gallery page at the site's address, in Skribl's own app, shows them, in its own look"
-                  " (its tiles)",
-                  [x for x in tiles9 if x in set(sk.values()) | {d9, anon9}] == held, json.dumps(tiles9[:12]))
+            check("...Skribl's own Gallery page at the site's address, in Skribl's own app too, sends people to the"
+                  " site's own Gallery",
+                  landed9 == "/social/explore", json.dumps({"landed": landed9}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(9, exc)
 
@@ -2038,14 +2041,15 @@ with sync_playwright() as p:
             check("its ink is the header's own (Tune's), 4.5:1 and more on what is painted behind it, light and dark",
                   all(v and v["ink"] == v["tune"] and v["ratio"] >= 4.5 for v in ink11.values()), json.dumps(ink11))
 
-            # 3. NOTHING BEFORE, NO ‹: opened fresh at the site's address, and in Skribl's own app there; the name
-            # where it stands at the demo's own name, the header as it was.
+            # 3. NOTHING BEFORE, NO ‹: opened fresh at the site's address, in a browser and in Skribl's own app
+            # there (the site's too since Dec 13); the name where it stands at the demo's own name, the header as
+            # it was.
             fresh11 = {}
             for kind, path in (("pad", "/skribl-pad"), ("flip", "/flip")):
                 ctx, pg = home11(dee, "phone")
                 own11(pg, path, before=None)
                 fresh11[f"{kind} fresh"] = pg.evaluate(LEAD11)
-                own11(pg, path + "?app=1")
+                own11(pg, path + "?app=1", before=None)
                 fresh11[f"{kind} in Skribl's app"] = pg.evaluate(LEAD11)
                 close_ctx(ctx, pg)
                 ctx, pg = browser_as(b, dee, "phone", "light")
@@ -2053,12 +2057,14 @@ with sync_playwright() as p:
                 fresh11[f"{kind} at the demo's name"] = pg.evaluate(LEAD11)
                 close_ctx(ctx, pg)
             check("with nothing before (opened fresh) there is no ‹ and no lead, the name where it stands at the demo's own"
-                  " name; in Skribl's own app at the site's address, none in the page; at the demo's own name, none",
-                  all(not fresh11[f"{k} fresh"]["marked"] and fresh11[f"{k} fresh"]["btn"] is None
-                      and fresh11[f"{k} fresh"]["inPage"]
-                      and near(fresh11[f"{k} fresh"]["name"][:2], fresh11[f"{k} at the demo's name"]["name"][:2])
-                      and not fresh11[f"{k} in Skribl's app"]["inPage"] and not fresh11[f"{k} at the demo's name"]["inPage"]
-                      for k in ("pad", "flip")), json.dumps(fresh11))
+                  " name, in a browser and in Skribl's own app at the site's address alike; at the demo's own name, none"
+                  " in the page",
+                  all(not fresh11[f"{k} {w}"]["marked"] and fresh11[f"{k} {w}"]["btn"] is None
+                      and fresh11[f"{k} {w}"]["inPage"]
+                      and near(fresh11[f"{k} {w}"]["name"][:2], fresh11[f"{k} at the demo's name"]["name"][:2])
+                      for k in ("pad", "flip") for w in ("fresh", "in Skribl's app"))
+                  and all(not fresh11[f"{k} at the demo's name"]["inPage"] for k in ("pad", "flip")),
+                  json.dumps(fresh11))
 
             # 4. PRESSED, BACK WHERE YOU CAME FROM, THE DRAWING KEPT: from the site's Gallery to the Pad, a drawing put
             # on it, the ‹ pressed; the Gallery again, and the Pad, opened again, holds the drawing.
@@ -2122,9 +2128,49 @@ with sync_playwright() as p:
                   " gallery \"Gallery\", \"Everyone's art on Blooby\": the same tile and row, the same sizes, going to"
                   " the Studio and the site's Gallery; Flip's ☰ the same", ok11, json.dumps(rows11))
 
+            # 5b. THE DOOR TO BLOOBY IN SKRIBL'S OWN ICON (the owner's yes to the Pad mock's A, Dec 13: "a Blooby row,
+            # since an icon's first screen has no ‹ to go back with"; app.py `door`): in Skribl's own app at the site's
+            # address the ☰ has it before Settings, Blooby's own icon painted in a row's place, rounded; signed in
+            # "Blooby" to Home, signed out "Sign in to Blooby" to Sign in and back to the page; in a browser there,
+            # none.
+            DOOR11 = r"""() => { const d = document.getElementById('doorItem') || document.getElementById('miDoor');
+              if (!d) return null;
+              const i = d.querySelector('img'), b = i.getBoundingClientRect(), s = document.querySelector('#menuSettingsItem');
+              const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+              const t = d.querySelector('.menu-item-text');
+              return { words: t.firstChild.textContent.trim(), sub: d.querySelector('.menu-item-sub').textContent.trim(),
+                       href: d.getAttribute('href'), icon: new URL(i.src).pathname, box: [Math.round(b.width), Math.round(b.height)],
+                       round: getComputedStyle(i).borderTopLeftRadius, painted: at === i && i.complete && i.naturalWidth > 0,
+                       before: !!s && !!(d.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING) }; }"""
+            door11 = {}
+            for kind, path, menu in (("pad", "/skribl-pad", "#menuBtn"), ("flip", "/flip", "#moreBtn")):
+                for where in ("in", "out", "browser"):
+                    ctx, pg = home11(dee if where != "out" else None, "phone")
+                    own11(pg, path + ("" if where == "browser" else "?app=1"), before=None)
+                    pg.click(menu)
+                    pg.wait_for_timeout(800)
+                    door11[f"{kind} {where}"] = pg.evaluate(DOOR11)
+                    close_ctx(ctx, pg)
+            DOOR_IN = {"words": "Blooby", "sub": "Home, your page and friends", "href": "/social/"}
+            DOOR_OUT = {"words": "Sign in to Blooby", "sub": "For your Studio, and to post there"}
+            check("in Skribl's own app at the site's address, the ☰ has the door to Blooby before Settings: Blooby's own"
+                  " icon, painted in a row's place (22px, rounded); signed in \"Blooby\", \"Home, your page and friends\","
+                  " to Home; signed out \"Sign in to Blooby\", \"For your Studio, and to post there\", to Sign in and back"
+                  " to the page; Flip's the same; in a browser there, none",
+                  all(door11[f"{k} {w}"] and door11[f"{k} {w}"]["painted"] and door11[f"{k} {w}"]["before"]
+                      and door11[f"{k} {w}"]["box"] == [22, 22] and door11[f"{k} {w}"]["round"] == "5px"
+                      and door11[f"{k} {w}"]["icon"] == "/social/static/blooby-icon-192.png"
+                      for k in ("pad", "flip") for w in ("in", "out"))
+                  and all({x: door11[f"{k} in"][x] for x in DOOR_IN} == DOOR_IN
+                          and {x: door11[f"{k} out"][x] for x in DOOR_OUT} == DOOR_OUT
+                          and door11[f"{k} out"]["href"] == "/social/signin?next=" + p_
+                          and door11[f"{k} browser"] is None
+                          for k, p_ in (("pad", "/skribl-pad"), ("flip", "/flip"))),
+                  json.dumps(door11))
+
             # 6. SKRIBL'S GALLERY AND LIBRARY THERE SEND PEOPLE ON: /gallery to the site's Gallery, /library to the
             # Studio (one Studio, the owner's "Yes", Dec 13), signed out through Sign in, which brings you back to it; in
-            # Skribl's own app and at the demo's own name, Skribl's own pages.
+            # Skribl's own app too (Dec 13); at the demo's own name, Skribl's own pages.
             def at11(url, who=None):
                 h = {"X-Forwarded-For": address()}
                 if who is not None:
@@ -2145,15 +2191,16 @@ with sync_playwright() as p:
                       "gallery in Skribl's app": at11(HOME11 + "/gallery?app=1"),
                       "library in Skribl's app": at11(HOME11 + "/library?app=1"),
                       "gallery at the demo's name": at11(BASE + "/gallery"), "library at the demo's name": at11(BASE + "/library")}
-            check("Skribl's /gallery there goes to the site's Gallery and /library to the Studio (one Studio, Dec 13);"
-                  " signed out, the Studio is Sign in first, which brings you back to it; in Skribl's own app and at the"
-                  " demo's own name, Skribl's own pages, as they were",
+            check("Skribl's /gallery there goes to the site's Gallery and /library to the Studio (one Studio, Dec 13),"
+                  " in Skribl's own app too (Blooby's Pad, the same everywhere, Dec 13); signed out, the Studio is Sign"
+                  " in first, which brings you back to it; at the demo's own name, Skribl's own pages, as they were",
                   sent11["gallery"] == [302, "/social/explore"] and sent11["library"] == [302, "/social/studio"]
+                  and sent11["gallery in Skribl's app"] == [302, "/social/explore"]
+                  and sent11["library in Skribl's app"] == [302, "/social/studio"]
                   and sent11["the Studio, signed out"] == [302, "/social/signin?next=/social/studio"]
                   and sent11["the Studio, signed in"] == [200, None]
                   and sent11["Sign in, once signed in"] == [303, "/social/studio"]
-                  and all(sent11[k] == [200, None] for k in ("gallery in Skribl's app", "library in Skribl's app",
-                                                             "gallery at the demo's name", "library at the demo's name")),
+                  and all(sent11[k] == [200, None] for k in ("gallery at the demo's name", "library at the demo's name")),
                   json.dumps(sent11))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(11, exc)
@@ -2293,16 +2340,22 @@ with sync_playwright() as p:
             check("...a drawing this browser made still says \"Back to Pad\", to the Pad, not to Make",
                   mine12 == ["Back to Pad", "/skribl-pad"], json.dumps(mine12))
 
-            # 5. SKRIBL'S OWN, ELSEWHERE: the demo's own name, and Skribl's own app at the site's address.
+            # 5. SKRIBL'S OWN, ELSEWHERE: the demo's own name; and Skribl's own app at the site's address, the
+            # site's since Dec 13 (the owner's yes to "Blooby's Pad, the same everywhere", app.py `own_app`).
             else12 = {}
             for name, base, query in (("the demo's own name", BASE, ""), ("Skribl's own app", HOME12, "?app=1")):
                 ctx, pg = link12(base, "phone", query=query)
                 else12[name] = pg.evaluate(LINK12)
                 close_ctx(ctx, pg)
-            check("at the demo's own name, and in Skribl's own app at the site's address, the link page is Skribl's: no way"
-                  " home, \"✶ Make your own Skribl\" to the Pad, the ⋯'s Public gallery",
-                  all(v["home"] is None and not v["room"] and v["make"] == {"words": "✶ Make your own Skribl", "href": "/skribl-pad"}
-                      and v["gallery"] == {"words": "Public gallery", "href": "/gallery"} for v in else12.values()),
+            dm12, ap12 = else12["the demo's own name"], else12["Skribl's own app"]
+            check("at the demo's own name the link page is Skribl's: no way home, \"✶ Make your own Skribl\" to the Pad,"
+                  " the ⋯'s Public gallery; in Skribl's own app at the site's address, the site's, as in a browser"
+                  " there: \"‹ Blooby\", \"✶ Make your own\" to Make on Home, the ⋯'s Gallery the site's",
+                  dm12["home"] is None and not dm12["room"]
+                  and dm12["make"] == {"words": "✶ Make your own Skribl", "href": "/skribl-pad"}
+                  and dm12["gallery"] == {"words": "Public gallery", "href": "/gallery"}
+                  and ap12["home"] is not None and ap12["make"] == {"words": "✶ Make your own", "href": "/social/?make=open"}
+                  and ap12["gallery"] == {"words": "Gallery", "href": "/social/explore"},
                   json.dumps(else12))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(12, exc)
@@ -2485,13 +2538,13 @@ with sync_playwright() as p:
                   " site's word in its purple and its blush period, no star and no \"Skribl Pad\"; centred, its tail"
                   " clear of the edge",
                   blooby14(got14["pad"]), json.dumps(got14["pad"]))
-            check("...Flip's the same (one module, both editors), and the Pad's in Make",
-                  blooby14(got14["flip"]) and blooby14(got14["make"]),
-                  json.dumps({k: got14[k] for k in ("flip", "make")}))
-            check("at the demo's own name, and in Skribl's own app at the site's address, the card keeps Skribl's"
-                  " star and its name",
-                  skribl14(got14["demo"]) and skribl14(got14["demoflip"]) and skribl14(got14["own"]),
-                  json.dumps({k: got14[k] for k in ("demo", "demoflip", "own")}))
+            check("...Flip's the same (one module, both editors), the Pad's in Make, and the Pad's in Skribl's own app"
+                  " there (since Dec 13, app.py `own_app`)",
+                  blooby14(got14["flip"]) and blooby14(got14["make"]) and blooby14(got14["own"]),
+                  json.dumps({k: got14[k] for k in ("flip", "make", "own")}))
+            check("at the demo's own name, the card keeps Skribl's star and its name",
+                  skribl14(got14["demo"]) and skribl14(got14["demoflip"]),
+                  json.dumps({k: got14[k] for k in ("demo", "demoflip")}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(14, exc)
 

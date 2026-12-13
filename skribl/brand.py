@@ -62,7 +62,16 @@ and, any of them with or without the five above, the host's own places:
                    host (`href`, and `label`, 1 to 24: "‹ <label>"), the
                    pill create_blueprint's home_url gives, for this request;
     make           its "Make your own Skribl" goes to the host's own place
-                   to make one and says so: `href` and `label` (1 to 40).
+                   to make one and says so: `href` and `label` (1 to 40);
+    own_app        True: the brand dresses Skribl's own app too, opened from
+                   Skribl's own Home Screen icon (below), as it does a
+                   browser; without it, that app stays Skribl's;
+    door           in that app, where an icon's first screen has no way back,
+                   the ☰'s way to the host, before Settings: `href`, `label`
+                   (1 to 24), `sub` (its second line, 1 to 60) and `icon` (a
+                   path on this site to a square picture, the host's own
+                   icon). Shown in Skribl's own app alone, and only with
+                   `own_app`.
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
@@ -74,13 +83,16 @@ stays where it was. It wears the signature's press, and its currentColor is
 Skribl's purple; what the markup colours itself keeps its own colour
 (styles.css and flip.css, A HOST'S OWN MARK).
 
-SKRIBL'S OWN APP IS SKRIBL'S. Opened from Skribl's own Home Screen icon (its
-manifest's start address carries ?app=1, and the rest of that app's visit
-keeps it in a cookie: routes.py, skribl_manifest and _keep_own_app), the Pad
-and Flip on their own pages wear Skribl's mark and say Skribl's hello, their
-☰ keeps Skribl's Library and Gallery, and those pages are Skribl's own: the
-resolver is not asked. In a host's composer (compose=1) it is asked as ever:
-that is the host's page, wherever it was opened.
+SKRIBL'S OWN APP IS SKRIBL'S, UNLESS THE HOST SAYS `own_app`. Opened from
+Skribl's own Home Screen icon (its manifest's start address carries ?app=1,
+and the rest of that app's visit keeps it in a cookie: routes.py,
+skribl_manifest and _keep_own_app), the Pad and Flip on their own pages wear
+Skribl's mark and say Skribl's hello, their ☰ keeps Skribl's Library and
+Gallery, and those pages are Skribl's own: the host's answer there counts
+only when it says `own_app` (the owner's yes, Dec 13: at the site's own
+address, the Pad is the site's in Skribl's icon too), and then its `door` is
+the app's way to the host. In a host's composer (compose=1) the answer counts
+as ever: that is the host's page, wherever it was opened.
 
 FAILS LOUDLY. A wrong answer (an unknown key, a hello without its key, a key
 or an address Skribl cannot put in the page safely, a box drawn at another
@@ -120,8 +132,10 @@ _LOOK = ("mark", "mark_template", "label", "hello", "hello_key")
 _PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
            "gallery": (("href", 0), ("label", 24), ("sub", 60)),
            "home": (("href", 0), ("label", 24)),
-           "make": (("href", 0), ("label", 40))}
-_KEYS = _LOOK + ("back",) + tuple(_PLACES)
+           "make": (("href", 0), ("label", 40)),
+           # a 0 after the address is another address: the door's icon
+           "door": (("href", 0), ("label", 24), ("sub", 60), ("icon", 0))}
+_KEYS = _LOOK + ("back", "own_app") + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
 _UNSET = object()
@@ -196,6 +210,9 @@ def _place(key, got):
     out = {"href": _path(got["href"], f"{key} href")}
     for name, cap in parts[1:]:
         v = got[name]
+        if not cap:
+            out[name] = _path(v, f"{key} {name}")
+            continue
         if not isinstance(v, str) or not 1 <= len(v.strip()) <= cap:
             raise ValueError(f"brand resolver: `{key}`'s `{name}` is 1 to {cap} characters. Got {v!r}.")
         out[name] = v.strip()
@@ -229,9 +246,8 @@ def page_brand(composing=False):
     Library's and the Gallery's, which a host's own places send on, and by a
     drawing's link page, which a host's places lead home from. In Skribl's
     own app those pages are Skribl's, unless the page is a host's
-    composer's."""
-    if not composing and in_own_app():
-        return None
+    composer's, or the host says `own_app`."""
+    own = not composing and in_own_app()
     fn = _resolver()
     if fn is None:
         return None
@@ -251,14 +267,25 @@ def page_brand(composing=False):
         raise ValueError("brand resolver: `hello` and `hello_key` go together (a hello of "
                          "the host's own is remembered by a key of its own)")
     out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
-           "back": False, "library": None, "gallery": None, "home": None, "make": None}
-    if "back" in got:
-        if not isinstance(got["back"], bool):
-            raise ValueError(f"brand resolver: `back` is True or False. Got {got['back']!r}.")
-        out["back"] = got["back"]
+           "back": False, "own_app": False, "library": None, "gallery": None, "home": None, "make": None,
+           "door": None}
+    for flag in ("back", "own_app"):
+        if flag in got:
+            if not isinstance(got[flag], bool):
+                raise ValueError(f"brand resolver: `{flag}` is True or False. Got {got[flag]!r}.")
+            out[flag] = got[flag]
+    if "door" in got and not out["own_app"]:
+        raise ValueError("brand resolver: a `door` is Skribl's own app's way to the host; it goes with "
+                         "`own_app`")
     for key in _PLACES:
         if key in got:
             out[key] = _place(key, got[key])
+    # SKRIBL'S OWN APP: the answer counts there only when the host said so,
+    # and the door is that app's alone (a browser has its own way back).
+    if own and not out["own_app"]:
+        return None
+    if not own:
+        out["door"] = None
     if not set(got) & set(_LOOK):
         return out
     label = got.get("label")

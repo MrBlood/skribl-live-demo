@@ -503,9 +503,10 @@ def _seen(png, ground):
 # same server at two addresses: the site's (blooby.localhost, this machine's
 # own and a secure context, as blooby.app is) and another (127.0.0.1), which
 # must be the demo exactly as it is. verify_hostseams holds the seam itself.
-# And Skribl's own app there (step 4, piece three): opened at its manifest's
-# start (?app=1), the Pad, Flip after it and its hello are Skribl's, Make's
-# Pad the site's all the same.
+# And Skribl's own app there (step 4, piece three; since Dec 13 the site's
+# too, app.py `own_app`): opened at its manifest's start (?app=1), the Pad,
+# Flip after it and its hello are the site's, as a browser's, Make's Pad the
+# site's as ever.
 # HELLO_PART=site runs this part alone (calibration).
 SITE = make_hello.site_look()
 SITE_JSON = os.path.join(ROOT, "social", "static", "brand", "blooby-hello.json")
@@ -967,11 +968,12 @@ def _site_rows(bb, at_site, at_other):
           heads and not bad, ", ".join(bad))
 
     # SKRIBL'S OWN APP AT THE SITE'S ADDRESS (step 4, piece three; round nine:
-    # "skribl pad" when opened from Skribl's own icon, the site's mark inside
-    # the site). Skribl's manifest opens the Pad with ?app=1 (verify_identity),
-    # and that visit is Skribl's: the Pad, Flip after it and its first open's
-    # hello; Make's Pad is the site's there all the same; a browser that came
-    # in any other way is the site's, as the rows above.
+    # "skribl pad" when opened from Skribl's own icon; turned round Dec 13,
+    # the owner's yes to the Pad mock's A: "Blooby's Pad, the same
+    # everywhere", app.py `own_app`). Skribl's manifest opens the Pad with
+    # ?app=1 (verify_identity), and that visit is the site's too: the Pad,
+    # Flip after it and its first open's hello, as a browser's (the rows
+    # above); Make's Pad the site's as ever; the visit's cookie as it was.
     c = bb.new_context(color_scheme="light", **PHONE)
     c.add_init_script(FORCE)
     own_got = []
@@ -992,21 +994,20 @@ def _site_rows(bb, at_site, at_other):
     jar = {k["name"]: k for k in c.cookies(at_site)}
     c.close()
     said = {k: [v["label"], v["h1"], v["own"]] for k, v in own.items()}
-    check("Skribl's own app at the site's address (its manifest's start, ?app=1): the Pad wears the skribl mark, named"
-          " Skribl Pad, and Flip and the Pad after it in the same app the same (the visit's cookie, Skribl's alone:"
-          " server-read, for the visit); Make's Pad there is the site's all the same",
+    check("Skribl's own app at the site's address (its manifest's start, ?app=1): the Pad wears the site's mark, named"
+          " Blooby Pad, and Flip and the Pad after it in the same app the same (the visit's cookie, Skribl's own:"
+          " server-read, for the visit); Make's Pad there is the site's as ever",
           man.get("start_url", "").endswith("/skribl-pad?app=1")
-          and said["pad"] == ["Skribl Pad", "Skribl Pad", False] and said["flip"] == ["Skribl Flip", "Skribl Flip", False]
-          and said["pad again"] == ["Skribl Pad", "Skribl Pad", False] and said["make's pad"][0] == "Blooby Pad"
+          and said["pad"] == ["Blooby Pad", "Blooby Pad", True] and said["flip"] == ["Blooby Flip", "Blooby Flip", True]
+          and said["pad again"] == ["Blooby Pad", "Blooby Pad", True] and said["make's pad"][0] == "Blooby Pad"
           and said["make's pad"][2] and "skribl_app" in jar and jar["skribl_app"]["httpOnly"]
           and jar["skribl_app"]["expires"] == -1,
           json.dumps({"start": man.get("start_url"), "pages": said,
                       "cookie": {k: jar.get("skribl_app", {}).get(k) for k in ("httpOnly", "expires", "path")}}))
-    check("...and its first open says Skribl's hello, Skribl's own drawing (the site's not fetched), remembered by"
-          " Skribl's key",
-          ms is not None and len(own_got) == 1 and own_got[0].startswith(at_site + "/static/")
-          and own_got[0].endswith("/brand/hello.json") and own_hello["label"] == "Skribl's signature"
-          and own_hello["skribl"] == "1" and own_hello["site"] is None,
+    check("...and its first open says the site's hello, the site's own drawing (Skribl's not fetched), remembered by"
+          " the site's key with Skribl's left alone",
+          ms is not None and own_got == [at_site + "/social/static/brand/blooby-hello.json"]
+          and own_hello["label"] == "Blooby's signature" and own_hello["site"] == "1" and own_hello["skribl"] is None,
           json.dumps({"after": ms, "fetched": own_got, "hello": own_hello}))
 
     # THE HELLO AT THE SITE'S ADDRESS, the first open on a phone, light and

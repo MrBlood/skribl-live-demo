@@ -776,20 +776,39 @@ def _site_brand(app):
     folder = app.blueprints["social"].static_folder
     seen = {}
 
-    def hello_url():
+    def busted(filename):
         # Busted by its content, as the site's own files are (social_asset),
-        # so a new drawing is never an old one from a cache. None when the
-        # file is not there: the mark alone, and Skribl's hello.
-        path = os.path.join(folder, SITE_HELLO)
+        # so a new drawing or icon is never an old one from a cache. None
+        # when the file is not there.
+        path = os.path.join(folder, filename)
         try:
             st = os.stat(path)
         except OSError:
             return None
         key = (st.st_mtime_ns, st.st_size)
-        if seen.get("key") != key:
+        if seen.get(filename, (None,))[0] != key:
             with open(path, "rb") as fh:
-                seen.update(key=key, v=hashlib.sha256(fh.read()).hexdigest()[:8])
-        return url_for("social.static", filename=SITE_HELLO, v=seen["v"])
+                seen[filename] = (key, hashlib.sha256(fh.read()).hexdigest()[:8])
+        return url_for("social.static", filename=filename, v=seen[filename][1])
+
+    def hello_url():
+        # None when the file is not there: the mark alone, and Skribl's hello.
+        return busted(SITE_HELLO)
+
+    def door():
+        # THE WAY TO BLOOBY FROM SKRIBL'S OWN ICON (the owner's yes to the Pad
+        # mock's A, Dec 13: "a Blooby row, since an icon's first screen has no
+        # ‹ to go back with"): Home, signed in; signed out, signing in, and
+        # back to the page it was asked from. Blooby's own icon, small.
+        from social.security import current_person
+        icon = busted("blooby-icon-192.png")
+        if not icon:
+            return None
+        if current_person() is not None:
+            return {"href": url_for("social.home"), "label": "Blooby",
+                    "sub": "Home, your page and friends", "icon": icon}
+        return {"href": url_for("social.signin", next=request.path), "label": "Sign in to Blooby",
+                "sub": "For your Studio, and to post there", "icon": icon}
 
     def drawing_home():
         # A DRAWING'S LINK LEADS BACK TO ITS POST (the owner's "All yes" to the
@@ -809,8 +828,11 @@ def _site_brand(app):
         # and Flip's own pages lead with a way back where Make's close is, the
         # ☰'s Library is your page and its Public gallery Blooby's Gallery, and
         # Skribl's Library and Gallery send people to them (skribl/brand.py).
-        # Skribl's own app keeps Skribl's: the resolver is not asked there.
+        # AND IN SKRIBL'S OWN ICON TOO (the owner's yes to the Pad mock's A,
+        # Dec 13: "Blooby's Pad, the same everywhere"): `own_app`, and in its
+        # ☰ the door to Blooby.
         out = {"mark_template": "social/_blooby_mark.html", "label": "Blooby", "back": True,
+               "own_app": True,
                # ONE STUDIO (the owner's "Yes", Dec 13): Skribl's Library, its
                # /library, is the Studio here; signed out, the Studio asks them
                # to sign in and comes back.
@@ -827,6 +849,9 @@ def _site_brand(app):
         url = hello_url()
         if url:
             out.update(hello=url, hello_key=SITE_HELLO_KEY)
+        way = door()
+        if way:
+            out["door"] = way
         return out
 
     skribl.set_brand_resolver(brand, app=app)

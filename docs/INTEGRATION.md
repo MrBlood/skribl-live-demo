@@ -2388,18 +2388,28 @@ Your own places, with or without a mark (places alone need no `label`):
   button where a drawing is not there) goes to your own place to make one and
   says `label` (1 to 40). A drawing this browser made still says "Back to
   Pad" and goes to the Pad.
+- **`own_app`**: `True`, and your brand dresses Skribl's own app too (below)
+  as it does a browser: the mark, name and hello, the ☰'s places, the
+  Library and Gallery sending people on, a drawing's link page. Without it,
+  Skribl's own app stays Skribl's.
+- **`door`**: `{"href", "label", "sub", "icon"}`, with `own_app` (alone it
+  is refused). In Skribl's own app, where a Home Screen icon's first screen
+  has no way back, the ☰ has a row to you before Settings: your `icon` (a
+  path on your site to a square picture, drawn 22px and rounded), `label` (1
+  to 24) and `sub` (1 to 60). Never in a browser, which has its own Back.
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
-is asked: its ☰, its Library and Gallery, and a drawing's link page are
-Skribl's.
+counts unless you say `own_app`: its ☰, its Library and Gallery, and a
+drawing's link page are Skribl's.
 
-**Skribl's own app stays Skribl's.** Added to a Home Screen from the Pad,
+**Skribl's own app stays Skribl's, unless you say `own_app`.** Added to a Home Screen from the Pad,
 Skribl is its own app (its manifest, its name and its icon), and it opens the
 Pad with `?app=1`; the first page of that app's visit sets a cookie of
 Skribl's own (`skribl_app`, read by the server alone, on Skribl's path, for
 the visit) that keeps saying so. In that app the Pad and Flip on their own
-pages are Skribl's own, mark, name and hello, and your resolver is not asked;
-a page of your composer (`compose=1`) is yours there too and asks it as ever.
+pages are Skribl's own, mark, name and hello: your resolver is asked, and its
+answer counts there only with `own_app`; a page of your composer
+(`compose=1`) is yours there too, as ever.
 On a phone a Home Screen app keeps its cookies apart from the browser and from
 your own app, so this is Skribl's app alone. On a desk an installed app shares
 the browser's cookies, so after it has been opened, your own pages' Pad in
@@ -2422,10 +2432,11 @@ resolver that raises is not caught, as a feed filter's is not.
 (`verify_identity.py` its manifest's start). The demo wires it for its own site
 (`app.py`, `_site_brand`: at the addresses `SKRIBL_SOCIAL_HOME_HOSTS` names, the
 site's wordmark `social/_blooby_mark.html` and its hello, the way back, and
-its own places, "Your page" and its Gallery), and `verify_hello.py` reads that
-in the browser, painted and played, and Skribl's own app at the site's
-address Skribl's; `verify_socialart.py` (section 11) the way back and the
-places.
+its own places, the Studio and its Gallery; and since Dec 13 `own_app`, with
+a door to the site, "Blooby", or "Sign in to Blooby"), and `verify_hello.py`
+reads that in the browser, painted and played, and Skribl's own app at the
+site's address the site's too; `verify_socialart.py` (section 11) the way
+back and the places.
 
 ### Where a Gallery card opens (`card_url`)
 
@@ -2624,8 +2635,9 @@ skribl.set_studio(where_their_studio_is, app=app)
 ```
 
 It is asked once for each of the Pad's and Flip's own pages, in Skribl's
-own app too (`?app=1`, where your brand is not asked: a Studio is the
-person's own work, not a look), and never on a page opened in your composer,
+own app too (`?app=1`, where your brand counts only with `own_app`: a
+Studio is the person's own work, not a look), and never on a page opened in
+your composer,
 or Your hand, where the menu has no Library tile. It answers `None` (the
 tile as it was, byte for byte) or a mapping of exactly:
 

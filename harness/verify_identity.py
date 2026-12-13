@@ -116,7 +116,7 @@ check("its scope contains its start_url",
       isinstance(man.get("scope"), str) and str(man.get("start_url", "")).startswith(man["scope"]),
       f"scope {man.get('scope')!r} start {man.get('start_url')!r}")
 check("it opens the Pad as Skribl's own app (?app=1, skribl/brand.py in_own_app: the editors there are Skribl's"
-      " wherever a host brands them), its id the Pad's own address, so a copy installed before is the same app",
+      " unless a host says own_app), its id the Pad's own address, so a copy installed before is the same app",
       str(man.get("id", "")).endswith("/skribl-pad") and man.get("start_url") == man.get("id") + "?app=1",
       json.dumps({k: man.get(k) for k in ("id", "start_url")}))
 check("its colours are the page's dark ground",
