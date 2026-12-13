@@ -79,7 +79,10 @@ and, any of them with or without the five above, the host's own places:
                    1 to 24) and `icon` (a path on this site to its square
                    icon). The page links the host's manifest and icon in
                    place of Skribl's, and the ☰'s Add to Home Screen, its card
-                   and its steps say the host's name with its icon.
+                   and its steps say the host's name with its icon;
+    how            the host's own How it works: the Pad's and Flip's own end
+                   with a line to it, `href` and `label` (1 to 40, "How
+                   <label> works", say).
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
@@ -122,6 +125,12 @@ from .security import _FORCE_SECURE
 #: it (_skribl_hello_boot.html) and lib/hello.js marks it, both by default.
 HELLO_KEY = "skribl.hello.v2"
 
+#: What the engine keeps as the title of a drawing posted or saved with no
+#: name (creation.py, drafts.py), and what Skribl's own pages say for one.
+#: Data, so it stays as it is; a host's page says its own words for it
+#: (page_words, shown_title).
+UNTITLED = "Untitled Skribl"
+
 #: The height of the hand Skribl's mark is drawn in, in its own units.
 HAND_UNITS = 30.0
 
@@ -143,7 +152,8 @@ _PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
            "make": (("href", 0), ("label", 40)),
            # a 0 is an address (a path on this site): the door's icon
            "door": (("href", 0), ("label", 24), ("sub", 60), ("icon", 0)),
-           "app": (("manifest", 0), ("name", 24), ("icon", 0))}
+           "app": (("manifest", 0), ("name", 24), ("icon", 0)),
+           "how": (("href", 0), ("label", 40))}
 _KEYS = _LOOK + ("back", "own_app") + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
@@ -277,7 +287,7 @@ def page_brand(composing=False):
                          "the host's own is remembered by a key of its own)")
     out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
            "back": False, "own_app": False, "library": None, "gallery": None, "home": None, "make": None,
-           "door": None, "app": None}
+           "door": None, "app": None, "how": None}
     for flag in ("back", "own_app"):
         if flag in got:
             if not isinstance(got[flag], bool):
@@ -326,3 +336,59 @@ def page_brand(composing=False):
                 "Skribl's hello would never meet the host's")
         out["hello"], out["hello_key"] = _path(got["hello"]), key
     return out
+
+
+def page_words(brand=None, flip=False):
+    """THE WORDS A PAGE SAYS FOR THE APP AND FOR WHAT YOU MAKE (the owner's
+    yes, Dec 13, item 15 of "totally integrated": the host's name on screen,
+    Skribl in the code; and "drawing", "flip" in Flip, for what you make).
+
+    Where a host's brand names the app (a `label`, with its mark), the page
+    says that name wherever it names the app ("<label> Pad · v331", "heard by
+    <label>", "<label> purple") and calls what you make a drawing, or in Flip
+    a flip ("New drawing", "Post your flip", "Untitled drawing"). Anywhere
+    else, every word is Skribl's, as it was. The .skribl file, the /s/ links
+    and the code keep Skribl's name.
+
+    `brand` is page_brand()'s answer for the request (None for Skribl's own);
+    `flip` is True on Flip, and on the link page of a Flip. The answer:
+
+        app       the app's name: "Skribl", or the host's label
+        piece     what you make here: "Skribl", or "drawing" ("flip" in Flip)
+        Piece     the same, starting a sentence
+        pieces    more than one
+        any       what you make in either editor: "Skribl", or "drawing", for
+                  the words that speak of the Pad and Flip both
+        how       the editor's own How it works, as the ☰ names it: "How it
+                  works", or where a host names the app (which has one of its
+                  own) "How the Pad works", "How Flip works"
+        untitled  one with no name: "Untitled Skribl", or "Untitled drawing"
+        library   the place your drawings are kept, as the ☰ and How it works
+                  name it: "Your Skribl Library"; the host's own (its
+                  `library` place's `name`), or "Your <label> Library" where
+                  the host keeps Skribl's
+
+    The templates ask it as skribl_words(skribl_brand, is_flip); the page's
+    scripts read the same answer as window.SKRIBL_WORDS
+    (_skribl_words_boot.html)."""
+    hosted = bool(brand and brand.get("mark") and brand.get("label"))
+    if not hosted:
+        return {"app": "Skribl", "piece": "Skribl", "Piece": "Skribl", "pieces": "Skribls",
+                "any": "Skribl", "untitled": UNTITLED, "library": "Your Skribl Library",
+                "how": "How it works"}
+    piece = "flip" if flip else "drawing"
+    place = brand.get("library")
+    return {"app": brand["label"], "piece": piece, "Piece": piece.capitalize(), "pieces": piece + "s",
+            "any": "drawing", "untitled": "Untitled " + piece,
+            "how": "How Flip works" if flip else "How the Pad works",
+            "library": place["name"] if place else "Your " + brand["label"] + " Library"}
+
+
+def shown_title(title, words):
+    """A drawing's title as the page shows it: its own, or, where it is the
+    engine's for one kept with no name (UNTITLED), the page's words for one
+    ("Untitled drawing" where a host names the app). Nothing else changes, so
+    on Skribl's own pages it is the title as it was."""
+    if isinstance(title, str) and title.strip() == UNTITLED:
+        return words["untitled"]
+    return title

@@ -912,6 +912,15 @@ first); the link is opened with `blooby.app` in place of the old address
 From a shell instead: `flask --app app social recover HANDLE --base
 https://blooby.app`. The old address keeps working meanwhile.
 
+**Done, Dec 13** (the owner, with Cal, step by step): Render's Custom
+Domains, blooby.app and www.blooby.app (www sent on to blooby.app);
+Cloudflare's two CNAMEs, `@` and `www`, to skribl-live-demo.onrender.com,
+DNS only; `SKRIBL_SOCIAL_HOSTS=blooby.app,skribl-live-demo.onrender.com`,
+`SKRIBL_SOCIAL_HOME_HOSTS=blooby.app`, and last, once blooby.app answered,
+`SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com` (section 120); the
+owner's passkey at blooby.app from a sign-in link. DECISIONS.md, "Handoff,
+Dec 13".
+
 ## 10. Built: phase 2, comments
 
 From the comments mock and the owner's "all yes on both" (Nov 12), in the
@@ -6737,7 +6746,10 @@ demo's address points to blooby.app" and "Old drawing links keep working"
 
 What the owner sets up, once: Render, the service's Environment, add
 `SKRIBL_SOCIAL_MOVED_HOSTS=skribl-live-demo.onrender.com`, then let it
-deploy. Taking it away again undoes it.
+deploy. Taking it away again undoes it. **LAST, AND ONLY ONCE BLOOBY.APP
+ANSWERS** (section 9, "The move to blooby.app"; found Dec 13: blooby.app
+was bought but not yet connected to the service, and this setting would have
+sent the Pad to an address that answers nothing).
 
 Checks: `verify_hostseams.py` (the seam), `verify_social.py` section 1 (the
 site's answer).
@@ -6791,3 +6803,45 @@ the Studio (Start something).
 
 Checks: `verify_socialapp.py` 4 and 19, `verify_socialart.py` 11,
 `verify_hostseams.py`.
+
+## 123. Blooby on screen, Skribl in the code; How it works both ways (Dec 13)
+
+Items 15 and 16 of "totally integrated", the owner's "Yes, your picks (also
+flip how it works too?)", and for what you make, "Question 2, Your pick":
+drawing, and flip in Flip (the mock: words.html; DECISIONS.md, "Blooby on
+screen, Skribl in the code"):
+
+- **The Pad and Flip at blooby.app say Blooby** wherever they name the app:
+  "Blooby Pad · v331" at the foot of the ☰, "Blooby purple", "Blooby's pick"
+  and "heard by Blooby" in the music, "This is Blooby Pad" in the little
+  book, and How it works throughout.
+- **What you make is a drawing**, in Flip a flip: "New drawing", "Start a new
+  drawing", "Post your drawing", "Export your flip", "Untitled drawing", and
+  the name a new one gets, "Drawing · Dec 13 4:29 PM" ("Flip · …").
+- **A drawing's link page** at blooby.app: "made with blooby." at its foot,
+  in Blooby's own hand, drawn in as the page opens; "Untitled drawing" for
+  one with no name; its tab and its preview say "Blooby Pad".
+- **The Studio** says "Untitled drawing" ("Untitled flip") for a piece with
+  no name, as the Pad and Flip do; Skribl keeps "Untitled Skribl" as the
+  title of one, and that is what is saved.
+- **How it works, both ways:** the Pad's is "How the Pad works" and Flip's
+  "How Flip works", each ending with "How Blooby works", to Blooby's own
+  (Skribl's seam: the brand's `how`); Blooby's names its rows "How the Pad
+  works" and "How Flip works".
+- **What stays:** the `.skribl` file, so saved files keep opening; the `/s/`
+  links; Skribl's name in the code (Skribl's seam: the brand's `label` names
+  the app, and `page_words` says the rest); and Skribl at any other address,
+  every word as it was.
+
+Nothing left on Blooby's screens that says Skribl, that Cal knows of: a
+drawing opened full screen on Blooby's own pages has Blooby's title (the
+post's words or the artist's name), and on one without sound its sound
+button steps aside; "This Skribl has no sound" is said only on Skribl's own
+Gallery's cards, which blooby.app never shows.
+
+All of this is at the site's home address, `SKRIBL_SOCIAL_HOME_HOSTS`:
+blooby.app, once it is connected (section 9, "The move to blooby.app").
+Until then the demo's own address is Skribl's, and shows none of it.
+
+Checks: `verify_studio.py` 17, `verify_hostseams.py` (the page's words, the
+link page, `how`), `verify_nametab.py` (a date name by either word).

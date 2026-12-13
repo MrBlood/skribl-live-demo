@@ -846,7 +846,12 @@ def _site_brand(app):
                # post (Home for one in no post), and "Make your own" opening
                # Make on Home (compose.js, ?make=open).
                "home": {"href": drawing_home() or url_for("social.home"), "label": "Blooby"},
-               "make": {"href": url_for("social.home", make="open"), "label": "Make your own"}}
+               "make": {"href": url_for("social.home", make="open"), "label": "Make your own"},
+               # HOW IT WORKS, BOTH WAYS (item 16 of "totally integrated", the
+               # owner's yes, Dec 13): the Pad's and Flip's own How it works
+               # ("How the Pad works", "How Flip works") end with a line to
+               # Blooby's, and Blooby's ends with a line to them (how.html).
+               "how": {"href": url_for("social.how"), "label": "How Blooby works"}}
         url = hello_url()
         if url:
             out.update(hello=url, hello_key=SITE_HELLO_KEY)

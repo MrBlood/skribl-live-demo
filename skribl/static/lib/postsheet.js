@@ -162,7 +162,7 @@
      * silently relabelled the compose button back to publishing the first time
      * anything reset the sheet. Same reason the busy verb is chosen by mode:
      * compose is not posting, and must not say it is. */
-    var IDLE_LABEL = (submitLabel.textContent || '').trim() || 'Post to Skribl';
+    var IDLE_LABEL = (submitLabel.textContent || '').trim() || 'Post to ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl');
     var BUSY_LABEL = cfg.compose ? 'Adding…' : 'Posting…';
 
     function setState(state) {
@@ -309,7 +309,7 @@
      * here, not by a media query: styles.css says why. */
     function posted(payload) {
       if (!done || !sheet) return;
-      var title = (lastPostTitle || '').trim() || titleInput.placeholder || 'Untitled Skribl';
+      var title = (lastPostTitle || '').trim() || titleInput.placeholder || (window.SKRIBL_WORDS || {}).untitled || 'Untitled Skribl';
       var caption = (captionInput.value || '').trim();
       cardTitle.textContent = title;
       cardCaption.textContent = caption;
@@ -582,7 +582,7 @@
       if (soundDot) soundDot.classList.toggle('pending', pending);
       var msg = pending
         ? 'Your music file is missing — this will post without sound.'
-        : 'This Skribl has sound.';
+        : 'This ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' has sound.';
       soundMark.setAttribute('title', msg);
       if (soundText) soundText.textContent = msg;
     }
@@ -823,7 +823,7 @@
     if (shareBtn) shareBtn.addEventListener('click', async function () {
       if (!lastPostUrl || !navigator.share) return;
       var abs = new URL(lastPostUrl, location.href).href;
-      var title = lastPostTitle || 'My Skribl';
+      var title = lastPostTitle || 'My ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl');
       try { await navigator.share({ title: title, url: abs }); }
       catch (e) { if (!e || e.name !== 'AbortError') toast('Sharing didn’t work — open it and copy the link', shareBtn); }
     });

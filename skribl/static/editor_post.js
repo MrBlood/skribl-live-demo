@@ -259,7 +259,7 @@
       const MAX_POST_BYTES = 24_000_000;
       const bodyBytes = (typeof Blob !== 'undefined') ? new Blob([body]).size : body.length;
       if (bodyBytes > MAX_POST_BYTES) {
-        throw new Error('This Skribl is too large to post. Try a smaller photo or a shorter audio loop.');
+        throw new Error('This ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' is too large to post. Try a smaller photo or a shorter audio loop.');
       }
 
       let res;

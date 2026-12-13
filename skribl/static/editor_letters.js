@@ -1281,7 +1281,7 @@
       var g = null;
       try { g = validHand(JSON.parse(String(rd.result))); } catch (e) { g = null; }
       if (!g) {
-        if (typeof showToast === 'function') showToast('That file isn’t a copy of a hand from Skribl. Nothing was changed', pageEl && pageEl.querySelector('.lt-ptop'));
+        if (typeof showToast === 'function') showToast('That file isn’t a copy of a hand from ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '. Nothing was changed', pageEl && pageEl.querySelector('.lt-ptop'));
         return;
       }
       var before = JSON.parse(JSON.stringify(letterStore));

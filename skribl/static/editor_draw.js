@@ -414,7 +414,7 @@ function startDraw(e) {
       pill.classList.add('nudge');
     }
     if (!lockToastShown) {
-      showToast('Saved. Tap Keep drawing to add more, or New Skribl to start over', recordBtn);
+      showToast('Saved. Tap Keep drawing to add more, or New ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' to start over', recordBtn);
       lockToastShown = true;
       setTimeout(() => { lockToastShown = false; }, 3000);
     }

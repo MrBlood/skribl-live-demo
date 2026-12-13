@@ -46,8 +46,10 @@
       var d = new Date();
       var day = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
       var tm = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-      return 'Skribl · ' + day + ' ' + tm;
-    } catch (e) { return 'Untitled Skribl'; }
+      // The page's word for what you make (brand.py page_words): "Skribl"
+      // on Skribl's own, "Drawing" ("Flip" in Flip) where a host names the app.
+      return ((window.SKRIBL_WORDS || {}).Piece || 'Skribl') + ' · ' + day + ' ' + tm;
+    } catch (e) { return (window.SKRIBL_WORDS || {}).untitled || 'Untitled Skribl'; }
   }
   var sub = null;   // the menu row's sub-label (#nameItemSub)
 
@@ -155,9 +157,10 @@
     // date name as its title, and opening it puts that in the field as if it
     // were typed; the first Save asks for a name only while it is one of these
     // (lib/savedrafts.js). The shape of computeDefault() in any locale: "Skribl ·",
-    // a date, and a time.
+    // a date, and a time; or "Drawing ·", "Flip ·", where a host names the app
+    // (page_words), so a drawing named on either keeps its date name a date name.
     isAuto: function (t) {
-      return typeof t === 'string' && /^Skribl \u00b7 .+\d{1,2}[:.]\d{2}(\s?[AaPp]\.?\s?[Mm]\.?)?$/.test(t.trim());
+      return typeof t === 'string' && /^(Skribl|Drawing|Flip) \u00b7 .+\d{1,2}[:.]\d{2}(\s?[AaPp]\.?\s?[Mm]\.?)?$/.test(t.trim());
     },
     // opts = { onConfirm?, label? }. onConfirm runs when the drawer is confirmed
     // (Save draft passes its save here so the file is named as it is saved);

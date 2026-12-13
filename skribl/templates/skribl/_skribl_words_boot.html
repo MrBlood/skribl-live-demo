@@ -1,0 +1,14 @@
+{#- THE PAGE'S WORDS, FOR ITS SCRIPTS (skribl/brand.py page_words; the owner's
+    yes, Dec 13, item 15 of "totally integrated": Blooby on screen, Skribl in
+    the code). What the page says for the app and for what you make, the
+    answer its templates ask for too, so a toast, a sheet a script writes and
+    How it works say the same words as the page around them: Skribl's own,
+    or where a host's brand names the app, the host's name and "drawing"
+    ("flip" in Flip). In the head, before any script, so one that runs early
+    reads it too. `kind` is 'flip' on Flip and on a Flip's link page.
+    ONLY WHERE A HOST NAMES THE APP: on Skribl's own pages there is no
+    script, every script's own words are Skribl's, and the page is byte for
+    byte as it was (the link page's HTML is on a budget, verify_player_isolation). -#}
+{%- if skribl_brand and skribl_brand.mark %}
+<script nonce="{{ csp_nonce }}">window.SKRIBL_WORDS = {{ skribl_words(skribl_brand, kind == 'flip') | tojson }};</script>
+{%- endif %}

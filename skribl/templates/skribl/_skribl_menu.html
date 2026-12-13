@@ -83,13 +83,13 @@
         Pad's way in: the Library tile becomes Studio"): where a host says
         where the person's Studio is, in Skribl's own app too, the tile goes
         there, the Pad's own nib for its icon, as the Studio's door wears it. #}
-    {% if not compose %}{% if _studio %}<a href="{{ _studio.href }}" class="menu-tile" id="{{ ids.lib }}" aria-label="Your Studio" data-studio-tile>{{ pad_ic }}<span>Studio</span></a>{% elif _lib %}<a href="{{ _lib.href }}" class="menu-tile" id="{{ ids.lib }}" aria-label="{{ _lib.name }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.6 7.5-5.6s6.1 2 7.5 5.6"/></svg><span>{{ _lib.label }}</span></a>{% else %}<a href="{{ url_for('.skribl_library') }}" class="menu-tile" id="{{ ids.lib }}" aria-label="Your Skribl Library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Library</span></a>{% endif %}{% endif %}
+    {% if not compose %}{% if _studio %}<a href="{{ _studio.href }}" class="menu-tile" id="{{ ids.lib }}" aria-label="Your Studio" data-studio-tile>{{ pad_ic }}<span>Studio</span></a>{% elif _lib %}<a href="{{ _lib.href }}" class="menu-tile" id="{{ ids.lib }}" aria-label="{{ _lib.name }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.6 7.5-5.6s6.1 2 7.5 5.6"/></svg><span>{{ _lib.label }}</span></a>{% else %}<a href="{{ url_for('.skribl_library') }}" class="menu-tile" id="{{ ids.lib }}" aria-label="{{ W.library }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Library</span></a>{% endif %}{% endif %}
   </div>
 
   <div class="menu-list">
     {# How it works stays first and tinted (owner chose B): the first thing a
        new person sees when they open ⋯. #}
-    <button type="button" class="menu-item menu-feature" id="{{ ids.help }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"/></svg><span class="menu-item-text">How it works<span class="menu-item-sub">Ask in your own words</span></span>{{ chev }}</button>
+    <button type="button" class="menu-item menu-feature" id="{{ ids.help }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"/></svg><span class="menu-item-text">{{ W.how }}<span class="menu-item-sub">Ask in your own words</span></span>{{ chev }}</button>
     {% if not compose %}{{ hs.row() }}{{ hs.reload_row() }}{% endif %}
     {# Drafts and backups, one row (owner: "Could drafts and backups be one
        choice"): the drafts sheet holds this drawing's name and Save, every
@@ -110,7 +110,7 @@
 
   <div class="menu-foot">
     <button type="button" class="menu-foot-link" id="{{ ids.report }}" data-skribl-report>Report a problem</button>
-    <span class="menu-version">Skribl {{ 'Flip' if is_flip else 'Pad' }} · {{ skribl_version }}</span>
+    <span class="menu-version">{{ W.app }} {{ 'Flip' if is_flip else 'Pad' }} · {{ skribl_version }}</span>
   </div>
 
   {# Moved into the drafts sheet by lib/savedrafts.js the first time it opens
@@ -125,7 +125,7 @@
 {# NEW SKRIBL: the shape, then Start. This page is the "are you sure" the
    two-tap arm used to be; Undo still brings the old drawing back. #}
 <div class="menu-page" data-menu-page="new" hidden>
-  <div class="menu-page-head"><button type="button" class="menu-back" data-menu-go="main" aria-label="Back">{{ back }}</button><h2 class="menu-page-title">New Skribl</h2></div>
+  <div class="menu-page-head"><button type="button" class="menu-back" data-menu-go="main" aria-label="Back">{{ back }}</button><h2 class="menu-page-title">New {{ W.piece }}</h2></div>
   <div class="menu-label" id="newSizeLbl">Canvas shape</div>
   {# The ids are lib/canvassizes.js's, the labels its too (menupages.js
      fills them from the table, as the Settings row's are). #}
@@ -134,7 +134,7 @@
     <button type="button" data-size="{{ sid }}"{% if loop.first %} class="on"{% endif %}><i class="menu-shape" style="width:{{ w }}px;height:{{ h }}px" aria-hidden="true"></i><span class="menu-shape-lbl">{{ lbl }}</span></button>
     {%- endfor -%}
   </span>
-  <button type="button" class="menu-start" id="{{ ids.start }}"><span class="new-label">Start a new Skribl</span></button>
+  <button type="button" class="menu-start" id="{{ ids.start }}"><span class="new-label">Start a new {{ W.piece }}</span></button>
   <p class="menu-page-note" id="newSkriblNote">This one isn&rsquo;t lost: Undo brings it back.</p>
 </div>
 

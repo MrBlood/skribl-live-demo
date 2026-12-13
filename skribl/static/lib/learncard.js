@@ -236,11 +236,11 @@
       line: 'Lines the loop’s ends up with the beat, so it comes round in time.',
       do: [['On', 'A dragged end lands on a beat'], ['Off', 'Ends stay where you let go']] },
     { sel: '#musicDoors .dp-tile[data-dp="length"]', name: 'Length', tag: 'Length', clip: 'length', more: 'loop length',
-      line: 'How long the loop is. Skribl starts with a part that loops well.',
-      do: [['Tap', 'Skribl’s pick, Fit my ' + (FLIP ? 'flip' : 'drawing') + ' or Whole song'], ['Beats', 'How many, like 8 or 16'],
+      line: 'How long the loop is. ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' starts with a part that loops well.',
+      do: [['Tap', ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '’s pick, Fit my ' + (FLIP ? 'flip' : 'drawing') + ' or Whole song'], ['Beats', 'How many, like 8 or 16'],
            ['Lock', 'One end moves the other']] },
     { sel: '#musicDoors .dp-tile[data-dp="beat"]', name: 'Beat', tag: 'Beat', clip: 'beat', more: 'Tap the beat',
-      line: 'The song’s beat. Skribl listens for it, or you tap along.',
+      line: 'The song’s beat. ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' listens for it, or you tap along.',
       do: [['Tap', 'Tap the beat, and beats in a bar'], ['Then', 'Snap and the click follow it']] },
     { sel: '#musicDoors .dp-tile[data-dp="restart"]', name: 'Restart', tag: 'Restart', clip: 'restart', more: 'restart',
       line: 'How the loop’s end joins its start, so you don’t hear the seam.',
@@ -784,7 +784,7 @@
     // by itself (owner: "as long as it's kind").
     n.querySelector('.lc-line').textContent = (touchFirst ? 'Hold any button to see what it does.'
       : 'Rest on any button to see what it does. Press ? to name them all.')
-      + ' New here? There\u2019s a little book in How it works.';
+      + ' New here? There\u2019s a little book in ' + ((window.SKRIBL_WORDS || {}).how || 'How it works') + '.';
     var done = function () { try { localStorage.setItem(NOTE_KEY, '1'); } catch (e) {} n.remove(); };
     n.querySelector('.lc-ok').addEventListener('click', done);
     document.body.appendChild(n);

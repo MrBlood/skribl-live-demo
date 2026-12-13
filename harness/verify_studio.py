@@ -1789,6 +1789,91 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(16, exc)
 
+    # ------------------------------------------------------------------ 17
+    if part(17, "Blooby's words on the Pad and Flip, a drawing with no name, and How it works both ways (items 15, 16)"):
+        try:
+            ka = member(b, "kai", "Kai Moss")
+            pg = ka.pg
+            WORDS = r"""() => { const W = window.SKRIBL_WORDS || {};
+              return { app: W.app, piece: W.piece, name: window.SkriblName ? window.SkriblName.get() : null,
+                       foot: (document.querySelector('.menu-version') || {}).textContent,
+                       newTitle: [...document.querySelectorAll('.menu-page-title')].map(e => e.textContent).find(t => /^New /.test(t)),
+                       purple: window.SkriblPalette ? window.SkriblPalette.PEN[0].name : null }; }"""
+            got = {}
+            for kind, path in (("pad", "/skribl-pad"), ("flip", "/flip")):
+                pg.goto(BASE + path)
+                pg.wait_for_function("() => !!(window.SkriblName && window.SkriblName.get && window.SkriblPalette)", timeout=30000)
+                got[kind] = pg.evaluate(WORDS)
+            # the little book's first page, opened as New here? opens it
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => !!window.SkriblBook", timeout=30000)
+            pg.evaluate("() => window.SkriblBook.open()")
+            pg.wait_for_timeout(600)
+            got["book"] = pg.text_content("#bkTitle")
+            check("at the site's address the Pad and Flip say Blooby's words (item 15): Blooby where they name the app"
+                  " (the ☰'s foot, the first colour, the little book), and a drawing, a flip in Flip, for what you make"
+                  " (the New page, the name a new one gets)",
+                  got["pad"]["app"] == "Blooby" and got["pad"]["piece"] == "drawing"
+                  and (got["pad"]["name"] or "").startswith("Drawing · ") and (got["pad"]["foot"] or "").startswith("Blooby Pad · ")
+                  and got["pad"]["newTitle"] == "New drawing" and got["pad"]["purple"] == "Blooby purple"
+                  and got["flip"]["piece"] == "flip" and (got["flip"]["name"] or "").startswith("Flip · ")
+                  and (got["flip"]["foot"] or "").startswith("Blooby Flip · ") and got["flip"]["newTitle"] == "New flip"
+                  and got["book"] == "This is Blooby Pad",
+                  json.dumps(got, ensure_ascii=False))
+            # A DRAWING KEPT WITH NO NAME: the engine keeps "Untitled Skribl"; the Studio says "Untitled drawing"
+            # ("Untitled flip" for a Flip), on its tile and in its ⋯, and its link page says the same and wears
+            # Blooby's mark at its foot, drawn in as the page opens.
+            d_pad = save_draft(ka, "pad", "", drawing(seed=71), thumb_of((214, 200, 255)))
+            d_flip = save_draft(ka, "flip", "", drawing(seed=72, flip=True), thumb_of((255, 214, 226)))
+            kept = {r[0]: r[1] for r in db("select public_id, title from skribl_drafts where public_id in (?, ?)", (d_pad, d_flip))}
+            studio(pg, wait_player=False)
+            shown = pg.evaluate("""(ids) => ids.map(id => { const m = document.querySelector('[data-work-menu][data-draft="' + id + '"]');
+                const t = [...document.querySelectorAll('[data-draft="' + id + '"] .gal-title, .gal-tile[data-draft="' + id + '"] .gal-title')][0];
+                // the newest piece is on the easel, its title the easel's heading
+                const e = !t && document.querySelector('[data-studio-easel] [data-draft="' + id + '"]') && document.getElementById('stEaselTitle');
+                return [m ? m.getAttribute('data-title') : null, t ? t.textContent.trim() : e ? e.textContent.trim() : null]; })""", [d_pad, d_flip])
+            post_words(ka, "", 73)
+            sid = (db("select skribl_id from social_posts where skribl_id is not null order by id desc limit 1") or [[None]])[0][0]
+            ptitle = (db("select title from skribl_posts where public_id = ?", (sid,)) or [[None]])[0][0]
+            pg.goto(BASE + "/s/" + str(sid))
+            pg.wait_for_load_state("networkidle")
+            pg.wait_for_timeout(3000)
+            link = pg.evaluate("""() => { const f = document.querySelector('.player-brand'); const s = f && f.querySelector('.brand-own-foot > svg');
+                const p = s && s.querySelector('path');
+                return { title: (document.getElementById('playerTitle') || {}).textContent,
+                         mark: !!(s && s.classList.contains('brand-blooby')), named: (f && f.querySelector('[role=img]') || {getAttribute: () => null}).getAttribute('aria-label'),
+                         drawnIn: !!(p && p.style.strokeDasharray), done: p ? getComputedStyle(p).strokeDashoffset : null }; }""")
+            check("a drawing kept with no name (the engine's \"Untitled Skribl\", kept as it is) says \"Untitled drawing\""
+                  " in the Studio, on its tile and in its ⋯ (\"Untitled flip\" for a Flip), and on its link page, whose"
+                  " foot wears Blooby's mark, named, drawn in as the page opens",
+                  kept.get(d_pad) == "Untitled Skribl" and kept.get(d_flip) == "Untitled Skribl"
+                  and shown == [["Untitled drawing", "Untitled drawing"], ["Untitled flip", "Untitled flip"]]
+                  and ptitle == "Untitled Skribl" and link.get("title") == "Untitled drawing" and link.get("mark")
+                  and link.get("named") == "Blooby" and link.get("drawnIn") and link.get("done") == "0px",
+                  json.dumps({"kept": kept, "shown": shown, "post": ptitle, "link": link}, ensure_ascii=False))
+            # HOW IT WORKS, BOTH WAYS (item 16): the Pad's is named for it and its first screen ends with a line to
+            # Blooby's, which opens it; Blooby's names its rows for the Pad and Flip, each opening that one's.
+            pg.goto(BASE + "/skribl-pad")
+            pg.wait_for_function("() => !!(window.SkriblName && window.SkriblName.get)", timeout=30000)
+            how = pg.evaluate("""() => { const d = document.getElementById('helpDrawer'); const o = document.querySelector('.ask-out');
+                const row = [...document.querySelectorAll('.menu-item-text')].find(e => /works/.test(e.textContent));
+                return { drawer: d && d.getAttribute('aria-label'), row: row ? row.firstChild.textContent : null,
+                         out: o ? [o.textContent.trim(), o.getAttribute('href')] : null }; }""")
+            pg.goto(BASE + "/social/how")
+            pg.wait_for_load_state("load")
+            how["blooby rows"] = pg.evaluate("""() => [...document.querySelectorAll('[data-how-editor]')].map(a =>
+                [a.getAttribute('data-how-editor'), (a.querySelector('.how-words b, .how-words strong, .how-words > span, .how-words') || a).textContent.trim().split('\\n')[0]])""")
+            check("How it works, both ways (item 16): the Pad's is named \"How the Pad works\", in the ☰ and on its"
+                  " sheet, and its first screen ends with \"How Blooby works\", to Blooby's own; Blooby's names its rows"
+                  " \"How the Pad works\" and \"How Flip works\"",
+                  how.get("drawer") == "How the Pad works" and how.get("row") == "How the Pad works"
+                  and how.get("out") == ["How Blooby works", "/social/how"]
+                  and [k for k, _ in how["blooby rows"]] == ["pad", "flip"]
+                  and how["blooby rows"][0][1].startswith("How the Pad works") and how["blooby rows"][1][1].startswith("How Flip works"),
+                  json.dumps(how, ensure_ascii=False))
+        except Exception as exc:  # noqa: BLE001
+            stopped(17, exc)
+
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))

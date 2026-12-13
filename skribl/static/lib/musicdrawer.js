@@ -541,7 +541,7 @@
         if (v.textContent !== w) v.textContent = w;
         // Read aloud, the beat in words rather than its dot: "120 beats a minute, heard".
         var said = ok && k === 'beat' && tp ? bpmSays(tp) + ' beats a minute, ' + bpmFrom(tp) : w;
-        var name = NAMES[k] + (k === 'length' && spark ? ", Skribl's pick" : '') + (said ? ', ' + said : '') + (open === k ? '. Tap to close' : '');
+        var name = NAMES[k] + (k === 'length' && spark ? ', ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + "'s pick" : '') + (said ? ', ' + said : '') + (open === k ? '. Tap to close' : '');
         if (tile.getAttribute('aria-label') !== name) tile.setAttribute('aria-label', name);
       });
     }
@@ -1911,9 +1911,9 @@
         ? (taps.length >= 2 && m > 0 ? taps.length + ' taps, about <b>' + Math.round(60 / m) + '</b> a minute' : 'Keep tapping along with the beat.')
         : tapNote || (tp ? '<b>' + bpmSays(tp) + ' beats a minute</b>'
             + (tp.by === 'end' ? ', set by the loop\u2019s end\u00a0\u00b7 tap to change it'
-              : tp.heard ? ', heard by Skribl\u00a0\u00b7 tap to change it' : '\u00a0\u00b7 tap again to change it')
+              : tp.heard ? ', heard by ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '\u00a0\u00b7 tap to change it' : '\u00a0\u00b7 tap again to change it')
           : ears ? 'Listening for the beat\u2026'
-          : earsHeard === false ? 'Skribl didn\u2019t hear a steady beat. Tap along with the music to count one.'
+          : earsHeard === false ? ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' didn\u2019t hear a steady beat. Tap along with the music to count one.'
           : 'Tap along with the music to count its beats.');
       if (tempoLine._html !== html) { tempoLine.innerHTML = html; tempoLine._html = html; }
     }
@@ -2034,7 +2034,7 @@
     var barRow = $('musicBarRow'), barSeg = $('musicBarSeg'), barSays = $('musicBarSays');
     function barWords(tp) {
       if (tp.barBy === 'you') return 'set by you';
-      return inBar(tp) === 3 || tp.heard || (earsHeard && earsHeard.bar === inBar(tp)) ? 'heard by Skribl' : '';
+      return inBar(tp) === 3 || tp.heard || (earsHeard && earsHeard.bar === inBar(tp)) ? 'heard by ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') : '';
     }
     function syncBar() {
       if (!barRow) return;

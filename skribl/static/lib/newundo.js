@@ -19,7 +19,7 @@
   'use strict';
 
   function offer(o) {
-    o.say('New Skribl', { label: 'Undo', onClick: function () {
+    o.say('New ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl'), { label: 'Undo', onClick: function () {
       var ok;
       try { ok = o.undo() !== false; } catch (e) { ok = false; }
       if (!ok) { o.say('Couldn’t restore that'); return; }

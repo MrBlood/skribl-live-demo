@@ -9,9 +9,9 @@
      {% with kind='flip' %}{% include 'skribl/_skribl_export.html' %}{% endwith %} #}
 {% set kind = kind|default('pad') %}
 <div id="exportOverlay" class="menu-overlay" hidden>
-  <div class="menu-sheet export-sheet" id="exportSheet" role="dialog" aria-modal="true" aria-label="Export your Skribl">
+  <div class="menu-sheet export-sheet" id="exportSheet" role="dialog" aria-modal="true" aria-label="Export your {{ W.piece }}">
     <div class="menu-handle"></div>
-    <div class="export-head">Export your Skribl</div>
+    <div class="export-head">Export your {{ W.piece }}</div>
     <div class="export-sub" id="exportSub">Choose a format</div>
     {# THE FILE NAME. Every export used to be a hardcoded literal — skribl.gif,
        skribl.png, skribl-flip.mp4 — so two exports of the same drawing came out
@@ -35,7 +35,7 @@
       <input type="text" id="exportName" class="export-nameinput"
                autocomplete="off" spellcheck="false"
                aria-describedby="exportNameExt"
-               placeholder="Untitled Skribl">
+               placeholder="{{ W.untitled }}">
         <span class="export-nameext" id="exportNameExt">.gif / .png / .mp4</span>
       </div>
     </div>

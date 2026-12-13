@@ -2122,6 +2122,10 @@ a.player-btn { text-decoration: none; }
   overflow: visible;
   color: var(--text-secondary);
 }
+/* A HOST'S OWN MARK AT THE FOOT (item 15, Dec 13): at the signature's
+   scale here, hung below the line and in purple as at the top. */
+.player-brand .brand-own-foot > * { display: block; height: calc(var(--brand-own-units, 30) * .5px);
+  margin-bottom: calc((30 - var(--brand-own-units, 30)) * .5px); overflow: visible; color: var(--accent); }
 /* ROOM UNDER THE CONTROLS, AND THE MARK AT THE FOOT (owner, after v324:
    "Shouldn't there be more space under the controls and have made with
    skribl on the bottom?"; the mock, "All yes"). Make your own Skribl sits

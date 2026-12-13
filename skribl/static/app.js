@@ -3319,6 +3319,8 @@ function showPlayerError(msg, canRetry) {
   // above the words in the canvas's dark ground: a black box that never loaded,
   // 718 x 539 on a desk, in both themes.
   canvasWrap.hidden = true;
+  // "This drawing" where a host names the app (brand.py page_words).
+  if (window.SKRIBL_WORDS) msg = msg.replace('Skribl', SKRIBL_WORDS.piece);
   const m = document.getElementById('playerErrorMsg');
   if (m && msg) m.textContent = msg;
   err.hidden = false;
@@ -3381,7 +3383,10 @@ function showPlayerError(msg, canRetry) {
   if (shell) shell.hidden = false;
   const titleEl = document.getElementById('playerTitle');
   const capEl = document.getElementById('playerCaption');
-  if (titleEl) titleEl.textContent = post.title || data.title || 'Untitled Skribl';
+  // One kept with no name (the engine's "Untitled Skribl") keeps the words
+  // the server wrote for it, the page's own (brand.py shown_title).
+  const named = post.title || data.title;
+  if (titleEl && named && named !== 'Untitled Skribl') titleEl.textContent = named;
   if (capEl) {
     const c = post.caption || '';
     capEl.textContent = c;
@@ -4793,7 +4798,7 @@ function abortStrokeForPinch() {
     if (!preset) return;
     if (locked()) {
       if (typeof showToast === 'function') {
-        showToast('Canvas is locked once you have drawn — start a New Skribl to change it');
+        showToast('Canvas is locked once you have drawn — start a New ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' to change it');
       }
       sync();
       return;

@@ -21,13 +21,13 @@ import sqlalchemy as sa
 
 from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    MAX_CARD_BYTES,
-                   THEME_GROUND, _og_meta, _valid_public_id)
+                   OG_DEFAULT_TITLE, THEME_GROUND, _og_meta, _valid_public_id)
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostPaper, SkriblReport, SkriblView,
                      _visibility_policy, as_utc, normalise_user_id,
                      session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
-from .brand import APP_PARAM, keep_own_app, page_brand
+from .brand import APP_PARAM, keep_own_app, page_brand, page_words, shown_title
 from .posttarget import page_post_target
 from .moved import app_moving, send_on
 from .moving import MovingRefused
@@ -693,6 +693,7 @@ def register_routes(bp, *, index_route=False):
         found = None            # True: the post is here; False: it is not; None: could not tell
         pre = None              # what the page can lay out before the drawing arrives
         ground = None           # the ground of a paper that draws itself
+        kind = None             # "pad" or "flip", for the page's words (page_words)
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -744,7 +745,7 @@ def register_routes(bp, *, index_route=False):
                 if post is None or not (isinstance(ground, str) and GROUND_RE.match(ground)):
                     ground = None
                 if post is not None:
-                    title, caption = post.title, post.caption
+                    title, caption, kind = post.title, post.caption, post.kind
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
                     # drawing's payload takes seconds to arrive and to paint,
                     # and the page stood blank all that time. Its size is a
@@ -776,7 +777,6 @@ def register_routes(bp, *, index_route=False):
             # anything the host had pending on it — is untouched and remains
             # the host's to finish.
             ground = None
-        og_title, og_description = _og_meta(title, caption)
         # A HOST'S OWN PLACES ON A DRAWING'S LINK (skribl/brand.py `home`,
         # `make` and `gallery`; the cohesion review's fifth decision, the
         # owner's "All yes", Dec 9): the way home to the host as the pill
@@ -785,6 +785,17 @@ def register_routes(bp, *, index_route=False):
         # Skribl's own app unless the host says `own_app`, and wherever the
         # host answers nothing.
         brand = page_brand()
+        # AND ITS WORDS (brand.py page_words; the owner's yes, Dec 13, item 15
+        # of "totally integrated"): where the host's brand names the app, the
+        # tab, the preview and the foot say its name, and a drawing kept with
+        # no name (the engine's "Untitled Skribl") says the page's words for
+        # one, "Untitled drawing" ("Untitled flip" for a Flip). Skribl's own,
+        # every word as it was.
+        words = page_words(brand, flip=kind == "flip")
+        title = shown_title(title, words)
+        og_title, og_description = _og_meta(title, caption)
+        if og_title == OG_DEFAULT_TITLE:
+            og_title = words["app"] + " Pad"
         places = {}
         if brand and brand["home"]:
             places["skribl_home"] = {"url": brand["home"]["href"], "label": brand["home"]["label"]}
@@ -802,6 +813,7 @@ def register_routes(bp, *, index_route=False):
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
+            skribl_brand=brand, post_kind=kind,
         ), (404 if found is False else 200)
 
     def _onward(post, always=False):

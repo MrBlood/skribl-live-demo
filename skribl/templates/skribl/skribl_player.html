@@ -1,15 +1,16 @@
 <!doctype html>
+{%- set W = skribl_words(skribl_brand, post_kind == 'flip') %}
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if og_title and og_title != 'Skribl Pad' %}{{ og_title }} · {% endif %}Skribl Pad</title>
+  <title>{% if og_title and og_title != W.app ~ ' Pad' %}{{ og_title }} · {% endif %}{{ W.app }} Pad</title>
   <meta name="description" content="{{ og_description }}">
 
   {# Open Graph / Twitter card — server-rendered so shared links unfurl with a
      preview. Values are provided by the /s/<id> route (best-effort lookup). #}
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Skribl Pad">
+  <meta property="og:site_name" content="{{ W.app }} Pad">
   <meta property="og:title" content="{{ og_title }}">
   <meta property="og:description" content="{{ og_description }}">
   {% if og_url %}<meta property="og:url" content="{{ og_url }}">{% endif %}
@@ -38,6 +39,7 @@
      empty cache) could arrive with a cut, and Chrome reported the dropped
      fade as an error on the page (main after #889, #892's full run). #}
   {% include 'skribl/_skribl_theme_boot.html' %}
+  {%- with kind=post_kind %}{% include 'skribl/_skribl_words_boot.html' %}{% endwith %}
   {#- From the Home Screen, marked before the first paint: the strip at the top
       of the body (player.css, THE APP'S TOP EDGE). -#}
   {% include 'skribl/_skribl_app_boot.html' %}
@@ -103,7 +105,7 @@
     {# The player's canvas is read-only, so it is simply an image with the
        post's title for a name (SK-AUD-004). Server-rendered, because app.js
        is on a byte ratchet and its reachable lines sit at their ceiling. #}
-    <canvas id="canvas" role="img" aria-label="{{ og_title }} — a Skribl, playing back"></canvas>
+    <canvas id="canvas" role="img" aria-label="{{ og_title }} — a {{ W.piece }}, playing back"></canvas>
     {#- THE POST'S OWN PICTURE, AT ONCE (the posting mock's 2b, B): the card
         made when it was posted, cropped back to the drawing where the canvas
         is, while the drawing itself arrives and paints. app.js places it and
@@ -151,7 +153,7 @@
        where the circled ! was: something isn't here, and nobody is to blame.
        Decorative; the words below say what happened. #}
     <img class="player-error-icon" src="{{ skribl_asset('brand/blooby-think.webp') }}" alt="" width="96" height="96">
-    <div class="player-error-title" id="playerErrorMsg">Couldn't load this Skribl.</div>
+    <div class="player-error-title" id="playerErrorMsg">Couldn't load this {{ W.piece }}.</div>
     <div class="player-error-actions">
       <button type="button" id="playerRetryBtn" class="player-error-btn primary">Try again</button>
       <a href="{{ player_make.href if player_make else url_for('.skribl_editor') }}" class="player-error-btn">{{ player_make.label if player_make else 'Make your own Skribl' }}</a>
@@ -187,7 +189,7 @@
   <script nonce="{{ csp_nonce }}">
   (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var mark = document.querySelector('.player-brand .brand-mark');
+    var mark = document.querySelector('.player-brand svg');
     if (!mark) return;
     var plan = [];
     mark.querySelectorAll('path').forEach(function (p) {

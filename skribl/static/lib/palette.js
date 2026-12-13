@@ -39,7 +39,7 @@
   'use strict';
 
   var PEN = [
-    { hex: '#7c5cff', name: 'Skribl purple' },
+    { hex: '#7c5cff', name: ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' purple' },
     { hex: '#ffffff', name: 'Paper white' },
     { hex: '#ff48b0', name: 'Fluoro pink' },
     { hex: '#ff6c2f', name: 'Hot orange' },

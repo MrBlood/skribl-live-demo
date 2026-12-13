@@ -4444,14 +4444,14 @@ function spanPaste(){
   const _B = window.SkriblPointBudget;
   if(_B && _B.pagesWouldFit && !_B.pagesWouldFit(frames, pageClip.length)){
     chip('Pasting ' + pageClip.length + ' page' + (pageClip.length === 1 ? '' : 's')
-         + ' would make ' + (frames.length + pageClip.length) + ', and a Skribl holds '
+         + ' would make ' + (frames.length + pageClip.length) + ', and a ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' holds '
          + _B.MAX_FRAMES + '. Delete some to make room.');
     return;
   }
   const _pts = pageClip.reduce((n, f) => n + ((f && f.strokes) ? f.strokes.length : 0), 0);
   if(_B && !_B.wouldFit(frames, _pts)){
     const d = _B.describe(frames, f => !!genRecipe.get(f));
-    chip('Pasting these pages would not fit \u2014 this Skribl is at ' + d.pct
+    chip('Pasting these pages would not fit \u2014 this ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' is at ' + d.pct
          + '% of what it can hold. Delete a page to make room.');
     return;
   }
@@ -4505,7 +4505,7 @@ function addFrame(copy){ if(moveMode) return; if(dbHeld('pages')) return;
      module -> no new refusal, the same rule budgetAllows states. */
   const _B = window.SkriblPointBudget;
   if(_B && _B.pagesWouldFit && !_B.pagesWouldFit(frames, 1)){
-    chip('A Skribl holds ' + _B.MAX_FRAMES + ' pages. Delete one to make room.');
+    chip('A ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' holds ' + _B.MAX_FRAMES + ' pages. Delete one to make room.');
     return;
   }
   disarmAll(); invalidateClearUndo(); redoStack.length=0; clearSpan(true); const f=copy?deepCopy(frame()):newFrame(); frames.splice(idx+1,0,f); idx++; buildStrip(); render(); scheduleSave();
@@ -6836,11 +6836,11 @@ function loadDraftFile(file){
   const r=new FileReader();
   r.onload=()=>{ try{
       const d=JSON.parse(String(r.result));
-      if(!d || !Array.isArray(d.frames) || !d.frames.length){ chip('Not a valid Skribl'); return; }
+      if(!d || !Array.isArray(d.frames) || !d.frames.length){ chip('Not a valid ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl')); return; }
       // A Pad .skribl (playbackMode 'replay') shares the {frames} container but
       // is a single-canvas replay, not a flipbook; it loaded here as a lone
       // 1-page 'animation' with no error. Refuse it with directions instead.
-      if(d.playbackMode==='replay'){ chip('That\u2019s a Pad Skribl \u2014 open it in Skribl Pad'); return; }
+      if(d.playbackMode==='replay'){ chip((window.SKRIBL_WORDS || {}).any === 'drawing' ? 'That\u2019s a drawing \u2014 open it in ' + (window.SKRIBL_WORDS || {}).app + ' Pad' : 'That\u2019s a Pad Skribl \u2014 open it in Skribl Pad'); return; }
       // A backup file is not the saved draft that was open: Save makes a new one.
       if(window.SkriblSavedDrafts) SkriblSavedDrafts.forget();
       flipDocGen++;
@@ -9808,14 +9808,14 @@ function budgetAllows(page, what){
      caller here adds. */
   if(B.pagesWouldFit && !B.pagesWouldFit(frames, 1)){
     chip((what || 'That') + ' would make page ' + (frames.length + 1)
-         + ', and a Skribl holds ' + B.MAX_FRAMES
+         + ', and a ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' holds ' + B.MAX_FRAMES
          + '. Delete a page to make room.');
     return false;
   }
   if(B.wouldFit(frames, page.strokes.length)) return true;
   const d = B.describe(frames, f => !!genRecipe.get(f));
   const over = B.totalPoints(frames) + page.strokes.length - d.limit;
-  chip((what || 'That') + ' would not fit — this Skribl is at '
+  chip((what || 'That') + ' would not fit — this ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' is at '
        + d.pct + '% of what it can hold'
        + (d.generatedPages
           ? ', and ' + Math.round(100 * d.generated / Math.max(1, d.total))
@@ -12720,7 +12720,7 @@ bindEl('clear', 'click',e=>{
   const empty = frames.length===1 && frames[0].strokes.length===0;
   // Clear all pages keeps music and the photo, so a page whose only picture IS
   // the photo has nothing for it to clear -- and doing nothing looked broken.
-  if(empty){ if(flipHasMedia()) chip(bgImage||pendingPhotoMeta ? 'Only the photo is left \u2014 remove it in Photo and music, or start a New Skribl' : 'Only the music is left \u2014 remove it in Photo and music, or start a New Skribl'); return; }
+  if(empty){ if(flipHasMedia()) chip(bgImage||pendingPhotoMeta ? 'Only the photo is left \u2014 remove it in Photo and music, or start a New ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') : 'Only the music is left \u2014 remove it in Photo and music, or start a New ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl')); return; }
   const lbl=document.getElementById('clearLabel');
   if(!armedClear){ disarmAll(); armedClear=true; e.currentTarget.classList.add('armed'); if(lbl) lbl.textContent='Tap again to clear pages'; e.currentTarget.title='Tap again to delete all pages'; announceConfirm('Tap again to clear pages'); return; }
   armedClear=false; e.currentTarget.classList.remove('armed'); if(lbl) lbl.textContent='Clear all pages'; e.currentTarget.title='Delete all pages (keeps music and background)';
@@ -13141,7 +13141,7 @@ function mediaBytesAtRisk(){
   // Anything already added is safe with the host; what is on the canvas is not.
   if(FLIP_COMPOSE){
     const t=document.getElementById('leaveSheetTitle'), bd=sheet.querySelector('.leave-body');
-    if(t) t.textContent='Switch to Skribl Pad?';
+    if(t) t.textContent='Switch to ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' Pad?';
     if(bd) bd.textContent='The Pad starts fresh. Anything you haven\u2019t added to your post yet will be lost.';
     go.textContent='Switch';
   }
@@ -13242,7 +13242,7 @@ if (window.SkriblHints) {
   window.SkriblHints.show('flip-intro',
     'New here?',
     { anchor: 'top-right',
-      action: { label: 'How it works', onClick: function () { if (typeof openHelpDrawer === 'function') openHelpDrawer(); } } });
+      action: { label: (window.SKRIBL_WORDS || {}).how || 'How it works', onClick: function () { if (typeof openHelpDrawer === 'function') openHelpDrawer(); } } });
 }
 loadBgImageObj(()=>{ applyBg(); render(); });   // re-hydrate a restored background image
 ensureAudio(); syncMediaUI();

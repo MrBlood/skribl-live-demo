@@ -460,6 +460,10 @@
   var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
   var siteToken = tokenMeta ? tokenMeta.getAttribute('content') : '';
   function toast(word) { if (WORDS[word] && window.SocialToast) window.SocialToast.rise(WORDS[word]); }
+  // A DRAWING WITH NO NAME (item 15, the owner's yes, Dec 13): "Untitled
+  // drawing", or "Untitled flip", as the Pad and Flip say it here; Skribl
+  // keeps "Untitled Skribl" as the title of one, and that is what is saved.
+  function untitled(kind) { return kind === 'flip' ? 'Untitled flip' : 'Untitled drawing'; }
   function say(el, text) { if (!el) return; el.textContent = text || ''; el.hidden = !text; }
 
   var work = window.SocialSheet(workWrap, { first: function () { return workWrap.querySelector('[data-work-act]'); } });
@@ -488,7 +492,7 @@
     var b = e.target.closest && e.target.closest('[data-work-menu]');
     if (!b) return;
     e.preventDefault();
-    cur = { id: b.getAttribute('data-draft'), kind: b.getAttribute('data-kind'), title: b.getAttribute('data-title') || 'Untitled Skribl' };
+    cur = { id: b.getAttribute('data-draft'), kind: b.getAttribute('data-kind'), title: b.getAttribute('data-title') || untitled(b.getAttribute('data-kind')) };
     opener = b;
     workWrap.querySelector('[data-work-title]').textContent = cur.title;
     disarm(workWrap, '[data-work-delete-words]');
@@ -510,7 +514,7 @@
         var blob = new Blob([JSON.stringify(file)], { type: 'application/octet-stream' });
         var a = doc.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = (title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Untitled Skribl') + '.skribl';
+        a.download = (title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || untitled(cur.kind)) + '.skribl';
         doc.body.appendChild(a);
         a.click();
         a.remove();
@@ -561,7 +565,9 @@
   });
   nameWrap.querySelector('[data-name-form]').addEventListener('submit', function (e) {
     e.preventDefault();
-    var field = nameWrap.querySelector('[data-name-field]'), title = field.value.trim() || 'Untitled Skribl';
+    // No name, or the words for none, is kept as Skribl keeps one with no name.
+    var field = nameWrap.querySelector('[data-name-field]'), title = field.value.trim();
+    if (!title || title === untitled(cur.kind)) title = 'Untitled Skribl';
     var box = nameWrap.querySelector('[data-name-say]');
     skriblToken().then(function (t) {
       return fetch(draftUrl(cur.id), { method: 'PATCH', credentials: 'same-origin',
@@ -571,6 +577,7 @@
     }).then(function (got) {
       if (!got.ok) { say(box, (got.j && got.j.error) || WORDS.failed); return; }
       var t = (got.j && got.j.title) || title;
+      if (t === 'Untitled Skribl') t = untitled(cur.kind);
       cur.title = t;
       everyTitle(cur.id, t);
       named.close(true);

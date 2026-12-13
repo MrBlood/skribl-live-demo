@@ -1164,7 +1164,15 @@ with sync_playwright() as sp:
     #   color-mix()'s colour read for the track), app.js +362 (the link page's
     #   line's places to its strip, and the words between its clocks);
     #   163,745 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 163_745, 153_800
+    # RAISED (Blooby on screen, Skribl in the code: item 15 of "totally
+    #   integrated", the owner's yes, Dec 13), with verify_jsstrip's line,
+    #   +163 B -- app.js (a drawing's link page in the page's words where a
+    #   host names the app: its messages' word in one place, a title kept
+    #   with no name left as the server wrote it, the Pad's canvas-locked
+    #   toast). Spent first: the messages' word said once, not at each of six
+    #   (+206 B before), and the words script only where a host names the
+    #   app, so this page's HTML is as it was; 163,908 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 163_908, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1555,7 +1563,13 @@ with sync_playwright() as sp:
     #   callout, the player's Play pill on a post among them. One rule, its
     #   selectors listed live already. Nothing to spend first. verify_jsstrip's
     #   line moves with it. 46,210 measured.
-    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_216, 119_844, 40_000
+    # RAISED (Blooby on screen, Skribl in the code: item 15 of "totally
+    #   integrated", the owner's yes, Dec 13: "made with blooby."): +209 B --
+    #   a host's own mark at a drawing's foot, at the signature's scale there
+    #   and hung below the line as at the top, one rule, its selector listed
+    #   live. Spent first: one rule for whatever mark the host gives, not two
+    #   (+281 B before). verify_jsstrip's line moves with it. 46,419 measured.
+    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_425, 119_844, 40_000
     total_css = sum(css_bytes.values())
     check(f"the player's CSS does not grow past {CSS_RATCHET:,} bytes "
           f"(was {CSS_WAS:,} at v194; target {CSS_TARGET:,})",

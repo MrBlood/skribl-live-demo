@@ -92,7 +92,7 @@
       related: ['undo'] },
     { id: 'new', title: 'Start a new drawing', sub: 'New', words: ['new', 'start', 'blank', 'fresh', 'clear'],
       steps: [['Open the <b>⋯</b> menu.', MENU, 'Menu'],
-              ['Tap <b>New</b>, pick a shape, then <b>Start a new Skribl</b>. Undo brings the old one back.', '#menuNewTile', 'New']],
+              ['Tap <b>New</b>, pick a shape, then <b>Start a new ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + '</b>. Undo brings the old one back.', '#menuNewTile', 'New']],
       related: ['drafts'] },
     { id: 'drafts', title: 'Save it and come back later', sub: 'Your drafts', words: ['save', 'draft', 'keep', 'later', 'open'],
       steps: [['Open the <b>⋯</b> menu.', MENU, 'Menu'],

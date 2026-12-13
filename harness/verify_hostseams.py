@@ -1071,12 +1071,14 @@ for _route, _mode, _sw in _EDITORS:
               "menu": ('aria-label="Back to Example Pad: ' in _h or 'aria-label="Example Flip: ' in _h)
                       and 'aria-label="Back to Skribl Pad' not in _h and 'aria-label="Skribl Flip:' not in _h,
               "empty canvas": _mode != "Pad" or "Example records as you go" in _h}
-    _kept = {"version line": f'class="menu-version">Skribl {_mode} ' in _h,
-             "Your Skribl Library": "Your Skribl Library" in _h}
+    # ...AND SINCE ITEM 15 (the owner's yes, Dec 13: the host's name on screen, Skribl in the code), the tool's
+    # own words too: its menu's version line and its library say the host's name (the page's words, below).
+    _named.update({"version line": f'class="menu-version">Example {_mode} ' in _h,
+                   "library": "Your Example Library" in _h and "Your Skribl Library" not in _h})
     check(f"{_mode}: the words that name the app you are in say 'Example' (the tab, Post, the post sheet, How it "
-          "works, the menu's editors, the empty canvas); the tool's own words stay Skribl's",
-          all(_named.values()) and all(_kept.values()),
-          f"not naming it: {[k for k, v in _named.items() if not v] or 'none'}; Skribl's own words kept: {_kept}")
+          "works, the menu's editors and its version line, the empty canvas, the library)",
+          all(_named.values()),
+          f"not naming it: {[k for k, v in _named.items() if not v] or 'none'}")
     check(f"{_mode}: its hello: the head reads the host's key, not Skribl's; the hello's drawing is the "
           "host's, its key handed to lib/hello.js, and it is named 'Example's signature'",
           "getItem('example.hello.v1')" in _h and "skribl.hello.v2" not in _h
@@ -1086,9 +1088,12 @@ for _route, _mode, _sw in _EDITORS:
     check(f"{_mode}: set afterwards (set_brand_resolver(fn, app=app)), the same page as given at init",
           _page(_later, _route) == (_st, _h))
 _pad = _page(_brand, "/skribl-pad")[1]
-check("Skribl's own signature stays where it is not the header's: 'made with' under the Pad's player",
-      'id="skink-m65"' in _pad and 'aria-label="Skribl"' in _pad,
-      "the brand is the editors' header and hello, not Skribl's player")
+# "MADE WITH" WEARS THE HOST'S MARK TOO (item 15, the owner's yes, Dec 13: "made with blooby."): under the Pad's
+# player, as on a drawing's link page (below), the host's own mark, named, in place of Skribl's signature.
+check("'made with' under the Pad's player wears the host's mark, named, in place of Skribl's signature",
+      '<span class="brand-own-foot" role="img" aria-label="Example" style="--brand-own-units: 34">' + _HM in _pad
+      and 'id="skink-m65"' not in _pad,
+      "the foot's mark: " + ("the host's" if 'class="brand-own-foot"' in _pad else "Skribl's"))
 _tp = _page(_tpl, "/flip")[1]
 check("a mark by a template the host names: rendered in the request, in the slot, at the hand's height when "
       "its box is the hand's (30)",
@@ -1361,6 +1366,116 @@ check("`app`: at the host's address the Pad and Flip link the host's own manifes
       and _app_of(_ap_plain)[2] == "Open Skribl like an app" and _app_of(_ap_plain)[0].endswith("/manifest.webmanifest")
       and not _app_of(_ap_plain)[0].startswith("/site/"),
       json.dumps({"pad": _app_of(_ap_pad), "flip": _app_of(_ap_flip), "without": _app_of(_ap_plain)}))
+# THE PAGE'S WORDS (brand.py page_words; the owner's yes, Dec 13, item 15 of "totally integrated": the host's
+# name on screen, Skribl in the code, and "drawing", "flip" in Flip, for what you make). Where a host's brand names
+# the app, the Pad and Flip say its name where they name the app and call what you make a drawing (a flip in Flip),
+# in the page and in what the page's scripts read (window.SKRIBL_WORDS); Skribl alone keeps every word.
+def _words_of(html):
+    m = _re.search(r"window\.SKRIBL_WORDS = (\{[^<]*?\});</script>", html)
+    try:
+        return json.loads(m.group(1)) if m else None
+    except ValueError:
+        return None
+
+
+def _says(html, *bits):
+    return [b for b in bits if b not in html]
+
+
+_wd_host = _brand_host(_for_host(_BRAND))
+_wd_pad = _page(_wd_host, "/skribl-pad")[1]
+_wd_flip = _page(_wd_host, "/flip")[1]
+_wd_alone = _page(_wd_host, "/skribl-pad", host="other.example")[1]
+_wd_alone_flip = _page(_wd_host, "/flip", host="other.example")[1]
+_wd_missing = {
+    "pad": _says(_wd_pad, 'class="menu-version">Example Pad · ', '<h2 class="menu-page-title">New drawing</h2>',
+                 '<span class="new-label">Start a new drawing</span>', 'Post your drawing',
+                 '<div class="export-head">Export your drawing</div>', 'placeholder="Untitled drawing"',
+                 'aria-label="Name your drawing"', 'starts in Example purple', 'Example&#39;s pick',
+                 'aria-label="How the Pad works"', '<span class="menu-item-text">How the Pad works<'),
+    "flip": _says(_wd_flip, 'class="menu-version">Example Flip · ', '<h2 class="menu-page-title">New flip</h2>',
+                  '<div class="export-head">Export your flip</div>', 'placeholder="Untitled flip"',
+                  'aria-label="How Flip works"'),
+    "alone": _says(_wd_alone, 'class="menu-version">Skribl Pad · ', '<h2 class="menu-page-title">New Skribl</h2>',
+                   '<span class="new-label">Start a new Skribl</span>', 'Post your Skribl',
+                   '<div class="export-head">Export your Skribl</div>', 'placeholder="Untitled Skribl"',
+                   'aria-label="Name your skribl"', 'starts in Skribl purple', 'Skribl&#39;s pick',
+                   'aria-label="How it works"', '<span class="menu-item-text">How it works<'),
+    "alone flip": _says(_wd_alone_flip, 'class="menu-version">Skribl Flip · ', '<h2 class="menu-page-title">New Skribl</h2>',
+                        '<div class="export-head">Export your Skribl</div>'),
+}
+_wd_want = {
+    "pad": {"app": "Example", "piece": "drawing", "Piece": "Drawing", "pieces": "drawings", "any": "drawing",
+            "untitled": "Untitled drawing", "library": "Your Example Library", "how": "How the Pad works"},
+    "flip": {"app": "Example", "piece": "flip", "Piece": "Flip", "pieces": "flips", "any": "drawing",
+             "untitled": "Untitled flip", "library": "Your Example Library", "how": "How Flip works"},
+    "alone": {"app": "Skribl", "piece": "Skribl", "Piece": "Skribl", "pieces": "Skribls", "any": "Skribl",
+              "untitled": "Untitled Skribl", "library": "Your Skribl Library", "how": "How it works"},
+}
+_wd_got = {"pad": _words_of(_wd_pad), "flip": _words_of(_wd_flip), "alone": _words_of(_wd_alone),
+           "alone flip": _words_of(_wd_alone_flip)}
+check("the page's words (item 15): at the host's address the Pad and Flip say its name where they name the app and"
+      " \"drawing\" (\"flip\" in Flip) for what you make, in the page (the ☰'s foot and New page, Post, Export, the name,"
+      " How it works) and in what its scripts read (window.SKRIBL_WORDS); elsewhere every word is Skribl's, as it was,"
+      " and no words script at all",
+      not any(_wd_missing.values()) and _wd_got["pad"] == _wd_want["pad"] and _wd_got["flip"] == _wd_want["flip"]
+      and _wd_got["alone"] is None and _wd_got["alone flip"] is None and "SKRIBL_WORDS" not in _wd_alone,
+      json.dumps({"missing": _wd_missing, "got": _wd_got}, ensure_ascii=False)[:900])
+# ...and on a drawing's link page: a drawing kept with no name (the engine's "Untitled Skribl", data, kept as it is)
+# says the page's words for one, in the title, the preview and the canvas's name; the tab and the preview name the
+# host's Pad; and "made with" at the foot wears the host's own mark, named. Elsewhere, Skribl's own.
+_wd_c = host_app("words-poster")[0].test_client()     # a host that commits; the brand's host reads the same database
+_wd_r = _wd_c.post("/api/skribls", json=body(""))
+_wd_pid = (_wd_r.get_json(silent=True) or {}).get("id")
+_wd_stored = (_wd_c.get(f"/api/skribls/{_wd_pid}").get_json(silent=True) or {}).get("title") if _wd_pid else None
+
+
+def _link_of(html):
+    def one(rx):
+        m = _re.search(rx, html, _re.S)
+        return m.group(1).strip() if m else None
+    return {"title": one(r"<title>([^<]*)</title>"), "og": one(r'property="og:title" content="([^"]*)"'),
+            "site": one(r'property="og:site_name" content="([^"]*)"'), "shown": one(r'id="playerTitle">([^<]*)<'),
+            "canvas": one(r'<canvas id="canvas" role="img" aria-label="([^"]*)"'),
+            "foot": one(r'<div class="player-brand">made with\s*(<span class="brand-own-foot"[^>]*>|<svg class="brand-mark"[^>]*>)')}
+
+
+_wd_link = _link_of(_page(_wd_host, f"/s/{_wd_pid}")[1])
+_wd_link_alone = _link_of(_page(_wd_host, f"/s/{_wd_pid}", host="other.example")[1])
+check("...on a drawing's link page: one kept with no name (the engine's \"Untitled Skribl\", kept as it is) says"
+      " \"Untitled drawing\" in its title, its preview and its canvas's name; the tab and the preview name the host's"
+      " Pad; and \"made with\" wears the host's mark, named; elsewhere every word and the signature are Skribl's",
+      _wd_stored == "Untitled Skribl"
+      and _wd_link["title"] == "Untitled drawing · Example Pad" and _wd_link["og"] == "Untitled drawing"
+      and _wd_link["site"] == "Example Pad" and _wd_link["shown"] == "Untitled drawing"
+      and _wd_link["canvas"] == "Untitled drawing — a drawing, playing back"
+      and (_wd_link["foot"] or "").startswith('<span class="brand-own-foot" role="img" aria-label="Example"')
+      and _wd_link_alone["title"] == "Untitled Skribl · Skribl Pad" and _wd_link_alone["site"] == "Skribl Pad"
+      and _wd_link_alone["shown"] == "Untitled Skribl" and _wd_link_alone["canvas"] == "Untitled Skribl — a Skribl, playing back"
+      and (_wd_link_alone["foot"] or "").startswith('<svg class="brand-mark" role="img" aria-label="Skribl"'),
+      json.dumps({"posted": [_wd_r.status_code, _wd_r.get_data(as_text=True)[:120]], "stored": _wd_stored,
+                  "host": _wd_link, "alone": _wd_link_alone}, ensure_ascii=False))
+# HOW IT WORKS, BOTH WAYS (brand.py `how`; item 16, the owner's yes, Dec 13): where a host has a How it works of its
+# own, the Pad's and Flip's first screen ends with a line to it, in its words; without one, no line; a wrong one is
+# refused at once.
+_HOW = {"href": "/site/how", "label": "How Example works"}
+_hw_host = _brand_host(_for_host(dict(_BRAND, how=_HOW)))
+_hw_line = r'<a class="ask-row ask-browse ask-out" href="([^"]+)"><span class="ask-row-t">([^<]+)</span>'
+_hw_got = {k: _re.findall(_hw_line, _page(_hw_host, r)[1]) for k, r in (("pad", "/skribl-pad"), ("flip", "/flip"))}
+_hw_none = {"no how": _re.findall(_hw_line, _wd_pad), "alone": _re.findall(_hw_line, _page(_hw_host, "/skribl-pad", host="other.example")[1])}
+_hw_refused = []
+for _what, _ans in (("an address that is not a path on this site", dict(_BRAND, how={"href": "https://x.example/how", "label": "How"})),
+                    ("a label past 40", dict(_BRAND, how={"href": "/how", "label": "x" * 41})),
+                    ("no label", dict(_BRAND, how={"href": "/how"}))):
+    _code, _html = _page(_brand_host(_for_host(_ans)), "/skribl-pad")
+    if _code != 500:
+        _hw_refused.append(_what)
+check("`how` (item 16): where the host has a How it works of its own, the Pad's and Flip's first screen ends with a"
+      " line to it in its words; without one, and at any other address, no line; an address off this site, a label"
+      " past 40 or none is refused",
+      _hw_got == {"pad": [("/site/how", "How Example works")], "flip": [("/site/how", "How Example works")]}
+      and _hw_none == {"no how": [], "alone": []} and not _hw_refused,
+      json.dumps({"got": _hw_got, "none": _hw_none, "taken": _hw_refused}))
 # SKRIBL NAMES NO HOST. The seam's own code and markup name nobody, and
 # nothing under skribl/ names the site's address, mark, hello or blush: the
 # site reaches Skribl through the seam, never the other way (verify_social

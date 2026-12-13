@@ -24,7 +24,10 @@
     and one line under them says why, with Sign in beside it, a button a
     finger can find (as a link in the line it was 19px tall).
 
-    THE DRAWING TOOLS: the Pad's and Flip's own How it works. Signed in, each
+    THE DRAWING TOOLS: the Pad's and Flip's own How it works, by their own
+    names (item 16 of "totally integrated", the owner's yes, Dec 13: "How the
+    Pad works", "How Flip works"; each of theirs ends with a line back here,
+    "How Blooby works", app.py _site_brand's `how`). Signed in, each
     row opens that editor INSIDE A POST with its help showing (compose.js,
     SocialComposer.editor; the editor's × is back on this page, and Add
     starts a post with what was drawn), so nobody is sent out of the site
@@ -94,8 +97,8 @@
 
   <h2 class="how-k" id="howToolsK">The drawing tools</h2>
   <section class="panel how-rows" aria-labelledby="howToolsK">
-    <a class="how-row" href="{{ pad_url }}?help=1" data-how-editor="pad">{{ words('The Pad', 'Pens, colour, music and replay speed') }}{{ ic.go() }}</a>
-    <a class="how-row" href="{{ flip_url }}?help=1" data-how-editor="flip">{{ words('Flip', 'Pages that move') }}{{ ic.go() }}</a>
+    <a class="how-row" href="{{ pad_url }}?help=1" data-how-editor="pad">{{ words('How the Pad works', 'Pens, colour, music and replay speed') }}{{ ic.go() }}</a>
+    <a class="how-row" href="{{ flip_url }}?help=1" data-how-editor="flip">{{ words('How Flip works', 'Pages that move') }}{{ ic.go() }}</a>
   </section>
 </div>
 {% endblock %}
