@@ -81,6 +81,16 @@ people.
      drawing; its owner's alone, a name too long refused) and Delete, which
      asks once; a released piece's ⋯, from its player: Edit, Share…, Hide
      from your Gallery (the site told) or Show, and Delete, which asks once.
+  16. THE OLD ICON'S DRAWINGS, BROUGHT ALONG (the Pad, Blooby's everywhere,
+     part B, the owner's "Yes", Dec 13): in Skribl's own app at the address
+     Skribl moved from (127.0.0.1 in this run), its note rises once, saying
+     what comes along (the drawing whose key it holds, its draft), and the
+     ☰'s row opens it again; Bring my drawings packs them, a drawing whose
+     key does not fit left behind, and opens the Studio with a token, kept
+     through signing in; the Studio asks once, its address forgetting the
+     token; brought, the drawing is theirs (its owner, its key no longer
+     needed) and the draft joins theirs; the same link again asks nothing; a
+     made-up one says so kindly; packing answers nowhere else.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -164,7 +174,10 @@ ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-studio
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
            # The site at the top of its own address, as blooby.app is: the Pad and Flip post on the site there
            # (Post as art), which Release is (section 10).
-           SKRIBL_SOCIAL_HOME_HOSTS="localhost")
+           SKRIBL_SOCIAL_HOME_HOSTS="localhost",
+           # And 127.0.0.1 the address Skribl moved from, as the demo's own name is once blooby.app is its home
+           # (section 16: the old icon's note). No other section opens a page there.
+           SKRIBL_SOCIAL_MOVED_HOSTS="127.0.0.1")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
           "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
     ENV.pop(k, None)
@@ -1578,6 +1591,177 @@ with sync_playwright() as p:
                   json.dumps(rel)[:500])
         except Exception as exc:  # noqa: BLE001
             stopped(15, exc)
+
+    # ------------------------------------------------------------------ 16
+    if part(16, "the old icon's drawings, brought along: its note once, Bring my drawings, the Studio's ask"):
+        try:
+            OLD = BASE.replace("localhost", "127.0.0.1")   # the address Skribl moved from, in this run
+            jo = member(b, "joy", "Joy Lane")
+            jo_pid = (db("select public_id from social_people where handle = 'joy'") or [[None]])[0][0]
+            tag = secrets.token_hex(3)
+            SEED = r"""async ([tag]) => {
+              const d = { version: 2, schemaVersion: 2, playbackMode: 'replay', canvasSize: { cssWidth: 816, cssHeight: 612 },
+                frames: [{ strokes: Array.from({ length: 30 }, (_, i) => ({ x: 400 + Math.cos(i / 5) * (30 + i * 5),
+                  y: 300 + Math.sin(i / 5) * (30 + i * 5), color: '#7c5cff', size: 6, t: i * 40, start: i === 0 })),
+                  strokeGroups: [30], background: { color: '#f6f2ea' } }] };
+              const post = async (title) => {
+                const r = await fetch('/api/skribls', { method: 'POST', credentials: 'same-origin',
+                  headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': window.SKRIBL_CSRF_TOKEN || '' },
+                  body: JSON.stringify(Object.assign({}, d, { title, visibility: 'unlisted' })) });
+                return r.json(); };
+              const fits = await post('Kept with its key ' + tag), wrong = await post('Its key lost ' + tag);
+              window.SkriblPosted.add({ id: fits.id, url: fits.url, kind: 'pad', pages: 1, title: 'Kept with its key ' + tag,
+                                        tok: fits.deleteToken, visibility: 'unlisted' });
+              window.SkriblPosted.add({ id: wrong.id, url: wrong.url, kind: 'pad', pages: 1, title: 'Its key lost ' + tag,
+                                        tok: 'not-its-key-' + tag, visibility: 'unlisted' });
+              const id = 'loc' + tag, now = new Date().toISOString();
+              await window.SkriblDraftStore.put('saved:' + id, { id, kind: 'pad', title: 'Kept on the phone ' + tag,
+                payload: Object.assign({}, d, { title: 'Kept on the phone ' + tag }), thumbnail: null, savedAt: now });
+              await window.SkriblDraftStore.put('saved:index', { items: [{ id, kind: 'pad', title: 'Kept on the phone ' + tag,
+                                                                           thumbnail: null, updatedAt: now }] });
+              return { fits: fits.id, wrong: wrong.id }; }"""
+            NOTE = r"""() => { const n = document.getElementById('movingNote'); if (!n) return null;
+              return { shown: !n.hidden && n.classList.contains('is-open'), title: n.querySelector('.mv-title').textContent,
+                       line: (n.querySelector('.mv-line') || {}).textContent || null,
+                       say: n.querySelector('[data-mv-card]').hidden ? null : n.querySelector('[data-mv-say]').textContent,
+                       pics: n.querySelectorAll('[data-mv-pics] img').length, go: n.querySelector('[data-mv-go]').textContent,
+                       later: n.querySelector('.mv-later').textContent,
+                       star: !!n.querySelector('.mv-star') && n.querySelector('.mv-star').naturalWidth > 0 }; }"""
+            octx = b.new_context(extra_http_headers={"X-Forwarded-For": address()}, **PHONE)
+            octx.add_init_script(WATCH)
+            og = octx.new_page()
+            og.on("pageerror", lambda e: ERRS.append(f"old icon pageerror: {e}"))
+            old = {}
+            try:
+                og.goto(OLD + "/skribl-pad?app=1", wait_until="load")          # Skribl's own app, at the old address
+                og.wait_for_function("() => !!window.SkriblPosted && !!window.SkriblDraftStore", timeout=20000)
+                old["seeded"] = og.evaluate(SEED, [tag])
+                og.evaluate("() => localStorage.removeItem('skribl_moved_note_v1')")
+                og.goto(OLD + "/skribl-pad", wait_until="load")                # the app's visit keeps it the app
+                og.wait_for_function("() => { const n = document.getElementById('movingNote'); return n && !n.hidden; }", timeout=15000)
+                og.wait_for_timeout(500)
+                old["first"] = og.evaluate(NOTE)
+                og.click("#movingNote .mv-later")
+                og.wait_for_timeout(500)
+                og.goto(OLD + "/skribl-pad", wait_until="load")
+                og.wait_for_timeout(2500)
+                old["again"] = og.evaluate(NOTE)
+                og.click("#menuBtn")
+                og.wait_for_timeout(700)
+                old["row"] = og.evaluate("() => { const r = document.getElementById('movingItem'); if (!r) return null; const t = r.querySelector('.menu-item-text'); return [t.firstChild.textContent.trim(), r.querySelector('.menu-item-sub').textContent.trim()]; }")
+                og.click("#movingItem")
+                og.wait_for_timeout(700)
+                old["reopened"] = (og.evaluate(NOTE) or {}).get("shown")
+                went = []
+                og.on("request", lambda r: went.append(r.url) if r.is_navigation_request() and "bring=" in r.url else None)
+                og.click("#movingNote [data-mv-go]")
+                og.wait_for_timeout(2500)
+                old["went"] = went[-1] if went else None
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                old["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(octx, og)
+            f1 = old.get("first") or {}
+            check("in Skribl's own app at the address Skribl moved from, the note rises once: Blooby's star, \"Skribl lives at"
+                  " localhost now\", the site's line, what it holds to bring (the drawings it holds a key for, and its draft;"
+                  " which keys still fit is the server's to find) with their pictures, \"Bring my drawings\" and \"Not now\";"
+                  " opened again it stays down; the ☰'s row opens it",
+                  f1.get("shown") and f1.get("title") == "Skribl lives at localhost now" and f1.get("star")
+                  and f1.get("line") == "Draw there and everything you make waits in your Studio, just you, until you release it."
+                  and f1.get("say") == "The 2 you posted from this icon, and 1 draft." and f1.get("pics", 0) == 2
+                  and f1.get("go") == "Bring my drawings" and f1.get("later") == "Not now"
+                  and not (old.get("again") or {}).get("shown")
+                  and old.get("row") == ["Skribl lives at localhost now", "Bring your drawings there"] and old.get("reopened"),
+                  json.dumps({k: old.get(k) for k in ("row", "reopened", "stopped", "first", "again")})[:700])
+            went = old.get("went") or ""
+            check("Bring my drawings packs them and opens the Studio at the site's address with a token",
+                  went.startswith(BASE + "/social/studio?bring=") and len(went) > len(BASE + "/social/studio?bring=") + 20,
+                  json.dumps({"went": went[:120]}))
+            # SIGNED OUT THERE FIRST: the token waits in the Studio's own cookie through signing in.
+            sctx = b.new_context(extra_http_headers={"X-Forwarded-For": jo.xff}, **PHONE)
+            sctx.add_init_script(WATCH)
+            sp = sctx.new_page()
+            ask, done, after = {}, {}, {}
+            try:
+                sp.goto(went, wait_until="load")
+                ask["signed out at"] = urllib.parse.urlsplit(sp.url).path
+                ask["kept"] = [[c["path"], c["httpOnly"]] for c in sctx.cookies() if c["name"] == "social_bring"]
+                sctx.add_cookies([dict({k: v for k, v in c.items() if k in ("name", "value", "path", "httpOnly", "sameSite",
+                                                                            "secure", "expires")}, domain="localhost")
+                                  for c in jo.ctx.cookies(BASE) if c["name"] != "social_bring"])
+                sp.goto(BASE + "/social/studio", wait_until="load")
+                sp.wait_for_function("() => { const s = document.getElementById('studioBringSheet'); return s && !s.hidden; }", timeout=10000)
+                sp.wait_for_timeout(500)
+                ask.update(sp.evaluate("""() => { const s = document.getElementById('studioBringSheet');
+                  return { title: s.querySelector('#studioBringTitle').textContent,
+                           items: [...s.querySelectorAll('.st-bring-list li')].map(li => [li.querySelector('b').textContent,
+                             li.querySelector('.st-bring-words > span').textContent]),
+                           pics: [...s.querySelectorAll('.st-bring-pic img')].length, at: location.pathname + location.search }; }"""))
+                ask["cookie after"] = [c["name"] for c in sctx.cookies() if c["name"] == "social_bring"]
+                sp.click("[data-bring-go]")
+                sp.wait_for_function("() => !document.querySelector('[data-bring-done]').hidden", timeout=10000)
+                done = sp.evaluate("""() => ({ words: document.querySelector('[data-bring-done-words]').textContent,
+                  step: document.querySelector('.st-bring-step').textContent.replace(/\\s+/g, ' ').trim() })""")
+                with sp.expect_navigation(timeout=15000):
+                    sp.click("[data-bring-finish]")
+                sp.wait_for_timeout(1200)
+                after["sheet"] = sp.evaluate("() => !!document.getElementById('studioBringSheet')")
+                after["easel"] = sp.evaluate("() => (document.querySelector('#stEaselTitle') || {}).textContent || null")
+                after["released"] = sp.evaluate("() => [...document.querySelectorAll('[data-studio-released] .gal-tile, .st-shelf .gal-tile[data-piece]')].map(t => t.textContent.replace(/\\s+/g, ' ').trim()).filter(t => t.includes('" + tag + "'))")
+                # THE SAME LINK AGAIN: nothing left to ask about.
+                sp.goto(went, wait_until="load")
+                sp.wait_for_timeout(800)
+                after["again"] = sp.evaluate("() => !!document.getElementById('studioBringSheet')")
+                # A MADE-UP ONE: said so, kindly.
+                sp.goto(BASE + "/social/studio?bring=made-up-" + tag, wait_until="load")
+                sp.wait_for_timeout(800)
+                after["made up"] = sp.evaluate("() => { const t = document.querySelector('#studioBringTitle'); return t ? t.textContent : null; }")
+            except Exception as exc:  # noqa: BLE001
+                ask["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(sctx, sp)
+            seeded = old.get("seeded") or {}
+            check("signed out at the site's address, the link goes to Sign in and its token waits in the Studio's own cookie"
+                  " (server-read); signed in, the Studio asks once over itself: \"From your old Skribl icon\", the drawing"
+                  " whose key fit (\"Posted, link only\") and the draft (\"A draft\"), never the one whose key did not; its"
+                  " address forgets the token, and the cookie goes",
+                  ask.get("signed out at") == "/social/signin" and ask.get("kept") == [["/social/studio", True]]
+                  and ask.get("title") == "From your old Skribl icon"
+                  and ask.get("items") == [[f"Kept with its key {tag}", "Posted, link only"], [f"Kept on the phone {tag}", "A draft"]]
+                  and ask.get("pics") == 1 and ask.get("at") == "/social/studio" and ask.get("cookie after") == [],
+                  json.dumps(ask)[:600])
+            owned = db("select user_id, delete_token_hash is null from skribl_posts where public_id = ?", (seeded.get("fits"),))
+            kept = db("select user_id from skribl_posts where public_id = ?", (seeded.get("wrong"),))
+            drafts_jo = db("select title from skribl_drafts where user_id = ?", (jo_pid,))
+            check("Bring them into my Studio: the drawing is theirs (its owner, its key no longer needed) and the draft joins"
+                  " theirs; the one whose key did not fit stays nobody's; the sheet says where they are and the one step left"
+                  " (Blooby on the Home Screen); Done shows them in the Studio",
+                  owned == [(jo_pid, 1)] and kept == [(None,)] and (f"Kept on the phone {tag}",) in drafts_jo
+                  and done.get("words") == "The 1 you posted is in Released, as it was; the draft is with your work in progress."
+                  and "Add Blooby to your Home Screen" in (done.get("step") or "")
+                  and after.get("sheet") is False and after.get("easel") == f"Kept on the phone {tag}"
+                  and any(f"Kept with its key {tag}" in t for t in after.get("released") or []),
+                  json.dumps({"owned": owned, "kept": kept, "done": done, "after": after})[:600])
+            check("the same link again asks nothing and changes nothing; a made-up one says it ran out, kindly",
+                  after.get("again") is False and after.get("made up") == "That link from your old icon ran out"
+                  and db("select user_id from skribl_posts where public_id = ?", (seeded.get("fits"),)) == [(jo_pid,)],
+                  json.dumps({k: after.get(k) for k in ("again", "made up")}))
+            # PACKING ANSWERS NOWHERE ELSE: a browser at the old address, and anybody at the site's own.
+            bctx = b.new_context(extra_http_headers={"X-Forwarded-For": address()}, **PHONE)
+            nowhere = {}
+            for name, base_ in (("a browser at the old address", OLD), ("the site's own address", BASE)):
+                bctx.request.get(base_ + "/api/skribls?limit=1")
+                tok = next((c["value"] for c in bctx.cookies(base_) if c["name"] == "skribl_csrf"), "")
+                r = bctx.request.post(base_ + "/api/moving", data=json.dumps({"posts": [], "drafts": []}),
+                                      headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok})
+                nowhere[name] = r.status
+            pad_sent = bctx.request.get(OLD + "/skribl-pad", max_redirects=0)
+            bctx.close()
+            check("packing answers nowhere else (404 in a browser at the old address and at the site's own), and in a"
+                  " browser at the old address the Pad is sent on to the site's",
+                  nowhere == {"a browser at the old address": 404, "the site's own address": 404}
+                  and pad_sent.status == 302 and pad_sent.headers.get("location", "").startswith(BASE + "/skribl-pad"),
+                  json.dumps({"nowhere": nowhere, "pad": [pad_sent.status, pad_sent.headers.get("location")]}))
+        except Exception as exc:  # noqa: BLE001
+            stopped(16, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):
