@@ -21,8 +21,7 @@
    else: the editor switch, the canvas shape, Tips, Theme. FUTURE.md 6o.
    ===================================================================== #}
 {% import 'skribl/_skribl_homescreen.html' as hs with context %}
-{% set _lib = skribl_brand.library if skribl_brand else None %}{% set _gal = skribl_brand.gallery if skribl_brand else None %}
-{% set _studio = skribl_studio if skribl_studio is defined else None %}
+{% set _lib = skribl_brand.library if skribl_brand else None %}{% set _gal = skribl_brand.gallery if skribl_brand else None %}{% set _studio = skribl_studio if skribl_studio is defined else None %}
 {% set is_flip = (kind == 'flip') %}
 {% set ids = {
   'help':   'miInfo'     if is_flip else 'helpItem',
