@@ -87,6 +87,8 @@ before the response leaves. You now have:
     GET  /skribl/api/drafts               the signed-in author's saved drafts (list, no payloads)
     POST /skribl/api/drafts               save a draft to the author's account
     GET|PUT|DELETE /skribl/api/drafts/<id>  one draft: open, overwrite, delete (its author only)
+    PATCH /skribl/api/drafts/<id>           one draft renamed, {"title"}: the list's name and the
+                                            name inside its drawing, the drawing as it was
     GET  /skribl/api/papers               the signed-in artist's wrapping papers (id and tile)
     POST /skribl/api/papers               keep a paper they drew with their account
     GET|DELETE /skribl/api/papers/<id>    one paper: its picture and drawing, or delete it (its owner only)

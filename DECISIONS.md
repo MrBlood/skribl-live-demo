@@ -64087,3 +64087,90 @@ nothing is.
 breaking its part (no next page; Load more laying nothing; no eye; no field
 past twelve; the drafts not looked through; Start something staying while
 searching; nothing found saying nothing).
+
+## After v331 -- One Studio, the player: it comes to you (the owner's "Yes", Dec 13)
+
+The one Studio's first answer, made friendlier after the owner's question
+("I'm worried about the player. If on a phone there's a lot of scrolling,
+on desktop it sits next to the list. How can we make it more friendly on
+phone?"), mocked as two phone videos and desk pictures (the map's artifact,
+player.html), "Yes". docs/SOCIAL-SITE.md section 117.
+
+**Built:** on a phone a released piece grows out of the tile you tapped into
+a sheet of the site's paper, nearly the whole screen, and plays there: the
+player its own page plays, with its line (studio.py /studio/piece and
+_studio_piece.html, the post's own `player`), its words ("Released 3 days
+ago · in your Gallery", "not in your Gallery", "link only"), Open its page
+and Copy link. Its finished picture is held in the player's box until the
+drawing has begun to draw itself, then faded away, so it never blinks to
+blank paper. Swipe sideways and the next on the shelf slides in; swipe
+down, tap the grip or press Escape, and it shrinks back into its own tile,
+the shelf brought to it first if it moved out of sight, the tile given the
+focus. A swipe is never a tap: the click a mouse makes after one is not
+passed to the drawing, which pauses on a tap. With Reduce Motion nothing
+flies or slides; it fades in where it lands.
+
+On a desk (900px and over, with work on the easel) the page is the stage
+and the shelf: the easel at the left, sticky, the shelf at its right two
+across. A released piece plays on the stage, its tile "Playing now"; the
+arrow keys step through the shelf; "Back to your work in progress" brings
+the easel back. A desk with nothing on the easel has no stage, so the sheet
+stands in the middle there.
+
+**Checks:** `verify_studio.py` 7 (the stage beside the shelf, in view while
+the shelf scrolls) and 14 (the player: the grow and the shrink read on every
+animation frame, each frame nearer, never a jump back; the swipe; Reduce
+Motion; the desk's stage), each row shown red by breaking its part (the
+piece not given; no grow; no slide; no shrink; no focus back; Reduce Motion
+ignored; no stage on a desk; the stage not staying in view).
+
+## After v331 -- One Studio, the ⋯ menus, and the Studio signed out too (Dec 13)
+
+The one Studio's third answer ("Yes": a ⋯ on each piece in progress, on the
+easel and each tile, with Save as a .skribl file, Rename, which Cal brought
+along from the editors' Your drafts, and Delete, which asks once) and its
+mock's released piece's ⋯ (Edit, Share…, Hide from your Gallery, Delete:
+the post's own actions), and from the mock's table, /library opening the
+Studio. docs/SOCIAL-SITE.md section 118.
+
+**Built:**
+- A piece in progress's ⋯ sits on the eye's own chip and in its place on
+  each tile, and beside Keep drawing and Release on the easel. Save as a
+  .skribl file is the file the editors' Save as a file makes. Rename is a
+  new address of Skribl's own, `PATCH /api/drafts/<id>`
+  (drafts.rename_draft): the name in the list and the name inside the
+  drawing, so the editor that opens it says the same, the drawing as it was
+  and when it was saved unmoved. Delete asks once ("Tap again to delete"),
+  as the Library's did.
+- A released piece's ⋯ rises over its player with the post's own Edit
+  (the site's composer, as on its page), Share…, Hide from your Gallery or
+  Show in your Gallery (its tile's own eye does the telling, with its
+  toast and Undo) and the post's own Delete, which asks once.
+- At Blooby's address the Pad's and Flip's tile is the Studio signed out
+  too (it asks them to sign in and comes back; app.py `_site_studio`), and
+  Skribl's /library goes to the Studio (the brand's `library`).
+
+**Waiting, said for the owner:** the Library's "N of 100 drafts" near the
+limit (the limit is not yet one of Skribl's seams), and the easel's own
+strip, sittings and all (its player has a progress hairline, not a line).
+
+**Checks:** `verify_studio.py` 15, new, six rows, and 12's signed-out row
+turned round; `verify_socialart.py` 11, the ☰ and /library rows turned
+round. Each shown red by breaking its part (no ⋯ on the tiles; the file
+without its drawing; a rename leaving the name; Delete not asking; a rename
+without Skribl's check; Hide not telling the site; the signed-out tile as
+it was).
+
+**Caught on the way (the affected suites, Dec 13):** the rename's row, once
+its drawing carried its name inside it as the editors' own save does, found
+that name never saved: the drawing's column is JSON, and a dict changed in
+place and handed back is the same object, so the database was never told.
+A copy now, and its size counted again (the drafts' room is the sum of
+their sizes), each shown red without it. `verify_icons` found the two
+sheets' icons were not a sheet's one height: the pen and the crossed eye
+wear their `fit` drawings, and the open eye and a download arrow (Share's
+own tray with the arrow coming down into it, as the editors' Your drafts
+saves a file under one) have new ones; every icon other pages draw renders
+byte for byte as before. And two of Cal's own rows were wrong, not the
+Studio: section 15 shared section 10's member (her own now), and section 7
+looked for tiles straight inside the grid after the ⋯ put each in a cell.

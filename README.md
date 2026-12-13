@@ -114,6 +114,7 @@ harness/                   Browser test suites (Playwright) + release tooling
 | `POST /api/drafts` | Save a draft to the signed-in author's account. |
 | `DELETE /api/drafts/<draft_id>` | Delete one of your saved drafts. |
 | `GET /api/drafts/<draft_id>` | Open one of your saved drafts, with its payload. |
+| `PATCH /api/drafts/<draft_id>` | Give one of your saved drafts a new name, its drawing as it was (drafts.rename_draft). |
 | `PUT /api/drafts/<draft_id>` | Overwrite one of your saved drafts; 409 with conflict:true if it changed since `baseUpdatedAt`, or busy:true if another write held the database. |
 | `GET /api/papers` | The signed-in artist's wrapping papers: id and tile, newest first. |
 | `POST /api/papers` | Keep a paper you drew with your account. |

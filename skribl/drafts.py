@@ -22,6 +22,7 @@ NO COMMIT HERE, as everywhere in this package: the host owns the transaction
 """
 import base64
 import binascii
+import copy
 import hashlib
 import json
 import re
@@ -417,6 +418,38 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
                     size_bytes=size, created_at=now, updated_at=now)
     s.add(d)
     s.flush()
+    return _summary(d)
+
+
+def rename_draft(author_id, public_id, title):
+    """ONE OF YOUR DRAFTS GIVEN A NEW NAME, its drawing as it was (the one
+    Studio's ⋯ on a piece in progress, the owner's "Yes", Dec 13: Rename, as
+    the editors' Your drafts names a drawing). The name the drawing carries
+    inside it changes with the list's, so the editor that opens it next says
+    the same; when it was saved is not moved (the drawing did not change).
+    The draft's summary, as the list gives it."""
+    if title is not None and not isinstance(title, str):
+        raise DraftRejected("The title must be text.")
+    title = (title or "").strip() or "Untitled Skribl"
+    if len(title) > MAX_TITLE_CHARS:
+        raise DraftRejected(f"That title is longer than {MAX_TITLE_CHARS} characters.")
+    d = _find(_owner(author_id), public_id)
+    d.title = title
+    raw = d.payload_json
+    try:
+        # A COPY, NEVER THE STORED DICT CHANGED IN PLACE: the column is JSON,
+        # and a dict changed in place and handed back is the same object, so
+        # the database is never told (the name inside stayed the old one).
+        inner = json.loads(raw) if isinstance(raw, str) else copy.deepcopy(raw)
+    except ValueError:
+        inner = None
+    if isinstance(inner, dict) and "title" in inner:
+        inner["title"] = title
+        d.payload_json = json.dumps(inner, separators=(",", ":")) if isinstance(raw, str) else inner
+        # Its size counted again, as save_draft counts it: the space the
+        # drafts hold (max_draft_bytes) is the sum of these.
+        d.size_bytes = len(json.dumps(inner, separators=(",", ":"))) + len(d.thumbnail or "")
+    session().flush()
     return _summary(d)
 
 

@@ -37,7 +37,7 @@ from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
 from .validation import _decode_data_url_audio, _decode_data_url_image
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
-from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, delete_draft, get_draft,
+from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, delete_draft, get_draft, rename_draft,
                      list_drafts, save_draft)
 from .drafts import max_drafts as _max_drafts
 from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, list_papers,
@@ -2008,6 +2008,18 @@ def register_routes(bp, *, index_route=False):
                                       kind=data.get("kind"), title=data.get("title"),
                                       thumbnail=data.get("thumbnail"), public_id=draft_id,
                                       base_updated_at=data.get("baseUpdatedAt")))
+        except (DraftRejected, DraftNotFound) as exc:
+            return _draft_error(exc)
+
+    @bp.patch("/api/drafts/<draft_id>")
+    def rename_saved_draft(draft_id):
+        """Give one of your saved drafts a new name, its drawing as it was (drafts.rename_draft)."""
+        if not _csrf_ok():
+            return _csrf_refusal()
+        if _rate_limited(_client_ip(), "attempts"):
+            return jsonify({"error": "Too many requests. Try again in a little while."}), 429
+        try:
+            return jsonify(rename_draft(bp.skribl_current_user_id(), draft_id, _draft_body().get("title")))
         except (DraftRejected, DraftNotFound) as exc:
             return _draft_error(exc)
 
