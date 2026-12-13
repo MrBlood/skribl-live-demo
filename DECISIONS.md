@@ -63748,3 +63748,16 @@ somebody else's draft): one at a time where the paths meet.
 left out, anyone's draft dropped, the sheet not opened, the address without
 &release=1); `verify_hostseams.py`, three rows for `drop_draft` (each shown
 red: anyone's draft dropped, a commit inside the seam).
+
+## After v331 -- Room in the Studio: 100 drafts each (Dec 12 evening)
+
+Round two's fifth answer, "Room for 100 drafts each" (the owner's "All
+yes"): `SKRIBL_MAX_DRAFTS` defaults to 100 (25 before; skribl/drafts.py,
+README.md's table, docs/INTEGRATION.md). The 200 MB that one person's
+drafts may hold together is as it was. What it costs, said to the owner
+before the yes: changing the number costs nothing; the database grows only
+as people use it, about 10 MB for an artist who fills all 100 at today's
+sizes; a bigger plan, if it is ever needed, is asked about first. Where the
+live site sets `SKRIBL_MAX_DRAFTS` itself (Render's settings, not in this
+repository), that setting wins over the default. No suite read the old
+number: verify_clouddrafts and verify_postgres set their own.
