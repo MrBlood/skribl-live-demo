@@ -853,6 +853,12 @@ def _site_brand(app):
         way = door()
         if way:
             out["door"] = way
+        # BLOOBY'S ICON ONLY (the owner's yes, Dec 13, item 14 of "totally
+        # integrated", and "I'd pick adding Blooby" for the Pad's own Add to
+        # Home Screen): an icon added from the Pad or Flip here is Blooby's.
+        icon = busted("blooby-icon-180.png")
+        if icon:
+            out["app"] = {"manifest": url_for("social.manifest"), "name": "Blooby", "icon": icon}
         return out
 
     skribl.set_brand_resolver(brand, app=app)

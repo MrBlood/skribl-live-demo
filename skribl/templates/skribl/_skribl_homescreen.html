@@ -11,8 +11,10 @@
      * banner() -- a one-time card above the tools on the Pad, gone for good
                    once closed, opened, or drawn under.
    steps() is the sheet both open: three steps and the icon you will get.
-   A host's own way in opens it too: the Pad with ?homescreen=1 (the Skribl
-   site's ☰ row "Skribl on your Home Screen"; lib/homescreen.js).
+   A host's own way in opens it too: the Pad with ?homescreen=1
+   (lib/homescreen.js). At a host's address that says its own app
+   (brand.py `app`), the name and icon are the host's: what is added there
+   is the host's app.
    The steps are iOS 26's (the owner, Nov 15, with the site's own): Share
    sits behind Safari's ⋯ there, and "Open as Web App" is a switch, on to
    start, in Add to Home Screen; a screen reader hears "More" for the ⋯, as
@@ -23,10 +25,14 @@
    first open. lib/homescreen.js fetches it once the page has loaded, and the
    banner waits for it, a moment at most, so it never shows without it. #}
 
+{#- A HOST'S OWN APP (brand.py `app`): its name and its icon in the row, the
+    card and the steps, since what is added at its address is the host's. #}
+{% set _hs_app = skribl_brand.app if skribl_brand else None %}
+{% set _hs_name = _hs_app.name if _hs_app else 'Skribl' %}
 {% macro row() -%}
 <button type="button" class="menu-item" id="homeScreenItem" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
-  <span class="menu-item-text">Add to Home Screen<span class="menu-item-sub">Open Skribl like an app</span></span>
+  <span class="menu-item-text">Add to Home Screen<span class="menu-item-sub">Open {{ _hs_name }} like an app</span></span>
 </button>
 {%- endmacro %}
 
@@ -45,10 +51,10 @@
 {%- endmacro %}
 
 {% macro banner() -%}
-<aside class="hs-banner" id="homeScreenBanner" aria-label="Add Skribl to your Home Screen" hidden>
+<aside class="hs-banner" id="homeScreenBanner" aria-label="Add {{ _hs_name }} to your Home Screen" hidden>
   <button type="button" class="hs-banner-open" id="homeScreenBannerOpen">
-    <img src="{{ skribl_asset('icon-192.png') }}" loading="lazy" alt="" width="40" height="40">
-    <span class="hs-banner-text"><b>Keep Skribl on your Home Screen</b>
+    <img src="{{ _hs_app.icon if _hs_app else skribl_asset('icon-192.png') }}" loading="lazy" alt="" width="40" height="40">
+    <span class="hs-banner-text"><b>Keep {{ _hs_name }} on your Home Screen</b>
       <span class="hs-banner-sub">Tap <span aria-hidden="true">⋯</span><span class="vis-hidden">More</span>, then {{ share_glyph() }} Share, then Add to Home Screen</span></span>
   </button>
   <button type="button" class="hs-banner-x" id="homeScreenBannerClose" aria-label="Not now" title="Not now">
@@ -61,8 +67,8 @@
 <div class="hs-scrim" id="homeScreenScrim" hidden>
   <div class="hs-steps" id="homeScreenSteps" role="dialog" aria-modal="true" aria-labelledby="homeScreenTitle">
     <div class="hs-steps-head">
-      <img src="{{ skribl_asset('icon-192.png') }}" loading="lazy" alt="" width="52" height="52">
-      <div><h2 id="homeScreenTitle">Add Skribl to your Home Screen</h2>
+      <img src="{{ _hs_app.icon if _hs_app else skribl_asset('icon-192.png') }}" loading="lazy" alt="" width="52" height="52">
+      <div><h2 id="homeScreenTitle">Add {{ _hs_name }} to your Home Screen</h2>
         <p>It opens full screen, like an app.</p></div>
     </div>
     <ol class="hs-list">

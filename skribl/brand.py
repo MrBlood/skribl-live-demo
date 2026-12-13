@@ -71,7 +71,15 @@ and, any of them with or without the five above, the host's own places:
                    (1 to 24), `sub` (its second line, 1 to 60) and `icon` (a
                    path on this site to a square picture, the host's own
                    icon). Shown in Skribl's own app alone, and only with
-                   `own_app`.
+                   `own_app`;
+    app            the host's own Home Screen app, so an icon added from the
+                   Pad or Flip at this address is the host's (one icon, one
+                   sign-in): `manifest` (a path on this site to the host's
+                   web app manifest), `name` (what the Home Screen calls it,
+                   1 to 24) and `icon` (a path on this site to its square
+                   icon). The page links the host's manifest and icon in
+                   place of Skribl's, and the ☰'s Add to Home Screen, its card
+                   and its steps say the host's name with its icon.
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
@@ -133,8 +141,9 @@ _PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
            "gallery": (("href", 0), ("label", 24), ("sub", 60)),
            "home": (("href", 0), ("label", 24)),
            "make": (("href", 0), ("label", 40)),
-           # a 0 after the address is another address: the door's icon
-           "door": (("href", 0), ("label", 24), ("sub", 60), ("icon", 0))}
+           # a 0 is an address (a path on this site): the door's icon
+           "door": (("href", 0), ("label", 24), ("sub", 60), ("icon", 0)),
+           "app": (("manifest", 0), ("name", 24), ("icon", 0))}
 _KEYS = _LOOK + ("back", "own_app") + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
@@ -207,8 +216,8 @@ def _place(key, got):
         raise TypeError(f"brand resolver: `{key}` is a mapping of {names}, not {type(got).__name__}")
     if set(got) != set(names):
         raise ValueError(f"brand resolver: `{key}` takes {names}, every one; got {sorted(got)}")
-    out = {"href": _path(got["href"], f"{key} href")}
-    for name, cap in parts[1:]:
+    out = {}
+    for name, cap in parts:
         v = got[name]
         if not cap:
             out[name] = _path(v, f"{key} {name}")
@@ -268,7 +277,7 @@ def page_brand(composing=False):
                          "the host's own is remembered by a key of its own)")
     out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
            "back": False, "own_app": False, "library": None, "gallery": None, "home": None, "make": None,
-           "door": None}
+           "door": None, "app": None}
     for flag in ("back", "own_app"):
         if flag in got:
             if not isinstance(got[flag], bool):
