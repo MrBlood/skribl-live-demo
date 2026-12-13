@@ -333,9 +333,6 @@
   --on-canvas-drop-rgb: 10,6,30;     /* the glass's drop shadow */
   --on-canvas-ink: #241a52;          /* words over a light ground */
   --on-canvas-violet: #3a24a8;       /* a control's ink over a light ground */
-  /* The old icon's note (lib/moving.js): the Pad dimmed under it, the same in
-     either theme. A token so the colour ratchets see it was a decision. */
-  --note-scrim: rgba(20, 16, 40, .42);
 
   /* Semantic colours. The danger red, the warn amber and the ok green were all
      picked to sit on a near-black ground, and on a white one they wash out:
