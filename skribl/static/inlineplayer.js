@@ -2158,7 +2158,13 @@
       s.aspectRatio = on ? pw + '/' + ph : '';
       s.setProperty('--skribl-ar', on ? (pw / ph).toFixed(5) : '');
       el.classList.toggle('is-shaped', on);
-      if (poster && ok) fitPoster(poster, pw, ph, on ? pw / ph : 0);
+      /* THE SHARP ONE (the macro's `sharp`) is the drawing alone, laid on
+       * the box by its class: nothing to frame, and the drawing's rectangle
+       * on it, for tone() and the card's fade, is all of it. */
+      if (poster && ok) {
+        if (poster.classList.contains('is-whole')) poster._d = [0, 0, CARD_W, CARD_W * ph / pw];
+        else fitPoster(poster, pw, ph, on ? pw / ph : 0);
+      }
     };
     /* A post whose card 404s (a store that lost the thumbnail, a host without
      * the card route) must not show a broken-image glyph in the feed. */

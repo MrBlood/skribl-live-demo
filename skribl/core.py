@@ -36,6 +36,10 @@ def _og_meta(title, caption):
 # headless. Returns None on anything malformed so the caller can fall back to the
 # static branded card instead of erroring.
 _DATA_URL_IMAGE_RE = re.compile(r"^data:image/(png|jpeg);base64,(.+)$", re.DOTALL)
+# THE SHARP ONE (skribl/pictures.py) may also be WebP: only the player shows
+# it, in a browser, and it is never what a link unfurls with; WebP keeps a
+# drawing's edges in about a third less than JPEG.
+_DATA_URL_SHARP_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,(.+)$", re.DOTALL)
 
 # public_id slugs come from secrets.token_urlsafe(8) → 11 chars of [A-Za-z0-9_-].
 # Checking the format up front (range is generous for future length changes)

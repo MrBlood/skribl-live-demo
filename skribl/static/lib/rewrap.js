@@ -60,7 +60,9 @@
       });
   }
 
-  /* `wrap`: { at } / { page } / null; `cards`: { full, small } as a post's;
+  /* `wrap`: { at } / { page } / null; `cards`: { full, small, large } as a
+     post's (`large`, its sharp one, replaced with the card: a wrap saved
+     without one keeps none, since the old one shows the old wrap);
      `paper`: the wrapping paper's picture, with a wrap in paper (Wrap, step
      2); `drawing`: its recording, for one of the artist's own papers that
      draws itself (step 3); `tune`: the gift's tune, its stretch (step 4),
@@ -74,6 +76,7 @@
     if (paper && drawing) body.paperDrawing = drawing;
     if (paper && tune) body.paperTune = tune;
     if (cards.small) body.thumbnailSmall = cards.small;
+    if (cards.large) body.thumbnailLarge = cards.large;
     var k = key();
     if (k) body.deleteToken = k;
     var h = { 'Content-Type': 'application/json' };

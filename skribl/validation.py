@@ -7,15 +7,16 @@ import json
 import math
 import re
 
-from .core import MAX_CARD_BYTES, _DATA_URL_IMAGE_RE, _env_int
+from .core import MAX_CARD_BYTES, _DATA_URL_IMAGE_RE, _DATA_URL_SHARP_RE, _env_int
 
-def _decode_data_url_image(data_url):
+def _decode_data_url_image(data_url, sharp=False):
     # Returns (raw_bytes, mimetype) for a PNG or JPEG data URL, or None if the
     # value is missing/malformed/an unsupported type (webp, gif, svg, …) so the
-    # caller falls back to the static card.
+    # caller falls back to the static card. `sharp`: a WebP one too, the
+    # player's sharp picture (skribl/pictures.py), which no unfurl is given.
     if not isinstance(data_url, str):
         return None
-    m = _DATA_URL_IMAGE_RE.match(data_url.strip())
+    m = (_DATA_URL_SHARP_RE if sharp else _DATA_URL_IMAGE_RE).match(data_url.strip())
     if not m:
         return None
     try:

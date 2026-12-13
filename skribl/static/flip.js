@@ -7034,7 +7034,24 @@ function dbConform(){
    two together), her page whole under his, on her paper and picture; `own`,
    his lines alone on her paper, on the first page he drew on (the second
    card, for a host that keeps two hands: the Pad's thumbnailOwn). */
-function dbFlat(own){
+/* THE SHARP ONE'S SCALE (lib/postedcard.js sharp): a page drawn at up to the
+   sharp picture's size in its own units, as sharp as the stroke layer holds
+   (DPR) and never under one, so it is not a small page drawn up. 1 where
+   there is nothing to gain: the page as the card has it. */
+function sharpScale(){
+  const PC = window.SkriblPostedCard, max = (PC && PC.SHARP_MAX) || 0;
+  return max ? Math.max(1, Math.min(max / Math.max(CW, CH), DPR)) : 1;
+}
+/* A flat canvas of the page's shape at `s` of its own units (1: the card's),
+   drawn in those units. Floored, so the ground covers every pixel. */
+function flatAt(s){
+  const flat = document.createElement('canvas');
+  flat.width = Math.floor(CW * s); flat.height = Math.floor(CH * s);
+  const c = flat.getContext('2d');
+  if (s !== 1) c.setTransform(s, 0, 0, s, 0, 0);
+  return { flat, c };
+}
+function dbFlat(own, s){
   const inked = i => (frames[i] && frames[i].strokes.length) || (!own && _db && _db.pages[i] && _db.pages[i].ink);
   // ITS WRAP (the owner's 2A, Dec 11: kept on a draw-back): the page the
   // artist chose to show before Play, and its wrapping paper over it, as a
@@ -7043,8 +7060,7 @@ function dbFlat(own){
   const w = !own && wrapFrame ? frames.indexOf(wrapFrame) : -1;
   let pick = w >= 0 ? w : 0;
   if(w < 0) for(let i = 0; i < frames.length; i++) if(inked(i)){ pick = i; break; }
-  const flat = document.createElement('canvas'); flat.width = CW; flat.height = CH;
-  const c = flat.getContext('2d');
+  const { flat, c } = flatAt(s || 1);
   if(own){ c.fillStyle = bgColor; c.fillRect(0, 0, CW, CH); }
   else { drawBackdrop(c); if(window.SkriblDrawBack) window.SkriblDrawBack.inkPage(c, pick, 1); }
   paintFrame(c, frames[pick].strokes);
@@ -7063,11 +7079,17 @@ function dbAnswerTile(){
   if(!PC || !PC.tile) return null;
   try { return PC.tile(dbFlat(true)); } catch(_){ return null; }
 }
-/* The card and its small one, as the Pad's buildShareCardPair. */
+/* The card and its small one, as the Pad's buildShareCardPair, and the
+   sharp one beside them (`large`) for the drawing as posted; not for his
+   lines alone (`own`), which rest only where hers is not shown. */
 function dbCards(own){
   const PC = window.SkriblPostedCard;
   if(!PC || !PC.buildPair){ const one = dbCard(own); return one ? { full: one, small: null } : null; }
-  try { return PC.buildPair(dbFlat(own)); } catch(_){ return null; }
+  try {
+    const flat = dbFlat(own), pair = PC.buildPair(flat), k = sharpScale();
+    if (pair && !own && PC.sharp) pair.large = PC.sharp(k > 1 ? dbFlat(false, k) : flat);
+    return pair;
+  } catch(_){ return null; }
 }
 window.SkriblDrawBackHost = {
   /* A fresh answer: one empty page of his for each of hers (lib/drawback.js take). */
@@ -7201,6 +7223,9 @@ function buildSharePayload(){
   const _cards = _db ? dbCards(false) : _shareCardPair();
   if (_cards && _cards.full) _payload.thumbnail = _cards.full;
   if (_cards && _cards.full && _cards.small) _payload.thumbnailSmall = _cards.small;
+  // And its sharp one, as the Pad's: kept beside the post, never in the
+  // drawing, for the feed at rest (/s/<id>/poster?w=l).
+  if (_cards && _cards.full && _cards.large) _payload.thumbnailLarge = _cards.large;
   /* ITS WRAPPING PAPER (Wrap, step 2), as the Pad's: how see-through in the
      wrap, the paper alone beside it (`wrapPaper`, kept beside the post), and
      the gift's tune beside it (`wrapPaperTune`, step 4). Drawing back too,
@@ -7256,19 +7281,25 @@ function flipPaperOut(){
                      tune: t && typeof t.data === 'string' ? t.data : null } : null;
 }
 /* The card and its small one, { full, small } (lib/postedcard.js buildPair),
-   as the Pad's buildShareCardPair: a post's `thumbnail` and `thumbnailSmall`. */
+   as the Pad's buildShareCardPair: a post's `thumbnail` and `thumbnailSmall`;
+   and its sharp one, `large` (lib/postedcard.js sharp), `thumbnailLarge`. */
 function _shareCardPair(){
   const PC = window.SkriblPostedCard;
   if (!PC || !PC.build) return null;
   try {
     let pick = posterPage();
     if (!pick) return null;
-    const flat = document.createElement('canvas');
-    flat.width = CW; flat.height = CH;
-    drawFrameTo(flat.getContext('2d'), pick);
-    if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on (lib/wrappaper.js)
+    const page = s => {
+      const { flat, c } = flatAt(s);
+      drawFrameTo(c, pick);
+      if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on (lib/wrappaper.js)
+      return flat;
+    };
+    const flat = page(1);
     if (!PC.buildPair) { const one = PC.build(flat); return one ? { full: one, small: null } : null; }
-    return PC.buildPair(flat);
+    const pair = PC.buildPair(flat), k = sharpScale();
+    if (pair && PC.sharp) pair.large = PC.sharp(k > 1 ? page(k) : flat);
+    return pair;
   } catch (e) {
     // A post must never fail over its own poster; the server falls back to the
     // branded card, which is exactly where this was before the change.

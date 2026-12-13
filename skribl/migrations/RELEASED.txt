@@ -129,6 +129,7 @@ ccf80449ac2d5f759afa2c29d0296aa580a0132c04253ba48a9e1aa4adc61556  262fb84dfd18
 f6d1d74de3ee9ec1ef36ac598df789c17bf973b8613fba820dd3b95ca45c69da  6b5f7f94da7a
 2391a5bc595d2f9ea9a4ec448ddfa93db3cdb081f484f005cbcafc7e204ea418  d3f3b1bbc7f0
 c25c22a1e365684ff576797fdac23c6c915a36ed4540f1b5371e9838cbce89da  b8e2f5c1a904
+de673b9ae3136c8cb504ccff9730a8fadb2eaf166b32a00b3066aeda5ebc439e  e41c9b7a2d58
 
 # ---- UPGRADE-PATH DIGESTS ------------------------------------------------
 # The normalised AST of every released upgrade(), which is the half of a
@@ -167,3 +168,4 @@ upgrade 65dee62eb144a1552a5e7a6f75c299c3fded6e47f991e24680457659fbe9435d  262fb8
 upgrade 8de9a88f6ae2321dfc7934fea6152f2a3104e4ad9fa25a34575a270910c949ce  6b5f7f94da7a
 upgrade 09cefd1dfe5acbc4ea53e0fa68f327329b1945270706451dd76dba2a01e96dfe  d3f3b1bbc7f0
 upgrade 8473cd298ab2820d775546b33eb11dcb2640a4a6f904f6cb3cfe392193031d11  b8e2f5c1a904
+upgrade fd8590d629a4598cf39467ea6467df8acb9e1c20bf3d767f6608b362961200cc  e41c9b7a2d58

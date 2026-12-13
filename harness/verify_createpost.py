@@ -562,14 +562,17 @@ with host.app_context():
     # is read on Home's cards by verify_socialposts 32. How that paper comes
     # off is `comes_off`, None here too (16; the Gallery's tile, 34 there).
     check("...each item is the listing's own (feed_dict), the drawing's ground, whether it is on a picture,"
-          " its paper and how that comes off (none here), with no payload in it",
-          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap", "comes_off")} == _row.feed_dict()
+          " its paper and how that comes off (none here), whether it has its sharp picture (not here), with no"
+          " payload in it",
+          {k: v for k, v in _item.items() if k not in ("ground", "on_photo", "wrap", "comes_off", "sharp")} == _row.feed_dict()
           and _item.get("ground") == "#101418" and _item.get("on_photo") is False
           and "wrap" in _item and _item["wrap"] is None and "comes_off" in _item and _item["comes_off"] is None
+          and _item.get("sharp") is False
           and "payload" not in _item and "payload_json" not in _item
           and {"canvas_w", "canvas_h", "line", "views", "title", "caption"} <= set(_item),
           f"keys {sorted(_item)}; ground {_item.get('ground')!r}; on_photo {_item.get('on_photo')!r};"
-          f" wrap {_item.get('wrap', 'absent')!r}; comes_off {_item.get('comes_off', 'absent')!r}")
+          f" wrap {_item.get('wrap', 'absent')!r}; comes_off {_item.get('comes_off', 'absent')!r};"
+          f" sharp {_item.get('sharp', 'absent')!r}")
     # THE GROUND (Nov 14, the Skribl site's tiles: a tall drawing made on the
     # Pad's dark canvas sat in a tile of cream paper): the colour the drawing
     # is painted on, as the player paints its first page (inlineplayer.js:
@@ -1082,6 +1085,150 @@ check("a paper's way off is kept beside it at post time, Peel where the drawing 
       f"posted {_st16}; kept and told {_o16}")
 check("...and Wrap it again keeps the new one: Unwrap, and then Peel again",
       _o16a == (200, "unwrap", "unwrap") and _o16b == (200, "peel", "peel"), f"unwrap {_o16a}; peel {_o16b}")
+
+print("\n17 — THE SHARP ONE, KEPT BESIDE THE DRAWING")
+# The owner, Dec 13, of a drawing at rest in the feed: "The resolution on the
+# feed images is poor compared to what they actually look like. Can that be
+# fixed?" The editors send the drawing alone, up to 1600 pixels on its long
+# side, as `thumbnailLarge`; Skribl keeps it beside the post, never in the
+# drawing (creation._take_sharp, pictures.clean_sharp), says so
+# (describe_posts `sharp`), serves it at /s/<id>/poster?w=l, and Wrap it again
+# replaces it. One that is not fit is dropped and the drawing posted all the
+# same; a drawing with none is the blank at ?w=l, never its card, which laid
+# whole shows its margins and a cut of the mark under it. Last, because it
+# takes the column away from this database, as a site before the revision is.
+try:
+    from PIL import Image as _Im
+except ImportError:              # declared in harness/requirements.txt; the rows that need it say so
+    _Im = None
+import skribl.pictures as _pictures
+
+
+def _pic(fmt, size=(40, 30), rgb=(255, 128, 0), exif=None):
+    if _Im is None:
+        return None
+    buf = io.BytesIO()
+    _Im.new("RGB", size, rgb).save(buf, fmt, **({"exif": exif} if exif else {}))
+    kind = {"WEBP": "webp", "JPEG": "jpeg", "PNG": "png", "GIF": "gif"}[fmt]
+    return f"data:image/{kind};base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def _place():
+    # A photo's EXIF with where it was taken (GPSInfo) and which way up.
+    ex = _Im.Exif()
+    ex[0x0112] = 1
+    ex[0x8825] = {1: "N", 2: (40.0, 1.0, 2.0), 3: "W", 4: (105.0, 16.0, 5.0)}
+    return ex.tobytes()
+
+
+_SHARP = _pic("WEBP", (64, 48))
+_SHARP_B = _pic("WEBP", (64, 48), (0, 160, 255))
+with host.app_context():
+    for _cache in vars(_pictures).values():
+        if isinstance(_cache, _weakref.WeakKeyDictionary):
+            _cache.clear()
+    _ep = host.test_client()
+
+    def _large_of(pid):
+        return db.session.execute(sa.text(
+            "SELECT pp.large FROM skribl_post_pictures pp JOIN skribl_posts s ON s.id = pp.post_id"
+            " WHERE s.public_id = :p"), {"p": pid}).scalar()
+
+    def _in_payload(pid):
+        raw = db.session.execute(sa.text("SELECT payload_json FROM skribl_posts WHERE public_id = :p"),
+                                 {"p": pid}).scalar()
+        return "thumbnailLarge" in (json.loads(raw) if isinstance(raw, str) else raw or {})
+
+    def _rest(pid):
+        r = _ep.get(f"/s/{pid}/poster?w=l")
+        return r.status_code, r.mimetype, r.headers.get("Location", "").rsplit("/", 1)[-1], r.get_data()
+
+    def _said_sharp(pid):
+        return skribl.describe_posts([pid]).get(pid, {}).get("sharp", "absent")
+
+    def _made(**over):
+        # In-process, as a host's form posts: the route's limiter counts
+        # requests to the endpoint, and this section posts more than it lets
+        # one address. (status, {"id", "deleteToken"}) as _post answers.
+        try:
+            m = skribl.create_post(payload(**{"visibility": "public", **over}), author_id=None)
+            db.session.commit()
+            return 201, {"id": m.public_id, "deleteToken": m.delete_token}
+        except Exception as exc:                   # noqa: BLE001
+            db.session.rollback()
+            return type(exc).__name__, {}
+
+    _s17, _j17 = _post(thumbnail=_PNG, thumbnailLarge=_SHARP)
+    _p17 = _j17.get("id")
+    _k17 = (_large_of(_p17), _in_payload(_p17), _said_sharp(_p17), _rest(_p17)) if _p17 else None
+    _s17n, _j17n = _made(thumbnail=_PNG)
+    _p17n = _j17n.get("id")
+    _k17n = (_large_of(_p17n), _said_sharp(_p17n), _rest(_p17n)) if _p17n else None
+    # What is not fit is dropped, and the drawing is posted all the same.
+    _unfit = {name: _made(thumbnail=_PNG, thumbnailLarge=v) for name, v in (
+        ("not a picture", "data:image/png;base64,bm90IGEgcG5n"),
+        ("an SVG", "data:image/svg+xml;base64," + base64.b64encode(b"<svg xmlns='http://www.w3.org/2000/svg'/>").decode()),
+        ("a GIF", _pic("GIF")),
+        ("past the card's cap", "data:image/png;base64," + "A" * 2_800_000),
+        ("not a string", 7))}
+    _unfit = {k: (st, _large_of(j.get("id")) if j.get("id") else "no post") for k, (st, j) in _unfit.items()}
+    # A photo's place is taken off it.
+    _gps = None
+    if _Im is not None:
+        _sg, _jg = _made(thumbnail=_PNG, thumbnailLarge=_pic("JPEG", exif=_place()))
+        _kg = _large_of(_jg.get("id")) if _jg.get("id") else None
+        if _kg:
+            _gps = dict(_Im.open(io.BytesIO(base64.b64decode(_kg.split(",", 1)[1]))).getexif().get_ifd(0x8825))
+    # Wrap it again: a new one, then a wrap saved without one.
+    _tok17 = _j17.get("deleteToken")
+    _w17a = _ep.put(f"/api/skribls/{_p17}/wrap", json={"wrap": None, "thumbnail": _PNG, "thumbnailLarge": _SHARP_B,
+                                                       "deleteToken": _tok17})
+    _w17a = (_w17a.status_code, _large_of(_p17) == _SHARP_B, _rest(_p17)[3] == base64.b64decode(_SHARP_B.split(",", 1)[1]))
+    _w17b = _ep.put(f"/api/skribls/{_p17}/wrap", json={"wrap": None, "thumbnail": _PNG, "deleteToken": _tok17})
+    _w17b = (_w17b.status_code, _large_of(_p17), _said_sharp(_p17), _rest(_p17)[:3])
+    db.session.commit()
+    # A SITE BEFORE THE REVISION: its table has no such column. Nothing reads
+    # or writes it there; a sharp one sent is dropped, the drawing posted.
+    db.session.execute(sa.text("ALTER TABLE skribl_post_pictures DROP COLUMN large"))
+    db.session.commit()
+    for _cache in vars(_pictures).values():
+        if isinstance(_cache, _weakref.WeakKeyDictionary):
+            _cache.clear()
+    _so, _jo = _made(thumbnail=_PNG, thumbnailLarge=_SHARP)
+    _po = _jo.get("id")
+    try:
+        with db.session.begin_nested():
+            _o17 = (_said_sharp(_po), _rest(_po)[:3], _ep.get(f"/s/{_po}/poster").mimetype,
+                    _ep.put(f"/api/skribls/{_po}/wrap", json={"wrap": None, "thumbnail": _PNG, "thumbnailLarge": _SHARP,
+                                                               "deleteToken": _jo.get("deleteToken")}).status_code)
+    except Exception as exc:                       # noqa: BLE001
+        _o17 = f"{type(exc).__name__}: {str(exc)[:80]}"
+    db.session.commit()
+_W = base64.b64decode(_SHARP.split(",", 1)[1]) if _SHARP else None
+check("a sharp picture sent beside a drawing is kept beside it, never in it: its row holds it, the drawing holds no"
+      " thumbnailLarge, describe_posts says `sharp`, and /s/<id>/poster?w=l serves it, a WebP as a WebP",
+      _Im is not None and _s17 == 201 and _k17 and _k17[0] == _SHARP and _k17[1] is False and _k17[2] is True
+      and _k17[3][:2] == (200, "image/webp") and _k17[3][3] == _W,
+      f"post {_s17}; kept {(_k17[0] or '')[:30]!r}, in the drawing {_k17[1]}, said {_k17[2]}, served {_k17[3][:3]}"
+      if _k17 else f"post {_s17} {_j17}" if _Im else "Pillow is not installed (harness/requirements.txt)")
+check("...a drawing with none: `sharp` False, and ?w=l is the blank (poster-blank.svg), never its card",
+      _s17n == 201 and _k17n and _k17n[0] is None and _k17n[1] is False and _k17n[2][0] == 302
+      and _k17n[2][2] == "poster-blank.svg",
+      f"post {_s17n}; kept {_k17n and _k17n[0]!r}, said {_k17n and _k17n[1]}, ?w=l {_k17n and _k17n[2][:3]}")
+check("...one that is not a picture, an SVG, a GIF, one past the card's cap or not a string is dropped, and the"
+      " drawing posted all the same, resting on its card",
+      all(v == (201, None) for v in _unfit.values()), f"{_unfit}")
+check("...and a photo's place is taken off it: a JPEG carrying where it was taken is kept without it",
+      _gps == {}, f"GPS kept: {_gps!r}" if _Im else "Pillow is not installed")
+check("...Wrap it again replaces it with the new one, and a wrap saved without one leaves none: `sharp` False, ?w=l"
+      " the blank (the old one shows the old wrap)",
+      _w17a == (200, True, True) and _w17b[0] == 200 and _w17b[1] is None and _w17b[2] is False
+      and _w17b[3][0] == 302 and _w17b[3][2] == "poster-blank.svg",
+      f"new one {_w17a}; without {_w17b}")
+check("...and on a site before its revision (no such column), nothing reads or writes it: a sharp one sent is"
+      " dropped, the drawing posted, `sharp` False, ?w=l the blank, its card served, and Wrap it again saved",
+      _so == 201 and isinstance(_o17, tuple) and _o17[0] is False and _o17[1][0] == 302
+      and _o17[1][2] == "poster-blank.svg" and _o17[2:] == ("image/png", 200), f"post {_so}; {_o17}")
 
 bad = [(n, d) for ok, n, d in results if not ok]
 print("\n" + "=" * 62)

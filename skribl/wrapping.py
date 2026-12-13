@@ -42,9 +42,9 @@ import base64
 from .core import MAX_CARD_BYTES
 from .deletion import SkriblRefused, _authorised_post
 from .mediameta import _strip_data_url
-from .models import SkriblPost, SkriblPostPicture, session
+from .models import SkriblPost, session
 from .papers import GROUND_RE, PAPER_OFF, paper_draws_ready, paper_tune_ready, papers_ready, set_paper
-from .pictures import pictures_ready
+from .pictures import pictures_ready, set_pictures
 from .validation import (_MEDIA_DATA_URL_RE, MAX_IMAGE_BYTES, _audio_duration_seconds,
                          _validate_media_data_url, _validate_payload_complexity,
                          _validate_payload_extra, media_refusal)
@@ -229,13 +229,19 @@ def check_wrap(payload, wrap):
     return out
 
 
-def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, paper_drawing=None,
+def set_post_wrap(public_id, wrap, card, small=None, *, large=None, paper=None, paper_drawing=None,
                   paper_tune=None, author_id=None, delete_token=None):
-    """Change a posted drawing's wrap and its two pictures, and its paper's
+    """Change a posted drawing's wrap and its pictures, and its paper's
     picture (`paper`, with a wrap in paper; none without), for one of the
     artist's own papers that draws itself its recording (`paper_drawing`),
     and the gift's tune (`paper_tune`, with a wrap in paper; a wrap sent
-    without one plays none). Returns the wrap as stored (None: no wrap)."""
+    without one plays none). Returns the wrap as stored (None: no wrap).
+
+    `large`, THE SHARP ONE (pictures.py): the drawing alone as its new card
+    shows it. It is replaced with the card, and a wrap sent without one keeps
+    none, since the old one shows the old wrap; one that fails its check is
+    none, never a refusal (pictures.clean_sharp): the drawing rests on its
+    card."""
     # The pictures are checked before the lookup, as set_post_visibility checks
     # its value: a bad request fails the same way whether or not the post is there.
     for value, label in ((card, "thumbnail"), (small, "thumbnailSmall")):
@@ -287,11 +293,7 @@ def set_post_wrap(public_id, wrap, card, small=None, *, paper=None, paper_drawin
             changed["wrap"] = stored
         post.payload_json = changed
     s = session()
-    row = s.get(SkriblPostPicture, post.id)
-    if row is None:
-        s.add(SkriblPostPicture(post_id=post.id, card=card, small=small or None))
-    else:
-        row.card, row.small = card, small or None
+    set_pictures(post.id, card, small, large)
     set_paper(post.id, paper, ground=ground, drawing=recording, stored=stored and stored.get("paper"),
               tune=paper_tune)
     s.flush()

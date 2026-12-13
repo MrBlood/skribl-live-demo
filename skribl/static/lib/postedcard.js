@@ -366,8 +366,49 @@
   }
 
 
-  var api = { build: build, buildPair: buildPair, tile: tile, SMALL_W: SMALL_W, SMALL_H: SMALL_H,
-              TILE_W: TILE_W, TILE_H: TILE_H };
+  /* THE SHARP ONE (the owner, Dec 13, of a drawing at rest in the feed: "The
+   * resolution on the feed images is poor compared to what they actually
+   * look like. Can that be fixed?"). At rest the feed showed the card, which
+   * gives a square drawing 492 pixels where a phone shows it about 940: drawn
+   * up twice its size. This is the drawing alone, from the same flat the card
+   * is made from (so the two cannot disagree), at up to SHARP_MAX pixels on
+   * its long side and never drawn up. The server keeps it beside the post,
+   * never in the drawing (creation.py _take_sharp), and the player rests on
+   * it whole (/s/<id>/poster?w=l). WebP where the browser writes it, else
+   * JPEG (a browser that cannot write WebP answers a PNG, which would be
+   * megabytes): lines keep their edges and a photo its grain in tens of
+   * kilobytes. One over SHARP_BYTES is made again at three quarters the
+   * size; one still over, or anything that throws, is null, and the post
+   * rests on its card as every post did. */
+  var SHARP_MAX = 1600, SHARP_BYTES = 900000, SHARP_Q = 0.86;
+
+  function sharp(flat) {
+    try {
+      if (typeof document === 'undefined' || !flat || !flat.width || !flat.height) return null;
+      var long = Math.max(flat.width, flat.height), side = Math.min(SHARP_MAX, long);
+      for (var tries = 0; tries < 2; tries++, side = Math.round(side * 0.75)) {
+        var k = side / long, c = flat;
+        if (k < 1) {
+          c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(flat.width * k));
+          c.height = Math.max(1, Math.round(flat.height * k));
+          var g = c.getContext('2d');
+          g.imageSmoothingEnabled = true;
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(flat, 0, 0, c.width, c.height);
+        }
+        var url = c.toDataURL('image/webp', SHARP_Q);
+        if (url.indexOf('data:image/webp') !== 0) url = c.toDataURL('image/jpeg', SHARP_Q);
+        if (url.indexOf('data:image/') === 0 && url.length * 0.75 <= SHARP_BYTES) return url;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var api = { build: build, buildPair: buildPair, tile: tile, sharp: sharp, SMALL_W: SMALL_W, SMALL_H: SMALL_H,
+              TILE_W: TILE_W, TILE_H: TILE_H, SHARP_MAX: SHARP_MAX };
   if (typeof window !== 'undefined') window.SkriblPostedCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

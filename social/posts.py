@@ -2031,9 +2031,12 @@ def register(bp, skribl_blueprint="skribl"):
         # ITS PICTURES, where it has them: a drawing read whole keeps no card
         # (read_payload leaves it out), and a copy posted straight from Make
         # would rest on a blank. The page reads them at these addresses.
+        # Its sharp one too, where it has one (describe_posts' `sharp`).
         resp = jsonify({"ok": True, "payload": payload, "editor": "flip" if sk.get("kind") == "flip" else "pad",
                         "card": url_for(skribl_blueprint + ".skribl_card", public_id=row.skribl_id),
-                        "small": url_for(skribl_blueprint + ".skribl_poster", public_id=row.skribl_id, w="s")})
+                        "small": url_for(skribl_blueprint + ".skribl_poster", public_id=row.skribl_id, w="s"),
+                        "large": (url_for(skribl_blueprint + ".skribl_poster", public_id=row.skribl_id, w="l")
+                                  if sk.get("sharp") else None)})
         resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
