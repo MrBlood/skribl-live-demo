@@ -15,6 +15,9 @@
     <div class="st-acts">
       <a class="btn" href="{{ c.url }}"><span>Open its page</span></a>
       <button class="btn" type="button" data-studio-copy="{{ share }}">{{ ic.link() }}<span>Copy link</span></button>
+      <button class="btn st-dots" type="button" data-piece-menu data-piece="{{ kind }}:{{ key }}" data-title="{{ title }}"
+              data-share="{{ share }}" data-del="{{ delete or '' }}"{% if edit %} data-edit="{{ edit }}"{% endif %}{% if hidden %} data-hidden{% endif %}
+              aria-haspopup="dialog" aria-controls="studioPieceSheet" aria-label="More for {{ title }}">{{ ic.dots() }}</button>
     </div>
   </div>
 </div>

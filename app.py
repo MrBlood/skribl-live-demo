@@ -811,8 +811,11 @@ def _site_brand(app):
         # Skribl's Library and Gallery send people to them (skribl/brand.py).
         # Skribl's own app keeps Skribl's: the resolver is not asked there.
         out = {"mark_template": "social/_blooby_mark.html", "label": "Blooby", "back": True,
-               "library": {"href": url_for("social.your_page"), "label": "Your page",
-                           "name": "Your page on Blooby"},
+               # ONE STUDIO (the owner's "Yes", Dec 13): Skribl's Library, its
+               # /library, is the Studio here; signed out, the Studio asks them
+               # to sign in and comes back.
+               "library": {"href": url_for("social.studio"), "label": "Studio",
+                           "name": "Your Studio"},
                "gallery": {"href": url_for("social.explore"), "label": "Gallery",
                            "sub": "Everyone\u2019s art on Blooby"},
                # A DRAWING'S LINK HERE SHOWS THE WAY TO BLOOBY (the fifth
@@ -919,15 +922,18 @@ def _site_studio(app):
     app as in a browser (skribl.set_studio, docs/INTEGRATION.md "Your Studio
     on Skribl's menu"): the person's Studio (social/studio.py). Signed out
     there, and at every other address (the demo's own name among them), the
-    tile is as it was. Only once the site has started, as _site_post_target."""
+    tile is as it was. Only once the site has started, as _site_post_target.
+
+    ONE STUDIO, SIGNED OUT TOO (the owner's "Yes", Dec 13: the Library and the
+    Studio become one place): signed out at the site's address the tile is
+    the Studio as well, and the Studio asks them to sign in and comes back."""
     homes = _site_homes()
     if not homes:
         return
     from flask import request, url_for
-    from social.security import current_person
 
     def studio():
-        if not _at_home(request.host, homes) or current_person() is None:
+        if not _at_home(request.host, homes):
             return None
         return {"href": url_for("social.studio")}
 

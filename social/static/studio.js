@@ -435,3 +435,214 @@
     }
   });
 })();
+
+/* THE ⋯ MENUS (the one Studio's third answer, the owner's "Yes", Dec 13).
+ * A PIECE IN PROGRESS, on the easel and each tile: Save as a .skribl file (the
+ * file the editors' Save as a file makes: its drawing, with its name, as the
+ * Library's Drafts made one without opening it), Rename (Skribl's own
+ * /api/drafts/<id>, its drawing left as it was), and Delete, which asks once.
+ * A RELEASED PIECE, from its player: the post's own Edit (a post's; the
+ * site's composer, as on its page), Share…, Hide from your Gallery or Show in
+ * your Gallery (its tile's own eye does the telling, with Undo), and the
+ * post's own Delete, last, which asks once. The site's own sheet
+ * (SocialSheet) and its toast. */
+(function () {
+  'use strict';
+  var doc = document;
+  var workWrap = doc.getElementById('studioWorkSheet');
+  var nameWrap = doc.getElementById('studioNameSheet');
+  var pieceWrap = doc.getElementById('studioPieceSheet');
+  if (!workWrap || !window.SocialSheet || !window.fetch) return;
+  var WORDS = {};
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-studio-words] [data-word]'), function (w) {
+    WORDS[w.getAttribute('data-word')] = w.textContent;
+  });
+  var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
+  var siteToken = tokenMeta ? tokenMeta.getAttribute('content') : '';
+  function toast(word) { if (WORDS[word] && window.SocialToast) window.SocialToast.rise(WORDS[word]); }
+  function say(el, text) { if (!el) return; el.textContent = text || ''; el.hidden = !text; }
+
+  var work = window.SocialSheet(workWrap, { first: function () { return workWrap.querySelector('[data-work-act]'); } });
+  var named = window.SocialSheet(nameWrap, { first: function () { return nameWrap.querySelector('[data-name-field]'); } });
+  var pieceSheet = pieceWrap ? window.SocialSheet(pieceWrap, { first: function () { return pieceWrap.querySelector('[data-piece-act]:not([hidden])'); } }) : null;
+  var draftBase = workWrap.getAttribute('data-draft-base');
+  var listUrl = workWrap.getAttribute('data-skribl-list');
+  var cur = null, opener = null, armed = false;
+
+  /* Skribl's own check for a write: the token its cookie carries, asked for once if this page has none yet. */
+  function skriblToken() {
+    var read = function () { return decodeURIComponent((doc.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || ''); };
+    var t = read();
+    if (t) return Promise.resolve(t);
+    return fetch(listUrl + '?limit=1', { credentials: 'same-origin' }).then(read, read);
+  }
+  function draftUrl(id) { return draftBase.replace('__ID__', encodeURIComponent(id)); }
+  function disarm(wrap, sel) {
+    armed = false;
+    var w = wrap && wrap.querySelector(sel);
+    if (w) w.textContent = 'Delete';
+  }
+
+  /* ---- a piece in progress ---------------------------------------------- */
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-work-menu]');
+    if (!b) return;
+    e.preventDefault();
+    cur = { id: b.getAttribute('data-draft'), kind: b.getAttribute('data-kind'), title: b.getAttribute('data-title') || 'Untitled Skribl' };
+    opener = b;
+    workWrap.querySelector('[data-work-title]').textContent = cur.title;
+    disarm(workWrap, '[data-work-delete-words]');
+    say(workWrap.querySelector('[data-work-say]'), '');
+    work.open(b);
+  });
+
+  function saveFile() {
+    return fetch(draftUrl(cur.id), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rec) {
+        var data = rec && rec.payload;
+        if (typeof data === 'string') { try { data = JSON.parse(data); } catch (x) { data = null; } }
+        if (!data || typeof data !== 'object') throw new Error(WORDS.failed);
+        if ((data.frames || []).some(function (f) { return f && f.gen; })) throw new Error(WORDS.flip_file);
+        var title = data.title || rec.title || cur.title;
+        var file = data.title ? data : Object.assign({}, data, { title: title });
+        // A plain download, as the editors' own (iPhone Safari named a JSON blob "name.skribl.json").
+        var blob = new Blob([JSON.stringify(file)], { type: 'application/octet-stream' });
+        var a = doc.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Untitled Skribl') + '.skribl';
+        doc.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+  }
+  function everyTitle(id, title) {
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-draft="' + id + '"]'), function (el) {
+      if (el.hasAttribute('data-work-menu')) { el.setAttribute('data-title', title); el.setAttribute('aria-label', 'More for ' + title); }
+      var t = el.querySelector && el.querySelector('.gal-title');
+      if (t) t.textContent = title;
+    });
+    var easel = doc.querySelector('[data-studio-easel]');
+    var dots = easel && easel.querySelector('[data-work-menu][data-draft="' + id + '"]');
+    if (dots) easel.querySelector('.st-ttl').textContent = title;
+  }
+  workWrap.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-work-act]');
+    if (!a || !cur) return;
+    var act = a.getAttribute('data-work-act'), box = workWrap.querySelector('[data-work-say]');
+    if (act !== 'delete') disarm(workWrap, '[data-work-delete-words]');
+    if (act === 'file') {
+      saveFile().then(function () { work.close(true); toast('saved_file'); }, function (x) { say(box, x && x.message ? x.message : WORDS.failed); });
+    } else if (act === 'rename') {
+      work.close(true);
+      var field = nameWrap.querySelector('[data-name-field]');
+      field.value = cur.title;
+      say(nameWrap.querySelector('[data-name-say]'), '');
+      setTimeout(function () { named.open(opener); field.select(); }, 320);
+    } else if (act === 'delete') {
+      if (!armed) { armed = true; a.querySelector('[data-work-delete-words]').textContent = WORDS.again; return; }
+      armed = false;
+      a.disabled = true;
+      skriblToken().then(function (t) {
+        return fetch(draftUrl(cur.id), { method: 'DELETE', credentials: 'same-origin', headers: { 'X-Skribl-CSRF': t } });
+      }).then(function (r) {
+        a.disabled = false;
+        disarm(workWrap, '[data-work-delete-words]');
+        if (!r.ok) { say(box, WORDS.failed); return; }
+        work.close(true);
+        var easel = doc.querySelector('[data-studio-easel]');
+        if (easel && easel.querySelector('[data-work-menu][data-draft="' + cur.id + '"]')) { location.reload(); return; }
+        var cell = doc.querySelector('[data-work-cell="' + cur.id + '"]');
+        if (cell) cell.remove();
+        toast('deleted');
+      }, function () { a.disabled = false; say(box, WORDS.failed); });
+    }
+  });
+  nameWrap.querySelector('[data-name-form]').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var field = nameWrap.querySelector('[data-name-field]'), title = field.value.trim() || 'Untitled Skribl';
+    var box = nameWrap.querySelector('[data-name-say]');
+    skriblToken().then(function (t) {
+      return fetch(draftUrl(cur.id), { method: 'PATCH', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': t }, body: JSON.stringify({ title: title }) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (got) {
+      if (!got.ok) { say(box, (got.j && got.j.error) || WORDS.failed); return; }
+      var t = (got.j && got.j.title) || title;
+      cur.title = t;
+      everyTitle(cur.id, t);
+      named.close(true);
+      toast('renamed');
+    }, function () { say(box, WORDS.failed); });
+  });
+
+  /* ---- a released piece, from its player ---------------------------------- */
+  if (!pieceWrap || !pieceSheet) return;
+  var piece = null;
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-piece-menu]');
+    if (!b) return;
+    e.preventDefault();
+    piece = { key: b.getAttribute('data-piece'), title: b.getAttribute('data-title'), share: b.getAttribute('data-share'),
+              del: b.getAttribute('data-del'), edit: b.getAttribute('data-edit'), hidden: b.hasAttribute('data-hidden'), el: b };
+    pieceWrap.querySelector('[data-piece-title]').textContent = piece.title;
+    pieceWrap.querySelector('[data-piece-act="edit"]').hidden = !piece.edit;
+    pieceWrap.querySelector('[data-piece-act="hide"]').hidden = piece.hidden;
+    pieceWrap.querySelector('[data-piece-act="show"]').hidden = !piece.hidden;
+    disarm(pieceWrap, '[data-piece-delete-words]');
+    say(pieceWrap.querySelector('[data-piece-say]'), '');
+    pieceSheet.open(b);
+  });
+  function tileOf(key) { return doc.querySelector('[data-studio-released] a.st-out[data-piece="' + key + '"]'); }
+  function closeViewer() {
+    var g = doc.querySelector('.st-view .make-grip');
+    if (g) g.click();
+  }
+  pieceWrap.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-piece-act]');
+    if (!a || !piece) return;
+    var act = a.getAttribute('data-piece-act'), box = pieceWrap.querySelector('[data-piece-say]');
+    if (act !== 'delete') disarm(pieceWrap, '[data-piece-delete-words]');
+    if (act === 'share') {
+      pieceSheet.close(true);
+      if (navigator.share) navigator.share({ url: piece.share }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(piece.share).then(function () { toast('copied'); });
+    } else if (act === 'hide' || act === 'show') {
+      var tile = tileOf(piece.key), cell = tile && tile.closest('[data-eye-cell]'), eye = cell && cell.querySelector('[data-eye]');
+      pieceSheet.close(true);
+      if (eye) eye.click();
+      piece.hidden = act === 'hide';
+      piece.el.toggleAttribute('data-hidden', piece.hidden);
+      var line = piece.el.closest('.st-piece') && piece.el.closest('.st-piece').querySelector('.st-line');
+      if (line) line.textContent = line.textContent.replace(/ · (in your Gallery|not in your Gallery)$/, piece.hidden ? ' · not in your Gallery' : ' · in your Gallery');
+    } else if (act === 'edit' && piece.edit && window.SocialComposer && window.SocialComposer.edit) {
+      fetch(piece.edit, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (!j || !j.ok) { say(box, WORDS.failed); return; }
+          pieceSheet.close(true);
+          closeViewer();
+          window.SocialComposer.edit(j, tileOf(piece.key) || piece.el);
+        }, function () { say(box, WORDS.failed); });
+    } else if (act === 'delete' && piece.del) {
+      if (!armed) { armed = true; a.querySelector('[data-piece-delete-words]').textContent = WORDS.again; return; }
+      armed = false;
+      a.disabled = true;
+      fetch(piece.del, { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': siteToken }, body: '{}' })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          a.disabled = false;
+          disarm(pieceWrap, '[data-piece-delete-words]');
+          if (!j || !j.ok) { say(box, (j && j.error) || WORDS.failed); return; }
+          pieceSheet.close(true);
+          closeViewer();
+          var tile = tileOf(piece.key), cell = tile && (tile.closest('.gal-cell') || tile);
+          if (doc.querySelector('[data-studio-easel] [data-piece-menu]')) { location.reload(); return; }
+          setTimeout(function () { if (cell) cell.remove(); toast('deleted'); }, 450);
+        }, function () { a.disabled = false; say(box, WORDS.failed); });
+    }
+  });
+})();

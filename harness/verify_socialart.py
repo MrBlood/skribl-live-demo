@@ -84,8 +84,8 @@ server, with Chromium's virtual authenticator for the site's people.
      name never moves); its ink the header's own, 4.5:1 and more, light and
      dark; with nothing before, or in Skribl's own app, no ‹ and the header
      as it was; pressed, back where you came from, the drawing kept; the ☰'s
-     Library "Your page" (a person) signed out, Studio signed in (the Pad's
-     nib; docs/SOCIAL-SITE.md section 112), and Public gallery "Gallery",
+     Library the Studio, signed in and out (the Pad's nib; docs/SOCIAL-SITE.md
+     sections 112 and 118), and Public gallery "Gallery",
      "Everyone's art on Blooby", the same tile and row as before, going
      there; Skribl's
      /gallery to the site's Gallery and /library to your page, signed out
@@ -2086,7 +2086,7 @@ with sync_playwright() as p:
             # 5. THE ☰'S ROWS: "Your page" (a person for its icon) and "Gallery", "Everyone's art on Blooby", the same
             # tile and row at the same sizes as Library and Public gallery at the demo's name, going there; Flip's too.
             # Signed in, the tile is the person's Studio (the owner's "Yes to you", Dec 12: docs/SOCIAL-SITE.md
-            # section 112; verify_studio 12 walks it), the same tile; signed out, "Your page" as it was.
+            # section 112; verify_studio 12 walks it), the same tile; signed out, the Studio too (one Studio, Dec 13).
             ROWS11 = r"""() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
               const lib = document.getElementById('postedItem') || document.getElementById('miPosted');
               const gal = document.getElementById('galleryItem') || document.getElementById('miGallery');
@@ -2105,8 +2105,9 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(700)
                     rows11[f"{kind} {where}"] = pg.evaluate(ROWS11)
                     close_ctx(ctx, pg)
-            ok11 = all(rows11[f"{k} site out"]["lib"] == {"words": "Your page", "name": "Your page on Blooby",
-                                                           "href": "/social/you/page", "person": True,
+            # ONE STUDIO, SIGNED OUT TOO (the owner's "Yes", Dec 13): the tile is the Studio there as well.
+            ok11 = all(rows11[f"{k} site out"]["lib"] == {"words": "Studio", "name": "Your Studio",
+                                                           "href": "/social/studio", "person": False,
                                                            "box": rows11[f"{k} demo"]["lib"]["box"]}
                        and rows11[f"{k} site"]["lib"] == {"words": "Studio", "name": "Your Studio",
                                                           "href": "/social/studio", "person": False,
@@ -2117,13 +2118,13 @@ with sync_playwright() as p:
                                for w in ("site", "site out"))
                        and rows11[f"{k} demo"]["lib"]["words"] == "Library"
                        and rows11[f"{k} demo"]["gal"]["words"] == "Public gallery" for k in ("pad", "flip"))
-            check("the ☰'s Library is \"Your page\", a person for its icon (signed in, your Studio: section 112), and its"
-                  " Public gallery \"Gallery\", \"Everyone's art on Blooby\": the same tile and row, the same sizes, going"
-                  " to your page and the site's Gallery; Flip's ☰ the same", ok11, json.dumps(rows11))
+            check("the ☰'s Library is the Studio, signed in and out (one Studio, Dec 13; section 112), and its Public"
+                  " gallery \"Gallery\", \"Everyone's art on Blooby\": the same tile and row, the same sizes, going to"
+                  " the Studio and the site's Gallery; Flip's ☰ the same", ok11, json.dumps(rows11))
 
-            # 6. SKRIBL'S GALLERY AND LIBRARY THERE SEND PEOPLE ON: /gallery to the site's Gallery, /library to your page,
-            # signed out through Sign in, which brings you back to your page; in Skribl's own app and at the demo's own
-            # name, Skribl's own pages.
+            # 6. SKRIBL'S GALLERY AND LIBRARY THERE SEND PEOPLE ON: /gallery to the site's Gallery, /library to the
+            # Studio (one Studio, the owner's "Yes", Dec 13), signed out through Sign in, which brings you back to it; in
+            # Skribl's own app and at the demo's own name, Skribl's own pages.
             def at11(url, who=None):
                 h = {"X-Forwarded-For": address()}
                 if who is not None:
@@ -2138,19 +2139,19 @@ with sync_playwright() as p:
                 except urllib.error.HTTPError as e:
                     return [e.code, e.headers.get("Location")]
             sent11 = {"gallery": at11(HOME11 + "/gallery"), "library": at11(HOME11 + "/library"),
-                      "your page, signed out": at11(HOME11 + "/social/you/page"),
-                      "your page, signed in": at11(HOME11 + "/social/you/page", dee),
-                      "Sign in, once signed in": at11(HOME11 + "/social/signin?next=/social/you/page", dee),
+                      "the Studio, signed out": at11(HOME11 + "/social/studio"),
+                      "the Studio, signed in": at11(HOME11 + "/social/studio", dee),
+                      "Sign in, once signed in": at11(HOME11 + "/social/signin?next=/social/studio", dee),
                       "gallery in Skribl's app": at11(HOME11 + "/gallery?app=1"),
                       "library in Skribl's app": at11(HOME11 + "/library?app=1"),
                       "gallery at the demo's name": at11(BASE + "/gallery"), "library at the demo's name": at11(BASE + "/library")}
-            check("Skribl's /gallery there goes to the site's Gallery and /library to your page; signed out, your page is"
-                  " Sign in first, which brings you back to it; in Skribl's own app and at the demo's own name, Skribl's own"
-                  " pages, as they were",
-                  sent11["gallery"] == [302, "/social/explore"] and sent11["library"] == [302, "/social/you/page"]
-                  and sent11["your page, signed out"] == [303, "/social/signin?next=/social/you/page"]
-                  and sent11["your page, signed in"] == [303, "/social/@dee11"]
-                  and sent11["Sign in, once signed in"] == [303, "/social/you/page"]
+            check("Skribl's /gallery there goes to the site's Gallery and /library to the Studio (one Studio, Dec 13);"
+                  " signed out, the Studio is Sign in first, which brings you back to it; in Skribl's own app and at the"
+                  " demo's own name, Skribl's own pages, as they were",
+                  sent11["gallery"] == [302, "/social/explore"] and sent11["library"] == [302, "/social/studio"]
+                  and sent11["the Studio, signed out"] == [302, "/social/signin?next=/social/studio"]
+                  and sent11["the Studio, signed in"] == [200, None]
+                  and sent11["Sign in, once signed in"] == [303, "/social/studio"]
                   and all(sent11[k] == [200, None] for k in ("gallery in Skribl's app", "library in Skribl's app",
                                                              "gallery at the demo's name", "library at the demo's name")),
                   json.dumps(sent11))

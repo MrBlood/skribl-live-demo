@@ -59,8 +59,8 @@ people.
      signed in at the site's address, the Pad's and Flip's ☰ has Studio
      where its Library was, with the Pad's nib, named "Your Studio", in
      Skribl's own app and in a browser; a tap opens the Studio, and its arrow
-     goes back to the Pad. Signed out, the tile is as it was (Skribl's
-     Library in its own app, your page in a browser).
+     goes back to the Pad. Signed out, the Studio too (one Studio, Dec 13),
+     which asks them to sign in and comes back.
   14. THE PLAYER (the one Studio, the owner's "Yes", Dec 13): on a phone a
      released piece grows out of its tile into a sheet and plays there (read
      on every frame), Open its page and Copy link; swiped sideways, the next;
@@ -68,6 +68,12 @@ people.
      focused; with Reduce Motion nothing flies; on a desk it plays on the
      stage beside the shelf, its tile "Playing now", the arrow key stepping
      on, Back to your work in progress bringing the easel back.
+  15. THE ⋯ MENUS (the one Studio's third answer, "Yes", Dec 13): a piece
+     in progress has its ⋯ on the easel and each tile, Save as a .skribl file
+     (its drawing whole, named for it), Rename (where it shows and inside its
+     drawing; its owner's alone, a name too long refused) and Delete, which
+     asks once; a released piece's ⋯, from its player: Edit, Share…, Hide
+     from your Gallery (the site told) or Show, and Delete, which asks once.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -1090,11 +1096,11 @@ with sync_playwright() as p:
             check("signed in at the site's address, the Pad's and Flip's menu has Studio where the Library was: to the"
                   " Studio, the Pad's nib, \"Your Studio\" aloud; in Skribl's own app and in a browser",
                   all(tiles.get(k) == want for k in ("app", "browser", "flip")), json.dumps(tiles)[:600])
-            check("signed out, the tile is as it was: Skribl's Library in its own app, your page on the site in a browser",
-                  (tiles.get("app, signed out") or {}).get("words") == "Library"
-                  and not (tiles.get("app, signed out") or {}).get("studio")
-                  and (tiles.get("browser, signed out") or {}).get("words") == "Your page"
-                  and not (tiles.get("browser, signed out") or {}).get("studio"), json.dumps(tiles)[-400:])
+            # ONE STUDIO, SIGNED OUT TOO (the owner's "Yes", Dec 13): the tile is the Studio there as well, and the
+            # Studio asks them to sign in, then comes back.
+            check("signed out, the tile is the Studio too, to the Studio (which asks them to sign in and comes back): in"
+                  " Skribl's own app and in a browser",
+                  all(tiles.get(k) == want for k in ("app, signed out", "browser, signed out")), json.dumps(tiles)[-400:])
             ctx, pg = browser_as(b, ana, "phone", "light")
             walk = {}
             try:
@@ -1278,6 +1284,145 @@ with sync_playwright() as p:
                   json.dumps(dk)[:600])
         except Exception as exc:  # noqa: BLE001
             stopped(14, exc)
+
+    # ------------------------------------------------------------------ 15
+    if part(15, "the ⋯ menus: a piece in progress's, and a released piece's"):
+        try:
+            P = people(b)
+            tag = P["tag"]
+            fay = member(b, "fay", "Fay Lund")
+            # Two pieces in progress (the second on the easel) and two of art, hers alone, for this section to change.
+            f1 = save_draft(fay, "pad", f"Fay's first {tag}", drawing(seed=81, n=30), thumb_of((124, 92, 255)))
+            f2 = save_draft(fay, "pad", f"Fay's easel {tag}", drawing(seed=82, n=30), thumb_of((31, 27, 46)))
+            fa = [post_art(fay, f"Fay's art {k} {tag}", 83 + k) for k in range(2)]
+            MENU = "(s) => [...document.querySelectorAll(s + ' [data-work-act], ' + s + ' [data-piece-act]')].filter(b => !b.hidden).map(b => b.textContent.trim())"
+            ctx, pg = browser_as(b, fay, "phone", "light")
+            seen = {}
+            try:
+                studio(pg)
+                seen["easel dots"] = pg.evaluate("() => { const b = document.querySelector('[data-studio-easel] [data-work-menu]');"
+                                                 " return b ? [b.getAttribute('data-draft'), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)] : null; }")
+                seen["tile dots"] = pg.evaluate("() => [...document.querySelectorAll('[data-studio-works] [data-work-menu]')].map(b => {"
+                                                " const r = b.getBoundingClientRect(); return [b.getAttribute('data-draft'), Math.round(r.width), Math.round(r.height)]; })")
+                pg.tap("[data-studio-easel] [data-work-menu]")
+                pg.wait_for_timeout(600)
+                seen["work rows"] = pg.evaluate(MENU, "#studioWorkSheet")
+                # SAVE AS A FILE: the drawing, named for it.
+                with pg.expect_download(timeout=10000) as dl:
+                    pg.tap("#studioWorkSheet [data-work-act=file]")
+                d = dl.value
+                body = json.loads(open(d.path()).read())
+                seen["file"] = [d.suggested_filename, body.get("title"), len((body.get("frames") or [{}])[0].get("strokes") or [])]
+                pg.wait_for_timeout(500)
+                # RENAME: the easel's piece.
+                pg.tap("[data-studio-easel] [data-work-menu]")
+                pg.wait_for_timeout(600)
+                pg.tap("#studioWorkSheet [data-work-act=rename]")
+                pg.wait_for_timeout(900)
+                seen["field"] = pg.evaluate("() => { const f = document.querySelector('[data-name-field]'); return [f.value, parseFloat(getComputedStyle(f).fontSize)]; }")
+                pg.fill("[data-name-field]", f"Fay renamed {tag}")
+                pg.tap("#studioNameSheet button[type=submit]")
+                pg.wait_for_timeout(1200)
+                seen["easel title"] = pg.evaluate("() => document.querySelector('#stEaselTitle').textContent")
+                # DELETE ASKS ONCE: the other piece.
+                pg.evaluate("() => document.querySelector('[data-studio-works] [data-work-menu]').scrollIntoView({ block: 'center' })")
+                pg.wait_for_timeout(200)
+                pg.tap("[data-studio-works] [data-work-menu]")
+                pg.wait_for_timeout(600)
+                pg.tap("#studioWorkSheet [data-work-act=delete]")
+                pg.wait_for_timeout(300)
+                seen["asks"] = pg.evaluate("() => document.querySelector('[data-work-delete-words]').textContent")
+                seen["still there"] = db("select count(*) from skribl_drafts where public_id = ?", (f1,))
+                pg.tap("#studioWorkSheet [data-work-act=delete]")
+                pg.wait_for_timeout(1500)
+                seen["tiles after"] = pg.evaluate("() => document.querySelectorAll('[data-studio-works] [data-work-menu]').length")
+                seen["gone"] = db("select count(*) from skribl_drafts where public_id = ?", (f1,))
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                seen["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            got = (fay.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {})
+            inner = got.get("payload")
+            inner = json.loads(inner) if isinstance(inner, str) else (inner or {})
+            ed, td = seen.get("easel dots") or [None, 0, 0], seen.get("tile dots") or []
+            check("a piece in progress has its ⋯ on the easel and on each tile, 44px each way: Save as a .skribl file,"
+                  " Rename and Delete",
+                  ed[0] == f2 and min(ed[1:]) >= 44 and [t[0] for t in td] == [f1] and all(min(t[1:]) >= 44 for t in td)
+                  and seen.get("work rows") == ["Save as a .skribl file", "Rename", "Delete"],
+                  json.dumps({k: seen.get(k) for k in ("easel dots", "tile dots", "work rows", "stopped")}))
+            check("Save as a .skribl file saves its drawing whole, as a file named for it",
+                  (seen.get("file") or [None])[0] == f"Fay's easel {tag}.skribl" and (seen.get("file") or [0, 0, 0])[2] == 30,
+                  json.dumps(seen.get("file")))
+            check("Rename gives it a new name where it shows and inside its drawing, so the editor that opens it says the"
+                  " same; its drawing as it was; its field in type iOS does not magnify (16px or more)",
+                  seen.get("easel title") == f"Fay renamed {tag}" and got.get("title") == f"Fay renamed {tag}"
+                  and len(((inner.get("frames") or [{}])[0]).get("strokes") or []) == 30
+                  and (seen.get("field") or [None, 0])[0] == f"Fay's easel {tag}" and (seen.get("field") or [None, 0])[1] >= 16,
+                  json.dumps({"title": seen.get("easel title"), "api": got.get("title"), "field": seen.get("field")}))
+            check("Delete asks once (\"Tap again to delete\"), then the piece is gone from the Studio and from Skribl's drafts",
+                  seen.get("asks") == "Tap again to delete" and seen.get("still there") == [(1,)]
+                  and seen.get("tiles after") == 0 and seen.get("gone") == [(0,)],
+                  json.dumps({k: seen.get(k) for k in ("asks", "still there", "tiles after", "gone")}))
+            # NOBODY ELSE'S, AND A NAME TOO LONG: Skribl's own address for it, as Ben.
+            ben = P["ben"]
+            ben.ctx.request.get(BASE + "/api/skribls?limit=1")
+            btok = next((c["value"] for c in ben.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+            other = ben.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "not mine"}),
+                                          headers={"Content-Type": "application/json", "X-Skribl-CSRF": btok})
+            fay.ctx.request.get(BASE + "/api/skribls?limit=1")
+            ftok = next((c["value"] for c in fay.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+            long_ = fay.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "x" * 500}),
+                                          headers={"Content-Type": "application/json", "X-Skribl-CSRF": ftok})
+            bare = fay.ctx.request.patch(BASE + f"/api/drafts/{f2}", data=json.dumps({"title": "no token"}),
+                                         headers={"Content-Type": "application/json"})
+            check("a rename is its owner's alone (anybody else's draft is as missing as none), refuses a name too long,"
+                  " and needs Skribl's own check",
+                  other.status == 404 and long_.status == 400 and bare.status == 403
+                  and (fay.ctx.request.get(BASE + f"/api/drafts/{f2}").json() or {}).get("title") == f"Fay renamed {tag}",
+                  json.dumps({"someone else": other.status, "too long": long_.status, "no check": bare.status}))
+
+            # A RELEASED PIECE'S ⋯, from its player: Hide tells the site; Delete asks once, then the post is gone.
+            ctx, pg = browser_as(b, fay, "phone", "light")
+            rel = {}
+            try:
+                studio(pg)
+                first = f'[data-studio-released] a.st-out[href="/social/p/{fa[-1]}"]'
+                pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", first)
+                pg.wait_for_timeout(300)
+                pg.tap(first)
+                pg.wait_for_function("() => { const p = document.querySelector('.st-view-panel'); return p && p.classList.contains('is-landed'); }", timeout=15000)
+                pg.wait_for_timeout(600)
+                pg.tap(".st-view [data-piece-menu]")
+                pg.wait_for_timeout(700)
+                rel["rows"] = pg.evaluate(MENU, "#studioPieceSheet")
+                pg.tap("#studioPieceSheet [data-piece-act=hide]")
+                pg.wait_for_timeout(1500)
+                rel["hidden"] = db("select gallery_hidden_at is not null from social_posts where public_id = ?", (fa[-1],))
+                rel["line"] = pg.evaluate("() => (document.querySelector('.st-view .st-line') || {}).textContent")
+                pg.tap(".st-view [data-piece-menu]")
+                pg.wait_for_timeout(700)
+                rel["rows hidden"] = pg.evaluate(MENU, "#studioPieceSheet")
+                pg.tap("#studioPieceSheet [data-piece-act=delete]")
+                pg.wait_for_timeout(300)
+                rel["asks"] = pg.evaluate("() => document.querySelector('[data-piece-delete-words]').textContent")
+                pg.tap("#studioPieceSheet [data-piece-act=delete]")
+                pg.wait_for_timeout(1800)
+                rel["post"] = db("select count(*) from social_posts where public_id = ?", (fa[-1],))
+                rel["viewer"] = pg.evaluate("() => !!document.querySelector('.st-view')")
+                rel["tile"] = pg.evaluate("(s) => !!document.querySelector(s)", first)
+            except Exception as exc:  # noqa: BLE001
+                rel["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            check("a released piece's ⋯, from its player: Edit, Share…, Hide from your Gallery, Delete; Hide tells the site"
+                  " (its tile's own eye) and its words say \"not in your Gallery\", the ⋯ offering Show in your Gallery then;"
+                  " Delete asks once, then the post is gone, the player and its tile with it",
+                  rel.get("rows") == ["Edit", "Share…", "Hide from your Gallery", "Delete"] and rel.get("hidden") == [(1,)]
+                  and (rel.get("line") or "").endswith("· not in your Gallery")
+                  and rel.get("rows hidden") == ["Edit", "Share…", "Show in your Gallery", "Delete"]
+                  and rel.get("asks") == "Tap again to delete" and rel.get("post") == [(0,)]
+                  and rel.get("viewer") is False and rel.get("tile") is False,
+                  json.dumps(rel)[:500])
+        except Exception as exc:  # noqa: BLE001
+            stopped(15, exc)
 
     # ------------------------------------------------------------------ 9
     if part(9, "no page errors, no console errors, no CSP violations"):

@@ -200,7 +200,12 @@ def piece(me, kind, key):
         where = "in your Gallery" if card["sk"].get("visibility") == "public" else "link only"
     ago = _ago(entry["at"])
     title = card.get("title") or (getattr(card["post"], "words", "") or "").split("\n", 1)[0].strip() or "Untitled"
-    return card, {"title": title, "line": (f"Released {ago}" if ago else "Released") + " · " + where}
+    # ITS ⋯ (the one Studio's third answer): the post's own Edit (a post's alone), its Delete, and whether it is in
+    # your Gallery, for Hide from your Gallery and Show in your Gallery (the tile's own eye does the telling).
+    from flask import url_for
+    edit = url_for("social.post_edit_info", public_id=card["post"].public_id) if kind == "p" else None
+    return card, {"title": title, "line": (f"Released {ago}" if ago else "Released") + " · " + where,
+                  "edit": edit, "delete": card.get("delete"), "hidden": where != "in your Gallery"}
 
 
 def register(bp, skribl_blueprint="skribl"):

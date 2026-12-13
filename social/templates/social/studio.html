@@ -25,12 +25,22 @@
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% from 'social/_gallery.html' import eye_words with context %}
 
+{#- A PIECE IN PROGRESS'S ⋯ (the one Studio's third answer, "Yes", Dec 13): on
+    the eye's own chip and in its place, the tile and it side by side in one
+    cell (a link holds no button). #}
+{% macro work_dots(d, cls='gal-eye st-work-dots') -%}
+<button class="{{ cls }}" type="button" data-work-menu data-draft="{{ d.id }}" data-kind="{{ d.kind }}" data-title="{{ d.title }}"
+        aria-haspopup="dialog" aria-controls="studioWorkSheet" aria-label="More for {{ d.title }}">
+{%- if 'gal-eye' in cls %}<span class="gal-eye-chip">{{ ic.dots() }}</span>{% else %}{{ ic.dots() }}{% endif %}</button>
+{%- endmacro %}
+
 {% macro work_tile(d) -%}
+<div class="gal-cell" data-work-cell="{{ d.id }}">
 <a class="gal-tile is-draft st-work" href="{{ d.url }}" data-draft="{{ d.id }}" data-kind="{{ d.kind }}" aria-label="{{ d.label }}">
   <span class="gal-pic">{% if d.thumbnail %}<img class="gal-thumb" src="{{ d.thumbnail }}" alt="" decoding="async">{% endif %}</span>
   <span class="gal-title">{{ d.title }}</span>
   <span class="gal-artist"><span class="ga-who">{{ d.line }}</span></span>
-</a>
+</a>{{ work_dots(d) }}</div>
 {%- endmacro %}
 
 {% macro doors() -%}
@@ -101,6 +111,18 @@
                              max-width: none; height: auto; }
 .gal-tile.is-lifted .gal-plate { visibility: hidden; }
 .st-piece .st-acts .btn { min-width: 0; }
+/* THE ⋯ BESIDE AN ACTION (the one Studio's third answer): a round button of the actions' own dress, its dots in it. */
+.st-acts .st-dots { flex: none; width: 48px; padding: 0; justify-content: center; }
+.st-acts .st-dots .ic { width: 22px; height: 22px; }
+.st-work-dots .gal-eye-chip { width: 30px; justify-content: center; padding: 0; }
+.st-work-dots .ic { width: 18px; height: 18px; }
+/* The Studio's own sheets rise over its player's (a piece's ⋯ opens from it). */
+.make.st-menu { z-index: 70; }
+.st-name { width: 100%; min-height: 48px; margin: 0 0 14px; padding: 10px 14px; border: var(--edge) solid var(--card-line);
+           border-radius: 14px; background: var(--card); color: var(--ink); font: 400 17px/1.3 var(--font); }
+.st-name-acts { display: flex; gap: 10px; }
+.st-name-acts .btn { flex: 1 1 0; justify-content: center; }
+.st-limit { margin: -6px 0 12px; color: var(--ink-2); font-size: 15px; }
 /* A desk with nothing on the easel has no stage: the sheet there stands in the middle, the drawing big. */
 @media (min-width: 900px) {
   .st-view-sheet { left: 50%; right: auto; top: 5vh; bottom: 5vh; width: min(640px, 92vw); transform: translateX(-50%); border-radius: 22px; }
@@ -158,6 +180,7 @@
       <div class="st-acts">
         <a class="btn btn-primary" href="{{ easel.url }}" aria-label="{{ easel.label }}">{{ ic.pen() }}<span>Keep drawing</span></a>
         <a class="btn" href="{{ easel.release }}" aria-label="{{ easel.release_label }}" data-studio-release><span>Release</span></a>
+        {{ work_dots(easel, 'btn st-dots') }}
       </div>
     </div>
   </section>
@@ -192,9 +215,71 @@
 {#- THE PLAYER'S WORDS (studio.js): the site's own for a copied link, and for a
     piece that could not be fetched. #}
 <div class="words" data-studio-words hidden>
+  <span data-word="saved_file">Saved as a file.</span>
+  <span data-word="renamed">Renamed.</span>
+  <span data-word="deleted">Deleted.</span>
+  <span data-word="again">Tap again to delete</span>
+  <span data-word="failed">{{ site_words.failed }}</span>
+  <span data-word="flip_file">Only Flip can save this one as a file: open it there.</span>
   <span data-word="copied">Link copied.</span>
   <span data-word="copy_by_hand">Copy this link: {url}</span>
   <span data-word="gone">That one isn’t here anymore. Reload the page to see what’s new.</span>
 </div>
 <template data-studio-back><button class="st-back" type="button">{{ ic.back() }}<span>Back to your work in progress</span></button></template>
+{% endblock %}
+
+{% block overlays %}
+{#- THE ⋯ OF A PIECE IN PROGRESS (the one Studio's third answer): what the
+    Library's Drafts had, Save as a .skribl file and Delete, which asks once,
+    and Rename, as the editors' Your drafts names a drawing. The site's own
+    sheet (social.js SocialSheet), its own rows (_post.html .post-act). #}
+<div class="make post-sheet st-menu" id="studioWorkSheet" hidden data-draft-base="{{ url_for(skribl_bp ~ '.get_saved_draft', draft_id='__ID__') }}"
+     data-skribl-list="{{ url_for(skribl_bp ~ '.list_skribls') }}">
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="studioWorkTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="studioWorkTitle" data-work-title></h2>
+    <div class="post-acts">
+      <button class="post-act" type="button" data-work-act="file">{{ ic.folder() }}<span>Save as a .skribl file</span></button>
+      <button class="post-act" type="button" data-work-act="rename">{{ ic.pen() }}<span>Rename</span></button>
+      <button class="post-act is-danger" type="button" data-work-act="delete">{{ ic.trash() }}<span data-work-delete-words>Delete</span></button>
+    </div>
+    <p class="say" data-work-say role="status" hidden></p>
+  </div>
+</div>
+<div class="make post-sheet st-menu" id="studioNameSheet" hidden>
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="studioNameTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="studioNameTitle">Rename</h2>
+    <form data-name-form>
+      <input class="st-name" type="text" name="title"{% if skribl_limits is defined %} maxlength="{{ skribl_limits.title }}"{% endif %} autocomplete="off" enterkeyhint="done"
+             aria-label="The piece's name" data-name-field>
+      <div class="st-name-acts">
+        <button class="btn" type="button" data-make-close>Cancel</button>
+        <button class="btn btn-primary" type="submit">Save name</button>
+      </div>
+    </form>
+    <p class="say" data-name-say role="status" hidden></p>
+  </div>
+</div>
+{#- THE ⋯ OF A RELEASED PIECE, from its player (the one Studio's third
+    answer): the post's own Edit (a post's), Share…, Hide from your Gallery
+    or Show in your Gallery (the tile's own eye does the telling), and its
+    Delete, last, which asks once: what its own page's ⋯ does. #}
+<div class="make post-sheet st-menu" id="studioPieceSheet" hidden>
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="studioPieceTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="studioPieceTitle" data-piece-title></h2>
+    <div class="post-acts">
+      <button class="post-act" type="button" data-piece-act="edit">{{ ic.pen() }}<span>Edit</span></button>
+      <button class="post-act" type="button" data-piece-act="share">{{ ic.share() }}<span>Share…</span></button>
+      <button class="post-act" type="button" data-piece-act="hide">{{ ic.eye_shut() }}<span>Hide from your Gallery</span></button>
+      <button class="post-act" type="button" data-piece-act="show">{{ ic.eye_open() }}<span>Show in your Gallery</span></button>
+      <button class="post-act is-danger" type="button" data-piece-act="delete">{{ ic.trash() }}<span data-piece-delete-words>Delete</span></button>
+    </div>
+    <p class="say" data-piece-say role="status" hidden></p>
+  </div>
+</div>
 {% endblock %}
