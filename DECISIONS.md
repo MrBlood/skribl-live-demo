@@ -64248,3 +64248,48 @@ social 1); Skribl's own app sent on too, a composer's page sent on, every
 page sent on (each: hostseams' "never", social 1); the query dropped
 (hostseams' "sent on", social 1); an address with a path taken (hostseams'
 refusals); the site not answering (social 1).
+
+## After v331 -- The Pad, Blooby's everywhere, part B: the old icon's note, and Bring my drawings (Dec 13)
+
+The owner's answer to the Pad mock's second question, made the simplest for
+one person ("I'm only user right now"; then "Yes", there is something to
+bring): "The old Skribl icon shows one note, once: Skribl lives at
+blooby.app now", and on it Bring my drawings, which brings what the icon
+posted, made theirs, and its drafts into their Studio. Part B of three;
+docs/SOCIAL-SITE.md section 121.
+
+**Built:** in Skribl's own app at an address the host says Skribl moved
+from (set_moved, part C, with two optional keys now: `bring`, where at the
+new address the drawings are received, and `line`, the host's words under
+the note's title), a note rises once (_skribl_moving.html, lib/moving.js):
+Blooby's star, "Skribl lives at <name> now", the line, what the app holds to
+bring (the drawings it posted with their keys, its drafts), Bring my
+drawings and Not now; the ☰'s row opens it again. Bring my drawings sends
+them to Skribl's `POST /api/moving` (skribl/moving.py `pack`): a drawing
+comes only when its key fits and it has no owner; the drafts are parked
+under a name of their own (drafts.PARKED) until claimed; the answer is the
+Studio at the new address with a signed token (half an hour, the drawings'
+ids, never their keys). The Studio asks once ("From your old Skribl icon",
+each piece with its picture, the address forgetting the token, which waits
+through signing in in a cookie of the Studio's own), and Bring them into my
+Studio (`POST /social/studio/bring`, skribl.moving_claim) makes each
+drawing theirs and moves the drafts into theirs as many as fit; then the
+one step left, Blooby on the Home Screen and the old icon removed.
+
+**One thing the code decided, said plainly:** a drawing claimed loses its
+key. Skribl's own rule is that a drawing with an owner is authorised by its
+owner, never by a second, weaker key (SkriblPost.delete_token_hash), so
+"made yours, keys and all" means owned on Blooby; the old icon's key stops
+being needed, and works no more once the drawing is claimed.
+
+**Two of Cal's own expectations, corrected while checking:** the note
+counts every drawing the app holds a key for, since only the server can say
+which keys still fit (the Studio's ask then lists the ones that came); and
+the Studio's cookie lives at /social/studio, so it is read there, not at
+the site's top.
+
+**Not tested here:** an icon on an iPhone opening another address (Safari,
+signed in) is Apple's rule, not a run; the owner's first tap is the test.
+
+**Checks:** `verify_studio.py` 16, new, six rows; `verify_hostseams.py`, one
+new row (the note's words from the answer) and the refusals' list longer.

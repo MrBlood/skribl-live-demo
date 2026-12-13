@@ -89,6 +89,9 @@ before the response leaves. You now have:
     GET|PUT|DELETE /skribl/api/drafts/<id>  one draft: open, overwrite, delete (its author only)
     PATCH /skribl/api/drafts/<id>           one draft renamed, {"title"}: the list's name and the
                                             name inside its drawing, the drawing as it was
+    POST /skribl/api/moving               in Skribl's own app at an address Skribl moved from
+                                            (set_moved with `bring`): its drawings' keys and its
+                                            drafts, packed; {"href"} at the new address, with a token
     GET  /skribl/api/papers               the signed-in artist's wrapping papers (id and tile)
     POST /skribl/api/papers               keep a paper they drew with their account
     GET|DELETE /skribl/api/papers/<id>    one paper: its picture and drawing, or delete it (its owner only)
@@ -2677,7 +2680,11 @@ before) or a mapping of exactly:
 
 - `href`: the new address, `https://` or `http://`, a host and a port if it
   has one, nothing after it;
-- `name`: what it is called on a page, 1 to 60 characters.
+- `name`: what it is called on a page, 1 to 60 characters;
+- `bring` (optional): a path at the new address where Skribl's own app's
+  drawings are received (below);
+- `line` (optional): your own line under the note's title, 1 to 140
+  characters.
 
 Answered, those pages answer a browser with a 302 to the same path and query
 at `href`. Never Skribl's own app (opened from Skribl's own Home Screen icon:
@@ -2693,6 +2700,42 @@ names (the demo's own onrender name, once blooby.app is the site's home),
 with the first address `SKRIBL_SOCIAL_HOME_HOSTS` names (`app.py`,
 `_site_moved`). `verify_hostseams.py` holds the seam; `verify_social.py`
 (section 1) the site's answer.
+
+#### Bringing an old app's drawings along
+
+Skribl's own app at the old address is told instead of sent on: once, the
+first time it opens there, a note rises over the editor, "Skribl lives at
+`name` now", your `line` under it, and what it holds to bring (the drawings
+it posted with their keys, and the drafts kept on that phone), with Bring my
+drawings where you named `bring`, and Take me there where you did not; its
+☰ has a row that opens the note again (`_skribl_moving.html`,
+`lib/moving.js`). Bring my drawings sends them to `POST /api/moving`, which
+keeps each drawing whose key fits it and has no owner yet, parks the drafts
+under a name of their own (`skribl_drafts`, `drafts.PARKED`), and answers
+`href + bring + "?bring=" + token`, which the app opens. The token is signed
+with the app's `SECRET_KEY` and lasts half an hour; it holds the drawings'
+ids, never their keys.
+
+At the new address, your page at `bring` reads the token and asks, then
+claims it for the person signed in there:
+
+```python
+coming = skribl.moving_read(token)        # None if not one, or run out
+# {"posts": [{"id", "title", "kind", "pages", "visibility", "canvas_w",
+#             "canvas_h"}], "drafts": [summaries]}: what is still to come
+got = skribl.moving_claim(token, current_user_id)
+# {"posts": n, "drafts": n, "left": n}, or None
+```
+
+Claimed, each drawing is theirs (its owner; its key no longer needed, since
+an owned drawing is authorised by its owner) and the drafts move into
+theirs, newest first, as many as their count and room allow (`left` says how
+many stayed parked). A token claimed once has nothing left to claim. Parked
+drafts nobody claims go after two days. Nothing is committed: your
+transaction, as everywhere. The Skribl site receives them in its Studio
+(`social/studio.py` `?bring=` and `POST /social/studio/bring`), keeping the
+token through signing in in a cookie of the Studio's own;
+`verify_studio.py` (section 16) walks it from the old app to the Studio.
 
 ### Skribl's tip and card on your own icons
 

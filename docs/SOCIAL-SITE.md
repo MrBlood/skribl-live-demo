@@ -6741,3 +6741,31 @@ deploy. Taking it away again undoes it.
 
 Checks: `verify_hostseams.py` (the seam), `verify_social.py` section 1 (the
 site's answer).
+
+## 121. The old icon's note, and Bring my drawings (Dec 13)
+
+The owner's answer to the Pad mock's second question, made the simplest
+for one person ("I'm only user right now"), then "Yes": one note in the old
+icon, once, with Bring my drawings (DECISIONS.md, "The Pad, Blooby's
+everywhere, part B"):
+
+- **In the old icon** (Skribl's own app at the demo's address, once
+  `SKRIBL_SOCIAL_MOVED_HOSTS` names it), the first time it opens: Blooby's
+  star, "Skribl lives at blooby.app now", the site's line, what it holds to
+  bring (the drawings it posted with their keys, and its drafts), Bring my
+  drawings and Not now. Its ☰ has a row that opens the note again.
+- **Bring my drawings** packs them (Skribl's `POST /api/moving`: a drawing
+  comes only when its key fits) and opens the Studio at blooby.app, where
+  you're signed in in Safari (Apple's rule for an icon opening another
+  address; not tested here).
+- **The Studio asks once:** "From your old Skribl icon", each drawing with
+  its picture ("Posted, link only", or "Posted, in the Gallery") and each
+  draft ("A draft"); Bring them into my Studio (`POST
+  /social/studio/bring`) makes the drawings yours and puts the drafts with
+  your work in progress, as many as fit. Then: "They're in your Studio",
+  and the one step left: add Blooby to your Home Screen, then remove the old
+  icon. Signed out, the link waits through signing in.
+- **Nothing is lost:** the old icon keeps its own copies; a link used once
+  asks nothing again; one that ran out says so kindly.
+
+Checks: `verify_studio.py` 16, `verify_hostseams.py` (the note's words).
