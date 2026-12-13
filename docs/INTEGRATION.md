@@ -2400,6 +2400,12 @@ Your own places, with or without a mark (places alone need no `label`):
   has no way back, the ☰ has a row to you before Settings: your `icon` (a
   path on your site to a square picture, drawn 22px and rounded), `label` (1
   to 24) and `sub` (1 to 60). Never in a browser, which has its own Back.
+- **`app`**: `{"manifest", "name", "icon"}`. Your own Home Screen app, so an
+  icon added from the Pad or Flip at your address is yours: the page links
+  your `manifest` (a path on your site) and your `icon` (a path, a square
+  picture) in place of Skribl's, and the ☰'s Add to Home Screen, the Pad's
+  one-time card and the steps say your `name` (1 to 24) with your icon. One
+  icon, one sign-in.
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
 counts unless you say `own_app`: its ☰, its Library and Gallery, and a
@@ -2422,10 +2428,10 @@ To offer Skribl's own app from your pages, link to the Pad with
 `?homescreen=1`: on an iPhone or an iPad in a browser tab it opens with
 Skribl's own steps for adding it up (after its first-open hello, if that
 comes), the address forgets the ask, and the Pad's one-time card about it is
-put away; anywhere else it opens the Pad. The Skribl site's ☰ has such a row,
-"Skribl on your Home Screen", shown where its own Add to Home Screen is the
-same steps (`social/_menu.html`, `social.js`); `verify_identity.py` holds the
-Pad's side and `verify_socialapp.py` (section 4) the site's.
+put away; anywhere else it opens the Pad. The Skribl site had such a row,
+"Skribl on your Home Screen", until Dec 13, when it chose its own icon only
+(`app` above, at its address); `verify_identity.py` holds the Pad's side and
+`verify_socialapp.py` (section 19) that the site's row is gone.
 
 A wrong answer (an unknown key, a hello without its key, a key or an address
 Skribl cannot write into the page safely, a mark drawn at another scale)

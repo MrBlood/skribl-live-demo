@@ -20,7 +20,12 @@
    Python, and verify_identity.py pins them against the stylesheet's own
    --surface-base in both ramps. Include this BEFORE _skribl_theme_boot.html,
    which looks the meta up as it runs. #}
-<link rel="manifest" href="{{ url_for('.skribl_manifest') }}">
+{#- A HOST'S OWN APP (brand.py `app`; the owner's yes, Dec 13: "Blooby's icon
+    only"): at its address the page links the host's manifest and icon, so an
+    icon added from here is the host's, one icon and one sign-in. -#}
+{%- set _app = skribl_brand.app if skribl_brand else None %}
+<link rel="manifest" href="{{ _app.manifest if _app else url_for('.skribl_manifest') }}">
 <meta name="theme-color" content="{{ skribl_theme_ground.dark }}" data-dark="{{ skribl_theme_ground.dark }}" data-light="{{ skribl_theme_ground.light }}">
-<link rel="icon" type="image/png" sizes="192x192" href="{{ skribl_asset('icon-192.png') }}">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ skribl_asset('apple-touch-icon.png') }}">
+{% if _app %}<link rel="icon" type="image/png" href="{{ _app.icon }}">
+<link rel="apple-touch-icon" href="{{ _app.icon }}">{% else %}<link rel="icon" type="image/png" sizes="192x192" href="{{ skribl_asset('icon-192.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ skribl_asset('apple-touch-icon.png') }}">{% endif %}

@@ -10,8 +10,9 @@
  * steps that are Safari's. A desktop sees nothing.
  *
  * A HOST'S WAY IN. ?homescreen=1 opens the steps as the page does (an
- * iPhone or an iPad in a tab), after the first-open hello if it comes; the
- * Skribl site's ☰ row "Skribl on your Home Screen" comes this way.
+ * iPhone or an iPad in a tab), after the first-open hello if it comes (the
+ * Skribl site's ☰ had such a row until Dec 13, when it chose its own icon
+ * only).
  *
  * THE BANNER IS ONCE. Closing it, opening the steps from it, or starting to
  * draw under it each put it away for good (localStorage). Storage that throws
@@ -120,8 +121,7 @@
     });
 
     /* ASKED FOR ON THE WAY IN (?homescreen=1: a host's own way to Skribl on
-       the Home Screen, as the Skribl site's ☰ row "Skribl on your Home
-       Screen"): the steps open as the page does, after the first-open hello
+       the Home Screen): the steps open as the page does, after the first-open hello
        if it comes, never under it; the address forgets the ask, so a reload
        does not ask again; and the one-time card is put away, as opening the
        steps from it does. Only where the steps are the way: an iPhone or an
