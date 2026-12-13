@@ -1,6 +1,6 @@
 /* THE OLD APP'S NOTE (_skribl_moving.html; skribl/moved.py, skribl/moving.py;
- * the owner's yes, Dec 13: "The old Skribl icon shows one note, once:
- * Skribl lives at blooby.app now", and on it "Bring my drawings").
+ * the owner's yes, Dec 13: the old Skribl icon shows one note, once, saying
+ * where Skribl lives now, and on it "Bring my drawings").
  *
  * ONCE. The first time Skribl's own app opens at an address Skribl moved
  * from, the note rises over the editor, and this browser remembers it was

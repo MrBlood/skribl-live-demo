@@ -2124,20 +2124,32 @@ check("...never Skribl's own app (its start, and Flip after it in the same visit
       all(v != 302 for v in _mv_kept.values()) and _mv_kept["/skribl-pad?app=1"] == 200
       and _mv_kept["the app's Flip, after"] == 200 and _mv_new.status_code == 200,
       json.dumps({"kept": _mv_kept, "the new address": _mv_new.status_code}))
+_mv_app = _mv_host(_for_host(dict(_MV, bring="/studio", line="Your work waits there."), "old.example"))
+_mv_note = _strip(_mv_app.test_client().get("/skribl-pad?app=1", base_url="http://old.example"))
+_mv_plain_note = _strip(_mv.test_client().get("/skribl-pad?app=1", base_url="http://old.example"))
+check("in Skribl's own app there, the note says where Skribl lives now and the host's line, and offers Bring my drawings"
+      " where the host says where they are received (`bring`); without it, Take me there",
+      _mv_note[0] == 200 and 'Skribl lives at new.example now' in _mv_note[1] and 'Your work waits there.' in _mv_note[1]
+      and 'data-bring="1"' in _mv_note[1] and '>Bring my drawings</button>' in _mv_note[1]
+      and 'id="movingItem"' in _mv_note[1]
+      and 'data-bring=""' in _mv_plain_note[1] and '>Take me there</button>' in _mv_plain_note[1],
+      json.dumps({"with bring": _mv_note[0], "plain": _mv_plain_note[0]}))
 check("unanswered, the Pad is byte for byte as with no seam at all",
       _strip(_mv_host(lambda: None).test_client().get("/skribl-pad", base_url="http://old.example"))
       == _strip(_brand_host().test_client().get("/skribl-pad", base_url="http://old.example")))
 _mv_raised = {}
 for _k, _v in (("not a mapping", "https://new.example"), ("an unknown key", dict(_MV, extra=1)),
                ("no name", {"href": "https://new.example"}), ("a path after the address", dict(_MV, href="https://new.example/pad")),
-               ("no scheme", dict(_MV, href="new.example")), ("a name too long", dict(_MV, name="x" * 61))):
+               ("no scheme", dict(_MV, href="new.example")), ("a name too long", dict(_MV, name="x" * 61)),
+               ("a bring that is not a path", dict(_MV, bring="https://elsewhere.example/in")),
+               ("a line too long", dict(_MV, line="x" * 141))):
     try:
         _mv_host(lambda v=_v: v).test_client().get("/skribl-pad", base_url="http://old.example")
         _mv_raised[_k] = "sent"
     except (ValueError, TypeError) as exc:
         _mv_raised[_k] = type(exc).__name__ + (" named" if str(exc).startswith("moved") else " unnamed")
 check("a wrong answer raises on the first page that asks, naming it (not a mapping, an unknown key, no name, a path"
-      " after the address, no scheme, a name too long)",
+      " after the address, no scheme, a name too long, a bring that is not a path, a line too long)",
       all(v in ("ValueError named", "TypeError named") for v in _mv_raised.values()), json.dumps(_mv_raised))
 try:
     skribl.set_moved("not callable", app=_mv)
