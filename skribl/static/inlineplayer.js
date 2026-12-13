@@ -750,6 +750,14 @@
   var BOX_A = 16 / 9, PLATE_R = 18, PLATE_IN = 2;
 
   function fitPoster(img, w, h, boxA) {
+    /* THE SHARP ONE (the macro's `sharp`; the owner, Dec 13: "The resolution
+     * on the feed images is poor") is the drawing alone, up to 1600 pixels,
+     * at its own shape, in a box of that shape: the stylesheet's .is-whole
+     * lays it on the box (its rule carries no note: every byte of that file
+     * ships), so there is nothing to frame, and the drawing's rectangle on
+     * it, for tone() and the card's fade (readCard, in the card's units), is
+     * all of it. */
+    if(/whole/.test(img.className))return img._d=[0,0,CARD_W,CARD_W*h/w];
     /* Where the card put the drawing: drawingRect(), rounding included --
      * matching the card's own rounding is what makes one scale factor exact
      * on both axes below. */
@@ -2158,13 +2166,7 @@
       s.aspectRatio = on ? pw + '/' + ph : '';
       s.setProperty('--skribl-ar', on ? (pw / ph).toFixed(5) : '');
       el.classList.toggle('is-shaped', on);
-      /* THE SHARP ONE (the macro's `sharp`) is the drawing alone, laid on
-       * the box by its class: nothing to frame, and the drawing's rectangle
-       * on it, for tone() and the card's fade, is all of it. */
-      if (poster && ok) {
-        if (poster.classList.contains('is-whole')) poster._d = [0, 0, CARD_W, CARD_W * ph / pw];
-        else fitPoster(poster, pw, ph, on ? pw / ph : 0);
-      }
+      if (poster && ok) fitPoster(poster, pw, ph, on ? pw / ph : 0);
     };
     /* A post whose card 404s (a store that lost the thumbnail, a host without
      * the card route) must not show a broken-image glyph in the feed. */

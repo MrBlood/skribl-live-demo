@@ -100,10 +100,7 @@
 .skribl-inline.is-paused .skribl-inline-poster {
   opacity: 0;
 }
-
-/* THE SHARP ONE (skribl_inline sharp=...): the drawing alone, at its own
-   shape, in a box of that shape, so it is the box. */
-.skribl-inline-poster.is-whole { top: 0; left: 0; width: 100%; height: 100%; transform: none; object-fit: cover; }
+.skribl-inline-poster.is-whole{inset:0;width:100%;height:100%;transform:none;object-fit:cover}
 
 /* Veil + play: the only control ON an idle post (v322: no wash). */
 .skribl-inline-veil {
