@@ -1715,6 +1715,7 @@ with sync_playwright() as p:
                 sp.goto(BASE + "/social/studio?bring=made-up-" + tag, wait_until="load")
                 sp.wait_for_timeout(800)
                 after["made up"] = sp.evaluate("() => { const t = document.querySelector('#studioBringTitle'); return t ? t.textContent : null; }")
+                after["made up at"] = sp.evaluate("() => location.pathname + location.search")
             except Exception as exc:  # noqa: BLE001
                 ask["stopped"] = str(exc).splitlines()[0][:160]
             close_ctx(sctx, sp)
@@ -1740,10 +1741,12 @@ with sync_playwright() as p:
                   and after.get("sheet") is False and after.get("easel") == f"Kept on the phone {tag}"
                   and any(f"Kept with its key {tag}" in t for t in after.get("released") or []),
                   json.dumps({"owned": owned, "kept": kept, "done": done, "after": after})[:600])
-            check("the same link again asks nothing and changes nothing; a made-up one says it ran out, kindly",
+            check("the same link again asks nothing and changes nothing; a made-up one says it ran out, kindly, and the"
+                  " address forgets it",
                   after.get("again") is False and after.get("made up") == "That link from your old icon ran out"
+                  and after.get("made up at") == "/social/studio"
                   and db("select user_id from skribl_posts where public_id = ?", (seeded.get("fits"),)) == [(jo_pid,)],
-                  json.dumps({k: after.get(k) for k in ("again", "made up")}))
+                  json.dumps({k: after.get(k) for k in ("again", "made up", "made up at")}))
             # PACKING ANSWERS NOWHERE ELSE: a browser at the old address, and anybody at the site's own.
             bctx = b.new_context(extra_http_headers={"X-Forwarded-For": address()}, **PHONE)
             nowhere = {}
