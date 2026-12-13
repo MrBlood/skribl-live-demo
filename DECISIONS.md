@@ -63590,3 +63590,56 @@ FOR THE NEXT SESSION, LEARNED:
   record it as the defect it was (the nib's verify_social, 56/57).
 - A pending run on main is cancelled when a newer one queues: read the run
   that covers both.
+
+## After v331 -- The Studio, the owner's big idea (Dec 12 evening): artists first, safe until ready
+
+The owner, Dec 12, about 5:35 PM Mountain Time, the first words of the
+session after "Handoff, Dec 12 evening":
+
+"What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready"
+
+(Kept on one line, as typed, so it can be quoted from this line whole.)
+
+**Cal's answer, in short.** In feel, yes: kind, crisp, the drawing first.
+In where the time went, not quite: of the fifty merges from #1253 (Dec 8)
+to #1315 (Dec 12), more than half were the social site's (the light under
+comments alone took three), and the Pad's were good ones (the paper row,
+the nib, the blur) but none was for an artist working alone on something
+slow. It had been said once before: Nov 9, "All yes" to *the app is the
+studio; skribls.net is the home* (FUTURE.md 6ah). The home was built room
+by room; the studio never had a room of its own.
+
+**What there is to build on**, read in the code that evening:
+- Drafts saved to the account (skribl/drafts.py, v316): 25 per author by
+  default (`SKRIBL_MAX_DRAFTS`) and 200 MB together. They show in the
+  profile's Drafts tab, beside Likes and Bookmarks
+  (social/profiles.py), in Make's "Use one you made", and in the Pad's
+  Your drafts.
+- Skribl's own Home Screen app at blooby.app opens the Pad; its Post is
+  Make's Post sheet (docs/SOCIAL-SITE.md section 86).
+- The Library (`/library`) is what you have posted, not what you are
+  working on.
+- The replay says how long a drawing took, in the artist's own time, and
+  skips long pauses when asked (lib/replayline.js). A take restarts its
+  clock, so time away between takes is not counted, and no take keeps the
+  day it was drawn: "in 9 sittings over 3 weeks" is new data.
+
+**The owner's yes** (about 5:46 PM, "Yes = yup"), to two questions: its
+name is **the Studio**, and it is mocked first. Nothing else is chosen.
+What the Studio holds, how you come and go, and what releasing does are
+for the mocks to show. Cal's proposal, said to the owner and not chosen:
+quiet (no feed, no counts, no bell); works in progress with room to grow,
+each with its own story ("started Nov 3 · 9 sittings · 4 h 12 min"); a
+shelf for what is done and not out yet; Release, when the artist says, as
+art or into a post, its replay able to say "drawn over 3 weeks, in 9
+sittings"; and two ways in, Skribl's own icon and one quiet way from your
+own profile, where the Drafts tab is now. More room for drafts means more
+database, so any change to the plan behind it waits for the owner's yes
+(WORKING-AGREEMENTS, "Spending").
+
+**Learned, the same evening.** The owner opened this session with the
+last one's goodbye pasted in ("Yes, go ahead and start it. ... I can't
+wait to hear the big idea. 🩸"), and Cal read it as a request to open a
+new session and opened one. It was the primer for this one. The second
+session made no changes and was closed on the owner's word. A pasted
+goodbye from Cal is the record of where things stand, not a request.

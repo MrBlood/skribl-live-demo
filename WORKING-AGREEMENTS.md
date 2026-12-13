@@ -113,6 +113,19 @@ option makes watching a drawing better.
   right icon showing each time (the owner asked for this on the editing canvas).
 - It must work for a 20-second doodle and for an artist's two-hour piece.
 
+**Artists first: the Studio** (the owner, Dec 12, the evening of the big
+idea): "We're artists first.  We need to create a world away from the
+social media part, where artists can be alone creating art.  Saving
+drafts, building a library as an artist, then releasing the art when it's
+ready. ... we need to save space for serious art, but acknowledge fun fast
+art. ... A separate place where you make the art.  You're safe from the
+masses, until you're ready". Its name is **the Studio**, and it is mocked
+before anything is built (`DECISIONS.md`, "The Studio, the owner's big
+idea"). Cal's reading of it, until the owner says otherwise: the Studio is
+Skribl's, so it works in Skribl alone as well as inside Blooby; nothing in
+it is seen by anybody until the artist releases it; and the drift to catch
+is weeks of the social site with nothing for an artist working alone.
+
 **Blooby is where people talk in drawings** (the owner, Nov 18, after a week
 of building "what any social site has" and asking "Are we kind? Have we lost
 the thread?"): "Let's figure out how to make this social, art communication
@@ -327,7 +340,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 197 of their quotes with their
+   the mission, the vibe, every principle, and 198 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
