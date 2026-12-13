@@ -64334,3 +64334,79 @@ back in the ☰ (socialapp 19); the site not saying its app (socialart 11);
 the identity tags, or the Home Screen words, not the host's (socialart 11
 and hostseams' `app` row, each); an app's name too long taken (hostseams'
 refusals).
+
+## After v331 -- Blooby on screen, Skribl in the code; How it works both ways (items 15 and 16 of "totally integrated", Dec 13)
+
+The owner's "Yes, your picks (also flip how it works too?)" to 15 and 16,
+mocked in words.html, and for its second question "Question 2, Your pick":
+what you make is a drawing, in Flip a flip, rather than a lowercase skribl.
+docs/SOCIAL-SITE.md section 123.
+
+**One rule, one seam.** Reading every word the Pad and Flip say at
+blooby.app found Skribl's name in about 45 of them, most in How it works,
+and more in the scripts' own messages. So no list of fixes: where a host's
+brand names the app (`label`, with its mark), the page says the host's name
+wherever it names the app and calls what you make a drawing (a flip in
+Flip); anywhere else every word is Skribl's, as it was. skribl/brand.py
+`page_words` is the one answer (app, piece, its plural and its capital, the
+word for either editor, the untitled words, the library's name, the
+editor's own How it works); templates ask it as `skribl_words(skribl_brand,
+is_flip)`, and the scripts read the same answer as `window.SKRIBL_WORDS`
+(_skribl_words_boot.html, in the head of the Pad, Flip and a drawing's link
+page, before any script). The `.skribl` file, the `/s/` links and the code
+keep Skribl's name.
+
+**A drawing kept with no name keeps Skribl's "Untitled Skribl"** as its
+title: it is data, and the site and the gallery already read it as none.
+What shows it says the page's words (`shown_title`, and its mirror in the
+drafts sheet, the link page's script and the full-screen bar); the Studio
+says "Untitled drawing" or "Untitled flip", and saves the engine's word
+when a name is cleared. The date name a new drawing gets is "Drawing ·
+<date>" ("Flip · <date>") at a host's address, and `isAuto` knows all
+three words, so a drawing named on either side is still one with no name of
+its own.
+
+**The link page's foot** says "made with" the host's mark (the brand's
+markup, at the signature's scale there, in Skribl's purple, its period its
+own blush), and the player's script draws its paths in as it draws Skribl's
+(it now looks for the foot's svg rather than Skribl's class). The mock's
+picture had it 17px tall and centred; built, its box hangs its two units
+past the hand below the line as the header's does, one pixel lower.
+
+**Item 16.** The brand learns `how` (`href`, `label`): the host's own How it
+works. The editor's own How it works is then named for its tool ("How the
+Pad works", "How Flip works", in the ☰ and on the sheet), and its first
+screen ends with a line to the host's, a card like Everything, by section
+(at the end of the sections, behind Everything, it was buried: moved there
+before anything was checked). Blooby's How it works names its rows "How the
+Pad works" and "How Flip works", which open the Pad's and Flip's with their
+How it works showing (`?help=1`, lib/ask.js). Found on the way: the little
+book's first page said "This is Skribl Pad" at blooby.app all along, its
+script writing over the template's "This is Blooby Pad"; it reads the words
+now.
+
+**Not done, said in the PR:** a post's drawing opened full screen on
+Blooby's own pages still says "Untitled Skribl" for a post without words and
+"This Skribl has no sound": Blooby's pages carry one inline script, the
+theme boot, by their own rule, so the words want another way there.
+
+**Checks:** `verify_hostseams.py`, three new rows (the page's words at a
+host's address and Skribl's elsewhere, in the page and in
+`window.SKRIBL_WORDS`; a link page's untitled words, tab, preview and foot;
+`how` and its refusals), and three older rows turned round (the menu's
+version line and the library at a host's address, and "made with" under
+the Pad's player, are the host's now); `verify_nametab.py`, one new row per
+editor (a date name by either word, Skribl's own here); `verify_studio.py`
+17, new, three rows (Blooby's words on the Pad and Flip at the site's
+address; Untitled drawing in the Studio and on a link page, its foot drawn
+in; How it works both ways). Each shown red by breaking its part, one at a
+time: `page_words` always Skribl's (hostseams' four rows); the Pad without
+its words boot (the words row); `shown_title` keeping the engine's word
+(the link row); the foot always Skribl's (the foot rows); the preview's
+site name Skribl's (the link row); no line to the host's How it works, and
+its label unchecked (the `how` row, each); the ☰'s row "How it works" (the
+words row); and on the site, in two rounds so each red had one cause: the
+Studio's untitled words, Blooby's How it works rows and the little book
+(round one: 17's three rows); the site giving no `how`, and the date name
+Skribl's (round two: the how row and the words row); `isAuto` knowing
+Skribl's word only (nametab, Pad and Flip).

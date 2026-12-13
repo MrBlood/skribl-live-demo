@@ -2347,15 +2347,33 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   centred across, `currentColor` there the purple that reads on the card's
   dark ground (#8f74ff) and your own colours your own. Drawn as paths, never
   as a picture of your SVG, so a card is never tainted and always saved. Any
-  other markup (an `<img>`, a circle, text) leaves the card Skribl's.
+  other markup (an `<img>`, a circle, text) leaves the card Skribl's. Your
+  mark also says "made with" under a drawing's player, on its link page and
+  under the Pad's (in place of Skribl's signature, at the signature's scale
+  there, 15px to the hand's 30 units, in Skribl's purple), and the link page
+  draws its paths in as it opens, as it draws Skribl's. So a page may carry
+  your mark twice: give it no `id` of its own.
 - **`label`**: what names it, 1 to 40 characters. The lockup and the page's
   heading read "Example Pad" and "Example Flip", and your hello is "Example's
   signature". The words that name the app the person is in say it too: the
   tab's title, Post's "to Example", the post sheet's line and button, How it
   works' title and its Home Screen and new-version lines, the menu's names for
   the two editors, and the Pad's empty canvas ("Example records as you go").
-  The drawing tool's own words stay Skribl's: the menu's version line, a
-  Skribl, Your Skribl Library, Skribl's pick. Required with any of the others.
+  And since Dec 13 (the Skribl site's "Blooby on screen, Skribl in the code"),
+  every other word that names the app too: the menu's version line ("Example
+  Pad · v331"), the first colour ("Example purple"), the music's pick and its
+  ear ("Example's pick", "heard by Example"), the little book ("This is
+  Example Pad"); and what a person makes is a drawing, or in Flip a flip:
+  "New drawing", "Post your drawing", "Export your flip", the name a new one
+  gets ("Drawing · Dec 13 4:29 PM"), and "Untitled drawing" for one with no
+  name. A drawing kept with no name keeps Skribl's "Untitled Skribl" as its
+  title, which is data, and the page shows its own words for it
+  (`skribl/brand.py` `page_words`, `shown_title`). A drawing's link page says
+  the same: its tab and its preview name "Example Pad". The page's scripts
+  read the same words as `window.SKRIBL_WORDS`
+  (`_skribl_words_boot.html`), and a template asks
+  `skribl_words(skribl_brand, is_flip)`. The `.skribl` file, the `/s/` links
+  and the code keep Skribl's name. Required with any of the others.
 - **`hello`** and **`hello_key`**, together: your first-open hello. `hello` is
   a Skribl payload, a Flip as Skribl's own hello is
   (`harness/tools/make_hello.py` draws Skribl's, and the demo's site's, through
@@ -2406,6 +2424,13 @@ Your own places, with or without a mark (places alone need no `label`):
   picture) in place of Skribl's, and the ☰'s Add to Home Screen, the Pad's
   one-time card and the steps say your `name` (1 to 24) with your icon. One
   icon, one sign-in.
+- **`how`**: `{"href", "label"}`. Your own How it works. The Pad's and Flip's
+  are then named for their tool ("How the Pad works", "How Flip works", in
+  the ☰ and on the sheet, wherever your `label` names the app), and their
+  first screen ends with a line to yours, a card like Everything, by section,
+  saying `label` (1 to 40: "How Example works", say). End yours with a line
+  back to them: the editors' own addresses with `?help=1` open them with
+  their How it works showing.
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
 counts unless you say `own_app`: its ☰, its Library and Gallery, and a
