@@ -22,6 +22,7 @@ NO COMMIT HERE, as everywhere in this package: the host owns the transaction
 """
 import base64
 import binascii
+import copy
 import hashlib
 import json
 import re
@@ -436,7 +437,10 @@ def rename_draft(author_id, public_id, title):
     d.title = title
     raw = d.payload_json
     try:
-        inner = json.loads(raw) if isinstance(raw, str) else raw
+        # A COPY, NEVER THE STORED DICT CHANGED IN PLACE: the column is JSON,
+        # and a dict changed in place and handed back is the same object, so
+        # the database is never told (the name inside stayed the old one).
+        inner = json.loads(raw) if isinstance(raw, str) else copy.deepcopy(raw)
     except ValueError:
         inner = None
     if isinstance(inner, dict) and "title" in inner:
