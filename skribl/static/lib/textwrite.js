@@ -983,7 +983,7 @@
     els.under.hidden = !made;
     els.note.textContent = made ? 'Your hand, ' + made + ' of ' + HAND_OF + ' letters' : '';
     els.hint.textContent = cur === 'yours' ? '1× is your own speed'
-      : cur === 'skribl' ? '1× is Skribl’s speed' : '1× is a steady hand';
+      : cur === 'skribl' ? '1× is ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + '’s speed' : '1× is a steady hand';
   }
   // The two dials, and what they say for this drawing: the letters' height
   // in its px (the share it is kept as suits every shape, the px is what it

@@ -441,8 +441,8 @@
       }
       setHTML(bMute, on ? ICON.sound : ICON.muted);
       if (bMute.disabled !== !has) bMute.disabled = !has;
-      title(bMute, !has ? 'This Skribl has no sound' : (on ? 'Sound is on' : 'Sound is off'));
-      attr(bMute, 'aria-label', !has ? 'This Skribl has no sound' : (on ? 'Mute' : 'Unmute'));
+      title(bMute, !has ? 'This ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' has no sound' : (on ? 'Sound is on' : 'Sound is off'));
+      attr(bMute, 'aria-label', !has ? 'This ' + ((window.SKRIBL_WORDS || {}).piece || 'Skribl') + ' has no sound' : (on ? 'Mute' : 'Unmute'));
       attr(bMute, 'aria-pressed', String(!on));
 
       var total = (st && st.totalMs) || 0;
@@ -728,7 +728,7 @@
       if (on) ground(pl && pl.ground ? pl.ground() : null);
 
       var m = getMeta() || {};
-      setText(wTitle, m.title || 'Untitled Skribl');
+      setText(wTitle, !m.title || m.title === 'Untitled Skribl' ? (window.SKRIBL_WORDS || {}).untitled || 'Untitled Skribl' : m.title);
       setText(wBy, m.name ? (m.handle ? m.name + ' · ' + m.handle : m.name) : (m.handle || ''));
       if (wBy.hidden !== !wBy.textContent) wBy.hidden = !wBy.textContent;
     }

@@ -500,7 +500,7 @@
         pic.appendChild(inner);
       }
       var name = doc.createElement('b');
-      name.textContent = it.title || 'Untitled Skribl';
+      name.textContent = it.title || (it.kind === 'flip' ? 'Untitled flip' : 'Untitled drawing');
       b.appendChild(pic);
       b.appendChild(name);
       b.addEventListener('click', function () { pickPosted(it.id); });

@@ -25,6 +25,14 @@
 (function (global) {
   'use strict';
 
+  // A DRAWING KEPT WITH NO NAME, AS THE SHEET SHOWS IT (brand.py page_words,
+  // shown_title): the engine keeps "Untitled Skribl" as its title, and the
+  // sheet says the page's words for one ("Untitled drawing" where a host
+  // names the app). What is saved keeps the engine's.
+  function shownTitle(t) {
+    return !t || t === 'Untitled Skribl' ? (global.SKRIBL_WORDS || {}).untitled || 'Untitled Skribl' : t;
+  }
+
   var doc = global.document;
   var cfg = global.SKRIBL_DRAFTS || {};
   var LIMIT = cfg.limit || 25;
@@ -327,7 +335,7 @@
         pic.appendChild(img);
       }
       var words = el('span', 'sdrafts-words');
-      var name = el('span', 'sdrafts-name', it.title || 'Untitled Skribl');
+      var name = el('span', 'sdrafts-name', shownTitle(it.title));
       var other = it.kind !== opts.kind;
       var meta = el('span', 'sdrafts-meta', (it.kind === 'flip' ? 'Flip' : 'Pad') + ' \u00B7 ' + ago(it.updatedAt)
         + (other ? ' \u00B7 opens in ' + (it.kind === 'flip' ? 'Flip' : 'Pad') : ''));
@@ -472,7 +480,7 @@
       hide();
       opts.load(rec.payload);
       adopt(it.id, rec);
-      opts.toast('Opened \u201C' + (rec.title || 'Untitled Skribl') + '\u201D'
+      opts.toast('Opened \u201C' + shownTitle(rec.title) + '\u201D'
         + (keep ? '. The drawing you had open is in Drafts.' : ''));
     }, function (e) {
       if (opening !== mine) return;
@@ -670,7 +678,7 @@
     }
     var words = askBar.querySelector('.othertab-words');
     var openBtn = askBar.querySelector('.othertab-open'), keepBtn = askBar.querySelector('.othertab-later');
-    var name = rec.title || 'Untitled Skribl';
+    var name = shownTitle(rec.title);
     words.textContent = 'Open \u201C' + name + '\u201D? What\u2019s on your canvas now goes to Drafts first.';
     openBtn.disabled = keepBtn.disabled = false;
     askBar.hidden = false;
@@ -904,7 +912,7 @@
   }
 
   function rowEnd(row, it, how) {
-    var title = it.title || 'Untitled Skribl';
+    var title = shownTitle(it.title);
     var flip = it.kind === 'flip';
     row.classList.add('has-more');
     if (how.float) row._float = true;

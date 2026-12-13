@@ -257,7 +257,7 @@ bindEl('draftInput', 'change', (e) => {
     // is a flipbook, not a replay; it loaded here as an EMPTY drawing that
     // still said "Draft loaded". Refuse with directions. Draft-file path
     // only — the shared player still opens Flip posts via loadSkribl.
-    if (data && data.playbackMode === 'flip') return showToast('That\'s a Flip Skribl — open it in Flip', menuBtn);
+    if (data && data.playbackMode === 'flip') return showToast((window.SKRIBL_WORDS || {}).any === 'drawing' ? 'That\u2019s a flip — open it in Flip' : 'That\'s a Flip Skribl — open it in Flip', menuBtn);
     setTimeout(() => {
       try { loadSkribl(data, 'Opened your file'); } catch (err) { unreadable(); }
     }, 0);

@@ -10,7 +10,7 @@
          the player's HTML is ratcheted by the byte, and two blank lines here
          were the 6 bytes that tripped it. -#}
       {%- set _tt = title_tag|default('div') %}
-      <{{ _tt }} class="player-title" id="playerTitle">{{ pre_title or 'Untitled Skribl' }}</{{ _tt }}>
+      <{{ _tt }} class="player-title" id="playerTitle">{{ pre_title or W.untitled }}</{{ _tt }}>
       <div class="player-caption" id="playerCaption"{% if not pre_caption %} hidden{% endif %}>{{ pre_caption or '' }}</div>
       <button type="button" class="player-capmore" id="playerCapMore" hidden>more</button>
     </div>
@@ -83,5 +83,10 @@
     {# The growth-loop line, and the brand's real home: on a SHARED page the
        mark earns its place — "made with" plus the signature, which the player
        page draws on load (see the nonce'd script in skribl_player.html). #}
-    <div class="player-brand">made with {% with brand_label='Skribl' %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}</div>
+    {#- A HOST'S OWN MARK AT THE FOOT (item 15 of "totally integrated", the
+        owner's yes, Dec 13: "made with blooby."): where the page wears the
+        host's mark at the top, the foot says "made with" the same mark, at
+        the foot's scale (styles.css, A HOST'S OWN MARK AT THE FOOT), and the
+        player page draws it on load as it draws Skribl's. -#}
+    <div class="player-brand">made with {% if skribl_brand and skribl_brand.mark %}<span class="brand-own-foot" role="img" aria-label="{{ skribl_brand.label }}" style="--brand-own-units: {{ '%g' % skribl_brand.units }}">{{ skribl_brand.mark }}</span>{% else %}{% with brand_label='Skribl' %}{% include 'skribl/_skribl_brand_mark.html' %}{% endwith %}{% endif %}</div>
   </div>

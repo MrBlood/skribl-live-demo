@@ -29,13 +29,13 @@
   var next = document.getElementById('bkNext');
 
   var PAGES = isFlip ? [
-    { t: 'This is Skribl Flip', s: 'Pages that flip into an animation, played the way you drew them.', demo: 'flip-blooby-card' },
+    { t: 'This is ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' Flip', s: 'Pages that flip into an animation, played the way you drew them.', demo: 'flip-blooby-card' },
     { t: 'Draw a page', s: 'Press harder for a thicker line. Tap Pen again for colour and brush.', demo: 'pen', along: 'cat' },
     { t: 'Make it move', s: 'Duplicate the page, nudge the drawing, redraw it. Play, and it moves.', demo: 'flip-wave' },
     { t: 'Add a song', s: 'A song under your Flip, looping the part you pick.', clip: 'music' },
     { t: 'Share it', s: 'Post it for a link anyone can open.', clip: 'post' }
   ] : [
-    { t: 'This is Skribl Pad', s: 'Everything you draw plays back the way you drew it: every line, at your speed.', demo: 'blooby-card' },
+    { t: 'This is ' + ((window.SKRIBL_WORDS || {}).app || 'Skribl') + ' Pad', s: 'Everything you draw plays back the way you drew it: every line, at your speed.', demo: 'blooby-card' },
     { t: 'Draw', s: 'Press harder for a thicker line. Tap Pen again for colour and brush.', demo: 'cat', along: 'cat' },
     { t: 'Watch it come alive', s: 'Play it at a quarter speed, sixteen times faster, or Fit to see an hour in half a minute.', clip: 'speed' },
     { t: 'Rubbing out is part of the show', s: 'The eraser plays back too. Undo takes back a stroke; nothing is lost.', demo: 'eraser' },

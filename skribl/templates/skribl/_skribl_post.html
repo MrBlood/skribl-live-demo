@@ -18,7 +18,7 @@
           </label>
 {%- endmacro %}
   <div id="postOverlay" class="menu-overlay" hidden>
-    <div class="menu-sheet post-sheet{% if post_target and not post_target.signed_in %} is-signin{% endif %}" id="postSheet" role="dialog" aria-modal="true" aria-label="{{ 'Your face' if face else 'Your wrapping paper' if paper else post_target.words.signin_title if (post_target and not post_target.signed_in) else 'Post your Skribl' }}">
+    <div class="menu-sheet post-sheet{% if post_target and not post_target.signed_in %} is-signin{% endif %}" id="postSheet" role="dialog" aria-modal="true" aria-label="{{ 'Your face' if face else 'Your wrapping paper' if paper else post_target.words.signin_title if (post_target and not post_target.signed_in) else 'Post your ' ~ W.piece }}">
       <div class="menu-handle"></div>
       {# Compose mode is not publishing, and the sheet must not say it is: the
          drawing goes back to the host's draft and nothing is posted until they
@@ -58,7 +58,7 @@
       {% endif %}
       <div class="post-top">
         <div class="post-top-words">
-          <div class="export-head"><span class="post-head-words">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your comment" if into == "comment" else "Add to your post" if compose else "Post your Skribl" }}</span><span
+          <div class="export-head"><span class="post-head-words">{{ "Your face" if face else "Your wrapping paper" if paper else "Add to your comment" if into == "comment" else "Add to your post" if compose else "Post your " ~ W.piece }}</span><span
                class="post-sound" id="postSound" hidden>{{ music_glyph() }}<span
                class="tab-dot" id="postSoundDot"></span><span class="post-sound-sr"
                id="postSoundText"></span></span></div>
@@ -72,7 +72,7 @@
       </div>
       <div class="post-body" id="postBody">
         <div class="post-preview" id="postPreview">
-          <img id="postPreviewImg" class="post-preview-img" alt="Preview of your Skribl">
+          <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
         </div>
         {# ADDED TO A POST (compose mode), the host's composer already has the
            words for the post, so the sheet asks no title: the field stays in
@@ -135,7 +135,7 @@
           {% endif %}
           <label class="post-field"{% if compose or post_target %} hidden{% endif %}>
             <span class="post-field-label">Title</span>
-            <input type="text" id="postTitleInput" class="post-input" maxlength="{{ skribl_limits.title }}" placeholder="Untitled Skribl" autocomplete="off">
+            <input type="text" id="postTitleInput" class="post-input" maxlength="{{ skribl_limits.title }}" placeholder="{{ W.untitled }}" autocomplete="off">
           </label>
           {% if compose and gallery_choice %}{{ gallery_tick("Show in the Skribls gallery", "Off, it shows in your post only", "On, it shows in your post and in the Skribls gallery") }}{% endif %}
           {# THE CAPTION FOLDS (the owner's B, Dec 5, with Post pinned below):

@@ -156,7 +156,13 @@ def draft_tiles(me, skribl_blueprint="skribl"):
     out = []
     for d in list_drafts(me.public_id):
         flip = d.get("kind") == "flip"
-        title = str(d.get("title") or "").strip() or "Untitled Skribl"
+        # A DRAWING KEPT WITH NO NAME (item 15 of "totally integrated", the
+        # owner's yes, Dec 13): Skribl keeps "Untitled Skribl" as its title,
+        # and Blooby says "Untitled drawing" ("Untitled flip" for a Flip), as
+        # the Pad and Flip say here (skribl/brand.py page_words).
+        title = str(d.get("title") or "").strip()
+        if not title or title == "Untitled Skribl":
+            title = "Untitled flip" if flip else "Untitled drawing"
         when = _iso(d.get("updatedAt") or d.get("createdAt"))
         ago = saved_ago(when) if when else None
         editor, where = ("Flip", "Flip") if flip else ("Pad", "the Pad")

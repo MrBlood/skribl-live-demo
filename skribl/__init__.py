@@ -37,7 +37,7 @@ from urllib.parse import urlsplit
 
 from flask import Blueprint, url_for
 
-from .brand import set_brand_resolver
+from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
@@ -598,7 +598,11 @@ def create_blueprint(session=None, url_prefix=None,
                 "skribl_signed_in": bp.skribl_current_user_id() is not None,
                 # The empty canvas's words, already written in the owner's
                 # hand (hand_words above; lib/handwords.js takes them over).
-                "skribl_hand_words": lambda text: hand_words(bp, text)}
+                "skribl_hand_words": lambda text: hand_words(bp, text),
+                # The words a page says for the app and for what you make:
+                # Skribl's, or where a host's brand names the app, the host's
+                # name and "drawing" ("flip" in Flip). brand.py page_words.
+                "skribl_words": page_words}
     register_routes(bp, index_route=index_route)
     register_security(bp, SKRIBL_VERSION, player_target=player_target, home=home)
     return bp

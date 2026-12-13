@@ -1,4 +1,4 @@
-{% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
+{% from 'skribl/_skribl_marks.html' import mark_templates %}{% set _own = skribl_brand and skribl_brand.mark %}{% set _brand_name = skribl_brand.label if _own else 'Skribl' %}{% set W = skribl_words(skribl_brand, false) %}{% set _back = skribl_brand and skribl_brand.back and not compose %}
 {#  THE MUSIC GLYPH, DEFINED ONCE -- in _skribl_music_glyph.html, imported
     here and by the Photo | Music tab strip (_skribl_media_tabs.html) and the
     music drawer (_skribl_music_drawer.html), which both editors include. See
@@ -32,6 +32,7 @@
         data-scope="{{ url_for('.skribl_sw')[:-5] }}"
         data-build="{{ skribl_build }}" data-build-url="{{ url_for('.skribl_build') }}" defer></script>
   {% include 'skribl/_skribl_theme_boot.html' %}
+  {% with kind='pad' %}{% include 'skribl/_skribl_words_boot.html' %}{% endwith %}
   {% include 'skribl/_skribl_app_boot.html' %}
   {% if _back %}{% include 'skribl/_skribl_back_boot.html' %}{% endif %}
   {% include 'skribl/_skribl_hand_boot.html' %}
@@ -165,7 +166,7 @@
   <div class="name-shell" id="nameShell" aria-hidden="true" inert>
     <div class="name-clip">
       <div class="name-panel" id="namePanel">
-        <input type="text" id="skriblName" class="name-input" maxlength="80" placeholder="Untitled" autocomplete="off" spellcheck="false" aria-label="Name your skribl">
+        <input type="text" id="skriblName" class="name-input" maxlength="80" placeholder="Untitled" autocomplete="off" spellcheck="false" aria-label="Name your {{ W.piece if W.piece != 'Skribl' else 'skribl' }}">
         <button type="button" id="nameDone" class="name-done">Done</button>
       </div>
     </div>

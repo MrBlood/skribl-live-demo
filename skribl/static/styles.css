@@ -6956,6 +6956,16 @@ html.skribl-carded .autosave-status { opacity: 0; pointer-events: none; }
   overflow: visible;
   color: var(--text-secondary);
 }
+/* A HOST'S OWN MARK AT THE FOOT (item 15, Dec 13): at the signature's
+   scale here, hung below the line and in purple as at the top. */
+.player-brand .brand-own-foot > svg, .player-brand .brand-own-foot > img {
+  height: calc(15px * var(--brand-own-units, 30) / 30);
+  margin-bottom: calc(15px * (30 - var(--brand-own-units, 30)) / 30);
+  width: auto;
+  display: block;
+  overflow: visible;
+  color: var(--accent);
+}
 /* ROOM UNDER THE CONTROLS, AND THE MARK AT THE FOOT (owner, after v324:
    "Shouldn't there be more space under the controls and have made with
    skribl on the bottom?"; the mock, "All yes"). Make your own Skribl sits
@@ -9410,6 +9420,8 @@ body.stroking .toolbar, body.stroking .flip-tools {
 .ask-row-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 16px; font-weight: 650; }
 .ask-row > svg { flex: none; color: var(--text-secondary); }
 .ask-browse { margin-top: 12px; background: var(--menu-card); border: 1px solid transparent; box-shadow: var(--card-ring); border-radius: 16px; }
+/* HOW THE HOST WORKS (item 16, Dec 13): the line to a host's own How it works, a card like Everything, by section, that goes there. */
+a.ask-out { text-decoration: none; }
 @media (hover: hover) { .ask-row:hover, .ask-tour:hover { background: color-mix(in srgb, var(--accent) 6%, var(--menu-card)); } }
 .ask-tour:focus-visible, .ask-row:focus-visible, .ask-go:focus-visible, .ask-back:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
 .help-learn .learn-names { margin: 16px 0 0; }
