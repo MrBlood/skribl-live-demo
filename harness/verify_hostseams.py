@@ -1942,6 +1942,97 @@ except TypeError:
 check("...a target that is not callable is refused, and it is a documented name (skribl.__all__, init_skribl's"
       " post_target=)", _pt_refused and "set_post_target" in skribl.__all__)
 
+print("\nWHERE A PERSON'S STUDIO IS — set_studio(): the Pad's and Flip's ☰, on their own pages")
+# The Skribl site's Studio (docs/SOCIAL-SITE.md section 112; the owner's
+# "Yes", Dec 12: "The Pad's way in: the Library tile becomes Studio", then
+# "Yes to you": in Safari at blooby.app too). Unset, or None, the Pad and
+# Flip are Skribl's own, byte for byte; answered, the ☰'s Library tile is the
+# person's Studio, in Skribl's own app too and over a brand's own place for
+# a person's drawings; never asked in a host's composer; a wrong answer
+# raises. Where the tile leads, signed in and out, is verify_studio's 12.
+_ST_ASKED = []
+
+
+def _st_host(answer, brand=None):
+    """A brand host (as above) whose studio answers `answer`, noting each ask."""
+    a = _brand_host(brand)
+
+    def where():
+        _ST_ASKED.append(_request.full_path)
+        return answer
+
+    skribl.set_studio(where, app=a)
+    return a
+
+
+def _st_page(app, route):
+    """The page as sent, its nonce taken out, as _page above (whose name a later
+    section takes for a response)."""
+    r = app.test_client().get(route, base_url="http://brand.example")
+    return r.status_code, _re.sub(r'nonce="[^"]*"', 'nonce="N"', r.get_data(as_text=True))
+
+
+def _st_tile(html, lid):
+    """The ☰'s Library tile as sent: the studio's, with the Pad's nib, or not."""
+    return bool(_re.search(r'<a href="/site/studio" class="menu-tile" id="' + lid + r'" aria-label="Your Studio"'
+                           r' data-studio-tile><svg class="nib-ic" [^>]*>.*?</svg><span>Studio</span></a>', html, _re.S))
+
+
+_LIDS = {"/skribl-pad": "postedItem", "/flip": "miPosted"}
+_st_none = _st_host(None)
+_same_st = {r: _st_page(_st_none, r) == _plainp[r] for r, _, _ in _EDITORS}
+check("unset, or answered None, the Pad and Flip are Skribl's own, byte for byte: the ☰'s Library tile as it was",
+      all(_same_st.values()) and all('aria-label="Your Skribl Library"' in _plainp[r][1]
+                                     and "data-studio-tile" not in _plainp[r][1] for r, _, _ in _EDITORS),
+      json.dumps(_same_st))
+_st_good = _st_host({"href": "/site/studio"})
+_st_seen = {}
+for _route, _mode, _sw in _EDITORS:
+    _st, _h = _st_page(_st_good, _route)
+    _st_seen[_mode] = {"sent": _st, "tile": _st_tile(_h, _LIDS[_route]),
+                       "no library": 'aria-label="Your Skribl Library"' not in _h,
+                       "in the app": _st_tile(_st_page(_st_good, _route + "?app=1")[1], _LIDS[_route])}
+check("answered, the Pad's and Flip's ☰ has Studio where the Library was: the host's address, the Pad's nib,"
+      " \"Your Studio\" aloud, each editor's id kept; in Skribl's own app (?app=1) too",
+      all(v == {"sent": 200, "tile": True, "no library": True, "in the app": True} for v in _st_seen.values()),
+      json.dumps(_st_seen))
+_st_branded = _st_host({"href": "/site/studio"}, brand=_for_host(_PLACES))
+_st_over = {_mode: {"tile": _st_tile(_h, _LIDS[_route]), "no host page": "<span>Your page</span>" not in _h,
+                    "gallery kept": "Everyone’s art on Example" in _h}
+            for _route, _mode, _sw in _EDITORS for _h in [_st_page(_st_branded, _route)[1]]}
+check("...over a brand's own place for a person's drawings (brand.py `library`): the Studio, the brand's"
+      " Gallery row kept", all(all(v.values()) for v in _st_over.values()), json.dumps(_st_over))
+_ST_ASKED.clear()
+_st_comp = {r: _st_page(_st_good, r + "?compose=1") for r, _, _ in _EDITORS}
+check("...never asked on a page in a host's composer, where the menu has no Library tile",
+      not _ST_ASKED and all(st == 200 and "data-studio-tile" not in h for st, h in _st_comp.values()),
+      f"asked: {_ST_ASKED}")
+_st_bad = {
+    "not a mapping": "/site/studio",
+    "an unknown key": {"href": "/site/studio", "label": "Studio"},
+    "no address": {},
+    "another site's address": {"href": "//elsewhere.example/studio"},
+    "a full address": {"href": "https://elsewhere.example/studio"},
+    "a quote in its address": {"href": '/site/studio" onclick="y'},
+}
+_st_raised = {}
+for _k, _v in _st_bad.items():
+    try:
+        _st_host(_v).test_client().get("/skribl-pad", base_url="http://brand.example")
+        _st_raised[_k] = "sent"
+    except (ValueError, TypeError) as exc:
+        _st_raised[_k] = type(exc).__name__ + (" named" if str(exc).startswith("studio") else " unnamed")
+check("a wrong answer raises on the first page that asks, naming the studio (not a mapping, an unknown key, no"
+      " address, another site's or a full address, a quote in it)",
+      all(v in ("ValueError named", "TypeError named") for v in _st_raised.values()), json.dumps(_st_raised))
+try:
+    skribl.set_studio("not callable", app=_st_none)   # (_plain is a name a later section takes)
+    _st_refused = False
+except TypeError:
+    _st_refused = True
+check("...one that is not callable is refused, and it is a documented name (skribl.__all__)",
+      _st_refused and "set_studio" in skribl.__all__)
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
