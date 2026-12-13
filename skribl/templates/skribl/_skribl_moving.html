@@ -11,7 +11,7 @@
    bring, or no place named to bring them to, its button just goes there. #}
 {% if skribl_moving %}
 <div class="mv-note" id="movingNote" hidden data-there="{{ skribl_moving.href }}/" data-bring="{{ '1' if skribl_moving.bring else '' }}"
-     data-api="{{ url_for('.skribl_moving') }}"
+     data-api="{{ url_for('.skribl_moving') }}" data-poster="{{ url_for('.skribl_poster', public_id='__ID__', w='s') }}"
      data-word-bring="Bring my drawings" data-word-there="Take me there" data-word-busy="Packing them up…"
      data-word-failed="Those couldn’t be packed up just now. Try again in a moment."
      data-say-posts-one="The 1 you posted from this icon" data-say-posts="The {n} you posted from this icon"
