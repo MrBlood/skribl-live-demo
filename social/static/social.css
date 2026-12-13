@@ -1550,9 +1550,38 @@ body.focus .top { justify-content: center; }
 
 .prof { display: flex; flex-direction: column; align-items: center; padding-top: 8px; text-align: center; }
 .prof-face {
-  --skribl-face-size: 112px; width: 112px; height: 112px; margin-bottom: 16px;
+  --skribl-face-size: 112px; width: 112px; height: 112px; margin-bottom: 16px; position: relative;
   box-shadow: 0 0 0 4px var(--card), 0 0 0 calc(4px + var(--edge)) var(--card-line), var(--card-drop);
 }
+/* YOUR FACE'S PEN (the owner's idea, Dec 12: "Let's use an icon attached to
+   profile image? That way Change my face doesn't need a button so edit
+   profile, studio and share fit on one line", then "All yes" to its mock:
+   the pen, and a tap anywhere on the face). On your own page, once you have
+   a face, Change my face is a round pen on the circle's lower right, its
+   middle on the ring at 45 degrees: the pen the empty circle wears before
+   there is a face (.face-ask), in the second button's dress (Share's), cut
+   into the face's own halo by a ring of it. 44px to a finger, and the whole
+   face is its target too (its ::before, the face's own circle), so the
+   circle is your face's one door before and after. */
+.face-pen {
+  position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  right: calc(var(--skribl-face-size) * 0.1464 - 22px); bottom: calc(var(--skribl-face-size) * 0.1464 - 22px);
+  border: 0; border-radius: 50%; background: transparent; color: var(--btn2-ink); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.face-pen::before {
+  content: ""; position: absolute; border-radius: 50%;
+  width: var(--skribl-face-size); height: var(--skribl-face-size);
+  right: calc(22px - var(--skribl-face-size) * 0.1464); bottom: calc(22px - var(--skribl-face-size) * 0.1464);
+}
+.face-pen-disc {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%;
+  width: clamp(34px, calc(var(--skribl-face-size) * 0.23), 40px); background: var(--btn2-bg);
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 calc(3px + var(--edge)) var(--card-line);
+}
+.face-pen-disc .ic { width: 18px; height: 18px; }
+.face-pen:focus-visible { outline: none; }
+.face-pen:focus-visible .face-pen-disc { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 /* Your own empty circle says what to do, and does it: Your face opens. It is
    a button (the one "Add your face", the owner's yes, Nov 29): the page's
    own type, and a ring a keyboard can see. */
@@ -1594,6 +1623,7 @@ body.focus .top { justify-content: center; }
 @media (hover: hover) {
   .face-ask:hover { border-color: var(--brand); }
   .icon-btn.boxed:hover { border-color: var(--brand); --line: transparent; }
+  .face-pen:hover .face-pen-disc { box-shadow: 0 0 0 3px var(--card), 0 0 0 calc(3px + var(--edge)) var(--brand); }
 }
 
 /* ---- A PROFILE'S TABS (the map's step 4) -----------------------------------
