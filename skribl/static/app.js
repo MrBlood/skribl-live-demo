@@ -3319,6 +3319,8 @@ function showPlayerError(msg, canRetry) {
   // above the words in the canvas's dark ground: a black box that never loaded,
   // 718 x 539 on a desk, in both themes.
   canvasWrap.hidden = true;
+  // "This drawing" where a host names the app (brand.py page_words).
+  if (window.SKRIBL_WORDS) msg = msg.replace('Skribl', SKRIBL_WORDS.piece);
   const m = document.getElementById('playerErrorMsg');
   if (m && msg) m.textContent = msg;
   err.hidden = false;
@@ -3337,9 +3339,6 @@ function showPlayerError(msg, canRetry) {
   // playerFitScale). Up here because playerPre lays the box out before the
   // drawing has arrived, from the size the page was sent.
   let authorW = 0, authorH = 0, fsFull = false;
-  // THE PAGE'S WORDS (brand.py page_words, _skribl_words_boot.html): "this
-  // drawing" where a host names the app, "this Skribl" on Skribl's own.
-  const W = window.SKRIBL_WORDS || {}, P = W.piece || 'Skribl';
 
   let post;
   if (mode === 'player' && window.SKRIBL_PLAYER_ID) {
@@ -3352,19 +3351,19 @@ function showPlayerError(msg, canRetry) {
     try {
       const res = await fetch(apiBase + '/' + encodeURIComponent(pid));
       if (!res.ok) {
-        showPlayerError(res.status === 404 ? 'This ' + P + " couldn't be found." : "Couldn't load this " + P + '.', res.status !== 404);
+        showPlayerError(res.status === 404 ? "This Skribl couldn't be found." : "Couldn't load this Skribl.", res.status !== 404);
         return;
       }
       // Server envelope: { id, title, caption, hasAudio, createdAt, author, skribl }
       post = await res.json();
-    } catch (e) { showPlayerError("Couldn't load this " + P + '.'); return; }
+    } catch (e) { showPlayerError("Couldn't load this Skribl."); return; }
   } else if (hashMatch) {
     const id = decodeURIComponent(hashMatch[1]);
     try {
       const raw = localStorage.getItem('skribl_post_' + id);
-      if (!raw) { showPlayerError('This ' + P + " isn't saved on this device."); return; }
+      if (!raw) { showPlayerError("This Skribl isn't saved on this device."); return; }
       post = JSON.parse(raw);
-    } catch (e) { showPlayerError("Couldn't load this " + P + '.'); return; }
+    } catch (e) { showPlayerError("Couldn't load this Skribl."); return; }
   } else {
     return;   // editor mode — leave the app untouched
   }
@@ -3372,11 +3371,11 @@ function showPlayerError(msg, canRetry) {
   // Accept the wrapper { ..., skribl } or a bare serializeSkribl() object.
   const raw = post && post.skribl ? post.skribl : post;
   // Valid if it carries a format marker: legacy (version) or frame-format (schemaVersion/frames).
-  if (!raw || (raw.version == null && raw.schemaVersion == null && !raw.frames)) { showPlayerError('This ' + P + ' looks invalid.'); return; }
+  if (!raw || (raw.version == null && raw.schemaVersion == null && !raw.frames)) { showPlayerError('This Skribl looks invalid.'); return; }
   // Canonicalize so every downstream read is uniform.
   const data = normalizeSkribl(raw);
   // Valid if it's a legacy Skribl (version) OR a frame-format one (schemaVersion/frames).
-  if (!data || (data.version == null && data.schemaVersion == null && !data.frames)) { showPlayerError('This ' + P + ' looks invalid.'); return; }
+  if (!data || (data.version == null && data.schemaVersion == null && !data.frames)) { showPlayerError('This Skribl looks invalid.'); return; }
 
   document.body.classList.add('player-mode');
 
@@ -3384,10 +3383,10 @@ function showPlayerError(msg, canRetry) {
   if (shell) shell.hidden = false;
   const titleEl = document.getElementById('playerTitle');
   const capEl = document.getElementById('playerCaption');
-  // The engine's "Untitled Skribl" (a drawing kept with no name) says the
-  // page's words for one, as the server's first paint does (shown_title).
+  // One kept with no name (the engine's "Untitled Skribl") keeps the words
+  // the server wrote for it, the page's own (brand.py shown_title).
   const named = post.title || data.title;
-  if (titleEl) titleEl.textContent = !named || named === 'Untitled Skribl' ? W.untitled || 'Untitled Skribl' : named;
+  if (titleEl && named && named !== 'Untitled Skribl') titleEl.textContent = named;
   if (capEl) {
     const c = post.caption || '';
     capEl.textContent = c;

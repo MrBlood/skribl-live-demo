@@ -2370,9 +2370,10 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   title, which is data, and the page shows its own words for it
   (`skribl/brand.py` `page_words`, `shown_title`). A drawing's link page says
   the same: its tab and its preview name "Example Pad". The page's scripts
-  read the same words as `window.SKRIBL_WORDS`
-  (`_skribl_words_boot.html`), and a template asks
-  `skribl_words(skribl_brand, is_flip)`. The `.skribl` file, the `/s/` links
+  read the same words as `window.SKRIBL_WORDS` (`_skribl_words_boot.html`,
+  written only where your `label` names the app: elsewhere there is none,
+  each script says Skribl's own words, and the page is byte for byte as it
+  was), and a template asks `skribl_words(skribl_brand, is_flip)`. The `.skribl` file, the `/s/` links
   and the code keep Skribl's name. Required with any of the others.
 - **`hello`** and **`hello_key`**, together: your first-open hello. `hello` is
   a Skribl payload, a Flip as Skribl's own hello is

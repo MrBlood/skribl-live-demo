@@ -6821,10 +6821,12 @@ screen, Skribl in the code"):
   the app, and `page_words` says the rest); and Skribl at any other address,
   every word as it was.
 
-One place left: a post's drawing opened full screen on Blooby's own pages
-still says "Untitled Skribl" for a post without words, and "This Skribl has
-no sound". Blooby's pages carry one inline script (the theme boot), so
-telling Skribl's player its words there wants a way that adds no second one.
+One word left: a drawing without sound, opened full screen on Blooby's own
+pages, still says "This Skribl has no sound" on its sound button (its hover
+label, and read aloud). Its title there is Blooby's already (the post's
+words or the artist's name, never "Untitled Skribl"), and the word can come
+the same way, in the full screen's own data, rather than a second script on
+Blooby's pages, which carry one (the theme boot) by their own rule.
 
 Checks: `verify_studio.py` 17, `verify_hostseams.py` (the page's words, the
 link page, `how`), `verify_nametab.py` (a date name by either word).

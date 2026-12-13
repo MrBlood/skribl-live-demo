@@ -1416,9 +1416,10 @@ _wd_got = {"pad": _words_of(_wd_pad), "flip": _words_of(_wd_flip), "alone": _wor
            "alone flip": _words_of(_wd_alone_flip)}
 check("the page's words (item 15): at the host's address the Pad and Flip say its name where they name the app and"
       " \"drawing\" (\"flip\" in Flip) for what you make, in the page (the ☰'s foot and New page, Post, Export, the name,"
-      " How it works) and in what its scripts read (window.SKRIBL_WORDS); elsewhere every word is Skribl's, as it was",
+      " How it works) and in what its scripts read (window.SKRIBL_WORDS); elsewhere every word is Skribl's, as it was,"
+      " and no words script at all",
       not any(_wd_missing.values()) and _wd_got["pad"] == _wd_want["pad"] and _wd_got["flip"] == _wd_want["flip"]
-      and _wd_got["alone"] == _wd_want["alone"] and _wd_got["alone flip"] == dict(_wd_want["alone"]),
+      and _wd_got["alone"] is None and _wd_got["alone flip"] is None and "SKRIBL_WORDS" not in _wd_alone,
       json.dumps({"missing": _wd_missing, "got": _wd_got}, ensure_ascii=False)[:900])
 # ...and on a drawing's link page: a drawing kept with no name (the engine's "Untitled Skribl", data, kept as it is)
 # says the page's words for one, in the title, the preview and the canvas's name; the tab and the preview name the

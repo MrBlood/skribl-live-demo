@@ -64385,10 +64385,22 @@ book's first page said "This is Skribl Pad" at blooby.app all along, its
 script writing over the template's "This is Blooby Pad"; it reads the words
 now.
 
-**Not done, said in the PR:** a post's drawing opened full screen on
-Blooby's own pages still says "Untitled Skribl" for a post without words and
-"This Skribl has no sound": Blooby's pages carry one inline script, the
-theme boot, by their own rule, so the words want another way there.
+**Not done, said in the PR:** a drawing without sound, opened full screen
+on Blooby's own pages, still says "This Skribl has no sound" on its sound
+button (its hover label, and read aloud). Its title there was never
+"Untitled Skribl" (Cal said so to the owner at first, and took it back: the
+site gives that view the post's words or the artist's name). Blooby's pages
+carry one inline script, the theme boot, by their own rule, so the word
+comes next through the full screen's own data instead.
+
+**The link page's budgets** (verify_player_isolation, verify_jsstrip) were
+red in the battery: its HTML 242 B, its JS 206 B and its CSS 281 B past
+lines main sat on. Spent first: the words script written only where a host
+names the app (so Skribl's own pages, the link page among them, are byte
+for byte as they were, and the HTML needs nothing), the link page's
+messages taking their word in one place, and one rule for the host's mark
+at the foot. What was left is raised in both suites together and said
+there: the JS by 163 B (app.js), the CSS by 209 B (the foot's rule).
 
 **Checks:** `verify_hostseams.py`, three new rows (the page's words at a
 host's address and Skribl's elsewhere, in the page and in

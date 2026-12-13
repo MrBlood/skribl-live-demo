@@ -407,9 +407,18 @@ with sync_playwright() as sp:
     # sitting a chapter of the strip, "sitting 4 of 9" in the bubble, and
     # color-mix()'s colour read for the track), app.js +362 (the link page's
     # line's places to its strip, and the words between its clocks). 163,745
-    # measured, 6 B under the target line.
+    # measured, 6 B under the target line. And RAISED, in both places
+    # together, by Blooby on screen, Skribl in the code (item 15 of "totally
+    # integrated", the owner's yes, Dec 13), +163 B: app.js +163 (a drawing's
+    # link page says the page's words where a host names the app: its
+    # messages' word in one place, showPlayerError; a title kept with no name
+    # left as the server wrote it, in the page's words; and the Pad's
+    # canvas-locked toast). Spent first: the messages' word said once rather
+    # than at each of the six (+206 B before), and the page's words script
+    # only where a host names the app, so the link page's HTML is as it was.
+    # 163,908 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 163_745,
+          lean_total <= 163_908,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -589,7 +598,12 @@ with sync_playwright() as sp:
     # "sitting 4 of 9" between the link page's clocks (lib/replayline.js
     # +1,207, app.js +362). The carve named above is still the first
     # candidate.
-    _target = 163_751
+    #
+    # AND 163 B MORE, IN WRITING, at the owner's yes to item 15 of "totally
+    # integrated" (Dec 13): a drawing's link page in the page's words where a
+    # host names the app (app.js +163; the messages' word said once, +206 B
+    # before). The carve named above is still the first candidate.
+    _target = 163_914
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,
@@ -779,7 +793,11 @@ with sync_playwright() as sp:
     #
     # AND 197 B MORE for another (Nov 22): a held finger selects no control,
     # one rule. 46,210 measured, and 25 B again.
-    _css_target = 46_235
+    #
+    # AND 209 B MORE at the owner's yes to item 15 of "totally integrated"
+    # (Dec 13: "made with blooby."): a host's own mark at a drawing's foot,
+    # one rule (two before, +281 B). 46,419 measured, and 25 B again.
+    _css_target = 46_444
     check(f"the player's stylesheet is served stripped, under the {_css_target:,}-byte target (40,000 once its debt is paid)",
           _href is not None and 0 < len(_served_css) <= _css_target and len(_served_css) < len(_raw_css),
           f"{len(_served_css):,} B served of {len(_raw_css):,} B on disk")

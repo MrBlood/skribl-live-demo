@@ -2124,14 +2124,8 @@ a.player-btn { text-decoration: none; }
 }
 /* A HOST'S OWN MARK AT THE FOOT (item 15, Dec 13): at the signature's
    scale here, hung below the line and in purple as at the top. */
-.player-brand .brand-own-foot > svg, .player-brand .brand-own-foot > img {
-  height: calc(15px * var(--brand-own-units, 30) / 30);
-  margin-bottom: calc(15px * (30 - var(--brand-own-units, 30)) / 30);
-  width: auto;
-  display: block;
-  overflow: visible;
-  color: var(--accent);
-}
+.player-brand .brand-own-foot > * { display: block; height: calc(var(--brand-own-units, 30) * .5px);
+  margin-bottom: calc((30 - var(--brand-own-units, 30)) * .5px); overflow: visible; color: var(--accent); }
 /* ROOM UNDER THE CONTROLS, AND THE MARK AT THE FOOT (owner, after v324:
    "Shouldn't there be more space under the controls and have made with
    skribl on the bottom?"; the mock, "All yes"). Make your own Skribl sits

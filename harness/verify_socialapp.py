@@ -1857,7 +1857,8 @@ with sync_playwright() as pw:
                   [r["words"] for r in rows_out[0]] == ask and all(r["tag"] == "DIV" and not r["go"] and r["href"] is None for r in rows_out[0])
                   and note == ["You’ll need an account for these, and Blooby is by invite for now.", "/social/signin", "Sign in", 44],
                   json.dumps({"rows": [(r["tag"], r["go"]) for r in rows_out[0]], "note": note}))
-            tools = [["The Pad", "Pens, colour, music and replay speed"], ["Flip", "Pages that move"]]
+            # Named for the tools since item 16 of "totally integrated" (the owner's yes, Dec 13): How it works, both ways.
+            tools = [["How the Pad works", "Pens, colour, music and replay speed"], ["How Flip works", "Pages that move"]]
             check("The drawing tools: the Pad and Flip, each a link to the editor's own address asking for its help, the same"
                   " for a visitor",
                   all([r["words"] for r in rr[1]] == tools and [(r["tag"], r["href"], r["go"]) for r in rr[1]]

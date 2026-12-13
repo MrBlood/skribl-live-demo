@@ -32,7 +32,7 @@
         data-scope="{{ url_for('.skribl_sw')[:-5] }}"
         data-build="{{ skribl_build }}" data-build-url="{{ url_for('.skribl_build') }}" defer></script>
   {% include 'skribl/_skribl_theme_boot.html' %}
-  {% with kind='pad' %}{% include 'skribl/_skribl_words_boot.html' %}{% endwith %}
+  {%- with kind='pad' %}{% include 'skribl/_skribl_words_boot.html' %}{% endwith %}
   {% include 'skribl/_skribl_app_boot.html' %}
   {% if _back %}{% include 'skribl/_skribl_back_boot.html' %}{% endif %}
   {% include 'skribl/_skribl_hand_boot.html' %}
