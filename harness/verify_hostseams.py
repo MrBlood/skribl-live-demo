@@ -2026,7 +2026,7 @@ check("a wrong answer raises on the first page that asks, naming the studio (not
       " address, another site's or a full address, a quote in it)",
       all(v in ("ValueError named", "TypeError named") for v in _st_raised.values()), json.dumps(_st_raised))
 try:
-    skribl.set_studio("not callable", app=_plain)
+    skribl.set_studio("not callable", app=_st_none)   # (_plain is a name a later section takes)
     _st_refused = False
 except TypeError:
     _st_refused = True

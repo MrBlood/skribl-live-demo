@@ -84,8 +84,10 @@ server, with Chromium's virtual authenticator for the site's people.
      name never moves); its ink the header's own, 4.5:1 and more, light and
      dark; with nothing before, or in Skribl's own app, no ‹ and the header
      as it was; pressed, back where you came from, the drawing kept; the ☰'s
-     Library "Your page" (a person) and Public gallery "Gallery", "Everyone's
-     art on Blooby", the same tile and row as before, going there; Skribl's
+     Library "Your page" (a person) signed out, Studio signed in (the Pad's
+     nib; docs/SOCIAL-SITE.md section 112), and Public gallery "Gallery",
+     "Everyone's art on Blooby", the same tile and row as before, going
+     there; Skribl's
      /gallery to the site's Gallery and /library to your page, signed out
      through Sign in and back to it; Skribl's own app and the demo's own name
      as they were.
@@ -2083,6 +2085,8 @@ with sync_playwright() as p:
 
             # 5. THE ☰'S ROWS: "Your page" (a person for its icon) and "Gallery", "Everyone's art on Blooby", the same
             # tile and row at the same sizes as Library and Public gallery at the demo's name, going there; Flip's too.
+            # Signed in, the tile is the person's Studio (the owner's "Yes to you", Dec 12: docs/SOCIAL-SITE.md
+            # section 112; verify_studio 12 walks it), the same tile; signed out, "Your page" as it was.
             ROWS11 = r"""() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
               const lib = document.getElementById('postedItem') || document.getElementById('miPosted');
               const gal = document.getElementById('galleryItem') || document.getElementById('miGallery');
@@ -2093,23 +2097,29 @@ with sync_playwright() as p:
                                      href: gal.getAttribute('href'), box: r(gal) } }; }"""
             rows11 = {}
             for kind, path, menu in (("pad", "/skribl-pad", "#menuBtn"), ("flip", "/flip", "#moreBtn")):
-                for where, base in (("site", HOME11), ("demo", BASE)):
-                    ctx, pg = home11(dee, "phone") if where == "site" else browser_as(b, dee, "phone", "light")
+                for where, base in (("site", HOME11), ("site out", HOME11), ("demo", BASE)):
+                    ctx, pg = (home11(dee, "phone") if where == "site" else home11(None, "phone") if where == "site out"
+                               else browser_as(b, dee, "phone", "light"))
                     own11(pg, path, base=base, before=None)
                     pg.click(menu)
                     pg.wait_for_timeout(700)
                     rows11[f"{kind} {where}"] = pg.evaluate(ROWS11)
                     close_ctx(ctx, pg)
-            ok11 = all(rows11[f"{k} site"]["lib"] == {"words": "Your page", "name": "Your page on Blooby",
-                                                       "href": "/social/you/page", "person": True,
-                                                       "box": rows11[f"{k} demo"]["lib"]["box"]}
-                       and rows11[f"{k} site"]["gal"] == {"words": "Gallery", "sub": "Everyone’s art on Blooby",
-                                                          "href": "/social/explore", "box": rows11[f"{k} demo"]["gal"]["box"]}
+            ok11 = all(rows11[f"{k} site out"]["lib"] == {"words": "Your page", "name": "Your page on Blooby",
+                                                           "href": "/social/you/page", "person": True,
+                                                           "box": rows11[f"{k} demo"]["lib"]["box"]}
+                       and rows11[f"{k} site"]["lib"] == {"words": "Studio", "name": "Your Studio",
+                                                          "href": "/social/studio", "person": False,
+                                                          "box": rows11[f"{k} demo"]["lib"]["box"]}
+                       and all(rows11[f"{k} {w}"]["gal"] == {"words": "Gallery", "sub": "Everyone’s art on Blooby",
+                                                             "href": "/social/explore",
+                                                             "box": rows11[f"{k} demo"]["gal"]["box"]}
+                               for w in ("site", "site out"))
                        and rows11[f"{k} demo"]["lib"]["words"] == "Library"
                        and rows11[f"{k} demo"]["gal"]["words"] == "Public gallery" for k in ("pad", "flip"))
-            check("the ☰'s Library is \"Your page\", a person for its icon, and its Public gallery \"Gallery\", \"Everyone's"
-                  " art on Blooby\": the same tile and row, the same sizes, going to your page and the site's Gallery;"
-                  " Flip's ☰ the same", ok11, json.dumps(rows11))
+            check("the ☰'s Library is \"Your page\", a person for its icon (signed in, your Studio: section 112), and its"
+                  " Public gallery \"Gallery\", \"Everyone's art on Blooby\": the same tile and row, the same sizes, going"
+                  " to your page and the site's Gallery; Flip's ☰ the same", ok11, json.dumps(rows11))
 
             # 6. SKRIBL'S GALLERY AND LIBRARY THERE SEND PEOPLE ON: /gallery to the site's Gallery, /library to your page,
             # signed out through Sign in, which brings you back to your page; in Skribl's own app and at the demo's own

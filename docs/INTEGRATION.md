@@ -2594,6 +2594,46 @@ elsewhere, so the demo's own name keeps Skribl's Post (`app.py`,
 `verify_socialart.py` (section 10) drives it on the site: signed out and in,
 art and a post's drawing, the Pad and Flip, and the demo's name.
 
+### Your Studio on Skribl's menu (`set_studio`)
+
+The Pad's and Flip's ☰ has a Library tile: Skribl's own Library, or the
+place your brand names for a person's drawings (`library`, above). Where
+your people keep their work in a Studio of your own (their works in
+progress, and what they have released), say where it is, per request, and
+the tile goes there:
+
+```python
+from flask import request, url_for
+
+def where_their_studio_is():
+    if request.host != "drawings.example" or current_person() is None:
+        return None                                       # the tile as it was
+    return {"href": url_for("site.studio")}
+
+skribl.set_studio(where_their_studio_is, app=app)
+```
+
+It is asked once for each of the Pad's and Flip's own pages, in Skribl's
+own app too (`?app=1`, where your brand is not asked: a Studio is the
+person's own work, not a look), and never on a page opened in your composer,
+or Your hand, where the menu has no Library tile. It answers `None` (the
+tile as it was, byte for byte) or a mapping of exactly:
+
+- `href`: a path on your site, the person's Studio.
+
+Answered, the tile says "Studio", with the Pad's own nib for its icon,
+"Your Studio" aloud, the ids each editor gives it kept; it stands over your
+brand's `library` where both answer. A wrong answer (not a mapping, a key it
+does not know, an address that is not a path on your site) raises on the
+first page that asks, and one that is not callable is refused.
+
+The Skribl site answers it at the addresses where it is at the top of its
+own domain (`SKRIBL_SOCIAL_HOME_HOSTS`, blooby.app), for a person signed in,
+with their Studio (`social/studio.py`), and nothing elsewhere (`app.py`,
+`_site_studio`). `verify_hostseams.py` holds the seam; `verify_studio.py`
+(section 12) walks it on the site: signed in and out, in Skribl's own app
+and in a browser, the Pad and Flip, and back to the Pad from the Studio.
+
 ### Skribl's tip and card on your own icons
 
 The Pad and Flip name every button on a desk (`lib/tooltip.js`) and give it a
