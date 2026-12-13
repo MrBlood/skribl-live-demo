@@ -64291,5 +64291,17 @@ the site's top.
 **Not tested here:** an icon on an iPhone opening another address (Safari,
 signed in) is Apple's rule, not a run; the owner's first tap is the test.
 
-**Checks:** `verify_studio.py` 16, new, six rows; `verify_hostseams.py`, one
-new row (the note's words from the answer) and the refusals' list longer.
+**Packing spends a post's slot.** Anybody can say they are Skribl's own app
+(?app=1), and packing parks what it is handed, so it spends the posting
+limit's slot as a post does, given back when nothing is packed.
+
+**Checks:** `verify_studio.py` 16, new, six rows; `verify_hostseams.py`, two
+new rows (the note's words from the answer; packing's slot) and the
+refusals' list longer. Each shown red by breaking its part: the note every
+time (row 1, and the walk after it, the note over the ☰); no row in the menu
+(row 1, and the walk after it); a key not checked (rows 3 and 4: the
+wrong-keyed drawing listed and claimed); the claim keeping the key (row 4);
+the token not kept through signing in (row 3, and the rows after it); the
+address keeping the token (row 5); packing in a browser too (row 6); the
+note's button not the host's (hostseams' note row); no slot spent, and a
+refused packing keeping its slot (hostseams' packing row).

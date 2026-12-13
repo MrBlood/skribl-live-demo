@@ -2714,7 +2714,9 @@ keeps each drawing whose key fits it and has no owner yet, parks the drafts
 under a name of their own (`skribl_drafts`, `drafts.PARKED`), and answers
 `href + bring + "?bring=" + token`, which the app opens. The token is signed
 with the app's `SECRET_KEY` and lasts half an hour; it holds the drawings'
-ids, never their keys.
+ids, never their keys. Packing spends a post's slot of the posting limit
+(anybody can say they are Skribl's own app), given back when nothing is
+packed.
 
 At the new address, your page at `bring` reads the token and asks, then
 claims it for the person signed in there:
