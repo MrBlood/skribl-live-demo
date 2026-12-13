@@ -63779,9 +63779,11 @@ beside where a photo was taken and a file's name.
 
 **What it costs:** a nullable column on skribl_drafts (migration
 b8e2f5c1a904, pinned in RELEASED.txt; no data work, nothing backfilled: a
-draft says its sittings once it is saved again), and 551 bytes of the
-player a host pays for (verify_inline's ratchet raised to 85,432 with its
-note).
+draft says its sittings once it is saved again), 551 bytes of the player a
+host pays for (verify_inline's ratchet raised to 85,432 with its note), and
+637 on the link page (verify_jsstrip's two lines raised with theirs, after
+the takes' own code went to editor_draft.js, which the link page never
+loads: app.js was 788 B more before that).
 
 **Learned:** lib/replayline.js already had a function named `over` (it lays
 one colour over another): a second one of the same name in that scope would
