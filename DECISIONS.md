@@ -64160,3 +64160,17 @@ round. Each shown red by breaking its part (no ⋯ on the tiles; the file
 without its drawing; a rename leaving the name; Delete not asking; a rename
 without Skribl's check; Hide not telling the site; the signed-out tile as
 it was).
+
+**Caught on the way (the affected suites, Dec 13):** the rename's row, once
+its drawing carried its name inside it as the editors' own save does, found
+that name never saved: the drawing's column is JSON, and a dict changed in
+place and handed back is the same object, so the database was never told.
+A copy now, and its size counted again (the drafts' room is the sum of
+their sizes), each shown red without it. `verify_icons` found the two
+sheets' icons were not a sheet's one height: the pen and the crossed eye
+wear their `fit` drawings, and the open eye and a download arrow (Share's
+own tray with the arrow coming down into it, as the editors' Your drafts
+saves a file under one) have new ones; every icon other pages draw renders
+byte for byte as before. And two of Cal's own rows were wrong, not the
+Studio: section 15 shared section 10's member (her own now), and section 7
+looked for tiles straight inside the grid after the ⋯ put each in a cell.
