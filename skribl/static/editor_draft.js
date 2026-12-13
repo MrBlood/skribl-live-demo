@@ -986,6 +986,22 @@ function cleanTakes(list) {
 /* What the drawing holds now: the takes that laid down points still there
    (an undone take's go with its points). */
 function liveTakes() { return cleanTakes(takes).filter(k => k.from < strokes.length); }
+/* WHERE EACH SITTING BEGAN (round four's A, the owner's "Yes", Dec 13), for
+   the Pad's own replay: the takes grouped as a post's line groups them
+   (skribl/validation.py _payload_sittings: no more than half an hour from one
+   take's end, its start and its last point's time, to the next one's start
+   is one sitting; points from before the first take are one sitting more),
+   each sitting after the first as the point it began at. */
+function sittingStarts() {
+  const k = liveTakes();
+  const out = k.length && k[0].from > 0 ? [k[0].from] : [];
+  for (let i = 1; i < k.length; i++) {
+    let last = 0;
+    for (let j = k[i - 1].from; j < k[i].from; j++) last = Math.max(last, +strokes[j].t || 0);
+    if (k[i].at - (k[i - 1].at + last) > 30 * 60 * 1000) out.push(k[i].from);
+  }
+  return out;
+}
 function restoreAutosave(data) {
   clearCanvas();
   // The drawing's name, its pauses and its viewers' speed, as loadSkribl adopts

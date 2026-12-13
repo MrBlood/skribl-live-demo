@@ -1158,7 +1158,13 @@ with sync_playwright() as sp:
     #   page never loads (app.js was +788 B before). verify_jsstrip moved
     #   with #1321 and this line did not (main red after #1321: its note
     #   said "in both places together"); 162,176 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 162_176, 153_800
+    # RAISED (watching the sittings: round four's A, the owner's "Yes", Dec
+    #   13), with verify_jsstrip's line, +1,569 B -- lib/replayline.js +1,207
+    #   (each sitting a chapter of the strip, "sitting 4 of 9" in the bubble,
+    #   color-mix()'s colour read for the track), app.js +362 (the link page's
+    #   line's places to its strip, and the words between its clocks);
+    #   163,745 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 163_745, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

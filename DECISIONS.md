@@ -64008,6 +64008,41 @@ on the Studio, painted, with its tabs; no bell nor letters; the arrow.
 Shown red on today's page (no bar) and green with it. `verify_studio.py` 6
 taps the tile after scrolling it into view, as a person does.
 
+## After v331 -- Watching the sittings (round four's A, the owner's "Yes", Dec 13)
+
+The map's fourth answer, at 6:29 AM: gaps in the strip like chapters;
+"sitting N of M" between the clocks; a post keeps where each sitting began
+(never when); on the Studio's easel, the drawing's own page and the Pad's
+replay, not on feed cards. docs/SOCIAL-SITE.md section 115.
+
+**Built:** a post's line keeps `begins`, where each sitting after the first
+began, as a place in the replay at 1x. The line and the sittings now read
+one function for the replay's clock (`validation._play_times`, factored out
+of `_payload_line`), so where a sitting began and the strip's own length
+cannot disagree. The shared scrubber (`lib/replayline.js` scrub) draws the
+sittings as pieces of the track with the bar's own round ends and opens the
+page between them, stepping the bar's own ground aside while it does, so a
+break is open on a page, a band or a drawing alike. The link page says
+"sitting 4 of 9" between its clocks; the bubble says it everywhere. The Pad
+works its own sittings out from its takes by the server's rule
+(`editor_draft.js` sittingStarts), and `verify_studio` 13 holds the two to a
+thousandth of the replay.
+
+**Where round four's words met a line with no clocks:** under a post on its
+own page the line has a scrubber and no clocks (its words say "Drawn in ·
+watching at"), so there the breaks show the sittings and the bubble names
+the one under your finger; the words between the clocks are on the
+drawing's link page and its full screen, as round four's pictures had them.
+
+**Waiting:** the Studio's easel has no scrubber yet (a progress hairline,
+as a feed's card has), so its breaks come with the one Studio's player. Flip
+keeps no sittings yet; Flip's come after.
+
+**Checks:** `verify_studio.py` 13, five rows, each shown red by breaking
+its part: the line without `begins`; a post's strip given no sittings; no
+words between the clocks; the bubble without the sitting; a drawing of one
+sitting losing the bar's ground; the Pad's replay without its sittings.
+
 ## After v331 -- One Studio: the owner's answers, and the shelf (Dec 13 morning)
 
 The map's first answer ("Yes", 6:16 AM: the Library and the Studio become

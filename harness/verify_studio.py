@@ -61,6 +61,13 @@ people.
      Skribl's own app and in a browser; a tap opens the Studio, and its arrow
      goes back to the Pad. Signed out, the Studio too (one Studio, Dec 13),
      which asks them to sign in and comes back.
+  13. WATCHING THE SITTINGS (round four's A, the owner's "Yes", Dec 13): a
+     post's line keeps where each sitting after the first began, as places in
+     the replay, never times; on its own page the strip under it breaks there,
+     open through to the page; its link page says "sitting 2 of 3" between
+     its clocks, and the bubble says it while scrubbing; the Pad's own replay
+     breaks at the same places, worked out from its takes; a drawing of one
+     sitting is as it was.
   14. THE PLAYER (the one Studio, the owner's "Yes", Dec 13): on a phone a
      released piece grows out of its tile into a sheet and plays there (read
      on every frame), Open its page and Copy link; swiped sideways, the next;
@@ -1123,6 +1130,145 @@ with sync_playwright() as p:
                   walk.get("studio") and walk.get("back") == "/skribl-pad", json.dumps(walk))
         except Exception as exc:  # noqa: BLE001
             stopped(12, exc)
+
+    # ------------------------------------------------------------------ 13
+    if part(13, "watching the sittings: each one a chapter of the strip, and which one you are watching"):
+        try:
+            P = people(b)
+            tag = P["tag"]
+            DAY = 86400000
+            T0 = int(time.time() * 1000) - 30 * DAY
+
+            def three(seed):
+                """Three takes of ten points, three weeks apart (each take's points count from its own start)."""
+                pts = []
+                for k in range(3):
+                    pts += [{"x": round(250 + i * 12 + k * 40, 1), "y": round(220 + math.sin((i + seed) / 3) * 50, 1),
+                             "color": "#7c5cff", "size": 7, "t": i * 1000, "start": i == 0} for i in range(10)]
+                body = drawing(seed=seed)
+                body["frames"][0]["strokes"], body["frames"][0]["strokeGroups"] = pts, [10, 10, 10]
+                body["takes"] = [{"at": T0, "from": 0}, {"at": T0 + 10 * DAY, "from": 10}, {"at": T0 + 21 * DAY, "from": 20}]
+                return body
+
+            hal = member(b, "hal", "Hal Moss")
+            hc = hal.client()
+            hc.get("/social/")
+            st3, j3 = hc.post_json("/social/posts", {"art": True, "title": f"Three sittings {tag}", "payload": three(71)})
+            one = drawing(seed=72, n=20, step=400)
+            one["takes"] = [{"at": T0 + 25 * DAY, "from": 0}]
+            st1, j1 = hc.post_json("/social/posts", {"art": True, "title": f"One sitting {tag}", "payload": one})
+            p3 = (j3 or {}).get("post") if isinstance(j3, dict) else None
+            p1 = (j1 or {}).get("post") if isinstance(j1, dict) else None
+            sk3 = (db("select skribl_id from social_posts where public_id = ?", (p3 or "",)) or [[None]])[0][0]
+            sk1 = (db("select skribl_id from social_posts where public_id = ?", (p1 or "",)) or [[None]])[0][0]
+            stored = db("select payload_json, line_json from skribl_posts where public_id = ?", (sk3 or "",))
+            payload_s, line_s = (stored[0] if stored else ("", ""))
+            line = json.loads(line_s) if line_s else {}
+            begins, play = line.get("begins") or [], line.get("play") or 0
+            fetched = (hal.ctx.request.get(BASE + f"/api/skribls/{sk3}").json() or {}) if sk3 else {}
+            check("posted, its line keeps where each sitting after the first began, as places in the replay at 1x: two,"
+                  " whole numbers, in order, inside its length; and still nothing of when: no takes stored or fetched",
+                  st3 == 200 and line.get("sittings") == 3 and len(begins) == 2
+                  and all(isinstance(v, int) for v in begins) and 0 < begins[0] < begins[1] < play
+                  and "takes" not in json.loads(payload_s or "{}") and '"takes"' not in json.dumps(fetched),
+                  json.dumps({"status": st3, "line": {k: line.get(k) for k in ("sittings", "begins", "play")},
+                              "stored has takes": '"takes"' in (payload_s or "")})[:400])
+            fr = [v / play for v in begins] if play else []
+
+            # THE STRIP, READ OFF ITS CANVAS: at each break a column open top to bottom, the page through it; inside
+            # each sitting the bar's own colour painted; and whether the bar's own ground stepped aside.
+            STRIP = """([sel, fr]) => { const bar = document.querySelector(sel); if (!bar) return null;
+              const cv = bar.querySelector('canvas.rl-strip'); if (!cv || !cv.width) return { bar: true };
+              const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+              const col = (px) => { const d = x.getImageData(Math.max(0, Math.min(W - 1, Math.round(px))), 0, 1, H).data;
+                let a = 0; for (let k = 3; k < d.length; k += 4) a = Math.max(a, d[k]); return a; };
+              const cuts = [0].concat(fr, [1]);
+              return { open: fr.map(f => col(f * W)), inside: cuts.slice(1).map((f, k) => col((cuts[k] + f) / 2 * W)),
+                       ground: bar.style.background }; }"""
+            ctx, pg = browser_as(b, hal, "phone", "light")
+            pg.goto(BASE + f"/social/p/{p3}")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(1200)
+            on_post = pg.evaluate(STRIP, [".post-art .skribl-inline-scrub", fr])
+            pg.goto(BASE + f"/social/p/{p1}")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(1200)
+            on_one = pg.evaluate(STRIP, [".post-art .skribl-inline-scrub", [0.5]])
+            close_ctx(ctx, pg)
+            check("on its own page the strip under it breaks where each sitting began, open through to the page, each"
+                  " sitting a piece of its own in the bar's colour, the bar's own ground stepped aside",
+                  bool(on_post) and len(on_post.get("open") or []) == 2 and all(a == 0 for a in on_post["open"])
+                  and len(on_post.get("inside") or []) == 3 and all(a > 0 for a in on_post["inside"])
+                  and on_post.get("ground") == "none", json.dumps(on_post))
+
+            # THE LINK PAGE: the words between its two clocks, at the start, partway into the second sitting, and
+            # in the bubble while the strip is dragged there.
+            ctx, pg = browser_as(b, hal, "phone", "light")
+            seen = {}
+            try:
+                pg.goto(BASE + f"/s/{sk3}")
+                pg.wait_for_function("() => !document.body.classList.contains('player-pending')", timeout=20000)
+                pg.wait_for_timeout(600)
+                CLOCKS = "() => Array.from(document.querySelectorAll('.player-time > span')).map(e => e.textContent.trim())"
+                seen["start"] = pg.evaluate(CLOCKS)
+                r = pg.eval_on_selector("#playerProgress", "e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+                mid = (fr[0] + fr[1]) / 2 if len(fr) == 2 else 0.5
+                pg.mouse.move(r[0] + r[2] * mid, r[1] + r[3] / 2)
+                pg.mouse.down()
+                pg.mouse.move(r[0] + r[2] * mid + 2, r[1] + r[3] / 2)
+                pg.wait_for_timeout(200)
+                seen["bubble"] = pg.evaluate("() => (document.querySelector('#playerProgress .rl-bubble') || {}).textContent || null")
+                pg.mouse.up()
+                pg.wait_for_timeout(400)
+                seen["second"] = pg.evaluate(CLOCKS)
+                pg.goto(BASE + f"/s/{sk1}")
+                pg.wait_for_function("() => !document.body.classList.contains('player-pending')", timeout=20000)
+                pg.wait_for_timeout(600)
+                seen["one"] = pg.evaluate(CLOCKS)
+                seen["one strip"] = pg.evaluate(STRIP, ["#playerProgress", [0.5]])
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                seen["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            clk = re.compile(r"^\d+:\d\d$")
+            st_, nd = seen.get("start") or [], seen.get("second") or []
+            check("on the drawing's link page \"sitting 1 of 3\" between its two clocks at the start, \"sitting 2 of 3\""
+                  " partway into the second sitting, and the bubble says it while the strip is dragged there",
+                  len(st_) == 3 and bool(clk.match(st_[0])) and st_[1] == "sitting 1 of 3" and bool(clk.match(st_[2]))
+                  and len(nd) == 3 and nd[1] == "sitting 2 of 3" and "· sitting 2 of 3" in (seen.get("bubble") or ""),
+                  json.dumps(seen)[:500])
+            one_strip = seen.get("one strip") or {}
+            # (Its track is the bar's own ground, never paint on the canvas: kept is whole.)
+            check("a drawing made in one sitting is as it was: no words between its clocks, its strip whole, the bar's"
+                  " own ground kept, on its link page and its own page",
+                  len(seen.get("one") or []) == 2 and one_strip.get("ground") == "" and (on_one or {}).get("ground") == "",
+                  json.dumps({"one": seen.get("one"), "link strip": one_strip, "post strip": on_one})[:500])
+
+            # THE PAD'S OWN REPLAY: the same drawing as a draft, opened in the Pad and replayed. It works its
+            # sittings out from its takes (editor_draft.js), the post's line from the server: they must agree.
+            d3 = save_draft(hal, "pad", f"Three sittings draft {tag}", three(71), thumb_of((124, 92, 255)))
+            ctx, pg = browser_as(b, hal, "phone", "light")
+            pad = {}
+            try:
+                pg.goto(BASE + f"/skribl-pad?draft={d3}")
+                pg.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length >= 30", timeout=20000)
+                pg.wait_for_timeout(800)
+                pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
+                pg.click("#playBtn")
+                pg.wait_for_function("() => { const s = document.getElementById('playScrub'); return s && !s.hidden; }", timeout=10000)
+                pg.wait_for_timeout(500)
+                pad["fracs"] = pg.evaluate("() => typeof padSit === 'undefined' || !padSit ? null : padSit")
+                pad["strip"] = pg.evaluate(STRIP, ["#playScrub", pad["fracs"] or []])
+            except Exception as exc:  # noqa: BLE001
+                pad["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            pf = pad.get("fracs") or []
+            check("the Pad's own replay breaks where its sittings began, at the places the post's line keeps (to a"
+                  " thousandth of the replay), open through to the page",
+                  len(pf) == 2 and len(fr) == 2 and all(abs(a - c) < 0.001 for a, c in zip(pf, fr))
+                  and all(a == 0 for a in ((pad.get("strip") or {}).get("open") or [1])),
+                  json.dumps({"pad": pad, "post": fr})[:500])
+        except Exception as exc:  # noqa: BLE001
+            stopped(13, exc)
 
     # ------------------------------------------------------------------ 14
     if part(14, "the player: it comes to you on a phone, and beside the shelf on a desk"):

@@ -6606,6 +6606,34 @@ its editor, never in a post.
 Checks: `verify_studio.py` 3 (the bar painted, with its tabs; no bell nor
 letters; the arrow back).
 
+## 115. Watching the sittings (Dec 13)
+
+The map's fourth answer ("Yes", 6:29 AM; round four's A, as mocked): a
+piece made over weeks shows where each sitting began, so you can watch it
+come alive sitting by sitting.
+
+- **What a post keeps**: where each sitting after the first began, as places
+  in the replay (its line's `begins`, ms at 1x on the replay's own clock,
+  `validation._play_times`, the clock its `play` is measured on), never a
+  time. Still nothing of when anybody drew.
+- **The strip breaks there like chapters** (`lib/replayline.js` scrub): each
+  sitting a piece of the track with the bar's own round ends, the page
+  showing through between them; nothing snaps to one (the owner's "exact
+  control"). Under a post on its own page, on the drawing's link page and
+  in its full screen, and in the Pad's own replay, which works its sittings
+  out from its takes by the same rule (`editor_draft.js` sittingStarts).
+- **Which one you are watching**: "sitting 4 of 9" between the link page's
+  two clocks, in their own ink, and in the bubble while you scrub.
+- **Not on a card in a feed**: there the line is a hairline, and the pill
+  already says "over 3 weeks". Not for Flip yet: a Flip keeps no sittings.
+- **The Studio's easel** shows the same once it has the line under it, with
+  the one Studio's player.
+
+Checks: `verify_studio.py` 13 (the line keeps the places and no times; the
+breaks open on a post's own page; the words between the clocks and in the
+bubble; the Pad's replay breaks at the same places, to a thousandth; a
+drawing of one sitting as it was).
+
 ## 116. One Studio: the shelf (Dec 13)
 
 The one Studio's second answer ("Yes"; DECISIONS.md, "One Studio: the
