@@ -66,6 +66,15 @@ def run(page, label, path):
     dflt = page.evaluate("() => window.SkriblName.get()")
     check(f"[{label}] a blank skribl auto-names with name + TIME (not date-only)",
           bool(re.search(r"\d{1,2}:\d\d", dflt or "")), repr(dflt))
+    # A DATE NAME IS ONE BY EITHER WORD (item 15 of "totally integrated", the owner's yes, Dec 13): where a host
+    # names the app the Pad and Flip name a new drawing "Drawing · <date>" ("Flip · <date>"), and a drawing named on
+    # either side is still one with no name of its own (the first Save asks for a name); a name a person chose never
+    # is. Here, at Skribl's own address, the date name still starts with Skribl's word.
+    auto = page.evaluate("""() => ['Skribl \u00b7 Dec 13 4:29 PM', 'Drawing \u00b7 Dec 13 4:29 PM',
+        'Flip \u00b7 Dec 13 16:29', 'Drawing of a cat', 'Cat \u00b7 Dec 13 4:29 PM'].map(t => window.SkriblName.isAuto(t))""")
+    check(f"[{label}] a date name is one by Skribl's word or a host's (Drawing, Flip), never a name a person chose;"
+          " here it starts with Skribl's",
+          auto == [True, True, True, False, False] and (dflt or "").startswith("Skribl \u00b7 "), f"{auto!r}; {dflt!r}")
 
     # Filename is filesystem-safe and non-empty for the messy input AND the default.
     fn = page.evaluate("() => window.SkriblName.filename('Pirate Frequency · Take 2!')")
