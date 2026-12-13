@@ -2053,12 +2053,22 @@ def register_routes(bp, *, index_route=False):
         where = app_moving()
         if where is None or not where["bring"]:
             return jsonify({"error": "Skribl has not moved from here."}), 404
+        # PACKING STORES WHAT IT PARKS, as a post stores a drawing, so it
+        # spends a post's slot too (anybody can say they are Skribl's own app:
+        # ?app=1); given back if nothing is packed, as a post's is.
+        client_ip = _client_ip()
+        post_token = _rate_reserve_post(client_ip)
+        if post_token is None:
+            return jsonify({"error": "That's a lot of packing for now. Your drawings are still here: "
+                                     "try again in a little while."}), 429
+        g._skribl_post_reservation = (client_ip, post_token, False)
         body = request.get_json(silent=True)
         body = body if isinstance(body, dict) else {}
         try:
             got = moving_pack(body.get("posts"), body.get("drafts"))
         except MovingRefused as exc:
             return jsonify({"error": str(exc)}), 400
+        g._skribl_post_reservation = (client_ip, post_token, True)
         resp = jsonify({"href": where["href"] + where["bring"] + "?bring=" + got["token"],
                         "posts": got["posts"], "drafts": got["drafts"]})
         resp.headers["Cache-Control"] = "no-store"

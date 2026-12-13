@@ -2151,6 +2151,22 @@ for _k, _v in (("not a mapping", "https://new.example"), ("an unknown key", dict
 check("a wrong answer raises on the first page that asks, naming it (not a mapping, an unknown key, no name, a path"
       " after the address, no scheme, a name too long, a bring that is not a path, a line too long)",
       all(v in ("ValueError named", "TypeError named") for v in _mv_raised.values()), json.dumps(_mv_raised))
+# PACKING SPENDS A POST'S SLOT (moving.pack parks what it is handed, and anybody
+# can say they are Skribl's own app: ?app=1): past the posting limit it is
+# refused, and a packing refused for its contents gives its slot back.
+_pk_app, _pk_db = host_app("packer")
+skribl.set_moved(lambda: {"href": "https://new.example", "name": "new.example", "bring": "/studio"}, app=_pk_app)
+_pk_app.config["SKRIBL_RATE_MAX_POSTS"] = 1
+_pk_cl, _pk_ip = _pk_app.test_client(), {"REMOTE_ADDR": "10.77.0.9"}
+_pk_draft = {"kind": "pad", "title": "Kept on the phone", "payload": _dpay(7)}
+_pk = [_pk_cl.post("/api/moving?app=1", json={"posts": [], "drafts": []}, environ_base=_pk_ip).status_code,
+       _pk_cl.post("/api/moving?app=1", json={"posts": [], "drafts": [_pk_draft]}, environ_base=_pk_ip).status_code,
+       _pk_cl.post("/api/moving?app=1", json={"posts": [], "drafts": [_pk_draft]}, environ_base=_pk_ip).status_code,
+       _pk_app.test_client().post("/api/moving", json={"posts": [], "drafts": [_pk_draft]},
+                                  environ_base={"REMOTE_ADDR": "10.77.0.10"}).status_code]
+check("packing in Skribl's own app there spends a post's slot: one with nothing that can come is refused and gives its"
+      " slot back, the next packs, and past the posting limit it is refused; outside the app, there is nothing to pack for",
+      _pk == [400, 200, 429, 404], json.dumps(_pk))
 try:
     skribl.set_moved("not callable", app=_mv)
     _mv_refused = False
