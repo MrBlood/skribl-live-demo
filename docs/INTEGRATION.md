@@ -1479,6 +1479,14 @@ for that person, and show the list only on a page that is theirs alone: a
 draft is its author's and nobody else's. Asked for nobody (`None`) it
 refuses, as `GET /api/drafts` answers 401.
 
+`skribl.drop_draft(author_id, draft_id)` lets one go once it has become a
+post (Dec 12, the Skribl site's Studio: its Release posts a draft as art,
+and the draft goes in the same transaction as the post, so the piece is in
+one place, never both and never neither). It hands back `True` when the
+draft was that person's and is gone, `False` when it was not there or was
+somebody else's (nothing changes, nothing is raised: your post stands all
+the same). It flushes and commits nothing.
+
 To open one in your composer, give its id to the compose handle of the
 editor that made it, `pad.openDraft(d["id"])` ("A saved draft, from your
 own list", above). To open one on its own page, link to the editor that made
@@ -2529,7 +2537,11 @@ never runs:
   `{"ok": true, "go": <a path>}` and it goes there; answer `{"error":
   <a word>}` and the sheet says your words for it and offers Try again,
   which sends the same `key`, so a post that did go through is not made
-  twice.
+  twice. An editor opened to release one of the person's saved drafts
+  (`?draft=<id>&release=1`: the Pad or Flip opens the draft, then its Post
+  sheet) sends `"draft": <its id>` with the art too, so you can let the
+  draft go in the same transaction as the post (`skribl.drop_draft`, "A
+  person's drafts on your own page"): the Skribl site's Studio does.
 - `token`: `{"header": <a header name>, "value": <its value>}`.
 - `signin_url`: a path on your site that signs the person in. Bring them
   back to the editor with `?post=1`: the page takes it out of its address

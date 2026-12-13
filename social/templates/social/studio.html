@@ -7,7 +7,9 @@
     With work in progress: the piece last saved on the easel, played by
     Skribl's own in-post player from its own drawing (studio.js), its shape
     held from the first paint (the board's aspect, from its picture), its
-    title, when it was started and Keep drawing; then "Also working on" on the
+    title, when it was started, Keep drawing and Release (round two: the
+    editor that made it with its Post sheet up on Post as art; posted, the
+    draft goes with it, posts.py); then "Also working on" on the
     Gallery's wall; then Released, the newest twelve and See all; then
     "Start something", Make's own Draw and Flip. Empty: Draw and Flip under
     the head, and one quiet line. A heading is never over nothing.
@@ -104,6 +106,7 @@ html body.focus .top { justify-content: flex-start; }
       <p class="st-line">{{ easel.began }}</p>
       <div class="st-acts">
         <a class="btn btn-primary" href="{{ easel.url }}" aria-label="{{ easel.label }}">{{ ic.pen() }}<span>Keep drawing</span></a>
+        <a class="btn" href="{{ easel.release }}" aria-label="{{ easel.release_label }}" data-studio-release><span>Release</span></a>
       </div>
     </div>
   </section>

@@ -1553,6 +1553,16 @@ def register(bp, skribl_blueprint="skribl"):
             from .models import AnswerTile
             sess.add(AnswerTile(post_id=row.id, picture=tile))
             sess.flush()
+        # RELEASED FROM THE STUDIO (the owner's "All yes" to round two, Dec 12):
+        # art posted from a draft the Studio's Release opened names that draft
+        # ({"draft": its id}), and it goes in this same transaction, so the
+        # piece moves from Working on to Released, never both and never
+        # neither. Only the poster's own draft, and only for art; one already
+        # gone, or never theirs, changes nothing (skribl.drop_draft).
+        released = body.get("draft") if art else None
+        if isinstance(released, str) and 0 < len(released) <= 32:
+            from skribl import drop_draft
+            drop_draft(me.public_id, released)
         mentioned(row)
         return jsonify({"ok": True, "post": row.public_id,
                         "go": url_for("social.post_page", public_id=row.public_id)})

@@ -93,9 +93,10 @@ def aspect(thumbnail):
 
 def works(me, skribl_blueprint="skribl"):
     """The person's works in progress, newest saved first: each {id, kind,
-    title, thumbnail, url (the editor that made it, ?draft=<id>), line ("Pad ·
-    saved 2 hours ago"), began ("Started 3 weeks ago"), label (a screen
-    reader's words for the link)}. Their drafts, as the Drafts tab listed them
+    title, thumbnail, url (the editor that made it, ?draft=<id>), release
+    (the same, its Post sheet up: &release=1), line ("Pad · saved 2 hours
+    ago"), began ("Started 3 weeks ago"), label (a screen reader's words for
+    the link), ar (its shape)}. Their drafts, as the Drafts tab listed them
     (profiles.draft_tiles), with when each was started."""
     from skribl import list_drafts
     from .profiles import draft_tiles
@@ -103,7 +104,10 @@ def works(me, skribl_blueprint="skribl"):
     out = []
     for d in draft_tiles(me, skribl_blueprint):
         began = _ago(started.get(d["id"]))
-        out.append(dict(d, began=f"Started {began}" if began else "Started", ar=aspect(d.get("thumbnail"))))
+        # RELEASE (round two, "All yes"): the same editor, the Post sheet up on Post as art
+        # (&release=1, lib/savedrafts.js), and what it posts lets this draft go (posts.py).
+        out.append(dict(d, began=f"Started {began}" if began else "Started", ar=aspect(d.get("thumbnail")),
+                        release=d["url"] + "&release=1", release_label=f"Release {d['title']}"))
     return out
 
 
