@@ -484,29 +484,10 @@ let recolors = [];
 // and "over 3 weeks". A draft and its autosave keep them; a post keeps only
 // what they add up to (the server counts them and lets the times go:
 // validation._payload_line, creation.py).
-let takes = [];
+let takes = [];   // cleaned and read where a drawing is written (editor_draft.js cleanTakes, liveTakes)
 // A posted drawing's span, from its line (the link page's, before its data):
 // what its replay line says after "Drawn in", "over 3 weeks".
 let madeOverMs = 0;
-/* Takes as stored: each {at, from} a whole number, from ascending and inside
-   the points there are, one per first point (the later of two at one point:
-   an empty take that was continued). */
-function cleanTakes(list) {
-  if (!Array.isArray(list)) return [];
-  const out = [];
-  for (const k of list.slice(0, 2000)) {
-    if (!k || typeof k !== 'object') continue;
-    const at = Math.round(+k.at), from = Math.round(+k.from);
-    if (!(at > 0) || !(from >= 0)) continue;
-    if (out.length && from < out[out.length - 1].from) continue;
-    if (out.length && from === out[out.length - 1].from) out.pop();
-    out.push({ at, from });
-  }
-  return out;
-}
-/* What the drawing holds now: the takes that laid down points still there
-   (an undone take's go with its points). */
-function liveTakes() { return cleanTakes(takes).filter(k => k.from < strokes.length); }
 let startTime = null;
 let lastPos = null;
 let preRecordSnapshot = null;
@@ -1717,8 +1698,7 @@ function beginRecording(continueTake) {
   startTime = Date.now();
   // A fresh drawing's first take, or one more on top (continueTake): when it
   // began, and where its points start.
-  if (continueTake) takes.push({ at: startTime, from: strokes.length });
-  else takes = [{ at: startTime, from: 0 }];
+  takes = continueTake ? takes.concat([{ at: startTime, from: strokes.length }]) : [{ at: startTime, from: 0 }];
   recording = true;
   recorded = false;
   finishedRecording = false;   // unlock: recording is active
@@ -3047,7 +3027,7 @@ function loadSkribl(data, said) {
   // this browser happens to be set.
   if (data.pauseMode) setPauseMode(data.pauseMode);
   authorSpeed = data.playSpeed;   // and where its author wants a viewer to start
-  takes = cleanTakes(data.takes); // and when each of its takes began (the sittings)
+  takes = data.takes || [];       // and when each of its takes began (the sittings)
   // Adopt the loaded draft's name into the tab (blank leaves the auto-default).
   if (window.SkriblName && data.title && !/^Untitled Skribl$/.test(data.title)) window.SkriblName.set(data.title);
   clearCanvas();

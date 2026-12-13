@@ -965,6 +965,27 @@ function forgetBlankBase(src) {
   img.src = src;
 }
 
+/* THE SITTINGS' TAKES (app.js `takes`), as a drawing is written: the editor's
+   alone, so the link page, which loads app.js too, pays nothing for them. */
+/* Takes as stored: each {at, from} a whole number, from ascending and inside
+   the points there are, one per first point (the later of two at one point:
+   an empty take that was continued). */
+function cleanTakes(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const k of list.slice(0, 2000)) {
+    if (!k || typeof k !== 'object') continue;
+    const at = Math.round(+k.at), from = Math.round(+k.from);
+    if (!(at > 0) || !(from >= 0)) continue;
+    if (out.length && from < out[out.length - 1].from) continue;
+    if (out.length && from === out[out.length - 1].from) out.pop();
+    out.push({ at, from });
+  }
+  return out;
+}
+/* What the drawing holds now: the takes that laid down points still there
+   (an undone take's go with its points). */
+function liveTakes() { return cleanTakes(takes).filter(k => k.from < strokes.length); }
 function restoreAutosave(data) {
   clearCanvas();
   // The drawing's name, its pauses and its viewers' speed, as loadSkribl adopts
