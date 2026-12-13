@@ -64042,3 +64042,48 @@ keeps no sittings yet; Flip's come after.
 its part: the line without `begins`; a post's strip given no sittings; no
 words between the clocks; the bubble without the sitting; a drawing of one
 sitting losing the bar's ground; the Pad's replay without its sittings.
+
+## After v331 -- One Studio: the owner's answers, and the shelf (Dec 13 morning)
+
+The map's first answer ("Yes", 6:16 AM: the Library and the Studio become
+one place, the Studio in Blooby, keeping everything the Library does) was
+mocked (the map's artifact, one.html): every job the Library does and where
+it goes, most of it already Blooby's (a drawing's own page plays it big with
+full screen; its ⋯ has Edit, Copy link, Share and Delete; the Gallery tab
+has the eye), and three questions, asked one at a time.
+
+1. Watching a released drawing. The owner: "I'm worried about the player.
+   If on a phone there's a lot of scrolling, on desktop it sits next to the
+   list. How can we make it more friendly on phone? Do you understand what
+   I'm talking about?" (the Library's player at the top of a phone, the list
+   under it). Cal's answer, mocked (player.html, two phone videos): on a
+   phone the drawing grows out of the tile you tapped and plays over the
+   shelf, swipe sideways for the next, swipe down and it shrinks back into
+   its tile, the shelf where you left it; on a desk it plays beside the
+   shelf, as the Library's does. "Yes", then "Yes" to the player itself.
+2. The shelf: the Gallery tab's eye on each released piece, and a search
+   past twelve pieces. "Yes".
+3. A ⋯ on each piece in progress, on the easel and each tile: Save as a
+   .skribl file, Rename (the Pad's Your drafts has it, so it comes along)
+   and Delete, which asks once. "Yes".
+
+What just happens, from the mock's table: Released is everything you put
+out, newest first, a page at a time (no See all off to the Gallery tab);
+"N of 100 drafts" said quietly near the limit; the Studio keeps no counts;
+/library at blooby.app opens the Studio; the delete keys come with the
+Pad's mock (pad.html: the old icon brings its drawings and their keys).
+
+**Built here, the shelf** (docs/SOCIAL-SITE.md section 116): Released, a
+page of 24 and the site's own Load more; the Gallery tab's eye on each
+piece, one macro for both (`_gallery.html` eye_button and eye_words, the
+tab's markup unchanged); past twelve pieces the Gallery's own field,
+"Find a piece by its name", which finds by a piece's name only (the
+Gallery's own search also matches its person's name, which in your own
+Studio is every piece), in progress and released alike, Start something
+stepping aside, and "Nothing here is called “…”" with Show everything when
+nothing is.
+
+**Checks:** `verify_studio.py` 5, rewritten: five rows, each shown red by
+breaking its part (no next page; Load more laying nothing; no eye; no field
+past twelve; the drafts not looked through; Start something staying while
+searching; nothing found saying nothing).

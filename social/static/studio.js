@@ -8,6 +8,31 @@
  * picture, and Keep drawing is still there. */
 (function () {
   'use strict';
+  /* RELEASED'S LOAD MORE (the one Studio's shelf, the owner's "Yes", Dec 13):
+   * everything you put out, newest first, a page at a time (studio.py
+   * /studio/more): its tiles, each with its eye (eye.js listens on the whole
+   * page, so a new one's eye works as it lands), put after the last. */
+  var more = document.querySelector('[data-studio-more]');
+  var wall = document.querySelector('[data-studio-released]');
+  if (more && wall && window.fetch) {
+    more.addEventListener('click', function () {
+      var next = more.getAttribute('data-next');
+      if (!next || more.disabled) return;
+      more.disabled = true;
+      fetch(more.getAttribute('data-studio-more') + '?before=' + encodeURIComponent(next),
+            { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          more.disabled = false;
+          if (!j) return;
+          wall.insertAdjacentHTML('beforeend', j.html || '');
+          if (j.next) more.setAttribute('data-next', j.next);
+          else more.remove();
+        })
+        .catch(function () { more.disabled = false; });
+    });
+  }
+
   var easel = document.querySelector('[data-studio-easel]');
   var box = document.getElementById('studioEasel');
   var api = easel ? easel.getAttribute('data-draft-api') : null;

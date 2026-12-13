@@ -23,15 +23,30 @@ bell, and an arrow that goes back where you came from; and Blooby's own bar
 (the owner's yes, Dec 13: "artist only, but ... be a part of blooby"), so it
 is never a dead end.
 """
-from flask import redirect, url_for
+from flask import jsonify, redirect, render_template, request, url_for
 
-from .accounts import _page, _rests
+from .accounts import _json_error, _page, _rests
 from .security import current_person
 
 
-#: Released, the first of it: the newest art, as many as the Gallery tab's
-#: first page; "See all" opens that tab for the rest.
-RELEASED = 12
+#: Released, a page at a time: the newest art, then Load more for the rest,
+#: here in the Studio (the one Studio's shelf, the owner's "Yes", Dec 13: the
+#: Library's list, every posted drawing, moves in; no "See all" off to the
+#: Gallery tab).
+RELEASED = 24
+
+#: THE SEARCH (the one Studio's shelf): it shows once there are more than this
+#: many pieces, work in progress and released together, or with a search on.
+FIND_FROM = 12
+
+#: A search looks through the newest this many released pieces, and every
+#: piece in progress, by name.
+FIND_MAX = 400
+
+
+def _named(name, q):
+    """Whether a piece's name holds the words looked for, case aside."""
+    return q.casefold() in (name or "").casefold()
 
 
 def _ago(when):
@@ -129,20 +144,24 @@ def works(me, skribl_blueprint="skribl"):
     return out
 
 
-def released(me):
-    """What the person put out as art, newest first (their Gallery tab's
-    tiles, without its eye: the Studio shows, it does not sort), each with its
-    line, "Released 3 days ago", in the drafts' own words for a time (the
-    time it took to draw stays on the drawing itself: a tile's line has room
-    for one fact); and whether there is more than this page (then "See all"
-    opens the Gallery tab)."""
+def released(me, before=None, q=""):
+    """What the person put out as art, newest first: their Gallery tab's tiles
+    WITH ITS EYE (the one Studio's shelf, the owner's "Yes", Dec 13: one tap
+    hides a drawing from the Gallery, and a hidden one fades and says Hidden,
+    as on the tab; the Library's own switch, moved in), each with its line,
+    "Released 3 days ago", in the drafts' own words for a time (the time it
+    took to draw stays on the drawing itself: a tile's line has room for one
+    fact); and the next page's cursor, or None. With `q`, the ones whose name
+    holds it, among the newest FIND_MAX, and no next page."""
     from . import gallery
-    entries, nxt = gallery.person_page(me, me, None, limit=RELEASED)
-    tiles = gallery.tiles(entries, me) if entries else []
+    entries, nxt = gallery.person_page(me, me, None if q else before, limit=FIND_MAX if q else RELEASED)
+    tiles = gallery.tiles(entries, me, eye=True) if entries else []
+    if q:
+        tiles, nxt = [t for t in tiles if _named(t.get("title") or t.get("what"), q)], None
     for t in tiles:
         ago = _ago(t.get("at"))
         t["line"] = f"Released {ago}" if ago else "Released"
-    return tiles, bool(nxt)
+    return tiles, nxt
 
 
 def register(bp, skribl_blueprint="skribl"):
@@ -152,19 +171,40 @@ def register(bp, skribl_blueprint="skribl"):
     @_rests()
     def studio():
         """Your Studio: your work in progress, the piece last saved on the
-        easel, and what you have released. Signed out, Sign in, back here."""
+        easel, and what you have released. Signed out, Sign in, back here.
+        ?q= finds pieces by name, in progress and released alike."""
         me = current_person()
         if me is None:
             return redirect(url_for("social.signin", next=url_for("social.studio")), 302)
+        q = (request.args.get("q") or "").strip()[:80]
         mine = works(me, skribl_blueprint)
-        out, more = released(me)
+        if q:
+            mine = [d for d in mine if _named(d.get("title"), q)]
+        out, nxt = released(me, q=q)
         easel = mine[0] if mine else None
         return _page("studio.html", here="studio", easel=easel, rest=mine[1:], released=out,
-                     more=more, gallery_url=url_for("social.profile_tab", handle=me.handle, tab="gallery"),
+                     next=nxt, more_url=url_for("social.studio_more"), q=q,
+                     find=bool(q) or nxt is not None or len(mine) + len(out) > FIND_FROM,
                      profile_url=url_for("social.profile", handle=me.handle),
                      draft_api=(url_for(skribl_blueprint + ".get_saved_draft", draft_id=easel["id"])
                                 if easel else None),
                      draw_url=url_for(skribl_blueprint + ".skribl_editor"),
                      flip_url=url_for(skribl_blueprint + ".skribl_flip"))
+
+    @bp.get("/studio/more")
+    @_rests(json_answer=True)
+    def studio_more():
+        """Released's next page (?before=, its Load more): {html, next}, its
+        tiles alone. Yours alone, and kept by no cache."""
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        before = request.args.get("before") or None
+        if before and len(before) > 200:
+            before = "?"
+        out, nxt = released(me, before=before)
+        resp = jsonify({"html": render_template("social/_studio_tiles.html", released=out), "next": nxt})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
 
     return bp

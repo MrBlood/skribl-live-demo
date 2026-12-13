@@ -28,8 +28,14 @@ people.
      owner's yes, Dec 13: never a dead end); a heading only over something.
   4. EMPTY, AND PARTLY: nothing yet, Draw and Flip under the head and one
      quiet line, no heading; one piece and some art, no "Also working on".
-  5. SEE ALL: past twelve pieces of art, the twelve newest and See all, to
-     your Gallery tab; at twelve or fewer, none.
+  5. THE SHELF (the one Studio, the owner's "Yes", Dec 13): everything
+     released is in the Studio, past twenty-four the newest twenty-four and
+     Load more, which brings the rest after them (no See all off to the
+     Gallery tab); each released piece wears the Gallery tab's eye, one tap
+     hiding it from the Gallery and another bringing it back; past twelve
+     pieces the search, which finds by name in progress and released alike,
+     Start something stepping aside, and says so kindly when nothing is
+     called that.
   6. KEEP DRAWING OPENS IT: the Pad with the easel's draft open and drawn;
      a Flip piece's tile opens Flip with its pages.
   7. A DESK: the easel's drawing and its words side by side, the words at
@@ -397,9 +403,13 @@ READ_STUDIO = r"""() => {
     const x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, innerHeight - r.top - 2);
     if (y < 0 || y > innerHeight) return 'offscreen';
     const at = document.elementFromPoint(x, y); return !!at && (at === e || e.contains(at)); };
-  const tiles = sel => [...document.querySelectorAll(sel + ' > .gal-tile')].map(a => ({
+  // A RELEASED TILE SITS IN ITS EYE'S CELL (the one Studio's shelf, Dec 13): the tile, its eye beside it.
+  const tiles = sel => [...document.querySelectorAll(sel + ' > .gal-tile, ' + sel + ' > .gal-cell > .gal-tile')].map(a => ({
     href: a.getAttribute('href'), draft: a.getAttribute('data-draft'), kind: a.getAttribute('data-kind'), post: a.getAttribute('data-post'),
     title: (a.querySelector('.gal-title') || {}).textContent, line: (a.querySelector('.ga-who') || {}).textContent,
+    eye: (() => { const c = a.closest('[data-eye-cell]'), e = c && c.querySelector('.gal-eye');
+                  return e ? { hidden: c.classList.contains('is-hidden'), pressed: e.getAttribute('aria-pressed'), at: e.getAttribute('data-eye'),
+                               painted: painted(e) } : null; })(),
     img: (() => { const i = a.querySelector('img'); return i ? { ok: i.complete && i.naturalWidth > 0, fit: getComputedStyle(i).objectFit } : null; })() }));
   const easel = document.querySelector('[data-studio-easel]');
   const board = easel && easel.querySelector('.st-board');
@@ -431,7 +441,10 @@ READ_STUDIO = r"""() => {
                      ink: ink, pill: pill ? pill.innerText.trim() : null, pillPainted: shown(pill),
                      dur: dur ? (dur.getClientRects().length ? dur.getBoundingClientRect().width : 0) : 0 } : null,
     works: tiles('[data-studio-works]'), released: tiles('[data-studio-released]'),
-    more: (() => { const m = document.querySelector('.st-more'); return m ? { href: m.getAttribute('href'), words: m.textContent.trim() } : null; })(),
+    more: (() => { const m = document.querySelector('.st-more'); return m ? { tag: m.tagName, href: m.getAttribute('href'), words: m.textContent.trim(),
+                                                                              next: !!m.getAttribute('data-next') } : null; })(),
+    find: (() => { const i = document.querySelector('.st-find input[type=search]'); return i ? { value: i.value, placeholder: i.placeholder,
+                                                                                               label: i.getAttribute('aria-label'), painted: painted(i) } : null; })(),
     doors: doors, empty: (document.querySelector('.st-empty') || {}).textContent || null,
     order: [...document.querySelectorAll('.st-page > *')].map(e => e.className.split(' ')[0] || e.tagName),
     nav: (() => { const n = document.querySelector('nav.nav'); if (!n || !n.getClientRects().length) return null;
@@ -683,21 +696,101 @@ with sync_playwright() as p:
             stopped(4, exc)
 
     # ------------------------------------------------------------------ 5
-    if part(5, "see all: the newest twelve, then the Gallery tab"):
+    if part(5, "the shelf: everything released, its eye, and the search"):
         try:
             P = people(b)
-            ctx, pg = browser_as(b, P["dee"], "phone", "light")
+            tag = P["tag"]
+            dee = P["dee"]
+            # Dee, past twenty-four: her thirteen and twelve more, the newest last.
+            more_art = T.get("dee_more") or [post_art(dee, f"Dee {k} {tag}", 30 + k) for k in range(13, 25)]
+            T["dee_more"] = more_art
+            every = [f"/social/p/{x}" for x in reversed(P["dart"] + more_art)]
+            ctx, pg = browser_as(b, dee, "phone", "light")
             studio(pg)
             d = pg.evaluate(READ_STUDIO)
+            first = [t["href"] for t in d["released"]]
+            tapped = {}
+            try:
+                pg.evaluate("() => document.querySelector('.st-more').scrollIntoView({ block: 'center' })")
+                pg.wait_for_timeout(200)
+                pg.tap(".st-more")
+                pg.wait_for_function("() => !document.querySelector('.st-more')", timeout=15000)
+                pg.wait_for_timeout(300)
+                tapped = pg.evaluate(READ_STUDIO)
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                tapped = {"stopped": str(exc).splitlines()[0][:160]}
             close_ctx(ctx, pg)
-            want = [f"/social/p/{x}" for x in reversed(P["dart"])][:12]
             ctx, pg = browser_as(b, P["ana"], "phone", "light")
             studio(pg)
             a = pg.evaluate(READ_STUDIO)
             close_ctx(ctx, pg)
-            check("past twelve: the twelve newest and \"See all\", to her Gallery tab; at twelve or fewer, none",
-                  [t["href"] for t in d["released"]] == want and d["more"] == {"href": "/social/@dee/gallery", "words": "See all"}
-                  and a["more"] is None, json.dumps([len(d["released"]), d["more"], a["more"]]))
+            check("everything released is in the Studio: past twenty-four, the twenty-four newest and Load more under them,"
+                  " a button in the site's own words; at twenty-four or fewer, none; and no See all off to the Gallery tab",
+                  first == every[:24] and (d["more"] or {}).get("tag") == "BUTTON" and (d["more"] or {}).get("words") == "Load more"
+                  and (d["more"] or {}).get("next") and not (d["more"] or {}).get("href") and a["more"] is None,
+                  json.dumps([len(first), d["more"], a["more"]]))
+            got = [t["href"] for t in tapped.get("released") or []]
+            check("Load more brings the rest after them, each with its eye, nothing twice, and goes",
+                  got == every and len(set(got)) == len(got) and all(t.get("eye") for t in tapped.get("released") or [])
+                  and tapped.get("more") is None, json.dumps({"n": len(got), "more": tapped.get("more")})[:300])
+
+            # THE EYE: as on her Gallery tab. One tap hides a piece from the Gallery (the site told, the post's own
+            # flag), the tile faded and saying Hidden; another brings it back.
+            pid = P["dart"][-1]
+            ctx, pg = browser_as(b, dee, "phone", "light")
+            seen = {}
+            try:
+                studio(pg)
+                sel = f'[data-studio-released] .gal-cell:has(.gal-tile[href="/social/p/{pid}"]) .gal-eye'
+                seen["before"] = pg.evaluate("(s) => { const e = document.querySelector(s); return e ? e.getAttribute('aria-pressed') : null; }", sel)
+                pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", sel)
+                pg.wait_for_timeout(200)
+                pg.tap(sel)
+                pg.wait_for_timeout(1500)
+                seen["hid"] = pg.evaluate("(s) => { const e = document.querySelector(s), c = e.closest('[data-eye-cell]');"
+                                          " return { pressed: e.getAttribute('aria-pressed'), faded: c.classList.contains('is-hidden'),"
+                                          " word: getComputedStyle(c.querySelector('.gal-eye-word')).opacity }; }", sel)
+                seen["db hid"] = db("select gallery_hidden_at is not null from social_posts where public_id = ?", (pid,))
+                pg.tap(sel)
+                pg.wait_for_timeout(1500)
+                seen["back"] = pg.evaluate("(s) => document.querySelector(s).getAttribute('aria-pressed')", sel)
+                seen["db back"] = db("select gallery_hidden_at is not null from social_posts where public_id = ?", (pid,))
+            except Exception as exc:  # noqa: BLE001
+                seen["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            check("each released piece wears her Gallery tab's eye: in the Gallery, one tap hides it (the site told, the"
+                  " tile faded and saying Hidden), and another brings it back",
+                  seen.get("before") == "true" and (seen.get("hid") or {}).get("pressed") == "false"
+                  and (seen.get("hid") or {}).get("faded") is True and float((seen.get("hid") or {}).get("word") or 0) > 0.9
+                  and seen.get("db hid") == [(1,)] and seen.get("back") == "true" and seen.get("db back") == [(0,)],
+                  json.dumps(seen)[:400])
+
+            # THE SEARCH: past twelve pieces; by name, in progress and released alike, case aside.
+            ctx, pg = browser_as(b, P["ana"], "phone", "light")
+            pg.goto(BASE + "/social/studio?q=BI")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(600)
+            found = pg.evaluate(READ_STUDIO)
+            pg.goto(BASE + "/social/studio?q=zebra")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(400)
+            none = pg.evaluate(READ_STUDIO)
+            clear = pg.evaluate("() => { const a = document.querySelector('.st-empty a'); return a ? [a.textContent.trim(), a.getAttribute('href')] : null; }")
+            close_ctx(ctx, pg)
+            check("the search: past twelve pieces the Gallery's own field under the head, \"Find a piece by its name\";"
+                  " at twelve or fewer, none",
+                  (d.get("find") or {}).get("placeholder") == "Find a piece by its name"
+                  and (d.get("find") or {}).get("label") == "Find a piece by its name" and (d.get("find") or {}).get("painted") is True
+                  and a.get("find") is None, json.dumps({"dee": d.get("find"), "ana": a.get("find")}))
+            check("it finds by name, case aside, a piece in progress and one released alike, and Start something steps"
+                  " aside; nothing found, one quiet line and Show everything",
+                  (found.get("easel") or {}).get("title") == f"The bike {tag}" and not found.get("works")
+                  and [t["title"] for t in found.get("released") or []] == [f"Biscuit {tag}"]
+                  and "Start something" not in found.get("heads", []) and (found.get("find") or {}).get("value") == "BI"
+                  and none.get("empty") == "Nothing here is called “zebra”.Show everything" and clear == ["Show everything", "/social/studio"]
+                  and not none.get("doors"),
+                  json.dumps({"found": {k: found.get(k) for k in ("heads", "works")}, "easel": (found.get("easel") or {}).get("title"),
+                              "released": [t["title"] for t in found.get("released") or []], "none": none.get("empty"), "clear": clear})[:500])
         except Exception as exc:  # noqa: BLE001
             stopped(5, exc)
 
