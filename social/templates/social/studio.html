@@ -34,12 +34,20 @@
 {%- if 'gal-eye' in cls %}<span class="gal-eye-chip">{{ ic.dots() }}</span>{% else %}{{ ic.dots() }}{% endif %}</button>
 {%- endmacro %}
 
-{% macro work_tile(d) -%}
-<div class="gal-cell" data-work-cell="{{ d.id }}">
-<a class="gal-tile is-draft st-work" href="{{ d.url }}" data-draft="{{ d.id }}" data-kind="{{ d.kind }}" aria-label="{{ d.label }}">
+{#- A PIECE IN PROGRESS'S TILE. A, the easel takes any piece (the owner's "A on
+    th easel", Dec 13): a tap shows it, on the easel on a desk and in the
+    sheet on a phone (studio.js), so it carries what the easel says of it;
+    its link is still its editor, for a new tab. The piece on the easel has
+    its tile on a desk only, "On the easel" (on a phone the easel is right
+    above). #}
+{% macro work_tile(d, on_easel=false) -%}
+<div class="gal-cell{% if on_easel %} st-work-easel{% endif %}" data-work-cell="{{ d.id }}">
+<a class="gal-tile is-draft st-work{% if on_easel %} is-playing{% endif %}" href="{{ d.url }}" data-draft="{{ d.id }}" data-kind="{{ d.kind }}"
+   data-began="{{ d.began }}" data-told='{{ d.told|tojson }}' data-ar="{{ d.ar }}" data-release="{{ d.release }}"
+   data-keep-label="{{ d.label }}" data-release-label="{{ d.release_label }}" aria-label="{{ d.tile_label }}">
   <span class="gal-pic">{% if d.thumbnail %}<img class="gal-thumb" src="{{ d.thumbnail }}" alt="" decoding="async">{% endif %}</span>
   <span class="gal-title">{{ d.title }}</span>
-  <span class="gal-artist"><span class="ga-who">{{ d.line }}</span></span>
+  <span class="gal-artist">{% if on_easel %}<span class="ga-who" data-was="{{ d.line }}">On the easel</span>{% else %}<span class="ga-who">{{ d.line }}</span>{% endif %}</span>
 </a>{{ work_dots(d) }}</div>
 {%- endmacro %}
 
@@ -63,7 +71,10 @@
 /* THE EASEL WEARS A POST'S DRAWING BOX (social.css, "A DRAWING'S BOX IS ITS OWN PAPER TO ITS EDGE"): the
    player's border kept and its token transparent, its ground the drawing's own (--plate-ground, which studio.js
    sets from the drawing) or the waiting colour, and one ring of --edge in the drawing's line with the lift. */
+/* A TALL PIECE KEPT TO THE PLAYER'S OWN CEILING (A, Dec 13): no taller than a released piece's player lets a drawing
+   be, min(70vh, 640px) (inlineplayer.css .is-shaped), and centred, so Keep drawing stays on the screen. */
 .st-board { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: var(--st-ar, 4 / 3);
+            width: min(100%, calc(min(70vh, 640px) * var(--st-ar, 4 / 3))); margin-left: auto; margin-right: auto;
             --border: transparent; --radius: 14px; --bg-elev: var(--plate-ground, var(--draw-wait));
             --accent: #7c5cff; --accent-2: #7c5cff; --text-dim: var(--ink-2);
             background: var(--plate-ground, var(--draw-wait)); box-shadow: 0 0 0 var(--edge) var(--draw-edge), var(--draw-lift); }
@@ -109,7 +120,16 @@
             background: var(--plate-ground, var(--blooby-paper)); transition: opacity 0.4s ease; }
 .st-fly img, .st-still img { position: absolute; left: var(--plate-x); top: var(--plate-y); display: block; width: var(--plate-w);
                              max-width: none; height: auto; }
-.gal-tile.is-lifted .gal-plate { visibility: hidden; }
+.gal-tile.is-lifted .gal-plate, .gal-tile.is-lifted .gal-thumb { visibility: hidden; }
+/* A PIECE IN PROGRESS FLIES AS ITSELF: its tile's picture is its whole canvas (no plate to cut it from). */
+.st-fly.is-whole img, .st-still.is-whole img { left: 0; top: 0; width: 100%; height: 100%; }
+.st-view-panel.is-flying .st-board { visibility: hidden; }
+/* A, THE EASEL TAKES ANY PIECE (the owner's "A on th easel", Dec 13): on a desk the wall is every piece, the one on
+   the easel first, "On the easel"; on a phone, where the easel is right above, the rest under "Also working on". */
+@media (max-width: 899.98px) { .st-work-easel, .st-h-all { display: none; } }
+@media (min-width: 900px) { .st-h-also { display: none; } }
+/* A piece made ready out of sight before the easel turns to it, at the easel's width (studio.js). */
+.st-ready { position: absolute; left: -10000px; top: 0; visibility: hidden; }
 .st-piece .st-acts .btn { min-width: 0; }
 /* THE ⋯ BESIDE AN ACTION (the one Studio's third answer): a round button of the actions' own dress, its dots in it. */
 .st-acts .st-dots { flex: none; width: 48px; padding: 0; justify-content: center; }
@@ -137,7 +157,7 @@
   .st-page.has-easel > .page-head, .st-page.has-easel > .st-find { grid-column: 1 / -1; }
   .st-page.has-easel > .st-easel { grid-column: 1; position: sticky; top: 24px; }
   .st-page.has-easel > .st-shelf { grid-column: 2; }
-  .st-page.has-easel .st-shelf > .st-h:first-child { margin-top: 0; }
+  .st-page.has-easel .st-shelf > .st-h:first-child, .st-page.has-easel .st-shelf > .st-h-also:first-child + .st-h-all { margin-top: 0; }
   .st-page.has-easel .gal-grid.is-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .st-easel > * { transition: opacity 0.18s ease; }
   .st-easel.is-turning > * { opacity: 0; }
@@ -211,8 +231,11 @@
   <div class="st-shelf">
   {% if easel %}
   {% if rest %}
-  <h2 class="st-h">Also working on</h2>
-  <div class="gal-grid is-wall" data-studio-works>{% for d in rest %}{{ work_tile(d) }}{% endfor %}</div>
+  {#- On a desk the wall is every piece, the one on the easel first and marked,
+      so it is always one click back; on a phone, the rest. #}
+  <h2 class="st-h st-h-also">Also working on</h2>
+  <h2 class="st-h st-h-all">Working on</h2>
+  <div class="gal-grid is-wall" data-studio-works data-draft-base="{{ url_for(skribl_bp ~ '.get_saved_draft', draft_id='__ID__') }}">{{ work_tile(easel, true) }}{% for d in rest %}{{ work_tile(d) }}{% endfor %}</div>
   {% endif %}
   {% elif not q %}
   {{ doors() }}
@@ -246,8 +269,24 @@
   <span data-word="copied">Link copied.</span>
   <span data-word="copy_by_hand">Copy this link: {url}</span>
   <span data-word="gone">That one isn’t here anymore. Reload the page to see what’s new.</span>
+  <span data-word="on_easel">On the easel</span>
+  <span data-word="playing">Playing now</span>
 </div>
 <template data-studio-back><button class="st-back" type="button">{{ ic.back() }}<span>Back to your work in progress</span></button></template>
+{#- A PIECE IN PROGRESS ON THE EASEL, or in the sheet on a phone (A, Dec 13):
+    the easel's own drawing and words, filled in from its tile (studio.js). #}
+<template data-studio-work><div class="st-piece is-work">
+  <div class="st-board">{{ skribl_inline_draft() }}</div>
+  <div class="st-words">
+    <h2 class="st-ttl"></h2>
+    <p class="st-line"></p>
+    <div class="st-acts">
+      <a class="btn btn-primary" href="{{ draw_url }}" data-work-keep>{{ ic.pen() }}<span>Keep drawing</span></a>
+      <a class="btn" href="{{ draw_url }}" data-studio-release data-work-release><span>Release</span></a>
+      <button class="btn st-dots" type="button" data-work-menu aria-haspopup="dialog" aria-controls="studioWorkSheet" aria-label="More">{{ ic.dots() }}</button>
+    </div>
+  </div>
+</div></template>
 {% endblock %}
 
 {% block overlays %}

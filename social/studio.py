@@ -139,7 +139,10 @@ def works(me, skribl_blueprint="skribl"):
         # (&release=1, lib/savedrafts.js), and what it posts lets this draft go (posts.py).
         # What its pill hears from the server (studio.js): over how long it was made.
         told = {"over": line["over"]} if isinstance(line.get("over"), int) else {}
+        # A, THE EASEL TAKES ANY PIECE (the owner's "A on th easel", Dec 13): a tile shows its piece, on the easel
+        # (a desk) or in the sheet (a phone), so it is named for the piece; Keep drawing keeps "Keep drawing …".
         out.append(dict(d, line=tile, began=easel_line, told=told, ar=aspect(d.get("thumbnail")),
+                        tile_label=f"{d['title']}, {tile}",
                         release=d["url"] + "&release=1", release_label=f"Release {d['title']}"))
     return out
 
