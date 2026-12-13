@@ -63908,3 +63908,59 @@ today's page (the row's button, no pen: four rows), the face no target (two
 rows), the pen on anybody's page (one), the pen in the box's corner, not on
 the ring (one). The row rows of `verify_socialprofile` and
 `verify_socialsettings` no longer expect the face in your row.
+
+## After v331 -- Blooby is the one home: blooby.app only (the owner, Dec 13 morning)
+
+The owner, at 5:19 AM, in Skribl's own Home Screen app (its ☰ with Skribl's
+Library, no Studio and no way to Blooby): "I see library here?  How do you
+get around in studio?  Once your in skribl pad your stuck there?  No way out
+or back?" Then a Skribl "Posted!" sheet: "Haven't seen this screen in a
+while either". The icon opened the Pad at the demo's own address, where
+Skribl stands alone by design (no ‹, Skribl's own Library and Post). A mock
+of a way out followed ("A way out of the Pad"), and then, at 5:40 AM, the
+question under all of it: "I don't want to lose library.  Library has
+everything from all-time?  I'm not sure what I'm deciding.  This feels
+weird.  Skribl needs to be separate but integrated.  No things that are
+totally different.  It needs to run on same engine so it's consistent but
+feel separate (studio).  Also, I never want to lose functionality but I
+don't want redundancy or two separate things performing same function but
+differently?  Like library seems cool, but does it already exist in a
+different form?  This feels messy?  Is it?"
+
+Cal's answer: yes, a bit, and it was Cal's to own (rounds of questions
+before a map of how the pieces fit). A map followed, the Studio mocks'
+front page, "Skribl and Blooby: the map" (claude.ai artifact
+4Rch7pL1nJsSFPZv1ETgp3): every place today, where they overlap (your drafts
+in four looks; your work in both the Library and the Studio; the Pad
+different by address), and a cleaner shape, one Studio for your work.
+
+Then, at 6:00 AM: "I'll answer, but if we are not going to be a part of
+Skribls.net, but only blooby.app does it change our direction?  I feel like
+we've been riding the fence about our direction and it has confused us.  I
+want artists to be able to go to studio to be artist only, but also have
+conceptual integrity and be a part of blooby." Cal: yes, and simpler; the
+fence (every screen able to stand alone and to fit inside any host) is
+where the doubles came from. At 6:02 AM: "Yes, blooby.app only".
+
+WHAT IT MEANS (WORKING-AGREEMENTS, *Blooby is the one home*, in place of
+"It lives in skribls.net too"; docs/MISSION.md's summary, principle, quotes
+and its eighteenth question; a note at the top of FUTURE.md):
+- Blooby is the product; Skribl is its drawing engine (the Pad, Flip, the
+  player), kept a clean part in the code (its package and documented seams
+  stay), never a second world on screen. Every screen is designed for
+  Blooby.
+- One place for each job: the Studio for your own work, the Gallery for
+  everyone's, your profile for what others see. Shortcuts into a place are
+  fine (the Pad's Your drafts, Make's Yours).
+- Never lose a function: when two places become one, everything either did
+  comes along.
+- Skribl's own pages (its Library and Gallery, the demo's own address) keep
+  working for old links, and nothing new is built for them.
+
+WHAT IT CHANGES IN WHAT WAS WAITING: round three (Skribl's own Studio, the
+Library turned into a Studio for Skribl alone) drops away. The map's first
+question stands, for one world: the Library and the Studio as one place,
+the Studio in Blooby. Round four (the sittings on the strip) and "A way
+out of the Pad" wait behind it, one question at a time, as the owner asked.
+
+Docs only: no code, no check.

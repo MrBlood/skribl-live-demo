@@ -99,9 +99,9 @@ sophisticated artist having a good time. Good fun." The owner wants Pad to be
 **What Pad is.** Pad records a performance: every point, with its pressure and
 its time, and plays it back. The drawing is a process, not a picture — "drawings
 that draw themselves" (FUTURE.md §1). A GIF of a drawing is common; a replay with
-the artist's own timing is the rare thing. Flip, the Library, the Gallery and
-the skribls.net integration all serve that. When a choice is unclear, ask which
-option makes watching a drawing better.
+the artist's own timing is the rare thing. Flip, the Studio, the Gallery and
+Blooby all serve that. When a choice is unclear, ask which option makes
+watching a drawing better.
 
 **Where Pad goes next — watching a drawing come alive.**
 - Real time, time-lapse (fit an hour into 15–60 seconds) and slow motion, all
@@ -121,10 +121,14 @@ ready. ... we need to save space for serious art, but acknowledge fun fast
 art. ... A separate place where you make the art.  You're safe from the
 masses, until you're ready". Its name is **the Studio**, and it is mocked
 before anything is built (`DECISIONS.md`, "The Studio, the owner's big
-idea"). Cal's reading of it, until the owner says otherwise: the Studio is
-Skribl's, so it works in Skribl alone as well as inside Blooby; nothing in
-it is seen by anybody until the artist releases it; and the drift to catch
-is weeks of the social site with nothing for an artist working alone.
+idea"). And of where it lives (Dec 13, the morning "blooby.app only" was
+decided): "I want artists to be able to go to studio to be artist only,
+but also have conceptual integrity and be a part of blooby." Cal's reading
+of it, until the owner says otherwise: the Studio is Blooby's one place for
+an artist's own work, quiet, with no feed and no counts, but plainly part
+of Blooby and never a second world; nothing in it is seen by anybody until
+the artist releases it; and the drift to catch is weeks of the social site
+with nothing for an artist working alone.
 
 **Blooby is where people talk in drawings** (the owner, Nov 18, after a week
 of building "what any social site has" and asking "Are we kind? Have we lost
@@ -304,14 +308,30 @@ So the step of colour is a tile under each drawing and its name, with the
 page showing between two tiles (`DECISIONS.md`, "The Gallery's rows as
 tiles").
 
-**It lives in skribls.net too.** Pad, the Library and the Gallery will sit inside
-the owner's site. Pad acts like an app on the phone: it opens full screen, has a
-Home Screen icon, and returns to the site after posting. Anything built has to
-work inside the site and on its own. **And Skribl must always be able to be its
-own site:** "if someday skribl needs to be its own site (say the skribls.net
-owner doesn't want to merge this) it can be - its own social media site that is
-independent of skribls.net" (the owner, Nov 10). A host borrows Skribl; Skribl
-never needs a host. Nothing in it may depend on skribls.net, or on any one host.
+**Blooby is the one home: blooby.app only** (the owner, Dec 13). It replaces
+"It lives in skribls.net too" (Nov 10). First, at 5:40 AM, over the map of
+every place: "Skribl needs to be separate but integrated.  No things that are
+totally different.  It needs to run on same engine so it's consistent but
+feel separate (studio).  Also, I never want to lose functionality but I
+don't want redundancy or two separate things performing same function but
+differently?" Then, at 6:00: "I feel like we've been riding the fence about
+our direction and it has confused us." And at 6:02: "Yes, blooby.app only".
+Cal's reading of it, until the owner says otherwise:
+- **Blooby is the product; Skribl is its drawing engine** (the Pad, Flip, the
+  player), the heart of Blooby. It stays a clean part in the code, its own
+  package behind its documented seams: cheap, and it keeps the engine solid.
+  It is not a second world on screen. Design every screen for Blooby.
+- **One place for each job.** The Studio for your own work, the Gallery for
+  everyone's, your profile for what others see. A shortcut into a place (the
+  Pad's Your drafts, Make's Yours) is fine; a second place doing the same job
+  differently is the drift to catch.
+- **Never lose a function.** When two places become one, everything either
+  did comes along.
+- **Skribl's own pages** (its Library, its Gallery, the demo's own address)
+  keep working for anybody holding an old link, and nothing new is built for
+  them.
+- Pad acts like an app on the phone: it opens full screen, has a Home Screen
+  icon, and returns to Blooby after posting.
 
 **The vibe question** ("are we expressing any kind of vibe? We want a good vibe")
 is always open. Today the drawings say *sketchbook* and the chrome around them says
@@ -340,7 +360,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 198 of their quotes with their
+   the mission, the vibe, every principle, and 201 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its

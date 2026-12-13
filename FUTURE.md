@@ -7,6 +7,13 @@ which of the obvious next moves are traps.
 Read it after you have the demo running. It is opinionated on purpose; disagree
 with it in writing and replace this file.
 
+**Since Dec 13, Blooby is the one home: blooby.app only** (the owner: "Yes,
+blooby.app only"; WORKING-AGREEMENTS.md, *Blooby is the one home*). Skribl is
+Blooby's drawing engine, kept a clean part of it. Everything below about
+skribls.net, a host borrowing Skribl, or Skribl standing on its own as a site
+is history now: read it for why the engine is built the way it is, not as
+where it goes.
+
 ---
 
 ## 1. What Skribl actually is
