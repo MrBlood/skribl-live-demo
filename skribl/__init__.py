@@ -51,6 +51,7 @@ from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)
 from .posttarget import set_post_target
+from .moved import set_moved
 from .studiolink import set_studio
 from .routes import register_routes
 from .security import register_security
@@ -157,7 +158,8 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # own pages (in Skribl's own app too): the ☰'s Library tile goes
            # there (skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on
            # Skribl's menu").
-           "set_studio"]
+           "set_studio",
+           "set_moved"]
 
 
 _ASSET_CACHE = {}

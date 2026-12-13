@@ -29,6 +29,7 @@ from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for
 from .brand import APP_PARAM, keep_own_app, page_brand
 from .posttarget import page_post_target
+from .moved import send_on
 from .studiolink import page_studio
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
@@ -583,6 +584,14 @@ def register_routes(bp, *, index_route=False):
         # the demonstration of them. Reads no request state and touches no
         # database, so leaving it unlinked is enough if you do not want it.
         return render_template("skribl/skribl_feed.html")
+
+    @bp.before_request
+    def _sent_on():
+        """WHERE SKRIBL HAS MOVED TO (moved.py, the host's `set_moved`): a
+        browser on one of Skribl's own pages there goes on to the same page at
+        the new address; its own app, a composer's page, a drawing's link page
+        and the API answer here as ever."""
+        return send_on((request.endpoint or "").rsplit(".", 1)[-1])
 
     @bp.after_request
     def _keep_own_app(response):

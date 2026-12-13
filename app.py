@@ -650,6 +650,7 @@ def _mount_social(app):
     _site_gallery(app)
     _site_post_target(app)
     _site_studio(app)
+    _site_moved(app)
 
 
 def _health(app):
@@ -963,6 +964,40 @@ def _site_studio(app):
         return {"href": url_for("social.studio")}
 
     skribl.set_studio(studio, app=app)
+
+
+def _site_moved(app):
+    """THE DEMO'S ADDRESS POINTS TO BLOOBY.APP (the owner's yes, Dec 13, to the
+    Pad mock's table: "In a browser, its pages (the Pad, the Library, the
+    Gallery) open the same place at blooby.app"; "Old drawing links keep
+    working"). At an address SKRIBL_SOCIAL_MOVED_HOSTS names (comma-separated,
+    as SKRIBL_SOCIAL_HOME_HOSTS: the demo's own onrender name, once the site's
+    home is blooby.app), Skribl's own pages send a browser on to the same page
+    at the first address SKRIBL_SOCIAL_HOME_HOSTS names (skribl.set_moved,
+    docs/INTEGRATION.md "Where Skribl moved"); a drawing's link there keeps
+    playing, the API answers, and Skribl's own app, the old icon, stays where
+    it is. Nothing set, nothing moves. Only once the site has started, as the
+    site's other seams."""
+    order = [h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_HOME_HOSTS", "").split(",")
+             if h.strip()]
+    moved = {h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_MOVED_HOSTS", "").split(",")
+             if h.strip()}
+    if not order or not moved:
+        return
+    home = order[0]
+    from flask import request
+
+    def where():
+        if not _at_home(request.host, moved):
+            return None
+        host = home
+        # A port only where the site's address has none and this request one
+        # (a test's own server; Render's addresses have none).
+        if ":" not in home and request.host.count(":") == 1:
+            host += ":" + request.host.rsplit(":", 1)[1]
+        return {"href": f"{request.scheme}://{host}", "name": home}
+
+    skribl.set_moved(where, app=app)
 
 
 # ---- THE SKRIBLS.NET STAND-IN, AT /host --------------------------------------

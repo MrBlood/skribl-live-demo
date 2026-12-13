@@ -2087,6 +2087,66 @@ except TypeError:
 check("...one that is not callable is refused, and it is a documented name (skribl.__all__)",
       _st_refused and "set_studio" in skribl.__all__)
 
+print("\nWHERE SKRIBL MOVED — set_moved(): a browser on Skribl's own pages sent on to the same page at the new address")
+# THE DEMO'S ADDRESS POINTS TO BLOOBY.APP (the owner's yes, Dec 13, to the Pad
+# mock's table; skribl/moved.py). Answered, the top, the Pad, Flip, the
+# Library and the Gallery send a browser on (302, the path and query kept);
+# never Skribl's own app, a composer's page, a drawing's link page or the API.
+# Unanswered, byte for byte as before.
+
+
+def _mv_host(resolver):
+    a = _brand_host()
+    if resolver is not None:
+        skribl.set_moved(resolver, app=a)
+    return a
+
+
+_MV = {"href": "https://new.example", "name": "new.example"}
+_mv = _mv_host(_for_host(_MV, "old.example"))
+_mv_sent = {}
+for _p in ("/skribl-pad?draft=AAAA", "/flip", "/library", "/gallery"):
+    _r = _mv.test_client().get(_p, base_url="http://old.example")
+    _mv_sent[_p] = [_r.status_code, _r.headers.get("Location")]
+_mv_kept = {}
+for _p in ("/skribl-pad?app=1", "/skribl-pad?compose=1", "/s/AAAAAAAAAAA", "/api/skribls?limit=1"):
+    _r = _mv.test_client().get(_p, base_url="http://old.example")
+    _mv_kept[_p] = _r.status_code
+_mv_cl = _mv.test_client()
+_mv_cl.get("/skribl-pad?app=1", base_url="http://old.example")          # Skribl's own app: its visit's cookie
+_mv_kept["the app's Flip, after"] = _mv_cl.get("/flip", base_url="http://old.example").status_code
+_mv_new = _mv.test_client().get("/skribl-pad", base_url="http://new.example")
+check("answered, Skribl's own pages there send a browser on to the same page at the new address, the path and query"
+      " kept (302): the Pad, Flip, the Library and the Gallery",
+      all(v == [302, "https://new.example" + p] for p, v in _mv_sent.items()), json.dumps(_mv_sent))
+check("...never Skribl's own app (its start, and Flip after it in the same visit), a composer's page, a drawing's"
+      " link page or the API, which answer there as ever; and an address it does not answer for is as it was",
+      all(v != 302 for v in _mv_kept.values()) and _mv_kept["/skribl-pad?app=1"] == 200
+      and _mv_kept["the app's Flip, after"] == 200 and _mv_new.status_code == 200,
+      json.dumps({"kept": _mv_kept, "the new address": _mv_new.status_code}))
+check("unanswered, the Pad is byte for byte as with no seam at all",
+      _strip(_mv_host(lambda: None).test_client().get("/skribl-pad", base_url="http://old.example"))
+      == _strip(_brand_host().test_client().get("/skribl-pad", base_url="http://old.example")))
+_mv_raised = {}
+for _k, _v in (("not a mapping", "https://new.example"), ("an unknown key", dict(_MV, extra=1)),
+               ("no name", {"href": "https://new.example"}), ("a path after the address", dict(_MV, href="https://new.example/pad")),
+               ("no scheme", dict(_MV, href="new.example")), ("a name too long", dict(_MV, name="x" * 61))):
+    try:
+        _mv_host(lambda v=_v: v).test_client().get("/skribl-pad", base_url="http://old.example")
+        _mv_raised[_k] = "sent"
+    except (ValueError, TypeError) as exc:
+        _mv_raised[_k] = type(exc).__name__ + (" named" if str(exc).startswith("moved") else " unnamed")
+check("a wrong answer raises on the first page that asks, naming it (not a mapping, an unknown key, no name, a path"
+      " after the address, no scheme, a name too long)",
+      all(v in ("ValueError named", "TypeError named") for v in _mv_raised.values()), json.dumps(_mv_raised))
+try:
+    skribl.set_moved("not callable", app=_mv)
+    _mv_refused = False
+except TypeError:
+    _mv_refused = True
+check("...one that is not callable is refused, and it is a documented name (skribl.__all__)",
+      _mv_refused and "set_moved" in skribl.__all__)
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))

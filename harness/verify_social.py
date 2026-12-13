@@ -151,10 +151,20 @@ tops = {{}}
 for h in ("blooby.example", "blooby.example:8443", "skribl-live-demo.onrender.com"):
     r = c.get("/", base_url="https://" + h)
     tops[h] = [r.status_code, r.headers.get("Location"), c.get("/social/", base_url="https://" + h).status_code]
+# Where Skribl moved (SKRIBL_SOCIAL_MOVED_HOSTS): each page asked of a fresh
+# browser at the demo's name, so Skribl's own app's cookie is never carried
+# from one ask to the next; and at the site's own address.
+moved = {{}}
+for p_ in ("/", pad + "?draft=x", flip, "/library", "/gallery", "/s/AAAAAAAAAAA", pad + "?app=1",
+           pad + "?compose=1", "/api/skribls?limit=1"):
+    r = app.test_client().get(p_, base_url="https://skribl-live-demo.onrender.com")
+    moved[p_] = [r.status_code, r.headers.get("Location")]
+r = app.test_client().get(pad, base_url="https://blooby.example")
+moved["at home"] = [r.status_code, r.headers.get("Location")]
 print("RESULT " + json.dumps({{"social": c.get("/social/").status_code,
     "explore": c.get("/social/explore").status_code, "pad": c.get(pad).status_code,
     "flip": c.get(flip).status_code, "mounted": "social" in app.blueprints,
-    "pad_url": pad, "flip_url": flip, "tops": tops}}))
+    "pad_url": pad, "flip_url": flip, "tops": tops, "moved": moved}}))
 """
 
 
@@ -516,6 +526,25 @@ with sync_playwright() as p:
               and len(plain) == 3 and all(v[:2] == [200, None] for v in plain.values())
               and all(len(g) == 3 and all(v[:2] == [200, None] for v in g.values()) for g in (gone, failed)),
               f"named {tops}; unset {plain}; site left out {gone}; site that cannot start {failed}")
+        # WHERE SKRIBL MOVED (the owner's yes, Dec 13, to the Pad mock's table: "The demo's address points to
+        # blooby.app"; "Old drawing links keep working"): at an address SKRIBL_SOCIAL_MOVED_HOSTS names, Skribl's
+        # own pages send a browser on to the same page at the site's address; nothing else moves.
+        moving, _ = ask_app({"SKRIBL_SOCIAL_HOME_HOSTS": "blooby.example",
+                             "SKRIBL_SOCIAL_MOVED_HOSTS": "Skribl-Live-Demo.onrender.com, "})
+        mv, still = (moving or {}).get("moved") or {}, (homed or {}).get("moved") or {}
+        pad_, flip_ = (moving or {}).get("pad_url") or "/skribl-pad", (moving or {}).get("flip_url") or "/flip"
+        sent = {p_: "https://blooby.example" + p_ for p_ in ("/", pad_ + "?draft=x", flip_, "/library", "/gallery")}
+        check("at an address SKRIBL_SOCIAL_MOVED_HOSTS names (the demo's own name, once blooby.app is the site's"
+              " home), Skribl's own pages send a browser on to the same page at the site's address, its path and"
+              " query kept (302): the top, the Pad, Flip, the Library and the Gallery; a drawing's link, Skribl's"
+              " own app (?app=1), a composer's Pad and the API answer there as ever; at the site's address nothing"
+              " moves; unset, nothing moves anywhere",
+              all(mv.get(p_) == [302, to] for p_, to in sent.items())
+              and all((mv.get(p_) or [302])[0] != 302 for p_ in ("/s/AAAAAAAAAAA", pad_ + "?app=1",
+                                                                  pad_ + "?compose=1", "/api/skribls?limit=1"))
+              and mv.get("at home") == [200, None]
+              and len(still) == 10 and all(v[0] != 302 for v in still.values()),
+              json.dumps({"moving": mv, "unset": still}))
         DOORS = (mounted or {}).get("pad_url"), (mounted or {}).get("flip_url")
     else:
         got, _ = ask_app() if (not PART or "3" in PART.split(",")) else (None, "")

@@ -2656,6 +2656,44 @@ with their Studio (`social/studio.py`), and nothing elsewhere (`app.py`,
 (section 12) walks it on the site: signed in and out, in Skribl's own app
 and in a browser, the Pad and Flip, and back to the Pad from the Studio.
 
+### Where Skribl moved (`set_moved`)
+
+If you served Skribl at one address and now serve it at another, say so per
+request, and a browser on Skribl's own pages at the old address goes on to
+the same page at the new one:
+
+```python
+def where_skribl_lives_now():
+    if request.host != "old.example":
+        return None                                       # Skribl as it is
+    return {"href": "https://new.example", "name": "new.example"}
+
+skribl.set_moved(where_skribl_lives_now, app=app)
+```
+
+It is asked on Skribl's own pages (the Pad, Flip, the Library, the Gallery,
+and the top where Skribl has it) and answers `None` (byte for byte as
+before) or a mapping of exactly:
+
+- `href`: the new address, `https://` or `http://`, a host and a port if it
+  has one, nothing after it;
+- `name`: what it is called on a page, 1 to 60 characters.
+
+Answered, those pages answer a browser with a 302 to the same path and query
+at `href`. Never Skribl's own app (opened from Skribl's own Home Screen icon:
+an installed app sent to another address would leave its own window), never
+a page of your composer (`compose=1`), and never a drawing's link page or the
+API: an old link keeps playing where it is. A wrong answer (not a mapping, a
+key it does not know, an address with a path, no scheme, a name of the wrong
+length) raises on the first page that asks, and one that is not callable is
+refused.
+
+The Skribl site answers it at the addresses `SKRIBL_SOCIAL_MOVED_HOSTS`
+names (the demo's own onrender name, once blooby.app is the site's home),
+with the first address `SKRIBL_SOCIAL_HOME_HOSTS` names (`app.py`,
+`_site_moved`). `verify_hostseams.py` holds the seam; `verify_social.py`
+(section 1) the site's answer.
+
 ### Skribl's tip and card on your own icons
 
 The Pad and Flip name every button on a desk (`lib/tooltip.js`) and give it a
