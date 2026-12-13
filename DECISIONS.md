@@ -63447,3 +63447,146 @@ verify_composer 59/59, verify_hello 52/52. The full battery was not run;
 main's run after the merge runs it.
 
 Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
+
+## After v331 -- The nib marks a Pad drawing everywhere (the owner's yes, Dec 12)
+
+THE ASK. Once main's fix (#1313) put Flip's new book wherever a Flip is
+marked, the Pad's mark beside it was still the small pencil. Cal asked; the
+owner: "Show me". Each place mocked with the pencil as it is and with the
+nib (claude.ai artifact 1D5i35jmqw5a5QpYdxR4gQ): the Library's rows, the
+Gallery's tiles, the drafts sheet's Open in Pad, the page menu. Cal's pick,
+the nib: one pen everywhere, a pair with the book, and the pencil already
+means Edit on the site. The owner: "Yes".
+
+AS BUILT. The partial's nib (skribl/_skribl_nib.html nib()): the page
+menu's Pad row draws it; lib/postedui.js (ICON_PAD: a row's sub line, and the
+tile of a row with no picture), gallery.js (ICON_PAD) and lib/savedrafts.js
+(NIB, Open in Pad) write it out, as they write their marks. Sized as the
+mock: by its height, a hair under the icon it replaces (12px in a row's sub
+line, 15 on a tile, 14 in the Gallery, 16 in the drafts sheet, 20 in the
+page menu), as wide as its shape asks. One thing the mock did not do: in the
+two menus, where the icons stand in a column, its wider nib pushed that
+row's words 9px (the drafts sheet) and 12px (the page menu) right of the
+others'. Built, the nib is centred on the icon column with its extra width
+held out of the flow (negative inline margins), so every row's words start
+in one column: measured, the page menu's at 50px in all four rows and the
+drafts sheet's at 44 in all three, each icon's middle on the column's. The
+pencil stays the Library row's Edit, an action, not a kind. In the Gallery
+the kind mark is as wide as the nib (its rule in skribl_gallery.html's own
+styles, gallerysection.css emitted from them).
+
+THE CHECK. verify_icons THE NIB, a row of its own: each module's Pad mark,
+read off the mechanism (postedui.js's and gallery.js's ICON_PAD, savedrafts.js's
+NIB and its sheet's choice between NIB and BOOK), is the partial's nib to the
+character, and the page menu's Pad row draws the partial. The "no copy" row
+lets those three modules through, held by the new one; anywhere else the
+nib's drawing is still a copy. The book row read the page menu's import word
+for word and now takes "import nib, book". SHOWN RED, EACH BREAK IN ITS OWN
+COPY OF THE TREE: main (all five parts), one coordinate of gallery.js's nib
+moved a tenth of a unit (that part alone), the drafts sheet drawing BOOK for a
+Pad (that part alone), the page menu's pencil put back (that part alone); and
+the nib's drawing pasted into another module reddens the "no copy" row.
+
+FLIP: shared. A Flip's mark is the book since #1313; nothing changes for Flip.
+
+THE SUITES, side by side, three at a time (harness/run_parallel.py -j 3), 31
+of 31 green in 36 minutes: the 21 that #1313's book ran, and the ten others
+that read a file this change touches (gallerysection.css, pagemenu.css,
+posted.css, skribl_gallery.html, gallery.js): verify_icons 89/89,
+verify_posted 164/164, verify_gallery 234/234, verify_library 248/248,
+verify_galib 192/192, verify_menu 78/78, verify_contrast 361/361,
+verify_contrastdark 361/361, verify_clouddrafts 120/120, verify_a11y
+478/478, verify_mediaauthz 52/52, verify_seam 565/565, verify_hostseams
+171/171, verify_words 34/34, verify_socialprofile 109/109, verify_amber
+112/112, verify_player_isolation 85/85, verify_jsstrip 39/39,
+verify_sheetswipe 247/247, verify_docs 164/164, verify_previewcache 51/51,
+verify_surfaces 16/16, verify_theme 167/167, verify_wrappaper 48/48,
+verify_captions 76/76, verify_viewedges 19/19, verify_fullfade 70/70,
+verify_socialposts 86/86, verify_hot 56/56, verify_standin 22/22, verify_ux
+491/491. player.css unchanged. The full battery was not run; main's run
+after the merge runs it.
+
+Not tested here: an iPhone's Safari, SF, Windows and Segoe UI, the live site.
+
+## After v331 -- Handoff, Dec 12 evening: the nib everywhere, wrapping paper's own line, the fainter light; main green
+
+The session that began at "Handoff, Dec 10 evening" ran through Dec 11 and
+Dec 12, to about 5:30 PM (Mountain Time). The owner, at the end: "Tidy up. Tie
+up loose ends and clean up. Then we'll start a new session. I have a big
+new idea for next session." Not sealed since v331, and that is fine. Every
+change below has its own entry above.
+
+MERGED (Mountain Time):
+- Dec 11: #1292, the comments' light under every conversation and the groove
+  drawn by hand (E1, matched; 8:43 AM). #1293, Blooby in the spotlight on a
+  desk's first visit to Home (9:29 AM). #1294, the line under a post's date
+  drawn as the comments' groove (10:13 AM). #1295, the bell: one shape, its
+  clapper a solid half-moon (11:02 AM). #1297, the composer, the drawing
+  first: Draw and Flip as two equal cards (1A; 2:02 PM). #1298, Draw back,
+  Done, Post (2A; 4:37 PM). #1299, the answered moment: a draw-back plays in
+  place in Activity, and a chain's quiet row (5:47 PM). #1301, the paper,
+  said (B; 6:43 PM). #1302, invites: three each, the join page naming who
+  (A; 7:32 PM). #1304, the front door starts where Blooby begins (A), and
+  the papers step aside over a photo (main red after #1301; 8:18 PM).
+  #1305, four small fixes, and nothing said inside a post (9:03 PM).
+- Dec 12: #1306, the moment on a new drawing: the sheet's picture follows
+  the slider, and the post's card is the moment (6:50 AM). #1307, a drawing
+  in a comment in three taps (8:11 AM). #1309, the paper row: a pick clears
+  the canvas, and the rainbow, Color (9:52 AM). #1310, the nib, with the
+  words beside (10:57 AM). #1312, wrapping paper, a line of its own (C;
+  12:34 PM). #1313, Flip's one book wherever a Flip is marked (main red
+  after #1310; 12:45 PM). #1314, the light under each comment, half as
+  strong and kept down at the line (F3; 1:21 PM). #1315, the nib marks
+  a Pad drawing everywhere (the owner's yes), with this handoff.
+
+MAIN: green after #1314 (run 49021717586, all 20 jobs), which covered #1313
+too (the queue cancelled the run after #1313). The run after #1315 is read
+after it merges, and the owner told in chat. Five reds between the two
+handoffs, each issue closing itself on the next green run:
+- after #1293 (issue #1296): verify_identity 142/143 on sqlite 7/8 alone,
+  "Pad, an open that made you wait (its script held 1.5 s): the pen gives
+  one tiny hop as it is ready, and is home within half a second", a timing
+  row; the next run was green. Found only at this handoff: not chased, not
+  re-run. If it comes back, chase it.
+- after #1298 (#1300): verify_inline's compose cost, 4,063 B against 4,028;
+  paid for in #1299 (its entry).
+- after #1301 (#1303): the papers over a photo; fixed in #1304.
+- after #1307 (#1308): verify_viewedges timed out on sqlite 6/8; green alone
+  and on CI's re-run: red-then-green (#1309's entry).
+- after #1310 (#1311): verify_posted, the tray's Flip mark against the
+  switch's new book; fixed in #1313. Cal's miss: the nib's battery named the
+  suites that read the doors and the switch, not the one that reads the tray
+  against the switch.
+
+WAITING ON THE OWNER: nothing. ON HOLD, the owner's word: the flourish drawn
+by a real hand, and Blooby's daily doodle (the owner drawing the starts
+ahead of time); neither built, neither to be asked about. NEXT: the owner
+brings "a big new idea" to the next session.
+
+TIDIED AT THE END: the session's worktrees removed, each read against main
+first (the comment drawing's and the paper's held drafts of what merged as
+#1307 and #1301, nothing else); the local branches of merged work deleted
+(cal/2a-wip, cal/door-wip, cal/fix-wip, cal/inv-wip, fullscreen-compose,
+two agent worktree branches, the local copies of the helpers' merged PR
+branches; every remote branch untouched), each read against main first:
+what merged is the finished version of every draft; local main brought to
+origin/main; Cal's servers stopped, and the old test databases under /tmp
+cleared; the hourly check-in switched off once main's run after #1315 was
+read, and the old "card's blooby. strip" one left off, as the owner asked. No open pull
+requests, no open issues, no stashes.
+
+FOR THE NEXT SESSION, LEARNED:
+- A change to a mark runs every suite that compares marks across places:
+  grep the suites for the old drawing's path, not only for the files changed
+  (verify_posted reads the tray's Flip against the switch's; #1313).
+- gallerysection.css is emitted from skribl_gallery.html's own <style>
+  (harness/tools/cssgraph.py): a rule written straight into it is gone at
+  the next emit. Write the page's rule and emit.
+- A mock that swaps an icon in place can move the words beside it: in a
+  column of rows (a menu), measure every row's words, not only the icon.
+- A background job with no timeout of its own dies at 30 minutes (a battery
+  did): give a battery `timeout: 7200000`.
+- A red re-run alone after its fix was copied in proves nothing about load:
+  record it as the defect it was (the nib's verify_social, 56/57).
+- A pending run on main is cancelled when a newer one queues: read the run
+  that covers both.

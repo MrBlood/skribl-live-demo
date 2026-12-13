@@ -8544,6 +8544,10 @@ body.playing .flip-grid { display: none; }
   text-decoration: none; cursor: pointer; }
 .sdrafts-row .draft-act::before { content: none; }
 .sdrafts-row .draft-ico { display: block; flex: 0 0 auto; width: 18px; height: 18px; color: var(--text-secondary); }
+/* Open in Pad's nib (skribl/_skribl_nib.html, the owner's "Yes", Dec 12): set
+   by its height, a hair under the 18px icons, centred on their column with its
+   extra width held out of the flow, so its words line up with the others'. */
+.sdrafts-row .draft-ico.nib-ic { width: auto; height: 16px; margin-inline: calc((18px - 16px * 39.99 / 23.85) / 2); }
 @media (hover: hover) { .sdrafts-row .draft-act:hover:not(:disabled) { background: rgba(var(--wash-rgb), .06); } }
 /* Delete last, past a rule, as every menu's destructive row is; asked once,
    its word the question, white on the deep red (lib/savedrafts.js). Its ink is

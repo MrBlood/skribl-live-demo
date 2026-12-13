@@ -478,6 +478,12 @@
        gallery.js. It is a control with a touch floor, not a label, and
        borrowing a label's class to get its colour is how the floor was lost. */
     .tile .tileMark svg { width: 15px; height: 15px; display: block; }
+    /* THE PAD'S NIB (skribl/_skribl_nib.html, the owner's "Yes", Dec 12, to
+       the Pad's mark beside Flip's book): wider than tall, so set by its
+       height, a hair under the book's 15px, and its mark as wide as it is.
+       After .tileMark's width, which it ties with and has to outlast. */
+    .tile .tileKind { width: auto; min-width: 16px; }
+    .tile .tileMark svg.nib-ic { width: auto; height: 14px; }
     /* THE MARKS STAND DOWN ON A ONE-UP CARD, for the reason the play count
        above already does: at 390 the head is measured to the pixel, and
        folding these in cost the display NAME the 44px it needed -- `at 390 the

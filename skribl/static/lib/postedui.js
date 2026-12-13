@@ -49,14 +49,23 @@
     '<circle class="book-ball" cx="16" cy="14.1" r="2.05" fill="#7c5cff"/>' +
     '</svg>';
 
-  /* Pencil, mirrored to point down-left. The glyph it replaces (U+270E) leans
-   * the opposite way to every other pencil in the app — the Pen tool, the
-   * "Start drawing" hint — so a Pad Skribl was marked with a pencil facing
-   * away from the one the user just drew with. */
+  /* THE PAD'S NIB, AS IT OPENS THE PAD (the owner's "Yes", Dec 12, to the
+   * Pad's mark beside Flip's book): the editors' switch and the site's Draw
+   * draw the Pad as its own nib, its tip dipped in Skribl purple and the line
+   * it leaves (skribl/_skribl_nib.html nib()), and a Pad drawing is marked
+   * with that one nib everywhere in this product, as a Flip is with the book.
+   * The same drawing written out, as this module writes its marks
+   * (verify_icons THE NIB holds it to the partial). The pencil stays the
+   * row's Edit (ICONS.pen, below): an action, not a kind. */
   var ICON_PAD =
-    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"' +
-    ' stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M17 3.5a2.1 2.1 0 0 1 3 3L8.5 18 4 20l2-4.5z"/></svg>';
+    '<svg class="nib-ic" viewBox="-28.78 -11.21 39.99 23.85" aria-hidden="true" focusable="false">' +
+    '<path class="nib-line" pathLength="1" d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linecap="round"/>' +
+    '<g class="nib-pen"><path class="nib-body" d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor"/>' +
+    '<path class="nib-collar" d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor"/>' +
+    '<path class="nib-dip" d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff"/>' +
+    '<path class="nib-slit" d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"/>' +
+    '<circle class="nib-hole" cx="-1.13" cy="1.13" r="1.75" fill="#7c5cff"/></g>' +
+    '</svg>';
 
   /* HAS SOUND. Top right, opposite the kind badge at top left, because the
      two answer different questions and stacking them in one corner makes both

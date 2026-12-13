@@ -16,7 +16,12 @@
 
    One drawing for everywhere Draw and Flip appear: Make's two cards (the
    site's _make.html and _compose.html), a comment's Draw and Flip
-   (_comments.html) and the switch between the editors (_skribl_menu.html).
+   (_comments.html) and the switch between the editors (_skribl_menu.html);
+   and wherever a drawing's kind is marked, a Pad drawing with the nib and a
+   Flip with the book (the owner's "Yes", Dec 12): the page menu draws them
+   here (_skribl_page_menu.html), and the modules that write their marks as
+   strings write them out (lib/postedui.js, gallery.js, lib/savedrafts.js),
+   held to this drawing by verify_icons THE NIB.
    The nib's body and the book's edge are currentColor, the ink of the word
    beside them; the purple is the Pad's first pen colour. Wider than tall, so
    each place sizes it (social.css .make-ways and .chip; styles.css

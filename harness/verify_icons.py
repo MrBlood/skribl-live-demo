@@ -862,15 +862,20 @@ for _rel in _NIB_AT:
     _at[_rel] = ("from 'skribl/_skribl_nib.html' import nib, book" in _t, len(_ends_re.findall(r"{{\s*nib\(\)\s*}}", _t)),
                  len(_ends_re.findall(r"{{\s*book\(\)\s*}}", _t)), "make_draw" in _t or "make_flip" in _t)
 _body_d = _want["body"].split(" C ")[0]
+# The three modules that write their marks out as strings (a Pad drawing's mark, below) are held to the partial
+# element for element by the row after next; anywhere else, the nib's drawing is a copy.
+_WRITE_OUT = ("skribl/static/lib/postedui.js", "skribl/static/gallery.js", "skribl/static/lib/savedrafts.js")
 _copies = []
 for _pat in ("social/templates/social/*.html", "skribl/templates/skribl/*.html", "skribl/static/*.js", "skribl/static/lib/*.js",
              "social/static/*.js", "social/static/*.css", "skribl/static/*.css"):
     for _f in _ends_pl.Path(_ng.ROOT).glob(_pat):
-        if _f.name != "_skribl_nib.html" and _body_d in _f.read_text(encoding="utf-8"):
-            _copies.append(str(_f.relative_to(_ng.ROOT)))
+        _rel = str(_f.relative_to(_ng.ROOT))
+        if _f.name != "_skribl_nib.html" and _rel not in _WRITE_OUT and _body_d in _f.read_text(encoding="utf-8"):
+            _copies.append(_rel)
 check("everywhere Draw and Flip appear draws the one partial: Make's cards, the composer's, a comment's Draw and"
       " Flip, the editors' switch, each the nib and the book once; nothing still draws the old pen icons, and no"
-      " copy of the nib's drawing sits anywhere else",
+      " copy of the nib's drawing sits anywhere else (the modules that write a Pad drawing's mark out are held to"
+      " the partial below)",
       all(v[0] and v[1] == 1 and v[2] == 1 and not v[3] for v in _at.values()) and not _copies,
       json.dumps({"places": _at, "copies": _copies}))
 
@@ -885,7 +890,7 @@ for _rel in ("skribl/static/lib/postedui.js", "skribl/static/gallery.js", "skrib
     _src = re.sub(r"'\s*\+\s*'", "", open(os.path.join(_ng.ROOT, _rel), encoding="utf-8").read())
     _marks[_rel] = all(el in _src for el in _book_els)
 _pm = open(os.path.join(_ng.ROOT, "skribl/templates/skribl/_skribl_page_menu.html"), encoding="utf-8").read()
-_marks["skribl/templates/skribl/_skribl_page_menu.html"] = ("from 'skribl/_skribl_nib.html' import book" in _pm
+_marks["skribl/templates/skribl/_skribl_page_menu.html"] = (bool(_ends_re.search(r"from 'skribl/_skribl_nib\.html' import (?:nib, )?book\b", _pm))
                                                           and "{{ book() }}<span class=\"pm-text\">Skribl Flip" in _pm)
 _old_book = []
 for _pat in ("social/templates/social/*.html", "skribl/templates/skribl/*.html", "skribl/static/*.js",
@@ -898,6 +903,36 @@ check("a Flip is marked with the one book everywhere: the Library's rows, the Ga
       " nowhere",
       len(_book_els) == 4 and all(_marks.values()) and not _old_book,
       json.dumps({"marks": _marks, "old book in": _old_book}))
+
+# THE PAD'S NIB WHEREVER A PAD DRAWING IS MARKED (the owner's "Yes", Dec 12, to the Pad's mark beside Flip's book:
+# claude.ai artifact 1D5i35jmqw5a5QpYdxR4gQ). Where a Flip wears the book, a Pad drawing wears the nib: the
+# Library's rows (lib/postedui.js ICON_PAD), the Gallery's tiles (gallery.js ICON_PAD) and the drafts sheet's Open
+# in Pad (lib/savedrafts.js NIB) write it out, as those modules write their marks, and the page menu draws the
+# partial. Read off the mechanism: the value each module gives its Pad mark, the drafts sheet's choice between its
+# two, the page menu's Pad row; each the partial's drawing to the character, its class aside. The pencil stays
+# the row's Edit (an action, not a kind).
+def _js_str(src, name):
+    m = _ends_re.search(r"var\s+" + name + r"\s*=\s*((?:'[^']*'\s*\+?\s*)+);", src)
+    return "".join(_ends_re.findall(r"'([^']*)'", m.group(1))) if m else ""
+
+
+def _flat(svg):
+    return _ends_re.sub(r'^<svg class="[^"]*"', '<svg class="nib-ic"', _ends_re.sub(r">\s*\n\s*<", "><", svg.strip()))
+
+
+_nib_flat = _flat(_nib_html)
+_pad = {}
+for _rel, _var in (("skribl/static/lib/postedui.js", "ICON_PAD"), ("skribl/static/gallery.js", "ICON_PAD"),
+                   ("skribl/static/lib/savedrafts.js", "NIB")):
+    _src = open(os.path.join(_ng.ROOT, _rel), encoding="utf-8").read()
+    _pad[_rel] = _flat(_js_str(_src, _var)) == _nib_flat
+_sd = open(os.path.join(_ng.ROOT, "skribl/static/lib/savedrafts.js"), encoding="utf-8").read()
+_pad["savedrafts.js Open in Pad draws NIB"] = bool(_ends_re.search(r"go\.innerHTML = \(flip \? BOOK : NIB\)", _sd))
+_pad["skribl/templates/skribl/_skribl_page_menu.html"] = ("from 'skribl/_skribl_nib.html' import nib, book" in _pm
+                                                        and '{{ nib() }}<span class="pm-text">Skribl Pad' in _pm)
+check("a Pad drawing is marked with the one nib everywhere: the Library's rows, the Gallery's tiles and the drafts"
+      " sheet's Open in Pad give it the switch's nib to the character, and the page menu's Pad row draws the partial",
+      _nib_flat.startswith('<svg class="nib-ic" viewBox=') and all(_pad.values()), json.dumps(_pad))
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
