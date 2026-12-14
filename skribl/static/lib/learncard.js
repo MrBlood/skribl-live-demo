@@ -207,7 +207,7 @@
       deskDo: [['Point', 'The line under it lights up'], ['Click', 'That line takes your pen’s colour'], ['Drag across', 'Every line you cross'], ['Done', 'Back to the pen']] },
     { sel: '#drawTiles .dp-tile[data-dp="brush"]', name: 'Brush', tag: 'Brush', demo: 'brushes', more: 'Brush style',
       line: 'The kind of line you draw, from a clean pen to soft air.',
-      do: [['Tap', 'Pen, Marker, Pencil or Air']] },
+      do: [['Tap', 'Pen, Marker, Pencil, Air or Ink']] },
     { sel: '#drawTiles .dp-tile[data-dp="size"]', name: 'Size', tag: 'Size', clip: 'size', more: 'Brush size',
       line: 'How thick your line is, and how strong its colour.',
       do: [['Tap', 'Size and opacity'], ['Quicker', 'Drag sideways on Pen']] },
