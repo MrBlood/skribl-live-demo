@@ -261,14 +261,27 @@ with sync_playwright() as p:
         from PIL import Image
 
         # Taken where no line is: the sharp picture is the drawing's own box, and
-        # the strokes run along its top quarter.
+        # the strokes run along its top quarter. BOTH LAYERS, told apart: on a
+        # light paper the grain under the ink is what lights the tooth's hills
+        # above the paper's own colour, and the shadow over it is what darkens
+        # its valleys below it (the grain's own valleys are the colour itself,
+        # made so the shadow lands on it right). Either alone still has a grain
+        # to see, so a spread alone could not tell one missing.
         def rest_box(k):
             png = urllib.request.urlopen(f"{BASE}/s/{posted[k]}/poster?w=l").read()
-            w, h = Image.open(io.BytesIO(png)).size
-            return spread(png, (int(w * 0.2), int(h * 0.78), int(w * 0.8), int(h * 0.88)))
+            im = Image.open(io.BytesIO(png)).convert("L")
+            w, h = im.size
+            box = (int(w * 0.2), int(h * 0.78), int(w * 0.8), int(h * 0.88))
+            px = sorted(im.crop(box).getdata())
+            return {"spread": round(spread(png, box), 2), "hills": px[int(len(px) * 0.99)], "valleys": px[int(len(px) * 0.01)]}
         rb = {k: rest_box(k) for k in posted}
+        paper_l = round(0.299 * 0xf6 + 0.587 * 0xf2 + 0.114 * 0xea)   # Paper, #f6f2ea, as a picture's lightness
         check("the picture a post on a paper rests on carries its grain; a Plain one's is flat",
-              rb["plain"] < 0.8 and rb["cold"] > 2.0, json.dumps({k: round(v, 2) for k, v in rb.items()}))
+              rb["plain"]["spread"] < 0.8 and rb["cold"]["spread"] > 2.0, json.dumps(rb))
+        check("...both of its layers: hills lit above the paper's colour (the grain under the ink) "
+              "and valleys shaded below it (the shadow over it)",
+              rb["cold"]["hills"] >= paper_l + 4 and rb["cold"]["valleys"] <= paper_l - 4,
+              f"paper {paper_l}: " + json.dumps(rb["cold"]))
 
         for k in ("cold", "plain"):
             ctx = b.new_context(**PHONE)
