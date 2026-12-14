@@ -343,15 +343,7 @@
     its height from the first paint, so the script filling it moves nothing.
     It stays invisible until the script does (is-on) -- a scrubber that cannot
     scrub is not something to show. #}
-{%- if line %}
-<div class="skribl-inline-line is-muted is-silent{% if line_waits %} is-waiting{% endif %}">
-  <div class="skribl-inline-row">
-    <div class="skribl-inline-scrub" aria-label="Scrub"></div>
-{{ _skribl_inline_controls(full=full) }}
-  </div>
-  <div class="skribl-inline-say"></div>
-</div>
-{%- endif %}
+{%- if line %}{{ _skribl_inline_line(line_waits, full) }}{% endif %}
 {#- THE TITLE LINE (v315), under the player and outside it: pass `title` and a
     line with the drawing's name and the word Skribl follows the box, the way a
     caption follows a photo. Leave it out and nothing is rendered, so a host
@@ -362,7 +354,17 @@
 {%- endif %}
 {%- endmacro %}
 
-{% macro skribl_inline_draft(id='', controls=true, progress=true, plain=false, shaped=true, chrome=true) -%}
+{#  THE LINE, ONCE: a post's (skribl_inline line=...) and a draft's (skribl_inline_draft line=...). #}
+{% macro _skribl_inline_line(waits, full) -%}
+<div class="skribl-inline-line is-muted is-silent{% if waits %} is-waiting{% endif %}">
+  <div class="skribl-inline-row">
+    <div class="skribl-inline-scrub" aria-label="Scrub"></div>
+{{ _skribl_inline_controls(full=full) }}
+  </div>
+  <div class="skribl-inline-say"></div>
+</div>
+{%- endmacro %}
+{% macro skribl_inline_draft(id='', controls=true, progress=true, plain=false, shaped=true, chrome=true, line=false, line_waits=false, full=false, full_meta=None) -%}
 {#  A DRAFT: the same player, on a payload that has not been posted.
 
     Three deliberate absences, each load-bearing:
@@ -405,7 +407,19 @@
     chrome=false leaves out the veil and the time chip as well (with
     controls=false and progress=false: a drawing that is a picture), for the
     face player (_skribl_face.html), whose script plays it.
+
+    line=true gives a draft A POST'S LINE under it, as skribl_inline's
+    (`line_waits`, `full` and `full_meta` as there): the scrubber with its
+    sittings, the speeds, mute, loop and full screen. The Skribl site's
+    Studio wears it on a piece in progress (the owner, Dec 13: "not player
+    has no controls until released? Why is that?", then "Yes" to the same
+    line as a released piece's). attach() finds it as the box's next sibling,
+    as it finds a post's; a page that lays the box in a frame of its own may
+    move the line out of the frame once the box is attached, and the line's
+    words come from the box's `data-skribl-line`, set before attach().
 #}
-<div class="skribl-inline is-muted is-silent{% if plain %} is-plain{% endif %}{% if shaped %} is-preview{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
-{{ _skribl_inline_insides(controls=controls, progress=progress, chrome=chrome) }}</div>
+<div class="skribl-inline is-muted is-silent{% if plain %} is-plain{% endif %}{% if shaped %} is-preview{% endif %}{% if line %} has-line{% endif %}"{% if id %} id="{{ id }}"{% endif %}{% if line and full and full_meta %}
+     data-skribl-full='{{ full_meta|tojson }}'{% endif %}>
+{{ _skribl_inline_insides(controls=controls and not line, progress=progress, chrome=chrome) }}</div>
+{%- if line %}{{ _skribl_inline_line(line_waits, full) }}{% endif %}
 {%- endmacro %}

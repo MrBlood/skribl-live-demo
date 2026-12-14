@@ -2141,6 +2141,120 @@ with sync_playwright() as p:
             stopped(18, exc)
 
     # ------------------------------------------------------------------ 9
+    if part(19, "a piece in progress wears a released piece's line: the scrubber with its sittings, the speeds, full screen"):
+        try:
+            # The owner, Dec 13 evening: "not player has no controls until released? Why is that?", then "Yes" to
+            # the same line as a released piece's. Ivy's newest draft was drawn in three sittings, three weeks apart.
+            tag19 = secrets.token_hex(3)
+            DAY = 86400000
+            T0 = int(time.time() * 1000) - 30 * DAY
+            pts = []
+            for k in range(3):
+                pts += [{"x": round(250 + i * 12 + k * 40, 1), "y": round(220 + math.sin(i / 3) * 50, 1),
+                         "color": "#7c5cff", "size": 7, "t": i * 400, "start": i == 0} for i in range(10)]
+            three = drawing(seed=81)
+            three["frames"][0]["strokes"], three["frames"][0]["strokeGroups"] = pts, [10, 10, 10]
+            three["takes"] = [{"at": T0, "from": 0}, {"at": T0 + 10 * DAY, "from": 10}, {"at": T0 + 21 * DAY, "from": 20}]
+            ivy = member(b, "ivy", "Ivy Lane")
+            older = save_draft(ivy, "pad", f"An older one {tag19}", drawing(seed=82), thumb_of((31, 27, 46)))
+            newest = save_draft(ivy, "pad", f"Three sittings {tag19}", three, thumb_of((124, 92, 255)))
+            # THE LINE OF A BOX, AS PAINTED: where it is (out of the board's clip, under it, at its width), what it
+            # holds (the scrubber's strip, the speeds, mute, loop, full screen), its sittings read off the strip
+            # (columns open top to bottom inside the bar), and the board's height.
+            LINE19 = """(sel) => { const root = document.querySelector(sel); if (!root) return null;
+              const board = root.querySelector('.st-board'), box = board && board.querySelector('.skribl-inline');
+              const line = root.querySelector('.skribl-inline-line'); if (!board || !line) return { board: !!board, line: !!line };
+              const b = board.getBoundingClientRect(), l = line.getBoundingClientRect();
+              const seen = (s) => { const e = line.querySelector(s); if (!e || !e.getClientRects().length) return false;
+                const r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return !!hit && (e === hit || e.contains(hit)); };
+              // ITS SITTINGS, read at their own places (section 13's way): where each began, as a share of the replay
+              // (the tile's `told.begins` over the player's own length), a column open top to bottom; inside each, the
+              // bar's colour painted.
+              const cv = line.querySelector('canvas.rl-strip'), p = box && SkriblInline.players().find(x => x.el === box);
+              let told = {}; try { told = JSON.parse(root.closest('[data-told]') ? root.closest('[data-told]').getAttribute('data-told') : '{}') || {}; } catch (e) {}
+              let gaps = null;
+              if (cv && cv.width && p && p.state().totalMs && Array.isArray(told.begins)) {
+                const x = cv.getContext('2d'), W = cv.width, H = cv.height, fr = told.begins.map(v => v / p.state().totalMs);
+                const col = (px) => { const d = x.getImageData(Math.max(0, Math.min(W - 1, Math.round(px))), 0, 1, H).data;
+                  let a = 0; for (let k = 3; k < d.length; k += 4) a = Math.max(a, d[k]); return a; };
+                const cuts = [0].concat(fr, [1]);
+                gaps = { fr: fr.map(f => +f.toFixed(3)), open: fr.map(f => col(f * W)), inside: cuts.slice(1).map((f, k) => col((cuts[k] + f) / 2 * W)) }; }
+              return { inBoard: board.contains(line), under: +(l.top - b.bottom).toFixed(1), width: [+b.width.toFixed(1), +l.width.toFixed(1)],
+                       on: line.classList.contains('is-on'), waiting: line.classList.contains('is-waiting'),
+                       scrub: seen('.skribl-inline-scrub'), full: seen('.skribl-inline-full'), mute: !!line.querySelector('.skribl-inline-mute'),
+                       gaps, boardH: +b.height.toFixed(1), corner: box && box.getAttribute('data-skribl-full') }; }"""
+            seen19 = {}
+            ctx, pg = browser_as(b, ivy, "desk", "light")
+            try:
+                studio(pg)
+                seen19["rest"] = pg.evaluate(LINE19, "[data-studio-easel]")
+                pg.click("[data-studio-easel] .skribl-inline")
+                pg.wait_for_timeout(1600)
+                seen19["easel"] = pg.evaluate(LINE19, "[data-studio-easel]")
+                # FULL SCREEN, AND BACK: the box goes into a stage of its own, which fills the board as the box did
+                pg.click("[data-studio-easel] .skribl-inline-full")
+                pg.wait_for_timeout(900)
+                seen19["full"] = pg.evaluate("""() => { const st = document.querySelector('[data-studio-easel] .skribl-post-stage');
+                  const r = st && st.getBoundingClientRect();
+                  return { stage: !!st, cover: !!r && r.width >= innerWidth - 2 && r.height >= innerHeight - 2,
+                           corner: (document.querySelector('.fb-who, .full-who, [data-full-who]') || {}).textContent || null }; }""")
+                # out, the way a person leaves it: the band's Leave (Escape is the browser's own, and a headless
+                # one keeps its full screen up)
+                pg.mouse.move(640, 400)
+                pg.mouse.move(660, 420)
+                pg.click("[data-studio-easel] .skribl-post-stage .player-btn.full-exit")
+                pg.wait_for_timeout(900)
+                seen19["back"] = pg.evaluate("""() => { const board = document.querySelector('[data-studio-easel] .st-board');
+                  const box = board && board.querySelector('.skribl-inline'), b = board && board.getBoundingClientRect(), r = box && box.getBoundingClientRect();
+                  return { inBoard: !!box, fill: !!(b && r) && Math.abs(b.width - r.width) <= 1 && Math.abs(b.height - r.height) <= 1,
+                           boardH: b ? +b.height.toFixed(1) : null }; }""")
+                # A PIECE FROM THE WALL, put on the easel: its own line, its full screen's corner its name
+                pg.click(f'[data-studio-works] a.st-work[data-draft="{older}"]')
+                pg.wait_for_timeout(2600)
+                seen19["picked"] = pg.evaluate(LINE19, "[data-studio-easel]")
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                seen19["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            # ON A PHONE: the piece grows into the sheet and plays there, its line under it
+            ctx, pg = browser_as(b, ivy, "phone", "light")
+            try:
+                studio(pg)
+                pg.locator(f'[data-studio-works] a.st-work[data-draft="{older}"]').scroll_into_view_if_needed()
+                pg.click(f'[data-studio-works] a.st-work[data-draft="{older}"]')
+                pg.wait_for_timeout(2600)
+                seen19["phone"] = pg.evaluate(LINE19, ".st-view-panel")
+            except Exception as exc:  # noqa: BLE001
+                seen19["stopped_phone"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            r19, e19, f19, k19, p19, ph = (seen19.get(k) or {} for k in ("rest", "easel", "full", "back", "picked", "phone"))
+            out_of_clip = lambda s: (s.get("inBoard") is False and s.get("under") is not None and 0 <= s["under"] <= 24
+                                     and abs(s["width"][0] - s["width"][1]) <= 1)
+            check("the easel's piece in progress waits with a released piece's line, out of sight until it plays, and once"
+                  " played the line opens under its board (out of the board's clip, at its width): the scrubber, mute and"
+                  " full screen painted there, the board as tall as it was",
+                  r19.get("waiting") is True and e19.get("on") is True and e19.get("waiting") is False and out_of_clip(e19)
+                  and e19.get("scrub") and e19.get("full") and e19.get("mute") and e19.get("boardH") == r19.get("boardH"),
+                  json.dumps({k: seen19.get(k) for k in ("rest", "easel", "stopped")})[:700])
+            g19 = e19.get("gaps") or {}
+            check("...its scrubber shows its three sittings as three chapters: at the two places a sitting began, the"
+                  " strip open top to bottom; inside each sitting, painted",
+                  len(g19.get("open") or []) == 2 and all(a == 0 for a in g19["open"])
+                  and len(g19.get("inside") or []) == 3 and all(a > 0 for a in g19["inside"]), json.dumps(g19))
+            check("...full screen opens around it, its corner its name and yours, and its Leave gives it back filling its board",
+                  f19.get("stage") and f19.get("cover") and k19.get("inBoard") and k19.get("fill")
+                  and k19.get("boardH") == e19.get("boardH")
+                  and json.loads(e19.get("corner") or "{}").get("title") == f"Three sittings {tag19}",
+                  json.dumps({"full": f19, "back": k19, "corner": e19.get("corner")})[:500])
+            check("...and a piece put on the easel from the wall wears it too, its corner its own name; on a phone, in the"
+                  " sheet, under its board",
+                  p19.get("on") is True and out_of_clip(p19) and p19.get("full")
+                  and json.loads(p19.get("corner") or "{}").get("title") == f"An older one {tag19}"
+                  and ph.get("on") is True and out_of_clip(ph) and ph.get("scrub"),
+                  json.dumps({"picked": p19, "phone": ph, "stopped": seen19.get("stopped_phone")})[:700])
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(19, exc)
+
     if part(9, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))
 

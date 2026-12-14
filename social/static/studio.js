@@ -113,8 +113,16 @@
    * line worked out from its drawing by the replay line's own measure ("drawn in 4
    * min", a Flip its pages), over how long it was made where its draft says so
    * (studio.py `told`: "drawn in 4 hr 12 min, over 3 weeks"), and its own paper to
-   * its edge (the drawing's ground, as a post's box takes its own). */
-  function workPlayer(box, payload, over) {
+   * its edge (the drawing's ground, as a post's box takes its own).
+   *
+   * AND A RELEASED PIECE'S LINE UNDER IT (the owner, Dec 13: "not player has no
+   * controls until released? Why is that?", then "Yes"): the scrubber, with each
+   * sitting a chapter of it where the draft kept them (`told.begins`), the speeds
+   * and full screen. The player finds the line beside its box as it attaches, and
+   * then it goes out from under the board's clip, to sit under the board at the
+   * board's own width, as a post's line sits under its drawing. */
+  function workPlayer(box, payload, told) {
+    var over = told && told.over;
     if (!window.SkriblInline) return null;
     var frames = Array.isArray(payload.frames) ? payload.frames : [];
     var RL = window.SkriblReplayLine, line = null;
@@ -124,10 +132,18 @@
       if (drawn > 0) line = { drawn: drawn };
     }
     if (line && line.drawn && over > 0) line.over = over;
+    if (line && line.drawn && told && Array.isArray(told.begins) && told.begins.length && told.play > 0) {
+      line.begins = told.begins; line.play = told.play;
+    }
     if (line) box.setAttribute('data-skribl-line', JSON.stringify(line));
-    var bg = frames[0] && frames[0].background && frames[0].background.color;
-    if (typeof bg === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(bg)) box.parentNode.style.setProperty('--plate-ground', bg.toLowerCase());
-    return window.SkriblInline.attach(box, payload);
+    var board = box.parentNode, bg = frames[0] && frames[0].background && frames[0].background.color;
+    if (typeof bg === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(bg)) board.style.setProperty('--plate-ground', bg.toLowerCase());
+    var p = window.SkriblInline.attach(box, payload), ln = box.nextElementSibling;
+    if (ln && ln.classList.contains('skribl-inline-line')) {
+      ln.style.setProperty('--st-ar', board.style.getPropertyValue('--st-ar') || getComputedStyle(board).getPropertyValue('--st-ar'));
+      board.parentNode.insertBefore(ln, board.nextSibling);
+    }
+    return p;
   }
   /* A drawing in progress, from Skribl's own drafts address, once per piece. */
   function drawingOf(url) {
@@ -178,6 +194,9 @@
     if (img) board.style.setProperty('--st-thumb', 'url("' + img.getAttribute('src') + '")');
     var title = a.querySelector('.gal-title').textContent;
     el.querySelector('.st-ttl').textContent = title;
+    /* Its full screen's corner: its name, and yours (as a post's says who drew it). */
+    el.querySelector('.skribl-inline').setAttribute('data-skribl-full', JSON.stringify({
+      title: title, name: workTpl.getAttribute('data-name') || '', handle: workTpl.getAttribute('data-handle') || '' }));
     el.querySelector('.st-line').textContent = a.getAttribute('data-began') || '';
     var keep = el.querySelector('[data-work-keep]'), rel = el.querySelector('[data-work-release]'), dots = el.querySelector('[data-work-menu]');
     keep.setAttribute('href', a.getAttribute('href'));
@@ -198,7 +217,7 @@
         if (!payload) return null;
         var el = workEl(a), told = toldOf(a), p = null;
         var it = { el: el, title: el.querySelector('.st-ttl').textContent, work: true };
-        it.mount = function () { if (!p) p = workPlayer(el.querySelector('.skribl-inline'), payload, told && told.over); return p; };
+        it.mount = function () { if (!p) p = workPlayer(el.querySelector('.skribl-inline'), payload, told); return p; };
         it.play = function () { return playThen(it.mount()); };
         return it;
       });
@@ -218,7 +237,7 @@
     var api0 = easel.getAttribute('data-draft-api'), box0 = easel.querySelector('.skribl-inline');
     if (api0 && box0) drawingOf(api0).then(function (payload) {
       if (!payload) return;
-      var p0 = workPlayer(box0, payload, (toldOf(easel) || {}).over);
+      var p0 = workPlayer(box0, payload, toldOf(easel));
       if (p0) {
         easel.classList.add('is-playing-ready');
         replay = function () { return playThen(p0); };

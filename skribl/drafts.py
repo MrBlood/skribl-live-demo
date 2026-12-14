@@ -271,6 +271,12 @@ def _draft_line(payload):
     line = _payload_line(payload) or {}
     out = {"drawn": line["drawn"]} if isinstance(line.get("drawn"), int) else {}
     out.update(_payload_sittings(payload) or {})
+    # AND THE REPLAY'S OWN LENGTH where it has sittings to place on it: a
+    # player places a sitting at `begins` over `play`, both by the same clock
+    # (validation._play_times), as a post's line does (the Studio's easel,
+    # the owner's "Yes" to a released piece's line on a piece in progress).
+    if out.get("begins") and isinstance(line.get("play"), int) and line["play"] > 0:
+        out["play"] = line["play"]
     return json.dumps(out, separators=(",", ":")) if out else None
 
 
