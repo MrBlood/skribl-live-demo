@@ -2,8 +2,9 @@
 
 **Source version: `SKRIBL_VERSION = "v331"` (skribl/core.py).**
 
-This is the sealed delivery of the Skribl source tree — the same files as the
-repository, packaged with the evidence of the run they were tested by.
+This is the sealed delivery of this repository's tree — Blooby, the site, and
+Skribl, its drawing engine (README.md) — the same files as the repository,
+packaged with the evidence of the run they were tested by.
 
 **The release evidence in this archive is THIS tree's.**
 `harness/RELEASE.md` and `harness/LAST-RUN.txt` are generated from a full
