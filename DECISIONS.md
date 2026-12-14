@@ -65188,6 +65188,13 @@ WAITING ON THE OWNER (build nothing for them without a yes):
 - From before: the Home Screen icon, A, B or C (Cal's pick C); a README
   refresh.
 
+AN OUTSIDE REVIEW, given after this handoff (the owner: "add this to the next
+conversation. it's from an outsider."): a developer's review of main at
+992a7fe, with a backlog (B00 to B17) and 29 ideas, in
+`docs/research/blooby-developer-review-and-29-ideas/` (its README.md says how
+to read it: advice, not decisions). The next session reads it and brings the
+owner options, weighed against the mission and the record.
+
 ANSWERED, NOTHING TO CHANGE: the Pad said "skribl pad" in Blooby's Add to
 post at the old Render address, which keeps Blooby's own pages and its
 composer (the moved setting sends Skribl's own pages on); at blooby.app it
