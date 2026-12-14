@@ -437,12 +437,19 @@ with sync_playwright() as p:
 
     # ONE TILE FOR ANOTHER, and a choice that already shows: Feel open (the
     # page brought to its choices), then Eraser, which is shorter, and on a
-    # desk Brush, which is already in view.
+    # desk Brush and Size. WHETHER ONE ALREADY SHOWS IS MEASURED, not assumed:
+    # where its choices would end had the page not moved. One that already
+    # shows leaves the page where it is; one that runs past the screen glides
+    # just far enough to show it, never leaping. (Brush was "already in view"
+    # on the Pad's desk until Ink, Dec 14, put a row under its four: its
+    # choices now end at 832 of 800 before the page moves, and the page glides
+    # 44px; main red after #1343, the check's word against the drawer's own
+    # rule. Size, which shows on both, keeps the case that stays.)
     for ed in EDITORS:
         for dev in DEVICES:
             if not wanted(ed, dev, "pen"):
                 continue
-            for then in ("eraser", "brush") if dev == "desk" else ("eraser",):
+            for then in ("eraser", "brush", "size") if dev == "desk" else ("eraser",):
                 c, q, errs = boot(b, ed, dev, "pen")
                 open_drawer(q, ed, "pen")
                 press(q, dev, '#drawTiles .dp-tile[data-dp="feel"]')
@@ -458,9 +465,23 @@ with sync_playwright() as p:
                     check(f"{ed} {dev} pen: ...and Eraser's choices show", g["open"] and g["bottom"] <= min(g["vh"], g["foot"]) + 1,
                           f"opened {round(g['top'])}..{round(g['bottom'])} of {round(g['vh'])}")
                 else:
-                    check(f"{ed} {dev} pen: Feel for Brush, already in view, the page stays where it is",
-                          g["open"] and g["bottom"] <= g["vh"] - 12 and abs(m["total"]) <= 1,
-                          f"moved {round(m['total'])}px; Brush's choices end at {round(g['bottom'])} of {round(g['vh'])}")
+                    nm = then.capitalize()
+                    before = g["bottom"] + m["total"]   # where they would end, had the page stayed
+                    if before <= g["vh"] - 12:
+                        check(f"{ed} {dev} pen: Feel for {nm}, already in view, the page stays where it is",
+                              g["open"] and abs(m["total"]) <= 1,
+                              f"moved {round(m['total'])}px; {nm}'s choices end at {round(g['bottom'])} of {round(g['vh'])}")
+                    else:
+                        check(f"{ed} {dev} pen: Feel for {nm}, running past the screen, the page glides just far enough "
+                              f"to show its choices, never leaps",
+                              g["open"] and g["bottom"] <= g["vh"] and m["total"] > 0 and glided(m),
+                              f"{round(m['total'])}px over {m['frames']} frames, the most {round(big[1])}px in a "
+                              f"{round(big[2])}ms frame; ended at {round(g['bottom'])} of {round(g['vh'])}, "
+                              f"{round(before)} before")
+                    if then == "size":
+                        check(f"{ed} {dev} pen: ...Size's choices show where they were, the case that stays",
+                              before <= g["vh"] - 12 and abs(m["total"]) <= 1,
+                              f"{round(before)} of {round(g['vh'])}, moved {round(m['total'])}px")
                 c.close()
 
     # A SLOWER PHONE, CPU 4x. The reveal's re-asserts (lib/drawerdetent.js
