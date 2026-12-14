@@ -78,8 +78,14 @@
             --border: transparent; --radius: 14px; --bg-elev: var(--plate-ground, var(--draw-wait));
             --accent: #7c5cff; --accent-2: #7c5cff; --text-dim: var(--ink-2);
             background: var(--plate-ground, var(--draw-wait)); box-shadow: 0 0 0 var(--edge) var(--draw-edge), var(--draw-lift); }
-.st-board > .skribl-inline, .st-board > .skribl-inline.is-shaped, .st-board > .skribl-inline.is-preview.is-shaped {
+.st-board > .skribl-inline, .st-board > .skribl-inline.is-shaped, .st-board > .skribl-inline.is-preview.is-shaped,
+.st-board > .skribl-post-stage, .st-board > .skribl-post-stage > .skribl-inline {
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; border-radius: 0; }
+/* A PIECE IN PROGRESS'S LINE (the owner's "Yes", Dec 13 evening: the same line as a released piece's): under its
+   board, at the board's own width, as a post's is under its drawing (studio.js moves it out of the board's clip once the
+   player has it). Full screen wraps the box in a stage of its own (lib/postfull.js), which fills the board as the box
+   did. */
+.st-board + .skribl-inline-line { width: min(100%, calc(min(70vh, 640px) * var(--st-ar, 4 / 3))); margin-left: auto; margin-right: auto; }
 /* ONE TIME ON IT: the pill says how long it took to draw ("drawn in 23 sec"), as a post's does; the
    corner's replay length beside it would be a second, different number. */
 .st-board .skribl-inline-dur { display: none; }
@@ -214,7 +220,8 @@
   {% if easel %}
   <section class="st-easel" aria-labelledby="stEaselTitle" data-studio-easel data-draft-api="{{ draft_api }}" data-told='{{ easel.told|tojson }}'>
     <div class="st-board" style="--st-ar: {{ easel.ar }}{% if easel.thumbnail %}; --st-thumb: url('{{ easel.thumbnail }}'){% endif %}">
-      {{ skribl_inline_draft('studioEasel') }}
+      {{ skribl_inline_draft('studioEasel', line=true, line_waits=true, full=true,
+                             full_meta={'title': easel.title, 'name': me.display_name, 'handle': '@' ~ me.handle}) }}
     </div>
     <div class="st-words">
       <h2 class="st-ttl" id="stEaselTitle">{{ easel.title }}</h2>
@@ -274,9 +281,12 @@
 </div>
 <template data-studio-back><button class="st-back" type="button">{{ ic.back() }}<span>Back to your work in progress</span></button></template>
 {#- A PIECE IN PROGRESS ON THE EASEL, or in the sheet on a phone (A, Dec 13):
-    the easel's own drawing and words, filled in from its tile (studio.js). #}
-<template data-studio-work><div class="st-piece is-work">
-  <div class="st-board">{{ skribl_inline_draft() }}</div>
+    the easel's own drawing and words, filled in from its tile (studio.js),
+    and a released piece's line under it (the owner's "Yes", Dec 13 evening:
+    the scrubber with its sittings, the speeds, full screen), its full
+    screen's corner its name and yours. #}
+<template data-studio-work data-name="{{ me.display_name }}" data-handle="@{{ me.handle }}"><div class="st-piece is-work">
+  <div class="st-board">{{ skribl_inline_draft(line=true, line_waits=true, full=true) }}</div>
   <div class="st-words">
     <h2 class="st-ttl"></h2>
     <p class="st-line"></p>
