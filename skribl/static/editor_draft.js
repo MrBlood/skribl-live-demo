@@ -852,6 +852,35 @@ function markBgSwatch(hex) {
   }
 }
 
+/* THE PAPER, THE EDITOR'S HALF (the papers, A; app.js keeps bgGrain and lays
+   it on the screen, which the link page does too). The drawer's Paper row
+   (lib/grainrow.js): a pick is the drawing's paper. */
+window._skriblGrainRow = window.SkriblGrainRow ? SkriblGrainRow.attach({
+  ground: () => bgColor,
+  pick: (id) => { bgGrain = id; layGrain(); scheduleAutosave(); }
+}) : null;
+// A paper nobody picked: a drawing opened, a new one, the original's under a
+// draw-back (lib/drawback.js). The row says it.
+function setCanvasGrain(id) {
+  bgGrain = String(id || '');
+  if (window._skriblGrainRow) _skriblGrainRow.show(bgGrain);
+  layGrain();
+}
+// The ground as a drawing keeps it: its colour, and its paper when it is on one.
+function savedBackground() { return bgGrain ? { color: bgColor, grain: bgGrain } : { color: bgColor }; }
+// THE PAPER IN A PICTURE made from the drawing: 'under' after the ground's
+// fill, 'over' after the ink, into `c` over w x h of its own units (a file, a
+// video's frame, the card a post rests on: editor_export.js, editor_post.js).
+// Nothing on Plain.
+function grainInto(c, which, w, h) {
+  if (!bgGrain || !window.SkriblGrain || !c) return;
+  const lg = getCanvasLogicalSize();
+  c.save();
+  c.scale(w / lg.width, h / lg.height);
+  SkriblGrain.draw(c, bgGrain, which, lg.width, lg.height, bgColor);
+  c.restore();
+}
+
 /* A ground nobody picked: the theme's, for a new drawing (lib/canvasground.js).
    Its swatch is marked as a restored one is. */
 function setCanvasGround(hex) {
@@ -1027,7 +1056,7 @@ function restoreAutosave(data) {
     markBgSwatch(bgColor);
   }
   bgGrain = grainOf(data.background);   // its paper (app.js), laid by updateVignette
-  if (grainRow) grainRow.show(bgGrain);
+  if (window._skriblGrainRow) _skriblGrainRow.show(bgGrain);
   updateVignette();
   strokes = (data.strokes || []).slice();
   strokeGroups = (data.strokeGroups || []).slice();

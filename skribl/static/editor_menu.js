@@ -100,7 +100,7 @@ function resetAll() {
   canvasWrap.style.backgroundColor = bgColor;
   // ...on Plain (the papers, A); updateVignette lays it.
   bgGrain = '';
-  if (grainRow) grainRow.show('');
+  if (window._skriblGrainRow) _skriblGrainRow.show('');
   if (typeof updateVignette === 'function') updateVignette();
   if (typeof clearAutosave === 'function') clearAutosave();
 }

@@ -67,11 +67,11 @@ let bgColor = '#0d0f14';
 // THE PAPER (the papers, A: the owner's "All yes", Dec 14): the grain the
 // drawing is on (lib/grain.js), '' for Plain, kept beside its colour as
 // background.grain. Read as it was saved, so a paper this page does not know
-// comes through a save untouched; layGrain() puts it on the screen.
+// comes through a save untouched; layGrain() puts it on the screen. What only
+// the editor does with it (the row, saving it, pictures) is editor_draft.js's:
+// the link page loads this file too.
 let bgGrain = '';
 function grainOf(bg) { const g = bg && bg.grain; return typeof g === 'string' ? g.slice(0, 24) : ''; }
-// The ground as a drawing keeps it: its colour, and its paper when it is on one.
-function savedBackground() { return bgGrain ? { color: bgColor, grain: bgGrain } : { color: bgColor }; }
 // THE PAPER ON THE SCREEN: its grain under the photo and the ink, the valleys'
 // shadow over them, each a canvas of its own on the canvas's box (lib/grain.js
 // makes them), for the paper, its colour and the drawing's own size. Every new
@@ -83,34 +83,7 @@ function layGrain() {
   const lg = getCanvasLogicalSize();
   SkriblGrain.lay(canvas, bgGrain, lg.width, lg.height, bgColor);
 }
-// The drawer's Paper row (editors only; lib/grainrow.js): a pick is the
-// drawing's paper.
-const grainRow = window.SkriblGrainRow ? SkriblGrainRow.attach({
-  ground: () => bgColor,
-  pick: (id) => {
-    bgGrain = id;
-    layGrain();
-    if (typeof scheduleAutosave === 'function') scheduleAutosave();
-  }
-}) : null;
-// THE PAPER IN A PICTURE made from the drawing: 'under' after the ground's
-// fill, 'over' after the ink, into `c` over w x h of its own units (a file, a
-// video's frame, the card a post rests on). Nothing on Plain.
-function grainInto(c, which, w, h) {
-  if (!bgGrain || !window.SkriblGrain || !c) return;
-  const lg = getCanvasLogicalSize();
-  c.save();
-  c.scale(w / lg.width, h / lg.height);
-  SkriblGrain.draw(c, bgGrain, which, lg.width, lg.height, bgColor);
-  c.restore();
-}
-// A paper nobody picked: a drawing opened, a new one, the original's under a
-// draw-back. The row says it.
-function setCanvasGrain(id) {
-  bgGrain = String(id || '');
-  if (grainRow) grainRow.show(bgGrain);
-  layGrain();
-}
+
 let photoBg = null;
 let photoFit = 'cover';
 let photoEnabled = true;   // Image on/off toggle
@@ -3114,7 +3087,7 @@ function loadSkribl(data, said) {
   }
   // Its paper, Plain for a drawing without one (updateVignette lays it).
   bgGrain = grainOf(data.background);
-  if (grainRow) grainRow.show(bgGrain);
+  if (window._skriblGrainRow) _skriblGrainRow.show(bgGrain);
   updateVignette();
 
   // Strokes — replay-render them onto the canvas
