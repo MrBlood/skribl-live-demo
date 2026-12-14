@@ -65134,3 +65134,65 @@ Not tested here: an iPhone, Safari, Segoe UI; blooby.app itself.
 
 Next: the pens on the papers (Ink feathers on a thirsty paper, a pencil catches
 the tooth).
+
+## After v331 -- Handoff, Dec 14 morning: Ink and the papers built, three fixes; main not yet read after the last two
+
+The session that began after "Handoff, Dec 13" ran from Dec 13 afternoon to
+about 7:45 AM on Dec 14 (Mountain Time). It built the sharp resting picture,
+mocked watercolor and papers, and built the first two of "Everything,
+eventually": Ink, then the papers. The owner stopped it there: the week's
+usage was close to its limit, and it refreshes Dec 15 at 4 PM; a brand new
+session starts then. Not sealed since v331, and that is fine. Every change
+below has its own entry above.
+
+MERGED:
+- Dec 13: #1339, a drawing at rest is as sharp as it is; #1340, a piece in
+  progress wears a released piece's line; #1341 and #1342, the records of the
+  watercolor and the papers mocks.
+- Dec 14: #1343, Ink, a fifth brush (5:22 AM). #1344, the link page's script
+  budget raised by Ink's 57 B (6:13 AM). #1346, Ink's sliders: the accent up
+  to the knob and the track's own colour past it, which the owner caught
+  (6:26 AM). #1347, verify_drawerreveal measures whether a tile already shows
+  (6:51 AM). #1348, the papers (7:31 AM).
+
+MAIN:
+- After #1343, red: the link page's script budget (Ink's 57 B in app.js,
+  #1344) and verify_drawerreveal's premise (#1347), both Ink's and both
+  missed by its pull request; and verify_sheetstill once, sqlite only.
+- After #1344, red: verify_drawerreveal (#1347 was not in yet) and
+  verify_socialprofile once, sqlite only. The two glide checks each failed
+  once on one database and passed on the other: read as CI load unless one
+  comes back.
+- After #1346: cancelled by the next push.
+- After #1347 (run 49301732083) and #1348 (run 49309854779): NOT READ. They
+  were running when the session stopped. The red-main issue #1345 closes
+  itself on the next fully green run.
+
+FIRST, NEXT SESSION: read main's runs after #1347 and #1348, each red shard's
+own `verify_x.py: FAIL` lines (never the staged example verify_runreport
+prints), and fix forward with a pull request if one is a defect.
+
+WAITING ON THE OWNER (build nothing for them without a yes):
+- The pens on the papers, the second half of item 2: Ink feathers on a
+  thirsty paper, a pencil catches the tooth. Asked; the owner stopped before
+  answering. Then item 3, watercolor; item 4, later, a water-soluble pen.
+- From before: the Home Screen icon, A, B or C (Cal's pick C); a README
+  refresh.
+
+ANSWERED, NOTHING TO CHANGE: the Pad said "skribl pad" in Blooby's Add to
+post at the old Render address, which keeps Blooby's own pages and its
+composer (the moved setting sends Skribl's own pages on); at blooby.app it
+says "blooby." The help cards work at both addresses (a desk rests two
+seconds on a dock button; the drawer's tiles have no card).
+
+LEARNED, FOR THE NEXT SESSION:
+- What the player loads runs verify_jsstrip and verify_player_isolation
+  together, even for a line or two in app.js. And a row added to a drawer's
+  choices moves the page on a desk: a drawer change runs verify_drawerreveal.
+  Ink missed both, and main went red for each.
+- A background command is cut at 30 minutes unless given a longer timeout (up
+  to two hours): a batch of suites cut short reports only what finished, and
+  the rest is not run.
+- A small fix can go up while a long build sits on the same branch: a
+  worktree from the branch's merge of main, the fix pushed as a fast-forward,
+  merged, then main merged back into the build. Three went up that way today.
