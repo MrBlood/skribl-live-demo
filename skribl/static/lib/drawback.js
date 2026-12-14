@@ -36,7 +36,7 @@
  * would erase them too: "you add, never erase"; Undo still takes back a line
  * of yours) and the background: her paper's colour and the picture and music
  * drawer ("the original reserves the right for a background", the owner's
- * own words). Each is dimmed and, tapped, says why in the editor's own
+ * own words), her paper's grain with its colour (the papers, A). Each is dimmed and, tapped, says why in the editor's own
  * toast. The eraser is held at the one switch every way to it goes through
  * (setTool: its button, its key, Tune's), so none slips by.
  *
@@ -132,6 +132,12 @@
     var c = (f0 && f0.background && f0.background.color) || (payload && payload.background && payload.background.color);
     if (typeof c === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c)) return c;
     return window.SkriblCanvasGround ? window.SkriblCanvasGround.PAPER : '#f6f2ea';
+  }
+  /* Her paper's grain (the papers, A), where her colour is read: '' for Plain. */
+  function grainOf(payload) {
+    var f0 = payload && payload.frames && payload.frames[0];
+    var g = (f0 && f0.background && f0.background.grain) || (payload && payload.background && payload.background.grain);
+    return typeof g === 'string' ? g.slice(0, 24) : '';
   }
 
   function paint() {
@@ -323,7 +329,7 @@
   function timingWords() { return 'The timing is ' + hers() + ' while drawing back.'; }
   function shapeWords() { return 'The shape is ' + hers() + ' while drawing back.'; }
   var ASIDE = [
-    { sel: '.bg-swatch[data-bg], #customBgBtn, #customBgInput', words: function () { return 'The background is ' + hers() + '.'; } },
+    { sel: '.bg-swatch[data-bg], #customBgBtn, #customBgInput, #grainSeg [data-grain]', words: function () { return 'The background is ' + hers() + '.'; } },
     { sel: '#mediaOpenBtn', words: function () { return 'The background and music are ' + hers() + '.'; } }
   ];
   /* A FLIP'S PAGES AND TIMING: every way in (its buttons, keys, the \u22ef, a hold
@@ -429,7 +435,7 @@
     // picture, which its own backdrop paints (so its tiles, its card and its
     // Fill see it too) and its post leaves out (hers stay hers).
     var host = window.SkriblDrawBackHost || null;
-    if (host && host.lay) host.lay({ payload: payload, size: size, ground: groundOf(payload), photo: photoOf(payload) });
+    if (host && host.lay) host.lay({ payload: payload, size: size, ground: groundOf(payload), grain: grainOf(payload), photo: photoOf(payload) });
     else {
       // Her shape and her paper, before anything is drawn (app.js, editor_draft.js).
       if (typeof establishEditorCanvas === 'function') {
@@ -439,6 +445,7 @@
         if (window.syncCanvasSeg) window.syncCanvasSeg();
       }
       if (typeof setCanvasGround === 'function') setCanvasGround(groundOf(payload));
+      if (typeof setCanvasGrain === 'function') setCanvasGrain(grainOf(payload));
     }
     cv = target();
     var guide = document.createElement('canvas');

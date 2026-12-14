@@ -1359,6 +1359,7 @@ function padFullFit(on) {
     canvas.style.width = Math.round(authoredW * s) + 'px';
     canvas.style.height = Math.round(authoredH * s) + 'px';
     if (window._skriblSyncPadGrid) window._skriblSyncPadGrid();
+    layGrain();   // the paper on the canvas's new box (app.js)
     return;
   }
   layoutEditorCanvas();

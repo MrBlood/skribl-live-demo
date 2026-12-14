@@ -364,7 +364,7 @@ function serializeAutosave() {
       const lg = getCanvasLogicalSize();
       return { cssWidth: Math.round(lg.width), cssHeight: Math.round(lg.height) };
     })(),
-    background: { color: bgColor },
+    background: savedBackground(),
     // Metadata only — no bytes. Prefer live media; fall back to pending meta
     // (from a restore where the user hasn't re-added the file yet) so it persists.
     photoMeta: (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg._fileName)
@@ -1026,6 +1026,8 @@ function restoreAutosave(data) {
     canvasWrap.style.backgroundColor = bgColor;
     markBgSwatch(bgColor);
   }
+  bgGrain = grainOf(data.background);   // its paper (app.js), laid by updateVignette
+  if (grainRow) grainRow.show(bgGrain);
   updateVignette();
   strokes = (data.strokes || []).slice();
   strokeGroups = (data.strokeGroups || []).slice();
@@ -1614,7 +1616,7 @@ function captureCurrentFrame() {
     strokes: strokes.slice(),
     strokeGroups: strokeGroups.slice(),
     baseSnapshot: baseSnapshot,
-    background: { color: bgColor },
+    background: savedBackground(),
     photo: photoBgImg && photoBgImg._draftData && photoBgImg.style.display !== 'none'
       ? { data: photoBgImg._draftData, name: photoBgImg._fileName || null, fit: photoFit, opacity: photoOpacityVal_, blur: photoBlur_, offset: { x: photoOffsetX, y: photoOffsetY }, zoom: photoZoom }
       : null,

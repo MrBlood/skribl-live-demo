@@ -102,8 +102,9 @@
    (Wrap, step 3), fetched the same way, only for a box the macro wrapped
    (skribl_inline's `wrap`). data-photoblur: lib/photoblur.js, a photo softened in
    the drawing's own pixels with no rim, fetched the same way, only for a post whose
-   photo is softened. #}
-<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" defer></script>
+   photo is softened. data-grain: lib/grain.js, the grain of the paper a drawing is
+   on (the papers, A), fetched the same way, only for a post on a paper. #}
+<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" data-grain="{{ skribl_asset('lib/grain.js') }}" defer></script>
 {%- endmacro %}
 
 {#  A POST'S FULL SCREEN (the owner's "yes to A", Nov 16): what a page that

@@ -211,7 +211,12 @@
       strokes: f.strokes.map(function (p) { return moved(p, x0, y0, k); }),
       strokeGroups: Array.isArray(f.strokeGroups) ? f.strokeGroups.slice() : [],
       baseSnapshot: null,
-      background: { color: (f.background && f.background.color) || null },
+      // Its colour, and its paper when it is on one (the papers, A).
+      background: (function (b) {
+        var o = { color: (b && b.color) || null };
+        if (b && typeof b.grain === 'string' && b.grain) o.grain = b.grain;
+        return o;
+      })(f.background),
       photo: null,
       music: null
     };

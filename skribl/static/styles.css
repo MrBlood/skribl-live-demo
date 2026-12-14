@@ -8485,6 +8485,18 @@ body.playing .flip-grid { display: none; }
    these are paired rather than trusted. */
 .color-group[hidden], .bg-group[hidden] { display: none; }
 
+/* THE PAPER (the papers, A): a row of its own under the ground's colours,
+   labelled as the drawer's other choices are, seven pictures four across (a
+   finger's size each), and the chosen paper's spec and words under them. */
+.bg-paper { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.bg-paper[hidden] { display: none; }
+.bg-paper > .draw-section-label { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.bg-papers > .dp-choice { padding: 6px 4px 7px; }
+.bg-papers .dp-art { height: 30px; border-radius: 10px; }
+.bg-papers .dp-v { white-space: nowrap; }
+.bg-paper-spec { margin: 2px 2px 0; font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.bg-paper-say { margin: 0 2px; font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+
 /* Paint-target switcher. Swaps WHICH swatch grid is shown, not what the sheet
    shows: size, opacity and brush stay put underneath and never move. */
 /* width: fit-content is load-bearing. .smooth-seg is a flex container with no

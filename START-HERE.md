@@ -930,6 +930,8 @@ rather than a shared rule.
 | `framebitmap.js` | Flip+player | Frame bitmaps — a painted page is rasterised once per playback, shared rule. |
 | `fullbar.js` | library+gallery+in-post+host gallery | The full-screen bar: one transport, and the SAME one on both surfaces. |
 | `gifttune.js` | player+in-post | THE GIFT'S TUNE (Wrap, step 4; DECISIONS.md, "Wrap, mocked", answer 9, the owner's A, "hand over"): silent until the Open tap; the gift's tune plays as the paper comes off and glides into the drawing's own music; with none, it plays to its end and fades. |
+| `grain.js` | Pad+Flip+player+in-post | The paper a drawing is on, its grain: one of six papers, or Plain (THE PAPERS, A: the owner's "All yes", Dec 14; DECISIONS.md, "Papers"). |
+| `grainrow.js` | Pad+Flip | The Paper row under the ground's colours: one row, both editors (the papers, A: the owner's "All yes", Dec 14). |
 | `gridoverlay.js` | Pad+Flip | Grid overlay — the alignment guides both editors draw over the canvas. |
 | `handoff.js` | Pad+Flip | A DRAWING HANDED TO A HOST'S PAGE (skribl/posttarget.py; lib/posttarget.js: Add to a post, from Skribl's own editor pages where a host's people post). |
 | `handover.js` | Pad+Flip | YOUR HAND, OVER THE EDITOR: for the Pad or Flip inside a host's post (compose mode). |

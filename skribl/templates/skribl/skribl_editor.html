@@ -556,6 +556,11 @@
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/gridoverlay.js') }}" defer></script>
+  {# The paper a drawing is on (lib/grain.js: its grain, laid on screen and in
+     every picture made from the drawing) and the drawer's Paper row that picks
+     it (lib/grainrow.js). Before the editor script, which reads both. #}
+  <script src="{{ skribl_asset('lib/grain.js') }}" defer></script>
+  <script src="{{ skribl_asset('lib/grainrow.js') }}" defer></script>
   {# Shared recent-colour controller. Loaded before the editor script,
      which reads window.SkriblRecentColors at first use. #}
   <script src="{{ skribl_asset('lib/recentcolors.js') }}" defer></script>
