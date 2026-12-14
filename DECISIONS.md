@@ -64769,3 +64769,74 @@ project of its own. Cal's pick: Ink first. Not tested on an iPhone.
 
 **Learned:** Escape does not leave the browser's own full screen in a
 headless Chromium; a check leaves by the band's Leave, as a person does.
+
+## After v331 -- Watercolor that bleeds, with real paints, mocked (Dec 13 evening)
+
+The same mock page (https://claude.ai/artifact/NRaAXGptvmPLS3Uc6gKG2n),
+three more rounds, in the owner's words:
+
+"The watercolor doesn't bleed other colors? Even lines made with watercolor
+stays wet for 12 seconds don't bleed when you go over them with a diff color.
+Think about how to do this. There must be research on how to reproduce water
+color painting. It should bleed shouldn't it? Isn't that how water colors
+work". It did not: each stroke's water stayed its own. Rebuilt after Curtis,
+Anderson, Seims, Fleischer and Salesin, "Computer-Generated Watercolor"
+(SIGGRAPH 1997): a thin layer of water on the paper that runs from wetter to
+drier and carries its pigment, so a wet colour bleeds into the wet paint
+beside it; the paper soaks it up and lets it creep along its fibres; the edge
+dries first, so colour rides out to it and dries darker there.
+
+"I like the water colors. Did you check your results with all available
+research on watercolors in painting programs?" Cal had not, and said so, then
+checked: Curtis 1997 is still the model; Van Laerhoven and Van Reeth
+(2004-2005) made it run live with Kubelka-Munk colour; MoXi (Chu and Tai 2005)
+does ink in paper; Mixbox (2021) mixes paint colours in Kubelka-Munk's terms
+and is licensed for money; Rebelle keeps wet and dry layers, a Dry button and
+a view of what is still wet; Adobe Fresco's live brushes dry a layer on
+demand. No newer model of watercolour itself was found. The four biggest gaps,
+and "Yes" to filling them in the mock:
+
+- **Real paints, each its own.** Nine (Hansa yellow, Quinacridone rose, Skribl
+  violet, Ultramarine, Phthalo blue, Cerulean, Sap green, Burnt sienna, Payne's
+  grey) and clear water, each with how much it settles into the paper's grain,
+  how firmly it stains, how heavy it is and how opaque. A line under the
+  swatches says it in words: "Settles into the paper's texture. Heavy, so it
+  stays where you put it, and it lifts with water."
+- **Colours mix the way paint does**: Kubelka-Munk, each paint's absorption and
+  scattering worked out from how it looks over white and over black (Curtis's
+  section 5.1), in linear light. Yellow and phthalo make green, yellow and
+  ultramarine an olive, and chalky cerulean lightens Payne's grey where
+  ultramarine darkens it. One layer: paints in one place mix; glazes are not
+  kept as layers.
+- **A dry brush**: Water at 3 or less touches only the paper's raised texture,
+  in streaks along the stroke where the bristles drag.
+- **Wet paper, Dry paper, Wetness** under the canvas: the paper soaks for about
+  half a minute; Dry paper settles everything at once and is a stroke like any
+  other (it replays; Undo brings the wet paint back); Wetness shows in blue
+  where it is still wet, and changes nothing.
+
+The opening sample's sky is cerulean now: through the yellow sun's foot it
+bleeds a clean spring green, where ultramarine bled khaki. Skribl violet is a
+touch deeper than #7c5cff so that it darkens when laid thick, not turn electric
+blue.
+
+**Measured** (Chromium here, no iPhone, no Safari): a replay is the drawing
+again to every pixel, a Dry and a dry brush in it (red first, 0.2 off at a
+peak of 0.6, until Clear forgot every cell's settings); in wet paper phthalo
+spreads farther than burnt sienna; dried bands wetted again for 20 seconds,
+ultramarine moved 24% and phthalo 4%; the dry brush paints 44%, 75% and 86%
+of its path at Water 1, 2 and 3, all of it at 5. Speed: each paint is worked
+out only where it is, the same picture as before to 5 parts in 10,000; four
+paints in a soaked page went from 31 ms a step to under 9 at first, and 43
+frames a second with four page-wide strokes spread through it. A screen too
+slow for the paint never freezes: the paint's time runs slower there, and the
+drawing's clock with it, so its replay is still what was drawn.
+
+**Learned:** a paper grain made on a regular grid prints that grid into a long
+soak (every stroke dried as a chain of beads); Kubelka-Munk divides nothing by
+nothing for a trace of paint (black patches); a test that reads the whole paper
+freezes the page while it reads, and the paint dries meanwhile.
+
+Waits on the owner: how the two brushes feel on their phone. Cal's pick is
+still Ink first; Watercolor in the Pad would need this engine in the player
+and a field in the drawing.
