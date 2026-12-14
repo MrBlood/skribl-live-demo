@@ -64840,3 +64840,86 @@ freezes the page while it reads, and the paint dries meanwhile.
 Waits on the owner: how the two brushes feel on their phone. Cal's pick is
 still Ink first; Watercolor in the Pad would need this engine in the player
 and a field in the drawing.
+
+## After v331 -- Paper, pens and watercolor; Ink and papers in the Pad, mocked; everything, eventually (Dec 13 evening)
+
+The brush mock (https://claude.ai/artifact/NRaAXGptvmPLS3Uc6gKG2n) grew on the
+owner's "Also apply all that you learned to our water color tools. Should we
+have choices of paper? Cotton hemp parchment using drawing book specs.. and
+maybe choice of pens (or watercolor). How will that look being redrawn? And
+watercolor palettes?". It is now "Paper, pens and watercolor":
+
+- **Six papers by their specs** (cotton cold press, hot press and rough, hemp,
+  a sketchbook, parchment), each drinking, holding, buckling and showing its
+  grain its own way. Picking one paints the drawing again on it: the answer to
+  "how will that look being redrawn", shown as one picture of the same strokes
+  on all six.
+- **Pens per paper**: today's pen, a fineliner, a fountain pen that feathers on
+  thirsty paper, a pencil that catches the paper's tooth.
+- **Palettes**: five, from fourteen paints (white gouache among them), and Mix
+  for two paints in an exact share.
+- **The rest of the research**: Dry paper sets the paint as a layer underneath
+  (white gouache covers a dried dark, and only tints a wet one); tilt to 45°,
+  wet paint running down, beading along a wash's lower edge and dripping from
+  the paper's channels; blooms and backruns from each paper's own drinking and
+  buckling.
+
+Measured (Chromium here): a replay is the drawing again to every pixel, tilt,
+mixes, Dry and drips in it; 43 to 60 frames a second with the page soaked.
+
+Then "Is this going to be hard to add to skribl pad/flip blooby? Are you
+crafting this with that in mind? Will it replay?", answered from the code. The
+player replays a point's position, width, colour and time, and a brush may only
+shape those (`lib/brushes.js`), so:
+
+- **Ink** (the fountain pen's swell and pool) fits drawings as they are kept: no
+  change to the player, every speed.
+- **Papers**, the ink's feathering and the pencil's grain need one new field, the
+  paper, and about 5 KB more in the player (the mock's code, minified).
+- **Watercolor** is a project: its engine in the player (about 15 KB minified),
+  new fields (paints, mixes, tilts, Dry), exports and Flip's pages. It replays at
+  1× to 4× by working the water out as it plays; 8× and 16× need the painting's
+  states saved along the way. Exact across browsers needs the moving parts free
+  of sine and distance (tables instead), checked in WebKit.
+
+Said plainly too: the mock is a page of its own, not the Pad's code, and the
+build is a port into shared modules that Pad, Flip and the player all load. The
+player's budget has a few hundred bytes of room, so papers and watercolor each
+grow it, with the owner's OK.
+
+**"Yes, but I want to do everything eventually"**, to Cal's "start with the
+fountain pen and papers in the real Pad, as a mock inside the Pad first". The
+order, everything kept:
+
+1. Ink.
+2. Papers, and pens on them.
+3. Watercolor: its engine, palettes, mixing, white gouache and glazes, tilt and
+   drips, the dry brush, Wet paper, Dry paper and Wetness.
+4. Later: a water-soluble pen, whose line bleeds when it is wetted.
+
+**Mocked in the real Pad** (https://claude.ai/artifact/9SkxqANW57wbWCJQDqC7Uh),
+today beside A and B, light and dark, phone and desk:
+
+- **Ink, in the Brush tile.** A: a fifth choice, the drawer's width, under today's
+  four, its four settings under it once picked, named Ink so it fits the tile
+  beside Pen, Marker, Pencil and Air. B: today's Pen gets the flow.
+- **Papers, in Background.** A: a Paper row of seven grains (Plain and the six)
+  under the colour dots, apart from the colour, so Dark with Cold press is black
+  watercolour paper. B: each paper a ground of its own, in its own colour. The
+  empty canvas's row (Dark, Paper, White, Color) is unchanged in both.
+
+Cal's picks: A, Ink, A. Pad and Flip: shared, the one drawer. Measured: every
+new word 7.4:1 or more in light and 8.4:1 or more in dark, as painted; the paper
+tiles 80 × 62 px; nothing cut short on a 402 px phone or a desk; no errors. Not
+tested here: an iPhone, Safari, Segoe UI.
+
+Waits on the owner, four questions ("all yes" is A, Ink, A and yes): Ink A or B;
+its name, Ink or Fountain pen; papers A or B; Ink first, then the papers.
+
+**Learned:**
+
+- The Pad's own pages refuse an injected script (its content security policy).
+  A mock laid into the real Pad is shot with the browser told to bypass it, and
+  the real page stays as strict as it is.
+- A mock's button that borrows the drawer's own `data-brush` sends the Pad's code
+  looking for a preset that does not exist. Name a mock's parts its own.
