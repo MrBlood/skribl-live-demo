@@ -6929,3 +6929,28 @@ Checks: `verify_socialposts.py` 36 (Home on a 3x phone, as painted),
 `verify_createpost.py` 17, `verify_previewcache.py` 7b, `verify_inline.py`,
 `verify_sharecard.py`, `verify_rewrap.py`, `verify_socialdrawback.py` 6,
 `verify_editpost.py` 5.
+
+## 126. A piece in progress wears a released piece's line (Dec 13)
+
+The owner, in the Studio: "The studio is better, not player has no controls
+until released? Why is that?" It was a gap, not a choice: a released piece is
+a post and played in a post's player, with the line under it; a piece in
+progress played in the draft player, the small one Make previews a drawing
+with (mute, loop and a hairline). Then "Yes" to the same line on both.
+
+- **The easel's piece and any piece put on it** wear a released piece's line:
+  out of sight until it plays, then under the board at its width (the board
+  clips its drawing, so `studio.js` moves the line out from under it once the
+  player has it): the scrubber, the speeds, mute, loop and full screen.
+- **Its sittings are chapters of the strip** where the Pad kept its takes
+  (section 115's chapters, now on the easel as round four's A said): a
+  draft's line keeps where each sitting began and the replay's own length
+  (`_draft_line`: `begins`, `play`), by the same clock as a post's. A draft
+  saved before this keeps no `play`, so it shows no chapters until it is
+  saved again.
+- **Full screen** opens around it as around a post, its corner the piece's
+  name and yours; leaving puts it back filling its board.
+- **On a phone** the piece grows into the sheet and plays there, its line
+  under it, as a released piece's.
+
+Checks: `verify_studio.py` 19.

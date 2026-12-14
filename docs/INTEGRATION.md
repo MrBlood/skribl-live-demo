@@ -1294,7 +1294,15 @@ Pass the id to the macro rather than wrapping it in a div of your own — `attac
 takes the player element itself. `skribl_inline_draft(id, controls=false)` drops
 the mute/loop cluster for a page that has its own transport, and
 `progress=false` hides the player's own progress hairline for a page that
-draws its own scrub track — `/library` passes both.
+draws its own scrub track — `/library` passes both. `line=True` gives the
+draft a post's line under it instead (`line_waits`, `full` and `full_meta`
+as `skribl_inline`'s): the scrubber, the speeds, mute, loop and full screen.
+The player finds the line as the box's next sibling when `attach` runs; a
+page that frames the box (the Skribl site's Studio, whose board clips its
+drawing) moves the line out of the frame after `attach`. Its words come from
+the box's `data-skribl-line`, set before `attach`, and a sitting is placed at
+its `begins` over its `play`, a draft's line keeping both
+(`list_drafts`' `line`).
 
 The draft takes its drawing's shape, as the post will: each time `attach` or
 `adopt` hands it a drawing, the box follows that drawing's canvas, so a 4:3 or

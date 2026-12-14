@@ -64714,3 +64714,58 @@ card's drawing, never in the drawing; Flip on a phone), `verify_inline.py`
 `verify_previewcache.py` 7b, `verify_rewrap.py` (the new moment),
 `verify_socialposts.py` 36 (Home on a 3x phone), `verify_socialdrawback.py`
 6, `verify_editpost.py` 5.
+
+## After v331 -- A piece in progress wears a released piece's line; Ink and watercolor, mocked (Dec 13 evening)
+
+The owner, after A: "The studio is better, not player has no controls until
+released? Why is that? Does saving draft save text from a post too? Also, if
+the canvas is touch sensitive and you can make thin and thick lines, how does
+that work if we set pencil thickness? Should there be a drawing pen setting?
+... also maybe saturate like ink would if you push on the same spot for a
+minute?" Cal's answers, read off the code:
+
+- **The Studio's player:** a gap, not a choice (it was written down as
+  waiting under "Watching the sittings": "the Studio's easel has no scrubber
+  yet"). A released piece plays in a post's player with its line; a piece in
+  progress played in the draft player, the one Make previews a drawing with.
+- **Save draft and a post's words:** no. Save draft keeps the drawing and its
+  name, on the account. Make keeps the post being written (its words, its
+  drawing, a quote, a draw-back) on that device alone, for a fortnight, one
+  at a time (compose.js KEPT); posted or emptied, it is forgotten.
+- **Size and pressure:** the Size is the widest a line gets; with a stylus
+  that reports pressure (an Apple Pencil on an iPad), from about a third of
+  it at the lightest touch to all of it (lib/pressure.js, on by default in
+  the Draw drawer). A finger draws one width; iPhones take no Apple Pencil.
+  The Pencil and Airbrush brushes thin as they speed up (lib/brushes.js).
+  Not tested on hardware here.
+
+Then "Yes, and mock settings for that brush like bleed rate and pool size
+and... maybe think about a water color brush that would work like a water
+color brush with wetness settings and bleeding colors liquid brush style",
+read as yes to both of Cal's two: the line on a piece in progress, and the
+Ink brush mocked.
+
+**Built: the line** (docs/SOCIAL-SITE.md section 126).
+`skribl_inline_draft(line=True, line_waits, full, full_meta)` lays a post's
+line beside a draft's box (the line's markup now one macro, both players');
+the Studio's easel and its piece-in-progress template wear it, and
+`studio.js` moves it out from under the board's clip once the player has it,
+the board's shape copied to it. Its sittings: a draft's line now keeps the
+replay's own length with them (`_draft_line`, `play` beside `begins`, the one
+clock), and the Studio hands both to the player (`told`). Full screen wraps
+the box in a stage (lib/postfull.js), which fills the board as the box did.
+A draft saved before keeps no `play`: no chapters until it is saved again.
+
+**Mocked: Ink and Watercolor**, one page to draw on
+(https://claude.ai/artifact/NRaAXGptvmPLS3Uc6gKG2n): Pen (today's), Ink
+(Swell, Bleed rate, Pool size, Deepen; it pools where the pen rests) and
+Watercolor (Water, Bleed, Pigment, Edges, Grain; wet colours run into each
+other and dry with a rim), a replay at 1x, 2x and 4x, a sample replaying as
+it opens. Ink fits drawings as they are kept (each point its own width and
+colour), so the replay shows it pool and a viewer downloads nothing new;
+its edge stays clean. Watercolor is a simulation of water and pigment that
+would need a painting engine in the player and a field in the drawing: a
+project of its own. Cal's pick: Ink first. Not tested on an iPhone.
+
+**Learned:** Escape does not leave the browser's own full screen in a
+headless Chromium; a check leaves by the band's Leave, as a person does.
