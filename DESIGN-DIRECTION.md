@@ -1,5 +1,11 @@
 # Skribl — the design direction
 
+**Read this as the Pad's design brief, from v219.** Since then Skribl has become
+the drawing engine of Blooby, the product (DECISIONS.md, "Blooby is the one home:
+blooby.app only", Dec 13). The mission, the vibe and every principle as they stand
+are `docs/MISSION.md`, in the owner's own words; what follows is kept as written,
+and its principles for the drawing surface still hold.
+
 Written at the v219 seal, from the owner's brief and an external design critique.
 This is not a punch-list. It is the shape the product should take, and the next
 session should treat it as the frame rather than as a list of tickets.

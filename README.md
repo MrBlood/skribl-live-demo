@@ -1,7 +1,16 @@
-# Skribl Live Demo
+# Blooby, and Skribl, its drawing engine
 
-Server-backed Flask app for **Skribl Pad** (record-and-replay drawing) and
-**Skribl Flip** (frame-by-frame animation), plus a public player for sharing.
+**Blooby** ([blooby.app](https://blooby.app)) is a social site where people
+talk in drawings: a drawing replays the way it was drawn, and the answer to a
+drawing can be a drawing (Draw back). Artists make their work in the Studio,
+apart from everybody, until they release it.
+
+**Skribl** is its drawing engine, the heart of Blooby: **the Pad**
+(record-and-replay drawing), **Flip** (frame-by-frame animation) and the player
+that replays them, at every speed. It is kept as a clean package (`skribl/`)
+behind documented seams, so it also mounts into any Flask app; the site itself
+is `social/`. This repository keeps the name it had as Skribl's demo.
+
 🩸 Built with help from a friend, Cal.
 
 Current version: **v331** (`SKRIBL_VERSION` in `skribl/core.py`; the archive filename is derived from it)
@@ -47,16 +56,22 @@ with the build it belongs to — none of them is an archive hash.
 
 ## Reviewing this project — start here
 
-1. **`START-HERE.md`** — the working brief: architecture, invariants, and the
+1. **`docs/MISSION.md`** — what we are doing here, in the owner's own words:
+   the mission, the vibe and every principle. Then the newest "Handoff" at the
+   bottom of `DECISIONS.md`: where things stand.
+2. **`START-HERE.md`** — the working brief: architecture, invariants, and the
    known-open list.
-2. **`DECISIONS.md`** — why the tree is the way it is, one entry per change,
-   newest at the bottom (its version log explains the repeated numbers).
-   `docs/HANDOFF.md` is the v100–v131 archive and stops there by design.
-3. **`docs/INTEGRATION.md`** — how this gets embedded into a larger Flask app.
-   Rewritten and verified; see the section at the top of this file.
-4. **`harness/README.md`** — the test suites and how to run them.
-5. **`DECISIONS.md`** — the decisions that are the owner's to confirm, and the
-   reasoning record behind the current shape.
+3. **`DECISIONS.md`** — why the tree is the way it is and the reasoning behind
+   each decision, one entry per change, newest at the bottom (its version log
+   explains the repeated numbers). `docs/HANDOFF.md` is the v100–v131 archive
+   and stops there by design.
+4. **`docs/SOCIAL-SITE.md`** — Blooby: the site's plan, the owner's decisions
+   for it, and what is built, piece by piece.
+5. **`docs/INTEGRATION.md`** — how Skribl gets embedded into a Flask app
+   (Blooby is one; `examples/host_app` is another). Rewritten and verified;
+   see the section at the top of this file.
+6. **`harness/README.md`** — the test suites and how to run them.
+7. **`WORKING-AGREEMENTS.md`** — how the work is done here.
 
 A note on the docs: prose claims have gone stale before and `harness/verify_docs.py`
 now exists to catch the classes that did. **When a doc and the code disagree,
@@ -70,8 +85,9 @@ and the suite are right.
 ## Layout
 
 ```
-app.py                     Host app: Flask, DB, secret key; registers the blueprint
-skribl/                    The blueprint package — everything Skribl owns
+app.py                     Host app: Flask, DB, secret key; registers Skribl and the site
+social/                    Blooby, the site: people, posts, Draw back, the Studio (docs/SOCIAL-SITE.md)
+skribl/                    The blueprint package — everything Skribl, the drawing engine, owns
   routes.py                HTTP routes (API + pages)
   models.py                SQLAlchemy models; attach_to_metadata for a host
   validation.py            Payload + media validation and resource caps
@@ -100,7 +116,8 @@ skribl/                    The blueprint package — everything Skribl owns
     lib/                   Modules shared across surfaces (audioloop, holdtiming, …)
     gifenc.min.js          Vendored GIF encoder (build command in its banner)
     mp4-muxer.min.js       Vendored MP4 muxer
-docs/                      Handoff, integration guide, refactor notes
+examples/host_app/         A second, worked host: Skribl mounted in a site of its own
+docs/                      Mission, handoff, integration guide, the site's plan, refactor notes
 harness/                   Browser test suites (Playwright) + release tooling
 ```
 
@@ -299,6 +316,10 @@ All optional in development, where safe defaults apply. **`SECRET_KEY` is requir
 | `SKRIBL_RATE_MAX_POSTS` | 20 | Posts per IP per hour |
 | `SKRIBL_MAX_DRAFTS` | 100 | Saved drafts one signed-in author keeps |
 | `SKRIBL_MAX_DRAFT_BYTES` | 209715200 | All of one author's saved drafts together (200 MB) |
+
+Blooby's own addresses (`SKRIBL_SOCIAL_HOSTS`, `SKRIBL_SOCIAL_HOME_HOSTS`,
+`SKRIBL_SOCIAL_MOVED_HOSTS`) and the rest of the site's settings are in
+`docs/SOCIAL-SITE.md`, "The move to blooby.app".
 
 ## Deploy
 
