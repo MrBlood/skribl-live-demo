@@ -356,8 +356,8 @@
 {%- endmacro %}
 
 {#  THE LINE, ONCE: a post's (skribl_inline line=...) and a draft's (skribl_inline_draft line=...). #}
-{% macro _skribl_inline_line(waits, full) -%}
-<div class="skribl-inline-line is-muted is-silent{% if waits %} is-waiting{% endif %}">
+{% macro _skribl_inline_line(line_waits, full) -%}
+<div class="skribl-inline-line is-muted is-silent{% if line_waits %} is-waiting{% endif %}">
   <div class="skribl-inline-row">
     <div class="skribl-inline-scrub" aria-label="Scrub"></div>
 {{ _skribl_inline_controls(full=full) }}
