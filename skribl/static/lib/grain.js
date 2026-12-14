@@ -28,7 +28,6 @@
  * comes from a hash of where it is, never from a sequence, so a paper is the
  * same paper on a drawing of any size.
  *
- *   SkriblGrain.of(background)                  -> the paper's id, or '' for Plain
  *   SkriblGrain.draw(ctx, id, which, w, h, ground[, amp])
  *       lays 'under' or 'over' into ctx over [0,w] x [0,h] of ctx's own
  *       units (the caller's transform puts the drawing there); `ground` the
@@ -53,11 +52,6 @@
     sketch:[0.03,  2,   4.4,  0,     0],
     parch: [0.01,  3,   9,    0,     0.06]
   };
-
-  function of(bg) {
-    var g = bg && bg.grain;
-    return (typeof g === 'string' && Object.prototype.hasOwnProperty.call(P, g)) ? g : '';
-  }
 
   /* A number in [0, 1) for a lattice point, the same everywhere. */
   function hash(i, j, k) {
@@ -236,5 +230,5 @@
     });
   }
 
-  global.SkriblGrain = { of: of, draw: draw, lay: lay, CELL: CELL, IDS: Object.keys(P) };
+  global.SkriblGrain = { draw: draw, lay: lay, IDS: Object.keys(P) };
 })(window);

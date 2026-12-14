@@ -2004,7 +2004,15 @@ with sync_playwright() as sp:
     #   first: the rule and the script's line written without spaces, the
     #   why in the script's comments (stripped). 86,945 B measured, against
     #   86,774 before it.
-    EMBED_RATCHET = 86_945
+    # RAISED (the papers, A: the owner's "All yes", Dec 14, with leave to
+    #   grow the player about 5 KB for them), for one named cost: +591 B
+    #   served (inlineplayer.js: a post's paper read with its colour, the
+    #   grain painted with the ground, its shadow laid over the canvas, and
+    #   lib/grain.js named on the script's tag and fetched for a post on a
+    #   paper alone, as the recolours' and the blur's modules are). The paper
+    #   itself, 6,558 B, comes only with such a post (verify_jsstrip pins it).
+    #   87,536 B measured, against 86,945 before it.
+    EMBED_RATCHET = 87_536
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
