@@ -517,6 +517,34 @@ _sth, _jh = send(ANA, "/social/posts", {"words": "", "payload": _heavy})
 check("a small one of 300 KB posts: walked as an image, as the card is, never counted in the payload's remainder"
       " (256 KB) as a key the schema does not know", len(_noise) > 256_000 and _sth == 200,
       json.dumps({"bytes": len(_noise), "post": _sth, "said": str(_jh)[:160]}))
+
+# THE SHARP ONE (the owner, Dec 13: "The resolution on the feed images is
+# poor"): /s/<id>/poster?w=l, the drawing alone up to 1600 pixels that a card
+# rests on whole, kept beside the drawing (never in it) and served by the
+# same rules: one row read, kept and asked again with its own ETag, and a
+# private drawing's to a stranger is the blank, never a 304.
+print("\n7b — THE SHARP ONE")
+SHARP = png((255, 140, 0), w=96, h=64)
+_d7l = drawing(SMALL["card"])
+_d7l["thumbnailLarge"] = data_url(SHARP)
+_st7l, _j7l = send(ANA, "/social/posts", {"words": "With its sharp one", "payload": _d7l})
+S7L = skribl_of(_j7l.get("post"))
+_l1, _st7l_s = heard(ANON, f"/s/{S7L}/poster?w=l")
+_whole7l, _path7l, _kept7l = read_whole(_st7l_s), read_by_path(_st7l_s), read_kept(_st7l_s)
+_l2 = ask(ANON, f"/s/{S7L}/poster?w=l", _l1[2])
+_card7l = ask(ANON, f"/s/{S7L}/poster")
+check("?w=l: the sharp one, kept and asked again with its own ETag (not the card's), a 304 on asking again;"
+      " the poster itself is still the card",
+      _st7l == 200 and kept(_l1, SHARP) and again(_l2, _l1[2]) and kept(_card7l, SMALL["card"])
+      and _l1[2] != _card7l[2], json.dumps({"post": _st7l, "sharp": show(_l1), "again": show(_l2), "card": show(_card7l)}))
+check("?w=l reads one row: no statement reads the payload, whole or by a JSON path",
+      not _whole7l and not _path7l and len(_kept7l) == 1,
+      json.dumps({"whole": [x[:160] for x in _whole7l], "by path": len(_path7l), "kept": len(_kept7l)}))
+set_visibility(S7L, "private")
+_priv7l = ask(ANON, f"/s/{S7L}/poster?w=l", _l1[2])
+set_visibility(S7L, "public")
+check("?w=l by the same rule: a private drawing's sharp one to a stranger, with its ETag, is the blank, never a 304",
+      fallback(_priv7l), json.dumps(show(_priv7l)))
 from skribl import read_payload  # noqa: E402
 with app.test_request_context("/"):
     _env = ANON.get(f"/api/skribls/{S7}").get_json(silent=True) or {}

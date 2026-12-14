@@ -73,7 +73,7 @@ before the response leaves. You now have:
     GET  /skribl/flip                     the frame-by-frame animation editor
     GET  /skribl/s/<public_id>            the public player (404, same page, when the Skribl is not there)
     GET  /skribl/s/<public_id>/card.png   share-card image
-    GET  /skribl/s/<public_id>/poster     the in-post poster (the drawing, or a blank); ?w=s, its small one
+    GET  /skribl/s/<public_id>/poster     the in-post poster (the drawing, or a blank); ?w=s, its small one; ?w=l, its sharp one
     POST /skribl/api/skribls              create
     GET  /skribl/api/skribls              feed listing (metadata only)
     GET  /skribl/api/skribls/<id>         one Skribl, with payload (and a counted play)
@@ -320,9 +320,9 @@ stores a skribl's public id on each; `skribl.describe_posts(ids,
 viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
-`on_photo`, its `wrap` and its `comes_off`, so a page of your feed reads its
-drawings' sizes, lines, plays, grounds, pictures and papers in one query
-without importing Skribl's models:
+`on_photo`, its `wrap`, its `comes_off` and its `sharp`, so a page of your
+feed reads its drawings' sizes, lines, plays, grounds, pictures and papers in
+one query without importing Skribl's models:
 
 ```python
 drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
@@ -330,8 +330,30 @@ drawings = skribl.describe_posts([p.skribl_id for p in posts], viewer_id=me_id)
 ```jinja
 {% set sk = drawings.get(post.skribl_id) %}
 {{ skribl_inline(post.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h,
-                 line_info=sk.line) if sk else skribl_inline(post.skribl_id) }}
+                 line_info=sk.line, sharp=sk.sharp) if sk else skribl_inline(post.skribl_id) }}
 ```
+
+**Its sharp one** (Dec 13; the owner, of a drawing at rest in the feed: "The
+resolution on the feed images is poor compared to what they actually look
+like. Can that be fixed?"). At rest a box showed the card, which gives a
+square drawing 492 pixels where a phone shows it about 940. The editors now
+post the drawing alone beside the card, from the same picture, up to 1600
+pixels on its long side and never drawn up (`thumbnailLarge`,
+`lib/postedcard.js` `sharp`: a WebP where the browser writes one, else a
+JPEG). Skribl keeps it beside the post, never in the drawing
+(`skribl_post_pictures.large`, its own revision, e41c9b7a2d58), checked as a
+card is and with a photo's place taken off it; one that is not fit is
+dropped and the drawing posted all the same. `sharp` is True for a drawing
+that has one, and `skribl_inline(sharp=True)` rests the box on it whole
+(`/s/<id>/poster?w=l`) in a box of the drawing's shape, never over your own
+`poster`; leave it out and the box rests on the card's crop as before. A
+drawing from before has none (there is nothing to make it from), and on a
+site that has not run the revision nothing reads or writes the column.
+Wrap it again replaces it with the card; a wrap saved without one leaves
+none, and `?w=l` is then the blank, never the card, which laid whole shows
+its margins. Same rules as the poster: kept and asked again where anybody
+may see it, a private drawing's the blank. (`harness/verify_createpost.py`
+17, `verify_previewcache.py` 7b, `verify_inline.py`, `verify_sharecard.py`.)
 
 **Building on one** (Nov 19). `skribl.read_payload(id, viewer_id=...)` is
 one drawing's payload, as the player is handed it (a copy, stripped as the

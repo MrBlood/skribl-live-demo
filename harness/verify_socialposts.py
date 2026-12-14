@@ -7603,6 +7603,87 @@ registerProcessor('skr-rec', SkrRec);"""
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(35, exc)
 
+    if part(36, "a drawing at rest rests on its sharp picture, whole, where it has one; one from before on its card"):
+        try:
+            # THE SHARP ONE (the owner, Dec 13, of a drawing at rest on Home: "The
+            # resolution on the feed images is poor compared to what they actually
+            # look like. Can that be fixed?"). A drawing posted since carries the
+            # drawing alone, up to 1600 pixels (skribl/pictures.py), and its card
+            # rests on it whole (/s/<id>/poster?w=l): Shay posts one with it and
+            # one as a drawing from before is, each with the share card in the
+            # card's colours (share_card), the sharp one orange with a violet
+            # mark in each corner. Read on Home, on a phone at 3x, as painted.
+            S_GROUND, S_MARK = (255, 140, 0), (120, 0, 200)   # colours the card does not wear
+
+            def sharp_png(w, h):
+                im = Image.new("RGB", (w, h), S_GROUND)
+                d = ImageDraw.Draw(im)
+                for x, y in ((0, 0), (w - 140, 0), (0, h - 140), (w - 140, h - 140)):
+                    d.rectangle([x, y, x + 139, y + 139], fill=S_MARK)
+                buf = io.BytesIO()
+                im.save(buf, "PNG")
+                return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+            sh = someone(b, "sha36", "Shay Ito")
+            c36 = sh.client()
+            c36.get("/social/")
+            body_a, body_b = drawing(seed=36), drawing(seed=37)
+            body_a.update(thumbnail=share_card(816, 612), thumbnailLarge=sharp_png(1600, 1200))
+            body_b.update(thumbnail=share_card(816, 612))
+            st_a, j_a = c36.post_json("/social/posts", {"words": "sharp36 with its sharp one", "payload": body_a})
+            st_b, j_b = c36.post_json("/social/posts", {"words": "sharp36 from before", "payload": body_b})
+            keys36 = {"sharp": j_a.get("post") if isinstance(j_a, dict) else None,
+                      "before": j_b.get("post") if isinstance(j_b, dict) else None}
+            REST36 = """(key) => { const c = document.querySelector('.post-card[data-post="' + key + '"]');
+              const box = c && c.querySelector('.skribl-inline'), img = box && box.querySelector('.skribl-inline-poster');
+              if (!img) return null; const b = box.getBoundingClientRect(), r = img.getBoundingClientRect();
+              const bw = parseFloat(getComputedStyle(box).borderTopWidth) || 0;
+              return { src: img.getAttribute('src'), whole: img.classList.contains('is-whole'), clip: getComputedStyle(img).clipPath,
+                       natural: [img.naturalWidth, img.naturalHeight], shown: [Math.round(b.width * devicePixelRatio), Math.round(b.height * devicePixelRatio)],
+                       off: +Math.max(Math.abs(r.left - b.left - bw), Math.abs(r.top - b.top - bw),
+                                      Math.abs(r.right - b.right + bw), Math.abs(r.bottom - b.bottom + bw)).toFixed(2) }; }"""
+            ctx, pg = browser_as(b, sh, "phone", "light", scale=3)
+            pg.goto(BASE + "/social/")
+            rest36, paint36 = {}, {}
+            for k, key in keys36.items():
+                sel = f'.post-card[data-post="{key}"] .skribl-inline'
+                pg.locator(sel).scroll_into_view_if_needed(timeout=10000)
+                pg.wait_for_function("(s) => { const i = document.querySelector(s + ' .skribl-inline-poster');"
+                                     " return i && i.complete && i.naturalWidth > 0; }", arg=sel, timeout=15000)
+                pg.wait_for_timeout(250)
+                rest36[k] = pg.evaluate(REST36, key)
+                im36 = Image.open(io.BytesIO(pg.locator(sel).screenshot(timeout=5000))).convert("RGB")
+                W36, H36 = im36.size
+                near36 = lambda c, t: abs(c[0] - t[0]) + abs(c[1] - t[1]) + abs(c[2] - t[2]) < 90
+                marks, card, orange = [0, 0, 0, 0], 0, 0
+                for n_, c_ in enumerate(im36.getdata()):
+                    if near36(c_, S_MARK):
+                        marks[(2 if n_ // W36 >= H36 / 2 else 0) + (1 if n_ % W36 >= W36 / 2 else 0)] += 1
+                    elif near36(c_, S_GROUND):
+                        orange += 1
+                    elif near36(c_, CARD_GROUND) or near36(c_, CARD_FOOT) or near36(c_, CARD_MARK):
+                        card += 1
+                paint36[k] = {"marks": marks, "card": card, "orange": round(orange / (W36 * H36), 3)}
+            close_ctx(ctx, pg)
+            ra, rb = rest36.get("sharp") or {}, rest36.get("before") or {}
+            check("on Home, a drawing with its sharp picture rests on it whole: /s/<id>/poster?w=l with is-whole, laid on"
+                  " the box itself (no card crop, no clip), its four corners painted and none of the card's colours",
+                  st_a == 200 and ra.get("whole") is True and "w=l" in (ra.get("src") or "") and ra.get("off", 9) <= 0.5
+                  and ra.get("clip") in ("none", "") and min(paint36["sharp"]["marks"]) >= 300
+                  and paint36["sharp"]["card"] == 0 and paint36["sharp"]["orange"] >= 0.5,
+                  json.dumps({"post": st_a, "rest": ra, "paint": paint36.get("sharp")})[:600])
+            check("...with at least as many pixels as the box shows on a 3x phone, where the card gave the drawing 656",
+                  ra.get("natural") and ra["natural"][0] >= ra["shown"][0] and ra["natural"][1] >= ra["shown"][1],
+                  f"picture {ra.get('natural')}, shown {ra.get('shown')}")
+            check("...and a drawing from before, with none, rests on its card as it did: the card's crop and its clip,"
+                  " never ?w=l, nothing of a sharp one painted",
+                  st_b == 200 and rb.get("whole") is False and "w=l" not in (rb.get("src") or "x=l")
+                  and rb.get("clip") not in ("none", "", None) and paint36["before"]["orange"] == 0
+                  and max(paint36["before"]["marks"]) == 0,
+                  json.dumps({"post": st_b, "rest": rb, "paint": paint36.get("before")})[:600])
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(36, exc)
+
     if part(8, "no page errors, no console errors, no CSP violations"):
         for who in list(_people.values()):
             ERRS.extend(f"csp: {v}" for v in who.csp())
