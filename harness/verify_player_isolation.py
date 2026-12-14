@@ -1172,7 +1172,13 @@ with sync_playwright() as sp:
     #   toast). Spent first: the messages' word said once, not at each of six
     #   (+206 B before), and the words script only where a host names the
     #   app, so this page's HTML is as it was; 163,908 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 163_908, 153_800
+    # RAISED (Ink, the owner's "All yes", Dec 14), with verify_jsstrip's
+    #   line, +57 B -- app.js: a stroke's first point says it has no point
+    #   before it (null, which the tapers read as 0 and Ink as its own start),
+    #   and a pinch stops the pool with the stroke. Main red after #1343: the
+    #   Ink pull request ran neither suite, which what the player loads runs
+    #   together; 163,965 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 163_965, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
