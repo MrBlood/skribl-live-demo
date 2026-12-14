@@ -2152,12 +2152,14 @@ with sync_playwright() as p:
             for k in range(3):
                 pts += [{"x": round(250 + i * 12 + k * 40, 1), "y": round(220 + math.sin(i / 3) * 50, 1),
                          "color": "#7c5cff", "size": 7, "t": i * 400, "start": i == 0} for i in range(10)]
-            three = drawing(seed=81)
+            # Tall, so its board is taller than a draft's own preview lets a box be (inlineplayer.css is-preview):
+            # the stage full screen leaves behind has to fill the board itself, not by the shapes agreeing.
+            three = drawing(seed=81, size=(612, 816))
             three["frames"][0]["strokes"], three["frames"][0]["strokeGroups"] = pts, [10, 10, 10]
             three["takes"] = [{"at": T0, "from": 0}, {"at": T0 + 10 * DAY, "from": 10}, {"at": T0 + 21 * DAY, "from": 20}]
             ivy = member(b, "ivy", "Ivy Lane")
             older = save_draft(ivy, "pad", f"An older one {tag19}", drawing(seed=82), thumb_of((31, 27, 46)))
-            newest = save_draft(ivy, "pad", f"Three sittings {tag19}", three, thumb_of((124, 92, 255)))
+            newest = save_draft(ivy, "pad", f"Three sittings {tag19}", three, thumb_of((124, 92, 255), (180, 240)))
             # THE LINE OF A BOX, AS PAINTED: where it is (out of the board's clip, under it, at its width), what it
             # holds (the scrubber's strip, the speeds, mute, loop, full screen), its sittings read off the strip
             # (columns open top to bottom inside the bar), and the board's height.
