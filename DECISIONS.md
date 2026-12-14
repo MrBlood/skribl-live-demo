@@ -65003,3 +65003,134 @@ verify_letters 97/97, verify_docs 164/164. Not tested here: an iPhone, Safari,
 an Apple Pencil's pressure.
 
 Next: the papers, A (the owner's yes).
+
+## After v331 -- The papers: a Paper row of seven grains under Background's colours (the owner's "All yes", Dec 14)
+
+The owner's "All yes" to the Ink and papers mock (DECISIONS, "Paper, pens and
+watercolor; Ink and papers in the Pad, mocked"): papers as A, the grain a row of
+its own under Background's colour dots and apart from the colour, built after
+Ink, the player allowed to grow by about 5 KB for it.
+
+**As built:**
+
+- **The row** (`_skribl_draw_drawer.html`, `lib/grainrow.js`, new, both
+  editors). Under Background's colours and only there (`lib/painttarget.js`
+  shows it with them): Paper, then seven choices four across, each a picture of
+  its paper on the ground chosen, its grain made stronger so a tile this small
+  shows it: Plain, Cold press, Hot press, Rough, Hemp, Sketchbook, Parchment.
+  Under them the chosen paper's spec ("300 gsm · 100% cotton · cold pressed")
+  and a line about it, ending "Any colour above, Dark too." The lines say only
+  what the paper is; what a pen does on it comes with the pens.
+- **The paper** (`lib/grain.js`, new). Two layers, made for the paper, its
+  colour and the drawing's own size: the grain, solid, under the photo and the
+  ink (the ground lit from the top left, its tooth's hills lighter and its
+  valleys darker, Hemp's strands, Parchment's warm mottle), and the valleys'
+  shadow, see-through, over everything, so ink sits in the paper and a line is
+  never lightened. In the drawing's own units, a texel to 2.4 of its pixels, so
+  it scales with the drawing; from a hash of where it is, so a paper is the same
+  paper at every size. On a screen each layer is a canvas of its own beside the
+  drawing's (made the first time a drawing on a paper shows there); in a
+  picture they are painted in.
+- **Kept with the drawing:** `background: { color, grain }`, the key only on a
+  paper, so a drawing on Plain writes what it always wrote. The server keeps
+  unknown keys in `background` as it always has, and nothing on it reads the
+  grain. A paper this page does not know is kept through a save and drawn as
+  Plain.
+- **The Pad:** `app.js` keeps the paper and lays it on the screen (the link page
+  loads that file too); what only the editor does is `editor_draft.js`'s: the
+  row, what is saved, `grainInto` for the pictures. Every picture made from a
+  drawing carries it: the PNG, the GIF (not a see-through one, which has no
+  ground), both videos, the card and the sharp picture a post rests on, the
+  drafts' pictures.
+- **Flip:** one paper for the whole Flip, as its colour is. The grain is painted
+  with the ground (`drawBackdrop`), so every page, tile and file has it; its
+  shadow is a layer over the pad, and `drawFrameTo` paints it into pictures.
+- **A draw-back** sits on the original's paper as well as its colour, and a tap
+  on another paper says the background is theirs (`lib/drawback.js`). **A face**
+  framed for a profile keeps its paper (`lib/faceframe.js`).
+- **New Skribl** starts on Plain; its Undo brings the paper back. A paper picked
+  on an empty canvas is work, as a picked colour is.
+- **The players fetch it only for a drawing on a paper**, so a page of drawings
+  on Plain pays nothing: the link page names `lib/grain.js` beside the other
+  modules it fetches when needed (`SKRIBL_GRAIN`), the in-post player on its
+  script tag (`data-grain`).
+- **A solid paper, the frame's edge over it.** The first paper was see-through,
+  made to come out right over its colour, and took the link page's frame
+  vignette into its valleys: the hills, near white, kept their light while the
+  valleys took the shade, and the edges went blotchy. So the paper is solid, the
+  vignette steps aside on a paper (the paper's own light is its depth), and the
+  frame's one-pixel edge is drawn over it, an outline on the shadow's layer.
+- **How it works** says what Paper is, in the Background tip.
+
+**Pad and Flip:** shared. One drawer partial, one row module, one paper module.
+
+**The player grows:** the link page's script by 519 B (app.js: the paper read
+and laid, the module fetched for one; +1,173 B before the editor's half went to
+editor_draft.js), its HTML by 55 B (the module's address), the in-post player by
+591 B. The paper itself, 6,558 B, comes only with a drawing on a paper, pinned
+in `verify_jsstrip` as the other modules fetched when needed are. Each ratchet
+raised by what it measured, with its note. Everyone's player grows by about
+0.6 KB; a drawing on a paper fetches 6.6 KB more, past the 5 KB the mock
+estimated for that case.
+
+**The checks** (`verify_papers`, new, 52 rows): the row, Pad and Flip on a
+phone (under Background's colours and only there, seven in the owner's order, a
+finger's size, names whole, each picture its paper, a pick lit alone and said);
+its words at 7:1 or more, light and dark, as painted (the contrast census never
+opens Background); the paper laid on the canvas's box, its grain painted, flat
+on Plain, on Dark too; Flip's pad painting it in its own pixels; what is posted
+keeping it, and nothing new on Plain; back after a reload; New Skribl on Plain,
+its Undo bringing it back; the picture a post rests on carrying both layers (its
+hills lit above the paper's colour, its valleys shaded below it); the link page
+fetching the module once for a paper and never for Plain, laying both layers on
+the canvas's box, even from edge to middle, the frame's edge over it; the feed's
+player fetching it once, for a paper post alone, its shadow on the canvas's own
+box, the live canvas painting the grain and a Plain one's flat.
+
+Shown red, each break in its own copy of the tree: 26 in all, every one red (the first spread-only card check stayed green with the grain taken out, and was rewritten).
+Among them the row never shown, its pictures unpainted, a pick unlit, the Pad
+never laying it, Flip's pad without it and its shadow unlaid, each editor saving
+or restoring without it, New Skribl keeping it and Flip's Undo losing it, Plain
+writing a grain key, no grain on Dark, the card without its grain and without its
+shadow, the link page never fetching or fetching for all, the frame's edge not
+drawn, the see-through paper (the blotchy edges back), the feed never told or
+never asking, its shadow unlaid, its grain unpainted, and a faint ink on the
+row's words.
+
+**Learned:**
+
+- **A see-through layer is made for what is under it, and a screen puts more
+  under a drawing than its colour.** The frame's vignette was screen-only and
+  darker at the edges; a layer made to be exact over the flat colour turned it
+  into blotches. A layer that has to be exact goes solid, and what the screen
+  drew under it goes over it.
+- **A spread of light cannot tell two layers apart.** The posted picture kept a
+  grain to see with either layer taken out; on a light paper the hills only the
+  grain lights and the valleys only the shadow darkens, so each is read on its
+  own.
+- **What the player loads runs both of its budget suites, Ink too.** Ink's two
+  lines in app.js (57 B) went to main unweighed (#1344). And a row added to a
+  drawer's choices moves the page on a desk: `verify_drawerreveal` called Brush
+  "already in view" without measuring it (#1347). Both fixed before this.
+
+**The suites,** side by side (run_parallel, three at a time), in three batches on this
+branch and one again at the end. verify_papers 52/52, verify_inline 235/235,
+verify_jsstrip 40/40, verify_player_isolation 85/85, verify_contrast 361/361,
+verify_contrastdark 361/361, verify_socialdrawback 246/246, verify_ux 491/491,
+verify_studio 77/77, verify_helpclaims 47/47, verify_drawtiles 289/289,
+verify_layout 257/257, verify_sizeclass 89/89, verify_a11ypages 162/162,
+verify_visual 81/81, verify_tools 166/166, verify_newundo 12/12,
+verify_posted 164/164, verify_linkpage 61/61, verify_library 249/249,
+verify_composer 59/59, verify_clouddrafts 120/120, verify_pages 103/103,
+verify_player_photo 9/9, verify_photoblur 52/52, verify_wrapopen 42/42,
+verify_videoexport 26/26, verify_sharecard 44/44, verify_socialprofile
+108/108, verify_learncard 150/150, verify_hostseams 194/194,
+verify_drawerreveal 221/221, verify_seam 581/581, verify_docs 164/164 (red
+162/164 first: a new suite is named in harness/README.md and in a batch of
+harness/release_run.py), and, again at the end on the final tree, verify_parity 436/436, verify_onepill 3225/3225, verify_a11y 479/479, verify_theme 167/167. The second batch ran past my own time
+limit after 19 of its 33; the 14 not run ran in the third.
+
+Not tested here: an iPhone, Safari, Segoe UI; blooby.app itself.
+
+Next: the pens on the papers (Ink feathers on a thirsty paper, a pencil catches
+the tooth).
