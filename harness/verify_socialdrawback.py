@@ -1543,10 +1543,26 @@ with app.test_request_context("/social/"):
                     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
                 near = lambda c, t: abs(c[0] - t[0]) + abs(c[1] - t[1]) + abs(c[2] - t[2]) < 120  # noqa: E731
+                # ITS SHARP ONE (the owner, Dec 13: "The resolution on the feed
+                # images is poor"): the Pad's picture of the two at up to 1600
+                # pixels, which Skribl keeps beside the joined drawing and the
+                # feed rests on (drawback._join_pad, skribl/pictures.py).
+                buf6 = _io.BytesIO()
+                _Im.new("RGB", (160, 120), (255, 140, 0)).save(buf6, "PNG")
+                sharp6 = "data:image/png;base64," + base64.b64encode(buf6.getvalue()).decode()
                 for words6, size in (("tall", (531, 944)), ("wide", (816, 612))):
                     hers = post_payload(ana, f"Section 6, a {words6} one to draw back on", drawing(n=20, seed=71, size=size))
                     his = dict(answer(n=10, seed=72, size=size), thumbnail=share_card(*size))
+                    if words6 == "wide":
+                        his["thumbnailLarge"] = sharp6
                     back6 = (draw_back(theo, hers, his)[1] or {}).get("post")
+                    if words6 == "wide":
+                        sk6 = (db("select skribl_id from social_posts where public_id = ?", (back6 or "",)) or [[None]])[0][0]
+                        try:
+                            with urllib.request.urlopen(BASE + f"/s/{sk6}/poster?w=l", timeout=20) as r6:
+                                got6 = (r6.status, r6.read() == buf6.getvalue())
+                        except Exception as exc6:  # noqa: BLE001 -- the row says what came back
+                            got6 = (f"{type(exc6).__name__}", False)
                     ctx, pg = browser_as(b, ana, screen="desk")
                     pg.goto(BASE + f"/social/p/{hers}")
                     ready(pg)
@@ -1587,6 +1603,9 @@ with app.test_request_context("/social/"):
                                         and t.get("at") and all(abs(a_ - w_) <= 1.0 for a_, w_ in zip(t["at"], t["want"]))
                                         and t.get("ground") == "rgb(246, 242, 234)" and t.get("w") == 132 for t in cut),
                   json.dumps(cut))
+            check("...and a draw-back sent with its sharp one keeps it for the drawing the two make: the feed rests on it"
+                  " (/s/<id>/poster?w=l, the picture sent)",
+                  locals().get("got6") == (200, True), f"{locals().get('got6')}")
             # "DRAW BACK", IN WORDS, IS THE ANSWER BAR'S (the Calm Post Page; the
             # owner's "All yes to everything", Nov 20). It stood at the end of
             # the draw-backs' line (the walkthrough's choice 3, Nov 19), which

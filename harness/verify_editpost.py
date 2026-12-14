@@ -1254,7 +1254,8 @@ with sync_playwright() as p:
         try:
             RP = r"""() => [...document.querySelectorAll('#repostSheet .rp-act')].filter(e => e.getClientRects().length)
               .map(e => (e.querySelector('b') || e).textContent.trim())"""
-            orig5 = make_post(kit, "The first one.", payload=dict(lines(3, 14, seed=61), thumbnail=png_data((200, 120, 40), (120, 63))))
+            orig5 = make_post(kit, "The first one.", payload=dict(lines(3, 14, seed=61), thumbnail=png_data((200, 120, 40), (120, 63)),
+                                                               thumbnailLarge=png_data((40, 120, 200), (160, 120))))
             o5 = post_row(orig5)
             ctx, pg = browser_as(b, kit, "phone", "light")
             go(pg, f"/social/p/{orig5}")
@@ -1283,6 +1284,11 @@ with sync_playwright() as p:
             first = sk_row(o5["skribl"]) or {}
             pic_new = raw(poster_of(n5.get("skribl") or "x"))
             pic_old = raw(poster_of(o5["skribl"]))
+            # Its sharp one too (the owner, Dec 13: "The resolution on the feed
+            # images is poor"): the copy rests on the first's (posts.post_again's
+            # `large`, compose.js again()).
+            sharp_new = raw(poster_of(n5.get("skribl") or "x") + "?w=l")
+            sharp_old = raw(poster_of(o5["skribl"]) + "?w=l")
             check("your own drawing's repost sheet: Repost, Quote, then Post again (\"A copy in a new post. Change it first"
                   " if you like.\"); it opens Make with a copy attached (Edit drawing and Remove, no words yet)",
                   mine5 == ["Repost", "Quote", "Post again"] and say5 == "A copy in a new post. Change it first if you like."
@@ -1297,6 +1303,9 @@ with sync_playwright() as p:
                   and not post_row(orig5)["edited"],
                   f"new {new5} {n5}; copy {strokes_of(copy.get('payload'))} first {strokes_of(first.get('payload'))};"
                   f" pictures {pic_new[0]} same {pic_new[2] == pic_old[2]}")
+            check("...and its sharp one the first's: the copy rests on the same sharp picture (/s/<id>/poster?w=l)",
+                  sharp_old[0] == 200 and sharp_new[0] == 200 and sharp_new[2] == sharp_old[2],
+                  f"first {sharp_old[0]} {sharp_old[1]!r}; copy {sharp_new[0]} {sharp_new[1]!r}; same {sharp_new[2] == sharp_old[2]}")
             close_ctx(ctx, pg)
             # NEVER SOMEBODY ELSE'S, NEVER A DRAW-BACK
             ctx, pg = browser_as(b, ana, "phone", "light")
