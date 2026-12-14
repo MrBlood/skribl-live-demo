@@ -759,7 +759,8 @@ let _brushLastPt = null;
 // segment to a hairline.
 function _brushWidth(base, pos, erase){
   if(erase || !window.SkriblBrush || SkriblBrush.name() === 'pen') return base;
-  const d = (_brushLastPt && pos) ? Math.hypot(pos.x-_brushLastPt.x, pos.y-_brushLastPt.y) : 0;
+  // null on a stroke's first point: the tapers read it as 0, Ink as its own start.
+  const d = (_brushLastPt && pos) ? Math.hypot(pos.x-_brushLastPt.x, pos.y-_brushLastPt.y) : null;
   return SkriblBrush.shape(base, d);
 }
 let _mirrorPainting = false;
@@ -2725,6 +2726,16 @@ const _padDown = e=>{ if(playing) return; if(pinching) return;
   liveBegin(strokeFrame);   // before the first point: the cache is the ink BEFORE this stroke
   _liveHead = { x:p.x, y:p.y, color: pcol, size: dsize, t: performance.now(), erase: erasing, start: true };
   strokeFrame.strokes.push(_liveHead);
+  // INK POOLS WHERE THE PEN RESTS (lib/inkpool.js, shared with the Pad): points at
+  // the resting nib, on this stroke's page, counted and timed as a move's are.
+  if(window.SkriblInkPool && !erasing) window.SkriblInkPool.begin({
+    live: ()=>drawing && !erasing,
+    last: ()=>{ const _s=(strokeFrame || frame()).strokes; return _s[_s.length-1]; },
+    count: ()=>curCount,
+    add: (q)=>{ curCount++; _brushLastPt={x:q.x, y:q.y};
+      (strokeFrame || frame()).strokes.push({ x:q.x, y:q.y, color:q.color, size:q.size, t:performance.now(), erase:false });
+      render(); }
+  });
   render(); };
 pad.addEventListener('pointerdown', _padDown);
 // A FINGER THAT LIFTED WITHOUT THE PAGE HEARING IT (after v325, the owner's
@@ -2839,12 +2850,14 @@ pad.addEventListener('pointermove', e=>{
     (strokeFrame || frame()).strokes.push({ x:px, y:py, color: pcol, size: dsize,
                                             t: performance.now(), erase: erasing });
   }
+  if(window.SkriblInkPool && _kept.length) window.SkriblInkPool.moved();   // the pen moved: no pool yet
   // ONE render for the whole batch, not one per sample: painting is the
   // expensive half and the frame is only shown once anyway.
   render(); });
 function endStroke(){
   if(reposActive){ reposActive=false; refreshAllThumbs(); scheduleSave(); return; }
   if(!drawing) return;
+  if(window.SkriblInkPool) window.SkriblInkPool.end();   // the lift: the pool stops where it is
   // New work invalidates a pending clear-undo (review #4) -- a STROKE, not any
   // lift: this runs on every pointerup on the page, so the press on "Undo
   // clear" itself spent the backup before its click arrived, and the button
@@ -3208,6 +3221,7 @@ pad.addEventListener('pointerleave', hideCursors);
    Pad). Only #zoomLayer is CSS-transformed, so pos()'s getBoundingClientRect math
    keeps mapping touches correctly. Drawing is suspended during a pinch. ---- */
 function abortStrokeForPinch(){
+  if(window.SkriblInkPool) window.SkriblInkPool.end();   // a pool stops with its stroke
   if(reposActive){ reposActive=false; return; }
   abortReveal();
   if(!drawing) return;

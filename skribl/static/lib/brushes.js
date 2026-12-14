@@ -25,6 +25,14 @@
  *             settings, and it is why shape(...) takes a speed.
  *   airbrush  Much wider and much fainter. Builds up by overlapping passes,
  *             which again relies on the stroke layer to keep one pass even.
+ *   ink       Like a fountain pen (the owner's "All yes", Dec 14: the Ink
+ *             mock's A, named Ink). SWELLS BY SPEED: slowing down thickens the
+ *             line and a quick stroke thins it, eased from the width before so
+ *             it flows (its own Swell). And it POOLS WHERE THE PEN RESTS:
+ *             lib/inkpool.js lays points at the resting nib, each wider and
+ *             darker, at its Bleed rate toward its Pool size, each with its own
+ *             time -- still only a width and a colour per point, so the player
+ *             replays the pool growing, at every speed, without knowing ink.
  *
  * SPEED IS MEASURED IN PIXELS PER POINT, not per millisecond. Point spacing is
  * what the eye reads as "drawn fast", and it is available on every surface
@@ -42,15 +50,46 @@
     pen:      { width: 1.0,  alpha: 1.0,  taper: 0 },
     marker:   { width: 1.55, alpha: 0.72, taper: 0 },
     pencil:   { width: 0.62, alpha: 0.9,  taper: 0.55 },
-    airbrush: { width: 2.6,  alpha: 0.22, taper: 0.15 }
+    airbrush: { width: 2.6,  alpha: 0.22, taper: 0.15 },
+    ink:      { width: 1.0,  alpha: 1.0,  taper: 0 }
   };
-  var NAMES = ['pen', 'marker', 'pencil', 'airbrush'];
+  var NAMES = ['pen', 'marker', 'pencil', 'airbrush', 'ink'];
   var current = 'pen';
 
   try {
     var saved = localStorage.getItem(KEY);
     if (NAMES.indexOf(saved) !== -1) current = saved;
   } catch (e) {}
+
+  /* INK'S OWN SETTINGS, kept as the brush is: Swell (0-100), Bleed rate
+   * (0-100: how fast the pool spreads), Pool size (10-50: up to 1x-5x the
+   * line) and Deepen (0-100: how much darker the ink gets as it pools). */
+  var INK_KEY = 'skribl_ink';
+  var INK_DEFAULTS = { swell: 55, rate: 60, pool: 36, deepen: 45 };
+  var INK_RANGE = { swell: [0, 100], rate: [0, 100], pool: [10, 50], deepen: [0, 100] };
+  var ink = {};
+  (function () {
+    var got = null;
+    try { got = JSON.parse(localStorage.getItem(INK_KEY) || 'null'); } catch (e) {}
+    for (var k in INK_DEFAULTS) {
+      var v = got && typeof got[k] === 'number' ? got[k] : INK_DEFAULTS[k];
+      ink[k] = Math.max(INK_RANGE[k][0], Math.min(INK_RANGE[k][1], Math.round(v)));
+    }
+  })();
+  function inkSettings() { return { swell: ink.swell, rate: ink.rate, pool: ink.pool, deepen: ink.deepen }; }
+  function setInk(k, v) {
+    if (!(k in INK_DEFAULTS) || typeof v !== 'number' || isNaN(v)) return inkSettings();
+    ink[k] = Math.max(INK_RANGE[k][0], Math.min(INK_RANGE[k][1], Math.round(v)));
+    try { localStorage.setItem(INK_KEY, JSON.stringify(ink)); } catch (e) {}
+    return inkSettings();
+  }
+  /* The pool's own clock: it spreads by 1 - e^(-t/tau) of the way to its size,
+   * tau from 6 s (rate 0) to 0.4 s (rate 100). Halfway at tau * ln 2, which is
+   * what the drawer says. */
+  function tau(rate) { return 6 * Math.pow(0.4 / 6, rate / 100); }
+  function halfSpread(rate) { return tau(rate) * Math.LN2; }
+  var inkW = 0;   // the width Ink laid last, so the next point eases from it
+  var inkBase = 0;   // the brush's own width (size, and a stylus's press) at the last point
 
   function name() { return current; }
   function preset() { return PRESETS[current] || PRESETS.pen; }
@@ -71,6 +110,17 @@
    * expression.
    */
   function shape(base, speedPx) {
+    // Ink: slow is wide, fast is thin, eased from the width before (0.35 of the
+    // way a point, so the line flows rather than steps). A stroke's first point
+    // (no previous point: speedPx null) starts at its slow, full width.
+    if (current === 'ink') {
+      inkBase = base;
+      var sw = ink.swell / 100;
+      var fast = speedPx > 0 ? Math.min(1, speedPx / (Math.max(0.5, base) * 1.6)) : 0;
+      var target = base * Math.max(0.3, 1 + sw * 0.6 - sw * 1.25 * fast);
+      inkW = (speedPx == null || !(inkW > 0)) ? target : inkW + (target - inkW) * 0.35;
+      return Math.max(0.5, inkW);
+    }
     var p = preset();
     var w = base * p.width;
     if (p.taper > 0 && speedPx > 0) {
@@ -79,6 +129,13 @@
     }
     return Math.max(0.5, w);
   }
+
+  /* The pool's points are Ink's too: the next point eases back from the pool's
+   * width, as a pen lifting off a blot does. */
+  function inkFollow(w) { if (w > 0) inkW = w; }
+  /* A pool grows from the brush's own width at least: a nib that stops blots by
+   * the ink it holds, not by how thin a quick stroke just ran. */
+  function inkRest(lastW) { return Math.max(lastW || 0, inkBase || 0); }
 
   /* alphaFor(strokeOpacity) -> the opacity to capture, combining the user's
    * opacity slider with the brush's own. Multiplied, not replaced: a user who
@@ -110,6 +167,26 @@
     var seg = opts.seg || null;
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
     if (!seg) return null;
+    // INK'S SETTINGS sit under the choices and show only while Ink is the brush.
+    var sets = document.getElementById('inkSets');
+    function say(k) {
+      var v = ink[k];
+      return k === 'rate' ? halfSpread(v).toFixed(1) + ' s'
+        : k === 'pool' ? (v / 10).toFixed(1) + '×' : v + '%';
+    }
+    if (sets) {
+      Object.keys(INK_DEFAULTS).forEach(function (k) {
+        var id = 'ink' + k.charAt(0).toUpperCase() + k.slice(1);
+        var input = document.getElementById(id), out = document.getElementById(id + 'Val');
+        if (!input) return;
+        input.value = String(ink[k]);
+        if (out) out.textContent = say(k);
+        input.addEventListener('input', function () {
+          setInk(k, parseFloat(input.value));
+          if (out) out.textContent = say(k);
+        });
+      });
+    }
     function render() {
       var btns = seg.querySelectorAll('[data-brush]');
       for (var i = 0; i < btns.length; i++) {
@@ -118,6 +195,7 @@
         btns[i].classList.toggle('on', on);
         btns[i].setAttribute('aria-pressed', String(on));
       }
+      if (sets) sets.hidden = current !== 'ink';
     }
     seg.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-brush]') : null;
@@ -133,7 +211,9 @@
   var api = {
     NAMES: NAMES.slice(), PRESETS: PRESETS,
     name: name, setBrush: setBrush, preset: preset,
-    shape: shape, alphaFor: alphaFor, colorFor: colorFor, create: create
+    shape: shape, alphaFor: alphaFor, colorFor: colorFor, create: create,
+    ink: inkSettings, setInk: setInk, inkFollow: inkFollow, inkRest: inkRest, tau: tau, halfSpread: halfSpread,
+    INK_DEFAULTS: INK_DEFAULTS
   };
   if (typeof window !== 'undefined') window.SkriblBrush = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1103,8 +1103,10 @@ let lockToastShown = false;
 let _brushLastPt = null;
 function _brushWidth(base, pos, erase) {
   if (erase || !window.SkriblBrush || SkriblBrush.name() === 'pen') return base;
+  // null on a stroke's first point (no previous point): the tapers read it as
+  // 0, as they always did, and Ink as its own start (lib/brushes.js).
   const d = (_brushLastPt && pos)
-    ? Math.hypot(pos.x - _brushLastPt.x, pos.y - _brushLastPt.y) : 0;
+    ? Math.hypot(pos.x - _brushLastPt.x, pos.y - _brushLastPt.y) : null;
   return SkriblBrush.shape(base, d);
 }
 
@@ -4684,6 +4686,7 @@ function resetMusicToggle() { musicEnabled = true; syncLayerToggle(document.getE
 // stroke had auto-armed a fresh recording, unwind it too. So a pinch never
 // leaves a stray dot or a phantom take.
 function abortStrokeForPinch() {
+  if (window.SkriblInkPool) window.SkriblInkPool.end();   // a pool stops with its stroke
   const wasAutoArmed = _autoArmedThisStroke;
   if (drawing) {
     const snap = undoStack.pop();

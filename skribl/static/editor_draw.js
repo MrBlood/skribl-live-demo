@@ -494,6 +494,20 @@ function startDraw(e) {
   } else {
     drawDot(pos.x, pos.y, drawColor, drawSize, erase);
   }
+  // INK POOLS WHERE THE PEN RESTS (lib/inkpool.js, shared with Flip): points at
+  // the resting nib, this stroke's own, timed and painted as a move's are.
+  if (window.SkriblInkPool && !erase) window.SkriblInkPool.begin({
+    live: () => drawing && tool !== 'eraser',
+    last: () => currentStroke[currentStroke.length - 1],
+    count: () => currentStroke.length,
+    add: (p) => {
+      currentStroke.push({ x: p.x, y: p.y, color: p.color, size: p.size, t: recording ? Date.now() - startTime : 0, erase: false });
+      if (_slActive) { drawLineOn(_wetCtx, lastPos.x, lastPos.y, p.x, p.y, solidStrokeColor(p.color), p.size); presentWet(); }
+      else drawLine(lastPos.x, lastPos.y, p.x, p.y, p.color, p.size, false);
+      lastPos = { x: p.x, y: p.y };
+      _brushLastPt = { x: p.x, y: p.y };
+    }
+  });
   hasContent = true;
   updateClearVisibility();
   updateEmptyHint();
@@ -551,6 +565,7 @@ function continueDraw(e) {
     else drawLine(lastPos.x, lastPos.y, dp.x, dp.y, drawColor, drawSize, erase);
     lastPos = dp;
   }
+  if (window.SkriblInkPool && batch.length) window.SkriblInkPool.moved();   // the pen moved: no pool yet
   if (_slActive) presentWet();   // once for the batch: a frame shows it once anyway
 }
 
@@ -854,6 +869,7 @@ function padFloorAt(state) {
 
 function endDraw() {
   if (!drawing) return;
+  if (window.SkriblInkPool) window.SkriblInkPool.end();   // the lift: the pool stops where it is
   if (tool === 'select') {
     if (window.SkriblSelectTool) window.SkriblSelectTool.end(lastRawPos);
     drawing = false;
@@ -889,6 +905,7 @@ function endDraw() {
 // so a stroke can never be double-added.
 function commitActiveStroke() {
   if (!drawing) return;
+  if (window.SkriblInkPool) window.SkriblInkPool.end();
   snapStrokeToFinal();
   drawing = false;
   document.body.classList.remove('stroking');

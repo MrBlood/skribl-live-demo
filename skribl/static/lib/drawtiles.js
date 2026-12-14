@@ -39,7 +39,7 @@
 (function () {
   'use strict';
 
-  var BR = { pen: { w: 1, a: 1 }, marker: { w: 2.2, a: 0.7 }, pencil: { w: 0.55, a: 0.85 }, airbrush: { w: 2.6, a: 0.28 } };
+  var BR = { pen: { w: 1, a: 1 }, marker: { w: 2.2, a: 0.7 }, pencil: { w: 0.55, a: 0.85 }, airbrush: { w: 2.6, a: 0.28 }, ink: { w: 1, a: 1 } };
   var JITTER = { off: 2.4, low: 1, high: 0 };
   var PANEL_ID = { brush: 'dpBrush', size: 'dpSize', feel: 'dpFeel', eraser: 'dpEraser' };
 
@@ -129,13 +129,21 @@
       function width(i) {
         var t = pts[i][2];
         var k = o.taper === 'press' ? (0.12 + 1.5 * Math.pow(Math.sin(Math.PI * t), 2))
-          : o.taper === 'even' ? 1 : (brush === 'pen' ? 0.6 + 0.4 * Math.sin(Math.PI * t) : 1);
+          : o.taper === 'even' ? 1 : brush === 'ink' ? 0.5 + 0.95 * Math.exp(-Math.pow((t - 0.6) / 0.2, 2))
+          : (brush === 'pen' ? 0.6 + 0.4 * Math.sin(Math.PI * t) : 1);
         return BR[brush].w * sz * k;
       }
       // A pale ink on a pale tile: a soft edge first, so the line still reads.
       if (pale) for (i = 1; i < pts.length; i++) seg(x, pts[i - 1], pts[i], width(i) + 2, 0.35, 'pen', pale, 1);
       for (i = 1; i < pts.length; i++) {
         seg(x, pts[i - 1], pts[i], width(i), BR[brush].a * (o.alpha == null ? 1 : o.alpha), brush, color, Math.pow(Math.sin(i * 2.7), 2));
+      }
+      // Ink: swells where the hand slowed, and pools where the pen rested, at the end.
+      if (brush === 'ink' && o.taper !== 'even' && o.taper !== 'press') {
+        var e = pts[pts.length - 1], r = Math.max(2.5, sz * 0.95);
+        if (pale) { x.globalAlpha = 0.35; x.fillStyle = pale; x.beginPath(); x.arc(e[0], e[1], r + 1, 0, 7); x.fill(); }
+        x.globalAlpha = o.alpha == null ? 1 : o.alpha; x.fillStyle = color; x.beginPath(); x.arc(e[0], e[1], r, 0, 7); x.fill();
+        x.globalAlpha = 1;
       }
     }
     function dots(c, S, color, pale) {

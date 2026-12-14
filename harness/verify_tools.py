@@ -2183,6 +2183,134 @@ with sync_playwright() as _bmd:
     _brmd.close()
 
 
+# ---------------------------------------------------------------------------
+# INK (the owner's "All yes", Dec 14: the Ink mock's A, named Ink). A fifth
+# brush, the drawer's width under the four, its own settings under it while it
+# is the brush; it SWELLS by speed (lib/brushes.js) and POOLS where the pen
+# rests (lib/inkpool.js), each pool point only a position, a width, a colour
+# and a time, so the drawing saves nothing new. Both editors, one drawer.
+print("\nINK — a fifth brush that swells as you slow and pools where you rest (both editors)")
+
+# The drawing's points so far, the stroke in hand included (the Pad keeps it apart until the lift).
+_INK_POINTS = {"pad": "(drawing ? strokes.concat(currentStroke) : strokes)", "flip": "frames[idx].strokes"}
+
+def _ink_stroke(pg, cv, plan):
+    """Draw a stroke on the canvas: plan is a list of ('move', dx, n, ms) and ('rest', ms);
+    returns the point count when each rest began."""
+    X = lambda f: cv["x"] + cv["width"] * f
+    Y = lambda f: cv["y"] + cv["height"] * f
+    fx, marks = 0.2, []
+    pg.mouse.move(X(fx), Y(0.5)); pg.mouse.down()
+    for step in plan:
+        if step[0] == "move":
+            _, dx, n, ms = step
+            for _i in range(n):
+                fx += dx
+                pg.mouse.move(X(fx), Y(0.5))
+                pg.wait_for_timeout(ms)
+        else:
+            marks.append(step[1])
+            pg.wait_for_timeout(step[1])
+    return marks
+
+with sync_playwright() as _bi:
+    _bri = _bi.chromium.launch()
+    for _nm, _path, _canvas in (("pad", "/", "#canvas"), ("flip", "/flip", "#pad")):
+        _ci = _bri.new_context(viewport={"width": 1100, "height": 900})
+        _pi = _ci.new_page()
+        _pi.goto(BASE + _path, wait_until="load"); _pi.wait_for_timeout(800)
+        _pi.evaluate("() => localStorage.clear()")
+        _pi.reload(wait_until="load"); _pi.wait_for_timeout(900)
+        _pi.click("#penToolBtn"); _pi.wait_for_timeout(600)
+        _pi.click("button.dp-tile[data-dp=brush]"); _pi.wait_for_timeout(500)
+        _seg = _pi.evaluate("""() => {
+            const seg = document.getElementById('brushSeg'), ink = seg.querySelector('[data-brush=ink]');
+            const r = ink ? ink.getBoundingClientRect() : null, s = seg.getBoundingClientRect();
+            const air = seg.querySelector('[data-brush=airbrush]').getBoundingClientRect();
+            return { names: [...seg.querySelectorAll('[data-brush]')].map(b => b.dataset.brush),
+                     k: ink ? ink.querySelector('.dp-k').textContent : null, v: ink ? ink.querySelector('.dp-v').textContent : null,
+                     w: r ? Math.round(r.width) : 0, segW: Math.round(s.width), below: r ? r.top >= air.bottom - 1 : false,
+                     setsHidden: document.getElementById('inkSets') ? document.getElementById('inkSets').hidden : null,
+                     inked: (() => { const c = ink && ink.querySelector('canvas.dp-art'); if (!c || !c.width) return 0;
+                       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
+                       for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n; })() };
+        }""")
+        check(f"INK {_nm}: the Brush tile offers Pen, Marker, Pencil, Air and then Ink, named Ink with its line "
+              f"(\"Like a fountain pen: swells as you slow, pools where you rest\")",
+              _seg["names"] == ["pen", "marker", "pencil", "airbrush", "ink"] and _seg["k"] == "Ink"
+              and _seg["v"] == "Like a fountain pen: swells as you slow, pools where you rest", str(_seg))
+        check(f"INK {_nm}: ...the drawer's width, under the four, its picture painted (the owner's A)",
+              _seg["w"] >= _seg["segW"] - 1 and _seg["below"] and _seg["inked"] > 40, str(_seg))
+        check(f"INK {_nm}: ...its settings out of sight until it is the brush", _seg["setsHidden"] is True, str(_seg))
+        _pi.click("#brushSeg [data-brush=ink]"); _pi.wait_for_timeout(300)
+        _sets = _pi.evaluate("""() => ({ hidden: document.getElementById('inkSets').hidden,
+            tile: document.querySelector('button.dp-tile[data-dp=brush] .dp-v').textContent,
+            labels: [...document.querySelectorAll('#inkSets label')].map(l => l.textContent + '>' + (document.getElementById(l.htmlFor) || {}).type),
+            vals: ['inkSwellVal', 'inkRateVal', 'inkPoolVal', 'inkDeepenVal'].map(i => document.getElementById(i).textContent) })""")
+        check(f"INK {_nm}: picked, the tile says Ink and its four settings show, each a label for its slider: "
+              f"Swell 55%, Bleed rate 0.8 s (halfway), Pool size 3.6×, Deepen 45%",
+              _sets["hidden"] is False and _sets["tile"] == "Ink"
+              and _sets["labels"] == ["Swell>range", "Bleed rate>range", "Pool size>range", "Deepen>range"]
+              and _sets["vals"] == ["55%", "0.8 s", "3.6×", "45%"], str(_sets))
+        # a setting is kept: Swell to 20, through a reload
+        _pi.evaluate("() => { const r = document.getElementById('inkSwell'); r.value = 20; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        _pi.reload(wait_until="load"); _pi.wait_for_timeout(900)
+        _kept = _pi.evaluate("() => ({ brush: SkriblBrush.name(), swell: SkriblBrush.ink().swell, v: document.getElementById('inkSwell').value, say: document.getElementById('inkSwellVal').textContent })")
+        check(f"INK {_nm}: Ink and its Swell are kept through a reload (Swell 20 stays 20, said 20%)",
+              _kept == {"brush": "ink", "swell": 20, "v": "20", "say": "20%"}, str(_kept))
+        _pi.evaluate("() => { SkriblBrush.setInk('swell', 55); }")
+        _cv = _pi.locator(_canvas).bounding_box()
+        # SWELL: slow, then quick, then slow again; no rest anywhere
+        _ink_stroke(_pi, _cv, [("move", 0.004, 18, 16), ("move", 0.04, 8, 16), ("move", 0.004, 10, 16)])
+        _pi.mouse.up(); _pi.wait_for_timeout(250)
+        _sw = _pi.evaluate(f"() => {{ const s = {_INK_POINTS[_nm]}; return s.slice(-40).map(p => p.size); }}")
+        _slow, _fast = sorted(_sw[3:15])[6], min(_sw[17:28])
+        check(f"INK {_nm}: it swells as you slow: a slow run lays a wider line than a quick one (no rest, so no pool: "
+              f"never wider than its slow width)",
+              _slow > _fast * 1.4 and max(_sw) <= max(_sw[:3]) + 0.01, f"slow {_slow:.2f} quick {_fast:.2f} all {[round(v, 1) for v in _sw]}")
+        # POOL: a rest of 1.2 s after a quick run
+        _n0 = _pi.evaluate(f"() => {_INK_POINTS[_nm]}.length")
+        _ink_stroke(_pi, _cv, [("move", 0.004, 6, 16), ("move", 0.04, 4, 16), ("rest", 1200)])
+        _at = _pi.evaluate(f"() => {_INK_POINTS[_nm]}.length")
+        _pi.mouse.up(); _pi.wait_for_timeout(500)
+        _after = _pi.evaluate(f"() => {_INK_POINTS[_nm]}.length")
+        _pool = _pi.evaluate(f"""() => {{ const s = {_INK_POINTS[_nm]}; return s.slice({_n0}).map(p => [p.size, p.color, p.t, p.x, p.y]); }}""")
+        _moving = 1 + 6 + 4
+        _pp = _pool[_moving:]
+        def _lum(c):
+            m = _re2.findall(r"[\d.]+", c) if c.startswith("rgb") else [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+            return sum(float(v) for v in m[:3])
+        check(f"INK {_nm}: it pools where the pen rests: points at the resting nib, each wider than the last and "
+              f"darker, with their own rising times (so a replay grows the pool as it grew)",
+              len(_pp) >= 6 and all(_pp[i][0] > _pp[i - 1][0] for i in range(1, len(_pp)))
+              and _lum(_pp[-1][1]) < _lum(_pp[0][1]) and _pp[-1][2] > _pp[0][2]
+              and max(abs(q[3] - _pp[0][3]) + abs(q[4] - _pp[0][4]) for q in _pp) < 3,
+              f"{len(_pp)} pool points: {[(round(q[0], 1), q[1]) for q in _pp[:3]]} ... {[(round(q[0], 1), q[1]) for q in _pp[-2:]]}")
+        _base = float(_pi.evaluate("() => (document.getElementById('brushSizeRange') || document.getElementById('size')).value"))
+        check(f"INK {_nm}: ...from the brush's own width at least (after a quick, thin run), toward its pool size "
+              f"(3.6× by default)",
+              bool(_pp) and _pp[0][0] >= _base - 0.01 and 2.2 * _base < _pp[-1][0] < 3.7 * _base,
+              f"size {_base}: {[round(q[0], 1) for q in _pp]}")
+        check(f"INK {_nm}: ...and the lift stops it: nothing more is laid after the pen comes up",
+              _after == _at or _after == _at + 1, f"at the lift {_at}, half a second later {_after}")
+        # the Pen never pools
+        _pi.click("#penToolBtn"); _pi.wait_for_timeout(500)
+        if _pi.evaluate("() => document.getElementById('dpBrush').hidden"):
+            _pi.click("button.dp-tile[data-dp=brush]"); _pi.wait_for_timeout(400)
+        _pi.click("#brushSeg [data-brush=pen]"); _pi.wait_for_timeout(250)
+        _hid = _pi.evaluate("() => document.getElementById('inkSets').hidden")
+        _pi.click("#penToolBtn"); _pi.wait_for_timeout(500)
+        _m0 = _pi.evaluate(f"() => {_INK_POINTS[_nm]}.length")
+        _ink_stroke(_pi, _cv, [("move", 0.01, 6, 16), ("rest", 900)])
+        _m1 = _pi.evaluate(f"() => {_INK_POINTS[_nm]}.length")
+        _pi.mouse.up(); _pi.wait_for_timeout(250)
+        _pen = _pi.evaluate(f"() => {_INK_POINTS[_nm]}.slice({_m0}).map(p => p.size)")
+        check(f"INK {_nm}: the Pen hides Ink's settings, keeps its one width, and lays nothing while it rests",
+              _hid is True and _m1 - _m0 <= 7 and len(set(round(v, 3) for v in _pen)) == 1, f"hidden {_hid}, {_m1 - _m0} points, sizes {set(_pen)}")
+        _ci.close()
+    _bri.close()
+
+
 ok = sum(1 for o, _ in results if o)
 bad = [r for r in results if not r[0]]
 print(f"\n{'='*62}\n{ok}/{len(results)} passed" +
