@@ -395,14 +395,23 @@
    * recolour module is, and fetched once, the first time such a post
    * arrives, so a page of posts without one pays nothing for it. */
   var BLUR_SRC = CUR && CUR.getAttribute('data-photoblur');
+  /* THE PAPER'S GRAIN, ONLY FOR A POST ON A PAPER (lib/grain.js, the papers,
+   * A): named on this script's tag and fetched once, the same way. Not
+   * there, a post on a paper plays on its plain colour, as it would have. */
+  var GRAIN_SRC = CUR && CUR.getAttribute('data-grain');
+  function grainOf(p, f) {
+    var g = (f.background && f.background.grain) || ((p || {}).background || {}).grain;
+    return typeof g === 'string' ? g : '';
+  }
   /* What a post waits for before it is laid out, so its first frame is
    * already the one it plays in: the modules it needs, or nothing to wait
    * for (falsy), and the caller goes on at once. */
   function needs(p) {
     var f = framesOf(p || {})[0] || {},
-        a = !global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
-        b = !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC);
-    return a && b ? Promise.all([a, b]) : a || b;
+        w = [!global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
+             !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC),
+             !global.SkriblGrain && GRAIN_SRC && grainOf(p, f) && need(GRAIN_SRC)].filter(Boolean);
+    return w.length > 1 ? Promise.all(w) : w[0];
   }
   /* A module this player fetches for some posts alone (the recolours', the
    * paper's, its tune's, a softened photo's): once for the page, and on,
@@ -1187,6 +1196,11 @@
        * make it wrong. */
       under = { color: (f0.background && f0.background.color) || (payload.background || {}).color || null,
                 image: null, fit: null, offX: 0.5, offY: 0.5, zoom: 1, op: 1, bl: 0 };
+      /* ITS PAPER (the papers, A): the grain on its colour, painted with it
+       * (clear), and the valleys' shadow in a canvas of its own over this
+       * one, which lib/grain.js makes and lays out as this one is laid out. */
+      under.grain = under.color ? grainOf(payload, f0) : '';
+      if (global.SkriblGrain) global.SkriblGrain.lay(canvas, under.grain, size.w, size.h, under.color, { under: false, same: true });
       var ph = f0.photo || null;
       if (ph && ph.data) {
         /* Only a PHOTO carries a fit. A base snapshot is already the canvas's
@@ -1309,6 +1323,7 @@
       if (under && under.color) {
         ctx.fillStyle = under.color;
         ctx.fillRect(0, 0, size.w, size.h);
+        if (under.grain && global.SkriblGrain) global.SkriblGrain.draw(ctx, under.grain, 'under', size.w, size.h, under.color);
       }
       if (under && under.image) {
         /* THE SAME GEOMETRY THE EDITORS AND THE EXPORT USE — one module, so a

@@ -201,6 +201,7 @@ function fitPad(){
     pad.style.height = Math.round(CH*scale)+'px';
   }
   syncGrid();
+  layGrainOver();   // the paper's shadow on the pad's new box
   if(ZoomView && ZoomView.isZoomed()) ZoomView.reclamp();
   // The dot moves with the canvas in the same frame (Play hides the strip,
   // and the canvas grows a frame later: the dot sat 10px off for that frame).
@@ -438,6 +439,11 @@ function exDims(){
            h: Math.max(2, Math.round(CH * scale)), scale: scale };
 }
 let bgColor = '#0d0f14', strokeOpacity = 1, smoothingAlpha = 1;   // Pad-parity draw settings
+// THE PAPER (the papers, A; the Pad's bgGrain): the grain the Flip is on, ''
+// for Plain, one for every page as its colour is, kept beside it as
+// background.grain. Painted with the ground (drawBackdrop) and its shadow over
+// the ink (drawGrainOver), in every picture made from a page too.
+let bgGrain = '';
 let smoothPt = null, lastRaw = null;                              // smoothing stabilizer runtime
 let bgImage = null, bgImageObj = null, imageName = '';            // one background image per animation
 let photoFit = 'cover', photoOpacity = 1, photoBlur = 0, photoZoom = 1;   // image adjustments
@@ -875,6 +881,9 @@ function serializeFlip(opts){
     // Omitted when the speed is a number, so the bytes are what they were.
     ...(beatBars != null ? { beat: { bars: beatBars } } : {}),
     canvasSize: { cssWidth: CW, cssHeight: CH, dpr: 1 },
+    // Its paper (the papers, A), only when it is on one: a Flip on Plain
+    // writes what it always wrote.
+    ...(bgGrain ? { grain: bgGrain } : {}),
     title: (window.SkriblName && window.SkriblName.get()) || 'Untitled Skribl',
     savedAt: new Date().toISOString(),
     editIdx: idx,
@@ -1395,6 +1404,12 @@ function applyPayload(d){
   idx = Math.min(d.editIdx != null ? d.editIdx : (d.idx || 0), frames.length - 1);
   const savedBg = (d.frames[0] && d.frames[0].background) || d.background;
   if (typeof savedBg === 'string' && /^#[0-9a-f]{6}$/i.test(savedBg)) bgColor = savedBg;
+  // Its paper: the draft's own key, or a posted page's (background.grain); Plain without.
+  {
+    const g = typeof d.grain === 'string' ? d.grain : (savedBg && typeof savedBg === 'object' ? savedBg.grain : '');
+    bgGrain = typeof g === 'string' ? g.slice(0, 24) : '';
+    if (grainRow) grainRow.show(bgGrain);
+  }
   bgImage  = (typeof d.bgImage === 'string' && d.bgImage.slice(0,10) === 'data:image') ? d.bgImage : null;
   forgetMusicBytes();   // a new document: the last song's bytes were its own
   musicData = (typeof d.music === 'string' && d.music.slice(0,10) === 'data:audio') ? d.music : null;
@@ -2002,9 +2017,24 @@ function localFit(f){
   return window.SkriblPhotoFit.normalise(f) === 'stretch' ? 'fill'
                                                           : window.SkriblPhotoFit.normalise(f);
 }
+/* The ground as a post keeps it: its colour, and its paper when it is on one. */
+function flipBackground(){ return bgGrain ? { color: bgColor, grain: bgGrain } : { color: bgColor }; }
+/* THE PAPER'S SHADOW over a page's ink (lib/grain.js), last, in the drawing's
+   own units, in every picture made from a page (drawFrameTo), as the grain
+   under it is (drawBackdrop). On the pad it is a layer of its own over it
+   (lib/grain.js makes it; layGrainOver), so every way the pad is painted (a
+   stroke, a page turn, a cached picture of it) keeps it without painting it. */
+function drawGrainOver(c){
+  if(bgGrain && window.SkriblGrain) window.SkriblGrain.draw(c, bgGrain, 'over', CW, CH, bgColor);
+}
+function layGrainOver(){
+  if(window.SkriblGrain) window.SkriblGrain.lay(pad, bgGrain, CW, CH, bgColor, { under: false });
+}
 function drawBackdrop(c){
   c.save();
   c.fillStyle = bgColor; c.fillRect(0,0,CW,CH);
+  // The paper's grain on its colour, under the photo and the ink.
+  if(bgGrain && window.SkriblGrain) window.SkriblGrain.draw(c, bgGrain, 'under', CW, CH, bgColor);
   if (photoEnabled && bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth){
     const r = photoRect(bgImageObj.naturalWidth, bgImageObj.naturalHeight);
     c.globalAlpha = photoOpacity;
@@ -4030,7 +4060,8 @@ function _backdropSig(){
     photo = '|' + id + '|' + photoFit + '|' + photoZoom + '|' + photoOffX + '|' + photoOffY
       + '|' + photoOpacity + '|' + photoBlur;
   }
-  return (bgColor || '') + '|' + CW + 'x' + CH + photo;
+  // ...and its paper (the papers, A): a tile painted on Plain is not one on Cold press.
+  return (bgColor || '') + '|' + (bgGrain || '') + '|' + CW + 'x' + CH + photo;
 }
 // A colour's number for the signature, worked out once per colour a page uses.
 // `var` and made on first use: a thumbnail can be drawn before this line runs.
@@ -5481,6 +5512,7 @@ function flipFullFit(on){
   pad.style.width = Math.round(CW*s)+'px';
   pad.style.height = Math.round(CH*s)+'px';
   syncGrid();
+  layGrainOver();
 }
 // The Draw drawer's switch now sets EVERY page, because per-page draw is the
 // real control and a document-wide preview mode beside it would be the same
@@ -6314,7 +6346,7 @@ opacityFill();
 /* ---- background: painted into the canvas backdrop; the eraser reveals it ---- */
 const bgGroup=document.getElementById('bgGroup');
 const customBgInput=document.getElementById('customBgInput'), customBgBtn=document.getElementById('customBgBtn');
-function applyBg(){ pad.style.backgroundColor = bgColor; pad.style.backgroundImage = 'none'; markLightGround(); render(); refreshAllThumbs(); paintPenSwoosh(); }
+function applyBg(){ pad.style.backgroundColor = bgColor; pad.style.backgroundImage = 'none'; markLightGround(); render(); layGrainOver(); refreshAllThumbs(); paintPenSwoosh(); }
 // The header has no card at rest; its ground returns while the drawing is
 // under it (lib/headerglass.js).
 if (window.SkriblHeaderGlass) window.SkriblHeaderGlass.wire(document.querySelector('.header'), pad);
@@ -6356,6 +6388,19 @@ function setBg(hex, fromCustom){
   scheduleSave();
 }
 bgGroup.addEventListener('click',e=>{ const b=e.target.closest('.bg-swatch'); if(!b||b.classList.contains('bg-custom')) return; setBg(b.dataset.bg,false); });
+/* THE PAPER'S ROW (lib/grainrow.js, the Pad's): a pick is the Flip's paper,
+   every page and its tile repainted on it. setGrain is a paper nobody picked
+   (New Skribl, its Undo, the original's under a draw-back). */
+function setGrain(id){
+  bgGrain = String(id || '');
+  if(grainRow) grainRow.show(bgGrain);
+  render(); layGrainOver(); refreshAllThumbs();
+}
+var grainRow = window.SkriblGrainRow ? window.SkriblGrainRow.attach({
+  ground: ()=>bgColor,
+  pick: (id)=>{ bgGrain = id; render(); layGrainOver(); refreshAllThumbs(); scheduleSave(); }
+}) : null;
+if(grainRow) grainRow.show(bgGrain);   // a draft restored before the row was made
 customBgInput.addEventListener('input',e=>{ setBg(e.target.value,true); });
 // A Flip with nothing on any page follows the theme while it is still blank
 // (lib/canvasground.js), as the Pad's canvas does.
@@ -6524,6 +6569,7 @@ function drawFrameTo(c, f, prog){
   drawBackdrop(c);
   drawUnderPage(c, frames.indexOf(f));
   paintRevealed(c, f, prog);
+  drawGrainOver(c);
 }
 /* The page's own ink, as much as `prog` has revealed, with the dot: the part
  * of drawFrameTo a transparent GIF uses without the backdrop. */
@@ -7041,6 +7087,7 @@ function dbConform(){
   syncFpsSeg();
   const g = dbHex(D.ground);
   if(/^#[0-9a-f]{6}$/i.test(g || '') && g.toLowerCase() !== String(bgColor).toLowerCase()) setBg(g);
+  if((D.grain || '') !== bgGrain) setGrain(D.grain || '');   // ...and her paper's grain
   dbPhoto();
 }
 /* THE PICTURE A FLIP DRAW-BACK RESTS ON (lib/postedcard.js, as every card):
@@ -7075,9 +7122,10 @@ function dbFlat(own, s){
   let pick = w >= 0 ? w : 0;
   if(w < 0) for(let i = 0; i < frames.length; i++) if(inked(i)){ pick = i; break; }
   const { flat, c } = flatAt(s || 1);
-  if(own){ c.fillStyle = bgColor; c.fillRect(0, 0, CW, CH); }
+  if(own){ c.fillStyle = bgColor; c.fillRect(0, 0, CW, CH); if(bgGrain && window.SkriblGrain) window.SkriblGrain.draw(c, bgGrain, 'under', CW, CH, bgColor); }
   else { drawBackdrop(c); if(window.SkriblDrawBack) window.SkriblDrawBack.inkPage(c, pick, 1); }
   paintFrame(c, frames[pick].strokes);
+  drawGrainOver(c);   // her paper's shadow over both hands' ink
   if(!own && window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);
   return flat;
 }
@@ -7117,7 +7165,7 @@ window.SkriblDrawBackHost = {
     _db = {
       gen: (_db ? _db.gen : 0) + 1,
       w: Math.round(Number(o.size && o.size.w)), h: Math.round(Number(o.size && o.size.h)),
-      ground: o.ground, photo: o.photo || null,
+      ground: o.ground, grain: typeof o.grain === 'string' ? o.grain : '', photo: o.photo || null,
       fps: Number(p.fps) > 0 ? Number(p.fps) : 12,
       subdiv: isFinite(sd) && sd >= 1 ? sd : 1,
       pages: her.map(f => ({ hold: f && f.hold, draw: !!(f && f.draw === true), ink: !!(f && Array.isArray(f.strokes) && f.strokes.length) }))
@@ -7205,7 +7253,7 @@ function buildSharePayload(){
   // Written only above the default, exactly as the draft does, so a document
   // with no holds posts the bytes it always did.
   const outFrames=frames.map((f,i)=>{
-    const o={ strokes:f.strokes, strokeGroups:f.strokeGroups, baseSnapshot:null, background:{color:bgColor}, photo:i===0?photo0:null, music:i===0?music0:null };
+    const o={ strokes:f.strokes, strokeGroups:f.strokeGroups, baseSnapshot:null, background:flipBackground(), photo:i===0?photo0:null, music:i===0?music0:null };
     const h=frameHold(f); if(h>1) o.hold=h;
     if(frameDraw(f)) o.draw=true;
     return o;
@@ -12724,7 +12772,7 @@ function clearAllPages(opts){
   flipDocGen++;
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
   clearFramesBackup = { doc: doc, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
-                        bg: bgColor,
+                        bg: bgColor, grain: bgGrain,
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,
                         // A new Skribl is a new title; Undo brings the old one back (v317).
@@ -12749,7 +12797,8 @@ function clearAllPages(opts){
     // ...and New Skribl is a new drawing, so it starts on the theme's ground as
     // the Pad's does (lib/canvasground.js). Clear all pages keeps the ground,
     // as it keeps the media.
-    if(window.SkriblCanvasGround) setBg(window.SkriblCanvasGround.start()); }
+    if(window.SkriblCanvasGround) setBg(window.SkriblCanvasGround.start());
+    setGrain(''); }
   // DRAWING BACK: his pages empty again, one for each of hers, on her
   // paper and picture (dbConform), never one blank page on the theme's.
   if(_db) dbConform();
@@ -12795,6 +12844,7 @@ function restoreClear(){
   if(typeof clearFramesBackup.subdiv === 'number') subdiv = clearFramesBackup.subdiv;
   beatBars = clearFramesBackup.beat == null ? null : clearFramesBackup.beat;
   if(clearFramesBackup.bg && clearFramesBackup.bg !== bgColor) setBg(clearFramesBackup.bg);   // New Skribl moved it
+  if((clearFramesBackup.grain || '') !== bgGrain) setGrain(clearFramesBackup.grain || '');   // ...and its paper
   if(clearFramesBackup.cw && clearFramesBackup.ch) { applyCanvasSize(clearFramesBackup.cw, clearFramesBackup.ch); syncCanvasSeg(); }   // ...and maybe its shape
   if(clearFramesBackup.name && window.SkriblName) window.SkriblName.restore(clearFramesBackup.name);
   if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(clearFramesBackup.draftId);   // and the saved draft it was

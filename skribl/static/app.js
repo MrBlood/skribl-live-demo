@@ -64,6 +64,26 @@ function updateShapeCursor(x, y) {
 }
 
 let bgColor = '#0d0f14';
+// THE PAPER (the papers, A: the owner's "All yes", Dec 14): the grain the
+// drawing is on (lib/grain.js), '' for Plain, kept beside its colour as
+// background.grain. Read as it was saved, so a paper this page does not know
+// comes through a save untouched; layGrain() puts it on the screen. What only
+// the editor does with it (the row, saving it, pictures) is editor_draft.js's:
+// the link page loads this file too.
+let bgGrain = '';
+function grainOf(bg) { const g = bg && bg.grain; return typeof g === 'string' ? g.slice(0, 24) : ''; }
+// THE PAPER ON THE SCREEN: its grain under the photo and the ink, the valleys'
+// shadow over them, each a canvas of its own on the canvas's box (lib/grain.js
+// makes them), for the paper, its colour and the drawing's own size. Every new
+// ground runs it (updateVignette, which every one runs), and so does every
+// re-fit, the editor's and the link page's. Declared here, before anything
+// lays out the canvas.
+function layGrain() {
+  if (!window.SkriblGrain) return;
+  const lg = getCanvasLogicalSize();
+  SkriblGrain.lay(canvas, bgGrain, lg.width, lg.height, bgColor);
+}
+
 let photoBg = null;
 let photoFit = 'cover';
 let photoEnabled = true;   // Image on/off toggle
@@ -263,6 +283,7 @@ function layoutEditorCanvas() {
   canvas.style.minHeight = '0';
   canvasWrap.style.backgroundColor = bgColor;
   if (window._skriblSyncPadGrid) window._skriblSyncPadGrid();  // no-op in player
+  layGrain();
 }
 
 function resizeCanvas() {
@@ -1314,7 +1335,10 @@ function updateVignette() {
   canvasWrap.classList.toggle('light-bg', lum > 0.6);
   // The grid's ink follows the ground (styles.css .light-bg).
   if (typeof window._skriblSyncPadGrid === 'function') window._skriblSyncPadGrid();
+  // ...and so does the paper, which is made for the colour it lies on.
+  layGrain();
 }
+
 updateVignette();
 
 const customColorBtn = document.getElementById('customColorBtn');
@@ -3061,6 +3085,9 @@ function loadSkribl(data, said) {
     // editor_draft.js; the player loads neither it nor any swatch.
     if (typeof markBgSwatch === 'function') markBgSwatch(bgColor);
   }
+  // Its paper, Plain for a drawing without one (updateVignette lays it).
+  bgGrain = grainOf(data.background);
+  if (window._skriblGrainRow) _skriblGrainRow.show(bgGrain);
   updateVignette();
 
   // Strokes — replay-render them onto the canvas
@@ -3519,6 +3546,7 @@ function showPlayerError(msg, canRetry) {
     // wrapper is the screen, and the drawing sits in the middle of it).
     canvasWrap.style.setProperty('--dw', dispW + 'px');
     canvasWrap.style.setProperty('--dh', dispH + 'px');
+    layGrain();   // its paper on the canvas's new box
   }
   /* THE PAGE AT ONCE (the posting mock's 2b, B). A Pad post's size, line,
      title and caption come with the page (routes.py, pre; the title and
@@ -3649,6 +3677,8 @@ function showPlayerError(msg, canRetry) {
   // ...and a softened photo the module that paints it with no rim, and the
   // geometry it uses (lib/photoblur.js, lib/photofit.js): most have none.
   if (photoBlur_ > 0 && window.SKRIBL_PHOTOBLUR) { await Promise.all(window.SKRIBL_PHOTOBLUR.map(fetchJs)); applyPhotoFilter(); }
+  // ...and a drawing on a paper the module that lays its grain (lib/grain.js).
+  if (bgGrain && !window.SkriblGrain && window.SKRIBL_GRAIN) { await fetchJs(window.SKRIBL_GRAIN); layGrain(); }
 
   // ---- Player-owned playback orchestrator ----
   // Reuses the shared timeline + replayTimelineToCanvas core (NO second replay

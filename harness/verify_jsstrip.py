@@ -422,8 +422,16 @@ with sync_playwright() as sp:
     # tapers read as 0 and Ink as its own start; and a pinch stops the pool
     # with the stroke). Main red after #1343, whose pull request ran neither
     # suite. 163,965 measured, 6 B under the target line.
+    # And RAISED, in both places together, by the papers (A: the owner's "All
+    # yes", Dec 14, with leave to grow the player about 5 KB for them), +519
+    # B: app.js (a drawing's paper read as it loads, laid on the canvas's box
+    # at every fit, and lib/grain.js fetched for a drawing on one). Spent
+    # first: what only the editor does with a paper went to editor_draft.js,
+    # which the link page never loads (+1,173 B before), and the paper itself
+    # comes only with a drawing on one (pinned below). 164,484 measured, 6 B
+    # under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 163_965,
+          lean_total <= 164_484,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -490,6 +498,15 @@ with sync_playwright() as sp:
     _gt = len(strip_bytes((STATIC / "lib" / "gifttune.js").read_bytes(), "lib/gifttune.js"))
     check("the module a wrap with a tune fetches stays under its own ratchet",
           _gt <= 3_042, f"{_gt:,} B parsed")
+    # THE MODULE ONLY A DRAWING ON A PAPER FETCHES (lib/grain.js, by app.js on
+    # the link page and inlineplayer.js in a post: the papers, A, the owner's
+    # "All yes", Dec 14), pinned the same way: a paper's grain under the ink
+    # and its shadow over it, made for the paper, its colour and the drawing's
+    # size, and laid on the screen in canvases of its own. The editors load it
+    # as a tag, where it is theirs to carry. 6,558 measured.
+    _gr = len(strip_bytes((STATIC / "lib" / "grain.js").read_bytes(), "lib/grain.js"))
+    check("the module a drawing on a paper fetches stays under its own ratchet",
+          _gr <= 6_558, f"{_gr:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite
@@ -612,7 +629,12 @@ with sync_playwright() as sp:
     # AND 57 B MORE, IN WRITING, at the owner's "All yes" to Ink (Dec 14):
     # a stroke's first point, and a pinch stopping the pool (app.js +57).
     # The carve named above is still the first candidate.
-    _target = 163_971
+    #
+    # AND 519 B MORE, IN WRITING, at the owner's "All yes" to the papers
+    # (Dec 14): a drawing's paper laid on the link page (app.js +519; the
+    # editor's half went to editor_draft.js first, +1,173 B before). The
+    # carve named above is still the first candidate.
+    _target = 164_490
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

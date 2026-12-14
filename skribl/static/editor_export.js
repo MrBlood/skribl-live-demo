@@ -247,8 +247,10 @@
       const octx = out.getContext('2d');
       function frameData(ms, p) {
         octx.clearRect(0, 0, outW, outH);
-        if (!transparent) { octx.fillStyle = bgColor || '#0d0f14'; octx.fillRect(0, 0, outW, outH); }
+        if (!transparent) { octx.fillStyle = bgColor || '#0d0f14'; octx.fillRect(0, 0, outW, outH); grainInto(octx, 'under', outW, outH); }
         octx.drawImage(layerAt(ms), 0, 0, outW, outH);
+        // The paper's shadow over the ink; a see-through GIF has no ground for a paper.
+        if (!transparent) grainInto(octx, 'over', outW, outH);
         exportNib(octx, p, outW / logicalW, outH / logicalH);
         return octx.getImageData(0, 0, outW, outH);
       }
@@ -305,6 +307,7 @@
     // Background color
     targetCtx.fillStyle = bgColor || '#0d0f14';
     targetCtx.fillRect(0, 0, w, h);
+    grainInto(targetCtx, 'under', w, h);   // its paper (the papers, A; app.js)
     // Photo (respect fit + opacity + blur; the blur in drawPhotoFitted)
     if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
       targetCtx.save();
@@ -314,6 +317,7 @@
     }
     // Drawing canvas on top
     targetCtx.drawImage(canvas, 0, 0, w, h);
+    grainInto(targetCtx, 'over', w, h);
   }
 
   // Geometry is shared with Flip via lib/photofit.js — this
@@ -449,12 +453,14 @@
       const comp = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
       function composite() {
         rctx.fillStyle = bgColor || '#0d0f14'; rctx.fillRect(0, 0, w, h);
+        grainInto(rctx, 'under', w, h);
         if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
           rctx.save(); rctx.globalAlpha = (photoOpacityVal_ != null ? photoOpacityVal_ : 1);
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
         rctx.drawImage(layerAt(at), 0, 0, w, h);
+        grainInto(rctx, 'over', w, h);
         exportNib(rctx, at < totalMs && ti > 0 ? timeline[ti - 1] : null, dpr, dpr);
       }
 
@@ -556,6 +562,7 @@
         // Composite: bg + photo + the strokes drawn so far
         rctx.fillStyle = bgColor || '#0d0f14';
         rctx.fillRect(0, 0, w, h);
+        grainInto(rctx, 'under', w, h);
         if (photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
           rctx.save();
           rctx.globalAlpha = photoOpacityVal_ != null ? photoOpacityVal_ : 1;
@@ -563,6 +570,7 @@
           rctx.restore();
         }
         rctx.drawImage(layerAt(at), 0, 0, w, h);
+        grainInto(rctx, 'over', w, h);
         exportNib(rctx, at < totalMs && idx > 0 ? timeline[idx - 1] : null, dpr, dpr);
       }
       // The pre-record base drawing, if any, goes under the strokes first.

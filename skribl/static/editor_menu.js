@@ -98,6 +98,9 @@ function resetAll() {
   bgColor = window.SkriblCanvasGround ? window.SkriblCanvasGround.start() : '#0d0f14';
   document.querySelectorAll('.bg-swatch').forEach(b => b.classList.toggle('active', b.dataset.bg === bgColor));
   canvasWrap.style.backgroundColor = bgColor;
+  // ...on Plain (the papers, A); updateVignette lays it.
+  bgGrain = '';
+  if (window._skriblGrainRow) _skriblGrainRow.show('');
   if (typeof updateVignette === 'function') updateVignette();
   if (typeof clearAutosave === 'function') clearAutosave();
 }
@@ -152,7 +155,7 @@ function clearAllWithUndo(again) {
     // ...and so are words typed in Text's box and not yet written (the
     // owner's iPhone, Nov 22: "Already a fresh one", the words still there).
     const work = hasContent || recorded || (typeof _mediaPresent === 'function' && _mediaPresent())
-      || (window.SkriblCanvasGround && bgColor !== window.SkriblCanvasGround.start())
+      || (window.SkriblCanvasGround && bgColor !== window.SkriblCanvasGround.start()) || !!bgGrain
       || !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words());
     // Redo after an Undo is this Start again, the shape it picked included.
     // It kept the old drawing's shape, so a Redo was not the new drawing.

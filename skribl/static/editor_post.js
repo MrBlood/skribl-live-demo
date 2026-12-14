@@ -379,6 +379,7 @@
       const octx = out.getContext('2d');
       octx.fillStyle = bgColor || '#0d0f14';
       octx.fillRect(0, 0, w, h);
+      grainInto(octx, 'under', w, h);   // its paper (the papers, A; app.js)
       /* A FACE'S PHOTO IS A GUIDE (after v330, editor_face.js): its card is
          the lines on the paper, never the photo traced. */
       if (!window.SKRIBL_FACE && photoBgImg && photoBgImg.style.display !== 'none' && photoBgImg.src) {
@@ -410,6 +411,7 @@
          two hands: social/drawback.py). */
       if (!own && window.SkriblDrawBack && window.SkriblDrawBack.paintUnder) window.SkriblDrawBack.paintUnder(octx, w);
       octx.drawImage(src, 0, 0, w, h);
+      grainInto(octx, 'over', w, h);
       // ITS WRAPPING PAPER (lib/wrappaper.js; Wrap, step 2) over all of it,
       // as see-through as the artist said: what shows before Play.
       if (!own && !whole && window.SkriblWrapPaper) window.SkriblWrapPaper.over(out);

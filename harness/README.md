@@ -1286,6 +1286,20 @@ stays a sleep.
   scrub lets it go at once; Reduce Motion a fade; Tab, its ring, Enter, and
   the keyboard on to Pause; a Flip in Unwrap. Fourteen breaks, each red by its
   own row.
+- `verify_papers.py` — the papers (DECISIONS.md, "The papers: a Paper row of
+  seven grains under Background's colours"): the row, Pad and Flip on a
+  phone, under Background's colours and only there, seven papers in the
+  owner's order, a finger's size, their names whole, each picture its paper,
+  a pick lit alone and said; its words at 7:1 or more, light and dark, as
+  painted. The paper laid on the canvas's box, its grain painted, flat again
+  on Plain, on Dark too, and Flip's pad painting it in its own pixels. Kept
+  with the drawing (nothing new on Plain), back after a reload, New Skribl on
+  Plain and its Undo bringing it back. The picture a post rests on carrying
+  both layers (its hills lit, its valleys shaded). The link page and the
+  feed's player fetching lib/grain.js once, for a drawing on a paper alone,
+  laying it on the canvas's box; the link page's paper even from its edges to
+  its middle, the frame's edge drawn over it. `PAPERS_ONLY=Pad,Flip,dark,players`
+  runs a part, for calibration. Twenty-six breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left

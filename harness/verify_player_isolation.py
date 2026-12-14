@@ -1178,7 +1178,15 @@ with sync_playwright() as sp:
     #   and a pinch stops the pool with the stroke. Main red after #1343: the
     #   Ink pull request ran neither suite, which what the player loads runs
     #   together; 163,965 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 163_965, 153_800
+    # RAISED (the papers, A: the owner's "All yes", Dec 14, with leave to grow
+    #   the player about 5 KB for them), with verify_jsstrip's line, +519 B --
+    #   app.js: a drawing's paper read as it loads and laid on the canvas's
+    #   box at every fit, and lib/grain.js fetched for a drawing on one (the
+    #   paper itself, 6,558 B, comes only then: verify_jsstrip pins it).
+    #   Spent first: what only the editor does with a paper (its row, what is
+    #   saved, the pictures) went to editor_draft.js, which the link page
+    #   never loads (app.js was +1,173 B before); 164,484 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 164_484, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1268,7 +1276,10 @@ with sync_playwright() as sp:
     # real Pad, has one sitting of a few seconds (`, "over": 9876`). The
     # spend to look at first: carry it only from two days on, where it is
     # said. 14,594 measured (main red after #1321).
-    HTML_RATCHET = 14_594
+    # RAISED (the papers, A, Dec 14), for one named cost: +55 B -- the page
+    # names lib/grain.js beside the other modules app.js fetches only for the
+    # drawing that needs one, for a drawing on a paper. 14,649 measured.
+    HTML_RATCHET = 14_649
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",

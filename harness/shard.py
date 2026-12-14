@@ -138,6 +138,9 @@ MEASURED = {
     # here, whole (the Pad and Flip on three screens, a post, a feed, a link
     # page); CI runs slower.
     "verify_photoblur.py": 120,
+    # Dec 14, the papers: about 2 minutes here, whole (the Pad and Flip on a
+    # phone, two posts, a link page and the feed); CI runs slower.
+    "verify_papers.py": 200,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 
