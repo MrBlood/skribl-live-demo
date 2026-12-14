@@ -117,6 +117,18 @@
         <button type="button" class="dp-choice" data-brush="marker" aria-pressed="false"><canvas class="dp-art" data-art="brush:marker" aria-hidden="true"></canvas><span class="dp-k">Marker</span> <span class="dp-v">Wide, a little see-through</span></button>
         <button type="button" class="dp-choice" data-brush="pencil" aria-pressed="false"><canvas class="dp-art" data-art="brush:pencil" aria-hidden="true"></canvas><span class="dp-k">Pencil</span> <span class="dp-v">Thin, lighter when fast</span></button>
         <button type="button" class="dp-choice" data-brush="airbrush" aria-pressed="false"><canvas class="dp-art" data-art="brush:airbrush" aria-hidden="true"></canvas><span class="dp-k">Air</span> <span class="dp-v">Soft, builds up</span></button>
+        {# INK (the owner's "All yes", Dec 14: the Ink mock's A, named Ink): the
+           drawer's width under the four, so they stay as they were. #}
+        <button type="button" class="dp-choice dp-wide" data-brush="ink" aria-pressed="false"><canvas class="dp-art" data-art="brush:ink" aria-hidden="true"></canvas><span class="dp-k">Ink</span> <span class="dp-v">Like a fountain pen: swells as you slow, pools where you rest</span></button>
+      </div>
+      {# Ink's own settings, under the choices while Ink is the brush (lib/brushes.js):
+         how much slowing down swells its line, and how fast, how far and how much
+         darker it pools where the pen rests (lib/inkpool.js). #}
+      <div class="dp-ink" id="inkSets" hidden>
+        <div class="dp-ink-row"><label class="draw-section-label" for="inkSwell">Swell</label><span class="prop-val" id="inkSwellVal">55%</span><input type="range" id="inkSwell" class="slider" min="0" max="100" value="55" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="inkRate">Bleed rate</label><span class="prop-val" id="inkRateVal">0.8 s</span><input type="range" id="inkRate" class="slider" min="0" max="100" value="60" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="inkPool">Pool size</label><span class="prop-val" id="inkPoolVal">3.6×</span><input type="range" id="inkPool" class="slider" min="10" max="50" value="36" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="inkDeepen">Deepen</label><span class="prop-val" id="inkDeepenVal">45%</span><input type="range" id="inkDeepen" class="slider" min="0" max="100" value="45" step="1"></div>
       </div>
     </div>
 

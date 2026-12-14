@@ -7154,6 +7154,16 @@ body.player-mode .player-shell { position: static; }
 .dp-choice.active .dp-k, .dp-choice.active .dp-v { color: var(--seg-on-ink); }
 @media (hover: hover) { .dp-choices > .dp-choice:not(.active):hover { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
 .dp-sizes { margin-top: 2px; }
+/* INK: the drawer's width under the four brushes, and its own settings under
+   it while it is the brush -- each a label, its value in the drawer's own
+   .prop-val, and a slider the row's width. */
+.dp-choices > .dp-choice.dp-wide { grid-column: 1 / -1; }
+.dp-ink { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.dp-ink[hidden] { display: none; }
+.dp-ink-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; }
+.dp-ink-row .draw-section-label { font-size: 14px; }
+.dp-ink-row .prop-val { width: auto; white-space: nowrap; }
+.dp-ink-row .slider { grid-column: 1 / -1; width: 100%; margin: 0; }
 .dp-sizes .dp-art { height: 26px; }
 .dp-panel #opacityRow { flex-direction: column; align-items: stretch; gap: 4px; margin-top: 6px; }
 .dp-panel #opacityRow .draw-section-label { width: auto; font-size: 14px; }

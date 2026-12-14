@@ -986,7 +986,7 @@ CONTROL_ALIASES = {
     "Stroke opacity": "lowers how solid each new stroke is",
     # the four tiles (lib/drawtiles.js): each tile is named by its value, so by its group
     "Brush, size, feel and eraser": "the four tiles under the colors",
-    "Brush": "pen, marker, pencil or air", "Stroke smoothing": "evens out shaky lines",
+    "Brush": "pen, marker, pencil, air or ink", "Stroke smoothing": "evens out shaky lines",
     "Stylus pressure": "varies the line width as you press", "Eraser width": "is how wide it rubs out",
     "Quick sizes": "four quick sizes",
     "Number of sides": "poly offers sides", "Corner rounding": "offers rounding",

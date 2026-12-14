@@ -64923,3 +64923,83 @@ its name, Ink or Fountain pen; papers A or B; Ink first, then the papers.
   the real page stays as strict as it is.
 - A mock's button that borrows the drawer's own `data-brush` sends the Pad's code
   looking for a preset that does not exist. Name a mock's parts its own.
+
+## After v331 -- Ink: a fifth brush that swells as you slow and pools where you rest (the owner's "All yes", Dec 14)
+
+The owner, early on Dec 14, to the mock of Ink and papers in the real Pad
+(https://claude.ai/artifact/9SkxqANW57wbWCJQDqC7Uh): "All yes". That is Ink as
+A, named Ink; papers as A; Ink first, then the papers.
+
+**As built (Pad and Flip, the one drawer):**
+
+- **The choice.** Ink sits under Pen, Marker, Pencil and Air, the drawer's
+  width (`.dp-wide`), so the four stay as they were. Its picture is a wave that
+  swells where the hand slowed and pools at its end (`lib/drawtiles.js`). Its
+  line: "Like a fountain pen: swells as you slow, pools where you rest". The
+  Brush tile then says Ink.
+- **Its settings** sit under the choices while it is the brush (`#inkSets`,
+  `lib/brushes.js`): Swell (55%), Bleed rate (said as the time to spread
+  halfway, 0.8 s), Pool size (3.6×) and Deepen (45%). Each slider has its label,
+  and they are kept, as the brush is.
+- **The swell** (`lib/brushes.js` shape). Slow is wide and quick is thin, eased
+  0.35 of the way a point from the width before, so the line flows. A stroke's
+  first point starts at its slow, full width: the editors now say "no previous
+  point" with null, which the pencil's and airbrush's tapers read as 0, as they
+  always did.
+- **The pool** (`lib/inkpool.js`, new, both editors). After 0.12 s still, a
+  point lands at the resting nib each time the pool grows a third of a pixel,
+  toward Pool size at Bleed rate, darker by Deepen, nudged by the golden angle.
+  It grows from the brush's own width at least: a nib blots by the ink it holds,
+  not by how thin a quick stroke just ran. The editors hand it their own hooks
+  (last, count, add, live), so a pool point is pushed, timed, counted and
+  painted as a move's is. The lift, a pinch and a stroke cut short all stop it.
+- **Nothing new is saved.** Each point is a position, a width, a colour and a
+  time, so the player replays the pool growing as it grew, at every speed. The
+  player's code and stylesheet are unchanged (player.css re-emitted, no change).
+- **How it works** names Ink in its Brush lines and learn card
+  (`verify_helpclaims` and `verify_learncard` read the words).
+
+**Pad and Flip:** shared. One drawer partial; one module each for the swell and
+the pool; each editor's capture hands the pool its hooks.
+
+**The checks** (`verify_tools`, INK, both editors, 20 rows):
+
+- the five choices in order, and Ink's words;
+- the drawer's width under the four, and its picture painted;
+- its settings out of sight until picked, then the tile and the four settings
+  with their words;
+- Swell kept through a reload;
+- a slow run wider than a quick one, and without a rest never wider than its
+  slow width;
+- a rest pools at the nib, each point wider and darker, with rising times;
+- from the brush's own width at least, toward 3.6×;
+- nothing after the lift;
+- the Pen hiding Ink's settings, keeping one width and laying nothing at rest.
+
+Shown red, each break in its own copy of the tree, thirteen in all: the wide
+rule, settings never shown, settings not kept, no swell, no pool, the Pad's and
+Flip's "moved" missing, a pool from the thin width, never darker, no picture,
+the template without the choice, and the lift on each editor.
+
+**Learned:**
+
+- **The Pad's lift has three guards, not two.** With both the stop and the
+  "still down?" test removed, the check stayed green: the lift empties the stroke
+  in hand, so the pool has no last point to grow from. It went red only with all
+  three broken, and Flip's with both of its own.
+- **The Pad keeps the stroke in hand apart from the drawing until the lift.** A
+  count of the drawing's points mid-stroke must add the two. The first check
+  compared the stroke in hand with the whole drawing, read 29 against 66, and
+  called it a pool after the lift.
+
+**The suites, side by side** (run_parallel, three at a time, 32.9 minutes): 21
+of 21 green. verify_tools 162/162, verify_drawtiles 289/289, verify_onepill
+3225/3225, verify_beading 37/37, verify_smudgeblur 95/95, verify_undofast 98/98,
+verify_helpclaims 47/47, verify_learncard 150/150, verify_parity 436/436,
+verify_ux 491/491, verify_layout 257/257, verify_sizeclass 89/89, verify_a11y
+479/479, verify_a11ypages 162/162, verify_contrast 361/361, verify_contrastdark
+361/361, verify_pointerpad 64/64, verify_pressure 29/29, verify_seam 575/575,
+verify_letters 97/97, verify_docs 164/164. Not tested here: an iPhone, Safari,
+an Apple Pencil's pressure.
+
+Next: the papers, A (the owner's yes).
