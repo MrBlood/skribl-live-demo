@@ -256,8 +256,9 @@ PROBE = """window.__probe = []; window.__stills = []; window.__order = [];
         : (n.parentElement && n.parentElement.matches('.st-easel')) ? (n.classList.contains('st-piece') ? 'stage' : 'easel') : null;
       const ready = !!n.querySelector('.skribl-inline[data-skribl-inline]'), held = !!n.querySelector('.st-still');
       const work = n.classList.contains('is-work');
-      if (kind) requestAnimationFrame(() => requestAnimationFrame(() => window.__probe.push({ kind, work, ready, held,
-        running: n.isConnected ? n.getAnimations().map(a => a.transitionProperty || 'other') : null }))); });
+      if (kind) requestAnimationFrame(() => requestAnimationFrame(() => { const running = n.isConnected ? n.getAnimations().map(a => a.transitionProperty || 'other') : null;
+        window.__probe.push({ kind, work, ready, held, running,
+          shown: n.isConnected && n.getBoundingClientRect().height > 0 && getComputedStyle(n).visibility !== 'hidden' }); })); });
     r.removedNodes.forEach(n => { if (n instanceof Element && n.classList.contains('st-still')) window.__stills.push(['out', null]); });
   })).observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true,
                          attributeFilter: ['class', 'data-skribl-inline'] });"""
@@ -1543,9 +1544,13 @@ with sync_playwright() as p:
                   and (mv.get("stills") or [])[:2] == [["in", True], ["out", None]],
                   json.dumps(mv)[:300])
             bm = dk.get("back moves") or []
+            # What is put back and shown: its board (the drawing) and its words, and the line under the board where
+            # it has been opened (a line still waiting to be played has no room and nothing painted: it cannot pop).
+            shown = [m for m in bm if m.get("shown")]
             check("and Back to your work in progress fades the easel back the same way: its drawing and its words each on"
                   " their way in two frames after they are put back, never a pop",
-                  len(bm) == 2 and all("opacity" in (m.get("running") or []) for m in bm), json.dumps(bm)[:300])
+                  len(shown) >= 2 and [m.get("ready") for m in shown][:1] == [True]
+                  and all("opacity" in (m.get("running") or []) for m in shown), json.dumps(bm)[:400])
         except Exception as exc:  # noqa: BLE001
             stopped(14, exc)
 
@@ -1989,8 +1994,9 @@ with sync_playwright() as p:
               const w = e && e.querySelector('.st-words'), acts = w ? [...w.querySelectorAll('.st-acts a')] : [];
               const dots = w && w.querySelector('[data-work-menu]'), b = e && e.querySelector('.st-board');
               const p = box && SkriblInline.players().find(x => x.el === box), k = acts[0] && acts[0].getBoundingClientRect();
-              const pill = box && box.querySelector('.skribl-inline-play');
+              const pill = box && box.querySelector('.skribl-inline-play'), say = e && e.querySelector('.skribl-inline-line.is-on .skribl-inline-say');
               return { title: w && w.querySelector('.st-ttl').textContent, line: w && w.querySelector('.st-line').textContent,
+                       says: say ? say.innerText.trim() : null,
                        keep: acts[0] && acts[0].getAttribute('href'), release: acts[1] && acts[1].getAttribute('href'),
                        dots: dots && dots.getAttribute('data-draft'), id: !!document.getElementById('stEaselTitle'),
                        played: !!p && p.state().loaded && (p.state().state === 'playing' || p.state().elapsedMs > 0),
@@ -2063,8 +2069,9 @@ with sync_playwright() as p:
                   len(st18) == 1 and "opacity" in (st18[0].get("running") or []) and (mv.get("stills") or [])[-1:] == [["out", None]]
                   and ordered(mv.get("order") or []),
                   json.dumps(mv)[:400])
-            check("a Flip in progress goes on the easel the same way: its pill says its pages, Keep drawing opens Flip",
-                  fl.get("title") == f"The bike {tag}" and fl.get("pill") == "3 pages" and fl.get("played") is True
+            check("a Flip in progress goes on the easel the same way: playing, its line says its pages (a released piece's"
+                  " line, the owner's \"Yes\", Dec 13 evening), Keep drawing opens Flip",
+                  fl.get("title") == f"The bike {tag}" and (fl.get("says") or "").startswith("3 pages") and fl.get("played") is True
                   and fl.get("keep") == f"/flip?draft={P['d2']}" and fl.get("marks") == [[P["d2"], "On the easel"]],
                   json.dumps(fl)[:400])
             check("a released piece takes the stage with \"Playing now\" alone; Back to your work in progress brings back the"
