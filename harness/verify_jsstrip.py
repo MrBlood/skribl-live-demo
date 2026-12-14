@@ -416,9 +416,14 @@ with sync_playwright() as sp:
     # canvas-locked toast). Spent first: the messages' word said once rather
     # than at each of the six (+206 B before), and the page's words script
     # only where a host names the app, so the link page's HTML is as it was.
-    # 163,908 measured, 6 B under the target line.
+    # 163,908 measured, 6 B under the target line. And RAISED, in both
+    # places together, by Ink (the owner's "All yes", Dec 14), +57 B: app.js
+    # (a stroke's first point says it has no point before it, null, which the
+    # tapers read as 0 and Ink as its own start; and a pinch stops the pool
+    # with the stroke). Main red after #1343, whose pull request ran neither
+    # suite. 163,965 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 163_908,
+          lean_total <= 163_965,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -603,7 +608,11 @@ with sync_playwright() as sp:
     # integrated" (Dec 13): a drawing's link page in the page's words where a
     # host names the app (app.js +163; the messages' word said once, +206 B
     # before). The carve named above is still the first candidate.
-    _target = 163_914
+    #
+    # AND 57 B MORE, IN WRITING, at the owner's "All yes" to Ink (Dec 14):
+    # a stroke's first point, and a pinch stopping the pool (app.js +57).
+    # The carve named above is still the first candidate.
+    _target = 163_971
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,
