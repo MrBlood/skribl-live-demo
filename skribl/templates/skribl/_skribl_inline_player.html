@@ -343,7 +343,8 @@
     its height from the first paint, so the script filling it moves nothing.
     It stays invisible until the script does (is-on) -- a scrubber that cannot
     scrub is not something to show. #}
-{%- if line %}{{ _skribl_inline_line(line_waits, full) }}{% endif %}
+{%- if line %}
+{{ _skribl_inline_line(line_waits, full) }}{% endif %}
 {#- THE TITLE LINE (v315), under the player and outside it: pass `title` and a
     line with the drawing's name and the word Skribl follows the box, the way a
     caption follows a photo. Leave it out and nothing is rendered, so a host

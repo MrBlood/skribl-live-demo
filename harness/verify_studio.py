@@ -2229,6 +2229,21 @@ with sync_playwright() as p:
             except Exception as exc:  # noqa: BLE001
                 seen19["stopped_phone"] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, pg)
+            # PICTURES FOR A PERSON TO LOOK AT (STUDIO_SHOTS=<folder>): the easel playing with its line, a desk and a
+            # phone, light and dark. Nothing here is checked; it only photographs what the rows above read.
+            shots = os.environ.get("STUDIO_SHOTS", "")
+            if shots:
+                for screen in ("desk", "phone"):
+                    for scheme in ("light", "dark"):
+                        ctx, pg = browser_as(b, ivy, screen, scheme)
+                        try:
+                            studio(pg)
+                            pg.click("[data-studio-easel] .skribl-inline")
+                            pg.wait_for_timeout(2200)
+                            pg.screenshot(path=os.path.join(shots, f"studio-line-{screen}-{scheme}.png"))
+                        except Exception as exc:  # noqa: BLE001 -- a picture not taken is said, never a red row
+                            print(f"  (no picture for {screen} {scheme}: {str(exc).splitlines()[0][:120]})")
+                        close_ctx(ctx, pg)
             r19, e19, f19, k19, p19, ph = (seen19.get(k) or {} for k in ("rest", "easel", "full", "back", "picked", "phone"))
             out_of_clip = lambda s: (s.get("inBoard") is False and s.get("under") is not None and 0 <= s["under"] <= 24
                                      and abs(s["width"][0] - s["width"][1]) <= 1)
