@@ -191,7 +191,7 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -274,7 +274,18 @@
     where lib/paperdraws.js is, which draws a solid one on its ground. Anything
     but a mapping (none, or a host's key that is not there) is no paper: the
     box as it always was. #}
+{#  `sharp` (the owner, Dec 13, of a drawing at rest in the feed: "The
+    resolution on the feed images is poor compared to what they actually
+    look like. Can that be fixed?") is describe_posts' `sharp`: the drawing
+    has its sharp picture, the drawing alone as its card shows it, up to
+    1600 pixels on its long side (skribl/pictures.py). The box rests on it
+    WHOLE (/s/<id>/poster?w=l, `is-whole`), where the card gives a square
+    drawing 492 pixels and a phone shows it about 940. Only in a box that
+    takes the drawing's shape, so the picture is the box; a host's own
+    `poster` comes first (two hands: the picture of both). Leave it out and
+    the box rests on the card's crop, as before. #}
 {%- set shaped = line and canvas_w and canvas_h %}
+{%- set whole = sharp and shaped and not poster %}
 {%- set wrapped = wrap is mapping %}
 {%- set said = label or 'Play this Skribl' %}
 {%- if wrapped %}{% if said.startswith('Play') %}{% set said = 'Open' ~ said[4:] %}{% endif %}
@@ -316,8 +327,8 @@
      to the drawing's band is a fragment of a wordmark — v287 audit
      SK-BUG-006), so it never 404s for a post the viewer may see — and never
      serves the drawing for one they may not. #}
-  <img class="skribl-inline-poster"
-       src="{{ poster or url_for(bp ~ '.skribl_poster', public_id=public_id) }}"
+  <img class="skribl-inline-poster{% if whole %} is-whole{% endif %}"
+       src="{{ poster or (url_for(bp ~ '.skribl_poster', public_id=public_id, w='l') if whole else url_for(bp ~ '.skribl_poster', public_id=public_id)) }}"
        alt="{{ alt }}" loading="lazy" decoding="async">
 {%- if wrapped %}
   <span class="wrap-open" aria-hidden="true"><span class="wrap-open-tag"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8.5C8 5 4 4.5 4 7s4 2.5 6 1.5zM10 8.5c2-3.5 6-4 6-1.5s-4 2.5-6 1.5zM10 8.5l-3 6M10 8.5l3 6"/></svg><span>Open</span></span></span>

@@ -1991,7 +1991,20 @@ with sync_playwright() as sp:
     #   +1,207: the chapters, "sitting 4 of 9", and color-mix()'s colour read
     #   for the track; inlineplayer.js +141, its line's places handed to the
     #   strip), 86,780 B.
-    EMBED_RATCHET = 86_780
+    # RAISED (the sharp one: the owner, Dec 13, of a drawing at rest in the
+    #   feed, "The resolution on the feed images is poor compared to what they
+    #   actually look like. Can that be fixed?", then "Yes"), for one named
+    #   cost: +171 B served (inlineplayer.css +95, the .is-whole rule that
+    #   lays the sharp picture on the box; inlineplayer.js +76, fitPoster
+    #   leaving it unframed and naming the drawing's rectangle on it, for the
+    #   pill's glass and the card's fade). The picture itself is the post's
+    #   (/s/<id>/poster?w=l), fetched in the card's place, never beside it.
+    #   WHICH CALLER PAYS: every page that shows a post, for the box any
+    #   host's drawing posted since rests on (skribl_inline sharp=...). Spent
+    #   first: the rule and the script's line written without spaces, the
+    #   why in the script's comments (stripped). 86,945 B measured, against
+    #   86,774 before it.
+    EMBED_RATCHET = 86_945
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
@@ -4160,6 +4173,134 @@ check("the Library's stage, the Post sheet's card, the hello and the help cards 
       f"{len(_pv_stages)} boxes read; carrying is-preview: "
       f"{sorted(k for k, v in _pv_stages.items() if 'is-preview' in v)}; "
       f"missing: {sorted(_pv_named - set(_pv_stages))}")
+
+
+print("\nIN-POST — the sharp one: a box told `sharp` rests on the drawing alone, whole, as the box itself")
+# The owner, Dec 13, of a drawing at rest in the feed: "The resolution on the
+# feed images is poor compared to what they actually look like. Can that be
+# fixed?" The card gives a square drawing 492 pixels, a phone shows it about
+# 940. A drawing posted since has its sharp picture (skribl/pictures.py), the
+# drawing alone up to 1600 pixels; describe_posts says `sharp`, and the macro
+# (sharp=...) rests the box on /s/<id>/poster?w=l with `is-whole`, in a box of
+# the drawing's shape alone and never over a host's own poster. Read here:
+# what the macro writes, in-process; then in a browser, a box as it writes it
+# lands its picture on the box itself (no card crop, no clip), shows the
+# picture's four corners and none of the card's colours, and the player reads
+# the drawing's foot off it (the play pill's glass, the card's fade).
+_TS = ("{% from 'skribl/_skribl_inline_player.html' import skribl_inline %}"
+       "{{ skribl_inline('abc123', canvas_w=w, canvas_h=h, sharp=s, poster=p, line=l) }}")
+with _app.test_request_context():
+    _s_on = _rts(_TS, w=800, h=600, s=True, p=None, l=True)
+    _s_cases = {"no size": _rts(_TS, w=None, h=None, s=True, p=None, l=True),
+                "a host's poster": _rts(_TS, w=800, h=600, s=True, p="/own.png", l=True),
+                "no line (16:9)": _rts(_TS, w=800, h=600, s=True, p=None, l=False),
+                "not told": _rts(_TS, w=800, h=600, s=False, p=None, l=True)}
+_img = lambda html: (re.search(r'<img class="skribl-inline-poster[^>]*>', html) or re.search("$", "")).group(0)
+check("told `sharp` in a box of the drawing's shape, the macro rests it on the sharp one whole:"
+      " /s/<id>/poster?w=l with is-whole",
+      'class="skribl-inline-poster is-whole"' in _img(_s_on) and "/s/abc123/poster?w=l" in _img(_s_on), _img(_s_on))
+check("...and nowhere else: a box with no size, one over a host's own poster, a 16:9 box with no line, and one"
+      " not told rest on the card as before",
+      all("is-whole" not in _img(v) and "w=l" not in _img(v) for v in _s_cases.values())
+      and "/own.png" in _img(_s_cases["a host's poster"]),
+      "; ".join(f"{k}: {_img(v)[:110]}" for k, v in _s_cases.items()))
+
+try:
+    from PIL import Image as _SImg, ImageDraw as _SDraw
+except Exception:
+    _SImg = None
+_S_GROUND, _S_FOOT, _S_MARK = (255, 140, 0), (0, 170, 170), (0, 0, 255)
+_C_GROUND, _C_STRIP = (255, 0, 255), (0, 255, 255)
+
+
+def _s_png(size, fn):
+    im = _SImg.new("RGB", size, (0, 0, 0))
+    fn(_SDraw.Draw(im), *size)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def _s_sharp(d, w, h):
+    # The drawing alone: its ground, its foot (the bottom eighth) another
+    # colour, a mark in each corner.
+    d.rectangle([0, 0, w, h], fill=_S_GROUND)
+    d.rectangle([0, int(h * 0.88), w, h], fill=_S_FOOT)
+    for x, y in ((0, 0), (w - 120, 0), (0, h - 120), (w - 120, h - 120)):
+        d.rectangle([x, y, x + 119, y + 119], fill=_S_MARK)
+
+
+def _s_card(d, w, h):
+    d.rectangle([0, 0, w, h], fill=_C_GROUND)
+    d.rectangle([0, 546, w, h], fill=_C_STRIP)
+    d.rectangle([272, 27, 927, 518], fill=_S_GROUND)     # an 800x600 drawing's plate on the card
+
+
+if _spw and _SImg is not None:
+    import base64, io                                          # noqa: E401,E402
+    _sb_body = dict(json.loads((ROOT / "skribl" / "static" / "help" / "demos" / "cat.json").read_text()),
+                    title="Sharp probe", canvasSize={"cssWidth": 800, "cssHeight": 600},
+                    thumbnail=_s_png((1200, 630), _s_card), thumbnailLarge=_s_png((1600, 1200), _s_sharp))
+    _sb_id = json.loads(urllib.request.urlopen(urllib.request.Request(
+        BASE + "/api/skribls", data=json.dumps(_sb_body).encode(),
+        headers={"Content-Type": "application/json"})).read())["id"]
+    with _spw() as _sp3:
+        _s3 = _sp3.chromium.launch()
+        _s3pg = _s3.new_page(viewport={"width": 402, "height": 874}, device_scale_factor=2)
+        browsing.goto(_s3pg, BASE, "/feed")
+        _s3pg.evaluate("""(id) => {
+            const tpl = document.getElementById('skriblPostTpl').innerHTML;
+            const host = document.createElement('article');
+            host.style.cssText = 'display:block; width: 360px; margin: 16px auto';
+            host.innerHTML = tpl.split('__ID__').join(id);
+            const box = host.querySelector('.skribl-inline'), img = box.querySelector('.skribl-inline-poster');
+            box.id = 'sharpProbe'; box.setAttribute('data-skribl-w', 800); box.setAttribute('data-skribl-h', 600);
+            img.classList.add('is-whole'); img.src = img.getAttribute('src') + '?w=l';
+            document.body.prepend(host);
+            SkriblInline.mount(document); }""", _sb_id)
+        _s3pg.wait_for_function("() => { const i = document.querySelector('#sharpProbe .skribl-inline-poster');"
+                                " return i && i.complete && i.naturalWidth > 0; }", timeout=10000)
+        _s3pg.wait_for_timeout(300)
+        _s_geo = _s3pg.evaluate("""() => {
+            const box = document.getElementById('sharpProbe'), img = box.querySelector('.skribl-inline-poster');
+            const b = box.getBoundingClientRect(), r = img.getBoundingClientRect(), cs = getComputedStyle(box);
+            const bw = parseFloat(cs.borderTopWidth) || 0, p = box._skriblInline;
+            const foot = p && p.read ? p.read(0.01, 0.9, 0.98, 0.08, 8, 2) : null;
+            let fr = 0, fg = 0, fb = 0;
+            if (foot) { for (let i = 0; i < foot.length; i += 4) { fr += foot[i]; fg += foot[i + 1]; fb += foot[i + 2]; } }
+            const n = foot ? foot.length / 4 : 1;
+            return { off: +Math.max(Math.abs(r.left - b.left - bw), Math.abs(r.top - b.top - bw),
+                                    Math.abs(r.right - b.right + bw), Math.abs(r.bottom - b.bottom + bw)).toFixed(2),
+                     clip: getComputedStyle(img).clipPath, natural: [img.naturalWidth, img.naturalHeight],
+                     shown: [+(b.width * devicePixelRatio).toFixed(0), +(b.height * devicePixelRatio).toFixed(0)],
+                     foot: foot ? [Math.round(fr / n), Math.round(fg / n), Math.round(fb / n)] : null }; }""")
+        _s_png_box = _s3pg.locator("#sharpProbe").screenshot()
+        _s3.close()
+    _sim = _SImg.open(io.BytesIO(_s_png_box)).convert("RGB")
+    _SW, _SH = _sim.size
+    _near = lambda c, t: abs(c[0] - t[0]) + abs(c[1] - t[1]) + abs(c[2] - t[2]) < 90
+    _marks, _cardpx = [0, 0, 0, 0], 0
+    for _n, _c in enumerate(_sim.getdata()):
+        _y, _x = divmod(_n, _SW)
+        if _near(_c, _S_MARK):
+            _marks[(2 if _y >= _SH / 2 else 0) + (1 if _x >= _SW / 2 else 0)] += 1
+        elif _near(_c, _C_GROUND) or _near(_c, _C_STRIP):
+            _cardpx += 1
+    check("a box resting on its sharp one lands the picture on the box itself: no card crop, no clip, the box's own"
+          " edge (within half a pixel)",
+          _s_geo["off"] <= 0.5 and _s_geo["clip"] in ("none", ""), f"{_s_geo}")
+    check("...painted, it is the drawing whole: a mark in each of its four corners, and none of the card's ground or"
+          " strip anywhere in the box",
+          min(_marks) >= 200 and _cardpx == 0, f"marks by corner {_marks}; card pixels {_cardpx}")
+    check("...it has at least as many pixels as the box shows on a 2x phone (the card gave the drawing 656 x 492)",
+          _s_geo["natural"][0] >= _s_geo["shown"][0] and _s_geo["natural"][1] >= _s_geo["shown"][1],
+          f"picture {_s_geo['natural']}, shown {_s_geo['shown']}")
+    check("...and the player reads the drawing's foot off it (the play pill's glass, the card's fade): its foot's"
+          " colour, not its ground's",
+          _s_geo["foot"] is not None and _near(_s_geo["foot"], _S_FOOT), f"read {_s_geo['foot']}, the foot {_S_FOOT}")
+else:
+    check("(the sharp one's browser rows ran: Playwright and Pillow are here)", False,
+          "Playwright or Pillow is missing (harness/requirements.txt)")
 
 
 passed = sum(1 for ok, _ in results if ok)

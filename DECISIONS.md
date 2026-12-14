@@ -64631,3 +64631,86 @@ now shows it, its Keep drawing opens Flip; the desk's wall is every piece;
 Back marks the work "On the easel"). `verify_studio.py` 73/73 and
 `verify_docs.py` 164/164 side by side; the full battery not run (main's CI
 runs it after the merge).
+
+## After v331 -- A drawing at rest is as sharp as it is (the owner's "Yes", Dec 13 evening)
+
+The owner sent two pictures of Home on their phone, "Kind Kitten Embrace"
+at rest and after it had played: "First is after played, second is as it
+sits before play. The resolution on the feed images is poor compared to what
+they actually look like. Can that be fixed?" Then "Yes" to: "Should I build
+the sharp resting picture for new posts, at about 80 KB more per post?"
+
+**Why it was soft.** At rest the player showed the drawing's share card,
+1200 x 630, cut back to the drawing: a square drawing is 492 pixels on the
+card (`_gallery.html` plate_frame's sums), and a phone shows it about 940,
+so it was drawn up twice its size. Played, the drawing draws itself at the
+screen's own size. Measured on six of the site's drawings at 3x: the sharp
+pictures came to 473 KB against the cards' 236 (about 79 KB more a post).
+
+**What changed.**
+- The Pad and Flip post the drawing alone beside its card, from the same
+  picture the card is made from (the wrap's moment and paper included), up
+  to 1600 pixels on its long side and never drawn up (`thumbnailLarge`,
+  `lib/postedcard.js` `sharp`): a WebP where the browser writes one, else a
+  JPEG (a browser that cannot write WebP answers a PNG, megabytes). Flip
+  draws it at its screen's sharpness, its 531 x 944 page at up to twice
+  (`flip.js` `sharpScale`); the card is made as it was. Not for a face.
+- Skribl keeps it beside the drawing, never in it:
+  `skribl_post_pictures.large`, its own revision (e41c9b7a2d58), checked as
+  a card is and with a photo's place taken off it
+  (`pictures.clean_sharp`); one not fit is dropped and the drawing posted.
+  `describe_posts` says `sharp`. `/s/<id>/poster?w=l` serves it by the
+  poster's rules; a drawing without one gets the blank there, never its
+  card, which laid whole shows its margins and a cut of the mark under it
+  (SK-BUG-006's fragment).
+- `skribl_inline(sharp=True)` rests a box of the drawing's shape on it
+  whole (`is-whole`; `fitPoster` leaves it unframed and names the
+  drawing's rectangle on it for the pill's glass and the card's fade). The
+  site passes it for a post, a drawn comment and a letter. Both hands of a
+  draw-back keep the site's picture of the two.
+- Wrap it again replaces it (`lib/rewrap.js`); a wrap saved without one
+  leaves none. A draw-back's joined drawing keeps its answer's; Post again
+  carries the first's (`posts.post_again` `large`, `compose.js`, which now
+  takes a WebP).
+- A drawing from before has none and rests on its card as it did.
+
+**Found on the way, before it shipped.** Mapping the new column put it in
+every insert the ORM wrote for `SkriblPostPicture`, and on a site that has
+not run the revision every post would have been a 500 (papers.py's lesson
+of Dec 4, again): `verify_createpost` 17's last row, a site with the column
+taken away, was red on the first try. The pictures row is written as
+statements naming only the columns a site has now (`pictures._values`,
+`set_pictures`), at post time, at Wrap it again and when a drawing from
+before is copied.
+
+**What it costs.** About 80 KB more a post in the database, where every
+picture lives today (`SKRIBL_MEDIA_BACKEND` inline: the hosting plan's R2
+move is held); the mover, when it is built, has this column to move too.
+Every page that shows a post pays 171 bytes more of the player
+(`verify_inline`'s embed ratchet, raised and said).
+
+**Pad and Flip:** shared (`lib/postedcard.js` `sharp`, one module); each
+editor hands it its own flat picture, as it does for the card.
+
+**Not tested here:** WebKit (Safari's writing of a WebP; the JPEG is the
+fallback either way: CI's WebKit lane posts from both editors after the
+merge); the owner's phone. **Learned:** a mutation the code's own guards
+undo is no mutation: "draw up" with a resize that only ever shrinks, and
+"a PNG" with a JPEG behind it, both stayed green until they really broke it.
+
+**Main after #1336** (3:08 PM): red once, postgresql shard 1,
+`verify_sociallikes` 111/112 (a glide caught in 2 frames where it takes 6);
+green on its sqlite twin in the same run and 112/112 alone here: the box.
+**Main after #1338** (3:48 PM): one shard never ran, its runner refused by
+Microsoft's package server (403) while installing the browser; every suite
+that ran was green. Issue #1337 stays open until main runs green.
+
+**Checks**, each new row shown red by breaking its part:
+`verify_createpost.py` 17 (six rows: kept beside, never in; none is the
+blank; not fit is dropped; a photo's place taken off; Wrap it again; a site
+before the revision), `verify_sharecard.py` (both editors' sharp ones, the
+card's drawing, never in the drawing; Flip on a phone), `verify_inline.py`
+(the macro; the box as painted; the foot read off it; the embed ratchet),
+`verify_previewcache.py` 7b, `verify_rewrap.py` (the new moment),
+`verify_socialposts.py` 36 (Home on a 3x phone), `verify_socialdrawback.py`
+6, `verify_editpost.py` 5.

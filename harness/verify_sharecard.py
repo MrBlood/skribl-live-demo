@@ -181,6 +181,30 @@ with sync_playwright() as sp:
     pg.close()
     flip_id = re.search(r"/s/([A-Za-z0-9_-]+)", flip_url).group(1) if flip_url else None
     check("a Flip Skribl was posted (fixture)", bool(flip_id), str(flip_url))
+
+    # FLIP ON A PHONE, at 3x (its own DPR is 2 at most): the sharp one is
+    # drawn at the screen's sharpness, not the page's (flip.js sharpScale).
+    ctx = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    browsing.goto(pg, BASE, "/flip")
+    box = pg.locator("#pad").bounding_box()
+    pg.mouse.move(box["x"] + 40, box["y"] + 60)
+    pg.mouse.down()
+    for i in range(20):
+        pg.mouse.move(box["x"] + 40 + i * 12, box["y"] + 60 + (i % 5) * 30, steps=2)
+    pg.mouse.up()
+    pg.wait_for_timeout(300)
+    phone_page = pg.evaluate("() => [CW, CH, DPR]")
+    pg.click("#postBtn")
+    pg.wait_for_timeout(600)
+    pg.fill("#postTitleInput", "Flip on a phone fixture")
+    pg.click("#postSubmitBtn")
+    pg.wait_for_selector("#postWatchBtn", state="visible", timeout=25000)
+    phone_url = pg.evaluate("() => (SkriblPosted.list()[0] || {}).url || ''")
+    ctx.close()
+    phone_id = re.search(r"/s/([A-Za-z0-9_-]+)", phone_url).group(1) if phone_url else None
+    check("a Flip Skribl was posted from a phone (fixture)", bool(phone_id), str(phone_url))
     check("no page errors in either editor", not errs, "; ".join(errs[:2]))
     b.close()
 
@@ -241,6 +265,62 @@ for pid, label in ((pad_id, "Pad"), (flip_id, "Flip")):
           ssize == (600, 315) and sdiff is not None and sdiff <= 6 and len(sbody) < len(body),
           f"{ssize}, mean difference {sdiff if sdiff is None else round(sdiff, 2)} levels, {len(sbody):,} B"
           f" against the card's {len(body):,} B, from {slanded}")
+
+    # THE SHARP ONE (the owner, Dec 13: "The resolution on the feed images is
+    # poor compared to what they actually look like"): each editor posts the
+    # drawing alone beside its card (lib/postedcard.js sharp), from the same
+    # flat, which the feed rests on whole (/s/<id>/poster?w=l). Read as the
+    # route serves it: of the drawing's own shape, at most 1600 pixels on its
+    # long side and more than the card gives the drawing each way, a WebP or
+    # a JPEG; drawn down to the card's plate it is the card's drawing (inside
+    # the plate's round corners, a few levels apart: two encoders and two
+    # resamplers); and kept beside the drawing, never in it.
+    lbody, llanded = get(BASE + "/s/" + pid + "/poster?w=l")
+    env = json.loads(get(BASE + "/api/skribls/" + pid)[0])
+    cs = (env.get("skribl") or {}).get("canvasSize") or {}
+    cw, ch = cs.get("cssWidth") or 0, cs.get("cssHeight") or 0
+    try:
+        from PIL import Image, ImageChops, ImageStat
+        limg = Image.open(io.BytesIO(lbody))
+        lfmt, lsize = limg.format, limg.size
+        k = min(1092 / cw, 492 / ch)
+        dw, dh = int(cw * k + 0.5), int(ch * k + 0.5)
+        dx, dy = int((1200 - dw) / 2 + 0.5), int((546 - dh) / 2 + 0.5)
+        cimg = Image.open(io.BytesIO(body)).convert("RGB")
+        inset = 24          # inside the plate's round corners (18) and its hairline
+        mine = limg.convert("RGB").resize((dw, dh), Image.LANCZOS).crop((inset, inset, dw - inset, dh - inset))
+        theirs = cimg.crop((dx + inset, dy + inset, dx + dw - inset, dy + dh - inset))
+        ldiff = max(ImageStat.Stat(ImageChops.difference(mine, theirs)).mean)
+    except Exception as exc:
+        lfmt, lsize, ldiff, dw, dh = f"unreadable ({exc})", None, None, 0, 0
+    lw, lh = lsize or (0, 0)
+    _own = max(cw, ch) * (cs.get("dpr") or 1)       # the drawing's own pixels on its long side
+    check(f"the {label} post carries its sharp one at ?w=l: of the drawing's shape, at most 1600 on its long side and"
+          " never drawn up past the drawing's own pixels, more than the card gives the drawing each way, a WebP or a JPEG",
+          lfmt in ("WEBP", "JPEG") and cw and ch and abs(lw - lh * cw / ch) <= 1.5 and max(lw, lh) <= min(1600, _own)
+          and lw > dw and lh > dh,
+          f"{lfmt} {lsize} for a {cw}x{ch} drawing at {cs.get('dpr')}x (the card's {dw}x{dh}), {len(lbody):,} B"
+          f" from {llanded}")
+    check(f"...the {label} card's own drawing: drawn down to the card's plate, it matches it (inside the round corners)",
+          ldiff is not None and ldiff <= 8, f"mean difference {ldiff if ldiff is None else round(ldiff, 2)} levels")
+    check(f"...and kept beside the {label} drawing, never in it: the drawing as served holds no thumbnailLarge",
+          "skribl" in env and "thumbnailLarge" not in env["skribl"], sorted(k for k in env.get("skribl", {}) if "humb" in k))
+
+# FLIP ON A PHONE draws it at the screen's sharpness (flip.js sharpScale: up to
+# 1600 on the long side, its DPR at most), not as its page's own 531x944.
+if phone_id:
+    pbody, _ = get(BASE + "/s/" + phone_id + "/poster?w=l")
+    try:
+        from PIL import Image
+        psize = Image.open(io.BytesIO(pbody)).size
+    except Exception as exc:
+        psize = f"unreadable ({exc})"
+    _pw, _ph, _pdpr = phone_page
+    _want = min(1600 / max(_pw, _ph), _pdpr)
+    check("Flip on a phone draws its sharp one at the screen's sharpness, not its page's: its page times its DPR, up"
+          " to 1600 on the long side",
+          isinstance(psize, tuple) and _want > 1 and abs(max(psize) - int(max(_pw, _ph) * _want)) <= 1,
+          f"{psize} for a {_pw}x{_ph} page at DPR {_pdpr} (want {int(_pw * _want)}x{int(_ph * _want)})")
 
 # The two cards must not be the same image — the same drawing composited twice
 # would mean one of the fixtures did not reach the builder.

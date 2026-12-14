@@ -1329,7 +1329,7 @@
     if (!url) return Promise.resolve(null);
     return fetch(url, { credentials: 'same-origin' }).then(function (r) {
       var type = (r.headers.get('content-type') || '').split(';')[0];
-      return r.ok && !r.redirected && /^image\/(png|jpeg)$/.test(type) ? r.blob() : null;
+      return r.ok && !r.redirected && /^image\/(png|jpeg|webp)$/.test(type) ? r.blob() : null;
     }).then(function (blob) {
       if (!blob) return null;
       return new Promise(function (done) {
@@ -1362,11 +1362,13 @@
         /* Its card and small card, as the drawing's own pictures are: a copy
            posted as it is rests on them, as the first does. A picture the
            drawing does not have (the address sends on to the site's own)
-           is left out, and the copy rests as such a drawing does. */
-        return Promise.all([pictureData(j.card), pictureData(j.small)]).then(function (pics) {
+           is left out, and the copy rests as such a drawing does. And its
+           sharp one, where it has one (`large`), which the feed rests on. */
+        return Promise.all([pictureData(j.card), pictureData(j.small), j.large ? pictureData(j.large) : null]).then(function (pics) {
           if (att || sending) return;
           if (pics[0]) j.payload.thumbnail = pics[0];
           if (pics[1]) j.payload.thumbnailSmall = pics[1];
+          if (pics[0] && pics[2]) j.payload.thumbnailLarge = pics[2];
           tell(sayBox, '');
           over.pad.setPayload(j.payload, kind);
           attachPayload(j.payload, over);

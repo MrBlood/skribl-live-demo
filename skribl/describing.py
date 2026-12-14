@@ -50,9 +50,11 @@ from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
-from .models import SkriblPost, SkriblPostPaper, SkriblView, apply_feed_filter, normalise_user_id, session
+from .models import (SkriblPost, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
+                     normalise_user_id, session)
 from .papers import (GROUND_RE, PAPER_OFF, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready,
                      papers_ready)
+from .pictures import large_ready
 from .wrapping import READY_PAPERS
 # The one spelling of a ground a page may use, the rule creation.py writes the
 # column by (validation.py, beside the payload's other columns).
@@ -68,8 +70,8 @@ def describe_posts(public_ids, *, viewer_id=None):
     canvas_w, canvas_h, line, views, user_id, visibility, created_at), its
     `ground`: the colour the drawing is painted on, "#rrggbb", or None,
     `on_photo`: whether it is made on a picture, True or False, `wrap`: its
-    wrapping paper, for skribl_inline(wrap=...), and `comes_off`: how that
-    paper comes off.
+    wrapping paper, for skribl_inline(wrap=...), `comes_off`: how that
+    paper comes off, and `sharp`: whether it has its sharp picture.
 
     wrap        None where the drawing is wrapped in no paper (or the paper's
                 table is not there); {} for a Still paper; and for one that
@@ -90,6 +92,14 @@ def describe_posts(public_ids, *, viewer_id=None):
                 paper comes off when the drawing is opened. The Skribl
                 site's tiles turn a paper's corner back where it peels
                 (the owner's "D is nice if it's peel", Dec 5).
+
+    sharp       True where the drawing has its sharp picture (pictures.py,
+                the owner's "The resolution on the feed images is poor",
+                Dec 13): the drawing alone, as its card shows it, up to 1600
+                pixels on its long side, for skribl_inline(sharp=...), which
+                rests on it whole (/s/<id>/poster?w=l). False for a drawing
+                from before it, and where its column is not there
+                (pictures.large_ready). Whether, never the picture.
 
     ground      as the player paints a drawing's first page (inlineplayer.js:
                 frames[0]'s background colour, else the payload's own, the
@@ -163,10 +173,19 @@ def describe_posts(public_ids, *, viewer_id=None):
                           SkriblPostPaper.tune.is_not(None) if tunes else sa.null(),
                           SkriblPostPaper.comes_off if offs else sa.null()).outerjoin(
             SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
+    # ITS SHARP PICTURE (pictures.py; the owner, Dec 13: "The resolution on
+    # the feed images is poor"): whether it has one, so its player rests on
+    # it whole (/s/<id>/poster?w=l) rather than on its card. Whether, never
+    # the picture: the last column, so the paper's keep their places.
+    sharp = large_ready()
+    if sharp:
+        q = q.add_columns(SkriblPostPicture.large.is_not(None)).outerjoin(
+            SkriblPostPicture, SkriblPostPicture.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     return {r[0].public_id: dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
                                  wrap=_wrap(r[3:8]) if paper else None,
-                                 comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None)
+                                 comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None,
+                                 sharp=bool(r[-1]) if sharp else False)
             for r in rows if r[0].visible_to(viewer_id)}
 
 

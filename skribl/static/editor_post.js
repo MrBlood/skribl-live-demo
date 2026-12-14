@@ -499,14 +499,19 @@
   // supply a hint for turned out to be wrong by 16x.
   /* The card and its small one, { full, small } (lib/postedcard.js
      buildPair), or null: what a post carries as `thumbnail` and
-     `thumbnailSmall`. */
+     `thumbnailSmall`. And beside them its sharp one, `large`
+     (lib/postedcard.js sharp; the owner, Dec 13: "The resolution on the
+     feed images is poor"), from the same flat: `thumbnailLarge`, which the
+     feed rests on. Not for a face: it is shown a few dozen pixels wide. */
   function buildShareCardPair() {
     var PC = window.SkriblPostedCard;
     if (!PC || !PC.buildPair) {
       var only = buildShareCardDataURL();
       return only ? { full: only, small: null } : null;
     }
-    return PC.buildPair(buildPreviewCanvas());
+    var flat = buildPreviewCanvas(), pair = PC.buildPair(flat);
+    if (pair && PC.sharp && !window.SKRIBL_FACE) pair.large = PC.sharp(flat);
+    return pair;
   }
 
   function buildShareCardDataURL() {
@@ -573,6 +578,9 @@
     const cards = buildShareCardPair();
     if (cards && cards.full) payload.thumbnail = cards.full;
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
+    // And its sharp one (buildShareCardPair), which the server keeps beside
+    // the post, never in the drawing, for the feed at rest: /s/<id>/poster?w=l.
+    if (cards && cards.full && cards.large) payload.thumbnailLarge = cards.large;
     // ITS WRAPPING PAPER (Wrap, step 2): how see-through in the wrap, and the
     // paper alone at the drawing's shape beside it (`wrapPaper`), which the
     // server keeps beside the post and never in the drawing; one that draws

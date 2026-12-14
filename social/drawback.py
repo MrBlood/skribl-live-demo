@@ -434,9 +434,11 @@ def _join_pages(original, answer):
         frames.append(_her_page(of, frame))
     out = _paged(original, answer, frames)
     # THE PICTURE IT RESTS ON: Flip's card of the two (lib/drawback.js under
-    # flip.js's card), as the Pad's.
+    # flip.js's card), as the Pad's, and its sharp one, as the Pad's.
     if isinstance(answer.get("thumbnail"), str) and answer["thumbnail"]:
         out["thumbnail"] = answer["thumbnail"]
+        if isinstance(answer.get("thumbnailLarge"), str) and answer["thumbnailLarge"]:
+            out["thumbnailLarge"] = answer["thumbnailLarge"]
     # ITS WRAP: the same page, page for page (_wrapped).
     return _wrapped(out, answer)
 
@@ -534,8 +536,13 @@ def join(original, answer):
     # before it plays). The Pad makes it with her drawing under his
     # (lib/drawback.js paintUnder); without it a draw-back rested as an
     # empty box (the owner, Nov 19: "there's no image on the drawbacks").
+    # ITS SHARP ONE beside it, the two at up to 1600 pixels (the owner, Dec
+    # 13: "The resolution on the feed images is poor"), which Skribl keeps
+    # beside the post and the feed rests on (skribl/pictures.py).
     if isinstance(answer.get("thumbnail"), str) and answer["thumbnail"]:
         out["thumbnail"] = answer["thumbnail"]
+        if isinstance(answer.get("thumbnailLarge"), str) and answer["thumbnailLarge"]:
+            out["thumbnailLarge"] = answer["thumbnailLarge"]
     # ITS WRAP: a moment of his is hers and his up to it (_wrapped).
     raw = af.get("strokes") if isinstance(af.get("strokes"), list) else []
     return _wrapped(out, answer, len(ops), aps if len(raw) == len(aps) else [])

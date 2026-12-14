@@ -72,7 +72,7 @@ from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
 from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
 from .wrapping import check_paper, check_tune, paper_recording, without_fade
-from .pictures import drop_pictures, keep_pictures
+from .pictures import clean_sharp, drop_pictures, keep_pictures
 from .storage import _MEDIA_LABEL_RE, claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
@@ -263,6 +263,25 @@ def _take_wrap_paper(payload):
             payload.pop("wrap", None)
     return payload, None, None, None, None
 
+
+def _take_sharp(payload):
+    """(payload without `thumbnailLarge`, the sharp picture or None).
+
+    THE SHARP ONE (the owner, Dec 13, of a drawing at rest in the feed: "The
+    resolution on the feed images is poor compared to what they actually look
+    like. Can that be fixed?"): the drawing alone as its card shows it, up to
+    1600 pixels on its long side, sent by the editors beside the card and kept
+    beside the post (pictures.keep_pictures), never in the drawing, so it is
+    taken out before anything measures the drawing. Checked as a card is and
+    cleaned as a photo is (pictures.clean_sharp); ONE THAT FAILS IS DROPPED,
+    NEVER THE POST: the drawing rests on its card, as every drawing did
+    before."""
+    if "thumbnailLarge" not in payload:
+        return payload, None
+    payload = dict(payload)
+    return payload, clean_sharp(payload.pop("thumbnailLarge"))
+
+
 def create_post(payload, *, author_id=None, media_store=None,
                 idempotency=None, delete_token=None):
     """Validate `payload` and insert a Skribl post on the host's session.
@@ -307,6 +326,9 @@ def create_post(payload, *, author_id=None, media_store=None,
     # how see-through it is; a paper without its picture is no paper. The
     # gift's tune (step 4) rides beside it the same way, `wrapPaperTune`.
     payload, wrap_paper, paper_ground, paper_drawing, paper_tune = _take_wrap_paper(payload)
+    # ITS SHARP PICTURE (the owner, Dec 13: "The resolution on the feed images
+    # is poor"), the same way: `thumbnailLarge`, kept beside it, never in it.
+    payload, sharp = _take_sharp(payload)
     for key in ("strokes", "strokeGroups"):
         if key in payload and not isinstance(payload[key], list):
             raise SkriblRejected(f"'{key}' must be a list.")
@@ -534,7 +556,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # ITS PICTURES, KEPT BESIDE IT (pictures.py), from the payload
                 # as stored, under the same savepoint: the poster reads them
                 # without the drawing, and a failed attempt leaves neither.
-                keep_pictures(post.id, stored_payload)
+                keep_pictures(post.id, stored_payload, large=sharp)
                 _wrap = stored_payload.get("wrap")
                 keep_paper(post.id, wrap_paper, ground=paper_ground, drawing=paper_drawing,
                            stored=_wrap.get("paper") if isinstance(_wrap, dict) else None, tune=paper_tune)

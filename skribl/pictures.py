@@ -31,6 +31,13 @@ ONE WRITER AT POST TIME, ONE COPY FOR THE DRAWINGS FROM BEFORE, ONE READER:
   * drop_pictures(post_id) -- deletion.py, explicitly, beside the media rows
     and the reports; the foreign key's ON DELETE CASCADE is the net.
 
+THE SHARP ONE (the owner, Dec 13: "The resolution on the feed images is poor
+compared to what they actually look like. Can that be fixed?"): `large`, the
+drawing alone as its card shows it, up to 1600 pixels on its long side, kept
+at post time by keep_pictures (never in the payload) where its column is
+(large_ready), and read alone by sharp_for for /s/<id>/poster?w=l. A drawing
+from before has none: there is nothing to copy it from.
+
 A ROW MEANS "COPIED", whatever it holds: NULL where the drawing has no such
 picture, so a drawing with none is not read again either.
 
@@ -46,7 +53,10 @@ import sqlalchemy as sa
 from flask import current_app
 from sqlalchemy.orm import defer
 
+from .core import MAX_CARD_BYTES, _DATA_URL_SHARP_RE
+from .mediameta import _strip_data_url
 from .models import SkriblPost, SkriblPostPicture, session
+from .validation import _validate_media_data_url
 
 # Keyed weakly by engine, as storage._pending_media_ready is: a disposed engine
 # does not pin its entry, and two databases in one process each ask their own.
@@ -91,20 +101,97 @@ def pictures_ready():
     return bool(hit)
 
 
+# Whether skribl_post_pictures keeps the sharp picture (its own revision, after
+# v331), asked once per engine as pictures_ready asks for the table.
+_large = weakref.WeakKeyDictionary()
+
+
+def large_ready():
+    """Whether skribl_post_pictures has `large`, the sharp picture (the owner,
+    Dec 13: "The resolution on the feed images is poor"). Where it does not, a
+    sharp picture sent is not kept and every drawing rests on its card."""
+    if not pictures_ready():
+        return False
+    try:
+        conn = session().connection()
+        engine = conn.engine
+    except Exception:
+        return False
+    try:
+        hit = _large.get(engine)
+    except TypeError:
+        hit = None
+    if hit is None:
+        try:
+            hit = "large" in {c["name"] for c in sa.inspect(conn).get_columns(SkriblPostPicture.__tablename__)}
+        except Exception:
+            hit = False
+        try:
+            _large[engine] = hit
+        except TypeError:
+            pass
+    return bool(hit)
+
+
 def _text(value):
     """A picture as the payload holds it: a non-empty string, or None."""
     return value if isinstance(value, str) and value else None
 
 
-def keep_pictures(post_id, payload):
+def clean_sharp(value):
+    """The sharp picture as it is kept, or None: a PNG, a JPEG or a WebP (what
+    /s/<id>/poster?w=l serves), checked as a card is (its bytes what it says,
+    at most MAX_CARD_BYTES), and anything a photo would carry about where it
+    was taken is taken off it as from a photo (mediameta). One that fails is
+    None, never a refusal: the drawing rests on its card, as every drawing
+    did before (creation.py _take_sharp at post time, wrapping.set_post_wrap
+    at Wrap it again)."""
+    if not isinstance(value, str) or not _DATA_URL_SHARP_RE.match(value.strip()):
+        return None
+    if _validate_media_data_url(value, "image", MAX_CARD_BYTES, "thumbnailLarge"):
+        return None
+    return _strip_data_url(value.strip(), "photo")
+
+
+def _values(card, small, large=None):
+    """The row's values, naming only the columns this site keeps. WRITTEN AS
+    STATEMENTS, NEVER AS A MODEL OBJECT (papers.py's lesson, Dec 4): the ORM
+    names every column the model maps in its INSERT (NULL where unset) and in
+    what it loads, and a site that has not run the sharp one's revision has
+    no `large`, so every drawing posted there would have been a 500 (found by
+    verify_createpost 17 before it shipped)."""
+    out = {"card": card, "small": small}
+    if large_ready():
+        out["large"] = large
+    return out
+
+
+def keep_pictures(post_id, payload, large=None):
     """Add the row for a post being made, from the payload as it is STORED
-    (after externalising). Flushed with the post by the caller's savepoint.
-    Nothing where the table is not there."""
+    (after externalising), and `large`, the sharp picture, which is never in
+    the payload (creation.py _take_sharp). In the caller's savepoint, after
+    the post is flushed (the row names it). Nothing where the table is not
+    there; the sharp one only where its column is (_values)."""
     if not pictures_ready():
         return
     payload = payload if isinstance(payload, dict) else {}
-    session().add(SkriblPostPicture(post_id=post_id, card=_text(payload.get("thumbnail")),
-                                    small=_text(payload.get("thumbnailSmall"))))
+    session().execute(sa.insert(SkriblPostPicture.__table__).values(
+        post_id=post_id, **_values(_text(payload.get("thumbnail")), _text(payload.get("thumbnailSmall")),
+                                   _text(large))))
+
+
+def set_pictures(post_id, card, small=None, large=None):
+    """Wrap it again (wrapping.set_post_wrap): the drawing's pictures, its
+    card, its small one and its sharp one, replaced, its row made where it
+    has none; a sharp one not sent, or not fit (clean_sharp), is none, since
+    the old one shows the old wrap. Named columns only (_values)."""
+    s, t = session(), SkriblPostPicture.__table__
+    mine = t.c.post_id == post_id
+    vals = _values(card, small or None, clean_sharp(large))
+    if s.execute(sa.select(t.c.post_id).where(mine)).first() is None:
+        s.execute(sa.insert(t).values(post_id=post_id, **vals))
+    else:
+        s.execute(sa.update(t).where(mine).values(**vals))
 
 
 def _by_path(small):
@@ -114,6 +201,27 @@ def _by_path(small):
     if small:
         picture = sa.func.coalesce(SkriblPost.payload_json["thumbnailSmall"].as_string(), picture)
     return picture
+
+
+def sharp_for(public_id):
+    """(post, the sharp picture or None) for /s/<id>/poster?w=l, in one
+    statement, the payload left in the database; (None, None) for a post that
+    is not there. A drawing with no sharp picture answers None, never its
+    card: a page asks for it only where describe_posts said there is one
+    (`sharp`), and lays it whole, where a card would show its margins and a
+    cut of the mark under the drawing; the route stands the blank in."""
+    s = session()
+    if not large_ready():
+        post = (s.query(SkriblPost).options(defer(SkriblPost.payload_json))
+                .filter(SkriblPost.public_id == public_id).first())
+        return post, None
+    got = (s.query(SkriblPost, SkriblPostPicture.large)
+           .outerjoin(SkriblPostPicture, SkriblPostPicture.post_id == SkriblPost.id)
+           .options(defer(SkriblPost.payload_json))
+           .filter(SkriblPost.public_id == public_id).first())
+    if got is None:
+        return None, None
+    return got[0], got[1]
 
 
 def picture_for(public_id, small=False):
@@ -168,8 +276,9 @@ def copy_pictures(post, small=False):
     if got is not None:
         try:
             with s.begin_nested():
-                s.add(SkriblPostPicture(post_id=post.id, card=card, small=small_one))
-                s.flush()
+                # A statement naming its columns (_values: no sharp one, a
+                # drawing from before has none to copy).
+                s.execute(sa.insert(SkriblPostPicture.__table__).values(post_id=post.id, card=card, small=small_one))
         except sa.exc.SQLAlchemyError as exc:
             try:
                 ext = current_app.extensions.setdefault("skribl", {})

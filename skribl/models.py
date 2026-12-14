@@ -1121,12 +1121,23 @@ class SkriblPostPicture(SkriblBase):
     It goes with its post: deletion.py deletes it explicitly, as it does the
     media rows and the reports (its note says why), and the ON DELETE
     CASCADE is the net.
+
+    `large`, THE SHARP ONE (the owner, Dec 13, of a feed drawing at rest:
+    "The resolution on the feed images is poor compared to what they actually
+    look like. Can that be fixed?"): the drawing alone, what its card shows
+    (the wrap's moment or paper included), up to 1600 pixels on its long side,
+    which the player shows whole at rest (/s/<id>/poster?w=l). A card gives
+    a square drawing 492 pixels; a phone shows it about 940. Sent by the
+    editors at post time as `thumbnailLarge` and kept HERE ALONE, never in the
+    payload (creation.py _take_sharp): a drawing from before has none, and is
+    shown on its card as it was. Its own revision (after v331).
     """
     __tablename__ = "skribl_post_pictures"
 
     post_id = Column(Integer, primary_key=True, autoincrement=False)
     card = Column(Text, nullable=True)
     small = Column(Text, nullable=True)
+    large = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

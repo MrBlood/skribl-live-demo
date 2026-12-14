@@ -80,6 +80,12 @@ DIFF = """([a, b]) => Promise.all([a, b].map(src => new Promise(res => { const i
   im.onerror = () => res(null); im.src = src; }))).then(([p, q]) => { if (!p || !q || p.length !== q.length) return -1; let n = 0;
   for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 60) n++;
   return n; })"""
+IMG_INK = """(srcs) => Promise.all(srcs.map(src => new Promise(res => { const im = new Image();
+  im.onload = () => { const c = document.createElement('canvas'); c.width = 200; c.height = Math.round(200 * im.height / im.width);
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] < 420) n++;
+    res({ ink: n, w: im.naturalWidth, h: im.naturalHeight }); };
+  im.onerror = () => res(null); im.src = src; })))"""
 CANVAS_INK = """(sel) => { const cv = document.querySelector(sel); const c = document.createElement('canvas');
   c.width = 200; c.height = Math.round(200 * cv.height / cv.width); const x = c.getContext('2d');
   x.drawImage(cv, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
@@ -161,6 +167,8 @@ with sync_playwright() as p:
         before_card = f"{BASE}/s/{pid}/card.png"
         card0 = pg.evaluate("(u) => fetch(u).then(r => r.blob()).then(b => new Promise(res => { const f = new FileReader();"
                             " f.onload = () => res(f.result); f.readAsDataURL(b); }))", before_card)
+        sharp0 = pg.evaluate("(u) => fetch(u).then(r => r.blob()).then(b => new Promise(res => { const f = new FileReader();"
+                             " f.onload = () => res(f.result); f.readAsDataURL(b); }))", f"{BASE}/s/{pid}/poster?w=l")
         # The author's own draft, set where nothing writes one (the Pad flushes
         # its own draft as it is left) and nothing counts a play (a play is
         # counted once a day a person, so an earlier one would hide this one):
@@ -194,6 +202,19 @@ with sync_playwright() as p:
                   st == 200 and pay.get("wrap") == {"at": starts[k]} and diff > 40 and slot == SENTINEL,
                   {"PUT": st, "wrap": pay.get("wrap"), "want": starts[k], "card pixels apart": diff,
                    "draft untouched": slot == SENTINEL, "now at": pg.url})
+            # THE SHARP ONE GOES WITH THE CARD (lib/rewrap.js; the owner, Dec 13:
+            # "The resolution on the feed images is poor"): the feed rests on
+            # it whole, so it is the new moment too, of the drawing's shape,
+            # with less ink than the drawing whole it was.
+            s_diff = pg.evaluate(DIFF, [sharp0, f"{BASE}/s/{pid}/poster?w=l&again=1"])
+            s_ink = pg.evaluate(IMG_INK, [sharp0, f"{BASE}/s/{pid}/poster?w=l&again=1"])
+            cs = (payload_of(BASE, pid).get("canvasSize") or {})
+            ar = (cs.get("cssWidth") or 0) / (cs.get("cssHeight") or 1)
+            check("...and its sharp one is the new moment too (the feed rests on it): of the drawing's shape, less ink"
+                  " than the drawing whole it was, and not the picture it was",
+                  s_diff > 40 and s_ink and s_ink[0] and s_ink[1] and 0 < s_ink[1]["ink"] < s_ink[0]["ink"] * 0.97
+                  and abs(s_ink[1]["w"] / s_ink[1]["h"] - ar) < 0.01,
+                  {"pixels apart": s_diff, "before": s_ink and s_ink[0], "after": s_ink and s_ink[1], "shape": round(ar, 4)})
             moment = rest_ink(pg, BASE, pid)
             pg.click("#playerPlayBtn")
             pg.wait_for_timeout(150)

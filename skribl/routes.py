@@ -26,7 +26,7 @@ from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostP
                      _visibility_policy, as_utc, normalise_user_id,
                      session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
 from .views import count_view, purge_views
-from .pictures import copy_pictures, picture_for
+from .pictures import copy_pictures, picture_for, sharp_for
 from .brand import APP_PARAM, keep_own_app, page_brand, page_words, shown_title
 from .posttarget import page_post_target
 from .moved import app_moving, send_on
@@ -835,12 +835,17 @@ def register_routes(bp, *, index_route=False):
         resp.headers["Cache-Control"] = "no-store"
         return resp
 
-    def _thumbnail_response(public_id, small=False):
+    def _thumbnail_response(public_id, small=False, sharp=False):
         """The post's own thumbnail as a response, or None for the caller's fallback.
 
         `small`: the card at half its size where the editor made one
         (`thumbnailSmall`, for the tiles: /s/<id>/poster?w=s), else the card
         itself, so a drawing posted before there was one still shows.
+
+        `sharp`: the drawing alone, up to 1600 pixels on its long side, where
+        the editor made one (`thumbnailLarge`, for the player at rest:
+        /s/<id>/poster?w=l), else None; never the card, which frames the
+        drawing differently (pictures.sharp_for). A PNG, a JPEG or a WebP.
 
         One reader for two routes. /s/<id>/card.png is what a link unfurls
         with, and /s/<id>/poster is what the in-post player and the library
@@ -868,7 +873,11 @@ def register_routes(bp, *, index_route=False):
                     # statement (the small one where it has one, else the
                     # card). Where the table is not there, by the JSON path
                     # as before.
-                    post, thumb, kept = picture_for(public_id, small)
+                    if sharp:
+                        post, thumb = sharp_for(public_id)
+                        kept = True
+                    else:
+                        post, thumb, kept = picture_for(public_id, small)
                 viewer = bp.skribl_current_user_id()
                 # The thumbnail IS the drawing. Serving it for a private post leaks
                 # the content itself, not merely its existence — so fall through to
@@ -886,7 +895,7 @@ def register_routes(bp, *, index_route=False):
                     # ask is a row like any other.
                     thumb = copy_pictures(post, small)
                 if post is not None:
-                    decoded = _decode_data_url_image(thumb)
+                    decoded = _decode_data_url_image(thumb, sharp=sharp)
                     if decoded is None and isinstance(thumb, str):
                         # EXTERNALISED thumbnail. With an externalising store
                         # the payload holds the STORED URL, not a data URL —
@@ -992,8 +1001,20 @@ def register_routes(bp, *, index_route=False):
         # other ?w is the card: one cache entry each, no room to make more.
         # A small one that is there and cannot be shown falls back to the
         # card, as a drawing with none does.
-        small = request.args.get("w") == "s"
-        return ((small and _thumbnail_response(public_id, small=True))
+        #
+        # ?w=l, THE SHARP ONE (the owner, Dec 13: "The resolution on the feed
+        # images is poor compared to what they actually look like"): the
+        # drawing alone, up to 1600 pixels on its long side, which the player
+        # lays WHOLE on its box at rest where describe_posts says there is
+        # one. One gone since (a wrap saved without one) is the blank, NEVER
+        # THE CARD: laid whole, a card shows its margins and a cut of the mark
+        # under the drawing, the fragment SK-BUG-006 was. The drawing comes
+        # when it plays, and the card again at the next look.
+        w = request.args.get("w")
+        if w == "l":
+            return (_thumbnail_response(public_id, sharp=True)
+                    or redirect(url_for(".static", filename="poster-blank.svg")))
+        return ((w == "s" and _thumbnail_response(public_id, small=True))
                 or _thumbnail_response(public_id)
                 or redirect(url_for(".static", filename="poster-blank.svg")))
 
@@ -2302,8 +2323,9 @@ def register_routes(bp, *, index_route=False):
     @bp.put("/api/skribls/<public_id>/wrap")
     def wrap_skribl(public_id):
         """Wrap it again (skribl/wrapping.py): the author changes what shows
-        before Play, and its two pictures. Nothing else about a post changes
-        here, so the body is exactly these keys."""
+        before Play, and its pictures (the card, its small one and the sharp
+        one). Nothing else about a post changes here, so the body is exactly
+        these keys."""
         if not _valid_public_id(public_id):
             return jsonify({"error": "Skribl not found."}), 404
         if not _csrf_ok():
@@ -2312,12 +2334,13 @@ def register_routes(bp, *, index_route=False):
             return jsonify({"error": "Too many requests. Try again in a little while."}), 429
         body = request.get_json(silent=True)
         if (not isinstance(body, dict) or "wrap" not in body or "thumbnail" not in body
-                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "paper", "paperDrawing", "paperTune",
-                                     "deleteToken"}):
+                or not set(body) <= {"wrap", "thumbnail", "thumbnailSmall", "thumbnailLarge", "paper",
+                                     "paperDrawing", "paperTune", "deleteToken"}):
             return jsonify({"error": "Send the wrap and its picture, and nothing else."}), 400
         token = body.get("deleteToken")
         try:
             stored = set_post_wrap(public_id, body["wrap"], body["thumbnail"], body.get("thumbnailSmall"),
+                                   large=body.get("thumbnailLarge"),
                                    paper=body.get("paper"), paper_drawing=body.get("paperDrawing"),
                                    paper_tune=body.get("paperTune"),
                                    author_id=bp.skribl_current_user_id(),
