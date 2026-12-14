@@ -174,15 +174,25 @@
       return k === 'rate' ? halfSpread(v).toFixed(1) + ' s'
         : k === 'pool' ? (v / 10).toFixed(1) + '×' : v + '%';
     }
+    // Each slider is the accent up to its knob and the track's own colour
+    // past it (--slider-fill, styles.css), as every slider in the drawer is:
+    // the owner, Dec 14, "the right side of the slider should not be the same
+    // color as the left" (unset, the track was the accent all the way).
+    function fill(input) {
+      var lo = +input.min, hi = +input.max;
+      input.style.setProperty('--slider-fill', (hi > lo ? (+input.value - lo) / (hi - lo) * 100 : 0) + '%');
+    }
     if (sets) {
       Object.keys(INK_DEFAULTS).forEach(function (k) {
         var id = 'ink' + k.charAt(0).toUpperCase() + k.slice(1);
         var input = document.getElementById(id), out = document.getElementById(id + 'Val');
         if (!input) return;
         input.value = String(ink[k]);
+        fill(input);
         if (out) out.textContent = say(k);
         input.addEventListener('input', function () {
           setInk(k, parseFloat(input.value));
+          fill(input);
           if (out) out.textContent = say(k);
         });
       });

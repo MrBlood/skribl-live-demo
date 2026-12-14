@@ -2190,6 +2190,8 @@ with sync_playwright() as _bmd:
 # rests (lib/inkpool.js), each pool point only a position, a width, a colour
 # and a time, so the drawing saves nothing new. Both editors, one drawer.
 print("\nINK — a fifth brush that swells as you slow and pools where you rest (both editors)")
+import io as _io
+from PIL import Image as _PILImage
 
 # The drawing's points so far, the stroke in hand included (the Pad keeps it apart until the lift).
 _INK_POINTS = {"pad": "(drawing ? strokes.concat(currentStroke) : strokes)", "flip": "frames[idx].strokes"}
@@ -2252,8 +2254,31 @@ with sync_playwright() as _bi:
               _sets["hidden"] is False and _sets["tile"] == "Ink"
               and _sets["labels"] == ["Swell>range", "Bleed rate>range", "Pool size>range", "Deepen>range"]
               and _sets["vals"] == ["55%", "0.8 s", "3.6×", "45%"], str(_sets))
-        # a setting is kept: Swell to 20, through a reload
+        # EACH SLIDER IS THE ACCENT UP TO ITS KNOB and the track's own colour past
+        # it, as every slider in the drawer is (--slider-fill): the owner, Dec 14,
+        # of Ink's four, "the right side of the slider should not be the same
+        # color as the left". Read as painted: the track's middle, near each end.
+        _fills = _pi.evaluate("""() => ['inkSwell', 'inkRate', 'inkPool', 'inkDeepen'].map(i => { const r = document.getElementById(i);
+            return { i: i, want: Math.round((r.value - r.min) / (r.max - r.min) * 1000) / 10,
+                     got: Math.round(parseFloat(r.style.getPropertyValue('--slider-fill')) * 10) / 10 }; })""")
+        _ends = []
+        for _f in _fills:
+            _x, _y, _w, _h = _pi.evaluate("""(i) => { const r = document.getElementById(i); r.scrollIntoView({ block: 'center' });
+                const b = r.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; }""", _f["i"])
+            _pi.wait_for_timeout(150)
+            _im = _PILImage.open(_io.BytesIO(_pi.screenshot(clip={"x": _x, "y": _y, "width": _w, "height": _h}))).convert("RGB")
+            _l = _im.getpixel((int(_im.size[0] * 0.06), _im.size[1] // 2))
+            _r = _im.getpixel((int(_im.size[0] * 0.95), _im.size[1] // 2))
+            _ends.append((_f["i"], _l, _r, sum(abs(a - c) for a, c in zip(_l, _r))))
+        check(f"INK {_nm}: each of its sliders is the accent up to its knob and the track's own colour past it, "
+              f"as every slider in the drawer is (the owner, Dec 14: not the same colour on both sides)",
+              all(_f["got"] == _f["want"] for _f in _fills) and all(_e[3] > 90 for _e in _ends),
+              str(_fills) + " " + str(_ends))
+        # a setting is kept: Swell to 20, through a reload; its slider follows as it moves
         _pi.evaluate("() => { const r = document.getElementById('inkSwell'); r.value = 20; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        _moved = _pi.evaluate("() => document.getElementById('inkSwell').style.getPropertyValue('--slider-fill')")
+        check(f"INK {_nm}: ...and the accent follows the knob as it moves (Swell to 20: 20% of the track)",
+              _moved.strip() == "20%", repr(_moved))
         _pi.reload(wait_until="load"); _pi.wait_for_timeout(900)
         _kept = _pi.evaluate("() => ({ brush: SkriblBrush.name(), swell: SkriblBrush.ink().swell, v: document.getElementById('inkSwell').value, say: document.getElementById('inkSwellVal').textContent })")
         check(f"INK {_nm}: Ink and its Swell are kept through a reload (Swell 20 stays 20, said 20%)",
