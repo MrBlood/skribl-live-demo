@@ -6889,3 +6889,43 @@ takes any piece"):
   Keep drawing keeps "Keep drawing Fred in the Pad".
 
 Checks: `verify_studio.py` 18 (and 3, 6, 7, 14, 15 read what A shows).
+
+## 125. A drawing at rest is as sharp as it is (Dec 13)
+
+The owner, with two pictures of Home on their phone, a drawing at rest and
+the same drawing after it played: "The resolution on the feed images is poor
+compared to what they actually look like. Can that be fixed?", then "Yes" to
+a sharp picture for each new post, about 80 KB more a post. At rest a card
+showed the drawing's share card, cut back to the drawing: a square drawing is
+492 pixels on the card, and a phone shows it about 940, so it was drawn up
+twice its size. When it played, the drawing drew itself at the screen's own
+size, which is why the second picture was crisp.
+
+- **The editors post a sharp one.** The Pad and Flip post the drawing alone
+  beside its card, from the same picture (the wrap's moment and paper
+  included), up to 1600 pixels on its long side and never drawn up
+  (`thumbnailLarge`, `lib/postedcard.js` `sharp`): a WebP where the browser
+  writes one, else a JPEG. Flip draws it at the screen's own sharpness (its
+  page at up to twice), not as its 531 x 944 page (`flip.js` `sharpScale`).
+  Not for a face, which is shown a few dozen pixels wide.
+- **Skribl keeps it beside the drawing, never in it** (`skribl_post_pictures`
+  `large`, its own revision), checked as a card is, a photo's place taken off
+  it; one that is not fit is dropped and the drawing posted all the same.
+  `describe_posts` says `sharp`.
+- **A card rests on it whole.** The post's player (`_post.html`; a drawn
+  comment's and a letter's too) is told `sharp`, and rests on
+  `/s/<id>/poster?w=l` laid on the box itself, the drawing's own shape,
+  rather than on the card's crop. Pressing Play changes nothing but that it
+  moves. Both hands of a draw-back keep the site's picture of the two.
+- **Wrap it again** replaces it with the card; **a draw-back's** joined
+  drawing keeps the one its answer was sent with; **Post again** carries the
+  first's.
+- **A drawing from before** has none, and rests on its card as it did: there
+  is nothing to make a sharper picture from without playing it.
+- Tiles, faces and Activity's pictures are unchanged: they show the card or
+  its small one at their own sizes.
+
+Checks: `verify_socialposts.py` 36 (Home on a 3x phone, as painted),
+`verify_createpost.py` 17, `verify_previewcache.py` 7b, `verify_inline.py`,
+`verify_sharecard.py`, `verify_rewrap.py`, `verify_socialdrawback.py` 6,
+`verify_editpost.py` 5.

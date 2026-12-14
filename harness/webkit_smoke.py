@@ -185,6 +185,16 @@ with sync_playwright() as p:
         got["pad"] = res["url"] or ""
         check("...and it posts through its own sheet, ticked public, and gets its link",
               ticked and "/s/" in got["pad"], str(res))
+        # ITS SHARP ONE (lib/postedcard.js sharp; the owner, Dec 13: "The
+        # resolution on the feed images is poor"): WebKit may not write a WebP
+        # (it answers a PNG, megabytes), so the editor falls back to a JPEG.
+        # Either is what /s/<id>/poster?w=l serves; the blank means none came.
+        pid = got["pad"].rstrip("/").split("/")[-1]
+        sharp = pg.evaluate("""(u) => fetch(u, { redirect: 'manual' }).then(r => ({ status: r.status,
+            type: (r.headers.get('content-type') || '').split(';')[0] }), e => ({ status: 0, type: String(e) }))""",
+                            f"{BASE}/s/{pid}/poster?w=l")
+        check("...and its sharp one comes with it, a WebP or a JPEG (the feed rests on it)",
+              sharp["status"] == 200 and sharp["type"] in ("image/webp", "image/jpeg"), str(sharp))
         done(pg)
 
     def flip():
