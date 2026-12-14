@@ -65135,7 +65135,7 @@ Not tested here: an iPhone, Safari, Segoe UI; blooby.app itself.
 Next: the pens on the papers (Ink feathers on a thirsty paper, a pencil catches
 the tooth).
 
-## After v331 -- Handoff, Dec 14 morning: Ink and the papers built, three fixes; main not yet read after the last two
+## After v331 -- Handoff, Dec 14 morning: Ink and the papers built, three fixes; main green
 
 The session that began after "Handoff, Dec 13" ran from Dec 13 afternoon to
 about 7:45 AM on Dec 14 (Mountain Time). It built the sharp resting picture,
@@ -65153,7 +65153,11 @@ MERGED:
   budget raised by Ink's 57 B (6:13 AM). #1346, Ink's sliders: the accent up
   to the knob and the track's own colour past it, which the owner caught
   (6:26 AM). #1347, verify_drawerreveal measures whether a tile already shows
-  (6:51 AM). #1348, the papers (7:31 AM).
+  (6:51 AM). #1348, the papers (7:31 AM). #1349, this handoff (7:47 AM).
+  #1350, the README says what the repository is: Blooby, and Skribl, its
+  drawing engine; DESIGN-DIRECTION.md, the Pad's design brief from v219, says
+  so at its top (7:59 AM; the owner: "when I look at the readme it doesn't
+  seem to mention blooby?").
 
 MAIN:
 - After #1343, red: the link page's script budget (Ink's 57 B in app.js,
@@ -65163,14 +65167,19 @@ MAIN:
   verify_socialprofile once, sqlite only. The two glide checks each failed
   once on one database and passed on the other: read as CI load unless one
   comes back.
-- After #1346: cancelled by the next push.
-- After #1347 (run 49301732083) and #1348 (run 49309854779): NOT READ. They
-  were running when the session stopped. The red-main issue #1345 closes
-  itself on the next fully green run.
+- After #1346, #1348 and #1349: cancelled by the next push each time.
+- After #1347 (run 49301732083), red once: verify_socialposts on sqlite, the
+  Following tab's fade in dark, one frame 76% of the way (its limit 35%; light
+  25%). The third every-frame glide check to fail once on one database in
+  three runs (verify_sheetstill, verify_socialprofile, verify_socialposts),
+  none twice: a busy runner's long frame. If one comes back, look at it.
+- After #1350 (run 49315731392, 9:09 AM), which holds the papers, this
+  handoff and the README: GREEN, every shard. The red-main issue #1345 closed
+  itself.
 
-FIRST, NEXT SESSION: read main's runs after #1347 and #1348, each red shard's
-own `verify_x.py: FAIL` lines (never the staged example verify_runreport
-prints), and fix forward with a pull request if one is a defect.
+FIRST, NEXT SESSION: read main's newest full run, each red shard's own
+`verify_x.py: FAIL` lines (never the staged example verify_runreport prints),
+and fix forward with a pull request if one is a defect.
 
 WAITING ON THE OWNER (build nothing for them without a yes):
 - The pens on the papers, the second half of item 2: Ink feathers on a
