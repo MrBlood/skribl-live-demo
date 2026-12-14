@@ -87,7 +87,26 @@ LAYERS = """(sel) => { const c = document.querySelector(sel), r = c.getBoundingC
       outline: getComputedStyle(e).outlineStyle + ' ' + getComputedStyle(e).outlineWidth }; }); }"""
 
 
-def open_editor(b, name, *, fresh=True):
+def painted_contrast(pg, sel):
+    """A line of words against what is painted behind it, as painted: its ink
+    (computed, laid on the ground where it is see-through) and the ground, the
+    commonest colour in its box. WCAG's ratio."""
+    from collections import Counter
+    from PIL import Image
+    r = pg.evaluate("""(s) => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center' });
+      const q = e.getBoundingClientRect(), c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number);
+      return { box: [q.x, q.y, q.width, q.height], ink: c.slice(0, 3), a: c.length > 3 ? c[3] : 1 }; }""", sel)
+    pg.wait_for_timeout(150)
+    im = Image.open(io.BytesIO(pg.screenshot(clip=dict(zip(("x", "y", "width", "height"), r["box"]))))).convert("RGB")
+    ground = Counter(im.getdata()).most_common(1)[0][0]
+    ink = [r["a"] * i + (1 - r["a"]) * g for i, g in zip(r["ink"], ground)]
+    lin = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    lum = lambda c: sum(k * lin(ch / 255) for k, ch in zip((0.2126, 0.7152, 0.0722), c))
+    a, g = lum(ink), lum(ground)
+    return round((max(a, g) + 0.05) / (min(a, g) + 0.05), 2)
+
+
+def open_editor(b, name, *, fresh=True, theme=None):
     e = ED[name]
     ctx = b.new_context(**PHONE)
     pg = ctx.new_page()
@@ -95,7 +114,7 @@ def open_editor(b, name, *, fresh=True):
     pg.on("pageerror", lambda x: errs.append(str(x)))
     pg.goto(BASE + e["path"], wait_until="load")
     if fresh:
-        pg.evaluate("() => localStorage.clear()")
+        pg.evaluate("(t) => { localStorage.clear(); if (t) localStorage.setItem('skribl_theme_v1', t); }", theme)
         pg.reload(wait_until="load")
     pg.wait_for_timeout(1200)
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
@@ -226,6 +245,21 @@ with sync_playwright() as p:
         check(f"{name}: on Plain the drawing keeps its colour alone, as it always did", plain and list(plain.keys()) == ["color"], json.dumps(plain))
         check(f"{name}: no errors", not errs, "; ".join(errs[:3]))
         ctx.close()
+
+    # THE ROW'S WORDS READ CLEARLY, light and dark, as the mock measured them
+    # (7.4:1 or more in light, 8.4:1 in dark): the spec in the drawer's small
+    # violet words, the line under it in its secondary ink, read against what
+    # is painted behind them. The contrast census never opens Background.
+    if part("Pad"):
+        print("\nTHE ROW'S WORDS — light and dark")
+        for theme in ("light", "dark"):
+            ctx, pg, errs = open_editor(b, "Pad", theme=theme)
+            drawer(pg, "background"); pick(pg, "cold")
+            got = {k: painted_contrast(pg, s) for k, s in (("spec", "#grainSpec"), ("words", "#grainSay"))}
+            on = pg.evaluate("() => document.documentElement.getAttribute('data-theme')")
+            check(f"Pad, {theme}: the paper's spec and its words read at 7:1 or more, as painted",
+                  on == theme and all(v >= 7 for v in got.values()), f"{on}: {got}")
+            ctx.close()
 
     print("\nDARK — black watercolour paper")
     ctx, pg, errs = open_editor(b, "Pad") if part("dark") else (None, None, None)
