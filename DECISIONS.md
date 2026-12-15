@@ -65328,10 +65328,20 @@ B. A question is not a yes: it waits on the owner's plain yes.
 WAITING ON THE OWNER (build nothing for them without a yes):
 - The pens on the papers: B (Cal's pick since the owner's question), or A.
 - The review: which of Cal's short list, if any.
-- The Home Screen icon, A, B or C (the map's icon page,
+- The Home Screen icon. A, B or C was asked (the map's icon page,
   https://claude.ai/artifact/4Rch7pL1nJsSFPZv1ETgp3: A today's, B the owner's
-  3D Blooby, C today's drawing with a bolder face and the warmer lilac; Cal's
-  pick C).
+  3D Blooby, C today's drawing with a bolder face and the warmer lilac), and
+  the owner, about 6:35 PM, of the small sizes: "The icons do not look good
+  that small.  None are good". Why: at 29 to 40 points his thin outline,
+  small eyes, spots and soft shadow turn to mush, and iOS shrinks the one
+  picture a web app gives it for folders, search and Settings. Next, a mock
+  at real sizes, now beside each, light and dark, never a direction already
+  turned down (Nov 12 and 13: the b. alone, Blooby beside the b., flying or
+  leaping, four poses, 96%): 1, close up, his face and his waving hand filling
+  the square, the same drawn line made heavier, his outline and spots kept
+  (Cal's pick: a face is what still reads at 29 points, and he is as big as
+  he can be); 2, the whole waving Blooby he chose, a much heavier pen and
+  bigger eyes, spots kept, no soft shadow.
 - Render's Health Check Path, /healthz (the owner's own step: the web
   service's Settings, Health Checks). The live service answers it, 200 "ok",
   Dec 14 evening; whether Render is told to ask it is not known here.
