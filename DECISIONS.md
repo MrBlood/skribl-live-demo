@@ -65315,11 +65315,18 @@ the names). So, two ways:
   way (a texture is thousands of points). Watercolor needs the same
   groundwork (its engine in the player and new fields), so the pencil can
   come with it.
-Cal's pick: A for Ink now, the pencil's tooth with watercolor. Waits on the
-owner.
+Cal's first pick: A for Ink now, the pencil's tooth with watercolor. The
+owner, about 6:30 PM: "Why not b?  B seems more of a fix?  No?" Yes: B is the
+real fix, and A was Cal being careful about cost. B does both pens; it stays
+true when the paper is changed after drawing (A's hairs would not); it can
+get better later for every drawing made with it; and it is the groundwork
+watercolor needs anyway, so nothing is built twice. Its costs: a bigger build
+(every player and export), and the extra code fetched only by drawings that
+use Pencil or Ink on a paper, as the papers' code is today. Cal's pick is now
+B. A question is not a yes: it waits on the owner's plain yes.
 
 WAITING ON THE OWNER (build nothing for them without a yes):
-- The pens on the papers: A, B, or A now and the pencil with watercolor.
+- The pens on the papers: B (Cal's pick since the owner's question), or A.
 - The review: which of Cal's short list, if any.
 - The Home Screen icon, A, B or C (the map's icon page,
   https://claude.ai/artifact/4Rch7pL1nJsSFPZv1ETgp3: A today's, B the owner's
