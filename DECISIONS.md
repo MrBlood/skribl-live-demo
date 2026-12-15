@@ -65486,3 +65486,27 @@ LEARNED: a back-and-forth colouring stroke drawn through the Pad is smoothed
 into curves that overshoot at every turn (round bumps past a card's line);
 one stroke a row colours a card cleanly. blooby.py's own card hides the
 bumps under a thick frame.
+
+## After v331 -- The Home Screen icon, round five: what's on his card (Dec 14 evening)
+
+The owner: "G1 and 10.  What could we do on the box?  If it said blooby.
+Would we see it?  What else could it be?  Can a home icon draw itself?"
+
+Mocked at the top of https://claude.ai/artifact/Fx2ymvvSwtvtteDxW4cdwd, G1
+(Blooby holding up a bloob, on lilac) with four cards, each drawn through
+the real Pad: the squiggle (G1); Gw, the wordmark "blooby." in its own line
+(`docs/brand/wordmark-blooby.svg`, 40 curves slanted 8 degrees) with the
+blush period; Gb, 10's "b." with his blush; Gh, a heart in his blush.
+
+Answers, from the real-size sheets: "blooby." reads on the Home Screen (64
+points) and in search (40), and turns to a purple scribble in Settings (29),
+still writing on a sign; in the dock and folders, where iOS shows no name,
+the icon would carry its own. Gb's "b." is small on a wide card; the heart
+reads at every size. A Home Screen icon cannot draw itself: iOS shows a
+still picture (Apple's own Clock and Calendar excepted), and a web app
+added from Safari gives it one picture. But the splash can open on the icon
+and draw it, the word on his sign writing itself as the splash's "blooby."
+already does. More for the card, not drawn: "hi" in his hand, a line half
+drawn with the Pad's nib, a tiny cat with three whiskers a side, a doodle of
+himself. Cal's pick Gw (the brand's face and its name); Gh if kind over
+name; 10 for the word alone. Waits on the owner.
