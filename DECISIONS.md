@@ -65379,7 +65379,14 @@ WAITING ON THE OWNER (build nothing for them without a yes):
   pick now 9: Blooby stays the face, and the icon and the splash become one
   moment. Found making it: lit as one picture, his body's line showed
   through the gaps in a hand's fill; cleared under each hand before
-  lighting. Waits on the owner.
+  lighting. Then: "Is the period as blush actually the blush z in any mocks.
+  As in use the blush Z stroke on blooby's cheek to replace . (Period)". It
+  was not (3, 4, 7 and 8: a round dot in his blush colour). Mocked as 10: the
+  dark chip, its period his own blush stroke (blooby.py BLUSH, across, back,
+  across) drawn through the Pad in his pink at three times its size and set
+  off the b as a period is (at four times it touched the b and read as
+  "bz"). Big it reads as his blush; small, a pink scribble, then a speck.
+  Cal's pick stays 9; for the word, 10 over 7. Waits on the owner.
   Found making it: his fill-in mask reached a few pixels past his line,
   invisible on lilac, a white fringe on purple; shrunk inside it. Waits on
   the owner.
