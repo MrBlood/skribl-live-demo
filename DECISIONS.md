@@ -65363,8 +65363,23 @@ WAITING ON THE OWNER (build nothing for them without a yes):
   period (7.08:1); 8, the b in the dark theme's violet ink, #c1b2ff
   (9.89:1), only to compare. Cal's answer: yes, best on a light wallpaper,
   where it is the crispest tile; on a dark one its edge melts (1.12:1
-  against black) and the b. floats, as dark icons do. Cal's pick now 7.
-  Waits on the owner.
+  against black) and the b. floats, as dark icons do. Cal's pick then 7.
+  Then, over 5: "Show me with blooby spread out more like Kilroy was here
+  doodles.  With spotlight like on splash screen..  so spot light on blooby
+  (Kilroy) peeking over with hands and face showing". Mocked as 9 on the
+  same page: Blooby drawn through the real Pad (his face pose, the bolder
+  eyes, his own purple), peeking over a wall line drawn in the Pad, his face
+  showing (eyes, smile, blush), his hands at his sides gripping the wall,
+  his body hidden behind it; the splash's night, lamp and cone painted with
+  splash.js's numbers (a speckle, so no bands), the cone opening wide
+  enough to light all round his head (his ink line shows only against
+  light), the light spilling down the wall's face, and the splash's own
+  light on him (harness/tools/lamplight.py, which needs numpy and scipy).
+  At 29 points the lamp, the beam, his face and his hands still read. Cal's
+  pick now 9: Blooby stays the face, and the icon and the splash become one
+  moment. Found making it: lit as one picture, his body's line showed
+  through the gaps in a hand's fill; cleared under each hand before
+  lighting. Waits on the owner.
   Found making it: his fill-in mask reached a few pixels past his line,
   invisible on lilac, a white fringe on purple; shrunk inside it. Waits on
   the owner.
