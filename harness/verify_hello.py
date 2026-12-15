@@ -390,18 +390,30 @@ def _until(q, cond, ms, ink=False):
 
 
 # THE FADE'S RECORD (Reduce Motion): the hello's opacity on every frame the
-# screen makes, whether it is on and leaving, and when the frame came; "gone"
-# on the first frame after it leaves the page, with when.
+# screen makes, whether it is on and leaving, and the frame's own time; "gone"
+# on the first frame after it leaves the page, with its time. The frame's own
+# time is the document timeline's, the clock a CSS fade is sampled on, never
+# performance.now() in the callback: after a stall a frame runs late on its
+# own time, so that clock puts the long frame a step before the fade's jump
+# and the jump on a frame of a millisecond (main after #1352: one step of
+# 0.47 read as a cut beside a "longest frame" of 79 ms, never taken again).
 FADE_REC = """window.__fade = []; (function f() {
     const h = document.getElementById('skriblHello');
     if (h) __fade.push([h.classList.contains('is-on'), h.classList.contains('is-leaving'),
-                        +getComputedStyle(h).opacity, performance.now()]);
-    else if (__fade.length && __fade[__fade.length - 1] !== 'gone') { __fade.push('gone'); window.__goneAt = performance.now(); }
+                        +getComputedStyle(h).opacity, document.timeline.currentTime]);
+    else if (__fade.length && __fade[__fade.length - 1] !== 'gone') { __fade.push('gone'); window.__goneAt = document.timeline.currentTime; }
     requestAnimationFrame(f); })();"""
-# A frame held this long is the page's thread stalled, not the fade: three
-# frames at 60 Hz. The fade coming in is 0.25 s of ease, whose steepest step
-# passes a third of the way in about 53 ms.
+# A frame held this long is the page's thread stalled, not the motion: three
+# frames at 60 Hz.
 HELLO_STALL_MS = 50
+# The fade's own pace (styles.css .skribl-hello and .is-leaving): coming in
+# 0.25 s of ease, going 0.45 s. At its steepest, ease, cubic-bezier(0.25, 0.1,
+# 0.25, 1), moves 2.288 of the way per length of the fade, so in a frame of dt
+# ms the fade moves at most 2.288 * dt / length: 0.16 of the way in a 17 ms
+# frame coming in, 0.46 in 50 ms, 0.76 in 83. A step faster than that is no
+# fade, however long its frame.
+EASE_STEEPEST = 2.288
+FADE_IN_MS, FADE_OUT_MS = 250, 450
 
 
 def read_fade(q):
@@ -420,26 +432,31 @@ def fade_verdict(fade, gone_at):
     """(ok, frozen, come, go, frames read). Each part with the frame either
     side of it, so a jump at its edge is a step: coming in runs from before it
     is on to its last frame resting; going, from that frame to gone (read as
-    nothing). Each part: (frames between, the largest step, whether a step over
-    a third came in a frame of ordinary length, the longest frame in ms).
-    Frozen: failed, but every step over a third came across a stalled frame."""
+    nothing). Each part: (frames between, the largest step, whether a step
+    went faster than the fade itself can over its frame's own time, the
+    longest frame in ms).
+    Frozen: failed, but the fade was there and only slowed: seen between on
+    some frame both ways, and no step faster than the fade's own pace (a
+    stalled frame carries the fade further, never faster). A fade that is not
+    there jumps the whole way in one frame: never between, red at once."""
     rows = [r for r in fade if r != "gone"]
 
-    def glide(part):
+    def glide(part, length):
         mid = sum(1 for r in part if 0.05 < r[2] < 0.95)
         steps = [(abs(y[2] - x[2]), (y[3] - x[3]) if x[3] is not None and y[3] is not None else None)
                  for x, y in zip(part, part[1:])]
         step = max((s for s, _ in steps), default=1.0)
-        cut = any(s > 0.34 and (dt is None or dt <= HELLO_STALL_MS) for s, dt in steps)
+        cut = any(s > (EASE_STEEPEST * dt / length + 0.02 if dt is not None else 0.34) for s, dt in steps)
         longest = max((dt for _, dt in steps if dt is not None), default=0.0)
         return mid, round(step, 2), cut, round(longest)
 
     first_go = next((i for i, r in enumerate(rows) if r[1]), len(rows))
-    come = glide(rows[:first_go])
-    go = glide(rows[max(first_go - 1, 0):] + ([[False, True, 0.0, gone_at]] if fade[-1:] == ["gone"] else []))
+    come = glide(rows[:first_go], FADE_IN_MS)
+    go = glide(rows[max(first_go - 1, 0):] + ([[False, True, 0.0, gone_at]] if fade[-1:] == ["gone"] else []),
+               FADE_OUT_MS)
     ok = come[0] >= 3 and come[1] <= 0.34 and go[0] >= 5 and go[1] <= 0.34 and fade[-1:] == ["gone"]
     frozen = (not ok and fade[-1:] == ["gone"] and not come[2] and not go[2]
-              and max(come[3], go[3]) > HELLO_STALL_MS)
+              and come[0] >= 1 and go[0] >= 1)
     return ok, frozen, come, go, len(rows)
 
 
@@ -1431,9 +1448,10 @@ with sync_playwright() as p:
     ok, frozen, come, go, n = fade_verdict(*read_fade(q))
     # A FROZEN TAKE IS TAKEN AGAIN, at most twice: main after #865 read the
     # fade coming in with one step of 0.44, the page's thread held past three
-    # frames on a busy runner. Only a take whose every step over a third came
-    # across such a frame is taken again; a cut in a frame of ordinary length
-    # (the fade gone, as on the owner's iPhone) stays red at once.
+    # frames on a busy runner. Only a take whose fade was there and merely
+    # slowed (fade_verdict: seen between both ways, no step faster than the
+    # fade's own pace over its frame's own time) is taken again; a fade not
+    # there (gone, as on the owner's iPhone) or too quick stays red at once.
     takes = 1
     while frozen and takes < 3:
         c.close()
