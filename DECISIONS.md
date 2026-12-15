@@ -65341,7 +65341,22 @@ WAITING ON THE OWNER (build nothing for them without a yes):
   the square, the same drawn line made heavier, his outline and spots kept
   (Cal's pick: a face is what still reads at 29 points, and he is as big as
   he can be); 2, the whole waving Blooby he chose, a much heavier pen and
-  bigger eyes, spots kept, no soft shadow.
+  bigger eyes, spots kept, no soft shadow. Then the owner, about 6:45 PM:
+  "Try some other things for the home icon.  What about the blushmark on
+  blooby with a background of accent purple.  What about "b." With a blush
+  colored period.. with some style somehow. . What about something else?"
+  ROUND TWO, mocked that evening (https://claude.ai/artifact/Fx2ymvvSwtvtteDxW4cdwd),
+  each drawn through the real Pad by blooby.py's own parts, at real size
+  (64, 40 and 29 points at 3x, light and dark), today's beside them: 1, his
+  blush on accent purple, his body white (his purple vanishes on purple); 2,
+  that closer, his face filling the square; 3, "b." in white with a blush
+  period, the wordmark's own b in the Pad's pen; 4, the same in his purple on
+  today's lilac; 5, peeking over the edge (the owner liked peeking, and
+  "Kilroy was here"); 6, his face close in his own purple on today's lilac.
+  Cal's pick 2: it reads at 29 points and he stays himself; 3 close behind.
+  Found making it: his fill-in mask reached a few pixels past his line,
+  invisible on lilac, a white fringe on purple; shrunk inside it. Waits on
+  the owner.
 - Render's Health Check Path, /healthz (the owner's own step: the web
   service's Settings, Health Checks). The live service answers it, 200 "ok",
   Dec 14 evening; whether Render is told to ask it is not known here.
