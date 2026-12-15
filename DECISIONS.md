@@ -65356,6 +65356,15 @@ WAITING ON THE OWNER (build nothing for them without a yes):
   Cal's pick 2: it reads at 29 points and he stays himself; 3 close behind.
   The owner, about 6:55 PM: "White blooby is stupid". So 1 and 2 are out,
   and Blooby is never recoloured: his body is his purple, on every icon.
+  Then, over 3 and 4: "What about dark theme bg with accent purple "b" and
+  blooby blush period mark as "."  Would the dark chip look good on
+  iPhone?" Mocked on the same page: 7, the site's dark ground (#0f1218,
+  SITE_GROUND's dark), the Pad-drawn b in #7c5cff (4.31:1) and the blush
+  period (7.08:1); 8, the b in the dark theme's violet ink, #c1b2ff
+  (9.89:1), only to compare. Cal's answer: yes, best on a light wallpaper,
+  where it is the crispest tile; on a dark one its edge melts (1.12:1
+  against black) and the b. floats, as dark icons do. Cal's pick now 7.
+  Waits on the owner.
   Found making it: his fill-in mask reached a few pixels past his line,
   invisible on lilac, a white fringe on purple; shrunk inside it. Waits on
   the owner.
