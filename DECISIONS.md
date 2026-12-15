@@ -65441,3 +65441,48 @@ LEARNED:
   main's head. Read `git log` after a chained commit.
 - A suite run outside run_parallel draws in this box's Inter: a header's
   widths read red there that are green in CI's fonts (harness/ci-fonts.conf).
+
+## After v331 -- The Home Screen icon, round four: heights, lights, and the Gallery's Blooby (Dec 14 evening)
+
+The owner, after 9a and 9b: "Do some with blooby at different heights.  And
+diff spotlight effects.  Also do gallery icon and research its history and
+inspiration so you do it right".
+
+THE RESEARCH, done first. Our record: Explore's icon (the Gallery's since
+the map) was born Nov 12, when the owner turned down a star, a lens, a
+compass and a globe ("How bout a blooby icon? ... You're exploring bloobs,
+right") and picked g, Blooby holding up a bloob: his head over a drawing on
+its card, his hands on its corners (DECISIONS, "Explore's icon is Blooby
+holding up a bloob"; `social/templates/social/_icons.html` explore). Nov 15:
+"the gallery icon looks cool in color, like Kilroy was here". The same entry
+holds two warnings: peeking over an edge "read as a little car, his hands
+as its wheels", and a close-up of his face "read as a ghost". Kilroy: the
+words most likely James J. Kilroy's, an inspector at the Fore River
+Shipyard in Quincy, Massachusetts, chalked on work he had checked (others
+claimed them; the Oxford English Dictionary calls him a mythical person);
+the face Britain's Mr. Chad, George Edward Chatterton's cartoon, a bald
+dome, eyes and a long nose over a wall, fingers curled over its top,
+merged with the words in the war and engraved on the National WWII
+Memorial. Its parts: the edge, the dome, the eyes peeking, the fingers over
+the edge, away from the head. Blooby gets no nose: that would change him.
+Sources: Wikipedia ("Kilroy was here"), the National Park Service, Word
+Origins ("Kilroy was here / Mr. Chad"), America Comes Alive, Live Science.
+
+MOCKED (https://claude.ai/artifact/Fx2ymvvSwtvtteDxW4cdwd, at its top), each
+drawn through the real Pad, the Kilroy ones gripping with fingers, never
+round hands at the bottom: heights under the splash's lamp, H1 the edge
+across his eyes, H2 his eyes over it (9b), H3 his face over it (eyes, smile,
+blush); lights at H2's height, L2 a follow-spot and its pool, L3 a soft glow
+with no beam, L4 a beam slanting in from a lamp at the top left; and the
+Gallery's Blooby holding up a bloob in his drawn line (his head over a card
+of the bloob's paper, `--blooby-paper`, a purple squiggle on it, his hands
+on its corners), G1 on today's lilac, G2 under the splash's lamp. Small, G1
+and G2 read best of every Blooby so far; H3 is the clearest height; L2's
+pool makes him glow; L3 is too dim. Cal's pick G2; for the purest Kilroy H3
+with L2; for the word 10. To weigh: the Home Screen icon would then match
+the Gallery tab's. After the research, 9b's fingers over 9a's round hands.
+
+LEARNED: a back-and-forth colouring stroke drawn through the Pad is smoothed
+into curves that overshoot at every turn (round bumps past a card's line);
+one stroke a row colours a card cleanly. blooby.py's own card hides the
+bumps under a thick frame.
