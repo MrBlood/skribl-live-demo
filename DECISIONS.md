@@ -65268,7 +65268,8 @@ MERGED:
   shard: the instrument, not the hello.
 - With this handoff: `docs/research/blooby-developer-review-and-29-ideas/CAL-READ.md`.
 
-MAIN: after #1354, MAIN_AFTER_1354.
+MAIN: after #1354 (run 49436349231, 7:06 PM): GREEN, every shard, both
+databases, the MP4, Firefox and WebKit; the red-main issue #1353 closed itself.
 
 THE OUTSIDE REVIEW, READ (`CAL-READ.md` in its folder; options only, the
 owner's ask). Nine of its 29 ideas were already on file (FUTURE.md 6am, 6an,
