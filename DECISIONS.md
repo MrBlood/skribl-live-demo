@@ -65388,6 +65388,31 @@ WAITING ON THE OWNER (build nothing for them without a yes):
   off the b as a period is (at four times it touched the b and read as
   "bz"). Big it reads as his blush; small, a pink scribble, then a speck.
   Cal's pick stays 9; for the word, 10 over 7. Waits on the owner.
+
+## After v331 -- The Home Screen icon: the owner's shortlist, and Kilroy over the icon's edge (Dec 14 evening)
+
+After the handoff merged (#1355), the owner, with a "Kilroy was here"
+picture: "10 and 9 so far but 9 -Kilroy blooby should be peeking over bottom
+of button edge of Home Screen icon and he's more spread out like Kilroy.
+Hands are away from body. Spotlight is far above".
+
+Mocked on the same page (https://claude.ai/artifact/Fx2ymvvSwtvtteDxW4cdwd),
+drawn through the real Pad and lit by the splash's own light: the icon's own
+bottom edge is the wall (no line drawn across); his head 45% of the icon's
+width, cut just under his eyes; his hands at eye height, 17% in from each
+side (clear of iOS's rounded corner, which hid them nearer it) and well
+away from his head; the lamp at the very top, far above him, its beam down
+the whole icon. 9a his own round hands; 9b Kilroy's three fingers a hand,
+in his line and his purple. At 64 points the best scene yet; at 40 and 29
+his eyes are dots and 9b's fingers specks, the beam and his dome carrying
+the shape. Cal's pick 9a (his own hands, which show small); for the word,
+10. Offered: the same with him a size bigger, if small sizes matter more.
+
+The mock's tools live in the session's scratchpad (make_icons.py,
+dark_chip.py, kilroy.py, kilroy2.py, zchip.py: blooby.py's parts,
+lamplight.py, splash.js's numbers); a built icon would come from blooby.py
+itself, as today's does (`site-icon`). Waits on the owner: 9a, 9b, 10, or
+him a size bigger.
   Found making it: his fill-in mask reached a few pixels past his line,
   invisible on lilac, a white fringe on purple; shrunk inside it. Waits on
   the owner.
