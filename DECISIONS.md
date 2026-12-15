@@ -65212,3 +65212,45 @@ LEARNED, FOR THE NEXT SESSION:
 - A small fix can go up while a long build sits on the same branch: a
   worktree from the branch's merge of main, the fix pushed as a fast-forward,
   merged, then main merged back into the build. Three went up that way today.
+
+## After v331 -- Main red after #1352: the hello's fade timed on the clock it runs on (Dec 14 evening)
+
+Main's full run after #1352 (the outside review, documents only) went red on
+one shard, SQLite 2 of 8: `verify_hello` 51/52, "Reduce Motion: the hello
+fades in and fades away", coming in "7 frames between, the largest step 0.47,
+the longest frame 79 ms", and no second take. The PostgreSQL twin of the shard
+was green, and the run before (#1351) was green on the same code: not the
+hello, the instrument.
+
+The check already takes a fade again when a busy runner stalls it (main after
+#865), but it timed each frame with `performance.now()` inside the frame's
+callback. A CSS fade is sampled on the frame's own time (the document
+timeline). After a stall the frame runs late on its own time, so that clock
+put the long frame a step before the jump and the jump on a frame of a
+millisecond: a stall read as a cut, red at once. Reproduced on a bare page and
+on the real Pad's hello with a 70 ms stall forced 30 ms into the fade: 7 frames
+between, a step of 0.53, a longest frame of 79 ms, red at once, CI's own shape.
+
+**Fixed** (`harness/verify_hello.py`, both the Pad's take and the site's): the
+fade's record reads `document.timeline.currentTime`; a step is a cut when it is
+faster than the fade itself can move at its steepest over that frame's own
+time (ease moves at most 2.288 of the way per length of the fade: 0.16 in a
+17 ms frame of the 0.25 s fade coming in); and only a fade seen between on
+some frame both ways is taken again. The old rule, a step over a third in a
+frame of 50 ms or less, read wrongly on the right clock too: ease passes a
+third in about 39 ms, not 53.
+
+**Shown each way** (real takes of the Pad's hello, each record judged by every
+variant): calm, ok on both clocks; the 70 ms stall, red at once on the old,
+taken again on the new; a 40 ms stall 20 ms in, red at once with the 50 ms rule
+on the right clock, taken again with the pace rule; the fade removed (the
+owner's iPhone after v328), red at once in every variant; a removed fade whose
+jump spans a 150 ms frame, red at once with "seen between", taken again
+without it. End to end, a copy of the suite with the stall forced into the
+first take only: the old suite 51/52, the new 52/52 on its second take.
+
+**Not changed:** the motion's record (`GLIDE`) reads the player's canvas,
+painted on `performance.now()`, the right clock for it; only its way out, a
+CSS fade, shares the mismatch, and it has not failed.
+
+**Checks:** `verify_hello.py` 52/52 (run_parallel, CI's fonts).
