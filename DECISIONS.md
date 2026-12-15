@@ -65254,3 +65254,99 @@ painted on `performance.now()`, the right clock for it; only its way out, a
 CSS fade, shares the mismatch, and it has not failed.
 
 **Checks:** `verify_hello.py` 52/52 (run_parallel, CI's fonts).
+
+## After v331 -- Handoff, Dec 14 evening: the hello's fade check fixed; the review read; the pens on the papers, weighed
+
+A short session, Dec 14 from about 5:50 PM (Mountain Time), at the owner's
+word: "I don't want to get going with anything, but I want to be all ready
+when my usage erupts tomorrow at 4pm mst." Their week's usage refreshes Dec 15
+at 4 PM. Nothing on screen changed. Not sealed since v331, and that is fine.
+
+MERGED:
+- #1354 (6:13 PM): verify_hello's Reduce Motion fade read on the clock it runs
+  on (its entry above). Main had gone red after #1352, documents only, on one
+  shard: the instrument, not the hello.
+- With this handoff: `docs/research/blooby-developer-review-and-29-ideas/CAL-READ.md`.
+
+MAIN: after #1354, MAIN_AFTER_1354.
+
+THE OUTSIDE REVIEW, READ (`CAL-READ.md` in its folder; options only, the
+owner's ask). Nine of its 29 ideas were already on file (FUTURE.md 6am, 6an,
+6ar), two of them the owner's own; its top two, Finish My Drawing and Daily
+Draw, are Blooby's daily doodle, on hold by the owner's word ("Hold on the
+flourish and doodle", Dec 12), noted and not asked about. Checked true in the
+code: sign-in's "Lost them all? Ask us for a one-time link." has no way to
+ask (B02); the Gallery eye's help line promises "keep it to its link" of a
+post, which stays on Home and the person's page (B00); deleting an account
+leaves its drafts and other drawings where nobody can reach them, as its page
+honestly says, and its "Open your Library" opens the Studio at blooby.app
+(B01); the three people lists stop at 200 (B04). Cal's short list: B02, B00
+and B01's words first, each shown before it changes; then mocks of B07 (a
+description for a drawing), B15 with I26 (an ordered series on a person's
+page) and I28 as the export's closing credit (FUTURE.md 6ar, 2). Don't fit:
+private accounts, hashtags, words-only search, numbers in the Studio (it has
+none by design), Stories, battles, clubs, shared sketchbooks, group letters.
+
+THE PENS ON THE PAPERS, WEIGHED (asked: what the mock showed and what building
+it takes; nothing built). The mock (https://claude.ai/artifact/NRaAXGptvmPLS3Uc6gKG2n)
+had four pens: today's Pen and a Fineliner ignore the paper; the fountain pen
+(built as Ink) grows faint hairs where it rests, longest on Hemp and the
+Sketchbook, a little on Cold press and Rough, almost none on Hot press, none
+on Parchment; the Pencil leaves graphite on the paper's hills and gaps in its
+dips, grainy on Rough, smooth on Hot press and Parchment, building up where
+lines cross. Both were worked out as the mock painted, from a note on each
+line of which pen drew it. Skribl keeps no such note: a line is its points
+(`lib/brushes.js`'s header: texture "cannot be said in a width and an rgba()"
+and "would mean a schema change and new rendering in the player"), and the
+paper's module keeps its hills to itself (`lib/grain.js` exports draw, lay and
+the names). So, two ways:
+- A, INK FEATHERS AS YOU DRAW (as its pool does): the hairs laid as real points
+  while the nib rests on a thirsty paper. No new field, no player bytes,
+  replays at every speed everywhere, Pad and Flip alike (one module). Catches:
+  each hair its own little line (replay joins points), opaque mixed inks (a
+  see-through hair spends the compositor's 24), and the hairs stay as drawn if
+  the paper changes later.
+- B, THE PLAYER WORKS IT OUT (as the mock did): a note in the drawing saying
+  which lines are Pencil and which Ink, the papers' tooth and thirst in
+  `lib/grain.js`, and every painter taught them (the Pad and link page's
+  app.js, Flip, the post's player, the GIF and both videos, the pictures a
+  post rests on); old drawings unchanged. Needs the owner's OK for a new kind
+  of field, and the player grows. The pencil's tooth can only be built this
+  way (a texture is thousands of points). Watercolor needs the same
+  groundwork (its engine in the player and new fields), so the pencil can
+  come with it.
+Cal's pick: A for Ink now, the pencil's tooth with watercolor. Waits on the
+owner.
+
+WAITING ON THE OWNER (build nothing for them without a yes):
+- The pens on the papers: A, B, or A now and the pencil with watercolor.
+- The review: which of Cal's short list, if any.
+- The Home Screen icon, A, B or C (the map's icon page,
+  https://claude.ai/artifact/4Rch7pL1nJsSFPZv1ETgp3: A today's, B the owner's
+  3D Blooby, C today's drawing with a bolder face and the warmer lilac; Cal's
+  pick C).
+- Render's Health Check Path, /healthz (the owner's own step: the web
+  service's Settings, Health Checks). The live service answers it, 200 "ok",
+  Dec 14 evening; whether Render is told to ask it is not known here.
+- From before: a README refresh.
+
+ON HOLD, the owner's word (Dec 12): the flourish drawn by a real hand, and
+Blooby's daily doodle.
+
+AN OPTION, CAL'S, NOT STARTED: the glide checks. Several of the site's suites read
+a moving thing's opacity frame by frame against a fixed largest step, timed by
+`performance.now()`; one long frame on a busy runner turns them red once
+(verify_sheetstill, verify_socialprofile, verify_socialposts since Dec 13,
+verify_hello tonight; the review's own run saw verify_socialfollow do it). One
+shared verdict, the motion's own pace over the frame's own time (tonight's
+fix), would end that. Worth it only if the owner wants fewer red-main nights.
+
+LEARNED:
+- A CSS fade is sampled on the frame's own time (`document.timeline`), not on
+  `performance.now()` read in the frame's callback; after a stall the two
+  disagree by the stall. A check that excuses stalls reads the frame's clock.
+- `git rev-parse --short A B` fails ("Needed a single revision") and stops a
+  `&&` chain: the commit after it never ran, and the push made the branch at
+  main's head. Read `git log` after a chained commit.
+- A suite run outside run_parallel draws in this box's Inter: a header's
+  widths read red there that are green in CI's fonts (harness/ci-fonts.conf).
