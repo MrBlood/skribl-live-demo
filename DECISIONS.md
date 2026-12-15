@@ -65354,6 +65354,8 @@ WAITING ON THE OWNER (build nothing for them without a yes):
   today's lilac; 5, peeking over the edge (the owner liked peeking, and
   "Kilroy was here"); 6, his face close in his own purple on today's lilac.
   Cal's pick 2: it reads at 29 points and he stays himself; 3 close behind.
+  The owner, about 6:55 PM: "White blooby is stupid". So 1 and 2 are out,
+  and Blooby is never recoloured: his body is his purple, on every icon.
   Found making it: his fill-in mask reached a few pixels past his line,
   invisible on lilac, a white fringe on purple; shrunk inside it. Waits on
   the owner.
