@@ -2259,7 +2259,9 @@ body.replaying .tab-panel > * { opacity: var(--drawer-rest); }
 body:not(.brush-water) #paintGroup, body:not(.brush-water) #paintMore { display: none; }
 body.brush-water #colorGroup, body.brush-water #colorTools, body.brush-water #recentRow { display: none; }
 #paintGroup[hidden], #paintMore[hidden] { display: none; }
-.paint-water { display: grid; place-items: center; background: #f4f8ff; color: #2f6fd6; }
+/* Clear water's dot holds its drop in the middle; its colours are its own, as
+   each paint's dot's are (lib/paintrow.js WATER_LOOK), the same in both themes. */
+.paint-water { display: grid; place-items: center; }
 .color-dot.mixed { box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--accent-ink); }
 .paint-tins { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0 0; padding: 2px; scrollbar-width: none; }
 .paint-tins::-webkit-scrollbar { display: none; }

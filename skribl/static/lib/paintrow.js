@@ -22,6 +22,9 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  /* Clear water's dot: its own look, as each paint's dot is its paint's (W.hex),
+   * the same in both themes: white touched with blue, and a blue drop. */
+  var WATER_LOOK = ['#f4f8ff', '#2f6fd6'];
   var DROP = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 4.2 5.5 7.4 5.5 10.2a5.5 5.5 0 0 1-11 0c0-2.8 2.5-6 5.5-10.2z"/></svg>';
 
   function mount() {
@@ -49,7 +52,7 @@
         b.setAttribute('data-paint', id);
         b.setAttribute('aria-label', water ? 'Clear water' : p.name);
         b.title = water ? 'Clear water' : p.name;
-        if (water) b.innerHTML = DROP;
+        if (water) { b.innerHTML = DROP; b.style.background = WATER_LOOK[0]; b.style.color = WATER_LOOK[1]; }
         else b.style.background = W.hex(id, 0.7);
         var on = id === st.paint, mixed = !water && st.mix === id && st.mix !== st.paint;
         b.classList.toggle('active', on);
