@@ -1656,14 +1656,12 @@ function updateFlipEmptyHint(){
 /* ---- render primitives — the pad's exact dispatch (start-flag on flat points) ---- */
 /* THE PENS ON THE PAPERS (B: the owner's "Yes to all", Dec 15; the Pad's
    penOn, app.js): a line's pen, noted on its first point, meets the Flip's
-   paper (lib/grain.js pen). True when the pen painted it (a Pencil's
-   graphite on the paper's hills), false when the caller paints the line
-   (Ink lays its feather under it first) or no paper changes it. */
-function penOn(c, pen, col, s, x1, y1, x2, y2){
-  return !!(pen && bgGrain && window.SkriblGrain && window.SkriblGrain.pen(c, bgGrain, CW, CH, pen, col, s, x1, y1, x2, y2));
-}
+   paper, asked of lib/grain.js (pen) where a dot or a line is painted. True
+   when the pen painted it (a Pencil's graphite on the paper's hills), false
+   when the caller paints the line (Ink lays its feather under it first) or
+   no paper changes it. */
 function drawDot(c, x, y, col, s, erase, pen){
-  if(!erase && penOn(c, pen, col, s, x, y)) return;
+  if(!erase && pen && bgGrain && window.SkriblGrain && window.SkriblGrain.pen(c, bgGrain, CW, CH, pen, col, s, x, y)) return;
   c.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   c.beginPath(); c.arc(x,y,s/2,0,Math.PI*2); c.fillStyle = erase ? '#000' : col; c.fill();
   c.globalCompositeOperation = 'source-over';
@@ -1691,7 +1689,7 @@ function drawLine(c, x1,y1,x2,y2, col, s, erase, pen){
       for(let _i=0;_i<_a.length;_i++) drawLine(c, _a[_i].x,_a[_i].y,_b[_i].x,_b[_i].y, col, s, erase, pen);
     } finally { _mirrorPainting = false; }
   }
-  if(!erase && penOn(c, pen, col, s, x1, y1, x2, y2)) return;
+  if(!erase && pen && bgGrain && window.SkriblGrain && window.SkriblGrain.pen(c, bgGrain, CW, CH, pen, col, s, x1, y1, x2, y2)) return;
   c.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   c.strokeStyle = erase ? '#000' : col; c.lineWidth = s; c.lineCap='round'; c.lineJoin='round';
   c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
@@ -1784,7 +1782,7 @@ function _uniAlphaFn(){
     ? window.SkriblStrokeLayers.uniformAlpha : _uniformAlpha;
 }
 function paintSeg(c, seg, solid){
-  // A pen's line on a paper walks, with its pen (penOn).
+  // A pen's line on a paper walks, with its pen (drawDot, drawLine).
   const pen = bgGrain && window.SkriblGrain ? seg[0].pen : null;
   /* ONE PATH when the run can take it -- see lib/strokelayers.js. Skipped when
      `solid` is set, because that is the layer already doing this job and the
@@ -2357,7 +2355,7 @@ function _inkSig(f, n){
     b = (Math.imul(b, 31) + x) | 0; b = (Math.imul(b, 31) + y) | 0; b = (Math.imul(b, 31) + w) | 0;
     b = (Math.imul(b, 31) + c) | 0; b = (Math.imul(b, 31) + e) | 0;
   }
-  // ...and the paper, which a pen's line is painted on (penOn).
+  // ...and the paper, which a pen's line is painted on (drawDot, drawLine).
   return (a >>> 0).toString(36) + '.' + (b >>> 0).toString(36) + '|' + m + '|'
     + (window.SKRIBL_STROKE_LAYERS === false ? 0 : 1) + '|' + bgGrain;
 }
@@ -2774,7 +2772,7 @@ const _padDown = e=>{ if(playing) return; if(pinching) return;
   _liveHead = null;         // no stroke is live while the cache paints the finished ink
   liveBegin(strokeFrame);   // before the first point: the cache is the ink BEFORE this stroke
   _liveHead = { x:p.x, y:p.y, color: pcol, size: dsize, t: performance.now(), erase: erasing, start: true };
-  // Which pen draws it, noted on its first point (lib/brushes.js PENS; penOn).
+  // Which pen draws it, noted on its first point (lib/brushes.js PENS; drawDot, drawLine).
   const _pen = (!erasing && flipTool === 'pen' && window.SkriblBrush && SkriblBrush.penNote) ? SkriblBrush.penNote() : '';
   if(_pen) _liveHead.pen = _pen;
   strokeFrame.strokes.push(_liveHead);

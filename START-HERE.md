@@ -900,7 +900,7 @@ rather than a shared rule.
 | `audiosession.js` | Pad+Flip+player+library+in-post | Making Web Audio audible on an iPhone whose ringer switch is off. |
 | `autosavepill.js` | Pad+Flip | lib/autosavepill.js — the autosave pill: one owner for its five states and, when media is missing, the way out. |
 | `book.js` | Pad+Flip | The little book: what Ask's "New here?" opens (owner, after v323: the little book mock, "Yes to all as long as it's kind"; piece three of the help in four layers, FUTURE.md 6p). |
-| `brushes.js` | Pad+Flip | Brushes — presets expressed entirely through per-point size and colour; Ink and the Pencil also note their pen on a line's first point (`PENS`; the pens on the papers, B: the owner's "Yes to all", Dec 15). |
+| `brushes.js` | Pad+Flip | Brushes — presets expressed entirely through per-point size and colour. |
 | `brushfield.js` | Flip | The arithmetic behind tools that act on ink already on the page. |
 | `canvasground.js` | Pad+Flip | The ground a new drawing starts on: Paper in the light theme, the dark canvas in the dark one. |
 | `canvassizes.js` | Pad+Flip+library+in-post | Canvas presets — the one table both editors read. |
@@ -930,7 +930,7 @@ rather than a shared rule.
 | `framebitmap.js` | Flip+player | Frame bitmaps — a painted page is rasterised once per playback, shared rule. |
 | `fullbar.js` | library+gallery+in-post+host gallery | The full-screen bar: one transport, and the SAME one on both surfaces. |
 | `gifttune.js` | player+in-post | THE GIFT'S TUNE (Wrap, step 4; DECISIONS.md, "Wrap, mocked", answer 9, the owner's A, "hand over"): silent until the Open tap; the gift's tune plays as the paper comes off and glides into the drawing's own music; with none, it plays to its end and fades. |
-| `grain.js` | Pad+Flip+player+in-post | The paper a drawing is on, its grain: one of six papers, or Plain (THE PAPERS, A: the owner's "All yes", Dec 14; DECISIONS.md, "Papers"); and how a line's pen meets it (B, Dec 15): Ink's feather on a thirsty paper, a Pencil's graphite through the paper's tooth, laid once (`pen`, `pencilRun`, `tooth`, `toothLayer`; `verify_penpaper.py`). |
+| `grain.js` | Pad+Flip+player+in-post | The paper a drawing is on, its grain: one of six papers, or Plain (THE PAPERS, A: the owner's "All yes", Dec 14; DECISIONS.md, "Papers"). |
 | `grainrow.js` | Pad+Flip | The Paper row under the ground's colours: one row, both editors (the papers, A: the owner's "All yes", Dec 14). |
 | `gridoverlay.js` | Pad+Flip | Grid overlay — the alignment guides both editors draw over the canvas. |
 | `handoff.js` | Pad+Flip | A DRAWING HANDED TO A HOST'S PAGE (skribl/posttarget.py; lib/posttarget.js: Add to a post, from Skribl's own editor pages where a host's people post). |
