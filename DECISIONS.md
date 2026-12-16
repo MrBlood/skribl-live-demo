@@ -65690,3 +65690,77 @@ KNOWN, NOT DONE:
 
 NEXT, by the same "Yes to all": watercolor mocked in the real Pad before it
 is built (DECISIONS, "Watercolor that bleeds, with real paints, mocked").
+
+## After v331 -- Handoff, Dec 15 evening: Gw2 and B built; the small fixes, scratch to watch and watercolor mocked
+
+The session that began Dec 14 at about 5:50 PM (Mountain Time) went on through
+Dec 15's evening: the Home Screen icon rounds to Gw2, built; then the owner's
+"Yes to all" (about 7:40 PM) to the list after "What off the list is integral
+to blooby?  Are we going to do water colors?  What else?  What do you think of
+the audit ideas?". Not sealed since v331, and that is fine.
+
+MERGED:
+- #1362 (7:53 PM): the Home Screen icon is Gw2, Blooby holding up "blooby."
+  (its entry above). Live: the site's manifest names blooby-home-*.
+- #1363 (8:57 PM): the @ fields are one box, no second line inside (found by
+  the small fixes' mocks; a bug fix, merged on green).
+- #1364 (9:46 PM): the pens on the papers, B (its entry above).
+
+MAIN: after #1362, GREEN (run 49705323915; #1361 closed itself). After #1363,
+red on sqlite 6/8: `verify_socialprofile` 107/108, the tab's flourish read
+on every frame, its phone-light take drawn 13% to 99.7% in one frame (a
+frame the runner stalled on; the change was a field's ring), green in the
+next run. After #1364, red on postgresql 1/8: `verify_sociallikes` 111/112,
+"calm at 16x": one heart of ten rose 28 px behind the playhead, about ten
+frames' travel, the other nine within one; green on sqlite in the same run.
+B touched the post's player, so it was not taken on trust: both suites ran
+again alone here on main at 99817db: verify_sociallikes 112/112 (every
+heart within a frame's travel of its dot, the most 2.17 px against 2.67)
+and verify_socialprofile 108/108. The runner, not the tree. Both rows are of the
+every-frame family AN OPTION names (DECISIONS, "Handoff, Dec 14 evening"):
+five one-off reds in main's last eight runs (verify_cardfade after #1355,
+verify_text after #1357, verify_postmoment after #1360, and these two), each
+a different suite, none twice. #1365 ("main is red at
+3660ec2") closes itself on main's next green run.
+
+MOCKED, WAITING ON THE OWNER (build nothing for them without a yes; Cal's
+picks first, so "all yes" is a whole answer):
+- The three small fixes from the review
+  (https://claude.ai/artifact/A3EoCw214aecs3tYmDUQXo): a way back in for a
+  lost passkey, A (an "Ask for a one-time link" sheet into the admin's
+  Invites; 3 asks an hour an address, one open ask a handle, the same
+  "Asked" for any handle), or C, words only; the Gallery eye's words, A
+  (by kind) or B (one line); the delete page, B (drafts and drawings not in
+  a post go with the account, a copy offered first) or A (they stay): the
+  owner's own call.
+- Scratch to watch (https://claude.ai/artifact/Ah5zSVTibGWtvNuCgJD4ML): A,
+  like a record (100 px of finger about a second of the drawing, back
+  undraws, lift carries on), hold to run on fast (4x, 8x, 16x), everywhere
+  a drawing plays at once.
+- Watercolor in the Pad (https://claude.ai/artifact/6v9M9Y1P3KNUfaU2HWsjKN):
+  A, a sixth brush under Ink; A, the colour row becomes the paints while it
+  is the brush; Wet paper, Dry paper, Wetness and Tilt under its settings;
+  built in steps, the Pad first (then Flip and the files, then 8x and 16x,
+  later the water-soluble pen).
+- Optional: a line in the drawer saying what each paper does to Ink and the
+  Pencil (words on screen).
+- From before: Render's Health Check Path, `/healthz` (the owner's step);
+  the daily doodle and the flourish on hold by the owner's word.
+
+LEARNED, FOR THE NEXT SESSION:
+- A file's byte budget can live in a suite that does not name it in its
+  title: the feed's player is pinned in verify_inline (EMBED_RATCHET). Grep
+  the suites for the file's name before saying it has no pin.
+- A ceiling that counts lines counts the comments inside the counted spans
+  (verify_seam): move an explanation above its function before asking for
+  room, as the v330 raise did.
+- START-HERE's module index is generated from each module's first line
+  (harness/gen_docs.py): change the module's header, never the table.
+- A break made to calibrate a check reaches what it means to break only
+  when its row goes red: two of B's first breaks could not (a gate the
+  painter never passed through; a layer that still laid the line once), and
+  were mended until they did.
+- Mocks while building: a fork in its own worktree, its own server port,
+  made the small fixes' and scratch to watch's mocks while B was built. Its
+  pictures were on the server; the test viewer here 404'd some of them:
+  ask the owner whether every picture shows.
