@@ -64,9 +64,11 @@ Nothing here is legal advice; it was written by the people building the site.
   words and drawings) are deleted with it, including a post that was taken
   down, and the answers under their comments; so is every comment other
   people left on their posts and on their drawings (since Nov 12 a drawing
-  shown outside a post has comments too). Their other drawings and drafts
-  stay until they delete them in their Library; the confirm page says so
-  first, and a drawing taken down outside a post stays hidden. Their likes
+  shown outside a post has comments too). Since Dec 16 their drafts and
+  their drawings outside a post go too, every one (a private one, and one
+  taken down, as a post taken down does); the confirm page counts them
+  first and offers a copy (open it in the Studio, export it from the Pad),
+  and the papers they drew and kept go with them. Their likes
   are deleted, and so is every like on what they made, and their follows
   and their mutes, both ways. Their passkeys go, so nothing can sign in as them. Reports that named them stay, naming
   nobody. Blocks they made or were part of go.

@@ -1686,6 +1686,44 @@ that false and the v279 sweep read the paragraph above it and not this one.)
 `harness/verify_deletion_foundation.py` covers the layer beneath — cascade,
 media unreachability, orphan sweep — on PostgreSQL.
 
+### A person who leaves: author_skribls and delete_author
+
+**When one of your people deletes their account** (Dec 16: the Skribl site's
+delete page, which takes their drafts and their drawings in no post with
+them), two calls do Skribl's part. `skribl.author_skribls(author)` is every
+skribl one author made, at every visibility (public, link-only, private, and
+any your host holds), the newest version of each, as a subquery of
+`skribl_id`, `created_at` and `visibility`, for a page that is theirs alone:
+the confirm that says what goes before anything does. Leave out what your own
+rows show elsewhere (a post's drawing, a face), as with `shared_skribls`. No
+payload is read, and `None` is refused (`ValueError`).
+
+`skribl.delete_author(author_id)` then takes all of it away: every skribl they
+made, each through `delete_post`'s own steps (its earlier versions, media
+rows, reports, pictures and paper; the bytes are the sweeper's), every draft
+they saved, and every paper they drew and kept. It answers how many went,
+`{"skribls", "drafts", "papers"}`, flushes and never commits, so your rows and
+these go together, or neither does. `None` is refused (`ValueError`): nobody's
+everything is not a thing to take. Call it last, once your own rows that hold a
+drawing of theirs have let go of it each its own way, as the Skribl site's
+`accounts.delete_person` does.
+
+```python
+from skribl import author_skribls, delete_author
+
+mine = author_skribls(user.id)
+in_no_post = db.session.execute(
+    sa.select(sa.func.count()).select_from(mine)
+    .where(~sa.exists().where(MyPost.skribl_id == mine.c.skribl_id))).scalar()
+
+# ...and once they have said yes:
+for post in user.posts:
+    db.session.delete(post)
+delete_author(user.id)           # the posts' drawings too: every one is theirs
+db.session.delete(user)
+db.session.commit()              # all of it, or none of it
+```
+
 ### Posts nobody can revoke, and the door that exists for them
 
 **A post created before v279 has no capability, and no migration can give it

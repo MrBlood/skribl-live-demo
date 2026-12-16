@@ -1796,6 +1796,69 @@ check("it is a documented name: drop_draft in skribl.__all__, its docstring nami
       "drop_draft" in skribl.__all__ and "transaction" in (skribl.drop_draft.__doc__ or "")
       and "post" in (skribl.drop_draft.__doc__ or ""))
 
+print("\nA PERSON WHO LEAVES — author_skribls() and delete_author(): everything of one author's")
+# The Skribl site's delete page (Dec 16, B: the owner's "All yes"): every
+# skribl Ann made, at every visibility, counted before anything goes; then all
+# of it taken away with her drafts and her kept paper, in the host's own
+# transaction. Ben's stay. Asked as a host asks them, then rolled back (the
+# seam flushes; the host commits).
+_lv = {v: (_ca.post("/api/skribls", json=dict(_dpay(5), title=f"Ann's {v}", visibility=v),
+                     environ_base=_ip).get_json() or {}).get("id") for v in ("public", "unlisted", "private")}
+_lv_ben = (_cb.post("/api/skribls", json=dict(_dpay(6), title="Ben's own", visibility="public"),
+                    environ_base=_ip).get_json() or {}).get("id")
+with _dann.app_context():
+    _ds = _dann_db.session
+    # Ann changes her public one, its version before kept whole (a draw-back
+    # answered it): an earlier version is hers too, and goes with the newest.
+    _lv_changed = skribl.replace_post(_lv["public"], dict(_dpay(7), title="Ann's public"), author_id="drafts-ann",
+                                      keep_previous=True)
+    _lv_newest, _lv_before = _lv_changed.public_id, _lv_changed.previous_id
+    from skribl.yourpapers import save_paper as _keep_paper
+    _lv_paper = _keep_paper("drafts-ann", _thumb, thumbnail=_thumb)["id"]
+    _ds.commit()
+
+    def _lv_count(table, who):
+        return _ds.execute(sa.text(f"select count(*) from {table} where user_id = :u"), {"u": who}).scalar()
+    _mine = skribl.author_skribls("drafts-ann")
+    _listed_lv = {r[0]: r[1] for r in _ds.execute(sa.select(_mine.c.skribl_id, _mine.c.visibility)).all()}
+    _ann_before = {t: _lv_count(t, "drafts-ann") for t in ("skribl_posts", "skribl_drafts", "skribl_papers")}
+    _lv_gone = skribl.delete_author("drafts-ann")
+    _ann_after = {t: _lv_count(t, "drafts-ann") for t in ("skribl_posts", "skribl_drafts", "skribl_papers")}
+    _ben_after = {t: _lv_count(t, "drafts-ben") for t in ("skribl_posts", "skribl_drafts")}
+    _ds.rollback()
+    _ann_back = {t: _lv_count(t, "drafts-ann") for t in ("skribl_posts", "skribl_drafts", "skribl_papers")}
+    _lv_refused = []
+    for _fn in (skribl.author_skribls, skribl.delete_author):
+        try:
+            _fn(None)
+            _lv_refused.append("taken")
+        except ValueError:
+            _lv_refused.append("ValueError")
+check("(setup) Ann's three drawings (public, link-only, private), the public one changed with its version before kept,"
+      " her paper, and Ben's own drawing", all(_lv.values()) and bool(_lv_ben) and bool(_lv_paper),
+      f"{_lv} {_lv_ben} {_lv_paper}")
+check("author_skribls() is every drawing one author made, at every visibility, the newest version of each (the one"
+      " before a change is not a drawing of its own), nobody else's",
+      _listed_lv == {_lv_newest: "public", _lv["unlisted"]: "unlisted", _lv["private"]: "private"}
+      and _lv_before == _lv["public"] and _lv_before not in _listed_lv and _lv_ben not in _listed_lv,
+      f"{json.dumps(_listed_lv)}; the version before {_lv_before}")
+check("delete_author() takes all of it: her drawings (the version before the change too), her drafts and her kept"
+      " paper, and answers how many; Ben's drawing and draft stay",
+      _ann_before == {"skribl_posts": 4, "skribl_drafts": 2, "skribl_papers": 1}
+      and _lv_gone == {"skribls": 3, "drafts": 2, "papers": 1}
+      and _ann_after == {"skribl_posts": 0, "skribl_drafts": 0, "skribl_papers": 0}
+      and _ben_after == {"skribl_posts": 1, "skribl_drafts": 1},
+      f"before {_ann_before}; answered {_lv_gone}; after {_ann_after}; Ben's {_ben_after}")
+check("...in the host's own transaction: it flushes and never commits (rolled back, all of hers is there again); and"
+      " both refuse nobody (ValueError), never taking or listing everybody's",
+      _ann_back == _ann_before and _lv_refused == ["ValueError", "ValueError"], f"{_ann_back}; {_lv_refused}")
+check("they are documented names: author_skribls and delete_author in skribl.__all__, their docstrings naming every"
+      " visibility, a page that is theirs alone, the drafts and papers, and the host's transaction",
+      {"author_skribls", "delete_author"} <= set(skribl.__all__)
+      and "every visibility" in (skribl.author_skribls.__doc__ or "") and "alone" in (skribl.author_skribls.__doc__ or "")
+      and "draft" in (skribl.delete_author.__doc__ or "") and "paper" in (skribl.delete_author.__doc__ or "")
+      and "never commits" in (skribl.delete_author.__doc__ or ""))
+
 print("\nWHAT PEOPLE SHARED — shared_skribls(): everything a host's people shared, beside its own posts (shared_skribls)")
 # The Skribl site's Gallery (Nov 14, the owner's "I thought gallery was only
 # skribls (pad or flip)?") lists every drawing its people shared, in a post or

@@ -501,7 +501,8 @@ signed-in devices; a short undo before an account is deleted (rule 9's undo
 window waits for the job queue); and an account's skribls going with it,
 which needs a seam Skribl does not have yet (docs/INTEGRATION.md documents
 deleting one post by its id, not an author's all): until then the delete
-page says the skribls stay, and to delete them in the Library first. The
+page says the skribls stay, and to delete them in the Library first (since
+built, with the seam: section 128, Dec 16). The
 two follow-ups from its review were made on Nov 11 (the owner's yes): the
 limits now write a try first and count it after, so no more than the limit
 are ever let through, even at the same instant; and a passkey can be made
@@ -550,7 +551,7 @@ reads from the author resolver, `url` (said before, not used by the site) and
 downgrade). No new index: a profile is found by `handle_key` and an author by
 `public_id`, both indexed since piece 2. Deleting an account deletes its face
 through `delete_post` and its bio with its row; its other skribls still stay,
-as piece 2's confirm says.
+as piece 2's confirm says (until section 128, Dec 16: they go with it now).
 
 **Not yet:** a pinned skribl (it needs a place on the person and a way into
 Skribl's Gallery section to show one card first; next; since built as a
@@ -6983,3 +6984,34 @@ built"):
 
 Checks: `verify_socialapp.py` 1, 2, 3 and 5, `verify_socialart.py` 11,
 `verify_studio.py` 16, `verify_socialfirst.py` 5.
+
+## 128. Deleting an account takes its drafts and drawings too (Dec 16)
+
+The owner's "All yes" (Dec 16) to the review's B01, B: drafts and drawings in
+no post go with the account, a copy offered first (DECISIONS.md, "Deleting an
+account takes its drafts and drawings, B01 B"):
+
+- **The page counts them** under "What goes, right away and for good", after
+  Your posts: "Your drafts in the Studio (N)" (Skribl's `list_drafts`) and
+  "Your drawings that aren't in a post (N)" (`gallery.loose_count`: every
+  skribl they made, at every visibility, through Skribl's `author_skribls`,
+  but a post's, their face, a comment's or a letter's, which go with what
+  holds them), each only when there is one (`accounts._what_goes`).
+- **A copy first.** "What stays, for now" is "Want a copy of something
+  first?", then "Open it in your Studio and export it from the Pad before you
+  go. Nothing of yours is left behind.", its button "Open your Studio" (the
+  Studio, where the Library went on Dec 13).
+- **They go.** `accounts.delete_person` ends with Skribl's `delete_author`
+  (docs/INTEGRATION.md, "A person who leaves"; `skribl/leaving.py`), once the
+  site's own rows have let go of theirs: every skribl they made, at every
+  visibility (the link-only and the private ones, one taken down, any brought
+  from the old app), each through `delete_post`'s own steps, their drafts,
+  and the papers they drew and kept (not counted on the page: "Nothing of
+  yours is left behind" says them).
+- **The rules say so**: Privacy's "Your other drawings and drafts stay until
+  you delete them in your Library" is now "Your drafts and your drawings that
+  aren't in a post go too, and the page that deletes your account counts them
+  first and offers you a copy." (`rules.html`; docs/LAWYER-NOTE.md too.)
+
+Checks: `verify_socialauth.py` 10, `verify_hostseams.py` and `verify_seam.py`
+("A person who leaves").
