@@ -1041,6 +1041,63 @@ check("the site goes through the seam alone: its Gallery reads the shared skribl
       and not any(v for v in _site_rows.values()), f"{ {k: v for k, v in _site_rows.items() if v} }")
 
 # ---------------------------------------------------------------------------
+print("\nA PERSON WHO LEAVES — author_skribls and delete_author, everything of one author's")
+# docs/INTEGRATION.md, "A person who leaves" (Dec 16, the Skribl site's delete
+# page, B: the owner's "All yes"): every skribl one author made, at every
+# visibility, as a subquery for the page that says what goes; and all of it
+# taken away, with their drafts and kept papers, in the host's transaction.
+# Pinned as source here; verify_hostseams asks both in a throwaway host, and
+# verify_socialauth section 10 deletes an account that had them.
+_as_fn = next((n for n in ast.parse(_desc).body if isinstance(n, ast.FunctionDef) and n.name == "author_skribls"), None)
+_as_code = ast.unparse(ast.Module(body=_as_fn.body[1:], type_ignores=[])) if _as_fn else ""
+check("author_skribls is exported (skribl.__all__, from describing.py) and reads only: one subquery of one author's"
+      " posts' id, time and visibility, the newest version of each, at every visibility, refused without the author,"
+      " no payload, running nothing (no session, no execute, nothing added, deleted or flushed)",
+      '"author_skribls"' in _init and "from .describing import author_skribls" in _init and bool(_as_fn)
+      and [a.arg for a in _as_fn.args.args] == ["author"] and "if author is None:" in _as_code
+      and "raise ValueError(" in _as_code and "SkriblPost.user_id == normalise_user_id(author)" in _as_code
+      and "SkriblPost.replaced_by.is_(None)" in _as_code and "visibility ==" not in _as_code
+      and "visibility.in_" not in _as_code and ".subquery('skribl_authored')" in _as_code
+      and all(f"label('{c}')" in _as_code for c in ("skribl_id", "created_at", "visibility"))
+      and "payload" not in _as_code
+      and not re.search(r"session\(|\.execute\(|\.add\(|\.delete\(|\.flush\(|\.commit\(", _as_code), _as_code[:240])
+_dl_src = (ROOT / "skribl" / "leaving.py").read_text(encoding="utf-8")
+_da_fn = next((n for n in ast.parse(_dl_src).body if isinstance(n, ast.FunctionDef) and n.name == "delete_author"), None)
+_da_code = ast.unparse(ast.Module(body=_da_fn.body[1:], type_ignores=[])) if _da_fn else ""
+check("delete_author is exported (skribl.__all__, from leaving.py) and takes only the author's own, refused without"
+      " one: each newest skribl of theirs through delete_post as its author (its versions before it along), any left"
+      " through the same row's steps, their drafts and their kept papers (where the table is), by their id; it"
+      " flushes and never commits",
+      '"delete_author"' in _init and "from .leaving import delete_author" in _init and bool(_da_fn)
+      and [a.arg for a in _da_fn.args.args] == ["author_id"] and "if author_id is None:" in _da_code
+      and "raise ValueError(" in _da_code and "owner = normalise_user_id(author_id)" in _da_code
+      and "SkriblPost.user_id == owner, SkriblPost.replaced_by.is_(None)" in _da_code
+      and "delete_post(public_id, author_id=author_id)" in _da_code and "_drop_row(post)" in _da_code
+      and "SkriblDraft.user_id == owner" in _da_code and "SkriblPaper.user_id == owner" in _da_code
+      and "if your_papers_ready():" in _da_code and "s.flush()" in _da_code
+      and not re.search(r"\.commit\(|\.rollback\(|require_author=False", _da_code), _da_code[:240])
+check("they are general: nothing in either names a host or a host's rows",
+      bool(_as_code) and bool(_da_code)
+      and not re.search(r"social|blooby|site:|Person|(?<!Skribl)Post\b", _as_code + _da_code), (_as_code + _da_code)[:120])
+_ag = re.search(r"### A person who leaves: author_skribls and delete_author(.*?)\n### ", _guide, re.S)
+_agw = " ".join(_ag.group(1).split()) if _ag else ""
+check("docs/INTEGRATION.md documents them: every visibility, the newest version, skribl_id, created_at and visibility,"
+      " a page that is theirs alone, None refused; delete_author's skribls, drafts and papers, through delete_post,"
+      " the counts it answers, flushing and never committing, called last",
+      bool(_ag) and all(w in _agw for w in ("skribl.author_skribls(author)", "every visibility", "newest version",
+                                            "skribl_id", "created_at", "visibility", "theirs alone", "ValueError",
+                                            "skribl.delete_author(author_id)", "delete_post", "every draft",
+                                            "every paper", '{"skribls", "drafts", "papers"}', "never commits",
+                                            "Call it last")), _agw[:200] or "no such paragraph")
+_acct_code = source.read_py(ROOT / "social" / "accounts.py")
+check("the site goes through the seams alone: its delete page counts a person's drawings in no post from"
+      " author_skribls (gallery.loose_count), and deleting the person ends with delete_author, by their id; no module"
+      " of social/ reaches Skribl's rows itself",
+      "from skribl import author_skribls" in _gal_code and "author_skribls(person.public_id)" in _gal_code
+      and "from skribl import delete_author" in _acct_code and "delete_author(row.public_id)" in _acct_code
+      and not any(v for v in _site_rows.values()), f"{ {k: v for k, v in _site_rows.items() if v} }")
+
+# ---------------------------------------------------------------------------
 print("\nWHAT A DRAWING IS PAINTED ON — describe_posts' ground and on_photo, from two columns")
 # docs/INTEGRATION.md, "The ground a drawing is painted on" (after v330, the
 # owner's "Yes to both, build them", Nov 14): a host's tile lays the box

@@ -2118,10 +2118,12 @@ with sync_playwright() as p_:
         st_face, st_poster, st_prof = http(f"/api/skribls/{face}")[0], picture(face), http("/social/@zoe")[0]
         check("the delete confirm says the profile and the face drawn for it go; deleting takes the face skribl with it"
               " (Skribl's delete_post: no row, its link a 404, its picture Skribl's see-through blank), the bio with the"
-              " person's row, and the profile is the kind 404; their other skribls stay, as the page says",
-              "Your profile, and the face you drew for it" in says and bool(face) and before_pic in RASTER and person_row("zoe") is None
+              " person's row, and the profile is the kind 404; their drawings in no post go too, counted on the confirm"
+              " first (B01, the owner's \"All yes\", Dec 16: until then they stayed, and the page said so)",
+              "Your profile, and the face you drew for it" in says and "Your drawings that aren’t in a post (1)" in says
+              and bool(face) and before_pic in RASTER and person_row("zoe") is None
               and not post_row(face) and st_face == 404 and st_poster == "image/svg+xml" and st_prof == 404
-              and post_row(kept) is not None and not db("select id from social_people where bio = ?", ("Here for the cats.",)),
+              and post_row(kept) is None and not db("select id from social_people where bio = ?", ("Here for the cats.",)),
               f"face {face}: GET {st_face}, picture {before_pic} -> {st_poster}; profile {st_prof}; person {person_row('zoe')};"
               f" their other skribl {post_row(kept)}; {zid}")
 

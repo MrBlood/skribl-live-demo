@@ -47,6 +47,8 @@ from .describing import describe_posts, list_public_posts, recent_plays, shared_
 from .describing import line_of, read_payload
 from .drafts import list_drafts
 from .drafts import drop_draft
+from .leaving import delete_author
+from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)
@@ -130,6 +132,13 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # ...and one of them let go once it has become a post, in the
            # host's own transaction (the Studio's Release, Dec 12).
            "drop_draft",
+           # EVERYTHING OF ONE AUTHOR'S, for a host whose person deletes their
+           # account: every skribl they made, at every visibility, as a
+           # subquery for the page that says what goes (author_skribls), and
+           # all of it taken away with their drafts and kept papers, in the
+           # host's own transaction (delete_author; skribl/leaving.py,
+           # docs/INTEGRATION.md "A person who leaves").
+           "author_skribls", "delete_author",
            # Speed: do every file's strip-and-compress before the first
            # visitor (gunicorn.conf.py calls it in each worker).
            "warm_assets",

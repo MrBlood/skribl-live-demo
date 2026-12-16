@@ -65798,3 +65798,50 @@ page, and somebody else's page holds no word of the eye (verify_socialprofile).
 `verify_socialapp` 18 opens the card on each kind of eye on her own Gallery
 tab (an art post's and a drawing outside a post's) and reads its words; shown
 red without the post's card.
+
+## After v331 -- Deleting an account takes its drafts and drawings, B01 B (the owner's "All yes", Dec 16)
+
+The review's B01, checked true in the code (CAL-READ.md): the delete page said
+"Your skribls and saved drafts stay where they are" and sent people to "Open
+your Library", because Skribl had no seam for a host to take an author's all
+(noted after v330: "Deleting an account leaves its skribls, as its delete page
+says"). The mock's B (https://claude.ai/artifact/A3EoCw214aecs3tYmDUQXo), the
+owner's "All yes", Dec 16: they go with the account, a copy offered first.
+
+- The page counts them under what goes, after the posts: "Your drafts in the
+  Studio (N)" and "Your drawings that aren't in a post (N)", each only when
+  there is one; "What stays, for now" is "Want a copy of something first?",
+  "Open it in your Studio and export it from the Pad before you go. Nothing of
+  yours is left behind.", and "Open your Studio".
+- Skribl has the seam now, two calls (docs/INTEGRATION.md, "A person who
+  leaves"): `author_skribls(author)`, every skribl one author made at every
+  visibility, the newest version of each, as a subquery the page counts from
+  (less a post's, the face, a comment's or a letter's: `gallery.loose_count`);
+  and `delete_author(author_id)`, which takes every skribl of theirs through
+  delete_post's own steps, their drafts, and the papers they drew and kept,
+  flushing and never committing. The site's delete ends with it, once its own
+  rows have let go of theirs. It lives in `skribl/leaving.py`, its own module,
+  because drafts, wrapping, deletion and yourpapers import one another: an
+  import inside the function hid its names from verify_seam's sweep, and one
+  at the bottom of deletion.py met the loop from the drafts' side.
+- "Nothing of yours is left behind" holds for what nobody counts too: a
+  private drawing (made through the API; no screen makes one), one taken down
+  (as a post taken down already went), one brought from the old app, and a
+  kept paper (not on the page: a paper is the artist's own drawing).
+- The Privacy rule said the other drawings and drafts stay until deleted in the
+  Library; it says they go now, counted first with a copy offered (rules.html,
+  and docs/LAWYER-NOTE.md, whose question 2, keeping material a child's
+  safety report needs, is unchanged by this: a post taken down already went
+  with its account).
+
+`verify_socialauth` 10 gives Zoe a draft, a drawing shown and one private, and
+a kept paper, reads the page's counts and words, deletes her, and finds none of
+it in Skribl's tables while Ivy's drawing and draft stay; shown red with the
+delete left out, and with the private one left out of the count.
+`verify_hostseams` asks both seams in a throwaway host (every visibility, the
+version before a change going with its newest, Ben's staying, a rollback
+bringing all of hers back, None refused); shown red taking everybody's drafts,
+and with the private one left out. `verify_seam` pins both as source. And
+`verify_socialprofile` 9 said "their other skribls stay, as the page says":
+red in the site run, beside others and alone, since this is the change it
+guarded; it says they go now, counted on the confirm first.

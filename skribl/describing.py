@@ -450,3 +450,22 @@ def shared_skribls(*, author=None, author_prefix=None, link_only=False):
     if author_prefix:
         q = q.where(SkriblPost.user_id.like(_like_prefix(str(author_prefix)), escape="\\"))
     return q.subquery("skribl_shared")
+
+
+def author_skribls(author):
+    """EVERY SKRIBL ONE AUTHOR MADE, as a SUBQUERY for a page that is that
+    author's alone (the Skribl site's delete page, B, Dec 16: it says what
+    goes before anything does, and delete_author takes all of it). One row
+    per drawing, the newest version of each, at every visibility (public,
+    link-only, private, and any a host holds): its public id as `skribl_id`,
+    `created_at` and `visibility`. A host leaves out what its own rows say
+    it shows elsewhere (a post's drawing, a face), as with shared_skribls.
+    By the id the host hands Skribl for the person; None is refused
+    (ValueError). No payload is read, and it runs nothing until the host's
+    query does."""
+    if author is None:
+        raise ValueError("author_skribls lists one author's own, on a page that is theirs alone: name the author")
+    q = sa.select(SkriblPost.public_id.label("skribl_id"), SkriblPost.created_at.label("created_at"),
+                  SkriblPost.visibility.label("visibility"))
+    q = q.where(SkriblPost.user_id == normalise_user_id(author), SkriblPost.replaced_by.is_(None))
+    return q.subquery("skribl_authored")

@@ -322,6 +322,26 @@ def drop_face(public_id, face_id):
     return True
 
 
+def _what_goes(person):
+    """What the page that deletes `person`'s account counts before anything
+    goes: their passkeys, the invite links they made that nobody used, their
+    posts, their drafts in the Studio and their drawings in no post (B: the
+    owner's "All yes", Dec 16; gallery.loose_count)."""
+    from skribl import list_drafts
+    from .gallery import loose_count
+    sess = site().session()
+    return {
+        "n_keys": sess.execute(sa.select(sa.func.count()).select_from(Passkey)
+                               .where(Passkey.person_id == person.id)).scalar(),
+        "n_links": sess.execute(sa.select(sa.func.count()).select_from(Invite)
+                                .where(Invite.created_by_id == person.id, Invite.used_at.is_(None))).scalar(),
+        "n_posts": sess.execute(sa.select(sa.func.count()).select_from(Post)
+                                .where(Post.person_id == person.id)).scalar(),
+        "n_drafts": len(list_drafts(person.public_id)),
+        "n_loose": loose_count(person),
+    }
+
+
 def delete_person(sess, person_id):
     """REAL DELETION (docs/SOCIAL-SITE.md, section 3, rule 9): the person,
     their passkeys, the invites they made, the recovery links made for them,
@@ -343,11 +363,12 @@ def delete_person(sess, person_id):
     the words that named them staying, plain (mentions); their follows, both
     ways (follows); their mutes, both ways (mutes); the ways they were found
     (finding people); every letter they sent or received, with its drawing
-    (letters); the devices nudged for them (push). Flushes; the
-    request commits.
-    (Their other skribls are Skribl's, and docs/INTEGRATION.md has no seam
-    for a host to take an author's drawings away in one go: they stay, and
-    the confirm page says so.)"""
+    (letters); the devices nudged for them (push); and last, once nothing
+    of the site's holds a drawing of theirs, everything Skribl keeps for
+    them: their drawings in no post (at every visibility), their drafts in
+    the Studio and the papers they kept (Skribl's delete_author: B, the
+    owner's "All yes", Dec 16; the confirm page counts them and offers a
+    copy first). Flushes; the request commits."""
     row = sess.execute(sa.select(Person.public_id, Person.face_id).where(Person.id == person_id)).first()
     if row is not None:
         drop_face(row.public_id, row.face_id)
@@ -420,6 +441,11 @@ def delete_person(sess, person_id):
     sess.execute(sa.delete(Block).where(sa.or_(Block.blocker_id == person_id, Block.blocked_id == person_id)))
     for col in (Report.about_id, Report.reporter_id, Report.handled_by_id):
         sess.execute(sa.update(Report).where(col == person_id).values({col.key: None}))
+    # Last, everything Skribl keeps for them (B): their drawings in no post,
+    # their drafts and their kept papers, through its one seam for it.
+    if row is not None:
+        from skribl import delete_author
+        delete_author(row.public_id)
     sess.execute(sa.delete(Person).where(Person.id == person_id))
     sess.flush()
 
@@ -1019,15 +1045,8 @@ def register(bp):
         person, away = me_or_signin()
         if away:
             return away
-        sess = site().session()
-        n_keys = sess.execute(sa.select(sa.func.count()).select_from(Passkey)
-                              .where(Passkey.person_id == person.id)).scalar()
-        n_links = sess.execute(sa.select(sa.func.count()).select_from(Invite)
-                               .where(Invite.created_by_id == person.id, Invite.used_at.is_(None))).scalar()
-        n_posts = sess.execute(sa.select(sa.func.count()).select_from(Post)
-                               .where(Post.person_id == person.id)).scalar()
-        return _page("delete.html", here="settings", me=person, n_keys=n_keys, n_links=n_links,
-                     n_posts=n_posts, token=csrf_token(), wrong=False)
+        return _page("delete.html", here="settings", me=person, token=csrf_token(), wrong=False,
+                     **_what_goes(person))
 
     @bp.post("/you/delete")
     @_rests()
@@ -1042,15 +1061,8 @@ def register(bp):
         if typed.startswith("@"):
             typed = typed[1:]
         if not hmac.compare_digest(typed.lower().encode(), person.handle.lower().encode()):
-            sess = site().session()
-            n_keys = sess.execute(sa.select(sa.func.count()).select_from(Passkey)
-                                  .where(Passkey.person_id == person.id)).scalar()
-            n_links = sess.execute(sa.select(sa.func.count()).select_from(Invite)
-                                   .where(Invite.created_by_id == person.id, Invite.used_at.is_(None))).scalar()
-            n_posts = sess.execute(sa.select(sa.func.count()).select_from(Post)
-                                   .where(Post.person_id == person.id)).scalar()
-            return _page("delete.html", 400, here="settings", me=person, n_keys=n_keys, n_links=n_links,
-                         n_posts=n_posts, token=csrf_token(), wrong=True)
+            return _page("delete.html", 400, here="settings", me=person, token=csrf_token(), wrong=True,
+                         **_what_goes(person))
         delete_person(site().session(), person.id)
         sign_out()
         return _page("deleted.html", here="deleted", hide_nav=True)

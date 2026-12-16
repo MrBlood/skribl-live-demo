@@ -373,6 +373,26 @@ def loose_page(person, before=None, limit=PAGE):
     return page_, (_cursor(page_[-1]) if len(rows) > limit and page_ else None)
 
 
+def loose_count(person):
+    """HOW MANY OF `person`'S DRAWINGS ARE IN NO POST, for the page that
+    deletes their account (B: the owner's "All yes", Dec 16): every skribl
+    they made, at every visibility (Skribl's author_skribls: the link-only
+    and the private ones too, and any brought from the old app), but a
+    post's, their face, a comment's or a letter's, which go with what holds
+    them and are said there. What Skribl's delete_author takes once the rest
+    has gone (accounts.delete_person)."""
+    from skribl import author_skribls
+    from .models import Comment, Letter
+    mine = author_skribls(person.public_id)
+    q = (sa.select(sa.func.count()).select_from(mine)
+         .where(~sa.exists().where(Post.skribl_id == mine.c.skribl_id),
+                ~sa.exists().where(Comment.skribl_id == mine.c.skribl_id),
+                ~sa.exists().where(Letter.skribl_id == mine.c.skribl_id)))
+    if person.face_id:
+        q = q.where(mine.c.skribl_id != person.face_id)
+    return site().session().execute(q).scalar() or 0
+
+
 def duration_words(ms):
     """How long a drawing took, as the in-post player says it at rest
     (lib/replayline.js words(): its rounding, Math.round, is half up): "15

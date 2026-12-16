@@ -1184,7 +1184,7 @@ with sync_playwright() as p_:
         a.close()
 
     # ------------------------------------------------------------------ 10
-    if part(10, "delete my account: what goes and what stays said first; really gone"):
+    if part(10, "delete my account: what goes said first, a copy offered; really gone, drafts and drawings too"):
         owner = admin(b)
         p, _ = new_member(b, "zoe", "Zoe Park")
         pid = db("select id, public_id from social_people where handle_key = 'zoe'")[0]
@@ -1195,13 +1195,49 @@ with sync_playwright() as p_:
         p.pg.wait_for_load_state()
         made = p.pg.input_value("[data-made-link]")
         link, _ = cli("recover", "zoe")
+        # WHAT SKRIBL KEEPS FOR HER GOES TOO (B: the owner's "All yes", Dec 16):
+        # a draft in her Studio, a drawing in no post shown to everybody, one
+        # kept private, and a paper she drew and kept, each through Skribl's own
+        # API as the editors save them; the admin's own drawing stays.
+        drawn = {"version": 2, "schemaVersion": 2, "playbackMode": "replay",
+                 "canvasSize": {"cssWidth": 816, "cssHeight": 612},
+                 "frames": [{"strokes": [{"x": 300 + i * 8, "y": 300 + (i % 7) * 9, "color": "#7c5cff", "size": 8,
+                                          "t": i * 30, "start": i == 0} for i in range(30)], "strokeGroups": [30]}]}
+
+        def keep(who, path, body):
+            who.ctx.request.get(BASE + "/api/skribls?limit=1")
+            tok = next((c["value"] for c in who.ctx.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+            return who.ctx.request.post(BASE + path, data=json.dumps(body),
+                                        headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok}).status
+        paper = p.pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300;
+          const x = c.getContext('2d'); x.fillStyle = '#fc8'; x.fillRect(0, 0, 400, 300);
+          const t = document.createElement('canvas'); t.width = 80; t.height = 60; t.getContext('2d').drawImage(c, 0, 0, 80, 60);
+          return { picture: c.toDataURL('image/jpeg', 0.9), thumbnail: t.toDataURL('image/jpeg', 0.8) }; }""")
+        ivy, _ = new_member(b, "ivy", "Ivy Moss")
+        kept = [keep(p, "/api/drafts", {"kind": "pad", "title": "Zoe's draft", "payload": drawn}),
+                keep(p, "/api/skribls", dict(drawn, title="Zoe's, shown", visibility="public")),
+                keep(p, "/api/skribls", dict(drawn, title="Zoe's, kept private", visibility="private")),
+                keep(p, "/api/papers", paper),
+                keep(ivy, "/api/skribls", dict(drawn, title="Ivy's own", visibility="public")),
+                keep(ivy, "/api/drafts", {"kind": "pad", "title": "Ivy's draft", "payload": drawn})]
+        zoe_id = pid[1]
+        ivy_id = db("select public_id from social_people where handle_key = 'ivy'")[0][0]
+        check("(setup) Zoe's draft, her two drawings in no post (one shown, one private) and her kept paper, and"
+              " Ivy's own drawing and draft, each saved through Skribl's own API",
+              kept == [201, 201, 201, 201, 201, 201], str(kept))
         p.pg.goto(BASE + "/social/you/delete")
         page = p.pg.evaluate("() => document.querySelector('main').innerText.replace(/\\s+/g, ' ')")
-        check("the confirm says what goes (the account, its name and handle, its passkeys, the invite links made)"
-              " and what stays (the skribls and drafts, with the Library to delete them first)",
+        studio = p.pg.evaluate("() => [...document.querySelectorAll('main a.btn')].filter(a =>"
+                               " a.textContent.trim() === 'Open your Studio').map(a => a.getAttribute('href'))")
+        check("the confirm says what goes (the account, its name and handle, its passkeys, the invite links made, her"
+              " drafts in the Studio and her drawings in no post, each counted, the private one too) and offers a"
+              " copy first, in the Studio (B: the owner's \"All yes\", Dec 16)",
               "Your account: your name, Zoe Park, and your handle, @zoe" in page and "Your passkeys (1)" in page
-              and "invite links you made that nobody has used yet (1)" in page and "skribls and saved drafts stay" in page
-              and p.pg.locator("a:has-text('Open your Library')").count() == 1, page[:400])
+              and "invite links you made that nobody has used yet (1)" in page
+              and "Your drafts in the Studio (1)" in page and "Your drawings that aren’t in a post (2)" in page
+              and "Want a copy of something first?" in page
+              and "Open it in your Studio and export it from the Pad before you go. Nothing of yours is left behind."
+              in page and studio == ["/social/studio"] and "stay" not in page, f"{studio} {page[:600]}")
         p.pg.fill("#delConfirm", "zoey")
         p.pg.click("form[action$='/social/you/delete'] button[type=submit]")
         p.pg.wait_for_load_state()
@@ -1218,6 +1254,13 @@ with sync_playwright() as p_:
             ("social_passkeys", "person_id = ?", (pid[0],)),
             ("social_invites", "created_by_id = ? or for_person_id = ? or used_by_id = ?", (pid[0],) * 3),
             ("social_challenges", "person_id = ?", (pid[0],)))}
+        skribl_left = {t: db(f"select count(*) from {t} where user_id = ?", (zoe_id,))[0][0]
+                       for t in ("skribl_drafts", "skribl_posts", "skribl_papers")}
+        ivys = [db(f"select count(*) from {t} where user_id = ?", (ivy_id,))[0][0] for t in ("skribl_posts", "skribl_drafts")]
+        check("...and they go with her: her draft, both drawings in no post (the private one too) and her kept paper"
+              " are gone from Skribl's tables; Ivy's own drawing and draft stay",
+              all(v == 0 for v in skribl_left.values()) and ivys == [1, 1], f"left {skribl_left}; Ivy's {ivys}")
+        ivy.close()
         p.pg.goto(BASE + "/social/signin")
         after = signin(p)
         dead = Person(b)
