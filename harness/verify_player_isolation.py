@@ -1194,7 +1194,14 @@ with sync_playwright() as sp:
     #   lib/grain.js before its first ink. Spent first: the tooth's layer work
     #   went to lib/grain.js, fetched only with a paper (+2,480 B before);
     #   166,409 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 166_409, 153_800
+    # RAISED (scratch to watch: the owner's "All yes", Dec 16, everywhere a
+    #   drawing plays), with verify_jsstrip's line, +1,857 B -- lib/tappause.js
+    #   +2,218 B: the gesture the link page, the Pad, Flip and every post's
+    #   player share (a sideways drag at the finger's speed, a hold that runs
+    #   on fast, the click either ends with no tap). Spent first:
+    #   lib/replayline.js's own drawing drag went to it (-361 B); 168,266
+    #   measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 168_266, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

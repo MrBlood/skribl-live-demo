@@ -230,10 +230,12 @@
    * jumps to where it lands; after that every move is RELATIVE, which is what
    * makes the slower pace possible at all.
    *
-   * AND THE DRAWING ITSELF: drag(surface) makes a sideways drag anywhere on
-   * the drawing scrub too, the whole width for the whole replay, under the
-   * thumb on a phone. More than 10px sideways is a drag; less is left alone
-   * so a tap still pauses (lib/tappause.js draws the same line).
+   * AND THE DRAWING ITSELF, A RECORD UNDER THE FINGER (scratch to watch, the
+   * owner's "All yes", Dec 16): drag(surface) hands the drawing to
+   * lib/tappause.js scratch(), which owns the gesture on every surface (a
+   * sideways drag at the finger's speed, back un-drawing; held still, it runs
+   * on at 4x, 8x, 16x; a tap still pauses). Here it moves the bar and says the
+   * clock over it, with a hold's speed beside it.
    *
    * scrub(bar, { points, total, map, frac, seek, start, end, shape, draw, tip })
    *   points()  the timeline (each with x, y, playT, start)
@@ -403,10 +405,11 @@
       return e.slice(1, -1);
     }
     // r is the bar's box; lift how far over it the bubble's foot wants to be.
-    function say(f, fine, r, lift) {
+    function say(f, fine, r, lift, fast) {
       var T = o.total() || 0, m = o.map && o.map(), vw = document.documentElement.clientWidth,
           w = sitting(o.sittings && o.sittings(), f);
-      tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '') + (fine < 1 ? '  · fine ' + label(fine) : '');
+      tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '')
+        + (fine < 1 ? '  · fine ' + label(fine) : '') + (fast ? '  · ' + label(fast) : '');
       var w = tip.offsetWidth / 2;
       tip.style.left = Math.max(w + 8, Math.min(vw - w - 8, r.left + f * r.width)) - r.left + 'px';
       tip.style.bottom = 'calc(100% + ' + Math.max(10, Math.min(lift, r.top - tip.offsetHeight - 8)) + 'px)';
@@ -420,8 +423,8 @@
     function move(e) {
       if (!drag || e.pointerId !== drag.id) return;
       var r = bar.getBoundingClientRect(), up = r.top - e.clientY, fine = 1;
-      FINE.forEach(function (p) { if (fine === 1 && up > p[0] && drag.bar) fine = p[1]; });
-      drag.f = Math.max(0, Math.min(1, drag.f + (e.clientX - drag.x) / (drag.w || r.width) * fine));
+      FINE.forEach(function (p) { if (fine === 1 && up > p[0]) fine = p[1]; });
+      drag.f = Math.max(0, Math.min(1, drag.f + (e.clientX - drag.x) / r.width * fine));
       drag.x = e.clientX;
       o.seek(drag.f); paint(drag.f); say(drag.f, fine, r, e.pointerType === 'mouse' ? 10 : up + LIFT);
     }
@@ -437,29 +440,23 @@
       var r = bar.getBoundingClientRect();
       e.preventDefault();
       begin(e, Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
-      drag.bar = true;
     });
     bar.addEventListener('pointermove', move);
     bar.addEventListener('pointerup', finish);
     bar.addEventListener('pointercancel', finish);
 
     function dragOn(surface, on) {
-      var down = null;
-      surface.addEventListener('pointerdown', function (e) {
-        down = on() && !e.button ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
-      });
-      surface.addEventListener('pointermove', function (e) {
-        if (drag && drag.id === e.pointerId && !drag.bar) return move(e);
-        if (!down || e.pointerId !== down.id || Math.abs(e.clientX - down.x) <= 10
-            || Math.abs(e.clientX - down.x) < Math.abs(e.clientY - down.y)) return;
-        try { surface.setPointerCapture(e.pointerId); } catch (_) {}
-        var d = down; down = null;
-        begin({ clientX: d.x, pointerId: d.id }, o.frac());
-        drag.w = surface.getBoundingClientRect().width;
-        move(e);
-      });
-      ['pointerup', 'pointercancel'].forEach(function (t) {
-        surface.addEventListener(t, function (e) { down = null; if (drag && !drag.bar) finish(e); });
+      var T = global.SkriblTapPause;
+      if (T && T.scratch) T.scratch(surface, {
+        on: on, total: o.total, frac: o.frac,
+        start: function () { bar.classList.add('dragging'); o.start(); },
+        // The clock rides LIFT over a finger or a pen, as on the bar; over
+        // a mouse, just over the bar.
+        seek: function (f, rt, e) {
+          var r = bar.getBoundingClientRect();
+          o.seek(f); paint(f); say(f, 1, r, !e || e.pointerType === 'mouse' ? 10 : r.top - e.clientY + LIFT, rt);
+        },
+        end: function () { bar.classList.remove('dragging'); o.end(); }
       });
     }
     return { paint: paint, reset: function () { cols = null; }, drag: dragOn };

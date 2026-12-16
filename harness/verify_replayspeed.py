@@ -306,23 +306,60 @@ with sync_playwright() as p:
     check("...and slid up off the bar, the same movement covers a quarter of that (fine scrub), and says so",
           3 <= fine - up_at <= 7 and "fine ¼×" in fine_tip, f"{up_at}% -> {fine}%, '{fine_tip}'")
 
+    # SCRATCH TO WATCH (the owner's "All yes", Dec 16, to the mock's A, "like
+    # a record"; lib/tappause.js scratch()): a sideways drag on the drawing
+    # moves it at the finger's speed, about a second of the drawing for every
+    # 100px whatever its length or the drawing's width, and back un-draws.
+    # Read off the fill under the bar, which carries its decimals (a whole
+    # percent of this 103 s replay is a second): three strokes of a second
+    # each, with two 50 s pauses kept.
     cv = pg.locator("#canvas").bounding_box()
-    s0 = pg.evaluate(FRAC)
+    EXACT = FILL
+    total = 103000
+    s0 = pg.evaluate(EXACT)
     pg.mouse.move(cv["x"] + 60, cv["y"] + 80)
     pg.mouse.down()
-    pg.mouse.move(cv["x"] + 60 + cv["width"] * 0.3, cv["y"] + 86, steps=8)
+    pg.mouse.move(cv["x"] + 60 + 300, cv["y"] + 86, steps=10)
+    s_on = pg.evaluate(EXACT)
+    pg.mouse.move(cv["x"] + 60 + 150, cv["y"] + 86, steps=6)
+    s_back = pg.evaluate(EXACT)
     pg.mouse.up()
-    s1 = pg.evaluate(FRAC)
+    s1 = pg.evaluate(EXACT)
     # Mostly down, and more than the 10px a tap allows sideways: a scroll or a
     # stray gesture, not a scrub.
     pg.mouse.move(cv["x"] + 300, cv["y"] + 40)
     pg.mouse.down()
     pg.mouse.move(cv["x"] + 340, cv["y"] + 280, steps=8)
     pg.mouse.up()
-    s2 = pg.evaluate(FRAC)
-    check("a sideways drag across the drawing scrubs it: the whole width is the whole replay",
-          27 <= s1 - s0 <= 33, f"{s0}% -> {s1}%")
-    check("...and an up-and-down drag does not", s2 == s1, f"{s1}% -> {s2}%")
+    s2 = pg.evaluate(EXACT)
+    want = 300 * 10 / total * 100
+    check("a sideways drag across the drawing scratches it at the finger's speed (scratch to watch, A): 300px is"
+          " about three seconds of the drawing, whatever its length or the drawing's width",
+          abs((s_on - s0) - want) <= want * 0.1, f"{s0:.2f}% -> {s_on:.2f}% (want +{want:.2f}%, {total} ms)")
+    check("...back un-draws: 150px back is about a second and a half back, and it stays where the finger left it",
+          abs((s_on - s_back) - want / 2) <= want * 0.1 and abs(s1 - s_back) < 0.01,
+          f"{s_on:.2f}% -> {s_back:.2f}% -> {s1:.2f}%")
+    check("...and an up-and-down drag does not", abs(s2 - s1) < 0.01, f"{s1:.2f}% -> {s2:.2f}%")
+    # HOLD TO RUN ON FAST: held still past half a second (a tap is shorter),
+    # 4x, a second later 8x: about five and a half seconds of the drawing in
+    # 1.7 s held, the bubble saying how fast. Letting go is no tap: paused
+    # before, paused after, and nothing pressed Play.
+    STATE = ("() => [document.getElementById('playerPlayBtn').getAttribute('aria-label'),"
+             " document.body.classList.contains('playback-paused')]")
+    was = pg.evaluate(STATE)
+    h0 = pg.evaluate(EXACT)
+    pg.mouse.move(cv["x"] + 200, cv["y"] + 200)
+    pg.mouse.down()
+    pg.wait_for_timeout(1700)
+    tip = pg.evaluate("() => document.querySelector('#playerProgress .rl-bubble').textContent")
+    pg.mouse.up()
+    pg.wait_for_timeout(200)
+    h1 = pg.evaluate(EXACT)
+    after = pg.evaluate(STATE)
+    ran = (h1 - h0) / 100 * total
+    check("held still on the drawing, it runs on fast: 4x from half a second, then 8x (about five seconds of the"
+          " drawing in 1.7 s held), the bubble saying how fast; letting go is no tap: it stays as it was",
+          3500 <= ran <= 8000 and "8×" in tip and after == was, f"{ran:.0f} ms run; '{tip}'; {was} -> {after}")
 
     # Tap to pause, on the shared player too.
     open_player(eight["url"])
@@ -685,6 +722,67 @@ with sync_playwright() as p:
     sel = f'[data-skribl-id="{pub["id"]}"] + .skribl-inline-line'
     pg.wait_for_selector(sel + ".is-on", timeout=10000)
     finger(pg, pg.context.new_cdp_session(pg), sel + " .skribl-inline-scrub", sel + " .skribl-inline-say", "in-post, phone")
+    # SCRATCH TO WATCH ON A POST'S PLAYER (Dec 16), a finger as a phone sends
+    # it (touches, so the box's touch-action is what lets a sideways drag
+    # through): on the drawing at rest, 200px is about two seconds of it, and
+    # nothing plays after (the touch it ended with is no tap); mostly up and
+    # down is the page's; held still, it runs on fast, and still plays nothing.
+    box = pg.locator(f'[data-skribl-id="{pub["id"]}"]')
+    box.scroll_into_view_if_needed()
+    pg.wait_for_timeout(300)
+    bb = box.bounding_box()
+    HEAD = """(id) => { const el = document.querySelector('[data-skribl-id="' + id + '"]');
+        const p = window.SkriblInline && SkriblInline.players().filter(x => x.el === el)[0];
+        return p ? p.playhead() : null; }"""
+    tc = pg.context.new_cdp_session(pg)
+
+    def touch(kind, x=0, y=0):
+        tc.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": x, "y": y}]})
+
+    cx, cy = bb["x"] + bb["width"] * 0.25, bb["y"] + bb["height"] * 0.5
+    p0 = pg.evaluate(HEAD, pub["id"])
+    touch("touchStart", cx, cy)
+    for i in range(1, 11):
+        touch("touchMove", cx + 20 * i, cy + 2)
+        pg.wait_for_timeout(16)
+    touch("touchEnd")
+    pg.wait_for_timeout(800)
+    p1 = pg.evaluate(HEAD, pub["id"])
+    touch("touchStart", cx, cy)
+    for i in range(1, 11):
+        touch("touchMove", cx + 2 * i, cy + 15 * i)
+        pg.wait_for_timeout(16)
+    touch("touchEnd")
+    pg.wait_for_timeout(300)
+    p2 = pg.evaluate(HEAD, pub["id"])
+    box.scroll_into_view_if_needed()
+    pg.wait_for_timeout(300)
+    bb = box.bounding_box()
+    cx, cy = bb["x"] + bb["width"] * 0.25, bb["y"] + bb["height"] * 0.5
+    touch("touchStart", cx, cy)
+    pg.wait_for_timeout(1700)
+    touch("touchEnd")
+    pg.wait_for_timeout(300)
+    p3 = pg.evaluate(HEAD, pub["id"])
+    check("[in-post, phone] a finger's sideways drag on the drawing scratches it, at rest too: 200px is about two"
+          " seconds of the drawing, and nothing plays after it",
+          bool(p0) and p0["ms"] == 0 and bool(p1) and 1700 <= p1["ms"] - p0["ms"] <= 2300 and not p1["playing"],
+          f"{p0} -> {p1}")
+    check("[in-post, phone] ...mostly up and down is the page's: the drawing stays where it was",
+          bool(p2) and abs(p2["ms"] - p1["ms"]) < 1 and not p2["playing"], f"{p1} -> {p2}")
+    check("[in-post, phone] ...held still, it runs on fast (about five seconds of it in 1.7 s held), and letting go"
+          " plays nothing", bool(p3) and 3500 <= p3["ms"] - p2["ms"] <= 8000 and not p3["playing"], f"{p2} -> {p3}")
+    # A MOUSE HELD ON IT, as on a desk: lifted, a mouse makes a click however
+    # long it was down, and a click on a post's drawing plays it. A hold's
+    # click is no tap: it runs on fast, and plays nothing after.
+    pg.mouse.move(cx, cy)
+    pg.mouse.down()
+    pg.wait_for_timeout(1700)
+    pg.mouse.up()
+    pg.wait_for_timeout(300)
+    p4 = pg.evaluate(HEAD, pub["id"])
+    check("[in-post] ...a mouse held on it runs it on fast too, and the click it lets go with plays nothing",
+          bool(p4) and 3500 <= p4["ms"] - p3["ms"] <= 8000 and not p4["playing"], f"{p3} -> {p4}")
     check("[in-post, phone] no page errors", not errs, "; ".join(errs[:2]))
     pg.close()
     phone.close()
@@ -838,10 +936,16 @@ with sync_playwright() as p:
         pg.mouse.click(pcv["x"] + pcv["width"] / 2, pcv["y"] + pcv["height"] / 2)
         pg.wait_for_timeout(150)
         held = pg.evaluate("() => [idx, document.body.classList.contains('playback-paused')]")
-        pg.mouse.move(pcv["x"] + pcv["width"] * 0.2, pcv["y"] + pcv["height"] * 0.5)
+        # Scratch to watch (Dec 16): at the finger's speed, about a second of
+        # its pages for every 100px; this Flip is six beats at 12 a second,
+        # half a second, so 25px from its start is beat 3, which page 2 holds.
+        ftotal = pg.evaluate("() => { const e = _flipEdges(); return e[e.length - 1]; }")
+        fx = pcv["x"] + pcv["width"] * 0.2
+        pg.mouse.move(fx, pcv["y"] + pcv["height"] * 0.5)
         pg.mouse.down()
-        pg.mouse.move(pcv["x"] + pcv["width"] * 0.7, pcv["y"] + pcv["height"] * 0.52, steps=10)
+        pg.mouse.move(fx + 25, pcv["y"] + pcv["height"] * 0.5 + 2, steps=10)
         mid = pg.evaluate("() => idx")
+        want_mid = pg.evaluate(f"() => _flipPageAt({25 * 10 / ftotal})")
         pg.mouse.up()
         pg.wait_for_timeout(150)
         after_drag = pg.evaluate("() => [idx, document.body.classList.contains('playback-paused'), playing]")
@@ -862,13 +966,27 @@ with sync_playwright() as p:
         pg.mouse.up()
         pg.wait_for_timeout(150)
         after_swipe = pg.evaluate("() => idx")
-        check(f"[{label}] a sideways drag across the drawing scrubs a Flip page by page: half its width is half the beats",
-              held == [0, True] and mid == 1 and after_drag[0] == 1, f"paused on {held}, mid-drag {mid}, released {after_drag}")
+        check(f"[{label}] a sideways drag across the drawing turns a Flip's pages at the finger's speed (scratch to"
+              " watch): 25px is a quarter of a second of its pages, beat 3 of 6, which page 2 holds",
+              held == [0, True] and abs(ftotal - 500) < 1 and mid == want_mid == 1 and after_drag[0] == 1,
+              f"paused on {held}, {ftotal} ms in all, mid-drag {mid} (want {want_mid}), released {after_drag}")
         check(f"[{label}] ...a paused Flip stays paused after it, still playing underneath",
               after_drag[1] and after_drag[2], str(after_drag))
         check(f"[{label}] ...and a mostly up-and-down drag leaves the page alone",
               before_swipe == 2 and after_swipe == before_swipe and _dy > _dx,
               f"{before_swipe} -> {after_swipe} ({_dx:.0f}px across, {_dy:.0f}px down)")
+        # Held still on the page past half a second, its pages run on fast
+        # (4x: the half-second Flip in an eighth of a second) to the last;
+        # letting go is no tap, so it is still paused there.
+        pg.evaluate("() => { scrubToPage(0); endFrameScrub(); }")
+        pg.mouse.move(pcv["x"] + pcv["width"] * 0.5, pcv["y"] + pcv["height"] * 0.5)
+        pg.mouse.down()
+        pg.wait_for_timeout(900)
+        pg.mouse.up()
+        pg.wait_for_timeout(150)
+        held_fast = pg.evaluate("() => [idx, document.body.classList.contains('playback-paused'), playing]")
+        check(f"[{label}] held still on the page, its pages run on fast to the last, and letting go is no tap: still"
+              " paused there", held_fast == [3, True, True], str(held_fast))
         pg.mouse.click(pcv["x"] + pcv["width"] / 2, pcv["y"] + pcv["height"] / 2)   # carry on, as before
         pg.wait_for_timeout(150)
         count = """() => new Promise(res => { let n = 0, last = idx; const t0 = performance.now();

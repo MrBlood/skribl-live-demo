@@ -439,8 +439,14 @@ with sync_playwright() as sp:
     # work went to lib/grain.js (toothLayer), which only a drawing on a
     # paper fetches (+2,480 B before). 166,409 measured, 6 B under the
     # target line.
+    # And RAISED, in both places together, by scratch to watch (the owner's
+    # "All yes", Dec 16: everywhere a drawing plays), +1,857 B:
+    # lib/tappause.js +2,218 (the gesture every player shares: a sideways
+    # drag at the finger's speed, a hold that runs on fast, the click either
+    # ends with no tap). Spent first: lib/replayline.js's own drawing drag
+    # went to it (-361 B). 168,266 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 166_409,
+          lean_total <= 168_266,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -653,7 +659,11 @@ with sync_playwright() as sp:
     # painter of the link page (app.js +1,925; the tooth's layer work went to
     # lib/grain.js first, +2,480 B before). The carve named above is still
     # the first candidate.
-    _target = 166_415
+    #
+    # AND 1,857 B MORE, IN WRITING, at the owner's "All yes" to scratch to
+    # watch (Dec 16): the gesture every player shares, in lib/tappause.js
+    # (+2,218; the replay line's own drag went to it first, -361).
+    _target = 168_272
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

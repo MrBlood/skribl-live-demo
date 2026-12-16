@@ -2020,7 +2020,17 @@ with sync_playwright() as sp:
     #   box). Spent first: the tooth's layer work went to lib/grain.js, which
     #   only a post on a paper fetches (inlineplayer.js was +2,013 B before).
     #   89,100 B measured, against 87,536 before it.
-    EMBED_RATCHET = 89_100
+    # RAISED (scratch to watch: the owner's "All yes", Dec 16, "everywhere a
+    #   drawing plays"), for one named cost, a tenth asset: +3,398 B served.
+    #   lib/tappause.js (3,646 B: the gesture every player shares, a
+    #   sideways drag at the finger's speed and a hold that runs on fast,
+    #   told apart from a tap in one place), so a post's drawing is a record
+    #   under the finger as the link page's and the Pad's are; inlineplayer.js
+    #   +48 B (the drawing handed to it), inlineplayer.css (its touch-action).
+    #   Spent first: lib/replayline.js's own drawing drag went to the shared
+    #   gesture (-361 B, the clock still riding over a finger). 92,498 B
+    #   measured, against 89,100 before it.
+    EMBED_RATCHET = 92_498
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
@@ -2047,8 +2057,9 @@ with sync_playwright() as sp:
     # raises on a 404. Named for the count it checks — it used to be called
     # "every asset the embed macro names is one the server serves", which is
     # the loop's job and not this line's.
-    check("the embed macro names exactly the nine assets a host pays for",
-          len(embed_urls) == 9, str(embed_urls))
+    check("the embed macro names exactly the ten assets a host pays for (the tenth, lib/tappause.js, scratch to"
+          " watch: Dec 16)",
+          len(embed_urls) == 10 and any("/lib/tappause.js" in u for u in embed_urls), str(embed_urls))
     _embed_margin = EMBED_RATCHET - total
     check(f"the in-post player costs a host no more than {EMBED_RATCHET:,} bytes "
           f"of CSS and JavaScript",

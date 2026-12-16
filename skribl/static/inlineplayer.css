@@ -29,6 +29,8 @@
   line-height: 1.4;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
 }
 
 /* Keyboard: the box is the control, so it takes focus and shows it. */

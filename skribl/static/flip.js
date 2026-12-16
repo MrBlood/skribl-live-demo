@@ -5591,37 +5591,26 @@ flipProgress.addEventListener('pointerdown',e=>{ scrubbingFrames=true; try{flipP
 flipProgress.addEventListener('pointermove',e=>{ if(scrubbingFrames) _seekAt(e); });
 flipProgress.addEventListener('pointerup',endFrameScrub);
 flipProgress.addEventListener('pointercancel',endFrameScrub);
-/* DRAG ACROSS THE DRAWING TO SCRUB IT (the owner's pick, "all yes"), as the
-   Pad's preview does (lib/replayline.js drag()): while a Flip plays, a
-   sideways drag anywhere on the page moves through the pages -- the drawing's
-   width for the whole Flip, from the page on screen -- and letting go carries
-   on from the page under the finger (endFrameScrub). More than 10px sideways is
-   a drag; less is a tap, which pauses, and lib/tappause.js draws the same line
-   (its TAP_SLOP). A paused Flip scrubbed this way stays paused, as on the strip.
-   Mostly up and down is neither, so a stray swipe leaves the page alone. */
-(function(){
-  const slop = (window.SkriblTapPause && window.SkriblTapPause.TAP_SLOP) || 10;
-  let down = null, drag = null;
-  const seek = (e) => { const w = pad.getBoundingClientRect().width || 1;
-    scrubToPage(_flipPageAt(Math.max(0, Math.min(1, drag.f + (e.clientX - drag.x) / w)))); };
-  pad.addEventListener('pointerdown', e => {
-    down = playing && !e.button ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+/* SCRATCH TO WATCH, as the Pad's preview and every player (the owner's "All
+   yes", Dec 16, to the mock's A; lib/tappause.js scratch()): while a Flip
+   plays, a sideways drag on the page turns its pages at the finger's speed,
+   like thumbing a flipbook's edge, back as well as on; held still, its pages
+   run on fast (4x, 8x, 16x) until the finger lifts. Letting go carries on from
+   the page under the finger (endFrameScrub), and a paused Flip stays paused,
+   as on the strip. More than 10px sideways is a scratch; less is a tap, which
+   pauses (the same module's TAP_SLOP); mostly up and down is neither, so a
+   stray swipe leaves the page alone. Until Dec 16 the drawing's width was the
+   whole Flip, from the page on screen. */
+if(window.SkriblTapPause && window.SkriblTapPause.scratch){
+  window.SkriblTapPause.scratch(pad, {
+    on: () => playing,
+    total: () => { const e = _flipEdges(); return e[e.length-1]; },
+    frac: () => _flipFrac(idx),
+    start: () => { scrubbingFrames = true; },
+    seek: f => scrubToPage(_flipPageAt(f)),
+    end: endFrameScrub
   });
-  pad.addEventListener('pointermove', e => {
-    if(drag){ if(e.pointerId === drag.id) seek(e); return; }
-    if(!down || e.pointerId !== down.id) return;
-    const dx = e.clientX - down.x, dy = e.clientY - down.y;
-    if(Math.abs(dx) <= slop || Math.abs(dx) < Math.abs(dy)) return;
-    try{ pad.setPointerCapture(e.pointerId); }catch(_){}
-    drag = { id: down.id, x: down.x, f: _flipFrac(idx) }; down = null;
-    scrubbingFrames = true;
-    seek(e);
-  });
-  ['pointerup','pointercancel'].forEach(t => pad.addEventListener(t, e => {
-    down = null;
-    if(drag && e.pointerId === drag.id){ drag = null; endFrameScrub(); }
-  }));
-})();
+}
 function syncWatchSegs(){
   ['flipSpeedSeg','watchSeg'].forEach(id => { const g=document.getElementById(id); if(!g) return;
     g.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.rate === flipRate)); });

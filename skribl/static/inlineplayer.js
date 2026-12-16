@@ -2384,6 +2384,14 @@
           tip: function (f) { var n = pageCount(); return n ? 'Page ' + Math.min(n, Math.floor(f * n) + 1) + ' of ' + n : ''; }
         });
         if (global.SkriblScrub) global.SkriblScrub.attach(bar, { seek: function (f) { scrubStart(); scrubTo(f); scrubEnd(); }, frac: frac });
+        /* SCRATCH TO WATCH (the owner's "All yes", Dec 16): the drawing itself
+         * is a record under the finger, as on the link page and the Pad's
+         * preview (lib/replayline.js drag(), lib/tappause.js scratch()): a
+         * sideways drag moves it at the finger's speed, a hold runs it on fast,
+         * and the click either ends with is not a tap. The box keeps up and
+         * down for the page's scroll and a pinch for its zoom, and a long press
+         * opens no menu (inlineplayer.css: touch-action, touch-callout). */
+        scrubUI.drag(el, function () { return true; });
         if (global.ResizeObserver) new global.ResizeObserver(function () { paintLine(); }).observe(bar);
       }
       if (sayEl) {
