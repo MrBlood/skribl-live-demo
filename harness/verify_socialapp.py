@@ -504,9 +504,10 @@ with sync_playwright() as pw:
                 want = ic.get("sizes", "")
                 icons.append((ic.get("src"), s2, ct2, im.size if im else None, want))
                 sizes[want] = bool(im) and s2 == 200 and (ct2 or "").startswith("image/png") and f"{im.width}x{im.height}" == want
-            check("each icon it names is fetched: a PNG of the size it says, 192 and 512, the site's own files (blooby-icon-*)",
+            check("each icon it names is fetched: a PNG of the size it says, 192 and 512, the Home Screen's own files"
+                  " (blooby-home-*: Gw2, the owner's \"Yes\", Dec 15)",
                   set(sizes) == {"192x192", "512x512"} and all(sizes.values())
-                  and all("/social/static/blooby-icon-" in (i[0] or "") for i in icons), json.dumps(icons))
+                  and all("/social/static/blooby-home-" in (i[0] or "") for i in icons), json.dumps(icons))
             from social import shared_folder
             cases = {("/social/", "/skribl-pad"): "/", ("/app/social/", "/app/flip", "/app/library"): "/app/",
                      ("/social/", "/social/explore"): "/social/", ("/social/?next=/a/b", "/skribl-pad"): "/",
@@ -541,11 +542,12 @@ with sync_playwright() as pw:
                   icon: [...document.querySelectorAll('link[rel=icon]')].map(l => l.getAttribute('href')) })""")
             close_ctx(ctx, pg)
             ok = {k: v["manifest"] == ["/social/manifest.webmanifest"]
-                  and len(v["touch"]) == 1 and v["touch"][0].startswith("/social/static/blooby-icon-180.png")
+                  and len(v["touch"]) == 1 and v["touch"][0].startswith("/social/static/blooby-home-180.png")
                   and len(v["icon"]) == 1 and v["icon"][0].startswith("/social/static/blooby-icon-192.png")
                   for k, v in heads.items()}
-            check("every page of the site's, signed in and out, links the site's manifest once, its touch icon blooby-icon-180"
-                  " and its page icon blooby-icon-192 (the site's own files, not Skribl's)", all(ok.values()),
+            check("every page of the site's, signed in and out, links the site's manifest once, its touch icon the Home"
+                  " Screen's, Gw2 (blooby-home-180), and its page icon the waving Blooby (blooby-icon-192): the site's own"
+                  " files, not Skribl's", all(ok.values()),
                   json.dumps({k: v for k, v in heads.items() if not ok[k]} or ok)[:600])
             st, _, raw = get("/social/signin")
             metas = re.findall(r'<meta name="theme-color"[^>]*>', raw.decode("utf-8", "replace"))
@@ -576,13 +578,15 @@ with sync_playwright() as pw:
             stopped(2, exc)
 
     # ------------------------------------------------------------------ 3
-    if part(3, "the icon is blooby.app's: the owner's pick, read pixel by pixel; the site's pages show it"):
+    if part(3, "the icons are blooby.app's: the Home Screen's Gw2 and the pages' waving Blooby, read pixel by pixel"):
         try:
             import importlib
             sys.path.insert(0, str(ROOT / "harness" / "tools"))
             blooby = importlib.import_module("blooby")
             names = getattr(blooby, "SITE_ICON_SIZES", {})
-            check("blooby.py draws it (site-icon): his fill 0.82 of the side, the three files the site serves",
+            # THE WAVING BLOOBY: blooby.app's Home Screen icon from Nov 13 (the owner's pick) to Dec 15, and still the
+            # pages' small Blooby, the tab's icon and his face.
+            check("blooby.py draws the waving Blooby (site-icon): his fill 0.82 of the side, the three files the site serves",
                   getattr(blooby, "SITE_ICON_FILL", None) == 0.82
                   and names == {"blooby-icon-512.png": 512, "blooby-icon-192.png": 192, "blooby-icon-180.png": 180},
                   f"{getattr(blooby, 'SITE_ICON_FILL', None)} {names}")
@@ -602,7 +606,7 @@ with sync_playwright() as pw:
                            "corners": all(max(abs(c[i] - edge[i]) for i in range(3)) <= 4 for c in corners),
                            "nostar": all(min(p) < 235 and p[2] > p[0] for p in probes),
                            "fill": round((bm[3] - bm[1]) / px, 3) if bm else None}
-            check("the site's three files are the owner's pick: each read against the filed picture of its size"
+            check("the waving Blooby's three files are the owner's pick of Nov 13: each read against the filed picture of its size"
                   " (docs/brand/blooby-app-icon-*), within 1 of 255 on average, his ink's box within 2px",
                   len(per) == 3 and all(v["size"] == (px, px) and v["mean"] <= 1.0 and v["box"] and v["filed"]
                                         and max(abs(a - c) for a, c in zip(v["box"], v["filed"])) <= 2 for px, v in per.items()),
@@ -611,7 +615,50 @@ with sync_playwright() as pw:
                   " head), and his ink 0.82 of the side (0.80 to 0.84)",
                   all(v["corners"] and v["nostar"] and v["fill"] and 0.80 <= v["fill"] <= 0.84 for v in per.values()),
                   json.dumps({k: (v["corners"], v["nostar"], v["fill"]) for k, v in per.items()}))
-            # The site's pages show it, in small, where they show Blooby: the sign-in page, joining (a link with no
+            # THE HOME SCREEN'S ICON SINCE DEC 15: Gw2 (the owner, "I like gw2 as the icon", then "Yes" to building it:
+            # the Home Screen and its Add to Home Screen steps show Gw2; the pages and his face keep the waving Blooby).
+            # Blooby holding up a card that says "blooby.", drawn through the real Pad by blooby.py home-icon.
+            homes = getattr(blooby, "HOME_ICON_SIZES", {})
+            check("blooby.py draws the Home Screen's icon (home-icon): Gw2, the three files the site serves and the four"
+                  " it files", homes == {"blooby-home-512.png": 512, "blooby-home-192.png": 192, "blooby-home-180.png": 180}
+                  and getattr(blooby, "HOME_FILED", None) == (1024, 512, 192, 180), f"{homes} {getattr(blooby, 'HOME_FILED', None)}")
+            paper = tuple(int(getattr(blooby, "HOME_PAPER", "#000000")[i:i + 2], 16) for i in (1, 3, 5))
+            purple = tuple(int(blooby.PURPLE[i:i + 2], 16) for i in (1, 3, 5))
+            near = lambda c, t, tol: max(abs(c[i] - t[i]) for i in range(3)) <= tol
+
+            def share(im, box, colour, tol):
+                x0, y0, x1, y1 = (round(v * im.width) for v in box)
+                hit = sum(near(im.getpixel((x, y)), colour, tol) for y in range(y0, y1) for x in range(x0, x1))
+                return round(hit / max(1, (x1 - x0) * (y1 - y0)), 3)
+            gw = {}
+            for name, px in sorted(homes.items(), key=lambda kv: -kv[1]):
+                mine = Image.open(ROOT / "social" / "static" / name).convert("RGB")
+                filed = Image.open(ROOT / "docs" / "brand" / f"blooby-home-icon-{px}.png").convert("RGB")
+                d = ImageChops.difference(mine, filed).convert("L").histogram()
+                mean = sum(i * c for i, c in enumerate(d)) / max(1, sum(d))
+                bm, bf = ink_box(mine), ink_box(filed)
+                corners = [mine.getpixel(q) for q in ((1, 1), (px - 2, 1), (1, px - 2), (px - 2, px - 2))]
+                # The card's paper across the lower half, at its corners and middle and between the word's letters'
+                # tops and the card's top; the word across the card's middle, purple on that paper.
+                probes = [mine.getpixel((round(px * x), round(px * y)))
+                          for x, y in ((0.5, 0.86), (0.2, 0.55), (0.8, 0.55), (0.2, 0.85), (0.8, 0.85), (0.5, 0.53))]
+                band = (0.25, 0.6, 0.75, 0.8)
+                gw[px] = {"size": mine.size, "mean": round(mean, 2), "box": bm, "filed": bf,
+                          "corners": all(near(c, edge, 4) for c in corners),
+                          "paper": sum(near(q, paper, 8) for q in probes),
+                          "word": share(mine, band, purple, 24), "under": share(mine, band, paper, 8)}
+            check("the Home Screen's three files are the owner's pick, Gw2: each read against the filed picture of its size"
+                  " (docs/brand/blooby-home-icon-*), within 1 of 255 on average, the ink's box within 2px",
+                  len(gw) == 3 and all(v["size"] == (px, px) and v["mean"] <= 1.0 and v["box"] and v["filed"]
+                                       and max(abs(a - c) for a, c in zip(v["box"], v["filed"])) <= 2 for px, v in gw.items()),
+                  json.dumps(gw))
+            check("Gw2 is Blooby holding up his card: the lilac at every corner (ICON_EDGE), the card's paper (HOME_PAPER)"
+                  " across the lower half, and the word on it in Skribl's purple (a fifth to a half of its middle, the"
+                  " paper a third and more)",
+                  len(gw) == 3 and all(v["corners"] and v["paper"] == 6 and 0.2 <= v["word"] <= 0.5 and v["under"] >= 0.35
+                                       for v in gw.values()),
+                  json.dumps({k: (v["corners"], v["paper"], v["word"], v["under"]) for k, v in gw.items()}))
+            # The site's pages show the waving Blooby, in small, where they show Blooby: the sign-in page, joining (a link with no
             # code still shows its card), recovery, a kind page (nobody there), and Activity's empty state.
             fresh = member(b, "pip_new", "Pip New")
             seen = {}
@@ -627,7 +674,7 @@ with sync_playwright() as pw:
                   return { src: i.getAttribute('src'), w: Math.round(r.width), nat: i.naturalWidth, painted: c === i }; }""")
                 close_ctx(ctx, pg)
             check("where the site shows Blooby in small (sign in, joining, recovery, two kind pages, Activity's nothing yet)"
-                  " it is this icon, 64px, loaded and painted (each kind page imports its card with the page's context)",
+                  " it is the waving Blooby (blooby-icon-180), 64px, loaded and painted (each kind page imports its card with the page's context)",
                   all(v and v["src"].startswith("/social/static/blooby-icon-180.png") and v["w"] == 64 and v["nat"] == 180
                       and v["painted"] for v in seen.values()), json.dumps(seen))
         except Exception as exc:  # noqa: BLE001
@@ -757,8 +804,9 @@ with sync_playwright() as pw:
                           " sheet's name from its title",
                           state["role"] == "list" and state["said"] == "More" and state["dots"] == "true"
                           and state["labelled"] == "homeStepsTitle", json.dumps(state))
-                    check("the icon in it is the site's own, the one the Home Screen will show (blooby-icon-180, loaded, 60px)",
-                          bool(state["icon"]) and state["icon"]["src"].startswith("/social/static/blooby-icon-180.png")
+                    check("the icon in it is the one the Home Screen will show, Gw2 (blooby-home-180, loaded, 60px), not the"
+                          " pages' waving Blooby",
+                          bool(state["icon"]) and state["icon"]["src"].startswith("/social/static/blooby-home-180.png")
                           and state["icon"]["nat"] == 180 and state["icon"]["w"] == 60, json.dumps(state["icon"]))
                     check("focus is on Got it as the steps open", state["focus"] == "Got it", state["focus"])
                     # Got it, Esc and the scrim each close the steps, and focus comes back to the ☰.

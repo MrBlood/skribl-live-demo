@@ -4,6 +4,7 @@
     python3 harness/tools/blooby.py card OUTDIR
     python3 harness/tools/blooby.py icon skribl/static [MASTER.png]
     python3 harness/tools/blooby.py site-icon social/static [MASTER.png]
+    python3 harness/tools/blooby.py home-icon social/static [docs/brand]
     python3 harness/tools/blooby.py badge skribl/static/brand [POSE]
     python3 harness/tools/blooby.py jump skribl/static/brand
     python3 harness/tools/blooby.py splash-jump social/static/brand
@@ -558,6 +559,24 @@ BADGE_FILL = 0.70
 # verify_socialapp reads the site's files against them.
 SITE_ICON_FILL = 0.82
 SITE_ICON_SIZES = {"blooby-icon-512.png": 512, "blooby-icon-192.png": 192, "blooby-icon-180.png": 180}
+# SINCE DEC 15 THE WAVING ICON ABOVE IS BLOOBY IN SMALL, not the Home Screen's:
+# every page that shows him small (sign in, joining, recovery, the kind pages,
+# Activity's and Letters' empty states, the Pad's row to Blooby), his face on
+# his posts and profile, the tab's icon, push and a words post's link card keep
+# it. BLOOBY.APP'S HOME SCREEN ICON IS GW2 (the owner, Dec 15: "I like gw2 as
+# the icon", then "Yes" to building it there and in the Add to Home Screen
+# steps; DECISIONS, "The Home Screen icon: Gw2, the owner's improvements, ready
+# to build"): Blooby holding up a bloob, the Gallery icon's own pose ("looks
+# cool in color, like Kilroy was here", Nov 15), his head over a card he holds
+# by its top corners, on it the wordmark "blooby." in its own line with the
+# blush period. On today's lilac, no star, no shadow ("crisp, not blurry").
+# The pictures the owner chose are filed in docs/brand/blooby-home-icon-*.png;
+# verify_socialapp reads the site's files against them.
+HOME_ICON_SIZES = {"blooby-home-512.png": 512, "blooby-home-192.png": 192, "blooby-home-180.png": 180}
+HOME_FILED = (1024, 512, 192, 180)
+HOME_SCALE = 2.55 / 1024           # a Pad unit, as a share of the icon's side
+HOME_CARD = (228, 330, 516, 490)   # the bloob's card, in the Pad's units
+HOME_PAPER = "#f6f2ea"             # --blooby-paper: the paper a bloob is drawn on
 BADGE_SIDE = 384           # about 3x the ~110 CSS px it shows at on a desk
 BADGE_RADIUS = 0.2237      # iOS's icon corner, as a share of the side
 
@@ -747,6 +766,152 @@ def draw_site_icons(out, base="http://127.0.0.1:5001", master=None):
     return [out / n for n in SITE_ICON_SIZES]
 
 
+def home_face():
+    """His face for the Home Screen icon: his own fill and two-sided outline
+    (the face pose), his eyes a size larger and a pen heavier and his smile and
+    blush heavier, so his face reads small; the same open eyes and thin smile he
+    was first drawn with."""
+    out = []
+    for s in pose("face"):
+        if any(s is e for e in EYES):
+            continue
+        c = copy.deepcopy(s)
+        if s is SMILE:
+            c.size = round(c.size * 1.35)
+        if s is BLUSH:
+            c.size = round(c.size * 1.45)
+        out.append(c)
+    return out + [S(_ellipse(344, 283, 8, 13, n=10), "detail", size=9), S(_ellipse(386, 283, 8, 13, n=10), "detail", size=9)]
+
+
+def even_rrect(x0, y0, x1, y1, r, step=5.0):
+    """A rounded rectangle's line, its points evenly spaced all the way round.
+    rrect()'s long edges are two points beside close-set corners, and the Pad's
+    smoothing overshot at each join: a foot past the card's bottom corners."""
+    def edge(p, q):
+        n = max(1, int(math.hypot(q[0] - p[0], q[1] - p[1]) / step))
+        return [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
+
+    def arc(cx, cy, a0):
+        n = max(2, int(r * math.pi / 2 / step))
+        return [(cx + r * math.cos(math.radians(a0 + 90 * i / n)), cy + r * math.sin(math.radians(a0 + 90 * i / n)))
+                for i in range(n)]
+    pts = (edge((x0 + r, y0), (x1 - r, y0)) + arc(x1 - r, y0 + r, -90) + edge((x1, y0 + r), (x1, y1 - r))
+           + arc(x1 - r, y1 - r, 0) + edge((x1 - r, y1), (x0 + r, y1)) + arc(x0 + r, y1 - r, 90)
+           + edge((x0, y1 - r), (x0, y0 + r)) + arc(x0 + r, y0 + r, 180))
+    return pts + [pts[0]]
+
+
+def wordmark_line():
+    """The wordmark's own line (docs/brand/wordmark-blooby.svg: one stroke of
+    cubic curves, slanted 8 degrees), as points in its own units."""
+    svg = (ROOT / "docs" / "brand" / "wordmark-blooby.svg").read_text()
+    nums = [float(x) for x in re.findall(r"-?\d+\.?\d*", re.search(r' d="([^"]+)"', svg).group(1))]
+    p, pts = (nums[0], nums[1]), [(nums[0], nums[1])]
+    for i in range(2, len(nums) - 5, 6):
+        c1, c2, p3 = (nums[i], nums[i + 1]), (nums[i + 2], nums[i + 3]), (nums[i + 4], nums[i + 5])
+        for k in range(1, 11):
+            t = k / 10
+            a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3
+            pts.append((a * p[0] + b * c1[0] + c * c2[0] + d * p3[0], a * p[1] + b * c1[1] + c * c2[1] + d * p3[1]))
+        p = p3
+    sk = math.tan(math.radians(-8))
+    return [(x + sk * y, y) for x, y in pts]
+
+
+def home_card():
+    """The bloob he holds up: its paper, its line, and on it "blooby." with the
+    blush period, sized to the owner's picture (about 235 by 137 of the Pad's
+    units, its line about 9), in one even line."""
+    x0, y0, x1, y1 = HOME_CARD
+    # A row a stroke: a back-and-forth stroke is smoothed into curves that overshoot at every turn (round bumps past
+    # the card's line). Each row reaches under the line, so no sliver of lilac shows between the paper and the line.
+    rows, y = [], y0 + 9
+    while y < y1 - 6:
+        rows.append(S([(x0 + 9, y), (x1 - 9, y)], "fill", HOME_PAPER, size=22, pace=2.6, peak=1.0, flat=True))
+        y += 9
+    word = wordmark_line()
+    dot = (word[-1][0] + 2.6, 23.0)                   # the period, after the y's turn, on the line
+    bx0, by0, bx1, by1 = x0 + 26, y0 + 14, x1 - 27, y1 - 13
+    xs, ys = [x for x, _ in word] + [dot[0] + 1.3], [y for _, y in word]
+    k = min((bx1 - bx0) / (max(xs) - min(xs)), (by1 - by0) / (max(ys) - min(ys)))
+    cx, cy, mx, my = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (bx0 + bx1) / 2, (by0 + by1) / 2
+
+    def at(x, y):
+        return (mx + (x - cx) * k, my + (y - cy) * k)
+    dx, dy = at(*dot)
+    return rows + [S(even_rrect(x0, y0, x1, y1, 18), "contour", INK, size=10, peak=1.0, flat=True),
+                   S([at(x, y) for x, y in word], "form", PURPLE, size=round(1.8 * k), pace=1.0, peak=1.0, flat=True),
+                   S(_fill(dx, dy, 2.0, 2.0, turns=1.6, n=10), "fill", PINK, size=round(2.2 * k), pace=2.0,
+                     taper=(0.03, 0.04))]
+
+
+def home_hands():
+    """His hands on the card's top corners, holding it up."""
+    x0, y0, x1, _ = HOME_CARD
+    st = []
+    for hx in (x0, x1):
+        st += [S(_fill(hx, y0 + 4, 12, 12, turns=1.8, n=16), "fill", PURPLE, size=24, pace=2.0, taper=(0.03, 0.04)),
+               S(_ellipse(hx, y0 + 4, 23, 24, a0=-60), "form", size=8)]
+    return st
+
+
+def home_icon_compose(head, card, hands, side=ICON_MASTER):
+    """The Home Screen icon at `side`, from three drawings the Pad made on its
+    whole 4:3 canvas (his face, the card, his hands): the lilac, white where his
+    marker did not reach (his unpainted spots, in his body and his hands alike),
+    and him holding up the card. No shadow."""
+    from PIL import Image, ImageFilter
+    tile = icon_ground(1024).resize((side, side), Image.BICUBIC).convert("RGBA")
+    s = HOME_SCALE * side
+    x0, _, x1, y1 = HOME_CARD
+    ox, oy = side / 2 - (x0 + x1) / 2 * s, side * 0.52 - (190 + y1) / 2 * s
+    # inside his line, never past it: the mask is flooded at a quarter of the size, so it is drawn in by more than that
+    erode = 2 * round(side / 256) + 1
+
+    def lay(im, white=False):
+        kp = im.width / 816
+        big = im.resize((round(im.width / kp * s), round(im.height / kp * s)), Image.LANCZOS)
+        layer = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+        if white:
+            inside = _enclosed(big.getchannel("A")).filter(ImageFilter.MinFilter(erode))
+            layer.paste(Image.new("RGBA", big.size, (255, 255, 255, 255)), (round(ox), round(oy)), inside)
+        else:
+            layer.paste(big, (round(ox), round(oy)))
+        tile.alpha_composite(layer)
+    lay(head, white=True)
+    lay(head)
+    lay(card)
+    lay(hands, white=True)
+    lay(hands)
+    return tile.convert("RGB")
+
+
+def draw_home_icons(out, base="http://127.0.0.1:5001", filed=None):
+    """Draw Gw2 through the real Pad, compose the Home Screen icon and write the
+    site's three files (HOME_ICON_SIZES), each reduced from that one picture;
+    `filed`, if given, is where the pictures the owner chose are filed
+    (blooby-home-icon-*.png, HOME_FILED). Needs the local server."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        head, card, hands = [_pad_draws(b, base, ICON_DPR, st) for st in (home_face(), home_card(), home_hands())]
+        b.close()
+    tile = home_icon_compose(head, card, hands)
+    out = pathlib.Path(out)
+    written = []
+    for name, px in HOME_ICON_SIZES.items():
+        tile.resize((px, px), Image.LANCZOS).save(out / name, optimize=True)
+        written.append(out / name)
+    if filed:
+        for px in HOME_FILED:
+            path = pathlib.Path(filed) / f"blooby-home-icon-{px}.png"
+            tile.resize((px, px), Image.LANCZOS).save(path, optimize=True)
+            written.append(path)
+    return written
+
+
 def badge_compose(him, side=BADGE_SIDE):
     """The badge at `side`: the icon with the whole star (BADGE_STAR_R,
     BADGE_FILL), composed four times larger and reduced, its corners rounded
@@ -932,9 +1097,13 @@ def draw_splash_jump(out, base="http://127.0.0.1:5001"):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("card", "icon", "site-icon", "badge", "jump", "splash-jump") \
-            or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "badge")):
+    if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("card", "icon", "site-icon", "home-icon", "badge", "jump",
+                                                           "splash-jump") \
+            or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "home-icon", "badge")):
         raise SystemExit(__doc__.split("\n\n")[1])
+    if sys.argv[1] == "home-icon":
+        print("wrote", ", ".join(str(x) for x in draw_home_icons(sys.argv[2], filed=(sys.argv[3:] or [None])[0])))
+        raise SystemExit(0)
     if sys.argv[1] == "jump":
         print("wrote", draw_jump(sys.argv[2]))
         raise SystemExit(0)

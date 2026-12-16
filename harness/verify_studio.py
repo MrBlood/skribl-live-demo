@@ -1832,7 +1832,9 @@ with sync_playwright() as p:
                 sp.click("[data-bring-go]")
                 sp.wait_for_function("() => !document.querySelector('[data-bring-done]').hidden", timeout=10000)
                 done = sp.evaluate("""() => ({ words: document.querySelector('[data-bring-done-words]').textContent,
-                  step: document.querySelector('.st-bring-step').textContent.replace(/\\s+/g, ' ').trim() })""")
+                  step: document.querySelector('.st-bring-step').textContent.replace(/\\s+/g, ' ').trim(),
+                  icon: (i => i ? { src: i.getAttribute('src').split('?')[0], nat: i.naturalWidth } : null)(
+                    document.querySelector('.st-bring-step img')) })""")
                 with sp.expect_navigation(timeout=15000):
                     sp.click("[data-bring-finish]")
                 sp.wait_for_timeout(1200)
@@ -1866,10 +1868,11 @@ with sync_playwright() as p:
             drafts_jo = db("select title from skribl_drafts where user_id = ?", (jo_pid,))
             check("Bring them into my Studio: the drawing is theirs (its owner, its key no longer needed) and the draft joins"
                   " theirs; the one whose key did not fit stays nobody's; the sheet says where they are and the one step left"
-                  " (Blooby on the Home Screen); Done shows them in the Studio",
+                  " (Blooby on the Home Screen, beside the icon it adds: Gw2, blooby-home-192); Done shows them in the Studio",
                   owned == [(jo_pid, 1)] and kept == [(None,)] and (f"Kept on the phone {tag}",) in drafts_jo
                   and done.get("words") == "The 1 you posted is in Released, as it was; the draft is with your work in progress."
                   and "Add Blooby to your Home Screen" in (done.get("step") or "")
+                  and done.get("icon") == {"src": "/social/static/blooby-home-192.png", "nat": 192}
                   and after.get("sheet") is False and after.get("easel") == f"Kept on the phone {tag}"
                   and any(f"Kept with its key {tag}" in t for t in after.get("released") or []),
                   json.dumps({"owned": owned, "kept": kept, "done": done, "after": after})[:600])

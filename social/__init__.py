@@ -438,9 +438,11 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
             "display": "standalone",
             "background_color": SITE_GROUND["dark"],
             "theme_color": SITE_GROUND["dark"],
+            # The Home Screen's icon, Gw2 (the owner's "Yes", Dec 15): Blooby holding up "blooby."
+            # (harness/tools/blooby.py home-icon). The pages' small Blooby keeps the waving icon.
             "icons": [
-                {"src": social_asset("blooby-icon-192.png"), "sizes": "192x192", "type": "image/png"},
-                {"src": social_asset("blooby-icon-512.png"), "sizes": "512x512", "type": "image/png"},
+                {"src": social_asset("blooby-home-192.png"), "sizes": "192x192", "type": "image/png"},
+                {"src": social_asset("blooby-home-512.png"), "sizes": "512x512", "type": "image/png"},
             ],
         })
         resp.mimetype = "application/manifest+json"

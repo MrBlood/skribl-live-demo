@@ -2172,6 +2172,7 @@ with sync_playwright() as p:
             # Blooby" for the Pad's own Add to Home Screen; app.py's brand `app`): at the site's address the Pad and
             # Flip link Blooby's manifest and icon, so what Safari adds from them is Blooby; their ☰'s Add to Home
             # Screen, its card and its steps say Blooby with Blooby's icon. At the demo's own name, Skribl's, as before.
+            # Since Dec 15 that icon is the Home Screen's, Gw2 (blooby-home-180), as from the site's own pages.
             def page11(url):
                 with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Forwarded-For": address()}),
                                             timeout=30) as r_:
@@ -2193,11 +2194,11 @@ with sync_playwright() as p:
                               ("demo pad", BASE + "/skribl-pad"), ("demo flip", BASE + "/flip")):
                 icon11[name] = app11(page11(url))
             man11 = json.loads(page11(HOME11 + (icon11["pad"]["manifest"] or "/nowhere")))
-            WANT_BLOOBY = {"manifest": "/social/manifest.webmanifest", "touch": "/social/static/blooby-icon-180.png",
+            WANT_BLOOBY = {"manifest": "/social/manifest.webmanifest", "touch": "/social/static/blooby-home-180.png",
                            "row": "Open Blooby like an app", "steps": "Add Blooby to your Home Screen",
-                           "steps icon": "/social/static/blooby-icon-180.png"}
-            check("at the site's address the Pad and Flip link Blooby's own manifest and icon, so what Safari adds from them"
-                  " is Blooby (named Blooby, opening on Home); their Add to Home Screen says \"Open Blooby like an app\", its"
+                           "steps icon": "/social/static/blooby-home-180.png"}
+            check("at the site's address the Pad and Flip link Blooby's own manifest and icon (the Home Screen's, Gw2), so"
+                  " what Safari adds from them is Blooby (named Blooby, opening on Home); their Add to Home Screen says \"Open Blooby like an app\", its"
                   " steps \"Add Blooby to your Home Screen\" with Blooby's icon (the Pad's one-time card, \"Keep Blooby on"
                   " your Home Screen\"); at the demo's own name, Skribl's, as before",
                   all({k: icon11[e][k] for k in WANT_BLOOBY} == WANT_BLOOBY for e in ("pad", "flip"))
