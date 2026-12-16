@@ -12,7 +12,7 @@
 {% from 'social/_follow.html' import follow_words with context %}
 {% from 'social/_mute.html' import mute_parts with context %}
 {% import 'social/_icons.html' as ic %}
-{% block title %}{{ brand.page_title('Flows') }}{% endblock %}
+{% block title %}{{ brand.page_title(flows_ui.name) }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('follows.js') }}" defer></script>
@@ -21,7 +21,7 @@
 <script src="{{ social_asset('watch.js') }}" defer></script>{% endblock %}
 
 {% block main %}
-<h1 class="sr">Flows</h1>
+<h1 class="sr">{{ flows_ui.name }}</h1>
 <div class="wt-top wt-fade">
   <a class="icon-btn top-back wt-back" href="{{ url_for('social.home') }}" data-wt-back aria-label="Back" title="Back">{{ ic.back() }}</a>
   <div class="wt-pill" role="group" aria-label="Show posts from">

@@ -451,6 +451,17 @@
 {{ _svg('<path d="M8.5 6.5v11l9-5.5z" fill="currentColor"/>') }}
 {%- endmacro %}
 
+{# BloobToob's TV (the owner's developer notes v3, Dec 16: "small TV icon
+   where it fits"), the full-screen feed's way in while that name is on
+   trial (brand.py, flows_ui): the notes' drawing, two antennae, a screen
+   with round corners, two little feet and a play on the screen, in the
+   set's line and size, its ink centred; the antennae meet on the screen's
+   top line and the feet stand on its bottom one. The play is filled with
+   no line of its own, so the screen's line keeps clear of it at 18px. #}
+{% macro tv() -%}
+{{ _svg('<path d="M 9.2,3.9 L 12.0,7.6 L 14.8,3.9"/><path d="M 6.6,7.6 L 17.4,7.6 C 19.06,7.6 20.4,8.94 20.4,10.6 L 20.4,15.4 C 20.4,17.06 19.06,18.4 17.4,18.4 L 6.6,18.4 C 4.94,18.4 3.6,17.06 3.6,15.4 L 3.6,10.6 C 3.6,8.94 4.94,7.6 6.6,7.6 Z"/><path d="M 7.4,18.4 L 6.7,20.3"/><path d="M 16.6,18.4 L 17.3,20.3"/><path d="M 10.2,11.0 L 10.2,15.0 Q 10.2,15.6 10.725,15.31 L 14.375,13.29 Q 14.9,13.0 14.375,12.71 L 10.725,10.69 Q 10.2,10.4 10.2,11.0 Z" fill="currentColor" stroke="none"/>') }}
+{%- endmacro %}
+
 {# A Gallery tile's ▶ (the map's step 3), small: a triangle that fills its
    box, as the mock drew it, so at 9px it still reads as play. #}
 {% macro tri() -%}

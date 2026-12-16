@@ -139,7 +139,7 @@ import secrets
 from flask import (Blueprint, abort, current_app, g, has_app_context, has_request_context,
                    jsonify, render_template, request, url_for)
 
-from .brand import current as brand_now
+from .brand import current as brand_now, flows_ui
 from .models import PERSON_PREFIX, attach_to_metadata
 
 __all__ = ["init_social", "current_user_id", "describe_author", "hidden_authors", "muted_authors",
@@ -550,6 +550,11 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
                "flip_url": url_for(skribl_blueprint + ".skribl_flip"),
                # The browser's bar in the page's ground (base.html).
                "site_ground": SITE_GROUND,
+               # THE FULL-SCREEN FEED'S WAY IN (the owner's notes v3; brand.py):
+               # its name and mark, Flows, or the name on trial where the
+               # app's BLOOBTOOB_PREVIEW is True. Home's row, the Gallery's
+               # title and the viewer's tab and heading read it.
+               "flows_ui": flows_ui(current_app.config),
                "accounts": site is not None,
                "me": None}
         if site is not None:

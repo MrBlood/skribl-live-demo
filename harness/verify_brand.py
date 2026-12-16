@@ -24,9 +24,26 @@ everything the site says of them is made from it.
    somebody else: not there, and nothing of it in the page; a drawing shared
    by its link whose title holds the former name ("My old Skribl cat") keeps
    its title, in the tab and in the preview: what people wrote is theirs.
+5. THE NAME ON TRIAL, ONLY BEHIND ITS SWITCH (the owner's developer notes
+   v3, Dec 16: "Only one label is being tested"). The full-screen feed's way
+   in, on Home and the Gallery, and the viewer's tab and heading say Flows
+   while the app's BLOOBTOOB_PREVIEW is absent, and BloobToob, with its TV,
+   only while it is a Python True; nothing else turns it on. Signed out, the
+   Gallery has no way in and the viewer sends you Home, either way; the
+   addresses, old and new, do not change; an empty feed keeps its way in;
+   and taken off again, every word is Flows.
+6. IT FITS A PHONE. With the switch on, Home's row on a 402px phone, in this
+   box's face and in CI's DejaVu Sans, holds the rule verify_socialfollow 16
+   holds Flows to: the page never wider than the phone, the pill and the way
+   in on one line 8px apart or more, the way in whole and 44px tall, each of
+   the pill's words whole with 8px or more a side, and where the pill's own
+   width fits, nothing giving way; under 390px the way in takes the next
+   line, whole, with its TV; the Gallery's keeps its TV and its size.
 
-No browser and no server: the app in-process, on a fresh SQLite file brought
-up by both chains as a deploy brings it up, asked through Flask's test client.
+No server of the harness's: the app in-process, on a fresh SQLite file
+brought up by both chains as a deploy brings it up, asked through Flask's
+test client; for section 6 alone, the same app served on a port of its own
+and read by Chromium.
 """
 import ast
 import json
@@ -59,7 +76,9 @@ HEADLINE = "Drawings that draw themselves"
 
 # ---------------------------------------------------------------------- 1
 print("\n1 — ONE SOURCE: no page, script or module of the site types either name where a person reads it")
-NAME = re.compile(r"(?<![A-Za-z0-9_])Blooby(?![A-Za-z0-9_])")
+# The product's and the mascot's name, and the full-screen feed's two (notes
+# v3): each said from social/brand.py alone.
+NAME = re.compile(r"(?<![A-Za-z0-9_])(?:Blooby|Flows|BloobToob)(?![A-Za-z0-9_])")
 
 
 def template_names(path):
@@ -102,14 +121,16 @@ for p in sorted((ROOT / "social").glob("*.py")):
 typed += python_names(ROOT / "app.py")
 for p in sorted((ROOT / "social" / "static").glob("*.js")):
     typed += script_names(p)
-check("the site's templates, its Python and its scripts type neither name where a person reads it: each is said"
-      " from social/brand.py (comments, docstrings and internal names such as window.BloobySplash aside)",
+check("the site's templates, its Python and its scripts type neither name where a person reads it, nor the"
+      " full-screen feed's (Flows, BloobToob): each is said from social/brand.py (comments, docstrings and internal"
+      " names such as window.BloobySplash aside)",
       not typed, ", ".join(typed[:8]))
 _brand = (ROOT / "social" / "brand.py").read_text(encoding="utf-8")
 check("social/brand.py holds the five values, each its own: app_name, mascot_name, public_website, tagline and"
-      " title_suffix",
+      " title_suffix; and the feed's two, flows_name and flows_preview_name",
       all(re.search(rf"^\s+{k}: str = ", _brand, re.M)
-          for k in ("app_name", "mascot_name", "public_website", "tagline", "title_suffix")), _brand[:120])
+          for k in ("app_name", "mascot_name", "public_website", "tagline", "title_suffix",
+                    "flows_name", "flows_preview_name")), _brand[:120])
 _typo = [m.group(0) for p in (ROOT / "social" / "templates" / "social").glob("*.html")
          for m in re.finditer(r"brand\.([a-z_]+)", p.read_text(encoding="utf-8"))
          if m.group(1) not in ("app_name", "mascot_name", "public_website", "tagline", "title_suffix",
@@ -305,6 +326,204 @@ check("a drawing shared by its link keeps its own title, the former name and all
       " people wrote is theirs: no rename reaches it)",
       seen_l["status"] == 200 and any("My old Skribl cat" in t for t in seen_l["titles"])
       and one(seen_l, "og:title") == "My old Skribl cat", f"{seen_l['titles']} {one(seen_l, 'og:title')}")
+
+
+# ---------------------------------------------------------------------- 5
+print("\n5 — THE NAME ON TRIAL, ONLY BEHIND ITS SWITCH (the owner's notes v3)")
+import base64  # noqa: E402
+import secrets  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+from social.models import Person, new_person_id  # noqa: E402
+from social.security import COOKIE  # noqa: E402
+
+# Flows' way in as main drew it before the notes, byte for byte: the switch
+# off draws it so still.
+WAS = ('<div class="wt-row">\n<div class="fo-seg fo-home"', '</div><a class="wt-go" href="/social/flows"><svg class="ic"'
+       ' viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
+       '<span>Flows</span></a></div>')
+PLAY = 'd="M8 5.5v13l10.5-6.5z"'               # Flows' play
+TV = 'd="M 9.2,3.9 L 12.0,7.6 L 14.8,3.9"'      # the TV's antennae (social/_icons.html, tv)
+
+
+def member(handle):
+    """Somebody of the site's with nothing in their feed yet, and the cookie a
+    sign-in would have set them (the site's own signer, security.sign_in's
+    three fields)."""
+    with app.app_context():
+        sess = app.extensions["social"].session()
+        now = datetime.now(timezone.utc)
+        row = Person(public_id=new_person_id(), handle=handle, handle_key=handle, display_name=handle.title(),
+                     user_handle=os.urandom(32), is_admin=False, session_gen=1, age_confirmed_at=now, created_at=now)
+        sess.add(row)
+        sess.commit()
+        return app.extensions["social"].serializer.dumps(
+            {"s": base64.urlsafe_b64encode(secrets.token_bytes(16)).rstrip(b"=").decode(), "p": row.public_id, "g": 1})
+
+
+toob_cookie = member("toobsuite")
+
+
+def switch(value):
+    """The app's switch as given; ABSENT takes it away."""
+    if value is ABSENT:
+        app.config.pop(brand.PREVIEW, None)
+    else:
+        app.config[brand.PREVIEW] = value
+
+
+ABSENT = object()
+
+
+def ways(html):
+    """Each way into the feed a page draws: (address, words, mark)."""
+    out = []
+    for href, inner in re.findall(r'<a class="wt-go" href="([^"]*)">(.*?)</a>', html, re.S):
+        words = " ".join(re.sub(r"<[^>]+>", " ", inner).split())
+        out.append((href.replace("&amp;", "&"), words, "tv" if TV in inner else "play" if PLAY in inner else None))
+    return out
+
+
+def seen(value, signed_in=True):
+    """Home, the Gallery and the viewer as a page draws them, the switch as given."""
+    switch(value)
+    c = app.test_client()
+    if signed_in:
+        c.set_cookie(COOKIE, toob_cookie, domain=HOME)
+    home = c.get("/social/", base_url=f"http://{HOME}")
+    gal = c.get("/social/explore", base_url=f"http://{HOME}")
+    view = c.get("/social/flows", base_url=f"http://{HOME}")
+    html = home.get_data(as_text=True)
+    row = re.search(r'<div class="wt-row"( data-bloobtoob)?>', html)
+    vh = view.get_data(as_text=True)
+    h1 = re.search(r'<h1 class="sr">([^<]*)</h1>', vh)
+    title = re.search(r"<title>([^<]*)</title>", vh)
+    return {"status": [home.status_code, gal.status_code, view.status_code],
+            "view_to": view.headers.get("Location"), "home": ways(html), "gallery": ways(gal.get_data(as_text=True)),
+            "row": None if row is None else bool(row.group(1)), "title": title and title.group(1).strip(),
+            "h1": h1 and h1.group(1).strip(), "was": all(w in html for w in WAS)}
+
+
+off = seen(ABSENT)
+check("the switch off (no BLOOBTOOB_PREVIEW), a person with nothing in their feed yet: Home's way in and the Gallery's"
+      " say Flows with its play, Home's drawn byte for byte as before the notes, and the viewer's tab and heading say"
+      " Flows (\"Flows — Blooby\")",
+      off["status"] == [200, 200, 200] and off["home"] == [("/social/flows", "Flows", "play")]
+      and off["gallery"] == [("/social/flows?show=everyone", "Flows", "play")] and off["row"] is False and off["was"]
+      and off["title"] == "Flows — Blooby" and off["h1"] == "Flows", json.dumps(off)[:500])
+on = seen(True)
+check("the switch on (a Python True): both ways in say BloobToob with the TV for its play, Home's row marked for its"
+      " room on a phone, their addresses as they were; the viewer's tab \"BloobToob — Blooby\" and its heading"
+      " BloobToob",
+      on["status"] == [200, 200, 200] and on["home"] == [("/social/flows", "BloobToob", "tv")]
+      and on["gallery"] == [("/social/flows?show=everyone", "BloobToob", "tv")] and on["row"] is True
+      and on["title"] == "BloobToob — Blooby" and on["h1"] == "BloobToob", json.dumps(on)[:500])
+c5 = app.test_client()
+c5.set_cookie(COOKIE, toob_cookie, domain=HOME)
+old_hop = c5.get("/social/watch?show=everyone", base_url=f"http://{HOME}")
+more = c5.get("/social/flows/more?show=everyone", base_url=f"http://{HOME}")
+old_more = c5.get("/social/watch/more?show=everyone", base_url=f"http://{HOME}")
+check("...and the addresses do not move: the old /social/watch still lands on /social/flows with what it asked for,"
+      " and both pages' next answer",
+      old_hop.status_code == 302 and old_hop.headers.get("Location", "").endswith("/social/flows?show=everyone")
+      and more.status_code == 200 and old_more.status_code == 200 and "html" in (more.get_json() or {}),
+      f"{old_hop.status_code} {old_hop.headers.get('Location')} {more.status_code} {old_more.status_code}")
+almost = {repr(v): seen(v) for v in ("true", "True", 1, "1", "yes")}
+check("nothing but a Python True turns it on: \"true\", \"True\", 1, \"1\" and \"yes\" all say Flows",
+      all(v["home"] == off["home"] and v["gallery"] == off["gallery"] and v["row"] is False and v["h1"] == "Flows"
+          for v in almost.values()), json.dumps({k: (v["home"], v["h1"]) for k, v in almost.items()})[:400])
+out_on = seen(True, signed_in=False)
+out_off = seen(ABSENT, signed_in=False)
+check("signed out, either way: no way in on Home or the Gallery, and the viewer sends you Home",
+      all(v["home"] == [] and v["gallery"] == [] and v["status"][2] == 302
+          and (v["view_to"] or "").rstrip("/").endswith("/social") for v in (out_on, out_off)),
+      json.dumps({"on": out_on, "off": out_off})[:400])
+again = seen(ABSENT)
+check("...and switched off again, every word is Flows, as before it was on",
+      {k: again[k] for k in ("home", "gallery", "row", "title", "h1", "was")}
+      == {k: off[k] for k in ("home", "gallery", "row", "title", "h1", "was")}, json.dumps(again)[:300])
+
+
+# ---------------------------------------------------------------------- 6
+print("\n6 — IT FITS A PHONE, the switch on, in this box's face and in CI's")
+import threading  # noqa: E402
+from werkzeug.serving import make_server  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+import logging  # noqa: E402
+logging.getLogger("werkzeug").setLevel(logging.ERROR)   # its request log, not ours
+switch(True)
+srv = make_server("127.0.0.1", 0, app, threaded=True)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE6 = f"http://{HOME}:{srv.server_port}"
+DEJAVU = ("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
+          " s.textContent = ':root { --font: \"DejaVu Sans\" !important; } body { font-family: \"DejaVu Sans\" !important; }';"
+          " document.head.appendChild(s); });")
+# verify_socialfollow 16's reading of Home's row, read off the words (a Range
+# over each), never the pill's box; and the way in's own height, words and TV.
+FIT = """() => { const p = document.querySelector('[data-home-pill]'), g = document.querySelector('.wt-go');
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const words = (pill) => [...pill.children].filter(o => o.matches('button, a')).map(o => {
+    const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    const rg = document.createRange(); rg.selectNodeContents(t); const w = rg.getBoundingClientRect(), b = o.getBoundingClientRect();
+    return { word: t.textContent.trim(), side: r1(Math.min(w.left - b.left, b.right - w.right)) }; });
+  const z = g.getBoundingClientRect(), tv = g.querySelector('.ic');
+  const way = { text: g.innerText.trim(), h: r1(z.height), right: r1(z.right), font: getComputedStyle(g).fontSize,
+                tv: !!tv && getComputedStyle(tv).display !== 'none' && tv.getBoundingClientRect().width > 0 };
+  const wide = document.documentElement.scrollWidth;
+  if (!p) return { wide, way };
+  const a = p.getBoundingClientRect(), row = p.parentElement;
+  const room = row.getBoundingClientRect(), gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+  p.style.minWidth = 'max-content'; const own = p.getBoundingClientRect().width; p.style.minWidth = '';
+  return { wide, way, line: Math.abs(a.top - z.top) < 30, below: r1(z.top - a.bottom), gap: r1(z.left - a.right),
+           flows: r1(room.right - z.right), fits: own + gap + z.width <= room.width + 0.5, words: words(p) }; }"""
+fits, errs6 = {}, []
+try:
+    with sync_playwright() as pw:
+        b6 = pw.chromium.launch()
+        for face in ("site", "dejavu"):
+            for width in (402, 375):
+                ctx = b6.new_context(viewport={"width": width, "height": 874}, is_mobile=True, has_touch=True)
+                if face == "dejavu":
+                    ctx.add_init_script(DEJAVU)
+                ctx.add_cookies([{"name": COOKIE, "value": toob_cookie, "url": BASE6}])
+                pg = ctx.new_page()
+                pg.on("pageerror", lambda e: errs6.append(str(e)))
+                for path, key in (("/social/", "home"), ("/social/explore", "gallery")):
+                    pg.goto(BASE6 + path)
+                    pg.wait_for_timeout(300)
+                    fits[f"{face} {width} {key}"] = pg.evaluate(FIT)
+                ctx.close()
+        b6.close()
+finally:
+    srv.shutdown()
+    switch(ABSENT)
+
+
+def home_fits(v, width):
+    if not v or v["wide"] > width or len(v.get("words") or []) != 3 or any(w["side"] < 8 for w in v["words"]):
+        return False
+    if v["way"]["text"] != "BloobToob" or v["way"]["h"] < 44 or v["way"]["right"] > width + 0.5:
+        return False
+    if width >= 390:
+        return (v["line"] and v["gap"] >= 8 and v["flows"] >= -0.5
+                and (not v["fits"] or all(w["side"] >= 13.5 for w in v["words"])))
+    return not v["line"] and v["below"] >= 0 and v["way"]["tv"] and all(w["side"] >= 13.5 for w in v["words"])
+
+
+check("Home's row on a 402px phone, the switch on, in this box's face and in CI's DejaVu Sans: the page no wider than"
+      " the phone; the pill and BloobToob on one line, 8px apart or more, BloobToob whole and 44px tall; each of the"
+      " pill's words whole in its option with 8px or more a side, and where the pill's own width fits, nothing gives"
+      " way (verify_socialfollow 16's rule for Flows)",
+      all(home_fits(fits.get(f"{f} 402 home"), 402) for f in ("site", "dejavu")),
+      json.dumps({k: v for k, v in fits.items() if "402 home" in k})[:600])
+check("...under 390px (a 375px phone), the pill keeps its line whole and BloobToob takes the next, whole, with its TV",
+      all(home_fits(fits.get(f"{f} 375 home"), 375) for f in ("site", "dejavu")),
+      json.dumps({k: v for k, v in fits.items() if "375 home" in k})[:600])
+check("...and the Gallery's way in keeps its TV and its 15px, on both phones and in both faces, the page no wider"
+      " than the phone; no page error",
+      all((v := fits.get(k)) and v["way"]["tv"] and v["way"]["font"] == "15px" and v["way"]["h"] >= 44
+          and v["wide"] <= int(k.split()[1]) for k in fits if k.endswith("gallery")) and len(fits) == 8 and not errs6,
+      json.dumps({k: v["way"] for k, v in fits.items() if k.endswith("gallery")})[:400] + f" errors: {errs6[:2]}")
 
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"

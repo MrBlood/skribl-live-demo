@@ -22,10 +22,21 @@ from them, never typed again:
                   with the hand's flourish
   title_suffix    the homepage's title, after the product's name
 
+And the full-screen feed's name (the owner's developer notes v3, Dec 16:
+"Only one label is being tested"):
+
+  flows_name          "Flows": Home's and the Gallery's way in, the viewer's
+                      tab ("Flows — Blooby") and its heading for a screen
+                      reader
+  flows_preview_name  "BloobToob": the name on trial, said in those three
+                      places, with a TV for the way in's play, only where
+                      the app's config says BLOOBTOOB_PREVIEW is True
+                      (flows_ui, below). Off, nothing of it shows.
+
 Server and client read the same values: templates through the `brand`
-global (social/__init__.py), scripts through what the page says (no script
-keeps a copy), the Home Screen app through the manifest, and Skribl's pages
-at the site's address through app.py's brand resolver.
+global and `flows_ui` (social/__init__.py), scripts through what the page
+says (no script keeps a copy), the Home Screen app through the manifest, and
+Skribl's pages at the site's address through app.py's brand resolver.
 
 CHANGING ONE needs a deploy, not a build: the values are read as the site
 runs, so the next start says the new name everywhere it is made from them.
@@ -46,6 +57,8 @@ class Brand:
     public_website: str = "https://blooby.app"
     tagline: str = "Drawings that draw themselves"
     title_suffix: str = "Draw, Animate & Share"
+    flows_name: str = "Flows"
+    flows_preview_name: str = "BloobToob"
 
     def page_title(self, label):
         """A page's tab: "Gallery — Blooby"."""
@@ -94,3 +107,30 @@ class _Said:
 
 
 said = _Said()
+
+
+#: THE SWITCH FOR THE NAME ON TRIAL (notes v3): app.config[PREVIEW] = True,
+#: a Python True and nothing else, set on the app after it is made and
+#: before it answers. Absent, False or anything else: Flows. Read from the
+#: app's config alone (app.py loads no config from the environment), so no
+#: setting on the host turns it on, and taking it away needs nothing else:
+#: no table, no stored preference and no file holds the name.
+PREVIEW = "BLOOBTOOB_PREVIEW"
+
+
+@dataclass(frozen=True)
+class FlowsUI:
+    """The full-screen feed's way in as a page draws it: its name, and
+    whether that is the name on trial (its TV, and its row's room on a
+    phone: social.css, `.wt-row[data-bloobtoob]`)."""
+    preview: bool
+    name: str
+
+
+def flows_ui(config):
+    """The feed's name from an app's config: the name on trial where
+    config[PREVIEW] is True, else Flows. Routes, filters and who may see
+    what are not this module's: only the words and the mark change."""
+    preview = config.get(PREVIEW) is True
+    now = current()
+    return FlowsUI(preview, now.flows_preview_name if preview else now.flows_name)
