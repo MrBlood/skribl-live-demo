@@ -65997,3 +65997,47 @@ drawing's own title, "My old Skribl cat", stays its own. Shown red five
 ways, one at a time: a name typed into a page, the homepage's previews taken
 away, the mascot's label made from the product's name, the Pad's name typed
 in app.py, the private drawing made public.
+
+## After v331 -- BloobToob, the feed's name on trial (the owner's notes v3, Dec 16)
+
+The owner's developer notes, version 3, arrived the same morning: "Please
+keep the original V1 work. Skip the V2 site rename and domain move" (no V2
+had reached this tree), and "**Only one label is being tested.** The existing
+full-screen drawing feed, Flows, becomes **BloobToob** in the preview. The
+platform and purple mascot both stay **Blooby**." Home's and the signed-in
+Gallery's buttons, BloobToob with "small TV icon where it fits"; the viewer's
+tab and its heading for a screen reader; nothing else. "Please send Home and
+Gallery screenshots for review before rolling this out. No live changes".
+
+Built in the site's own terms, the notes' patch as the guide:
+- THE SWITCH is the notes' own, `app.config["BLOOBTOOB_PREVIEW"] = True`, a
+  Python True and nothing else, never read from the environment; the two
+  names live with the others in `social/brand.py` (`flows_name`,
+  `flows_preview_name`), and `flows_ui` gives every page the one in force.
+- ONE DRAWING FOR BOTH WAYS IN (`flows_go`, `_follow.html`), so Home and the
+  Gallery cannot drift; off, Home's row is the same bytes as before.
+- THE TV is the notes' drawing redrawn in the icon set's line and size
+  (`_icons.html`, `tv`): its ink centred within a tenth of a unit, its
+  antennae meeting on the screen's top line and its feet on its bottom one,
+  the play inside filled so the screen's line keeps clear of it at 18px.
+  The notes' own filled the whole box and its macro took an argument, which
+  `verify_icons` (every macro drawn with none) could not read.
+- THE ROOM ON A PHONE, as the notes had it, measured here first: with the
+  TV and 15px, a 402px phone kept the pill's words 8.3px a side in this
+  box's face and 2.1px in CI's DejaVu Sans, under the 8 that
+  `verify_socialfollow` 16 holds Flows to. From 390 to 449px Home's way in
+  draws its word alone at the pill's 13px, and the pill keeps 14px a side
+  here and 11.5 in DejaVu Sans; under 390 it takes its own line.
+
+Pictures sent for review, now beside the preview, light and dark, a 402px
+phone and a desk, the Gallery's button up close, and a 375px phone. Nothing
+merges until the owner says.
+
+`verify_brand` 5 and 6 hold it: off, on, only a Python True, signed out
+either way, the addresses unmoved, off again; then the fit, in a browser on
+the in-process app, in both faces at 402 and 375px. Shown red nine ways, one
+at a time: Flows' name changed, Home's way in drawn differently when off,
+the switch ignored, any truthy value taken as on, the Gallery's way in shown
+signed out, the 390 to 449 rule taken away, the under-390 rule taken away,
+the Gallery's TV hidden on a phone, the viewer's heading typed in its
+template.

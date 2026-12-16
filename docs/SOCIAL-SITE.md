@@ -7115,7 +7115,37 @@ app on people's Home Screens), and the demo's own sign-in stand-in (`app.py`,
 load (a profile's tabs, the first steps) keep one title for every state, so
 there is nothing to update.
 
+**The name on trial: BloobToob** (the owner's developer notes v3, Dec 16:
+"Only one label is being tested"). The full-screen feed is Flows; two more
+values in `social/brand.py` say so, `flows_name` ("Flows") and
+`flows_preview_name` ("BloobToob"), and `flows_ui(config)` picks between
+them for every page of the site (`flows_ui`, from the site's context). The
+name on trial shows only where the app's config holds
+`BLOOBTOOB_PREVIEW = True`, a Python True and nothing else, set on the app
+after it is made and before it answers; it is never read from the
+environment, so no setting on a host turns it on, and taking it off needs
+nothing else (no table, preference or file holds the name). To see it
+locally: `python -c "from app import app; app.config['BLOOBTOOB_PREVIEW'] =
+True; app.run(port=5001)"`.
+- WHAT IT CHANGES: Home's way in at the end of its row and the Gallery's
+  beside its title say BloobToob, with a TV for the play (`_icons.html`,
+  `tv`, in the set's line); the viewer's tab says "BloobToob — Blooby" and
+  its heading for a screen reader BloobToob. The button's name is its word;
+  the TV is decoration.
+- WHAT IT DOES NOT: the addresses (`/social/flows`, `/social/flows/more`, the
+  older `/social/watch` and `/social/watch/more`), Following, Everyone and
+  Moving, Hot, Watch again, Draw back, who sees what, and signed out (no way
+  in on the Gallery; the viewer sends you Home).
+- ON A PHONE: "BloobToob" and its TV are 34px wider than Flows and its play.
+  From 390 to 449px wide, Home's way in draws its word alone, in the pill's
+  13px, and closer, so the pill's three words keep their room (8px a side is
+  the floor; a 402px phone keeps 14 in this box's face and 11.5 in CI's
+  DejaVu Sans); under 390 the pill takes its own line and the way in the
+  next, whole. The Gallery's keeps its TV and its size. Off, Home's row is
+  drawn byte for byte as before (`flows_go` in `_follow.html`).
+
 Checks: `verify_brand.py` (one source; the homepage as sent; either name
-changed alone; nothing private in a preview), the site suites' tab rows
+changed alone; nothing private in a preview; the name on trial only behind
+its switch; its fit on a phone in both faces), the site suites' tab rows
 (`verify_social`, `verify_socialapp`, `verify_socialposts`,
-`verify_socialsearch`).
+`verify_socialsearch`), `verify_icons` (the TV).
