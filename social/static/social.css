@@ -1344,7 +1344,9 @@ body.focus .top { justify-content: center; }
 .at { display: flex; align-items: center; min-height: 52px; padding-left: 14px; border: 1.5px solid transparent;
       border-radius: 14px; background: var(--field); box-shadow: 0 0 0 var(--edge) var(--field-line); }
 .at-sign { color: var(--ink-2); font-size: 17px; }
-.field .at input[type="text"] { flex: 1; min-width: 0; min-height: 49px; padding: 0 14px 0 2px; border: 0; background: transparent; }
+/* ...and the field's ring is the @ box's, not its input's: kept on both, it
+   showed as a second line inside the box (join, Invites, the delete confirm). */
+.field .at input[type="text"] { flex: 1; min-width: 0; min-height: 49px; padding: 0 14px 0 2px; border: 0; background: transparent; box-shadow: none; }
 .at:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .at input:focus-visible { outline: none; }
 /* A text box too (the owner, Nov 16: About you in focus wore the iPhone's own
