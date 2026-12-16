@@ -27,8 +27,8 @@ it again from the drawing's points, so the replay is the painting.
   trip    Painted in the Pad (a wash, Wet paper, a mix, a tilt, a dry brush),
           Done; the Pad's water, its Play's, the link page's at rest and the
           feed's player's played to its end are the same water, cell for cell.
-  history Undo, Undo then Redo, a reload bringing the draft back, and a new
-          paper: each time the Pad's water is a fresh replay's.
+  history Undo, Undo then Redo, a reload bringing the draft back, a new paper
+          and Mirror's copies: each time the Pad's water is a fresh replay's.
 
 WATERCOLOR_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -532,6 +532,19 @@ with sync_playwright() as pw:
         pg.evaluate("() => { for (let i = 0; i < 1e4 && !PW.wc.settle(); i++); }")
         ok, more = same(pg)
         check("a new paper (Cold press) paints the water again on it: a fresh replay's water on that paper", ok, more)
+        ctx.close()
+        # Mirror: a water line's copies are water lines too, painted after it as a replay paints them.
+        ctx, pg = pad(b)
+        pg.evaluate("() => SkriblMirror.setMode('vertical')")
+        stroke(pg, A)
+        pg.wait_for_timeout(600)
+        stroke(pg, C)
+        pg.wait_for_timeout(600)
+        lines = pg.evaluate("() => strokes.filter((q, k) => q.start || !k).map(q => q.pen || 'ink')")
+        done_and_dry(pg)
+        ok, more = same(pg)
+        check("with Mirror on, each water line's copy is a water line too, and the Pad's water is a fresh replay's",
+              lines == ["water"] * 4 and ok, f"{lines}; {more}")
         ctx.close()
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")

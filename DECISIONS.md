@@ -66012,12 +66012,12 @@ would be; 8x and 16x (step 3) play as fast as the water can be worked out.
 The eraser erases ink, not paint (clear water lifts paint that does not
 stain).
 
-`verify_watercolor` (new, 35 rows) holds it, shown red thirteen ways, one at
+`verify_watercolor` (new, 36 rows) holds it, shown red fourteen ways, one at
 a time: a point at the pointer's precision, Undo keeping the water, Redo
 laying the line again where the water now is, Done recording nothing, the
 feed's player leaving its water to the end, the Pad's Play doing the same,
 the link page never fetching the water, a finished drawing's repaint drawing
 water lines as ink, the server taking any `wc`, a take's drying moving the
 clock, Flip opening on a brush it has not got, the colour row never becoming
-the paints, a bristle's streak by Math.sin. `verify_tools`' Ink row reads
-the Pad's six.
+the paints, a bristle's streak by Math.sin, a mirror's copies never laid on
+the Pad's water. `verify_tools`' Ink row reads the Pad's six.
