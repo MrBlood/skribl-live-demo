@@ -360,6 +360,45 @@ with sync_playwright() as pw:
         back = pg.evaluate("() => ({ label: document.querySelector('.color-section > .draw-section-label').textContent, pens: getComputedStyle(document.getElementById('colorGroup')).display !== 'none' })")
         check("...the Pen picked again: the colours come back, and the row says Color", back == {"label": "Color", "pens": True}, json.dumps(back))
         ctx.close()
+        # EVERY NEW WORD READS, light and dark (the mock measured 8.58:1 or better): each one's ink
+        # against the ground behind it, as the page paints them (the nearest painted grounds, blended).
+        for scheme in ("light", "dark"):
+            cx = b.new_context(color_scheme=scheme, **PHONE)
+            cp = cx.new_page()
+            watch(cp, "contrast")
+            cp.goto(BASE + "/skribl-pad")
+            cp.wait_for_timeout(1500)
+            cp.evaluate("() => { window.SkriblHints && SkriblHints.hide && SkriblHints.hide(); }")
+            cp.tap("#penToolBtn")
+            cp.wait_for_timeout(600)
+            cp.tap(".dp-tile[data-dp=brush]")
+            cp.wait_for_timeout(400)
+            cp.tap("[data-brush=watercolor]")
+            cp.wait_for_timeout(500)
+            cp.tap("[data-paint=rose]")
+            cp.tap("[data-mix]")
+            cp.tap("[data-paint=hansa]")
+            cp.wait_for_timeout(300)
+            low = cp.evaluate("""() => {
+              const rgba = (s) => { const m = /rgba?\\(([^)]+)\\)/.exec(s || ''); if (!m) return null; const v = m[1].split(',').map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+              const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+              const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+              const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3]));
+              const ground = (el) => { const stack = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } }
+                let g = [255, 255, 255]; const root = rgba(getComputedStyle(document.body).backgroundColor); if (root && root[3] >= 1) g = root.slice(0, 3);
+                for (let i = stack.length - 1; i >= 0; i--) g = over(stack[i], g); return g; };
+              const sel = '[data-brush=watercolor] .dp-k, [data-brush=watercolor] .dp-v, #wcSets .draw-section-label, #wcSets .prop-val, #wcSets .dp-k, #wcSets .dp-v, '
+                + '.color-section > .draw-section-label, #paintTins .paint-tin, #paintSay, #paintSay b, #paintSay .paint-mix, #paintShare label, #paintShare .prop-val';
+              const out = [];
+              document.querySelectorAll(sel).forEach(el => { if (!el.offsetParent || !el.textContent.trim()) return;
+                const ink = rgba(getComputedStyle(el).color), g = ground(el), c = over(ink, g);
+                const a = lum(c), z = lum(g), r = (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05);
+                out.push([el.textContent.trim().slice(0, 24), Math.round(r * 100) / 100]); });
+              out.sort((x, y) => x[1] - y[1]); return out; }""")
+            check(f"every word Watercolor adds to the drawer reads at 7:1 or more against what is behind it ({scheme}):"
+                  " its name and line, its settings and their values, the paper's buttons, the tins, the paint's words and Mix",
+                  len(low) >= 20 and low[0][1] >= 7, f"{len(low)} words, lowest {low[:3]}")
+            cx.close()
         # Flip: no Watercolor, and a Pad's kept Watercolor opens on the Pen there
         fctx = b.new_context(**DESK)
         fp = fctx.new_page()

@@ -1307,11 +1307,12 @@ stays a sleep.
   and scrubbed; an hour of dry paper skipped; undo's kept water; a take's
   drying leaving the clock); no sine, cosine or random in its path; the
   server's checks on a water line's paint; the drawer (Watercolor under Ink,
-  its settings, the paints in the colour row, Flip on the Pen); the round trip
+  its settings, the paints in the colour row, every new word 7:1 or more
+  light and dark, Flip on the Pen); the round trip
   (the Pad, its Play, the link page and the feed's player one water, and
   partway as each replays); Undo, Redo, a reload, a new paper and Mirror.
   `WATERCOLOR_ONLY=engine,source,server,pad,trip,history` runs a part.
-  Fourteen breaks, each red by its own row.
+  Fifteen breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left
