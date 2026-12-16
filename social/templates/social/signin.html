@@ -5,14 +5,20 @@
 
     Invite-only for now, so "New to Blooby?" says how to get in, not "Make an
     account". The mock's House rules and Privacy links wait for those pages
-    (piece 5). #}
+    (piece 5).
+
+    A WAY BACK IN (the review's B02, A: the owner's "All yes", Dec 16): "Lost
+    them all?" asks for a one-time link in a sheet (wayback.js), a handle and
+    what helps an admin know it is them, and says Asked, the same for any
+    handle; an admin's Invites lists the ask (accounts.signin_ask). #}
 {% extends 'social/base.html' %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% import 'social/_icons.html' as ic %}
 
 {% block title %}Sign in · Blooby{% endblock %}
 {% block scripts %}<script src="{{ social_asset('passkey.js') }}" defer></script>
-<script src="{{ social_asset('hello.js') }}" defer></script>{% endblock %}
+<script src="{{ social_asset('hello.js') }}" defer></script>
+<script src="{{ social_asset('wayback.js') }}" defer></script>{% endblock %}
 
 {% block top %}
   {#- THE WAY BACK (part two): a door screen keeps the mark in the middle and has the arrow at the top's start. #}
@@ -42,7 +48,9 @@
       <p class="fine center">Face ID, Touch ID or Windows Hello.</p>
     </div>
     <div class="si-or"><span>On a new phone or computer?</span></div>
-    <p class="fine">Choose Sign in with a passkey, and your browser can use the phone your passkey is on. Lost them all? Ask us for a one-time link.</p>
+    <p class="fine">Choose Sign in with a passkey, and your browser can use the phone your passkey is on.</p>
+    <p class="fine si-lost">Lost them all? <button class="si-ask" type="button" data-ask aria-haspopup="dialog"
+       aria-controls="askSheet" aria-expanded="false">Ask for a one-time link</button></p>
     <div class="si-new">
       <p>New to Blooby? It’s invite-only for now: a friend on Blooby can send you a link.</p>
       <p class="fine">You need to be 13 or older to have an account. Looking around is for everyone.</p>
@@ -50,4 +58,45 @@
   </section>
 </div>
 {% include 'social/_passkey_words.html' %}
+{% endblock %}
+
+{#- The ask's sheet rises over the page, so it sits outside #main, which goes
+    inert while a sheet is up (base.html, overlays). #}
+{% block overlays %}
+<div class="make post-sheet ask-sheet" id="askSheet" hidden data-ask-url="{{ url_for('social.signin_ask') }}">
+  <div class="make-scrim" data-make-close></div>
+  <form class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle" data-ask-form novalidate>
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="askTitle" data-ask-title>Ask for a one-time link</h2>
+    <p class="post-lede" data-ask-lede>One of Blooby’s admins makes it, and gets it to you the way you already know each other. It works once, for an hour, and adds a passkey to your account.</p>
+    <div class="field ask-field" data-ask-part>
+      <label for="askHandle">Your handle</label>
+      <div class="at"><span class="at-sign" aria-hidden="true">@</span><input id="askHandle" name="handle" type="text"
+           autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="21"></div>
+    </div>
+    <label class="post-note-label" for="askNote" data-ask-part>Anything that helps us know it’s you <span>optional</span></label>
+    <textarea class="post-note" id="askNote" name="note" rows="2" maxlength="300" data-ask-part></textarea>
+    <p class="say post-say" data-ask-say role="status" hidden></p>
+    <div class="post-sheet-acts" data-ask-part>
+      <button class="btn btn-big" type="button" data-make-close>Cancel</button>
+      <button class="btn btn-primary btn-big" type="submit" data-ask-send>Send</button>
+    </div>
+    <div class="post-sheet-acts" data-ask-done hidden>
+      <button class="btn btn-primary btn-big btn-wide" type="button" data-make-close>Done</button>
+    </div>
+  </form>
+</div>
+{#- The ask's own words, under their own name (data-ask-word): passkey.js reads every
+    [data-word] on the page, and an ask's "failed" once spoke for a passkey's. #}
+<div data-ask-words hidden>
+  <span data-ask-word="asked_title">Asked</span>
+  <span data-ask-word="asked">Keep an eye out: one of Blooby’s admins will get a one-time link to you, the way you already know each other. Nothing else to do here.</span>
+  <span data-ask-word="sending">{{ site_words.sending }}</span>
+  <span data-ask-word="handle">Type your handle: 3 to 20 letters, numbers or underscores, starting with a letter.</span>
+  <span data-ask-word="limited">Lots of asks from here. Wait a little, then try again.</span>
+  <span data-ask-word="stale">This page went stale. Reload it and try again.</span>
+  <span data-ask-word="resting">Blooby is resting for a moment. Try again soon.</span>
+  <span data-ask-word="failed">{{ site_words.failed }}</span>
+  <span data-ask-word="network">{{ site_words.network }}</span>
+</div>
 {% endblock %}

@@ -7015,3 +7015,47 @@ account takes its drafts and drawings, B01 B"):
 
 Checks: `verify_socialauth.py` 10, `verify_hostseams.py` and `verify_seam.py`
 ("A person who leaves").
+
+## 129. A way back in for a lost passkey (Dec 16)
+
+The owner's "All yes" (Dec 16) to the review's B02, A (DECISIONS.md, "A way
+back in for a lost passkey, B02 A"). Until then Sign in said "Lost them all?
+Ask us for a one-time link." and gave no way to ask; an admin's Invites
+could make one (Help someone back in) for somebody who reached them.
+
+- **Sign in** says "Choose Sign in with a passkey, and your browser can use
+  the phone your passkey is on." then "Lost them all? Ask for a one-time
+  link", a button in the line's words (44px, the small violet words' ink,
+  underlined). It raises a sheet, a report's (`signin.html`'s overlays,
+  outside `#main`, which goes inert while a sheet is up): "Ask for a one-time
+  link", who makes it and how it works, Your handle (the @ box), "Anything
+  that helps us know it's you" (optional, 300 at most), Cancel and Send.
+  Sent, it says "Asked" and "Keep an eye out: …", and Done. On a phone's
+  keyboard its paper runs down behind it as a comment's sheet's does
+  (`wayback.js`, `--ask-kb`).
+- **The ask** (`/signin/ask`, `accounts.signin_ask`): the same answer for
+  any well-formed handle, `{"asked": true}`, so no answer says who has one;
+  kept only for a handle somebody has (`social_way_back_asks`, migration
+  `6503c5015f44`), one open ask a person (another changes nothing, its note
+  too); three asks an hour from one address (`"way-back"`, security.py).
+  No bell, no push.
+- **An admin's Invites** lists the asks first, newest first, under "Asking
+  for a way back in" ("Make their sign-in link, then send it the way you
+  already reach them: never to an address written in an ask."): each its
+  name and handle, "Asked 12 min ago" (the server's words; `you.js` leaves a
+  `time[data-ago]` alone), what they wrote, then Not now
+  (`/invites/asks/<ask_id>/not-now`: the ask goes, nothing made) and Make a
+  sign-in link (`/invites/asks/<ask_id>/link`: theirs, shown once as Help
+  someone back in shows it; the ask goes). With none, no heading. Settings' Invites
+  panel, an admin's, says "2 asking for a way back in." first.
+- **An ask goes** when answered, when its person is back in (a passkey's
+  sign-in, or their one-time link: `accounts.back_in`), with them
+  (`delete_person`, said by the code; the cascade is the net), or after
+  `ASK_FOR`, two weeks, as the list is read.
+- **Privacy** says what it keeps and for how long (`rules.html`;
+  docs/LAWYER-NOTE.md too).
+
+Checks: `verify_socialauth.py` 20 (the whole ask, the same answer, the
+limit, Invites and Settings, Make a sign-in link and Not now, back in, with
+them; with the cascade off too), 15 (the sheet open and the asks on Invites,
+read for contrast, 44px and 16px), 14 (the table and its indexes).

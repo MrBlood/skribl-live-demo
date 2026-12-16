@@ -26,6 +26,16 @@ Nothing here is legal advice; it was written by the people building the site.
   following again does not notify the person twice). Whether their Home
   opens on Following or Everyone. Who they mute (from Nov 13), and since
   when; unmuting deletes it.
+- **Asking for a way back in** (from Dec 16). Somebody who lost every
+  passkey can ask, from Sign in, for a one-time sign-in link: their handle
+  and, if they like, a note (300 characters at most) that helps an admin
+  know it is them. It is kept only for a handle somebody has, and the asker
+  is told the same either way, so nobody learns from it who has an account;
+  three asks an hour from one address. Only admins see it, and it is
+  deleted when an admin makes the link or says Not now, when the person is
+  back in, when they delete their account, or after two weeks. The admin
+  sends the link the way they already reach the person, never to anything
+  written in an ask. Privacy says so.
 - **Likes.** Everyone sees how many people liked a post or a drawing; who
   liked it, when, and that moment in the replay are shown only to its maker.
   A like by somebody blocked either way, or taken down, is neither shown nor

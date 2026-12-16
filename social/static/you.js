@@ -39,7 +39,9 @@
   } catch (e) { /* the server's UTC day stays */ }
   if (day) {
     var thisYear = new Date().getFullYear();
-    Array.prototype.forEach.call(doc.querySelectorAll('time[datetime]'), function (t) {
+    /* An ask for a way back in says how long ago, as the server said it
+       (data-ago, Invites: B02): a day would read as no time at all. */
+    Array.prototype.forEach.call(doc.querySelectorAll('time[datetime]:not([data-ago])'), function (t) {
       var d = new Date(t.getAttribute('datetime'));
       if (isNaN(d.getTime())) return;
       /* This year's days without the year, as people say them. */

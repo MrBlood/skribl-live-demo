@@ -62,6 +62,10 @@ REPORT_STATES = ("open", "kept", "taken_down")
 #: A report's note, at most (Skribl's own report note is 300 too).
 REPORT_NOTE_MAX = 300
 
+#: An ask for a way back in (WayBackAsk): what helps an admin know it is them,
+#: at most this long, as a report's note.
+WAY_BACK_NOTE_MAX = 300
+
 #: What Home can open on (follows; Home's pill): the people you follow and
 #: you, everyone's posts, or MOVING, the posts drawn back on most this week
 #: (Draw-backs on Home, the owner's "Moving", Nov 29: posts.moving_page).
@@ -294,6 +298,31 @@ class Invite(SocialBase):
         sa.Index("ix_social_invites_for_person_id", "for_person_id"),
         sa.Index("ix_social_invites_created_by_id", "created_by_id"),
         sa.Index("ix_social_invites_used_by_id", "used_by_id"),
+    )
+
+
+class WayBackAsk(SocialBase):
+    """AN ASK FOR A WAY BACK IN (the review's B02, A: the owner's "All yes",
+    Dec 16): somebody who lost every passkey asked, from Sign in, for a
+    one-time sign-in link, giving their handle and, if they like, something
+    that helps an admin know it is them. Kept only for a handle somebody has
+    (the asker is told the same either way), one open ask a person (another
+    changes nothing). It goes when an admin makes their link or says Not
+    now, when they are back in, with them, or after ASK_DAYS (accounts.py).
+    An admin's Invites lists it; the link goes the way the admin already
+    reaches them, never to anything written in an ask. No bell, no push."""
+    __tablename__ = "social_way_back_asks"
+
+    id = sa.Column(BigId, primary_key=True)
+    public_id = sa.Column(sa.String(24), nullable=False)
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=False)
+    note = sa.Column(sa.String(WAY_BACK_NOTE_MAX), nullable=True)
+    created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+
+    __table_args__ = (
+        sa.Index("ix_social_way_back_asks_public_id", "public_id", unique=True),
+        sa.Index("ix_social_way_back_asks_person_id", "person_id", unique=True),
+        sa.Index("ix_social_way_back_asks_created_at", "created_at"),
     )
 
 

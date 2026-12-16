@@ -1467,7 +1467,8 @@ with sync_playwright() as p_:
                 "social_two_hands",                      # draw back, two hands (Nov 25)
                 "social_quiet_posts",                    # quiet this post (Nov 28)
                 "social_letters",                        # drawn letters (Nov 26)
-                "social_answer_tiles"}                   # the answers line's tiles (Draw-backs on Home, Nov 29)
+                "social_answer_tiles",                   # the answers line's tiles (Draw-backs on Home, Nov 29)
+                "social_way_back_asks"}                  # a way back in for a lost passkey (B02, Dec 16)
         want_idx = {"ix_social_people_public_id", "ix_social_people_handle_key", "ix_social_people_user_handle",
                     "ix_social_passkeys_credential_id", "ix_social_passkeys_public_id", "ix_social_passkeys_person_id",
                     "ix_social_invites_code_hash", "ix_social_invites_public_id", "ix_social_invites_expires_at",
@@ -1533,8 +1534,11 @@ with sync_playwright() as p_:
                     "ix_social_letters_sender_created", "ix_social_letters_skribl_id",
                     "ix_social_letters_written_on_id",
                     # quiet this post (Nov 28): once a person a post, and a post's; a post's own key (Nov 28)
-                    "ix_social_quiet_posts_person_post", "ix_social_quiet_posts_post_id", "ix_social_posts_person_client_key"}
-        check("on an empty SQLite file the site's chain builds its twenty-two tables with every index, stamps its own"
+                    "ix_social_quiet_posts_person_post", "ix_social_quiet_posts_post_id", "ix_social_posts_person_client_key",
+                    # a way back in (B02, Dec 16): an ask's own id, one open ask a person, the oldest let go
+                    "ix_social_way_back_asks_public_id", "ix_social_way_back_asks_person_id",
+                    "ix_social_way_back_asks_created_at"}
+        check("on an empty SQLite file the site's chain builds its twenty-three tables with every index, stamps its own"
               " version table (social_alembic_version) at its head, and touches nothing of Skribl's",
               r1.returncode == 0 and names == want | {"social_alembic_version"} and want_idx <= idx
               and stamps == {"social_alembic_version": [heads]},
@@ -2000,6 +2004,11 @@ with sync_playwright() as p_:
         if "member" not in _admin:
             _admin["member"], _ = new_member(b, "sam_young", "Sam Young")
         member_handle = _admin["member"].handle
+        # Somebody asking for a way back in (B02), so Invites lists the ask;
+        # let go at the end, as nothing after this section expects one.
+        asker = Client()
+        asker.get("/social/signin")
+        asker.post("/social/signin/ask", {"handle": member_handle, "note": "New phone. It’s Sam, from the drawing class."})
         looks = {}
         for screen in ("phone", "desk"):
             for scheme in ("light", "dark"):
@@ -2010,6 +2019,11 @@ with sync_playwright() as p_:
                 v.pg.goto(BASE + "/social/signin?out=all")
                 v.pg.wait_for_timeout(400)
                 looks[(screen, scheme, "signin")] = v.pg.evaluate(READ)
+                # Its sheet for a way back in, open (B02): its words, its two
+                # fields and its buttons.
+                v.pg.click("[data-ask]")
+                v.pg.wait_for_timeout(700)
+                looks[(screen, scheme, "ask")] = v.pg.evaluate(READ)
                 link, _ = cli("invite")
                 v.pg.goto(link)
                 link_state(v.pg)
@@ -2064,25 +2078,28 @@ with sync_playwright() as p_:
         low = [f"{k[0]} {k[1]} {k[2]}: {x}" for k, v in looks.items() for x in v["low"]]
         reads = sum(v["read"] for v in looks.values())
         lowest = min(((v["lowest"], " ".join(k)) for k, v in looks.items()), default=(0, "nothing"))
-        check("every word on sign-in, join (its messages showing), a recovery link, a link that does not work, You,"
-              " Invites, the delete confirm and the signed-in frame reads at 4.5:1 or more on what is painted behind it",
+        check("every word on sign-in (its ask for a way back in open too), join (its messages showing), a recovery link,"
+              " a link that does not work, You, Invites (somebody asking for a way back in), the delete confirm and the"
+              " signed-in frame reads at 4.5:1 or more on what is painted behind it",
               reads >= 400 and not low, f"{reads} read, the lowest {lowest}; under 4.5: {low[:5]}")
         small = [f"{k[0]} {k[1]} {k[2]}: {x}" for k, v in looks.items() for x in v["small"]]
         check("every link, button, toggle and field on them is 44px or more each way (phone and desk)",
               not small, "; ".join(small[:6]))
         fields = [f"{k[0]} {k[2]}: {x}" for k, v in looks.items() for x in v["fields"]]
-        counted = sum(1 for k in looks if k[2] in ("join", "invites", "delete", "you"))
+        counted = sum(1 for k in looks if k[2] in ("join", "invites", "delete", "you", "ask"))
         check("every text field is 16px or more, so a phone never magnifies the page on a tap",
               not fields and counted >= 12, "; ".join(fields[:6]))
         rings = [f"{k[0]} {k[1]} {k[2]}: {x}" for k, v in looks.items() for x in v["rings"]]
         ats = {k[2]: v["ats"] for k, v in looks.items() if v["ats"]}
         check("an @ field is one box: the handle's own input wears no ring inside the @ box's (join, Invites, the"
-              " delete confirm; it showed as a second line inside the box), phone and desk, light and dark",
-              not rings and {"join", "invites", "delete"} <= set(ats), f"{json.dumps(ats)}; rings: {rings[:4]}")
+              " delete confirm, the ask for a way back in; it showed as a second line inside the box), phone and desk,"
+              " light and dark",
+              not rings and {"join", "invites", "delete", "ask"} <= set(ats), f"{json.dumps(ats)}; rings: {rings[:4]}")
         staled = {f"{k[0]} {k[1]}": v.get("where") for k, v in looks.items() if k[2] == "stale"}
         check("...and the form sent without its token is read where it lands, on the kind page at its own address,"
               " never the page it was sent from (phone and desk, light and dark)",
               len(staled) == 4 and all(w == "/social/signout/everywhere" for w in staled.values()), json.dumps(staled))
+        db("delete from social_way_back_asks", write=True)
 
     # ------------------------------------------------------------------ 16
     # ------------------------------------------------------------------ 17
@@ -2353,6 +2370,197 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
               len(theo_links()) <= 3 and len(codes_got) == 2 and all(c_ in (200, 303) for c_ in codes_got),
               json.dumps({"answers": codes_got, "held": len(theo_links())}))
         for p_ in (theo, kit, lou):
+            p_.close()
+
+    # ------------------------------------------------------------------ 20
+    if part(20, "a way back in for a lost passkey: asked from Sign in, the same answer for any handle; an admin makes"
+                " the link or lets it go"):
+        # The review's B02, A (the owner's "All yes", Dec 16; DECISIONS.md, "A
+        # way back in for a lost passkey"): "Lost them all? Ask for a one-time
+        # link" on Sign in, a sheet for a handle and what helps an admin know
+        # it is them, Asked whatever the handle; an admin's Invites lists the
+        # asks, Make a sign-in link or Not now; Settings says how many; three
+        # an hour from one address, one open ask a person; back in, or gone,
+        # an ask goes with them. No bell, no push.
+        owner = admin(b)
+        ana, _ = new_member(b, "ana20", "Ana Ruiz")
+        bo, _ = new_member(b, "bo20", "Bo Lind")
+        ana_id = db("select id from social_people where handle_key = 'ana20'")[0][0]
+        bo_id = db("select id from social_people where handle_key = 'bo20'")[0][0]
+
+        def asks():
+            return db("select p.handle, a.note from social_way_back_asks a join social_people p on p.id = a.person_id"
+                      " order by a.id")
+
+        def links(pid):
+            return db("select count(*) from social_invites where kind = 'recover' and for_person_id = ?"
+                      " and used_at is null", (pid,))[0][0]
+
+        def press_on(pg, sel):
+            """Press `sel` and wait for the page it brings; nothing there to
+            press is a red row below, never a stopped section."""
+            try:
+                if not pg.locator(sel).count():
+                    return False
+                pg.click(sel, timeout=5000)
+                pg.wait_for_load_state()
+                return True
+            except Exception:
+                return False
+        db("delete from social_way_back_asks", write=True)
+        v = Person(b, screen="phone")
+        v.pg.goto(BASE + "/social/signin")
+        v.pg.wait_for_timeout(400)
+        line = v.pg.evaluate("""() => { const p = document.querySelector('.si-lost'), x = p && p.querySelector('[data-ask]');
+            if (!x) return null; const r = x.getBoundingClientRect();
+            return { words: p.textContent.replace(/\\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height),
+                     before: p.previousElementSibling.textContent.trim() }; }""")
+        v.pg.click("[data-ask]")
+        v.pg.wait_for_timeout(700)
+        # WHAT IS PAINTED, never what is marked: a row's own display beats the
+        # hidden attribute (the sheet's Done showed under Send, and its fields
+        # stayed once Asked, under a check that read the attribute).
+        SHEET = """() => { const s = document.getElementById('askSheet'), t = s && s.querySelector('#askTitle');
+            const shown = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+            return { open: !!s && !s.hidden && s.classList.contains('is-open'), title: t && t.textContent.trim(),
+                     lede: s && s.querySelector('.post-lede').textContent.trim(),
+                     fields: s ? [...s.querySelectorAll('input, textarea')].filter(e => e.type !== 'hidden' && shown(e))
+                                  .map(e => [e.id, parseFloat(getComputedStyle(e).fontSize)]) : [],
+                     parts: s ? [...s.querySelectorAll('[data-ask-part]')].filter(shown).length : -1,
+                     buttons: s ? [...s.querySelectorAll('.post-sheet-acts button')].filter(shown).map(e => e.textContent.trim()) : [],
+                     focus: document.activeElement && document.activeElement.id }; }"""
+        sheet = v.pg.evaluate(SHEET)
+        check("Sign in says, under how a new phone signs in: \"Lost them all? Ask for a one-time link\", the button 44px"
+              " or more; it raises its sheet (\"Ask for a one-time link\", who makes it and how it works), the handle"
+              " ready to type, its two fields 16px or more, Cancel and Send",
+              bool(line) and line["words"] == "Lost them all? Ask for a one-time link" and line["h"] >= 44
+              and line["before"] == "Choose Sign in with a passkey, and your browser can use the phone your passkey is on."
+              and sheet["open"] and sheet["title"] == "Ask for a one-time link"
+              and sheet["lede"].startswith("One of Blooby’s admins makes it, and gets it to you the way you already know")
+              and [f for f, _ in sheet["fields"]] == ["askHandle", "askNote"] and all(fs >= 16 for _, fs in sheet["fields"])
+              and sheet["buttons"] == ["Cancel", "Send"] and sheet["focus"] == "askHandle", json.dumps([line, sheet]))
+        v.pg.fill("#askHandle", "ana20")
+        v.pg.fill("#askNote", "New phone. It’s Ana, from the drawing class.")
+        press_on(v.pg, "[data-ask-send]")
+        try:
+            v.pg.wait_for_function("() => document.querySelector('#askTitle').textContent.trim() === 'Asked'", timeout=10000)
+        except Exception:
+            pass
+        sent = v.pg.evaluate(SHEET)
+        kept = asks()
+        check("Send asks: the sheet says Asked (\"Keep an eye out: one of Blooby’s admins will get a one-time link to you\"),"
+              " its fields gone and Done in their place; the ask is kept once, for Ana, with what she wrote",
+              sent["title"] == "Asked" and sent["lede"].startswith("Keep an eye out: one of Blooby’s admins will get a")
+              and sent["fields"] == [] and sent["parts"] == 0 and sent["buttons"] == ["Done"]
+              and sent["focus"] != "askHandle"
+              and kept == [("ana20", "New phone. It’s Ana, from the drawing class.")], json.dumps([sent, kept]))
+        v.close()
+        c = Client()
+        c.get("/social/signin")
+        nobody = c.post("/social/signin/ask", {"handle": "nobody_here_20", "note": "hello"})
+        again = c.post("/social/signin/ask", {"handle": "@ana20", "note": "a second note"})
+        bare = c.post("/social/signin/ask", {"handle": "", "note": ""})
+        check("the same answer for any handle, so no answer says who has one: asked, for a handle nobody has (nothing"
+              " kept) and for Ana again (her open ask stays as it was, what she wrote too); no handle at all is asked for",
+              nobody == (200, {"asked": True}) and again == (200, {"asked": True}) and asks() == kept
+              and bare[0] == 400 and (bare[1] or {}).get("error") == "handle", json.dumps([nobody, again, bare]))
+        limited = c.post("/social/signin/ask", {"handle": "bo20", "note": ""})
+        d = Client()
+        d.get("/social/signin")
+        fine = d.post("/social/signin/ask", {"handle": "bo20", "note": "Bo here"})
+        check("three asks an hour from one address, then 429 and nothing kept; another address is not held up",
+              limited[0] == 429 and fine == (200, {"asked": True}) and [h for h, _ in asks()] == ["ana20", "bo20"],
+              json.dumps([limited[0], fine, asks()]))
+        owner.pg.goto(BASE + "/social/you")
+        owner.pg.wait_for_load_state()
+        said = (text_of(owner.pg, "#invTitle + .panel-sub") or "").strip()
+        bo.pg.goto(BASE + "/social/you")
+        bo.pg.wait_for_load_state()
+        members = bo.pg.evaluate("() => document.body.innerText.includes('asking for a way back in')")
+        owner.pg.goto(BASE + "/social/invites")
+        owner.pg.wait_for_load_state()
+        listed = owner.pg.evaluate("""() => { const s = document.querySelector('[aria-labelledby=askListTitle]'); if (!s) return null;
+            const panels = [...document.querySelectorAll('.acct > section.panel')];
+            return { first: panels.indexOf(s) === 0, title: s.querySelector('h2').textContent.trim(),
+                     sub: s.querySelector('.panel-sub').textContent.trim(),
+                     rows: [...s.querySelectorAll('.ask-row')].map(r => [r.querySelector('.key-name').textContent.trim(),
+                            r.querySelector('.key-meta').textContent.replace(/\\s+/g, ' ').trim(),
+                            [...r.querySelectorAll('button')].map(x => x.textContent.trim())]) }; }""")
+        check("an admin's Invites says who is asking first: \"Asking for a way back in\", to send the link the way they"
+              " already reach them, never to an address in an ask; newest first, each their name and handle, when, what"
+              " they wrote, then Not now and Make a sign-in link. Their Settings says \"2 asking for a way back in.\";"
+              " a member's says nothing of it",
+              said == "2 asking for a way back in. Blooby is invite-only for now: you let people in." and members is False
+              and bool(listed) and listed["first"] and listed["title"] == "Asking for a way back in"
+              and listed["sub"] == "Make their sign-in link, then send it the way you already reach them: never to an"
+                                   " address written in an ask."
+              and listed["rows"] == [["Bo Lind · @bo20", "Asked just now · “Bo here”", ["Not now", "Make a sign-in link"]],
+                                     ["Ana Ruiz · @ana20", "Asked just now · “New phone. It’s Ana, from the drawing class.”",
+                                      ["Not now", "Make a sign-in link"]]],
+              json.dumps([said, members, listed]))
+        before = links(ana_id)
+        press_on(owner.pg, ".ask-row:has-text('@ana20') form[action$='/link'] button")
+        made = owner.pg.evaluate("() => ({ title: (document.querySelector('#madeTitle') || {}).textContent || null,"
+                                 " link: (document.querySelector('[data-made-link]') || {}).value || null })")
+        if not press_on(owner.pg, ".ask-row:has-text('@bo20') form[action$='/not-now'] button"):
+            owner.pg.goto(BASE + "/social/invites")
+        gone_panel = owner.pg.locator("[aria-labelledby=askListTitle]").count()
+        check("Make a sign-in link makes Ana's (\"Here’s the sign-in link for @ana20\", shown once) and her ask goes; Not"
+              " now lets Bo's go with nothing made; with none left, no heading is left over nothing",
+              made["title"] == "Here’s the sign-in link for @ana20" and "/social/recover#" in (made["link"] or "")
+              and links(ana_id) == before + 1 and links(bo_id) == 0 and asks() == [] and gone_panel == 0,
+              json.dumps([made, links(ana_id), links(bo_id), asks(), gone_panel]))
+        e = Client()
+        e.get("/social/signin")
+        e.post("/social/signin/ask", {"handle": "bo20", "note": ""})
+        had = len(asks())
+        sign_out_here(bo)
+        back = signin(bo)
+        check("back in by a passkey, an ask of theirs goes by itself (Bo asked again, then signed in)",
+              had == 1 and back.get("path") == "/social/" and asks() == [], json.dumps([had, back, asks()]))
+        e.post("/social/signin/ask", {"handle": "ana20", "note": ""})
+        had = len(asks())
+        ana.pg.goto(BASE + "/social/you/delete")
+        ana.pg.fill("#delConfirm", "@ana20")
+        ana.pg.click("form[action$='/social/you/delete'] button[type=submit]")
+        ana.pg.wait_for_load_state()
+        check("...and with them: an ask of theirs goes with their account", had == 1 and asks() == [],
+              json.dumps([had, asks()]))
+        # SAID BY THE CODE, NOT LEFT TO THE CASCADE: on a copy of the database,
+        # with SQLite's cascade off (SKRIBL_SQLITE_FOREIGN_KEYS=0, the
+        # documented opt-out), deleting Bo takes the ask he made again.
+        e.post("/social/signin/ask", {"handle": "bo20", "note": ""})
+        copy = os.path.join(TMP, "asks-copy.db")
+        src, dst = sqlite3.connect(DB), sqlite3.connect(copy)
+        src.backup(dst)
+        src.close()
+        dst.close()
+        PROBE = r"""
+import json, sys
+from app import create_app, db
+import sqlalchemy as sa
+app = create_app()
+with app.app_context():
+    from social.models import Person, WayBackAsk
+    from social.accounts import delete_person
+    fk = db.session.execute(sa.text("PRAGMA foreign_keys")).scalar()
+    pid = db.session.execute(sa.select(Person.id).where(Person.handle_key == sys.argv[1])).scalar_one()
+    n = lambda: db.session.execute(sa.select(sa.func.count()).select_from(WayBackAsk)
+                                   .where(WayBackAsk.person_id == pid)).scalar()
+    before = n()
+    delete_person(db.session, pid)
+    db.session.commit()
+    print(json.dumps({"fk": fk, "asks": [before, n()]}))
+"""
+        probe = subprocess.run([sys.executable, "-c", PROBE, "bo20"], cwd=ROOT, capture_output=True, text=True,
+                               timeout=120, env=dict(ENV, DATABASE_URL=f"sqlite:///{copy}", SKRIBL_SQLITE_FOREIGN_KEYS="0"))
+        try:
+            said = json.loads(probe.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            said = {"exit": probe.returncode, "err": probe.stderr.strip()[-300:]}
+        check("...said by the code, never left to the cascade: with SQLite's cascade off, deleting Bo takes his ask",
+              said.get("fk") == 0 and said.get("asks") == [1, 0], json.dumps(said))
+        for p_ in (ana, bo):
             p_.close()
 
     if part(16, "no page errors, no console errors, no CSP violations"):
