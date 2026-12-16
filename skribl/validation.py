@@ -1003,6 +1003,14 @@ def _validate_points(points, label, budget, cap=None):
         t = p.get("t")
         if t is not None and (not _finite(t) or abs(t) > POINT_T_LIMIT):
             return f"'{label}[{index}].t' must be a number of milliseconds in range.", budget
+        # WATERCOLOR'S OWN (lib/watercolor.js): a water line's first point
+        # says its paint, and only a water line's; every replay paints the
+        # drawing again from it, so it is checked, never just measured.
+        water = p.get("pen") == "water"
+        if water or "wc" in p:
+            why = _water_error(p.get("wc")) if water else "belongs to a water line's first point"
+            if why:
+                return f"'{label}[{index}].wc' {why}.", budget
     return None, budget
 
 
@@ -1300,9 +1308,53 @@ MAX_PAYLOAD_EXTRA_BYTES = _env_int("SKRIBL_MAX_PAYLOAD_EXTRA_BYTES",
                                    256_000, minimum=1024)
 
 
-# THE PENS A PAPER CHANGES (lib/brushes.js PENS), the one word a line's first
-# point may carry beyond the rule's keys.
-PENS = ("ink", "pencil")
+# THE PENS A PAPER CHANGES (lib/brushes.js PENS), and Watercolor's (lib/
+# watercolor.js), the one word a line's first point may carry beyond the
+# rule's keys.
+PENS = ("ink", "pencil", "water")
+
+# WATERCOLOR (lib/watercolor.js; the owner's "All yes", Dec 16, to its mock):
+# a water line's first point carries its paint and its brush's settings in
+# `wc`, and a paper's moment (Wet paper, Dry paper, a tilt, a take's end) is
+# a one-point line whose `wc` says which. Bounded here key by key, so it is
+# never the measured remainder, and anything else under `wc` is refused.
+WATER_PAINTS = frozenset(("hansa", "ochre", "cadred", "rose", "violet", "ultra", "phthalo",
+                          "cerulean", "indigo", "pgreen", "sap", "sienna", "payne", "white"))
+WATER_SETTINGS = {"w": (1, 12), "b": (0, 100), "g": (10, 100), "e": (0, 100)}
+WATER_MOMENTS = ("wet", "dry", "tilt", "done")
+
+
+def _water_error(wc):
+    """Why a point's `wc` is not Watercolor's, or None. A brush's: `p`, at
+    most two paints, each [one of WATER_PAINTS, its share in (0, 1]] (none is
+    clear water), and its four settings in their ranges. A moment's: `do`,
+    one of WATER_MOMENTS, and for a tilt `a`, its degrees, 0 to 60."""
+    if not isinstance(wc, dict):
+        return "must be an object"
+    if "do" in wc:
+        if wc["do"] not in WATER_MOMENTS:
+            return "names no moment of the paper's"
+        if set(wc) - {"do", "a"}:
+            return "carries more than a moment"
+        if "a" in wc and wc["do"] != "tilt":
+            return "gives degrees to a moment that is not a tilt"
+        if wc["do"] == "tilt" and (not _finite(wc.get("a")) or not 0 <= wc["a"] <= 60):
+            return "has a tilt out of range"
+        return None
+    if set(wc) - {"p", *WATER_SETTINGS}:
+        return "carries more than a brush's paint and settings"
+    paints = wc.get("p")
+    if not isinstance(paints, list) or len(paints) > 2:
+        return "must name at most two paints"
+    for pair in paints:
+        if not (isinstance(pair, list) and len(pair) == 2 and isinstance(pair[0], str)
+                and pair[0] in WATER_PAINTS and _finite(pair[1]) and 0 < pair[1] <= 1):
+            return "names a paint it has not got"
+    for key, (lo, hi) in WATER_SETTINGS.items():
+        v = wc.get(key)
+        if not _finite(v) or not lo <= v <= hi:
+            return f"has its '{key}' out of range"
+    return None
 
 
 def _point_remainder(p):
@@ -1311,9 +1363,10 @@ def _point_remainder(p):
     x, y and size are bounded by _validate_points. The rest of a point the
     editors write (lib/pointwrite.js) is a short colour, a time, two flags and,
     on a line's first point, the pen that drew it (`pen`, one of PENS: the
-    pens on the papers, lib/grain.js), and those are bounded here by their
-    type; anything else, or any of those holding something other than its
-    type, is the remainder and is measured.
+    pens on the papers, lib/grain.js) and a water line's paint (`wc`, checked
+    by _validate_points), and those are bounded here by their type; anything
+    else, or any of those holding something other than its type, is the
+    remainder and is measured.
 
     POINTS WERE THE KEY ONE LEVEL DOWN (v321 preflight, PF-014). The skeleton
     used to blank strokes entirely, on the reasoning that points are bounded;
@@ -1329,6 +1382,8 @@ def _point_remainder(p):
         if k in ("start", "erase") and isinstance(v, bool):
             continue
         if k == "pen" and v in PENS:
+            continue
+        if k == "wc" and p.get("pen") == "water" and _water_error(v) is None:
             continue
         if k == "color" and isinstance(v, str) and len(v) <= 32:
             continue
