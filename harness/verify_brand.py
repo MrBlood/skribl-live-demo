@@ -36,9 +36,10 @@ everything the site says of them is made from it.
 6. IT FITS A PHONE. With the switch on, Home's row on a 402px phone, in this
    box's face and in CI's DejaVu Sans, holds the rule verify_socialfollow 16
    holds Flows to: the page never wider than the phone, the pill and the way
-   in on one line 8px apart or more, the way in whole and 44px tall, each of
-   the pill's words whole with 8px or more a side, and where the pill's own
-   width fits, nothing giving way; under 390px the way in takes the next
+   in on one line 8px apart or more, the way in whole, with its TV (the
+   owner, Dec 16: "I think you can fit the tv on the bloobtoob button"), and
+   44px tall, each of the pill's words whole with 8px or more a side, and
+   where the pill's own width fits, nothing giving way; under 390px the way in takes the next
    line, whole, with its TV; the Gallery's keeps its TV and its size.
 
 No server of the harness's: the app in-process, on a fresh SQLite file
@@ -512,13 +513,15 @@ def home_fits(v, width):
     if v["way"]["text"] != "BloobToob" or v["way"]["h"] < 44 or v["way"]["right"] > width + 0.5:
         return False
     if width >= 390:
-        return (v["line"] and v["gap"] >= 8 and v["flows"] >= -0.5
+        # ITS TV FITS (the owner, Dec 16, of the live row on a phone: "I think you can fit the tv on the
+        # bloobtoob button, can't you?", then "yes"): at 402px BloobToob draws its TV, and the rule holds.
+        return (v["line"] and v["gap"] >= 8 and v["flows"] >= -0.5 and v["way"]["tv"]
                 and (not v["fits"] or all(w["side"] >= 13.5 for w in v["words"])))
     return not v["line"] and v["below"] >= 0 and v["way"]["tv"] and all(w["side"] >= 13.5 for w in v["words"])
 
 
 check("Home's row on a 402px phone, the switch on, in this box's face and in CI's DejaVu Sans: the page no wider than"
-      " the phone; the pill and BloobToob on one line, 8px apart or more, BloobToob whole and 44px tall; each of the"
+      " the phone; the pill and BloobToob on one line, 8px apart or more, BloobToob whole, with its TV, and 44px tall; each of the"
       " pill's words whole in its option with 8px or more a side, and where the pill's own width fits, nothing gives"
       " way (verify_socialfollow 16's rule for Flows)",
       all(home_fits(fits.get(f"{f} 402 home"), 402) for f in ("site", "dejavu")),

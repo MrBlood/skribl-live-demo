@@ -4563,15 +4563,22 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
    34px wider than Flows with its play. On Home, beside the three-word pill,
    a 402px phone kept 8px a side in each option's words in this box's face
    and 2px in CI's DejaVu Sans, under the pill's 8 (verify_brand). So from
-   390 to 449px wide Home's way in draws its word alone, in the pill's 13px,
-   and closer (the TV is decoration; the word is the button's name); under
-   390 the pill takes its own line and the way in the next, whole. The
-   Gallery's, beside the title, keeps its TV and its size. Off, the row has
-   no mark and none of this applies. */
+   390 to 449px wide Home's way in draws its word in the pill's 13px, and
+   closer; under 390 the pill takes its own line and the way in the next,
+   whole. The Gallery's, beside the title, keeps its TV and its size. Off,
+   the row has no mark and none of this applies.
+   ITS TV FITS (the owner, Dec 16, of the live row on a phone: "I think you
+   can fit the tv on the bloobtoob button, can't you?", then "yes"): from 390
+   to 449px the TV is 16px, as the 13px word wants, 4px from it, and the
+   button's padding on its side 6px (the drawing's own margin sets its ink
+   8px in, as the word's other side is). Measured at 402px: the pill's words
+   keep their full 14px a side in this box's face, nothing giving way, and
+   8.3px in CI's DejaVu Sans, over the floor; the Gallery's 18px TV left 7.1
+   there. */
 @media (min-width: 390px) and (max-width: 449.98px) {
   .wt-row[data-bloobtoob] { gap: 8px; }
-  .wt-row[data-bloobtoob] .wt-go { padding-inline: 8px; font-size: 13px; }
-  .wt-row[data-bloobtoob] .wt-go .ic { display: none; }
+  .wt-row[data-bloobtoob] .wt-go { padding-inline: 6px 8px; gap: 4px; font-size: 13px; }
+  .wt-row[data-bloobtoob] .wt-go .ic { width: 16px; height: 16px; }
 }
 @media (max-width: 389.98px) {
   .wt-row[data-bloobtoob] { flex-direction: column; gap: 8px; margin-bottom: 14px; }
