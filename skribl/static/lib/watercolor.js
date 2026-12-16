@@ -348,13 +348,14 @@
      * here as in a replay; and the brush resting there, still feeding the
      * paper, on the steps' own clock. Its width is the point's own (the
      * brush's size and the hand's press, as every brush keeps it). */
-    function line(pts, i, brush, at) {
-      var pl = paintsOf(brush.p), wo = waterOf(brush), a = pts[i - 1] || pts[i], b = pts[i],
+    function line(pts, i, brush, at, first) {
+      first = first || 0;
+      var on = i > first, pl = paintsOf(brush.p), wo = waterOf(brush), a = on ? pts[i - 1] : pts[i], b = pts[i],
           r = (b.size > 0 ? b.size : 40) / 2;
       var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)), n = Math.max(1, Math.ceil(len / Math.max(1.5, r * 0.12)));
-      var ux = len ? (b.x - a.x) / len : 1, uy = len ? (b.y - a.y) / len : 0, ph = (pts[0].x * 0.37 + pts[0].y * 0.11) % 6.283;
-      for (var k = i ? 1 : 0; k <= n; k++) {
-        dab(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, r, pl, wo, i ? Math.min(1, len / n / (r * 0.3)) : 1, ux, uy, ph);
+      var ux = len ? (b.x - a.x) / len : 1, uy = len ? (b.y - a.y) / len : 0, ph = (pts[first].x * 0.37 + pts[first].y * 0.11) % 6.283;
+      for (var k = on ? 1 : 0; k <= n; k++) {
+        dab(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, r, pl, wo, on ? Math.min(1, len / n / (r * 0.3)) : 1, ux, uy, ph);
       }
       pen = { x: b.x, y: b.y, r: r, pl: pl, wo: wo, at: stepOf(at) };
     }
@@ -667,8 +668,94 @@
     };
   }
 
+  /* A DRAWING'S WATER AS A REPLAY PAINTS IT (every player keeps one beside
+   * its ink: the Pad's Play, the link page, the feed's player). Before a
+   * player lays point k it asks reach(k): the water worked through every
+   * point before k, each at its time on the water's clock (the sum of the
+   * forward gaps, as lib/replayline.js clockMap counts the replay), a water
+   * line's dabs and its lift after its last point, the paper's moments, and
+   * a take's drying: at its Done, where the next take begins, and after the
+   * last point (end). With a deadline it answers false when it ran out, and
+   * is asked again: the player waits for the water. toward(k, f) moves the
+   * water f of the way to point k's time while the replay crosses the gap.
+   * A water line is a line whose first point has `pen: 'water'` and its
+   * brush in `wc`; a moment is such a one-point line whose `wc` has `do`.
+   *
+   *   var tr = SkriblWatercolor.track(strokes, { w, h, paper, ground })  */
+  var LINE = 1, MOMENT = 2, LAST = 4, SEAM = 8, DONE = 16;
+  function track(strokes, opts) {
+    opts = opts || {};
+    var n = strokes.length, at = new Float64Array(n), first = new Int32Array(n), flags = new Uint8Array(n);
+    var sum = 0, prev = null, line0 = -1, any = false;
+    for (var k = 0; k < n; k++) {
+      var q = strokes[k] || {}, t = typeof q.t === 'number' && isFinite(q.t) ? q.t : 0;
+      if (prev != null && t < prev) flags[k] |= SEAM;
+      sum += prev == null ? 0 : Math.max(0, t - prev);
+      prev = t; at[k] = sum;
+      if (k === 0 || q.start === true) {
+        if (line0 >= 0 && k > 0) flags[k - 1] |= LAST;
+        line0 = q.pen === 'water' && q.wc && typeof q.wc === 'object' ? k : -1;
+        if (line0 >= 0) any = true;
+      }
+      first[k] = line0;
+      if (line0 >= 0) flags[k] |= strokes[line0].wc.do ? (strokes[line0].wc.do === 'done' ? MOMENT | DONE : MOMENT) : LINE;
+    }
+    if (line0 >= 0 && n) flags[n - 1] |= LAST;
+    var wc = any ? create(opts.w, opts.h, opts) : null, next = 0, phase = 0, ended = false;
+    function moment(d) {
+      if (d.do === 'wet') wc.wet();
+      else if (d.do === 'dry') wc.dry();
+      else if (d.do === 'tilt') wc.tilt(d.a);
+    }
+    function reach(k, until) {
+      if (!wc) { next = Math.max(next, Math.min(k, n)); return true; }
+      if (k > n) k = n;
+      while (next < k) {
+        var f = flags[next];
+        if (phase === 0) { if ((f & SEAM) && !wc.settle(until)) return false; phase = 1; }
+        if (phase === 1) { if (!wc.to(at[next], until)) return false; phase = 2; }
+        if (phase === 2) {
+          if (f & LINE) wc.line(strokes, next, strokes[first[next]].wc, at[next], first[next]);
+          else if (f & MOMENT) moment(strokes[first[next]].wc);
+          phase = f & DONE ? 3 : 4;
+        }
+        if (phase === 3) { if (!wc.settle(until)) return false; }
+        if (f & LAST) wc.lift();
+        next++; phase = 0;
+      }
+      return true;
+    }
+    function toward(k, f, until) {
+      if (!wc || next !== k || phase !== 0 || k >= n || k < 1) return true;
+      return wc.to(at[k - 1] + (at[k] - at[k - 1]) * Math.max(0, Math.min(1, f)), until);
+    }
+    function end(until) {
+      if (!wc) return true;
+      if (!reach(n, until)) return false;
+      if (!wc.settle(until)) return false;
+      ended = true;
+      return true;
+    }
+    function reset() { next = 0; phase = 0; ended = false; if (wc) wc.reset(); }
+    return {
+      has: any, water: wc, reach: reach, toward: toward, end: end, reset: reset,
+      at: function () { return next; }, ended: function () { return ended; },
+      draw: function (ctx) { if (wc) wc.draw(ctx); },
+      time: function (k) { return k < n ? at[k] : sum; }
+    };
+  }
+  /* Whether a drawing's points hold any watercolor (a player asks before it
+   * fetches this file: the same test, written there). */
+  function has(strokes) {
+    for (var k = 0; k < (strokes || []).length; k++) {
+      var q = strokes[k];
+      if (q && (k === 0 || q.start === true) && q.pen === 'water') return true;
+    }
+    return false;
+  }
+
   global.SkriblWatercolor = {
-    create: create, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
+    create: create, track: track, has: has, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
     CELL: CELL, HZ: HZ
   };
 })(window);

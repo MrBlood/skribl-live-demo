@@ -39,7 +39,8 @@
 (function () {
   'use strict';
 
-  var BR = { pen: { w: 1, a: 1 }, marker: { w: 2.2, a: 0.7 }, pencil: { w: 0.55, a: 0.85 }, airbrush: { w: 2.6, a: 0.28 }, ink: { w: 1, a: 1 } };
+  var BR = { pen: { w: 1, a: 1 }, marker: { w: 2.2, a: 0.7 }, pencil: { w: 0.55, a: 0.85 }, airbrush: { w: 2.6, a: 0.28 }, ink: { w: 1, a: 1 },
+             watercolor: { w: 3, a: 0.45 } };
   var JITTER = { off: 2.4, low: 1, high: 0 };
   var PANEL_ID = { brush: 'dpBrush', size: 'dpSize', feel: 'dpFeel', eraser: 'dpEraser' };
 
@@ -118,7 +119,19 @@
       x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
       x.restore();
     }
+    /* Watercolor's picture: a wash, two paints bleeding where they meet
+     * (the mock's, Dec 16), whatever the pen's colour. */
+    function wash(c) {
+      var g = prep(c); if (!g) return;
+      var x = g.x, w = g.w, h = g.h;
+      [['#4fa3d6', 0.3, 0.55, 0.62], ['#eec11c', 0.66, 0.45, 0.5]].forEach(function (d) {
+        var cx = w * d[1], cy = h * d[2], r = h * d[3] + w * 0.08, gr = x.createRadialGradient(cx, cy, 1, cx, cy, r);
+        gr.addColorStop(0, d[0] + 'cc'); gr.addColorStop(0.75, d[0] + '88'); gr.addColorStop(1, d[0] + '00');
+        x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      });
+    }
     function wave(c, o, S, color, pale) {
+      if ((o.brush || S.brush) === 'watercolor') { wash(c); return; }
       var g = prep(c); if (!g) return;
       var x = g.x, w = g.w, h = g.h, brush = o.brush || S.brush, sz = o.size || 4, n = 64, pts = [], i;
       for (i = 0; i <= n; i++) {

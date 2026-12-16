@@ -33,6 +33,13 @@
  *             darker, at its Bleed rate toward its Pool size, each with its own
  *             time -- still only a width and a colour per point, so the player
  *             replays the pool growing, at every speed, without knowing ink.
+ *   watercolor  Paint as water on the paper (the owner's "All yes", Dec 16, to
+ *             its mock's A: a sixth brush under Ink). The one brush whose look
+ *             is not a width and a colour: its line's first point keeps its
+ *             paint and settings (`pen: 'water'`, `wc`, below), and a painter
+ *             works the water out from them (lib/watercolor.js). Each point
+ *             still carries a width and a see-through colour of its paint, so
+ *             a player that does not know watercolor draws a soft line there.
  *
  * SPEED IS MEASURED IN PIXELS PER POINT, not per millisecond. Point spacing is
  * what the eye reads as "drawn fast", and it is available on every surface
@@ -51,9 +58,10 @@
     marker:   { width: 1.55, alpha: 0.72, taper: 0 },
     pencil:   { width: 0.62, alpha: 0.9,  taper: 0.55 },
     airbrush: { width: 2.6,  alpha: 0.22, taper: 0.15 },
-    ink:      { width: 1.0,  alpha: 1.0,  taper: 0 }
+    ink:      { width: 1.0,  alpha: 1.0,  taper: 0 },
+    watercolor: { width: 1.0, alpha: 1.0, taper: 0 }
   };
-  var NAMES = ['pen', 'marker', 'pencil', 'airbrush', 'ink'];
+  var NAMES = ['pen', 'marker', 'pencil', 'airbrush', 'ink', 'watercolor'];
   /* THE PENS A PAPER CHANGES (B: the owner's "Yes to all", Dec 15): a line
    * drawn with one notes it on its first point (`pen`), and every painter
    * lays it on the drawing's paper as the mock did (lib/grain.js pen): Ink
@@ -62,7 +70,7 @@
    * the mock, and note nothing. That note is the one exception to "no
    * payload field" above: what a paper does cannot be said in a width and a
    * colour, and a drawing whose paper is changed afterwards stays true. */
-  var PENS = { ink: 1, pencil: 1 };
+  var PENS = { ink: 1, pencil: 1, watercolor: 'water' };
   var current = 'pen';
 
   try {
@@ -96,12 +104,61 @@
    * tau from 6 s (rate 0) to 0.4 s (rate 100). Halfway at tau * ln 2, which is
    * what the drawer says. */
   function tau(rate) { return 6 * Math.pow(0.4 / 6, rate / 100); }
+
+  /* WATERCOLOR'S OWN, kept as Ink's are: Water (1-12: how long it stays wet,
+   * a dry brush at 3 or less), Bleed, Pigment and Edges (lib/watercolor.js
+   * SETTINGS, as a line keeps them: w, b, g, e); and its paint: the tin
+   * (a palette), the paint picked (or clear water), and a second paint
+   * mixed in at a share you set. */
+  var WC_KEY = 'skribl_watercolor';
+  var WC_DEFAULTS = { w: 5, b: 55, g: 65, e: 45 };
+  var WC_RANGE = { w: [1, 12], b: [0, 100], g: [10, 100], e: [0, 100] };
+  var wc = { pal: 'nine', paint: 'cerulean', mix: '', share: 30 };
+  (function () {
+    var got = null;
+    try { got = JSON.parse(localStorage.getItem(WC_KEY) || 'null'); } catch (e) {}
+    for (var k in WC_DEFAULTS) {
+      var v = got && typeof got[k] === 'number' ? got[k] : WC_DEFAULTS[k];
+      wc[k] = Math.max(WC_RANGE[k][0], Math.min(WC_RANGE[k][1], Math.round(v)));
+    }
+    if (got && typeof got.pal === 'string') wc.pal = got.pal;
+    if (got && typeof got.paint === 'string') wc.paint = got.paint;
+    if (got && typeof got.mix === 'string') wc.mix = got.mix;
+    if (got && typeof got.share === 'number') wc.share = Math.max(10, Math.min(90, Math.round(got.share)));
+  })();
+  function saveWater() { try { localStorage.setItem(WC_KEY, JSON.stringify(wc)); } catch (e) {} }
+  /* The brush as a line keeps it on its first point (`wc`): its paints, as
+   * [id, share] pairs (none for clear water), and its four settings. */
+  function water() {
+    var p = [];
+    if (wc.paint && wc.paint !== 'water') {
+      if (wc.mix && wc.mix !== wc.paint) p = [[wc.paint, (100 - wc.share) / 100], [wc.mix, wc.share / 100]];
+      else p = [[wc.paint, 1]];
+    }
+    return { p: p, w: wc.w, b: wc.b, g: wc.g, e: wc.e };
+  }
+  function waterState() { return { pal: wc.pal, paint: wc.paint, mix: wc.mix, share: wc.share, w: wc.w, b: wc.b, g: wc.g, e: wc.e }; }
+  function setWater(k, v) {
+    if (k in WC_DEFAULTS) {
+      if (typeof v !== 'number' || isNaN(v)) return waterState();
+      wc[k] = Math.max(WC_RANGE[k][0], Math.min(WC_RANGE[k][1], Math.round(v)));
+    } else if (k === 'share') {
+      if (typeof v !== 'number' || isNaN(v)) return waterState();
+      wc.share = Math.max(10, Math.min(90, Math.round(v)));
+    } else if (k === 'pal' || k === 'paint' || k === 'mix') {
+      wc[k] = String(v || '');
+    } else return waterState();
+    saveWater();
+    return waterState();
+  }
+  /* What the Water slider says: how long the paint stays wet, or a dry brush. */
+  function waterSay(w) { return w <= 3 ? 'a dry brush' : 'wet for about ' + w + ' s'; }
   function halfSpread(rate) { return tau(rate) * Math.LN2; }
   var inkW = 0;   // the width Ink laid last, so the next point eases from it
   var inkBase = 0;   // the brush's own width (size, and a stylus's press) at the last point
 
   function name() { return current; }
-  function penNote() { return PENS[current] ? current : ''; }
+  function penNote() { var n = PENS[current]; return n ? (typeof n === 'string' ? n : current) : ''; }
   function preset() { return PRESETS[current] || PRESETS.pen; }
 
   function setBrush(n) {
@@ -207,6 +264,28 @@
         });
       });
     }
+    // WATERCOLOR'S SETTINGS, the same way, while it is the brush.
+    var wsets = document.getElementById('wcSets');
+    if (wsets) {
+      Object.keys(WC_DEFAULTS).forEach(function (k) {
+        var id = 'wc' + k.toUpperCase();
+        var input = document.getElementById(id), out = document.getElementById(id + 'Val');
+        if (!input) return;
+        var says = function () { return k === 'w' ? waterSay(wc.w) : wc[k] + '%'; };
+        input.value = String(wc[k]);
+        fill(input);
+        if (out) out.textContent = says();
+        input.addEventListener('input', function () {
+          setWater(k, parseFloat(input.value));
+          fill(input);
+          if (out) out.textContent = says();
+        });
+      });
+    }
+    // A page whose drawer has no choice for the brush kept (Flip, while
+    // Watercolor is the Pad's alone) draws with the Pen, and keeps the
+    // choice for the page that has it.
+    if (!seg.querySelector('[data-brush="' + current + '"]')) current = 'pen';
     function render() {
       var btns = seg.querySelectorAll('[data-brush]');
       for (var i = 0; i < btns.length; i++) {
@@ -216,6 +295,7 @@
         btns[i].setAttribute('aria-pressed', String(on));
       }
       if (sets) sets.hidden = current !== 'ink';
+      if (wsets) wsets.hidden = current !== 'watercolor';
     }
     seg.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-brush]') : null;
@@ -233,7 +313,8 @@
     name: name, setBrush: setBrush, preset: preset, PENS: PENS, penNote: penNote,
     shape: shape, alphaFor: alphaFor, colorFor: colorFor, create: create,
     ink: inkSettings, setInk: setInk, inkFollow: inkFollow, inkRest: inkRest, tau: tau, halfSpread: halfSpread,
-    INK_DEFAULTS: INK_DEFAULTS
+    INK_DEFAULTS: INK_DEFAULTS,
+    water: water, waterState: waterState, setWater: setWater, waterSay: waterSay, WC_DEFAULTS: WC_DEFAULTS
   };
   if (typeof window !== 'undefined') window.SkriblBrush = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
