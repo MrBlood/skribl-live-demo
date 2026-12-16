@@ -59,7 +59,7 @@
     pencil:   { width: 0.62, alpha: 0.9,  taper: 0.55 },
     airbrush: { width: 2.6,  alpha: 0.22, taper: 0.15 },
     ink:      { width: 1.0,  alpha: 1.0,  taper: 0 },
-    watercolor: { width: 1.0, alpha: 1.0, taper: 0 }
+    watercolor: { width: 3.0, alpha: 1.0, taper: 0 }
   };
   var NAMES = ['pen', 'marker', 'pencil', 'airbrush', 'ink', 'watercolor'];
   /* THE PENS A PAPER CHANGES (B: the owner's "Yes to all", Dec 15): a line
@@ -296,6 +296,10 @@
       }
       if (sets) sets.hidden = current !== 'ink';
       if (wsets) wsets.hidden = current !== 'watercolor';
+      // The colour row becomes the paints while Watercolor is the brush
+      // (lib/paintrow.js; styles.css body.brush-water).
+      document.body.classList.toggle('brush-water', current === 'watercolor');
+      try { document.dispatchEvent(new CustomEvent('skribl:brush', { detail: current })); } catch (e) {}
     }
     seg.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-brush]') : null;

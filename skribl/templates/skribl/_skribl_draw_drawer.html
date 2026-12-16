@@ -68,6 +68,20 @@
         <input type="color" id="customColorInput" value="#ff6b6b" aria-label="Custom drawing color">
       </span>
     </div>
+    {%- if kind == 'pad' %}
+    {# WATERCOLOR'S PAINTS, where the colours are while it is the brush (the
+       owner's "All yes", Dec 16, to its mock's A): the tin's paints and clear
+       water, the tins under them, and what the paint picked does, with Mix
+       for a second paint in a share you set (lib/paintrow.js). Shown for the
+       brush (body.brush-water, styles.css) and the pen's target
+       (lib/painttarget.js), in place of the pen's colours. #}
+    <div class="color-group paint-group" id="paintGroup" data-target="stroke" role="group" aria-label="Paints"></div>
+    <div class="paint-more" id="paintMore" data-target="stroke">
+      <div class="paint-tins" id="paintTins" role="group" aria-label="Tins"></div>
+      <p class="paint-say" id="paintSay"></p>
+      <div class="dp-ink-row paint-share" id="paintShare" hidden><label class="draw-section-label" for="paintShareRange">Second paint</label><span class="prop-val">30%</span><input type="range" id="paintShareRange" class="slider" min="10" max="90" value="30" step="5"></div>
+    </div>
+    {%- endif %}
     <div class="recent-row" id="recentRow" hidden>
       <span class="draw-section-label recent-label">Recent</span>
       <div class="recent-colors" id="recentColors"></div>

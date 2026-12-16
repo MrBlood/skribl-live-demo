@@ -26,7 +26,7 @@
       // The colour tools go with the pen's colours: the eyedropper and
       // Recolor are both about the pen (the drawer partial). The paper goes
       // with the ground's (the papers, A).
-      ['colorGroup', 'colorTools', 'bgGroup', 'grainGroup'].forEach(function (id) {
+      ['colorGroup', 'colorTools', 'bgGroup', 'grainGroup', 'paintGroup', 'paintMore'].forEach(function (id) {
         var g = document.getElementById(id);
         if (g) g.hidden = g.dataset.target !== target;
       });

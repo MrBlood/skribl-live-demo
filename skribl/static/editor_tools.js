@@ -90,6 +90,8 @@
   const brushSeg = document.getElementById('brushSeg');
   if (brushSeg && window.SkriblBrush) {
     window.SkriblBrush.create({ seg: brushSeg });
+    // Watercolor's paints, in the colour row while it is the brush (lib/paintrow.js).
+    if (window.SkriblPaintRow) window.SkriblPaintRow.mount();
   }
 
   const pressureSeg = document.getElementById('pressureSeg');

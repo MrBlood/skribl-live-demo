@@ -558,7 +558,7 @@ window._skriblPadWater = () => { padWaterKick(); return PW.wc; };
     const say = () => { if (tv) tv.textContent = +tilt.value ? tilt.value + '°' : 'flat'; };
     tilt.addEventListener('input', () => { say(); tilt.style.setProperty('--slider-fill', (+tilt.value / 60 * 100) + '%'); });
     tilt.addEventListener('change', () => { padWaterMoment('tilt', +tilt.value); });
-    say();
+    say(); tilt.style.setProperty('--slider-fill', (+tilt.value / 60 * 100) + '%');
   }
 })();
 
