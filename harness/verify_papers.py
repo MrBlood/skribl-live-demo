@@ -189,8 +189,15 @@ with sync_playwright() as p:
         check(f"{name}: no two papers' pictures alike", tiles and len({round(t, 1) for t in tiles}) == 7, str(tiles))
         plain_canvas = canvas_spread(pg, e["canvas"])
         drawer(pg, "background")
+        PENS = "() => { const e = document.getElementById('grainPens'); return e ? { hidden: e.hidden, words: e.textContent.trim() } : null; }"
+        plain_pens = pg.evaluate(PENS)
         pick(pg, "hemp")
         row = pg.evaluate(ROW)
+        hemp_pens = pg.evaluate(PENS)
+        check(f"{name}: a pick says what the paper does to Ink and the Pencil, a line of its own (Hemp: \"Ink feathers out"
+              f" along its strands.\"); Plain, which does nothing to them, says none (the pens on the papers)",
+              hemp_pens == {"hidden": False, "words": "Ink feathers out along its strands."}
+              and plain_pens is not None and plain_pens["hidden"], json.dumps([plain_pens, hemp_pens]))
         spec = pg.evaluate("() => document.querySelector('#grainSeg [data-grain=hemp]').dataset.spec")
         check(f"{name}: a pick lights that paper alone, and says its spec and its words",
               row["on"] == ["hemp"] and row["pressed"] == ["hemp"] and row["spec"] == spec and row["say"].endswith("Any colour above, Dark too."),
@@ -255,9 +262,9 @@ with sync_playwright() as p:
         for theme in ("light", "dark"):
             ctx, pg, errs = open_editor(b, "Pad", theme=theme)
             drawer(pg, "background"); pick(pg, "cold")
-            got = {k: painted_contrast(pg, s) for k, s in (("spec", "#grainSpec"), ("words", "#grainSay"))}
+            got = {k: painted_contrast(pg, s) for k, s in (("spec", "#grainSpec"), ("words", "#grainSay"), ("pens", "#grainPens"))}
             on = pg.evaluate("() => document.documentElement.getAttribute('data-theme')")
-            check(f"Pad, {theme}: the paper's spec and its words read at 7:1 or more, as painted",
+            check(f"Pad, {theme}: the paper's spec, its words and its pens' line read at 7:1 or more, as painted",
                   on == theme and all(v >= 7 for v in got.values()), f"{on}: {got}")
             ctx.close()
 
