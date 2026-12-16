@@ -65764,3 +65764,21 @@ LEARNED, FOR THE NEXT SESSION:
   made the small fixes' and scratch to watch's mocks while B was built. Its
   pictures were on the server; the test viewer here 404'd some of them:
   ask the owner whether every picture shows.
+
+## After v331 -- The drawer says what each paper does to Ink and the Pencil (the owner's "All yes", Dec 16)
+
+The owner, Dec 16 at about 4:25 AM, "All yes" to the list after the handoff,
+its item 4: "one line in the drawer saying what each paper does to Ink and
+the Pencil". Under the Paper row, after the chosen paper's own words, a line
+of its own (`data-pens` on each paper, `#grainPens`, lib/grainrow.js), Pad and
+Flip alike (one drawer), none on Plain, which does nothing to them:
+- Cold press: "Ink feathers a little; the Pencil catches its tooth."
+- Hot press: "Ink and the Pencil stay crisp."
+- Rough: "The Pencil is grainy here; Ink feathers a little."
+- Hemp: "Ink feathers out along its strands."
+- Sketchbook: "Ink feathers out; the Pencil goes on smooth."
+- Parchment: "Ink and the Pencil stay crisp."
+Each follows the paper's own tooth and thirst (lib/grain.js), as the mock's
+words did. The line wears the paper's words' own style: 8.98:1 in light, 9.69:1
+in dark, as painted. `verify_papers` reads it (Hemp's in full, Plain's none,
+Pad and Flip) and its contrast; shown red without the line.

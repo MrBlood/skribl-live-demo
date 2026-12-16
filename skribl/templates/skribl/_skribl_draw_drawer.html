@@ -95,20 +95,23 @@
        lib/grainrow.js paints each choice on the ground chosen and hands a pick
        to the editor, which lays the paper (lib/grain.js) and keeps it with the
        drawing, background.grain. A choice's words are its own: data-spec and
-       data-say, said under the row for the one chosen. #}
+       data-say, said under the row for the one chosen; and what it does to
+       Ink and the Pencil, data-pens (the pens on the papers, B: the owner's
+       "All yes", Dec 16), a line of its own, none on Plain. #}
     <div class="bg-paper" id="grainGroup" data-target="background" hidden>
       <span class="draw-section-label">Paper</span>
       <div class="dp-choices dp-four bg-papers" id="grainSeg" role="group" aria-label="Paper">
         <button type="button" class="dp-choice active" data-grain="" aria-pressed="true" data-spec="No grain" data-say="Flat and even, the paper every drawing has had."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Plain</span></button>
-        <button type="button" class="dp-choice" data-grain="cold" aria-pressed="false" data-spec="300 gsm · 100% cotton · cold pressed" data-say="The classic watercolour paper, with a medium tooth."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Cold press</span></button>
-        <button type="button" class="dp-choice" data-grain="hot" aria-pressed="false" data-spec="300 gsm · 100% cotton · hot pressed" data-say="Smooth as a plate, with the faintest tooth."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Hot press</span></button>
-        <button type="button" class="dp-choice" data-grain="rough" aria-pressed="false" data-spec="300 gsm · 100% cotton · rough" data-say="A deep tooth, its hills catching the light."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Rough</span></button>
-        <button type="button" class="dp-choice" data-grain="hemp" aria-pressed="false" data-spec="290 gsm · hemp and cotton · natural" data-say="Fibrous: you can see its strands."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Hemp</span></button>
-        <button type="button" class="dp-choice" data-grain="sketch" aria-pressed="false" data-spec="200 gsm · cellulose · lightly sized" data-say="A drawing book's paper, with a light grain."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Sketchbook</span></button>
-        <button type="button" class="dp-choice" data-grain="parch" aria-pressed="false" data-spec="hard sized · smooth vellum finish" data-say="Smooth, on its own warm mottle."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Parchment</span></button>
+        <button type="button" class="dp-choice" data-grain="cold" aria-pressed="false" data-pens="Ink feathers a little; the Pencil catches its tooth." data-spec="300 gsm · 100% cotton · cold pressed" data-say="The classic watercolour paper, with a medium tooth."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Cold press</span></button>
+        <button type="button" class="dp-choice" data-grain="hot" aria-pressed="false" data-pens="Ink and the Pencil stay crisp." data-spec="300 gsm · 100% cotton · hot pressed" data-say="Smooth as a plate, with the faintest tooth."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Hot press</span></button>
+        <button type="button" class="dp-choice" data-grain="rough" aria-pressed="false" data-pens="The Pencil is grainy here; Ink feathers a little." data-spec="300 gsm · 100% cotton · rough" data-say="A deep tooth, its hills catching the light."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Rough</span></button>
+        <button type="button" class="dp-choice" data-grain="hemp" aria-pressed="false" data-pens="Ink feathers out along its strands." data-spec="290 gsm · hemp and cotton · natural" data-say="Fibrous: you can see its strands."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Hemp</span></button>
+        <button type="button" class="dp-choice" data-grain="sketch" aria-pressed="false" data-pens="Ink feathers out; the Pencil goes on smooth." data-spec="200 gsm · cellulose · lightly sized" data-say="A drawing book's paper, with a light grain."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Sketchbook</span></button>
+        <button type="button" class="dp-choice" data-grain="parch" aria-pressed="false" data-pens="Ink and the Pencil stay crisp." data-spec="hard sized · smooth vellum finish" data-say="Smooth, on its own warm mottle."><canvas class="dp-art" aria-hidden="true"></canvas><span class="dp-v">Parchment</span></button>
       </div>
       <p class="bg-paper-spec" id="grainSpec">No grain</p>
       <p class="bg-paper-say" id="grainSay">Flat and even, the paper every drawing has had. Any colour above, Dark too.</p>
+      <p class="bg-paper-say" id="grainPens" hidden></p>
     </div>
   </div>
 

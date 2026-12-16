@@ -3,7 +3,9 @@
  * WHAT IT OWNS: the row's pictures (each paper on the ground chosen, its
  * grain made stronger so a picture this small shows it), which choice is
  * lit, and the chosen paper's words under the row (its own data-spec and
- * data-say, _skribl_draw_drawer.html). WHAT IT DOES NOT: the paper itself.
+ * data-say, _skribl_draw_drawer.html, and what it does to Ink and the
+ * Pencil, data-pens, a line of its own: the pens on the papers, lib/grain.js
+ * pen). WHAT IT DOES NOT: the paper itself.
  * A pick goes to the editor, which lays it on the canvas (lib/grain.js) and
  * keeps it with the drawing; a drawing opened, or a new one, tells the row
  * which paper it is on.
@@ -20,6 +22,7 @@
   var seg = document.getElementById('grainSeg');
   var spec = document.getElementById('grainSpec');
   var say = document.getElementById('grainSay');
+  var pens = document.getElementById('grainPens');
 
   function attach(o) {
     if (!group || !seg || !o) return { show: function () {}, paint: function () {} };
@@ -34,6 +37,7 @@
         if (on) {
           if (spec) spec.textContent = b.getAttribute('data-spec') || '';
           if (say) say.textContent = (b.getAttribute('data-say') || '') + ' Any colour above, Dark too.';
+          if (pens) { pens.textContent = b.getAttribute('data-pens') || ''; pens.hidden = !pens.textContent; }
         }
       });
     }
