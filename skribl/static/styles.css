@@ -7148,11 +7148,15 @@ body.player-mode .player-shell { position: static; }
 .dp-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dp-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dp-choices > .dp-choice { border: 1px solid transparent; background: var(--menu-paper); box-shadow: var(--paper-ring);
+.dp-choices > .dp-choice, .dp-acts > .dp-choice { border: 1px solid transparent; background: var(--menu-paper); box-shadow: var(--paper-ring);
   border-radius: 16px; color: var(--text-secondary); font-weight: 500; }
-.dp-choices > .dp-choice.active { background: var(--seg-on-fill); border-color: transparent; box-shadow: none; }
+.dp-choices > .dp-choice.active, .dp-acts > .dp-choice[aria-pressed="true"] { background: var(--seg-on-fill); border-color: transparent; box-shadow: none; }
+.dp-acts > .dp-choice[aria-pressed="true"] .dp-k, .dp-acts > .dp-choice[aria-pressed="true"] .dp-v { color: var(--seg-on-ink); }
+/* WATERCOLOR'S PAPER BUTTONS (Wet paper, Dry paper, Wetness): the choices'
+   own look, three to a row, but actions, so no pick-one group (segslider). */
+.dp-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
 .dp-choice.active .dp-k, .dp-choice.active .dp-v { color: var(--seg-on-ink); }
-@media (hover: hover) { .dp-choices > .dp-choice:not(.active):hover { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
+@media (hover: hover) { .dp-choices > .dp-choice:not(.active):hover, .dp-acts > .dp-choice:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
 .dp-sizes { margin-top: 2px; }
 /* INK: the drawer's width under the four brushes, and its own settings under
    it while it is the brush -- each a label, its value in the drawer's own

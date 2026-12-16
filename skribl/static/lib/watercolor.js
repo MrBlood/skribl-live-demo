@@ -19,17 +19,30 @@
  * steps between, never by the clock on the wall.
  *
  *   var wc = SkriblWatercolor.create(w, h, { paper: 'cold', ground: '#f6f2ea' })
- *   wc.line(pts, i, brush)         the dabs of a line's i-th point, as the
- *                                  drawing keeps it ({ x, y, size, t (ms) }),
- *                                  and its brush resting there; brush, the
- *                                  line's first point's `wc`: { p: its paints
- *                                  ([id, share] pairs, none for clear water),
- *                                  w: Water, b: Bleed, g: Pigment, e: Edges }
+ *   wc.line(pts, i, brush, at)     the dabs of a line's i-th point, as the
+ *                                  drawing keeps it ({ x, y, size }), and its
+ *                                  brush resting there; brush, the line's
+ *                                  first point's `wc`: { p: its paints ([id,
+ *                                  share] pairs, none for clear water), w:
+ *                                  Water, b: Bleed, g: Pigment, e: Edges };
+ *                                  at, the point's time on the water's clock
  *   wc.lift()                      the brush comes off the paper
  *   wc.wet() / wc.dry() / wc.tilt(deg)   the paper's own
- *   wc.to(t)                       the water worked out to t seconds; with a
- *                                  deadline (performance.now() ms), it stops
- *                                  there and answers whether it got to t
+ *   wc.to(ms)                      the water worked out to ms on its clock;
+ *                                  with a deadline (performance.now() ms) it
+ *                                  stops there; it answers whether it got
+ *                                  all the way (a call does 240 steps at most)
+ *   wc.settle([until])             a take's end: the water dries out, step by
+ *                                  step, rims and all, while its clock waits
+ *   wc.earliest()                  the earliest ms a point may be laid at now
+ *
+ * THE WATER'S CLOCK is the drawing's own time as every replay counts it
+ * (lib/replayline.js clockMap): the sum of the forward gaps between its
+ * points, so a take begins where the one before ended. The drying at a
+ * take's end (settle) is the water's alone: the clock waits for it, so the
+ * next take paints on the paper as it dried. Everything is in whole steps,
+ * HZ to the second: a time is a step by floor(ms * HZ / 1000), the same in
+ * every browser.
  *   wc.draw(ctx)                   the layer, onto a canvas the drawing's size
  *                                  (ctx's own transform puts it there):
  *                                  see-through where there is no paint
@@ -49,7 +62,7 @@
 (function (global) {
   'use strict';
 
-  var CELL = 4, HZ = 30;
+  var CELL = 4, HZ = 30, REST = 4;   // a brush still for REST steps (0.13 s) is resting
 
   /* THE PAPERS, by the specs a drawing book prints on its cover (the mock's;
    * lib/grain.js draws their look): tooth, how much the grain shows and
@@ -224,7 +237,7 @@
     function use(p) {   // a paint's grids, made when it first comes onto the paper
       if (!P[p]) { P[p] = new Float32Array(N); D[p] = new Float32Array(N); U[p] = new Float32Array(N); DP[p] = new Float32Array(N); }
     }
-    var AP = [], box = null, steps = 0, pen = null, slope = 0;
+    var AP = [], box = null, steps = 0, held = 0, pen = null, slope = 0;
     var pbox = [], dbox = [], ubox = [];
     for (var b0 = 0; b0 < NP; b0++) { pbox.push(null); dbox.push(null); ubox.push(null); }
     var rbox = null, full = true, GD = new Uint8Array(N), showWet = false;
@@ -335,7 +348,7 @@
      * here as in a replay; and the brush resting there, still feeding the
      * paper, on the steps' own clock. Its width is the point's own (the
      * brush's size and the hand's press, as every brush keeps it). */
-    function line(pts, i, brush) {
+    function line(pts, i, brush, at) {
       var pl = paintsOf(brush.p), wo = waterOf(brush), a = pts[i - 1] || pts[i], b = pts[i],
           r = (b.size > 0 ? b.size : 40) / 2;
       var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)), n = Math.max(1, Math.ceil(len / Math.max(1.5, r * 0.12)));
@@ -343,12 +356,12 @@
       for (var k = i ? 1 : 0; k <= n; k++) {
         dab(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, r, pl, wo, i ? Math.min(1, len / n / (r * 0.3)) : 1, ux, uy, ph);
       }
-      pen = { x: b.x, y: b.y, r: r, pl: pl, wo: wo, at: b.t / 1000 };
+      pen = { x: b.x, y: b.y, r: r, pl: pl, wo: wo, at: stepOf(at) };
     }
     function lift() { pen = null; }
 
-    function step(tStep) {
-      if (pen && tStep - pen.at > 0.12) dab(pen.x, pen.y, pen.r * 0.75, pen.pl, pen.wo, 0.5);
+    function step(n) {
+      if (pen && n - pen.at > REST) dab(pen.x, pen.y, pen.r * 0.75, pen.pl, pen.wo, 0.5);
       if (!box) return;
       var X0 = Math.max(0, box.x0 - 2), Y0 = Math.max(0, box.y0 - 2), X1 = Math.min(GW - 1, box.x1 + 2), Y1 = Math.min(GH - 1, box.y1 + 2);
       touch(X0, Y0, X1, Y1);
@@ -471,21 +484,45 @@
       box = alive ? { x0: nx0, y0: ny0, x1: nx1, y1: ny1 } : null;
     }
 
-    /* The water worked out to t seconds of the drawing; with `until` (a
-     * performance.now() deadline), it stops there and answers whether it
+    /* A time on the water's clock, as the step it falls in. */
+    function stepOf(ms) { return Math.floor(ms * HZ / 1000) + held; }
+    /* The water worked out to ms on its clock; with `until` (a
+     * performance.now() deadline), it stops there. It answers whether it
      * got all the way. */
-    function to(t, until) {
-      var n = 0;
+    function to(ms, until) {
+      var n = 0, goal = stepOf(ms);
       // Nothing wet and no brush down: no step moves anything, so the clock
       // skips ahead (a draft opened hours later costs nothing). The last step
-      // or two are still taken one by one, so where it stops is where the
-      // steps would have stopped.
-      if (!box && !pen) { var skip = Math.floor(t * HZ) - 1; if (skip > steps) steps = skip; }
-      while ((steps + 1) / HZ <= t && n < 240) {
-        steps++; step(steps / HZ); n++;
+      // is still taken as a step, so where it stops is where the steps would.
+      if (!box && !pen && goal - 1 > steps) steps = goal - 1;
+      while (steps < goal && n < 240) {
+        steps++; step(steps); n++;
         if (until && global.performance && global.performance.now() > until) break;
       }
-      return (steps + 1) / HZ > t;
+      return steps >= goal;
+    }
+    /* A TAKE'S END (its Done, or where the next take begins): the water dries
+     * out, step by step, so the rims form as they would on a real sheet, and
+     * the drawing's clock waits for it (held grows by every step it takes):
+     * the next take paints on the paper as it dried. Answers whether it is
+     * dry; with `until` it stops at that deadline and is asked again. */
+    function settle(until) {
+      pen = null;
+      var n = 0;
+      while (box && n < 600) {
+        steps++; held++; step(steps); n++;
+        if (until && global.performance && global.performance.now() > until) break;
+      }
+      return !box;
+    }
+    /* The earliest time a point may be laid at now, in whole ms: the first
+     * whose step is the water's own, so the point lands on the step the
+     * water is at, here as in every replay. */
+    function earliest() {
+      var ms = Math.max(0, Math.ceil((steps - held) * 1000 / HZ));
+      while (ms > 0 && stepOf(ms - 1) >= steps) ms--;
+      while (stepOf(ms) < steps) ms++;
+      return ms;
     }
 
     /* WET PAPER: clean water over the whole sheet, a wash the colours
@@ -586,7 +623,7 @@
 
     function snapshot() {
       return { H: H.slice(), S: S.slice(), R: R.slice(), B: B.slice(), E: E.slice(), RUN: RUN.slice(),
-               box: copyBox(box), slope: slope, steps: steps,
+               box: copyBox(box), slope: slope, steps: steps, held: held,
                paints: AP.map(function (p) { return { p: p, P: P[p].slice(), D: D[p].slice(), U: U[p].slice() }; }) };
     }
     function scanBoxes() {
@@ -607,23 +644,23 @@
       AP = s.paints.map(function (x) { return x.p; });
       s.paints.forEach(function (x) { use(x.p); P[x.p].set(x.P); D[x.p].set(x.D); U[x.p].set(x.U); });
       scanBoxes();
-      box = copyBox(s.box); slope = s.slope; steps = s.steps; pen = null; full = true;
+      box = copyBox(s.box); slope = s.slope; steps = s.steps; held = s.held || 0; pen = null; full = true;
     }
     function reset() {
       H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); R.fill(0); B.fill(0); E.fill(0); RUN.fill(0);
       AP.forEach(function (p) { P[p].fill(0); D[p].fill(0); U[p].fill(0); });
       for (var p = 0; p < NP; p++) { pbox[p] = dbox[p] = ubox[p] = null; }
-      AP = []; box = null; steps = 0; pen = null; slope = 0; full = true;
+      AP = []; box = null; steps = 0; held = 0; pen = null; slope = 0; full = true;
     }
 
     paper(opts.paper || '');
     return {
-      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, draw: draw,
+      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, settle: settle, earliest: earliest, draw: draw,
       snapshot: snapshot, restore: restore, reset: reset,
       wetness: function (on) { showWet = !!on; full = true; },
       paper: function (id) { paper(id); },
       ground: function (hex) { RG = rgb(hex).map(lin); full = true; },
-      time: function () { return steps / HZ; },
+      ms: function () { return (steps - held) * 1000 / HZ; },
       steps: function () { return steps; },
       busy: function () { return !!box; },
       size: { w: w, h: h, cols: GW, rows: GH }
