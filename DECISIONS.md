@@ -66024,3 +66024,21 @@ the Pad's water, Mix's words made pale. Every word it adds to the drawer
 reads at 7.36:1 or more in light and 8.52:1 in dark, as painted (the mock
 promised 8.58; the lowest is Mix's accent, in light). `verify_tools`' Ink
 row reads the Pad's six.
+
+WHAT IT DOES TO FLIP: Flip next, named and on the list (FUTURE.md 6ax, step
+2: Flip's own Watercolor, and the GIF and both videos painting the water).
+Until then Flip's Brush is the five it was, it opens on the Pen when the
+Pad's brush was Watercolor, and its How it works says "Air or Ink" as before.
+
+How it works says it: the Pad's Brush names Watercolor, and a tip of its own
+says what Water, Bleed, Pigment and Edges do, and Wet paper, Dry paper,
+Wetness, Tilt, the paints, Mix and Done (`verify_helpclaims` holds each
+button to it). On a phone the paints are the pen row's 24px dots with its
+44px taps, and Mix a word with a finger's room around it.
+
+The player grows: the link page +2,052 B (170,318, verify_jsstrip and
+verify_player_isolation together), after the water's own code went into
+lib/watercolor.js first (-1,428 B); its HTML +78 B (14,727: the module named
+for the page to fetch, as the paper's is); a post's player +1,621 B (94,119,
+verify_inline); the player's reachable lines 1,840 -> 1,859 (verify_seam).
+A long painting autosaves unpacked until step 3 (FUTURE.md 6ax).
