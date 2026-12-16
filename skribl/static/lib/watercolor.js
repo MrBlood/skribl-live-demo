@@ -702,6 +702,12 @@
     }
     if (line0 >= 0 && n) flags[n - 1] |= LAST;
     var wc = any ? create(opts.w, opts.h, opts) : null, next = 0, phase = 0, ended = false;
+    // SAVED STATES along the way, so a seek back starts near its target (a
+    // scrub, scratch to watch): the water as it stood at a line's first
+    // point, its brush lifted, every EVERY steps of its clock; never more
+    // than KEEP, thinned to every other one (and spaced twice as far) when
+    // full, so they stay spread over the whole drawing.
+    var cps = [], every = 300, KEEP = 8, lastCp = -1e9;
     function moment(d) {
       if (d.do === 'wet') wc.wet();
       else if (d.do === 'dry') wc.dry();
@@ -712,6 +718,11 @@
       if (k > n) k = n;
       while (next < k) {
         var f = flags[next];
+        if (phase === 0 && (next === 0 || (strokes[next] && strokes[next].start === true)) &&
+            wc.steps() - lastCp >= every && !(cps.length && cps[cps.length - 1].k >= next)) {
+          if (cps.length >= KEEP) { cps = cps.filter(function (c, i) { return i % 2; }); every *= 2; }
+          cps.push({ k: next, s: wc.snapshot() }); lastCp = wc.steps();
+        }
         if (phase === 0) { if ((f & SEAM) && !wc.settle(until)) return false; phase = 1; }
         if (phase === 1) { if (!wc.to(at[next], until)) return false; phase = 2; }
         if (phase === 2) {
@@ -737,8 +748,19 @@
       return true;
     }
     function reset() { next = 0; phase = 0; ended = false; if (wc) wc.reset(); }
+    /* Back to point k (a seek behind where the water stands): the nearest
+     * saved state at or before it, else the start. Ahead, reach() goes on. */
+    function seek(k) {
+      if (!wc || (k >= next && !ended)) return;
+      var best = null;
+      for (var i = 0; i < cps.length; i++) if (cps[i].k <= k) best = cps[i];
+      ended = false; phase = 0;
+      if (best) { wc.restore(best.s); next = best.k; lastCp = wc.steps(); }
+      else { wc.reset(); next = 0; lastCp = -1e9; }
+    }
     return {
-      has: any, water: wc, reach: reach, toward: toward, end: end, reset: reset,
+      has: any, water: wc, reach: reach, toward: toward, end: end, reset: reset, seek: seek,
+      saved: function () { return cps.length; },
       at: function () { return next; }, ended: function () { return ended; },
       draw: function (ctx) { if (wc) wc.draw(ctx); },
       time: function (k) { return k < n ? at[k] : sum; }
