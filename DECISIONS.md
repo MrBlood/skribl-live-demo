@@ -65892,3 +65892,60 @@ sign-in that left the ask, and the account's delete leaving it, the last
 seen only on a copy of the database with SQLite's cascade off, as the
 bookmarks' probe does); 15 reads the sheet open and the asks on Invites for
 contrast, 44px and 16px; 14 names the table and its indexes.
+
+## After v331 -- Scratch to watch: the drawing a record under the finger, everywhere (the owner's "All yes", Dec 16)
+
+The mock (https://claude.ai/artifact/Ah5zSVTibGWtvNuCgJD4ML) asked three
+things, and the owner's "All yes" answered each with Cal's pick: A, like a
+record (a sideways drag moves the drawing at the finger's speed, about a
+second of it for every 100 px, back un-drawing, stopping when the finger
+stops; let go and it carries on at the viewer's own speed); hold still on it
+and it runs on fast, 4x, then 8x, then 16x, until the finger lifts; and
+everywhere a drawing plays at once.
+
+ONE GESTURE, ONE MODULE. `lib/tappause.js`, which already decided what
+counts as a tap for the Pad, Flip and the link page, now owns the scratch and
+the hold too (`scratch(surface, o)`), so a tap, a scratch and a hold are
+told apart in one place: a press under TAP_MS that moved no more than
+TAP_SLOP is a tap; more than TAP_SLOP sideways, and more sideways than down,
+is a scratch; held still past TAP_MS is a hold (the mock's 0.45 s became the
+tap's own half second, so the two never meet). `lib/replayline.js` `drag()`
+hands the drawing to it and moves the bar and its bubble (the clock, and a
+hold's speed beside it): the Pad's preview and the link page had that drag
+already, the whole width for the whole replay; the post's player (Home, a
+post, the Gallery) gets it now, `lib/tappause.js` loaded beside the line's
+modules; and Flip's editor drops its own copy of the drag for the same
+gesture, its pages turning like a flipbook's edge.
+
+THINGS THE MOCK DID NOT HAVE TO FACE. The post's player starts on a click,
+so the click a scratch or a hold ends with is swallowed (400 ms), never a
+tap. Its box lets a sideways drag through and keeps up and down for the
+page and a pinch for its zoom (`touch-action: pan-y pinch-zoom`), and a long
+press opens no menu (`-webkit-touch-callout: none`, and the contextmenu a
+hold raises refused). A press on a button in the box is the button's.
+
+Not for anybody without a finger or a mouse: screen readers keep the bar,
+whose keys step it, as before. Reduce Motion takes nothing away: the finger
+is the motion. Not tested on an iPhone or in Safari (none here); the touch
+path is tested with Chrome's own touches.
+
+`verify_replayspeed` reads it on the link page (300 px about three seconds,
+back un-drawing, up and down left alone, a hold of 1.7 s running about five
+seconds on and no tap after it), on Flip's editor (25 px a quarter second of
+its pages, a hold running to the last page, still paused), and on a post's
+player by touch (200 px about two seconds at rest, nothing played after,
+mostly up and down the page's, a hold running on) and by a mouse held on it
+(its lift's click plays nothing). Shown red four ways, one at a time: the
+speed doubled with the hold taken away (every scratch and hold row, on all
+three), the click's swallow taken away (the post player's hold then played
+it), the post player's wiring taken away (its three rows), and its
+touch-action taken away (a finger's sideways drag became the browser's pan
+and was cancelled). How it works says it on the Pad and Flip
+(`verify_helpclaims` points at the new checks).
+
+Found on the way: the bubble had ridden 56 px over a finger on the drawing
+(the old drag's), and the first version kept it on the bar, where a phone's
+thumb covers it; `verify_replayspeed` said so, and it rides the finger again.
+The player grows: the link page +1,857 B (168,266, verify_jsstrip and
+verify_player_isolation), a post's player +3,398 B (92,498, verify_inline:
+lib/tappause.js is its tenth asset).
