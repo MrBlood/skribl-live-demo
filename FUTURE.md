@@ -2814,6 +2814,30 @@ pick, with A standing in). Then the owner, Dec 12: "Hold on the flourish and doo
 daily doodle, mocked Dec 11, https://claude.ai/artifact/6yqbcCZiTALYmPStrJb26L, holds too).
 Nothing is built from either until the owner says.
 
+## 6ax. Watercolor, the steps after the first (owner, Dec 16: "All yes" to the mock, built in steps, the Pad first)
+
+The mock (https://claude.ai/artifact/6v9M9Y1P3KNUfaU2HWsjKN) built
+watercolor in steps. Step 1 is built (DECISIONS.md, "Watercolor, step 1"):
+the Pad paints, undoes, saves and posts it, and the link page and the
+feed's player play it. Next, in the mock's order:
+
+- STEP 2, FLIP AND THE FILES. Flip's own Watercolor, and the GIF and both
+  videos painting the water as the players do. Until then they draw a
+  water line as a soft line of its paint's colour, and Flip opens on the
+  Pen when the Pad's brush was Watercolor.
+- STEP 3, THE FAST REPLAYS AND AN EXAMPLE. 8x and 16x keeping up: they play
+  now, the water worked out a frame's few ms at a time, so on a big or a
+  long painting it can trail the ink and catch up. And a watercolor example
+  to watch in the drawer, drawn through the real Pad to the replay's bar.
+- WITH STEP 3, A LONG PAINTING KEPT PACKED. Past 20,000 points the editors
+  keep their autosave packed (lib/pointpack.js), and a water line is not
+  packable yet: pack() refuses what it cannot describe, by design, so a
+  long drawing with any paint in it autosaves as plain JSON, as every
+  drawing did before the packing, and a very long one can fill the
+  browser's storage.
+
+Not started.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

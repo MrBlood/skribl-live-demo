@@ -372,7 +372,8 @@
       // the wrap's moment when one is chosen (wrapAt), for everything but a
       // draw-back's own hand and the drafts' list (`whole`), which shows the
       // drawing as it is.
-      const src = (!own && !whole && momentPixels()) || drawingPixels();
+      const moment = !own && !whole && momentPixels();
+      const src = moment || drawingPixels();
       const w = src.width, h = src.height;
       const out = document.createElement('canvas');
       out.width = w; out.height = h;
@@ -410,6 +411,9 @@
          as two hands rests on once hers is not shown (the Skribl site's
          two hands: social/drawback.py). */
       if (!own && window.SkriblDrawBack && window.SkriblDrawBack.paintUnder) window.SkriblDrawBack.paintUnder(octx, w);
+      // ITS WATER (lib/watercolor.js, editor_draw.js): under the ink, dried
+      // out as the drawing rests, or as it stood at the wrap's moment.
+      if (typeof padWaterPicture === 'function') padWaterPicture(octx, w, h, moment ? wrapPoints() : 0);
       octx.drawImage(src, 0, 0, w, h);
       grainInto(octx, 'over', w, h);
       // ITS WRAPPING PAPER (lib/wrappaper.js; Wrap, step 2) over all of it,

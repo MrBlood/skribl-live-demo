@@ -66091,3 +66091,96 @@ saved); Cancel brings them back. Red on main (both editors picked Paper),
 green with the change, and shown red four ways, one at a time: no class on
 <body>, the papers not aside, the words not faded, Flip's press yanking them
 (Flip's row only).
+
+## After v331 -- Watercolor, step 1: the paint in the Pad (the owner's "All yes", Dec 16)
+
+The mock (https://claude.ai/artifact/6v9M9Y1P3KNUfaU2HWsjKN) asked four things,
+and the owner's "All yes" answered each with Cal's pick: A, a sixth brush
+under Ink; A, the colour row becomes the paints while it is the brush; the
+paper's buttons (Wet paper, Dry paper, Wetness) and Tilt in the drawer under
+its settings; and built in steps, the Pad first. Step 1 is the mock's own:
+"The paint in the Pad. Draw, undo, save and post it, and the link page and
+the feed play it."
+
+THE WATER (`lib/watercolor.js`) is the mock's engine, after Curtis and others
+(SIGGRAPH 1997), its colours mixed by Kubelka and Munk's model: a grid of
+4px cells worked 30 steps a second of the drawing's own time, water running
+from wetter to drier with its paints, soaking into the paper along its
+fibres, drying fastest at its edge so the paint rides out to a rim; each of
+fourteen paints its own (some settle into the paper's texture, some stain,
+light ones run farther); six papers and Plain, matched to Skribl's.
+
+THE REPLAY IS THE PAINTING. A replay paints the water again from the
+drawing's points, so every painter has to come out with the same water, and
+they do, cell for cell (verify_watercolor). The rules that make it so:
+- THE WATER'S CLOCK IS THE REPLAY'S: the sum of the forward gaps between
+  points (lib/replayline.js clockMap), whole steps, `floor(ms * 30 / 1000)`.
+- A TAKE'S END DRIES IT OUT. Done is a moment of its own, the water dries
+  rims and all, and the clock waits for it (its own `held` steps): the next
+  take paints on the paper as it dried, here as in every replay. A take with
+  no Done (a draft reopened) and the drawing's end dry out the same way.
+- THE PAD WRITES A WATER POINT AT THE WATER'S STEP: the later of its own time
+  and `earliest()`, and keeps it as it is written (x, y and size to 0.01)
+  from the moment it is taken, which the first round trip showed it must
+  (the Pad and its Play agreed; the link page and the feed agreed; the two
+  pairs did not, by the hundredths the save rounds away).
+- A brush lifted after the water moved on ends its line where it lifted, so
+  a replay rests it as long; a moment of the paper's (Wet paper, Dry paper,
+  a tilt, Done) is a one-point line of its own, an old player's invisible dot.
+- THE SAME WATER IN EVERY BROWSER: the water's path takes no Math.sin, cos or
+  random (each engine approximates them its own way); its sine is adds and
+  multiplies. Only the colours, which never feed back, use pow, log and exp.
+- ONE HELPER FOR EVERY REPLAY (`SkriblWatercolor.track`): the Pad's Play, the
+  link page and the feed's player ask it to have worked the water through
+  each point before they lay it, a frame's few ms at a time (a long way
+  catches up over frames), and it saves states as it goes, so a seek or a
+  scratch back starts near its target. The Pad catches its own water up
+  through it whenever its lines change other than by growing: Undo (from the
+  water kept before the line), Redo, a mirror's copies, a reload, a new paper.
+
+THE PAD: Watercolor under Ink ("Wet paint that bleeds into wet paint, and
+dries with a rim"); Water (3 or less a dry brush), Bleed, Pigment, Edges;
+Wet paper, Dry paper, Wetness; Tilt. The colour row says Paint and holds the
+tin's paints and clear water, the five tins (the mock's "Skribl" tin is
+called Nine: Skribl is no name on screen since Dec 13), and the paint's own
+words with Mix, which takes the next paint picked as a second, its share on
+a slider, until One paint. The water is a canvas of its own under the ink,
+over the paper and the photo; the picture a post rests on holds it, dried.
+
+THE PLAYERS fetch `lib/watercolor.js` only for a drawing that has some
+(`SKRIBL_WATERCOLOR`, `data-watercolor`). Not yet, by the steps: Flip, the
+GIF and both videos (step 2) draw a water line's soft colour where the water
+would be; 8x and 16x (step 3) play as fast as the water can be worked out.
+The eraser erases ink, not paint (clear water lifts paint that does not
+stain).
+
+`verify_watercolor` (new, 38 rows) holds it, shown red fifteen ways, one at
+a time: a point at the pointer's precision, Undo keeping the water, Redo
+laying the line again where the water now is, Done recording nothing, the
+feed's player leaving its water to the end, the Pad's Play doing the same,
+the link page never fetching the water, a finished drawing's repaint drawing
+water lines as ink, the server taking any `wc`, a take's drying moving the
+clock, Flip opening on a brush it has not got, the colour row never becoming
+the paints, a bristle's streak by Math.sin, a mirror's copies never laid on
+the Pad's water, Mix's words made pale. Every word it adds to the drawer
+reads at 7.36:1 or more in light and 8.52:1 in dark, as painted (the mock
+promised 8.58; the lowest is Mix's accent, in light). `verify_tools`' Ink
+row reads the Pad's six.
+
+WHAT IT DOES TO FLIP: Flip next, named and on the list (FUTURE.md 6ax, step
+2: Flip's own Watercolor, and the GIF and both videos painting the water).
+Until then Flip's Brush is the five it was, it opens on the Pen when the
+Pad's brush was Watercolor, and its How it works says "Air or Ink" as before.
+
+How it works says it: the Pad's Brush names Watercolor, and a tip of its own
+says what Water, Bleed, Pigment and Edges do, and Wet paper, Dry paper,
+Wetness, Tilt, the paints, Mix and Done (`verify_helpclaims` holds each
+button to it). On a phone the paints are the pen row's 24px dots with its
+44px taps, and Mix a word with a finger's room around it.
+
+The player grows: the link page +2,052 B (170,318, verify_jsstrip and
+verify_player_isolation together), after the water's own code went into
+lib/watercolor.js first (-1,428 B); its HTML +78 B (14,727: the module named
+for the page to fetch, as the paper's is); a post's player +1,621 B (94,119,
+verify_inline); the player's reachable lines 1,840 -> 1,859 (verify_seam).
+A long painting autosaves unpacked until step 3 (FUTURE.md 6ax).

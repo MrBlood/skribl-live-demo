@@ -68,6 +68,20 @@
         <input type="color" id="customColorInput" value="#ff6b6b" aria-label="Custom drawing color">
       </span>
     </div>
+    {%- if kind == 'pad' %}
+    {# WATERCOLOR'S PAINTS, where the colours are while it is the brush (the
+       owner's "All yes", Dec 16, to its mock's A): the tin's paints and clear
+       water, the tins under them, and what the paint picked does, with Mix
+       for a second paint in a share you set (lib/paintrow.js). Shown for the
+       brush (body.brush-water, styles.css) and the pen's target
+       (lib/painttarget.js), in place of the pen's colours. #}
+    <div class="color-group paint-group" id="paintGroup" data-target="stroke" role="group" aria-label="Paints"></div>
+    <div class="paint-more" id="paintMore" data-target="stroke">
+      <div class="paint-tins" id="paintTins" role="group" aria-label="Tins"></div>
+      <p class="paint-say" id="paintSay"></p>
+      <div class="dp-ink-row paint-share" id="paintShare" hidden><label class="draw-section-label" for="paintShareRange">Second paint</label><span class="prop-val">30%</span><input type="range" id="paintShareRange" class="slider" min="10" max="90" value="30" step="5"></div>
+    </div>
+    {%- endif %}
     <div class="recent-row" id="recentRow" hidden>
       <span class="draw-section-label recent-label">Recent</span>
       <div class="recent-colors" id="recentColors"></div>
@@ -145,6 +159,13 @@
         {# INK (the owner's "All yes", Dec 14: the Ink mock's A, named Ink): the
            drawer's width under the four, so they stay as they were. #}
         <button type="button" class="dp-choice dp-wide" data-brush="ink" aria-pressed="false"><canvas class="dp-art" data-art="brush:ink" aria-hidden="true"></canvas><span class="dp-k">Ink</span> <span class="dp-v">Like a fountain pen: swells as you slow, pools where you rest</span></button>
+        {# WATERCOLOR (the owner's "All yes", Dec 16, to its mock's A): the
+           drawer's width under Ink, so the five stay as they are. Its paint is
+           water on the paper (lib/watercolor.js), worked out as it dries; the
+           Pad's alone in its first step, Flip's in the next. #}
+        {%- if kind == 'pad' %}
+        <button type="button" class="dp-choice dp-wide" data-brush="watercolor" aria-pressed="false"><canvas class="dp-art" data-art="brush:watercolor" aria-hidden="true"></canvas><span class="dp-k">Watercolor</span> <span class="dp-v">Wet paint that bleeds into wet paint, and dries with a rim</span></button>
+        {%- endif %}
       </div>
       {# Ink's own settings, under the choices while Ink is the brush (lib/brushes.js):
          how much slowing down swells its line, and how fast, how far and how much
@@ -155,6 +176,27 @@
         <div class="dp-ink-row"><label class="draw-section-label" for="inkPool">Pool size</label><span class="prop-val" id="inkPoolVal">3.6×</span><input type="range" id="inkPool" class="slider" min="10" max="50" value="36" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="inkDeepen">Deepen</label><span class="prop-val" id="inkDeepenVal">45%</span><input type="range" id="inkDeepen" class="slider" min="0" max="100" value="45" step="1"></div>
       </div>
+      {%- if kind == 'pad' %}
+      {# Watercolor's own, under the choices while it is the brush (lib/brushes.js,
+         lib/watercolor.js): how long it stays wet (3 or less is a dry brush), how
+         far it runs into wet paint, how strong its colour, how dark its rim dries.
+         Then the paper's own (each a moment the drawing keeps): Wet paper soaks
+         it, Dry paper sets what is there, Wetness shows where it is still wet
+         (only a view); and how far the paper tilts, so wet paint runs down it.
+         The paper's buttons are actions, not a pick-one group: no .dp-choices. #}
+      <div class="dp-ink" id="wcSets" hidden>
+        <div class="dp-ink-row"><label class="draw-section-label" for="wcW">Water</label><span class="prop-val" id="wcWVal">wet for about 5 s</span><input type="range" id="wcW" class="slider" min="1" max="12" value="5" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="wcB">Bleed</label><span class="prop-val" id="wcBVal">55%</span><input type="range" id="wcB" class="slider" min="0" max="100" value="55" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="wcG">Pigment</label><span class="prop-val" id="wcGVal">65%</span><input type="range" id="wcG" class="slider" min="10" max="100" value="65" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="wcE">Edges</label><span class="prop-val" id="wcEVal">45%</span><input type="range" id="wcE" class="slider" min="0" max="100" value="45" step="1"></div>
+        <div class="dp-acts" role="group" aria-label="The paper">
+          <button type="button" class="dp-choice" id="wcWet"><span class="dp-k">Wet paper</span> <span class="dp-v">Soak it first</span></button>
+          <button type="button" class="dp-choice" id="wcDry"><span class="dp-k">Dry paper</span> <span class="dp-v">Set what’s there</span></button>
+          <button type="button" class="dp-choice" id="wcWetness" aria-pressed="false"><span class="dp-k">Wetness</span> <span class="dp-v">Show the wet</span></button>
+        </div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="wcTilt">Tilt</label><span class="prop-val" id="wcTiltVal">flat</span><input type="range" id="wcTilt" class="slider" min="0" max="60" value="0" step="1"></div>
+      </div>
+      {%- endif %}
     </div>
 
     <div class="dp-panel" id="dpSize" data-dp="size" hidden>

@@ -2252,6 +2252,29 @@ body.replaying .tab-panel > * { opacity: var(--drawer-rest); }
 .color-section > .color-tools[hidden] { display: none; }
 .color-section > .color-group { grid-area: dots; }
 .color-section > .recent-row { grid-area: recent; }
+/* WATERCOLOR'S PAINTS (lib/paintrow.js): while it is the brush they take the
+   pen's colours' place, the colour tools and Recent with them (no eyedropper
+   picks a paint); and the tins and the paint's words under them. */
+.color-section > .paint-more { grid-area: recent; }
+body:not(.brush-water) #paintGroup, body:not(.brush-water) #paintMore { display: none; }
+body.brush-water #colorGroup, body.brush-water #colorTools, body.brush-water #recentRow { display: none; }
+#paintGroup[hidden], #paintMore[hidden] { display: none; }
+/* Clear water's dot holds its drop in the middle; its colours are its own, as
+   each paint's dot's are (lib/paintrow.js WATER_LOOK), the same in both themes. */
+.paint-water { display: grid; place-items: center; }
+.color-dot.mixed { box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--accent-ink); }
+.paint-tins { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0 0; padding: 2px; scrollbar-width: none; }
+.paint-tins::-webkit-scrollbar { display: none; }
+.paint-tin { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--menu-paper);
+  box-shadow: var(--paper-ring); color: var(--text-secondary); font: 500 14px/1 var(--font); cursor: pointer; }
+.paint-tin[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: none; }
+.paint-say { margin: 10px 2px 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.paint-say b { color: var(--text-primary); font-weight: 600; }
+/* Mix reads as a word in the line, and takes a finger's room around it
+   without opening the line up (its padding given back by its margin). */
+.paint-mix { display: inline-block; border: 0; background: none; padding: 15px 8px; margin: -15px -8px; color: var(--accent-ink);
+  font: 600 14px/1 var(--font); cursor: pointer; }
+.paint-share { margin-top: 2px; }
 
 /* Tighten the space between the tool row, Color, and Canvas sections so the
    panel reads as calmer groups instead of three full-height blocks. Scoped to
@@ -3048,7 +3071,7 @@ body.drawers-beside .drawer-side .mt-pick-vs .mt-pick-sep { display: none; }
      Background swatches have their own row and keep 26. Taps stay ≥44 via
      the bumped --tap-grow / input overhang below. */
   .color-dot, .bg-swatch, .paper-dot { width: 26px; height: 26px; }
-  #colorGroup .color-dot { width: 24px; height: 24px; }
+  #colorGroup .color-dot, #paintGroup .color-dot { width: 24px; height: 24px; }
   /* (The eyedropper stepped down with them while it closed the row. It and
      Recolor sit beside the Pen | Background switch now, at their own size:
      the row is nine colours, ~14px apart at 390.) */
@@ -7156,11 +7179,15 @@ body.player-mode .player-shell { position: static; }
 .dp-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dp-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dp-choices > .dp-choice { border: 1px solid transparent; background: var(--menu-paper); box-shadow: var(--paper-ring);
+.dp-choices > .dp-choice, .dp-acts > .dp-choice { border: 1px solid transparent; background: var(--menu-paper); box-shadow: var(--paper-ring);
   border-radius: 16px; color: var(--text-secondary); font-weight: 500; }
-.dp-choices > .dp-choice.active { background: var(--seg-on-fill); border-color: transparent; box-shadow: none; }
+.dp-choices > .dp-choice.active, .dp-acts > .dp-choice[aria-pressed="true"] { background: var(--seg-on-fill); border-color: transparent; box-shadow: none; }
+.dp-acts > .dp-choice[aria-pressed="true"] .dp-k, .dp-acts > .dp-choice[aria-pressed="true"] .dp-v { color: var(--seg-on-ink); }
+/* WATERCOLOR'S PAPER BUTTONS (Wet paper, Dry paper, Wetness): the choices'
+   own look, three to a row, but actions, so no pick-one group (segslider). */
+.dp-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
 .dp-choice.active .dp-k, .dp-choice.active .dp-v { color: var(--seg-on-ink); }
-@media (hover: hover) { .dp-choices > .dp-choice:not(.active):hover { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
+@media (hover: hover) { .dp-choices > .dp-choice:not(.active):hover, .dp-acts > .dp-choice:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
 .dp-sizes { margin-top: 2px; }
 /* INK: the drawer's width under the four brushes, and its own settings under
    it while it is the brush -- each a label, its value in the drawer's own
@@ -8265,7 +8292,7 @@ body.playing .flip-grid { display: none; }
    to themselves, 16px apart, and a bigger overhang would cross. */
 @media (max-width: 640px) {
   .color-dot { --tap-grow: 9px; }   /* 26 visual -> 44 tap */
-  #colorGroup .color-dot { --tap-grow: 10px; }   /* the pen row: 24 visual -> 44 tap */
+  #colorGroup .color-dot, #paintGroup .color-dot { --tap-grow: 10px; }   /* the pen row, and Watercolor's paints in its place: 24 visual -> 44 tap */
   .color-custom-wrap input[type="color"],
   .bg-custom-wrap input[type="color"] { inset: -9px; }
   .color-custom-wrap input[type="color"] { inset: -10px; }

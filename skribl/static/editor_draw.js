@@ -344,6 +344,256 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && selGroups.length) { selClear(); }
 });
 
+// ---- WATERCOLOR, AS YOU PAINT (lib/watercolor.js; the owner's "All yes", Dec 16) ----
+// The Pad's own water: an engine the drawing's size on its paper, which is the
+// water of the points it has laid (PW.laid, in the drawing's order) and of the
+// line under the brush. A replay worked through the same points paints the
+// same water (lib/watercolor.js track), because:
+//   - its clock is the replay's (the sum of the forward gaps between points,
+//     lib/replayline.js clockMap), running with the take's own while a take
+//     records and has a point, and still between takes;
+//   - each water point is written at the later of its own time and the
+//     water's earliest (padWaterT), so it lands on the step it was laid on;
+//   - a brush lifted after the water moved on ends its line with a point
+//     where it lifted, so a replay rests it as long;
+//   - a moment of the paper's (Wet paper, Dry paper, a tilt, Done) is a
+//     one-point line of its own, and Done dries the water out;
+//   - whatever else changes the lines (Undo, Redo, a mirror's copies, a pinch
+//     unwinding a stroke, an edit, a new paper or size) is caught up through
+//     the replay's own helper (padWaterCatchUp), from the water as it stood
+//     before the first point that changed (kept for the newest few water
+//     lines), else from the start.
+const PW = { wc: null, key: '', laid: [], snaps: [], raf: 0, sumList: null, sumN: 0, sum: 0, sumT: null, busy: false };
+const PW_SNAPS = 6;
+function padWaterKey() { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + ':' + (bgGrain || ''); }
+// The water's clock at the end of `strokes` (cached as the list grows).
+function padWaterSum() {
+  if (PW.sumList !== strokes || PW.sumN > strokes.length) { PW.sumList = strokes; PW.sumN = 0; PW.sum = 0; PW.sumT = null; }
+  for (; PW.sumN < strokes.length; PW.sumN++) {
+    const q = strokes[PW.sumN], t = typeof q.t === 'number' && isFinite(q.t) ? q.t : 0;
+    if (PW.sumT != null && t > PW.sumT) PW.sum += t - PW.sumT;
+    PW.sumT = t;
+  }
+  return PW.sum;
+}
+// Whether the take recording now has a point of its own (its clock runs).
+function padTakeHasPoint() {
+  const k = takes.length ? takes[takes.length - 1] : null;
+  return currentStroke.length > 0 || (k ? strokes.length > k.from : strokes.length > 0);
+}
+// The water's clock at take time t: the lines', the line's under the brush,
+// and the take's own since its last point.
+function padWaterExt(t) {
+  let sum = padWaterSum(), prev = PW.sumT;
+  for (const q of currentStroke) { const u = +q.t || 0; if (prev != null && u > prev) sum += u - prev; prev = u; }
+  if (t != null && recording && padTakeHasPoint() && prev != null && t > prev) sum += t - prev;
+  return sum;
+}
+// A water point's take time: its own, or later, never before the water's
+// earliest, so it lands on the step the water is at (here as in a replay).
+function padWaterT(t) {
+  if (!PW.wc || !padTakeHasPoint()) return t;
+  // never before the take's last point: a point behind it would read, in a
+  // replay, as the start of a new take
+  const last = currentStroke.length ? currentStroke[currentStroke.length - 1] : strokes[strokes.length - 1];
+  if (last && typeof last.t === 'number' && t < last.t) t = last.t;
+  const ext = padWaterExt(t), early = PW.wc.earliest();
+  return ext < early ? t + (early - ext) : t;
+}
+function padWaterReach(ms) { for (let i = 0; i < 1e5 && !PW.wc.to(ms); i++); }
+// The water the drawing's lines make, made or caught up (until: a deadline,
+// or none to finish now). True when it stands where the lines do.
+function padWaterCatchUp(until) {
+  if (!window.SkriblWatercolor) return true;
+  const key = padWaterKey();
+  if (!PW.wc || PW.key !== key) {
+    if (!PW.wc && !SkriblWatercolor.has(strokes) && !currentStroke.length) return true;
+    const lg = getCanvasLogicalSize();
+    PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor });
+    PW.key = key; PW.laid = []; PW.snaps = [];
+  }
+  PW.wc.ground(bgColor);
+  const L = PW.laid;
+  let same = 0;
+  const n = Math.min(L.length, strokes.length);
+  while (same < n && L[same] === strokes[same]) same++;
+  if (same < L.length) {
+    // Changed under the water: back to the newest state kept before it.
+    let best = null;
+    for (const sp of PW.snaps) if (sp.n <= same && sp.pre.length === sp.n && sp.pre.every((q, j) => strokes[j] === q)) if (!best || sp.n > best.n) best = sp;
+    if (best) { PW.wc.restore(best.s); PW.laid = strokes.slice(0, best.n); }
+    else { PW.wc.reset(); PW.laid = []; }
+    PW.snaps = PW.snaps.filter(sp => !best || sp.n <= best.n || sp.pre.every((q, j) => strokes[j] === q));
+  } else if (L.length < strokes.length) {
+    // Points added after the water's: a redo puts back a line the water has
+    // since moved past, so it goes back to the state kept before that line.
+    const tr = SkriblWatercolor.track(strokes, { wc: PW.wc, from: L.length });
+    for (let k = L.length; k < strokes.length; k++) {
+      if (!(tr.flags[k] & 3) || tr.time(k) >= PW.wc.ms()) continue;
+      let best = null;
+      for (const sp of PW.snaps) if (sp.n <= k && sp.n >= 0 && sp.pre.every((q, j) => strokes[j] === q)) if (!best || sp.n > best.n) best = sp;
+      if (best) { PW.wc.restore(best.s); PW.laid = strokes.slice(0, best.n); }
+      else { PW.wc.reset(); PW.laid = []; }
+      break;
+    }
+  }
+  if (PW.laid.length < strokes.length) {
+    const from = PW.laid.length, tr = SkriblWatercolor.track(strokes, { wc: PW.wc, from });
+    const done = tr.reach(strokes.length, until);
+    PW.laid = strokes.slice(0, tr.at());
+    if (!done) return false;
+  }
+  return true;
+}
+// The water before a line or a moment begins, kept for Undo (newest few).
+function padWaterKeep() {
+  PW.snaps.push({ n: PW.laid.length, pre: PW.laid.slice(), s: PW.wc.snapshot() });
+  if (PW.snaps.length > PW_SNAPS) PW.snaps.shift();
+}
+// A water line begins (startDraw): its brush, its colour for a player that
+// does not know watercolor, its time; laid on the water. False: no water here.
+function padWaterBegin(point) {
+  if (!window.SkriblWatercolor || !window.SkriblBrush || !recording) return false;
+  padWaterCatchUp();
+  if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
+  padWaterKeep();
+  const brush = SkriblBrush.water(), hex = brush.p.length ? SkriblWatercolor.hex(brush.p, 0.55) : '#dfe8f5';
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  point.pen = 'water'; point.wc = brush; point.color = 'rgba(' + r + ', ' + g + ', ' + b + ', 0.55)';
+  point.x = padWaterR(point.x); point.y = padWaterR(point.y); point.size = padWaterR(point.size);
+  point.t = padWaterT(point.t);
+  padWaterLay(0);
+  water = PW.wc; layWater();
+  padWaterKick();
+  return true;
+}
+// currentStroke[i], a water line's, laid on the water at its time.
+function padWaterLay(i) {
+  const q = currentStroke[i], at = padWaterExt(null);
+  padWaterReach(at);
+  PW.wc.line(currentStroke, i, currentStroke[0].wc, at, 0);
+  PW.laid.push(q);
+}
+// A water point added to the line under the brush (continueDraw, the snap
+// to the final point): its time, its colour, laid.
+// A WATER POINT IS KEPT AS IT IS WRITTEN (lib/pointwrite.js: x, y and size to
+// 0.01), from the moment it is taken: the water here is then the water of the
+// drawing as saved and posted, to the cell. (Ink stays at the pointer's full
+// precision until it is written, for the edits that move it; nothing moves a
+// water line.)
+function padWaterR(v) { return Math.round(v * 100) / 100; }
+function padWaterAdd(x, y, sz, t) {
+  const q = { x: padWaterR(x), y: padWaterR(y), color: currentStroke[0].color, size: padWaterR(sz), t: 0, erase: false };
+  currentStroke.push(q);
+  q.t = padWaterT(t);
+  padWaterLay(currentStroke.length - 1);
+}
+// The brush comes off: where the water has moved on since the last point, a
+// point where it lifted (so a replay rests it as long), then the lift.
+function padWaterLift() {
+  if (!PW.wc || _strokePen !== 'water' || !currentStroke.length) return;
+  const last = currentStroke[currentStroke.length - 1], t = recording ? Date.now() - startTime : 0;
+  if (Math.max(padWaterExt(t), PW.wc.earliest()) > padWaterExt(null)) padWaterAdd(last.x, last.y, last.size, t);
+  PW.wc.lift();
+}
+// A moment of the paper's (Wet paper, Dry paper, a tilt, Done): a one-point
+// line of its own, its own step of Undo, on the water at its time.
+function padWaterMoment(what, deg) {
+  if (!window.SkriblWatercolor || drawing || playing) return false;
+  if (!recording) {
+    if (finishedRecording || hasContent) return false;
+    beginRecording(false);
+  }
+  padWaterCatchUp();
+  if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
+  if (what !== 'done') {
+    undoStack.push(makeHistoryState());
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack = []; undoBtn.disabled = false; redoBtn.disabled = true;
+  }
+  padWaterKeep();
+  const d = what === 'tilt' ? { do: 'tilt', a: Math.max(0, Math.min(60, Math.round(deg) || 0)) } : { do: what };
+  const t = padWaterT(Date.now() - startTime);
+  const q = { x: 0, y: 0, size: 0.01, t, color: 'rgba(0, 0, 0, 0)', start: true, pen: 'water', wc: d };
+  const at = padWaterExt(t);
+  strokes = strokes.concat([q]); strokeGroups.push(1);
+  padWaterReach(at);
+  if (what === 'wet') PW.wc.wet(); else if (what === 'dry') PW.wc.dry(); else if (what === 'tilt') PW.wc.tilt(d.a);
+  PW.laid.push(q);
+  if (what === 'done') PW.busy = true;   // dries out a frame's few ms at a time (padWaterTick)
+  hasContent = true;
+  water = PW.wc; layWater();
+  padWaterKick();
+  if (typeof scheduleAutosave === 'function') scheduleAutosave();
+  return true;
+}
+// Done (app.js endRecordingTake, while the take still records): the take's
+// end on the water, which then dries out.
+function padWaterDone() { if (PW.wc && recording) padWaterMoment('done'); }
+// The water, a frame at a time: caught up with the lines, run on the take's
+// clock, a Done's drying, and painted. Stops when nothing moves.
+function padWaterTick() {
+  PW.raf = 0;
+  if (!PW.wc && !(window.SkriblWatercolor && SkriblWatercolor.has(strokes))) return;
+  if (!PW.wc && (playing || drawing || !padWaterCatchUp(performance.now() + 6))) { PW.raf = requestAnimationFrame(padWaterTick); return; }
+  const until = performance.now() + 6;
+  let more = false;
+  if (!playing && !drawing) more = !padWaterCatchUp(until);
+  if (PW.busy) { if (PW.wc.settle(until)) PW.busy = false; else more = true; }
+  else if (!more) PW.wc.to(padWaterExt(recording ? Date.now() - startTime : null), until);
+  if (!playing) { if (water !== PW.wc) { water = PW.wc; layWater(); } else drawWater(); }
+  if (more || drawing || PW.wc.busy() || (recording && padTakeHasPoint())) PW.raf = requestAnimationFrame(padWaterTick);
+}
+function padWaterKick() {
+  if (PW.raf || !window.SkriblWatercolor) return;
+  if (PW.wc || SkriblWatercolor.has(strokes)) PW.raf = requestAnimationFrame(padWaterTick);
+}
+// THE WATER IN A PICTURE OF THE DRAWING (editor_post.js buildPreviewCanvas:
+// the post's card, a draft's, a re-wrap's), under the ink, at w x h: the
+// drawing as it rests, its water dried out (the Pad's own, its state kept and
+// put back), or as it stood at the wrap's moment (`upto` points, worked out
+// afresh).
+function padWaterPicture(octx, w, h, upto) {
+  if (!window.SkriblWatercolor || !SkriblWatercolor.has(strokes)) return;
+  const lg = getCanvasLogicalSize();
+  octx.save();
+  octx.setTransform(w / lg.width, 0, 0, h / lg.height, 0, 0);
+  if (upto) {
+    const tr = SkriblWatercolor.track(strokes, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor });
+    tr.reach(upto);
+    tr.draw(octx);
+  } else {
+    padWaterCatchUp();
+    if (PW.wc) {
+      const kept = PW.wc.snapshot();
+      for (let i = 0; i < 1e4 && !PW.wc.settle(); i++);
+      PW.wc.draw(octx);
+      PW.wc.restore(kept);
+    }
+  }
+  octx.restore();
+}
+// The Pad's water, for app.js stopPlayback after a replay showed its own.
+window._skriblPadWater = () => { padWaterKick(); return PW.wc; };
+// Watercolor's buttons in the drawer (_skribl_draw_drawer.html, the Pad's).
+(function () {
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+  on('wcWet', () => padWaterMoment('wet'));
+  on('wcDry', () => padWaterMoment('dry'));
+  on('wcWetness', (e) => {
+    const b = e.currentTarget, v = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(v));
+    if (PW.wc) { PW.wc.wetness(v); drawWater(); }
+  });
+  const tilt = document.getElementById('wcTilt'), tv = document.getElementById('wcTiltVal');
+  if (tilt) {
+    const say = () => { if (tv) tv.textContent = +tilt.value ? tilt.value + '°' : 'flat'; };
+    tilt.addEventListener('input', () => { say(); tilt.style.setProperty('--slider-fill', (+tilt.value / 60 * 100) + '%'); });
+    tilt.addEventListener('change', () => { padWaterMoment('tilt', +tilt.value); });
+    say(); tilt.style.setProperty('--slider-fill', (+tilt.value / 60 * 100) + '%');
+  }
+})();
+
 function startDraw(e) {
   // Playback surface, never a drawing one. Bound at load, before player-mode
   // is set, so the guard belongs here. See verify_player_isolation.py.
@@ -503,6 +753,14 @@ function startDraw(e) {
     updateEmptyHint();
     return;
   }
+  // WATERCOLOR: the water lays it (padWaterBegin above); no ink.
+  if (_strokePen === 'water') {
+    if (!padWaterBegin(point)) { currentStroke = []; drawing = false; document.body.classList.remove('stroking'); undoStack.pop(); return; }
+    hasContent = true;
+    updateClearVisibility();
+    updateEmptyHint();
+    return;
+  }
   // A Pencil on a paper is laid in the wet layer, opaque or not, and shown
   // through the paper's tooth (app.js penTooth, presentWet).
   _wetTooth = !erase && penTooth(_strokePen);
@@ -578,6 +836,7 @@ function continueDraw(e) {
     }
     const drawSize = _brushWidth(pressureSize(s.ev, _eraserSize(size, erase), erase), dp, erase);
     _brushLastPt = { x: dp.x, y: dp.y };
+    if (_strokePen === 'water') { padWaterAdd(dp.x, dp.y, drawSize, t); lastPos = dp; continue; }
     currentStroke.push({ x: dp.x, y: dp.y, color: drawColor, size: drawSize, t, erase });
     if (_slActive) { _penDry(drawColor, drawSize, lastPos.x, lastPos.y, dp.x, dp.y); drawLineOn(_wetCtx, lastPos.x, lastPos.y, dp.x, dp.y, solidStrokeColor(drawColor), drawSize); }
     else drawLine(lastPos.x, lastPos.y, dp.x, dp.y, drawColor, drawSize, erase, _strokePen);
@@ -585,6 +844,7 @@ function continueDraw(e) {
   }
   if (window.SkriblInkPool && batch.length) window.SkriblInkPool.moved();   // the pen moved: no pool yet
   if (_slActive) presentWet();   // once for the batch: a frame shows it once anyway
+  if (_strokePen === 'water') drawWater();
 }
 
 // With smoothing on, the drawn line lags the finger, so a stroke would end
@@ -609,6 +869,7 @@ function snapStrokeToFinal() {
   // point back to full thickness — a blob on the end of every tapered stroke.
   const _lastPt = currentStroke[currentStroke.length - 1];
   const drawSize = (_lastPt && typeof _lastPt.size === 'number') ? _lastPt.size : (_eraserSize(size, erase));
+  if (_strokePen === 'water') { padWaterAdd(_final.x, _final.y, drawSize, t); lastPos = lastRawPos; return; }
   currentStroke.push({ x: _final.x, y: _final.y, color: drawColor, size: drawSize, t, erase });
   if (_slActive) {
     _penDry(drawColor, drawSize, lastPos.x, lastPos.y, lastRawPos.x, lastRawPos.y);
@@ -912,10 +1173,12 @@ function endDraw() {
     return;
   }
   snapStrokeToFinal();
+  padWaterLift();
   drawing = false;
   document.body.classList.remove('stroking');
   _slActive = false; _wetTooth = false;
   commitStrokeWithMirrors();
+  padWaterKick();
   if (typeof showTakeHint === 'function') showTakeHint();   // the first take says so, once (app.js)
 }
 
@@ -927,9 +1190,11 @@ function commitActiveStroke() {
   if (!drawing) return;
   if (window.SkriblInkPool) window.SkriblInkPool.end();
   snapStrokeToFinal();
+  padWaterLift();
   drawing = false;
   document.body.classList.remove('stroking');
   _slActive = false; _wetTooth = false;
+  padWaterKick();
   const laid = recording && currentStroke.length > 0;
   if (laid) {
     strokes = strokes.concat(currentStroke);

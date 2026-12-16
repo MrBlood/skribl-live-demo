@@ -1,0 +1,846 @@
+/* Watercolor: water that flows across the paper and carries its colour, worked out as it dries (WATERCOLOR, step 1: the owner's "All yes", Dec 16, to the mock of Dec 13; DECISIONS.md, "Watercolor").
+ *
+ * After the research on painting watercolour with a computer (Curtis and
+ * others, SIGGRAPH 1997): the water runs from wetter to drier and takes its
+ * colour with it, so a wet colour bleeds into wet paint beside it; the paper
+ * soaks it up along its fibres; the edge dries first, so colour rides out to
+ * it and dries darker there. Each paint has its own character, as real
+ * pigments do (some settle into the paper's texture, some stain, light ones
+ * run farther), and paints mix the way paint does: worked out from how much
+ * light each absorbs and scatters (Kubelka and Munk), in linear light.
+ *
+ * ONE PAINTING A DRAWING, ITS OWN STATE. create() makes one for a drawing of
+ * w x h of its own pixels on one of Skribl's papers (lib/grain.js's six, or
+ * Plain): a grid of CELL px cells, worked out HZ steps a second of the
+ * drawing's own time. The Pad paints into one as you draw, and a replay
+ * paints a fresh one from the drawing's timeline, so the two come out the
+ * same: everything it does is driven by what it is told (dabs at their
+ * places, the paper's wetting, drying and tilting at their times) and by the
+ * steps between, never by the clock on the wall.
+ *
+ *   var wc = SkriblWatercolor.create(w, h, { paper: 'cold', ground: '#f6f2ea' })
+ *   wc.line(pts, i, brush, at)     the dabs of a line's i-th point, as the
+ *                                  drawing keeps it ({ x, y, size }), and its
+ *                                  brush resting there; brush, the line's
+ *                                  first point's `wc`: { p: its paints ([id,
+ *                                  share] pairs, none for clear water), w:
+ *                                  Water, b: Bleed, g: Pigment, e: Edges };
+ *                                  at, the point's time on the water's clock
+ *   wc.lift()                      the brush comes off the paper
+ *   wc.wet() / wc.dry() / wc.tilt(deg)   the paper's own
+ *   wc.to(ms)                      the water worked out to ms on its clock;
+ *                                  with a deadline (performance.now() ms) it
+ *                                  stops there; it answers whether it got
+ *                                  all the way (a call does 240 steps at most)
+ *   wc.settle([until])             a take's end: the water dries out, step by
+ *                                  step, rims and all, while its clock waits
+ *   wc.earliest()                  the earliest ms a point may be laid at now
+ *
+ * THE WATER'S CLOCK is the drawing's own time as every replay counts it
+ * (lib/replayline.js clockMap): the sum of the forward gaps between its
+ * points, so a take begins where the one before ended. The drying at a
+ * take's end (settle) is the water's alone: the clock waits for it, so the
+ * next take paints on the paper as it dried. Everything is in whole steps,
+ * HZ to the second: a time is a step by floor(ms * HZ / 1000), the same in
+ * every browser.
+ *   wc.draw(ctx)                   the layer, onto a canvas the drawing's size
+ *                                  (ctx's own transform puts it there):
+ *                                  see-through where there is no paint
+ *   wc.snapshot() / wc.restore(s) / wc.reset()
+ *   wc.wetness(on)                 the paper's wet places shown in blue
+ *
+ *   SkriblWatercolor.PAINTS    the paints, each { id, name, rw, o, gran,
+ *                              stain, dens, say }
+ *   SkriblWatercolor.PALETTES  the tins, each { id, name, paints, say }
+ *   SkriblWatercolor.WATER     clear water's id: no paint, it wets the paper
+ *   SkriblWatercolor.hex(paints, x)   how x of a paint, or a mix ([id,
+ *                              share] pairs), looks over white: a swatch
+ *   SkriblWatercolor.SETTINGS  the brush's own (Water, Bleed, Pigment,
+ *                              Edges, as a line keeps them: w, b, g, e),
+ *                              with their ranges
+ */
+(function (global) {
+  'use strict';
+
+  var CELL = 4, HZ = 30, REST = 4;   // a brush still for REST steps (0.13 s) is resting
+
+  /* THE PAPERS, by the specs a drawing book prints on its cover (the mock's;
+   * lib/grain.js draws their look): tooth, how much the grain shows and
+   * catches; bumps, its two sizes; shade, how its bumps show in the light;
+   * absorb, how fast it drinks standing water; fibre, how far water creeps
+   * along its fibres, fibreLen their length; hold, how freely water moves on
+   * its surface; cockle, how much it buckles when soaked; mottle, a
+   * parchment's blotches. Plain is a smooth, easy paper. */
+  var PAPERS = {
+    '':     { seed: 5,  tooth: 0.08, bumps: [2.2, 4.6], shade: 0.02, absorb: 0.6, fibre: 0.5, fibreLen: [3, 10], fibreShow: 0, hold: 1.1, cockle: 0, mottle: 0 },
+    cold:   { seed: 7,  tooth: 0.35, bumps: [2.6, 5.3], shade: 0.05, absorb: 0.7, fibre: 1, fibreLen: [4, 16], fibreShow: 0, hold: 1, cockle: 0, mottle: 0 },
+    hot:    { seed: 11, tooth: 0.1, bumps: [1.8, 3.7], shade: 0.012, absorb: 0.45, fibre: 0.5, fibreLen: [3, 10], fibreShow: 0, hold: 1.35, cockle: 0, mottle: 0 },
+    rough:  { seed: 13, tooth: 0.6, bumps: [3.4, 7.2], shade: 0.09, absorb: 0.7, fibre: 1, fibreLen: [4, 16], fibreShow: 0, hold: 0.85, cockle: 0, mottle: 0 },
+    hemp:   { seed: 17, tooth: 0.3, bumps: [2.6, 5.3], shade: 0.045, absorb: 1.6, fibre: 2.2, fibreLen: [10, 28], fibreShow: 0.06, hold: 0.9, cockle: 0, mottle: 0 },
+    sketch: { seed: 19, tooth: 0.2, bumps: [2, 4.4], shade: 0.03, absorb: 2.2, fibre: 0.7, fibreLen: [3, 8], fibreShow: 0, hold: 0.8, cockle: 1, mottle: 0 },
+    parch:  { seed: 23, tooth: 0.06, bumps: [3, 9], shade: 0.01, absorb: 0.1, fibre: 0, fibreLen: [0, 0], fibreShow: 0, hold: 1.6, cockle: 0, mottle: 0.06 }
+  };
+
+  /* THE PAINTS: real watercolour pigments. rw, a strong wash of it over
+   * white; o, how much light it scatters back over black (how opaque);
+   * gran, how much it settles into the paper's dips; stain, how firmly it
+   * holds once down (1 never lifts); dens, how heavy (heavy settles fast and
+   * stays where it is laid; light travels with the water). */
+  var PAINTS = [
+    { id: 'hansa',    name: 'Hansa yellow',      rw: '#f5c518', o: 0.06, gran: 0,    stain: 0.35, dens: 0.4,  say: 'Bright and clear. Smooth, and it travels well in wet paint.' },
+    { id: 'ochre',    name: 'Yellow ochre',      rw: '#c99a3a', o: 0.25, gran: 0.3,  stain: 0.2,  dens: 0.85, say: 'An earth yellow. A little opaque; it settles, and lifts with water.' },
+    { id: 'cadred',   name: 'Cadmium red',       rw: '#d6362b', o: 0.3,  gran: 0.1,  stain: 0.3,  dens: 0.95, say: 'A warm, bright red. A little opaque, and heavy: it stays where you put it.' },
+    { id: 'rose',     name: 'Quinacridone rose', rw: '#d23c78', o: 0.04, gran: 0.05, stain: 0.8,  dens: 0.35, say: 'A cool pink. It stains: once dry, it won’t wash back out.' },
+    { id: 'violet',   name: 'Violet',            rw: '#7452e0', o: 0.04, gran: 0.1,  stain: 0.7,  dens: 0.4,  say: 'The purple you know. Smooth, and it stains.' },
+    { id: 'ultra',    name: 'Ultramarine',       rw: '#3a4cc0', o: 0.05, gran: 0.9,  stain: 0.2,  dens: 1.0,  say: 'Settles into the paper’s texture. Heavy, so it stays where you put it, and it lifts with water.' },
+    { id: 'phthalo',  name: 'Phthalo blue',      rw: '#0b5e9e', o: 0.03, gran: 0,    stain: 0.95, dens: 0.3,  say: 'Very strong. Light, so it runs far in wet paint, and it stains.' },
+    { id: 'cerulean', name: 'Cerulean',          rw: '#4fa3d6', o: 0.35, gran: 0.7,  stain: 0.15, dens: 0.9,  say: 'A little chalky: it scatters light back, so it sits pale over a dark. Settles into the texture.' },
+    { id: 'indigo',   name: 'Indigo',            rw: '#2b3352', o: 0.05, gran: 0.15, stain: 0.7,  dens: 0.5,  say: 'A deep night blue. It stains.' },
+    { id: 'pgreen',   name: 'Phthalo green',     rw: '#0f7a62', o: 0.03, gran: 0,    stain: 0.95, dens: 0.3,  say: 'A strong, cool green. Light, so it runs far in wet paint, and it stains.' },
+    { id: 'sap',      name: 'Sap green',         rw: '#5e8f2e', o: 0.06, gran: 0.15, stain: 0.5,  dens: 0.5,  say: 'A leafy green. Smooth.' },
+    { id: 'sienna',   name: 'Burnt sienna',      rw: '#b0532a', o: 0.12, gran: 0.6,  stain: 0.3,  dens: 0.8,  say: 'A warm earth. Settles into the texture, and lifts with water.' },
+    { id: 'payne',    name: 'Payne’s grey', rw: '#3d4452', o: 0.08, gran: 0.4,  stain: 0.4,  dens: 0.7,  say: 'For darks. Settles a little.' },
+    { id: 'white',    name: 'White gouache',     rw: '#ffffff', o: 0.9,  gran: 0,    stain: 0.1,  dens: 0.9,  say: 'Opaque white. Over dry paint it covers: highlights at the end, the way painters add them.' }
+  ];
+  var PALETTES = [
+    { id: 'nine', name: 'Nine', paints: ['hansa', 'rose', 'violet', 'ultra', 'phthalo', 'cerulean', 'sap', 'sienna', 'payne'], say: 'Nine to play with.' },
+    { id: 'land', name: 'Landscape', paints: ['cerulean', 'ultra', 'indigo', 'ochre', 'sap', 'sienna', 'cadred', 'payne'], say: 'Skies, hills and shadows: the blues and the earths.' },
+    { id: 'botanic', name: 'Botanical', paints: ['hansa', 'cadred', 'rose', 'violet', 'pgreen', 'sap', 'ultra', 'sienna'], say: 'Petals and leaves: clean, bright colours and the staining greens.' },
+    { id: 'triad', name: 'Three primaries', paints: ['hansa', 'rose', 'phthalo'], say: 'Mix every colour from three: a yellow, a red and a blue.' },
+    { id: 'urban', name: 'Urban sketching', paints: ['ultra', 'sienna', 'ochre', 'indigo', 'white'], say: 'A small tin for out and about, with white gouache for the highlights.' }
+  ];
+  var WATER = 'water';
+  /* THE BRUSH'S OWN: its width, how long it stays wet, how far it runs, how
+   * strong its colour, how dark its rim dries. */
+  var SETTINGS = {
+    w: { min: 1, max: 12, v: 5 },
+    b: { min: 0, max: 100, v: 55 },
+    g: { min: 10, max: 100, v: 65 },
+    e: { min: 0, max: 100, v: 45 }
+  };
+  var NP = PAINTS.length, AT = {};
+  PAINTS.forEach(function (pg, p) { AT[pg.id] = p; });
+
+  /* THE SAME WATER IN EVERY BROWSER. A replay paints the drawing again, so
+   * the water has to come out the same on an iPhone as it did in the Pad.
+   * Math.sin and Math.cos are only approximated, each engine its own way
+   * (the last digit can differ between Chrome's and Safari's), and the water
+   * feeds every value into the next, so a hair's difference on a fibre or a
+   * bristle's streak could grow into another painting. This sine is made of
+   * adds and multiplies, which every engine rounds the same way (IEEE 754),
+   * as it rounds Math.sqrt, the one root the water takes. The colours alone
+   * use Math.pow, Math.log and Math.exp: they are worked out for the screen
+   * and never fed back into the water. */
+  var PI = Math.PI, TAU = 2 * Math.PI, HALF = Math.PI / 2;
+  function dsin(x) {
+    x -= TAU * Math.floor((x + PI) / TAU);
+    if (x > HALF) x = PI - x; else if (x < -HALF) x = -PI - x;
+    var x2 = x * x;
+    return x * (1 - x2 / 6 * (1 - x2 / 20 * (1 - x2 / 42 * (1 - x2 / 72 * (1 - x2 / 110)))));
+  }
+  function dcos(x) { return dsin(x + HALF); }
+
+  /* ---- colour as light (Kubelka and Munk) ---- */
+  function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  var TO8 = new Uint8ClampedArray(4096);
+  for (var q = 0; q < 4096; q++) { var vq = q / 4095; TO8[q] = Math.round(255 * (vq <= 0.0031308 ? vq * 12.92 : 1.055 * Math.pow(vq, 1 / 2.4) - 0.055)); }
+  function to8(v) { return TO8[v <= 0 ? 0 : v >= 1 ? 4095 : (v * 4095 + 0.5) | 0]; }
+  function rgb(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return [255, 255, 255];
+    var n = parseInt(m[1], 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function ksOf(rw, rb) {
+    rw = Math.min(0.97, Math.max(0.004, rw)); rb = Math.min(rw * 0.9, Math.max(0.002, rb));
+    var a = 0.5 * (rw + (rb - rw + 1) / rb), b = Math.sqrt(a * a - 1);
+    var x = Math.max(1.0001, (a - 1) * (1 + rw) / (b * (1 - rw)));
+    var s = 0.5 * Math.log((x + 1) / (x - 1)) / b;
+    return [s * (a - 1), s];
+  }
+  var PK = new Float64Array(NP * 3), PS = new Float64Array(NP * 3);
+  PAINTS.forEach(function (pg, p) {
+    var c = rgb(pg.rw).map(lin);
+    for (var k = 0; k < 3; k++) { var ks = ksOf(c[k], pg.o * c[k]); PK[p * 3 + k] = ks[0]; PS[p * 3 + k] = ks[1]; }
+  });
+  /* A layer of paint (its K and S, times how much) over a ground reflecting g. */
+  function km(k, s, g) {
+    if (k + s < 1e-7) return g;
+    s = Math.max(s, 1e-7);
+    var a = 1 + k / s, b = Math.sqrt(Math.max(1e-12, a * a - 1)), bs = Math.min(40, b * s), e = Math.exp(bs), ie = 1 / e;
+    var sh = 0.5 * (e - ie), c = a * sh + 0.5 * b * (e + ie), r = sh / c, t = b / c;
+    return r + t * t * g / (1 - r * g);
+  }
+  /* How x of a paint, or a mix ([id, share] pairs), looks over white. */
+  function hex(list, x) {
+    if (typeof list === 'string') list = [[list, 1]];
+    var out = '#';
+    for (var c = 0; c < 3; c++) {
+      var k = 0, s = 0;
+      for (var i = 0; i < list.length; i++) {
+        var p = AT[list[i][0]];
+        if (p == null) continue;
+        k += x * list[i][1] * PK[p * 3 + c]; s += x * list[i][1] * PS[p * 3 + c];
+      }
+      var v = to8(km(k, s, 1)).toString(16);
+      out += v.length < 2 ? '0' + v : v;
+    }
+    return out;
+  }
+  /* Each paint's character, in the water's own units. */
+  var CARRY = new Float32Array(NP), MIXR = new Float32Array(NP), SETTLE = new Float32Array(NP),
+      GR = new Float32Array(NP), LIFT = new Float32Array(NP), SHOWG = new Float32Array(NP);
+  PAINTS.forEach(function (pg, p) {
+    CARRY[p] = 1 - 0.25 * pg.dens;
+    MIXR[p] = 1.3 - 0.6 * pg.dens;
+    SETTLE[p] = 0.006 * (0.4 + 1.2 * pg.dens);
+    GR[p] = 0.4 + 2.6 * pg.gran;
+    LIFT[p] = 0.0015 * (1 - pg.stain);
+    SHOWG[p] = 0.15 + pg.gran;
+  });
+  var WETC = [0.05, 0.32, 1];
+
+  function bunion(b, x0, y0, x1, y1) {
+    if (!b) return { x0: x0, y0: y0, x1: x1, y1: y1 };
+    if (x0 < b.x0) b.x0 = x0; if (y0 < b.y0) b.y0 = y0; if (x1 > b.x1) b.x1 = x1; if (y1 > b.y1) b.y1 = y1;
+    return b;
+  }
+  function copyBox(b) { return b ? { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 } : null; }
+  /* What a line's settings are, in the water's own units. */
+  function waterOf(set) {
+    var lay = 0.3 + 0.12 * set.w, dryb = set.w <= 3;
+    return { load: lay / 5,
+             dry: lay / (30 * (set.w + 0.5)),
+             flow: 0.05 + 0.25 * set.b / 100,
+             conc: 0.9 * set.g / 100 * (dryb ? 1.6 : 1),
+             edge: set.e / 100,
+             skip: dryb ? 0.3 + 0.09 * set.w : 0,
+             damp: dryb ? 0.3 : 0.6 };
+  }
+  /* A line's paints as the grid knows them: [index, share] pairs. */
+  function paintsOf(list) {
+    var out = [];
+    (list || []).forEach(function (pair) { var p = AT[pair[0]]; if (p != null && pair[1] > 0) out.push([p, pair[1]]); });
+    return out;
+  }
+
+  function create(w, h, opts) {
+    opts = opts || {};
+    var GW = Math.max(8, Math.ceil(w / CELL)), GH = Math.max(8, Math.ceil(h / CELL)), N = GW * GH;
+    var G = new Float32Array(N), FIB = new Float32Array(N), ZC = new Float32Array(N), SH = new Float32Array(N * 3),
+        SITE = new Uint8Array(N);
+    var H = new Float32Array(N), S = new Float32Array(N), FX = new Float32Array(N), FY = new Float32Array(N),
+        DH = new Float32Array(N), SC = new Float32Array(N), WET = new Uint8Array(N),
+        R = new Float32Array(N), B = new Float32Array(N), E = new Float32Array(N), RUN = new Uint8Array(N);
+    var P = [], D = [], U = [], DP = [];
+    for (var p0 = 0; p0 < NP; p0++) { P.push(null); D.push(null); U.push(null); DP.push(null); }
+    function use(p) {   // a paint's grids, made when it first comes onto the paper
+      if (!P[p]) { P[p] = new Float32Array(N); D[p] = new Float32Array(N); U[p] = new Float32Array(N); DP[p] = new Float32Array(N); }
+    }
+    var AP = [], box = null, steps = 0, held = 0, pen = null, slope = 0;
+    var pbox = [], dbox = [], ubox = [];
+    for (var b0 = 0; b0 < NP; b0++) { pbox.push(null); dbox.push(null); ubox.push(null); }
+    var rbox = null, full = true, GD = new Uint8Array(N), showWet = false;
+    var RG = rgb(opts.ground || '#ffffff').map(lin);
+    var TOOTH = 0, ABSORB = 0.6, HOLD = 1;
+    var RL = new Float32Array(N * 3), GND = new Float32Array(N * 3);
+    var off = global.document ? global.document.createElement('canvas') : null, ox = null, img = null;
+    if (off) { off.width = GW; off.height = GH; ox = off.getContext('2d'); img = ox.createImageData(GW, GH); }
+
+    function touch(x0, y0, x1, y1) {
+      if (!rbox) rbox = { x0: x0, y0: y0, x1: x1, y1: y1 };
+      else { rbox.x0 = Math.min(rbox.x0, x0); rbox.y0 = Math.min(rbox.y0, y0); rbox.x1 = Math.max(rbox.x1, x1); rbox.y1 = Math.max(rbox.y1, y1); }
+    }
+    function grow(x0, y0, x1, y1) {
+      if (!box) box = { x0: x0, y0: y0, x1: x1, y1: y1 };
+      else { box.x0 = Math.min(box.x0, x0); box.y0 = Math.min(box.y0, y0); box.x1 = Math.max(box.x1, x1); box.y1 = Math.max(box.y1, y1); }
+    }
+
+    /* ---- the paper: its grain, its fibres, its buckle and its light ---- */
+    function paper(id) {
+      var pp = PAPERS[id] || PAPERS[''];
+      TOOTH = pp.tooth; ABSORB = pp.absorb; HOLD = pp.hold;
+      var seed = pp.seed;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      function noise(cell) {
+        var nw = Math.ceil(GW / cell) + 3, c = new Float32Array(nw * (Math.ceil(GH / cell) + 3));
+        for (var i = 0; i < c.length; i++) c[i] = rnd();
+        function ease(t) { return t * t * (3 - 2 * t); }
+        return function (x, y) {
+          var fx = x / cell, fy = y / cell, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = ease(fx - x0), ty = ease(fy - y0);
+          function at(a, b) { return c[b * nw + a]; }
+          return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty;
+        };
+      }
+      var x, y, i, a = noise(pp.bumps[0]), bn = noise(pp.bumps[1]);
+      for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) G[y * GW + x] = a(x + 0.37, y + 0.81) * 0.65 + bn(x + 2.9, y + 1.7) * 0.35;
+      var lo = 1, hi = 0;
+      for (i = 0; i < N; i++) { lo = Math.min(lo, G[i]); hi = Math.max(hi, G[i]); }
+      for (i = 0; i < N; i++) G[i] = hi > lo ? (G[i] - lo) / (hi - lo) : 0.5;
+      FIB.fill(0);
+      var fn = new Float32Array(N);
+      if (pp.fibre > 0) {
+        for (var k = 0; k < N / 3; k++) {
+          var fx = rnd() * GW, fy = rnd() * GH, an = rnd() * Math.PI,
+              len = pp.fibreLen[0] + rnd() * (pp.fibreLen[1] - pp.fibreLen[0]), dx = dcos(an), dy = dsin(an);
+          for (var t = 0; t < len; t++, fx += dx, fy += dy) {
+            var gi = (((Math.floor(fy) % GH) + GH) % GH) * GW + (((Math.floor(fx) % GW) + GW) % GW);
+            fn[gi] += 1;
+          }
+        }
+        var m = 0;
+        for (i = 0; i < N; i++) m = Math.max(m, fn[i]);
+        for (i = 0; i < N; i++) { fn[i] = Math.min(1, fn[i] / (m * 0.6)); FIB[i] = pp.fibre * (0.35 + 1.3 * fn[i]); }
+      }
+      for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) {
+        i = y * GW + x;
+        var top = G[i] > 0.6;
+        for (var d = -12; d <= 12 && top; d++) { var xx = x + d; if (d && xx >= 0 && xx < GW && G[y * GW + xx] > G[i]) top = false; }
+        SITE[i] = top ? 1 : 0;
+      }
+      var cb = noise(34);
+      for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) ZC[y * GW + x] = pp.cockle ? (cb(x + 1.3, y + 2.1) - 0.5) * 0.8 * pp.cockle : 0;
+      var m1 = noise(13), m2 = noise(29);
+      for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) {
+        i = y * GW + x;
+        var o = i * 3, ul = G[Math.max(0, y - 1) * GW + Math.max(0, x - 1)], dr = G[Math.min(GH - 1, y + 1) * GW + Math.min(GW - 1, x + 1)];
+        var sh = 1 + pp.shade * (dr - ul) * 1.6;
+        if (pp.fibreShow) sh *= 1 - pp.fibreShow * (fn[i] - 0.3);
+        var mo = pp.mottle ? (0.5 + 1.4 * (0.6 * (m1(x + 4.2, y + 2.4) - 0.5) + 0.4 * (m2(x + 11.8, y + 5.6) - 0.5)) - 0.5) * 2 * pp.mottle : 0;
+        SH[o] = sh * (1 - 0.6 * mo); SH[o + 1] = sh * (1 - mo); SH[o + 2] = sh * (1 - 1.7 * mo);
+      }
+      full = true;
+    }
+
+    /* ---- the brush on the paper ---- */
+    function dab(x, y, r, pl, wo, amount, ux, uy, ph) {
+      ux = ux == null ? 1 : ux; uy = uy || 0; ph = ph || 0;
+      var cx = x / CELL, cy = y / CELL, cr = Math.max(1.2, r / CELL);
+      var x0 = Math.max(0, Math.floor(cx - cr)), x1 = Math.min(GW - 1, Math.ceil(cx + cr));
+      var y0 = Math.max(0, Math.floor(cy - cr)), y1 = Math.min(GH - 1, Math.ceil(cy + cr));
+      if (x0 > x1 || y0 > y1) return;
+      for (var j = 0; j < pl.length; j++) {
+        var pj = pl[j][0];
+        use(pj);
+        if (AP.indexOf(pj) < 0) AP.push(pj);
+        pbox[pj] = bunion(pbox[pj], x0, y0, x1, y1);
+      }
+      for (var gy = y0; gy <= y1; gy++) for (var gx = x0; gx <= x1; gx++) {
+        var d = Math.sqrt((gx + 0.5 - cx) * (gx + 0.5 - cx) + (gy + 0.5 - cy) * (gy + 0.5 - cy)) / cr;
+        if (d > 1) continue;
+        var i = gy * GW + gx, reach = 1;
+        // A dry brush touches the paper's raised texture, in streaks where
+        // its bristles drag, and skips the rest (unless it is wet there).
+        if (wo.skip && H[i] <= 1e-4 && S[i] <= 0.5) {
+          var u = ((gx + 0.5 - cx) * -uy + (gy + 0.5 - cy) * ux) / cr;
+          var g = 0.6 * G[i] + 0.4 * (0.5 + 0.3 * dsin(u * 6 + ph) + 0.2 * dsin(u * 13 + ph * 1.7));
+          reach = Math.min(1, (wo.skip + 0.1 - g) / 0.2);
+          if (reach <= 0) continue;
+        }
+        var f = d < 0.6 ? 1 : 1 - (d - 0.6) / 0.4, dw = Math.min(wo.load * f * amount * reach, Math.max(0, 6 - H[i]));
+        R[i] = H[i] > 0.05 ? Math.min(R[i], wo.dry) : wo.dry; B[i] = wo.flow; E[i] = wo.edge;
+        H[i] += dw; S[i] = Math.max(S[i], wo.damp); WET[i] = 1;
+        for (var k = 0; k < pl.length; k++) P[pl[k][0]][i] += wo.conc * dw * pl[k][1];
+      }
+      grow(x0, y0, x1, y1); touch(x0, y0, x1, y1);
+    }
+    /* A line's i-th point: dabs along its way from the one before, the same
+     * here as in a replay; and the brush resting there, still feeding the
+     * paper, on the steps' own clock. Its width is the point's own (the
+     * brush's size and the hand's press, as every brush keeps it). */
+    function line(pts, i, brush, at, first) {
+      first = first || 0;
+      var on = i > first, pl = paintsOf(brush.p), wo = waterOf(brush), a = on ? pts[i - 1] : pts[i], b = pts[i],
+          r = (b.size > 0 ? b.size : 40) / 2;
+      var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)), n = Math.max(1, Math.ceil(len / Math.max(1.5, r * 0.12)));
+      var ux = len ? (b.x - a.x) / len : 1, uy = len ? (b.y - a.y) / len : 0, ph = (pts[first].x * 0.37 + pts[first].y * 0.11) % 6.283;
+      for (var k = on ? 1 : 0; k <= n; k++) {
+        dab(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, r, pl, wo, on ? Math.min(1, len / n / (r * 0.3)) : 1, ux, uy, ph);
+      }
+      pen = { x: b.x, y: b.y, r: r, pl: pl, wo: wo, at: stepOf(at) };
+    }
+    function lift() { pen = null; }
+
+    function step(n) {
+      if (pen && n - pen.at > REST) dab(pen.x, pen.y, pen.r * 0.75, pen.pl, pen.wo, 0.5);
+      if (!box) return;
+      var X0 = Math.max(0, box.x0 - 2), Y0 = Math.max(0, box.y0 - 2), X1 = Math.min(GW - 1, box.x1 + 2), Y1 = Math.min(GH - 1, box.y1 + 2);
+      touch(X0, Y0, X1, Y1);
+      var NA = AP.length, c = 0.35 * HOLD, dripT = 0.5 + 0.006 / Math.max(slope, 1e-4), x, y, i, a, p, f;
+      for (var pass = 0; pass < 4; pass++) {
+        // 1. the wet area
+        for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) { i = y * GW + x; WET[i] = H[i] > 1e-4 || S[i] > 0.5 ? 1 : 0; }
+        // 2. the flow, from higher water to lower (the buckle and the tilt
+        //    count as height), only inside the wet area, but for a heavy
+        //    bead breaking over its edge down a tilted paper: a drip.
+        //    3. No cell gives more than it holds.
+        for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+          i = y * GW + x;
+          var fx = x < X1 && WET[i] && WET[i + 1] ? c * (B[i] + B[i + 1]) * (H[i] - H[i + 1] + ZC[i] - ZC[i + 1]) : 0;
+          var fy = 0;
+          if (y < Y1) {
+            var jj = i + GW;
+            if (WET[i] && WET[jj]) fy = c * (B[i] + B[jj]) * (H[i] - H[jj] + ZC[i] - ZC[jj] + slope);
+            else if (slope > 0 && WET[i] && (RUN[i] || SITE[i]) && H[i] > (RUN[i] ? 0.35 : dripT)) {
+              fy = c * 2 * B[i] * (H[i] - (RUN[i] ? 0.35 : dripT)); R[jj] = R[i]; B[jj] = B[i]; E[jj] = E[i]; RUN[jj] = 1;
+            }
+          }
+          FX[i] = fx; FY[i] = fy;
+          var out = (fx > 0 ? fx : 0) + (fy > 0 ? fy : 0) + (x > X0 && FX[i - 1] < 0 ? -FX[i - 1] : 0) + (y > Y0 && FY[i - GW] < 0 ? -FY[i - GW] : 0);
+          SC[i] = out > H[i] ? H[i] / out : 1;
+        }
+        // 4. the water moves
+        for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+          i = y * GW + x;
+          f = FX[i];
+          if (f !== 0) { f *= SC[f > 0 ? i : i + 1]; FX[i] = f; DH[i] -= f; DH[i + 1] += f; }
+          f = FY[i];
+          if (f !== 0) { f *= SC[f > 0 ? i : i + GW]; FY[i] = f; DH[i] -= f; DH[i + GW] += f; }
+        }
+        //    and carries its paints, the heavy ones lagging; in still water
+        //    the paints spread into each other
+        for (a = 0; a < NA; a++) {
+          p = AP[a];
+          var pb = pbox[p];
+          if (!pb) continue;
+          var px0 = Math.max(X0, pb.x0 - 1), py0 = Math.max(Y0, pb.y0 - 1), px1 = Math.min(X1, pb.x1 + 1), py1 = Math.min(Y1, pb.y1 + 1);
+          if (px0 > px1 || py0 > py1) continue;
+          var Pp = P[p], Dq = DP[p], carry = CARRY[p], mix = MIXR[p];
+          for (y = py0; y <= py1; y++) for (x = px0; x <= px1; x++) {
+            i = y * GW + x;
+            f = FX[i];
+            if (f !== 0) { var src = f > 0 ? i : i + 1, hs = H[src]; if (hs > 0) { var qq = Pp[src] * (f / hs) * carry; Dq[i] -= qq; Dq[i + 1] += qq; } }
+            f = FY[i];
+            if (f !== 0) { var src2 = f > 0 ? i : i + GW, hs2 = H[src2]; if (hs2 > 0) { var q2 = Pp[src2] * (f / hs2) * carry; Dq[i] -= q2; Dq[i + GW] += q2; } }
+            var hi = H[i];
+            if (hi < 0.02) continue;
+            if (x < X1) { var j1 = i + 1, hj = H[j1]; if (hj >= 0.02) { var q3 = (Pp[j1] / hj - Pp[i] / hi) * Math.min(0.12, 0.4 * (B[i] + B[j1])) * Math.min(hi, hj) * mix; Dq[i] += q3; Dq[j1] -= q3; } }
+            if (y < Y1) { var j2 = i + GW, hk = H[j2]; if (hk >= 0.02) { var q4 = (Pp[j2] / hk - Pp[i] / hi) * Math.min(0.12, 0.4 * (B[i] + B[j2])) * Math.min(hi, hk) * mix; Dq[i] += q4; Dq[j2] -= q4; } }
+          }
+          for (y = py0; y <= py1; y++) for (x = px0; x <= px1; x++) { i = y * GW + x; var v = Pp[i] + Dq[i]; Pp[i] = v > 0 ? v : 0; Dq[i] = 0; }
+          pbox[p] = { x0: px0, y0: py0, x1: px1, y1: py1 };
+        }
+        for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) { i = y * GW + x; var hv = H[i] + DH[i]; H[i] = hv > 0 ? hv : 0; DH[i] = 0; }
+      }
+      // 5. the paper soaks water up, and the soaked water creeps along its fibres
+      for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+        i = y * GW + x;
+        var ab = Math.min(H[i], 0.005 * ABSORB * (1 - S[i])); H[i] -= ab; S[i] += ab;
+      }
+      for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+        i = y * GW + x;
+        for (var k = 0; k < 2; k++) {
+          if (k ? y >= Y1 : x >= X1) continue;
+          var jn = k ? i + GW : i + 1, ds = S[i] - S[jn];
+          if (Math.abs(ds) < 0.02) continue;
+          var up = ds > 0 ? i : jn, dn = ds > 0 ? jn : i;
+          if (S[up] < 0.25) continue;
+          var qf = 0.2 * B[up] * Math.abs(ds) * FIB[dn];
+          if (qf <= 0) continue;
+          S[up] -= qf; S[dn] += qf;
+          if (!WET[dn] && S[dn] > 0.5) { R[dn] = R[up]; B[dn] = B[up]; E[dn] = E[up]; }
+        }
+      }
+      // 6. drying: fastest at the wet area's edge, so the water inside runs
+      //    out to it and brings its paint (the rim)
+      var alive = false, nx0 = GW, ny0 = GH, nx1 = -1, ny1 = -1;
+      for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+        i = y * GW + x;
+        if (H[i] <= 0 && S[i] <= 0.02 && FX[i] === 0 && FY[i] === 0) { S[i] = 0; RUN[i] = 0; continue; }
+        var edge = WET[i] && ((x > 0 && !WET[i - 1]) || (x < GW - 1 && !WET[i + 1]) || (y > 0 && !WET[i - GW]) || (y < GH - 1 && !WET[i + GW]));
+        var rr = R[i] || 0.004;
+        if (H[i] > 0) H[i] = Math.max(0, H[i] - rr * (edge ? 1 + 1.5 * E[i] : 1));
+        S[i] = Math.max(0, S[i] - rr * 0.3);
+        if (H[i] > 0 || S[i] > 0.02) { alive = true; if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; if (y > ny1) ny1 = y; }
+      }
+      // 7. each paint settles at its own pace, more into the dips the more
+      //    it granulates; plenty of water lifts it again unless it stains
+      for (a = 0; a < NA; a++) {
+        p = AP[a];
+        var bp = pbox[p], bd = dbox[p], bu = ubox[p];
+        if (!bp && !bd && !bu) continue;
+        var u0 = GW, v0 = GH, u1 = -1, v1 = -1;
+        [bp, bd, bu].forEach(function (bb) { if (bb) { u0 = Math.min(u0, bb.x0); v0 = Math.min(v0, bb.y0); u1 = Math.max(u1, bb.x1); v1 = Math.max(v1, bb.y1); } });
+        var sx0 = Math.max(X0, u0), sy0 = Math.max(Y0, v0), sx1 = Math.min(X1, u1), sy1 = Math.min(Y1, v1);
+        var Pq = P[p], Dp = D[p], Up = U[p], settle = SETTLE[p], gr = GR[p], lf = LIFT[p];
+        var qx0 = GW, qy0 = GH, qx1 = -1, qy1 = -1;
+        for (y = sy0; y <= sy1; y++) for (x = sx0; x <= sx1; x++) {
+          i = y * GW + x;
+          var hh = H[i], sp = Pq[i];
+          if (hh > 0) {
+            var dp = Dp[i], upv = Up[i];
+            if (sp === 0 && ((dp === 0 && upv === 0) || hh <= 0.6)) continue;
+            var qs = sp * settle * Math.max(0, 1 + TOOTH * (G[i] - 0.5) * gr), qu = 0;
+            if (hh > 0.6) { qs -= dp * lf; if (upv > 0) { qu = upv * lf; Up[i] = upv - qu; GD[i] = 1; } }
+            sp = sp - qs + qu;
+            var nd = dp + qs;
+            if (sp < 1e-6) { nd += sp; sp = 0; }
+            Pq[i] = sp; Dp[i] = nd;
+            if (sp > 0) { if (x < qx0) qx0 = x; if (x > qx1) qx1 = x; if (y < qy0) qy0 = y; if (y > qy1) qy1 = y; }
+          } else if (sp > 0) { Dp[i] += sp; Pq[i] = 0; }
+        }
+        if (bp) dbox[p] = bunion(dbox[p], bp.x0, bp.y0, bp.x1, bp.y1);
+        pbox[p] = qx1 >= 0 ? { x0: qx0, y0: qy0, x1: qx1, y1: qy1 } : null;
+      }
+      box = alive ? { x0: nx0, y0: ny0, x1: nx1, y1: ny1 } : null;
+    }
+
+    /* A time on the water's clock, as the step it falls in. */
+    function stepOf(ms) { return Math.floor(ms * HZ / 1000) + held; }
+    /* The water worked out to ms on its clock; with `until` (a
+     * performance.now() deadline), it stops there. It answers whether it
+     * got all the way. */
+    function to(ms, until) {
+      var n = 0, goal = stepOf(ms);
+      // Nothing wet and no brush down: no step moves anything, so the clock
+      // skips ahead (a draft opened hours later costs nothing). The last step
+      // is still taken as a step, so where it stops is where the steps would.
+      if (!box && !pen && goal - 1 > steps) steps = goal - 1;
+      while (steps < goal && n < 240) {
+        steps++; step(steps); n++;
+        if (until && global.performance && global.performance.now() > until) break;
+      }
+      return steps >= goal;
+    }
+    /* A TAKE'S END (its Done, or where the next take begins): the water dries
+     * out, step by step, so the rims form as they would on a real sheet, and
+     * the drawing's clock waits for it (held grows by every step it takes):
+     * the next take paints on the paper as it dried. Answers whether it is
+     * dry; with `until` it stops at that deadline and is asked again. */
+    function settle(until) {
+      pen = null;
+      var n = 0;
+      while (box && n < 600) {
+        steps++; held++; step(steps); n++;
+        if (until && global.performance && global.performance.now() > until) break;
+      }
+      return !box;
+    }
+    /* The earliest time a point may be laid at now, in whole ms: the first
+     * whose step is the water's own, so the point lands on the step the
+     * water is at, here as in every replay. */
+    function earliest() {
+      var ms = Math.max(0, Math.ceil((steps - held) * 1000 / HZ));
+      while (ms > 0 && stepOf(ms - 1) >= steps) ms--;
+      while (stepOf(ms) < steps) ms++;
+      return ms;
+    }
+
+    /* WET PAPER: clean water over the whole sheet, a wash the colours
+     * dropped in after run into. */
+    function wetAll() {
+      for (var i = 0; i < N; i++) { H[i] = Math.max(H[i], 0.9); S[i] = Math.max(S[i], 0.6); R[i] = 0.9 / (30 * 7); B[i] = 0.18; E[i] = 0.3; WET[i] = 1; }
+      grow(0, 0, GW - 1, GH - 1); full = true;
+    }
+    /* DRY PAPER: every paint settles where it is and the water is gone;
+     * what is there becomes the layer underneath, and paint laid after lies
+     * on top (it glazes, covers, and lifts what does not stain). */
+    function dryAll() {
+      for (var a = 0; a < AP.length; a++) {
+        var p = AP[a], Pp = P[p], Dp = D[p], Up = U[p];
+        for (var i = 0; i < N; i++) { var v = Pp[i] + Dp[i]; if (v > 0) { Up[i] += v; Pp[i] = 0; Dp[i] = 0; } }
+        [pbox[p], dbox[p]].forEach(function (bb) { if (bb) ubox[p] = bunion(ubox[p], bb.x0, bb.y0, bb.x1, bb.y1); });
+        pbox[p] = dbox[p] = null;
+      }
+      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); RUN.fill(0); box = null; pen = null; full = true;
+    }
+    function tilt(deg) { slope = Math.max(0, Math.min(60, +deg || 0)) / 60 * 0.06; }
+
+    /* ---- the layer on the screen ---- */
+    function draw(ctx) {
+      if (!ctx || !img) return;
+      var all = full;
+      if (!all && !rbox) { lay(ctx); return; }
+      var X0 = all ? 0 : rbox.x0, Y0 = all ? 0 : rbox.y0, X1 = all ? GW - 1 : rbox.x1, Y1 = all ? GH - 1 : rbox.y1;
+      full = false; rbox = null;
+      var NA = AP.length, x, y, i, o, a, p;
+      for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+        i = y * GW + x; o = i * 3;
+        var tex = TOOTH * (G[i] - 0.5), k0 = 0, k1 = 0, k2 = 0, s0 = 0, s1 = 0, s2 = 0, any = false;
+        if (all || GD[i]) {
+          GD[i] = 0;
+          for (a = 0; a < NA; a++) {
+            p = AP[a];
+            var upv = U[p][i];
+            if (upv <= 0) continue;
+            var amt = upv * 0.9 * Math.max(0, 1 + tex * SHOWG[p]), qq = p * 3;
+            k0 += amt * PK[qq]; k1 += amt * PK[qq + 1]; k2 += amt * PK[qq + 2]; s0 += amt * PS[qq]; s1 += amt * PS[qq + 1]; s2 += amt * PS[qq + 2]; any = true;
+          }
+          GND[o] = any ? km(k0, s0, RG[0]) : RG[0]; GND[o + 1] = any ? km(k1, s1, RG[1]) : RG[1]; GND[o + 2] = any ? km(k2, s2, RG[2]) : RG[2];
+          k0 = k1 = k2 = s0 = s1 = s2 = 0; any = false;
+        }
+        for (a = 0; a < NA; a++) {
+          p = AP[a];
+          var dp = D[p][i], sp = P[p][i];
+          if (dp <= 0 && sp <= 0) continue;
+          var am = dp * 0.9 * Math.max(0, 1 + tex * SHOWG[p]) + sp, q3 = p * 3;
+          k0 += am * PK[q3]; k1 += am * PK[q3 + 1]; k2 += am * PK[q3 + 2]; s0 += am * PS[q3]; s1 += am * PS[q3 + 1]; s2 += am * PS[q3 + 2]; any = true;
+        }
+        var r0 = GND[o], r1 = GND[o + 1], r2 = GND[o + 2];
+        if (any) { r0 = km(k0, s0, r0); r1 = km(k1, s1, r1); r2 = km(k2, s2, r2); }
+        var wt = Math.min(1, H[i] * 1.5);
+        r0 *= 1 - 0.05 * wt; r1 *= 1 - 0.065 * wt; r2 *= 1 - 0.1 * wt;
+        if (showWet) {
+          var al = Math.min(0.75, 0.6 * Math.min(1, H[i] / 0.4) + 0.25 * Math.min(1, S[i] / 0.6));
+          r0 += (WETC[0] - r0) * al; r1 += (WETC[1] - r1) * al; r2 += (WETC[2] - r2) * al;
+        }
+        RL[o] = r0; RL[o + 1] = r1; RL[o + 2] = r2;
+      }
+      // softened by a cell for the eye (the grid is coarser than the screen),
+      // then the paper's own light; see-through where it is the bare ground
+      var d = img.data, bx0 = Math.max(0, X0 - 1), by0 = Math.max(0, Y0 - 1), bx1 = Math.min(GW - 1, X1 + 1), by1 = Math.min(GH - 1, Y1 + 1);
+      for (y = by0; y <= by1; y++) for (x = bx0; x <= bx1; x++) {
+        var a0 = 0, a1 = 0, a2 = 0, sum = 0;
+        for (var dy = -1; dy <= 1; dy++) {
+          var yy = y + dy;
+          if (yy < 0 || yy >= GH) continue;
+          for (var dx = -1; dx <= 1; dx++) {
+            var xx = x + dx;
+            if (xx < 0 || xx >= GW) continue;
+            var kk = (yy * GW + xx) * 3, ff = (dx ? 1 : 2) * (dy ? 1 : 2);
+            a0 += RL[kk] * ff; a1 += RL[kk + 1] * ff; a2 += RL[kk + 2] * ff; sum += ff;
+          }
+        }
+        i = y * GW + x;
+        var j = i * 4, oo = i * 3;
+        a0 /= sum; a1 /= sum; a2 /= sum;
+        // How far this cell is from the bare ground, in the brightest of its
+        // three: the layer's own opacity, so bare paper shows the drawing's
+        // own paper (lib/grain.js) through it.
+        var cover = Math.min(1, 12 * Math.max(Math.abs(a0 - RG[0]), Math.abs(a1 - RG[1]), Math.abs(a2 - RG[2])));
+        d[j] = to8(a0 * SH[oo]); d[j + 1] = to8(a1 * SH[oo + 1]); d[j + 2] = to8(a2 * SH[oo + 2]);
+        d[j + 3] = Math.round(255 * cover);
+      }
+      ox.putImageData(img, 0, 0, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1);
+      lay(ctx);
+    }
+    function lay(ctx) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(off, 0, 0, w, h);
+      ctx.restore();
+    }
+
+    function snapshot() {
+      return { H: H.slice(), S: S.slice(), R: R.slice(), B: B.slice(), E: E.slice(), RUN: RUN.slice(),
+               box: copyBox(box), slope: slope, steps: steps, held: held,
+               paints: AP.map(function (p) { return { p: p, P: P[p].slice(), D: D[p].slice(), U: U[p].slice() }; }) };
+    }
+    function scanBoxes() {
+      for (var p = 0; p < NP; p++) { pbox[p] = dbox[p] = ubox[p] = null; }
+      AP.forEach(function (p) {
+        var Pp = P[p], Dp = D[p], Up = U[p];
+        for (var y = 0; y < GH; y++) for (var x = 0; x < GW; x++) {
+          var i = y * GW + x;
+          if (Pp[i] > 0) pbox[p] = bunion(pbox[p], x, y, x, y);
+          if (Dp[i] > 0) dbox[p] = bunion(dbox[p], x, y, x, y);
+          if (Up[i] > 0) ubox[p] = bunion(ubox[p], x, y, x, y);
+        }
+      });
+    }
+    function restore(s) {
+      H.set(s.H); S.set(s.S); R.set(s.R); B.set(s.B); E.set(s.E); RUN.set(s.RUN); FX.fill(0); FY.fill(0);
+      AP.forEach(function (p) { P[p].fill(0); D[p].fill(0); U[p].fill(0); });
+      AP = s.paints.map(function (x) { return x.p; });
+      s.paints.forEach(function (x) { use(x.p); P[x.p].set(x.P); D[x.p].set(x.D); U[x.p].set(x.U); });
+      scanBoxes();
+      box = copyBox(s.box); slope = s.slope; steps = s.steps; held = s.held || 0; pen = null; full = true;
+    }
+    function reset() {
+      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); R.fill(0); B.fill(0); E.fill(0); RUN.fill(0);
+      AP.forEach(function (p) { P[p].fill(0); D[p].fill(0); U[p].fill(0); });
+      for (var p = 0; p < NP; p++) { pbox[p] = dbox[p] = ubox[p] = null; }
+      AP = []; box = null; steps = 0; held = 0; pen = null; slope = 0; full = true;
+    }
+
+    paper(opts.paper || '');
+    return {
+      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, settle: settle, earliest: earliest, draw: draw,
+      snapshot: snapshot, restore: restore, reset: reset,
+      wetness: function (on) { showWet = !!on; full = true; },
+      paper: function (id) { paper(id); },
+      ground: function (hex) { RG = rgb(hex).map(lin); full = true; },
+      ms: function () { return (steps - held) * 1000 / HZ; },
+      steps: function () { return steps; },
+      busy: function () { return !!box; },
+      size: { w: w, h: h, cols: GW, rows: GH }
+    };
+  }
+
+  /* A DRAWING'S WATER AS A REPLAY PAINTS IT (every player keeps one beside
+   * its ink: the Pad's Play, the link page, the feed's player). Before a
+   * player lays point k it asks reach(k): the water worked through every
+   * point before k, each at its time on the water's clock (the sum of the
+   * forward gaps, as lib/replayline.js clockMap counts the replay), a water
+   * line's dabs and its lift after its last point, the paper's moments, and
+   * a take's drying: at its Done, where the next take begins, and after the
+   * last point (end). With a deadline it answers false when it ran out, and
+   * is asked again: the player waits for the water. toward(k, f) moves the
+   * water f of the way to point k's time while the replay crosses the gap.
+   * A water line is a line whose first point has `pen: 'water'` and its
+   * brush in `wc`; a moment is such a one-point line whose `wc` has `do`.
+   *
+   *   var tr = SkriblWatercolor.track(strokes, { w, h, paper, ground })
+   *
+   * The Pad goes on from its own: { wc: its water, from: the points it has
+   * already laid } (editor_draw.js, a line added after them: a mirror's
+   * copies, a redo). */
+  var LINE = 1, MOMENT = 2, LAST = 4, SEAM = 8, DONE = 16;
+  function track(strokes, opts) {
+    opts = opts || {};
+    var n = strokes.length, at = new Float64Array(n), first = new Int32Array(n), flags = new Uint8Array(n);
+    var sum = 0, prev = null, line0 = -1, any = false;
+    for (var k = 0; k < n; k++) {
+      var q = strokes[k] || {}, t = typeof q.t === 'number' && isFinite(q.t) ? q.t : 0;
+      if (prev != null && t < prev) flags[k] |= SEAM;
+      sum += prev == null ? 0 : Math.max(0, t - prev);
+      prev = t; at[k] = sum;
+      if (k === 0 || q.start === true) {
+        if (line0 >= 0 && k > 0) flags[k - 1] |= LAST;
+        line0 = q.pen === 'water' && q.wc && typeof q.wc === 'object' ? k : -1;
+        if (line0 >= 0) any = true;
+      }
+      first[k] = line0;
+      if (line0 >= 0) flags[k] |= strokes[line0].wc.do ? (strokes[line0].wc.do === 'done' ? MOMENT | DONE : MOMENT) : LINE;
+    }
+    if (line0 >= 0 && n) flags[n - 1] |= LAST;
+    var wc = opts.wc || (any ? create(opts.w, opts.h, opts) : null), next = Math.max(0, Math.min(n, opts.from | 0)), phase = 0, ended = false;
+    // SAVED STATES along the way, so a seek back starts near its target (a
+    // scrub, scratch to watch): the water as it stood at a line's first
+    // point, its brush lifted, every EVERY steps of its clock; never more
+    // than KEEP, thinned to every other one (and spaced twice as far) when
+    // full, so they stay spread over the whole drawing.
+    var cps = [], every = 300, KEEP = 8, lastCp = -1e9;
+    function moment(d) {
+      if (d.do === 'wet') wc.wet();
+      else if (d.do === 'dry') wc.dry();
+      else if (d.do === 'tilt') wc.tilt(d.a);
+    }
+    function reach(k, until) {
+      if (!wc) { next = Math.max(next, Math.min(k, n)); return true; }
+      if (k > n) k = n;
+      while (next < k) {
+        var f = flags[next];
+        if (phase === 0 && (next === 0 || (strokes[next] && strokes[next].start === true)) &&
+            wc.steps() - lastCp >= every && !(cps.length && cps[cps.length - 1].k >= next)) {
+          if (cps.length >= KEEP) { cps = cps.filter(function (c, i) { return i % 2; }); every *= 2; }
+          cps.push({ k: next, s: wc.snapshot() }); lastCp = wc.steps();
+        }
+        if (phase === 0) { if ((f & SEAM) && !wc.settle(until)) return false; phase = 1; }
+        if (phase === 1) { if (!wc.to(at[next], until)) return false; phase = 2; }
+        if (phase === 2) {
+          if (f & LINE) wc.line(strokes, next, strokes[first[next]].wc, at[next], first[next]);
+          else if (f & MOMENT) moment(strokes[first[next]].wc);
+          phase = f & DONE ? 3 : 4;
+        }
+        if (phase === 3) { if (!wc.settle(until)) return false; }
+        if (f & LAST) wc.lift();
+        next++; phase = 0;
+      }
+      return true;
+    }
+    function toward(k, f, until) {
+      if (!wc || next !== k || phase !== 0 || k >= n || k < 1) return true;
+      return wc.to(at[k - 1] + (at[k] - at[k - 1]) * Math.max(0, Math.min(1, f)), until);
+    }
+    function end(until) {
+      if (!wc) return true;
+      if (!reach(n, until)) return false;
+      if (!wc.settle(until)) return false;
+      ended = true;
+      return true;
+    }
+    function reset() { next = 0; phase = 0; ended = false; if (wc) wc.reset(); }
+    /* Back to point k (a seek behind where the water stands): the nearest
+     * saved state at or before it, else the start. Ahead, reach() goes on. */
+    function seek(k) {
+      if (!wc || (k >= next && !ended)) return;
+      var best = null;
+      for (var i = 0; i < cps.length; i++) if (cps[i].k <= k) best = cps[i];
+      ended = false; phase = 0;
+      if (best) { wc.restore(best.s); next = best.k; lastCp = wc.steps(); }
+      else { wc.reset(); next = 0; lastCp = -1e9; }
+    }
+    return {
+      has: any, water: wc, reach: reach, toward: toward, end: end, reset: reset, seek: seek,
+      flags: flags, first: first,
+      saved: function () { return cps.length; },
+      at: function () { return next; }, ended: function () { return ended; },
+      draw: function (ctx) { if (wc) wc.draw(ctx); },
+      time: function (k) { return k < n ? at[k] : sum; }
+    };
+  }
+  /* Whether a drawing's points hold any watercolor (a player asks before it
+   * fetches this file: the same test, written there). */
+  function has(strokes) {
+    for (var k = 0; k < (strokes || []).length; k++) {
+      var q = strokes[k];
+      if (q && (k === 0 || q.start === true) && q.pen === 'water') return true;
+    }
+    return false;
+  }
+
+  /* ---- A PLAYER'S WATER (app.js, inlineplayer.js): here, not in the
+   * players, so a page that shows no watercolor pays nothing for it, as a
+   * drawing on Plain pays nothing for lib/grain.js. ---- */
+  /* The water's canvas on the canvas's box (lib/grain.js lay's recipe),
+   * over the paper and the photo and under the ink, painted; hidden for a
+   * drawing with none. `lg` is the drawing's own size. */
+  function layer(cv, water, lg) {
+    var el = cv.__water;
+    if (!water || !cv.parentNode) { if (el) el.style.display = 'none'; return; }
+    if (!el || el.parentNode !== cv.parentNode) {
+      el = global.document.createElement('canvas');
+      el.setAttribute('aria-hidden', 'true');
+      el.className = 'water-layer';
+      el.style.cssText = 'position:absolute;z-index:0;pointer-events:none';
+      el.style.borderRadius = global.getComputedStyle(cv).borderRadius;
+      cv.parentNode.insertBefore(el, cv);
+      cv.__water = el;
+    }
+    var b = parseFloat(global.getComputedStyle(cv).borderTopWidth) || 0, dpr = Math.max(1, Math.min(3, global.devicePixelRatio || 1));
+    var cw = Math.max(0, cv.offsetWidth - 2 * b), ch = Math.max(0, cv.offsetHeight - 2 * b);
+    el.style.left = (cv.offsetLeft + b) + 'px'; el.style.top = (cv.offsetTop + b) + 'px';
+    el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.display = '';
+    var W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
+    if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
+    paint(cv, water, lg);
+  }
+  function paint(cv, water, lg) {
+    var el = cv.__water;
+    if (!water || !el || el.style.display === 'none') return;
+    var x = el.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, el.width, el.height);
+    x.setTransform(el.width / lg.width, 0, 0, el.height / lg.height, 0, 0);
+    water.draw(x);
+  }
+  /* A replay's water to where it stands (after its ink, each frame): every
+   * point drawn worked through, then across the gap to the next as far as
+   * the replay's clock has gone, a frame's few ms at most, so a long way
+   * catches up over frames; a seek behind starts from a state the track
+   * saved. tl: the replay's timeline (its entries' `i`, the drawing's own
+   * index), with its water in tl.water; i: the entries drawn; ms: its clock. */
+  function follow(tl, i, ms) {
+    var w = tl.water;
+    if (!w) return;
+    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = (global.performance ? global.performance.now() : Date.now()) + 8;
+    w.played = true;
+    w.seek(k);
+    if (w.reach(k, until) && i > 0 && i < tl.length) {
+      var a = tl[i - 1].playT, b = tl[i].playT;
+      w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
+    }
+  }
+  /* After its last point: the water dries out a frame's few ms at a time.
+   * True when it is dry. */
+  function finish(tl) {
+    return !tl || !tl.water || tl.water.end((global.performance ? global.performance.now() : Date.now()) + 8);
+  }
+
+  global.SkriblWatercolor = {
+    create: create, track: track, has: has, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
+    CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish
+  };
+})(window);

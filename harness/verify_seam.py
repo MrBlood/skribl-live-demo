@@ -487,9 +487,18 @@ if _marker in _appjs:
     # player: every painter of a drawing lays its pens. Removed before asking:
     # the explanations moved above the functions, out of the counted spans;
     # 1841 -> 1838. NOT shaved further: what is left is the change.
+    #
+    # 1840 -> 1859 at watercolor's first step (the owner's "All yes", Dec 16),
+    # measured 1859: the water's hooks (its canvas laid and painted, a replay's
+    # water made, followed after its ink and dried at its end) +8, a water
+    # line kept off the ink where the replay and the still painter dispatch
+    # +3, the link page fetching the water only for a drawing that has some
+    # and resting it +8. PLAYER code in the player: the link page plays the
+    # water. Removed before asking: the water's own code went into
+    # lib/watercolor.js, which only a drawing with water fetches.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1840,
-          f"{_player_lines} lines reachable against a ceiling of 1,840")
+          _player_lines <= 1859,
+          f"{_player_lines} lines reachable against a ceiling of 1,859")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

@@ -2030,7 +2030,13 @@ with sync_playwright() as sp:
     #   Spent first: lib/replayline.js's own drawing drag went to the shared
     #   gesture (-361 B, the clock still riding over a finger). 92,498 B
     #   measured, against 89,100 before it.
-    EMBED_RATCHET = 92_498
+    # RAISED (watercolor, step 1: the owner's "All yes", Dec 16), +1,621 B:
+    #   inlineplayer.js's hooks for a post's water (the module fetched only
+    #   for a drawing that has some, its water drawn between the ground and
+    #   the ink, followed as it replays and dried at its end); the water's own
+    #   code is lib/watercolor.js's, not counted here (-286 B went there
+    #   first). 94,119 B measured.
+    EMBED_RATCHET = 94_119
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
