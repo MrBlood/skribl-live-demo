@@ -2248,9 +2248,11 @@ with sync_playwright() as _bi:
                        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
                        for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n; })() };
         }""")
+        # WATERCOLOR (its first step, the Pad's alone) under Ink on the Pad; Flip's five as they were.
         check(f"INK {_nm}: the Brush tile offers Pen, Marker, Pencil, Air and then Ink, named Ink with its line "
-              f"(\"Like a fountain pen: swells as you slow, pools where you rest\")",
-              _seg["names"] == ["pen", "marker", "pencil", "airbrush", "ink"] and _seg["k"] == "Ink"
+              f"(\"Like a fountain pen: swells as you slow, pools where you rest\"){'; Watercolor under it' if _nm == 'pad' else ''}",
+              _seg["names"] == ["pen", "marker", "pencil", "airbrush", "ink"] + (["watercolor"] if _nm == "pad" else [])
+              and _seg["k"] == "Ink"
               and _seg["v"] == "Like a fountain pen: swells as you slow, pools where you rest", str(_seg))
         check(f"INK {_nm}: ...the drawer's width, under the four, its picture painted (the owner's A)",
               _seg["w"] >= _seg["segW"] - 1 and _seg["below"] and _seg["inked"] > 40, str(_seg))
