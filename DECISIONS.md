@@ -65782,3 +65782,19 @@ Each follows the paper's own tooth and thirst (lib/grain.js), as the mock's
 words did. The line wears the paper's words' own style: 8.98:1 in light, 9.69:1
 in dark, as painted. `verify_papers` reads it (Hemp's in full, Plain's none,
 Pad and Flip) and its contrast; shown red without the line.
+
+## After v331 -- The Gallery eye's words by kind (B00 A, the owner's "All yes", Dec 16)
+
+The review's B00, checked true in the code (CAL-READ.md): the eye's card said
+"Show this drawing in the Gallery, or keep it to its link." of every tile,
+and a post the eye hides stays on Home, on its maker's page and at its link.
+The mock's A (https://claude.ai/artifact/A3EoCw214aecs3tYmDUQXo), the
+owner's "All yes", Dec 16: on a post's tile the card says "Show it in the
+Gallery, or keep it out. Either way it stays on Home and on your page."; a
+drawing outside a post keeps its line, which is true of it. Told apart by
+the tile the eye sits beside (a post's carries data-post, a drawing's
+data-drawing), never by a mark of the eye's: the cards' list is on every
+page, and somebody else's page holds no word of the eye (verify_socialprofile).
+`verify_socialapp` 18 opens the card on each kind of eye on her own Gallery
+tab (an art post's and a drawing outside a post's) and reads its words; shown
+red without the post's card.
