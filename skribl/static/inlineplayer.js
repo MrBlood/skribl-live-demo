@@ -433,15 +433,16 @@
     var cap = Object.prototype.hasOwnProperty.call(PAUSE_CAPS, pauseMode)
       ? PAUSE_CAPS[pauseMode] : PAUSE_CAPS.tight;
     var playT = 0;
-    var s0 = strokes[0];
+    var s0 = strokes[0], pen = s0.pen;
     var out = [{ x: s0.x, y: s0.y, color: s0.color, size: s0.size,
-                 erase: s0.erase, start: s0.start, playT: 0, i: 0 }];
+                 erase: s0.erase, start: s0.start, pen: pen, playT: 0, i: 0 }];
     for (var i = 1; i < strokes.length; i++) {
       var gap = strokes[i].t - strokes[i - 1].t;
       if (gap > 0) playT += Math.min(gap, cap);
       var s = strokes[i];
+      if (s.start) pen = s.pen;   // a line's pen, noted on its first point
       out.push({ x: s.x, y: s.y, color: s.color, size: s.size,
-                 erase: s.erase, start: s.start, playT: playT, i: i });
+                 erase: s.erase, start: s.start, pen: pen, playT: playT, i: i });
     }
     /* Points that arrived in one bundle play one after another, not at once:
      * lib/holdtiming.js untie(), the rule the editors' replays share. */
@@ -455,7 +456,25 @@
    * is ever serialised, so a replay must NOT re-mirror them or it draws each
    * reflection twice). */
 
-  function drawDot(ctx, x, y, color, size, erase) {
+  /* THE PENS ON THE PAPERS (B; app.js penOn): a line's pen meets the paper
+   * its player's canvas is on (ctx.__paper, set in adopt(): its grain and the
+   * drawing's size; a feed has a paper per post). True when the pen painted
+   * it (a Pencil), false when the caller paints the line (Ink lays its
+   * feather first) or no paper changes it. */
+  function penOn(c2, pen, color, size, x1, y1, x2, y2) {
+    var pp = pen && c2 && c2.__paper;
+    return !!(pp && global.SkriblGrain && global.SkriblGrain.pen(c2, pp.id, pp.w, pp.h, pen, color, size, x1, y1, x2, y2));
+  }
+
+  /* A PENCIL'S LINE ON A PAPER is laid once, solid, in a layer of its own,
+   * and then meets the paper's tooth (lib/grain.js tooth, pencilRun; app.js
+   * penTooth has the reasoning). toothOn: `c2` (drawing units, `dpr` pixels a
+   * unit) through the tooth, or a copy of `src` in a scratch layer. */
+  function penTooth(c2, pen) { return pen === 'pencil' && !!(c2 && c2.__paper) && !!global.SkriblGrain; }
+  function toothOn(c2, dpr, pp, src) { return global.SkriblGrain.toothLayer(c2, dpr, pp.id, pp.w, pp.h, src); }
+
+  function drawDot(ctx, x, y, color, size, erase, pen) {
+    if (!erase && penOn(ctx, pen, color, size, x, y)) return;
     ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
     ctx.beginPath();
     ctx.arc(x, y, size / 2, 0, Math.PI * 2);
@@ -464,7 +483,8 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function drawLine(ctx, x1, y1, x2, y2, color, size, erase) {
+  function drawLine(ctx, x1, y1, x2, y2, color, size, erase, pen) {
+    if (!erase && penOn(ctx, pen, color, size, x1, y1, x2, y2)) return;
     ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
     ctx.beginPath();
     ctx.moveTo(x1, y1);
@@ -560,6 +580,7 @@
     base.height = dry.height = wet.height = visCanvas.height;
     var dctx = dry.getContext('2d');
     var wctx = wet.getContext('2d');
+    dctx.__paper = wctx.__paper = visCtx.__paper;
     /* The base is whatever is already painted -- background, photo underlay --
      * and the ink goes on a clear layer above it, so an erase reveals the
      * base rather than cutting through it. */
@@ -569,9 +590,10 @@
     wctx.setTransform(1, 0, 0, 1, 0, 0);
     wctx.scale(dpr, dpr);
     var lgW = visCanvas.width / dpr, lgH = visCanvas.height / dpr;
-    var wetActive = false, wetAlpha = 1;
+    var wetActive = false, wetAlpha = 1, wetTooth = false;
 
     function bakeWet() {
+      if (wetTooth) toothOn(wctx, dpr, visCtx.__paper);   // once, the line whole
       dctx.save();
       dctx.setTransform(1, 0, 0, 1, 0, 0);
       dctx.globalAlpha = wetAlpha;
@@ -580,22 +602,26 @@
       wctx.clearRect(0, 0, lgW, lgH);
       wetActive = false;
       wetAlpha = 1;
+      wetTooth = false;
     }
 
     return {
-      dot: function (x, y, color, size, erase) {
+      dot: function (x, y, color, size, erase, pen) {
         if (wetActive) bakeWet();
-        var a = erase ? 1 : parseStrokeAlpha(color);
-        if (!erase && a < 1) {
+        if (!erase && pen === 'ink') penOn(dctx, pen, color, size, x, y);   // its feather, under it
+        var a = erase ? 1 : parseStrokeAlpha(color), t = !erase && penTooth(visCtx, pen);
+        if (!erase && (a < 1 || t)) {
           wetActive = true;
           wetAlpha = a;
+          wetTooth = t;
           wctx.clearRect(0, 0, lgW, lgH);
           drawDot(wctx, x, y, solidStrokeColor(color), size, false);
         } else {
           drawDot(dctx, x, y, color, size, erase);
         }
       },
-      line: function (x1, y1, x2, y2, color, size, erase) {
+      line: function (x1, y1, x2, y2, color, size, erase, pen) {
+        if (!erase && pen === 'ink') penOn(dctx, pen, color, size, x1, y1, x2, y2);
         if (wetActive) {
           drawLine(wctx, x1, y1, x2, y2, solidStrokeColor(color), size, false);
         } else {
@@ -614,11 +640,17 @@
         visCtx.drawImage(dry, 0, 0);
         if (wetActive) {
           visCtx.globalAlpha = wetAlpha;
-          visCtx.drawImage(wet, 0, 0);
+          visCtx.drawImage(wetTooth ? toothOn(null, dpr, visCtx.__paper, wet) : wet, 0, 0);
         }
         visCtx.restore();
       },
       finish: function () { if (wetActive) bakeWet(); },
+      /* A Pencil's whole line on a paper (lib/grain.js pencilRun), in order. */
+      penRun: function (seg) {
+        if (wetActive) bakeWet();
+        var pp = visCtx.__paper;
+        return global.SkriblGrain.pencilRun(dctx, pp.id, pp.w, pp.h, seg);
+      },
       /* The ink layer, for lib/seekcache.js to copy (after finish(), at a
        * stroke boundary, so nothing is half drawn), and seed() to start a
        * fresh compositor from such a copy. The photo stays the base. */
@@ -650,12 +682,12 @@
       var prev = i > 0 ? timeline[i - 1] : null;
       var st = p.start || i === 0;
       if (comp) {
-        if (st) comp.dot(p.x, p.y, p.color, p.size, p.erase);
-        else comp.line(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase);
+        if (st) comp.dot(p.x, p.y, p.color, p.size, p.erase, p.pen);
+        else comp.line(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, p.pen);
       } else if (st) {
-        drawDot(ctx, p.x, p.y, p.color, p.size, p.erase);
+        drawDot(ctx, p.x, p.y, p.color, p.size, p.erase, p.pen);
       } else {
-        drawLine(ctx, prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase);
+        drawLine(ctx, prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, p.pen);
       }
       i++;
     }
@@ -680,16 +712,23 @@
     var fn = (typeof window !== 'undefined' && window.SkriblStrokeLayers
               && window.SkriblStrokeLayers.uniformRun)
       ? window.SkriblStrokeLayers.uniformRun : uniformRun;
-    var i = 0, j, k, seg, p, prev;
+    var i = 0, j, k, seg, p, prev, pen;
     while (i < strokes.length) {
       /* One run = a start flag to the next; `i === 0` as replayTo allows. */
       j = i + 1;
       while (j < strokes.length && !strokes[j].start) j++;
       seg = strokes.slice(i, j);
       p = seg[0];
+      pen = ctx.__paper ? p.pen : null;   // a pen's line on a paper walks, with its pen
+      /* A Pencil's line on a paper is laid whole, through the paper's tooth. */
+      if (!p.erase && penTooth(ctx, pen) && (comp ? comp.penRun(seg)
+          : global.SkriblGrain.pencilRun(ctx, ctx.__paper.id, ctx.__paper.w, ctx.__paper.h, seg))) {
+        i = j;   // laid whole (a line whose colour changes along it walks, below)
+        continue;
+      }
       /* ONE PATH when the run can take it -- see lib/strokelayers.js. A smear's
        * ghosts are the case the compositor cannot reach, their alpha being hex. */
-      if (!comp && fn(seg, anyStrokeAlpha)) {
+      if (!comp && !pen && fn(seg, anyStrokeAlpha)) {
         ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.beginPath(); ctx.moveTo(p.x, p.y);
@@ -699,10 +738,10 @@
         p = strokes[k];
         prev = strokes[k - 1];
         if (p.start || k === 0) {
-          if (comp) comp.dot(p.x, p.y, p.color, p.size, p.erase);
-          else drawDot(ctx, p.x, p.y, p.color, p.size, p.erase);
-        } else if (comp) comp.line(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase);
-        else drawLine(ctx, prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase);
+          if (comp) comp.dot(p.x, p.y, p.color, p.size, p.erase, pen);
+          else drawDot(ctx, p.x, p.y, p.color, p.size, p.erase, pen);
+        } else if (comp) comp.line(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, pen);
+        else drawLine(ctx, prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, pen);
       }
       i = j;
     }
@@ -1201,6 +1240,7 @@
        * one, which lib/grain.js makes and lays out as this one is laid out. */
       under.grain = under.color ? grainOf(payload, f0) : '';
       if (global.SkriblGrain) global.SkriblGrain.lay(canvas, under.grain, size.w, size.h, under.color, { under: false, same: true });
+      ctx.__paper = under.grain ? { id: under.grain, w: size.w, h: size.h } : null;   // its pens' paper (penOn)
       var ph = f0.photo || null;
       if (ph && ph.data) {
         /* Only a PHOTO carries a fit. A base snapshot is already the canvas's
@@ -1398,6 +1438,7 @@
       var ink = doc.createElement('canvas');
       ink.width = canvas.width; ink.height = canvas.height;
       var ictx = ink.getContext('2d');
+      ictx.__paper = ctx.__paper;
       ictx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       paintStatic(ictx, pts, ink, pixelRatio);
       var d = c.dry.getContext('2d');
@@ -1450,6 +1491,7 @@
             underPageCv = doc.createElement('canvas');
             underPageCv.width = canvas.width; underPageCv.height = canvas.height;
             var uctx = underPageCv.getContext('2d');
+            uctx.__paper = ctx.__paper;
             uctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             if (fu && fu.strokes && fu.strokes.length) paintStatic(uctx, fu.strokes, underPageCv, pixelRatio);
           }

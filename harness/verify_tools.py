@@ -1109,6 +1109,13 @@ with sync_playwright() as _b10:
 # on a player that has never heard of lib/brushes.js. The schema assertion is
 # what catches that changing.
 #
+# ONE FIELD SINCE DEC 15, ON PURPOSE: the pens on the papers (B, the owner's
+# "Yes to all") note which pen drew a line on its first point (`pen`, Ink and
+# the Pencil alone; lib/brushes.js PENS), because what a paper does to them
+# cannot be said in a width and a colour, and every player lays it
+# (lib/grain.js; verify_penpaper). The assertion now pins exactly that: the
+# Pencil's note on its first point, and nothing new from the other brushes.
+#
 # THE PENCIL TAPER IS THE ONLY PRESET THAT NEEDS MOTION, and it is measured in
 # pixels per POINT rather than per millisecond: Pad captures on mouse/touch move
 # and Flip on pointermove at whatever rate the device reports, so a clock-based
@@ -1129,13 +1136,14 @@ _BRUSH_Q = """() => {
   const pts = src.slice(src.length-g);
   const sizes = pts.map(p=>p.size);
   const alpha = c => { const m=/rgba\\([^,]+,[^,]+,[^,]+,\\s*([\\d.]+)\\)/.exec(c); return m?+m[1]:1; };
-  const allowed=['x','y','color','size','t','start','erase'];
+  const allowed=['x','y','color','size','t','start','erase','pen'];
   const extra=[];
   for(const p of pts) for(const k of Object.keys(p))
     if(allowed.indexOf(k)===-1 && extra.indexOf(k)===-1) extra.push(k);
+  const pens=[]; pts.forEach((p,i)=>{ if('pen' in p) pens.push([i, p.pen]); });
   return {n:pts.length,
           meanSize:+(sizes.reduce((a,b)=>a+b,0)/sizes.length).toFixed(2),
-          alpha:alpha(pts[0].color), extra:extra};
+          alpha:alpha(pts[0].color), extra:extra, pens:pens};
 }"""
 
 def _bstroke(_pg, _sel, _fast):
@@ -1177,10 +1185,13 @@ with sync_playwright() as _b11:
               _got11["pen"]["alpha"] == 1 and _got11["marker"]["alpha"] < 1
               and _got11["airbrush"]["alpha"] < _got11["marker"]["alpha"],
               "; ".join(f"{k}:{v['alpha']}" for k, v in _got11.items()))
-        check(f"V213m {_nm11}: no brush writes a field outside the replay schema "
-              f"(the player must not need to know brushes exist)",
-              all(v["extra"] == [] for v in _got11.values()),
-              "; ".join(f"{k}:{v['extra']}" for k, v in _got11.items()))
+        check(f"V213m {_nm11}: no brush writes a field outside the replay schema but the Pencil's own pen, "
+              f"on its line's first point (the pens on the papers, which every player lays); the Pen, "
+              f"Marker and Air write nothing new",
+              all(v["extra"] == [] for v in _got11.values())
+              and _got11["pencil"]["pens"] == [[0, "pencil"]]
+              and all(_got11[k]["pens"] == [] for k in ("pen", "marker", "airbrush")),
+              "; ".join(f"{k}:{v['extra']} {v['pens']}" for k, v in _got11.items()))
 
         # The taper: same gesture, wider point spacing.
         _p11.evaluate("() => document.querySelector("

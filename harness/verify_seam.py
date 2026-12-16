@@ -476,9 +476,20 @@ if _marker in _appjs:
     # Removed before asking: the explanation (sixteen lines) moved above the
     # function, out of the counted span, and the box's helper joined onto two
     # lines; 1838 -> 1818. NOT shaved further: what is left is the change.
+    #
+    # 1830 -> 1840 at the pens on the papers (B: the owner's "Yes to all",
+    # Dec 15, knowing "the player grows"), measured 1838 against main's 1809:
+    # makeStrokeCompositor +10 (a Pencil's see-through layer shown and laid
+    # through the paper's tooth, Ink's feather on the dry layer, a Pencil's
+    # whole line in its own box), the four helpers that ask lib/grain.js
+    # (penOn, penRun, penTooth, toothOn) +14, drawDot, drawLine and the still
+    # painter +3, the timeline carrying a line's pen +2. PLAYER code in the
+    # player: every painter of a drawing lays its pens. Removed before asking:
+    # the explanations moved above the functions, out of the counted spans;
+    # 1841 -> 1838. NOT shaved further: what is left is the change.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1830,
-          f"{_player_lines} lines reachable against a ceiling of 1,830")
+          _player_lines <= 1840,
+          f"{_player_lines} lines reachable against a ceiling of 1,840")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

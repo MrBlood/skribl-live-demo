@@ -1300,13 +1300,20 @@ MAX_PAYLOAD_EXTRA_BYTES = _env_int("SKRIBL_MAX_PAYLOAD_EXTRA_BYTES",
                                    256_000, minimum=1024)
 
 
+# THE PENS A PAPER CHANGES (lib/brushes.js PENS), the one word a line's first
+# point may carry beyond the rule's keys.
+PENS = ("ink", "pencil")
+
+
 def _point_remainder(p):
     """What a stroke point carries that no validator bounds, or None.
 
     x, y and size are bounded by _validate_points. The rest of a point the
-    editors write (lib/pointwrite.js) is a short colour, a time and two flags,
-    and those are bounded here by their type; anything else, or any of those
-    holding something other than its type, is the remainder and is measured.
+    editors write (lib/pointwrite.js) is a short colour, a time, two flags and,
+    on a line's first point, the pen that drew it (`pen`, one of PENS: the
+    pens on the papers, lib/grain.js), and those are bounded here by their
+    type; anything else, or any of those holding something other than its
+    type, is the remainder and is measured.
 
     POINTS WERE THE KEY ONE LEVEL DOWN (v321 preflight, PF-014). The skeleton
     used to blank strokes entirely, on the reasoning that points are bounded;
@@ -1320,6 +1327,8 @@ def _point_remainder(p):
         if k == "t" and isinstance(v, (int, float)) and not isinstance(v, bool):
             continue
         if k in ("start", "erase") and isinstance(v, bool):
+            continue
+        if k == "pen" and v in PENS:
             continue
         if k == "color" and isinstance(v, str) and len(v) <= 32:
             continue
