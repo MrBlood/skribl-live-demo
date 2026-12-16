@@ -12,7 +12,7 @@
 {% from 'social/_follow.html' import follow_words with context %}
 {% from 'social/_mute.html' import mute_parts with context %}
 {% import 'social/_icons.html' as ic %}
-{% block title %}Flows · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Flows') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('follows.js') }}" defer></script>

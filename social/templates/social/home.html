@@ -27,10 +27,12 @@
 {% block main %}
 <section class="hello" aria-labelledby="helloTitle">
   <div class="hello-art" data-hello="{{ skribl_asset('help/demos/flip-blooby-card.json') }}"
-       data-hello-label="Play Blooby drawing his card">
+       data-hello-label="Play {{ brand.mascot_name }} drawing his card">
     <div class="hello-fade">{{ skribl_inline_draft('helloCard', controls=false, progress=false) }}</div>
   </div>
-  <h1 class="hello-title" id="helloTitle">Drawings that <span class="hand"><span class="hand-words">draw themselves</span>{{ flourish('hand') }}</span></h1>
+  {#- The headline is the brand's tagline (social/brand.py), the hand's flourish under its last two words. #}
+  {%- set lead, hand = brand.tagline_parts %}
+  <h1 class="hello-title" id="helloTitle">{% if lead %}{{ lead }} {% endif %}<span class="hand"><span class="hand-words">{{ hand }}</span>{{ flourish('hand') }}</span></h1>
   <p class="lede">Make one in a minute. Then watch it come alive, line by line, at the speed it was drawn, or faster.</p>
   <div class="cta">
     <button class="btn btn-primary btn-big" type="button" data-make aria-haspopup="dialog" aria-controls="{{ 'composeSheet' if accounts else 'makeSheet' }}" aria-expanded="false">{{ ic.pen() }}<span>Make a drawing</span></button>

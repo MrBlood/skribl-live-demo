@@ -15,7 +15,7 @@
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% import 'social/_icons.html' as ic %}
 
-{% block title %}Sign in · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Sign in') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('passkey.js') }}" defer></script>
 <script src="{{ social_asset('hello.js') }}" defer></script>
 <script src="{{ social_asset('wayback.js') }}" defer></script>{% endblock %}
@@ -23,20 +23,20 @@
 {% block top %}
   {#- THE WAY BACK (part two): a door screen keeps the mark in the middle and has the arrow at the top's start. #}
   <a class="icon-btn top-back top-back-door" href="{{ url_for('social.home') }}" aria-label="Back">{{ ic.back() }}</a>
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="{{ brand.app_name }}, home">{% include 'social/_blooby_mark.html' %}</a>
 {% endblock %}
 
 {% block main %}
 <div class="si">
   <div class="si-art">
     <div class="hello-art" data-hello="{{ skribl_asset('help/demos/flip-blooby-card.json') }}"
-         data-hello-label="Play Blooby drawing his card">
+         data-hello-label="Play {{ brand.mascot_name }} drawing his card">
       <div class="hello-fade">{{ skribl_inline_draft('helloCard', controls=false, progress=false) }}</div>
     </div>
   </div>
   <section class="si-card" aria-labelledby="siTitle">
     <img class="si-icon" src="{{ social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
-    <h1 class="si-title" id="siTitle">Sign in to Blooby</h1>
+    <h1 class="si-title" id="siTitle">Sign in to {{ brand.app_name }}</h1>
     {% if note == 'out' %}<p class="note" role="status">You’re signed out. See you soon.</p>
     {% elif note == 'out_all' %}<p class="note" role="status">You’re signed out everywhere: on every phone and computer.</p>{% endif %}
     <p class="si-lede">No password here. Your phone or computer already knows it’s you.</p>
@@ -52,7 +52,7 @@
     <p class="fine si-lost">Lost them all? <button class="si-ask" type="button" data-ask aria-haspopup="dialog"
        aria-controls="askSheet" aria-expanded="false">Ask for a one-time link</button></p>
     <div class="si-new">
-      <p>New to Blooby? It’s invite-only for now: a friend on Blooby can send you a link.</p>
+      <p>New to {{ brand.app_name }}? It’s invite-only for now: a friend on {{ brand.app_name }} can send you a link.</p>
       <p class="fine">You need to be 13 or older to have an account. Looking around is for everyone.</p>
     </div>
   </section>
@@ -68,7 +68,7 @@
   <form class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle" data-ask-form novalidate>
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="make-title" id="askTitle" data-ask-title>Ask for a one-time link</h2>
-    <p class="post-lede" data-ask-lede>One of Blooby’s admins makes it, and gets it to you the way you already know each other. It works once, for an hour, and adds a passkey to your account.</p>
+    <p class="post-lede" data-ask-lede>One of {{ brand.app_name }}’s admins makes it, and gets it to you the way you already know each other. It works once, for an hour, and adds a passkey to your account.</p>
     <div class="field ask-field" data-ask-part>
       <label for="askHandle">Your handle</label>
       <div class="at"><span class="at-sign" aria-hidden="true">@</span><input id="askHandle" name="handle" type="text"
@@ -90,12 +90,12 @@
     [data-word] on the page, and an ask's "failed" once spoke for a passkey's. #}
 <div data-ask-words hidden>
   <span data-ask-word="asked_title">Asked</span>
-  <span data-ask-word="asked">Keep an eye out: one of Blooby’s admins will get a one-time link to you, the way you already know each other. Nothing else to do here.</span>
+  <span data-ask-word="asked">Keep an eye out: one of {{ brand.app_name }}’s admins will get a one-time link to you, the way you already know each other. Nothing else to do here.</span>
   <span data-ask-word="sending">{{ site_words.sending }}</span>
   <span data-ask-word="handle">Type your handle: 3 to 20 letters, numbers or underscores, starting with a letter.</span>
   <span data-ask-word="limited">Lots of asks from here. Wait a little, then try again.</span>
   <span data-ask-word="stale">This page went stale. Reload it and try again.</span>
-  <span data-ask-word="resting">Blooby is resting for a moment. Try again soon.</span>
+  <span data-ask-word="resting">{{ brand.app_name }} is resting for a moment. Try again soon.</span>
   <span data-ask-word="failed">{{ site_words.failed }}</span>
   <span data-ask-word="network">{{ site_words.network }}</span>
 </div>

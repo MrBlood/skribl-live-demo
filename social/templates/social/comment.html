@@ -42,7 +42,7 @@
 {% import 'social/_icons.html' as ic %}
 {% set c = it.c %}{% set who = it.who %}
 
-{% block title %}{% if who %}{{ who.display_name }} on Blooby{% else %}Blooby{% endif %}{% endblock %}
+{% block title %}{% if who %}{{ brand.on(who.display_name) }}{% else %}{{ brand.app_name }}{% endif %}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 {% if me %}<script src="{{ social_asset('mutes.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('comments.js') }}" defer></script>

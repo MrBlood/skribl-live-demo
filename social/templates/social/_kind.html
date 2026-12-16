@@ -12,7 +12,7 @@
     <div class="cta">
       {#- Try again: this address once more (the error page's). #}
       {% if again %}<a class="btn btn-primary btn-big" href="">Try again</a>{% endif %}
-      {% if home %}<a class="btn{% if not again %} btn-primary{% endif %} btn-big" href="{{ url_for('social.home') }}">Back to Blooby</a>{% endif %}
+      {% if home %}<a class="btn{% if not again %} btn-primary{% endif %} btn-big" href="{{ url_for('social.home') }}">Back to {{ brand.app_name }}</a>{% endif %}
       {% if signin %}<a class="btn btn-big" href="{{ url_for('social.signin') }}">Sign in</a>{% endif %}
     </div>
   </section>

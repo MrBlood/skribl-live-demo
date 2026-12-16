@@ -1384,7 +1384,7 @@ with sync_playwright() as p:
               " has none): Everyone | Hot | Moving, Everyone pressed, each with its tip; and the search box, saying it finds"
               " people and drawings (\"Search people and drawings\", to the eye and to a screen reader alike, since"
               " finding people), 16px or more, 44px tall; and nothing of Skribl's Gallery section on it",
-              sec["title"] == "Gallery · Blooby" and sec["head"] == "Gallery"
+              sec["title"] == "Gallery \u2014 Blooby" and sec["head"] == "Gallery"
               and sec["sub"] == "Everyone’s art. Tap one to watch it come alive."
               and not sec["skribls"] and not sec["following"] and sec["grid"]
               and sec["picks"] == [["Everyone", "true", "Newest first"], ["Hot", "false", "Most played in the last seven days"],

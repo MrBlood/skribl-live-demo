@@ -65949,3 +65949,51 @@ thumb covers it; `verify_replayspeed` said so, and it rides the finger again.
 The player grows: the link page +1,857 B (168,266, verify_jsstrip and
 verify_player_isolation), a post's player +3,398 B (92,498, verify_inline:
 lib/tappause.js is its tenth asset).
+
+## After v331 -- The names, in one place (the owner's naming brief, Dec 16)
+
+The owner's brief for the developer, Dec 16: "Please keep **Blooby** as the
+product name and the mascot's name throughout beta. Make it possible to change
+either name independently in the future, preserve the current artwork and
+drawing experience, and make the site easier to recognize in browser tabs and
+shared links", with the website's copy given word for word (the homepage's
+title "Blooby — Draw, Animate & Share", its headline "Drawings that draw
+themselves", its description, the public website, and "Gallery — Blooby" as
+the example of a page's title), and the changes delivered for review, the
+repository's name and deployment as they are.
+
+Built as briefed, with the brief's example (`brand.example.mjs`) in the site's
+own terms:
+- ONE SOURCE, `social/brand.py`: five values, each its own; titles and
+  descriptions made from them (`page_title`, `home_title`,
+  `home_description`); read at each use, so a test can swap one.
+- THE HOMEPAGE in the HTML as sent: one title, one description, its Open
+  Graph and Twitter card tags; the headline it already had ("Drawings that
+  draw themselves", unchanged on screen) now the tagline's.
+- EVERY TAB "<page> — Blooby": the brief's example, applied to every page
+  that said "<page> · Blooby". The pages that name a person first keep their
+  form ("Ana Ruiz on Blooby").
+- THE AUDIT of every word a person reads or hears on the site's pages and on
+  Skribl's at blooby.app found two old names where Dec 13's "Blooby on
+  screen, Skribl in the code" had missed them, both in Skribl's templates
+  (Save's line in How the Pad works, and the player's fallback Make your
+  own): they say the engine's own word now (`W.piece`: "drawing" here,
+  "Skribl" on Skribl's own pages, which do not change). The rest stays on
+  purpose and is listed in docs/SOCIAL-SITE.md, section 130: the names drawn
+  into pictures, the mascot's account as made, the Studio's "old Skribl
+  icon", the `.skribl` file format, and internal names.
+- THE README's heading is Blooby, with the brief's short description.
+
+Not done here, by the brief's own words: the repository keeps its name (a
+rename to `blooby` waits until the name is settled, after checking
+deployments, Actions, webhooks, badges and local remotes); the GitHub About
+field is the owner's to say when (one call, offered); and nothing is merged
+until the owner has reviewed it.
+
+`verify_brand` holds it: no page, module or script types either name where
+a person reads it; the homepage as sent; the product's name changed alone and
+then the mascot's alone; a private drawing gives nothing to a preview, and a
+drawing's own title, "My old Skribl cat", stays its own. Shown red five
+ways, one at a time: a name typed into a page, the homepage's previews taken
+away, the mascot's label made from the product's name, the Pad's name typed
+in app.py, the private drawing made public.

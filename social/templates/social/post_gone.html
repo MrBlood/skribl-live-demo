@@ -2,5 +2,5 @@
     nothing is anybody's fault. #}
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
-{% block title %}Not here · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Not here') }}{% endblock %}
 {% block main %}{{ card("This post isn’t here anymore", "Its author may have deleted it. There’s plenty more to look at.") }}{% endblock %}

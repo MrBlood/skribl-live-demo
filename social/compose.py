@@ -50,15 +50,19 @@ TABS = ("drafts", "drawings")
 #: address (round nine's sheet, the owner's "I'll say yes to all", Dec 8), and
 #: the line under Add to a post there, where it goes into Make. Said there
 #: alone; the words Make says too are the book's (words.py).
-SIGN_IN_TO_POST = {
-    "signin_title": "Post it on Blooby",
-    "signin_line": "Sign in first. Your drawing stays right here while you do.",
-    "signin_button": "Sign in with a passkey",
-    "signin_how": "Face ID, Touch ID or Windows Hello. No password.",
-    "signin_new": "New to Blooby? It’s invite-only for now: a friend on Blooby can send you a link.",
-    "keep": "Keep drawing",
-    "post_line": "It goes into Make, where you add your words",
-}
+def sign_in_to_post():
+    """Those words, the product's name in them from the brand (social/brand.py)."""
+    from .brand import current
+    app = current().app_name
+    return {
+        "signin_title": f"Post it on {app}",
+        "signin_line": "Sign in first. Your drawing stays right here while you do.",
+        "signin_button": "Sign in with a passkey",
+        "signin_how": "Face ID, Touch ID or Windows Hello. No password.",
+        "signin_new": f"New to {app}? It’s invite-only for now: a friend on {app} can send you a link.",
+        "keep": "Keep drawing",
+        "post_line": "It goes into Make, where you add your words",
+    }
 
 
 def skribl_post_target(editor_path):
@@ -85,7 +89,7 @@ def skribl_post_target(editor_path):
         "token": {"header": CSRF_HEADER, "value": csrf_token() if me is not None else ""},
         "signin_url": url_for("social.signin", next=editor_path + "?post=1"),
         "add_url": url_for("social.home", make="handed"),
-        "words": dict(SIGN_IN_TO_POST, art=W["art_as"], post=W["art_add"], line=W["art_line"],
+        "words": dict(sign_in_to_post(), art=W["art_as"], post=W["art_add"], line=W["art_line"],
                       button=W["art_as"], busy=W["posting"], untitled=W["art_untitled"], refused=refused),
     }
 

@@ -135,6 +135,10 @@ stale the same way (the paragraph under the list says so too):
     verify_health.py     /healthz, the deploy's health check, on a database the
                          deploy's own chains made: 503 only for what a deploy
                          can get wrong
+    verify_brand.py      the names (social/brand.py): no page types Blooby; the
+                         homepage as sent (one title, one description, its
+                         previews, the headline); either name changed alone;
+                         nothing private in a preview
     verify_socialinput.py  every malformed value at every place of a drawing,
                          through the site's real routes: a no, never a 500
     verify_letterrace.py  a letter's open, take back and delete: the lock as

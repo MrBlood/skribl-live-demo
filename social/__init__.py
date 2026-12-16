@@ -139,6 +139,7 @@ import secrets
 from flask import (Blueprint, abort, current_app, g, has_app_context, has_request_context,
                    jsonify, render_template, request, url_for)
 
+from .brand import current as brand_now
 from .models import PERSON_PREFIX, attach_to_metadata
 
 __all__ = ["init_social", "current_user_id", "describe_author", "hidden_authors", "muted_authors",
@@ -425,14 +426,15 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
     # Pad, the app is Skribl, on the white star, and opens the Pad.
     @bp.get("/manifest.webmanifest")
     def manifest():
-        """The site's web app manifest: Blooby, opening on Home, full screen."""
+        """The site's web app manifest: the product's name (social/brand.py),
+        opening on Home, full screen."""
         home_url = url_for("social.home")
         skribl_pages = [url_for(skribl_blueprint + e)
                         for e in (".skribl_editor", ".skribl_flip", ".skribl_library")]
         resp = jsonify({
             "id": home_url,
-            "name": "Blooby",
-            "short_name": "Blooby",
+            "name": brand_now().app_name,
+            "short_name": brand_now().app_name,
             "start_url": home_url,
             "scope": shared_folder(home_url, *skribl_pages),
             "display": "standalone",
@@ -526,6 +528,11 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
     from .cards import HELP_CARDS
     from .words import MAKE_WORDS, SITE_WORDS
     bp.add_app_template_global(SITE_WORDS, "site_words")
+    # THE NAMES (the owner's naming brief, Dec 16; social/brand.py): the
+    # product's and the mascot's, the homepage's headline and title, read at
+    # each use, so every page, its tab and its preview say the one source.
+    from .brand import said as _brand_said
+    bp.add_app_template_global(_brand_said, "brand")
     bp.add_app_template_global(HELP_CARDS, "help_cards")
     bp.add_app_template_global(MAKE_WORDS, "make_words")
 
