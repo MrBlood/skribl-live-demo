@@ -1186,7 +1186,15 @@ with sync_playwright() as sp:
     #   Spent first: what only the editor does with a paper (its row, what is
     #   saved, the pictures) went to editor_draft.js, which the link page
     #   never loads (app.js was +1,173 B before); 164,484 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 164_484, 153_800
+    # RAISED (the pens on the papers, B: the owner's "Yes to all", Dec 15,
+    #   knowing "the player grows"), with verify_jsstrip's line, +1,925 B --
+    #   app.js: a line's pen passed to every painter, the replay's layer shown
+    #   and laid through the paper's tooth for a Pencil, a Pencil's whole line
+    #   in its own box, and a drawing whose pens meet its paper waiting for
+    #   lib/grain.js before its first ink. Spent first: the tooth's layer work
+    #   went to lib/grain.js, fetched only with a paper (+2,480 B before);
+    #   166,409 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 166_409, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

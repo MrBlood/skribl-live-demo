@@ -35,6 +35,8 @@
  *   SkriblGrain.lay(canvasEl, id, w, h, ground[, opts])
  *       lays the two on a screen, in canvases of their own beside the
  *       drawing's canvas (below)
+ *   SkriblGrain.pen / pencilRun / tooth / toothLayer / pens
+ *       how a line's pen meets the paper (THE PENS ON THE PAPERS, B, below)
  *
  * Loaded by both editors, and by the players only for a drawing that is on
  * a paper (the link page and the in-post player fetch it then), so a page
@@ -342,13 +344,16 @@
   /* pencilRun(ctx, id, w, h, seg): a whole Pencil line (its points, `seg`),
    * on ctx: laid solid in a layer the size of its own box, through the tooth,
    * and onto ctx at its colour's alpha. Its box, not the drawing: a page of a
-   * thousand pencil lines costs what its lines cover. True when laid. */
+   * thousand pencil lines costs what its lines cover. True when laid; false
+   * for a line whose colour changes along it (Flip's smudge and blur leave
+   * one), which the caller lays a piece at a time, each in its own colour. */
   var run = null;
   function pencilRun(ctx, id, w, h, seg) {
-    var p = P[id], c = seg && seg[0] && colourOf(seg[0].color);
+    var p = P[id], c = seg && seg[0] && colourOf(seg[0].color), i;
     if (!p || !(p[5] > 0) || !ctx || !c || !(w > 0) || !(h > 0) || !ctx.getTransform) return false;
+    for (i = 1; i < seg.length; i++) if (seg[i].color !== seg[0].color) return false;
     var T = ctx.getTransform(), k = Math.max(Math.abs(T.a), 1e-6), j = Math.max(Math.abs(T.d), 1e-6);
-    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, i, q;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, q;
     for (i = 0; i < seg.length; i++) {
       q = seg[i]; var r = (q.size || 0) / 2 + 2;
       if (q.x - r < x0) x0 = q.x - r; if (q.y - r < y0) y0 = q.y - r;

@@ -430,8 +430,17 @@ with sync_playwright() as sp:
     # which the link page never loads (+1,173 B before), and the paper itself
     # comes only with a drawing on one (pinned below). 164,484 measured, 6 B
     # under the target line.
+    # And RAISED, in both places together, by the pens on the papers (B: the
+    # owner's "Yes to all", Dec 15, knowing "the player grows"), +1,925 B:
+    # app.js (a line's pen passed to every painter, the replay's layer shown
+    # and laid through the paper's tooth for a Pencil, a Pencil's whole line
+    # laid in its own box, and a drawing whose pens meet its paper waiting
+    # for lib/grain.js before its first ink). Spent first: the tooth's layer
+    # work went to lib/grain.js (toothLayer), which only a drawing on a
+    # paper fetches (+2,480 B before). 166,409 measured, 6 B under the
+    # target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 164_484,
+          lean_total <= 166_409,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -504,9 +513,13 @@ with sync_playwright() as sp:
     # and its shadow over it, made for the paper, its colour and the drawing's
     # size, and laid on the screen in canvases of its own. The editors load it
     # as a tag, where it is theirs to carry. 6,558 measured.
+    # RAISED by the pens on the papers (B, Dec 15): how a pen meets the paper
+    # (Ink's feather, the Pencil's tooth, a Pencil's line laid in its own box,
+    # and the tooth's layer work, moved here from both players), fetched only
+    # with a drawing on a paper, as before. 13,642 measured.
     _gr = len(strip_bytes((STATIC / "lib" / "grain.js").read_bytes(), "lib/grain.js"))
     check("the module a drawing on a paper fetches stays under its own ratchet",
-          _gr <= 6_558, f"{_gr:,} B parsed")
+          _gr <= 13_642, f"{_gr:,} B parsed")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite
@@ -634,7 +647,13 @@ with sync_playwright() as sp:
     # (Dec 14): a drawing's paper laid on the link page (app.js +519; the
     # editor's half went to editor_draft.js first, +1,173 B before). The
     # carve named above is still the first candidate.
-    _target = 164_490
+    #
+    # AND 1,925 B MORE, IN WRITING, at the owner's "Yes to all" to the pens on
+    # the papers (Dec 15, B: "the player grows"): a line's pen through every
+    # painter of the link page (app.js +1,925; the tooth's layer work went to
+    # lib/grain.js first, +2,480 B before). The carve named above is still
+    # the first candidate.
+    _target = 166_415
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

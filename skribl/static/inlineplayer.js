@@ -649,7 +649,7 @@
       penRun: function (seg) {
         if (wetActive) bakeWet();
         var pp = visCtx.__paper;
-        global.SkriblGrain.pencilRun(dctx, pp.id, pp.w, pp.h, seg);
+        return global.SkriblGrain.pencilRun(dctx, pp.id, pp.w, pp.h, seg);
       },
       /* The ink layer, for lib/seekcache.js to copy (after finish(), at a
        * stroke boundary, so nothing is half drawn), and seed() to start a
@@ -721,10 +721,9 @@
       p = seg[0];
       pen = ctx.__paper ? p.pen : null;   // a pen's line on a paper walks, with its pen
       /* A Pencil's line on a paper is laid whole, through the paper's tooth. */
-      if (!p.erase && penTooth(ctx, pen)) {
-        if (comp) comp.penRun(seg);
-        else global.SkriblGrain.pencilRun(ctx, ctx.__paper.id, ctx.__paper.w, ctx.__paper.h, seg);
-        i = j;
+      if (!p.erase && penTooth(ctx, pen) && (comp ? comp.penRun(seg)
+          : global.SkriblGrain.pencilRun(ctx, ctx.__paper.id, ctx.__paper.w, ctx.__paper.h, seg))) {
+        i = j;   // laid whole (a line whose colour changes along it walks, below)
         continue;
       }
       /* ONE PATH when the run can take it -- see lib/strokelayers.js. A smear's

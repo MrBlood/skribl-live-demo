@@ -65609,3 +65609,83 @@ a moment between the two (the band's screenshot sits there). Its first
 red in the record; with `verify_cardfade` after #1355 and `verify_text`
 after #1357 it is the third one-off read of something moving in five
 runs, the family AN OPTION names (DECISIONS, "Handoff, Dec 14 evening").
+
+## After v331 -- The pens on the papers (B): Ink feathers on a thirsty paper, a Pencil catches the tooth (the owner's "Yes to all", Dec 15)
+
+The owner, Dec 15 at about 7:40 PM, to Cal's list after "What off the list is
+integral to blooby?  Are we going to do water colors?": "Yes to all". That was
+yes to B for the pens on the papers (then watercolor mocked in the real Pad
+before it is built), the three small fixes from the review mocked and shown
+first, and scratch to watch mocked next. B is what the Dec 14 evening handoff
+weighed: the player works the pens out, from a note in the drawing of which
+pen drew each line, as the mock did.
+
+BUILT:
+- THE NOTE. A line drawn with Ink or the Pencil notes its pen on its first
+  point (`pen`: 'ink' or 'pencil'; lib/brushes.js PENS, penNote), in the Pad
+  and in Flip; the Pen, Marker, Air and the eraser note nothing, so the other
+  brushes ignore the paper as today's pen and the fineliner did in the mock.
+  It is kept by the written point, by a long drawing's pack (two more of a
+  stroke's flags, so a pack an older page reads only loses the note), and by
+  the server (validation.py PENS: the one word a point may carry beyond the
+  rule's keys; a word that is not a pen is measured as any stray key).
+- THE PAPER'S PART (lib/grain.js). Each paper's tooth and thirst, the mock's
+  values: Ink feathers (fine hairs wicking out along the fibres and a faint
+  spread, the same ones every time) on Hemp and the Sketchbook most, Cold
+  press and Rough a little, Hot press hardly, Parchment not at all; the
+  Pencil's graphite stays on the hills and less in the dips, on Rough most.
+- EVERY PAINTER: the Pad (live, still, replay, its seek, its undo), the link
+  page, the feed's player, Flip (its pages, thumbnails and files), the GIF
+  and both videos, and the picture a post rests on (the Pad's canvas). On
+  Plain a note changes no pixel, and a drawing without one paints without
+  asking anything about pens: every drawing made before B is as it was.
+- A PENCIL LINE IS LAID ONCE. The first port laid it piece by piece through
+  the tooth, as the mock did, and it striped across its width where its
+  pieces met. Now each Pencil line is laid solid in a layer of its own and
+  then meets the tooth: painted whole in its own box (pencilRun, no layering
+  budget), drawn and replayed in the see-through layer, shown and laid
+  through the tooth (toothLayer). Lines that cross each other still build up;
+  one line crossing itself does not, where the mock's did. A line whose
+  colour changes along it (Flip's smudge and blur leave one) is laid a piece
+  at a time, each in its own colour, as before.
+- A NEW PAPER PAINTS THE PEN LINES AGAIN (the mock: "pick another paper to
+  watch it paint itself again on that one"): in the Pad on a pick, in Flip as
+  it already repainted. The Pad's undo copies and floors, and Flip's kept
+  pages, now carry the paper they were laid on.
+- THE LINK PAGE waits for lib/grain.js before its first ink when the
+  drawing's pens meet its paper, so it is never plain first and textured a
+  moment later (the feed's player already waited for it).
+
+BYTES (the owner's "the player grows", weighed Dec 14): the link page's
+player +1,925 B (raised in verify_jsstrip and verify_player_isolation
+together; the tooth's layer work went to lib/grain.js first, +2,480 B
+before); the feed's player +1,564 B (no pin); lib/grain.js 6,558 B to
+13,642 B, fetched only with a drawing on a paper, as before.
+
+CHECKS: `verify_penpaper.py` (new), its parts note, kept, paper, same,
+repaint and old, each shown red by breaking what it pins (fifteen breaks,
+among them: no note written, the pack dropping it, the server counting it,
+pens on Plain, Hemp not drinking, Rough with no tooth, a Pencil laid piece by
+piece, the replay and the live pen shown without the tooth, the link page
+fetching the paper late, the feed and Flip laying no pens, a new paper
+repainting nothing, an old drawing asking about pens). Calibrating it caught
+two breaks of Cal's own that could not reach what they meant to break: they
+were mended until they did.
+
+KNOWN, NOT DONE:
+- A draw-back's resting picture draws the original's lines with its own
+  painter (lib/drawback.js ink: solid, as it always drew them), so her
+  Pencil rests there plain; played, the pens are there.
+- Flip's live line with a mirror on is laid piece by piece until it is done,
+  so its reflections show as it is drawn.
+- With stroke layers switched off (the kill switch), a Pencil is laid piece
+  by piece through a pattern, as the mock did.
+- The drawer says nothing yet about what a paper does to Ink and the
+  Pencil (the mock's words were "On a thirsty paper (Hemp, Sketchbook) it
+  feathers out along the fibres; on Hot press and Parchment it stays crisp"
+  and "Graphite catches the paper's tooth"): words on screen are the owner's
+  to say yes to.
+- Not tested here: an iPhone, Safari.
+
+NEXT, by the same "Yes to all": watercolor mocked in the real Pad before it
+is built (DECISIONS, "Watercolor that bleeds, with real paints, mocked").

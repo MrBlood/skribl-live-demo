@@ -310,6 +310,18 @@ with sync_playwright() as p_:
         check("a Pencil line is laid once: inside it, its graphite is its cover times the paper's tooth, to a few levels"
               " of 255, wherever its pieces overlap (laid piece by piece, it striped across its width)",
               once["n"] > 2000 and once["worst"] <= 6 and once["over"] == 0, json.dumps(once))
+        # A LINE WHOSE COLOUR CHANGES ALONG IT (Flip's smudge and blur leave one): each point keeps its own.
+        mixed = pg.evaluate("""([W, H]) => {
+          const pts = []; for (let i = 0; i < 120; i++) pts.push({ x: W * (0.1 + 0.8 * i / 119), y: H * 0.5,
+            color: i < 60 ? 'rgba(124, 92, 255, 0.9)' : 'rgba(20, 160, 80, 0.9)', size: 10, t: i * 16 });
+          pts[0].start = true; pts[0].pen = 'pencil';
+          strokes = pts; strokeGroups = [pts.length]; bgGrain = 'rough'; layGrain(); clearAndRestore(() => paintStrokesStatic(strokes));
+          const x = Math.round(canvas.width * 0.8), y = Math.round(canvas.height * 0.5);
+          const d = canvas.getContext('2d').getImageData(x - 3, y - 3, 7, 7).data; let r = 0, g = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { r += d[i]; g += d[i + 1]; n++; }
+          return { n, r: n ? Math.round(r / n) : null, g: n ? Math.round(g / n) : null }; }""", [W, H])
+        check("a Pencil line whose colour changes along it (Flip's smudge and blur leave one) keeps each point's own"
+              " colour on the paper", mixed["n"] > 10 and mixed["g"] > mixed["r"] + 40, json.dumps(mixed))
         check("no errors", not errs, "; ".join(errs[:3]))
         ctx.close()
 

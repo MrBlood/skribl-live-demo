@@ -671,6 +671,12 @@ function penOn(c2, pen, color, s, x1, y1, x2, y2) {
 // pencilRun): laid piece by piece it striped across its width. True when the
 // paper has a tooth for `pen`.
 function penTooth(pen) { return pen === 'pencil' && !!bgGrain && !!window.SkriblGrain; }
+// A Pencil's whole line, laid in its own box through the tooth (lib/grain.js
+// pencilRun); false for a line whose colour changes along it.
+function penRun(c2, seg) {
+  const lg = getCanvasLogicalSize();
+  return SkriblGrain.pencilRun(c2, bgGrain, lg.width, lg.height, seg);
+}
 // Through the tooth (lib/grain.js toothLayer): `c2` itself, or a copy of
 // `src`, a layer still being drawn on; `clip`, the part that changed.
 function toothOn(c2, dpr, src, clip) {
@@ -910,9 +916,9 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
        tooth (lib/grain.js pencilRun), in order on the dry layer. */
     penRunFn(seg) {
       if (wetActive) bakeWet();
-      const lg = getCanvasLogicalSize();
-      SkriblGrain.pencilRun(dctx, bgGrain, lg.width, lg.height, seg);
+      if (!penRun(dctx, seg)) return false;
       for (let i = 0; i < seg.length; i++) mark(seg[i].x, seg[i].y, seg[i].size);
+      return true;
     },
     wetRunFn(seg, a) {
       if (wetActive) bakeWet();            // ...which leaves the wet layer clear
@@ -988,9 +994,8 @@ function paintStrokesStatic(strokeArr, whole) {
       let j = i + 1;
       while (j < strokeArr.length && !strokeArr[j].start) j++;
       const seg = strokeArr.slice(i, j), pen = bgGrain && window.SkriblGrain ? seg[0].pen : null;
-      if (penTooth(pen) && !seg[0].erase) {
-        if (comp) comp.penRunFn(seg);
-        else { const lg = getCanvasLogicalSize(); SkriblGrain.pencilRun(ctx, bgGrain, lg.width, lg.height, seg); }
+      if (penTooth(pen) && !seg[0].erase && (comp ? comp.penRunFn(seg) : penRun(ctx, seg))) {
+        // laid whole, through the tooth (a line whose colour changes along it walks, below)
       } else if (!pen && _uni && _uni(seg, anyStrokeAlpha)) {
         if (comp) comp.pathFn(seg);
         else {
