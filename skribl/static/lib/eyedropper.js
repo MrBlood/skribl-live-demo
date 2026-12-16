@@ -756,6 +756,11 @@
       // inline style beats any stylesheet rule. With the lens the lens IS the
       // cursor, so the pointer hides over the canvas; without it, a crosshair.
       if (surface) surface.style.cursor = armed ? (lensOn ? 'none' : 'crosshair') : idleCursor;
+      // THE LENS SEES THE DRAWING, so the page says on <body> while a pick is
+      // armed: what floats over the drawing and is not of it steps back, an
+      // empty canvas's words and its papers (styles.css, THE LENS SEES THE
+      // DRAWING; lib/paperpick.js), and a tap meant for the lens lands on it.
+      document.body.classList.toggle('eyedropping', armed);
       onChange(armed);
     }
 
