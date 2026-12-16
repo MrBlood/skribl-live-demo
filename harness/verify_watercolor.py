@@ -420,9 +420,13 @@ with sync_playwright() as pw:
               and rec2 == 1 and dried, json.dumps(rec))
         pg.evaluate("() => { replayChoice = 4; }")
         pg.click("#playBtn")
-        t0 = time.time()
+        t0, partway = time.time(), []
         while time.time() - t0 < 120 and pg.evaluate("() => playing"):
-            pg.wait_for_timeout(250)
+            partway.append(pg.evaluate("() => playTimeline && playTimeline.water ? [playTimeline.water.at(), strokes.length, playIndex, playTimeline.length] : null"))
+            pg.wait_for_timeout(120)
+        mid = [a for a in partway if a and 0 < a[0] < a[1] and a[2] < a[3]]   # the replay partway, and its water with it
+        check("its Play works the water through as it replays: with the replay partway, the water is partway (not all at the end)",
+              len(mid) >= 2, json.dumps(partway[:12]))
         play = pg.evaluate(f"() => playTimeline && playTimeline.water ? ({PRINT})(playTimeline.water.water) : null")
         again = pg.evaluate(f"() => ({PRINT})(PW.wc) + (water === PW.wc ? '' : ' (not shown)')")
         ink = pg.evaluate("""() => { const c = document.getElementById('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -440,6 +444,7 @@ with sync_playwright() as pw:
         sid = (r.json() or {}).get("id") if r.ok else None
         pg.close()
         link = feed = None
+        fmid, fpart = [], []
         if sid:
             lp = ctx.new_page()
             watch(lp, "link")
@@ -455,15 +460,21 @@ with sync_playwright() as pw:
             fp.goto(BASE + "/feed")
             fp.wait_for_timeout(1500)
             fp.evaluate("(id) => { const p = SkriblInline.find(id); p.el.scrollIntoView(); p.setRate(4); p.play(); }", sid)
-            fp.wait_for_timeout(500)
+            fp.wait_for_timeout(300)
+            fpart = []
             for _ in range(1200):
-                if fp.evaluate("(id) => { const p = SkriblInline.find(id), w = p && p.water(); return !!w && w.ended() && p.state().state !== 'playing'; }", sid):
+                st = fp.evaluate("(id) => { const p = SkriblInline.find(id), w = p && p.water(); return w ? [w.at(), w.ended(), p.state().state] : null; }", sid)
+                fpart.append(st)
+                if st and st[1] and st[2] != 'playing':
                     break
                 fp.wait_for_timeout(100)
+            fmid = [a for a in fpart if a and a[2] == 'playing' and 0 < a[0] < len(payload["frames"][0]["strokes"])]
             feed = fp.evaluate(f"(id) => {{ const p = SkriblInline.find(id), w = p && p.water(); return w ? ({PRINT})(w.water) : null; }}", sid)
             fp.close()
         check("posted: the link page at rest and the feed's player played to its end paint the same water as the Pad, cell"
               " for cell", sid and link == live and feed == live, f"{sid} pad {live} link {link} feed {feed}")
+        check("...and the feed's player works the water through as it replays: partway, the water is partway",
+              sid and len(fmid) >= 2, json.dumps(fpart[:12]) if sid else "not posted")
         ctx.close()
 
     # ------------------------------------------------------------------ history
