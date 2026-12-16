@@ -65510,3 +65510,39 @@ already does. More for the card, not drawn: "hi" in his hand, a line half
 drawn with the Pad's nib, a tiny cat with three whiskers a side, a doodle of
 himself. Cal's pick Gw (the brand's face and its name); Gh if kind over
 name; 10 for the word alone. Waits on the owner.
+
+## After v331 -- The Home Screen icon: Gw2, the owner's improvements, ready to build (Dec 15 evening)
+
+The owner, back on Dec 15 at about 5:55 PM with a picture of Blooby holding
+a "blooby." sign: "Does this guy match?  I like him.. he looks like your
+Gw?" It does: Gw redrawn cleaner (the same Blooby, pose, card, word and
+blush period, in the same places; their picture differs from Gw's tile on
+7% of its pixels, every difference an edge). Its differences: an even card
+line (Gw's ran past its bottom corners), a bigger, evener word, white inside
+his hands' line, and a soft shadow under the card. Asked to redraw Gw
+through the Pad with the first three and without the shadow: "Yes".
+
+GW2 (https://claude.ai/artifact/Fx2ymvvSwtvtteDxW4cdwd, at its top), drawn
+through the real Pad: the card's line with its points spaced evenly all the
+way round (long straight edges with two points beside close-set corners
+had made the Pad's smoothing overshoot, a foot past each bottom corner);
+its paper reaching under the line on every side (it had stopped short, a
+sliver of lilac); the wordmark in one even line (`flat`), its size and line
+measured off the owner's picture (about 235 by 137 of the Pad's units, the
+line about 9); white inside his hands' line as in his body's. At real size
+Gw2 and the owner's picture are hard to tell apart; the word reads at 64
+and 40 points and is writing at 29.
+
+FOUND: the icon's picture (`social/static/blooby-icon-*.png`) is also
+Blooby's face, his round avatar in the feed and on his profile
+(`_post.html`, `profile.html`, `face-blooby`), and the small Blooby on
+sign-in, joining, recovery, the kind pages, Activity, Letters and the
+Studio's last step. Waits on the owner, Cal's pick first: build Gw2 for the
+icon and those pages, his face kept as today's waving Blooby (a sign with a
+word in a small circle crops his hands and crowds the word). A phone keeps
+the old icon until Blooby is removed and added again from Safari.
+
+MAIN: after #1357 (docs only), red once on sqlite 7/8: `verify_text` 244/245,
+Flip's drawer coming back, "biggest step 59px (57px a frame's time)": the
+glide checks' family again (DECISIONS, "Handoff, Dec 14 evening", AN
+OPTION). After #1358: green.
