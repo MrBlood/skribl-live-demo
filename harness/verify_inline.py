@@ -2012,7 +2012,15 @@ with sync_playwright() as sp:
     #   paper alone, as the recolours' and the blur's modules are). The paper
     #   itself, 6,558 B, comes only with such a post (verify_jsstrip pins it).
     #   87,536 B measured, against 86,945 before it.
-    EMBED_RATCHET = 87_536
+    # RAISED (the pens on the papers, B: the owner's "Yes to all", Dec 15,
+    #   knowing "the player grows"), for one named cost: +1,564 B served
+    #   (inlineplayer.js: a line's pen passed to its painters, each canvas
+    #   carrying its own paper, a Pencil's see-through layer shown and laid
+    #   through the paper's tooth, and a Pencil's whole line laid in its own
+    #   box). Spent first: the tooth's layer work went to lib/grain.js, which
+    #   only a post on a paper fetches (inlineplayer.js was +2,013 B before).
+    #   89,100 B measured, against 87,536 before it.
+    EMBED_RATCHET = 89_100
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

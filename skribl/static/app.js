@@ -830,6 +830,9 @@ function presentWet() {
 // where it lies over ink, so the screen was no longer the composite
 // (verify_beading caught it). The spans here are counted against the
 // player's reachable ceiling (verify_seam), which is why this sits above.
+// penRunFn: a Pencil's whole line on a paper, laid in its own box through the
+// tooth (lib/grain.js pencilRun), in order on the dry layer; false for a line
+// whose colour changes along it, which the caller walks.
 function makeStrokeCompositor(visCtx, visCanvas, ratio) {
   // The canvas's own ratio for the canvas (it may have grown); an export's
   // layer is made at the drawing's own size, the screen's ratio; a paper that
@@ -912,8 +915,6 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
     /* A run of ONE ALPHA that is not one path: solid on the wet layer, baked
        once, so the walk cannot compound at its caps. Reasoning and numbers in
        lib/strokelayers.js uniformAlpha and flip.js paintStatic. */
-    /* A Pencil's whole line on a paper, laid in its own box through the
-       tooth (lib/grain.js pencilRun), in order on the dry layer. */
     penRunFn(seg) {
       if (wetActive) bakeWet();
       if (!penRun(dctx, seg)) return false;
@@ -994,8 +995,7 @@ function paintStrokesStatic(strokeArr, whole) {
       let j = i + 1;
       while (j < strokeArr.length && !strokeArr[j].start) j++;
       const seg = strokeArr.slice(i, j), pen = bgGrain && window.SkriblGrain ? seg[0].pen : null;
-      if (penTooth(pen) && !seg[0].erase && (comp ? comp.penRunFn(seg) : penRun(ctx, seg))) {
-        // laid whole, through the tooth (a line whose colour changes along it walks, below)
+      if (penTooth(pen) && !seg[0].erase && (comp ? comp.penRunFn(seg) : penRun(ctx, seg))) { /* laid whole */
       } else if (!pen && _uni && _uni(seg, anyStrokeAlpha)) {
         if (comp) comp.pathFn(seg);
         else {
@@ -3710,13 +3710,9 @@ function showPlayerError(msg, canRetry) {
     if (shellEl) new ResizeObserver(() => layoutPlayerCanvas()).observe(shellEl);
   }
 
-  // One way to fetch each module a drawing may bring (settled whether it came
-  // or not), shared by the four the page names (SKRIBL_RECOLORPLAY and its
-  // neighbours).
+  // One way to fetch each module a drawing brings (settled, come or not); and
+  // a drawing whose pens meet its paper waits for the paper's before its ink.
   const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
-  // A drawing whose pens meet its paper (lib/grain.js pen) waits for the
-  // paper's module before its ink is laid, so it is laid once, as drawn, and
-  // never shows plain first.
   if (!window.SkriblGrain && window.SKRIBL_GRAIN && grainOf(data.background)
       && [data].concat(data.frames || []).some(f => (f.strokes || []).some(q => q.pen))) await fetchJs(window.SKRIBL_GRAIN);
   // Restore all state and paint the finished drawing as the poster frame

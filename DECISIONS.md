@@ -65659,7 +65659,8 @@ BUILT:
 BYTES (the owner's "the player grows", weighed Dec 14): the link page's
 player +1,925 B (raised in verify_jsstrip and verify_player_isolation
 together; the tooth's layer work went to lib/grain.js first, +2,480 B
-before); the feed's player +1,564 B (no pin); lib/grain.js 6,558 B to
+before); the feed's player +1,564 B (verify_inline's pin raised with it);
+lib/grain.js 6,558 B to
 13,642 B, fetched only with a drawing on a paper, as before.
 
 CHECKS: `verify_penpaper.py` (new), its parts note, kept, paper, same,
