@@ -399,6 +399,13 @@
    * A): named on this script's tag and fetched once, the same way. Not
    * there, a post on a paper plays on its plain colour, as it would have. */
   var GRAIN_SRC = CUR && CUR.getAttribute('data-grain');
+  /* WATERCOLOR'S WATER, ONLY FOR A POST THAT HAS SOME (lib/watercolor.js; the
+   * owner's "All yes", Dec 16): named on this script's tag, fetched once. */
+  var WATER_SRC = CUR && CUR.getAttribute('data-watercolor');
+  function hasWater(st) {
+    for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
+    return false;
+  }
   function grainOf(p, f) {
     var g = (f.background && f.background.grain) || ((p || {}).background || {}).grain;
     return typeof g === 'string' ? g : '';
@@ -410,7 +417,8 @@
     var f = framesOf(p || {})[0] || {},
         w = [!global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
              !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC),
-             !global.SkriblGrain && GRAIN_SRC && grainOf(p, f) && need(GRAIN_SRC)].filter(Boolean);
+             !global.SkriblGrain && GRAIN_SRC && grainOf(p, f) && need(GRAIN_SRC),
+             !global.SkriblWatercolor && WATER_SRC && hasWater(f.strokes) && need(WATER_SRC)].filter(Boolean);
     return w.length > 1 ? Promise.all(w) : w[0];
   }
   /* A module this player fetches for some posts alone (the recolours', the
@@ -554,8 +562,8 @@
    * background BEHIND the canvas, so an erase reveals it; here the background
    * is kept as a base layer under the ink, which is the same thing. */
   function makeCompositor(visCtx, visCanvas, strokes, ratio) {
-    var any = false;
-    for (var i = 0; i < strokes.length; i++) {
+    var any = !!strokes.water;   // a drawing with water lays it between the ground and the ink
+    for (var i = 0; i < strokes.length && !any; i++) {
       if (strokes[i].erase || parseStrokeAlpha(strokes[i].color) < 1) {
         any = true;
         break;
@@ -637,6 +645,9 @@
         visCtx.globalAlpha = 1;
         visCtx.clearRect(0, 0, visCanvas.width, visCanvas.height);
         visCtx.drawImage(base, 0, 0);
+        // THE WATER (lib/watercolor.js), over the ground and the paper and
+        // under the ink, as on the Pad and at /s/<id>.
+        if (strokes.water) { visCtx.setTransform(ratio, 0, 0, ratio, 0, 0); strokes.water.draw(visCtx); visCtx.setTransform(1, 0, 0, 1, 0, 0); }
         visCtx.drawImage(dry, 0, 0);
         if (wetActive) {
           visCtx.globalAlpha = wetAlpha;
@@ -679,6 +690,7 @@
       /* A recolour's moment (lib/recolorplay.js), not a point: the timeline's
        * `rc` paints the drawing again in its colours as of then. */
       if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); i++; continue; }
+      if (p.pen === 'water' && timeline.water) { i++; continue; }   // the water's (waterTo)
       var prev = i > 0 ? timeline[i - 1] : null;
       var st = p.start || i === 0;
       if (comp) {
@@ -691,8 +703,24 @@
       }
       i++;
     }
+    waterTo(timeline, i, elapsed);
     if (comp) comp.present();
     return i;
+  }
+  /* The water to where the replay stands (app.js waterStep's twin): the
+   * points drawn worked through, across the gap to the next as far as the
+   * clock has gone, and after the last its drying; a frame's few ms at most,
+   * so a long way catches up over frames. */
+  function waterTo(tl, i, ms) {
+    var w = tl.water;
+    if (!w) return;
+    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = (global.performance ? global.performance.now() : Date.now()) + 8;
+    w.seek(k);
+    if (!w.reach(k, until)) return;
+    if (i > 0 && i < tl.length) {
+      var a = tl[i - 1].playT, b = tl[i].playT;
+      w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
+    } else if (i >= tl.length) w.end(until);
   }
 
   /* Inline fallback for lib/strokelayers.js's uniformRun, as for every lib. */
@@ -719,6 +747,7 @@
       while (j < strokes.length && !strokes[j].start) j++;
       seg = strokes.slice(i, j);
       p = seg[0];
+      if (p.pen === 'water' && global.SkriblWatercolor) { i = j; continue; }   // the water's, never ink
       pen = ctx.__paper ? p.pen : null;   // a pen's line on a paper walks, with its pen
       /* A Pencil's line on a paper is laid whole, through the paper's tooth. */
       if (!p.erase && penTooth(ctx, pen) && (comp ? comp.penRun(seg)
@@ -1313,6 +1342,11 @@
           timeline = placed;
         }
         totalMs = timeline.length ? timeline[timeline.length - 1].playT : 0;
+        /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
+         * worked through as the replay goes, and dried out at its end. */
+        timeline.water = global.SkriblWatercolor && global.SkriblWatercolor.has(f0.strokes || [])
+          ? global.SkriblWatercolor.track(f0.strokes, { w: size.w, h: size.h, paper: grainOf(payload, f0),
+              ground: (f0.background && f0.background.color) || (payload.background || {}).color || '#ffffff' }) : null;
         /* WHERE A VIEWER STARTS: the author's pick, `playSpeed`. The same
          * rule as lib/replayline.js fromPost() -- 'fit' or 'auto' over a
          * minute of drawing lands the whole replay in about 30 seconds and
@@ -1566,6 +1600,8 @@
         if (!racer) {
           drawn = replayTo(ctx, timeline, drawn, at, comp, seekCache);
           if (comp && drawn >= timeline.length) comp.finish();
+          // At rest at its end, the water goes on drying a frame at a time.
+          if (timeline.water && drawn >= timeline.length && !timeline.water.ended() && !pumping) { pumping = true; global.requestAnimationFrame(pumpWater); }
         }
         if (timeline.rc) timeline.rc.tick(at);
         setNib(state === 'playing' && drawn > 0 && drawn < timeline.length
@@ -1573,6 +1609,15 @@
       }
       prog.style.width = (totalMs ? Math.min(1, at / totalMs) * 100 : 0) + '%';
       paintLine();
+    }
+
+    var pumping = false;
+    function pumpWater() {
+      pumping = false;
+      if (!timeline || !timeline.water || drawn < timeline.length || state === 'playing') return;
+      timeline.water.end((global.performance ? global.performance.now() : Date.now()) + 8);
+      if (comp) comp.present();
+      if (!timeline.water.ended()) { pumping = true; global.requestAnimationFrame(pumpWater); }
     }
 
     function landed() {
