@@ -8,7 +8,13 @@
                     emailed link until the site has email)
 
     A link is shown once, as it is made: only its hash is kept, so it cannot
-    be shown again. The unused ones are listed, and each can be revoked. #}
+    be shown again. The unused ones are listed, and each can be revoked.
+
+    ASKING FOR A WAY BACK IN (the review's B02, A: the owner's "All yes", Dec
+    16), first when there is anybody: who asked from Sign in for a one-time
+    link, when, and what they wrote to help; Not now lets the ask go, Make a
+    sign-in link makes theirs as Help someone back in does. The link goes the
+    way the admin already reaches them, never to anything written in an ask. #}
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 
@@ -41,6 +47,36 @@
   </section>
   {% endif %}
   {% if unknown %}<p class="note" role="status">No one has the handle @{{ unknown }}. Check the spelling?</p>{% endif %}
+
+  {% if asks %}
+  <section class="panel" aria-labelledby="askListTitle">
+    <h2 class="panel-title" id="askListTitle">Asking for a way back in</h2>
+    <p class="panel-sub">Make their sign-in link, then send it the way you already reach them: never to an address written in an ask.</p>
+    <ul class="links">
+      {% for ask, who, ago in asks %}
+      <li class="ask-row">
+        <div class="link-row">
+          <span class="key-ic">{{ ic.person() }}</span>
+          <div class="key-body">
+            <p class="key-name">{{ who.display_name }} · @{{ who.handle }}</p>
+            <p class="key-meta">Asked <time datetime="{{ when_iso(ask.created_at) }}" data-ago>{{ ago }}</time>{% if ask.note %} · “{{ ask.note }}”{% endif %}</p>
+          </div>
+        </div>
+        <div class="post-sheet-acts ask-acts">
+          <form method="post" action="{{ url_for('social.invites_ask_later', ask_id=ask.public_id) }}">
+            <input type="hidden" name="csrf" value="{{ token }}">
+            <button class="btn" type="submit">Not now</button>
+          </form>
+          <form method="post" action="{{ url_for('social.invites_ask_link', ask_id=ask.public_id) }}">
+            <input type="hidden" name="csrf" value="{{ token }}">
+            <button class="btn btn-primary" type="submit">Make a sign-in link</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 
   <section class="panel" aria-labelledby="joinMakeTitle">
     <h2 class="panel-title" id="joinMakeTitle">Invite someone</h2>

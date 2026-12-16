@@ -65845,3 +65845,50 @@ and with the private one left out. `verify_seam` pins both as source. And
 `verify_socialprofile` 9 said "their other skribls stay, as the page says":
 red in the site run, beside others and alone, since this is the change it
 guarded; it says they go now, counted on the confirm first.
+
+## After v331 -- A way back in for a lost passkey, B02 A (the owner's "All yes", Dec 16)
+
+The review's B02, checked true in the code (CAL-READ.md): Sign in said "Lost
+them all? Ask us for a one-time link." and nothing on it asked; somebody with
+no passkey left had to find an admin some other way. The mock's A
+(https://claude.ai/artifact/A3EoCw214aecs3tYmDUQXo), the owner's "All yes",
+Dec 16: "Ask for a one-time link" on Sign in, a sheet for a handle and what
+helps an admin know it is them, Asked whatever the handle; the asks first on
+an admin's Invites, with Not now and Make a sign-in link; Settings says how
+many; three an hour from one address, one open ask a person; no bell, no push.
+The mock's B (a way to reach them in the sheet) was not picked, and the
+admin's line says to send the link the way they already reach the person,
+never to an address written in an ask.
+
+Built as the mock showed, with three things the mock did not say, each
+small and each here so it can be undone:
+- An ask goes by itself when its person is back in (a passkey's sign-in, or
+  the one-time link): the list stays true, and an ask somebody else made in
+  their name goes with it.
+- An ask older than two weeks goes as the list is read, as an unused invite
+  does.
+- Privacy says what an ask keeps and for how long (rules.html, the lawyer's
+  note).
+
+Three things found building it. The sheet was first inside `#main`, which
+the sheet helper makes inert while a sheet is up: it opened and could not be
+typed in (verify_socialauth 20 said so), so it sits in the page's overlays,
+as every sheet of the site's does. `you.js` turns every dated `<time>` on
+You and Invites into a day, so the ask's "12 min ago" read "Dec 16": it skips
+a `time[data-ago]` now. And a screenshot, not the suite, showed Done under
+Send, and the fields still there once Asked: a row's own display (the
+field's flex, the buttons' row) beats the hidden attribute, and the check had
+read the attribute. It reads what is painted now (red on that sheet, green
+with `.ask-sheet [data-ask-part][hidden]` hidden for real). And the site run
+found the fourth: the ask's words were named as a passkey's are
+(`data-word`), and `passkey.js` reads every one on the page, so a copied key
+and a passkey answered unverified said the ask's "That didn't go through"
+(verify_socialauth's two rows, red beside others and alone). The ask's words
+are `data-ask-word` now, which nothing else reads.
+
+`verify_socialauth` 20 walks it (shown red, one break at a time: an answer
+that said who has a handle, a looser limit, the list taken off Invites, a
+sign-in that left the ask, and the account's delete leaving it, the last
+seen only on a copy of the database with SQLite's cascade off, as the
+bookmarks' probe does); 15 reads the sheet open and the asks on Invites for
+contrast, 44px and 16px; 14 names the table and its indexes.

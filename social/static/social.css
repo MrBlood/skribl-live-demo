@@ -1300,6 +1300,24 @@ body.focus .top { justify-content: center; }
 .si-new p { margin: 0; }
 .si-card .cta { margin-top: 4px; }
 .si-new .fine { margin-top: 6px; }
+/* A WAY BACK IN (the review's B02, A: the owner's "All yes", Dec 16): "Lost
+   them all? Ask for a one-time link", the button in the line's own words, in
+   the small violet words' ink and underlined as a link reads, 44px tall. Its
+   sheet is a report's (.post-sheet), its handle field the delete page's @
+   box; on a phone's keyboard its paper runs down behind it as a comment's
+   sheet's does (wayback.js, --ask-kb; .kb-now with the composer's). */
+.si-lost { margin-top: 4px; }
+.si-ask {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--accent-ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ask-field { margin: 0 0 12px; }
+.ask-field > label { margin: 0 4px; }
+.ask-sheet .make-sheet::after { content: ""; display: block; height: var(--ask-kb, 0px); transition: height 0.25s ease; }
+/* Asking or asked, one at a time: a row's own display (the field's flex, the
+   buttons' row) would beat the hidden attribute and show both. */
+.ask-sheet [data-ask-part][hidden], .ask-sheet [data-ask-done][hidden] { display: none; }
 .center { text-align: center; }
 /* A link page's form waits, unseen in the room it takes, while the code
    after the # is checked, then fades in; a link that does not work gets the
@@ -1381,6 +1399,10 @@ body.focus .top { justify-content: center; }
 .key-name { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .key-meta { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
 .key-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* ASKING FOR A WAY BACK IN (B02): each ask its person's row, then Not now and
+   Make a sign-in link side by side, as a sheet's two buttons are. */
+.ask-acts { margin: 0 0 12px; }
+.ask-acts form { display: flex; flex: 1; }
 .key-more > summary { list-style: none; }
 .key-more > summary::-webkit-details-marker { display: none; }
 .key-more[open] { flex-basis: 100%; }
@@ -2041,7 +2063,8 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
    sheet's box moved with the page, so the spacer takes the keyboard's new
    reading at once, and what is in the sheet never hops above the keyboard
    (SocialKeyboard's .kb-now). */
-.make.cmp.kb-now .cmp-sheet::after, .cm-sheet.kb-now .make-sheet::after { transition: none; }
+.make.cmp.kb-now .cmp-sheet::after, .cm-sheet.kb-now .make-sheet::after,
+.ask-sheet.kb-now .make-sheet::after { transition: none; }
 .cmp-sheet {
   display: flex; flex-direction: column; max-width: 640px; overflow: hidden;
   height: calc(100% - max(5vh, env(safe-area-inset-top) + 8px));

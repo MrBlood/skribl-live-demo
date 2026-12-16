@@ -55,13 +55,16 @@ from flask import (abort, current_app, g, jsonify, redirect, render_template, re
 from werkzeug.routing import BuildError
 
 from . import passkeys
-from .models import (BIO_LINES, BIO_MAX, Challenge, Invite, Passkey, Person, Post, as_utc,
-                     new_person_id, new_public_id, utcnow)
+from .models import (BIO_LINES, BIO_MAX, WAY_BACK_NOTE_MAX, Challenge, Invite, Passkey, Person, Post,
+                     WayBackAsk, as_utc, new_person_id, new_public_id, utcnow)
 from .security import (client_subject, csrf_token, current_person, guard, origin_ok, over,
                        public_origin, sign_in, sign_out, site, token_ok)
 
 JOIN_FOR = timedelta(days=14)
 RECOVER_FOR = timedelta(hours=1)
+#: How long an ask for a way back in waits on an admin's Invites (B02), as an
+#: invite link does: older, it is deleted as the list is read.
+ASK_FOR = timedelta(days=14)
 #: How many invites each member has to give (the owner's A, "Three", Dec 11;
 #: DECISIONS.md, "Bringing a friend"): a link waiting, or one somebody joined
 #: with, holds one; a link that ran out unused, or was taken back, gives it
@@ -238,6 +241,26 @@ def make_invite(sess, kind, *, created_by_id=None, for_person_id=None):
     sess.add(inv)
     sess.flush()
     return code, inv
+
+
+# ---- a way back in (B02) ----------------------------------------------------
+
+def way_back_asks(sess):
+    """THE ASKS FOR A WAY BACK IN waiting (the review's B02, A: the owner's
+    "All yes", Dec 16), each with its person, newest first: what an admin's
+    Invites lists and Settings counts. One older than ASK_FOR is deleted as
+    they are read, as a link nobody used is."""
+    sess.execute(sa.delete(WayBackAsk).where(WayBackAsk.created_at <= utcnow() - ASK_FOR)
+                 .execution_options(synchronize_session=False))
+    return sess.execute(sa.select(WayBackAsk, Person).join(Person, Person.id == WayBackAsk.person_id)
+                        .order_by(WayBackAsk.created_at.desc(), WayBackAsk.id.desc()).limit(100)).all()
+
+
+def back_in(sess, person_id):
+    """Somebody back in (by a passkey, or by their one-time link): an ask of
+    theirs for a way back in has nothing left to ask, and goes."""
+    sess.execute(sa.delete(WayBackAsk).where(WayBackAsk.person_id == person_id)
+                 .execution_options(synchronize_session=False))
 
 
 def _find_invite(sess, code, kind):
@@ -435,6 +458,9 @@ def delete_person(sess, person_id):
         sess.execute(sa.delete(Challenge).where(Challenge.invite_id.in_(ids)))
         sess.execute(sa.delete(Invite).where(Invite.id.in_(ids)))
     sess.execute(sa.delete(Passkey).where(Passkey.person_id == person_id))
+    # An ask of theirs for a way back in (B02) goes too: said here, never
+    # left to the cascade.
+    sess.execute(sa.delete(WayBackAsk).where(WayBackAsk.person_id == person_id))
     # Their blocks go, both ways (piece 5). The reports that name them stay,
     # as a record, naming nobody: whose it was, who sent it, who handled it.
     from .models import Block, Report
@@ -564,7 +590,41 @@ def register(bp):
         key.backed_up = bool(ok.credential_backed_up)
         key.last_used_at = utcnow()
         sign_in(person)
+        back_in(sess, person.id)
         return jsonify({"ok": True, "go": _safe_next(_body().get("next"))})
+
+    @bp.post("/signin/ask")
+    @_rests(json_answer=True)
+    def signin_ask():
+        """A WAY BACK IN (the review's B02, A: the owner's "All yes", Dec 16):
+        somebody who lost every passkey asks for a one-time sign-in link,
+        giving their handle and, if they like, what helps an admin know it is
+        them. The same answer for any handle, so no page says who has one:
+        {"asked": true}. Kept for a handle somebody has, once (an open ask of
+        theirs stays as it was), for an admin's Invites; no bell, no push.
+        Three an hour from one address."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        if over("way-back", client_subject()):
+            return _json_error("limited", 429)
+        body = _body()
+        handle, err = check_handle(body.get("handle"))
+        if err == "handle_shape":
+            return _json_error("handle", 400)
+        note = body.get("note")
+        note = " ".join(note.split())[:WAY_BACK_NOTE_MAX] if isinstance(note, str) else ""
+        if handle is not None:
+            sess = site().session()
+            who = sess.execute(sa.select(Person.id).where(Person.handle_key == handle.lower())).scalar_one_or_none()
+            if who is not None and sess.execute(sa.select(WayBackAsk.id).where(WayBackAsk.person_id == who)).first() is None:
+                try:
+                    with sess.begin_nested():
+                        sess.add(WayBackAsk(public_id=new_public_id(), person_id=who, note=note or None,
+                                            created_at=utcnow()))
+                        sess.flush()
+                except sa.exc.IntegrityError:
+                    pass                      # asked at the same instant: one is kept
+        return jsonify({"asked": True})
 
     @bp.post("/signout")
     def signout():
@@ -835,6 +895,7 @@ def register(bp):
         except (_Gone, sa.exc.IntegrityError):
             return _json_error("gone", 410)
         sign_in(person)
+        back_in(sess, person.id)
         return jsonify({"ok": True, "go": url_for("social.you")})
 
     # -- you ----------------------------------------------------------------------
@@ -863,6 +924,7 @@ def register(bp):
                      moving_over=moving_over,
                      muted=muted_people(person), blocked=blocked_people(person),
                      open_reports=open_count() if person.is_admin else 0,
+                     n_asks=len(way_back_asks(sess)) if person.is_admin else 0,
                      invite=member_invites(sess, person), made=made,
                      note=note if note in ("added", "renamed", "removed", "last", "name",
                                            "unmuted", "unblocked", "limited", "taken_back",
@@ -1092,8 +1154,11 @@ def register(bp):
                             .outerjoin(by, by.id == Invite.created_by_id)
                             .where(Invite.used_at.is_(None))
                             .order_by(Invite.created_at.desc(), Invite.id.desc()).limit(100)).all()
+        # Asking for a way back in (B02), newest first, each with when it came.
+        from .profiles import saved_ago
+        asks = [(ask, who, saved_ago(ask.created_at, now)) for ask, who in way_back_asks(sess)]
         return _page("invites.html", status, here="invites", me=person, waiting=rows, made=made,
-                     made_kind=made_kind, made_for=made_for, unknown=unknown, token=csrf_token())
+                     made_kind=made_kind, made_for=made_for, unknown=unknown, asks=asks, token=csrf_token())
 
     @bp.get("/invites")
     @_rests()
@@ -1133,6 +1198,48 @@ def register(bp):
             return _invites_page(person, status=404, unknown=shown or "?")
         code, _inv = make_invite(sess, "recover", created_by_id=person.id, for_person_id=who.id)
         return _invites_page(person, made=link_for(code, "recover"), made_kind="recover", made_for=who.handle)
+
+    def _ask(ask_id):
+        """An ask for a way back in by its public id, with its person, or None."""
+        if not isinstance(ask_id, str) or len(ask_id) > 24:
+            return None
+        return site().session().execute(sa.select(WayBackAsk, Person).join(Person, Person.id == WayBackAsk.person_id)
+                                        .where(WayBackAsk.public_id == ask_id)).first()
+
+    @bp.post("/invites/asks/<ask_id>/link")
+    @_rests()
+    def invites_ask_link(ask_id):
+        """Make the sign-in link somebody asked for (B02): shown once, as Help
+        someone back in shows it, for the admin to send the way they already
+        reach them; the ask goes. One already answered by another admin is
+        gone: back to Invites."""
+        person = _admin()
+        if not origin_ok() or not token_ok():
+            return _refused_page()
+        if over("invite-make", "person|" + person.public_id):
+            return _limited_page()
+        got = _ask(ask_id)
+        if got is None:
+            return redirect(url_for("social.invites"), 303)
+        ask, who = got
+        sess = site().session()
+        sess.delete(ask)
+        code, _inv = make_invite(sess, "recover", created_by_id=person.id, for_person_id=who.id)
+        return _invites_page(person, made=link_for(code, "recover"), made_kind="recover", made_for=who.handle)
+
+    @bp.post("/invites/asks/<ask_id>/not-now")
+    @_rests()
+    def invites_ask_later(ask_id):
+        """Not now (B02): the ask goes; nothing is made, and nobody is told."""
+        person = _admin()
+        if not origin_ok() or not token_ok():
+            return _refused_page()
+        got = _ask(ask_id)
+        if got is not None:
+            sess = site().session()
+            sess.delete(got[0])
+            sess.flush()
+        return redirect(url_for("social.invites"), 303)
 
     @bp.post("/invites/<invite_id>/revoke")
     @_rests()
