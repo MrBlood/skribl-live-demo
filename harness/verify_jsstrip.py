@@ -445,8 +445,15 @@ with sync_playwright() as sp:
     # drag at the finger's speed, a hold that runs on fast, the click either
     # ends with no tap). Spent first: lib/replayline.js's own drawing drag
     # went to it (-361 B). 168,266 measured, 6 B under the target line.
+    # And RAISED, in both places together, by watercolor's first step (the
+    # owner's "All yes", Dec 16), +2,052 B: app.js's hooks for the water (its
+    # canvas, a replay's water beside its ink, the link page's water resting
+    # and drying, a water line kept off the ink). Spent first: the water's
+    # own code, its canvas, its following a replay and its drying, went into
+    # lib/watercolor.js, which only a drawing with water fetches (-1,428 B).
+    # 170,318 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 168_266,
+          lean_total <= 170_318,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -663,7 +670,11 @@ with sync_playwright() as sp:
     # AND 1,857 B MORE, IN WRITING, at the owner's "All yes" to scratch to
     # watch (Dec 16): the gesture every player shares, in lib/tappause.js
     # (+2,218; the replay line's own drag went to it first, -361).
-    _target = 168_272
+    #
+    # AND 2,052 B MORE at the owner's "All yes" to watercolor (Dec 16): the
+    # player's hooks for the water (its code is lib/watercolor.js's, fetched
+    # only for a drawing that has some; -1,428 B went there first).
+    _target = 170_324
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

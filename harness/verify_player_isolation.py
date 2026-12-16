@@ -1201,7 +1201,11 @@ with sync_playwright() as sp:
     #   on fast, the click either ends with no tap). Spent first:
     #   lib/replayline.js's own drawing drag went to it (-361 B); 168,266
     #   measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 168_266, 153_800
+    # RAISED (watercolor, step 1: the owner's "All yes", Dec 16), with
+    #   verify_jsstrip's line, +2,052 B -- app.js's hooks for the water; its
+    #   code went into lib/watercolor.js first (-1,428 B), which only a
+    #   drawing with water fetches. 170,318 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 170_318, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
@@ -1294,7 +1298,9 @@ with sync_playwright() as sp:
     # RAISED (the papers, A, Dec 14), for one named cost: +55 B -- the page
     # names lib/grain.js beside the other modules app.js fetches only for the
     # drawing that needs one, for a drawing on a paper. 14,649 measured.
-    HTML_RATCHET = 14_649
+    # +78 B (watercolor, Dec 16): the water's module named for the page to
+    # fetch (SKRIBL_WATERCOLOR), as the paper's is.
+    HTML_RATCHET = 14_727
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",

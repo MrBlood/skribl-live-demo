@@ -488,7 +488,7 @@ with sync_playwright() as p:
                     [["Tap a line", "It takes your pen’s colour"], ["Hold", "A lens, to aim at a thin line"],
                      ["Drag across", "Every line you cross"], ["Done", "Back to the pen"]]),
                    ('#drawTiles .dp-tile[data-dp="brush"]', "Brush", "The kind of line you draw, from a clean pen to soft air.",
-                    [["Tap", "Pen, Marker, Pencil, Air or Ink"]]),
+                    [["Tap", "Pen, Marker, Pencil, Air or Ink" if name == "Flip" else "Pen, Marker, Pencil, Air, Ink or Watercolor"]]),
                    ('#drawTiles .dp-tile[data-dp="size"]', "Size", "How thick your line is, and how strong its colour.",
                     [["Tap", "Size and opacity"], ["Quicker", "Drag sideways on Pen"]]),
                    ('#drawTiles .dp-tile[data-dp="feel"]', "Feel", "Steadier lines, and lines that widen as you press with a stylus.",

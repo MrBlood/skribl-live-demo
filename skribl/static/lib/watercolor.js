@@ -781,8 +781,66 @@
     return false;
   }
 
+  /* ---- A PLAYER'S WATER (app.js, inlineplayer.js): here, not in the
+   * players, so a page that shows no watercolor pays nothing for it, as a
+   * drawing on Plain pays nothing for lib/grain.js. ---- */
+  /* The water's canvas on the canvas's box (lib/grain.js lay's recipe),
+   * over the paper and the photo and under the ink, painted; hidden for a
+   * drawing with none. `lg` is the drawing's own size. */
+  function layer(cv, water, lg) {
+    var el = cv.__water;
+    if (!water || !cv.parentNode) { if (el) el.style.display = 'none'; return; }
+    if (!el || el.parentNode !== cv.parentNode) {
+      el = global.document.createElement('canvas');
+      el.setAttribute('aria-hidden', 'true');
+      el.className = 'water-layer';
+      el.style.cssText = 'position:absolute;z-index:0;pointer-events:none';
+      el.style.borderRadius = global.getComputedStyle(cv).borderRadius;
+      cv.parentNode.insertBefore(el, cv);
+      cv.__water = el;
+    }
+    var b = parseFloat(global.getComputedStyle(cv).borderTopWidth) || 0, dpr = Math.max(1, Math.min(3, global.devicePixelRatio || 1));
+    var cw = Math.max(0, cv.offsetWidth - 2 * b), ch = Math.max(0, cv.offsetHeight - 2 * b);
+    el.style.left = (cv.offsetLeft + b) + 'px'; el.style.top = (cv.offsetTop + b) + 'px';
+    el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.display = '';
+    var W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
+    if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
+    paint(cv, water, lg);
+  }
+  function paint(cv, water, lg) {
+    var el = cv.__water;
+    if (!water || !el || el.style.display === 'none') return;
+    var x = el.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, el.width, el.height);
+    x.setTransform(el.width / lg.width, 0, 0, el.height / lg.height, 0, 0);
+    water.draw(x);
+  }
+  /* A replay's water to where it stands (after its ink, each frame): every
+   * point drawn worked through, then across the gap to the next as far as
+   * the replay's clock has gone, a frame's few ms at most, so a long way
+   * catches up over frames; a seek behind starts from a state the track
+   * saved. tl: the replay's timeline (its entries' `i`, the drawing's own
+   * index), with its water in tl.water; i: the entries drawn; ms: its clock. */
+  function follow(tl, i, ms) {
+    var w = tl.water;
+    if (!w) return;
+    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = (global.performance ? global.performance.now() : Date.now()) + 8;
+    w.played = true;
+    w.seek(k);
+    if (w.reach(k, until) && i > 0 && i < tl.length) {
+      var a = tl[i - 1].playT, b = tl[i].playT;
+      w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
+    }
+  }
+  /* After its last point: the water dries out a frame's few ms at a time.
+   * True when it is dry. */
+  function finish(tl) {
+    return !tl || !tl.water || tl.water.end((global.performance ? global.performance.now() : Date.now()) + 8);
+  }
+
   global.SkriblWatercolor = {
     create: create, track: track, has: has, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
-    CELL: CELL, HZ: HZ
+    CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish
   };
 })(window);

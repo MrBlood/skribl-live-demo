@@ -87,75 +87,22 @@ function layGrain() {
 }
 
 // THE WATER (lib/watercolor.js; the owner's "All yes", Dec 16): watercolor's
-// paint, a canvas of its own on the canvas's box (the paper's layers' recipe,
-// lib/grain.js lay), over the paper and the photo and under the ink. `water`
+// paint, a canvas of its own under the ink (lib/watercolor.js layer). `water`
 // is whatever paints it now, the Pad's own as you draw or a replay's track as
-// it plays (each with draw(ctx)), or null for a drawing with none. Laid on
-// every new box by layGrain, and painted by drawWater.
+// it plays, or null. Its code is lib/watercolor.js's, fetched only for a
+// drawing that has some, so these are the hooks alone.
 let water = null;
-function layWater() {
-  const cv = canvas;
-  let el = cv.__water;
-  if (!water || !cv.parentNode) { if (el) el.style.display = 'none'; return; }
-  if (!el || el.parentNode !== cv.parentNode) {
-    el = document.createElement('canvas');
-    el.setAttribute('aria-hidden', 'true');
-    el.className = 'water-layer';
-    el.style.cssText = 'position:absolute;z-index:0;pointer-events:none';
-    el.style.borderRadius = getComputedStyle(cv).borderRadius;
-    cv.parentNode.insertBefore(el, cv);
-    cv.__water = el;
-  }
-  const b = parseFloat(getComputedStyle(cv).borderTopWidth) || 0, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-  const cw = Math.max(0, cv.offsetWidth - 2 * b), ch = Math.max(0, cv.offsetHeight - 2 * b);
-  el.style.left = (cv.offsetLeft + b) + 'px'; el.style.top = (cv.offsetTop + b) + 'px';
-  el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.display = '';
-  const W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
-  if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
-  drawWater();
-}
-function drawWater() {
-  const el = canvas.__water;
-  if (!water || !el || el.style.display === 'none') return;
-  const lg = getCanvasLogicalSize(), x = el.getContext('2d');
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  x.clearRect(0, 0, el.width, el.height);
-  x.setTransform(el.width / lg.width, 0, 0, el.height / lg.height, 0, 0);
-  water.draw(x);
-}
-// A replay's water: made for a drawing that has watercolor in it, once
-// lib/watercolor.js is here (SkriblWatercolor.track); else null.
+function layWater() { if (window.SkriblWatercolor) SkriblWatercolor.layer(canvas, water, getCanvasLogicalSize()); }
+function drawWater() { if (window.SkriblWatercolor) SkriblWatercolor.paint(canvas, water, getCanvasLogicalSize()); }
+// A replay's water (its track), for a drawing that has watercolor in it; the
+// drawing's own size, whole, so the water's grid is the same on every page.
 function waterFor(list) {
-  if (!window.SkriblWatercolor || !SkriblWatercolor.has(list)) return null;
-  // The drawing's own size, whole: the water's grid is the same on every page.
-  const lg = getCanvasLogicalSize();
-  return SkriblWatercolor.track(list, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor });
+  const W = window.SkriblWatercolor, lg = getCanvasLogicalSize();
+  return W && W.has(list) ? W.track(list, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor }) : null;
 }
-// The water to where a replay stands (replayStep, after its ink): every point
-// drawn worked through, and across the gap to the next as far as the replay's
-// clock has gone, a frame's few ms at most, so a long way catches up over
-// frames. A seek behind it starts from the nearest state the track saved.
-function waterStep(tl, i, ms) {
-  const w = tl.water;
-  if (!w) return;
-  const k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = performance.now() + 8;
-  w.played = true;
-  w.seek(k);
-  if (w.reach(k, until) && i > 0 && i < tl.length) {
-    const a = tl[i - 1].playT, b = tl[i].playT;
-    w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
-  }
-  drawWater();
-}
-// The water's own end, after a replay's last point: it dries out, rims and
-// all (lib/watercolor.js settle), a frame's few ms at a time. True when dry.
-function waterEnd(tl) {
-  const w = tl && tl.water;
-  if (!w) return true;
-  const done = w.end(performance.now() + 8);
-  drawWater();
-  return done;
-}
+function waterStep(tl, i, ms) { if (tl.water) { SkriblWatercolor.follow(tl, i, ms); drawWater(); } }
+// After a replay's last point the water dries out; true once dry.
+function waterEnd(tl) { if (!tl || !tl.water) return true; const d = SkriblWatercolor.finish(tl); drawWater(); return d; }
 
 let photoBg = null;
 let photoFit = 'cover';

@@ -703,24 +703,11 @@
       }
       i++;
     }
-    waterTo(timeline, i, elapsed);
+    // ITS WATER to where the replay stands, and after the last its drying
+    // (lib/watercolor.js follow, finish: the code is the water's own).
+    if (timeline.water) { global.SkriblWatercolor.follow(timeline, i, elapsed); if (i >= timeline.length) global.SkriblWatercolor.finish(timeline); }
     if (comp) comp.present();
     return i;
-  }
-  /* The water to where the replay stands (app.js waterStep's twin): the
-   * points drawn worked through, across the gap to the next as far as the
-   * clock has gone, and after the last its drying; a frame's few ms at most,
-   * so a long way catches up over frames. */
-  function waterTo(tl, i, ms) {
-    var w = tl.water;
-    if (!w) return;
-    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = (global.performance ? global.performance.now() : Date.now()) + 8;
-    w.seek(k);
-    if (!w.reach(k, until)) return;
-    if (i > 0 && i < tl.length) {
-      var a = tl[i - 1].playT, b = tl[i].playT;
-      w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
-    } else if (i >= tl.length) w.end(until);
   }
 
   /* Inline fallback for lib/strokelayers.js's uniformRun, as for every lib. */
