@@ -108,7 +108,25 @@
    Home Screen app's manifest says too. #}
 <meta name="theme-color" content="{{ site_ground.light }}" media="(prefers-color-scheme: light)" data-light="{{ site_ground.light }}" data-dark="{{ site_ground.dark }}">
 <meta name="theme-color" content="{{ site_ground.dark }}" media="(prefers-color-scheme: dark)" data-light="{{ site_ground.light }}" data-dark="{{ site_ground.dark }}">
-<title>{% block title %}Blooby{% endblock %}</title>
+<title>{% block title %}{{ brand.home_title }}{% endblock %}</title>
+{#- THE HOMEPAGE AS A LINK SHOWS IT (the owner's naming brief, Dec 16): its
+    description and its preview, made from social/brand.py and in the page as
+    it is sent, so a link's preview reads them; Home's alone, for a visitor
+    and for somebody signed in alike. A post's, a drawing's and a profile's
+    pages keep their own, and nothing private is in any of them. og:url is
+    the public website as people are shown it, never an address the site
+    uses. #}
+{% if here == 'home' %}
+<meta name="description" content="{{ brand.home_description }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ brand.app_name }}">
+<meta property="og:title" content="{{ brand.home_title }}">
+<meta property="og:description" content="{{ brand.home_description }}">
+<meta property="og:url" content="{{ brand.public_website }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ brand.home_title }}">
+<meta name="twitter:description" content="{{ brand.home_description }}">
+{% endif %}
 {% if token %}<meta name="social-csrf" content="{{ token }}">{% endif %}
 {# NUDGES (push notifications; the owner's "All yes", Nov 18), for somebody
    signed in: the key a device subscribes with, the service worker, and this
@@ -191,7 +209,7 @@
    strip is named, not loaded: splash.js fetches it only for a splash, so a
    browser tab never downloads it unless it shows one (a desk's first visit to
    Home, or the replay link). #}
-<div class="splash" id="bloobySplash" role="img" aria-label="Blooby" data-splash="{{ social_asset('brand/blooby-hello.json') }}">
+<div class="splash" id="bloobySplash" role="img" aria-label="{{ brand.app_name }}" data-splash="{{ social_asset('brand/blooby-hello.json') }}">
   <div class="splash-show">
     <div class="splash-beam" aria-hidden="true"><i></i></div>
     <div class="splash-pool" aria-hidden="true"></div>
@@ -210,7 +228,7 @@
   {% if accounts and not hide_nav and here in ('home', 'explore', 'search') %}
   <button class="icon-btn top-menu" type="button" data-site-menu aria-haspopup="dialog" aria-controls="siteMenu"
           aria-expanded="false" aria-label="Menu" title="Menu">{{ ic.menu() }}</button>{% endif %}
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="{{ brand.app_name }}, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   {% if accounts and not me and not hide_nav %}<a class="top-signin" href="{{ url_for('social.signin') }}">Sign in</a>{% endif %}
   {% if accounts and me and not hide_nav and here in ('home', 'explore', 'search') %}{% set ldot = letters_dot() %}
   {#- LETTERS' ENVELOPE, beside the bell (drawn letters, the mock's choice 3:
@@ -223,7 +241,7 @@
 </header>
 {% if not hide_nav %}
 <nav class="nav" aria-label="Main">
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="{{ brand.app_name }}, home" data-tip="Home">{% include 'social/_blooby_mark.html' %}</a>
   <a class="tab" href="{{ url_for('social.home') }}" data-tab-home{% if here == 'home' %} aria-current="page"{% endif %}>
     <span class="tab-ic">{{ ic.home(here == 'home') }}{% if here == 'home' %}{{ ic.ring() }}{% endif %}</span><span class="tab-name">Home</span></a>
   <a class="tab" href="{{ url_for('social.explore') }}"{% if here == 'explore' %} aria-current="page"{% endif %}>

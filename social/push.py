@@ -105,8 +105,11 @@ WORDS_MAX = 160
 TTL = 86400
 #: A row as new as the event that asked for it: the request's few moments.
 FRESH = timedelta(seconds=30)
-#: What a test nudge says (Settings' Send me a test nudge; the owner's yes, Nov 18).
-TEST_TITLE = "Hello from Blooby"
+#: What a test nudge says (Settings' Send me a test nudge; the owner's yes, Nov 18),
+#: the product's name in it from the brand (social/brand.py).
+def test_title():
+    from .brand import current
+    return f"Hello from {current().app_name}"
 #: Its words name the device as push.js does (the owner, Nov 18, after the
 #: first one on their iPhone: "it doesn't show in activity"): a tap opens
 #: Settings, where it was sent from, never Activity, which has nothing of it.
@@ -666,7 +669,7 @@ def register(bp, skribl_blueprint="skribl"):
         endpoint, p256dh, auth = sub.endpoint, sub.p256dh, sub.auth
         sess = site().session()
         sess.rollback()                     # nothing written yet: let go of the database meanwhile
-        payload = {"title": TEST_TITLE, "body": said, "url": url_for("social.you"), "tag": "test",
+        payload = {"title": test_title(), "body": said, "url": url_for("social.you"), "tag": "test",
                    "icon": url_for("social.static", filename="blooby-icon-192.png"), "badge": None}
         status, reason = _send(endpoint, p256dh, auth, payload, "test", public_origin() + url_for("social.home"))
         who = service_of(endpoint)

@@ -5853,10 +5853,15 @@ print("PLAN " + json.dumps(out))
             check("the way in: a Flows chip at the end of Home's Following | Everyone and beside the Gallery's title; signed"
                   " out, Flows is Home",
                   ok_in, f"signed out {out_st}; Home {home_go!r}; Gallery {gal_go!r}")
-            check("CALLED FLOWS (the owner, Nov 28): both chips say Flows, the page is \"Flows · Blooby\" (its heading Flows,"
-                  " its pill \"Show posts from\", Home's own words), and Watch's old address lands on Flows with what it asked for",
-                  (home_word or "").strip() == "Flows" and (gal_word or "").strip() == "Flows" and named["title"] == "Flows · Blooby"
-                  and named["h1"] == "Flows" and named["pill"] == "Show posts from" and old_st in (301, 302, 303)
+            # CALLED BLOOBTOOB, LIVE (the owner, Dec 16: "I want bloobtoob live"; the name on trial in the notes
+            # v3, Flows from Nov 28 until then): app.py turns social/brand.py's switch on, so both chips and the
+            # page say BloobToob; the addresses stay /social/flows. verify_brand 5 holds the switch both ways.
+            check("CALLED BLOOBTOOB (the owner, Dec 16, Flows before): both chips say BloobToob, the page is"
+                  " \"BloobToob \u2014 Blooby\" (its heading BloobToob, its pill \"Show posts from\", Home's own words), and"
+                  " Watch's old address lands on the feed with what it asked for",
+                  (home_word or "").strip() == "BloobToob" and (gal_word or "").strip() == "BloobToob"
+                  and named["title"] == "BloobToob \u2014 Blooby"
+                  and named["h1"] == "BloobToob" and named["pill"] == "Show posts from" and old_st in (301, 302, 303)
                   and old_to.endswith("/social/flows?show=everyone&start=abc"),
                   json.dumps({"home": home_word, "gallery": gal_word, **named, "old": [old_st, old_to]}))
             check("Flows holds the posts with a drawing, newest first (never words alone), each its own card, snapped one"
@@ -7565,9 +7570,12 @@ registerProcessor('skr-rec', SkrRec);"""
               const m = [...document.querySelectorAll('.nav .tab-make')].find(e => e.getClientRects().length);
               const mi = m && m.querySelector('.tab-ic'), made = mi && getComputedStyle(mi).boxShadow !== 'none' ? mi : m;
               if (!f || !made) return null; const b = f.getBoundingClientRect(), cs = getComputedStyle(f);
-              const ic = f.querySelector('.ic').getBoundingClientRect();
+              // Where the chip's content starts: its play mark, or where a phone hides the mark (BloobToob's TV,
+              // 390-449px: social.css, .wt-row[data-bloobtoob]) its word. A Range over its contents leaves out
+              // what is not drawn; the hidden mark's own box was all zeros, and the fill was read off the page.
+              const rg = document.createRange(); rg.selectNodeContents(f);
               return { flows: cs.boxShadow, make: getComputedStyle(made).boxShadow, filter: cs.filter,
-                       box: [b.left, b.top, b.width, b.height], icLeft: ic.left }; }"""
+                       box: [b.left, b.top, b.width, b.height], icLeft: rg.getBoundingClientRect().left }; }"""
             fl = someone(b, "flo35", "Flo Reyes")
             rows35, hover35 = {}, {}
             for screen in ("phone", "desk"):
@@ -7580,7 +7588,7 @@ registerProcessor('skr-rec', SkrRec);"""
                         img35 = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
                         x0, y0, w0, h0 = m35["box"]
                         lum = lambda p: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]
-                        # the fill: the chip's left padding, half way down, clear of the play mark
+                        # the fill: the chip's left padding, half way down, clear of its mark or its word
                         fill = img35.getpixel((round((x0 + (m35["icLeft"] - x0) / 2) * 2), round((y0 + h0 / 2) * 2)))
                         # just inside its top and its foot, at its middle (its sides round off)
                         top = img35.getpixel((round((x0 + w0 / 2) * 2), round(y0 * 2) + 1))

@@ -12,13 +12,13 @@
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 
-{% block title %}Join · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Join') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('passkey.js') }}" defer></script>{% endblock %}
 
 {% block top %}
   {#- THE WAY BACK (part two): a door screen keeps the mark in the middle and has the arrow at the top's start. #}
   <a class="icon-btn top-back top-back-door" href="{{ url_for('social.signin') }}" aria-label="Back">{{ ic.back() }}</a>
-  <a class="brand" href="{{ url_for('social.home') }}" aria-label="Blooby, home">{% include 'social/_blooby_mark.html' %}</a>
+  <a class="brand" href="{{ url_for('social.home') }}" aria-label="{{ brand.app_name }}, home">{% include 'social/_blooby_mark.html' %}</a>
 {% endblock %}
 
 {% block main %}
@@ -30,7 +30,7 @@
           the welcome, the name the check answers with (passkey.js), and then
           the lede has no need to say "You’re invited". #}
       <p class="si-by" data-link-by hidden><b data-link-by-name></b> invited you.</p>
-      <h1 class="si-title" id="joinTitle">Welcome to Blooby</h1>
+      <h1 class="si-title" id="joinTitle">Welcome to {{ brand.app_name }}</h1>
       <p class="si-lede"><span data-link-invited>You’re invited. </span>Pick your name and handle, then make a passkey. No password, ever.</p>
       <p class="note" data-link-first hidden>You’re the first one here, so this account looks after the site: it makes the invites.</p>
       <form class="form" data-passkey="join" novalidate
@@ -53,7 +53,7 @@
         </div>
         <div class="field">
           <label class="check"><input id="joinAge" name="age13" type="checkbox" required aria-describedby="joinAgeHint joinAgeErr"><span>I’m 13 or older</span></label>
-          <p class="hint" id="joinAgeHint">Blooby accounts are for people 13 and up. Looking around is for everyone.</p>
+          <p class="hint" id="joinAgeHint">{{ brand.app_name }} accounts are for people 13 and up. Looking around is for everyone.</p>
           <p class="err" id="joinAgeErr" data-err="age13" hidden></p>
         </div>
         <button class="btn btn-primary btn-big btn-wide" type="submit">{{ ic.passkey() }}<span>Join with a passkey</span></button>
@@ -72,10 +72,10 @@
         "doesn't work anymore" was untrue. The truth, kindly, in the invites'
         own words (a friend can send one, since the owner's A, three each). #}
     <div class="link-none" data-link-none hidden>
-      <h1 class="si-title" id="noneTitle">Blooby is invite-only for now</h1>
-      <p class="si-lede">A friend on Blooby can send you a link. Looking around is for everyone, and so is making a drawing.</p>
+      <h1 class="si-title" id="noneTitle">{{ brand.app_name }} is invite-only for now</h1>
+      <p class="si-lede">A friend on {{ brand.app_name }} can send you a link. Looking around is for everyone, and so is making a drawing.</p>
       <div class="cta">
-        <a class="btn btn-primary btn-big" href="{{ url_for('social.home') }}">Look around Blooby</a>
+        <a class="btn btn-primary btn-big" href="{{ url_for('social.home') }}">Look around {{ brand.app_name }}</a>
         <a class="btn btn-big" href="{{ url_for('social.signin') }}">Sign in</a>
       </div>
     </div>

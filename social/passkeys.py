@@ -46,7 +46,11 @@ from .security import browser_sid, is_https, sid_hash, site
 CHALLENGE_FOR = timedelta(minutes=5)
 #: What the browser is told it has (it may give less).
 TIMEOUT_MS = 120000
-RP_NAME = "Blooby"
+#: The name a passkey's prompt shows for the site: the product's (social/brand.py),
+#: read as each ceremony begins. Only a name: the passkey's address (rp_id) is the request's.
+def rp_name():
+    from .brand import current
+    return current().app_name
 
 
 class NoName(Exception):
@@ -128,7 +132,7 @@ def registration_options(challenge, *, rp_id, user_handle, handle, display_name,
                                           ResidentKeyRequirement,
                                           UserVerificationRequirement)
     options = generate_registration_options(
-        rp_id=rp_id, rp_name=RP_NAME, user_id=user_handle, user_name=handle,
+        rp_id=rp_id, rp_name=rp_name(), user_id=user_handle, user_name=handle,
         user_display_name=display_name, challenge=challenge, timeout=TIMEOUT_MS,
         attestation=AttestationConveyancePreference.NONE,
         authenticator_selection=AuthenticatorSelectionCriteria(

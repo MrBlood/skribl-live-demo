@@ -1,5 +1,5 @@
 {#  After deleting an account: done, and kind about it. #}
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
-{% block title %}Your account is deleted · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Your account is deleted') }}{% endblock %}
 {% block main %}{{ card("Your account is deleted", "Thanks for drawing with us. Looking around is still for everyone.") }}{% endblock %}

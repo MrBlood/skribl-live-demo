@@ -25,7 +25,7 @@
 {% from 'social/_mute.html' import mute_parts %}
 {% from 'social/_letters.html' import sheet with context %}
 
-{% block title %}{{ who.display_name }} · Letters · Blooby{% endblock %}
+{% block title %}{{ brand.page_title(who.display_name ~ ' · Letters') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>
 <script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>{% endblock %}

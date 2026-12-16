@@ -3,5 +3,5 @@
     fault, so it does not say it was. #}
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
-{% block title %}That didn’t go through · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('That didn’t go through') }}{% endblock %}
 {% block main %}{{ card("That didn’t go through", "This page went stale. Go back, reload it, and try again.") }}{% endblock %}

@@ -37,7 +37,7 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_post.html' import face with context %}
 
-{% block title %}Settings · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Settings') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('passkey.js') }}" defer></script>
 <script src="{{ social_asset('you.js') }}" defer></script>{% endblock %}
 
@@ -120,7 +120,7 @@
     <div class="theme-row">
       <div class="theme-words">
         <h2 class="panel-title" id="themeTitle">Theme</h2>
-        <p class="panel-sub">For Blooby, Pad and Flip</p>
+        <p class="panel-sub">For {{ brand.app_name }}, Pad and Flip</p>
       </div>
       <div class="theme-switch" role="group" aria-labelledby="themeTitle" data-theme-switch>
         <span class="theme-pill" aria-hidden="true"></span>
@@ -136,12 +136,12 @@
       <section class="panel push-panel" aria-labelledby="pushTitle">
         <div class="push-head">
           <h2 class="panel-title" id="pushTitle">Notifications on this <span data-push-device data-phone="phone" data-tablet="tablet" data-computer="computer">phone</span></h2>
-          <p class="panel-sub">What may nudge you when Blooby isn’t open.</p>
+          <p class="panel-sub">What may nudge you when {{ brand.app_name }} isn’t open.</p>
         </div>
         <button class="btn btn-primary btn-wide" type="button" data-push-when="off" data-push-on hidden>Turn on</button>
-        <p class="panel-text" data-push-when="denied" hidden>This browser was told not to show Blooby’s notifications. To turn them on, allow notifications for this site in the browser’s settings, then come back here.</p>
+        <p class="panel-text" data-push-when="denied" hidden>This browser was told not to show {{ brand.app_name }}’s notifications. To turn them on, allow notifications for this site in the browser’s settings, then come back here.</p>
         <div class="push-home" data-push-when="install" hidden>
-          <p class="panel-text">On an iPhone or an iPad, nudges come to Blooby on your Home Screen. Add it there, open it, and turn them on in its Settings.</p>
+          <p class="panel-text">On an iPhone or an iPad, nudges come to {{ brand.app_name }} on your Home Screen. Add it there, open it, and turn them on in its Settings.</p>
           <button class="btn btn-wide" type="button" data-push-home aria-haspopup="dialog" aria-controls="homeSteps">Add to Home Screen</button>
         </div>
         <div class="push-rows" data-push-when="on" hidden>
@@ -268,7 +268,7 @@
   <section class="panel" aria-labelledby="invTitle">
     <h2 class="panel-title" id="invTitle">Invites</h2>
     {#- Somebody asking for a way back in (B02) is said first, once, with how many: no bell, no push. #}
-    <p class="panel-sub">{% if n_asks %}{{ n_asks }} asking for a way back in. Blooby is invite-only for now: you let people in.{% else %}Blooby is invite-only for now. You let people in.{% endif %}</p>
+    <p class="panel-sub">{% if n_asks %}{{ n_asks }} asking for a way back in. {{ brand.app_name }} is invite-only for now: you let people in.{% else %}{{ brand.app_name }} is invite-only for now. You let people in.{% endif %}</p>
     <a class="btn btn-wide" href="{{ url_for('social.invites') }}">{{ ic.link() }}<span>Invites and sign-in links</span></a>
   </section>
   {% endif %}

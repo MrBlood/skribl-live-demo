@@ -490,8 +490,9 @@ with sync_playwright() as p:
             nav: !!document.querySelector('nav.nav'), make: !!document.getElementById('composeSheet'),
             sheet: [...document.querySelectorAll('link[rel=stylesheet]')].map(l => new URL(l.href).pathname) })""")
         check("/social answers with the site's own page: its frame, its Make (the member's, signed out too, since"
-              " Dec 9) and its own stylesheet",
-              resp is not None and resp.status == 200 and shape["at"] == "/social/" and shape["title"] == "Blooby"
+              " Dec 9) and its own stylesheet; its tab, the homepage's title (the naming brief, Dec 16)",
+              resp is not None and resp.status == 200 and shape["at"] == "/social/"
+              and shape["title"] == "Blooby \u2014 Draw, Animate & Share"
               and shape["nav"] and shape["make"] and "/social/static/social.css" in shape["sheet"],
               f"status {resp.status if resp else None}; {json.dumps(shape)[:240]}")
         c.close()
@@ -1367,6 +1368,25 @@ with sync_playwright() as p:
         c = b.new_context(**PHONE)
         pg = c.new_page()
         pg.on("pageerror", lambda e: errs.append(f"explore: {e}"))
+        # THE TAB, THERE AND BACK (the owner's naming brief, Dec 16): from Home,
+        # Look around to the Gallery and the browser's Back, read off the tab
+        # as each page lands (social/brand.py makes both).
+        pg.goto(SITE + "/")
+        pg.wait_for_timeout(400)
+        tab_home = pg.title()
+        try:
+            with pg.expect_navigation(timeout=15000):
+                pg.click(".hello .cta a.btn[href$='/explore']")
+            tab_gallery = pg.title()
+            pg.go_back(wait_until="load")
+            tab_back = pg.title()
+        except Exception as exc:  # noqa: BLE001 -- a page that is not there is a red row below
+            tab_gallery = tab_back = f"({type(exc).__name__})"
+        check("the tab, there and back: Home says \"Blooby \u2014 Draw, Animate & Share\", Look around to the Gallery says"
+              " \"Gallery \u2014 Blooby\", and the browser's Back says Home's again (social/brand.py)",
+              [tab_home, tab_gallery, tab_back] == ["Blooby \u2014 Draw, Animate & Share", "Gallery \u2014 Blooby",
+                                                    "Blooby \u2014 Draw, Animate & Share"],
+              f"{tab_home!r} -> {tab_gallery!r} -> {tab_back!r}")
         pg.goto(SITE + "/explore")
         pg.wait_for_timeout(600)
         sec = pg.evaluate("""() => { const q = document.querySelector('[data-gal-q]'), r = q && q.getBoundingClientRect();
@@ -1384,7 +1404,7 @@ with sync_playwright() as p:
               " has none): Everyone | Hot | Moving, Everyone pressed, each with its tip; and the search box, saying it finds"
               " people and drawings (\"Search people and drawings\", to the eye and to a screen reader alike, since"
               " finding people), 16px or more, 44px tall; and nothing of Skribl's Gallery section on it",
-              sec["title"] == "Gallery · Blooby" and sec["head"] == "Gallery"
+              sec["title"] == "Gallery \u2014 Blooby" and sec["head"] == "Gallery"
               and sec["sub"] == "Everyone’s art. Tap one to watch it come alive."
               and not sec["skribls"] and not sec["following"] and sec["grid"]
               and sec["picks"] == [["Everyone", "true", "Newest first"], ["Hot", "false", "Most played in the last seven days"],
