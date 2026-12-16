@@ -127,8 +127,9 @@ function drawWater() {
 // lib/watercolor.js is here (SkriblWatercolor.track); else null.
 function waterFor(list) {
   if (!window.SkriblWatercolor || !SkriblWatercolor.has(list)) return null;
+  // The drawing's own size, whole: the water's grid is the same on every page.
   const lg = getCanvasLogicalSize();
-  return SkriblWatercolor.track(list, { w: lg.width, h: lg.height, paper: bgGrain || '', ground: bgColor });
+  return SkriblWatercolor.track(list, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor });
 }
 // The water to where a replay stands (replayStep, after its ink): every point
 // drawn worked through, and across the gap to the next as far as the replay's

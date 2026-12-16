@@ -984,6 +984,8 @@
       el: el,
       settle: settle,
       applySound: applySound,
+      /* Its water (lib/watercolor.js track), or null: read by verify_watercolor. */
+      water: function () { return timeline ? timeline.water || null : null; },
       /* Read by verify_inline.py. A player that can only be checked by looking
        * at it is a player nothing can hold to a number. */
       adopt: function (p) { var w = needs(p); if (w) w.then(function () { adopt(p); }); else adopt(p); },
@@ -1345,7 +1347,7 @@
         /* ITS WATER (lib/watercolor.js track), for a drawing that has some:
          * worked through as the replay goes, and dried out at its end. */
         timeline.water = global.SkriblWatercolor && global.SkriblWatercolor.has(f0.strokes || [])
-          ? global.SkriblWatercolor.track(f0.strokes, { w: size.w, h: size.h, paper: grainOf(payload, f0),
+          ? global.SkriblWatercolor.track(f0.strokes, { w: Math.round(size.w), h: Math.round(size.h), paper: grainOf(payload, f0),
               ground: (f0.background && f0.background.color) || (payload.background || {}).color || '#ffffff' }) : null;
         /* WHERE A VIEWER STARTS: the author's pick, `playSpeed`. The same
          * rule as lib/replayline.js fromPost() -- 'fit' or 'auto' over a

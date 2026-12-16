@@ -365,7 +365,7 @@ document.addEventListener('keydown', (e) => {
 //     lines), else from the start.
 const PW = { wc: null, key: '', laid: [], snaps: [], raf: 0, sumList: null, sumN: 0, sum: 0, sumT: null, busy: false };
 const PW_SNAPS = 6;
-function padWaterKey() { const lg = getCanvasLogicalSize(); return lg.width + 'x' + lg.height + ':' + (bgGrain || ''); }
+function padWaterKey() { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + ':' + (bgGrain || ''); }
 // The water's clock at the end of `strokes` (cached as the list grows).
 function padWaterSum() {
   if (PW.sumList !== strokes || PW.sumN > strokes.length) { PW.sumList = strokes; PW.sumN = 0; PW.sum = 0; PW.sumT = null; }
@@ -409,7 +409,7 @@ function padWaterCatchUp(until) {
   if (!PW.wc || PW.key !== key) {
     if (!PW.wc && !SkriblWatercolor.has(strokes) && !currentStroke.length) return true;
     const lg = getCanvasLogicalSize();
-    PW.wc = SkriblWatercolor.create(lg.width, lg.height, { paper: bgGrain || '', ground: bgColor });
+    PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor });
     PW.key = key; PW.laid = []; PW.snaps = [];
   }
   PW.wc.ground(bgColor);
@@ -455,7 +455,7 @@ function padWaterKeep() {
 function padWaterBegin(point) {
   if (!window.SkriblWatercolor || !window.SkriblBrush || !recording) return false;
   padWaterCatchUp();
-  if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(lg.width, lg.height, { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
+  if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
   padWaterKeep();
   const brush = SkriblBrush.water(), hex = brush.p.length ? SkriblWatercolor.hex(brush.p, 0.55) : '#dfe8f5';
   const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
@@ -498,7 +498,7 @@ function padWaterMoment(what, deg) {
     beginRecording(false);
   }
   padWaterCatchUp();
-  if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(lg.width, lg.height, { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
+  if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
   if (what !== 'done') {
     undoStack.push(makeHistoryState());
     if (undoStack.length > 30) undoStack.shift();
@@ -552,7 +552,7 @@ function padWaterPicture(octx, w, h, upto) {
   octx.save();
   octx.setTransform(w / lg.width, 0, 0, h / lg.height, 0, 0);
   if (upto) {
-    const tr = SkriblWatercolor.track(strokes, { w: lg.width, h: lg.height, paper: bgGrain || '', ground: bgColor });
+    const tr = SkriblWatercolor.track(strokes, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor });
     tr.reach(upto);
     tr.draw(octx);
   } else {
