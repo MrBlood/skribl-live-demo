@@ -4558,6 +4558,26 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
 .wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
   background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: var(--fill-drop); }
 .wt-go .ic { width: 18px; height: 18px; }
+/* THE NAME ON TRIAL NEEDS MORE ROOM (the owner's developer notes v3, Dec 16;
+   brand.py, flows_ui; feed.html marks the row): "BloobToob" with its TV is
+   34px wider than Flows with its play. On Home, beside the three-word pill,
+   a 402px phone kept 8px a side in each option's words in this box's face
+   and 2px in CI's DejaVu Sans, under the pill's 8 (verify_brand). So from
+   390 to 449px wide Home's way in draws its word alone, in the pill's 13px,
+   and closer (the TV is decoration; the word is the button's name); under
+   390 the pill takes its own line and the way in the next, whole. The
+   Gallery's, beside the title, keeps its TV and its size. Off, the row has
+   no mark and none of this applies. */
+@media (min-width: 390px) and (max-width: 449.98px) {
+  .wt-row[data-bloobtoob] { gap: 8px; }
+  .wt-row[data-bloobtoob] .wt-go { padding-inline: 8px; font-size: 13px; }
+  .wt-row[data-bloobtoob] .wt-go .ic { display: none; }
+}
+@media (max-width: 389.98px) {
+  .wt-row[data-bloobtoob] { flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .wt-row[data-bloobtoob] > .fo-seg { max-width: 100%; margin-bottom: 0; }
+  .wt-row[data-bloobtoob] .wt-go { align-self: flex-end; }
+}
 .wt-go:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 @media (hover: hover) { .wt-go:hover { filter: brightness(1.08); } }
 

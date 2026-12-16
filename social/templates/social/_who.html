@@ -41,9 +41,9 @@
     <button type="button" data-choice="follow" aria-pressed="false" data-bold="People I follow">People I follow</button>
     <button type="button" data-choice="nobody" aria-pressed="false" data-bold="Nobody">Nobody</button>
   </div>
-  <p class="who-say" data-who-say role="status" data-says-everyone="Anyone on Blooby can draw back on this."
+  <p class="who-say" data-who-say role="status" data-says-everyone="Anyone on {{ brand.app_name }} can draw back on this."
      data-says-follow="Only people you follow can draw back on this."
-     data-says-nobody="Nobody else can draw back on this.{% if kept %} The ones it has stay.{% endif %}">Anyone on Blooby can draw back on this.</p>
+     data-says-nobody="Nobody else can draw back on this.{% if kept %} The ones it has stay.{% endif %}">Anyone on {{ brand.app_name }} can draw back on this.</p>
 </div>
 {%- endmacro %}
 
@@ -59,9 +59,9 @@
     <button type="button" data-choice="follow" aria-pressed="false" data-bold="People I follow">People I follow</button>
     <button type="button" data-choice="nobody" aria-pressed="false" data-bold="Nobody">Nobody</button>
   </div>
-  <p class="who-say" data-quote-say role="status" data-says-everyone="Anyone on Blooby can quote this."
+  <p class="who-say" data-quote-say role="status" data-says-everyone="Anyone on {{ brand.app_name }} can quote this."
      data-says-follow="Only people you follow can quote this."
-     data-says-nobody="Nobody else can quote this. The quotes it has stay.">Anyone on Blooby can quote this.</p>
+     data-says-nobody="Nobody else can quote this. The quotes it has stay.">Anyone on {{ brand.app_name }} can quote this.</p>
 </div>
 {%- endmacro %}
 

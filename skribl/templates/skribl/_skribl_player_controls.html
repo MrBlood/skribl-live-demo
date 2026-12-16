@@ -78,7 +78,7 @@
         you made (app.js, "Back to Pad"). -#}
     <a href="{{ player_make.href if player_make else url_for('.skribl_editor') }}" data-pad="{{ url_for('.skribl_editor') }}" data-flip="{{ url_for('.skribl_flip') }}" class="player-cta">
       <span class="cta-star" aria-hidden="true">&#x2736;</span>
-      {{ player_make.label if player_make else 'Make your own Skribl' }}
+      {{ player_make.label if player_make else 'Make your own ' ~ W.piece }}
     </a>
     {# The growth-loop line, and the brand's real home: on a SHARED page the
        mark earns its place — "made with" plus the signature, which the player

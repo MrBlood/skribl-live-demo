@@ -8,5 +8,5 @@
     the other. #}
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
-{% block title %}Not here · Blooby{% endblock %}
-{% block main %}{{ card("That page isn’t here", "This address doesn’t lead anywhere on Blooby. There’s plenty more to look at.") }}{% endblock %}
+{% block title %}{{ brand.page_title('Not here') }}{% endblock %}
+{% block main %}{{ card("That page isn’t here", "This address doesn’t lead anywhere on " ~ brand.app_name ~ ". There’s plenty more to look at.") }}{% endblock %}

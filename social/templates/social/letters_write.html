@@ -7,7 +7,7 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_mute.html' import mute_parts %}
 
-{% block title %}Write a letter · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Write a letter') }}{% endblock %}
 
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>{% endblock %}
 

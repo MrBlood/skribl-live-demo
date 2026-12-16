@@ -40,7 +40,7 @@
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% import 'social/_icons.html' as ic %}
 
-{% block title %}How it works · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('How it works') }}{% endblock %}
 
 {% block scripts %}<script src="{{ social_asset('how.js') }}" defer></script>{% endblock %}
 
@@ -65,7 +65,7 @@
 
 {% block main %}
 <div class="how" data-how>
-  <div class="page-head in-top"><h1 class="page-title">How it works</h1><p class="page-sub">Blooby is where people talk in drawings.</p></div>
+  <div class="page-head in-top"><h1 class="page-title">How it works</h1><p class="page-sub">{{ brand.app_name }} is where people talk in drawings.</p></div>
 
   <h2 class="how-k" id="howWatchK">Watch an example</h2>
   <ul class="how-strip" aria-labelledby="howWatchK">
@@ -92,7 +92,7 @@
     <div class="how-row">{{ words('Draw someone a letter', 'Write, on a friend’s page: only the two of you see it') }}</div>
     {% endif %}
   </section>
-  {% if not me %}<p class="how-say how-out"><span>You’ll need an account for these, and Blooby is by invite for now.</span>
+  {% if not me %}<p class="how-say how-out"><span>You’ll need an account for these, and {{ brand.app_name }} is by invite for now.</span>
     <a class="btn btn-small" href="{{ url_for('social.signin') }}">Sign in</a></p>{% endif %}
 
   <h2 class="how-k" id="howToolsK">The drawing tools</h2>

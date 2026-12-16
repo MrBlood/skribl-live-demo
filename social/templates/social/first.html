@@ -15,7 +15,7 @@
 {% from 'skribl/_skribl_face.html' import skribl_face_maker_assets %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline %}
 {% import 'social/_icons.html' as ic %}
-{% block title %}Welcome · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Welcome') }}{% endblock %}
 {% block head %}{% if 'face' in steps %}{{ skribl_face_maker_assets() }}{% endif %}{% endblock %}
 {% block scripts %}{% if 'face' in steps %}<script src="{{ social_asset('profile.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('posts.js') }}" defer></script>
@@ -71,7 +71,7 @@
   <div class="fs-acts"><a class="btn btn-big" href="{{ onward }}"{% if not last %} data-fs-go="{{ i + 1 }}"{% endif %}>Next</a></div>
   {%- elif name == 'blooby' %}
   <div class="fs-card">{{ art(his) }}</div>
-  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">Say hi to Blooby.</h1>
+  <h1 class="fs-title" id="fsTitle{{ i }}" tabindex="-1">Say hi to {{ brand.mascot_name }}.</h1>
   <p class="fs-line">Draw back on his card. It plays his drawing, then yours: that’s how people talk here.</p>
   <div class="fs-acts">
     {#- The site's own Draw back (posts.js, compose.js), as a card's pen:

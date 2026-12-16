@@ -65950,6 +65950,115 @@ The player grows: the link page +1,857 B (168,266, verify_jsstrip and
 verify_player_isolation), a post's player +3,398 B (92,498, verify_inline:
 lib/tappause.js is its tenth asset).
 
+## After v331 -- The names, in one place (the owner's naming brief, Dec 16)
+
+The owner's brief for the developer, Dec 16: "Please keep **Blooby** as the
+product name and the mascot's name throughout beta. Make it possible to change
+either name independently in the future, preserve the current artwork and
+drawing experience, and make the site easier to recognize in browser tabs and
+shared links", with the website's copy given word for word (the homepage's
+title "Blooby — Draw, Animate & Share", its headline "Drawings that draw
+themselves", its description, the public website, and "Gallery — Blooby" as
+the example of a page's title), and the changes delivered for review, the
+repository's name and deployment as they are.
+
+Built as briefed, with the brief's example (`brand.example.mjs`) in the site's
+own terms:
+- ONE SOURCE, `social/brand.py`: five values, each its own; titles and
+  descriptions made from them (`page_title`, `home_title`,
+  `home_description`); read at each use, so a test can swap one.
+- THE HOMEPAGE in the HTML as sent: one title, one description, its Open
+  Graph and Twitter card tags; the headline it already had ("Drawings that
+  draw themselves", unchanged on screen) now the tagline's.
+- EVERY TAB "<page> — Blooby": the brief's example, applied to every page
+  that said "<page> · Blooby". The pages that name a person first keep their
+  form ("Ana Ruiz on Blooby").
+- THE AUDIT of every word a person reads or hears on the site's pages and on
+  Skribl's at blooby.app found two old names where Dec 13's "Blooby on
+  screen, Skribl in the code" had missed them, both in Skribl's templates
+  (Save's line in How the Pad works, and the player's fallback Make your
+  own): they say the engine's own word now (`W.piece`: "drawing" here,
+  "Skribl" on Skribl's own pages, which do not change). The rest stays on
+  purpose and is listed in docs/SOCIAL-SITE.md, section 130: the names drawn
+  into pictures, the mascot's account as made, the Studio's "old Skribl
+  icon", the `.skribl` file format, and internal names.
+- THE README's heading is Blooby, with the brief's short description.
+
+Not done here, by the brief's own words: the repository keeps its name (a
+rename to `blooby` waits until the name is settled, after checking
+deployments, Actions, webhooks, badges and local remotes); the GitHub About
+field is the owner's to say when (one call, offered); and nothing is merged
+until the owner has reviewed it.
+
+`verify_brand` holds it: no page, module or script types either name where
+a person reads it; the homepage as sent; the product's name changed alone and
+then the mascot's alone; a private drawing gives nothing to a preview, and a
+drawing's own title, "My old Skribl cat", stays its own. Shown red five
+ways, one at a time: a name typed into a page, the homepage's previews taken
+away, the mascot's label made from the product's name, the Pad's name typed
+in app.py, the private drawing made public.
+
+## After v331 -- BloobToob, the feed's name on trial (the owner's notes v3, Dec 16)
+
+The owner's developer notes, version 3, arrived the same morning: "Please
+keep the original V1 work. Skip the V2 site rename and domain move" (no V2
+had reached this tree), and "**Only one label is being tested.** The existing
+full-screen drawing feed, Flows, becomes **BloobToob** in the preview. The
+platform and purple mascot both stay **Blooby**." Home's and the signed-in
+Gallery's buttons, BloobToob with "small TV icon where it fits"; the viewer's
+tab and its heading for a screen reader; nothing else. "Please send Home and
+Gallery screenshots for review before rolling this out. No live changes".
+
+Built in the site's own terms, the notes' patch as the guide:
+- THE SWITCH is the notes' own, `app.config["BLOOBTOOB_PREVIEW"] = True`, a
+  Python True and nothing else, never read from the environment; the two
+  names live with the others in `social/brand.py` (`flows_name`,
+  `flows_preview_name`), and `flows_ui` gives every page the one in force.
+- ONE DRAWING FOR BOTH WAYS IN (`flows_go`, `_follow.html`), so Home and the
+  Gallery cannot drift; off, Home's row is the same bytes as before.
+- THE TV is the notes' drawing redrawn in the icon set's line and size
+  (`_icons.html`, `tv`): its ink centred within a tenth of a unit, its
+  antennae meeting on the screen's top line and its feet on its bottom one,
+  the play inside filled so the screen's line keeps clear of it at 18px.
+  The notes' own filled the whole box and its macro took an argument, which
+  `verify_icons` (every macro drawn with none) could not read.
+- THE ROOM ON A PHONE, as the notes had it, measured here first: with the
+  TV and 15px, a 402px phone kept the pill's words 8.3px a side in this
+  box's face and 2.1px in CI's DejaVu Sans, under the 8 that
+  `verify_socialfollow` 16 holds Flows to. From 390 to 449px Home's way in
+  draws its word alone at the pill's 13px, and the pill keeps 14px a side
+  here and 11.5 in DejaVu Sans; under 390 it takes its own line.
+
+Pictures sent for review, now beside the preview, light and dark, a 402px
+phone and a desk, the Gallery's button up close, and a 375px phone. Nothing
+merges until the owner says.
+
+`verify_brand` 5 and 6 hold it: off, on, only a Python True, signed out
+either way, the addresses unmoved, off again; then the fit, in a browser on
+the in-process app, in both faces at 402 and 375px. Shown red nine ways, one
+at a time: Flows' name changed, Home's way in drawn differently when off,
+the switch ignored, any truthy value taken as on, the Gallery's way in shown
+signed out, the 390 to 449 rule taken away, the under-390 rule taken away,
+the Gallery's TV hidden on a phone, the viewer's heading typed in its
+template.
+
+## After v331 -- BloobToob, live (the owner, Dec 16: "I want bloobtoob live")
+
+The owner, at about 11:25 AM, after the Home and Gallery pictures of the
+name on trial: "I want bloobtoob live". So app.py's `create_app()` turns the
+notes' switch on (`app.config["BLOOBTOOB_PREVIEW"] = True`): Home's way in
+and the Gallery's say BloobToob with its TV, the viewer's tab "BloobToob —
+Blooby" and its heading BloobToob, everywhere the site runs. The addresses
+stay /social/flows (and /social/watch lands there), and nothing else about
+the feed changes. Taking it off again is taking that one line away; both
+names stay in social/brand.py.
+
+`verify_brand` 5 still holds the switch both ways (it sets it itself) and
+gains a row: the app as app.py makes it has the switch on, red with the line
+taken away. `verify_socialposts` 27's naming row (CALLED FLOWS, Nov 28) now
+reads BloobToob on both chips, the tab and the heading: red from the tree
+with the switch off ("Flows" on each), green with it on.
+
 ## After v331 -- Watercolor, step 1: the paint in the Pad (the owner's "All yes", Dec 16)
 
 The mock (https://claude.ai/artifact/6v9M9Y1P3KNUfaU2HWsjKN) asked four things,
