@@ -39,6 +39,13 @@ HELP_CARDS = [
     # The eye by its tip, never by a name of its own: this list is on every
     # page, and a page of somebody else's holds no word of the eye, not even
     # here (verify_socialprofile). Only the owner's own tiles carry this tip.
+    # ITS WORDS BY KIND (B00 A, the owner's "All yes", Dec 16): a post's
+    # drawing, hidden, stays on Home and on its page, so its eye says so; a
+    # drawing outside a post keeps its link alone. Told apart by the tile the
+    # eye sits beside (gallery.html: a post's carries data-post, a drawing's
+    # data-drawing), never by a mark of the eye's.
+    {"sel": '.gal-tile[data-post] ~ [data-tip="In the Gallery"]', "name": "In the Gallery",
+     "line": "Show it in the Gallery, or keep it out. Either way it stays on Home and on your page."},
     {"sel": '[data-tip="In the Gallery"]', "name": "In the Gallery",
      "line": "Show this drawing in the Gallery, or keep it to its link."},
     # Flows.

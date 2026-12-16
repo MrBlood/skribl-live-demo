@@ -2897,7 +2897,8 @@ with sync_playwright() as pw:
                 "Comment": "Say something about it, in words.", "Reply": "Answer this comment.",
                 "More": {"Bookmark it, copy its link or share it, and more.", "Mute, report or block them."},
                 "Follow": "Their posts come to your Home, under Following.",
-                "In the Gallery": "Show this drawing in the Gallery, or keep it to its link.",
+                "In the Gallery": {"Show it in the Gallery, or keep it out. Either way it stays on Home and on your page.",
+                                   "Show this drawing in the Gallery, or keep it to its link."},
                 "Home": {"Back to Home.", "Posts from everyone or the people you follow."},
                 "Full screen": "Watch it big.", "Repeat": "Play it again and again.",
                 "Share": "Send someone their page.", "Back": {"Where you were.", "Back to where you were."},
@@ -2949,6 +2950,33 @@ with sync_playwright() as pw:
                   and host18["more"] == "/social/how",
                   json.dumps({"wrong": wrong18, "names": sorted({c["name"] for c in host18["cards"]} ^ set(TABLE)),
                               "more": host18.get("more"), "host": module18}))
+            # THE EYE'S WORDS BY KIND (B00 A, the owner's "All yes", Dec 16): on her own Gallery tab, a post's eye
+            # says it stays on Home and on her page; a drawing outside a post keeps "keep it to its link".
+            st_e, post_e = pg.evaluate(MAKE18, [{"art": True, "title": "Section 18: art, for its eye", "payload": DRAWN18}, None])
+            pg.request.get(BASE + "/api/skribls?limit=1")
+            tok_e = next((c["value"] for c in pg.context.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+            lone_e = pg.request.post(BASE + "/api/skribls", headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok_e},
+                                     data=json.dumps(dict(DRAWN18, title="Section 18: a drawing outside a post", visibility="public")))
+            go(pg, "/social/@mira/gallery", wait=800)
+            eyes18 = pg.evaluate("""() => { const out = {};
+              for (const [k, s] of [['post', '.gal-tile[data-post] ~ [data-tip="In the Gallery"]'],
+                                    ['drawing', '.gal-tile[data-drawing] ~ [data-tip="In the Gallery"]']]) {
+                const e = document.querySelector(s); if (!e) { out[k] = null; continue; }
+                e.scrollIntoView({ block: 'center' }); SkriblLearnCard.open(e);
+                const c = document.querySelector('.lc-card'); out[k] = c ? c.querySelector('.lc-line').textContent : 'no card';
+                SkriblLearnCard.close(); }
+              out.tiles = [...document.querySelectorAll('.gal-tile')].map(t => (t.getAttribute('data-post') ? 'post ' : t.getAttribute('data-drawing') ? 'drawing ' : '? ')
+                + (t.nextElementSibling ? t.nextElementSibling.getAttribute('data-tip') : 'no sibling'));
+              return out; }""")
+            tiles18 = eyes18.pop("tiles", None)
+            check("the eye's words by kind (B00 A): on her own Gallery tab, a post's eye says \"Show it in the Gallery, or keep"
+                  " it out. Either way it stays on Home and on your page.\"; a drawing outside a post's keeps \"Show this"
+                  " drawing in the Gallery, or keep it to its link.\"",
+                  st_e == 200 and lone_e.ok and eyes18 == {
+                      "post": "Show it in the Gallery, or keep it out. Either way it stays on Home and on your page.",
+                      "drawing": "Show this drawing in the Gallery, or keep it to its link."},
+                  json.dumps({"made": [st_e, lone_e.status], "eyes": eyes18, "tiles": tiles18}))
+            go(pg, "/social/?show=everyone", wait=700)
             # 2. A DESK: rest on the pen; the tip first, then at two seconds its card grows out of it.
             desk18 = {}
             for scheme in ("light", "dark"):
