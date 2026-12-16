@@ -1066,6 +1066,53 @@ with sync_playwright() as p:
               a_eraser and b_pen and a_text and b_text,
               json.dumps({"eraser": a_eraser, "pen": b_pen, "text": a_text, "pen again": b_text}))
         pg.close()
+        # THE LENS SEES THE DRAWING (the owner, Dec 16, on a phone, of the eyedropper's lens on the empty
+        # canvas's words: "Nothing shows through the eyedropper? It's just black"). The lens shows the
+        # drawing, and the words and papers float over it, not in it: while it is out they step back (the
+        # words faded; the papers faded and out of reach), so a tap where a paper was moves the lens and picks
+        # no paper (it picked Paper: the Pad's lens stayed out over it, Flip's pick ended), and Cancel brings
+        # them back. A touch phone, as the owner's.
+        _tc = browser.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
+                                  color_scheme="dark")
+        pg = _tc.new_page()
+        browsing.goto(pg, BASE, path, settle=400)
+        browsing.pad_drawer(pg, "draw", settle=500)
+        pg.tap("#eyedropperBtn")
+        pg.wait_for_timeout(700)   # past the words' own fade (0.3s)
+        _LENS = """() => { const l = document.querySelector('.eyedropper-lens');
+            const h = document.querySelector('[data-paper-pick]').closest('.canvas-empty-hint');
+            const r = l && !l.hidden ? l.getBoundingClientRect() : null;
+            return { out: !!r, at: r ? [Math.round(r.left), Math.round(r.top)] : null,
+                     words: +getComputedStyle(h).opacity }; }"""
+        l_armed = pg.evaluate(_LENS)
+        st = pg.evaluate(_PICK)
+        gone = bool(st) and all(not o["reach"] and o["vis"] == "hidden" for o in st["opts"])
+        _p = _at(st, "Paper")
+        pg.touchscreen.tap(_p["x"], _p["y"])
+        pg.wait_for_timeout(500)
+        l_tap = pg.evaluate(_LENS)
+        # The ground as painted, read while the lens is out: the drawer is veiled, so the canvas is on the
+        # screen (with the drawer back, a phone scrolls it up past the top). A pick that ended has no canvas
+        # there to read, and says so as None.
+        try:
+            px_tap = painted(pg, label)
+        except Exception:
+            px_tap = None
+        if l_tap["out"]:
+            pg.tap(".eyedropper-pill-cancel")
+        pg.wait_for_timeout(700)
+        l_off = pg.evaluate(_LENS)
+        g_off = pg.evaluate(_GROUND_STATE)
+        back = _back()
+        check(f"{label}: the lens sees the drawing: out on an empty canvas, the words and papers step back (faded, "
+              f"the papers out of reach); a tap where Paper was moves the lens and picks no paper; Cancel brings "
+              f"them back on the dark canvas",
+              l_armed["out"] and l_armed["words"] == 0 and gone and l_tap["out"] and l_tap["at"] != l_armed["at"]
+              and near(px_tap, DARK_GROUND) and not l_off["out"] and l_off["words"] == 1 and back
+              and g_off["bg"] == DARK_GROUND and g_off["lit"] == [DARK_GROUND] and g_off["saved"] == DARK_GROUND,
+              json.dumps({"armed": l_armed, "papers gone": gone, "after the tap": l_tap, "painted": px_tap,
+                          "cancelled": l_off, "papers back": back, "ground": [g_off["bg"], g_off["saved"]]}))
+        _tc.close()
         # ...AND NOT OVER A PHOTO: a photo on the canvas covers its paper, so the papers step aside while one is
         # on (out of sight and out of reach) and come back when it is removed. Main red after #1301: over a photo
         # they sat on the middle of the canvas, where verify_photoblur reads the photo's edge, and said a paper

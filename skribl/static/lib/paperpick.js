@@ -140,6 +140,10 @@
    * Fill and Stamp land where you tap, Text puts its words there, Recolor
    * picks a line): while one is the tool, or Text is open, the papers fade
    * out of the way, out of reach, and come back with the pen. The words stay.
+   * THE EYEDROPPER'S LENS TOO, while it is out (lib/eyedropper.js says so on
+   * <body>, `eyedropping`): a tap on the drawing moves it, and one on a paper
+   * picked that paper (the owner, Dec 16, on a phone; DECISIONS.md, "The lens
+   * sees the drawing"). The words go with them there (styles.css).
    * AND NOT OVER A PHOTO: a photo on the canvas covers its paper, so
    * "Everyone sees it on this paper" would not be true, and the papers sat
    * on the photo's middle (main red after #1301, verify_photoblur: the edge
@@ -152,7 +156,8 @@
     var b = document.body.classList;
     pick.classList.toggle('is-aside', !!((pen && !pen.classList.contains('active'))
       || (photo && photo.classList.contains('loaded'))
-      || b.contains('text-open') || b.contains('text-placing') || b.contains('text-writing') || b.contains('recoloring')));
+      || b.contains('text-open') || b.contains('text-placing') || b.contains('text-writing') || b.contains('recoloring')
+      || b.contains('eyedropping')));
   }
   if (pen) new MutationObserver(aside).observe(pen, { attributes: true, attributeFilter: ['class'] });
   if (photo) new MutationObserver(aside).observe(photo, { attributes: true, attributeFilter: ['class'] });

@@ -13296,7 +13296,12 @@ sizeStage(); buildStrip(); sizeStage(); render(); sizeFill(); setBg(bgColor);
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('tools-glide')));
 updateFlipEmptyHint();
 // Yank the whisper the moment a stroke starts, so it is not sitting under it.
+// Not while the eyedropper's lens is out: a press then aims the lens and draws
+// nothing, and the words, stepped back for the lens (styles.css, THE LENS SEES
+// THE DRAWING), come back when the pick ends, as the Pad's do. Yanked, they
+// stayed gone over an empty page until something was drawn.
 pad.addEventListener('pointerdown', () => {
+  if (picking) return;
   const _eh = document.getElementById('flipEmptyHint');
   if (_eh) _eh.classList.add('hidden');
   // And the intro toast: a person who has started drawing has answered "New
