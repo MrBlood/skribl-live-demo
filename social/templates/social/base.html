@@ -117,12 +117,14 @@
 {# BLOOBY ON THE HOME SCREEN (the owner, Nov 15): the site's own icon, his
    name and its own manifest (social/__init__.py, manifest): Blooby, opening
    on Home, full screen, with Skribl's Pad, Flip and Library inside it. The
-   icon is blooby.app's (the owner's pick, Nov 13; DECISIONS, "blooby.app's
-   own Home Screen icon, chosen and filed"): waving Blooby on the lilac, no
-   star, drawn by `harness/tools/blooby.py site-icon`. Skribl's pages keep
-   Skribl's icon and manifest (_skribl_app_identity.html). #}
+   Home Screen's icon is Gw2 (the owner's "Yes", Dec 15; DECISIONS, "The Home
+   Screen icon: Gw2"): Blooby holding up a card that says "blooby.", drawn by
+   `harness/tools/blooby.py home-icon`. The tab's icon, like every page's
+   small Blooby, keeps the waving one (blooby.app's own icon from Nov 13 to
+   Dec 15, `site-icon`). Skribl's pages keep Skribl's icon and manifest
+   (_skribl_app_identity.html). #}
 <link rel="icon" type="image/png" sizes="192x192" href="{{ social_asset('blooby-icon-192.png') }}">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ social_asset('blooby-icon-180.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ social_asset('blooby-home-180.png') }}">
 <link rel="manifest" href="{{ url_for('social.manifest') }}">
 {{ skribl_inline_assets() }}
 {# A post's full screen (the owner's "yes to A", Nov 16): the button at the end of a

@@ -776,8 +776,9 @@ with sync_playwright() as p:
             on_card = pg.evaluate("() => { const c = document.querySelector('.post-card[data-post=\"hiblooby\"]');"
                                   " const i = c && c.querySelector('.post-face img.face-blooby'); return i ? i.getAttribute('src') : null; }")
             close_ctx(ctx, pg)
-            check("his face is the Home Screen icon: on his page, and on his card (the feed's own card, in his Posts)",
-                  bool(on_page) and "blooby-icon" in on_page and bool(on_card) and "blooby-icon" in on_card,
+            check("his face is the waving Blooby (blooby.app's icon until Dec 15; the Home Screen's is Gw2 since): on his"
+                  " page, and on his card (the feed's own card, in his Posts)",
+                  bool(on_page) and "blooby-icon-192" in on_page and bool(on_card) and "blooby-icon-192" in on_card,
                   json.dumps({"page": on_page, "card": on_card}))
             # Five hellos on his card: as drawn back on as Juno, and made first, so a pool that let him in would
             # put him first and shift every pick.
