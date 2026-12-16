@@ -857,8 +857,17 @@ function markBgSwatch(hex) {
    (lib/grainrow.js): a pick is the drawing's paper. */
 window._skriblGrainRow = window.SkriblGrainRow ? SkriblGrainRow.attach({
   ground: () => bgColor,
-  pick: (id) => { bgGrain = id; layGrain(); scheduleAutosave(); }
+  pick: (id) => { bgGrain = id; layGrain(); penPaperRepaint(); scheduleAutosave(); }
 }) : null;
+// A PEN'S LINES MEET THE NEW PAPER (the pens on the papers, B; app.js penOn):
+// a drawing with Ink or Pencil in it is painted again on the paper just
+// picked, as the mock painted it again ("pick another paper to watch it paint
+// itself again on that one"). Not mid-replay, and not over ink the strokes do
+// not hold (unrecordedInk: it would be lost).
+function penPaperRepaint() {
+  if (playing || unrecordedInk || !strokes.some(p => p.pen)) return;
+  clearAndRestore(() => padPaint(strokes));
+}
 // A paper nobody picked: a drawing opened, a new one, the original's under a
 // draw-back (lib/drawback.js). The row says it.
 function setCanvasGrain(id) {

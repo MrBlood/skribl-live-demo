@@ -21,8 +21,10 @@
  * threshold each writes the plain JSON it always wrote.
  *
  * LOSSLESS AGAINST THE RULE. pack() keeps exactly what pointwrite writes: x,
- * y and size to 0.01, t to a whole millisecond, the colour, `start` and a true
- * `erase`. unpack() gives back points equal, key for key, to
+ * y and size to 0.01, t to a whole millisecond, the colour, `start`, a true
+ * `erase` and a line's pen (`pen` on its first point: the pens on the papers,
+ * lib/grain.js; two more of a stroke's flags, so a pack an older page reads
+ * only loses the note). unpack() gives back points equal, key for key, to
  * SkriblPointWrite.point() of the originals. A point carrying anything else,
  * or a stroke the per-stroke fields cannot describe (two colours, a `start`
  * that is not on its first point), is not guessed at: pack() returns null and
@@ -46,7 +48,8 @@
   var DIGIT = 1 << 14;        // 16384 values a digit; a digit at or past it says "more follow"
   // The highest unit written is BASE + 2 * DIGIT - 1 = U+80FF, below the
   // surrogates (U+D800..U+DFFF).
-  var KEYS = { x: 1, y: 1, size: 1, t: 1, color: 1, start: 1, erase: 1 };
+  var KEYS = { x: 1, y: 1, size: 1, t: 1, color: 1, start: 1, erase: 1, pen: 1 };
+  var PEN_FLAG = { ink: 4, pencil: 8 };
 
   function zig(v) { return v >= 0 ? v * 2 : -v * 2 - 1; }
   function unzig(u) { return u % 2 ? -(u + 1) / 2 : u / 2; }
@@ -71,6 +74,7 @@
       // (verify_sharedrules); only a value that is neither is refused.
       if (typeof p.erase !== 'undefined' && typeof p.erase !== 'boolean') return false;
       if ('start' in p && (p.start !== true || j !== 0)) return false;
+      if ('pen' in p && (j !== 0 || !PEN_FLAG[p.pen])) return false;
     }
     return true;
   }
@@ -98,7 +102,7 @@
       var p0 = points[at], c = palIx[p0.color];
       if (c === undefined) { c = pal.length; pal.push(p0.color); palIx[p0.color] = c; }
       put(c);
-      put((p0.erase ? 1 : 0) | (p0.start === true ? 2 : 0));
+      put((p0.erase ? 1 : 0) | (p0.start === true ? 2 : 0) | (PEN_FLAG[p0.pen] || 0));
       var px = 0, py = 0, ps = 0, pt = 0;
       for (var j = 0; j < len; j++, at++) {
         var p = points[at];
@@ -139,6 +143,7 @@
         var o = { x: px / 100, y: py / 100, color: color, size: ps / 100, t: pt };
         if (j === 0 && (flags & 2)) o.start = true;
         if (flags & 1) o.erase = true;
+        if (j === 0 && (flags & 12)) o.pen = flags & 4 ? 'ink' : 'pencil';
         points.push(o);
       }
     }

@@ -655,7 +655,30 @@ function getPos(e) {
   };
 }
 
-function drawDot(x, y, c, s, erase) {
+// THE PENS ON THE PAPERS (B: the owner's "Yes to all", Dec 15): a line's
+// first point notes the pen that drew it (`pen`, lib/brushes.js PENS), and
+// here it meets the drawing's paper (lib/grain.js pen): Ink's feather laid
+// under the line, a Pencil's graphite on the paper's hills (painted there, so
+// true: the caller paints nothing more). Plain, or no note: false.
+function penOn(c2, pen, color, s, x1, y1, x2, y2) {
+  if (!pen || !bgGrain || !window.SkriblGrain) return false;
+  const lg = getCanvasLogicalSize();
+  return SkriblGrain.pen(c2, bgGrain, lg.width, lg.height, pen, color, s, x1, y1, x2, y2);
+}
+// A PENCIL'S LINE ON A PAPER is laid once, solid, in a layer of its own
+// (the see-through layer while it is drawn or replayed, its own box when it
+// is painted whole), and then meets the paper's tooth (lib/grain.js tooth,
+// pencilRun): laid piece by piece it striped across its width. True when the
+// paper has a tooth for `pen`.
+function penTooth(pen) { return pen === 'pencil' && !!bgGrain && !!window.SkriblGrain; }
+// Through the tooth (lib/grain.js toothLayer): `c2` itself, or a copy of
+// `src`, a layer still being drawn on; `clip`, the part that changed.
+function toothOn(c2, dpr, src, clip) {
+  const lg = getCanvasLogicalSize();
+  return SkriblGrain.toothLayer(c2, dpr, bgGrain, lg.width, lg.height, src, clip);
+}
+function drawDot(x, y, c, s, erase, pen) {
+  if (!erase && penOn(ctx, pen, c, s, x, y)) return;
   ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   ctx.beginPath();
   ctx.arc(x, y, s / 2, 0, Math.PI * 2);
@@ -671,7 +694,7 @@ function drawDot(x, y, c, s, erase) {
 // budget) threw "_mirrorPainting is not defined" on the player, and a shared
 // link to such a drawing never became playable. editor_draw.js uses this one.
 let _mirrorPainting = false;
-function drawLine(x1, y1, x2, y2, c, s, erase) {
+function drawLine(x1, y1, x2, y2, c, s, erase, pen) {
   // Paint the reflections alongside, so the mirror is visible WHILE drawing
   // rather than appearing on release. No points are generated here — the commit
   // does that from the finished stroke, one group per reflection.
@@ -682,10 +705,11 @@ function drawLine(x1, y1, x2, y2, c, s, erase) {
       const _a = SkriblMirror.reflect({ x: x1, y: y1 }, _sz.width, _sz.height);
       const _b = SkriblMirror.reflect({ x: x2, y: y2 }, _sz.width, _sz.height);
       for (let _i = 0; _i < _a.length; _i++) {
-        drawLine(_a[_i].x, _a[_i].y, _b[_i].x, _b[_i].y, c, s, erase);
+        drawLine(_a[_i].x, _a[_i].y, _b[_i].x, _b[_i].y, c, s, erase, pen);
       }
     } finally { _mirrorPainting = false; }
   }
+  if (!erase && penOn(ctx, pen, c, s, x1, y1, x2, y2)) return;
   ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -736,7 +760,7 @@ function solidStrokeColor(c) {
 }
 
 let _dryCanvas = null, _wetCanvas = null, _dryCtx = null, _wetCtx = null;
-let _wetAlpha = 1, _slActive = false;
+let _wetAlpha = 1, _slActive = false, _wetTooth = false;
 function ensureStrokeLayers() {
   const dpr = canvasRatio();
   if (!_dryCanvas) { _dryCanvas = document.createElement('canvas'); _dryCtx = _dryCanvas.getContext('2d'); }
@@ -770,7 +794,7 @@ function presentWet() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(_dryCanvas, 0, 0);
   ctx.globalAlpha = _wetAlpha;
-  ctx.drawImage(_wetCanvas, 0, 0);
+  ctx.drawImage(_wetTooth ? toothOn(null, canvasRatio(), _wetCanvas) : _wetCanvas, 0, 0);
   ctx.restore();
 }
 // beginWetStroke(), which starts a see-through stroke under the pen, is in
@@ -822,14 +846,16 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
   const mark = (x, y, s) => { const r = s / 2 + 2; if (x - r < bx) bx = x - r; if (y - r < by) by = y - r;
     if (x + r > bX) bX = x + r; if (y + r > bY) bY = y + r; };
 
+  let wetTooth = false;   // the wet layer holds a Pencil's line on a paper (penTooth)
   function bakeWet() {
+    if (wetTooth) toothOn(wctx, dpr);   // once, the line whole: its graphite where the paper holds it
     dctx.save();
     dctx.setTransform(1, 0, 0, 1, 0, 0);
     dctx.globalAlpha = wetAlpha;
     dctx.drawImage(wet, 0, 0);
     dctx.restore();
     wctx.clearRect(0, 0, lgW, lgH);
-    wetActive = false; wetAlpha = 1;
+    wetActive = false; wetAlpha = 1; wetTooth = false;
   }
   function dryDot(x, y, color, size, erase) {
     dctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
@@ -845,20 +871,22 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
     dctx.globalCompositeOperation = 'source-over';
   }
   return {
-    dotFn(x, y, color, size, erase) {
-      mark(x, y, size);
+    dotFn(x, y, color, size, erase, pen) {
+      mark(x, y, pen === 'ink' ? size * 2.2 + 2 : size);   // Ink's feather reaches past its line
       if (wetActive) bakeWet();                          // close out the previous stroke
-      const a = erase ? 1 : parseStrokeAlpha(color);
-      if (!erase && a < 1) {
-        wetActive = true; wetAlpha = a;
+      if (!erase && pen === 'ink') penOn(dctx, pen, color, size, x, y);   // its feather, under it
+      const a = erase ? 1 : parseStrokeAlpha(color), t = !erase && penTooth(pen);
+      if (!erase && (a < 1 || t)) {
+        wetActive = true; wetAlpha = a; wetTooth = t;
         wctx.clearRect(0, 0, lgW, lgH);
         drawDotOn(wctx, x, y, solidStrokeColor(color), size);
       } else {
         dryDot(x, y, color, size, erase);
       }
     },
-    lineFn(x1, y1, x2, y2, color, size, erase) {
-      mark(x1, y1, size); mark(x2, y2, size);
+    lineFn(x1, y1, x2, y2, color, size, erase, pen) {
+      mark(x1, y1, size); mark(x2, y2, pen === 'ink' ? size * 2.2 + 2 : size);
+      if (!erase && pen === 'ink') penOn(dctx, pen, color, size, x1, y1, x2, y2);
       if (wetActive) drawLineOn(wctx, x1, y1, x2, y2, solidStrokeColor(color), size);
       else dryLine(x1, y1, x2, y2, color, size, erase);
     },
@@ -878,6 +906,14 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
     /* A run of ONE ALPHA that is not one path: solid on the wet layer, baked
        once, so the walk cannot compound at its caps. Reasoning and numbers in
        lib/strokelayers.js uniformAlpha and flip.js paintStatic. */
+    /* A Pencil's whole line on a paper, laid in its own box through the
+       tooth (lib/grain.js pencilRun), in order on the dry layer. */
+    penRunFn(seg) {
+      if (wetActive) bakeWet();
+      const lg = getCanvasLogicalSize();
+      SkriblGrain.pencilRun(dctx, bgGrain, lg.width, lg.height, seg);
+      for (let i = 0; i < seg.length; i++) mark(seg[i].x, seg[i].y, seg[i].size);
+    },
     wetRunFn(seg, a) {
       if (wetActive) bakeWet();            // ...which leaves the wet layer clear
       wetActive = true; wetAlpha = a;
@@ -899,7 +935,7 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
       visCtx.globalAlpha = 1;
       visCtx.clearRect(X, Y, W, H);
       visCtx.drawImage(dry, 0, 0);
-      if (wetActive) { visCtx.globalAlpha = wetAlpha; visCtx.drawImage(wet, 0, 0); }
+      if (wetActive) { visCtx.globalAlpha = wetAlpha; visCtx.drawImage(wetTooth ? toothOn(null, dpr, wet, [X / dpr, Y / dpr, W / dpr, H / dpr]) : wet, 0, 0); }
       visCtx.restore();
     },
     finish() { if (wetActive) bakeWet(); },
@@ -907,7 +943,7 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
     // it whole (a recolour's moment in a replay, lib/recolorplay.js).
     reseed() {
       bx = by = 1e9; bX = bY = -1e9;
-      wctx.clearRect(0, 0, lgW, lgH); wetActive = false; wetAlpha = 1;
+      wctx.clearRect(0, 0, lgW, lgH); wetActive = false; wetAlpha = 1; wetTooth = false;
       dctx.save(); dctx.setTransform(1, 0, 0, 1, 0, 0);
       dctx.clearRect(0, 0, dry.width, dry.height); dctx.drawImage(visCanvas, 0, 0);
       dctx.restore();
@@ -951,8 +987,11 @@ function paintStrokesStatic(strokeArr, whole) {
       if (performance.now() > until) return false;
       let j = i + 1;
       while (j < strokeArr.length && !strokeArr[j].start) j++;
-      const seg = strokeArr.slice(i, j);
-      if (_uni && _uni(seg, anyStrokeAlpha)) {
+      const seg = strokeArr.slice(i, j), pen = bgGrain && window.SkriblGrain ? seg[0].pen : null;
+      if (penTooth(pen) && !seg[0].erase) {
+        if (comp) comp.penRunFn(seg);
+        else { const lg = getCanvasLogicalSize(); SkriblGrain.pencilRun(ctx, bgGrain, lg.width, lg.height, seg); }
+      } else if (!pen && _uni && _uni(seg, anyStrokeAlpha)) {
         if (comp) comp.pathFn(seg);
         else {
           const p = seg[0];
@@ -962,14 +1001,14 @@ function paintStrokesStatic(strokeArr, whole) {
           for (let k = 1; k < seg.length; k++) ctx.lineTo(seg[k].x, seg[k].y);
           ctx.stroke();
         }
-      } else if (comp && _uniA && (_ra = _uniA(seg, anyStrokeAlpha)) > 0) {
+      } else if (!pen && comp && _uniA && (_ra = _uniA(seg, anyStrokeAlpha)) > 0) {
         comp.wetRunFn(seg, _ra);
       } else for (let k = i; k < j; k++) {
         const p = strokeArr[k], prev = strokeArr[k - 1];
         if (p.start || k === 0) {
-          if (comp) comp.dotFn(p.x, p.y, p.color, p.size, p.erase);
-          else drawDot(p.x, p.y, p.color, p.size, p.erase);
-        } else if (comp) comp.lineFn(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase);
+          if (comp) comp.dotFn(p.x, p.y, p.color, p.size, p.erase, pen);
+          else drawDot(p.x, p.y, p.color, p.size, p.erase, pen);
+        } else if (comp) comp.lineFn(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, pen);
         else {
           /* FINISHED INK IS NEVER REFLECTED HERE. drawLine's live mirror is for
              the stroke under the pen, which editor_draw.js paints; everything
@@ -978,7 +1017,7 @@ function paintStrokesStatic(strokeArr, whole) {
              reached drawLine and an undo with the mirror on painted reflections
              the drawing does not contain (Flip had the same, measured there). */
           const _pm = _mirrorPainting; _mirrorPainting = true;
-          try { drawLine(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase); }
+          try { drawLine(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, pen); }
           finally { _mirrorPainting = _pm; }
         }
       }
@@ -1029,10 +1068,10 @@ function replayTimelineToCanvas(timeline, startIndex, elapsedMs, dotFn, lineFn, 
     if (p.rc) {
       if (timeline.rc) timeline.rc.on(p, comp);
     } else if (p.start || i === 0) {
-      dotFn(p.x, p.y, p.color, p.size, p.erase);
+      dotFn(p.x, p.y, p.color, p.size, p.erase, p.pen);
     } else {
       const prev = timeline[i - 1];
-      lineFn(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase);
+      lineFn(prev.x, prev.y, p.x, p.y, p.color, p.size, p.erase, p.pen);
     }
     i++;
   }
@@ -1048,8 +1087,8 @@ function seekDrawRange(cache, timeline, from, to, comp) {
   return cache.draw(from, to, (i) => {
     const p = timeline[i];
     if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); }
-    else if (p.start || i === 0) dot(p.x, p.y, p.color, p.size, p.erase);
-    else { const q = timeline[i - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase); }
+    else if (p.start || i === 0) dot(p.x, p.y, p.color, p.size, p.erase, p.pen);
+    else { const q = timeline[i - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, p.pen); }
   }, comp ? () => comp.present() : null);
 }
 // One frame of a replay, or a seek's drawing: through the cache when there is
@@ -1640,12 +1679,14 @@ function setPauseMode(m) {
 function buildPlaybackTimeline() {
   if (!strokes.length) return [];
   let playT = 0;
-  const timeline = [{ x: strokes[0].x, y: strokes[0].y, color: strokes[0].color, size: strokes[0].size, erase: strokes[0].erase, start: strokes[0].start, playT: 0, i: 0 }];
+  let pen = strokes[0].pen;
+  const timeline = [{ x: strokes[0].x, y: strokes[0].y, color: strokes[0].color, size: strokes[0].size, erase: strokes[0].erase, start: strokes[0].start, pen: pen, playT: 0, i: 0 }];
   for (let i = 1; i < strokes.length; i++) {
     const gap = strokes[i].t - strokes[i - 1].t;
     if (gap > 0) playT += Math.min(gap, pauseCapMs());
     const s = strokes[i];
-    timeline.push({ x: s.x, y: s.y, color: s.color, size: s.size, erase: s.erase, start: s.start, playT: playT, i: i });
+    if (s.start) pen = s.pen;   // a line's pen, noted on its first point
+    timeline.push({ x: s.x, y: s.y, color: s.color, size: s.size, erase: s.erase, start: s.start, pen: pen, playT: playT, i: i });
   }
   // Points that arrived in one bundle play one after another, not at once
   // (lib/holdtiming.js untie(): the rule every replay shares).
@@ -3664,15 +3705,21 @@ function showPlayerError(msg, canRetry) {
     if (shellEl) new ResizeObserver(() => layoutPlayerCanvas()).observe(shellEl);
   }
 
+  // One way to fetch each module a drawing may bring (settled whether it came
+  // or not), shared by the four the page names (SKRIBL_RECOLORPLAY and its
+  // neighbours).
+  const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
+  // A drawing whose pens meet its paper (lib/grain.js pen) waits for the
+  // paper's module before its ink is laid, so it is laid once, as drawn, and
+  // never shows plain first.
+  if (!window.SkriblGrain && window.SKRIBL_GRAIN && grainOf(data.background)
+      && [data].concat(data.frames || []).some(f => (f.strokes || []).some(q => q.pen))) await fetchJs(window.SKRIBL_GRAIN);
   // Restore all state and paint the finished drawing as the poster frame
   // (under the post's own picture, in slices, when playerPre showed one).
   loadSkribl(data);
   if (inkWhole && !strokes.length && !data.baseSnapshot) inkWhole();   // nothing to paint
   // A drawing with recolours brings the module that plays them, and only one
   // that has them: most have none (lib/recolorplay.js, SKRIBL_RECOLORPLAY).
-  // One way to fetch each (settled whether it came or not), shared by the
-  // four the page names (SKRIBL_RECOLORPLAY and its neighbours).
-  const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
   if (recolors.length && !window.SkriblRecolorPlay && window.SKRIBL_RECOLORPLAY) await fetchJs(window.SKRIBL_RECOLORPLAY);
   // ...and a softened photo the module that paints it with no rim, and the
   // geometry it uses (lib/photoblur.js, lib/photofit.js): most have none.
@@ -4727,7 +4774,7 @@ function abortStrokeForPinch() {
       hasContent = snap.hasContent;
     }
     drawing = false;
-    _slActive = false;
+    _slActive = false; _wetTooth = false;
     currentStroke = [];
     document.body.classList.remove('stroking');
     if (undoStack.length === 0) undoBtn.disabled = true;

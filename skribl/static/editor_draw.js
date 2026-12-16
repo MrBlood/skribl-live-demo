@@ -103,6 +103,18 @@ window.__skriblPressureSize = pressureSize;
    here in Wrap's ninth carve (Wrap step 3, Before Play: the link page's paper
    that draws itself needed the room in app.js), as pressureSize did in the
    eighth. It writes app.js's _wetAlpha, as startDraw writes _slActive. */
+// THE PEN THAT DRAWS THIS LINE ('ink', 'pencil' or none: lib/brushes.js
+// PENS), noted on its first point; its paper's pens, app.js penOn. A
+// see-through Ink line is on the wet layer, so its feather, which lies under
+// it, goes on the dry one.
+let _strokePen = '';
+function _penDry(color, s, x1, y1, x2, y2) {
+  if (_strokePen !== 'ink' || !_dryCtx) return;
+  const r = canvasRatio();
+  _dryCtx.save(); _dryCtx.setTransform(r, 0, 0, r, 0, 0);
+  penOn(_dryCtx, 'ink', color, s, x1, y1, x2, y2);
+  _dryCtx.restore();
+}
 function beginWetStroke(x, y, drawColor, drawSize) {
   ensureStrokeLayers();
   _wetAlpha = parseStrokeAlpha(drawColor);
@@ -111,6 +123,7 @@ function beginWetStroke(x, y, drawColor, drawSize) {
   const lg = getCanvasLogicalSize();
   _wetCtx.clearRect(0, 0, lg.width, lg.height);          // dpr-scaled → clears full layer
   drawDotOn(_wetCtx, x, y, solidStrokeColor(drawColor), drawSize);
+  _penDry(drawColor, drawSize, x, y);
   presentWet();
 }
 
@@ -471,6 +484,8 @@ function startDraw(e) {
   const drawSize = _brushWidth(pressureSize(e, _eraserSize(size, erase), erase), pos, erase);
   _brushLastPt = { x: pos.x, y: pos.y };
   const point = { x: pos.x, y: pos.y, color: drawColor, size: drawSize, t, start: true, erase };
+  _strokePen = (!erase && tool === 'pen' && window.SkriblBrush && SkriblBrush.penNote) ? SkriblBrush.penNote() : '';
+  if (_strokePen) point.pen = _strokePen;
   currentStroke.push(point);
   // The shape tool lives in editor_shapes.js — see the note there. Guarded by
   // the hook's existence, not by `tool` alone: the player loads this file and
@@ -488,11 +503,14 @@ function startDraw(e) {
     updateEmptyHint();
     return;
   }
-  _slActive = strokeLayersOn() && !erase && parseStrokeAlpha(drawColor) < 1;
+  // A Pencil on a paper is laid in the wet layer, opaque or not, and shown
+  // through the paper's tooth (app.js penTooth, presentWet).
+  _wetTooth = !erase && penTooth(_strokePen);
+  _slActive = strokeLayersOn() && !erase && (parseStrokeAlpha(drawColor) < 1 || _wetTooth);
   if (_slActive) {
     beginWetStroke(pos.x, pos.y, drawColor, drawSize);
   } else {
-    drawDot(pos.x, pos.y, drawColor, drawSize, erase);
+    drawDot(pos.x, pos.y, drawColor, drawSize, erase, _strokePen);
   }
   // INK POOLS WHERE THE PEN RESTS (lib/inkpool.js, shared with Flip): points at
   // the resting nib, this stroke's own, timed and painted as a move's are.
@@ -502,8 +520,8 @@ function startDraw(e) {
     count: () => currentStroke.length,
     add: (p) => {
       currentStroke.push({ x: p.x, y: p.y, color: p.color, size: p.size, t: recording ? Date.now() - startTime : 0, erase: false });
-      if (_slActive) { drawLineOn(_wetCtx, lastPos.x, lastPos.y, p.x, p.y, solidStrokeColor(p.color), p.size); presentWet(); }
-      else drawLine(lastPos.x, lastPos.y, p.x, p.y, p.color, p.size, false);
+      if (_slActive) { _penDry(p.color, p.size, lastPos.x, lastPos.y, p.x, p.y); drawLineOn(_wetCtx, lastPos.x, lastPos.y, p.x, p.y, solidStrokeColor(p.color), p.size); presentWet(); }
+      else drawLine(lastPos.x, lastPos.y, p.x, p.y, p.color, p.size, false, _strokePen);
       lastPos = { x: p.x, y: p.y };
       _brushLastPt = { x: p.x, y: p.y };
     }
@@ -561,8 +579,8 @@ function continueDraw(e) {
     const drawSize = _brushWidth(pressureSize(s.ev, _eraserSize(size, erase), erase), dp, erase);
     _brushLastPt = { x: dp.x, y: dp.y };
     currentStroke.push({ x: dp.x, y: dp.y, color: drawColor, size: drawSize, t, erase });
-    if (_slActive) drawLineOn(_wetCtx, lastPos.x, lastPos.y, dp.x, dp.y, solidStrokeColor(drawColor), drawSize);
-    else drawLine(lastPos.x, lastPos.y, dp.x, dp.y, drawColor, drawSize, erase);
+    if (_slActive) { _penDry(drawColor, drawSize, lastPos.x, lastPos.y, dp.x, dp.y); drawLineOn(_wetCtx, lastPos.x, lastPos.y, dp.x, dp.y, solidStrokeColor(drawColor), drawSize); }
+    else drawLine(lastPos.x, lastPos.y, dp.x, dp.y, drawColor, drawSize, erase, _strokePen);
     lastPos = dp;
   }
   if (window.SkriblInkPool && batch.length) window.SkriblInkPool.moved();   // the pen moved: no pool yet
@@ -593,10 +611,11 @@ function snapStrokeToFinal() {
   const drawSize = (_lastPt && typeof _lastPt.size === 'number') ? _lastPt.size : (_eraserSize(size, erase));
   currentStroke.push({ x: _final.x, y: _final.y, color: drawColor, size: drawSize, t, erase });
   if (_slActive) {
+    _penDry(drawColor, drawSize, lastPos.x, lastPos.y, lastRawPos.x, lastRawPos.y);
     drawLineOn(_wetCtx, lastPos.x, lastPos.y, lastRawPos.x, lastRawPos.y, solidStrokeColor(drawColor), drawSize);
     presentWet();
   } else {
-    drawLine(lastPos.x, lastPos.y, lastRawPos.x, lastRawPos.y, drawColor, drawSize, erase);
+    drawLine(lastPos.x, lastPos.y, lastRawPos.x, lastRawPos.y, drawColor, drawSize, erase, _strokePen);
   }
   lastPos = lastRawPos;
 }
@@ -682,14 +701,15 @@ function padUndoKeep() {
   const x = k.c.getContext('2d');
   x.clearRect(0, 0, k.c.width, k.c.height);
   x.drawImage(canvas, 0, 0);
-  k.pts = strokes.slice(); k.base = preRecordSnapshot; k.layers = strokeLayersOn();
+  // ...and the paper it was laid on, which a pen's line is painted on (penOn).
+  k.pts = strokes.slice(); k.base = preRecordSnapshot; k.layers = strokeLayersOn(); k.grain = bgGrain;
 }
 function padUndoRestore(state) {
   if (!state || state.image) return false;
   const pts = state.strokes;
   const k = _padKept.find(k => k.pts && k.pts.length === pts.length && k.base === state.base
     && k.c.width === canvas.width && k.c.height === canvas.height && k.layers === strokeLayersOn()
-    && k.pts.every((p, i) => p === pts[i]));
+    && k.grain === bgGrain && k.pts.every((p, i) => p === pts[i]));
   if (k) { _padLay(k.c); return true; }
   const f = _padFloorUnder(state);
   if (!f) return false;
@@ -778,7 +798,7 @@ const _padFloors = [];
 // drawings through: 16 ms of a press at a phone's pace, read every point.
 function _padFloorFits(f, state, step) {
   const pts = state.strokes;
-  if (f.base !== state.base || f.layers !== strokeLayersOn() || f.n > pts.length
+  if (f.base !== state.base || f.layers !== strokeLayersOn() || f.grain !== bgGrain || f.n > pts.length
       || f.c.width !== canvas.width || f.c.height !== canvas.height) return false;
   if (f.n && f.pts[f.n - 1] !== pts[f.n - 1]) return false;
   for (let i = 0; i < f.n; i += step || 1) if (f.pts[i] !== pts[i]) return false;
@@ -797,7 +817,7 @@ function _padFloorTake(state, n, c) {
   const x = c.getContext('2d');
   x.clearRect(0, 0, c.width, c.height);
   x.drawImage(canvas, 0, 0);
-  _padFloors.push({ c, pts: state.strokes, n, base: state.base, layers: strokeLayersOn() });
+  _padFloors.push({ c, pts: state.strokes, n, base: state.base, layers: strokeLayersOn(), grain: bgGrain });
 }
 // After a state is pushed: a stroke's start (below), a recolour's
 // (editor_tools.js) and a line of text's (editor_text.js).
@@ -894,7 +914,7 @@ function endDraw() {
   snapStrokeToFinal();
   drawing = false;
   document.body.classList.remove('stroking');
-  _slActive = false;
+  _slActive = false; _wetTooth = false;
   commitStrokeWithMirrors();
   if (typeof showTakeHint === 'function') showTakeHint();   // the first take says so, once (app.js)
 }
@@ -909,7 +929,7 @@ function commitActiveStroke() {
   snapStrokeToFinal();
   drawing = false;
   document.body.classList.remove('stroking');
-  _slActive = false;
+  _slActive = false; _wetTooth = false;
   const laid = recording && currentStroke.length > 0;
   if (laid) {
     strokes = strokes.concat(currentStroke);

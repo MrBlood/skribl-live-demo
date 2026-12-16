@@ -54,6 +54,15 @@
     ink:      { width: 1.0,  alpha: 1.0,  taper: 0 }
   };
   var NAMES = ['pen', 'marker', 'pencil', 'airbrush', 'ink'];
+  /* THE PENS A PAPER CHANGES (B: the owner's "Yes to all", Dec 15): a line
+   * drawn with one notes it on its first point (`pen`), and every painter
+   * lays it on the drawing's paper as the mock did (lib/grain.js pen): Ink
+   * feathers on a thirsty paper, a Pencil catches the paper's tooth. The
+   * other brushes ignore the paper, as today's pen and the fineliner did in
+   * the mock, and note nothing. That note is the one exception to "no
+   * payload field" above: what a paper does cannot be said in a width and a
+   * colour, and a drawing whose paper is changed afterwards stays true. */
+  var PENS = { ink: 1, pencil: 1 };
   var current = 'pen';
 
   try {
@@ -92,6 +101,7 @@
   var inkBase = 0;   // the brush's own width (size, and a stylus's press) at the last point
 
   function name() { return current; }
+  function penNote() { return PENS[current] ? current : ''; }
   function preset() { return PRESETS[current] || PRESETS.pen; }
 
   function setBrush(n) {
@@ -220,7 +230,7 @@
 
   var api = {
     NAMES: NAMES.slice(), PRESETS: PRESETS,
-    name: name, setBrush: setBrush, preset: preset,
+    name: name, setBrush: setBrush, preset: preset, PENS: PENS, penNote: penNote,
     shape: shape, alphaFor: alphaFor, colorFor: colorFor, create: create,
     ink: inkSettings, setInk: setInk, inkFollow: inkFollow, inkRest: inkRest, tau: tau, halfSpread: halfSpread,
     INK_DEFAULTS: INK_DEFAULTS

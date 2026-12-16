@@ -1654,7 +1654,16 @@ function updateFlipEmptyHint(){
 }
 
 /* ---- render primitives — the pad's exact dispatch (start-flag on flat points) ---- */
-function drawDot(c, x, y, col, s, erase){
+/* THE PENS ON THE PAPERS (B: the owner's "Yes to all", Dec 15; the Pad's
+   penOn, app.js): a line's pen, noted on its first point, meets the Flip's
+   paper (lib/grain.js pen). True when the pen painted it (a Pencil's
+   graphite on the paper's hills), false when the caller paints the line
+   (Ink lays its feather under it first) or no paper changes it. */
+function penOn(c, pen, col, s, x1, y1, x2, y2){
+  return !!(pen && bgGrain && window.SkriblGrain && window.SkriblGrain.pen(c, bgGrain, CW, CH, pen, col, s, x1, y1, x2, y2));
+}
+function drawDot(c, x, y, col, s, erase, pen){
+  if(!erase && penOn(c, pen, col, s, x, y)) return;
   c.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   c.beginPath(); c.arc(x,y,s/2,0,Math.PI*2); c.fillStyle = erase ? '#000' : col; c.fill();
   c.globalCompositeOperation = 'source-over';
@@ -1671,7 +1680,7 @@ function drawDot(c, x, y, col, s, erase){
    outline it draws. */
 let _mirrorLiveSeg = false, _liveHead = null;
 function _mirrorLive(){ return _mirrorLiveSeg && !!(window.SkriblMirror && SkriblMirror.active()); }
-function drawLine(c, x1,y1,x2,y2, col, s, erase){
+function drawLine(c, x1,y1,x2,y2, col, s, erase, pen){
   // Live mirror feedback — see the note in endStroke about why the POINTS are
   // generated there and not here.
   if(_mirrorLive() && !_mirrorPainting){
@@ -1679,9 +1688,10 @@ function drawLine(c, x1,y1,x2,y2, col, s, erase){
     try {
       const _a = SkriblMirror.reflect({x:x1,y:y1}, CW, CH);
       const _b = SkriblMirror.reflect({x:x2,y:y2}, CW, CH);
-      for(let _i=0;_i<_a.length;_i++) drawLine(c, _a[_i].x,_a[_i].y,_b[_i].x,_b[_i].y, col, s, erase);
+      for(let _i=0;_i<_a.length;_i++) drawLine(c, _a[_i].x,_a[_i].y,_b[_i].x,_b[_i].y, col, s, erase, pen);
     } finally { _mirrorPainting = false; }
   }
+  if(!erase && penOn(c, pen, col, s, x1, y1, x2, y2)) return;
   c.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   c.strokeStyle = erase ? '#000' : col; c.lineWidth = s; c.lineCap='round'; c.lineJoin='round';
   c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
@@ -1774,12 +1784,14 @@ function _uniAlphaFn(){
     ? window.SkriblStrokeLayers.uniformAlpha : _uniformAlpha;
 }
 function paintSeg(c, seg, solid){
+  // A pen's line on a paper walks, with its pen (penOn).
+  const pen = bgGrain && window.SkriblGrain ? seg[0].pen : null;
   /* ONE PATH when the run can take it -- see lib/strokelayers.js. Skipped when
      `solid` is set, because that is the layer already doing this job and the
      colour it hands down is opaque; and skipped while the mirror is live,
      because drawLine paints the reflections and a path that goes around it
      would drop them. */
-  if(!solid && !_mirrorLive()){
+  if(!solid && !pen && !_mirrorLive()){
     const _fn = (typeof window !== 'undefined' && window.SkriblStrokeLayers
                  && window.SkriblStrokeLayers.uniformRun)
       ? window.SkriblStrokeLayers.uniformRun : _uniformRun;
@@ -1795,8 +1807,8 @@ function paintSeg(c, seg, solid){
   }
   for (let i = 0; i < seg.length; i++) {
     const p = seg[i]; const col = solid ? solidOf(p.color) : p.color;
-    if (i === 0) drawDot(c, p.x, p.y, col, p.size, p.erase);
-    else { const pv = seg[i-1]; drawLine(c, pv.x, pv.y, p.x, p.y, col, p.size, p.erase); }
+    if (i === 0) drawDot(c, p.x, p.y, col, p.size, p.erase, pen);
+    else { const pv = seg[i-1]; drawLine(c, pv.x, pv.y, p.x, p.y, col, p.size, p.erase, pen); }
   }
 }
 /* HOW MUCH LAYERING ONE FRAME CAN AFFORD.
@@ -1861,6 +1873,12 @@ function paintStatic(c, strokeArr, overBudget){
     // rather than a global only a console could reach.
     const _layered = ((typeof window.SKRIBL_STROKE_LAYERS === 'undefined')
       || window.SKRIBL_STROKE_LAYERS !== false) && !_overBudget;
+    /* A PENCIL'S LINE ON A PAPER is laid once, solid, in a layer its own box,
+       and then meets the paper's tooth (lib/grain.js pencilRun; the Pad's
+       penTooth, app.js, has the reasoning): its own box, so no budget. */
+    // (Not the live line with a mirror on: drawLine paints its reflections.)
+    if(!seg[0].erase && seg[0].pen === 'pencil' && bgGrain && window.SkriblGrain && !_mirrorLive()
+       && window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, seg)){ i = j; continue; }
     let a = (seg[0].erase || !_layered) ? 1 : alphaOf(seg[0].color);
     /* THE RUN A FIELD TOOL LEFT BEHIND. Additive to everything above: this can
        only lower `a` for a run that was NOT already layered and that paintSeg
@@ -2333,14 +2351,15 @@ function _inkSig(f, n){
   for(let i = 0; i < m; i++){
     const p = pts[i];
     const x = (p.x * 65536) | 0, y = (p.y * 65536) | 0, w = (p.size * 65536) | 0;
-    const c = _colourHash(p.color), e = (p.erase ? 1 : 0) | (p.start ? 2 : 0);
+    const c = _colourHash(p.color), e = (p.erase ? 1 : 0) | (p.start ? 2 : 0) | (p.pen === 'ink' ? 4 : p.pen ? 8 : 0);
     a = Math.imul(a ^ x, 16777619); a = Math.imul(a ^ y, 16777619); a = Math.imul(a ^ w, 16777619);
     a = Math.imul(a ^ c, 16777619); a = Math.imul(a ^ e, 16777619);
     b = (Math.imul(b, 31) + x) | 0; b = (Math.imul(b, 31) + y) | 0; b = (Math.imul(b, 31) + w) | 0;
     b = (Math.imul(b, 31) + c) | 0; b = (Math.imul(b, 31) + e) | 0;
   }
+  // ...and the paper, which a pen's line is painted on (penOn).
   return (a >>> 0).toString(36) + '.' + (b >>> 0).toString(36) + '|' + m + '|'
-    + (window.SKRIBL_STROKE_LAYERS === false ? 0 : 1);
+    + (window.SKRIBL_STROKE_LAYERS === false ? 0 : 1) + '|' + bgGrain;
 }
 // The frame layer holds the page as it is painted at rest only when no stroke
 // is being drawn (its head is painted as a live segment, drawLine) and no
@@ -2755,6 +2774,9 @@ const _padDown = e=>{ if(playing) return; if(pinching) return;
   _liveHead = null;         // no stroke is live while the cache paints the finished ink
   liveBegin(strokeFrame);   // before the first point: the cache is the ink BEFORE this stroke
   _liveHead = { x:p.x, y:p.y, color: pcol, size: dsize, t: performance.now(), erase: erasing, start: true };
+  // Which pen draws it, noted on its first point (lib/brushes.js PENS; penOn).
+  const _pen = (!erasing && flipTool === 'pen' && window.SkriblBrush && SkriblBrush.penNote) ? SkriblBrush.penNote() : '';
+  if(_pen) _liveHead.pen = _pen;
   strokeFrame.strokes.push(_liveHead);
   // INK POOLS WHERE THE PEN RESTS (lib/inkpool.js, shared with the Pad): points at
   // the resting nib, on this stroke's page, counted and timed as a move's are.

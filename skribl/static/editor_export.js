@@ -162,10 +162,11 @@
         drawBase();
         const c2 = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
         const dot = c2 ? c2.dotFn : sDot, line = c2 ? c2.lineFn : sLine;
+        let pen;   // a line's pen, from its first point (app.js penOn)
         for (let k = 0; k < pts.length; k++) {
           const p = pts[k];
-          if (p.start || k === 0) dot(p.x, p.y, p.color, p.size, p.erase);
-          else { const q = pts[k - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase); }
+          if (p.start || k === 0) dot(p.x, p.y, p.color, p.size, p.erase, pen = p.pen);
+          else { const q = pts[k - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, pen); }
         }
         if (c2) { c2.finish(); c2.present(); }
         if (comp) comp.reseed();
@@ -228,8 +229,8 @@
       // transparent — bg color/photo live behind it — so this is strokes-only).
       const strokeCanvas = document.createElement('canvas'); strokeCanvas.width = px.w; strokeCanvas.height = px.h;
       const sctx = strokeCanvas.getContext('2d'); sctx.scale(dpr, dpr);
-      const sDot = (x, y, c, s, er) => { sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.arc(x, y, s / 2, 0, Math.PI * 2); sctx.fillStyle = er ? 'rgba(0,0,0,1)' : c; sctx.fill(); sctx.globalCompositeOperation = 'source-over'; };
-      const sLine = (x1, y1, x2, y2, c, s, er) => { sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.strokeStyle = er ? 'rgba(0,0,0,1)' : c; sctx.lineWidth = s; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.stroke(); sctx.globalCompositeOperation = 'source-over'; };
+      const sDot = (x, y, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x, y)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.arc(x, y, s / 2, 0, Math.PI * 2); sctx.fillStyle = er ? 'rgba(0,0,0,1)' : c; sctx.fill(); sctx.globalCompositeOperation = 'source-over'; };
+      const sLine = (x1, y1, x2, y2, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x1, y1, x2, y2)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.strokeStyle = er ? 'rgba(0,0,0,1)' : c; sctx.lineWidth = s; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.stroke(); sctx.globalCompositeOperation = 'source-over'; };
       // Seed prior strokes (pre-record snapshot is drawing-only on transparent).
       let baseImg = null;
       const drawBase = () => { if (baseImg) { try { sctx.drawImage(baseImg, 0, 0, logicalW, logicalH); } catch (e) {} } };
@@ -448,8 +449,8 @@
       const strokeCanvas = document.createElement('canvas'); strokeCanvas.width = w; strokeCanvas.height = h;
       const sctx = strokeCanvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1; sctx.scale(dpr, dpr);
-      const sDot = (x, y, c, s, er) => { sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.arc(x, y, s / 2, 0, Math.PI * 2); sctx.fillStyle = er ? 'rgba(0,0,0,1)' : c; sctx.fill(); sctx.globalCompositeOperation = 'source-over'; };
-      const sLine = (x1, y1, x2, y2, c, s, er) => { sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.strokeStyle = er ? 'rgba(0,0,0,1)' : c; sctx.lineWidth = s; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.stroke(); sctx.globalCompositeOperation = 'source-over'; };
+      const sDot = (x, y, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x, y)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.arc(x, y, s / 2, 0, Math.PI * 2); sctx.fillStyle = er ? 'rgba(0,0,0,1)' : c; sctx.fill(); sctx.globalCompositeOperation = 'source-over'; };
+      const sLine = (x1, y1, x2, y2, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x1, y1, x2, y2)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.strokeStyle = er ? 'rgba(0,0,0,1)' : c; sctx.lineWidth = s; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.stroke(); sctx.globalCompositeOperation = 'source-over'; };
       const comp = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
       function composite() {
         rctx.fillStyle = bgColor || '#0d0f14'; rctx.fillRect(0, 0, w, h);
@@ -556,8 +557,8 @@
       const sctx = strokeCanvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
       sctx.scale(dpr, dpr);
-      function sDot(x,y,c,s,erase){ sctx.globalCompositeOperation = erase?'destination-out':'source-over'; sctx.beginPath(); sctx.arc(x,y,s/2,0,Math.PI*2); sctx.fillStyle = erase?'rgba(0,0,0,1)':c; sctx.fill(); sctx.globalCompositeOperation='source-over'; }
-      function sLine(x1,y1,x2,y2,c,s,erase){ sctx.globalCompositeOperation = erase?'destination-out':'source-over'; sctx.beginPath(); sctx.moveTo(x1,y1); sctx.lineTo(x2,y2); sctx.strokeStyle = erase?'rgba(0,0,0,1)':c; sctx.lineWidth=s; sctx.lineCap='round'; sctx.lineJoin='round'; sctx.stroke(); sctx.globalCompositeOperation='source-over'; }
+      function sDot(x,y,c,s,erase,pen){ if (!erase && penOn(sctx, pen, c, s, x, y)) return; sctx.globalCompositeOperation = erase?'destination-out':'source-over'; sctx.beginPath(); sctx.arc(x,y,s/2,0,Math.PI*2); sctx.fillStyle = erase?'rgba(0,0,0,1)':c; sctx.fill(); sctx.globalCompositeOperation='source-over'; }
+      function sLine(x1,y1,x2,y2,c,s,erase,pen){ if (!erase && penOn(sctx, pen, c, s, x1, y1, x2, y2)) return; sctx.globalCompositeOperation = erase?'destination-out':'source-over'; sctx.beginPath(); sctx.moveTo(x1,y1); sctx.lineTo(x2,y2); sctx.strokeStyle = erase?'rgba(0,0,0,1)':c; sctx.lineWidth=s; sctx.lineCap='round'; sctx.lineJoin='round'; sctx.stroke(); sctx.globalCompositeOperation='source-over'; }
       function renderFrame() {
         // Composite: bg + photo + the strokes drawn so far
         rctx.fillStyle = bgColor || '#0d0f14';

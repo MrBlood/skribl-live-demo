@@ -1,0 +1,457 @@
+#!/usr/bin/env python3
+"""THE PENS ON THE PAPERS (B: the owner's "Yes to all", Dec 15, to "Yes to B
+for the pens on the papers"; the mock, "Paper, pens and watercolor", Dec 13).
+
+A line drawn with Ink or the Pencil notes on its first point which pen drew
+it (`pen`: 'ink' or 'pencil'; lib/brushes.js PENS), and every painter asks
+lib/grain.js how that pen meets the drawing's paper: INK feathers on a
+thirsty paper (fine hairs wicking out along the fibres and a faint spread,
+as far as the paper drinks: Hemp and the Sketchbook most, Hot press hardly,
+Parchment none); the PENCIL catches the paper's tooth (its graphite on the
+hills and less in the dips: Rough most, Hot press and Parchment hardly),
+each Pencil line laid once and then through the tooth, so it never lays
+graphite twice where its pieces meet (laid piece by piece it striped across
+its width). Old drawings carry no note and paint as they did; on Plain a
+note changes nothing.
+
+What this suite pins, each part shown red by breaking it:
+
+  note    The Pad and Flip write the note for Ink and the Pencil only, on a
+          line's first point; the other brushes and the eraser none.
+  kept    The note survives what a drawing goes through: the written point
+          (lib/pointwrite.js), the long drawing's pack (lib/pointpack.js),
+          posting and reading back; the server bounds it as one of the
+          rule's keys (validation.py PENS), and a word that is not a pen is
+          measured as any stray key is.
+  paper   On Plain a note changes no pixel. On Hemp Ink lays its feather; on
+          Parchment, none. On Rough the Pencil's graphite follows the
+          paper's tooth; each Pencil line is laid once (its graphite is the
+          line's own cover times the tooth, to a few levels of 255,
+          wherever its pieces overlap).
+  same    The Pad's live line, its still paint and its replay are the same
+          pixels; the link page waits for the paper's module before its
+          first ink (no plain first, then textured); the link page, the
+          feed's player and Flip each lay the pens.
+  repaint A new paper picked in the Pad paints the drawing's pen lines
+          again on it; back to the first paper, the first picture.
+  old     A drawing without a note paints without asking lib/grain.js
+          anything about pens: the same pixels with those parts gone.
+
+PENPAPER_ONLY=<part>[,<part>] runs those parts only (calibration).
+"""
+import base64
+import io
+import json
+import math
+import os
+import sys
+import urllib.request
+from assertions import make_check
+
+BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+results = []
+check = make_check(results)
+ONLY = {x.strip() for x in os.environ.get("PENPAPER_ONLY", "").split(",") if x.strip()}
+
+
+def part(x):
+    return not ONLY or x in ONLY
+
+
+if ONLY:
+    print(f"PENPAPER_ONLY={','.join(sorted(ONLY))}: part of the suite, not its run")
+
+DESK = dict(viewport={"width": 1200, "height": 900}, device_scale_factor=1)
+INK, PENCIL = "#1f1b2e", "rgba(31, 27, 46, 0.9)"
+
+
+def wave(W, H, fy, col, pen, w0, w1, n=160, pool=0, dense=1):
+    """A line across the drawing, a wave, its width swelling and thinning;
+    `pool` points held still at its end, each wider (as Ink pools)."""
+    pts = []
+    for i in range(n * dense):
+        f = i / (n * dense - 1)
+        p = {"x": W * (0.08 + 0.84 * f), "y": H * fy + H * 0.05 * math.sin(f * math.pi * 2.2),
+             "color": col, "size": w0 + (w1 - w0) * math.sin(f * math.pi), "t": i * 16}
+        if i == 0:
+            p["start"] = True
+            if pen:
+                p["pen"] = pen
+        pts.append(p)
+    last = pts[-1]
+    for k in range(pool):
+        pts.append({"x": last["x"], "y": last["y"], "color": col, "size": last["size"] * (1 + 0.3 * (k + 1)),
+                    "t": last["t"] + 40 * (k + 1)})
+    return pts
+
+
+def drawing(W, H, notes=True):
+    """Ink and a Pencil line, each with its note or without."""
+    a = wave(W, H, 0.25, INK, "ink" if notes else None, 6, 12, pool=6)
+    c = wave(W, H, 0.6, PENCIL, "pencil" if notes else None, 5, 9)
+    return a + c, [len(a), len(c)]
+
+
+# The canvas's own pixels, as numbers: alpha, and lightness where inked.
+PIXELS = """(sel) => { const c = document.querySelector(sel); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let s = ''; for (let i = 3; i < d.length; i += 4) s += String.fromCharCode(d[i]); return [c.width, c.height, btoa(s)]; }"""
+
+
+# ...and its lightness, for a canvas that paints its own paper into itself
+# (the feed's player, Flip's page), where every pixel is opaque.
+LIGHT = """(sel) => { const c = document.querySelector(sel); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let s = ''; for (let i = 0; i < d.length; i += 4) s += String.fromCharCode(Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]));
+  return [c.width, c.height, btoa(s)]; }"""
+
+
+def light(pg, sel):
+    w, h, b64 = pg.evaluate(LIGHT, sel)
+    return w, h, base64.b64decode(b64)
+
+
+def darker(a, t=170):
+    """Pixels darker than `t`: ink on a light paper."""
+    return sum(1 for v in a[2] if v < t)
+
+
+def alpha(pg, sel):
+    w, h, b64 = pg.evaluate(PIXELS, sel)
+    return w, h, base64.b64decode(b64)
+
+
+def compare(a, b):
+    """Two alpha planes: how many pixels differ by more than 8, and the most."""
+    n, m = 0, 0
+    for x, y in zip(a[2], b[2]):
+        d = abs(x - y)
+        if d > 8:
+            n += 1
+        if d > m:
+            m = d
+    return n, m
+
+
+def inked(a, t=10):
+    return sum(1 for v in a[2] if v > t)
+
+
+PAD_PAINT = """([s, g, gr]) => { strokes = s; strokeGroups = g; hasContent = true; updateEmptyHint();
+  bgGrain = gr; layGrain(); clearAndRestore(() => paintStrokesStatic(strokes)); return true; }"""
+
+
+def open_pad(b, init=None):
+    ctx = b.new_context(**DESK)
+    if init:
+        ctx.add_init_script(init)
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda x: errs.append(str(x)))
+    pg.goto(BASE + "/skribl-pad", wait_until="load")
+    pg.evaluate("() => localStorage.clear()")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+    return ctx, pg, errs
+
+
+def post(frames, title):
+    body = {"frames": frames, "title": title, "visibility": "public"}
+    req = urllib.request.Request(BASE + "/api/skribls", method="POST", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=30).read())["id"]
+
+
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p_:
+    b = p_.chromium.launch()
+
+    # ------------------------------------------------------------------ note
+    if part("note"):
+        print("\nTHE NOTE — which pen drew a line, on its first point")
+        ctx, pg, errs = open_pad(b)
+        r = pg.evaluate("() => { const q = canvas.getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }")
+        got = {}
+        for i, brush in enumerate(["ink", "pencil", "pen", "marker", "airbrush"]):
+            pg.evaluate("(x) => { SkriblBrush.setBrush(x); }", brush)
+            y = r[1] + r[3] * (0.12 + 0.15 * i)
+            pg.mouse.move(r[0] + r[2] * 0.2, y); pg.mouse.down()
+            for k in range(1, 21):
+                pg.mouse.move(r[0] + r[2] * (0.2 + 0.03 * k), y + 8 * math.sin(k))
+            pg.mouse.up(); pg.wait_for_timeout(120)
+        got["Pad"] = pg.evaluate("() => strokes.filter(p => p.start).map(p => p.pen || '')")
+        pg.evaluate("() => { setTool('eraser'); }")
+        pg.mouse.move(r[0] + r[2] * 0.3, r[1] + r[3] * 0.12); pg.mouse.down()
+        pg.mouse.move(r[0] + r[2] * 0.5, r[1] + r[3] * 0.14); pg.mouse.up(); pg.wait_for_timeout(120)
+        got["Pad eraser"] = pg.evaluate("() => strokes.filter(p => p.start).slice(-1).map(p => [!!p.erase, p.pen || ''])[0]")
+        check("Pad: a line drawn with Ink or the Pencil notes its pen on its first point; the Pen, Marker and Air note"
+              " nothing, and neither does the eraser",
+              got["Pad"] == ["ink", "pencil", "", "", ""] and got["Pad eraser"] == [True, ""], json.dumps(got))
+        check("Pad: ...on its first point alone", pg.evaluate("() => strokes.every(p => !p.pen || p.start)"))
+        check("Pad: no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+        ctx = b.new_context(**DESK)
+        fp = ctx.new_page()
+        errs = []
+        fp.on("pageerror", lambda x: errs.append(str(x)))
+        fp.goto(BASE + "/flip", wait_until="load")
+        fp.evaluate("() => localStorage.clear()"); fp.reload(wait_until="load"); fp.wait_for_timeout(1200)
+        fp.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+        r = fp.evaluate("() => { const q = pad.getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }")
+        for i, brush in enumerate(["ink", "pencil", "pen"]):
+            fp.evaluate("(x) => { SkriblBrush.setBrush(x); }", brush)
+            y = r[1] + r[3] * (0.2 + 0.25 * i)
+            fp.mouse.move(r[0] + r[2] * 0.2, y); fp.mouse.down()
+            for k in range(1, 21):
+                fp.mouse.move(r[0] + r[2] * (0.2 + 0.03 * k), y + 8 * math.sin(k))
+            fp.mouse.up(); fp.wait_for_timeout(120)
+        fl = fp.evaluate("() => frame().strokes.filter(p => p.start).map(p => p.pen || '')")
+        check("Flip: the same note, for Ink and the Pencil only", fl == ["ink", "pencil", ""], json.dumps(fl))
+        check("Flip: no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+    # ------------------------------------------------------------------ kept
+    if part("kept"):
+        print("\nKEPT — the note through what a drawing goes through")
+        ctx, pg, errs = open_pad(b)
+        kept = pg.evaluate("""() => {
+          const pts = [], groups = [];
+          for (let s = 0; s < 300; s++) {   // a long drawing: past the 20,000 points a pack is for
+            const n = 80, pen = ['ink', 'pencil', null][s % 3];
+            for (let i = 0; i < n; i++) { const p = { x: (s % 30) * 20 + i * 0.5, y: Math.floor(s / 30) * 50 + Math.sin(i / 5) * 9,
+              color: '#1f1b2e', size: 4 + (i % 5), t: s * 1000 + i * 16 }; if (i === 0) { p.start = true; if (pen) p.pen = pen; } pts.push(p); }
+            groups.push(n);
+          }
+          const written = pts.map(SkriblPointWrite.point);
+          const pk = SkriblPointPack.pack(written, groups);
+          const back = pk && SkriblPointPack.unpack(pk);
+          const same = !!back && back.points.length === written.length
+            && back.points.every((q, i) => JSON.stringify(q) === JSON.stringify(written[i]));
+          // a pen word that is not a pen is not packed (the caller writes JSON)
+          const odd = written.slice(0, 80).map((q, i) => i ? q : Object.assign({}, q, { pen: 'crayon' }));
+          return { n: pts.length, written: written.filter(q => q.pen).length, packed: !!pk, same,
+                   odd: SkriblPointPack.pack(odd, [80]) === null, chars: pk ? pk.s.length : 0 };
+        }""")
+        check("the written point keeps the note, and a long drawing's pack keeps it, point for point; a word that is"
+              " not a pen is not packed (written as JSON, as anything the pack cannot say)",
+              kept["written"] == 200 and kept["packed"] and kept["same"] and kept["odd"], json.dumps(kept))
+        ctx.close()
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        from skribl import validation as V
+        rem = {"note": V._point_remainder({"x": 1, "y": 2, "size": 3, "color": "#000000", "t": 4, "start": True, "pen": "ink"}),
+               "pencil": V._point_remainder({"x": 1, "y": 2, "size": 3, "color": "#000000", "t": 4, "start": True, "pen": "pencil"}),
+               "odd": V._point_remainder({"x": 1, "y": 2, "size": 3, "color": "#000000", "t": 4, "start": True, "pen": "crayon"})}
+        check("the server bounds the note as one of the rule's keys (validation.py PENS), and measures a word that is not"
+              " a pen as any stray key", rem["note"] is None and rem["pencil"] is None and rem["odd"] == {"pen": "crayon"},
+              json.dumps(rem))
+        s, g = drawing(600, 450)
+        pid = post([{"strokes": s, "strokeGroups": g, "background": {"color": "#f6f2ea", "grain": "hemp"}}], "Pens on hemp")
+        back = json.loads(urllib.request.urlopen(f"{BASE}/api/skribls/{pid}", timeout=20).read())
+        fr = ((back.get("skribl") or back).get("frames") or [{}])[0]
+        notes = [q.get("pen", "") for q in fr.get("strokes", []) if q.get("start")]
+        check("posted and read back, the notes are where they were", notes == ["ink", "pencil"], json.dumps(notes))
+
+    # ------------------------------------------------------------------ paper
+    if part("paper"):
+        print("\nTHE PAPER DECIDES — Plain nothing, Hemp's feather, Rough's tooth, a Pencil laid once")
+        ctx, pg, errs = open_pad(b)
+        lg = pg.evaluate("() => getCanvasLogicalSize()")
+        W, H = lg["width"], lg["height"]
+        with_, g = drawing(W, H, True)
+        without, _ = drawing(W, H, False)
+        shots = {}
+        for gr in ("", "hemp", "parch", "rough"):
+            for k, s in (("note", with_), ("none", without)):
+                pg.evaluate(PAD_PAINT, [s, g, gr])
+                shots[(gr, k)] = alpha(pg, "#canvas")
+        plain = compare(shots[("", "note")], shots[("", "none")])
+        check("on Plain a note changes no pixel", plain == (0, 0), str(plain))
+        # Ink's feather: ink past its line, only above the pencil's band (the top half).
+        def top(a):
+            w, h, d = a
+            return (w, h // 2, d[: w * (h // 2)])
+        feather = {gr: inked(top(shots[(gr, "note")])) - inked(top(shots[(gr, "none")])) for gr in ("hemp", "parch")}
+        check("on Hemp Ink lays its feather: hairs and a faint spread past its line (thousands of pixels), on"
+              " Parchment none", feather["hemp"] > 3000 and abs(feather["parch"]) <= 20, json.dumps(feather))
+        # The Pencil's tooth: in the pencil's band, its graphite no longer even.
+        def band(a):
+            w, h, d = a
+            return d[w * (h // 2):]
+        def tooth(gr):
+            n, m = 0, 0
+            for x, y in zip(band(shots[(gr, "note")]), band(shots[(gr, "none")])):
+                if y > 200:
+                    n += 1
+                    m += abs(x - y)
+            return round(m / max(1, n), 1)
+        teeth = {gr: tooth(gr) for gr in ("rough", "parch", "")}
+        check("on Rough the Pencil's graphite follows the paper's tooth (in its line, tens of levels of 255 from even);"
+              " on Parchment a few; on Plain none", teeth["rough"] > 25 and teeth["parch"] < 10 and teeth[""] == 0,
+              json.dumps(teeth))
+        # LAID ONCE: the line's graphite is its own cover times the tooth, wherever its pieces overlap.
+        once = pg.evaluate("""([W, H]) => {
+          const pts = []; for (let i = 0; i < 400; i++) { const f = i / 399;
+            pts.push({ x: W * 0.5 + Math.cos(f * 9) * W * 0.18 * (0.3 + f), y: H * 0.5 + Math.sin(f * 9) * H * 0.18 * (0.3 + f),
+                       color: 'rgba(31, 27, 46, 0.9)', size: 7 + 3 * Math.sin(f * 20), t: i * 16 }); }
+          pts[0].start = true; pts[0].pen = 'pencil';
+          const read = (cv) => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+          strokes = pts; strokeGroups = [pts.length]; bgGrain = 'rough'; layGrain();
+          clearAndRestore(() => paintStrokesStatic(strokes)); const got = read(canvas);
+          const cover = pts.map(q => Object.assign({}, q, { color: '#1f1b2e' })); delete cover[0].pen;
+          strokes = cover; bgGrain = ''; layGrain(); clearAndRestore(() => paintStrokesStatic(strokes)); const c = read(canvas);
+          const t = document.createElement('canvas'); t.width = canvas.width; t.height = canvas.height;
+          const x = t.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, t.width, t.height);
+          SkriblGrain.toothLayer(x, canvas.width / W, 'rough', W, H); const m = read(t);
+          let n = 0, worst = 0, over = 0;
+          for (let i = 3; i < got.length; i += 4) { if (c[i] < 250) continue;   // inside the line, whole
+            const want = 0.9 * m[i]; const d = got[i] - want; n++; if (Math.abs(d) > worst) worst = Math.abs(d); if (d > 6) over++; }
+          return { n, worst: Math.round(worst), over }; }""", [W, H])
+        check("a Pencil line is laid once: inside it, its graphite is its cover times the paper's tooth, to a few levels"
+              " of 255, wherever its pieces overlap (laid piece by piece, it striped across its width)",
+              once["n"] > 2000 and once["worst"] <= 6 and once["over"] == 0, json.dumps(once))
+        check("no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+    # ------------------------------------------------------------------ same
+    if part("same"):
+        print("\nTHE SAME EVERYWHERE — live, still and replay; the link page, the feed, Flip")
+        ctx, pg, errs = open_pad(b)
+        r = pg.evaluate("() => { const q = canvas.getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }")
+        pg.evaluate("() => { bgGrain = 'hemp'; layGrain(); }")
+        for i, brush in enumerate(["ink", "pencil", "pencil", "pen"]):
+            pg.evaluate("(x) => SkriblBrush.setBrush(x)", brush)
+            y = r[1] + r[3] * (0.2 + 0.2 * i)
+            pg.mouse.move(r[0] + r[2] * 0.1, y); pg.mouse.down()
+            for k in range(1, 41):
+                pg.mouse.move(r[0] + r[2] * (0.1 + 0.02 * k), y + 30 * math.sin(k / 6))
+            if brush == "ink":
+                pg.wait_for_timeout(700)   # the pen rests: Ink pools, and its feather with it
+            pg.mouse.up(); pg.wait_for_timeout(150)
+        live = alpha(pg, "#canvas")
+        pg.evaluate("() => clearAndRestore(() => paintStrokesStatic(strokes))")
+        still = alpha(pg, "#canvas")
+        pg.evaluate("""() => { clearAndRestore(() => { const comp = makeStrokeCompositor(ctx, canvas), tl = buildPlaybackTimeline();
+          const end = tl[tl.length - 1].playT; let i = 0;
+          for (let k = 1; k <= 12; k++) { i = replayTimelineToCanvas(tl, i, end * k / 12, comp.dotFn, comp.lineFn, comp); comp.present(); }
+          comp.finish(); comp.present(); }); }""")
+        replay = alpha(pg, "#canvas")
+        same = {"live/still": compare(live, still), "replay/still": compare(replay, still)}
+        check("Pad: the line drawn live, the drawing painted still and its replay (laid a part at a time, shown between)"
+              " are the same pixels, Ink's feather and the Pencil's tooth in them",
+              same["live/still"] == (0, 0) and same["replay/still"][0] <= 40, json.dumps(same))
+        check("Pad: no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+        # Posted, on Hemp: with notes and without, the same lines.
+        s1, g1 = drawing(600, 450, True)
+        s0, g0 = drawing(600, 450, False)
+        ids = {k: post([{"strokes": s, "strokeGroups": g, "background": {"color": "#f6f2ea", "grain": "hemp"}}], "Pens " + k)
+               for k, s, g in (("note", s1, g1), ("none", s0, g0))}
+        # THE LINK PAGE: the paper's module before the first ink, and the pens in it.
+        order = """(() => { window.__pp = { grain: null, ink: null }; let g;
+          Object.defineProperty(window, 'SkriblGrain', { configurable: true, get: () => g,
+            set: (v) => { g = v; if (window.__pp.grain == null) window.__pp.grain = performance.now(); } });
+          ['stroke', 'fill'].forEach(k => { const f = CanvasRenderingContext2D.prototype[k];
+            CanvasRenderingContext2D.prototype[k] = function () {
+              if (window.__pp.ink == null) { window.__pp.ink = performance.now(); window.__pp.on = (this.canvas.id || '') + ' ' + this.canvas.width + 'x' + this.canvas.height; }
+              return f.apply(this, arguments); }; }); })();"""
+        link = {}
+        for k in ("note", "none"):
+            c2 = b.new_context(**DESK)
+            c2.add_init_script(order)
+            lp = c2.new_page()
+            errs = []
+            lp.on("pageerror", lambda x: errs.append(str(x)))
+            lp.goto(f"{BASE}/s/{ids[k]}", wait_until="load"); lp.wait_for_timeout(2500)
+            link[k] = {"px": alpha(lp, "#canvas"), "when": lp.evaluate("() => window.__pp"), "errs": errs}
+            c2.close()
+        w = link["note"]["when"]
+        check("link page: a drawing whose pens meet its paper has the paper's module before its first ink is laid (never"
+              " plain first, then textured)", w["grain"] is not None and w["ink"] is not None and w["grain"] < w["ink"],
+              json.dumps(w))
+        lf = inked(link["note"]["px"]) - inked(link["none"]["px"])
+        check("link page: the pens are laid (Ink's feather: thousands of pixels more ink than the same lines without the"
+              " note)", lf > 2000, str(lf))
+        check("link page: no errors", not link["note"]["errs"] and not link["none"]["errs"],
+              "; ".join(link["note"]["errs"][:2] + link["none"]["errs"][:2]))
+        # THE FEED'S PLAYER
+        c2 = b.new_context(**DESK)
+        fp = c2.new_page()
+        errs = []
+        fp.on("pageerror", lambda x: errs.append(str(x)))
+        fp.goto(f"{BASE}/feed", wait_until="load"); fp.wait_for_timeout(2500)
+        feed = {}
+        for k in ("note", "none"):
+            box = fp.locator(f'.skribl-inline[data-skribl-id="{ids[k]}"]')
+            box.scroll_into_view_if_needed(); fp.wait_for_timeout(400)
+            q = box.bounding_box()
+            fp.mouse.click(q["x"] + q["width"] / 2, q["y"] + q["height"] / 2); fp.wait_for_timeout(5500)
+            feed[k] = light(fp, f'.skribl-inline[data-skribl-id="{ids[k]}"] canvas.skribl-inline-canvas:not(.grain-layer)')
+        ff = darker(feed["note"], 225) - darker(feed["none"], 225)
+        check("feed: the post's player lays the pens, played (Ink's feather past its line)", ff > 300, str(ff))
+        check("feed: no errors", not errs, "; ".join(errs[:3]))
+        c2.close()
+        # FLIP
+        c2 = b.new_context(**DESK)
+        fq = c2.new_page()
+        errs = []
+        fq.on("pageerror", lambda x: errs.append(str(x)))
+        fq.goto(BASE + "/flip", wait_until="load"); fq.wait_for_timeout(1500)
+        fl = {}
+        for k, s, g in (("note", s1, g1), ("none", s0, g0)):
+            fq.evaluate("""([s, g]) => { const f = frame(); f.strokes = s.map(q => Object.assign({}, q, { x: q.x * CW / 600, y: q.y * CH / 450 }));
+              f.strokeGroups = g; setGrain('hemp'); render(); }""", [s, g])
+            fq.wait_for_timeout(300)
+            fl[k] = light(fq, "#pad")
+        fd = darker(fl["note"], 225) - darker(fl["none"], 225)
+        check("Flip: its page lays the pens (Ink's feather past its line)", fd > 1000, str(fd))
+        check("Flip: no errors", not errs, "; ".join(errs[:3]))
+        c2.close()
+
+    # ------------------------------------------------------------------ repaint
+    if part("repaint"):
+        print("\nA NEW PAPER PAINTS THE PENS AGAIN")
+        ctx, pg, errs = open_pad(b)
+        lg = pg.evaluate("() => getCanvasLogicalSize()")
+        s, g = drawing(lg["width"], lg["height"], True)
+        pg.evaluate(PAD_PAINT, [s, g, ""])
+        first = alpha(pg, "#canvas")
+        pg.evaluate("() => _skriblGrainRow && document.querySelector('[data-grain=\"hemp\"]').click()")
+        pg.wait_for_timeout(300)
+        on_hemp = alpha(pg, "#canvas")
+        pg.evaluate("() => document.querySelector('[data-grain=\"\"]').click()")
+        pg.wait_for_timeout(300)
+        back = alpha(pg, "#canvas")
+        got = {"hemp": inked(on_hemp) - inked(first), "back": compare(back, first)}
+        check("Pad: a paper picked paints the drawing's pen lines again on it (Ink's feather appears); Plain again, the"
+              " first picture", got["hemp"] > 3000 and got["back"] == (0, 0), json.dumps(got))
+        check("no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+    # ------------------------------------------------------------------ old
+    if part("old"):
+        print("\nAN OLD DRAWING — no note, nothing asked")
+        ctx, pg, errs = open_pad(b)
+        lg = pg.evaluate("() => getCanvasLogicalSize()")
+        s, g = drawing(lg["width"], lg["height"], False)
+        pg.evaluate(PAD_PAINT, [s, g, "hemp"])
+        a = alpha(pg, "#canvas")
+        asked = pg.evaluate("""([s, g]) => { const G = window.SkriblGrain, keep = {}; let n = 0;
+          ['pen', 'pencilRun', 'tooth', 'toothLayer'].forEach(k => { keep[k] = G[k]; G[k] = function () { n++; return keep[k].apply(this, arguments); }; });
+          strokes = s; strokeGroups = g; clearAndRestore(() => paintStrokesStatic(strokes));
+          const comp = makeStrokeCompositor(ctx, canvas), tl = buildPlaybackTimeline();
+          replayTimelineToCanvas(tl, 0, Infinity, comp.dotFn, comp.lineFn, comp); comp.finish(); comp.present();
+          Object.assign(G, keep); return n; }""", [s, g])
+        pg.evaluate(PAD_PAINT, [s, g, "hemp"])
+        b2 = alpha(pg, "#canvas")
+        check("a drawing without a note, on a paper, paints and replays without asking lib/grain.js anything about"
+              " pens, and paints as it did", asked == 0 and compare(a, b2) == (0, 0), f"asked {asked}")
+        ctx.close()
+
+    b.close()
+
+bad = [r for r in results if not r[0]]
+print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
+      + ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
+sys.exit(1 if bad or not results else 0)
