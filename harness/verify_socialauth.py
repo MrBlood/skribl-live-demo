@@ -481,7 +481,7 @@ READ = """() => {
   // Skribl's own parts keep their own (its player's box and its line under it: verify_inline's),
   // as verify_socialposts reads them; Home holds drawings since the site's people's show there.
   const SKRIBLS = '.skribl-inline, .skribl-inline-line, #skriblGallery';
-  const out = { read: 0, low: [], small: [], fields: [], lowest: 99, where: location.pathname };
+  const out = { read: 0, low: [], small: [], fields: [], rings: [], ats: 0, lowest: 99, where: location.pathname };
   const roots = [...document.querySelectorAll('main, header.top, nav.nav')];
   roots.forEach(root => root.querySelectorAll('*').forEach(e => {
     if (!e.getClientRects().length || e.closest('[hidden], .words, .sr, ' + SKRIBLS)) return;
@@ -511,6 +511,13 @@ READ = """() => {
   document.querySelectorAll('input[type=text], input:not([type]), textarea, select').forEach(e => {
     if (!e.getClientRects().length) return;
     const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 16) out.fields.push((e.id || e.name) + ' ' + fs + 'px');
+  });
+  // AN @ FIELD IS ONE BOX: the @ box wears the field's ring, and the handle's
+  // own input inside it none (it showed as a second line inside the box).
+  document.querySelectorAll('.at input').forEach(e => {
+    if (!e.getClientRects().length) return;
+    out.ats++;
+    const sh = getComputedStyle(e).boxShadow; if (sh && sh !== 'none') out.rings.push((e.id || e.name) + ' ' + sh);
   });
   return out; }"""
 
@@ -2024,6 +2031,11 @@ with sync_playwright() as p_:
         counted = sum(1 for k in looks if k[2] in ("join", "invites", "delete", "you"))
         check("every text field is 16px or more, so a phone never magnifies the page on a tap",
               not fields and counted >= 12, "; ".join(fields[:6]))
+        rings = [f"{k[0]} {k[1]} {k[2]}: {x}" for k, v in looks.items() for x in v["rings"]]
+        ats = {k[2]: v["ats"] for k, v in looks.items() if v["ats"]}
+        check("an @ field is one box: the handle's own input wears no ring inside the @ box's (join, Invites, the"
+              " delete confirm; it showed as a second line inside the box), phone and desk, light and dark",
+              not rings and {"join", "invites", "delete"} <= set(ats), f"{json.dumps(ats)}; rings: {rings[:4]}")
         staled = {f"{k[0]} {k[1]}": v.get("where") for k, v in looks.items() if k[2] == "stale"}
         check("...and the form sent without its token is read where it lands, on the kind page at its own address,"
               " never the page it was sent from (phone and desk, light and dark)",
