@@ -2302,7 +2302,8 @@ on the lilac, no star, 82% tall; filed in `docs/brand/`), drawn from his
 strokes by `harness/tools/blooby.py site-icon` into the site's own files
 (`social/static/blooby-icon-*.png`): the touch icon, the page icon, the
 manifest's, and Blooby in small on the sign-in pages, the kind pages and
-Activity's empty state. Skribl's pages keep Skribl's manifest and icons
+Activity's empty state. (Since Dec 15 the Home Screen's icon, the manifest's and
+the touch icon are Gw2, section 127; the waving Blooby stays Blooby in small.) Skribl's pages keep Skribl's manifest and icons
 (Skribl, Blooby on the white star, opening the Pad). HOW YOU ADD IT: on an
 iPhone or an iPad in Safari, the ☰ on Home and the Gallery has Add to Home
 Screen right under Settings (Sign in, signed out); it lets the ☰ go down and
@@ -6954,3 +6955,31 @@ with (mute, loop and a hairline). Then "Yes" to the same line on both.
   under it, as a released piece's.
 
 Checks: `verify_studio.py` 19.
+
+## 127. The Home Screen icon is Gw2 (Dec 15)
+
+The owner, after five rounds of icons: "I like gw2 as the icon", then "Yes"
+to building it on the Home Screen and in its steps, with the pages and his
+face keeping the waving Blooby (DECISIONS.md, "The Home Screen icon is Gw2,
+built"):
+
+- **Gw2** is Blooby holding up a bloob: his face over a card he holds by its
+  top corners, on it the wordmark "blooby." in its own line with the blush
+  period, on the lilac, no star, no shadow. `harness/tools/blooby.py
+  home-icon` draws it through the real Pad into the site's files
+  (`social/static/blooby-home-*.png`); the pictures the owner chose are filed
+  as `docs/brand/blooby-home-icon-*.png`.
+- **Where it shows**: the site's manifest and touch icon (what a phone adds
+  is Gw2), the Add to Home Screen steps (the icon you will get), the Studio's
+  "One last step", and the Pad's and Flip's own Add to Home Screen at
+  blooby.app (the brand's `app`, section 122).
+- **Where the waving Blooby stays** (`social/static/blooby-icon-*.png`): the
+  tab's icon, Blooby in small on the pages (sign in, joining, recovery, the
+  kind pages, Activity's and Letters' empty states), his face on his posts
+  and his page, the Pad's row to Blooby, push, and a words post's link card.
+- **A phone that already has Blooby** keeps the picture it took when he was
+  added: remove him and add him again from Safari to see Gw2. Not tested
+  here (no iPhone).
+
+Checks: `verify_socialapp.py` 1, 2, 3 and 5, `verify_socialart.py` 11,
+`verify_studio.py` 16, `verify_socialfirst.py` 5.

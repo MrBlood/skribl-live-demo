@@ -2248,6 +2248,9 @@ his weight, his ink and all it closes in; up and down, centred by his box) was
 read back off the filed pictures. The site's pages, its manifest and its small
 Blooby wear it; Skribl's files, manifest and app identity are unchanged.
 `verify_socialapp` 3 reads the site's files against the filed pictures.
+SINCE DEC 15 the Home Screen's icon is Gw2, Blooby holding up "blooby."
+(DECISIONS, "The Home Screen icon is Gw2, built"); this one stays Blooby in
+small on the pages, the tab's icon and his face.
 
 ## 6am. Blooby, more itself: the look and the ideas (owner, Nov 27: "Record these new ideas. Mock up the sketchbook look")
 

@@ -65546,3 +65546,66 @@ MAIN: after #1357 (docs only), red once on sqlite 7/8: `verify_text` 244/245,
 Flip's drawer coming back, "biggest step 59px (57px a frame's time)": the
 glide checks' family again (DECISIONS, "Handoff, Dec 14 evening", AN
 OPTION). After #1358: green.
+
+## After v331 -- The Home Screen icon is Gw2, built (Dec 15 evening)
+
+The owner, the same evening: "I'm not exactly sure what you're asking?  I
+like gw2 as the icon.  Where are the other places?" Cal showed them and
+said it plainly: Gw2 becomes the Home Screen icon; inside the site, the
+pages and his face keep the waving Blooby; the one exception, the Add to
+Home Screen steps, show the icon you will get, so they show Gw2. "Shall I
+build it that way?" The owner: "Yes". (Narrower than Cal's pick in the
+entry above, which had put Gw2 on the pages too.)
+
+BUILT: `python3 harness/tools/blooby.py home-icon social/static docs/brand`
+draws Gw2 through the real Pad (his face, the card and his hands, three
+drawings on the Pad's own canvas at 8x), composes them on the lilac and
+reduces that one picture to each size: the site's files
+`social/static/blooby-home-512.png`, `-192.png` and `-180.png`, and the
+pictures filed in `docs/brand/` (`blooby-home-icon-1024.png` and the three
+sizes). About three and a half minutes. The built 1024 is the approved Gw2.
+
+WHERE GW2 SHOWS: the manifest's icons, the touch icon (`base.html`), the
+Add to Home Screen steps (`_homescreen.html`), the Studio's "One last step"
+(`studio.html`), and the Pad's and Flip's own Add to Home Screen at
+blooby.app (`app.py`, the brand's `app`). WHERE THE WAVING BLOOBY STAYS:
+the tab's icon, Blooby in small on sign in, joining, recovery, the kind
+pages, Activity and Letters, his face (`_post.html`, `profile.html`), the
+Pad's row to Blooby (`app.py` `door`), push, and a words post's link card.
+
+CHECKS, each shown red on its own break and green on the built tree:
+`verify_socialapp` 1 (the manifest's icons), 2 (the touch icon Gw2, the
+page icon still waving), 3 (blooby.py's names for Gw2; the served files
+against the filed pictures, within 1 of 255 on average and the ink's box
+within 2px; and what Gw2 is: the lilac at its corners, the card's paper in
+six places, the word in purple on that paper in the card's middle), 5 (the
+steps' icon); `verify_socialart` 11 (the Pad and Flip at the site's
+address); `verify_studio` 16 (the last step's icon); `verify_socialfirst`
+5 (his face is still the waving Blooby). With both the served and the
+filed 180 swapped for the waving icon, only the "what Gw2 is" row went
+red: the filed comparison cannot see a swap made to both copies.
+
+TO SEE IT ON THE PHONE: iOS keeps the picture it took when Blooby was
+added, so remove him from the Home Screen, open blooby.app in Safari, then
+⋯, Share, Add to Home Screen. The one-glance tell that the page is the new
+build: the ☰'s Add to Home Screen steps show Blooby holding up "blooby.".
+Not tested here (no iPhone).
+
+MAIN: after #1355 (docs only), red once on sqlite 6/8: `verify_cardfade`
+27/28, "the first tap does not move a button" (the buttons' left edges 37,
+83 and 129 at rest, 44.2, 90.2 and 136.2 playing). Green on the runs
+since, and the main-watch issue (#1359) closed itself. Not looked into:
+whether a first tap can move them 7px on a slow box is open. After #1360
+(docs only), red on two shards, neither the tree: postgresql 3/8 passed
+every suite and lost its log's upload to a network reset (GitHub's
+"Failed to FinalizeArtifact: ECONNRESET"); sqlite 8/8 had
+`verify_postmoment` 81/82, "Pad, light: the card is the in-post player
+... drawing itself, once, in about three seconds": both of its reads
+found the card already finished (3681 of 3681 ms, paused), at the right
+rate (1.227, wanted 1.23) and not looping. It started drawing 417 ms after
+Post, as always; its first read, which on the dark half came about a
+second into the play, came more than three seconds in. The box, slow for
+a moment between the two (the band's screenshot sits there). Its first
+red in the record; with `verify_cardfade` after #1355 and `verify_text`
+after #1357 it is the third one-off read of something moving in five
+runs, the family AN OPTION names (DECISIONS, "Handoff, Dec 14 evening").
