@@ -79,9 +79,81 @@ function grainOf(bg) { const g = bg && bg.grain; return typeof g === 'string' ? 
 // re-fit, the editor's and the link page's. Declared here, before anything
 // lays out the canvas.
 function layGrain() {
+  layWater();   // first: a drawing on Plain has its water too
+  if (typeof padWaterKick === 'function') padWaterKick();   // the Pad's, on a new box or paper (editor_draw.js)
   if (!window.SkriblGrain) return;
   const lg = getCanvasLogicalSize();
   SkriblGrain.lay(canvas, bgGrain, lg.width, lg.height, bgColor);
+}
+
+// THE WATER (lib/watercolor.js; the owner's "All yes", Dec 16): watercolor's
+// paint, a canvas of its own on the canvas's box (the paper's layers' recipe,
+// lib/grain.js lay), over the paper and the photo and under the ink. `water`
+// is whatever paints it now, the Pad's own as you draw or a replay's track as
+// it plays (each with draw(ctx)), or null for a drawing with none. Laid on
+// every new box by layGrain, and painted by drawWater.
+let water = null;
+function layWater() {
+  const cv = canvas;
+  let el = cv.__water;
+  if (!water || !cv.parentNode) { if (el) el.style.display = 'none'; return; }
+  if (!el || el.parentNode !== cv.parentNode) {
+    el = document.createElement('canvas');
+    el.setAttribute('aria-hidden', 'true');
+    el.className = 'water-layer';
+    el.style.cssText = 'position:absolute;z-index:0;pointer-events:none';
+    el.style.borderRadius = getComputedStyle(cv).borderRadius;
+    cv.parentNode.insertBefore(el, cv);
+    cv.__water = el;
+  }
+  const b = parseFloat(getComputedStyle(cv).borderTopWidth) || 0, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const cw = Math.max(0, cv.offsetWidth - 2 * b), ch = Math.max(0, cv.offsetHeight - 2 * b);
+  el.style.left = (cv.offsetLeft + b) + 'px'; el.style.top = (cv.offsetTop + b) + 'px';
+  el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.display = '';
+  const W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
+  if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
+  drawWater();
+}
+function drawWater() {
+  const el = canvas.__water;
+  if (!water || !el || el.style.display === 'none') return;
+  const lg = getCanvasLogicalSize(), x = el.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, el.width, el.height);
+  x.setTransform(el.width / lg.width, 0, 0, el.height / lg.height, 0, 0);
+  water.draw(x);
+}
+// A replay's water: made for a drawing that has watercolor in it, once
+// lib/watercolor.js is here (SkriblWatercolor.track); else null.
+function waterFor(list) {
+  if (!window.SkriblWatercolor || !SkriblWatercolor.has(list)) return null;
+  const lg = getCanvasLogicalSize();
+  return SkriblWatercolor.track(list, { w: lg.width, h: lg.height, paper: bgGrain || '', ground: bgColor });
+}
+// The water to where a replay stands (replayStep, after its ink): every point
+// drawn worked through, and across the gap to the next as far as the replay's
+// clock has gone, a frame's few ms at most, so a long way catches up over
+// frames. A seek behind it starts from the nearest state the track saved.
+function waterStep(tl, i, ms) {
+  const w = tl.water;
+  if (!w) return;
+  const k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = performance.now() + 8;
+  w.played = true;
+  w.seek(k);
+  if (w.reach(k, until) && i > 0 && i < tl.length) {
+    const a = tl[i - 1].playT, b = tl[i].playT;
+    w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
+  }
+  drawWater();
+}
+// The water's own end, after a replay's last point: it dries out, rims and
+// all (lib/watercolor.js settle), a frame's few ms at a time. True when dry.
+function waterEnd(tl) {
+  const w = tl && tl.water;
+  if (!w) return true;
+  const done = w.end(performance.now() + 8);
+  drawWater();
+  return done;
 }
 
 let photoBg = null;
@@ -429,6 +501,7 @@ function syncRecordBtn() {
 // restoredHasContent comes from the history state being restored — strokes
 // alone can't tell us, because un-recorded drawing lives only as pixels.
 function syncStateAfterHistoryChange(restoredHasContent) {
+  if (typeof padWaterKick === 'function') padWaterKick();   // the water follows the lines back (editor_draw.js)
   hasContent = restoredHasContent;
   recorded = strokes.length > 0;
   // Keep the finished-object model coherent: if recorded strokes still exist,
@@ -994,6 +1067,8 @@ function paintStrokesStatic(strokeArr, whole) {
       if (performance.now() > until) return false;
       let j = i + 1;
       while (j < strokeArr.length && !strokeArr[j].start) j++;
+      // A water line is the water's (lib/watercolor.js), never ink here.
+      if (strokeArr[i].pen === 'water' && window.SkriblWatercolor) { i = j; continue; }
       const seg = strokeArr.slice(i, j), pen = bgGrain && window.SkriblGrain ? seg[0].pen : null;
       if (penTooth(pen) && !seg[0].erase && (comp ? comp.penRunFn(seg) : penRun(ctx, seg))) { /* laid whole */
       } else if (!pen && _uni && _uni(seg, anyStrokeAlpha)) {
@@ -1072,6 +1147,9 @@ function replayTimelineToCanvas(timeline, startIndex, elapsedMs, dotFn, lineFn, 
     const p = timeline[i];
     if (p.rc) {
       if (timeline.rc) timeline.rc.on(p, comp);
+    } else if (p.pen === 'water' && timeline.water) {
+      // its paint is the water's (waterStep); a timeline without its water
+      // (an export, until watercolor reaches it) draws its soft colour
     } else if (p.start || i === 0) {
       dotFn(p.x, p.y, p.color, p.size, p.erase, p.pen);
     } else {
@@ -1092,6 +1170,7 @@ function seekDrawRange(cache, timeline, from, to, comp) {
   return cache.draw(from, to, (i) => {
     const p = timeline[i];
     if (p.rc) { if (timeline.rc) timeline.rc.on(p, comp); }
+    else if (p.pen === 'water' && timeline.water) { /* the water's (waterStep) */ }
     else if (p.start || i === 0) dot(p.x, p.y, p.color, p.size, p.erase, p.pen);
     else { const q = timeline[i - 1]; line(q.x, q.y, p.x, p.y, p.color, p.size, p.erase, p.pen); }
   }, comp ? () => comp.present() : null);
@@ -1104,6 +1183,7 @@ function replayStep(cache, timeline, from, ms, comp) {
     : replayTimelineToCanvas(timeline, from, ms, comp ? comp.dotFn : drawDot, comp ? comp.lineFn : drawLine, comp);
   if (comp) comp.present();   // no finish(): the stroke at the playhead stays mid-draw
   if (timeline.rc) timeline.rc.tick(ms);
+  waterStep(timeline, i, ms);
   return i;
 }
 /* ONE SEEK for the Pad's preview and the shared player. Paints the canvas at
@@ -1826,6 +1906,8 @@ function endRecordingTake(quiet) {
   // the player does not load. The player never reaches Stop, but a bare
   // call would be a ReferenceError waiting for the first path that does.
   if (window.SkriblCapture) window.SkriblCapture.commitActiveStroke();   // capture a stroke still in progress when Stop is hit
+  // A take with water ends on the water, which then dries out (editor_draw.js).
+  if (typeof padWaterDone === 'function') padWaterDone();
   recording = false;
   recorded = strokes.length > 0;
   // Lock the canvas only if we actually captured a replay.
@@ -1964,6 +2046,8 @@ function stopPlayback() {
   // so this just repaints the same pixels; the base image is cached, so it's a
   // synchronous, flicker-free redraw.)
   if (strokes.length) clearAndRestore(() => paintStrokesStatic(strokes));
+  // The Pad's own water again, as it stands (editor_draw.js), or none.
+  if (water && water.seek) { water = window._skriblPadWater ? window._skriblPadWater() : null; layWater(); }
   updateDrawingTimeLabels();   // restore the duration badge to the total length
 }
 
@@ -2161,6 +2245,8 @@ function editorReplayFrame() {
   if (playIndex < playTimeline.length) {
     requestAnimationFrame(editorReplayFrame);
   } else {
+    // The water dries out before the replay ends, as it did after its Done.
+    if (!waterEnd(playTimeline)) { requestAnimationFrame(editorReplayFrame); return; }
     if (playComp) { playComp.finish(); playComp.present(); }
     // The Pad's Repeat (editor_draw.js) rounds again rather than stop.
     if (window.replayAgain?.()) return;
@@ -2199,6 +2285,10 @@ playBtn.addEventListener('click', () => {
   playTimeline = buildPlaybackTimeline();
   if (!playTimeline.length) return;
   playSeek = window.SkriblSeekCache ? SkriblSeekCache.make(canvas, playTimeline) : null;
+  // A replay paints its own water from the drawing (lib/watercolor.js track);
+  // the Pad's, as drawn, comes back when it stops (stopPlayback).
+  playTimeline.water = waterFor(strokes);
+  if (playTimeline.water) { water = playTimeline.water; layWater(); }
   // THE SILENT SWITCH. iOS mutes Web Audio while the ringer switch is off
   // unless a playback session is held (lib/audiosession.js). Preview Loop
   // claimed it and Play did not, so on a phone set to silent the take played
@@ -3715,6 +3805,10 @@ function showPlayerError(msg, canRetry) {
   const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
   if (!window.SkriblGrain && window.SKRIBL_GRAIN && grainOf(data.background)
       && [data].concat(data.frames || []).some(f => (f.strokes || []).some(q => q.pen))) await fetchJs(window.SKRIBL_GRAIN);
+  // ...and a drawing with watercolor in it the module that paints its water
+  // (lib/watercolor.js, SKRIBL_WATERCOLOR): most have none.
+  if (!window.SkriblWatercolor && window.SKRIBL_WATERCOLOR
+      && [data].concat(data.frames || []).some(f => (f.strokes || []).some((q, k) => (q.start || !k) && q.pen === 'water'))) await fetchJs(window.SKRIBL_WATERCOLOR);
   // Restore all state and paint the finished drawing as the poster frame
   // (under the post's own picture, in slices, when playerPre showed one).
   loadSkribl(data);
@@ -3734,6 +3828,20 @@ function showPlayerError(msg, canRetry) {
   // progress bar, and looping. Compositing reuses clearAndRestore (baseSnapshot);
   // the photo shows through from the DOM layer loadSkribl already positioned.
   const timeline = buildPlaybackTimeline();
+  // ITS WATER (lib/watercolor.js track): resting as the drawing rests, dried
+  // out (or as it stood at its wrap), worked out a frame's few ms at a time.
+  timeline.water = waterFor(strokes);
+  if (timeline.water) {
+    water = timeline.water; layWater();
+    const rest = () => {
+      if (timeline.water.played) return;   // a replay or a seek drives it now (waterStep)
+      const w = timeline.water, until = performance.now() + 12;
+      const done = wrapPoints() ? w.reach(wrapPoints(), until) : w.end(until);
+      drawWater();
+      if (!done) requestAnimationFrame(rest);
+    };
+    requestAnimationFrame(rest);
+  }
   // Flip playback (multi-frame): cycle whole frames at fps instead of replaying
   // one frame's strokes. Gated on playbackMode/flip so single-frame replays are
   // completely unaffected. Media (bg color + photo) sit behind the canvas from
@@ -4367,6 +4475,8 @@ function showPlayerError(msg, canRetry) {
     setProgress(totalMs ? elapsed / totalMs : 1);
     showNibAtIndex(idx);
     if (idx < timeline.length) rafId = requestAnimationFrame(frame);
+    // The water dries out before the replay ends, as it did after its Done.
+    else if (!waterEnd(timeline)) rafId = requestAnimationFrame(frame);
     else { if (strokeComp) { strokeComp.finish(); strokeComp.present(); showNibAtIndex(idx); } onEnded(); }
   }
 

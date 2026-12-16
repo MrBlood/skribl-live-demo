@@ -681,7 +681,11 @@
    * A water line is a line whose first point has `pen: 'water'` and its
    * brush in `wc`; a moment is such a one-point line whose `wc` has `do`.
    *
-   *   var tr = SkriblWatercolor.track(strokes, { w, h, paper, ground })  */
+   *   var tr = SkriblWatercolor.track(strokes, { w, h, paper, ground })
+   *
+   * The Pad goes on from its own: { wc: its water, from: the points it has
+   * already laid } (editor_draw.js, a line added after them: a mirror's
+   * copies, a redo). */
   var LINE = 1, MOMENT = 2, LAST = 4, SEAM = 8, DONE = 16;
   function track(strokes, opts) {
     opts = opts || {};
@@ -701,7 +705,7 @@
       if (line0 >= 0) flags[k] |= strokes[line0].wc.do ? (strokes[line0].wc.do === 'done' ? MOMENT | DONE : MOMENT) : LINE;
     }
     if (line0 >= 0 && n) flags[n - 1] |= LAST;
-    var wc = any ? create(opts.w, opts.h, opts) : null, next = 0, phase = 0, ended = false;
+    var wc = opts.wc || (any ? create(opts.w, opts.h, opts) : null), next = Math.max(0, Math.min(n, opts.from | 0)), phase = 0, ended = false;
     // SAVED STATES along the way, so a seek back starts near its target (a
     // scrub, scratch to watch): the water as it stood at a line's first
     // point, its brush lifted, every EVERY steps of its clock; never more
@@ -760,6 +764,7 @@
     }
     return {
       has: any, water: wc, reach: reach, toward: toward, end: end, reset: reset, seek: seek,
+      flags: flags, first: first,
       saved: function () { return cps.length; },
       at: function () { return next; }, ended: function () { return ended; },
       draw: function (ctx) { if (wc) wc.draw(ctx); },
