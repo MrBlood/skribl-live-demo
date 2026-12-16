@@ -1627,6 +1627,14 @@ body.playback-paused .tap-paused { display: grid; }
    each other; closed with nothing written, they come back. Once the words
    are ink, each editor's own rule keeps them gone (.hidden). */
 body:is(.text-placing, .text-writing) :is(.canvas-empty-hint, .canvas-empty-once) { opacity: 0; }
+/* THE LENS SEES THE DRAWING (lib/eyedropper.js; the owner, Dec 16, of the
+   lens on an empty canvas's words, on a phone: "Nothing shows through the
+   eyedropper? It's just black"). The lens shows the drawing, and the empty
+   canvas's words float over it, not in it: while it is out they step back
+   in their own fade, so the canvas shows what the lens does; the papers go
+   with them, out of reach (lib/paperpick.js), and come back as the pick
+   ends. */
+body.eyedropping :is(.canvas-empty-hint, .canvas-empty-once) { opacity: 0; }
 
 /* YOUR HAND'S WORDS (lib/handwords.js; the owner's pick after the "Empty
    canvas ideas" mock): the words' box at the hand's size, and the drawing

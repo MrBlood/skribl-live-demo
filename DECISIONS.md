@@ -66059,6 +66059,39 @@ taken away. `verify_socialposts` 27's naming row (CALLED FLOWS, Nov 28) now
 reads BloobToob on both chips, the tab and the heading: red from the tree
 with the switch off ("Flows" on each), green with it on.
 
+## After v331 -- The lens sees the drawing (the owner's "Yes to the words fading", Dec 16)
+
+The owner, Dec 16, with a phone's screenshot of the Pad in dark, the
+eyedropper's lens on an empty canvas's words: "Nothing shows through the
+eyedropper? It's just black". The lens was right: it shows the DRAWING (the
+composited stage, lib/eyedropper.js), and an empty dark canvas's drawing is
+its paper, #0D0F14. The words and the papers under them float over the
+drawing, not in it, so the lens showed black where they were. Under it, a
+bug: the papers still took taps while the lens was out, so a tap meant to
+move the lens picked a paper (on the Pad the paper became Paper with the
+lens still out; on Flip the pick ended too).
+
+The mock (https://claude.ai/artifact/1yEF8P1VAP37aRYoxDUZ65) offered A, the
+words and papers step back while the lens is out, and B, only the papers,
+the rule Recolor already followed. The owner's yes was to A. While the lens
+is out, lib/eyedropper.js says so on <body> (`eyedropping`): the words fade
+in their own fade (styles.css, THE LENS SEES THE DRAWING), the papers with
+them and out of reach (lib/paperpick.js, THE PAPERS ARE THE PEN'S), and they
+come back as the pick ends. One change, both editors.
+
+Found on the way, a Flip slip older than this: a press on Flip's page yanked
+its empty-canvas words before a stroke, and only a save put them back, so a
+tap with the lens out (which draws nothing) left an empty page without them
+for good. A press while picking leaves them now, as the Pad's.
+
+`verify_theme`'s new row, on a touch phone in dark, Pad and Flip: the lens
+out on an empty canvas, the words at 0 and the papers out of reach; a tap
+where Paper sat moves the lens and picks no paper (painted, held, lit and
+saved); Cancel brings them back. Red on main (both editors picked Paper),
+green with the change, and shown red four ways, one at a time: no class on
+<body>, the papers not aside, the words not faded, Flip's press yanking them
+(Flip's row only).
+
 ## After v331 -- Watercolor, step 1: the paint in the Pad (the owner's "All yes", Dec 16)
 
 The mock (https://claude.ai/artifact/6v9M9Y1P3KNUfaU2HWsjKN) asked four things,
