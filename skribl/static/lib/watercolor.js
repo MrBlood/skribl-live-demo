@@ -19,9 +19,12 @@
  * steps between, never by the clock on the wall.
  *
  *   var wc = SkriblWatercolor.create(w, h, { paper: 'cold', ground: '#f6f2ea' })
- *   wc.line(pts, i, set, paints)   the dabs of a line's i-th point (pts[i]:
- *                                  { x, y, t (s), p (pressure, 0 none) }),
- *                                  and its brush resting there
+ *   wc.line(pts, i, brush)         the dabs of a line's i-th point, as the
+ *                                  drawing keeps it ({ x, y, size, t (ms) }),
+ *                                  and its brush resting there; brush, the
+ *                                  line's first point's `wc`: { p: its paints
+ *                                  ([id, share] pairs, none for clear water),
+ *                                  w: Water, b: Bleed, g: Pigment, e: Edges }
  *   wc.lift()                      the brush comes off the paper
  *   wc.wet() / wc.dry() / wc.tilt(deg)   the paper's own
  *   wc.to(t)                       the water worked out to t seconds; with a
@@ -39,8 +42,9 @@
  *   SkriblWatercolor.WATER     clear water's id: no paint, it wets the paper
  *   SkriblWatercolor.hex(paints, x)   how x of a paint, or a mix ([id,
  *                              share] pairs), looks over white: a swatch
- *   SkriblWatercolor.SETTINGS  the brush's own (Size, Water, Bleed,
- *                              Pigment, Edges), with their ranges
+ *   SkriblWatercolor.SETTINGS  the brush's own (Water, Bleed, Pigment,
+ *                              Edges, as a line keeps them: w, b, g, e),
+ *                              with their ranges
  */
 (function (global) {
   'use strict';
@@ -96,11 +100,10 @@
   /* THE BRUSH'S OWN: its width, how long it stays wet, how far it runs, how
    * strong its colour, how dark its rim dries. */
   var SETTINGS = {
-    size: { min: 8, max: 90, v: 40 },
-    water: { min: 1, max: 12, v: 5 },
-    bleed: { min: 0, max: 100, v: 55 },
-    pig: { min: 10, max: 100, v: 65 },
-    edges: { min: 0, max: 100, v: 45 }
+    w: { min: 1, max: 12, v: 5 },
+    b: { min: 0, max: 100, v: 55 },
+    g: { min: 10, max: 100, v: 65 },
+    e: { min: 0, max: 100, v: 45 }
   };
   var NP = PAINTS.length, AT = {};
   PAINTS.forEach(function (pg, p) { AT[pg.id] = p; });
@@ -192,16 +195,15 @@
   function copyBox(b) { return b ? { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 } : null; }
   /* What a line's settings are, in the water's own units. */
   function waterOf(set) {
-    var lay = 0.3 + 0.12 * set.water, dryb = set.water <= 3;
+    var lay = 0.3 + 0.12 * set.w, dryb = set.w <= 3;
     return { load: lay / 5,
-             dry: lay / (30 * (set.water + 0.5)),
-             flow: 0.05 + 0.25 * set.bleed / 100,
-             conc: 0.9 * set.pig / 100 * (dryb ? 1.6 : 1),
-             edge: set.edges / 100,
-             skip: dryb ? 0.3 + 0.09 * set.water : 0,
+             dry: lay / (30 * (set.w + 0.5)),
+             flow: 0.05 + 0.25 * set.b / 100,
+             conc: 0.9 * set.g / 100 * (dryb ? 1.6 : 1),
+             edge: set.e / 100,
+             skip: dryb ? 0.3 + 0.09 * set.w : 0,
              damp: dryb ? 0.3 : 0.6 };
   }
-  function pressed(base, p) { return p > 0 ? base * (0.35 + 0.65 * Math.min(1, p)) : base; }
   /* A line's paints as the grid knows them: [index, share] pairs. */
   function paintsOf(list) {
     var out = [];
@@ -298,9 +300,9 @@
     }
 
     /* ---- the brush on the paper ---- */
-    function dab(x, y, r, pl, set, amount, ux, uy, ph) {
+    function dab(x, y, r, pl, wo, amount, ux, uy, ph) {
       ux = ux == null ? 1 : ux; uy = uy || 0; ph = ph || 0;
-      var cx = x / CELL, cy = y / CELL, cr = Math.max(1.2, r / CELL), wo = waterOf(set);
+      var cx = x / CELL, cy = y / CELL, cr = Math.max(1.2, r / CELL);
       var x0 = Math.max(0, Math.floor(cx - cr)), x1 = Math.min(GW - 1, Math.ceil(cx + cr));
       var y0 = Math.max(0, Math.floor(cy - cr)), y1 = Math.min(GH - 1, Math.ceil(cy + cr));
       if (x0 > x1 || y0 > y1) return;
@@ -331,20 +333,22 @@
     }
     /* A line's i-th point: dabs along its way from the one before, the same
      * here as in a replay; and the brush resting there, still feeding the
-     * paper, on the steps' own clock. */
-    function line(pts, i, set, paints) {
-      var pl = paintsOf(paints), a = pts[i - 1] || pts[i], b = pts[i], r = pressed(set.size, b.p || 0) / 2;
+     * paper, on the steps' own clock. Its width is the point's own (the
+     * brush's size and the hand's press, as every brush keeps it). */
+    function line(pts, i, brush) {
+      var pl = paintsOf(brush.p), wo = waterOf(brush), a = pts[i - 1] || pts[i], b = pts[i],
+          r = (b.size > 0 ? b.size : 40) / 2;
       var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)), n = Math.max(1, Math.ceil(len / Math.max(1.5, r * 0.12)));
       var ux = len ? (b.x - a.x) / len : 1, uy = len ? (b.y - a.y) / len : 0, ph = (pts[0].x * 0.37 + pts[0].y * 0.11) % 6.283;
       for (var k = i ? 1 : 0; k <= n; k++) {
-        dab(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, r, pl, set, i ? Math.min(1, len / n / (r * 0.3)) : 1, ux, uy, ph);
+        dab(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, r, pl, wo, i ? Math.min(1, len / n / (r * 0.3)) : 1, ux, uy, ph);
       }
-      pen = { x: b.x, y: b.y, r: r, pl: pl, set: set, at: b.t };
+      pen = { x: b.x, y: b.y, r: r, pl: pl, wo: wo, at: b.t / 1000 };
     }
     function lift() { pen = null; }
 
     function step(tStep) {
-      if (pen && tStep - pen.at > 0.12) dab(pen.x, pen.y, pen.r * 0.75, pen.pl, pen.set, 0.5);
+      if (pen && tStep - pen.at > 0.12) dab(pen.x, pen.y, pen.r * 0.75, pen.pl, pen.wo, 0.5);
       if (!box) return;
       var X0 = Math.max(0, box.x0 - 2), Y0 = Math.max(0, box.y0 - 2), X1 = Math.min(GW - 1, box.x1 + 2), Y1 = Math.min(GH - 1, box.y1 + 2);
       touch(X0, Y0, X1, Y1);
