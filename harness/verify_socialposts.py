@@ -7570,9 +7570,12 @@ registerProcessor('skr-rec', SkrRec);"""
               const m = [...document.querySelectorAll('.nav .tab-make')].find(e => e.getClientRects().length);
               const mi = m && m.querySelector('.tab-ic'), made = mi && getComputedStyle(mi).boxShadow !== 'none' ? mi : m;
               if (!f || !made) return null; const b = f.getBoundingClientRect(), cs = getComputedStyle(f);
-              const ic = f.querySelector('.ic').getBoundingClientRect();
+              // Where the chip's content starts: its play mark, or where a phone hides the mark (BloobToob's TV,
+              // 390-449px: social.css, .wt-row[data-bloobtoob]) its word. A Range over its contents leaves out
+              // what is not drawn; the hidden mark's own box was all zeros, and the fill was read off the page.
+              const rg = document.createRange(); rg.selectNodeContents(f);
               return { flows: cs.boxShadow, make: getComputedStyle(made).boxShadow, filter: cs.filter,
-                       box: [b.left, b.top, b.width, b.height], icLeft: ic.left }; }"""
+                       box: [b.left, b.top, b.width, b.height], icLeft: rg.getBoundingClientRect().left }; }"""
             fl = someone(b, "flo35", "Flo Reyes")
             rows35, hover35 = {}, {}
             for screen in ("phone", "desk"):
@@ -7585,7 +7588,7 @@ registerProcessor('skr-rec', SkrRec);"""
                         img35 = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
                         x0, y0, w0, h0 = m35["box"]
                         lum = lambda p: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]
-                        # the fill: the chip's left padding, half way down, clear of the play mark
+                        # the fill: the chip's left padding, half way down, clear of its mark or its word
                         fill = img35.getpixel((round((x0 + (m35["icLeft"] - x0) / 2) * 2), round((y0 + h0 / 2) * 2)))
                         # just inside its top and its foot, at its middle (its sides round off)
                         top = img35.getpixel((round((x0 + w0 / 2) * 2), round(y0 * 2) + 1))
