@@ -460,6 +460,7 @@ function padWaterBegin(point) {
   const brush = SkriblBrush.water(), hex = brush.p.length ? SkriblWatercolor.hex(brush.p, 0.55) : '#dfe8f5';
   const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
   point.pen = 'water'; point.wc = brush; point.color = 'rgba(' + r + ', ' + g + ', ' + b + ', 0.55)';
+  point.x = padWaterR(point.x); point.y = padWaterR(point.y); point.size = padWaterR(point.size);
   point.t = padWaterT(point.t);
   padWaterLay(0);
   water = PW.wc; layWater();
@@ -475,8 +476,14 @@ function padWaterLay(i) {
 }
 // A water point added to the line under the brush (continueDraw, the snap
 // to the final point): its time, its colour, laid.
+// A WATER POINT IS KEPT AS IT IS WRITTEN (lib/pointwrite.js: x, y and size to
+// 0.01), from the moment it is taken: the water here is then the water of the
+// drawing as saved and posted, to the cell. (Ink stays at the pointer's full
+// precision until it is written, for the edits that move it; nothing moves a
+// water line.)
+function padWaterR(v) { return Math.round(v * 100) / 100; }
 function padWaterAdd(x, y, sz, t) {
-  const q = { x, y, color: currentStroke[0].color, size: sz, t: 0, erase: false };
+  const q = { x: padWaterR(x), y: padWaterR(y), color: currentStroke[0].color, size: padWaterR(sz), t: 0, erase: false };
   currentStroke.push(q);
   q.t = padWaterT(t);
   padWaterLay(currentStroke.length - 1);
