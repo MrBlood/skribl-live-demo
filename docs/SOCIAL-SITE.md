@@ -7137,11 +7137,13 @@ it, so the site says BloobToob; taking that one line away says Flows again.
   Moving, Hot, Watch again, Draw back, who sees what, and signed out (no way
   in on the Gallery; the viewer sends you Home).
 - ON A PHONE: "BloobToob" and its TV are 34px wider than Flows and its play.
-  From 390 to 449px wide, Home's way in draws its word alone, in the pill's
-  13px, and closer, so the pill's three words keep their room (8px a side is
-  the floor; a 402px phone keeps 14 in this box's face and 11.5 in CI's
-  DejaVu Sans); under 390 the pill takes its own line and the way in the
-  next, whole. The Gallery's keeps its TV and its size. Off, Home's row is
+  From 390 to 449px wide, Home's way in draws its word in the pill's 13px,
+  and closer, and its TV at 16px, 4px from the word, its padding on that
+  side 6px (the owner, Dec 16: "I think you can fit the tv on the bloobtoob
+  button, can't you?", then "yes"), so the pill's three words keep their
+  room (8px a side is the floor; a 402px phone keeps 14 in this box's face
+  and 8.3 in CI's DejaVu Sans); under 390 the pill takes its own line and the
+  way in the next, whole. The Gallery's keeps its TV and its size. Off, Home's row is
   drawn byte for byte as before (`flows_go` in `_follow.html`).
 
 Checks: `verify_brand.py` (one source; the homepage as sent; either name

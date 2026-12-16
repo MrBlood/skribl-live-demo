@@ -66184,3 +66184,20 @@ lib/watercolor.js first (-1,428 B); its HTML +78 B (14,727: the module named
 for the page to fetch, as the paper's is); a post's player +1,621 B (94,119,
 verify_inline); the player's reachable lines 1,840 -> 1,859 (verify_seam).
 A long painting autosaves unpacked until step 3 (FUTURE.md 6ax).
+
+## After v331 -- BloobToob's TV fits on a phone (the owner's "yes", Dec 16)
+
+The owner, Dec 16 at 3:17 PM, with a phone's screenshot of the live row
+(Following | Everyone | Moving, and BloobToob with no TV): "I think you can
+fit the tv on the bloobtoob button, can't you?" From 390 to 449px wide the
+TV had been hidden, by the notes v3's own rule, because with it at 402px the
+pill's words kept 2px a side in CI's DejaVu Sans. Measured three ways at
+402px, signed in, in this box's face and in DejaVu Sans: the Gallery's 18px
+TV (words 13 and 7.1 a side: under the floor in DejaVu), a 16px TV 4px from
+the word (14 and 7.9), and that TV with the button's padding on its side 6px
+(14, nothing giving way, and 8.3). The owner's "yes" was to the last: the
+drawing's own margin sets its ink 8px in, as the word's other side is.
+
+`verify_brand` 6's row for a 402px phone now asks for the TV: red with
+main's stylesheet (the TV hidden) and with the Gallery's 18px TV (the
+words' floor, in DejaVu Sans), green with this.
