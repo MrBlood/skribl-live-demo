@@ -79,7 +79,7 @@
 {% from 'social/_post.html' import face, post_words, player with context %}
 {% import 'social/_icons.html' as ic %}
 
-{% block title %}Activity · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Activity') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('activity.js') }}" defer></script>{% endblock %}
 

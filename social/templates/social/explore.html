@@ -33,10 +33,10 @@
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_gallery.html' import gallery_tile, gallery_words with context %}
-{% from 'social/_follow.html' import gallery_pill, follow_sheets with context %}
+{% from 'social/_follow.html' import gallery_pill, flows_go, follow_sheets with context %}
 {% from 'social/_people.html' import people_box, people_rows with context %}
 
-{% block title %}{% if who %}People{% else %}Gallery{% endif %} · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('People' if who else 'Gallery') }}{% endblock %}
 {% block top %}
 {%- if who %}
   {#- SEE ALL HAS ITS WAY BACK (the way back, part two: the owner's "All yes", Nov 20, "there's no back
@@ -60,7 +60,7 @@
 <div class="page-head{% if me %} has-watch{% endif %}">
   <div><h1 class="page-title">Gallery</h1>
   <p class="page-sub">Everyone’s art. Tap one to watch it come alive.</p></div>
-  {%- if me %}<a class="wt-go" href="{{ url_for('social.watch', show='everyone') }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Flows</span></a>{% endif %}
+  {%- if me %}{{ flows_go(url_for('social.watch', show='everyone')) }}{% endif %}
 </div>
 {#  THE ONE SLIDER HAS ITS LINE, AND THE SEARCH BOX TAKES THE NEXT ONE WHOLE
     (the walkthrough's mocks, choice 10, the owner's "all yes", Nov 19: the

@@ -25,7 +25,7 @@
 {% import 'social/_icons.html' as ic %}
 {% set who = card.who %}{% set first = who.display_name|first_name %}
 
-{% block title %}Draw-backs on {{ 'your' if card.mine else first ~ '’s' }} drawing · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Draw-backs on ' ~ ('your' if card.mine else first ~ '’s') ~ ' drawing') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 {#- The eye on her own tiles (Her say): hers alone, as the eye is. #}
 {% if card.mine and backs %}<script src="{{ social_asset('eye.js') }}" defer></script>{% endif %}{% endblock %}

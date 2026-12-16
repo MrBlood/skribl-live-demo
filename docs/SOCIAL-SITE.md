@@ -7059,3 +7059,93 @@ Checks: `verify_socialauth.py` 20 (the whole ask, the same answer, the
 limit, Invites and Settings, Make a sign-in link and Not now, back in, with
 them; with the cascade off too), 15 (the sheet open and the asks on Invites,
 read for contrast, 44px and 16px), 14 (the table and its indexes).
+
+## 130. The names, in one place (Dec 16)
+
+The owner's naming brief (Dec 16): keep **Blooby** as the product's name and
+the mascot's through beta, each changeable on its own later, the artwork and
+the drawing as they are, and the site easier to know in a tab and a shared
+link (DECISIONS.md, "The names, in one place").
+
+**Where they live: `social/brand.py`**, five values, each its own:
+`app_name` (the product), `mascot_name` (the character), `public_website`
+(what a link's preview names as the site), `tagline` (the homepage's
+headline) and `title_suffix` (the homepage's title after the name). Pages
+read them through the `brand` global (`brand.app_name`,
+`brand.page_title("Gallery")`); the site's Python through
+`social.brand.current()`; Skribl's own pages at the site's address through
+app.py's brand resolver; the Home Screen app through the manifest. No script
+keeps a copy: a nudge's title comes from the server (`push.py`), and its
+worker shows what it is sent. **A change needs a deploy, not a build**: the
+values are read as the site runs.
+
+**What they make:**
+- The homepage (`/social/`, and `/` at blooby.app, which goes there): its
+  tab, "Blooby — Draw, Animate & Share"; one meta description, "Draw on
+  Blooby, watch each stroke play back, and make flipbooks to share with
+  friends."; Open Graph and Twitter card tags from the same two, og:site_name
+  the product and og:url the public website (never an address the site uses:
+  links, sign-in, passkeys and the API keep the request's own,
+  `security.public_origin`). The same for somebody signed in, at the same
+  address. Its visible headline is the tagline, the hand's flourish under its
+  last two words, as before.
+- Every other page's tab, "<page> — Blooby" ("Gallery — Blooby"), where it was
+  "<page> · Blooby". A post's and a comment's own tab and preview still name
+  their person first ("Ana Ruiz on Blooby"); a profile's keeps its canonical
+  link; a drawing's link keeps its own title, the former name and all.
+- The words that name the site on its pages ("Sign in to Blooby", "Back to
+  Blooby"), the passkey's prompt, a test nudge, the composer's sign-in words
+  on Skribl's pages, and the name those pages wear at blooby.app ("Blooby
+  Pad", "How Blooby works").
+- The mascot's: "Play Blooby drawing his card" (Home and sign-in), "Say hi to
+  Blooby." (the first steps), and his account's name and bio as it is made.
+
+**What a change does not reach** (for its own review): the names drawn into
+pictures (the Home Screen icon's "blooby." card, `blooby-home-*.png`; the
+wordmark at the top, `_blooby_mark.html`; the splash's and the editors'
+drawn hello, `brand/blooby-hello.json`); the mascot's account and bio already
+in the database (made once, by first.py); and what people wrote. Internal
+names stay: the `blooby` handle, `hiblooby`, file and storage names,
+`window.BloobySplash`, and the `.skribl` file format. Two old names stay on
+purpose: the Studio's "Bring my drawings" names "the old Skribl icon" (the old
+app on people's Home Screens), and the demo's own sign-in stand-in (`app.py`,
+`/demo-login`) is Skribl's.
+
+**Client-side navigation:** the pages that change their address without a
+load (a profile's tabs, the first steps) keep one title for every state, so
+there is nothing to update.
+
+**The name on trial: BloobToob** (the owner's developer notes v3, Dec 16:
+"Only one label is being tested"). The full-screen feed is Flows; two more
+values in `social/brand.py` say so, `flows_name` ("Flows") and
+`flows_preview_name` ("BloobToob"), and `flows_ui(config)` picks between
+them for every page of the site (`flows_ui`, from the site's context). The
+name on trial shows only where the app's config holds
+`BLOOBTOOB_PREVIEW = True`, a Python True and nothing else, set on the app
+after it is made and before it answers; it is never read from the
+environment, so no setting on a host turns it on, and taking it off needs
+nothing else (no table, preference or file holds the name). LIVE SINCE
+DEC 16 (the owner: "I want bloobtoob live"): app.py's `create_app()` sets
+it, so the site says BloobToob; taking that one line away says Flows again.
+- WHAT IT CHANGES: Home's way in at the end of its row and the Gallery's
+  beside its title say BloobToob, with a TV for the play (`_icons.html`,
+  `tv`, in the set's line); the viewer's tab says "BloobToob — Blooby" and
+  its heading for a screen reader BloobToob. The button's name is its word;
+  the TV is decoration.
+- WHAT IT DOES NOT: the addresses (`/social/flows`, `/social/flows/more`, the
+  older `/social/watch` and `/social/watch/more`), Following, Everyone and
+  Moving, Hot, Watch again, Draw back, who sees what, and signed out (no way
+  in on the Gallery; the viewer sends you Home).
+- ON A PHONE: "BloobToob" and its TV are 34px wider than Flows and its play.
+  From 390 to 449px wide, Home's way in draws its word alone, in the pill's
+  13px, and closer, so the pill's three words keep their room (8px a side is
+  the floor; a 402px phone keeps 14 in this box's face and 11.5 in CI's
+  DejaVu Sans); under 390 the pill takes its own line and the way in the
+  next, whole. The Gallery's keeps its TV and its size. Off, Home's row is
+  drawn byte for byte as before (`flows_go` in `_follow.html`).
+
+Checks: `verify_brand.py` (one source; the homepage as sent; either name
+changed alone; nothing private in a preview; the name on trial only behind
+its switch; its fit on a phone in both faces), the site suites' tab rows
+(`verify_social`, `verify_socialapp`, `verify_socialposts`,
+`verify_socialsearch`), `verify_icons` (the TV).

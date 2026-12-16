@@ -927,7 +927,7 @@ with sync_playwright() as p:
                   " box holding the search, no pills (they change drawings), the first twenty and Load more",
                   first and [r[0] for r in first["rows"]] == ["@kiwi07", "@kk2", "@kiwi01"]
                   and alone and alone["path"] == "/social/explore?q=kiwi&who=people" and alone["h1"] == "People"
-                  and alone["title"] == "People · Blooby" and alone["box"][5] == "kiwi" and alone["pills"] is False
+                  and alone["title"] == "People \u2014 Blooby" and alone["box"][5] == "kiwi" and alone["pills"] is False
                   and len(alone["rows"]) == 20 and alone["more"] is True and not alone["tiles"],
                   json.dumps({"first": first and first["rows"], "alone": alone and {k: alone[k] for k in
                               ("path", "h1", "title", "pills", "more")}, "n": alone and len(alone["rows"])}))
@@ -1387,7 +1387,7 @@ with app.app_context():
                   " drawings\", 16px or more, 44px tall, empty), no pills, the ☰ and the bell at its top as the Gallery"
                   " has; under the box one quiet line, \"Find people and drawings.\", painted; no Recent, no tiles, no"
                   " \"nothing matches\" words; the list kept under this person's own name",
-                  first["title"] == "Search · Blooby" and first["h1"] == "Search" and first["box"]
+                  first["title"] == "Search \u2014 Blooby" and first["h1"] == "Search" and first["box"]
                   and first["box"][:3] == ["search", "Search people and drawings", "Search people and drawings"]
                   and first["box"][3] >= 16 and first["box"][4] >= 44 and first["box"][5] == "" and not first["pills"]
                   and first["top"] == [True, True] and first["none"] == ["Find people and drawings.", True]

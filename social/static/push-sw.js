@@ -37,7 +37,9 @@ function here(url) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
-  var shown = self.registration.showNotification(d.title || 'Blooby', {
+  /* Every nudge the site sends names itself (push.py: its title, the product's
+     name in it from social/brand.py); no copy of the name is kept here. */
+  var shown = self.registration.showNotification(d.title || '', {
     body: d.body || '',
     icon: d.icon || undefined,
     tag: d.tag || undefined,

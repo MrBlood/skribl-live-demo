@@ -1712,7 +1712,7 @@ with sync_playwright() as pw:
                   " the page it opens has no ☰ of its own",
                   door["signed in"]["rows"][:2] == ["How it works", "Settings"] and door["a visitor"]["rows"][:2] == ["How it works", "Sign in"]
                   and all(d["href"] == "/social/how" and d["h"] == 56 and set(d["hs"]) == {56} and d["mark"] and d["hit"]
-                          and d["lands"] == ["/social/how", "How it works · Blooby", False] for d in door.values())
+                          and d["lands"] == ["/social/how", "How it works \u2014 Blooby", False] for d in door.values())
                   and door["signed in"]["bar"] == ["Home", "Gallery", "Make", "Search", "You"]
                   and door["a visitor"]["bar"] == ["Home", "Gallery", "Make", "Search", "Sign in"],
                   json.dumps(door))

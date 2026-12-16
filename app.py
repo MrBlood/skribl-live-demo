@@ -214,6 +214,13 @@ def create_app():
     # transparently reconnects instead of erroring on the first stale request.
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     app.config["MAX_CONTENT_LENGTH"] = _env_int("MAX_CONTENT_LENGTH", 25_000_000, minimum=1024)
+    # BLOOBTOOB, LIVE (the owner, Dec 16: "I want bloobtoob live"): the
+    # full-screen feed's name on trial (notes v3) is its name on the site.
+    # The switch and both names are social/brand.py's (PREVIEW, flows_ui);
+    # this line is the whole of turning it on, and taking it away is taking
+    # this line away. A Python True, set here and nowhere else: nothing on
+    # the host turns it on or off.
+    app.config["BLOOBTOOB_PREVIEW"] = True
 
     db.init_app(app)
 
@@ -801,14 +808,16 @@ def _site_brand(app):
         # mock's A, Dec 13: "a Blooby row, since an icon's first screen has no
         # ‹ to go back with"): Home, signed in; signed out, signing in, and
         # back to the page it was asked from. Blooby's own icon, small.
+        from social.brand import current as brand_now
         from social.security import current_person
         icon = busted("blooby-icon-192.png")
         if not icon:
             return None
+        app_name = brand_now().app_name
         if current_person() is not None:
-            return {"href": url_for("social.home"), "label": "Blooby",
+            return {"href": url_for("social.home"), "label": app_name,
                     "sub": "Home, your page and friends", "icon": icon}
-        return {"href": url_for("social.signin", next=request.path), "label": "Sign in to Blooby",
+        return {"href": url_for("social.signin", next=request.path), "label": f"Sign in to {app_name}",
                 "sub": "For your Studio, and to post there", "icon": icon}
 
     def drawing_home():
@@ -824,6 +833,11 @@ def _site_brand(app):
     def brand():
         if not _at_home(request.host, homes):
             return None
+        # THE PRODUCT'S NAME, from the site's one source (social/brand.py, the
+        # owner's naming brief, Dec 16): what Skribl's pages say for the site
+        # here, "<name> Pad" at their top and in their tab among it.
+        from social.brand import current as brand_now
+        app_name = brand_now().app_name
         # SKRIBL'S PAGES USE BLOOBY'S PLACES HERE (the cohesion review's
         # second decision, the owner's "All yes" to its mock, Dec 9): the Pad's
         # and Flip's own pages lead with a way back where Make's close is, the
@@ -832,7 +846,7 @@ def _site_brand(app):
         # AND IN SKRIBL'S OWN ICON TOO (the owner's yes to the Pad mock's A,
         # Dec 13: "Blooby's Pad, the same everywhere"): `own_app`, and in its
         # ☰ the door to Blooby.
-        out = {"mark_template": "social/_blooby_mark.html", "label": "Blooby", "back": True,
+        out = {"mark_template": "social/_blooby_mark.html", "label": app_name, "back": True,
                "own_app": True,
                # ONE STUDIO (the owner's "Yes", Dec 13): Skribl's Library, its
                # /library, is the Studio here; signed out, the Studio asks them
@@ -840,18 +854,18 @@ def _site_brand(app):
                "library": {"href": url_for("social.studio"), "label": "Studio",
                            "name": "Your Studio"},
                "gallery": {"href": url_for("social.explore"), "label": "Gallery",
-                           "sub": "Everyone\u2019s art on Blooby"},
+                           "sub": f"Everyone\u2019s art on {app_name}"},
                # A DRAWING'S LINK HERE SHOWS THE WAY TO BLOOBY (the fifth
                # decision): Skribl's own way home, "‹ Blooby", to the drawing's
                # post (Home for one in no post), and "Make your own" opening
                # Make on Home (compose.js, ?make=open).
-               "home": {"href": drawing_home() or url_for("social.home"), "label": "Blooby"},
+               "home": {"href": drawing_home() or url_for("social.home"), "label": app_name},
                "make": {"href": url_for("social.home", make="open"), "label": "Make your own"},
                # HOW IT WORKS, BOTH WAYS (item 16 of "totally integrated", the
                # owner's yes, Dec 13): the Pad's and Flip's own How it works
                # ("How the Pad works", "How Flip works") end with a line to
                # Blooby's, and Blooby's ends with a line to them (how.html).
-               "how": {"href": url_for("social.how"), "label": "How Blooby works"}}
+               "how": {"href": url_for("social.how"), "label": f"How {app_name} works"}}
         url = hello_url()
         if url:
             out.update(hello=url, hello_key=SITE_HELLO_KEY)
@@ -864,7 +878,7 @@ def _site_brand(app):
         # the Home Screen's Gw2 (the owner's "Yes", Dec 15), as from his pages.
         icon = busted("blooby-home-180.png")
         if icon:
-            out["app"] = {"manifest": url_for("social.manifest"), "name": "Blooby", "icon": icon}
+            out["app"] = {"manifest": url_for("social.manifest"), "name": app_name, "icon": icon}
         return out
 
     skribl.set_brand_resolver(brand, app=app)

@@ -45,11 +45,20 @@ from .accounts import _page, _rests
 from .models import Person, Post, new_person_id, utcnow
 from .security import current_person, site
 
-#: Blooby's own handle (reserved, accounts.RESERVED), and his card's address.
+#: Blooby's own handle (reserved, accounts.RESERVED), and his card's address:
+#: internal names, which stay whatever he is called.
 BLOOBY = "blooby"
 BLOOBY_POST = "hiblooby"
-BLOOBY_NAME = "Blooby"
-BLOOBY_BIO = "Hi! I’m Blooby. Draw back on my card to say hi."
+
+
+def blooby_name():
+    """THE MASCOT'S NAME AND BIO, made from the brand's mascot_name (the
+    owner's naming brief, Dec 16; social/brand.py) as his account is made,
+    once: an account already made keeps the name and bio it was given (what
+    is in the database is never rewritten by a rename)."""
+    from .brand import current
+    name = current().mascot_name
+    return name, f"Hi! I’m {name}. Draw back on my card to say hi."
 BLOOBY_WORDS = "Hi! Draw back to say hi."
 #: The drawing his card holds and its still, the site's own copies (social/static/brand/): the Pad drawing of the
 #: card How it works plays (Skribl's help/demos/blooby-card.json), which can be drawn back on.
@@ -99,9 +108,10 @@ def blooby():
     who = sess.execute(sa.select(Person).where(Person.handle_key == BLOOBY)).scalar_one_or_none()
     if who is None:
         now = utcnow()
-        row = Person(public_id=new_person_id(), handle=BLOOBY, handle_key=BLOOBY, display_name=BLOOBY_NAME,
+        name, bio = blooby_name()
+        row = Person(public_id=new_person_id(), handle=BLOOBY, handle_key=BLOOBY, display_name=name,
                      user_handle=os.urandom(32), is_admin=False, session_gen=1, age_confirmed_at=now,
-                     created_at=now, bio=BLOOBY_BIO)
+                     created_at=now, bio=bio)
         try:
             with sess.begin_nested():
                 sess.add(row)

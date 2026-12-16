@@ -1,4 +1,6 @@
-# Blooby, and Skribl, its drawing engine
+# Blooby
+
+A social drawing platform for replaying brushstrokes, making flipbooks and sharing artwork. Currently in beta at https://blooby.app.
 
 **Blooby** ([blooby.app](https://blooby.app)) is a social site where people
 talk in drawings: a drawing replays the way it was drawn, and the answer to a

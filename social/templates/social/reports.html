@@ -15,7 +15,7 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_post.html' import face with context %}
 
-{% block title %}Reports · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Reports') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('reports.js') }}" defer></script>{% endblock %}
 
 {% block top %}

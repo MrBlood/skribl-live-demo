@@ -13,7 +13,7 @@
 {% from 'social/_mute.html' import mute_parts %}
 {% from 'social/_letters.html' import row with context %}
 
-{% block title %}Letters · Blooby{% endblock %}
+{% block title %}{{ brand.page_title('Letters') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>
 <script src="{{ social_asset('posts.js') }}" defer></script>{% endblock %}
 
