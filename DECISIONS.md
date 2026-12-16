@@ -66041,3 +66041,20 @@ the switch ignored, any truthy value taken as on, the Gallery's way in shown
 signed out, the 390 to 449 rule taken away, the under-390 rule taken away,
 the Gallery's TV hidden on a phone, the viewer's heading typed in its
 template.
+
+## After v331 -- BloobToob, live (the owner, Dec 16: "I want bloobtoob live")
+
+The owner, at about 11:25 AM, after the Home and Gallery pictures of the
+name on trial: "I want bloobtoob live". So app.py's `create_app()` turns the
+notes' switch on (`app.config["BLOOBTOOB_PREVIEW"] = True`): Home's way in
+and the Gallery's say BloobToob with its TV, the viewer's tab "BloobToob —
+Blooby" and its heading BloobToob, everywhere the site runs. The addresses
+stay /social/flows (and /social/watch lands there), and nothing else about
+the feed changes. Taking it off again is taking that one line away; both
+names stay in social/brand.py.
+
+`verify_brand` 5 still holds the switch both ways (it sets it itself) and
+gains a row: the app as app.py makes it has the switch on, red with the line
+taken away. `verify_socialposts` 27's naming row (CALLED FLOWS, Nov 28) now
+reads BloobToob on both chips, the tab and the heading: red from the tree
+with the switch off ("Flows" on each), green with it on.

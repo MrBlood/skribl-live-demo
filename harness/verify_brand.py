@@ -31,7 +31,8 @@ everything the site says of them is made from it.
    only while it is a Python True; nothing else turns it on. Signed out, the
    Gallery has no way in and the viewer sends you Home, either way; the
    addresses, old and new, do not change; an empty feed keeps its way in;
-   and taken off again, every word is Flows.
+   and taken off again, every word is Flows. LIVE SINCE DEC 16 (the owner:
+   "I want bloobtoob live"): the app as app.py makes it has the switch on.
 6. IT FITS A PHONE. With the switch on, Home's row on a 402px phone, in this
    box's face and in CI's DejaVu Sans, holds the rule verify_socialfollow 16
    holds Flows to: the page never wider than the phone, the pill and the way
@@ -403,6 +404,12 @@ def seen(value, signed_in=True):
             "h1": h1 and h1.group(1).strip(), "was": all(w in html for w in WAS)}
 
 
+
+# LIVE (the owner, Dec 16: "I want bloobtoob live"): the app as app.py makes
+# it, before anything here touches the switch, has it on.
+made = app.config.get(brand.PREVIEW)
+check("LIVE: the app as app.py makes it has the switch on, a Python True, so the site says BloobToob (the owner,"
+      " Dec 16: \"I want bloobtoob live\")", made is True, repr(made))
 off = seen(ABSENT)
 check("the switch off (no BLOOBTOOB_PREVIEW), a person with nothing in their feed yet: Home's way in and the Gallery's"
       " say Flows with its play, Home's drawn byte for byte as before the notes, and the viewer's tab and heading say"

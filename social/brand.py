@@ -115,6 +115,9 @@ said = _Said()
 #: app's config alone (app.py loads no config from the environment), so no
 #: setting on the host turns it on, and taking it away needs nothing else:
 #: no table, no stored preference and no file holds the name.
+#: ON SINCE DEC 16 (the owner: "I want bloobtoob live"): app.py's
+#: create_app() sets it, so the site says BloobToob; taking that one line
+#: away says Flows again.
 PREVIEW = "BLOOBTOOB_PREVIEW"
 
 

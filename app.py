@@ -214,6 +214,13 @@ def create_app():
     # transparently reconnects instead of erroring on the first stale request.
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     app.config["MAX_CONTENT_LENGTH"] = _env_int("MAX_CONTENT_LENGTH", 25_000_000, minimum=1024)
+    # BLOOBTOOB, LIVE (the owner, Dec 16: "I want bloobtoob live"): the
+    # full-screen feed's name on trial (notes v3) is its name on the site.
+    # The switch and both names are social/brand.py's (PREVIEW, flows_ui);
+    # this line is the whole of turning it on, and taking it away is taking
+    # this line away. A Python True, set here and nowhere else: nothing on
+    # the host turns it on or off.
+    app.config["BLOOBTOOB_PREVIEW"] = True
 
     db.init_app(app)
 

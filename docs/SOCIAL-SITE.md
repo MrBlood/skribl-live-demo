@@ -7124,9 +7124,9 @@ name on trial shows only where the app's config holds
 `BLOOBTOOB_PREVIEW = True`, a Python True and nothing else, set on the app
 after it is made and before it answers; it is never read from the
 environment, so no setting on a host turns it on, and taking it off needs
-nothing else (no table, preference or file holds the name). To see it
-locally: `python -c "from app import app; app.config['BLOOBTOOB_PREVIEW'] =
-True; app.run(port=5001)"`.
+nothing else (no table, preference or file holds the name). LIVE SINCE
+DEC 16 (the owner: "I want bloobtoob live"): app.py's `create_app()` sets
+it, so the site says BloobToob; taking that one line away says Flows again.
 - WHAT IT CHANGES: Home's way in at the end of its row and the Gallery's
   beside its title say BloobToob, with a TV for the play (`_icons.html`,
   `tv`, in the set's line); the viewer's tab says "BloobToob — Blooby" and
