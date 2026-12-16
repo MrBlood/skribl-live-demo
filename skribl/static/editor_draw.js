@@ -541,6 +541,31 @@ function padWaterKick() {
   if (PW.raf || !window.SkriblWatercolor) return;
   if (PW.wc || SkriblWatercolor.has(strokes)) PW.raf = requestAnimationFrame(padWaterTick);
 }
+// THE WATER IN A PICTURE OF THE DRAWING (editor_post.js buildPreviewCanvas:
+// the post's card, a draft's, a re-wrap's), under the ink, at w x h: the
+// drawing as it rests, its water dried out (the Pad's own, its state kept and
+// put back), or as it stood at the wrap's moment (`upto` points, worked out
+// afresh).
+function padWaterPicture(octx, w, h, upto) {
+  if (!window.SkriblWatercolor || !SkriblWatercolor.has(strokes)) return;
+  const lg = getCanvasLogicalSize();
+  octx.save();
+  octx.setTransform(w / lg.width, 0, 0, h / lg.height, 0, 0);
+  if (upto) {
+    const tr = SkriblWatercolor.track(strokes, { w: lg.width, h: lg.height, paper: bgGrain || '', ground: bgColor });
+    tr.reach(upto);
+    tr.draw(octx);
+  } else {
+    padWaterCatchUp();
+    if (PW.wc) {
+      const kept = PW.wc.snapshot();
+      for (let i = 0; i < 1e4 && !PW.wc.settle(); i++);
+      PW.wc.draw(octx);
+      PW.wc.restore(kept);
+    }
+  }
+  octx.restore();
+}
 // The Pad's water, for app.js stopPlayback after a replay showed its own.
 window._skriblPadWater = () => { padWaterKick(); return PW.wc; };
 // Watercolor's buttons in the drawer (_skribl_draw_drawer.html, the Pad's).
