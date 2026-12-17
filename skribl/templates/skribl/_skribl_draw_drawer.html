@@ -174,7 +174,7 @@
         <div class="dp-ink-row"><label class="draw-section-label" for="inkDeepen">Deepen</label><span class="prop-val" id="inkDeepenVal">45%</span><input type="range" id="inkDeepen" class="slider" min="0" max="100" value="45" step="1"></div>
       </div>
       {# Watercolor's own, under the choices while it is the brush (lib/brushes.js,
-         lib/watercolor.js): how long it stays wet (3 or less is a dry brush), how
+         lib/watercolor.js): how long it keeps moving (3 or less is a dry brush), how
          far it runs into wet paint, how strong its colour, how dark its rim dries.
          Then the paper's own (each a moment the drawing keeps): Wet paper soaks
          it, Dry paper sets what is there, Let it dry dries it out now, rims and
@@ -182,7 +182,7 @@
          paper tilts, so wet paint runs down it.
          The paper's buttons are actions, not a pick-one group: no .dp-choices. #}
       <div class="dp-ink" id="wcSets" hidden>
-        <div class="dp-ink-row"><label class="draw-section-label" for="wcW">Water</label><span class="prop-val" id="wcWVal">wet for about 5 s</span><input type="range" id="wcW" class="slider" min="1" max="12" value="5" step="1"></div>
+        <div class="dp-ink-row"><label class="draw-section-label" for="wcW">Water</label><span class="prop-val" id="wcWVal">moves for about 2.2 s</span><input type="range" id="wcW" class="slider" min="1" max="12" value="5" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcB">Bleed</label><span class="prop-val" id="wcBVal">55%</span><input type="range" id="wcB" class="slider" min="0" max="100" value="55" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcG">Pigment</label><span class="prop-val" id="wcGVal">65%</span><input type="range" id="wcG" class="slider" min="10" max="100" value="65" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcE">Edges</label><span class="prop-val" id="wcEVal">45%</span><input type="range" id="wcE" class="slider" min="0" max="100" value="45" step="1"></div>

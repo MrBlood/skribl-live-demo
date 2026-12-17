@@ -66447,3 +66447,27 @@ sentences to rows.
 NOT DECIDED: the Water slider's words. It says "wet for about 5 s" at the
 default, where a line moves for about 2.3 s and stays damp to about 13
 (FUTURE.md 6ax). Asked.
+
+## After v331 -- The Water slider says how long the paint moves (the owner's pick, Dec 17)
+
+The drop's entry left one thing asked: the Water slider said "wet for about
+5 s" at the default (the setting's own number), where a line's paint moves
+for about 2.2 s and lies damp to about 13. Cal offered three words: A, how
+long it moves (Cal's pick: the part you watch, and as long as the drop
+breathes); B, when it is dry; C, both. The owner, early on Dec 17: "Your
+pick". So A.
+
+THE WORDS: "moves for about 1.8 s" at Water 4 up to "about 4.8 s" at 12
+(2.2 s at the default 5), one decimal as Ink's "Bleed rate" has, so every
+step of the slider says something new; 3 or less is still "a dry brush".
+Each is the engine's own measure: the middle of a 30-point line at four
+brush sizes, 5 to 34px, which keep within about 15% of it (into Wet paper
+it moves about twice as long, which "about" covers). `lib/brushes.js`
+`waterSay` reads them from a table, and the page is served with the
+default's, so no other words show before the script runs. How it works:
+"Water is how long it keeps moving" (it said "how long it stays wet").
+
+`verify_letitdry`'s new water part holds the table to the engine, for every
+Water, measuring the four lines afresh, and the drawer's words as the slider
+moves and as the page is served: red with the old words in the script (both
+rows) and with the old words left in the served page (the second).
