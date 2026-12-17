@@ -101,6 +101,10 @@
         say.appendChild(document.createTextNode(' '));
         say.appendChild(mix);
       }
+      // ON A DARK PAPER (the owner's yes, Dec 16, to the Flip mock's A): its
+      // paints are see-through, so there they barely show, as on black. Said
+      // once, here, while the paper is dark; nothing changes by itself.
+      if (darkPaper()) say.appendChild(el('span', 'paint-dark', 'On a dark paper it shows faintly, as on black. Paper and White show it best.'));
       if (share) {
         share.hidden = !m;
         if (m) {
@@ -112,6 +116,13 @@
       }
     }
     function all() { paintDots(); paintTins(); words(); }
+    /* Whether the drawing's paper is dark: each editor marks a light one on
+       its canvas (.light-bg: the Pad's .canvas-wrap, Flip's #zoomLayer). */
+    var grounds = ['.canvas-wrap', '#zoomLayer'].map(function (q) { return document.querySelector(q); }).filter(Boolean);
+    function darkPaper() { return grounds.length > 0 && !grounds.some(function (g) { return g.classList.contains('light-bg'); }); }
+    if (window.MutationObserver) grounds.forEach(function (g) {
+      new MutationObserver(function () { if (B.name && B.name() === 'watercolor') words(); }).observe(g, { attributes: true, attributeFilter: ['class'] });
+    });
 
     dots.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-paint]') : null;

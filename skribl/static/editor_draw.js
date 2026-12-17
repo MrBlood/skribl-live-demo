@@ -560,7 +560,7 @@ function padWaterPicture(octx, w, h, upto) {
   octx.setTransform(w / lg.width, 0, 0, h / lg.height, 0, 0);
   if (upto) {
     const tr = SkriblWatercolor.track(strokes, { w: Math.round(lg.width), h: Math.round(lg.height), paper: bgGrain || '', ground: bgColor });
-    tr.reach(upto);
+    for (let g = 0; g < 1e5 && !tr.reach(upto); g++);   // whole: a call goes a few hundred steps at most
     tr.draw(octx);
   } else {
     padWaterCatchUp();

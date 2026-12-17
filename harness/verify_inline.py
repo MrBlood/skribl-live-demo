@@ -2036,7 +2036,14 @@ with sync_playwright() as sp:
     #   the ink, followed as it replays and dried at its end); the water's own
     #   code is lib/watercolor.js's, not counted here (-286 B went there
     #   first). 94,119 B measured.
-    EMBED_RATCHET = 94_119
+    # RAISED (watercolor, step 2: Flip and the files), +1,248 B: a Flip's
+    #   pages' paint in a post (each page's water under its ink, the page
+    #   underneath's, a page that draws itself growing and drying its, the
+    #   pages' pictures worked out ahead before its first frame, Play waiting
+    #   for them). Spent first: the work-ahead's loop went into
+    #   lib/watercolor.js (ahead), one for both players and Flip (-285 B).
+    #   95,367 B measured.
+    EMBED_RATCHET = 95_367
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

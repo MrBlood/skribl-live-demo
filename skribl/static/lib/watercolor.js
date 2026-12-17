@@ -241,7 +241,7 @@
     var pbox = [], dbox = [], ubox = [];
     for (var b0 = 0; b0 < NP; b0++) { pbox.push(null); dbox.push(null); ubox.push(null); }
     var rbox = null, full = true, GD = new Uint8Array(N), showWet = false;
-    var RG = rgb(opts.ground || '#ffffff').map(lin);
+    var groundHex = opts.ground || '#ffffff', RG = rgb(groundHex).map(lin);
     var TOOTH = 0, ABSORB = 0.6, HOLD = 1;
     var RL = new Float32Array(N * 3), GND = new Float32Array(N * 3);
     var off = global.document ? global.document.createElement('canvas') : null, ox = null, img = null;
@@ -507,10 +507,10 @@
      * the drawing's clock waits for it (held grows by every step it takes):
      * the next take paints on the paper as it dried. Answers whether it is
      * dry; with `until` it stops at that deadline and is asked again. */
-    function settle(until) {
+    function settle(until, max) {   // max: at most that many steps (a file's hold, dryOver)
       pen = null;
-      var n = 0;
-      while (box && n < 600) {
+      var n = 0, cap = max > 0 ? Math.min(600, max) : 600;
+      while (box && n < cap) {
         steps++; held++; step(steps); n++;
         if (until && global.performance && global.performance.now() > until) break;
       }
@@ -660,7 +660,9 @@
       snapshot: snapshot, restore: restore, reset: reset,
       wetness: function (on) { showWet = !!on; full = true; },
       paper: function (id) { paper(id); },
-      ground: function (hex) { RG = rgb(hex).map(lin); full = true; },
+      // The same ground again changes nothing (each painter sets it every
+      // time it catches the water up): a whole new image only for a new one.
+      ground: function (hex) { if (hex === groundHex) return; groundHex = hex; RG = rgb(hex).map(lin); full = true; },
       ms: function () { return (steps - held) * 1000 / HZ; },
       steps: function () { return steps; },
       busy: function () { return !!box; },
@@ -685,7 +687,12 @@
    *
    * The Pad goes on from its own: { wc: its water, from: the points it has
    * already laid } (editor_draw.js, a line added after them: a mirror's
-   * copies, a redo). */
+   * copies, a redo).
+   *
+   * A FLIP'S PAGE ({ page: true }: WATERCOLOR, STEP 2): a page has no takes,
+   * so a point earlier than the one before it is no seam and dries nothing:
+   * no time passed (a page reopened after a reload, whose clock restarted).
+   * A page stays as wet as it was left (the owner's yes, Dec 16). */
   var LINE = 1, MOMENT = 2, LAST = 4, SEAM = 8, DONE = 16;
   function track(strokes, opts) {
     opts = opts || {};
@@ -693,7 +700,7 @@
     var sum = 0, prev = null, line0 = -1, any = false;
     for (var k = 0; k < n; k++) {
       var q = strokes[k] || {}, t = typeof q.t === 'number' && isFinite(q.t) ? q.t : 0;
-      if (prev != null && t < prev) flags[k] |= SEAM;
+      if (prev != null && t < prev && !opts.page) flags[k] |= SEAM;
       sum += prev == null ? 0 : Math.max(0, t - prev);
       prev = t; at[k] = sum;
       if (k === 0 || q.start === true) {
@@ -771,6 +778,133 @@
       time: function (k) { return k < n ? at[k] : sum; }
     };
   }
+  /* A PAGE'S WATER AS A PICTURE (WATERCOLOR, STEP 2: a Flip's pages, in the
+   * editor's onion skin, page underneath and tiles, as it plays and in its
+   * files, and in every player): its points worked through, as left (wet
+   * where it was left wet) or dried out, and the engine's own image kept, a
+   * pixel a cell (cols x rows), which ctx.drawImage(pic, 0, 0, w, h) lays
+   * at the page's size as the engine itself lays it. Null for a page with
+   * no watercolor. One engine is used again for every picture of the same
+   * size and paper, so a long Flip holds one, not one a page. */
+  var scratch = null;
+  function picture(strokes, opts) {
+    if (!has(strokes)) return null;
+    var w = opts.w, h = opts.h;
+    if (!scratch || scratch.size.w !== w || scratch.size.h !== h) scratch = create(w, h, opts);
+    else { scratch.reset(); scratch.paper(opts.paper || ''); }
+    scratch.ground(opts.ground || '#ffffff');
+    var tr = track(strokes, { wc: scratch, page: opts.page !== false }), g;
+    // Whole: a call goes at most so many steps (to, settle), so it is asked again.
+    for (g = 0; g < 1e5 && !tr.reach(strokes.length); g++);
+    if (opts.dried) for (g = 0; g < 1e5 && !tr.end(); g++);
+    return still(scratch, w, h);
+  }
+  // The engine's image as it stands, a pixel a cell.
+  function still(wc, w, h) {
+    var cv = global.document.createElement('canvas');
+    cv.width = wc.size.cols; cv.height = wc.size.rows;
+    var x = cv.getContext('2d');
+    x.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
+    wc.draw(x);
+    return cv;
+  }
+  /* A FLIP'S PAGE IN A PLAYER (the link page, the feed's player, Flip's own
+   * playing and files): its water under its ink, at the page's w x h in the
+   * context's own units. pageWater: the page as it rests, dried, its picture
+   * kept while the page is the same. pageDraws: a page that draws itself,
+   * its water worked through the n points shown so far (a frame's few ms at
+   * a time, so a long way catches up over frames) and dried at its last. */
+  var pics = typeof WeakMap !== 'undefined' ? new WeakMap() : null, revs = pics ? new WeakMap() : null;
+  /* A page's points as they are, in a number: where each is, its size and
+   * its time, so a line moved in place (Flip's Select: a move, a mirror)
+   * is a new page to its water, as a new point is. */
+  function mix(h, q) { return (h * 31 + ((q.x * 100) | 0) + ((q.y * 100) | 0) * 7 + (q.t | 0) * 3 + ((q.size * 100) | 0)) | 0; }
+  function geo(strokes, n) { var h = 0; for (var k = 0; k < n; k++) h = mix(h, strokes[k] || {}); return h; }
+  function pageKey(strokes, o) { return o.w + 'x' + o.h + ':' + (o.paper || '') + ':' + o.ground + ':' + strokes.length + ':' + geo(strokes, strokes.length); }
+  function lay2(ctx, cv, o) {
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cv, 0, 0, o.w, o.h); ctx.restore();
+  }
+  // only: lay it if it is made (warm), never make it here; false if not laid.
+  // made(): how many it has had to make at once, in a frame (verify_flipwater
+  // holds a Flip to none while it plays: they are worked out ahead).
+  var made = 0;
+  function pageWater(ctx, strokes, o, only) {
+    if (!pics || !has(strokes)) return true;
+    var k = pageKey(strokes, o), e = pics.get(strokes);
+    if (!e || e.k !== k) {
+      if (only) return false;
+      made++;
+      e = { k: k, pic: picture(strokes, { w: o.w, h: o.h, paper: o.paper, ground: o.ground, dried: true }) }; pics.set(strokes, e);
+    }
+    if (e.pic) lay2(ctx, e.pic, o);
+    return true;
+  }
+  // exact (a file): worked through to the point, whatever it takes, the same every time.
+  function pageDraws(ctx, strokes, n, o, only, exact) {
+    if (!revs || !has(strokes)) return true;
+    var k = pageKey(strokes, o), r = revs.get(strokes), g, until = exact ? 0 : (global.performance ? global.performance.now() : Date.now()) + 8;
+    if (r && r.k !== k) r = null;
+    // Whole and not drawn here: the page as it rests (a poster, a seek to its end).
+    if (n >= strokes.length && !(r && r.tr && r.tr.at())) { pageWater(ctx, strokes, o, only); return true; }
+    if (!r) { r = { k: k, wc: create(o.w, o.h, o), tr: null }; revs.set(strokes, r); }
+    if (!r.tr || n < r.tr.at() || (r.tr.ended() && n < strokes.length)) { r.wc.reset(); r.tr = track(strokes, { wc: r.wc, page: true }); }
+    // At its last point it dries out, a frame's few ms at a time: false
+    // until it is dry (a player at rest there asks again next frame).
+    var done = n >= strokes.length ? r.tr.end(until) : (r.tr.reach(n, until), true);
+    if (exact) for (g = 0; g < 1e5 && !(n >= strokes.length ? r.tr.end() : r.tr.reach(n)); g++);
+    r.tr.draw(ctx);
+    return exact || done;
+  }
+  /* A FLIP'S PAINT WORKED OUT AHEAD (the link page, the feed's player,
+   * Flip's own Play): each page's dried picture, made a frame's few ms at a
+   * time, so no page waits on its first showing (one took 160ms here, Dec
+   * 16: a Flip's first loop stuttered). warm(pages, o, until, me): the
+   * pages' strokes in the order they are wanted; true once every picture is
+   * made, and pageWater lays each at once. `me` is the caller's own (a
+   * player, an editor), so two Flips worked out at once each go on where
+   * they stopped; its engine goes once all are made. */
+  function warm(pages, o, until, me) {
+    if (!pics) return true;
+    me = me || {};
+    var k0 = o.w + 'x' + o.h + ':' + (o.paper || '') + ':' + o.ground;
+    if (me.k0 !== k0) { me.k0 = k0; me.st = null; me.key = ''; me.tr = null; me.wc = null; }
+    for (var i = 0; i < pages.length; i++) {
+      var st = pages[i];
+      if (!has(st)) continue;
+      var k = pageKey(st, o), e = pics.get(st);
+      if (e && e.k === k) continue;
+      if (me.st !== st || me.key !== k || !me.tr) {
+        if (!me.wc) me.wc = create(o.w, o.h, o);
+        else me.wc.reset();
+        me.st = st; me.key = k; me.tr = track(st, { wc: me.wc, page: true });
+      }
+      if (!me.tr.end(until)) return false;
+      pics.set(st, { k: k, pic: still(me.wc, o.w, o.h) });
+      me.st = me.tr = null;
+    }
+    me.wc = null;
+    return true;
+  }
+  /* AND ITS LOOP, ONE FOR THE THREE (the link page, the feed's player,
+   * Flip's Play): warm() on each animation frame, a frame's few ms each, the
+   * pages `first` names before the rest. Null when nothing is left to make
+   * (no paint, or all of it made in its first few ms); else a handle, and
+   * done() once all are made, unless stop() ended it first. wo() gives the
+   * size, paper and ground as they are then; me, the caller's own (warm). */
+  function ahead(frames, first, wo, done, me) {
+    var list = [], h = { on: true, stop: function () { h.on = false; } }, t = function (ms) { return (global.performance ? global.performance.now() : Date.now()) + ms; };
+    (first || []).concat(frames.map(function (f, i) { return i; })).forEach(function (i) { if (frames[i] && frames[i].strokes) list.push(frames[i].strokes); });
+    me = me || {};
+    if (warm(list, wo(), t(4), me)) return null;
+    global.requestAnimationFrame(function step() {
+      if (!h.on) return;
+      if (!warm(list, wo(), t(8), me)) { global.requestAnimationFrame(step); return; }
+      h.on = false; done();
+    });
+    return h;
+  }
   /* Whether a drawing's points hold any watercolor (a player asks before it
    * fetches this file: the same test, written there). */
   function has(strokes) {
@@ -822,16 +956,39 @@
    * catches up over frames; a seek behind starts from a state the track
    * saved. tl: the replay's timeline (its entries' `i`, the drawing's own
    * index), with its water in tl.water; i: the entries drawn; ms: its clock. */
-  function follow(tl, i, ms) {
+  // exact (a file: the GIF, the videos): where the replay stands, whatever it
+  // takes, not a frame's few ms, so the file is the same every time.
+  function follow(tl, i, ms, exact) {
     var w = tl.water;
     if (!w) return;
-    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, until = (global.performance ? global.performance.now() : Date.now()) + 8;
+    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, g, until = exact ? 0 : (global.performance ? global.performance.now() : Date.now()) + 8;
     w.played = true;
     w.seek(k);
-    if (w.reach(k, until) && i > 0 && i < tl.length) {
-      var a = tl[i - 1].playT, b = tl[i].playT;
-      w.toward(tl[i].i | 0, b > a ? (ms - a) / (b - a) : 0, until);
+    var got = w.reach(k, until);
+    if (exact) for (g = 0; g < 1e5 && !got; g++) got = w.reach(k);
+    if (got && i > 0 && i < tl.length) {
+      var a = tl[i - 1].playT, b = tl[i].playT, f = b > a ? (ms - a) / (b - a) : 0;
+      got = w.toward(tl[i].i | 0, f, until);
+      if (exact) for (g = 0; g < 1e5 && !got; g++) got = w.toward(tl[i].i | 0, f);
     }
+  }
+  /* A FILE'S HOLD (the Pad's GIF and videos): after the last point the
+   * water dries out over the hold, frac of the way (0..1) by its steps,
+   * counted once on a copy, so the file is the same every time and ends on
+   * the drawing as it rests, as the replay does. */
+  function dryOver(tl, frac) {
+    var w = tl && tl.water, g;
+    if (!w || !w.water) return;
+    var wc = w.water;
+    if (!w.dryAt) {
+      for (g = 0; g < 1e5 && !w.reach(w.flags.length); g++);
+      var s0 = wc.snapshot(), a = wc.steps();
+      for (g = 0; g < 1e5 && !wc.settle(); g++);
+      w.dryAt = { a: a, n: wc.steps() - a };
+      wc.restore(s0);
+    }
+    var goal = w.dryAt.a + Math.ceil(w.dryAt.n * Math.max(0, Math.min(1, frac)));
+    for (g = 0; g < 1e5 && wc.steps() < goal && wc.busy(); g++) wc.settle(0, goal - wc.steps());
   }
   /* After its last point: the water dries out a frame's few ms at a time.
    * True when it is dry. */
@@ -840,7 +997,8 @@
   }
 
   global.SkriblWatercolor = {
-    create: create, track: track, has: has, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
-    CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish
+    create: create, track: track, has: has, picture: picture, pageWater: pageWater, pageDraws: pageDraws, warm: warm, ahead: ahead, mix: mix, geo: geo,
+    made: function () { return made; }, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
+    CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish, dryOver: dryOver
   };
 })(window);

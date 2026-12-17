@@ -496,9 +496,16 @@ if _marker in _appjs:
     # and resting it +8. PLAYER code in the player: the link page plays the
     # water. Removed before asking: the water's own code went into
     # lib/watercolor.js, which only a drawing with water fetches.
+    #
+    # 1859 -> 1865 at its second step (Flip and the files), measured 1865: a
+    # Flip's pages' paint on the link page (the page's size for it, the page
+    # underneath's water, a drawing page drying at rest, the pages worked out
+    # ahead with Play waiting). PLAYER code in the player: the link page plays
+    # a Flip's paint. Removed before asking: the work-ahead's loop went into
+    # lib/watercolor.js (ahead).
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1859,
-          f"{_player_lines} lines reachable against a ceiling of 1,859")
+          _player_lines <= 1865,
+          f"{_player_lines} lines reachable against a ceiling of 1,865")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went
