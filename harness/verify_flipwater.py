@@ -22,6 +22,9 @@ paints it; the Pad's files paint the Pad's.
            pen lifted), wet paint going on moving; the fill's walls are what
            the page shows, paint too, photo or not; the onion skin's ghost
            holds the page before's paint.
+  reopen   A page reopened after a reload goes on from where its points left
+           off (its clock began near 0 again, behind them, and held its water
+           still until it caught up).
   play     Flip's Play: every page's dried picture is made before the pages
            turn (ready), so none is made while they do; a page that draws
            itself paints as it draws.
@@ -312,6 +315,36 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(700)
         ghost = pg.evaluate("() => { const d = onionCv.getContext('2d').getImageData(0, 0, onionCv.width, onionCv.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 20) n++; return n; }")
         check("the onion skin shows the page before's paint in its ghost, as it was left", ghost > 3000, str(ghost))
+        ctx.close()
+
+    # ------------------------------------------------------------------ reopen
+    if part("reopen"):
+        print("\nREOPEN — a page's water after a reload")
+        # A page's points carry the clock of the sitting they were drawn in, and
+        # the next sitting's clock starts near 0 again: painted 9s in, the
+        # reopened page's points stand some 10s ahead of it.
+        ctx, pg = flip(b)
+        pg.wait_for_timeout(9000)
+        paint(pg)
+        fstroke(pg, 0.4)
+        pg.wait_for_timeout(600)
+        pg.evaluate("() => saveNow()")
+        pg.wait_for_timeout(1500)
+        pg.reload()
+        pg.wait_for_timeout(1500)
+        pg.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
+        paint(pg)
+        n0 = pg.evaluate("() => frame().strokes.length")
+        fstroke(pg, 0.6)
+        pg.wait_for_timeout(100)
+        ro = pg.evaluate("""(n0) => new Promise(r => { const w = _flipWater.live(), s = frame().strokes, a = w ? w.ms() : null;
+          setTimeout(() => r({ pts: s.length, before: n0 ? s[n0 - 1].t : null, first: s[n0] ? s[n0].t : null, last: s[s.length - 1].t,
+            ms0: a, ms1: w ? w.ms() : null }), 1500); })""", n0)
+        check("a page reopened after a reload goes on from where its points left off: a line laid on it runs on in time (its points'"
+              " times from the page's last on, its own last well after its first), and its water's clock runs with the time spent on it"
+              " (1.5s in 1.5s), never held until this sitting's clock catches up with the points",
+              n0 > 10 and ro["ms0"] is not None and ro["ms1"] - ro["ms0"] >= 1000 and ro["first"] is not None
+              and ro["first"] >= ro["before"] and ro["last"] > ro["first"] + 100, json.dumps({"points": n0, **ro}))
         ctx.close()
 
     # ------------------------------------------------------------------ play

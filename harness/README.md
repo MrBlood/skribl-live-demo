@@ -1332,8 +1332,9 @@ stays a sleep.
   and in the feed (each page's paint, the drawing page growing its, no
   picture made while it plays); every frame of the Pad's PNG, GIF, MP4 and
   WebM and Flip's GIF (colour and see-through), MP4 and WebM, the encoders
-  stood in for. `FLIPWATER_ONLY=engine,editor,play,players,files` runs a
-  part. Thirty-one breaks, each red by its own row.
+  stood in for; a page reopened after a reload going on from where its
+  points left off. `FLIPWATER_ONLY=engine,editor,reopen,play,players,files`
+  runs a part. Thirty-two breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left

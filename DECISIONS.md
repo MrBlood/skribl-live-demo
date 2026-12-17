@@ -66228,6 +66228,15 @@ and the tiles; dried as the Flip plays, in its files and in every player.
   never a take's end that dries the water (`track`'s page mode).
 - A COPY IS THE PAGE AS IT IS NOW: Duplicate copies the points, and the
   copy's water is worked out from them, wet where the page was.
+- A PAGE REOPENED GOES ON WHERE ITS POINTS LEFT OFF (found while the drop
+  was built, before this merged). A page's points carry the clock of the
+  sitting they were drawn in, and a reopened Flip's page clock began near 0
+  again, behind them: its water stood still, and every new point took the
+  last one's time, until the new sitting's clock caught up (minutes, after a
+  long sitting; measured, the water's clock held at 1.10 s over 1.5 s). A
+  page met for the first time with points on it now starts its clock at its
+  last point's time, and a copy of the page you are on at that page's, so
+  it is the page as it is now.
 - The paper's buttons (Wet paper, Dry paper, Tilt) are lines of their own on
   the page, one step of Undo each, as on the Pad.
 - A LINE MOVED WITH SELECT TAKES ITS WATER ALONG. Select moves, mirrors and
@@ -66290,8 +66299,8 @@ THE ENGINE: a page's picture is the whole of its water however long a pause
 it is whole); the same ground set twice no longer repaints the whole image
 (it had made Flip's first try redraw every frame).
 
-`verify_flipwater` (new, 36 rows) holds it, shown red thirty-one ways, one
-at a time: the page's no-takes rule, a picture cut short by a long pause, two
+`verify_flipwater` (new, 37 rows) holds it, shown red thirty-two ways, one
+at a time: the page's no-takes rule, a reopened page's water held still, a picture cut short by a long pause, two
 work-aheads at once undoing each other, a moved line's picture kept, a file's
 drawing page not worked out exactly, a water line never beginning on Flip,
 a page's clock counting time away, a copy dried, the paper's button not its

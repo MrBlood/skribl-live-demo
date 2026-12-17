@@ -40,8 +40,23 @@
 
     function clock(f) {
       var c = clocks.get(f);
-      if (!c) { c = { off: 0, leftAt: null }; clocks.set(f, c); }
+      if (!c) { c = { off: start(f), leftAt: null }; clocks.set(f, c); }
       return c;
+    }
+    /* WHERE A PAGE'S CLOCK STARTS, the first time it is met: a page with no
+     * points at this visit's own time; a copy of the page you are on
+     * (Duplicate) at that page's time, so it is that page as it is now; any
+     * other page with points on it (reopened after a reload, pasted) at its
+     * last point's time, so its water goes on from where its points left off.
+     * Reopened, its clock began near 0 again, behind its points: its water
+     * stood still, and every new point took the last one's time, until this
+     * visit's clock caught up with them (minutes, after a long sitting). */
+    function start(f) {
+      var s = f && f.strokes, n = s ? s.length : 0, lt = n && s[n - 1] ? s[n - 1].t : null;
+      if (typeof lt !== 'number' || !isFinite(lt)) return 0;
+      var cs = cur && cur !== f && cur.strokes, cc = cs && clocks.get(cur);
+      if (cc && cs.length === n && cs[n - 1] && cs[n - 1].t === lt) return cc.off;
+      return global.performance.now() - lt;
     }
     /* The page you are on, noted each time it is painted as such: time from
      * leaving a page to coming back to it is not the page's. */
