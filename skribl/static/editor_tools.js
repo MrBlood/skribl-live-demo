@@ -133,9 +133,10 @@
       current: () => color,        // the lens ring's bottom half
       // stopPicking, not just the lib's disarm: it also restores the
       // lock/eraser/normal cursor cue, same as the tap path.
-      // A pick closes the drawer, as Flip's does: the colour is chosen and the
-      // canvas it came from is what the artist wants to see next.
-      onPick: hex => { setPenColor(hex); stopPicking(); if (typeof openDrawer === 'function') openDrawer(null); },
+      // A pick puts you back in the open drawer, as Flip's does (the owner's
+      // "All yes", Dec 17: the drawer stays open while you draw). It closed
+      // the drawer: the colour chosen, the canvas was thought what came next.
+      onPick: hex => { setPenColor(hex); stopPicking(); },
     });
   }
 

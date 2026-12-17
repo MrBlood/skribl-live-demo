@@ -683,19 +683,15 @@ with sync_playwright() as p:
             check(f"{editor}: another drawer opening closes it, and the words with it, Text still chosen",
                   not s["open"] and s["hidden"] and s["place"] is None and other in ("photo", "music") and now == ["shape", "text"]
                   and q.evaluate(COUNT[editor]) == n1, f"open {s['open']}, words {s['place']}, the open drawer {other!r}, tool {now}")
+            # The first press: a drawer open, a press on the drawing still does what the tool does (the
+            # owner's "All yes", Dec 17, "The drawer stays open while you draw"; on the Pad the first
+            # press only closed the drawer until then), and Text's drawer takes the other one's place.
             place_words(q, 0.5, 0.75)
-            first = None
-            if editor == "pad":
-                # The Pad's rule for every drawer: a press on the drawing with
-                # one open closes it and draws nothing (editor_draw.js).
-                first = [q.evaluate(DRAWER[editor]), q.evaluate("() => SkriblText.isOpen()")]
-                place_words(q, 0.5, 0.75)
             s = q.evaluate(SHEET)
             other = q.evaluate(DRAWER[editor])
-            check(f"{editor}: ...and a press on the drawing brings Text back, closing that one"
-                  + (" (on the Pad, as with every drawer there, the first press only closes it)" if editor == "pad" else ""),
-                  s["open"] and s["place"] is not None and other == "text" and (first is None or first == [None, False]),
-                  f"open {s['open']}, words {s['place']}, the open drawer {other!r}" + (f"; after the first press {first}" if first else ""))
+            check(f"{editor}: ...and the first press on the drawing brings Text back, closing that one",
+                  s["open"] and s["place"] is not None and other == "text",
+                  f"open {s['open']}, words {s['place']}, the open drawer {other!r}")
             q.click("#penToolBtn")
             q.wait_for_timeout(300)
             s = q.evaluate(SHEET)

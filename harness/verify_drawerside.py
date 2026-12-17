@@ -38,13 +38,13 @@ On the Pad (How it works' cat) and Flip (its bouncing ball):
   THE BRUSH RING: Flip's ring stays on the pointer over the drawing before a
   drawer, with it beside, and home again (the slide's end sends a resize,
   which clears Flip's kept place of the drawing).
-  STILL WHERE IT POINTS: a press on the drawing puts a drawer away, as
-  below. Flip draws with it and its drawer goes on the click that ends the
-  stroke, so the drawing holds still while the pen is down, every point
-  landing where it is drawn, and glides home after (a drawer put away on
-  the press would glide it under the pen); the Pad's first press draws
-  nothing, and the drawing glides home. On both, the drawer gone, a stroke
-  lands where it is drawn.
+  STILL WHERE IT POINTS: a press on the drawing draws with the drawer
+  beside it, and the drawer stays (the owner's "All yes", Dec 17: "The
+  drawer stays open while you draw"; verify_drawerstays holds the rest), so
+  the drawing holds still under the pen, every point landing where it is
+  drawn, and stays where it slid. (A press put a drawer away: Flip's on the
+  click that ended the stroke, the Pad's on the press, drawing nothing.) On
+  both, the drawer put away, a stroke lands where it is drawn.
 
 ROOM FOR THE DRAWER (the owner's "All yes", Nov 26, to the Room for the
 Drawer mock, after "why is the drawer opening on the bottom?"):
@@ -396,9 +396,9 @@ with sync_playwright() as pw:
     # Flip keeps its drawing's place (flip.js invalidatePadRect, on a resize):
     # without the resize at the slide's end its strokes would land 50-64px off.
     PTS = {"Pad": ("() => strokes.length", "(n) => strokes[n] ? [strokes[n].x, strokes[n].y] : null",
-                   "() => { const s = getCanvasLogicalSize(); return [s.width, s.height]; }"),
+                   "() => { const s = getCanvasLogicalSize(); return [s.width, s.height]; }", "strokes"),
            "Flip": ("() => frame().strokes.length", "(n) => frame().strokes[n] ? [frame().strokes[n].x, frame().strokes[n].y] : null",
-                    "() => [CW, CH]")}
+                    "() => [CW, CH]", "frame().strokes")}
     def stroke(q, ed, fx=0.25, fy=0.75):
         """A stroke begun `fx` across and `fy` down the drawing: its first point, the drawing's logical size."""
         box = q.evaluate("(cv) => { const c = document.getElementById(cv).getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }", ED[ed]["cv"])
@@ -420,10 +420,11 @@ with sync_playwright() as pw:
         c, q = boot(b, ed, (1440, 900), load=False)
         open_(q, ed, "draw", wait=900)
         slid = q.evaluate(SHIFT)
-        if ed == "Flip":
-            # Flip draws with a press on the drawing, and its drawer goes on the click that ends it (its own
-            # rule, as below): the drawing holds still while the pen is down, every point landing where it is
-            # drawn, and glides home after. A drawer put away on the press would glide it under the pen.
+        if True:
+            # A press on the drawing draws with the drawer beside it, and the drawer stays (Dec 17, "The drawer
+            # stays open while you draw"): the drawing holds still under the pen, every point landing where it is
+            # drawn, and stays where it slid. (Flip's drawer went on the click that ended the stroke, the Pad's
+            # first press put it away and drew nothing.)
             box = q.evaluate("(cv) => { const c = document.getElementById(cv).getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }", ED[ed]["cv"])
             n0 = q.evaluate(PTS[ed][0])
             x, y = box[0] + box[2] * 0.25, box[1] + box[3] * 0.75
@@ -436,26 +437,19 @@ with sync_playwright() as pw:
                 lefts.append(q.evaluate("(cv) => document.getElementById(cv).getBoundingClientRect().left", ED[ed]["cv"]))
             q.mouse.up()
             q.wait_for_timeout(900)
-            pts = q.evaluate("(n) => frame().strokes.slice(n).map(p => [p.x, p.y])", n0)
+            pts = q.evaluate(f"(n) => ({PTS[ed][3]}).slice(n).map(p => [p.x, p.y])", n0)
             lg = q.evaluate(PTS[ed][2])
-            home = not q.evaluate(SHIFT) and not q.evaluate("() => !!(skriblDrawers.beside && skriblDrawers.beside())")
+            stays = q.evaluate(f"() => {ED[ed]['ctl']}.current()") == "draw" and q.evaluate(SHIFT) == slid \
+                and q.evaluate("() => !!(skriblDrawers.beside && skriblDrawers.beside())")
             last_at = ((x + 48 - box[0]) / box[2], (y - 24 - box[1]) / box[3])
-            check(f"Flip: with the drawer beside (the drawing slid {slid}), a stroke drawn on the drawing holds it still under the pen"
-                  " while it is down, its first and last points landing where they were drawn, and it glides home after",
+            check(f"{ed}: with the drawer beside (the drawing slid {slid}), a stroke drawn on the drawing holds it still under the pen"
+                  " while it is down, its first and last points landing where they were drawn, and the drawer stays beside, the"
+                  " drawing where it slid (Dec 17: the drawer stays open while you draw)",
                   bool(slid) and len(pts) >= 2 and all(abs(v - box[0]) <= 0.5 for v in lefts) and lands(pts[0], lg)
-                  and lands(pts[-1], lg, *last_at) and home,
+                  and lands(pts[-1], lg, *last_at) and stays,
                   json.dumps({"lefts": [round(v, 1) for v in lefts], "from": round(box[0], 1), "first": pts[:1], "last": pts[-1:],
-                              "logical": lg, "slid": slid, "home": home}))
+                              "logical": lg, "slid": slid, "stays": stays}))
             close_(q, ed)
-        else:
-            # The Pad's first press on the drawing puts a drawer away, as it does below (and draws nothing).
-            box = q.evaluate("(cv) => { const c = document.getElementById(cv).getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }", ED[ed]["cv"])
-            q.mouse.click(box[0] + box[2] * 0.6, box[1] + box[3] * 0.4)
-            q.wait_for_timeout(900)
-            away = q.evaluate(f"() => {ED[ed]['ctl']}.current()") is None and not q.evaluate("() => !!(skriblDrawers.beside && skriblDrawers.beside())")
-            check(f"Pad: with the drawer beside (the drawing slid {slid}), the first press on the drawing puts it away, as below,"
-                  " and the drawing glides home",
-                  bool(slid) and away and not q.evaluate(SHIFT), json.dumps({"slid": slid, "away": away}))
         # Home again: a stroke lands where it is drawn.
         first, lg = stroke(q, ed, 0.7, 0.3)
         c.close()

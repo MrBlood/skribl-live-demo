@@ -66471,3 +66471,198 @@ default's, so no other words show before the script runs. How it works:
 Water, measuring the four lines afresh, and the drawer's words as the slider
 moves and as the page is served: red with the old words in the script (both
 rows) and with the old words left in the served page (the second).
+
+## After v331 -- The drawer stays open while you draw (the owner's "All yes", Dec 17)
+
+The owner, Dec 17, 6:34 AM, with a picture of the Pad on their desk, the
+draw drawer beside the drawing: "I think we should leave the drawer open
+because when you are drawing/painting you need to change colors, or color
+settings frequently so it's a pain to have to open the drawer all the time
+to change settings (colors, thickness, etc..). on a desktop it doesn't seem
+to affect the canvas size. that makes sense right? i know it's different on
+the phone, but you can scroll up for canvas and down for drawer, so leave
+that open too probably". Read in the record first: no decision of theirs
+put a drawer away on a press. The Pad's press with a drawer open closed it
+and drew nothing ("no stray dot", an old rule); Flip's tap away closed it
+on a click anywhere outside it, a line's end, a page's tile, Undo, and a
+colour picked from it. The mock (https://claude.ai/artifact/HE7N26eaZ6Z4Ff7V6nvv1Y),
+tried in the real Pad and Flip with a flag, measured it: beside the drawing
+on a desk, all of the drawing shows either way; on a 402px phone, with the
+drawer open, 63% of it shows above the drawer, 15% with a tile open (the
+drawer at full height), and all of it scrolled up, the drawer still open
+below. The owner's "All yes" took its four:
+
+1. THE DRAWER STAYS OPEN UNTIL IT IS PUT AWAY (its button again, the tab
+   beside the drawing, the grey bar on a phone). A press on the drawing
+   draws. Pad and Flip, desk and phone: in Flip a line, a page's tile, Undo
+   and a colour from the drawer no longer put it away (its tap away is gone
+   for the drawers; the tools tray, which floats over the dock, keeps it).
+2. WHILE THE PEN IS DOWN IT FADES with the header and the dock, to a tenth,
+   after the same 0.12 s, so a quick tap never blinks it, and is whole again
+   the moment the pen lifts; its tab beside the drawing with it. The drawer
+   itself fades, not only its contents: every drawer is solid paper now,
+   with no backdrop-filter (measured, both editors, phone and desk), so the
+   v315 WebKit rule has no blurred layer to keep stale.
+3. EVERY DRAWER THE SAME: Photo's and Music's stay open too.
+4. THE EYEDROPPER'S PICK LEAVES THE DRAWER OPEN, in both editors (on a phone
+   the page comes back to the drawer, as an abandoned pick always did).
+
+Not changed: Recolor still puts the drawer away (a mode chosen, its bar
+taking the dock's row, the owner's), and Text's drawer keeps its own.
+
+How it works says it in "Menus & panels": "A drawer stays open while you
+draw, fading while your pen is down, so a colour or a size is always one
+tap away."
+
+`verify_drawerstays` (new) holds it, shown red eleven ways, one at a time:
+the Pad's press putting a drawer away, Flip's tap away for the draw drawer,
+for Photo and Music, Flip's colour putting it away, no fade, a fade with no
+delay (a tap blinks it), the tab left whole, a fade that ignores Reduce
+Motion, each editor's pick putting the drawer away, and the tray no longer
+going on a tap away. `verify_drawerside`'s two rows that held the old rule
+(the Pad's first press put the drawer away; Flip's went on the click ending
+a stroke) now hold the new one; `verify_helpclaims` holds the new sentence
+to rows.
+
+THE FULL BATTERY, before merging, since a press on the drawing is in
+almost every suite: 227 suites side by side on three servers, in CI's
+fonts, Dec 17, 7:04 to 9:45 AM. Three were red, each named:
+- `verify_parity` 435/436, a real fault, FIXED BEFORE MERGING. A pick grows
+  the drawer: its colour joins the recent ones, a row 22px taller. While a
+  pick put the drawer away and a fresh open revealed it again, nobody saw
+  it; kept open, its end went 22px down, past the bottom of a phone's
+  screen, after a pick and after a pick abandoned ("an abandoned pick
+  (Escape) puts the open colour panel back on screen, top to bottom", red
+  on Flip: its end at 858 on an 844px screen). So when the eyedropper gives
+  the drawer back (`lib/drawerdetent.js` veil), the page goes on just far
+  enough to show the whole of it, in the same frame, never so far that the
+  drawer's top passes under the header: its end at 836 now, the page 22px
+  further down, in both editors (measured on a 390px phone, the fix and
+  the tree without it side by side). `verify_drawerstays`' pick rows ask
+  for the whole drawer on the screen (red without it on a phone, both
+  editors), and the parity row is green again.
+- `verify_text` 244/245, a row holding the old rule: with another drawer
+  open in place of Text's, the Pad's first press on the drawing only put
+  that drawer away. Turned: the first press brings Text back, in both
+  editors (red with the old Pad rule put back: 244/245, that row alone).
+- `verify_sheetstill` 27/28 beside the others: the Pad on a desk, "what
+  each choice shows or takes away glides" (Wrapping paper). Green alone,
+  28/28. Beside them the glide, read on every frame, missed one: its first
+  step (20px), then a frame that did not move, then 73px. The same after
+  the fix, 27/28 beside, 28/28 alone. Brought on purpose it did not come:
+  beside `verify_ux` and `verify_parity` at once, main's own tree and this
+  one took turns, three rounds each, and all six were green. The suite
+  opens no drawer, and nothing of this change reaches its sheet: the box,
+  not the tree.
+
+PAD AND FLIP: shared, as the rule says; each editor's own code (the Pad's
+press, Flip's tap away and its colour picks) changed alike.
+
+## After v331 -- Handoff, Dec 17 morning: watercolor in both editors, the canvas alive, the drawer stays open; main green
+
+The session that began Dec 15 in the evening (Mountain Time) went on through
+Dec 16 and into Dec 17's morning. The owner, Dec 17, about 7:30 AM: "when you
+are done with this work, tidy up and give me a clean tree for the next
+session", then: "I want the new chat to pick up where we are and not leave
+anything hanging from this chat ... I want this to be perfect." Not sealed
+since v331, and that is fine.
+
+MERGED (each with its own entry above):
+- #1366 (Dec 15, 11:08 PM): Handoff, Dec 15 evening.
+- #1367 (Dec 16, 4:59 AM): the drawer says what each paper does to Ink and
+  the Pencil.
+- #1368 (5:43 AM): the Gallery eye's words by kind (the review's B00, A).
+- #1369 (6:08 AM): deleting an account takes its drafts and drawings, a copy
+  offered first (B01, B).
+- #1371 (6:41 AM): a way back in for a lost passkey (B02, A).
+- #1372 (7:50 AM): scratch to watch, the drawing a record under the finger,
+  everywhere.
+- #1373 (12:07 PM): the names in one place (the naming brief), and BloobToob
+  live.
+- #1374 (12:42 PM): the lens sees the drawing (an empty canvas's words and
+  papers step back while it is out).
+- #1375 (1:51 PM): watercolor, step 1: the paint in the Pad.
+- #1378 (4:46 PM): BloobToob's TV fits on a phone.
+- #1380 (9:29 PM): watercolor, step 2: Flip and the files, with a fix found
+  after its battery (a Flip page reopened after a reload had frozen its wet
+  paint).
+- #1381 (10:10 PM): the canvas is alive: the drop and Let it dry.
+- #1382 (Dec 17, 5:17 AM): the Water slider says how long the paint moves
+  (the owner: "Your pick").
+- #1383 (Dec 17, late morning): the drawer stays open while you draw,
+  with this handoff in it; its full battery here found one fault, fixed
+  before merging (its entry above).
+
+MAIN: green at 87ac8a7 (#1382), read at 6:12 AM. #1383's own run is read
+after it merges and before the owner is told the new chat can start; the
+next session's starter says how it went (a red there runs once more and is
+named, as always). Reds since the last handoff, each named and each
+green after: at df9bdb3 (#1367) `verify_musiclane` 43/44 on sqlite 6/8, a
+glide read on every frame (Flip, phone), green at the next push (#1370
+closed itself); at 636ff27 (#1373) `verify_socialmute` 64/65 on sqlite 8/8,
+"section 1 ran to its end" (a section stopped early), green at the next push
+(#1376), not looked into further; at da0a918 (#1375) every postgresql shard,
+Docker Hub refusing the postgres:16 image (the runner, not the tree), green
+on a re-run (#1377); at c64ca4a (#1378) `verify_flipbeat` 39/40 on postgresql
+1/8, a timing row, green on a re-run (#1379). The run at 23d7206 (#1369) was
+cancelled by #1371's push, which ran green.
+
+OPEN: nothing. No pull request, no scheduled task, no server; the session
+branch holds only what main holds. Two of this session's branches, both
+merged, are still on GitHub: cal/watercolor-step1 (#1375, then #1380) and
+cal/lens-fix (#1374). Deleting a branch from here is refused (git's delete
+is cut off, and the API answers "Write access to this GitHub API path is
+not permitted through this proxy"), so they stay; the owner can delete
+them on GitHub's branches page, or leave them.
+
+THE OWNER'S CALLS ON FILE (none asked and waiting): in FUTURE.md 6ax, Let it
+dry's time-lapse in every replay too (in a replay it dries in a blink, as
+Done's drying does), Select's Color on a water line, step 3 (8x and 16x
+keeping up with the paint, a watercolor example), a long painting kept
+packed; the eyedropper and its lens reading paint (a fix, not yet asked). The
+daily doodle and the flourish on hold by the owner's word. The first form of
+the alive-canvas mock, a design canvas (https://claude.ai/artifact/D1KT5aqyUnvM1pbw3d4VPx),
+is private and unused: the owner may want it deleted.
+
+THE NEXT SESSION'S FIRST JOB (the owner, Dec 17): "I want the next session
+to again consider the outside developer's review in
+docs/research/blooby-developer-review-and-29-ideas/ (start with its
+README.md). Tell me which of its backlog items and 29 ideas fit Blooby and
+the mission, which don't, and why. I want to pick through these ideas
+because I thought some were great ideas and I can't remember them any
+more." Read its README.md, then Brainstorm.md (the 29 ideas, I01 to I29) and
+Developer-tickets.md (the backlog, B00 to B17), then CAL-READ.md beside them
+(Cal's read of Dec 14, the same question), and what is built since: B00, B01
+and B02 (#1368, #1369, #1371). Bring it as a page the owner can pick
+through: each item in one plain sentence of what it would do for a person,
+where it stands (built, on file, new), whether it fits and why, Cal's picks
+first. Options only: nothing changes until the owner picks.
+
+LEARNED, FOR THE NEXT SESSION:
+- A time that crosses sittings has two clocks. A Flip page's points keep
+  the clock of the sitting they were drawn in; reopened, its own clock
+  began near 0 again, behind them, and its water stood still until it
+  caught up. A page met with points on it now starts at its last point.
+- Room that opens moves what is beside it. The drop's 16px pushed Play
+  37px in one frame; its width now opens from nothing, and the check asks
+  getAnimations two frames in, never reading the box every frame.
+- A header that sheds nothing (Flip's) runs out of room on a narrow phone.
+  Read every control's box at 360, 375 and 402 (on the screen, none over
+  another): a header's scrollWidth never shows a button pushed off its
+  left edge.
+- A wait that never comes true should make its row red (until() answers
+  False), not crash the suite: a crash prints no row, and a calibration
+  reads it as not red.
+- A break for calibration must match its file once: six copies of the
+  header's stroking lines made two breaks no breaks at all.
+- A rule that stops putting something away meets what putting it away
+  hid. A pick's colour made the drawer 22px taller, unseen while the pick
+  put it away and the next open showed it fresh; kept open, its end went
+  past the bottom of the screen. When a thing now stays, walk what used
+  to happen to it just before it went.
+- A rule in the path of a press on the drawing wants the full battery
+  before merging, not a list: here it found a fault in a row about the
+  eyedropper (`verify_parity`) and a row of Text's holding the old rule.
+- After each merge the session branch restarts from main (force-with-lease,
+  merged history only), and the checkout's own branch with it, or the stop
+  hook calls the merged commit unpushed.

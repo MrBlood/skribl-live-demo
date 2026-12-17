@@ -286,6 +286,15 @@
     requestAnimationFrame(function () {
       if (panel.hidden || back == null) return;
       window.scrollTo({ top: back, behavior: 'auto' });
+      // ...AND WHOLE. A pick leaves the drawer open now (the owner's "All yes",
+      // Dec 17: "The drawer stays open while you draw"), and the colour it adds
+      // to the recent ones makes the drawer taller: its end, on screen before
+      // the pick, went 22px under the fold. So the page goes on just far
+      // enough to show it again, in the same frame, never so far that the
+      // drawer's top passes under the header.
+      var r = panel.getBoundingClientRect(), under = r.bottom + 8 - viewH();
+      var go = Math.min(under, r.top - stuckBottom() - 8);
+      if (go > 0) window.scrollTo({ top: back + go, behavior: 'auto' });
     });
   }
 

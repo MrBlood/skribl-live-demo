@@ -676,13 +676,14 @@ function startDraw(e) {
   // fire the lock toast, or create an undo entry. Ignored during recording so a
   // take is never blocked.
   if (repositioning && !recording) { beginPhotoDrag(e); return; }
-  // Tapping the canvas while a drawer is open just dismisses it (no stray dot).
-  // After the eyedropper/reposition checks so those keep working.
-  if (['drawPanel', 'musicPanel', 'photoPanel']
-      .some(i => { const p = document.getElementById(i); return p && !p.hidden; })) {
-    openDrawer(null);
-    return;
-  }
+  // A PRESS ON THE DRAWING DRAWS, WITH A DRAWER OPEN TOO (the owner's "All
+  // yes", Dec 17, to "The drawer stays open while you draw": "when you are
+  // drawing/painting you need to change colors, or color settings frequently
+  // so it's a pain to have to open the drawer all the time"). It put the
+  // drawer away and drew nothing ("no stray dot"). A drawer stays open until
+  // it is put away (its button again, its tab beside the drawing, the grey
+  // bar on a phone), and fades with the header and the dock while the pen
+  // is down (styles.css, THE DRAWERS RECEDE). Flip's is the same (flip.js).
   // Recolor (lib/recolor.js, wired in editor_tools.js): the press recolours
   // the line under it, or each line a drag crosses, and draws nothing. Above
   // the post-record lock, as the eyedropper is: it adds no ink, so a finished

@@ -1373,6 +1373,20 @@ body.stroking .autosave-status {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* THE DRAWERS RECEDE WITH THE REST (the owner's "All yes", Dec 17, to "The
+   drawer stays open while you draw"). A drawer stays open while you draw
+   now (editor_draw.js, flip.js), so while the pen is down it fades with the
+   header and the dock, the same delay out and straight back. The drawer
+   itself fades, not only its contents: every drawer, beside the drawing or
+   below it, is solid paper with no backdrop-filter (measured, both editors,
+   phone and desk), so there is no blurred layer for WebKit to leave stale
+   (the v315 rule above), and the whole of it goes as the mock showed. Its
+   tab beside the drawing goes with it. Hit targets stay. */
+:is(#mediaCard, .drawer-tab) { transition: opacity 0.25s ease; }
+body.stroking :is(#drawPanel, #mediaCard, .drawer-tab) {
+  opacity: 0.1;
+  transition: opacity 0.3s ease 0.12s;
+}
 
 .zoom-hud {
   position: absolute;
