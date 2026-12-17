@@ -6043,16 +6043,17 @@ function setTool(t){
   // or putting it down with the onion skin off brings the ghost or takes it.
   if(_revealWas !== (flipTool === 'reveal') && !onion && !playing && idx > 0) render();
 }
-// Shared with Pad via lib/recentcolors.js. closePop() stays here: Flip's
-// colour popover sits over the canvas, so leaving it open after a pick would
-// cover the drawing. That is layout, and layout is not what gets shared.
+// Shared with Pad via lib/recentcolors.js. A colour picked here leaves the
+// drawer open, as the Pad's does (the owner's "All yes", Dec 17: the drawer
+// stays open while you draw). It closed it, from when Flip's colours were a
+// popover over the canvas; the drawer is beside or below the drawing now.
 let _recent = null;
 function _initRecent(){
   if(_recent || !window.SkriblRecentColors) return;
   _recent = window.SkriblRecentColors.create({
     wrap: recentColorsEl,
     row: recentRow,
-    onPick: hex => { setColor(hex); closePop(); },
+    onPick: hex => { setColor(hex); },
     onChange: list => { recentColors = list; },
   });
 }
@@ -6060,7 +6061,7 @@ function addRecent(hex){ _initRecent(); if(_recent) _recent.add(hex); }
 function renderRecent(){ _initRecent(); if(_recent) _recent.render(); }
 // preset dots — inserted before the static custom picker + eyedropper (Pad order)
 if(window.SkriblPalette) window.SkriblPalette.mount(colorGroup, { before: customWrap,
-  onPick:(hex)=>{ setColor(hex); closePop(); } });
+  onPick:(hex)=>{ setColor(hex); } });
 // custom color picker (static markup)
 // --custom-color + has-color, never an inline background: the CSS keeps the
 // rainbow as a ring so the swatch still reads as the picker (Pad matches).
@@ -6086,8 +6087,8 @@ function _initEyedropper(){
     // Beyond tracking the armed flag: the draw popout covers nearly the whole
     // canvas on a phone, so while armed it is VEILED — visibility only, never
     // the drawer state machine, whose onClose hook would disarm the pick it
-    // is making room for. It reappears the moment picking ends unpicked;
-    // an actual pick still closes it for real (onPick → closePop).
+    // is making room for. It reappears the moment picking ends, picked or
+    // not: a pick leaves the drawer open (the owner's "All yes", Dec 17).
     onChange: v => { picking = v;
                      if (window.SkriblDrawerDetent) window.SkriblDrawerDetent.veil(drawPanel, v);
                      else drawPanel.classList.toggle('eyedropper-veiled', v); },
@@ -6099,7 +6100,7 @@ function _initEyedropper(){
     bg: () => bgColor,
     current: () => color,          // the lens ring's bottom half
     focusHome: () => document.getElementById('penToolBtn'),
-    onPick: hex => { setColor(hex); addRecent(hex); closePop(); },
+    onPick: hex => { setColor(hex); addRecent(hex); },
   });
 }
 function setPicking(v){ _initEyedropper(); if(_eyedropper){ v ? (!picking && _eyedropper.toggle()) : _eyedropper.disarm(); } }
@@ -6115,7 +6116,7 @@ function sampleColorAt(e){
       : '#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
     setColor(hex); addRecent(hex);
   }catch(_){ }
-  setPicking(false); closePop();
+  setPicking(false);   // the drawer stays open, as after the lens's pick
 }
 _initEyedropper();   // the lib binds the button's own click handler
 
@@ -6306,20 +6307,18 @@ document.addEventListener('click',e=>{ const t=e.target;
   // owner, "all yes"). Its taps pass through it to the page, which this would
   // read as a tap away and close it -- the drawer was meant to do nothing.
   if(playing || at('#play')) return;
-  // The drop opens the draw drawer on Let it dry (lib/wetsign.js), as the pen opens it: no tap away.
-  if(!drawPanel.hidden  && !at('#drawPanel')  && !at('#penToolBtn') && !at('#eraserToolBtn') && !at('#wetDrop')) closePop();
-  // #mediaCard, not only the panel and the tabs: the card holds both, and the
-  // seam and padding between them are part of it, not a tap away from it.
-  // Nor is the timeline's copy under the header (#musicFollow), which
-  // lib/musicdrawer.js moves to the page's end: a tap on it goes back up to
-  // the timeline, and it closed the drawer instead.
-  if(!photoPanel.hidden && !at('#photoPanel') && !at('#mediaOpenBtn') && !at('#mediaCard')) hidePhoto();
-  if(!musicPanel.hidden && !at('#musicPanel') && !at('#mediaOpenBtn') && !at('#mediaCard') && !at('#musicFollow')) hideMusic();
+  // A DRAWER IS NO TAP AWAY (the owner's "All yes", Dec 17, to "The drawer
+  // stays open while you draw"): Pen, Photo and Music stay open until put
+  // away (their buttons again, the tab beside the drawing, the grey bar on a
+  // phone), as the Pad's always did. A tap on the drawing, a page, Undo or a
+  // colour put the draw drawer away here, so a colour changed between lines
+  // meant opening it again each time. Only the tools tray, which floats over
+  // the dock, still goes on a tap away; the returns above are kept for it.
   if(toolTray && !toolTray.hidden && !at('#toolTray') && !at('#toolMoreBtn')) hideToolTray();
 });
-// Escape closes the tray. The drawers below the row are dismissed by tapping
-// away from them, which is natural for a docked panel; the tray floats over the
-// canvas, so the key that closes every other overlay should close it too.
+// Escape closes the tray. The drawers stay open until put away (above); the
+// tray floats over the canvas, so the key that closes every other overlay
+// should close it too.
 document.addEventListener('keydown', e => { if(e.key === 'Escape') hideToolTray(); });
 
 /* THE SIZE ROW, under the tools in the tray: how far Liquify, Smudge and Blur
