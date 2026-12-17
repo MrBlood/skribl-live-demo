@@ -119,12 +119,16 @@ CLAIMS = {
                    "verify_parity.py::lifting the finger picks what the lens showed",
                    "verify_parity.py::a click on the drawing picks the colour under the lens",
                    "verify_parity.py::Cancel abandons: the pen keeps its colour"],
-    # Watercolor's tip (the Pad's alone, Dec 16): its own suite holds each claim.
+    # Watercolor's tip (the Pad's since Dec 16, Flip's since step 2): its own suites hold each claim.
     "Watercolor": ["verify_watercolor.py::the drawer: Watercolor the drawer's width under Ink",
                    "verify_watercolor.py::...picked: the tile says Watercolor",
                    "verify_watercolor.py::...and the colour row says Paint",
                    "verify_watercolor.py::the Pad keeps what was painted",
-                   "verify_watercolor.py::posted: the link page at rest and the feed's player"],
+                   "verify_watercolor.py::posted: the link page at rest and the feed's player",
+                   "verify_flipwater.py::Flip's drawer: Watercolor under Ink, picked from the Brush tile",
+                   "verify_flipwater.py::a page stays as wet as it was left",
+                   "verify_flipwater.py::Duplicate: the copy is the page as it is now",
+                   "verify_flipwater.py::...each still page shows its paint, and the page that draws itself grows its paint as it draws"],
     "Brush, Size, Feel, Eraser": ["verify_drawtiles.py::opens its choices, and only its",
                                   "verify_drawtiles.py::the same tile closes it (said at once)",
                                   "verify_drawtiles.py::Marker is the brush, and the tile says so",
@@ -980,7 +984,7 @@ CONTROLS = """(sheets) => { const out = [], seen = new Set();
   return out; }"""
 # A control named in the sheet by other words: its name -> the sheet's phrase.
 CONTROL_ALIASES = {
-    # Watercolor's paper buttons (the Pad's alone): each named by what the tip says it does
+    # Watercolor's paper buttons (the Pad's and Flip's): each named by what the tip says it does
     "Wet paper Soak it first": "wet paper soaks the paper first", "Dry paper Set what’s there": "dry paper sets what's there",
     "Wetness Show the wet": "wetness shows where it's still wet",
     # the header and the dock

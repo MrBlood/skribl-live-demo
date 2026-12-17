@@ -406,6 +406,12 @@
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
     return false;
   }
+  // A Flip's water is on any of its pages (watercolor, step 2).
+  function anyWater(p) {
+    var fs = framesOf(p || {});
+    for (var k = 0; k < fs.length; k++) if (hasWater((fs[k] || {}).strokes)) return true;
+    return false;
+  }
   function grainOf(p, f) {
     var g = (f.background && f.background.grain) || ((p || {}).background || {}).grain;
     return typeof g === 'string' ? g : '';
@@ -418,7 +424,7 @@
         w = [!global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
              !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC),
              !global.SkriblGrain && GRAIN_SRC && grainOf(p, f) && need(GRAIN_SRC),
-             !global.SkriblWatercolor && WATER_SRC && hasWater(f.strokes) && need(WATER_SRC)].filter(Boolean);
+             !global.SkriblWatercolor && WATER_SRC && anyWater(p) && need(WATER_SRC)].filter(Boolean);
     return w.length > 1 ? Promise.all(w) : w[0];
   }
   /* A module this player fetches for some posts alone (the recolours', the
@@ -952,7 +958,7 @@
     /* A far first jump racing there (lib/seekcache.js race(), the owner's
      * pick A): any repaint stops it. Play pressed meanwhile waits for it to
      * land (`queued`), and says it is playing, as it will be. */
-    var racer = null, queued = false;
+    var racer = null, queued = false, warming = null;
     var buffer = null, srcNode = null, gainNode = null, decoding = false;
     var music = null;
     /* PER POST, unlike mute, and that asymmetry is deliberate. Sound is
@@ -1298,7 +1304,8 @@
        * Skater Girl's clock running under the Blooby card, cut off at her
        * canvas's edge). underPageCv is painted again at this backing store's
        * size, on first use. */
-      flipFrames = flipPlan = underPage = underPageCv = lastShown = null;
+      if (warming) warming.stop();   // another drawing's paint, left
+      flipFrames = flipPlan = underPage = underPageCv = lastShown = warming = null;
       if (isFlip(payload, frames)) {
         flipFrames = frames;
         flipFps = payload.fps || 12;
@@ -1320,6 +1327,18 @@
         if (!picked || choice === 'fit') choice = 1;
         rate = choice;
         underPage = (H && H.underOf) ? H.underOf(payload.under, frames.length) : null;
+        /* ITS PAINT, WORKED OUT AHEAD (lib/watercolor.js ahead): each page's
+         * dried picture a frame's few ms at a time, the page underneath and
+         * the pages in play order first, so no page waits on its first
+         * showing; Play waits for the last of them (queued, as for a seek's
+         * race). Never a local named `me`, which is this player: var hoists,
+         * and one would be undefined all through adopt. */
+        var WC = global.SkriblWatercolor;
+        if (WC && WC.ahead) warming = WC.ahead(frames, (underPage ? [underPage.page] : []).concat(flipPlan ? flipPlan.slots : []), pageWo, function () {
+          warming = underPageCv = null;   // the page underneath again, with its paint
+          if (queued && !racer) { queued = false; play(); }
+          else if (state !== 'playing') { if (state === 'idle') renderIdle(); else render(elapsed, true); }
+        });
       } else {
         timeline = buildTimeline(f0.strokes || [], payload.pauseMode);
         /* A LINE RECOLOURED ON THE PAD changes colour when it was changed, as
@@ -1378,6 +1397,10 @@
 
     /* ---- rendering ------------------------------------------------------ */
 
+    // A Flip's page's water is laid at the drawing's size, on its paper and ground.
+    function pageWo() {
+      return { w: Math.round(size.w), h: Math.round(size.h), paper: (under && under.grain) || '', ground: (under && under.color) || '#ffffff' };
+    }
     function clear() {
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1516,7 +1539,10 @@
             var uctx = underPageCv.getContext('2d');
             uctx.__paper = ctx.__paper;
             uctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-            if (fu && fu.strokes && fu.strokes.length) paintStatic(uctx, fu.strokes, underPageCv, pixelRatio);
+            if (fu && fu.strokes && fu.strokes.length) {
+              if (global.SkriblWatercolor) global.SkriblWatercolor.pageWater(uctx, fu.strokes, pageWo(), !!warming);
+              paintStatic(uctx, fu.strokes, underPageCv, pixelRatio);
+            }
           }
           ctx.save();
           ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1544,12 +1570,22 @@
            * including the replay branch, which then threw on undefined.style
            * and was swallowed by the load path's catch as "Couldn't load this
            * Skribl". A flip-only edit broke every REPLAY post on the feed. */
+          /* ITS PAINT (watercolor, step 2): a page's water under its ink, as
+           * it rests, dried; a page that draws itself, its water following
+           * the points shown (lib/watercolor.js pageWater, pageDraws). */
+          var WC = global.SkriblWatercolor;
           if (H && H.drawOf(fr)) {
             var n = H.dueCount(fr, shown.progress);
+            // at its last point it dries out, a frame at a time: at rest there, asked again
+            if (WC && !WC.pageDraws(ctx, fr.strokes, n, pageWo(), !!warming) && state !== 'playing' && !pumping) { pumping = true; global.requestAnimationFrame(pumpPage); }
             if (n) paintStatic(ctx, fr.strokes.slice(0, n), canvas, pixelRatio);
             // and the dot rides it while it plays (the owner's C, after v328)
             if (state === 'playing' && n > 0 && n < fr.strokes.length) flipTip = fr.strokes[n - 1];
           } else {
+            /* While its paint is worked out ahead (warming: the box shows
+             * its picture, the canvas hidden), a page is not made here, at
+             * once, in the tap; play waits, and the page is painted again. */
+            if (WC) WC.pageWater(ctx, fr.strokes, pageWo(), !!warming);
             paintStatic(ctx, fr.strokes, canvas, pixelRatio);
           }
         }
@@ -1601,6 +1637,12 @@
     }
 
     var pumping = false;
+    // A Flip at rest on a page that drew itself: its paint goes on drying.
+    function pumpPage() {
+      pumping = false;
+      if (!flipFrames || state === 'playing') return;
+      if (state === 'idle') renderIdle(); else render(elapsed, true);
+    }
     function pumpWater() {
       pumping = false;
       if (!timeline || !timeline.water || drawn < timeline.length || state === 'playing') return;
@@ -2110,7 +2152,7 @@
        * frame would draw the rest of the way at once: the freeze the race is
        * there to avoid. The box says it plays now, the sound is unlocked now,
        * inside the tap, and landed() comes back here. */
-      if (racer) {
+      if (racer || warming) {
         queued = true;
         if (state === 'idle') state = 'paused';
         look(true);

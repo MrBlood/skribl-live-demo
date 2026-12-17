@@ -194,6 +194,26 @@
     if (window.SkriblNib) window.SkriblNib.paint(ctx, p, sx, sy);
   }
 
+  /* ITS WATER IN A FILE (lib/watercolor.js; watercolor, step 2): the
+   * replay's own (app.js waterFor), where the replay stands at each frame,
+   * worked out exactly (follow), not a frame's few ms, so the file is the
+   * same every time; dried out over the first two thirds of the hold after
+   * its last point (dryOver), so it ends on the drawing as it rests, as the
+   * replay does; laid over the paper and the photo, under the ink. Null for
+   * a drawing with no watercolor. */
+  function fileWater(timeline, totalMs, holdMs) {
+    timeline.water = (typeof waterFor === 'function') ? waterFor(strokes) : null;
+    if (!timeline.water) return null;
+    const lg = getCanvasLogicalSize(), W = window.SkriblWatercolor;
+    return {
+      at: (ti, ms) => {
+        if (ms <= totalMs) W.follow(timeline, ti, ms, true);
+        else W.dryOver(timeline, (ms - totalMs) / (holdMs * 2 / 3));
+      },
+      lay: (c, w, h) => { c.save(); c.setTransform(w / lg.width, 0, 0, h / lg.height, 0, 0); timeline.water.draw(c); c.restore(); }
+    };
+  }
+
   async function exportGif() {
     try {
       await skriblLoadVendor('gifenc');
@@ -249,6 +269,7 @@
       function frameData(ms, p) {
         octx.clearRect(0, 0, outW, outH);
         if (!transparent) { octx.fillStyle = bgColor || '#0d0f14'; octx.fillRect(0, 0, outW, outH); grainInto(octx, 'under', outW, outH); }
+        if (fw) fw.lay(octx, outW, outH);
         octx.drawImage(layerAt(ms), 0, 0, outW, outH);
         // The paper's shadow over the ink; a see-through GIF has no ground for a paper.
         if (!transparent) grainInto(octx, 'over', outW, outH);
@@ -261,6 +282,7 @@
       const totalMs = timeline[timeline.length - 1].playT || 0;
       const holdMs = 600;
       const totalFrames = Math.max(1, Math.ceil(((totalMs + holdMs) / 1000) * fps));
+      const fw = fileWater(timeline, totalMs, holdMs);
       const fmt = transparent ? 'rgba4444' : 'rgb565';
       let ti = 0;
       for (let f = 0; f < totalFrames; f++) {
@@ -273,6 +295,7 @@
         if (comp) { ti = replayTimelineToCanvas(timeline, ti, elapsed, comp.dotFn, comp.lineFn, comp); comp.present(); }
         else { ti = replayTimelineToCanvas(timeline, ti, elapsed, sDot, sLine); }
         if (f === totalFrames - 1 && comp) { comp.finish(); comp.present(); }
+        if (fw) fw.at(ti, elapsed);
         const img = frameData(elapsed, elapsed < totalMs && ti > 0 ? timeline[ti - 1] : null);
         const palette = G.quantize(img.data, 256, { format: fmt, oneBitAlpha: transparent });
         const index = G.applyPalette(img.data, palette, fmt);
@@ -316,6 +339,8 @@
       drawPhotoFitted(targetCtx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
       targetCtx.restore();
     }
+    // Its water, dried out as the drawing rests (editor_draw.js, as the post's card)
+    if (typeof padWaterPicture === 'function') padWaterPicture(targetCtx, w, h, 0);
     // Drawing canvas on top
     targetCtx.drawImage(canvas, 0, 0, w, h);
     grainInto(targetCtx, 'over', w, h);
@@ -460,6 +485,7 @@
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
+        if (fw) fw.lay(rctx, w, h);
         rctx.drawImage(layerAt(at), 0, 0, w, h);
         grainInto(rctx, 'over', w, h);
         exportNib(rctx, at < totalMs && ti > 0 ? timeline[ti - 1] : null, dpr, dpr);
@@ -475,6 +501,7 @@
 
       const totalMs = timeline[timeline.length - 1].playT || 0;
       const holdMs = 700;
+      const fw = fileWater(timeline, totalMs, holdMs);
       let ti = 0;
       const buffer = await window.SkriblMp4.encode({
         ready, canvas: rec, durationSec: (totalMs + holdMs) / 1000, audio: useAudio ? audioBuf : null,
@@ -484,6 +511,7 @@
           else { ti = replayTimelineToCanvas(timeline, ti, elapsed, sDot, sLine); }
           if (isLast && comp) { comp.finish(); comp.present(); }
           at = elapsed;
+          if (fw) fw.at(ti, elapsed);
           composite();
         },
         aborted: () => _exportAbort,
@@ -570,6 +598,7 @@
           drawPhotoFitted(rctx, photoBgImg, w, h, photoFit, photoOffsetX, photoOffsetY, photoZoom);
           rctx.restore();
         }
+        if (fw) fw.lay(rctx, w, h);
         rctx.drawImage(layerAt(at), 0, 0, w, h);
         grainInto(rctx, 'over', w, h);
         exportNib(rctx, at < totalMs && idx > 0 ? timeline[idx - 1] : null, dpr, dpr);
@@ -586,6 +615,7 @@
       const comp = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
       let idx = 0, finished = false;
       const drawn = Math.ceil(totalMs * fps / 1000) + 1;
+      const fw = fileWater(timeline, totalMs, HOLD_MS);
       progressLabel.textContent = 'Recording…';
       _exportAbort = false;
       window.SkriblVideoRecord.recordVideo({
@@ -600,6 +630,7 @@
             finished = true;
             if (comp) { comp.finish(); comp.present(); }
           }
+          if (fw) fw.at(idx, k < drawn ? Math.min(totalMs, k * 1000 / fps) : totalMs + (k - drawn + 1) * 1000 / fps);
           renderFrame();
         },
         progress: (f) => { progressFill.style.width = Math.min(100, f * 100) + '%'; },

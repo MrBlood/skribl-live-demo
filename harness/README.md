@@ -1319,6 +1319,19 @@ stays a sleep.
   partway as each replays); Undo, Redo, a reload, a new paper and Mirror.
   `WATERCOLOR_ONLY=engine,source,server,pad,trip,history` runs a part.
   Fifteen breaks, each red by its own row.
+- `verify_flipwater.py` — watercolor, step 2 (DECISIONS.md, "Watercolor,
+  step 2"): a page's water without a screen (a page has no takes, a page's
+  picture whole however long a pause, the work-ahead making the very pictures
+  pageWater would, two at once, a line moved where it lies a new page, a
+  file's drawing page worked out exactly); Flip's drawer and paint (a water
+  line, a page as wet as it was left, a copy as it is, Wet paper its own
+  step, Undo, Select taking the water along, the dark paper's words); Flip's
+  Play making no picture while the pages turn; a posted Flip on the link page
+  and in the feed (each page's paint, the drawing page growing its, no
+  picture made while it plays); every frame of the Pad's PNG, GIF, MP4 and
+  WebM and Flip's GIF (colour and see-through), MP4 and WebM, the encoders
+  stood in for. `FLIPWATER_ONLY=engine,editor,play,players,files` runs a
+  part. Twenty-seven breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left

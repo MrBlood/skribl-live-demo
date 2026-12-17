@@ -329,6 +329,15 @@ let idx = 0;
 let _db = null;
 // The starting pen is Skribl purple, the first preset in lib/palette.js (Pad matches).
 let color = "#7c5cff", size = 7, erasing = false, onion = true, fps = 12;
+// WATERCOLOR, STEP 2: each page's water (lib/flipwater.js), and a page's own
+// clock for a point's time -- the time spent on that page, so a page stays as
+// wet as you left it while you are on another (the owner's yes, Dec 16).
+let _flipWater = null, _flipRevealing = false;
+// A FILE OR A PICTURE IS BEING MADE (drawFrameTo, the GIF): a page's water
+// as it rests, dried, as every player shows it, never as it was left.
+let _flipFile = 0;
+function waterDried(){ return playing || _flipFile > 0; }
+function flipNow(f){ return _flipWater ? _flipWater.now(f || strokeFrame || frame()) : performance.now(); }
 /* HOW FINELY TIME IS CUT, as a multiple of the speed the artist picked.
 
    `fps` is the stored playback rate and, with `hold`, fully determines timing --
@@ -1864,6 +1873,9 @@ function paintStatic(c, strokeArr, overBudget){
   while (i < strokeArr.length) {
     let j = i + 1; while (j < strokeArr.length && !strokeArr[j].start) j++;   // one stroke = start .. next start
     const seg = strokeArr.slice(i, j);
+    // A water line is the page's water (lib/flipwater.js), not ink: a page
+    // without the module draws it as a soft line of its paint's colour.
+    if(seg[0].pen === 'water' && window.SkriblWatercolor && _flipWater){ i = j; continue; }
     _mirrorLiveSeg = drawing && seg[0] === _liveHead;   // see drawLine
     // Stroke layers, the same setting Pad's tune row drives. Off means paint
     // straight through, so a see-through stroke compounds at its own overlaps
@@ -2093,7 +2105,11 @@ function layOn(c, cv){
 function paintFrame(c, strokes){
   const fl = frameLayerFor(c);
   if(fl === fctx) _fcvTag = null;   // the frame layer is about to hold something else (flipKeep)
-  fl.clearRect(0,0,CW,CH); paintStatic(fl, strokes); layOn(c, fl.canvas);
+  fl.clearRect(0,0,CW,CH); paintStatic(fl, strokes);
+  // WATERCOLOR (lib/flipwater.js): the page's water, under its ink -- live on
+  // the page being drawn, a picture everywhere else (dried as the Flip plays).
+  if(_flipWater && !_flipRevealing) _flipWater.paint(c, strokes, { current: !waterDried() && c === ctx && strokes === frame().strokes, dried: waterDried() });
+  layOn(c, fl.canvas);
 }
 // Centre of mass of a page's ink, in canvas coordinates. Averaging the stroke
 // POINTS (not their bounding box) is what makes the path track the drawing's
@@ -2296,6 +2312,7 @@ function _liveUsable(){
   // what is there: revealDown says when the cache is safe for one).
   const owner = drawing ? strokeFrame : (_rv ? _rv.tgt : null);
   if(!L || !owner || playing || _fieldIdx >= 0) return false;
+  if(_flipWater && _flipWater.drawing()) return false;   // the water moves under a water line: paint it whole
   if(L.fr !== frame() || L.fr !== owner) return false;
   const s = L.fr.strokes;
   // The finished ink must be exactly what was cached: nothing removed, nothing
@@ -2771,19 +2788,21 @@ const _padDown = e=>{ if(playing) return; if(pinching) return;
   _brushLastPt = {x:p.x, y:p.y};
   _liveHead = null;         // no stroke is live while the cache paints the finished ink
   liveBegin(strokeFrame);   // before the first point: the cache is the ink BEFORE this stroke
-  _liveHead = { x:p.x, y:p.y, color: pcol, size: dsize, t: performance.now(), erase: erasing, start: true };
+  _liveHead = { x:p.x, y:p.y, color: pcol, size: dsize, t: flipNow(strokeFrame), erase: erasing, start: true };
   // Which pen draws it, noted on its first point (lib/brushes.js PENS; drawDot, drawLine).
   const _pen = (!erasing && flipTool === 'pen' && window.SkriblBrush && SkriblBrush.penNote) ? SkriblBrush.penNote() : '';
   if(_pen) _liveHead.pen = _pen;
   strokeFrame.strokes.push(_liveHead);
+  // WATERCOLOR (lib/flipwater.js): a water line's brush, colour and time, laid on the page's water.
+  if(_pen === 'water' && !(_flipWater && _flipWater.begin(strokeFrame, _liveHead))) delete _liveHead.pen;
   // INK POOLS WHERE THE PEN RESTS (lib/inkpool.js, shared with the Pad): points at
   // the resting nib, on this stroke's page, counted and timed as a move's are.
-  if(window.SkriblInkPool && !erasing) window.SkriblInkPool.begin({
+  if(window.SkriblInkPool && !erasing && _liveHead.pen !== 'water') window.SkriblInkPool.begin({
     live: ()=>drawing && !erasing,
     last: ()=>{ const _s=(strokeFrame || frame()).strokes; return _s[_s.length-1]; },
     count: ()=>curCount,
     add: (q)=>{ curCount++; _brushLastPt={x:q.x, y:q.y};
-      (strokeFrame || frame()).strokes.push({ x:q.x, y:q.y, color:q.color, size:q.size, t:performance.now(), erase:false });
+      (strokeFrame || frame()).strokes.push({ x:q.x, y:q.y, color:q.color, size:q.size, t:flipNow(), erase:false });
       render(); }
   });
   render(); };
@@ -2897,8 +2916,9 @@ pad.addEventListener('pointermove', e=>{
     const dsize = _brushWidth(sizeFor(_s.ev, _eraserSize(size, erasing)), {x:px,y:py}, erasing);
     const pcol = erasing ? color : penColorFor(color);
     _brushLastPt = {x:px, y:py};
-    (strokeFrame || frame()).strokes.push({ x:px, y:py, color: pcol, size: dsize,
-                                            t: performance.now(), erase: erasing });
+    const _pt = { x:px, y:py, color: pcol, size: dsize, t: flipNow(), erase: erasing };
+    if(_flipWater && _flipWater.drawing()) _flipWater.add(strokeFrame || frame(), _pt);
+    else (strokeFrame || frame()).strokes.push(_pt);
   }
   if(window.SkriblInkPool && _kept.length) window.SkriblInkPool.moved();   // the pen moved: no pool yet
   // ONE render for the whole batch, not one per sample: painting is the
@@ -2923,7 +2943,8 @@ function endStroke(){
     const _pts=(strokeFrame || frame()).strokes, _last=_pts.length ? _pts[_pts.length-1] : null;
     const dsize=(_last && typeof _last.size==='number') ? _last.size : size, pcol=penColorFor(color);
     for(let k=0;k<6;k++){ smoothPt={x: smoothPt.x+(lastRaw.x-smoothPt.x)*0.5, y: smoothPt.y+(lastRaw.y-smoothPt.y)*0.5};
-      curCount++; (strokeFrame || frame()).strokes.push({ x:smoothPt.x, y:smoothPt.y, color:pcol, size:dsize, t:performance.now(), erase:false }); }
+      curCount++; const _sp = { x:smoothPt.x, y:smoothPt.y, color:pcol, size:dsize, t:flipNow(), erase:false };
+      if(_flipWater && _flipWater.drawing()) _flipWater.add(strokeFrame || frame(), _sp); else (strokeFrame || frame()).strokes.push(_sp); }
     render();
   }
   if(flipTool==='shape'){
@@ -2932,7 +2953,7 @@ function endStroke(){
       ? SkriblShapes.points(shapeKind, _shapeAnchor, _shapePrev.b,
           {square:_shapePrev.sq, sides:shapeSides, radius:shapeRadius}) : [];
     if(pts.length > 1){
-      const pcol = penColorFor(color), now = performance.now();
+      const pcol = penColorFor(color), now = flipNow(tgt);
       for(let i=0;i<pts.length;i++) tgt.strokes.push({ x:pts[i].x, y:pts[i].y, color:pcol,
         size:size, t:now + i, erase:false, start:i===0 });
       curCount = pts.length;
@@ -2947,6 +2968,8 @@ function endStroke(){
   if(_hadLive) render();
   document.body.classList.remove('stroking');   // pen up: the chrome returns
   const _tgt = (strokeFrame || frame());
+  // A water line's lift: a point where it lifted, when the water moved on (lib/flipwater.js).
+  if(_flipWater && _flipWater.drawing()) curCount += _flipWater.lift(_tgt);
   _tgt.strokeGroups.push(curCount);
   // Mirrored copies, one GROUP each — never appended to the original, or the
   // replay joins the two halves with a line straight across the canvas. Flip
@@ -4148,7 +4171,7 @@ function drawThumb(cv,f,keptOnly){
   // DRAWING BACK: her page faint under his, so a page is found by what is on
   // it (answer 5: his alone are mostly empty).
   dbTile(c, f);
-  if(_frameHolds(f, c)) layOn(c, frameCv); else paintFrame(c, f.strokes);
+  if(_frameHolds(f, c) && !(_flipWater && window.SkriblWatercolor && SkriblWatercolor.has(f.strokes))) layOn(c, frameCv); else paintFrame(c, f.strokes);
   const bytes = cv.width * cv.height * 4;
   if(_thumbBytes + bytes > THUMB_CACHE_BYTES) return true;   // paint direct from here on
   try {
@@ -4844,12 +4867,12 @@ function drawUnderPage(c, i, faint){
     c.save(); c.globalAlpha = UNDER_EDIT_ALPHA; paintFrame(c, f.strokes); c.restore();
     return;
   }
-  if(!underCache || underCache.f !== f || underCache.cv.width !== layerPx(CW) || underCache.cv.height !== layerPx(CH)){
+  if(!underCache || underCache.f !== f || underCache.d !== waterDried() || underCache.cv.width !== layerPx(CW) || underCache.cv.height !== layerPx(CH)){
     const cv = document.createElement('canvas');
     cv.width = layerPx(CW); cv.height = layerPx(CH);
     const cx = cv.getContext('2d'); cx.scale(RS, RS);
     paintFrame(cx, f.strokes);
-    underCache = { f, cv };
+    underCache = { f, cv, d: waterDried() };   // its water dried or as left, as it was made
   }
   layOn(c, underCache.cv);
 }
@@ -5120,7 +5143,10 @@ function updatePlayProgress(){ if(flipProgressFill && frames.length) flipProgres
   if(window.SkriblScrub && frames.length>1) window.SkriblScrub.sync(flipProgress, idx/(frames.length-1)); }
 
 // --- draw-on replay: reveal each frame's strokes over their recorded timing ---
-function renderPartial(f, count){ ctx.clearRect(0,0,CW,CH); drawBackdrop(ctx); drawUnderPage(ctx, idx); paintFrame(ctx, count>=f.strokes.length ? f.strokes : f.strokes.slice(0, Math.max(0,count))); }
+function renderPartial(f, count){ ctx.clearRect(0,0,CW,CH); drawBackdrop(ctx); drawUnderPage(ctx, idx);
+  // WATERCOLOR: a page that draws itself paints its water with it (lib/flipwater.js reveal).
+  if(_flipWater) _flipWater.reveal(ctx, f, count);
+  _flipRevealing = true; try { paintFrame(ctx, count>=f.strokes.length ? f.strokes : f.strokes.slice(0, Math.max(0,count))); } finally { _flipRevealing = false; } }
 /* drawOnParams / startDrawOnFrame / drawOnTick / advanceDrawOn lived here: a
  * SECOND playback loop, driven by a document-wide toggle, that ignored `hold`
  * entirely and could not be posted. Its reveal arithmetic survives in
@@ -5251,6 +5277,10 @@ function playStep(){ if(scrubbingFrames) return;
     playI++;
     return;
   }
+  // A still page after one that drew itself: that page's reveal must not paint
+  // once more over this one (its next frame was still booked; found with
+  // watercolor's, whose last frame also dries the paint).
+  if(revealRAF){ cancelAnimationFrame(revealRAF); revealRAF = null; }
   const _blit = playPaint();
   const _cost = performance.now() - _t0;
   if(_blit){
@@ -5399,14 +5429,21 @@ function play(){
   syncPagebar();
   setPlayFace(true);
   if(flipPlayer){ flipPlayer.hidden=false; requestAnimationFrame(()=>flipPlayer.classList.add('show')); }
-  const _beat = beatStartAt(idx);     // with Beat, the song joins in step with this page
-  startMusic(_beat ? _beat.off : 0);
-  startFlipElapsed();
-  playBitmaps = window.SkriblFrameBitmap ? window.SkriblFrameBitmap.store() : null;
-  playPlan = _loopPlan();
   _loopHandles();                     // playing: the handles step away (stop() rebuilds the strip)
-  underCache = null;                  // painted afresh for this playback, then reused
-  playI=_playCountFor(idx); beatTimer=_beat ? { due:_beat.due, anchor:_beat.anchor } : null; runPlayTimer();
+  // A Flip with paint starts once every page's dried paint is worked out
+  // (lib/flipwater.js ready), so no page waits on its first showing; one
+  // with none starts here, at once, as it always did.
+  const go = () => {
+    if(!playing) return;
+    const _beat = beatStartAt(idx);     // with Beat, the song joins in step with this page
+    startMusic(_beat ? _beat.off : 0);
+    startFlipElapsed();
+    playBitmaps = window.SkriblFrameBitmap ? window.SkriblFrameBitmap.store() : null;
+    playPlan = _loopPlan();
+    underCache = null;                  // painted afresh for this playback, then reused
+    playI=_playCountFor(idx); beatTimer=_beat ? { due:_beat.due, anchor:_beat.anchor } : null; runPlayTimer();
+  };
+  if(_flipWater) _flipWater.ready(go); else go();
 }
 /* WHERE THE SONG JOINS, with Beat as the speed. A round's start is a bar of
    the song, since the song's loop starts on one, so Play from any page
@@ -6551,6 +6588,38 @@ function syncShapeKnobs(){
   syncShapeKnobs();
 })();
 if(window.SkriblBrush){ window.SkriblBrush.create({ seg: document.getElementById('brushSeg') }); }
+// WATERCOLOR, STEP 2 (the owner's "All yes", Dec 16, to the Flip mock): the
+// paints where the colours are (lib/paintrow.js, as the Pad's), each page's
+// water (lib/flipwater.js), and the paper's buttons on the page you are on.
+if(window.SkriblPaintRow) window.SkriblPaintRow.mount();
+(function(){
+  if(!window.SkriblFlipWater || !window.SkriblWatercolor) return;
+  _flipWater = window.SkriblFlipWater.create({
+    page: () => frame(), pages: () => frames, size: () => ({ w: CW, h: CH }), paper: () => bgGrain || '', ground: () => bgColor,
+    repaint: () => render(), playing: () => playing
+  });
+  const moment = (what, deg) => {
+    if(playing || drawing) return;
+    const f = frame(), q = _flipWater.moment(f, what, deg);
+    if(!q) return;
+    f.strokeGroups.push(1); redoStack.length = 0; invalidateClearUndo();
+    render(); refreshThumb(idx); updateToolState(); scheduleSave();
+  };
+  const on = (id, fn) => { const b = document.getElementById(id); if(b) b.addEventListener('click', fn); };
+  on('wcWet', () => moment('wet'));
+  on('wcDry', () => moment('dry'));
+  on('wcWetness', (e) => {
+    const b = e.currentTarget, v = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(v)); _flipWater.wetness(v);
+  });
+  const tilt = document.getElementById('wcTilt'), tv = document.getElementById('wcTiltVal');
+  if(tilt){
+    const say = () => { if(tv) tv.textContent = +tilt.value ? tilt.value + '°' : 'flat'; };
+    tilt.addEventListener('input', () => { say(); tilt.style.setProperty('--slider-fill', (+tilt.value / 60 * 100) + '%'); });
+    tilt.addEventListener('change', () => moment('tilt', +tilt.value));
+    say(); tilt.style.setProperty('--slider-fill', (+tilt.value / 60 * 100) + '%');
+  }
+})();
 if(window.SkriblPressure){
   window.SkriblPressure.create({ seg: document.getElementById('pressureSeg') });
 }
@@ -6575,10 +6644,13 @@ if(window.SkriblStrokeLayers){
  * always painted whole and passes undefined, which reads as 1 — so every
  * existing caller keeps its behaviour without saying anything. */
 function drawFrameTo(c, f, prog){
-  drawBackdrop(c);
-  drawUnderPage(c, frames.indexOf(f));
-  paintRevealed(c, f, prog);
-  drawGrainOver(c);
+  _flipFile++;
+  try{
+    drawBackdrop(c);
+    drawUnderPage(c, frames.indexOf(f));
+    paintRevealed(c, f, prog);
+    drawGrainOver(c);
+  } finally { _flipFile--; }
 }
 /* The page's own ink, as much as `prog` has revealed, with the dot: the part
  * of drawFrameTo a transparent GIF uses without the backdrop. */
@@ -6589,9 +6661,20 @@ function paintRevealed(c, f, prog){
    * drawing page as a still one. Everything else asks dueCount(), so the
    * exported file reveals exactly what the three live surfaces reveal. */
   const H = (typeof window !== 'undefined') ? window.SkriblHold : null;
-  if(prog == null || !frameDraw(f) || pts.length < 2 || !H){ paintFrame(c, pts); return; }
-  const n = H.dueCount(f, prog);
-  paintFrame(c, pts.slice(0, n));
+  const still = prog == null || !frameDraw(f) || pts.length < 2 || !H;
+  const n = still ? pts.length : H.dueCount(f, prog);
+  _flipFile++;   // its paint as it rests, or as far as it has come: never as it was left
+  try{
+    if(still) paintFrame(c, pts);
+    else {
+      // ITS PAINT FOLLOWS, worked out exactly to the points shown (a file is
+      // the same every time), under the ink, as on screen (renderPartial).
+      if(_flipWater) _flipWater.reveal(c, f, n, true);
+      _flipRevealing = true;
+      try{ paintFrame(c, pts.slice(0, n)); } finally { _flipRevealing = false; }
+    }
+  } finally { _flipFile--; }
+  if(still) return;
   /* AND THE DOT RIDES IT, as on screen (the owner, after v328), drawn by the
    * Pad's own painter (lib/nib.js): after the page, so the page never holds
    * it, and none once the page is whole. c draws in the page's own units. */
@@ -7806,7 +7889,8 @@ async function exportGIF(){
     }
     for(let k=0;k<_order.length;k++){ const i=_order[k].i, prog=_order[k].prog;
       if(_exportAbort){ exportHide(); chip('Export cancelled'); exporting=false; return; }
-      if(transparent){ fc.clearRect(0,0,CW,CH); drawUnderPage(fc, i); paintRevealed(fc, frames[i], prog); }  // ink only (the page's and the one under it), on transparent
+      // ink only (the page's and the one under it, each with its paint as it rests), on transparent
+      if(transparent){ _flipFile++; try{ fc.clearRect(0,0,CW,CH); drawUnderPage(fc, i); paintRevealed(fc, frames[i], prog); } finally { _flipFile--; } }
       else { drawFrameTo(fc, frames[i], prog); }
       octx.clearRect(0,0,outW,outH); octx.drawImage(full,0,0,outW,outH);
       const img=octx.getImageData(0,0,outW,outH);

@@ -452,8 +452,16 @@ with sync_playwright() as sp:
     # own code, its canvas, its following a replay and its drying, went into
     # lib/watercolor.js, which only a drawing with water fetches (-1,428 B).
     # 170,318 measured, 6 B under the target line.
+    # And RAISED, in both places together, by watercolor's second step (the
+    # owner's "All yes", Dec 16: Flip and the files), +1,117 B: app.js's
+    # hooks for a Flip's paint (each page's water under its ink, the page
+    # underneath's, a page that draws itself growing and drying its, the
+    # pages' pictures worked out ahead with Play waiting for them, no single
+    # drawing's water under a Flip). Spent first: the work-ahead's loop went
+    # into lib/watercolor.js (ahead), one for both players and Flip (-254 B).
+    # 171,435 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 170_318,
+          lean_total <= 171_435,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -674,7 +682,11 @@ with sync_playwright() as sp:
     # AND 2,052 B MORE at the owner's "All yes" to watercolor (Dec 16): the
     # player's hooks for the water (its code is lib/watercolor.js's, fetched
     # only for a drawing that has some; -1,428 B went there first).
-    _target = 170_324
+    #
+    # AND 1,117 B MORE at its second step (Flip and the files): a Flip's
+    # pages' paint on the link page (the work-ahead's loop went to
+    # lib/watercolor.js first, -254 B).
+    _target = 171_441
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

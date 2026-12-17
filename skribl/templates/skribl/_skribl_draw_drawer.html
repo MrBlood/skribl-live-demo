@@ -68,7 +68,6 @@
         <input type="color" id="customColorInput" value="#ff6b6b" aria-label="Custom drawing color">
       </span>
     </div>
-    {%- if kind == 'pad' %}
     {# WATERCOLOR'S PAINTS, where the colours are while it is the brush (the
        owner's "All yes", Dec 16, to its mock's A): the tin's paints and clear
        water, the tins under them, and what the paint picked does, with Mix
@@ -81,7 +80,6 @@
       <p class="paint-say" id="paintSay"></p>
       <div class="dp-ink-row paint-share" id="paintShare" hidden><label class="draw-section-label" for="paintShareRange">Second paint</label><span class="prop-val">30%</span><input type="range" id="paintShareRange" class="slider" min="10" max="90" value="30" step="5"></div>
     </div>
-    {%- endif %}
     <div class="recent-row" id="recentRow" hidden>
       <span class="draw-section-label recent-label">Recent</span>
       <div class="recent-colors" id="recentColors"></div>
@@ -162,10 +160,9 @@
         {# WATERCOLOR (the owner's "All yes", Dec 16, to its mock's A): the
            drawer's width under Ink, so the five stay as they are. Its paint is
            water on the paper (lib/watercolor.js), worked out as it dries; the
-           Pad's alone in its first step, Flip's in the next. #}
-        {%- if kind == 'pad' %}
+           Pad's since its first step, Flip's since its second (each page its
+           own water, lib/flipwater.js). #}
         <button type="button" class="dp-choice dp-wide" data-brush="watercolor" aria-pressed="false"><canvas class="dp-art" data-art="brush:watercolor" aria-hidden="true"></canvas><span class="dp-k">Watercolor</span> <span class="dp-v">Wet paint that bleeds into wet paint, and dries with a rim</span></button>
-        {%- endif %}
       </div>
       {# Ink's own settings, under the choices while Ink is the brush (lib/brushes.js):
          how much slowing down swells its line, and how fast, how far and how much
@@ -176,7 +173,6 @@
         <div class="dp-ink-row"><label class="draw-section-label" for="inkPool">Pool size</label><span class="prop-val" id="inkPoolVal">3.6×</span><input type="range" id="inkPool" class="slider" min="10" max="50" value="36" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="inkDeepen">Deepen</label><span class="prop-val" id="inkDeepenVal">45%</span><input type="range" id="inkDeepen" class="slider" min="0" max="100" value="45" step="1"></div>
       </div>
-      {%- if kind == 'pad' %}
       {# Watercolor's own, under the choices while it is the brush (lib/brushes.js,
          lib/watercolor.js): how long it stays wet (3 or less is a dry brush), how
          far it runs into wet paint, how strong its colour, how dark its rim dries.
@@ -196,7 +192,6 @@
         </div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcTilt">Tilt</label><span class="prop-val" id="wcTiltVal">flat</span><input type="range" id="wcTilt" class="slider" min="0" max="60" value="0" step="1"></div>
       </div>
-      {%- endif %}
     </div>
 
     <div class="dp-panel" id="dpSize" data-dp="size" hidden>

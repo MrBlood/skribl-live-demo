@@ -2270,6 +2270,8 @@ body.brush-water #colorGroup, body.brush-water #colorTools, body.brush-water #re
 .paint-tin[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: none; }
 .paint-say { margin: 10px 2px 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
 .paint-say b { color: var(--text-primary); font-weight: 600; }
+/* On a dark paper, its own line under the paint's words (lib/paintrow.js). */
+.paint-dark { display: block; margin-top: 4px; }
 /* Mix reads as a word in the line, and takes a finger's room around it
    without opening the line up (its padding given back by its margin). */
 .paint-mix { display: inline-block; border: 0; background: none; padding: 15px 8px; margin: -15px -8px; color: var(--accent-ink);

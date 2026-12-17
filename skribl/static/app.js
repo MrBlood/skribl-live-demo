@@ -102,6 +102,8 @@ function waterFor(list) {
 }
 function waterStep(tl, i, ms) { if (tl.water) { SkriblWatercolor.follow(tl, i, ms); drawWater(); } }
 // After a replay's last point the water dries out; true once dry.
+// A Flip's page's water in this player (lib/watercolor.js pageWater, pageDraws): its size, paper and ground.
+function pageWo() { const s = getCanvasLogicalSize(); return { w: Math.round(s.width), h: Math.round(s.height), paper: bgGrain || '', ground: bgColor }; }
 function waterEnd(tl) { if (!tl || !tl.water) return true; const d = SkriblWatercolor.finish(tl); drawWater(); return d; }
 
 let photoBg = null;
@@ -1096,8 +1098,8 @@ function replayTimelineToCanvas(timeline, startIndex, elapsedMs, dotFn, lineFn, 
     if (p.rc) {
       if (timeline.rc) timeline.rc.on(p, comp);
     } else if (p.pen === 'water' && timeline.water) {
-      // its paint is the water's (waterStep); a timeline without its water
-      // (an export, until watercolor reaches it) draws its soft colour
+      // its paint is the water's (waterStep, a file's fileWater); a timeline
+      // without its water (no module to paint it) draws its soft colour
     } else if (p.start || i === 0) {
       dotFn(p.x, p.y, p.color, p.size, p.erase, p.pen);
     } else {
@@ -3778,7 +3780,8 @@ function showPlayerError(msg, canRetry) {
   const timeline = buildPlaybackTimeline();
   // ITS WATER (lib/watercolor.js track): resting as the drawing rests, dried
   // out (or as it stood at its wrap), worked out a frame's few ms at a time.
-  timeline.water = waterFor(strokes);
+  // A Flip's pages carry their own (drawFlipFrame, pageWater), not page 1's under all.
+  timeline.water = data.playbackMode === 'flip' && (data.frames || []).length > 1 ? null : waterFor(strokes);
   if (timeline.water) {
     water = timeline.water; layWater();
     const rest = () => {
@@ -3855,7 +3858,7 @@ function showPlayerError(msg, canRetry) {
     if (!flipUnder || flipUnderCv) return;
     const s = getCanvasLogicalSize(), fu = flipFrames[flipUnder.page];
     ctx.clearRect(0, 0, s.width, s.height);
-    if (fu && Array.isArray(fu.strokes) && fu.strokes.length) paintStrokesStatic(fu.strokes);
+    if (fu && Array.isArray(fu.strokes) && fu.strokes.length) { if (window.SkriblWatercolor) SkriblWatercolor.pageWater(ctx, fu.strokes, pageWo()); paintStrokesStatic(fu.strokes); }
     flipUnderCv = document.createElement('canvas');
     flipUnderCv.width = canvas.width; flipUnderCv.height = canvas.height;
     flipUnderCv.getContext('2d').drawImage(canvas, 0, 0);
@@ -3934,11 +3937,15 @@ function showPlayerError(msg, canRetry) {
          progress 0 — it revealed the first point of a page that had not yet
          started, where the editor revealed none. One owner, one boundary. */
       const pts = (fr0 && Array.isArray(fr0.strokes)) ? fr0.strokes : [];
-      let n = 0;
+      let n = 0, dry = true;
       if (pts.length) {
         n = _hold.dueCount(fr0, prog);
+        // its paint follows the points shown, and at its last dries out a
+        // frame's few ms at a time: at rest there, this page is asked again
+        if (window.SkriblWatercolor) dry = SkriblWatercolor.pageDraws(ctx, pts, n, pageWo());
         if (n) paintStrokesStatic(pts.slice(0, n));
       }
+      if (!dry) requestAnimationFrame(() => { if (!running && lastShown && lastShown.index === at && lastShown.progress === prog) drawFlipFrame(at, prog); });
       flipUnderPaint(at);
       flipNibAt(n > 0 && n < pts.length ? pts[n - 1] : null);
       lastFlipDrawn = -1;   // the next still page must repaint over this
@@ -3954,6 +3961,7 @@ function showPlayerError(msg, canRetry) {
     if (hit) { ctx.drawImage(hit, 0, 0, s.width, s.height); lastFlipDrawn = at; return; }
     const fr = flipFrames[at];
     if (fr && Array.isArray(fr.strokes) && fr.strokes.length) {
+      if (window.SkriblWatercolor) SkriblWatercolor.pageWater(ctx, fr.strokes, pageWo());
       paintStrokesStatic(fr.strokes);
       flipUnderPaint(at);   // captured with the page: under is fixed for the document
       if (FB) {
@@ -4074,7 +4082,7 @@ function showPlayerError(msg, canRetry) {
   let running = false;
   // Play pressed while a far jump races there (seekRacing): it starts when the
   // drawing lands, and the button says Pause meanwhile, as it will then.
-  let queued = false;
+  let queued = false, flipWarm = null;
   let rafId = null;
   let elapsedBase = 0;   // ms elapsed before the current run segment
   let segStart = 0;      // performance.now() at the current segment's start
@@ -4364,6 +4372,18 @@ function showPlayerError(msg, canRetry) {
   };
   // ...and which page a Flip stands on (verify_wrap: the page it rests on).
   window.__skriblPlayerPage = () => lastFlipDrawn;
+  // A FLIP'S PAINT, WORKED OUT AHEAD (lib/watercolor.js ahead): each page's
+  // dried picture, a frame's few ms at a time from here, the page at rest
+  // and the one underneath first, so no page waits on its first showing;
+  // Play waits for the last of them (queued, as for a seek's race).
+  if (isFlip && window.SkriblWatercolor && SkriblWatercolor.ahead) {
+    const w = data.wrap && data.wrap.page, rest = Number.isInteger(w) && w >= 0 && w < flipFrames.length ? w
+      : (_hold && _hold.posterOf ? _hold.posterOf(flipFrames, data.under) : 0);
+    flipWarm = SkriblWatercolor.ahead(flipFrames, [rest].concat(flipUnder ? [flipUnder.page] : []), pageWo, () => {
+      flipWarm = null;
+      if (queued && !seekRacing()) { queued = false; play(); }
+    });
+  }
   // Keyboard seeking for the SHARED player, which did not even claim the role:
   // a bare div with mousedown/touchstart, so a link sent to a stranger was
   // pointer-only. Same seekTo() the drag path uses.
@@ -4472,7 +4492,7 @@ function showPlayerError(msg, canRetry) {
     // frame would draw the rest of the way at once: the freeze the race is
     // there to avoid. So Play waits for the landing (seekTo comes back here),
     // AFTER the unlock and the claim above, which have to happen in the tap.
-    if (seekRacing()) { queued = true; setPlayIcon(); return; }
+    if (seekRacing() || flipWarm) { queued = true; setPlayIcon(); return; }
     if (fresh) {
       elapsedBase = 0;
       setProgress(0);

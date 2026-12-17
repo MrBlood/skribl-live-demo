@@ -1205,7 +1205,11 @@ with sync_playwright() as sp:
     #   verify_jsstrip's line, +2,052 B -- app.js's hooks for the water; its
     #   code went into lib/watercolor.js first (-1,428 B), which only a
     #   drawing with water fetches. 170,318 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 170_318, 153_800
+    # RAISED (watercolor, step 2: Flip and the files), with verify_jsstrip's
+    #   line, +1,117 B -- app.js's hooks for a Flip's pages' paint; the
+    #   work-ahead's loop went into lib/watercolor.js first (-254 B). 171,435
+    #   measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 171_435, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

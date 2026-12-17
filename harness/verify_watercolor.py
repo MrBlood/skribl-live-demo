@@ -22,8 +22,9 @@ it again from the drawing's points, so the replay is the painting.
   pad     The drawer: Watercolor the drawer's width under Ink, its settings
           and the paper's buttons shown for it alone; while it is the brush
           the colour row says Paint and holds the tin's paints and clear water,
-          the tins and the paint's own words; Flip has no Watercolor and opens
-          on the Pen. Painting lays no ink: the water's own layer holds it.
+          the tins and the paint's own words; Flip has Watercolor too (step 2,
+          verify_flipwater) and opens on it as the Pad keeps it. Painting lays
+          no ink: the water's own layer holds it.
   trip    Painted in the Pad (a wash, Wet paper, a mix, a tilt, a dry brush),
           Done; the Pad's water, its Play's, the link page's at rest and the
           feed's player's played to its end are the same water, cell for cell.
@@ -399,7 +400,7 @@ with sync_playwright() as pw:
                   " its name and line, its settings and their values, the paper's buttons, the tins, the paint's words and Mix",
                   len(low) >= 20 and low[0][1] >= 7, f"{len(low)} words, lowest {low[:3]}")
             cx.close()
-        # Flip: no Watercolor, and a Pad's kept Watercolor opens on the Pen there
+        # Flip: Watercolor too since step 2, and a Pad's kept Watercolor is Flip's brush there
         fctx = b.new_context(**DESK)
         fp = fctx.new_page()
         watch(fp, "flip")
@@ -408,8 +409,8 @@ with sync_playwright() as pw:
         fp.goto(BASE + "/flip")
         fp.wait_for_timeout(1500)
         fl = fp.evaluate("() => ({ names: [...document.querySelectorAll('#brushSeg [data-brush]')].map(b => b.dataset.brush), brush: SkriblBrush.name(), kept: localStorage.getItem('skribl_brush') })")
-        check("Flip has the five, no Watercolor yet (its step comes next), and opens on the Pen while the Pad keeps Watercolor",
-              fl == {"names": ["pen", "marker", "pencil", "airbrush", "ink"], "brush": "pen", "kept": "watercolor"}, json.dumps(fl))
+        check("Flip has the six, Watercolor under Ink as on the Pad (step 2), and opens on Watercolor as the Pad keeps it",
+              fl == {"names": ["pen", "marker", "pencil", "airbrush", "ink", "watercolor"], "brush": "watercolor", "kept": "watercolor"}, json.dumps(fl))
         fctx.close()
         # painting
         ctx, pg = pad(b)

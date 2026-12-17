@@ -2819,12 +2819,22 @@ Nothing is built from either until the owner says.
 The mock (https://claude.ai/artifact/6v9M9Y1P3KNUfaU2HWsjKN) built
 watercolor in steps. Step 1 is built (DECISIONS.md, "Watercolor, step 1"):
 the Pad paints, undoes, saves and posts it, and the link page and the
-feed's player play it. Next, in the mock's order:
+feed's player play it. Step 2 is built (DECISIONS.md, "Watercolor, step 2"):
+Flip paints, each page its own sheet, and every player and every file
+(both editors' GIF, both videos and the PNG) paints the water. Next:
 
-- STEP 2, FLIP AND THE FILES. Flip's own Watercolor, and the GIF and both
-  videos painting the water as the players do. Until then they draw a
-  water line as a soft line of its paint's colour, and Flip opens on the
-  Pen when the Pad's brush was Watercolor.
+- "LET IT DRY" (asked Dec 16, not answered): Flip has no Done, so a page
+  dries only as time passes on it, or sets at once with Dry paper (no
+  rims). Cal proposed a fourth paper button, "Let it dry" (rims and all,
+  Done's drying), in both drawers. Waits for the owner's yes.
+- SELECT'S COLOR ON A WATER LINE changes only the soft colour a player
+  without watercolor draws (`color`), not its paint (`wc.p`): the chip says
+  Colored and the paint stays. Ask the owner what it should do (take the
+  pen's colour as a paint? say the paint keeps its own?).
+- IF A PAINTED FLIP'S WAIT IS LONG: every page's dried picture is worked out
+  before the pages turn (`SkriblWatercolor.warm`), about 160ms a painted
+  page on Cal's box. A post could carry its pages' pictures (a format
+  change, the owner's call) if the wait shows on a phone.
 - STEP 3, THE FAST REPLAYS AND AN EXAMPLE. 8x and 16x keeping up: they play
   now, the water worked out a frame's few ms at a time, so on a big or a
   long painting it can trail the ink and catch up. And a watercolor example
@@ -2836,7 +2846,7 @@ feed's player play it. Next, in the mock's order:
   drawing did before the packing, and a very long one can fill the
   browser's storage.
 
-Not started.
+None of these started.
 
 ## 7. The honest state
 

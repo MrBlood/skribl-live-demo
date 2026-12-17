@@ -141,6 +141,10 @@ MEASURED = {
     # Dec 14, the papers: about 2 minutes here, whole (the Pad and Flip on a
     # phone, two posts, a link page and the feed); CI runs slower.
     "verify_papers.py": 200,
+    # Dec 16, watercolor's second step: 73 seconds here, whole (Flip on a desk
+    # and a phone, a post on the link page and in the feed, every file of
+    # both editors); CI runs slower.
+    "verify_flipwater.py": 150,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 

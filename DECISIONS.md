@@ -66201,3 +66201,119 @@ drawing's own margin sets its ink 8px in, as the word's other side is.
 `verify_brand` 6's row for a 402px phone now asks for the TV: red with
 main's stylesheet (the TV hidden) and with the Gallery's 18px TV (the
 words' floor, in DejaVu Sans), green with this.
+
+## After v331 -- Watercolor, step 2: Flip and the files (the owner's "All yes", Dec 16)
+
+The Flip mock (https://claude.ai/artifact/T4CErry9tnBfBpfcPCZayU) asked four
+things, and the owner's "All yes" (Dec 16, about 4 PM) answered each with
+Cal's pick: a copy (Duplicate) is the page as it is now, wet if wet; a page
+stays as wet as you left it while you are on other pages, until it is dried;
+on a dark paper the paint's words add "On a dark paper it shows faintly, as
+on black. Paper and White show it best." (the Pad and Flip); and step 2 is
+Flip and the files together, the link page and the feed playing a Flip's
+paint. The mock had assumed Flip has a Done; it has not, and Cal said so.
+Whether to add a "Let it dry" button (Done's drying, rims and all) to both
+drawers was asked and is not answered: not built (FUTURE.md 6ax).
+
+EACH PAGE IS ITS OWN SHEET (`lib/flipwater.js`, over `lib/watercolor.js`).
+The page you are on paints live: one engine, caught up from the page's
+points as the Pad's is (a prefix kept, a few saved states for Undo and
+Redo), run on the page's clock while it is wet. Every other page is a
+picture of its water: as it was left in the onion skin, the page underneath
+and the tiles; dried as the Flip plays, in its files and in every player.
+- A PAGE'S CLOCK IS THE TIME SPENT ON IT: a point's time is the page's own
+  (time on other pages does not count), so a page stays as wet as it was
+  left. A page has no takes: a point earlier than the one before it (a page
+  reopened after a reload, whose clock started again) is no time at all,
+  never a take's end that dries the water (`track`'s page mode).
+- A COPY IS THE PAGE AS IT IS NOW: Duplicate copies the points, and the
+  copy's water is worked out from them, wet where the page was.
+- The paper's buttons (Wet paper, Dry paper, Tilt) are lines of their own on
+  the page, one step of Undo each, as on the Pad.
+- A LINE MOVED WITH SELECT TAKES ITS WATER ALONG. Select moves, mirrors and
+  scales points where they lie, so the same points are a new page to the
+  water: a page's pictures are keyed by where its points are (`geo`), and the
+  live water is worked out again from the page's start.
+
+FLIP'S PLAY: still pages show their paint dried; a page that draws itself
+paints as it draws, the water worked through the points shown so far.
+
+WORKED OUT AHEAD (Cal's, found building it). A page's dried picture took
+about 160ms to work out on this box (its drying is three hundred steps or
+so), so each painted page's first showing stalled: Flip's own first loop
+had four gaps of 117 to 133ms, the link page one of 150 to 183ms, the feed
+two (217 to 250ms at the tap, 150 to 167ms in the play). Now every page's
+dried picture is made before the pages turn, a frame's few ms at a time
+(`SkriblWatercolor.warm`): on the link page from the moment it opens, in
+the feed's player from the tap (its card's picture showing, and the first
+page not made in the tap), and in Flip while you draw (the pages you have
+left, never while a line is being drawn; Play then waits on the page you
+are on, if that). Play waits for it (queued, as for a seek's race). After:
+the link page's longest gap 33ms, the feed's 50ms, Flip's 16.8ms; the feed
+starts about 0.75s after the tap for a three-page painted Flip, where it
+started at 0.25s and stuttered. A Flip with no paint starts as it always
+did.
+
+THE PLAYERS. The link page and the feed's player lay each page's water under
+its ink (`pageWater`, `pageDraws`): a page at rest dried, a page that draws
+itself growing its paint as it draws and, left at rest on its last point,
+drying a frame at a time. The link page lays no single drawing's water under
+a Flip (it had laid page 1's under every page).
+
+THE FILES, BOTH EDITORS. Every frame each file makes carries the paint, the
+water worked out exactly (whatever it takes, never a frame's few ms), so a
+file is the same every time:
+- THE PAD'S GIF, MP4 AND WEBM follow the water as its replay does, and over
+  the first two thirds of the hold after the last point it dries out
+  (`dryOver`), so a file ends on the drawing as it rests. Its PNG holds the
+  paint as the post's card does (`padWaterPicture`).
+- FLIP'S GIF (on a colour and see-through), MP4 AND WEBM paint each page as
+  it rests, dried, and a page that draws itself as it draws, ending whole.
+  A see-through GIF keeps its one bit of alpha, so a wash's faint edge is
+  either there or not.
+
+A FLIP BUG ON THE WAY, fixed: a page that draws itself, followed by a still
+page, could have the last frame of its reveal painted over the still page
+(a reveal's animation frame still booked when the page turned). The page
+turn now cancels it.
+
+THE ENGINE: a page's picture is the whole of its water however long a pause
+(each call goes at most a few hundred steps, and is now asked again until
+it is whole); the same ground set twice no longer repaints the whole image
+(it had made Flip's first try redraw every frame).
+
+`verify_flipwater` (new, 32 rows) holds it, shown red twenty-seven ways, one
+at a time: the page's no-takes rule, a picture cut short by a long pause, two
+work-aheads at once undoing each other, a moved line's picture kept, a file's
+drawing page not worked out exactly, a water line never beginning on Flip,
+a page's clock counting time away, a copy dried, the paper's button not its
+own step, Undo keeping a line's water, Select leaving the water behind, the
+dark paper unsaid, Flip's Play not waiting, a drawing page painting no
+water, the link page's single water under a Flip, its pages' water, its
+drawing page's, its work-ahead, the feed's pages, its work-ahead and its
+drawing page, the Pad's files without water, their hold not drying, its PNG
+without paint, Flip's files painting pages as left, a GIF's drawing page
+without paint, and a file's drawing page not ending whole. `verify_watercolor`'s
+Flip row now holds Flip's six with Watercolor (it held "no Watercolor yet"),
+`verify_tools`' Ink row reads six on both, and `verify_learncard` reads
+Watercolor in Flip's Brush.
+
+How it works says it on Flip: its Brush names Watercolor, and its
+Watercolor tip ends on Flip's own: "Each page is its own sheet: it stays as
+wet as you left it while you're on another, a copy is wet where the page
+was, and as the Flip plays each page shows its paint dried, or paints it as
+it draws itself." (`verify_helpclaims` holds each claim to a row.)
+
+WHAT IT DOES TO THE PAD: its files carry the paint now too (above); the dark
+paper's words are the Pad's as well; the engine's changes are the Pad's
+engine's.
+
+The player grows: the link page +1,117 B (171,435, verify_jsstrip and
+verify_player_isolation together), after the work-ahead's loop went into
+lib/watercolor.js first (`ahead`, one loop for both players and Flip:
+-254 B); a post's player +1,248 B (95,367, verify_inline; -285 B there
+first); the player's reachable lines 1,859 -> 1,865 (verify_seam).
+
+NOT YET (FUTURE.md 6ax): "Let it dry" (asked); Select's Color on a water
+line changes only the soft colour a player without watercolor draws, not
+its paint (the owner's call); step 3, the fast replays and an example.
