@@ -891,6 +891,47 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   transform: scale(0.727); opacity: 0.6;
 }
 
+/* THE PAINT IS STILL MOVING (lib/wetsign.js; the owner's "All yes", Dec 16,
+   to the alive-canvas mock's A): a drop in the water's blue, the dot's
+   sibling in the Pad's readout, and beside Play in Flip. Filled, its halo
+   breathing as the dot's does (editor_bar.js's keyframes, by Web Animations,
+   never CSS keyframes: those would ship to the player), while the paint
+   moves; an outline with no halo while the paper is only damp; gone when it
+   is dry. Shape tells moving from damp, not colour alone. Small to look at,
+   a 44px box to tap: it opens the drawer on Let it dry. The blue is the
+   drop's own (the mock measured it 6.2:1 on its halo in dark, 3.3:1 in
+   light), set on the drop and the tiles' mark, not on :root, so the player's
+   sheet carries none of it. At rest, under Reduce Motion, the halo holds
+   still at the dot's own size. */
+.wet-drop, .tilewet { --wet: #8db5ff; --wet-halo: rgba(141, 181, 255, 0.30); }
+:root[data-theme="light"] :is(.wet-drop, .tilewet) { --wet: #2f6fd6; --wet-halo: rgba(47, 111, 214, 0.30); }
+.wet-drop {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 18px; flex: none; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--wet); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: width 0.24s ease, margin 0.24s ease, opacity 0.2s ease;
+}
+.wet-drop[hidden] { display: none; }
+/* Folded (lib/wetsign.js fold): no width, and the row's gap given back, so
+   its room opens and closes as a glide and nothing beside it hops. */
+.wet-drop[data-state=""] {
+  width: 0; opacity: 0; visibility: hidden; pointer-events: none;
+  margin-right: calc(-1 * var(--wet-gap, 0px));
+}
+.wet-drop::before {
+  content: ""; position: absolute; left: 50%; top: 55%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  border-radius: 50%; background: var(--wet-halo); transform: scale(0.727); opacity: 0.6; pointer-events: none;
+}
+/* The 44px box, under its neighbours where it reaches them (z-index -1: a
+   button beside it keeps its own taps, however tight the row's gap). */
+.wet-drop::after { content: ""; position: absolute; inset: -13px -14px; z-index: -1; }
+.wet-drop svg { position: relative; display: block; width: 12px; height: 16px; overflow: visible; }
+.wet-drop path, .tilewet path { fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.wet-drop[data-state="damp"]::before { display: none; }
+.wet-drop[data-state="damp"] path, .tilewet[data-state="damp"] path { fill: none; }
+.wet-drop:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 3px; }
+
 /* Hairline bars, not blocks (owner: "the wave is a little too fat... things
    are starting to get chunky across the app"): 2px wide, 3px apart, 14px tall
    (an even height, so the bars centre on the dot's line, not half a px off). */
@@ -7185,9 +7226,14 @@ body.player-mode .player-shell { position: static; }
   border-radius: 16px; color: var(--text-secondary); font-weight: 500; }
 .dp-choices > .dp-choice.active, .dp-acts > .dp-choice[aria-pressed="true"] { background: var(--seg-on-fill); border-color: transparent; box-shadow: none; }
 .dp-acts > .dp-choice[aria-pressed="true"] .dp-k, .dp-acts > .dp-choice[aria-pressed="true"] .dp-v { color: var(--seg-on-ink); }
-/* WATERCOLOR'S PAPER BUTTONS (Wet paper, Dry paper, Wetness): the choices'
-   own look, three to a row, but actions, so no pick-one group (segslider). */
-.dp-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+/* WATERCOLOR'S PAPER BUTTONS (Wet paper, Dry paper, Let it dry, Wetness):
+   the choices' own look, but actions, so no pick-one group (segslider). Two
+   by two since Let it dry joined them (the owner's "All yes", Dec 16): the
+   paper's pair, then the drying's, every label on one line (three to a row,
+   Wetness sat alone on a second). Let it dry is quiet once it is all dry, as
+   a menu tile is when it has nothing to do. */
+.dp-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.dp-acts > .dp-choice:disabled { opacity: 0.45; cursor: default; }
 .dp-choice.active .dp-k, .dp-choice.active .dp-v { color: var(--seg-on-ink); }
 @media (hover: hover) { .dp-choices > .dp-choice:not(.active):hover, .dp-acts > .dp-choice:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--accent) 7%, var(--menu-paper)); } }
 .dp-sizes { margin-top: 2px; }
@@ -7197,6 +7243,11 @@ body.player-mode .player-shell { position: static; }
 .dp-choices > .dp-choice.dp-wide { grid-column: 1 / -1; }
 .dp-ink { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
 .dp-ink[hidden] { display: none; }
+/* Watercolor's paper (Wet paper, Dry paper, Let it dry, Wetness, Tilt), one
+   column spaced as the settings above it; opened from the drop under another
+   brush, they show alone (lib/brushes.js showPaper). */
+.wc-paper { display: flex; flex-direction: column; gap: 2px; }
+.dp-ink.dp-paper-only > :not(.wc-paper) { display: none; }
 .dp-ink-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; }
 .dp-ink-row .draw-section-label { font-size: 14px; }
 .dp-ink-row .prop-val { width: auto; white-space: nowrap; }

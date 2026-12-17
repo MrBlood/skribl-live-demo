@@ -229,6 +229,20 @@
     return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a + ')';
   }
 
+  /* THE PAPER'S ROW UNDER ANOTHER BRUSH (lib/wetsign.js): while the paint is
+   * wet the drop opens the drawer on Let it dry whatever the brush, so the
+   * paper's own (Wet paper, Dry paper, Let it dry, Wetness, Tilt) show there
+   * until the drawer closes. Watercolor's own settings stay its own. */
+  var paperOut = false;
+  function paperRow() {
+    var w = document.getElementById('wcSets');
+    if (!w) return;
+    var only = current !== 'watercolor' && paperOut;
+    w.hidden = current !== 'watercolor' && !only;
+    w.classList.toggle('dp-paper-only', only);
+  }
+  function showPaper(on) { paperOut = !!on; paperRow(); }
+
   function create(opts) {
     opts = opts || {};
     var seg = opts.seg || null;
@@ -295,7 +309,7 @@
         btns[i].setAttribute('aria-pressed', String(on));
       }
       if (sets) sets.hidden = current !== 'ink';
-      if (wsets) wsets.hidden = current !== 'watercolor';
+      paperRow();
       // The colour row becomes the paints while Watercolor is the brush
       // (lib/paintrow.js; styles.css body.brush-water).
       document.body.classList.toggle('brush-water', current === 'watercolor');
@@ -318,7 +332,8 @@
     shape: shape, alphaFor: alphaFor, colorFor: colorFor, create: create,
     ink: inkSettings, setInk: setInk, inkFollow: inkFollow, inkRest: inkRest, tau: tau, halfSpread: halfSpread,
     INK_DEFAULTS: INK_DEFAULTS,
-    water: water, waterState: waterState, setWater: setWater, waterSay: waterSay, WC_DEFAULTS: WC_DEFAULTS
+    water: water, waterState: waterState, setWater: setWater, waterSay: waterSay, WC_DEFAULTS: WC_DEFAULTS,
+    showPaper: showPaper
   };
   if (typeof window !== 'undefined') window.SkriblBrush = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

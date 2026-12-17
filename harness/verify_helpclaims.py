@@ -128,7 +128,16 @@ CLAIMS = {
                    "verify_flipwater.py::Flip's drawer: Watercolor under Ink, picked from the Brush tile",
                    "verify_flipwater.py::a page stays as wet as it was left",
                    "verify_flipwater.py::Duplicate: the copy is the page as it is now",
-                   "verify_flipwater.py::...each still page shows its paint, and the page that draws itself grows its paint as it draws"],
+                   "verify_flipwater.py::...each still page shows its paint, and the page that draws itself grows its paint as it draws",
+                   # ...Let it dry and the drop (the canvas is alive, Dec 16)
+                   "verify_letitdry.py::Let it dry is a moment of the take's",
+                   "verify_letitdry.py::...it plays the drying as a time-lapse of about a second",
+                   "verify_letitdry.py::...full and breathing while the paint moves",
+                   "verify_letitdry.py::...an outline while the paper is only damp",
+                   "verify_letitdry.py::...and gone once it is dry",
+                   "verify_letitdry.py::...a tap on it opens Flip's drawer on Let it dry",
+                   "verify_letitdry.py::Flip: the drop beside Play says the page you are on is wet",
+                   "verify_letitdry.py::...on a dry page, none beside Play; the page left wet keeps its drop on its tile"],
     "Brush, Size, Feel, Eraser": ["verify_drawtiles.py::opens its choices, and only its",
                                   "verify_drawtiles.py::the same tile closes it (said at once)",
                                   "verify_drawtiles.py::Marker is the brush, and the tile says so",
@@ -987,6 +996,8 @@ CONTROL_ALIASES = {
     # Watercolor's paper buttons (the Pad's and Flip's): each named by what the tip says it does
     "Wet paper Soak it first": "wet paper soaks the paper first", "Dry paper Set what’s there": "dry paper sets what's there",
     "Wetness Show the wet": "wetness shows where it's still wet",
+    # ...Let it dry beside them, and the drop that opens the drawer on it (lib/wetsign.js)
+    "Let it dry Rims and all": "let it dry dries it all now",
     # the header and the dock
     "Post to Skribl": "tap post to give it a title", "More options": "the ⋯ menu",
     "Name your skribl": "the name goes with its drafts", "Watching speed, 1×": "tap the speed in it",

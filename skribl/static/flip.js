@@ -332,7 +332,7 @@ let color = "#7c5cff", size = 7, erasing = false, onion = true, fps = 12;
 // WATERCOLOR, STEP 2: each page's water (lib/flipwater.js), and a page's own
 // clock for a point's time -- the time spent on that page, so a page stays as
 // wet as you left it while you are on another (the owner's yes, Dec 16).
-let _flipWater = null, _flipRevealing = false;
+let _flipWater = null, _flipRevealing = false, _flipWetSign = null;
 // A FILE OR A PICTURE IS BEING MADE (drawFrameTo, the GIF): a page's water
 // as it rests, dried, as every player shows it, never as it was left.
 let _flipFile = 0;
@@ -2976,8 +2976,9 @@ function endStroke(){
   if(_hadLive) render();
   document.body.classList.remove('stroking');   // pen up: the chrome returns
   const _tgt = (strokeFrame || frame());
-  // A water line's lift: a point where it lifted, when the water moved on (lib/flipwater.js).
-  if(_flipWater && _flipWater.drawing()) curCount += _flipWater.lift(_tgt);
+  // A water line's lift: a point where it lifted, when the water moved on (lib/flipwater.js),
+  // and the first time ever, a tip under the drop (lib/wetsign.js).
+  if(_flipWater && _flipWater.drawing()){ curCount += _flipWater.lift(_tgt); if(_flipWetSign) _flipWetSign.tip(); }
   _tgt.strokeGroups.push(curCount);
   // Mirrored copies, one GROUP each — never appended to the original, or the
   // replay joins the two halves with a line straight across the canvas. Flip
@@ -4155,6 +4156,36 @@ function _frameHolds(f, c){
     && frameLayerFor(c) === fctx && T.sig === _inkSig(f);
 }
 function drawThumb(cv,f,keptOnly){
+  const painted = _drawThumb(cv, f, keptOnly);
+  if(painted) wetTile(cv, f);
+  return painted;
+}
+// THE DROP BESIDE PLAY ONLY WHERE IT FITS. Flip's header sheds nothing to
+// make room (the Pad's fitBrand), and on a phone narrower than about 390 the
+// drop's 37px ran Play into the wordmark (by 25px at 360, 10 at 375). So it
+// shows beside Play only where the row keeps 8px clear of the wordmark with
+// it in; where not, the page's tile carries it, and Let it dry is lit in the
+// drawer all the same (lib/wetsign.js update's room).
+let _wetSaid = '';
+function _wetFits(){
+  const word = document.querySelector('.flip-word'), acts = document.getElementById('actions'), d = document.getElementById('wetDrop');
+  if(!word || !acts || !d) return true;
+  const gap = parseFloat(getComputedStyle(acts).columnGap) || 0, need = 16 + 12 + gap;
+  const first = [...acts.children].find(e => e !== d && !e.hidden && e.getBoundingClientRect().width);
+  if(!first) return true;
+  // its room now, if it shows (measured when it says something new, so open or folded, not between)
+  const now = d.hidden ? 0 : d.getBoundingClientRect().width + parseFloat(getComputedStyle(d).marginLeft) + parseFloat(getComputedStyle(d).marginRight) + gap;
+  const left = Math.min(first.getBoundingClientRect().left, d.hidden ? Infinity : d.getBoundingClientRect().left);
+  return left + now - word.getBoundingClientRect().right >= need + 8;
+}
+// A PAGE STILL WET says so on its tile in the strip (lib/wetsign.js tile), as
+// it was left; never on a picture of a page anywhere else (the poster's).
+function wetTile(cv,f){
+  if(!_flipWater || !window.SkriblWetSign || !cv) return;
+  const el = cv.parentElement, i = frames.indexOf(f);
+  if(el && i >= 0 && el.classList.contains('frame') && el.parentElement === strip) SkriblWetSign.tile(el, _flipWater.wetOf(f), 'Page ' + (i + 1));
+}
+function _drawThumb(cv,f,keptOnly){
   cv.width=88*DPR; cv.height=62*DPR; cv.style.background='transparent';
   const c=cv.getContext('2d');
   const sig = _thumbSig(f);
@@ -6275,7 +6306,8 @@ document.addEventListener('click',e=>{ const t=e.target;
   // owner, "all yes"). Its taps pass through it to the page, which this would
   // read as a tap away and close it -- the drawer was meant to do nothing.
   if(playing || at('#play')) return;
-  if(!drawPanel.hidden  && !at('#drawPanel')  && !at('#penToolBtn') && !at('#eraserToolBtn')) closePop();
+  // The drop opens the draw drawer on Let it dry (lib/wetsign.js), as the pen opens it: no tap away.
+  if(!drawPanel.hidden  && !at('#drawPanel')  && !at('#penToolBtn') && !at('#eraserToolBtn') && !at('#wetDrop')) closePop();
   // #mediaCard, not only the panel and the tabs: the card holds both, and the
   // seam and padding between them are part of it, not a tap away from it.
   // Nor is the timeline's copy under the header (#musicFollow), which
@@ -6602,20 +6634,32 @@ if(window.SkriblBrush){ window.SkriblBrush.create({ seg: document.getElementById
 if(window.SkriblPaintRow) window.SkriblPaintRow.mount();
 (function(){
   if(!window.SkriblFlipWater || !window.SkriblWatercolor) return;
+  // THE PAINT IS STILL MOVING (lib/wetsign.js; the owner's "All yes", Dec 16):
+  // the drop beside Play for the page you are on, and on each wet page's tile
+  // as it was left (wetTile); Let it dry in the drawer's paper row.
+  _flipWetSign = window.SkriblWetSign ? SkriblWetSign.create({
+    button: document.getElementById('wetDrop'), letDry: document.getElementById('wcLetDry'), panel: drawPanel,
+    open: () => { if(_flipDrawerCtl.current() !== 'draw') _flipDrawerCtl.open('draw'); }
+  }) : null;
   _flipWater = window.SkriblFlipWater.create({
     page: () => frame(), pages: () => frames, size: () => ({ w: CW, h: CH }), paper: () => bgGrain || '', ground: () => bgColor,
-    repaint: () => render(), playing: () => playing
+    repaint: () => render(), playing: () => playing,
+    sign: (s) => { _wetSaid = s; if(_flipWetSign) _flipWetSign.update(s, _wetFits()); const el = _tiles()[idx]; if(el) wetTile(el.querySelector('canvas'), frame()); }
   });
-  const moment = (what, deg) => {
+  window.addEventListener('resize', () => { if(_flipWetSign) _flipWetSign.update(_wetSaid, _wetFits()); });
+  const moment = (what, deg, lapse) => {
     if(playing || drawing) return;
-    const f = frame(), q = _flipWater.moment(f, what, deg);
+    const f = frame(), q = _flipWater.moment(f, what, deg, lapse);
     if(!q) return;
     f.strokeGroups.push(1); redoStack.length = 0; invalidateClearUndo();
     render(); refreshThumb(idx); updateToolState(); scheduleSave();
+    if(what === 'wet' && _flipWetSign){ _flipWater.sign(); _flipWetSign.tip(); }
   };
   const on = (id, fn) => { const b = document.getElementById(id); if(b) b.addEventListener('click', fn); };
   on('wcWet', () => moment('wet'));
   on('wcDry', () => moment('dry'));
+  // LET IT DRY: while the page's paint is wet or damp (the drop says so).
+  on('wcLetDry', () => { if(_flipWater.busy()) moment('done', 0, true); });
   on('wcWetness', (e) => {
     const b = e.currentTarget, v = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', String(v)); _flipWater.wetness(v);

@@ -363,7 +363,7 @@ document.addEventListener('keydown', (e) => {
 //     the replay's own helper (padWaterCatchUp), from the water as it stood
 //     before the first point that changed (kept for the newest few water
 //     lines), else from the start.
-const PW = { wc: null, key: '', laid: [], snaps: [], raf: 0, sumList: null, sumN: 0, sum: 0, sumT: null, busy: false };
+const PW = { wc: null, key: '', laid: [], snaps: [], raf: 0, sumList: null, sumN: 0, sum: 0, sumT: null, busy: false, lapse: null, sign: null };
 const PW_SNAPS = 6;
 function padWaterKey() { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + ':' + (bgGrain || ''); }
 // The water's clock at the end of `strokes` (cached as the list grows).
@@ -456,6 +456,7 @@ function padWaterBegin(point) {
   if (!window.SkriblWatercolor || !window.SkriblBrush || !recording) return false;
   padWaterCatchUp();
   if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
+  padWaterSettleNow();
   padWaterKeep();
   const brush = SkriblBrush.water(), hex = brush.p.length ? SkriblWatercolor.hex(brush.p, 0.55) : '#dfe8f5';
   const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
@@ -496,9 +497,11 @@ function padWaterLift() {
   if (Math.max(padWaterExt(t), PW.wc.earliest()) > padWaterExt(null)) padWaterAdd(last.x, last.y, last.size, t);
   PW.wc.lift();
 }
-// A moment of the paper's (Wet paper, Dry paper, a tilt, Done): a one-point
-// line of its own, its own step of Undo, on the water at its time.
-function padWaterMoment(what, deg) {
+// A moment of the paper's (Wet paper, Dry paper, a tilt, Let it dry, Done): a
+// one-point line of its own, its own step of Undo (Done's is the take's end),
+// on the water at its time. `lapse`: Let it dry, a Done that leaves the take
+// going and plays its drying as a time-lapse (lib/wetsign.js).
+function padWaterMoment(what, deg, lapse) {
   if (!window.SkriblWatercolor || drawing || playing) return false;
   if (!recording) {
     if (finishedRecording || hasContent) return false;
@@ -506,7 +509,8 @@ function padWaterMoment(what, deg) {
   }
   padWaterCatchUp();
   if (!PW.wc) { const lg = getCanvasLogicalSize(); PW.wc = SkriblWatercolor.create(Math.round(lg.width), Math.round(lg.height), { paper: bgGrain || '', ground: bgColor }); PW.key = padWaterKey(); }
-  if (what !== 'done') {
+  padWaterSettleNow();
+  if (what !== 'done' || lapse) {
     undoStack.push(makeHistoryState());
     if (undoStack.length > 30) undoStack.shift();
     redoStack = []; undoBtn.disabled = false; redoBtn.disabled = true;
@@ -520,12 +524,24 @@ function padWaterMoment(what, deg) {
   padWaterReach(at);
   if (what === 'wet') PW.wc.wet(); else if (what === 'dry') PW.wc.dry(); else if (what === 'tilt') PW.wc.tilt(d.a);
   PW.laid.push(q);
-  if (what === 'done') PW.busy = true;   // dries out a frame's few ms at a time (padWaterTick)
+  // Done dries out a frame's few ms at a time; Let it dry as a time-lapse, so
+  // long as its moment stands (an Undo calls it off: padWaterTick).
+  if (what === 'done' && lapse && window.SkriblWetSign) PW.lapse = { q, k: PW.laid.length - 1, go: SkriblWetSign.lapse(PW.wc) };
+  else if (what === 'done') PW.busy = true;
   hasContent = true;
   water = PW.wc; layWater();
   padWaterKick();
   if (typeof scheduleAutosave === 'function') scheduleAutosave();
+  if (what === 'wet') { padWetSign(); if (PW.sign) PW.sign.tip(); }
   return true;
+}
+// A drying still under way (Done's, Let it dry's time-lapse) is finished at
+// once before anything new is laid on the water: every replay dries it out
+// before its next point, and the water here is the water a replay paints.
+function padWaterSettleNow() {
+  if (!PW.wc || !(PW.busy || PW.lapse)) return;
+  for (let i = 0; i < 1e5 && !PW.wc.settle(); i++);
+  PW.busy = false; PW.lapse = null;
 }
 // Done (app.js endRecordingTake, while the take still records): the take's
 // end on the water, which then dries out.
@@ -534,15 +550,31 @@ function padWaterDone() { if (PW.wc && recording) padWaterMoment('done'); }
 // clock, a Done's drying, and painted. Stops when nothing moves.
 function padWaterTick() {
   PW.raf = 0;
-  if (!PW.wc && !(window.SkriblWatercolor && SkriblWatercolor.has(strokes))) return;
+  if (!PW.wc && !(window.SkriblWatercolor && SkriblWatercolor.has(strokes))) { padWetSign(); return; }
   if (!PW.wc && (playing || drawing || !padWaterCatchUp(performance.now() + 6))) { PW.raf = requestAnimationFrame(padWaterTick); return; }
   const until = performance.now() + 6;
   let more = false;
   if (!playing && !drawing) more = !padWaterCatchUp(until);
-  if (PW.busy) { if (PW.wc.settle(until)) PW.busy = false; else more = true; }
+  if (PW.lapse && PW.laid[PW.lapse.k] !== PW.lapse.q) PW.lapse = null;   // its moment undone
+  if (PW.lapse) { if (!more && PW.lapse.go.run(until)) PW.lapse = null; else more = true; }
+  else if (PW.busy) { if (PW.wc.settle(until)) PW.busy = false; else more = true; }
   else if (!more) PW.wc.to(padWaterExt(recording ? Date.now() - startTime : null), until);
   if (!playing) { if (water !== PW.wc) { water = PW.wc; layWater(); } else drawWater(); }
+  padWetSign();
   if (more || drawing || PW.wc.busy() || (recording && padTakeHasPoint())) PW.raf = requestAnimationFrame(padWaterTick);
+}
+// THE PAINT IS STILL MOVING (lib/wetsign.js; the owner's "All yes", Dec 16):
+// the drop beside the take's dot, breathing while the paint moves, an outline
+// while the paper is damp, gone when it is dry, and Let it dry lit in the
+// drawer's paper row while it is not. Only while a take records: the water
+// stands still otherwise, and Let it dry is a moment of the take's.
+PW.sign = window.SkriblWetSign ? SkriblWetSign.create({
+  button: document.getElementById('wetDrop'), letDry: document.getElementById('wcLetDry'),
+  panel: document.getElementById('drawPanel'), open: () => openDrawer('draw')
+}) : null;
+function padWetSign() {
+  if (!PW.sign) return;
+  PW.sign.update(!PW.wc || !recording || playing ? '' : PW.wc.moving() ? 'moving' : PW.wc.busy() ? 'damp' : '');
 }
 function padWaterKick() {
   if (PW.raf || !window.SkriblWatercolor) return;
@@ -580,6 +612,8 @@ window._skriblPadWater = () => { padWaterKick(); return PW.wc; };
   const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
   on('wcWet', () => padWaterMoment('wet'));
   on('wcDry', () => padWaterMoment('dry'));
+  // LET IT DRY: while the take's paint is wet or damp (the drop says so).
+  on('wcLetDry', () => { if (PW.wc && recording && PW.wc.busy()) padWaterMoment('done', 0, true); });
   on('wcWetness', (e) => {
     const b = e.currentTarget, v = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', String(v));
@@ -1180,6 +1214,7 @@ function endDraw() {
   commitStrokeWithMirrors();
   padWaterKick();
   if (typeof showTakeHint === 'function') showTakeHint();   // the first take says so, once (app.js)
+  if (PW.sign) PW.sign.tip();   // ...then wet paint, once, when no other tip is up (lib/wetsign.js)
 }
 
 // Commit an in-progress stroke into the replay array WITHOUT a normal mouseup —

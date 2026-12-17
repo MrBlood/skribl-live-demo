@@ -242,6 +242,8 @@
 
   global.SkriblHints = {
     show: show, hide: hide, reset: reset,
-    isEnabled: isEnabled, setEnabled: setEnabled
+    isEnabled: isEnabled, setEnabled: setEnabled,
+    // The tip up now, if any: a tip that can wait its turn asks (lib/wetsign.js).
+    showing: function () { return currentKey; }
   };
 })(window);

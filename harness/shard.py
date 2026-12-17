@@ -145,6 +145,9 @@ MEASURED = {
     # and a phone, a post on the link page and in the feed, every file of
     # both editors); CI runs slower.
     "verify_flipwater.py": 150,
+    # Dec 16, the canvas is alive: 104 seconds here, whole (the Pad on a phone
+    # and a desk, a drying waited out, Flip at four widths); CI runs slower.
+    "verify_letitdry.py": 200,
 }
 SMALL = 11          # every other suite: the rest averaged 11 seconds
 

@@ -348,9 +348,9 @@ with sync_playwright() as pw:
               " the brush", before["names"] == ["pen", "marker", "pencil", "airbrush", "ink", "watercolor"]
               and before["wide"] == ["ink", "watercolor"] and not before["sets"] and before["label"] == "Color", json.dumps(before))
         check("...picked: the tile says Watercolor; its settings (Water, Bleed, Pigment, Edges), the paper's (Wet paper, Dry paper,"
-              " Wetness) and Tilt show, Ink's do not",
+              " Let it dry, Wetness) and Tilt show, Ink's do not",
               after["tile"] == "Watercolor" and after["sets"] and not after["ink"]
-              and after["words"] == ["Water", "Bleed", "Pigment", "Edges", "Wet paper", "Dry paper", "Wetness", "Tilt"], json.dumps(after))
+              and after["words"] == ["Water", "Bleed", "Pigment", "Edges", "Wet paper", "Dry paper", "Let it dry", "Wetness", "Tilt"], json.dumps(after))
         check("...and the colour row says Paint and holds the tin's nine paints and clear water in place of the pen's colours,"
               " the five tins under them, and the paint's own words with Mix",
               after["label"] == "Paint" and not after["pens"] and after["paints"] and len(after["dots"]) == 10

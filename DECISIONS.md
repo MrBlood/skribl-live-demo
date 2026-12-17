@@ -66338,3 +66338,112 @@ line changes only the soft colour a player without watercolor draws, not
 its paint (the owner's call); the eyedropper and its lens read ink, not
 paint, in both editors since step 1 (the artwork they read holds the ink);
 step 3, the fast replays and an example.
+
+## After v331 -- The canvas is alive: the drop and Let it dry (the owner's "All yes", Dec 16)
+
+The owner, Dec 16, evening: "Where should let it dry button be? How long is
+dry time? Countdown visible? Do any other parts of water color have dryness
+wetness bleed etc things on timers? Should people know drying and bleeding
+spreading pooling fading etc is happening?" Then: "Maybe and "active canvas"
+sign or light or something to show canvas is alive. I mean processes are
+shaping the canvas like drying etc". The mock drew three signs into the real
+Pad and Flip (its first form, a design canvas, did not work on the phone:
+"This presentation doesn't work"; it became a plain page,
+https://claude.ai/artifact/EpyrBP8uQGYyYW4EdveU3A), and the owner's "All
+yes" took its six defaults: the sign is A, the drop; three states, breathing
+while moving, an outline while damp, gone when dry; a tap on the drop opens
+the drawer on Let it dry; Let it dry beside Wetness, the four paper buttons
+two by two; Let it dry plays the drying as a one-second time-lapse; one
+first-time tip, "Wet paint keeps moving until it dries."
+
+WHAT THE PAINT DOES, measured on a 30-point line: it MOVES (spreads, bleeds
+into wet paint, pools, forms its rim) for about 0.7 s at Water 1, 2.3 s at
+Water 5, 5.1 s at Water 12 and 5.4 s at Water 5 into Wet paper, and stays
+DAMP (nothing moves, but paint laid on it still bleeds) until about 3.8,
+12.8, 16.7 and 20.1 s. Drying is no one timer, so nothing counts down: the
+engine says which (`moving()`, new: the brush on the paper, water standing
+over the 0.02 that moves, or paint still held in it; `busy()`).
+
+THE DROP (`lib/wetsign.js`, one module for both editors). On the Pad it is
+the recording dot's sibling in the take's readout (only while a take
+records: the water stands still otherwise, and Let it dry is a moment of
+the take's); in Flip it sits beside Play for the page you are on, and a
+wet page's tile carries it as the page was left (still: a page dries only
+while you are on it), named "Page 2: its paint is still wet" or "...its
+paper is still damp"; none while the Flip plays. Full while the paint
+moves, its halo breathing as the dot's does (the dot's own keyframes, by
+Web Animations); an outline, still, while the paper is only damp; gone once
+it is dry. Its room opens and closes as a glide (its width, from nothing,
+the row's gap given back), so Play or the take's bars slide over instead of
+hopping 26 to 37px in a frame. Its blue (#8db5ff dark, #2f6fd6 light) is set
+on the drop and the tiles' mark, not on :root, so the player's sheet holds
+none of it: 9.09:1 and 4.44:1 against the header. A 44px box to tap, under
+its neighbours where it reaches them.
+- WHERE IT FITS (found building it). Flip's header sheds nothing to make
+  room (the Pad's fitBrand does), and on a phone narrower than about 390px
+  the drop beside Play ran Play into the wordmark (by 25px at 360, 10 at
+  375). So it shows beside Play only where the row keeps 8px clear of the
+  wordmark with it in; on a narrower phone the page's tile carries it, and
+  Let it dry is lit in the drawer all the same. The owner's 402 has room;
+  the Pad's readout has room down to 320.
+
+THE TAP opens the draw drawer on the Brush tile with Let it dry in view and
+focused: a phone's full drawer and the column beside the drawing on a desk
+glide inside themselves to it, a drawer under the drawing moves the page.
+Under another brush (painted, then the Pen to ink over it) the paper's row
+shows alone in the Brush tile until the drawer closes (`lib/brushes.js`
+`showPaper`); Watercolor's own settings stay its own. In Flip a tap on the
+drop is no tap away (it opened the drawer, and the same click shut it).
+
+LET IT DRY (#wcLetDry) sits beside Wetness, the row two by two (Wet paper,
+Dry paper; Let it dry, Wetness), and is quiet (0.45, as a menu tile with
+nothing to do) once all is dry. It is Done's drying, rims and all, as a
+moment of the take's (`{do: 'done'}`; in Flip a line of the page's own), its
+own step of Undo, and the take goes on. THE TIME-LAPSE: while the paint
+moves, the steps left (about: the water standing over the little that moves,
+at the pace it has been falling, `level()`) are spread over what is left of
+the second, never slower than the water's own 30 a second; the damp rest,
+with nothing to see, then dries a frame's few ms at a time as Done's does.
+The paint moves for 1.01 s at Water 5 and 1.02 s at Water 12, fresh or a
+second on; paint nearly dry goes at its own pace (about 0.5 s); the whole
+sheet wet takes 1.44 s here, each frame keeping its deadline. Steps are
+steps however they are dealt: the water it leaves is the water a fresh
+replay paints, a line laid while it plays too, because a drying still under
+way is finished at once before anything new is laid, as a replay finishes
+it before its next point (that also closes the same gap after Done). An Undo
+calls it off.
+
+IN A REPLAY Let it dry dries in a blink, as Done's drying does (a replay
+works a drying out as fast as it can): the time-lapse is the editors'.
+Playing it in every replay too is next, the owner's call (FUTURE.md 6ax).
+
+THE TIP, once ever, hangs under the drop at a lift with the paint wet and
+no other tip up (`lib/hints.js` `showing()`, new): the take's tip says so
+first, and this one waits for a quiet lift.
+
+How it works says it in both editors: "Let it dry dries it all now, rims and
+all, in a one-second time-lapse ... While the paint is wet, a blue drop sits
+beside the dot at the top [Play, in Flip]: full while the paint still moves,
+an outline while the paper is only damp, gone once it's dry; tap it for Let
+it dry." Flip's adds that a page's tile says it is still wet.
+
+FOUND ON THE WAY, fixed in step 2 before it merged: a Flip page reopened
+after a reload held its water still until the new sitting's clock caught up
+with its points (DECISIONS.md, "Watercolor, step 2").
+
+`verify_letitdry` (new, 29 rows) holds it, shown red 24 ways, one at a time:
+damp shown as moving, no breath, a breath under Reduce Motion, a 32px box, a
+pale blue in light, no Brush tile, Let it dry left below the fold, the Pen
+hiding the paper's row, the row kept after the drawer closes, three to a
+row, Let it dry no step of Undo, the drying at once, a line laid on the
+drying paper, an Undo leaving the time-lapse running, the tip over the
+take's, the tip every lift, the drop a tap away in Flip, the drop while
+Flip plays, Let it dry no group in Flip, an over-wide drop, the drop forced
+in where it does not fit, no tile mark after the strip is made again, its
+room hopping, and its room opening from where it lands. `verify_watercolor`
+reads Let it dry in the drawer's words; `verify_helpclaims` holds the new
+sentences to rows.
+
+NOT DECIDED: the Water slider's words. It says "wet for about 5 s" at the
+default, where a line moves for about 2.3 s and stays damp to about 13
+(FUTURE.md 6ax). Asked.
