@@ -996,9 +996,11 @@ stays a sleep.
   every drawer, Flip with a line, a colour, Undo, a page's tile and every
   drawer, the tools tray still going on a tap away; the drawer and its tab
   fading with the header while the pen is down (not on a quick tap; at once
-  under Reduce Motion); the eyedropper's pick leaving it open in both.
+  under Reduce Motion); the eyedropper's pick leaving it open in both, the
+  whole of it on the screen (the colour a pick adds makes it taller).
   `DRAWERSTAYS_ONLY=pad,flip,fade,pick` runs a part. Eleven breaks, each red
-  by its own rows.
+  by its own rows; the pick's rows also red on a phone without the page
+  going on to show the drawer whole.
 - `verify_drawfull.py` — draw in full screen, on a desk (the owner's A, "All
   yes", built on B; lib/drawfull.js), on both editors. On a 1920x945 window,
   light and dark, the dock ends with the button, after Magnify, drawn at

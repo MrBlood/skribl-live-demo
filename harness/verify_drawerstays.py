@@ -15,7 +15,9 @@ settings frequently so it's a pain to have to open the drawer all the time").
           it), its tab beside the drawing too, and comes straight back on the
           lift; under Reduce Motion it is there or faint, at once.
   pick    The eyedropper's pick leaves the drawer open, in both editors (it put
-          the drawer away), and on a phone the page comes back to the drawer.
+          the drawer away), the whole of it on the screen: on a phone the page
+          comes back to the drawer, and on past it as far as the colour the
+          pick adds to the recent ones makes it taller.
 
 DRAWERSTAYS_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -213,10 +215,12 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(900)
                 got = {"drawer": current(pg, ed), "shown": pg.evaluate("() => { const p = document.getElementById('drawPanel'); return !p.hidden && !p.classList.contains('eyedropper-veiled') && p.getBoundingClientRect().height > 0; }"),
                        "picking": pg.evaluate("() => !!document.querySelector('.eyedropper-armed, body.picking-color') || (typeof pickingColor !== 'undefined' && pickingColor) || (typeof picking !== 'undefined' && picking)"),
-                       "scroll": [scroll0, pg.evaluate("() => scrollY")]}
-                check(f"{ed} ({nm}): the eyedropper's pick leaves the drawer open and shown (it put the drawer away)"
-                      + (", the page back where the drawer was" if nm == "phone" else ""),
-                      got["drawer"] == "draw" and got["shown"] and not got["picking"] and (nm == "desk" or abs(got["scroll"][1] - got["scroll"][0]) <= 2),
+                       "scroll": [scroll0, pg.evaluate("() => scrollY")],
+                       "panel": pg.evaluate("() => { const r = document.getElementById('drawPanel').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight]; }")}
+                # The pick's colour joins the recent ones and the drawer grows: the page goes on to show it whole (drawerdetent.js veil).
+                check(f"{ed} ({nm}): the eyedropper's pick leaves the drawer open and shown, the whole of it on the screen, its end"
+                      " too (it put the drawer away)",
+                      got["drawer"] == "draw" and got["shown"] and not got["picking"] and got["panel"][1] <= got["panel"][2],
                       json.dumps(got))
                 ctx.close()
 
