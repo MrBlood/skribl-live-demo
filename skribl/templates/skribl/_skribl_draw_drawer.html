@@ -177,20 +177,28 @@
          lib/watercolor.js): how long it stays wet (3 or less is a dry brush), how
          far it runs into wet paint, how strong its colour, how dark its rim dries.
          Then the paper's own (each a moment the drawing keeps): Wet paper soaks
-         it, Dry paper sets what is there, Wetness shows where it is still wet
-         (only a view); and how far the paper tilts, so wet paint runs down it.
+         it, Dry paper sets what is there, Let it dry dries it out now, rims and
+         all, Wetness shows where it is still wet (only a view); and how far the
+         paper tilts, so wet paint runs down it.
          The paper's buttons are actions, not a pick-one group: no .dp-choices. #}
       <div class="dp-ink" id="wcSets" hidden>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcW">Water</label><span class="prop-val" id="wcWVal">wet for about 5 s</span><input type="range" id="wcW" class="slider" min="1" max="12" value="5" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcB">Bleed</label><span class="prop-val" id="wcBVal">55%</span><input type="range" id="wcB" class="slider" min="0" max="100" value="55" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcG">Pigment</label><span class="prop-val" id="wcGVal">65%</span><input type="range" id="wcG" class="slider" min="10" max="100" value="65" step="1"></div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcE">Edges</label><span class="prop-val" id="wcEVal">45%</span><input type="range" id="wcE" class="slider" min="0" max="100" value="45" step="1"></div>
+        {#- The paper's own, wrapped so the drop can show them under any brush while
+            the paint is wet (lib/wetsign.js, lib/brushes.js showPaper). Two by two, the
+            paper's pair then the drying's (the owner's "All yes", Dec 16). Let it dry
+            plays the drying as a one-second time-lapse; lit while the paint is wet or damp. #}
+        <div class="wc-paper">
         <div class="dp-acts" role="group" aria-label="The paper">
           <button type="button" class="dp-choice" id="wcWet"><span class="dp-k">Wet paper</span> <span class="dp-v">Soak it first</span></button>
           <button type="button" class="dp-choice" id="wcDry"><span class="dp-k">Dry paper</span> <span class="dp-v">Set what’s there</span></button>
+          <button type="button" class="dp-choice" id="wcLetDry" disabled><span class="dp-k">Let it dry</span> <span class="dp-v">Rims and all</span></button>
           <button type="button" class="dp-choice" id="wcWetness" aria-pressed="false"><span class="dp-k">Wetness</span> <span class="dp-v">Show the wet</span></button>
         </div>
         <div class="dp-ink-row"><label class="draw-section-label" for="wcTilt">Tilt</label><span class="prop-val" id="wcTiltVal">flat</span><input type="range" id="wcTilt" class="slider" min="0" max="60" value="0" step="1"></div>
+        </div>
       </div>
     </div>
 

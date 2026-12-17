@@ -241,6 +241,7 @@
     var pbox = [], dbox = [], ubox = [];
     for (var b0 = 0; b0 < NP; b0++) { pbox.push(null); dbox.push(null); ubox.push(null); }
     var rbox = null, full = true, GD = new Uint8Array(N), showWet = false;
+    var hmax = 0;   // the most surface water a cell held at the last step (moving)
     var groundHex = opts.ground || '#ffffff', RG = rgb(groundHex).map(lin);
     var TOOTH = 0, ABSORB = 0.6, HOLD = 1;
     var RL = new Float32Array(N * 3), GND = new Float32Array(N * 3);
@@ -444,8 +445,10 @@
       // 6. drying: fastest at the wet area's edge, so the water inside runs
       //    out to it and brings its paint (the rim)
       var alive = false, nx0 = GW, ny0 = GH, nx1 = -1, ny1 = -1;
+      hmax = 0;
       for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
         i = y * GW + x;
+        if (H[i] > hmax) hmax = H[i];
         if (H[i] <= 0 && S[i] <= 0.02 && FX[i] === 0 && FY[i] === 0) { S[i] = 0; RUN[i] = 0; continue; }
         var edge = WET[i] && ((x > 0 && !WET[i - 1]) || (x < GW - 1 && !WET[i + 1]) || (y > 0 && !WET[i - GW]) || (y < GH - 1 && !WET[i + GW]));
         var rr = R[i] || 0.004;
@@ -530,7 +533,7 @@
      * dropped in after run into. */
     function wetAll() {
       for (var i = 0; i < N; i++) { H[i] = Math.max(H[i], 0.9); S[i] = Math.max(S[i], 0.6); R[i] = 0.9 / (30 * 7); B[i] = 0.18; E[i] = 0.3; WET[i] = 1; }
-      grow(0, 0, GW - 1, GH - 1); full = true;
+      grow(0, 0, GW - 1, GH - 1); full = true; hmax = Math.max(hmax, 0.9);
     }
     /* DRY PAPER: every paint settles where it is and the water is gone;
      * what is there becomes the layer underneath, and paint laid after lies
@@ -542,7 +545,7 @@
         [pbox[p], dbox[p]].forEach(function (bb) { if (bb) ubox[p] = bunion(ubox[p], bb.x0, bb.y0, bb.x1, bb.y1); });
         pbox[p] = dbox[p] = null;
       }
-      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); RUN.fill(0); box = null; pen = null; full = true;
+      H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); RUN.fill(0); box = null; pen = null; full = true; hmax = 0;
     }
     function tilt(deg) { slope = Math.max(0, Math.min(60, +deg || 0)) / 60 * 0.06; }
 
@@ -624,7 +627,7 @@
 
     function snapshot() {
       return { H: H.slice(), S: S.slice(), R: R.slice(), B: B.slice(), E: E.slice(), RUN: RUN.slice(),
-               box: copyBox(box), slope: slope, steps: steps, held: held,
+               box: copyBox(box), slope: slope, steps: steps, held: held, hmax: hmax,
                paints: AP.map(function (p) { return { p: p, P: P[p].slice(), D: D[p].slice(), U: U[p].slice() }; }) };
     }
     function scanBoxes() {
@@ -645,13 +648,13 @@
       AP = s.paints.map(function (x) { return x.p; });
       s.paints.forEach(function (x) { use(x.p); P[x.p].set(x.P); D[x.p].set(x.D); U[x.p].set(x.U); });
       scanBoxes();
-      box = copyBox(s.box); slope = s.slope; steps = s.steps; held = s.held || 0; pen = null; full = true;
+      box = copyBox(s.box); slope = s.slope; steps = s.steps; held = s.held || 0; pen = null; full = true; hmax = s.hmax || 0;
     }
     function reset() {
       H.fill(0); S.fill(0); FX.fill(0); FY.fill(0); WET.fill(0); R.fill(0); B.fill(0); E.fill(0); RUN.fill(0);
       AP.forEach(function (p) { P[p].fill(0); D[p].fill(0); U[p].fill(0); });
       for (var p = 0; p < NP; p++) { pbox[p] = dbox[p] = ubox[p] = null; }
-      AP = []; box = null; steps = 0; held = 0; pen = null; slope = 0; full = true;
+      AP = []; box = null; steps = 0; held = 0; pen = null; slope = 0; full = true; hmax = 0;
     }
 
     paper(opts.paper || '');
@@ -666,6 +669,19 @@
       ms: function () { return (steps - held) * 1000 / HZ; },
       steps: function () { return steps; },
       busy: function () { return !!box; },
+      /* MOVING, not only damp (the drop's breath, lib/wetsign.js; Let it dry's
+       * time-lapse): the brush on the paper, water standing on it, or a paint
+       * still held in its water. Damp paper (busy, not moving) changes nothing
+       * you can see, though paint laid on it still bleeds. A line at Water 5
+       * moves for about 2.3 s and is damp to about 13 (DECISIONS.md, "Let it
+       * dry"). */
+      level: function () { return hmax; },   // the most water a cell holds (Let it dry's pace)
+      moving: function () {
+        if (!box) return false;
+        if (pen || hmax > 0.02) return true;
+        for (var a = 0; a < AP.length; a++) if (pbox[AP[a]]) return true;
+        return false;
+      },
       size: { w: w, h: h, cols: GW, rows: GH }
     };
   }
@@ -797,7 +813,9 @@
     // Whole: a call goes at most so many steps (to, settle), so it is asked again.
     for (g = 0; g < 1e5 && !tr.reach(strokes.length); g++);
     if (opts.dried) for (g = 0; g < 1e5 && !tr.end(); g++);
-    return still(scratch, w, h);
+    var cv = still(scratch, w, h);
+    cv.wet = scratch.moving() ? 'moving' : scratch.busy() ? 'damp' : '';   // as it was left
+    return cv;
   }
   // The engine's image as it stands, a pixel a cell.
   function still(wc, w, h) {

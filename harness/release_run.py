@@ -261,6 +261,7 @@ BATCHES = [
     ["verify_penpaper.py"],                # measures — the pens on the papers read off the paint, every painter
     ["verify_watercolor.py"],              # measures — the water read off its own state, every painter, partway too
     ["verify_flipwater.py"],               # measures — each Flip page's water read off its paint, every player and file
+    ["verify_letitdry.py"],                # measures — the drop's breath and the drying's time-lapse, on the clock
     ["verify_recolorplay.py"],             # measures — every replay read on every frame, the exports decoded
     ["verify_menu.py"],                    # measures — painted targets, waits out each page and Undo
     ["verify_contrast.py"],                # measures — painted grounds, photographed with the words hidden (light)

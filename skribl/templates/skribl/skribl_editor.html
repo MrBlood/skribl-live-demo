@@ -102,6 +102,8 @@
        after pauses are tightened. Done joins it while a take records. #}
     <div id="recIndicator" class="rec-indicator" hidden>
       <span class="dot"></span>
+      {#- THE PAINT IS STILL MOVING (lib/wetsign.js): the dot's sibling, while watercolor is wet. #}
+      <button type="button" class="wet-drop" id="wetDrop" hidden aria-label="Let it dry"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1.2C6 1.2 1.4 6.9 1.4 10.1A4.6 4.6 0 0 0 10.6 10.1C10.6 6.9 6 1.2 6 1.2Z"/></svg></button>
       <span class="rec-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       <span id="recTimer" class="rec-timer">0:00</span>
       <span id="recPlays" class="rec-plays">plays 0:00</span>
@@ -620,6 +622,7 @@
      a player fetches it only for a drawing that has some (SKRIBL_WATERCOLOR). #}
   <script src="{{ skribl_asset('lib/watercolor.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/paintrow.js') }}" defer></script>
+  <script src="{{ skribl_asset('lib/wetsign.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/penswoosh.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/mediatabs.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/selection.js') }}" defer></script>

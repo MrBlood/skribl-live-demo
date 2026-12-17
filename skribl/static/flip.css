@@ -57,6 +57,11 @@
      rules — 8px, 9px on a phone, 3px with margins at the narrowest — govern
      both headers (v293). */
   .flip-actions { display: flex; align-items: center; margin-left: auto; flex: none; }
+  /* The drop (lib/wetsign.js, styles.css .wet-drop) sits beside Play for the
+     page you are on, 6px each side: with the row's gap, the room its 44px
+     box reaches into. */
+  .flip-actions > .wet-drop { margin: 0 6px; }
+  .flip-actions > .wet-drop[data-state=""] { margin: 0 calc(-1 * var(--wet-gap, 0px)) 0 0; }
   /* Below 640 the shared rule `.header .actions { margin-left: 12px }`
      (styles.css, inside its own max-width:640 block) replaces that auto
      margin with a fixed 12px, and the action cluster packs left against the
@@ -1784,6 +1789,17 @@ body:not([data-size="compact"]):not(.one-page) :is(#pbCopy, #pbDraw, #addinbetwe
 .frame .loopchip::before { content: ''; position: absolute; left: 50%; top: 50%;
   width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .frame .underlabel { color: rgb(var(--under-rgb)); pointer-events: none; }
+/* A PAGE STILL WET (lib/wetsign.js tile; the owner's "All yes", Dec 16): the
+   drop as the page was left, filled while its paint still moves, an outline
+   while only damp, in the water's blue (styles.css .wet-drop), on the marks'
+   own glass, with them in their corner, topmost. Still: a page dries only
+   while you are on it, and the page you are on breathes in the header. */
+.frame .tilewet {
+  display: flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 6px;
+  background: rgba(var(--glass-deep-2-rgb), .88); color: var(--wet); pointer-events: none;
+}
+.frame .tilewet svg { display: block; width: 9px; height: 12px; overflow: visible; }
 .frame.noplay { border-style: dashed; }
 .frame.noplay canvas { opacity: .18; }
 .frame.noplay .num { opacity: .6; }

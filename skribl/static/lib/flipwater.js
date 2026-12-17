@@ -34,7 +34,7 @@
     var clocks = new WeakMap();   // page -> { off: ms of other pages' time, leftAt }
     var pics = new WeakMap();     // a page's points -> { sig, pic }: as it was left
     var cur = null;               // the page last painted as the page you are on
-    var L = { strokes: null, wc: null, key: '', pts: [], snaps: [], raf: 0, settling: false, wet: false, geo: 0 };
+    var L = { strokes: null, wc: null, key: '', pts: [], snaps: [], raf: 0, settling: false, lapse: null, wet: false, geo: 0 };
     var SNAPS = 6;
     var ahead = null;             // the pages' paint being worked out before Play (ready)
 
@@ -62,8 +62,13 @@
      * leaving a page to coming back to it is not the page's. */
     function seen(f) {
       if (f === cur) return;
-      var t = global.performance.now();
-      if (cur) clock(cur).leftAt = t;
+      var t = global.performance.now(), was = cur;
+      if (was) {
+        var lc = clock(was);
+        lc.leftAt = t;
+        // as wet as it is left, for its tile (wetOf)
+        if (L.wc && L.strokes === was.strokes) { lc.wet = wetness(); lc.n = was.strokes.length; }
+      }
       var c = clock(f);
       if (c.leftAt != null) { c.off += t - c.leftAt; c.leftAt = null; }
       cur = f;
@@ -116,7 +121,7 @@
       if (!L.wc || L.key !== key || L.strokes !== strokes) {
         if (dry.strokes === strokes && dry.n === strokes.length) return false;
         if (!W().has(strokes)) { dry.strokes = strokes; dry.n = strokes.length; return false; }
-        L.wc = fresh(); L.key = key; L.strokes = strokes; L.pts = []; L.snaps = []; L.settling = false; L.geo = 0;
+        L.wc = fresh(); L.key = key; L.strokes = strokes; L.pts = []; L.snaps = []; L.settling = false; L.lapse = null; L.geo = 0;
       }
       L.wc.ground(o.ground());
       var P = L.pts, same = 0, m = Math.min(P.length, n);
@@ -124,7 +129,7 @@
       // The same points, moved where they lie (Select: a move, a mirror): the
       // water is worked out again from the page's start.
       if (same === P.length && P.length && W().geo(strokes, P.length) !== L.geo) {
-        L.wc.reset(); L.pts = []; L.snaps = []; L.geo = 0; L.settling = false;
+        L.wc.reset(); L.pts = []; L.snaps = []; L.geo = 0; L.settling = false; L.lapse = null;
       } else if (same < P.length) back(strokes, same);
       else if (L.pts.length < n) {
         var tr0 = W().track(strokes, { wc: L.wc, from: L.pts.length, page: true });
@@ -174,6 +179,7 @@
       var S = f.strokes, k = S.length - 1;
       q.pen = 'water';   // so the page is known to hold water before its first line is laid
       if (!catchUp(S, k) || !L.wc) return false;
+      finish();
       keep();
       var brush = global.SkriblBrush.water(), hex = brush.p.length ? W().hex(brush.p, 0.55) : '#dfe8f5';
       var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
@@ -209,13 +215,16 @@
       kick();
       return added;
     }
-    /* A moment of the paper's (Wet paper, Dry paper, a tilt): a one-point
-     * line of its own, pushed on the page (flip.js counts it a group, one
-     * step of Undo). The point, or null. */
-    function moment(f, what, deg) {
+    /* A moment of the paper's (Wet paper, Dry paper, a tilt, Let it dry): a
+     * one-point line of its own, pushed on the page (flip.js counts it a
+     * group, one step of Undo). Let it dry ('done', lapse) dries the page
+     * out, rims and all, as a time-lapse (lib/wetsign.js), so long as its
+     * point stands (an Undo calls it off: tick). The point, or null. */
+    function moment(f, what, deg, lapse) {
       if (!W()) return null;
       var S = f.strokes;
-      if (!catchUp(S) || !L.wc || L.strokes !== S) { L.wc = fresh(); L.key = keyOf(); L.strokes = S; L.pts = []; L.snaps = []; catchUp(S); }
+      if (!catchUp(S) || !L.wc || L.strokes !== S) { L.wc = fresh(); L.key = keyOf(); L.strokes = S; L.pts = []; L.snaps = []; L.lapse = null; catchUp(S); }
+      finish();
       keep();
       var d = what === 'tilt' ? { do: 'tilt', a: Math.max(0, Math.min(60, Math.round(deg) || 0)) } : { do: what };
       var t = timeFor(S, S.length, now(f));
@@ -225,9 +234,39 @@
       if (what === 'wet') L.wc.wet(); else if (what === 'dry') L.wc.dry(); else if (what === 'tilt') L.wc.tilt(d.a);
       L.pts.push(q);
       L.geo = W().mix(L.geo, q);
-      if (what === 'done') L.settling = true;
+      if (what === 'done' && lapse && global.SkriblWetSign) L.lapse = { q: q, k: L.pts.length - 1, go: global.SkriblWetSign.lapse(L.wc) };
+      else if (what === 'done') L.settling = true;
       kick();
       return q;
+    }
+    /* A drying still under way (Let it dry's time-lapse, a settling) is
+     * finished at once before anything new is laid on the water: every
+     * replay dries it out before its next point. */
+    function finish() {
+      if (!L.wc || !(L.settling || L.lapse)) return;
+      for (var i = 0; i < 1e5 && !L.wc.settle(); i++);
+      L.settling = false; L.lapse = null;
+    }
+    /* THE PAINT IS STILL MOVING (lib/wetsign.js): the page you are on, as its
+     * water stands, for the drop beside Play (o.sign, told when it changes),
+     * and how wet any page is, for its tile: the page you are on as it
+     * stands, a page you left as you left it, any other as its picture was
+     * left (SkriblWatercolor.picture's wet). Never while the Flip plays. */
+    function wetness() { return !L.wc ? '' : L.wc.moving() ? 'moving' : L.wc.busy() ? 'damp' : ''; }
+    function state() {
+      var f = o.page();
+      return !f || L.strokes !== f.strokes || o.playing() ? '' : wetness();
+    }
+    var told = null;
+    function sign() { var s = state(); if (s !== told) { told = s; if (o.sign) o.sign(s); } }
+    function wetOf(f) {
+      if (!f || !W() || !W().has(f.strokes)) return '';
+      if (f === o.page() && L.strokes === f.strokes) return state();
+      if (f === cur && L.wc && L.strokes === f.strokes) return wetness();   // being left: not yet painted as left
+      var c = clocks.get(f);
+      if (c && c.wet != null && c.n === f.strokes.length) return c.wet;
+      var e = pics.get(f.strokes);
+      return (e && e.pic && e.pic.wet) || '';
     }
 
     /* The page's water, a frame at a time: run on the page's clock while it
@@ -235,12 +274,15 @@
     function tick() {
       L.raf = -1;   // in a tick: a repaint's kick books nothing (one tick a frame, never two)
       var f = o.page(), S = f && f.strokes;
-      if (!S || o.playing() || !catchUp(S) || !L.wc) { L.raf = 0; return; }
+      if (!S || o.playing() || !catchUp(S) || !L.wc) { L.raf = 0; sign(); return; }
       var until = global.performance.now() + 6;
-      if (L.settling) { if (L.wc.settle(until)) L.settling = false; }
+      if (L.lapse && L.pts[L.lapse.k] !== L.lapse.q) L.lapse = null;   // its point undone
+      if (L.lapse) { if (L.lapse.go.run(until)) L.lapse = null; }
+      else if (L.settling) { if (L.wc.settle(until)) L.settling = false; }
       else if (S.length) L.wc.to(ext(S, S.length, now(f)), until);
       o.repaint();
-      L.raf = (L.settling || L.wc.busy() || head >= 0) ? global.requestAnimationFrame(tick) : 0;
+      sign();
+      L.raf = (L.lapse || L.settling || L.wc.busy() || head >= 0) ? global.requestAnimationFrame(tick) : 0;
     }
     function kick() { if (!L.raf) L.raf = global.requestAnimationFrame(tick); }
 
@@ -254,9 +296,10 @@
       var s = o.size(), f = o.page(), dried = !!(how && how.dried);
       if (how && how.current && f && f.strokes === strokes) {
         seen(f);
-        if (!catchUp(strokes) || !L.wc) return;
+        if (!catchUp(strokes) || !L.wc) { sign(); return; }
         L.wc.draw(c);
-        if (L.wc.busy() || L.settling) kick();
+        if (L.wc.busy() || L.settling || L.lapse) kick();
+        sign();
         return;
       }
       if (!W().has(strokes)) return;
@@ -305,11 +348,12 @@
       o.pages().forEach(function (p) { if (p !== f) list.push(p.strokes); });
       if (!W().warm(list, wo(), global.performance.now() + 4, me)) later();
     }
-    function wetness(on) { if (L.wc) { L.wc.wetness(!!on); o.repaint(); } }
-    return { now: now, begin: begin, add: add, lift: lift, moment: moment, paint: paint, reveal: reveal, ready: ready, wetness: wetness, kick: kick,
+    function showWet(on) { if (L.wc) { L.wc.wetness(!!on); o.repaint(); } }
+    return { now: now, begin: begin, add: add, lift: lift, moment: moment, paint: paint, reveal: reveal, ready: ready, wetness: showWet, kick: kick,
+             state: state, wetOf: wetOf, sign: sign,
              live: function () { return L.wc; }, drawing: function () { return head >= 0; },
              // the page you are on is wet, or drying: its water still moves
-             busy: function () { return !!(L.wc && L.strokes === (o.page() || {}).strokes && (L.wc.busy() || L.settling)); } };
+             busy: function () { return !!(L.wc && L.strokes === (o.page() || {}).strokes && (L.wc.busy() || L.settling || L.lapse)); } };
   }
 
   global.SkriblFlipWater = { create: create };

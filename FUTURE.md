@@ -2821,12 +2821,17 @@ watercolor in steps. Step 1 is built (DECISIONS.md, "Watercolor, step 1"):
 the Pad paints, undoes, saves and posts it, and the link page and the
 feed's player play it. Step 2 is built (DECISIONS.md, "Watercolor, step 2"):
 Flip paints, each page its own sheet, and every player and every file
-(both editors' GIF, both videos and the PNG) paints the water. Next:
+(both editors' GIF, both videos and the PNG) paints the water. The drop that
+says the paint is still moving, and Let it dry, are built (DECISIONS.md,
+"The canvas is alive"). Next:
 
-- "LET IT DRY" (asked Dec 16, not answered): Flip has no Done, so a page
-  dries only as time passes on it, or sets at once with Dry paper (no
-  rims). Cal proposed a fourth paper button, "Let it dry" (rims and all,
-  Done's drying), in both drawers. Waits for the owner's yes.
+- LET IT DRY'S TIME-LAPSE IN A REPLAY. In the editors Let it dry plays the
+  drying as a one-second time-lapse; a replay dries it in a blink, as it
+  dries Done's (it works a drying out as fast as it can). Every replay
+  playing it over a second of its clock too is the owner's call.
+- THE WATER SLIDER'S WORDS. It says "wet for about 5 s" at the default,
+  where a line's paint moves for about 2.3 s and the paper stays damp to
+  about 13 (measured, DECISIONS.md, "The canvas is alive"). Asked.
 - SELECT'S COLOR ON A WATER LINE changes only the soft colour a player
   without watercolor draws (`color`), not its paint (`wc.p`): the chip says
   Colored and the paint stays. Ask the owner what it should do (take the

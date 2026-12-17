@@ -1335,6 +1335,19 @@ stays a sleep.
   stood in for; a page reopened after a reload going on from where its
   points left off. `FLIPWATER_ONLY=engine,editor,reopen,play,players,files`
   runs a part. Thirty-two breaks, each red by its own row.
+- `verify_letitdry.py` — the canvas is alive (DECISIONS.md, "The canvas is
+  alive"): the drop on the Pad (gone, full and breathing, an outline, gone;
+  named; painted where it sits with a 44px box; its room opening and closing
+  as a glide; still under Reduce Motion; its blue against the header in both
+  themes); a tap opening the drawer on Let it dry on a phone and a desk,
+  under the Pen too, and the paper's row two by two; Let it dry a moment of
+  the take's and its own step of Undo, a time-lapse of about a second,
+  leaving a fresh replay's water (a line laid while it plays too), called off
+  by an Undo; the tip once, after the take's; Flip's drop, its tiles as left
+  and made again, its tap, its Let it dry, none while it plays, and its
+  header keeping its room at 360, 375 and 402 (the drop beside Play only
+  where it fits). `LETITDRY_ONLY=pad,drawer,dry,tip,flip` runs a part.
+  Twenty-four breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left
