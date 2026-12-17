@@ -2868,7 +2868,10 @@ outside review, picked". In order, smallest first:
 3. B06 Choose who can comment.
 4. I28 A credit at the end of an export (6ar, its second idea).
 5. B13 Search finds words-only posts.
-6. I20 Drawing stickers: Flip's stamps come to the Pad, then follow you.
+6. I20 Drawing stickers, with the owner's GIF library, as one sticker tray:
+   Flip's stamps come to the Pad and follow you, and the animations you
+   made go into comments and posts without being drawn again, played by
+   Skribl as drawn (a bigger medium).
 7. B07 Describe a drawing.
 8. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
    alerts in the Studio", off to start (the owner's switch, Cal's A).
@@ -2883,9 +2886,11 @@ outside review, picked". In order, smallest first:
 Each is mocked first (light and dark, a phone and a desk, now beside it) and
 built only on the owner's OK of its mock; B04 merges on green as a bug fix.
 The owner's twenty-seven Later stay on file, listed in the same DECISIONS.md
-entry. Asked and not yet answered: the owner's own idea of the same day, a
-library of their own animations used like stickers in comments and posts,
-which would join I20 as one sticker tray.
+entry. The owner's own idea of the same day, a library of their own
+animations used like stickers in comments and posts, joins I20 ("Add it
+with I20"). Every other idea on file, in motion, waiting, paused, stopped
+or never taken, is on a second page to pick from
+(https://claude.ai/artifact/DB2UZSjSVcRk6aXiexdHNz).
 
 None of these started.
 

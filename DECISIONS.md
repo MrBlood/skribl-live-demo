@@ -66802,3 +66802,37 @@ holding only merges of main and work that reached main by another pull
 request); one, claude/new-session-xgaf7l-handoff, holds a Dec 5 handoff kit
 of pull request texts, films and scripts never meant for main. Deleting them
 is the owner's, on GitHub, and none needs it.
+
+## After v331 -- The GIF library joins I20, and every other idea on a page (the owner's "Add it with I20", Dec 17)
+
+The owner's idea of the afternoon ("add a GIF library so you could use GIFs
+that you created kind of like stickers - to add to comments or posts?") is on
+the list, joined with I20 as one sticker tray (FUTURE.md 6ay, its sixth):
+Flip's stamps come to the Pad and follow the person, and the animations they
+made go into a comment or a post without being drawn again. As Cal read it to
+the owner: played by Skribl as drawn, not as GIF files (sharp at any size, far
+smaller, still the performance; a GIF can still be exported); never GIFs from
+elsewhere, since nobody here drew them (the owner's "not now" of Nov 13 to
+those stands); in a comment list each plays once and rests until tapped, as a
+drawing in a comment does now. What is already there: a comment takes a
+drawing from the Pad or Flip (Dec 12), and a Flip's loop plays forever (6i).
+Mocked with I20, before anything is built.
+
+THE OWNER'S OTHER ASK, the same message: "let me know any other ideas that
+are in motion, paused, or things that were started, then stopped, or good
+ideas that we never went with." Read from FUTURE.md, this log and the rest of
+the docs (three sweeps, each claim that mattered checked against the record
+and the code), and brought as a second page to pick from
+(https://claude.ai/artifact/DB2UZSjSVcRk6aXiexdHNz): 55 ideas, the GIF
+library first, then Cal's six (Flip letters, decided Nov 26 and never started;
+real people first, the invites ready; watercolor step 3; Two hands, built
+Nov 25 behind the owner's switch and never recorded as turned on; Draw along
+with anyone; Blooby peeking from the empty places), then in motion, waiting
+on the owner, only the owner, paused by the owner, started then stopped, and
+never taken. Left off: what is already on the owner's review lists, and what
+is settled (watching first, which the owner said Flows covers, now
+BloobToob; Fill staying in Flip; the draw-back icon; the Home Screen icon).
+Found and said: replies as a tree had the owner's "All yes" on Nov 28, was
+built, and was put on hold the same morning with no reason written down; a
+faster first open had the owner's yes on Nov 8 and was never built. Nothing
+from the page is decided until the owner picks.
