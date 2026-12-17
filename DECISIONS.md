@@ -66234,6 +66234,14 @@ and the tiles; dried as the Flip plays, in its files and in every player.
   scales points where they lie, so the same points are a new page to the
   water: a page's pictures are keyed by where its points are (`geo`), and the
   live water is worked out again from the page's start.
+- THE ONION SKIN'S GHOST HOLDS A PAGE'S PAINT, as it was left; THE FILL'S
+  WALLS are what the page shows, paint too, with a photo showing as without
+  (the no-photo flood already read the pad).
+- INK DRAWN ON A PAINTED PAGE LEAVES THE PAINT ON SCREEN (found building it:
+  Flip's quick copy of a page under a stroke, its live-stroke cache, held the
+  ink and not the paint, so the paint went while a line was drawn and came
+  back when the pen lifted). At rest, the copy holds the paint; wet, there is
+  no copy, so the water goes on moving under the line.
 
 FLIP'S PLAY: still pages show their paint dried; a page that draws itself
 paints as it draws, the water worked through the points shown so far.
@@ -66282,13 +66290,15 @@ THE ENGINE: a page's picture is the whole of its water however long a pause
 it is whole); the same ground set twice no longer repaints the whole image
 (it had made Flip's first try redraw every frame).
 
-`verify_flipwater` (new, 32 rows) holds it, shown red twenty-seven ways, one
+`verify_flipwater` (new, 36 rows) holds it, shown red thirty-one ways, one
 at a time: the page's no-takes rule, a picture cut short by a long pause, two
 work-aheads at once undoing each other, a moved line's picture kept, a file's
 drawing page not worked out exactly, a water line never beginning on Flip,
 a page's clock counting time away, a copy dried, the paper's button not its
 own step, Undo keeping a line's water, Select leaving the water behind, the
-dark paper unsaid, Flip's Play not waiting, a drawing page painting no
+dark paper unsaid, the onion's ghost without paint, the quick copy under an
+ink line without it, that copy kept while the paint is wet, the fill's walls
+without paint behind a photo, Flip's Play not waiting, a drawing page painting no
 water, the link page's single water under a Flip, its pages' water, its
 drawing page's, its work-ahead, the feed's pages, its work-ahead and its
 drawing page, the Pad's files without water, their hold not drying, its PNG
@@ -66316,4 +66326,6 @@ first); the player's reachable lines 1,859 -> 1,865 (verify_seam).
 
 NOT YET (FUTURE.md 6ax): "Let it dry" (asked); Select's Color on a water
 line changes only the soft colour a player without watercolor draws, not
-its paint (the owner's call); step 3, the fast replays and an example.
+its paint (the owner's call); the eyedropper and its lens read ink, not
+paint, in both editors since step 1 (the artwork they read holds the ink);
+step 3, the fast replays and an example.

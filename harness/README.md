@@ -1325,13 +1325,15 @@ stays a sleep.
   pageWater would, two at once, a line moved where it lies a new page, a
   file's drawing page worked out exactly); Flip's drawer and paint (a water
   line, a page as wet as it was left, a copy as it is, Wet paper its own
-  step, Undo, Select taking the water along, the dark paper's words); Flip's
+  step, Undo, Select taking the water along, the dark paper's words, ink
+  drawn on the paint leaving it on screen and wet paint moving under it, the
+  fill's walls with a photo showing, the onion skin's ghost); Flip's
   Play making no picture while the pages turn; a posted Flip on the link page
   and in the feed (each page's paint, the drawing page growing its, no
   picture made while it plays); every frame of the Pad's PNG, GIF, MP4 and
   WebM and Flip's GIF (colour and see-through), MP4 and WebM, the encoders
   stood in for. `FLIPWATER_ONLY=engine,editor,play,players,files` runs a
-  part. Twenty-seven breaks, each red by its own row.
+  part. Thirty-one breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left

@@ -292,7 +292,9 @@
     }
     function wetness(on) { if (L.wc) { L.wc.wetness(!!on); o.repaint(); } }
     return { now: now, begin: begin, add: add, lift: lift, moment: moment, paint: paint, reveal: reveal, ready: ready, wetness: wetness, kick: kick,
-             live: function () { return L.wc; }, drawing: function () { return head >= 0; } };
+             live: function () { return L.wc; }, drawing: function () { return head >= 0; },
+             // the page you are on is wet, or drying: its water still moves
+             busy: function () { return !!(L.wc && L.strokes === (o.page() || {}).strokes && (L.wc.busy() || L.settling)); } };
   }
 
   global.SkriblFlipWater = { create: create };

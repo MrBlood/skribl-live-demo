@@ -17,7 +17,11 @@ paints it; the Pad's files paint the Pad's.
            it); a copy is the page as it is now, wet where it was; Undo takes
            a line's water with it; the paper's buttons are lines of their own;
            a line moved with Select takes its water along. On a dark paper the
-           paint's words say it shows faintly.
+           paint's words say it shows faintly. Ink drawn on a painted page
+           leaves the paint on screen while it is drawn (it went, until the
+           pen lifted), wet paint going on moving; the fill's walls are what
+           the page shows, paint too, photo or not; the onion skin's ghost
+           holds the page before's paint.
   play     Flip's Play: every page's dried picture is made before the pages
            turn (ready), so none is made while they do; a page that draws
            itself paints as it draws.
@@ -262,6 +266,52 @@ with sync_playwright() as pw:
             words[name] = pg.evaluate("() => { const e = document.querySelector('.paint-dark'); return e ? e.textContent.trim() : null; }")
         check("on a dark paper the paint's words add that it shows faintly, and on Paper they do not",
               words["dark"] == "On a dark paper it shows faintly, as on black. Paper and White show it best." and words["paper"] is None, json.dumps(words))
+        # ink drawn on a painted page: the paint stays on screen while the line is drawn (it went, until the pen
+        # lifted), and wet, it goes on moving (the wash's own band read twice, the line drawn away from it)
+        pg.evaluate(f"() => {{ setBg('{GROUND}'); if (_flipDrawerCtl.current()) _flipDrawerCtl.open(null); }}")
+        pg.wait_for_timeout(450)
+        blue = "() => window.__cvBlue(document.getElementById('pad'))"
+        band = """() => { const c = document.getElementById('pad'), y0 = Math.round(c.height * 0.7), d = c.getContext('2d').getImageData(0, y0, c.width, Math.round(c.height * 0.25)).data;
+          return window.__hash(d); }"""
+        bx = pg.locator("#pad").bounding_box()
+        mids = {}
+        for state in ("wet", "at rest"):
+            paint(pg)
+            fstroke(pg, 0.82)
+            if state == "at rest":
+                pg.evaluate("() => document.getElementById('wcDry').click()")
+                pg.wait_for_timeout(500)
+            ink(pg)
+            m = {"before": pg.evaluate(blue)}
+            pg.mouse.move(bx["x"] + 0.15 * bx["width"], bx["y"] + 0.3 * bx["height"])
+            pg.mouse.down()
+            for i in range(1, 13):
+                pg.mouse.move(bx["x"] + (0.15 + 0.06 * i) * bx["width"], bx["y"] + 0.3 * bx["height"], steps=2)
+                pg.wait_for_timeout(16)
+                if i in (4, 10):
+                    pg.wait_for_timeout(60)
+                    m[f"blue{i}"] = pg.evaluate(blue)
+                    m[f"band{i}"] = pg.evaluate(band)
+            m["busy"] = pg.evaluate("() => !!_flipWater.busy()")
+            pg.mouse.up()
+            pg.wait_for_timeout(300)
+            mids[state] = m
+        check("a line of ink drawn on a page's paint leaves the paint on screen while it is drawn, wet or at rest (it went, until the pen lifted)",
+              all(m["blue4"] > m["before"] * 0.8 and m["blue10"] > m["before"] * 0.8 for m in mids.values()), json.dumps(mids))
+        check("...and wet, the paint goes on moving while the line is drawn (the wash's band not the same twice); at rest, it holds still",
+              mids["wet"]["busy"] and mids["wet"]["band4"] != mids["wet"]["band10"] and mids["at rest"]["band4"] == mids["at rest"]["band10"], json.dumps(mids))
+        # the fill's walls are what the page shows, paint too, with a photo showing as without one
+        walls = pg.evaluate("""() => { const n = (img) => { const d = img.data; let k = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 2] - d[i] > 30) k++; return k; };
+          const plain = n(fillSourceImage(frame()));
+          const c = document.createElement('canvas'); c.width = 8; c.height = 8; const x = c.getContext('2d'); x.fillStyle = '#e8e0d0'; x.fillRect(0, 0, 8, 8);
+          setBgImage(c.toDataURL('image/png')); return new Promise(r => setTimeout(() => { const withPhoto = photoShowing() ? n(fillSourceImage(frame())) : -1; r({ plain, withPhoto }); }, 400)); }""")
+        check("the fill's walls are what the page shows, its paint too, with a photo showing as without one",
+              walls["plain"] > 3000 and walls["withPhoto"] > walls["plain"] * 0.5, json.dumps(walls))
+        # the onion skin: the page before's paint in its ghost
+        pg.evaluate("() => { onion = true; addFrame(false); }")
+        pg.wait_for_timeout(700)
+        ghost = pg.evaluate("() => { const d = onionCv.getContext('2d').getImageData(0, 0, onionCv.width, onionCv.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 20) n++; return n; }")
+        check("the onion skin shows the page before's paint in its ghost, as it was left", ghost > 3000, str(ghost))
         ctx.close()
 
     # ------------------------------------------------------------------ play

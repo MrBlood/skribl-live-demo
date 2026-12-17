@@ -2831,6 +2831,10 @@ Flip paints, each page its own sheet, and every player and every file
   without watercolor draws (`color`), not its paint (`wc.p`): the chip says
   Colored and the paint stays. Ask the owner what it should do (take the
   pen's colour as a paint? say the paint keeps its own?).
+- THE EYEDROPPER AND ITS LENS READ INK, NOT PAINT, in both editors since
+  step 1: the artwork they read (lib/artwork.js stage) is the ground, the
+  photo and the ink, so over a wash the lens shows the paper and the pick is
+  the paper's colour. The paint belongs in it as it is in every file.
 - IF A PAINTED FLIP'S WAIT IS LONG: every page's dried picture is worked out
   before the pages turn (`SkriblWatercolor.warm`), about 160ms a painted
   page on Cal's box. A post could carry its pages' pictures (a format

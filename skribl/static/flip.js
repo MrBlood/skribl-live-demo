@@ -2197,7 +2197,8 @@ function paintUnder(c){
    each. Checked by content, as the ink's copies are (_inkSig, below). */
 function _ghostOf(prev, tint, near){
   const dense = prev.strokes.length >= KEEP_MIN_POINTS;
-  const sig = dense ? _inkSig(prev) + '|' + tint : null;
+  // ...and its paint, which its ground and paper colour (WATERCOLOR, STEP 2)
+  const sig = dense ? _inkSig(prev) + '|' + tint + '|' + bgColor + '|' + (bgGrain || '') : null;
   const w = onionCv.width, h = onionCv.height, far = Math.max(0, onionDepth - 1);
   const same = (g) => !!g && g.f === prev && g.sig === sig && g.w === w && g.h === h;
   if(_ghosts.length > far) _ghosts.length = far;
@@ -2207,6 +2208,7 @@ function _ghostOf(prev, tint, near){
     if(g){ g.used = ++_keptClock; return g.cv; }
   }
   octx.clearRect(0,0,CW,CH);
+  if(_flipWater) _flipWater.paint(octx, prev.strokes, {});   // its paint as it was left, under its ink
   paintStatic(octx, prev.strokes);
   if(tint){
     // source-in repaints the strokes' own pixels, leaving transparent areas
@@ -2280,6 +2282,9 @@ function _liveReady(cv){
 function liveBegin(fr){
   _liveCache = null;
   if(!fr || fr !== frame() || playing || _fieldIdx >= 0) return;
+  // WET PAINT MOVES UNDER THE LINE (WATERCOLOR, STEP 2): no copy of the page
+  // while it is wet, so every move paints it whole and the water goes on.
+  if(_flipWater && _flipWater.busy()) return;
   const pre = fr.strokes;
   const ob = _overBudgetOf(pre);
   // One more see-through stroke could tip the page over the budget: then the
@@ -2288,6 +2293,9 @@ function liveBegin(fr){
   const flat = !erasing;
   const u = _liveReady(_liveUnderCv);
   paintUnder(u);
+  // ...and at rest, its paint in the copy, under its ink: a line drawn over
+  // the paint leaves it there (it went, until the pen lifted).
+  if(_flipWater) _flipWater.paint(u, pre, { current: true });
   if(flat){
     // The finished ink composited over the backdrop, exactly as render() does
     // it; not painted again when the frame layer already holds this very page
@@ -7128,6 +7136,7 @@ function dbFillWalls(f){
   _fillCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
   _fillCtx.fillStyle = bgColor;
   _fillCtx.fillRect(0, 0, CW, CH);
+  if(_flipWater) _flipWater.paint(_fillCtx, f.strokes, { current: f === frame() });   // its paint, as the pad shows it
   paintStatic(_fillCtx, f.strokes);
   window.SkriblDrawBack.inkPage(_fillCtx, idx, 1);
   return _fillCtx.getImageData(0, 0, _fillCv.width, _fillCv.height);
@@ -12064,6 +12073,9 @@ function fillSourceImage(f){
   _fillCtx.scale(DPR, DPR);
   _fillCtx.fillStyle = bgColor;
   _fillCtx.fillRect(0, 0, CW, CH);
+  // its paint too (WATERCOLOR, STEP 2), as the pad shows it: the flood's walls
+  // are what is on the page, photo or not
+  if(_flipWater) _flipWater.paint(_fillCtx, f.strokes, { current: f === frame() });
   paintStatic(_fillCtx, f.strokes);
   return _fillCtx.getImageData(0, 0, _fillCv.width, _fillCv.height);
 }
