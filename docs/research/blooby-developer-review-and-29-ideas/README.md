@@ -28,3 +28,7 @@ What is here, as the reviewer named it:
   services commonly have.
 - `Verification.md`: what the reviewer checked on a running copy, and how to
   repeat it.
+
+**Picked, Dec 17.** The owner said yes to sixteen of these, now in an order
+of work from smallest to biggest: FUTURE.md 6ay, and the reasons in
+DECISIONS.md, "The outside review, picked".

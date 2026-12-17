@@ -66666,3 +66666,139 @@ LEARNED, FOR THE NEXT SESSION:
 - After each merge the session branch restarts from main (force-with-lease,
   merged history only), and the checkout's own branch with it, or the stop
   hook calls the merged commit unpushed.
+
+## After v331 -- The outside review, picked: sixteen yes in order of work, and a switch for the Studio (the owner's "ALL yes", Dec 17)
+
+The session's first job, from the Dec 17 handoff: consider the outside
+developer's review again (docs/research/blooby-developer-review-and-29-ideas/),
+say which of its backlog items (B00 to B17) and 29 ideas (I01 to I29) fit
+Blooby and the mission, and bring it as a page to pick from on a phone,
+options only.
+
+THE PAGE (https://claude.ai/artifact/AJBbKKFxFR6WbGUQCgXSUX, private to the
+owner): all 47, each in one plain sentence with where it stands and whether it
+fits and why, read against main at e2294c0. Cal's five picks first: I01 Finish
+My Drawing, I04 Hand-drawn reactions, B15 a series on your page, B07 describe
+a drawing, I28 a credit at the end of an export. Since Cal's Dec 14 read
+(CAL-READ.md in the review's folder): B00, B01 and B02 were built on Dec 16,
+and I22 (where the hearts land in a replay) was not new, since the owner's
+blush dots on the line (Nov 13) already do it. One correction was made on
+the page after it was shown: I20 (stickers) said the Pad has stamps and that a
+sticker would not play. It is Flip that keeps part of a page as a stamp
+(lib/stamps.js, loaded by Flip alone), and a stamp is strokes, so it replays.
+
+THE OWNER'S PICKS, pasted from the page in the afternoon: sixteen Yes,
+twenty-seven Later, none No. Two of Cal's five went to Later (I01, I04);
+four that Cal had read as not fitting went to Yes (B13, B14, B16, I21), and
+the rest of those to Later. Then: "don't start building anything because it
+seems like my choices will be a lot of work. think deeply about them and put
+them in order of smallest amount of work to biggest amount of work. also tell
+me if some of them will be combined?"
+
+THE ORDER OF WORK, Cal's sizing from the code. Small is one piece and its
+checks; medium, a new field or list with its screens; big, new tables or new
+work in the player, built in steps. Sixteen picks make fourteen pieces:
+
+Small
+1. B04 Everyone in your people lists. A bug fix: Followers, Following and
+   Liked by stop at 200 (`WHO_MAX` in social/follows.py and social/likes.py)
+   and the oldest drop off without a word; they load the next page as
+   Letters does. No mock.
+2. B08 One link on your page: one field in Edit, shown under the bio, https
+   only, and reportable.
+3. B06 Choose who can comment: posts.open_to already takes any say (draw
+   back's and quote's), so it is one more say on an ordinary post, its row
+   beside the others and in New posts start as, and the check on typed and
+   drawn comments and replies. An art post takes no words already.
+4. I28 A credit at the end of an export: one shared module for the Pad's and
+   Flip's GIF and video exports, in the host's own words ("drawn on Blooby ·
+   @handle"); its look, and what the music does under it, mocked (FUTURE.md
+   6ar, its second idea).
+5. B13 Search finds words-only posts: Search already reads a post's words,
+   and a words-only post is left out only because a result's tile needs a
+   drawing. A Posts section, as Home's cards. Search's scope, people and
+   drawings, was the owner's yes of Nov 22; this adds a third kind.
+
+Medium
+6. I20 Drawing stickers: Flip's stamps come to the Pad, where comments and
+   letters are drawn; then kept on the account, so they follow a person to
+   another phone (today they live in one browser).
+7. B07 Describe a drawing: a field folded away on the Post sheet (both
+   editors) and in Edit post, read aloud wherever a drawing plays (Home, a
+   post, the Gallery, BloobToob, quotes, its link page).
+8. B14 with I21, your numbers: the counts exist (plays, hearts, draw-backs);
+   the work is the page and the switch below. I21's "this month" is a step
+   after B14's totals.
+9. B11 Be the first to draw back: Moving's opposite, new drawings nobody has
+   answered, with every rule (not yours, nothing hidden or muted, open to the
+   viewer to draw back); a quiet place for it is the work, since Home was
+   settled Nov 29.
+10. B16 Typed words in a letter: a field on a letter, kept out of its push,
+    and handled by Take back, Report and an account's deleting.
+11. B12 Download everything: B01's seam (`author_skribls` in
+    skribl/leaving.py) finds every drawing; drafts too, a zip made as it
+    downloads, one button, and the delete page's "Want a copy of something
+    first?" pointing at it.
+
+Big
+12. B15, then I26: an ordered series on your page (new tables, reordering by
+    finger on a phone, a place on the page that does not crowd it, and every
+    rule: a piece taken down, hidden or deleted drops out), then the
+    portfolio's cover, note and shelves. B08's link goes in it.
+13. I10 Animated profile pictures: Flip learns to make a face (the Pad makes
+    them today), every small face needs a still picture, it plays once on
+    the person's page, and stays still under Reduce Motion.
+14. I02 as the conversation played as one film (FUTURE.md 6am, idea 10),
+    not the tree, which the owner turned down for one step at a time on
+    Nov 27 and 28: new work in the player, under its byte budget, and the
+    groundwork for I09 (duets) and I24 (year in review).
+
+COMBINED: B14 and I21 are one; B08, B15 and I26 are one project in three
+steps; B12 finishes B01; B07 before B13 would let Search find a drawing by
+its description, if wanted; I20 brings Flip's stamps to the Pad and I10 the
+Pad's faces to Flip.
+
+TWO PICKS CHANGE EARLIER YESES, said to the owner before anything was
+recorded:
+- B14 and I21 against the quiet Studio: no feed, no counts, no bell (round
+  one's C, "All yes", Dec 12; "artist-only inside: no feed, no counts",
+  "Yes", Dec 13). The owner: "also on the studio alerts and stuff, maybe
+  there could be a setting switch?" Offered: A, one switch in Settings,
+  "Numbers and alerts in the Studio", off to start (on, a released piece
+  shows its plays, hearts and draw-backs, I21's this month with them, and
+  the bell is back in the Studio's bar; a piece in progress never has
+  numbers, since nobody has seen it); B, two switches, numbers and alerts
+  apart. Cal's pick, A. The owner: "all yes on the other stuff". So A, mocked
+  first: the Studio stays quiet unless its artist turns it on.
+  WORKING-AGREEMENTS' reading of the Studio changes when the switch is
+  built, not before.
+- B16 against drawn letters: a letter is a drawing, its words drawn in your
+  own letters (choice 2, Nov 26). The mock shows a typed line that appears
+  after the letter has played, so the drawing still leads.
+
+HOW THEY GO. The owner: "ALL yes on the 14 above ideas too". Each is mocked
+first (light and dark, a phone and a desk, now beside it) and built only on
+the owner's OK of its mock; B04, a bug fix, merges on green. Pad and Flip are
+weighed in each. The plan, in its order, is FUTURE.md 6ay. Nothing is built
+yet.
+
+LATER, twenty-seven, kept on file: I01, I03, I04, I05, I06, I07, I08, I09,
+I11, I12, I13, I14, I15, I16, I17, I18, I19, I23, I24, I25, I27, I29, B03,
+B05, B09, B10, B17.
+
+THE OWNER'S NEW IDEA, the same afternoon: "add a GIF library so you could use
+GIFs that you created kind of like stickers - to add to comments or posts?"
+Cal's read, said to the owner and not yet answered: the person's own
+animations kept in a tray and dropped into a comment or a post without being
+drawn again, played by Skribl as drawn (crisp at any size, small, a Flip's
+loop already plays forever) rather than as GIF files; a comment already
+takes a drawing from the Pad or Flip (Dec 12), so what is new is choosing one
+you already made. It would join I20 as one sticker tray. Never GIFs from
+elsewhere: not drawn by the person.
+
+ALSO TOLD THE OWNER: GitHub holds 149 branches besides main, and every one is
+merged (each at a merged pull request's head or inside main's history, or
+holding only merges of main and work that reached main by another pull
+request); one, claude/new-session-xgaf7l-handoff, holds a Dec 5 handoff kit
+of pull request texts, films and scripts never meant for main. Deleting them
+is the owner's, on GitHub, and none needs it.
