@@ -66546,10 +66546,14 @@ fonts, Dec 17, 7:04 to 9:45 AM. Three were red, each named:
   that drawer away. Turned: the first press brings Text back, in both
   editors (red with the old Pad rule put back: 244/245, that row alone).
 - `verify_sheetstill` 27/28 beside the others: the Pad on a desk, "what
-  each choice shows or takes away glides" (Wrapping paper). Green
-  alone, 28/28: beside 226 others the glide, read on every frame, skipped
-  frames (a jump of 73px between two of its 32); the suite opens no
-  drawer. The box, not the tree.
+  each choice shows or takes away glides" (Wrapping paper). Green alone,
+  28/28. Beside them the glide, read on every frame, missed one: its first
+  step (20px), then a frame that did not move, then 73px. The same after
+  the fix, 27/28 beside, 28/28 alone. Brought on purpose it did not come:
+  beside `verify_ux` and `verify_parity` at once, main's own tree and this
+  one took turns, three rounds each, and all six were green. The suite
+  opens no drawer, and nothing of this change reaches its sheet: the box,
+  not the tree.
 
 PAD AND FLIP: shared, as the rule says; each editor's own code (the Pad's
 press, Flip's tap away and its colour picks) changed alike.
@@ -66604,7 +66608,12 @@ on a re-run (#1377); at c64ca4a (#1378) `verify_flipbeat` 39/40 on postgresql
 cancelled by #1371's push, which ran green.
 
 OPEN: nothing. No pull request, no scheduled task, no server; the session
-branch holds only what main holds.
+branch holds only what main holds. Two of this session's branches, both
+merged, are still on GitHub: cal/watercolor-step1 (#1375, then #1380) and
+cal/lens-fix (#1374). Deleting a branch from here is refused (git's delete
+is cut off, and the API answers "Write access to this GitHub API path is
+not permitted through this proxy"), so they stay; the owner can delete
+them on GitHub's branches page, or leave them.
 
 THE OWNER'S CALLS ON FILE (none asked and waiting): in FUTURE.md 6ax, Let it
 dry's time-lapse in every replay too (in a replay it dries in a blink, as
