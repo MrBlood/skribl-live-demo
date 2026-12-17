@@ -2854,6 +2854,41 @@ says the paint is still moving, and Let it dry, are built (DECISIONS.md,
 
 None of these started.
 
+## 6ay. The outside review's picks, in order of work (owner, Dec 17: "ALL yes on the 14 above ideas too")
+
+The owner picked through the outside developer's review
+(docs/research/blooby-developer-review-and-29-ideas/) on a page of all 47
+(https://claude.ai/artifact/AJBbKKFxFR6WbGUQCgXSUX) and said yes to sixteen,
+which make fourteen pieces of work. Why each is the size it is, what
+combines, and the two that change earlier yeses are in DECISIONS.md, "The
+outside review, picked". In order, smallest first:
+
+1. B04 Everyone in your people lists (a bug fix; no mock).
+2. B08 One link on your page.
+3. B06 Choose who can comment.
+4. I28 A credit at the end of an export (6ar, its second idea).
+5. B13 Search finds words-only posts.
+6. I20 Drawing stickers: Flip's stamps come to the Pad, then follow you.
+7. B07 Describe a drawing.
+8. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
+   alerts in the Studio", off to start (the owner's switch, Cal's A).
+9. B11 Be the first to draw back.
+10. B16 Typed words in a letter (shown after the letter has played).
+11. B12 Download everything.
+12. B15 an ordered series on your page, then I26 the portfolio, B08's link
+    in it.
+13. I10 Animated profile pictures.
+14. I02 as the conversation played as one film (6am, idea 10), not the tree.
+
+Each is mocked first (light and dark, a phone and a desk, now beside it) and
+built only on the owner's OK of its mock; B04 merges on green as a bug fix.
+The owner's twenty-seven Later stay on file, listed in the same DECISIONS.md
+entry. Asked and not yet answered: the owner's own idea of the same day, a
+library of their own animations used like stickers in comments and posts,
+which would join I20 as one sticker tray.
+
+None of these started.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
