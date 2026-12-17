@@ -66471,3 +66471,58 @@ default's, so no other words show before the script runs. How it works:
 Water, measuring the four lines afresh, and the drawer's words as the slider
 moves and as the page is served: red with the old words in the script (both
 rows) and with the old words left in the served page (the second).
+
+## After v331 -- The drawer stays open while you draw (the owner's "All yes", Dec 17)
+
+The owner, Dec 17, 6:34 AM, with a picture of the Pad on their desk, the
+draw drawer beside the drawing: "I think we should leave the drawer open
+because when you are drawing/painting you need to change colors, or color
+settings frequently so it's a pain to have to open the drawer all the time
+to change settings (colors, thickness, etc..). on a desktop it doesn't seem
+to affect the canvas size. that makes sense right? i know it's different on
+the phone, but you can scroll up for canvas and down for drawer, so leave
+that open too probably". Read in the record first: no decision of theirs
+put a drawer away on a press. The Pad's press with a drawer open closed it
+and drew nothing ("no stray dot", an old rule); Flip's tap away closed it
+on a click anywhere outside it, a line's end, a page's tile, Undo, and a
+colour picked from it. The mock (https://claude.ai/artifact/HE7N26eaZ6Z4Ff7V6nvv1Y),
+tried in the real Pad and Flip with a flag, measured it: beside the drawing
+on a desk, all of the drawing shows either way; on a 402px phone, with the
+drawer open, 63% of it shows above the drawer, 15% with a tile open (the
+drawer at full height), and all of it scrolled up, the drawer still open
+below. The owner's "All yes" took its four:
+
+1. THE DRAWER STAYS OPEN UNTIL IT IS PUT AWAY (its button again, the tab
+   beside the drawing, the grey bar on a phone). A press on the drawing
+   draws. Pad and Flip, desk and phone: in Flip a line, a page's tile, Undo
+   and a colour from the drawer no longer put it away (its tap away is gone
+   for the drawers; the tools tray, which floats over the dock, keeps it).
+2. WHILE THE PEN IS DOWN IT FADES with the header and the dock, to a tenth,
+   after the same 0.12 s, so a quick tap never blinks it, and is whole again
+   the moment the pen lifts; its tab beside the drawing with it. The drawer
+   itself fades, not only its contents: every drawer is solid paper now,
+   with no backdrop-filter (measured, both editors, phone and desk), so the
+   v315 WebKit rule has no blurred layer to keep stale.
+3. EVERY DRAWER THE SAME: Photo's and Music's stay open too.
+4. THE EYEDROPPER'S PICK LEAVES THE DRAWER OPEN, in both editors (on a phone
+   the page comes back to the drawer, as an abandoned pick always did).
+
+Not changed: Recolor still puts the drawer away (a mode chosen, its bar
+taking the dock's row, the owner's), and Text's drawer keeps its own.
+
+How it works says it in "Menus & panels": "A drawer stays open while you
+draw, fading while your pen is down, so a colour or a size is always one
+tap away."
+
+`verify_drawerstays` (new) holds it, shown red eleven ways, one at a time:
+the Pad's press putting a drawer away, Flip's tap away for the draw drawer,
+for Photo and Music, Flip's colour putting it away, no fade, a fade with no
+delay (a tap blinks it), the tab left whole, a fade that ignores Reduce
+Motion, each editor's pick putting the drawer away, and the tray no longer
+going on a tap away. `verify_drawerside`'s two rows that held the old rule
+(the Pad's first press put the drawer away; Flip's went on the click ending
+a stroke) now hold the new one; `verify_helpclaims` holds the new sentence
+to rows.
+
+PAD AND FLIP: shared, as the rule says; each editor's own code (the Pad's
+press, Flip's tap away and its colour picks) changed alike.

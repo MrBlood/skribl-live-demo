@@ -432,7 +432,11 @@ CLAIMS = {
     "Report a problem": ["verify_library.py::which copies this page's details, and says it did",
                          "verify_amber.py::the report names the refused write and its reason"],
     "Menus & panels": ["verify_sheetswipe.py::tapping the grabber closes it",
-                       "verify_sheetswipe.py::a swipe down follows the finger"],
+                       "verify_sheetswipe.py::a swipe down follows the finger",
+                       # a drawer stays open while you draw, fading while the pen is down (Dec 17)
+                       "verify_drawerstays.py::with the draw drawer open, a line, a colour picked, a second line",
+                       "verify_drawerstays.py::a colour from the drawer, Undo, and a page's tile each leave the drawer open",
+                       "verify_drawerstays.py::while the pen is down the drawer and its tab fade to a tenth"],
 }
 
 # ⋯-menu rows and tool buttons that are named in the sheet by another word.

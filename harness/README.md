@@ -990,6 +990,15 @@ stays a sleep.
   `BIGCANVAS_PART=size` (pixels, drawing, files, fill, rings, settle, phone, caps) and
   `BIGCANVAS_ONLY=Pad` run a part. Each row was shown red by its own break,
   served in place of the real file.
+- `verify_drawerstays.py` — the drawer stays open while you draw (DECISIONS.md,
+  "The drawer stays open while you draw"): a press on the drawing draws with
+  a drawer open and the drawer stays, the Pad on a desk and a phone with
+  every drawer, Flip with a line, a colour, Undo, a page's tile and every
+  drawer, the tools tray still going on a tap away; the drawer and its tab
+  fading with the header while the pen is down (not on a quick tap; at once
+  under Reduce Motion); the eyedropper's pick leaving it open in both.
+  `DRAWERSTAYS_ONLY=pad,flip,fade,pick` runs a part. Eleven breaks, each red
+  by its own rows.
 - `verify_drawfull.py` — draw in full screen, on a desk (the owner's A, "All
   yes", built on B; lib/drawfull.js), on both editors. On a 1920x945 window,
   light and dark, the dock ends with the button, after Magnify, drawn at
