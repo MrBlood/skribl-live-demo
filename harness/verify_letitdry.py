@@ -19,6 +19,9 @@ over lib/watercolor.js's moving() and busy().
           about a second (not at once, never slower than the paint's own
           pace); the water it leaves is the water a fresh replay paints, a line
           laid during the time-lapse too; an Undo calls the time-lapse off.
+  water   The Water slider says how long a line's paint keeps moving, as the
+          engine measures it, for every Water (the owner's pick, Dec 17), in
+          the drawer as it moves and in the page as it is served.
   tip     Once ever, the first time the drop shows at a lift: "Wet paint keeps
           moving until it dries.", under the drop; never over the take's tip,
           which says so first.
@@ -270,6 +273,49 @@ with sync_playwright() as pw:
               catch (e) { res({ error: String(e) }); } }, 600); }, 150); })""")
         check("an Undo calls the time-lapse off: its moment gone, the paint wet again and moving at its own pace, no time-lapse running",
               un == {"lapse": False, "moving": True, "busy": True, "moment": False}, json.dumps(un))
+        ctx.close()
+
+    # ------------------------------------------------------------------ water
+    if part("water"):
+        print("\nWATER — the slider says how long the paint moves")
+        ctx, pg = pad(b, size=DESK)
+        # Each Water's line on the engine, at four brush sizes: how long its paint moves, the middle of the four.
+        said = pg.evaluate("""() => { const W = SkriblWatercolor, out = [];
+          for (let w = 1; w <= 12; w++) { const t = [];
+            for (const size of [5, 10, 20, 34]) {
+              const wc = W.create(400, 600, { ground: '#f6f2ea' }), pts = [];
+              for (let i = 0; i <= 30; i++) pts.push({ x: 60 + i * 9, y: 300 + (i % 3), size, t: i * 16 });
+              const brush = { p: [['cerulean', 1]], w, b: 55, g: 65, e: 45 };
+              for (let i = 0; i < pts.length; i++) { wc.to(pts[i].t); wc.line(pts, i, brush, pts[i].t, 0); }
+              wc.lift(); let s = 0; while (wc.moving() && s < 3000) { wc.settle(0, 1); s++; } t.push(s / 30); }
+            t.sort((a, z) => a - z); out.push([w, Math.round((t[1] + t[2]) / 2 * 100) / 100, SkriblBrush.waterSay(w)]); }
+          return out; }""")
+        wrong = []
+        for w, moves, words in said:
+            if w <= 3:
+                if words != "a dry brush":
+                    wrong.append([w, moves, words])
+            else:
+                got = words.replace("moves for about ", "").replace(" s", "")
+                try:
+                    ok_ = words.startswith("moves for about ") and abs(float(got) - moves) <= 0.1
+                except ValueError:
+                    ok_ = False
+                if not ok_:
+                    wrong.append([w, moves, words])
+        check("the Water slider says how long a line's paint keeps moving, as the engine measures it (the middle of four brush sizes,"
+              " to a tenth of a second), for every Water from 4 to 12, and 'a dry brush' at 3 or less", not wrong and len(said) == 12,
+              json.dumps(wrong or said))
+        # in the drawer as the slider moves, and in the page as it is served (no other words before the script runs)
+        pg.evaluate("() => { if (_padDrawerCtl.current() !== 'draw') openDrawer('draw'); }")
+        pg.wait_for_timeout(400)
+        shown = pg.evaluate("""async () => { const r = document.getElementById('wcW'), v = document.getElementById('wcWVal'), seen = {};
+          for (const w of [12, 4, 2, 5]) { r.value = String(w); r.dispatchEvent(new Event('input', { bubbles: true })); seen[w] = v.textContent; }
+          const html = await (await fetch(location.pathname)).text(), m = /id="wcWVal">([^<]*)</.exec(html);
+          return { seen, served: m ? m[1] : null }; }""")
+        check("...the drawer says it as the slider moves (12, 4, 2 and back to 5), and the page is served saying the default's",
+              shown["seen"] == {"12": "moves for about 4.8 s", "4": "moves for about 1.8 s", "2": "a dry brush", "5": "moves for about 2.2 s"}
+              and shown["served"] == "moves for about 2.2 s", json.dumps(shown))
         ctx.close()
 
     # ------------------------------------------------------------------ tip

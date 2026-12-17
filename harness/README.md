@@ -1346,8 +1346,10 @@ stays a sleep.
   by an Undo; the tip once, after the take's; Flip's drop, its tiles as left
   and made again, its tap, its Let it dry, none while it plays, and its
   header keeping its room at 360, 375 and 402 (the drop beside Play only
-  where it fits). `LETITDRY_ONLY=pad,drawer,dry,tip,flip` runs a part.
-  Twenty-four breaks, each red by its own row.
+  where it fits); the Water slider saying how long the paint moves, as the
+  engine measures it, in the drawer and in the page as served.
+  `LETITDRY_ONLY=pad,drawer,dry,water,tip,flip` runs a part. Twenty-six
+  breaks, each red by its own row.
 - `verify_linkpage.py` — the link page (the owner's "all yes" on the posting
   mock): the way back to the site, on a server of the suite's own whose host
   named its home (SKRIBL_HOME_URL, SKRIBL_HOME_LABEL): one link at the top left

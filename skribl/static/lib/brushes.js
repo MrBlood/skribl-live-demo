@@ -152,7 +152,16 @@
     return waterState();
   }
   /* What the Water slider says: how long the paint stays wet, or a dry brush. */
-  function waterSay(w) { return w <= 3 ? 'a dry brush' : 'wet for about ' + w + ' s'; }
+  /* THE WATER SLIDER SAYS HOW LONG THE PAINT MOVES (the owner's pick, Dec 17,
+   * "Your pick", of: how long it moves, when it is dry, or both): a line's
+   * paint spreading, bleeding and pooling, which is what you watch, and as
+   * long as the drop breathes (lib/wetsign.js). Measured on the engine: the
+   * middle of a 30-point line at four brush sizes (5 to 34px), which keep
+   * within about 15% of it; into Wet paper it moves about twice as long.
+   * It said "wet for about 5 s", the setting's own number, where the paint
+   * moved for 2.2 s and lay damp to about 13. 3 or less is a dry brush. */
+  var MOVES = [1.8, 2.2, 2.6, 3, 3.3, 3.7, 4.1, 4.5, 4.8];   // Water 4 to 12, in seconds
+  function waterSay(w) { return w <= 3 ? 'a dry brush' : 'moves for about ' + MOVES[Math.max(0, Math.min(8, Math.round(w) - 4))] + ' s'; }
   function halfSpread(rate) { return tau(rate) * Math.LN2; }
   var inkW = 0;   // the width Ink laid last, so the next point eases from it
   var inkBase = 0;   // the brush's own width (size, and a stylus's press) at the last point
