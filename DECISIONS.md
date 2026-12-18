@@ -67435,3 +67435,112 @@ socialposts 86/86, socialposts2 142/142, socialpush 118/118, socialprofile
 socialsettings 61/61, docs 164/164, studio 77/77, icons 89/89. Shown red:
 eighteen single breaks, each in a worktree of its own (the names one first
 came back green: the break left name matching in place; redone, red).
+
+## After v331 -- The site, locked: only the owner gets past the splash (the owner's "All yes", Dec 18 morning)
+
+The owner, Dec 18 at 9:05 AM, asking where things stood: "Can we make it so
+no one can see anything if they go to blooby app or the render site. I want
+it to only be a splash screen for everyone but me." Mocked first ("Lock the
+site: only you get in", https://claude.ai/artifact/6XdSdXuH51iRsBuVnHAdzD):
+the splash as it is, A (resting, nothing else), B (with one quiet line,
+"Coming soon."), C (as B with a small Sign in), phone and desk, measured,
+with what closes and what stays open. The owner: "All yes", Cal's four
+picks:
+
+1. WHAT A VISITOR SEES: B, the splash with "Coming soon.".
+2. WHO GETS IN: the owner, signed in as themselves (the site's admin).
+3. THE RENDER ADDRESS: it sends everyone to blooby.app.
+4. WHEN IT TURNS ON: by itself once deployed, nothing to set on Render;
+   opening the site again later is one setting on Render or one merge.
+
+BUILT as mocked:
+- THE LOCK (social/lock.py: what it shows, what stays open, who passes;
+  app.py _site_lock: where and when). At blooby.app, anybody but the site's
+  admin, signed in, gets the splash for any page (a missing one too) and 403
+  {"error": "locked"} for the API, a .json and any post; the lock's check
+  runs before every other check of a request's. The admin is the first
+  person to join and nobody else ever becomes one: the owner. Members who
+  sign in see the splash too; nothing of anybody's is touched.
+- WHAT STAYS OPEN: the sign-in page and its passkey ceremony, the way back
+  in for a lost passkey (a one-time link's page and ceremony, and the
+  sign-in page's ask), signing out, the files (pictures and code), both
+  apps' manifests and service workers, and /healthz.
+- THE RENDER ADDRESS: every GET goes to the same path and query at
+  blooby.app (302), the owner's too (their passkey works only there); a post
+  is refused; /healthz answers there, as Render asks it of every deploy.
+- THE STAND-IN at /host, an app of its own the main app's checks never see,
+  is held by the same verdict (_lock_stand_in).
+- THE PAGE (locked.html): the Blooby app's splash, the very markup of every
+  page's (now one partial, _splash.html), playing the first time's show
+  every load and resting on its last frame (splash.js THE REST: nothing
+  lets it go, it waits up to 8 s for its pictures, under Reduce Motion it
+  rests still, and a show that cannot play rests as the still one does);
+  then "Coming soon." comes up under it (social.css THE SITE, LOCKED): the
+  icon's lilac #c9bfff, 17px, 8.3:1 on the purple as painted (mocked 8.2).
+  No script in the page; with no script at all, the night and the line. Its
+  title and og:title the name alone, no description, no picture; noindex,
+  and no cache keeps it.
+- THE OWNER'S PAGES STAY THEIRS: Render answers through Cloudflare, and a
+  cache like it keeps a file by its name for anybody unless told otherwise,
+  so everything the admin is answered past the lock is told private (public
+  and s-maxage off, a max-age kept) and varies by the cookie.
+- THE SWITCH (app.py _lock_on): on wherever SKRIBL_SOCIAL_HOME_HOSTS is set,
+  so it is on the moment this deploys; BLOOBY_LOCK=0 on Render (Environment)
+  opens the site; BLOOBY_LOCK=1 locks an app with no address of its own.
+
+WHAT IT DOES TO THE PAD AND FLIP: for everybody but the owner they are
+behind the lock with the rest; for the owner, nothing changes.
+
+WHAT A PERSON NOTICES: any page at blooby.app, signed out, is the splash,
+ending on "Coming soon."; the Render address hops to blooby.app first. The
+owner, already signed in on their phone, sees Blooby as it was; on a
+computer, blooby.app/social/signin. Skribl's old icon (the Render address)
+hops to blooby.app too while the lock is on, so its note's Bring my drawings
+waits until the site opens; nothing on that phone is lost.
+
+NOT TESTED HERE: an iPhone and Safari (no WebKit here); the live site until
+it deploys (the Render address read with curl after the merge).
+
+FOUND AFTER THE MOCK, ASKED (not built): a sign-in lasts 30 days
+(social/security.py SIGNED_IN_FOR, never renewed by use), and the Home
+Screen app has no address bar. The day the owner's app is signed out, it
+opens on the splash with nothing to tap; Safari still signs in at
+blooby.app/social/signin, but the app keeps its own cookies. Cal's pick, for
+the owner's yes: in the Home Screen app only, the mock's C (a small Sign in
+at the top); every browser keeps B.
+
+CHECKS: verify_lock (new: the switch four ways; signed out, every page the
+splash and nothing of anybody's in it, the API refused; what stays open; a
+member; the owner, the site as it is and private, a share card told public
+made private; the Render address; the owner signing in under the lock, and
+a lost passkey's link on a new device; the splash resting on a phone and a
+desk, the line's ink as painted, a tap on the word or a key never letting
+it go nor waking the word, Reduce Motion, a show that cannot play, no
+script, the link's preview). The seven suites that put the site at home
+(brand, credit, editpost, hello, social, socialart, studio) run it
+unlocked, BLOOBY_LOCK=0.
+
+RUNS: side by side (harness/run_parallel.py -j 3, each suite a server
+of its own) on f138cf2, the lock as built: every site suite with the
+lock's, the seven that put the site at home, the colours, the security
+headers and accessibility, 37 of 37 ok: lock 42/42, social 59/59,
+socialactivity 51/51, socialauth 99/99, socialapp 135/135 (the splash as it
+was, from its one partial), socialart 95/95, socialbookmarks 37/37,
+socialfirst 33/33, socialfollow 89/89, socialinput 13/13, socialcomments
+200/200, socialletters 49/49, socialdrawback 246/246, socialmentions 51/51,
+socialmute 70/70, sociallikes 114/114, socialposts 86/86, socialprofile
+118/118, socialposts2 142/142, socialpush 118/118, socialsafety 40/40,
+socialsearch 53/53, brand 29/29, hello 52/52, socialreposts 116/116,
+socialsettings 61/61, editpost 45/45, icons 89/89, credit 18/18, studio
+77/77, csp 34/34, hostconfig 61/61, hostseams 200/200, a11ypages 162/162,
+a11y 479/479, contrast 361/361, contrastdark 361/361. Then verify_lock
+alone on f92f76d, with its last two rows: 43/43. Shown red: sixteen single
+breaks, each in a worktree of its own (the gate off, anybody signed in let
+pass, the sign-in page closed, the Render address not sent on, /healthz
+closed there, the admin's answers left public, the stand-in left open and
+left public, the splash letting go when it cannot play, the line there from
+the start, the page's noindex gone, the switch not on by itself, the page
+telling more than the name, the boot letting it go, a key letting it go,
+and the word woken by a tap). One break first came back green: a tap made to
+let the splash go, which the splash's own pointer-events: none still
+caught; redone as the key's break and that guard's, both red.
