@@ -2891,7 +2891,8 @@ Small
 7. I28 A credit at the end of an export (6ar, its second idea). BUILT Dec
    18 (DECISIONS.md, "A credit at the end"; the owner's "Yes to all" to its
    mock).
-8. B13 Search finds words-only posts.
+8. B13 Search finds words-only posts. BUILT Dec 18 (DECISIONS.md, "Search
+   finds posts of words"; the owner's "Yes to all" to its mock).
 9. W9 Letters on a desk, side by side (in the Nov 26 mock the owner said yes
    to; shown again before it is built).
 10. W8 Draw back from the full screen.

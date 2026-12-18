@@ -4,11 +4,13 @@
     desk the rail's Search under the Gallery (base.html). Its top is Home's
     and the Gallery's: the ☰, the wordmark, the bell.
 
-    THE BOX ON TOP, the Gallery's own (16px, 44px tall, "Search people and
-    drawings"), and what it finds is what the Gallery's box finds
+    THE BOX ON TOP, the Gallery's own (16px, 44px tall, "Search people, posts
+    and drawings"), and what it finds is what the Gallery's box finds
     (gallery.py search_page, people.py): People first, up to three, the
-    people you follow first, See all when there are more; then Drawings, the
-    tiles of everyone's, newest first. The Gallery's pills are the Gallery's,
+    people you follow first, See all when there are more; then Posts (B13:
+    the owner's "Yes to all", Dec 18, to its mock's A), the posts of words
+    alone, two of Home's own cards and See all; then Drawings, the tiles of
+    everyone's, newest first. The Gallery's pills are the Gallery's,
     so this page has none. explore.js moves it all, as it moves the Gallery:
     a search once the typing pauses or at once with the keyboard's Search,
     the part that changes faded out and back, the address saying what is
@@ -17,11 +19,13 @@
     BEFORE A SEARCH, YOUR RECENT SEARCHES (search.js): the people you opened
     from here and the words you searched, newest first, an × on each and
     Clear all above them, kept on this phone alone. Nothing searched yet: one
-    quiet line, "Find people and drawings." Both wait hidden until search.js
+    quiet line, "Find people, posts and drawings." Both wait hidden until search.js
     has read the phone, so neither shows and then turns into the other.
 
     SEE ALL is this page asked for the people alone (?who=people), as the
-    Gallery's is: "People", the box, twenty rows and Load more. #}
+    Gallery's is: "People", the box, twenty rows and Load more; and for the
+    posts alone (?who=posts): "Posts", the box, Home's own list of cards and
+    Load more. #}
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 {#  Whose list (search.js): the person signed in, by their @handle, or nobody's. #}
@@ -29,8 +33,13 @@
 {% from 'social/_gallery.html' import gallery_tile, gallery_words with context %}
 {% from 'social/_follow.html' import follow_sheets with context %}
 {% from 'social/_people.html' import people_box, people_rows with context %}
+{% from 'social/_post.html' import post_card, post_sheets, post_words with context %}
+{% from 'social/_likes.html' import like_sheets with context %}
+{% from 'social/_safety.html' import safety_sheets with context %}
+{% from 'social/_mute.html' import mute_parts with context %}
+{% set who_title = {'people': 'People', 'posts': 'Posts'}.get(who, 'Search') %}
 
-{% block title %}{{ brand.page_title('People' if who else 'Search') }}{% endblock %}
+{% block title %}{{ brand.page_title(who_title) }}{% endblock %}
 {% block top %}
 {%- if who %}
   {#- SEE ALL HAS ITS WAY BACK (the way back, part two: the owner's "All yes", Nov 20, "there's no back
@@ -39,26 +48,38 @@
       search it came from (social.js: where you were, on this site), or from anywhere else to that
       search's own address. #}
   <a class="icon-btn top-back" href="{{ url_for('social.search', q=q) }}" aria-label="Back">{{ ic.back() }}</a>
-  <span class="top-title">People</span>
+  <span class="top-title">{{ who_title }}</span>
 {%- else %}{{ super() }}{% endif %}
 {% endblock %}
+{#  Home's cards work here as on Home (B13): their ⋯, repost, heart and
+    mute, with Home's own scripts and sheets. #}
 {% block scripts %}<script src="{{ social_asset('follows.js') }}" defer></script>
+<script src="{{ social_asset('posts.js') }}" defer></script>
+<script src="{{ social_asset('likes.js') }}" defer></script>
+<script src="{{ social_asset('safety.js') }}" defer></script>
+<script src="{{ social_asset('mutes.js') }}" defer></script>
 <script src="{{ social_asset('explore.js') }}" defer></script>
 <script src="{{ social_asset('search.js') }}" defer></script>{% endblock %}
 
 {% block main %}
 <div class="page-head{% if who %} in-top{% endif %}">
-  <h1 class="page-title">{% if who %}People{% else %}Search{% endif %}</h1>
+  <h1 class="page-title">{{ who_title }}</h1>
 </div>
 <p class="sr" data-follow-said role="status"></p>
 <div class="gal-bar">
   <form class="gal-find" role="search" action="{{ url_for('social.search') }}" method="get" data-gal-find>
     {%- if who %}<input type="hidden" name="who" value="{{ who }}">{% endif %}
-    <input type="search" name="q" value="{{ q }}" placeholder="Search people and drawings" aria-label="Search people and drawings"
+    <input type="search" name="q" value="{{ q }}" placeholder="Search people, posts and drawings" aria-label="Search people, posts and drawings"
            autocomplete="off" maxlength="80" enterkeyhint="search" data-gal-q>
   </form>
 </div>
-{% if who %}
+{% if who == 'posts' %}
+<div class="gal-swap" data-gal-swap data-who="{{ who }}" data-more="{{ more_url }}" data-explore="{{ url_for('social.search') }}" data-recent-key="{{ recent_key }}">
+  <div class="feed" data-gal-grid aria-label="Posts">{% for c in posts %}{{ post_card(c) }}{% endfor %}</div>
+  <p class="feed-none gal-none" data-gal-none="posts"{% if posts %} hidden{% endif %}>No posts match that. Try part of a word or a name.</p>
+  <button class="btn btn-wide feed-more" type="button" data-gal-next="{{ next or '' }}"{% if not next %} hidden{% endif %}>Load more</button>
+</div>
+{% elif who %}
 <div class="gal-swap" data-gal-swap data-who="{{ who }}" data-more="{{ more_url }}" data-explore="{{ url_for('social.search') }}" data-recent-key="{{ recent_key }}">
   <ul class="fp-list" data-gal-grid aria-label="People">{{ people_rows(people) }}</ul>
   <p class="feed-none gal-none" data-gal-none="people"{% if people %} hidden{% endif %}>Nobody by that name yet. Try the start of a name or an @handle.</p>
@@ -73,11 +94,11 @@
     <div class="rs-head"><h2 class="fp-sec" id="rsHead">Recent</h2><button class="rs-clear" type="button" data-recent-clear>Clear all<span class="sr"> recent searches</span></button></div>
     <ul class="fp-list" data-recent-list></ul>
   </section>
-  <p class="feed-none rs-none" data-recent-none hidden>Find people and drawings.</p>
-  <div class="fp-box" data-fp-box>{% if q %}{{ people_box(people, people_more, q, 'social.search') }}{% endif %}</div>
+  <p class="feed-none rs-none" data-recent-none hidden>Find people, posts and drawings.</p>
+  <div class="fp-box" data-fp-box>{% if q %}{{ people_box(people, people_more, q, 'social.search', posts, posts_more) }}{% endif %}</div>
   <div class="gal-grid" data-gal-grid>{% for t in tiles %}{{ gallery_tile(t) }}{% endfor %}</div>
-  <p class="feed-none gal-none" data-gal-none="search"{% if tiles or not q or people %} hidden{% endif %}>Nothing matches that. Try part of a word or a name.</p>
-  <p class="feed-none gal-none" data-gal-none="search-people"{% if tiles or not q or not people %} hidden{% endif %}>No drawings match that.</p>
+  <p class="feed-none gal-none" data-gal-none="search"{% if tiles or not q or people or posts %} hidden{% endif %}>Nothing matches that. Try part of a word or a name.</p>
+  <p class="feed-none gal-none" data-gal-none="search-people"{% if tiles or not q or not (people or posts) %} hidden{% endif %}>No drawings match that.</p>
   <button class="btn btn-wide feed-more" type="button" data-gal-next="{{ next or '' }}"{% if not next %} hidden{% endif %}>Load more</button>
 </div>
 {#  A recent search's row, for search.js to fill: words searched, and a
@@ -89,7 +110,14 @@
 {% endif %}
 <p class="say" data-gal-say role="status" hidden></p>
 {{ gallery_words() }}
+{{ post_words() }}
+{{ like_sheets(none, none) }}
 {% endblock %}
 
-{#  FOLLOW, ON THIS PAGE TOO: the sheets a Follow raises, as on the Gallery. #}
-{% block overlays %}{% if accounts %}{{ follow_sheets(none, none, false, true) }}{% endif %}{% endblock %}
+{#  FOLLOW, ON THIS PAGE TOO: the sheets a Follow raises, as on the Gallery;
+    and a card's own (B13), as on Home. #}
+{% block overlays %}{% if accounts %}{{ follow_sheets(none, none, false, true) }}{% endif %}
+{{ post_sheets() }}
+{{ safety_sheets() }}
+{{ mute_parts() }}
+{% endblock %}

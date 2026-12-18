@@ -1141,6 +1141,16 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
  * an × at the row's end in the page's second ink, 44px. SAME ROLE, SAME
  * TOKEN: nothing here has a colour of its own. Nothing searched yet: one
  * quiet line, the site's own (.feed-none). ---- */
+/* SEARCH FINDS POSTS OF WORDS (B13: the owner's "Yes to all", Dec 18, to its
+   mock's A; _people.html posts_box): "Posts", People's own heading, with See
+   all at its end in People's own small violet words, 44px; under it two of
+   Home's own cards, 10px apart, as mocked. On its See all page the posts are
+   Home's own list (.feed). */
+.sp-box { margin: 18px 0 6px; }
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-head .fp-sec { margin: 0; }
+.sp-head .fp-all { flex: none; margin: 0; }
+.sp-list { display: grid; gap: 10px; margin-top: 2px; }
 .rs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rs-head .fp-sec { margin: 0; }
 .rs-clear {

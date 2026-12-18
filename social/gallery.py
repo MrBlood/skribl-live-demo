@@ -117,11 +117,13 @@ def wants(args, me):
     return show, sort, q
 
 
-def who_wants(args, q):
+def who_wants(args, q, posts=False):
     """SEE ALL (finding people): "people" when the address asks for the people
-    a search finds alone (?who=people) and there is a search; else nothing,
-    the Gallery."""
-    return "people" if args.get("who") == "people" and q else ""
+    a search finds alone (?who=people) and there is a search; on Search
+    (`posts`), "posts" for its posts of words alone (?who=posts: B13); else
+    nothing, the Gallery."""
+    who = args.get("who")
+    return who if q and (who == "people" or (posts and who == "posts")) else ""
 
 
 def _signin_here():
@@ -326,6 +328,47 @@ def _read(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, pe
     both.sort(key=lambda e: (e["at"], e["key"]), reverse=True)
     page_ = both[:limit]
     return page_, (_cursor(page_[-1]) if (len(both) > limit and page_) else None)
+
+
+#: SEARCH FINDS POSTS OF WORDS (B13): how many its Posts section shows
+#: before See all (the owner's "Yes to all", Dec 18, to its mock: two, so a
+#: row of drawings still starts on a phone's first screen).
+POSTS_SECTION = 2
+
+
+def found_posts(viewer, q, before=None, limit=None):
+    """SEARCH FINDS POSTS OF WORDS (B13: the owner's "Yes to all", Dec 18, to
+    its mock's A): the posts with no drawing of their own (words alone, a
+    quote of words among them) whose words, or whose maker's name or @handle,
+    hold `q`, newest first, as Home's entries (posts.cards reads them), a
+    page at a time by Home's cursor: (entries, next cursor or None). A post
+    with a drawing is a tile among Search's drawings, as ever. Every rule
+    Home's has: nothing taken down, nobody taken down, nobody a block hides
+    either way and nobody `viewer` muted. A page is Home's (posts.PAGE)."""
+    from .mutes import muted_ids
+    from .posts import PAGE as HOME_PAGE, _cursor, _entry, _uncursor
+    from .safety import hidden_ids
+    if not q:
+        return [], None
+    limit = limit or HOME_PAGE
+    hidden = hidden_ids(viewer) | muted_ids(viewer)
+    handle = q[1:] if q.startswith("@") else q
+    sel = (sa.select(Post, Person).join(Person, Post.person_id == Person.id)
+           .where(Post.taken_down_at.is_(None), Post.skribl_id.is_(None), Person.taken_down_at.is_(None),
+                  sa.or_(Post.words.ilike(_like(q), escape="\\"),
+                         Person.display_name.ilike(_like(q), escape="\\"),
+                         Person.handle.ilike(_like(handle), escape="\\")))
+           .order_by(Post.created_at.desc(), Post.public_id.desc()).limit(limit + 1))
+    if hidden:
+        sel = sel.where(Person.id.notin_(sorted(hidden)))
+    if before:
+        at = _uncursor(before)
+        if at is None:
+            return [], None
+        sel = sel.where(_after(Post.created_at, Post.public_id, "p", at))
+    rows = site().session().execute(sel).all()
+    entries = [_entry(p, who) for p, who in rows[:limit]]
+    return entries, (_cursor(entries[-1]) if len(rows) > limit and entries else None)
 
 
 def page(viewer, show="everyone", sort="new", q="", before=None, limit=PAGE, art=True):
@@ -661,13 +704,24 @@ def search_page():
     are the Gallery's, so it has none. Before a search, nothing from here:
     the page holds the person's recent searches (search.js, kept on their
     phone alone) or one quiet line. Its See all is its own (?who=people), so
-    the bar stays lit on Search."""
+    the bar stays lit on Search.
+
+    POSTS TOO (B13: the owner's "Yes to all", Dec 18, to its mock's A):
+    between People and the drawings, the posts of words alone it finds
+    (found_posts), two of Home's own cards, then See all, its own page
+    (?who=posts), every one newest first with Load more."""
     from .people import PAGE, SECTION, find
+    from .posts import cards
     me = current_person()
     _, _, q = wants(request.args, me)
-    who = who_wants(request.args, q)
+    who = who_wants(request.args, q, posts=True)
     common = dict(here="search", q=q, who=who, more_url=url_for("social.search_more"),
-                  token=csrf_token() if me is not None else None, signin_here=_signin_here())
+                  token=csrf_token() if me is not None else None, signin_here=_signin_here(),
+                  posts=[], posts_more=False)
+    if who == "posts":
+        found, nxt = found_posts(me, q)
+        return render_template("social/search.html", tiles=[], next=nxt, people=[], people_more=False,
+                               **dict(common, posts=cards(found, me)))
     if who:
         people, nxt = find(me, q, PAGE)
         return render_template("social/search.html", tiles=[], next=nxt, people=people, people_more=False, **common)
@@ -675,8 +729,10 @@ def search_page():
         return render_template("social/search.html", tiles=[], next=None, people=[], people_more=False, **common)
     entries, nxt = page(me, "everyone", "new", q, art=False)
     people, more = find(me, q, SECTION)
+    found, found_next = found_posts(me, q, limit=POSTS_SECTION)
     return render_template("social/search.html", tiles=tiles(entries, me), next=nxt, people=people,
-                           people_more=more is not None, **common)
+                           people_more=more is not None,
+                           **dict(common, posts=cards(found, me), posts_more=found_next is not None))
 
 
 def _more(at):
@@ -686,14 +742,24 @@ def _more(at):
     say; its See all to `at`'s own page). See all's (?who=people): a page of
     the people alone, as their rows ({html, next, q, who}). Search has no
     pills: everyone's drawings, newest first, whatever the address says; and
-    no search there is nothing at all (the page shows its recent searches)."""
+    no search there is nothing at all (the page shows its recent searches).
+    Search's first page brings its Posts too, with its People (B13); and its
+    See all of posts (?who=posts), a page of Home's own cards."""
     from .people import PAGE, SECTION, find
+    from .posts import cards
     me = current_person()
     show, sort, q = wants(request.args, me)
     if at == "social.search":
         show, sort = "everyone", "new"
     before = request.args.get("before") or None
-    if who_wants(request.args, q):
+    who = who_wants(request.args, q, posts=at == "social.search")
+    if who == "posts":
+        if before and len(before) > 200:
+            before = "?"
+        found, nxt = found_posts(me, q, before)
+        html = render_template("social/_post_cards.html", cards=cards(found, me), me=me)
+        return jsonify({"html": html, "next": nxt, "q": q, "who": "posts"})
+    if who:
         people, nxt = find(me, q, PAGE, before)
         html = render_template("social/_people_rows.html", people=people)
         return jsonify({"html": html, "next": nxt, "q": q, "who": "people"})
@@ -706,8 +772,10 @@ def _more(at):
     out = {"html": html, "next": nxt, "show": show, "sort": sort, "q": q}
     if not before:
         people, more = find(me, q, SECTION) if q else ([], None)
+        found, found_next = found_posts(me, q, limit=POSTS_SECTION) if at == "social.search" else ([], None)
         out["people"] = render_template("social/_people_box.html", people=people, people_more=more is not None,
-                                        q=q, at=at)
+                                        q=q, at=at, posts=cards(found, me) if found else [],
+                                        posts_more=found_next is not None)
     return jsonify(out)
 
 

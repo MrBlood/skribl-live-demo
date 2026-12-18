@@ -52,8 +52,16 @@ people.
      the list back; storage refused, nothing
      breaks; the list and what is found trade places only unseen, read on
      every frame; every word 4.5:1, every target 44px, the box 16px.
+ 14. SEARCH FINDS POSTS OF WORDS (B13: the owner's "Yes to all", Dec 18, to
+     its mock's A): between People and the drawings, "Posts", two of Home's
+     own cards, newest first, and See all, its own page of every one with
+     Load more; a post with a drawing a tile, never a card; nothing taken
+     down, nobody muted or across a block; typed in the box, the Posts come
+     with the People part; a card's ⋯ as on Home; See all People's own small
+     violet words, the heading People's; on a phone a row of drawings still
+     on the first screen; the Gallery is art, as it was; signed out the same.
  11. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last, after
-     12 and 13).
+     12, 13 and 14).
 
 SOCIALSEARCH_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
@@ -1383,14 +1391,15 @@ with app.app_context():
             ctx, pg = browser_as(b, mira, "phone", "light")
             go(pg, "/social/search", wait=500)
             first = pg.evaluate(PAGE13)
-            check("Search, nothing searched yet: its title and heading Search, the Gallery's box (\"Search people and"
-                  " drawings\", 16px or more, 44px tall, empty), no pills, the ☰ and the bell at its top as the Gallery"
-                  " has; under the box one quiet line, \"Find people and drawings.\", painted; no Recent, no tiles, no"
-                  " \"nothing matches\" words; the list kept under this person's own name",
+            check("Search, nothing searched yet: its title and heading Search, the Gallery's box in Search's words"
+                  " (\"Search people, posts and drawings\": B13, section 14; 16px or more, 44px tall,"
+                  " empty), no pills, the ☰ and the bell at its top as the Gallery has; under the box one quiet line,"
+                  " \"Find people, posts and drawings.\", painted; no Recent, no tiles, no \"nothing matches\" words; the"
+                  " list kept under this person's own name",
                   first["title"] == "Search \u2014 Blooby" and first["h1"] == "Search" and first["box"]
-                  and first["box"][:3] == ["search", "Search people and drawings", "Search people and drawings"]
+                  and first["box"][:3] == ["search", "Search people, posts and drawings", "Search people, posts and drawings"]
                   and first["box"][3] >= 16 and first["box"][4] >= 44 and first["box"][5] == "" and not first["pills"]
-                  and first["top"] == [True, True] and first["none"] == ["Find people and drawings.", True]
+                  and first["top"] == [True, True] and first["none"] == ["Find people, posts and drawings.", True]
                   and not first["recent"] and not first["tiles"] and not first["nones"] and first["key"] == KEY,
                   json.dumps(first))
             search_box(pg, "pa")
@@ -1468,7 +1477,7 @@ with app.app_context():
                   " all takes the rest, says so, and the quiet line is back",
                   [r["words"] for r in one[0]["rows"]] == ["Pam Lee @pam"] and [r.get("h") for r in (one[1] or [])] == ["pam"]
                   and one[0]["said"] == "“pa” is off your recent searches."
-                  and not cleared[0]["recent"] and cleared[1] == [] and cleared[0]["none"] == ["Find people and drawings.", True]
+                  and not cleared[0]["recent"] and cleared[1] == [] and cleared[0]["none"] == ["Find people, posts and drawings.", True]
                   and cleared[0]["said"] == "Your recent searches are cleared.",
                   json.dumps({"one": [one[0]["rows"], one[1], one[0]["said"]], "cleared": [cleared[0]["recent"], cleared[1],
                                                                                          cleared[0]["none"], cleared[0]["said"]]}))
@@ -1507,7 +1516,7 @@ with app.app_context():
             close_ctx(ctx, pg)
             check("each person's own list: signed out the page keeps nobody's (its own key), and shows the quiet line;"
                   " the Gallery is as it was, no recent searches there, and its emptied box brings its art back",
-                  nobody["key"] == "blooby.search.v1" and nobody["none"] == ["Find people and drawings.", True]
+                  nobody["key"] == "blooby.search.v1" and nobody["none"] == ["Find people, posts and drawings.", True]
                   and not nobody["recent"] and gal_empty["key"] is None and not gal_empty["recent"] and gal_empty["none"] is None
                   and len(gal_empty["tiles"]) >= 1 and gal_empty["path"] == "/social/explore",
                   json.dumps({"nobody": {k: nobody[k] for k in ("key", "none", "recent")},
@@ -1524,7 +1533,7 @@ with app.app_context():
             close_ctx(ctx, pg)
             check("a phone that keeps nothing (storage refused, as a private window can): the quiet line, the search finds"
                   " the same people, nothing breaks",
-                  refused["none"] == ["Find people and drawings.", True] and not refused["recent"]
+                  refused["none"] == ["Find people, posts and drawings.", True] and not refused["recent"]
                   and refused_typed["people"] == ["@theo", "@pam", "@patti"] and len(ERRS) == ERR0,
                   json.dumps({"refused": refused["none"], "people": refused_typed["people"], "errors": ERRS[ERR0:][:3]}))
             # Kind: the list and what is found trade places only while the part that fades cannot be seen.
@@ -1586,6 +1595,156 @@ with app.app_context():
             stopped(13, exc)
 
     # ------------------------------------------------------------------ 11
+    if part(14, "Search finds posts of words: \"Posts\" between People and the drawings, two of Home's own cards and See"
+                " all, its own page with Load more; every rule; the Gallery unchanged"):
+        # SEARCH FINDS POSTS OF WORDS (B13: the owner's "Yes to all", Dec 18, to its mock's A; DECISIONS.md, "Search
+        # finds posts of words"). Its own people and its own word, "zephyr", nobody else's.
+        try:
+            ana = someone(b, "ana14", "Ana Ruiz")
+            kip = someone(b, "kip14", "Kip Moss")
+            lu = someone(b, "lu14", "Lu Pine")
+            nat = someone(b, "nat14", "Nat Vale")
+            zed = someone(b, "zephlane", "Zephyr Lane")
+            mo = someone(b, "mo14", "Mo Field")
+            oz = someone(b, "oz14", "Oz Brook")
+
+            def words14(who, words, **more):
+                c = who.client()
+                c.get("/social/")
+                st, j = c.post_json("/social/posts", {"words": words, **more})
+                return j.get("post") if st == 200 and isinstance(j, dict) else None
+
+            older = [words14(kip, f"Zephyr note {i}") for i in range(21)]
+            drawn = make_post(kip, "A zephyr, drawn")                          # a drawing: a tile, never a card
+            down = words14(kip, "Zephyr, taken down")
+            db_write("update social_posts set taken_down_at = CURRENT_TIMESTAMP where public_id = ?", (down,))
+            muted = words14(mo, "Zephyr from Mo")
+            blocked = words14(oz, "Zephyr from Oz")
+            by_name = words14(zed, "Good morning, everyone")                   # found by its maker's name
+            lu_post = words14(lu, "Any zephyr fans here?")
+            quoted = words14(lu, "A zephyr worth quoting", quote=drawn)         # a quote of words: no drawing of its own
+            nat_post = words14(nat, "Zephyr at dawn")
+            ref = {"mute": mute(ana, "mo14"), "block": block(oz, "ana14")}
+            want_all = [nat_post, quoted, lu_post, by_name] + older[::-1]
+
+            SEC14 = """() => { const box = document.querySelector('[data-fp-box]'); if (!box) return null;
+              const kids = [...box.children].map(e => e.matches('.fp-people') ? 'people' : e.matches('.sp-box') ? 'posts'
+                : e.matches('h2') ? 'h2:' + e.textContent.trim() + (e.classList.contains('sr') ? ' (unseen)' : '') : e.tagName);
+              const sec = box.querySelector('.sp-box'), all = sec && sec.querySelector('.sp-all a');
+              return { order: kids, head: sec ? sec.querySelector('.fp-sec').textContent.trim() : null,
+                       cards: sec ? [...sec.querySelectorAll('.sp-list > .post-card')].map(c => c.getAttribute('data-post')) : [],
+                       all: all ? [all.textContent.replace(/\\s+/g, ' ').trim(), all.getAttribute('href')] : null,
+                       tiles: [...document.querySelectorAll('[data-gal-grid] [data-post]')].map(t => t.getAttribute('data-post')),
+                       box: (document.querySelector('[data-gal-q]') || {}).placeholder || null,
+                       nones: [...document.querySelectorAll('[data-gal-none]')].filter(n => !n.hidden).map(n => n.getAttribute('data-gal-none')) }; }"""
+            ctx, pg = browser_as(b, ana)
+            go(pg, "/social/search?q=zephyr", wait=600)
+            sec = pg.evaluate(SEC14)
+            close_ctx(ctx, pg)
+            check("Search \"zephyr\": People, then \"Posts\" with two of Home's own cards, the newest first (Nat's, then"
+                  " Lu's quote), and See all (more than two match), then the drawings' heading; the drawn post a tile"
+                  " among the drawings, never a card; nothing taken down, nobody she muted, nobody across a block",
+                  all(older) and sec is not None
+                  and sec["order"] == ["people", "posts", "h2:Drawings"] and sec["head"] == "Posts"
+                  and sec["cards"] == [nat_post, quoted]
+                  and sec["all"] == ["See all posts›", "/social/search?q=zephyr&who=posts"]
+                  and drawn in sec["tiles"] and not {down, muted, blocked} & set(sec["cards"] + sec["tiles"])
+                  and ref == {"mute": 200, "block": 200},
+                  json.dumps({"section": sec, "ref": ref, "want": want_all[:3]}))
+            # SEE ALL, its own page: every one, newest first, twenty, then Load more.
+            ctx, pg = browser_as(b, ana)
+            go(pg, "/social/search?q=zephyr&who=posts", wait=600)
+            ALL14 = """() => ({ title: document.title, h1: (document.querySelector('.page-title') || {}).textContent,
+              top: (document.querySelector('.top-title') || {}).textContent, back: (document.querySelector('.top-back') || {}).getAttribute && document.querySelector('.top-back').getAttribute('href'),
+              who: (document.querySelector('[data-gal-find] input[name="who"]') || {}).value || null,
+              cards: [...document.querySelectorAll('[data-gal-grid] > .post-card')].map(c => c.getAttribute('data-post')),
+              feed: !!document.querySelector('.feed[data-gal-grid]'),
+              more: (b => b && !b.hidden)(document.querySelector('[data-gal-next]')) })"""
+            first = pg.evaluate(ALL14)
+            press(pg, "[data-gal-next]")
+            pg.wait_for_function("() => document.querySelectorAll('[data-gal-grid] > .post-card').length > 20", timeout=10000)
+            pg.wait_for_timeout(400)
+            after = pg.evaluate(ALL14)
+            close_ctx(ctx, pg)
+            check("See all, its own page: \"Posts\" at its top with the way back to the search, the box keeping to"
+                  " posts, Home's own list of cards: twenty, newest first, then Load more brings the rest in order",
+                  first["title"] == "Posts \u2014 Blooby" and first["h1"] == "Posts" and first["top"] == "Posts"
+                  and first["back"] == "/social/search?q=zephyr" and first["who"] == "posts" and first["feed"]
+                  and first["cards"] == want_all[:20] and first["more"]
+                  and after["cards"] == want_all and not after["more"],
+                  json.dumps({"first": dict(first, cards=len(first["cards"])), "after": dict(after, cards=len(after["cards"])),
+                              "want": len(want_all), "order ok": first["cards"] == want_all[:20]}))
+            # TYPED IN THE BOX: the Posts come with the People part; two alone, no See all; no drawings, said kindly.
+            q1 = words14(lu, "A quokka on the road")
+            q2 = words14(nat, "Quokka smiles")
+            ctx, pg = browser_as(b, ana)
+            go(pg, "/social/search", wait=500)
+            search_box(pg, "quokka")
+            typed = pg.evaluate(SEC14)
+            press(pg, pg.locator(".sp-list > .post-card [data-post-menu]").first)
+            pg.wait_for_timeout(700)
+            sheet = pg.evaluate("() => { const w = document.getElementById('postSheet'); return !!w && w.classList.contains('is-open'); }")
+            close_ctx(ctx, pg)
+            check("typed in the box, the Posts come with the People part: two cards, newest first, and no See all at two;"
+                  " no drawings match, said so of the drawings (\"No drawings match that.\"), never \"Nothing matches\";"
+                  " and a card's ⋯ opens its sheet, as on Home",
+                  typed is not None and typed["cards"] == [q2, q1] and typed["all"] is None
+                  and typed["order"] == ["posts", "h2:Drawings"]
+                  and typed["nones"] == ["search-people"] and sheet is True,
+                  json.dumps({"typed": typed, "sheet": sheet}))
+            # THE GALLERY IS ART, as it was: no Posts there, and its box keeps its words. Signed out, Search the same.
+            ctx, pg = browser_as(b, ana)
+            go(pg, "/social/explore?q=zephyr", wait=600)
+            gal = pg.evaluate(SEC14)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None)
+            go(pg, "/social/search?q=zephyr", wait=600)
+            out = pg.evaluate(SEC14)
+            close_ctx(ctx, pg)
+            check("the Gallery is art, as it was: no Posts on its search, its box \"Search people and drawings\"; signed out,"
+                  " Search's Posts the same two newest, its box \"Search people, posts and drawings\"",
+                  gal is not None and "posts" not in gal["order"] and gal["box"] == "Search people and drawings"
+                  and out is not None and out["cards"] == [nat_post, quoted] and out["box"] == "Search people, posts and drawings",
+                  json.dumps({"gallery": gal, "signed out": out}))
+            # ITS LOOK, as mocked: See all People's own, the heading People's, the cards 10px apart; on a phone a row
+            # of drawings still starts on the first screen.
+            LOOK14 = """() => { const a = document.querySelector('.sp-all a'), h = document.querySelector('.sp-box .fp-sec'),
+                ph = document.querySelector('.fp-people .fp-sec'), cs = [...document.querySelectorAll('.sp-list > .post-card')],
+                g = document.querySelector('[data-gal-grid]');
+              const lum = (c) => { const v = c.slice(0, 3).map(x => x / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+              const rgb = (s) => (s.match(/[\\d.]+/g) || []).map(Number).slice(0, 4);
+              const ground = (e) => { for (let x = e; x; x = x.parentElement) { const b = rgb(getComputedStyle(x).backgroundColor); if (b.length >= 3 && (b.length < 4 || b[3] > 0.9)) return b; } return [255, 255, 255]; };
+              const ratio = (x, y) => { const p = lum(x), q = lum(y); return Math.round(((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05)) * 100) / 100; };
+              if (!a || !h || !ph || cs.length < 2) return null;
+              const r = a.getBoundingClientRect(), s = getComputedStyle(a), hs = getComputedStyle(h), ps = getComputedStyle(ph);
+              const pa = document.querySelector('.fp-people .fp-all a'), pas = pa && getComputedStyle(pa);
+              return { all: { type: s.fontSize + ' ' + s.fontWeight, color: s.color, h: Math.round(r.height), contrast: ratio(rgb(s.color), ground(a)),
+                              inside: r.right <= innerWidth + 0.5 },
+                       people_all: pas ? pas.fontSize + ' ' + pas.fontWeight + ' ' + pas.color : null,
+                       head: hs.fontSize + ' ' + hs.fontWeight + ' ' + hs.color, people_head: ps.fontSize + ' ' + ps.fontWeight + ' ' + ps.color,
+                       gap: Math.round(cs[1].getBoundingClientRect().top - cs[0].getBoundingClientRect().bottom),
+                       grid: Math.round(g.getBoundingClientRect().top + scrollY), screen: innerHeight,
+                       wide: document.documentElement.scrollWidth <= innerWidth }; }"""
+            # The mock's case: the two newest are a line of words each (a quote brings its drawing, and is taller).
+            words14(lu, "Zephyr, a line")
+            words14(nat, "Zephyr, another")
+            looks = {}
+            for screen, scheme in (("phone", "light"), ("phone", "dark"), ("desk", "light")):
+                ctx, pg = browser_as(b, ana, screen, scheme)
+                go(pg, "/social/search?q=zephyr", wait=600)
+                looks[f"{screen}/{scheme}"] = pg.evaluate(LOOK14)
+                close_ctx(ctx, pg)
+            check("its look, as mocked: See all People's own small violet words (16px, 600), 44px, inside the screen,"
+                  " 4.5:1 or more (7.6 and 9.9 as mocked); \"Posts\" People's own heading; the two cards 10px apart;"
+                  " on a phone a row of drawings still starts on the first screen; nothing wider than the screen",
+                  all(v and v["all"]["type"] == "16px 600" and v["all"]["h"] >= 44 and v["all"]["inside"]
+                      and v["all"]["contrast"] >= 4.5
+                      and v["head"] == v["people_head"] and v["gap"] == 10 and v["wide"] for v in looks.values())
+                  and looks["phone/light"]["grid"] < looks["phone/light"]["screen"],
+                  json.dumps(looks))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(14, exc)
+
     if part(11, "no page errors, no console errors and no CSP violations"):
         try:
             for who in list(_people.values()):
