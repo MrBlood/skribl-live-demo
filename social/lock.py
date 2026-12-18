@@ -25,9 +25,16 @@ unless BLOOBY_LOCK is 0.
 - WHAT A VISITOR SEES (page): the splash the Blooby app opens with, played
   once (the word draws itself, the lamp comes up, Blooby jumps, the period
   winks) and resting on its last frame, with one quiet line under it, "Coming
-  soon." (locked.html; splash-boot.js and splash.js, THE REST). A link's
-  preview says the name and nothing else. Search engines are asked to leave
-  it out (noindex), and no cache keeps it (no-store).
+  soon." (locked.html; splash-boot.js and splash.js, THE REST). No cache
+  keeps it (no-store).
+- IN GOOGLE AS "COMING SOON" (the owner, Dec 18, of blooby.app's listing:
+  "Keep blooby.app in Google as 'coming soon'"): the front page alone (the
+  site's address with no path, front()) may be listed: its title the
+  homepage's ("Blooby — Draw, Animate & Share"), its description SOON and
+  the homepage's own, its address the public website's, and Blooby's icon,
+  so a search for the name still finds it while nothing of anybody's shows.
+  A link to it in a message reads the same. Every other address says the
+  name alone and asks search engines to leave it out (noindex).
 - ANYTHING ELSE (refused): a request that is not a page (the API, a .json, a
   form's post) gets 403 and {"error": "locked"}.
 
@@ -40,6 +47,9 @@ OPEN = frozenset({
     # the deploy's health check (app.py, _health): Render asks it of every
     # deploy, at whatever address it uses
     "healthz",
+    # Blooby's icon where some apps and crawlers look for a site's (app.py,
+    # _site_favicon)
+    "favicon",
     # the files: the app's, Skribl's and the site's own
     "static", "skribl.static", "social.static",
     # the two apps on a Home Screen
@@ -52,9 +62,12 @@ OPEN = frozenset({
     "social.signout", "social.signout_everywhere",
 })
 
-#: What a link's preview, a search engine and every cache are told of the
-#: lock's own answers.
+#: What a search engine is told of every answer of the lock's but the front
+#: page's (front).
 UNSEEN = "noindex, nofollow"
+#: The lock's one line, under the splash and first in the front page's
+#: description.
+SOON = "Coming soon."
 
 
 def is_open(endpoint):
@@ -79,22 +92,36 @@ def wants_page():
     return "/api/" not in rule and not rule.endswith(".json")
 
 
-def _unseen(resp):
+def _unseen(resp, listed=False):
     resp.headers["Cache-Control"] = "no-store"
-    resp.headers["X-Robots-Tag"] = UNSEEN
+    if not listed:
+        resp.headers["X-Robots-Tag"] = UNSEEN
     return resp
 
 
+def front():
+    """Whether this request is for the front page, the one address of the
+    lock's a search engine may list: the site's own address with no path (a
+    query or none). The host's lock only answers here at the site's own
+    address (app.py, _site_lock)."""
+    return request.path == "/"
+
+
 def page():
-    """The splash, resting, with "Coming soon." (locked.html)."""
+    """The splash, resting, with "Coming soon." (locked.html): at the front
+    page, as Google may list it; anywhere else, the name alone and noindex."""
     from . import site_csp
+    from .brand import current
     asset = current_app.extensions["social_asset"]
-    resp = make_response(render_template("social/locked.html", social_asset=asset), 200)
+    listed = front()
+    resp = make_response(render_template(
+        "social/locked.html", social_asset=asset, soon=SOON, listed=listed,
+        description=f"{SOON} {current().home_description}"), 200)
     # Its own policy, as the site's pages carry (it has no script in the page:
     # splash-boot.js and splash.js are files). On Skribl's own addresses
     # Skribl puts its own back as the response leaves, which allows the same.
     resp.headers["Content-Security-Policy"] = site_csp()
-    return _unseen(resp)
+    return _unseen(resp, listed)
 
 
 def refused():

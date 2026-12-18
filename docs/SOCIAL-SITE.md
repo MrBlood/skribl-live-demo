@@ -7365,9 +7365,17 @@ nothing lets it go, it waits up to 8 s for its pictures, and under Reduce
 Motion it rests still, the light on him in his last pose). Then "Coming
 soon." comes up under it (`social.css`, THE SITE, LOCKED): the icon's lilac,
 17px, 8.3:1 on the purple it is painted on. No script in the page; with no
-script at all, the night and the line. A link's preview reads the name
-alone (title and og:title, no description, no picture); `noindex`, and no
-cache keeps it.
+script at all, the night and the line. No cache keeps it.
+
+**In Google as "coming soon"** (the owner, Dec 18: "Keep blooby.app in
+Google as 'coming soon'"; `social/lock.py` `front`): the front page alone,
+the site's address with no path, may be listed: the homepage's title
+("Blooby — Draw, Animate & Share"), "Coming soon." before the homepage's
+description, its canonical address the public one, the preview's tags the
+same (a link in a message reads them too), and Blooby's icon. Every other
+address says the name alone and `noindex`. And Blooby at `/favicon.ico`
+(`app.py` `_site_favicon`, open locked or not), where some apps and
+crawlers look for a site's icon without reading a page.
 
 **In the Home Screen app, a way in** (the owner's "Yes", Dec 18, to the
 mock's C there, and only there): a sign-in lasts 30 days and the app has no
@@ -7390,5 +7398,6 @@ owner signing in under the lock, and a lost passkey's link on a new device;
 the splash resting on a phone and a desk, the line's ink as painted, a tap
 never letting it go, Reduce Motion, no script, the link's preview; in a
 browser's tab no Sign in, in the Home Screen app its Sign in as mocked, and
-the owner signing in through it). The suites that put the site at home run
+the owner signing in through it; the front page listed as "coming soon",
+every other address out; `/favicon.ico` Blooby's icon). The suites that put the site at home run
 it unlocked (`BLOOBY_LOCK=0`).

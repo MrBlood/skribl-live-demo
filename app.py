@@ -658,6 +658,7 @@ def _mount_social(app):
     _site_post_target(app)
     _site_studio(app)
     _site_moved(app)
+    _site_favicon(app)
     _site_lock(app)
 
 
@@ -1039,6 +1040,27 @@ def _site_moved(app):
                         "release it."}
 
     skribl.set_moved(where, app=app)
+
+
+def _site_favicon(app):
+    """BLOOBY AT /favicon.ico (with the owner's "Keep blooby.app in Google
+    as 'coming soon'", Dec 18): the waving Blooby every page of the site's
+    names as its icon (base.html, locked.html), where some apps and crawlers
+    look for a site's icon without reading a page, at the addresses
+    SKRIBL_SOCIAL_HOME_HOSTS names. Every other address answers as it did (a
+    missing page): Skribl's own pages name their own icon. Anybody may ask,
+    the site locked or not (social/lock.py, OPEN): it is everybody's file."""
+    homes = _site_homes()
+    if not homes:
+        return
+    from flask import abort, request, send_from_directory
+    folder = app.blueprints["social"].static_folder
+
+    @app.route("/favicon.ico", methods=["GET"])
+    def favicon():
+        if not _at_home(request.host, homes):
+            abort(404)
+        return send_from_directory(folder, "blooby-icon-192.png", mimetype="image/png", max_age=86400)
 
 
 def _lock_on():
