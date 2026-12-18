@@ -220,8 +220,8 @@ function selRepaint() {
     // anything. Preview, playback and all three export paths already route
     // through makeStrokeCompositor; this is the one that did not.
     const tl = buildPlaybackTimeline();
-    if (strokeLayersOn()) {
-      const comp = makeStrokeCompositor(ctx, canvas);
+    const comp = strokeCompositor(ctx, canvas);
+    if (comp) {
       replayTimelineToCanvas(tl, 0, Infinity, comp.dotFn, comp.lineFn);
       comp.finish();
       comp.present();
@@ -797,9 +797,10 @@ function startDraw(e) {
     return;
   }
   // A Pencil on a paper is laid in the wet layer, opaque or not, and shown
-  // through the paper's tooth (app.js penTooth, presentWet).
+  // through the paper's tooth (app.js penTooth, presentWet), with stroke
+  // layers off too (app.js strokeCompositor).
   _wetTooth = !erase && penTooth(_strokePen);
-  _slActive = strokeLayersOn() && !erase && (parseStrokeAlpha(drawColor) < 1 || _wetTooth);
+  _slActive = !erase && ((strokeLayersOn() && parseStrokeAlpha(drawColor) < 1) || _wetTooth);
   if (_slActive) {
     beginWetStroke(pos.x, pos.y, drawColor, drawSize);
   } else {
@@ -1519,9 +1520,9 @@ function replayAgain() {
   clearAndRestore(() => {
     playIndex = 0;
     const begin = () => {
-      if (!strokeLayersOn()) playComp = null;
-      else if (playComp) playComp.reseed();
-      else playComp = makeStrokeCompositor(ctx, canvas);
+      // Kept while it is the kind a fresh one would be (app.js strokeCompositor).
+      if (playComp && playComp.layers === strokeLayersOn()) playComp.reseed();
+      else playComp = strokeCompositor(ctx, canvas);
       playStart = performance.now();
       requestAnimationFrame(editorReplayFrame);
     };

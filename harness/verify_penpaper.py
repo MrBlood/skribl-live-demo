@@ -39,6 +39,12 @@ What this suite pins, each part shown red by breaking it:
   mirror  Flip's live Pencil line with the mirror on: the line and its
           reflection each laid whole through the tooth as they are drawn, the
           same pixels they rest as once the pen lifts (FUTURE.md 6ay, M3).
+  layersoff With stroke layers switched off (the Tune drawer's Stroke
+          layers), a Pencil is still laid whole through the tooth: the Pad's
+          live line, its Play and the link page's replay are the pixels of the
+          drawing at rest, and every replay and export takes its compositor
+          from app.js strokeCompositor (FUTURE.md 6ay, M3). A see-through Pen
+          line is still painted straight through: off still means off.
   drawback A draw-back's resting picture (lib/drawback.js paintUnder) lays
           her Pencil through her paper's tooth and her Ink with its feathers,
           the Pad's own painting of her lines, not plain lines (FUTURE.md 6ay,
@@ -518,6 +524,125 @@ with sync_playwright() as p_:
               got["tooth"] > 25 and got["inked"] > 2000 and got["off"] <= max(60, got["inked"] // 100), json.dumps(got))
         check("no errors", not errs, "; ".join(errs[:3]))
         ctx.close()
+
+    # ------------------------------------------------------------ layersoff
+    if part("layersoff"):
+        print("\nSTROKE LAYERS OFF — a Pencil still laid whole: live, played, on the link page")
+        ctx, pg, errs = open_pad(b)
+        r = pg.evaluate("() => { const q = canvas.getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }")
+        pg.evaluate("""() => { window.SKRIBL_STROKE_LAYERS = false; bgGrain = 'rough'; layGrain();
+          SkriblBrush.setBrush('pencil'); }""")
+        for i in range(2):
+            y = r[1] + r[3] * (0.3 + 0.3 * i)
+            pg.mouse.move(r[0] + r[2] * 0.1, y); pg.mouse.down()
+            for k in range(1, 41):
+                pg.mouse.move(r[0] + r[2] * (0.1 + 0.02 * k), y + 30 * math.sin(k / 6))
+            pg.mouse.up(); pg.wait_for_timeout(150)
+        live = alpha(pg, "#canvas")
+        pg.evaluate("() => clearAndRestore(() => paintStrokesStatic(strokes))")
+        pg.wait_for_timeout(150)
+        still = alpha(pg, "#canvas")
+        # Play, read as it ends: Stop paints the drawing still again after it.
+        pg.evaluate("""() => { const o = window.stopPlayback; window.stopPlayback = function () {
+            const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data; let s = '';
+            for (let i = 3; i < d.length; i += 4) s += String.fromCharCode(d[i]);
+            window.__end = [canvas.width, canvas.height, s]; window.stopPlayback = o; return o.apply(this, arguments); }; }""")
+        pg.click("#recordBtn")                    # Done: Play shows
+        pg.wait_for_timeout(300)
+        pg.evaluate("() => setPauseMode('keep')")
+        pg.click("#playBtn")
+        pg.wait_for_function("() => !!window.__end", timeout=30000)
+        w_, h_, s_ = pg.evaluate("() => window.__end")
+        played = (w_, h_, s_.encode("latin-1"))
+        off = pg.evaluate("() => strokeLayersOn()")
+        same = {"inked": inked(still), "live/still": compare(live, still), "played/still": compare(played, still)}
+        check("stroke layers off: the Pad's live Pencil line and its Play are the drawing at rest, laid whole through"
+              " the tooth (never a piece at a time)", off is False and same["inked"] > 2000
+              and same["live/still"] == (0, 0) and same["played/still"][0] <= 40, json.dumps(same))
+        check("stroke layers off, Pad: no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+        # A see-through Pen line with the switch off is still painted straight
+        # through, darker where its round ends overlap (a fresh Pad: after
+        # Done it is locked).
+        ctx, pg, errs = open_pad(b)
+        r = pg.evaluate("() => { const q = canvas.getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }")
+        pg.evaluate("() => { window.SKRIBL_STROKE_LAYERS = false; bgGrain = 'rough'; layGrain(); SkriblBrush.setBrush('pen'); strokeOpacity = 0.4; }")
+        yp = r[1] + r[3] * 0.1                     # above the two Pencil lines
+        pg.mouse.move(r[0] + r[2] * 0.2, yp); pg.mouse.down()
+        for k in range(1, 31):
+            pg.mouse.move(r[0] + r[2] * (0.2 + 0.006 * k), yp)
+        pg.mouse.up(); pg.wait_for_timeout(150)
+        band = """(yp) => { const q = canvas.getBoundingClientRect(), k = canvas.height / q.height;
+          const y0 = Math.max(0, Math.floor((yp - q.y - 14) * k)), y1 = Math.ceil((yp - q.y + 14) * k);
+          const d = ctx.getImageData(0, y0, canvas.width, y1 - y0).data;
+          const a = {}; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) a[d[i]] = (a[d[i]] || 0) + 1;
+          const v = Object.keys(a).map(Number).sort((x, y) => a[y] - a[x]); return { most: v[0], top: Math.max(...v) }; }"""
+        pen = {"live": pg.evaluate(band, yp)}
+        pg.evaluate("""(band) => { const f = eval(band), o = window.stopPlayback; window.stopPlayback = function () {
+            window.__band = f(window.__yp); window.stopPlayback = o; return o.apply(this, arguments); }; }""", band)
+        pg.evaluate("(yp) => { window.__yp = yp; }", yp)
+        pg.click("#recordBtn")
+        pg.wait_for_timeout(300)
+        pg.evaluate("() => setPauseMode('keep')")
+        pg.click("#playBtn")
+        pg.wait_for_function("() => !!window.__band", timeout=30000)
+        pen["played"] = pg.evaluate("() => window.__band")
+        # One pass of 40% ink is 102 of 255; walked, its pieces overlap and
+        # most of the line is darker (163, Dec 17); on a layer, 102.
+        check("stroke layers off: a see-through Pen line is still painted straight through, live and played, darker"
+              " than one pass where its pieces overlap, as the switch says",
+              all(bool(v["most"]) and v["most"] > 102 + 25 for v in pen.values()), json.dumps(pen))
+        check("stroke layers off, the Pen line: no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+        # THE LINK PAGE, its viewer's switch off: played to the end, the
+        # drawing it showed still before Play.
+        lines = [p for p in wave(816, 612, 0.35, PENCIL, "pencil", 5, 10)]
+        more = wave(816, 612, 0.65, PENCIL, "pencil", 4, 9)
+        for q in more:
+            q["t"] += lines[-1]["t"] + 300
+        sid = post([{"strokes": lines + more, "strokeGroups": [len(lines), len(more)],
+                     "background": {"color": "#f6f2ea", "grain": "rough"}}], "Layers off")
+        c2 = b.new_context(**DESK)
+        c2.add_init_script("try { localStorage.setItem('skribl_stroke_layers', 'off'); } catch (e) {}")
+        lp = c2.new_page()
+        errs = []
+        lp.on("pageerror", lambda x: errs.append(str(x)))
+        lp.goto(f"{BASE}/s/{sid}", wait_until="load"); lp.wait_for_timeout(2500)
+        before = alpha(lp, "#canvas")
+        lp.click("#playerPlayBtn")
+        lp.wait_for_function("""() => { const e = document.getElementById('playerProgress');
+          return e && +e.getAttribute('aria-valuenow') >= +(e.getAttribute('aria-valuemax') || 100); }""", timeout=30000)
+        lp.wait_for_timeout(400)
+        after = alpha(lp, "#canvas")
+        lk = {"off": lp.evaluate("() => strokeLayersOn()") is False, "inked": inked(before),
+              "played/still": compare(after, before)}
+        check("stroke layers off, link page: its replay ends on the drawing it showed at rest, the Pencil laid whole",
+              lk["off"] and lk["inked"] > 2000 and lk["played/still"][0] <= 40, json.dumps(lk))
+        check("stroke layers off, link page: no errors", not errs, "; ".join(errs[:3]))
+        c2.close()
+
+        # EVERY REPLAY AND EXPORT asks the one helper. A compositor made
+        # anywhere else is a place that decides on the switch alone again.
+        import re as _re
+        here = os.path.dirname(os.path.abspath(__file__))
+        st = os.path.join(here, "..", "skribl", "static")
+        stray = []
+        for name in sorted(os.listdir(st)):
+            if not name.endswith(".js"):
+                continue
+            src = open(os.path.join(st, name), encoding="utf-8").read().split("\n")
+            top = None
+            for n, line in enumerate(src, 1):
+                m = _re.search(r"\bfunction (\w+)\s*\(", line)   # the nearest named function above
+                if m:
+                    top = m.group(1)
+                if "makeStrokeCompositor(" in line and not line.startswith("function makeStrokeCompositor("):
+                    code = line.split("//")[0]
+                    if "makeStrokeCompositor(" in code and not (name == "app.js" and top in ("strokeCompositor", "paintStrokesStatic")):
+                        stray.append(f"{name}:{n} ({top})")
+        check("every replay, seek and export of the Pad takes its compositor from app.js strokeCompositor (only it and"
+              " the still paint, which lays a Pencil whole without one, make one)", not stray, "; ".join(stray[:6]))
 
     # --------------------------------------------------------------- mirror
     if part("mirror"):

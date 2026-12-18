@@ -160,7 +160,7 @@
         sctx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
         sctx.restore();
         drawBase();
-        const c2 = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
+        const c2 = strokeCompositor(sctx, strokeCanvas);
         const dot = c2 ? c2.dotFn : sDot, line = c2 ? c2.lineFn : sLine;
         let pen;   // a line's pen, from its first point (app.js penOn)
         for (let k = 0; k < pts.length; k++) {
@@ -261,7 +261,7 @@
       // layer starts as a copy of the stroke layer, and made before the base it
       // started empty, so its first present() wiped the base out of every GIF
       // with see-through layering on.
-      const comp = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
+      const comp = strokeCompositor(sctx, strokeCanvas);
       const layerAt = exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase);
 
       const out = document.createElement('canvas'); out.width = outW; out.height = outH;
@@ -476,7 +476,7 @@
       const dpr = window.devicePixelRatio || 1; sctx.scale(dpr, dpr);
       const sDot = (x, y, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x, y)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.arc(x, y, s / 2, 0, Math.PI * 2); sctx.fillStyle = er ? 'rgba(0,0,0,1)' : c; sctx.fill(); sctx.globalCompositeOperation = 'source-over'; };
       const sLine = (x1, y1, x2, y2, c, s, er, pen) => { if (!er && penOn(sctx, pen, c, s, x1, y1, x2, y2)) return; sctx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.strokeStyle = er ? 'rgba(0,0,0,1)' : c; sctx.lineWidth = s; sctx.lineCap = 'round'; sctx.lineJoin = 'round'; sctx.stroke(); sctx.globalCompositeOperation = 'source-over'; };
-      const comp = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
+      const comp = strokeCompositor(sctx, strokeCanvas);
       function composite() {
         rctx.fillStyle = bgColor || '#0d0f14'; rctx.fillRect(0, 0, w, h);
         grainInto(rctx, 'under', w, h);
@@ -612,7 +612,7 @@
       const layerAt = exportRecolor(timeline, strokeCanvas, sctx, sDot, sLine, drawBase);
       // Wet/dry compositor for low-opacity strokes, targeting the export stroke
       // layer. Seeds dry from strokeCanvas (base already painted). Flag-gated.
-      const comp = strokeLayersOn() ? makeStrokeCompositor(sctx, strokeCanvas) : null;
+      const comp = strokeCompositor(sctx, strokeCanvas);
       let idx = 0, finished = false;
       const drawn = Math.ceil(totalMs * fps / 1000) + 1;
       const fw = fileWater(timeline, totalMs, HOLD_MS);
