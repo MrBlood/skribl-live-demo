@@ -15,11 +15,11 @@
 </svg>
 {%- endmacro %}
 
-{#  A row; `here`, the one lit on a desk beside its letter (the two of you,
-    _letters_side.html), and named for letters.js by its letter. #}
-{% macro row(r, here=false) -%}
+{#  A row, named by its letter for letters.js, which lights the one whose
+    letters are open beside the list on a desk (_letters_side.html). #}
+{% macro row(r) -%}
 {%- set first = r.who.display_name|first_name -%}
-<li><a class="act-row lt-row{% if r.new %} is-new{% endif %}" href="{{ r.href }}" data-letter-row="{{ r.letter.public_id }}"{% if here %} aria-current="page"{% endif %}>
+<li><a class="act-row lt-row{% if r.new %} is-new{% endif %}" href="{{ r.href }}" data-letter-row="{{ r.letter.public_id }}">
   <span class="act-mark" aria-hidden="true"></span>
   {{ face(r.who, initial=true) }}
   <span class="act-text">{% if r.new %}<span class="sr">New: </span>{% endif %}<span class="act-say">

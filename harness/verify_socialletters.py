@@ -1357,6 +1357,17 @@ with sync_playwright() as p:
                        pageHead: vis(document.querySelector('.lt-with .lt-head')) && (document.querySelector('.lt-with .lt-head').getBoundingClientRect().width > 2),
                        listW: side ? Math.round(side.getBoundingClientRect().width) : null };
             }"""
+            SIDE17 = ("() => { const l = document.querySelector('[data-lt-side] [data-lt-list]');"
+                      " return !!l && !l.hasAttribute('data-lt-lazy') && l.querySelectorAll('.lt-row').length > 0; }")
+
+            def side_in(pg):
+                # Beside the two of you the list's rows come once it shows (letters.js asks Letters' first page).
+                try:
+                    pg.wait_for_function(SIDE17, timeout=10000)
+                except Exception:
+                    pass                      # read by the rows below: red, not a crash
+                pg.wait_for_timeout(250)
+
             ctx, pg = browser_as(b, uma, "desk", "light")
             pg.goto(BASE + "/social/letters")
             ready(pg)
@@ -1376,7 +1387,7 @@ with sync_playwright() as p:
             quiet = ratio(rgb_of(ink), ground)
             pg.goto(BASE + "/social/letters/@vik")
             ready(pg)
-            pg.wait_for_timeout(600)
+            side_in(pg)
             playing = pg.evaluate(LOOK17)
             watch = pg.evaluate("(id) => { const r = document.querySelector('[data-lt-side] .lt-row[data-letter-row=\"' + id + '\"]');"
                                 " const p = r && r.querySelector('.lt-peek'); return r ? { peek: p && !p.hidden ? p.textContent : null,"
@@ -1419,6 +1430,7 @@ with sync_playwright() as p:
             ready(pg)
             pg.goto(BASE + f"/social/letters/@vik#l-{to_vik}")
             ready(pg)
+            side_in(pg)
             named = pg.evaluate(LOOK17)["lit"]
             pg.click(f'[data-lt-side] .lt-row[data-letter-row="{from_vik}"]')
             pg.wait_for_timeout(400)
@@ -1426,6 +1438,7 @@ with sync_playwright() as p:
             pg.click(f'[data-lt-side] .lt-row[data-letter-row="{from_wes}"]')
             pg.wait_for_url(re.compile(r".*/social/letters/@wes"), timeout=15000)
             ready(pg)
+            side_in(pg)
             wes_lit = pg.evaluate(LOOK17)
             check("the address names an older letter of Vik's: opened from elsewhere, its row lit, not the newest; a tap"
                   " on Vik's newest row lights it instead; a tap on Wes's row opens the two of you with Wes beside the"
@@ -1436,6 +1449,7 @@ with sync_playwright() as p:
             pg.set_viewport_size({"width": 1280, "height": 620})
             pg.goto(BASE + "/social/letters/@vik")
             ready(pg)
+            side_in(pg)
             pg.evaluate("() => window.scrollTo(0, 500)")
             pg.wait_for_timeout(300)
             stay = pg.evaluate("() => { const s = document.querySelector('[data-lt-side]').getBoundingClientRect(); return [Math.round(s.top), Math.round(window.scrollY)]; }")
@@ -1446,6 +1460,7 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, uma, "desk", "dark")
             pg.goto(BASE + "/social/letters/@vik")
             ready(pg)
+            side_in(pg)
             shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
             geo = pg.evaluate("""() => { const r = document.querySelector('[data-lt-side] .lt-row[aria-current]'), s = document.querySelector('[data-lt-side]');
               const a = r.getBoundingClientRect(), b = s.getBoundingClientRect();
@@ -1472,16 +1487,18 @@ with sync_playwright() as p:
             narrow_list = pg.evaluate(LOOK17)
             pg.goto(BASE + "/social/letters/@vik")
             ready(pg)
+            pg.wait_for_timeout(800)
             narrow_with = pg.evaluate(LOOK17)
+            narrow_rows = pg.evaluate("() => document.querySelectorAll('[data-lt-side] .lt-row').length")
             close_ctx(ctx, pg)
             check("1199px wide: two pages, as they were (the list alone, no quiet line, the one line closing the list; the"
-                  " two of you alone, its own heading shown, no list beside it, nobody over it), and Write at the list's"
-                  " head, which a desk had nowhere",
+                  " two of you alone, its own heading shown, no list beside it and none of its rows asked, nobody over"
+                  " it), and Write at the list's head, which a desk had nowhere",
                   narrow_list["side"] and narrow_list["listW"] <= 640 and narrow_list["none"] is None
                   and not narrow_list["headOnly"] and narrow_list["footOnly"]
                   and narrow_list["headWrite"] == "/social/letters/write"
-                  and not narrow_with["side"] and narrow_with["pageHead"] and narrow_with["who"] is None,
-                  json.dumps([narrow_list, narrow_with]))
+                  and not narrow_with["side"] and narrow_with["pageHead"] and narrow_with["who"] is None
+                  and narrow_rows == 0, json.dumps([narrow_list, narrow_with, narrow_rows]))
             # A phone: as it was.
             ctx, pg = browser_as(b, uma, "phone", "light")
             pg.goto(BASE + "/social/letters")
@@ -1489,14 +1506,16 @@ with sync_playwright() as p:
             ph_list = pg.evaluate(LOOK17)
             pg.goto(BASE + "/social/letters/@vik")
             ready(pg)
+            pg.wait_for_timeout(800)
             ph_with = pg.evaluate(LOOK17)
+            ph_rows = pg.evaluate("() => document.querySelectorAll('[data-lt-side] .lt-row').length")
             close_ctx(ctx, pg)
             check("a phone, as it was: Write in its top, none at the list's head, the one line closing the list, no quiet"
-                  " line; the two of you alone, no list beside it, nobody over it",
+                  " line; the two of you alone, no list beside it and none of its rows asked, nobody over it",
                   ph_list["topWrite"] and ph_list["headWrite"] is None and not ph_list["headWriteShown"]
                   and ph_list["footOnly"] and not ph_list["headOnly"]
-                  and ph_list["none"] is None and not ph_with["side"] and ph_with["who"] is None,
-                  json.dumps([ph_list, ph_with]))
+                  and ph_list["none"] is None and not ph_with["side"] and ph_with["who"] is None and ph_rows == 0,
+                  json.dumps([ph_list, ph_with, ph_rows]))
             # The list's own Load more, beside the two of you (Pia's 101, section 16's people).
             pia = _people.get("pia")
             if pia is None:
@@ -1512,6 +1531,7 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, pia, "desk", "light")
             pg.goto(BASE + "/social/letters/@rex")
             ready(pg)
+            side_in(pg)
             COUNT17 = "() => [document.querySelectorAll('[data-lt-side] .lt-row').length, document.querySelectorAll('[data-letters-with] .lt-sheet').length]"
             before17 = pg.evaluate(COUNT17)
             try:

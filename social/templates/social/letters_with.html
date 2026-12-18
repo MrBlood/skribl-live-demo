@@ -49,7 +49,7 @@
 
 {% block main %}
 <div class="lt-board lt-board-with">
-{{ side(side_rows, side_next, can_write, current=who.handle) }}
+{{ side(none, none, can_write, current=who.handle) }}
 <div class="lt-pane">
 <a class="lt-pane-who" href="{{ url_for('social.profile', handle=who.handle) }}">{{ face(who, initial=true) }}<span><b>{{ who.display_name }}</b><small>@{{ who.handle }}</small></span></a>
 <div class="lt lt-with" data-letters-with data-handle="{{ who.handle }}" data-first="{{ first }}"
@@ -111,6 +111,7 @@
   <span data-word="pick">{{ site_words.pick }}</span>
   <span data-word="failed">{{ site_words.failed }}</span>
   <span data-word="watching">Watching now</span>
+  <span data-word="more">Load more</span>
 </div>
 {{ safety_sheets() }}
 {% endblock %}

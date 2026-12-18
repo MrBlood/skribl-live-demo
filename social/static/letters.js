@@ -145,7 +145,8 @@
   /* LETTERS' LIST, on its own page or beside the two of you on a desk 1200px
      wide and up (W9, the owner's "Yes", Dec 18; _letters_side.html). */
   var side = doc.querySelector('[data-lt-side]');
-  if (side) loadMore(side.querySelector('[data-lt-list]'), null);
+  var sideList = side ? side.querySelector('[data-lt-list]') : null;
+  if (sideList && !sideList.hasAttribute('data-lt-lazy')) loadMore(sideList, null);
   if (page) twoOfYou(page);
 
   /* ---- LOAD MORE (an outside review's deeper pass, BUG-012 and BUG-013):
@@ -202,6 +203,8 @@
     function rowOf(id) {
       return side && id ? side.querySelector('.lt-row[data-letter-row="' + id.replace(/["\\]/g, '') + '"]') : null;
     }
+    /* What happened here before the list's rows came: opened, and drawing itself now. */
+    var opened = {}, watching = null;
     /* What a row says under who wrote it: "Watching now" while its letter
        draws itself beside it, nothing once it rests. */
     function peek(row, text) {
@@ -223,24 +226,21 @@
     function watchOpen(sheet) {
       var box = sheet.querySelector('[data-skribl-inline]');
       if (!box) return;
-      var said = false, rested = false;
-      var row = rowOf(sheet.getAttribute('data-letter'));
+      var said = false, rested = false, id = sheet.getAttribute('data-letter');
       function playing() {
         var on = box.classList.contains('is-playing');
         if (on && !said) {
           said = true;
           sheet.removeAttribute('data-new');
-          post(at('data-open', sheet.getAttribute('data-letter')));
-          if (row) {
-            row.classList.remove('is-new');
-            var sr = row.querySelector('.act-text > .sr');
-            if (sr) sr.remove();
-            light(row);
-            peek(row, PAGE.watching);
-          }
-        } else if (!on && said && !rested && row) {
+          post(at('data-open', id));
+          opened[id] = true;
+          watching = id;
+          settle();
+        } else if (!on && said && !rested) {
           rested = true;
-          peek(row, '');
+          if (watching === id) watching = null;
+          var row = rowOf(id);
+          if (row) peek(row, '');
         }
       }
       if (window.MutationObserver) new MutationObserver(playing).observe(box, { attributes: true, attributeFilter: ['class'] });
@@ -259,11 +259,59 @@
     function named() {
       return /^#l-/.test(window.location.hash || '') ? rowOf(window.location.hash.slice(3)) : null;
     }
+    /* Their newest row: the first whose letters are this page's (the list is newest first). */
+    function theirs() {
+      var rows = side ? side.querySelectorAll('.lt-row') : [];
+      for (var i = 0; i < rows.length; i++) {
+        try { if (new URL(rows[i].href).pathname === window.location.pathname) return rows[i]; } catch (e) { /* next */ }
+      }
+      return null;
+    }
+    /* THE LIST, AS THIS PAGE LEFT IT: the row lit (the address's, else their newest), what was opened here no
+       longer new, and the one drawing itself now saying so. Again whenever rows come. */
+    function settle() {
+      if (!side) return;
+      light(named() || theirs());
+      Object.keys(opened).forEach(function (id) {
+        var row = rowOf(id);
+        if (!row) return;
+        row.classList.remove('is-new');
+        var sr = row.querySelector('.act-text > .sr');
+        if (sr) sr.remove();
+        if (id !== watching) peek(row, '');
+      });
+      if (watching && rowOf(watching)) peek(rowOf(watching), PAGE.watching);
+    }
+    /* BESIDE THE LIST, ITS ROWS ONLY WHERE IT SHOWS (1200px wide and up): Letters' own first page, asked once
+       it shows (now, or once the window widens), coming in with a fade (social.css), its own Load more after it. */
+    var wide = window.matchMedia ? window.matchMedia('(min-width: 1200px)') : null;
+    var asking = false;
+    function loadSide() {
+      if (!sideList || asking || !sideList.hasAttribute('data-lt-lazy')) return;
+      asking = true;
+      fetch(sideList.getAttribute('data-more'), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+        .then(function (j) {
+          sideList.innerHTML = j.html || '';
+          if (window.SocialWhen) window.SocialWhen(sideList);
+          if (j.next) {
+            var b = doc.createElement('button');
+            b.className = 'btn btn-wide feed-more';
+            b.type = 'button';
+            b.setAttribute('data-lt-next', j.next);
+            b.textContent = PAGE.more;
+            sideList.parentNode.insertBefore(b, sideList.nextSibling);
+          }
+          loadMore(sideList, null);
+          settle();
+          window.requestAnimationFrame(function () { sideList.removeAttribute('data-lt-lazy'); });
+          var lit = side.querySelector('.lt-row[aria-current]');
+          if (lit && lit.scrollIntoView) lit.scrollIntoView({ block: 'nearest' });
+        }, function () { asking = false; });
+    }
     if (side) {
-      if (named()) light(named());
-      var lit = side.querySelector('.lt-row[aria-current]');
-      var wide = window.matchMedia ? window.matchMedia('(min-width: 1200px)') : null;
-      if (lit && wide && wide.matches && lit.scrollIntoView) lit.scrollIntoView({ block: 'nearest' });
+      if (wide && wide.matches) loadSide();
+      else if (wide && wide.addEventListener) wide.addEventListener('change', function (e) { if (e.matches) loadSide(); });
       /* Another of theirs, picked in the list: the page goes to it, and its row lights. */
       window.addEventListener('hashchange', function () { if (named()) light(named()); });
     }

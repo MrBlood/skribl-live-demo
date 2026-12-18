@@ -718,10 +718,10 @@ def register(bp, skribl_blueprint="skribl"):
             abort(404)
         got, nxt = sheets(me, who, skribl_blueprint)
         # BESIDE THE LIST, ON A DESK 1200px WIDE AND UP (W9, the owner's "Yes",
-        # Dec 18): Letters' own first page, as its page has it.
-        side_rows, side_next = rows(me, skribl_blueprint)
+        # Dec 18): the list's head here; its rows asked by letters.js where it
+        # shows, so this page's own read stays the two of you's.
         return _page("letters_with.html", here="letters", who=who, sheets=got, next=nxt, may=pair_ok(me, who),
-                     side_rows=side_rows, side_next=side_next, can_write=bool(friends(me)), token=csrf_token())
+                     can_write=bool(friends(me)), token=csrf_token())
 
     @bp.get("/letters/@<handle>/more")
     @_rests(json_answer=True)

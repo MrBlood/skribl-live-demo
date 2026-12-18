@@ -6,14 +6,17 @@
     and, on the board, the one line ("Only the two of you ever see a
     letter."), which otherwise closes the list as it always has.
 
-    `current`, beside the two of you: whose letters are open, their newest
-    row lit (aria-current; letters.js lights the one the address names, if
-    another of theirs). There the list is the page's way between letters, a
-    `nav`, its title no heading: the letter's side holds the page's one. #}
+    `current`, beside the two of you: whose letters are open. There the list
+    is the page's way between letters, a `nav`, its title no heading (the
+    letter's side holds the page's one), and its rows come only where the
+    column shows, 1200px wide and up (`rows` none: letters.js asks Letters'
+    own first page, /letters/more, once it shows), so a phone, and the two of
+    you's own read, pay nothing for it (verify_letterpages' budget: a page
+    of the two of you loads about two letters a sheet, never more). Their
+    newest row lit, or the one the address names (letters.js). #}
 {% from 'social/_letters.html' import row with context %}
 {% import 'social/_icons.html' as ic %}
 {% macro side(rows, next, can_write, current=none) -%}
-{%- set lit = namespace(done=false) -%}
 {%- set tag = 'nav' if current else 'div' -%}
 <{{ tag }} class="act lt lt-side"{% if current %} aria-label="Letters"{% endif %} data-lt-side>
   <header class="page-head act-head lt-head lt-list-head">
@@ -21,11 +24,8 @@
     {% if can_write %}<a class="btn lt-head-write" href="{{ url_for('social.letters_write') }}">{{ ic.envelope() }}<span>Write</span></a>{% endif %}
     <p class="lt-only lt-head-only">Only the two of you ever see a letter.</p>
   </header>
-  <ul class="act-list lt-list" aria-label="Letters" data-lt-list data-more="{{ url_for('social.letters_more') }}">
-  {%- for r in rows %}
-    {%- set here = current is not none and not lit.done and r.who.handle == current %}
-    {%- if here %}{% set lit.done = true %}{% endif %}{{ row(r, here) }}
-  {%- endfor -%}
+  <ul class="act-list lt-list" aria-label="Letters" data-lt-list data-more="{{ url_for('social.letters_more') }}"{% if rows is none %} data-lt-lazy{% endif %}>
+  {%- for r in rows or [] %}{{ row(r) }}{% endfor -%}
   </ul>
   {#- LOAD MORE (BUG-012): the rest of them, a page at a time, as Home's (letters.js). #}
   {% if next %}<button class="btn btn-wide feed-more" type="button" data-lt-next="{{ next }}">Load more</button>{% endif %}
