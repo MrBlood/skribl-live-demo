@@ -1531,6 +1531,14 @@ function padArtwork() {
     photo: showing ? { img: photoBgImg, fit: photoFit, offX: photoOffsetX,
                        offY: photoOffsetY, zoom: photoZoom,
                        opacity: photoOpacityVal_, blur: photoBlur_ } : null,
+    // THE PAINT (lib/watercolor.js): a canvas of its own under the ink, so
+    // the canvas below never holds it; drawn here as the layer draws it, in
+    // the drawing's own pixels, or a pick over a wash reads the paper.
+    under: (water && window.SkriblWatercolor) ? c => {
+      const lg = getCanvasLogicalSize();
+      c.setTransform(artCv.width / lg.width, 0, 0, artCv.height / lg.height, 0, 0);
+      water.draw(c);
+    } : null,
     // Pad's canvas holds artwork only: the nib is a DOM element, and the wet
     // layer is a stroke in progress, which IS artwork.
     strokes: canvas

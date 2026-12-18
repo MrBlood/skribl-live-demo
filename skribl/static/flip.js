@@ -2020,6 +2020,10 @@ function paintArtwork(){
   actx.setTransform(RS,0,0,RS,0,0);
   actx.clearRect(0,0,CW,CH);
   drawBackdrop(actx);
+  // THE PAINT (lib/flipwater.js): the page's water, over the backdrop and
+  // under the ink, as paintFrame lays it, or a pick over a wash reads the
+  // paper. As it stands: nothing kicked, nothing signed.
+  if(_flipWater && !_flipRevealing) _flipWater.paint(actx, frame().strokes, { dried: waterDried() });
   _fcvTag = null;
   fctx.clearRect(0,0,CW,CH);
   paintStatic(fctx, frame().strokes);

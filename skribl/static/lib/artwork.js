@@ -28,11 +28,16 @@
 (function () {
   'use strict';
 
-  // cfg = { canvas, w, h, dpr, bg, strokes, photo }
+  // cfg = { canvas, w, h, dpr, bg, strokes, photo, under }
   //   canvas  a scratch canvas the caller owns and reuses
   //   strokes the surface holding the current drawing (composited last)
   //   photo   optional { img, fit, offX, offY, zoom, opacity, blur }
   //           omit entirely when the caller already painted its own backdrop
+  //   under   optional painter(ctx) for what lies over the paper and the
+  //           photo and under the ink: a watercolor's paint (lib/watercolor.js
+  //           draws it on a canvas of its own under the Pad's ink). Without
+  //           it the eyedropper and its lens read the paper through a wash
+  //           (FUTURE.md 6ax; the owner's yes, Dec 17)
   function stage(cfg) {
     var cv = cfg.canvas, w = cfg.w, h = cfg.h, dpr = cfg.dpr || 1;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
@@ -68,6 +73,7 @@
       c.restore();
     }
 
+    if (cfg.under) { c.save(); try { cfg.under(c); } catch (e) {} c.restore(); }
     if (cfg.strokes) c.drawImage(cfg.strokes, 0, 0, w, h);
     return cv;
   }

@@ -30,6 +30,9 @@ it again from the drawing's points, so the replay is the painting.
           feed's player's played to its end are the same water, cell for cell.
   history Undo, Undo then Redo, a reload bringing the draft back, a new paper
           and Mirror's copies: each time the Pad's water is a fresh replay's.
+  lens    The eyedropper and its lens read the paint (FUTURE.md 6ax): over a
+          dried wash the colour they read is the wash as painted there, not
+          the paper under it.
 
 WATERCOLOR_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -585,6 +588,33 @@ with sync_playwright() as pw:
         ok, more = same(pg)
         check("with Mirror on, each water line's copy is a water line too, and the Pad's water is a fresh replay's",
               lines == ["water"] * 4 and ok, f"{lines}; {more}")
+        ctx.close()
+
+    # -------------------------------------------------------------------- lens
+    if part("lens"):
+        print("\nLENS — the eyedropper and its lens read the paint")
+        ctx, pg = pad(b)
+        stroke(pg, A, rest=300)
+        dry = done_and_dry(pg)
+        # What the eyedropper and its lens read (padArtwork, lib/artwork.js
+        # stage), against what is painted there: the water's own layer over
+        # the paper, composited here from its own pixels.
+        got = pg.evaluate("""(f) => {
+          const lg = getCanvasLogicalSize(), dpr = canvasRatio(), x = f[0] * lg.width, y = f[1] * lg.height;
+          const d = padArtwork().getContext('2d').getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data;
+          const el = canvas.__water;
+          const w = el && el.style.display !== 'none'
+            ? el.getContext('2d').getImageData(Math.round(f[0] * el.width), Math.round(f[1] * el.height), 1, 1).data : [0, 0, 0, 0];
+          const g = bgColor.replace('#', ''), bg = [0, 2, 4].map(i => parseInt(g.slice(i, i + 2), 16));
+          const a = w[3] / 255, painted = [0, 1, 2].map(i => Math.round(w[i] * a + bg[i] * (1 - a)));
+          return { pick: [d[0], d[1], d[2]], water: [w[0], w[1], w[2], w[3]], bg, painted };
+        }""", list(A[9]))
+        off = max(abs(a - b) for a, b in zip(got["pick"], got["painted"]))
+        far = max(abs(a - b) for a, b in zip(got["pick"], got["bg"]))
+        check("the eyedropper and its lens read the paint: over a dried wash the colour they read is the wash as it is"
+              " painted there (its layer over the paper, within 8 a channel), not the paper's",
+              dry and got["water"][3] > 60 and off <= 8 and far > 20,
+              json.dumps(dict(got, off=off, from_paper=far)))
         ctx.close()
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")

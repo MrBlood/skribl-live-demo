@@ -38,6 +38,9 @@ paints it; the Pad's files paint the Pad's.
            paint (the encoders stood in for, each frame counted as it is
            handed over); the Pad's end on the drawing as it rests, Flip's
            loops are the same every time.
+  lens     Flip's eyedropper and its lens read the paint (FUTURE.md 6ax): over
+           a wash at rest the colour they read is the page as painted there,
+           not the paper under it.
 
 FLIPWATER_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -601,6 +604,36 @@ with sync_playwright() as pw:
         check("Flip's MP4 and WebM: every frame carries its page's paint, the second loop the first frame for frame, and the WebM ends on the page that draws itself whole",
               fmp4 and min(fmp4) > 1000 and fmp4[:half] == fmp4[half:2 * half] and fwebm and min(fwebm) > 1000 and fwebm[-1] == pages[2]["whole"],
               f"{len(fmp4)} {fmp4[:4]}; {fwebm}")
+        ctx.close()
+
+    # -------------------------------------------------------------------- lens
+    if part("lens"):
+        print("\nLENS — Flip's eyedropper and its lens read the paint")
+        ctx, pg = flip(b)
+        paint(pg)
+        fstroke(pg, 0.5)
+        for _ in range(200):
+            if not pg.evaluate("() => !!_flipWater && _flipWater.busy()"):
+                break
+            pg.wait_for_timeout(100)
+        pg.evaluate("() => render()")
+        pg.wait_for_timeout(200)
+        # What the eyedropper and its lens read (paintArtwork, lib/artwork.js
+        # stage), against the page as painted on screen: Flip's own canvas
+        # there holds the backdrop, the page's water and its ink.
+        got = pg.evaluate("""() => {
+          const x = Math.round(0.5 * CW * RS), y = Math.round(0.5 * CH * RS);
+          const d = paintArtwork().getContext('2d').getImageData(x, y, 1, 1).data;
+          const p = document.getElementById('pad').getContext('2d').getImageData(x, y, 1, 1).data;
+          return { pick: [d[0], d[1], d[2]], painted: [p[0], p[1], p[2]], busy: !!_flipWater.busy() };
+        }""")
+        g = GROUND.lstrip("#")
+        ground = [int(g[i:i + 2], 16) for i in (0, 2, 4)]
+        off = max(abs(a - b) for a, b in zip(got["pick"], got["painted"]))
+        far = max(abs(a - b) for a, b in zip(got["pick"], ground))
+        check("Flip's eyedropper and its lens read the paint: over a wash at rest the colour they read is the page as"
+              " painted there (within 8 a channel), not the paper's",
+              not got["busy"] and off <= 8 and far > 20, json.dumps(dict(got, off=off, from_paper=far)))
         ctx.close()
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
