@@ -1354,7 +1354,7 @@ body.focus .top { justify-content: center; }
 .form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > label, .key-form label { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
-.field input[type="text"], .key-form input, .linkfield {
+.field input[type="text"], .field input[type="url"], .key-form input, .linkfield {
   width: 100%; min-height: 52px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 14px;
   box-shadow: 0 0 0 var(--edge) var(--field-line);
   background: var(--field); color: var(--ink); font: 17px/1.3 var(--font);
@@ -1626,6 +1626,18 @@ body.focus .top { justify-content: center; }
 .prof-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
 /* Settings in your own row of buttons, a desk's (a phone's is at the top). */
 .prof-acts .desk-only { display: none; }
+/* THEIR ONE LINK (B08: the owner's "All yes", Dec 17, to its mock, A): its
+   own line under the bio (under the counts when there is no bio), the small
+   violet words with Copy link's chain, a finger's height to tap, and a long
+   address cut with an ellipsis, its name first. The negative margin gives the
+   44px back to the buttons, so the line sits evenly between the bio and them
+   (16.4px and 16.8px measured, the mock's). */
+.prof-link { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin: 0 0 -12px;
+             color: var(--accent-ink); font-size: 15px; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.prof-link .ic { width: 17px; height: 17px; flex: none; }
+.prof-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.prof-bio + .prof-link { margin-top: 2px; }
+.fo-counts + .prof-link { margin-top: 4px; }
 .prof-say { margin-top: 10px; }
 /* Somebody you blocked (piece 5): that you did, and Unblock. */
 .prof-blocked { max-width: 30em; margin: 14px auto 0; padding: 10px 14px; border-radius: 12px; background: var(--tint);

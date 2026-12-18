@@ -147,6 +147,12 @@
       {% else %}
       {{ follow_counts(fo_n, mine) }}
       {% if who.bio %}<p class="prof-bio">{{ who.bio }}</p>{% endif %}
+      {#- THEIR ONE LINK (B08: the owner's "All yes", Dec 17, to its mock, A):
+          its own line under the bio, the address as it is said, opened in a
+          new tab straight away; theirs (me), and nothing a search engine
+          follows. Nothing at all without one. #}
+      {% if who.link %}<a class="prof-link" href="{{ who.link }}" target="_blank" rel="me nofollow noopener noreferrer ugc"
+         aria-label="{{ who.link|link_shown }}, opens in a new tab">{{ ic.link() }}<span>{{ who.link|link_shown }}</span></a>{% endif %}
       <div class="prof-acts">
         {% if not mine %}{{ follow_button(who, following, follows_you=follows_you) }}{% endif %}
         {#- WRITE (drawn letters; the mock's choice 1 and 3): beside Following, in

@@ -522,6 +522,14 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
     def _first_name_filter(name):
         return _first_name(name)
 
+    # A PERSON'S LINK as the page says it (accounts.link_shown: no https://
+    # in front), a filter for the same reason.
+    from .accounts import link_shown as _link_shown
+
+    @bp.app_template_filter("link_shown")
+    def _link_shown_filter(link):
+        return _link_shown(link)
+
     # ONE BOOK OF WORDS (words.py): the site's words said in more than one
     # place, each written once; app-wide, as first_name is, so a macro
     # imported without its page's context says them too.

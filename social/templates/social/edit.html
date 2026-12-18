@@ -2,10 +2,13 @@
     everyone sees them on your profile. A form that works without a script;
     the server has the last word, and says under each field, kindly, what to
     change (a name as at joining: 1 to 40 characters, nothing hidden or
-    turned around; a bio: 160 characters, 4 lines, the same rule). Links in a
-    bio are not made into links yet: it is shown as typed. The face is drawn,
-    not typed: Redraw my face, on the profile. Fields are 17px: under 16px a
-    phone magnifies the page (WORKING-AGREEMENTS). #}
+    turned around; a bio: 160 characters, 4 lines, the same rule). A bio is
+    shown as typed, its words never made into links. YOUR LINK (B08: the
+    owner's "All yes", Dec 17, to its mock) is the one link: your own website
+    or shop, kept as an https:// web address (accounts.check_link) and shown
+    under your bio. The face is drawn, not typed: Redraw my face, on the
+    profile. Fields are 17px: under 16px a phone magnifies the page
+    (WORKING-AGREEMENTS). #}
 {% extends 'social/base.html' %}
 
 {% import 'social/_icons.html' as ic %}
@@ -44,6 +47,16 @@
       {% if errors.bio %}<p class="err" id="editBioErr">{{ {'bio_long': 'That’s a little long: 160 characters at most.',
         'bio_lines': 'That’s more than 4 lines. Try joining a couple?',
         'bio_chars': 'That has a character we can’t show. Try another?'}[errors.bio] }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="editLink">Your link <span class="opt">optional</span></label>
+      <input id="editLink" name="link" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"
+             maxlength="200" value="{{ form_link }}"
+             aria-describedby="editLinkHint{% if errors.link %} editLinkErr{% endif %}"{% if errors.link %} aria-invalid="true"{% endif %}>
+      <p class="hint" id="editLinkHint">Your own website or shop, if you have one. It shows under your bio.</p>
+      {% if errors.link %}<p class="err" id="editLinkErr">{{ {'link_bad': 'That doesn’t look like a web address yet. Try one like yourname.com.',
+        'link_web': 'Only a web address can go here, one like yourname.com.',
+        'link_long': 'That’s a little long: 200 characters at most.'}[errors.link] }}</p>{% endif %}
     </div>
     <button class="btn btn-primary btn-big btn-wide" type="submit">Save</button>
     <a class="btn btn-big btn-wide" href="{{ url_for('social.profile', handle=who.handle) }}">Cancel</a>

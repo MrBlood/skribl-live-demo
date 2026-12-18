@@ -71,7 +71,7 @@ from datetime import datetime, timezone
 import sqlalchemy as sa
 from flask import jsonify, redirect, render_template, request, url_for
 
-from .accounts import (HANDLE_RE, _json_error, _page, _rests, check_bio, check_name, drop_face,
+from .accounts import (HANDLE_RE, _json_error, _page, _rests, check_bio, check_link, check_name, drop_face,
                        profile_url)
 from .models import Person, as_utc
 from .safety import between, i_blocked
@@ -385,18 +385,18 @@ def register(bp, skribl_blueprint="skribl"):
     @bp.get("/you/edit")
     @_rests()
     def edit_profile():
-        """Edit profile: your name and a few lines about you."""
+        """Edit profile: your name, a few lines about you and your link."""
         me = current_person()
         if me is None:
             return redirect(url_for("social.signin", next=request.path), 303)
         row = site().session().get(Person, me.id)
         return _page("edit.html", here="you", who=row, form_name=row.display_name,
-                     form_bio=row.bio or "", errors={}, token=csrf_token())
+                     form_bio=row.bio or "", form_link=row.link or "", errors={}, token=csrf_token())
 
     @bp.post("/you/edit")
     @_rests()
     def edit_profile_save():
-        """Save your name and bio, or say kindly what to change."""
+        """Save your name, bio and link, or say kindly what to change."""
         if not origin_ok() or not token_ok():
             return _page("stale.html", 403, here="stale", hide_nav=True)
         me = current_person()
@@ -404,10 +404,11 @@ def register(bp, skribl_blueprint="skribl"):
             return redirect(url_for("social.signin", next=url_for("social.edit_profile")), 303)
         if over("profile-edit", "person|" + me.public_id):
             return _page("limited.html", 429, here="limited", hide_nav=True)
-        raw_name, raw_bio = request.form.get("name"), request.form.get("bio")
+        raw_name, raw_bio, raw_link = request.form.get("name"), request.form.get("bio"), request.form.get("link")
         name, name_err = check_name(raw_name)
         bio, bio_err = check_bio(raw_bio)
-        errors = {k: v for k, v in (("name", name_err), ("bio", bio_err)) if v}
+        link, link_err = check_link(raw_link)
+        errors = {k: v for k, v in (("name", name_err), ("bio", bio_err), ("link", link_err)) if v}
         sess = site().session()
         row = sess.get(Person, me.id)
         if errors:
@@ -415,9 +416,10 @@ def register(bp, skribl_blueprint="skribl"):
             # change said under its field.
             return _page("edit.html", 400, here="you", who=row,
                          form_name=raw_name if isinstance(raw_name, str) else "",
-                         form_bio=raw_bio if isinstance(raw_bio, str) else "", errors=errors,
+                         form_bio=raw_bio if isinstance(raw_bio, str) else "",
+                         form_link=raw_link if isinstance(raw_link, str) else "", errors=errors,
                          token=csrf_token())
-        row.display_name, row.bio = name, bio
+        row.display_name, row.bio, row.link = name, bio, link
         # The ways they are found (finding people), written again with the
         # name: its new words find them, and its old ones never again.
         from .people import write_words

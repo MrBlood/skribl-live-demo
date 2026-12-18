@@ -38,6 +38,7 @@ __all__ = ["SocialBase", "Person", "PersonWord", "Passkey", "Invite", "Challenge
            "WORD_MAX",
            "BIO_MAX",
            "BIO_LINES",
+           "LINK_MAX",
            "WORDS_MAX", "REPORT_KINDS", "REPORT_STATES", "REPORT_NOTE_MAX", "HOME_FEEDS",
            "new_person_id", "new_public_id", "as_utc", "utcnow", "attach_to_metadata"]
 
@@ -47,6 +48,9 @@ PERSON_PREFIX = "site:"
 #: A bio's most characters, and its most lines (accounts.check_bio).
 BIO_MAX = 160
 BIO_LINES = 4
+
+#: A person's one link, at most, as it is kept (accounts.check_link).
+LINK_MAX = 200
 
 #: A post's words, at most (posts.check_words): the owner's "all yes" (Nov 11).
 WORDS_MAX = 500
@@ -147,6 +151,12 @@ class Person(SocialBase):
     #: BIO_MAX characters and BIO_LINES lines, no invisible or bidi
     #: characters (accounts.check_bio). None until they write one.
     bio = sa.Column(sa.String(BIO_MAX), nullable=True)
+    #: THEIR ONE LINK (B08: the owner's "All yes", Dec 17, to its mock): their
+    #: own website or shop, shown on its own line under the bio and opened in
+    #: a new tab. Always an https:// web address with a plain name
+    #: (accounts.check_link); None until they add one, and Edit profile's
+    #: field cleared takes it away.
+    link = sa.Column(sa.String(LINK_MAX), nullable=True)
     #: THEIR DRAWN FACE (piece 3): the public id of a skribl they drew in the
     #: Pad's face mode, posted UNLISTED through Skribl's create_post in the
     #: same request as this row's update, and its canvas size (the face
