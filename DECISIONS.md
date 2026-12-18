@@ -67251,3 +67251,27 @@ the pill's tap, the note following, the card on an art post, the route on
 an art post, Settings' pill, an older drawing's default, the line's style,
 both clouds, Nobody's line, the card shown, you.js, the route's which, the
 snapshot, the card's data, hers alone, the note hers alone).
+
+ON THE WAY, IN THE SUITES (the first full run): her ⋯ holds five cards now,
+so verify_socialdrawback 12 and verify_socialposts 16 count and read them;
+the bubble in the new card stood 18.10 units where a sheet's icons stand
+18.33 (verify_icons), so it has a sheet's own drawing (ic.comment(fit=true));
+Settings' taller panel pushed Moving on your page below a desk's window,
+where verify_socialsettings 12 photographed it, so that section brings each
+switch into view first; and verify_socialcomments 54 took the suite's
+helper name `said` for a reading of its own, so a later section calling the
+helper broke (56 was the first), renamed there.
+
+RUNS, side by side (harness/run_parallel.py -j 3, each suite a server of its
+own): on 6bbbe21, every site suite with verify_studio, verify_docs and
+verify_icons, 21 of 26 ok (social 59/59, socialactivity 51/51, socialauth
+99/99, socialapp 135/135, socialart 95/95, socialbookmarks 37/37,
+socialfirst 33/33, socialfollow 89/89, socialinput 13/13, socialletters
+49/49, socialmentions 51/51, socialmute 70/70, sociallikes 114/114,
+socialprofile 118/118, socialposts2 142/142, socialpush 118/118,
+socialsearch 48/48, socialsafety 40/40, socialreposts 116/116, studio
+77/77, docs 164/164); the five reds were the five above, mine. Fixed: on
+c48efe5 socialposts 86/86, socialdrawback 246/246, socialcomments 199/200
+beside others (a glide read on every frame, under load) and 200/200 alone;
+on fb4ba03 icons 89/89, socialsettings 60/61 beside others (a sheet's rise
+read on every frame, under load) and 61/61 alone.
