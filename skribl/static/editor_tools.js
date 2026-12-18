@@ -30,8 +30,9 @@
 // It declares nothing. It reads and assigns globals app.js declares
 // (recentColors, _eyedropper, bgColor, recording, hasContent, clearBackup) and
 // calls its functions (attachSegSlider, updateEraserCursor, showToast,
-// setPenColor, stopPicking, getPos, padArtwork, makeHistoryState, clearCanvas,
-// clearAutosave, updateClearUndoBtn, renderRecent). Top-level let/const live in
+// setPenColor, stopPicking, getPos, makeHistoryState, clearCanvas,
+// clearAutosave, updateClearUndoBtn, renderRecent; and padArtwork, which is
+// editor_draw.js's since the tenth carve). Top-level let/const live in
 // the shared global lexical environment, so a later classic script reaches
 // them — the same mechanism editor_shapes.js documents.
 //
