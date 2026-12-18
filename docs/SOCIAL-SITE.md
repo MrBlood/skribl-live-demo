@@ -7416,7 +7416,10 @@ column of its own (between 340 and 440px), beside the rail, and beside it the
 letters. The list is the one Letters shows (`_letters_side.html`, the same
 rows), its head "Letters", Write and "Only the two of you ever see a
 letter." (the line closes the list everywhere else). It stays where it is
-while a long conversation scrolls, set off by the rail's own edge.
+while a long conversation scrolls, set off by the rail's own edge. Beside
+the two of you its rows are Letters' own first page (`/letters/more`),
+asked only once the column shows, so a phone and the page's own read pay
+nothing for it (`verify_letterpages`' budget).
 
 **Nothing picked** (`/social/letters`): one quiet line beside the list,
 "Pick a letter to open it here." (6.98:1 light, 10.12:1 dark); never the

@@ -67725,6 +67725,23 @@ green: the address and the Load more rows read the wrong path (a tap's
 hash change, and only the list's own button); redone to read a page's load,
 a tap beside it and both buttons, all red.
 
+THE PULL REQUEST'S OWN SMOKE CAUGHT ONE THING, FIXED: the two of you read
+Letters' first page (up to 100 rows) for the column on every screen, phones
+too, and verify_letterpages (a source suite: no browser) holds a page of the
+two of you to about two letters a sheet (BUG-013). Not run here before the
+pull request: it reads the files the diff touched, and was missed. Now the
+column's rows are Letters' own first page (/letters/more), asked by
+letters.js only once the column shows (1200px and up, or once a window
+widens to it), coming in with a fade; the page's own read is the two of
+you's again (verify_letterpages 7/7), and a phone asks nothing (section 17
+reads it). Run again on cec6019, the change being the letters pages' own:
+socialletters 59/59, letterpages 7/7, a11ypages 162/162, a11y 479/479,
+socialapp 135/135, socialactivity 51/51, socialsearch 53/53, surfaces
+16/16, csp 34/34. Its script shown red six ways (nothing lit, no Watching
+now, the address and a tap not read, the rows asked everywhere, never);
+one break, the shared Load more lookup, is the same as the scoped one now:
+the column's button comes after the page has wired the letters' own.
+
 ALSO, A FIX TO A CHECK (main's postgresql lane after #1397, Dec 18): verify_
 socialfollow's "your page's counts change with the tap" read the counts 1.3
 s after Unfollow; on that slow lane the site's answer came later (88/89
