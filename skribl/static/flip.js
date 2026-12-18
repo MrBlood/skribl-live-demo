@@ -1886,9 +1886,23 @@ function paintStatic(c, strokeArr, overBudget){
     /* A PENCIL'S LINE ON A PAPER is laid once, solid, in a layer its own box,
        and then meets the paper's tooth (lib/grain.js pencilRun; the Pad's
        penTooth, app.js, has the reasoning): its own box, so no budget. */
-    // (Not the live line with a mirror on: drawLine paints its reflections.)
-    if(!seg[0].erase && seg[0].pen === 'pencil' && bgGrain && window.SkriblGrain && !_mirrorLive()
-       && window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, seg)){ i = j; continue; }
+    // THE LIVE LINE WITH A MIRROR ON too, and each of its reflections laid
+    // whole beside it (FUTURE.md 6ay, M3). It used to go to drawLine, which
+    // paints the reflections, so the line and its copies were laid a piece at
+    // a time (lib/grain.js pen) until the pen lifted and the copies became
+    // lines of their own: about a tenth of their pixels changed at the lift.
+    if(!seg[0].erase && seg[0].pen === 'pencil' && bgGrain && window.SkriblGrain
+       && window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, seg)){
+      if(_mirrorLive()){
+        const _copies = [];
+        for(const q of seg){
+          const r = SkriblMirror.reflect(q, CW, CH);
+          for(let k = 0; k < r.length; k++) (_copies[k] = _copies[k] || []).push(Object.assign({}, q, { x: r[k].x, y: r[k].y }));
+        }
+        for(const cp of _copies) window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, cp);
+      }
+      i = j; continue;
+    }
     let a = (seg[0].erase || !_layered) ? 1 : alphaOf(seg[0].color);
     /* THE RUN A FIELD TOOL LEFT BEHIND. Additive to everything above: this can
        only lower `a` for a run that was NOT already layered and that paintSeg

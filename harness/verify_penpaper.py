@@ -36,6 +36,9 @@ What this suite pins, each part shown red by breaking it:
           again on it; back to the first paper, the first picture.
   old     A drawing without a note paints without asking lib/grain.js
           anything about pens: the same pixels with those parts gone.
+  mirror  Flip's live Pencil line with the mirror on: the line and its
+          reflection each laid whole through the tooth as they are drawn, the
+          same pixels they rest as once the pen lifts (FUTURE.md 6ay, M3).
   drawback A draw-back's resting picture (lib/drawback.js paintUnder) lays
           her Pencil through her paper's tooth and her Ink with its feathers,
           the Pad's own painting of her lines, not plain lines (FUTURE.md 6ay,
@@ -513,6 +516,60 @@ with sync_playwright() as p_:
               " catches the tooth (tens of levels of 255 from even in its line) and her lines are the Pad's own"
               " painting of them, pixel for pixel but a few",
               got["tooth"] > 25 and got["inked"] > 2000 and got["off"] <= max(60, got["inked"] // 100), json.dumps(got))
+        check("no errors", not errs, "; ".join(errs[:3]))
+        ctx.close()
+
+    # --------------------------------------------------------------- mirror
+    if part("mirror"):
+        print("\nFLIP'S MIRROR — a live Pencil line and its reflection laid whole, as they will rest")
+        ctx = b.new_context(**DESK)
+        fq = ctx.new_page()
+        errs = []
+        fq.on("pageerror", lambda x: errs.append(str(x)))
+        fq.goto(BASE + "/flip", wait_until="load")
+        fq.wait_for_timeout(1500)
+        fq.evaluate("""() => { const t = document.querySelector('.skribl-hint'); if (t) t.click();
+          setGrain('rough'); SkriblMirror.setMode('vertical'); SkriblBrush.setBrush('pencil');
+          color = '#1f1b2e'; strokeOpacity = 1; size = 9; render(); }""")
+        # A hex, as the colour well gives: the Pencil makes its own rgba of it
+        # (lib/brushes.js colorFor), and a colour it cannot read lays no Pencil
+        # at all, live or at rest, so a check drawn in one could not fail.
+        if fq.evaluate("() => { if (_flipDrawerCtl.current()) { _flipDrawerCtl.open(null); return true; } return false; }"):
+            fq.wait_for_timeout(450)
+        bx = fq.locator("#pad").bounding_box()
+        fq.mouse.move(bx["x"] + bx["width"] * 0.08, bx["y"] + bx["height"] * 0.5)
+        fq.mouse.down()
+        for k in range(1, 41):
+            fq.mouse.move(bx["x"] + bx["width"] * (0.08 + 0.008 * k), bx["y"] + bx["height"] * (0.5 + 0.12 * math.sin(k / 5)))
+            fq.wait_for_timeout(12)
+        fq.wait_for_timeout(300)
+        live = light(fq, "#pad")          # the pen still down: the line and its reflection, live
+        fq.mouse.up()
+        fq.wait_for_timeout(300)
+        fq.evaluate("() => render()")
+        fq.wait_for_timeout(200)
+        rest = light(fq, "#pad")          # lifted: the reflection a line of its own, laid whole
+        w, h = live[0], live[1]
+
+        def half(x0, x1):
+            n = inked_ = 0
+            for y in range(h):
+                row = y * w
+                for x in range(x0, x1):
+                    a, z = live[2][row + x], rest[2][row + x]
+                    if z < 225:
+                        inked_ += 1
+                    if abs(a - z) > 12:
+                        n += 1
+            return {"inked": inked_, "differ": n}
+        line, mirrored = half(0, w // 2 - 2), half(w // 2 + 2, w)
+        fq.evaluate("() => SkriblMirror.setMode('off')")
+        # Laid piece by piece, about a tenth of the inked pixels differ from
+        # the line at rest (260 of 2311, Dec 17); laid whole, none.
+        check("Flip's mirror: a live Pencil line and its reflection are each laid whole through the paper's"
+              " tooth, as they will rest once the pen lifts (the same pixels), never piece by piece",
+              all(r["inked"] > 1000 and r["differ"] <= r["inked"] // 200 for r in (line, mirrored)),
+              json.dumps({"line": line, "reflection": mirrored}))
         check("no errors", not errs, "; ".join(errs[:3]))
         ctx.close()
 
