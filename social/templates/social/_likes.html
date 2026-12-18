@@ -14,7 +14,8 @@
     who_rows(lk)        the sheet's rows, newest first: face, name, @handle,
                         when, and the moment their heart landed, if one was
                         kept; each a way to their page. Everyone, the maker's
-                        own like among them.
+                        own like among them, a page of 200 with Load more
+                        past it (who_list: a page's rows alone).
     like_sheets(lk, c)  the sheet of who (the maker's: Make's own sheet, its
                         paper, the people on one card), the signed-out sheet
                         ("Like this drawing?"), and likes.js's words.
@@ -35,6 +36,13 @@
 {%- endmacro %}
 
 {% macro who_rows(lk) -%}
+{{- who_list(lk) }}
+{%- if lk.next %}<li class="lk-more" style="padding: 0 0 14px"><button class="btn btn-wide feed-more" type="button" data-like-next="{{ lk.next }}">Load more</button></li>{% endif -%}
+{%- endmacro %}
+{#  A PAGE OF WHO LIKED IT: the sheet's first page (who_rows, with Load more
+    past it: the outside review's B04, Dec 17), and Load more's next
+    (_liked_by.html, part "more"; likes.js). #}
+{% macro who_list(lk) -%}
 {%- for like, p in lk.rows %}
 <li><a class="lk-row" href="{{ url_for('social.profile', handle=p.handle) }}">{{ face(p) }}<span class="lk-who"><b>{{ p.display_name }}</b><span>@{{ p.handle }}</span></span><span class="lk-when"><time datetime="{{ when_iso(like.created_at) }}" data-when="ago">{{ when_day(like.created_at) }}</time>{% if like.at_ms is not none %}<span class="lk-at"><span class="lk-mark" aria-hidden="true"></span><span class="sr">its moment in the replay, </span>{{ lk.moment(like.at_ms) }}</span>{% endif %}</span></a></li>
 {%- endfor %}
@@ -49,7 +57,7 @@
   <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="likeSheetTitle">
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="make-title" id="likeSheetTitle">Liked by</h2>
-    <ul class="lk-list" data-like-who>{{ who_rows(lk) }}</ul>
+    <ul class="lk-list" data-like-who data-more="{{ lk.more }}">{{ who_rows(lk) }}</ul>
     <p class="lk-note">Only you can see who liked it.</p>
     <button class="btn btn-wide make-cancel" type="button" data-make-close>Close</button>
   </div>

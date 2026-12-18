@@ -23,7 +23,8 @@
                         lists (your own page, when a count opens them): Make's
                         sheet with the one pill, Followers | Following,
                         newest first, with when, each row with its Follow
-                        button and "Unfollow Theo?" over the lists for it;
+                        button and "Unfollow Theo?" over the lists for it,
+                        a page of 200 each with Load more past it;
                         and follows.js's words
                         (follow_words(), Home's too). `many`: a page of many
                         people's Follow (the Gallery's People, finding
@@ -31,6 +32,8 @@
                         put in from the button that raised it (follows.js
                         fills each [data-fo-first]), and Sign in coming back
                         to the page as its address is then.
+    follow_rows(rows, which, back)   a page of your lists' rows: the
+                        sheet's first, and Load more's next (_follow_rows.html).
     home_pill(show)     Home's pill under the composer: Following | Everyone |
                         Moving.
     flows_go(href)      the way into the full-screen feed, at the end of
@@ -88,13 +91,21 @@
     from your own sheet): Following on whom you follow, asking once as their
     page asks; Follow on a follower you don't follow back. The when moved
     under the name, beside the @handle, to make the button's room. #}
-{% macro _rows(rows, which, back) -%}
+{% macro follow_rows(rows, which, back) -%}
 {%- for f, p in rows %}
 <li class="fo-row"><a class="lk-row" href="{{ url_for('social.profile', handle=p.handle) }}">{{ face(p) }}<span class="lk-who"><b>{{ p.display_name }}</b><span><span class="fo-handle">@{{ p.handle }}</span> · <time datetime="{{ when_iso(f.created_at) }}" data-when="ago">{{ when_day(f.created_at) }}</time></span></span></a>
 {{- follow_button(p, which == 'following' or p.id in back, follows_you=(which == 'followers')) }}</li>
 {%- else %}
 <li class="fo-empty">{{ 'When someone follows you, they’ll show here.' if which == 'followers' else 'Tap Follow on someone’s page, and they’ll show here.' }}</li>
 {%- endfor %}
+{%- endmacro %}
+
+{#  LOAD MORE (the outside review's B04, Dec 17): a list stopped at its
+    newest 200 and left the rest out without a word; past a page, the site's
+    own Load more under the rows brings the next (follows.js; /follows/more,
+    yours alone), as Letters' does. Nobody with fewer sees anything new. #}
+{% macro _more_row(nxt) -%}
+{%- if nxt %}<li class="fo-more" style="padding: 0 0 14px"><button class="btn btn-wide feed-more" type="button" data-fo-next="{{ nxt }}">Load more</button></li>{% endif -%}
 {%- endmacro %}
 
 {% macro _pill(label, opts, on, data, cls='') -%}
@@ -141,8 +152,8 @@
     <h2 class="make-title" id="followsTitle">@{{ who.handle }}</h2>
     {{ _pill('Show', (('followers', 'Followers'), ('following', 'Following')), fl.tab, 'tab') }}
     <div class="fo-lists">
-      <ul class="lk-list fo-list{% if fl.tab == 'followers' %} is-on{% endif %}" data-list="followers" aria-label="Followers">{{ _rows(fl.followers, 'followers', fl.back) }}</ul>
-      <ul class="lk-list fo-list{% if fl.tab == 'following' %} is-on{% endif %}" data-list="following" aria-label="Following">{{ _rows(fl.following, 'following', fl.back) }}</ul>
+      <ul class="lk-list fo-list{% if fl.tab == 'followers' %} is-on{% endif %}" data-list="followers" aria-label="Followers" data-more="{{ url_for('social.follows_more', list='followers') }}">{{ follow_rows(fl.followers, 'followers', fl.back) }}{{ _more_row(fl.next.followers) }}</ul>
+      <ul class="lk-list fo-list{% if fl.tab == 'following' %} is-on{% endif %}" data-list="following" aria-label="Following" data-more="{{ url_for('social.follows_more', list='following') }}">{{ follow_rows(fl.following, 'following', fl.back) }}{{ _more_row(fl.next.following) }}</ul>
     </div>
     <p class="lk-note">Only you can see who follows you, and who you follow.</p>
     <button class="btn btn-wide make-cancel" type="button" data-make-close>Close</button>

@@ -346,6 +346,37 @@
     };
     landed();
     window.addEventListener('hashchange', landed);
+    /* LOAD MORE (the outside review's B04): past a page of 200, the next
+       page of that list under its rows (/follows/more, yours alone), as
+       Letters' Load more does (letters.js): its times said, its buttons
+       already heard (one listener, on the page); the button goes at the
+       end. A fetch that fails says the site's own network words. */
+    lists.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-fo-next]');
+      if (!b || b.disabled) return;
+      var list = b.closest('[data-list]'), row = b.parentNode;
+      b.disabled = true;
+      fetch(list.getAttribute('data-more') + '&before=' + encodeURIComponent(b.getAttribute('data-fo-next')),
+            { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+        .then(function (j) {
+          var box = doc.createElement('ul');
+          box.innerHTML = j.html || '';
+          var got = Array.prototype.slice.call(box.children);
+          got.forEach(function (c) { list.insertBefore(c, row); });
+          if (window.SocialWhen) window.SocialWhen(list);
+          if (j.next) { b.setAttribute('data-fo-next', j.next); b.disabled = false; return; }
+          /* The end: the button goes, and a key that pressed it lands on
+             the first person it brought, not on the page's top. */
+          var had = doc.activeElement === b;
+          row.parentNode.removeChild(row);
+          var to = had && got[0] && got[0].querySelector('a');
+          if (to) to.focus();
+        }, function () {
+          b.disabled = false;
+          tell(say('fo_network'));
+        });
+    });
   }
 
   /* ---- Home's pill: Following | Everyone --------------------------------------- */

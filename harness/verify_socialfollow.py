@@ -2478,6 +2478,60 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(16, exc)
 
+    if part(17, "past a page (the outside review's B04): 205 followers, the newest 200 and Load more under them; a tap"
+                " brings the other 5, their times said; the button goes; nobody twice"):
+        try:
+            zed = someone(b, "zed", "Zed Ames")
+            zid = db("select id from social_people where handle = 'zed'")[0][0]
+            con = sqlite3.connect(DB, timeout=10)
+            try:
+                for i in range(205):
+                    # i minutes after the oldest, the oldest five hours ago: the times say "4h", in your own time.
+                    when = (datetime.now(timezone.utc) - timedelta(minutes=300 - i)).strftime("%Y-%m-%d %H:%M:%S.%f")
+                    h = f"pg{i:03d}"
+                    row = con.execute("insert into social_people (public_id, handle, handle_key, display_name, user_handle,"
+                                      " is_admin, session_gen, age_confirmed_at, created_at) values (?, ?, ?, ?, ?, 0, 1, ?, ?)",
+                                      ("site:" + h, h, h, f"Page {i}", os.urandom(32), when, when))
+                    con.execute("insert into social_follows (follower_id, followed_id, created_at) values (?, ?, ?)",
+                                (row.lastrowid, zid, when))
+                con.commit()
+            finally:
+                con.close()
+            ctx, pg = browser_as(b, zed)
+            go(pg, "/social/@zed")
+            pg.locator("[data-follows-open=followers]").tap()
+            pg.wait_for_timeout(800)
+            READ = """() => { const l = document.querySelector('#followsSheet [data-list="followers"]');
+              const rows = [...l.querySelectorAll('.fo-row .lk-row')].map(a => a.getAttribute('href'));
+              const more = l.querySelector('[data-fo-next]'), r = more && more.getBoundingClientRect();
+              return { rows, more: !!more, h: r ? r.height : 0, words: more ? more.textContent.trim() : '',
+                       last: [...l.querySelectorAll('.fo-row time')].slice(-5).map(t => t.textContent.trim()) }; }"""
+            got = pg.evaluate(READ)
+            check("205 followers: the sheet shows the newest 200, and the site's own Load more under them (44px)",
+                  len(got["rows"]) == 200 and got["more"] and got["h"] >= 44 and got["words"] == "Load more",
+                  {k: (len(v) if k == "rows" else v) for k, v in got.items() if k != "last"})
+            pg.evaluate("""() => { const l = document.querySelector('#followsSheet [data-list="followers"]');
+                                   l.scrollTop = l.scrollHeight; }""")
+            pg.wait_for_timeout(300)
+            pg.locator('#followsSheet [data-list="followers"] [data-fo-next]').tap()
+            gone = True
+            try:
+                pg.wait_for_function("""() => !document.querySelector('#followsSheet [data-list="followers"] [data-fo-next]')""",
+                                     timeout=8000)
+            except Exception:  # noqa: BLE001 -- a wait that never comes true is a red row
+                gone = False
+            after = pg.evaluate(READ)
+            want = [f"/social/@pg{i:03d}" for i in range(204, -1, -1)]
+            check("...a tap brings the other 5 under them: all 205, newest first, nobody twice; the button goes at the"
+                  " end; the new rows' times said in your own time (\"4h\")",
+                  gone and after["rows"] == want and not after["more"]
+                  and all(re.fullmatch(r"\d+h", t) for t in after["last"]),
+                  {"rows": len(after["rows"]), "in order": after["rows"] == want, "button gone": not after["more"],
+                   "last times": after["last"]})
+            close_ctx(ctx, pg)
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(17, exc)
+
     if part(14, "no page errors, no console errors and no CSP violations"):
         try:
             for who in list(_people.values()):

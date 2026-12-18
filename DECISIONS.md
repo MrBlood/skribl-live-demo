@@ -66836,3 +66836,107 @@ Found and said: replies as a tree had the owner's "All yes" on Nov 28, was
 built, and was put on hold the same morning with no reason written down; a
 faster first open had the owner's yes on Nov 8 and was never built. Nothing
 from the page is decided until the owner picks.
+
+## After v331 -- Everyone in your people lists: Followers, Following and Liked by a page at a time (B04, the owner's "Start with the B04 people lists fix", Dec 17)
+
+The outside review's B04, the first of the owner's sixteen in the order of
+work (FUTURE.md 6ay), a bug fix, so no mock. Checked true on Dec 14 and again
+today: Followers, Following (your own page's sheet) and Liked by (the sheet
+of who liked your post) read their newest 200 people (`WHO_MAX` in
+social/follows.py and social/likes.py) and stopped; past 200 the oldest
+dropped off without a word, though the counts said them all.
+
+AS BUILT, as Letters' pages were (Dec 6):
+- THE FIRST PAGE IS THE SAME 200, so nobody with fewer sees anything new;
+  past it, the site's own Load more (`btn btn-wide feed-more`, 44px, "Load
+  more") under the rows, inside the list, so it comes and goes with its list
+  as the pill moves.
+- THE NEXT PAGE IS ASKED BY A CURSOR that names no internal id: the moment
+  and the person's address (follows.py `people_page`, likes.py `who_page`),
+  the address breaking a tie in time in the order and in the cursor, so a
+  page never repeats or skips anybody. A person's address is up to 40 long,
+  so the likes' cursor reader takes a length now (`_liked_uncursor`'s
+  `longest`; your Likes tab's stays 24).
+- YOURS ALONE, AS THE LISTS ARE: `/social/follows/more?list=&before=` reads
+  only the signed-in person's own lists (it takes no handle);
+  `/social/p/<id>/likes/more` and `/social/b/<skribl_id>/likes/more` answer
+  the maker alone, anybody else told it is not there (404), as the page tells
+  them of the list. Signed out, 401; a cursor or a list that is not ours, 400.
+- ONE MARKUP for a page and its next: `follow_rows` (made shareable from
+  `_rows`; Jinja keeps a macro starting with an underscore private) and
+  `_follow_rows.html`; `who_list` beside `who_rows`, and `_liked_by.html`'s
+  part "more". A like the maker gives answers with the first page again, its
+  Load more with it, so the sheet is never stale; a Load more answered after
+  that is dropped (likes.js asks whether its button still stands).
+- follows.js and likes.js: Load more as Letters' (letters.js): the next page
+  under the rows, its times said (SocialWhen), the follow buttons already
+  heard (one listener, on the page); at the end the button goes, and a key
+  that pressed it lands on the first person it brought; a fetch that fails
+  says the site's own network words.
+
+PAD AND FLIP: not touched; the lists are the site's.
+
+CHECKS:
+- harness/verify_peoplepages.py, new: sixteen rows, in process on a temp
+  SQLite file (no server, no browser, a few seconds), so it joins the pull
+  request's quick check beside verify_letterpages. 205 followers and 205
+  followed, eleven of them in one moment across the page's edge; a block and
+  a takedown hidden; 200 exactly and one more; a post liked by 205; who may
+  ask; and a like redrawing the sheet with its Load more. On the code before
+  the fix: 4/16 (the four still green guard what the fix keeps: nobody hidden
+  shows, a visitor sees none of it, 200 exactly is as it was). Six breaks,
+  one at a time, each red on its own rows: the follows' order without its
+  tie-break, the cursor ignored, signed out not refused, the likes' order
+  without its tie-break, the maker's check gone, the sheet given no next.
+- verify_socialfollow 17 and verify_sociallikes 17, on a touch phone: 205
+  people seeded straight into the database, the sheet's 200 and Load more
+  (44px, its words), a tap bringing the other 5, newest first, nobody twice,
+  their times said ("4h"), the button gone. Shown red four ways: each
+  script's Load more unwired, and each leaving the new rows' times unsaid.
+- docs/SOCIAL-SITE.md says the lists' Load more where it said "the newest
+  200".
+
+## After v331 -- The ideas on file, picked: twenty-six yes, and one order for all of it (the owner's picks, Dec 17 evening)
+
+The owner's picks from the second page (every other idea on file,
+https://claude.ai/artifact/DB2UZSjSVcRk6aXiexdHNz), pasted with "Start with the
+B04 people lists fix":
+
+YES (26): G1 the GIF library; X1 Flip letters; X3 watercolor, step 3; X4 Two
+hands; X5 Draw along with anyone; X6 peeking Blooby; M1 a faster first open;
+M2 the eyedropper reads paint; M3 three small Pencil fixes; M4 the Studio's
+next bits; W1 Let it dry in every replay; W2 recolouring a painted line (the
+new colour becomes the paint, the page's yes); W3 two layers, rough and
+clean; W4 several loops in one Flip; W5 peel the wrapping with a finger; W7
+"drawn in 47 min" on the wrapping; W8 Draw back from the full screen; W9
+letters on a desk, side by side; W15 delete Cal's unused mock; Y5 GitHub's
+About line; S3 smudge that carries ink; N3 a moving glimpse when shared; N4
+your own replay settings; N5 Blooby's other poses; N6 little touches from
+the first brief; N7 your signed-in devices.
+
+LATER (29): X2 real people first; W6 blueprint and newspaper papers; W10 the
+splash draws the icon; W11 two small menu tidy-ups; W12 the owner's ideas for
+rewarding impact; W13 your page, started and drew back; W14 compatibility;
+Y1 Render's health check; Y2 the device check; Y3 the owner's letters,
+redrawn slower; Y4 Skribl's ears on the owner's songs; Y6 the old branches;
+P1 the hosting plan; P2 the flourish, drawn by a real hand; P3 Escape closes
+the drawer; P4 one look for toggles and cards; P5 How it works, filmed again;
+P6 a trademark check; S1 replies as a tree; S2 the Colour block; S4 Motion
+Smear, smooth; N1 words in your hand; N2 replay chapters; N8 a tagline; N9
+import a reference; N10 mute for a while; N11 numbered editions and prints;
+N12 Blooby on the open network; N13 before Blooby opens to everyone.
+
+THE ONE-STEP YESES. Y5: the repository's About can't be set from here
+("Repository settings writes are not permitted through this proxy", 403);
+the owner sets it on GitHub (the gear beside About), in the brief's own
+words, the README's first line: "A social drawing platform for replaying
+brushstrokes, making flipbooks and sharing artwork. Currently in beta at
+https://blooby.app.", and its website https://blooby.app. W15: the delete
+of the first alive-canvas mock waits on the owner's confirm (asked twice,
+each time cut off by the session's worker restarting). X4: what turning Two
+hands on changes is to be gone over with the owner before they flip it.
+
+ONE ORDER FOR ALL OF IT, smallest first, Cal's sizing (FUTURE.md 6ay): the
+fixes first (no mock, merged on green), then the small, the medium and the
+big, the review's fourteen and these twenty-six together, each mocked first
+unless it is a fix.

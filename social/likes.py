@@ -8,6 +8,9 @@ it is only ever the maker's to see.
     /b/<skribl_id>/like the same, on a drawing shown outside a post
     /c/<id>/like        the same, on a comment or a reply (the comment thread,
                         step 2): {ok, liked, count}; no moment, no "Liked by"
+    /p/<id>/likes/more, /b/<skribl_id>/likes/more
+                        GET ?before=: the next page of who liked it ({html,
+                        next}), its maker's alone (Load more, B04)
 
 THE HEART stays empty until THIS viewer likes it, whatever the count beside it
 says; the count is everyone's, and says nothing at zero. One like a person a
@@ -169,15 +172,35 @@ def stat_on(on, viewer):
     return stats(viewer, **asked)[on.key]
 
 
-def who(on, viewer, limit=WHO_MAX):
-    """Who liked `on`, as its maker is shown them, newest first: [(like,
-    person)], nobody hidden from `viewer`."""
+def who_page(on, viewer, before=None, limit=WHO_MAX):
+    """Who liked `on`, as its maker is shown them, newest first, a page
+    (WHO_MAX) at a time after `before`: ([(like, person)], the next page's
+    cursor or None), nobody hidden from `viewer`; None for a cursor that is
+    not ours. THE WHOLE LIST IN REACH (the outside review's B04, Dec 17): it
+    stopped at the newest 200 and the rest dropped off without a word; the
+    first page is the same 200, and Load more brings the rest. The cursor is
+    the like's moment and the liker's address (_liked_cursor's form), which
+    also breaks a tie in time, so a page never repeats or skips anybody."""
+    at = _liked_uncursor(before, longest=PERSON_ID_MAX) if before else None
+    if before and at is None:
+        return None
     hidden = sorted(hidden_ids(viewer))
     q = (sa.select(Like, Person).join(Person, Person.id == Like.person_id).where(_where(on))
-         .order_by(Like.created_at.desc(), Like.id.desc()).limit(limit))
+         .order_by(Like.created_at.desc(), Person.public_id.desc()).limit(limit + 1))
     if hidden:
         q = q.where(Like.person_id.notin_(hidden))
-    return site().session().execute(q).all()
+    if at:
+        when, pid = at
+        q = q.where(sa.or_(Like.created_at < when, sa.and_(Like.created_at == when, Person.public_id < pid)))
+    got = site().session().execute(q).all()
+    page = got[:limit]
+    return page, (_liked_cursor(page[-1][0].created_at, page[-1][1].public_id) if len(got) > limit and page else None)
+
+
+def who(on, viewer, limit=WHO_MAX):
+    """Who liked `on`, as its maker is shown them, newest first: [(like,
+    person)], nobody hidden from `viewer`; the first page of who_page()."""
+    return who_page(on, viewer, limit=limit)[0]
 
 
 def moment(at_ms):
@@ -214,14 +237,22 @@ def by_line(rows, viewer, n=None, mine=None):
 
 
 def for_maker(on, viewer):
-    """What the maker's own page shows of who liked `on`: {"rows": who()'s,
-    "line": by_line()'s, "moment"}; None for anybody else."""
+    """What the maker's own page shows of who liked `on`: {"rows": the first
+    page of who_page()'s, "next": its cursor for Load more, "more": where
+    Load more asks, "line": by_line()'s, "moment"}; None for anybody else."""
+    from flask import url_for
     if viewer is None or viewer.id != on.owner.id:
         return None
-    rows = who(on, viewer)
+    rows, nxt = who_page(on, viewer)
     got = stat_on(on, viewer)
-    return {"rows": rows, "line": by_line(rows, viewer, got["n"], got["mine"]), "moment": moment}
+    more = (url_for("social.liked_by_post_more", public_id=on.post.public_id) if on.post is not None
+            else url_for("social.liked_by_drawing_more", skribl_id=on.drawing))
+    return {"rows": rows, "next": nxt, "more": more,
+            "line": by_line(rows, viewer, got["n"], got["mine"]), "moment": moment}
 
+
+#: The longest a person's address is (Person.public_id), for who_page's cursor.
+PERSON_ID_MAX = 40
 
 #: A page of your Likes (your profile's tab), as many as a page of Home.
 LIKED_PAGE = 20
@@ -234,12 +265,13 @@ def _liked_cursor(when, post_public_id):
     return base64.urlsafe_b64encode(raw.encode()).rstrip(b"=").decode()
 
 
-def _liked_uncursor(text):
-    """(moment, the post's address) from _liked_cursor, or None."""
+def _liked_uncursor(text, longest=24):
+    """(moment, the address) from _liked_cursor, or None: a post's address
+    (your Likes), or a person's, up to `longest` (who liked it: who_page)."""
     try:
         raw = base64.urlsafe_b64decode((text or "") + "=" * (-len(text or "") % 4)).decode()
         us, pid = raw.split(".", 1)
-        if not (pid and len(pid) <= 24):
+        if not (pid and len(pid) <= longest):
             return None
         return datetime.fromtimestamp(int(us) / 1_000_000, tz=timezone.utc), pid
     except (ValueError, TypeError, UnicodeDecodeError, OverflowError, OSError):
@@ -454,5 +486,39 @@ def register(bp):
             drawing_lock(skribl_id)
             return on_drawing(me, skribl_id)
         return set_like(find)
+
+    def liked_by_more(on):
+        """LOAD MORE, IN THE SHEET OF WHO LIKED IT (the outside review's B04):
+        the next page after `before` ({html, next}), as Letters' Load more
+        answers. The maker's alone, as the sheet is: anybody else is told it
+        is not there, which is what its page tells them of the list."""
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if on is None or not on.open_to(me) or me.id != on.owner.id:
+            return _json_error("gone", 404)
+        got = who_page(on, me, request.args.get("before") or None)
+        if got is None:
+            return _json_error("bad", 400)
+        lk = {"rows": got[0], "moment": moment}
+        resp = jsonify({"html": render_template("social/_liked_by.html", lk=lk, part="more").strip(), "next": got[1]})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
+
+    @bp.get("/p/<public_id>/likes/more")
+    @_rests(json_answer=True)
+    def liked_by_post_more(public_id):
+        """Load more, in who liked a post."""
+        from .comments import on_post
+        me = current_person()
+        return liked_by_more(on_post(me, public_id=public_id) if me is not None else None)
+
+    @bp.get("/b/<skribl_id>/likes/more")
+    @_rests(json_answer=True)
+    def liked_by_drawing_more(skribl_id):
+        """Load more, in who liked a drawing shown outside a post."""
+        from .comments import on_drawing
+        me = current_person()
+        return liked_by_more(on_drawing(me, skribl_id) if me is not None else None)
 
     return bp

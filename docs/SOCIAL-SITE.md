@@ -1341,7 +1341,8 @@ sheet of who, Make's own sheet in its paper with
 the people on one card: each one's face, name, @handle and when, and under
 when the moment their heart landed ("0:06") where one was kept, newest first,
 each a way to their page, the maker's own among them, and "Only you can see
-who liked it." Nobody else is sent any of it. The maker's own like, given or
+who liked it." Past 200 the site's own Load more brings the rest, a page at a
+time (the outside review's B04, Dec 17). Nobody else is sent any of it. The maker's own like, given or
 taken back, brings the rows up to date at once; the line comes or goes only
 when somebody else's like came or went meanwhile, its room opening or
 closing.
@@ -1437,7 +1438,9 @@ with Follow on it, so a slip is one tap back; Follow on a follower you don't
 follow back. The when sits after the @handle; your page's counts change with
 the tap, your own, never theirs. Both lists sit in one
 place in the sheet, so it keeps its height as the pill moves between them. It
-lists the newest 200 of each; the line's count is exact. Opened at
+lists the newest 200 of each, and past 200 the site's own Load more brings the
+rest, a page at a time (the outside review's B04, Dec 17: the rest had
+dropped off without a word); the line's count is exact. Opened at
 `#followers` or `#following` (a follow row in Activity), the sheet rises on
 that list.
 
