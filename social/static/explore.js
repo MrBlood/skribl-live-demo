@@ -102,10 +102,11 @@
       .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); });
   }
   /* Nothing to show says why, in its own words for the way of looking (a
-     search that found people but no drawings says so of the drawings). */
+     search that found people, or on Search posts (B13), but no drawings
+     says so of the drawings). */
   function empties() {
     var key = grid.children.length ? '' : who ? who
-      : !shown.q ? (blank ? '' : shown.sort === 'moving' ? 'moving' : shown.show) : (box && box.querySelector('.fp-row') ? 'search-people' : 'search');
+      : !shown.q ? (blank ? '' : shown.sort === 'moving' ? 'moving' : shown.show) : (box && box.querySelector('.fp-row, .post-card') ? 'search-people' : 'search');
     Array.prototype.forEach.call(nones, function (n) { n.hidden = n.getAttribute('data-gal-none') !== key; });
   }
   /* The tiles fade out (social.css, .gal-swap.is-out); this waits for them

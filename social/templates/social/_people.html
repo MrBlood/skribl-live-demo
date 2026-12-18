@@ -34,7 +34,22 @@
 {%- for r in people %}{{ person_row(r) }}{% endfor -%}
 {%- endmacro %}
 
-{% macro people_box(people, more, q, at='social.explore') -%}
+{#  SEARCH FINDS POSTS OF WORDS (B13: the owner's "Yes to all", Dec 18, to its
+    mock's A): on Search, between People and the drawings, "Posts" in
+    People's own heading with See all at its end (People's own small violet
+    words, 44px) when there are more than its two, and the posts of words
+    alone it finds as Home's own cards (gallery.found_posts). A post with a
+    drawing is a tile among the drawings, as ever. #}
+{% macro posts_box(posts, more, q) -%}
+{%- from 'social/_post.html' import post_card with context %}
+<section class="sp-box" aria-labelledby="spPosts">
+  <div class="sp-head"><h2 class="fp-sec" id="spPosts">Posts</h2>
+    {%- if more %}<p class="fp-all sp-all"><a href="{{ url_for('social.search', q=q, who='posts') }}">See all<span class="sr"> posts</span><span aria-hidden="true">›</span></a></p>{% endif %}</div>
+  <div class="sp-list">{% for c in posts %}{{ post_card(c) }}{% endfor %}</div>
+</section>
+{%- endmacro %}
+
+{% macro people_box(people, more, q, at='social.explore', posts=none, posts_more=false) -%}
 {%- if people %}
 <section class="fp-people" aria-labelledby="fpPeople">
   <h2 class="fp-sec" id="fpPeople">People</h2>
@@ -44,6 +59,9 @@
   {%- endif %}
   <p class="say fp-say" data-say role="status" hidden></p>
 </section>
+{%- endif %}
+{%- if posts %}{{ posts_box(posts, posts_more, q) }}{% endif %}
+{%- if people or posts %}
 <h2 class="fp-sec">Drawings</h2>
 {%- else %}
 <h2 class="sr">Drawings</h2>
