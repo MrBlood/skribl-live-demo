@@ -460,8 +460,15 @@ with sync_playwright() as sp:
     # drawing's water under a Flip). Spent first: the work-ahead's loop went
     # into lib/watercolor.js (ahead), one for both players and Flip (-254 B).
     # 171,435 measured, 6 B under the target line.
+    # And LOWERED, in both places together, by the tenth carve (the owner's
+    # yes, Dec 17, to the eyedropper reading paint and the small Pencil fixes,
+    # FUTURE.md 6ay M2 and M3), -741 B: the Pad's artwork stage and the
+    # eyedropper's pick (padArtwork, sampleColorAt) went to editor_draw.js
+    # (-1,077 B), which paid for the paint's hook in the stage and the
+    # Pencil's own layer with stroke layers off (app.js strokeCompositor,
+    # +336 B before). 170,694 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 171_435,
+          lean_total <= 170_694,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -686,7 +693,11 @@ with sync_playwright() as sp:
     # AND 1,117 B MORE at its second step (Flip and the files): a Flip's
     # pages' paint on the link page (the work-ahead's loop went to
     # lib/watercolor.js first, -254 B).
-    _target = 171_441
+    #
+    # AND 741 B LESS at the tenth carve (Dec 17): the Pad's artwork stage and
+    # the eyedropper's pick to editor_draw.js (-1,077 B), paying for the
+    # paint's hook in the stage and the Pencil's own layer (+336 B).
+    _target = 170_700
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

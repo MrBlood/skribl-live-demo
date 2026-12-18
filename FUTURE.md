@@ -2823,20 +2823,21 @@ feed's player play it. Step 2 is built (DECISIONS.md, "Watercolor, step 2"):
 Flip paints, each page its own sheet, and every player and every file
 (both editors' GIF, both videos and the PNG) paints the water. The drop that
 says the paint is still moving, and Let it dry, are built (DECISIONS.md,
-"The canvas is alive"). Next:
+"The canvas is alive"). The eyedropper and its lens read the paint, and a
+painted line recoloured takes the new colour as its paint, built Dec 17
+(DECISIONS.md, "The eyedropper reads paint, three Pencil fixes and a
+painted line's new colour"). Next:
 
 - LET IT DRY'S TIME-LAPSE IN A REPLAY. In the editors Let it dry plays the
   drying as a one-second time-lapse; a replay dries it in a blink, as it
   dries Done's (it works a drying out as fast as it can). Every replay
   playing it over a second of its clock too is the owner's call.
-- SELECT'S COLOR ON A WATER LINE changes only the soft colour a player
-  without watercolor draws (`color`), not its paint (`wc.p`): the chip says
-  Colored and the paint stays. Ask the owner what it should do (take the
-  pen's colour as a paint? say the paint keeps its own?).
-- THE EYEDROPPER AND ITS LENS READ INK, NOT PAINT, in both editors since
-  step 1: the artwork they read (lib/artwork.js stage) is the ground, the
-  photo and the ink, so over a wash the lens shows the paper and the pick is
-  the paper's colour. The paint belongs in it as it is in every file.
+- A RECOLOURED PAINTED LINE IN THE PAD'S REPLAY plays in its new paint
+  from its start. An ink line plays in the colour it was drawn in and
+  changes at the recolour's moment (lib/recolorplay.js); a painted one
+  would need its water worked out again at that moment, mid-replay. Whether
+  it should is the owner's call (Flip has no such moments: a page plays as
+  it is).
 - IF A PAINTED FLIP'S WAIT IS LONG: every page's dried picture is worked out
   before the pages turn (`SkriblWatercolor.warm`), about 160ms a painted
   page on Cal's box. A post could carry its pages' pictures (a format
@@ -2871,9 +2872,12 @@ Fixes
 1. B04 Everyone in your people lists. BUILT Dec 17 (DECISIONS.md,
    "Everyone in your people lists").
 2. M2 The eyedropper and its lens read paint, not the paper under it.
+   BUILT Dec 17 (DECISIONS.md, "The eyedropper reads paint, three Pencil
+   fixes and a painted line's new colour"), as are 3 and 4.
 3. M3 Three small Pencil fixes (a draw-back's resting picture, Flip's
-   mirrored line, stroke layers off).
-4. W2 Recolouring a painted line: the new colour becomes the paint.
+   mirrored line, stroke layers off). BUILT Dec 17.
+4. W2 Recolouring a painted line: the new colour becomes the paint. BUILT
+   Dec 17.
 
 Small
 5. B08 One link on your page.

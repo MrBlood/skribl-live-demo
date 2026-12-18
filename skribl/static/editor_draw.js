@@ -128,6 +128,57 @@ function beginWetStroke(x, y, drawColor, drawSize) {
 }
 
 
+/* ---- the artwork stage and the eyedropper's pick --------------------------
+   Here since the tenth carve (FUTURE.md 6ay, M2 and M3): only the editors
+   reach them (the eyedropper and its lens, Recolor's lens and run, the pick
+   in startDraw below), so the player stopped paying for them, which paid for
+   the paint's hook here (M2) and the Pencil's own layer (app.js
+   strokeCompositor, M3). Moved unchanged. */
+/* The artwork stage lives in lib/artwork.js — ONE implementation shared with
+ * Flip. See that file for the rule and for what each surface was getting wrong.
+ * Pad deliberately does NOT wrap it in a local paintArtwork(): flip.js already
+ * defines that name, and verify_surfaces.py ratchets how many functions the two
+ * files define in common. It caught exactly that on a release run. */
+const artCv = document.createElement('canvas');
+
+function padArtwork() {
+  const dpr = canvasRatio();
+  const showing = photoBgImg && photoBgImg.src && photoBgImg.complete
+    && photoBgImg.naturalWidth && photoBgImg.style.display !== 'none';
+  return window.SkriblArtwork.stage({
+    canvas: artCv, w: canvas.width / dpr, h: canvas.height / dpr, dpr: dpr,
+    bg: bgColor,
+    photo: showing ? { img: photoBgImg, fit: photoFit, offX: photoOffsetX,
+                       offY: photoOffsetY, zoom: photoZoom,
+                       opacity: photoOpacityVal_, blur: photoBlur_ } : null,
+    // THE PAINT (lib/watercolor.js): a canvas of its own under the ink, so
+    // the canvas below never holds it; drawn here as the layer draws it, in
+    // the drawing's own pixels, or a pick over a wash reads the paper.
+    under: (water && window.SkriblWatercolor) ? c => {
+      const lg = getCanvasLogicalSize();
+      c.setTransform(artCv.width / lg.width, 0, 0, artCv.height / lg.height, 0, 0);
+      water.draw(c);
+    } : null,
+    // Pad's canvas holds artwork only: the nib is a DOM element, and the wet
+    // layer is a stroke in progress, which IS artwork.
+    strokes: canvas
+  });
+}
+
+function sampleColorAt(x, y) {
+  try {
+    const dpr = canvasRatio();
+    const art = padArtwork();
+    const d = art.getContext('2d').getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data;
+    // The stage is opaque, so this fallback should never fire now. Kept because
+    // a zero-sized canvas before first layout would otherwise return black.
+    let hex = d[3] < 10 ? bgColor
+      : '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+    setPenColor(hex);
+  } catch (err) {}
+  stopPicking();
+}
+
 // ---- A take with nothing in it ------------------------------------------------
 // A TAKE WITH NOTHING IN IT, OVER AN EMPTY CANVAS, ENDS AS IF IT NEVER BEGAN:
 // a pinch's phantom first stroke (abortStrokeForPinch, app.js), and a take
@@ -220,8 +271,8 @@ function selRepaint() {
     // anything. Preview, playback and all three export paths already route
     // through makeStrokeCompositor; this is the one that did not.
     const tl = buildPlaybackTimeline();
-    if (strokeLayersOn()) {
-      const comp = makeStrokeCompositor(ctx, canvas);
+    const comp = strokeCompositor(ctx, canvas);
+    if (comp) {
       replayTimelineToCanvas(tl, 0, Infinity, comp.dotFn, comp.lineFn);
       comp.finish();
       comp.present();
@@ -797,9 +848,10 @@ function startDraw(e) {
     return;
   }
   // A Pencil on a paper is laid in the wet layer, opaque or not, and shown
-  // through the paper's tooth (app.js penTooth, presentWet).
+  // through the paper's tooth (app.js penTooth, presentWet), with stroke
+  // layers off too (app.js strokeCompositor).
   _wetTooth = !erase && penTooth(_strokePen);
-  _slActive = strokeLayersOn() && !erase && (parseStrokeAlpha(drawColor) < 1 || _wetTooth);
+  _slActive = !erase && ((strokeLayersOn() && parseStrokeAlpha(drawColor) < 1) || _wetTooth);
   if (_slActive) {
     beginWetStroke(pos.x, pos.y, drawColor, drawSize);
   } else {
@@ -1519,9 +1571,9 @@ function replayAgain() {
   clearAndRestore(() => {
     playIndex = 0;
     const begin = () => {
-      if (!strokeLayersOn()) playComp = null;
-      else if (playComp) playComp.reseed();
-      else playComp = makeStrokeCompositor(ctx, canvas);
+      // Kept while it is the kind a fresh one would be (app.js strokeCompositor).
+      if (playComp && playComp.layers === strokeLayersOn()) playComp.reseed();
+      else playComp = strokeCompositor(ctx, canvas);
       playStart = performance.now();
       requestAnimationFrame(editorReplayFrame);
     };

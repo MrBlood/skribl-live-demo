@@ -856,7 +856,9 @@ function presentWet() {
 // penRunFn: a Pencil's whole line on a paper, laid in its own box through the
 // tooth (lib/grain.js pencilRun), in order on the dry layer; false for a line
 // whose colour changes along it, which the caller walks.
-function makeStrokeCompositor(visCtx, visCanvas, ratio) {
+// toothOnly: stroke layers off (strokeCompositor, below): only a Pencil on a paper
+// takes the wet layer, and every other line is laid as the direct path lays it.
+function makeStrokeCompositor(visCtx, visCanvas, ratio, toothOnly) {
   // The canvas's own ratio for the canvas (it may have grown); an export's
   // layer is made at the drawing's own size, the screen's ratio; a paper that
   // draws itself (lib/paperdraws.js) says its own.
@@ -908,7 +910,7 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
       if (wetActive) bakeWet();                          // close out the previous stroke
       if (!erase && pen === 'ink') penOn(dctx, pen, color, size, x, y);   // its feather, under it
       const a = erase ? 1 : parseStrokeAlpha(color), t = !erase && penTooth(pen);
-      if (!erase && (a < 1 || t)) {
+      if (!erase && ((a < 1 && !toothOnly) || t)) {
         wetActive = true; wetAlpha = a; wetTooth = t;
         wctx.clearRect(0, 0, lgW, lgH);
         drawDotOn(wctx, x, y, solidStrokeColor(color), size);
@@ -969,6 +971,7 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
       visCtx.restore();
     },
     finish() { if (wetActive) bakeWet(); },
+    layers: !toothOnly,
     // The visible canvas becomes the dry layer again, after something painted
     // it whole (a recolour's moment in a replay, lib/recolorplay.js).
     reseed() {
@@ -979,6 +982,17 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio) {
       dctx.restore();
     }
   };
+}
+
+// THE PENCIL KEEPS ITS LAYER WITH STROKE LAYERS OFF (FUTURE.md 6ay, M3). Off,
+// a see-through line is painted straight through and compounds where it
+// crosses itself, as the switch says; a Pencil on a paper still goes to a layer
+// of its own and meets the tooth once, as it rests (paintStrokesStatic, penRun)
+// and as Flip lays it (flip.js paintStatic). Walked, it was laid a piece at a
+// time. The compositor a replay, a seek or an export draws with; null when
+// neither is wanted.
+function strokeCompositor(visCtx, visCanvas, ratio) {
+  return strokeLayersOn() || penTooth('pencil') ? makeStrokeCompositor(visCtx, visCanvas, ratio, !strokeLayersOn()) : null;
 }
 
 // Static (non-timed) paint of a full strokes array — the poster/recovery render
@@ -1156,7 +1170,7 @@ let _race = null;
 function seekRacing() { return !!_race; }
 function seekStop() { if (_race) _race.stop(); _race = null; }
 function seekCanvas(cache, timeline, ms, at, comp, done, step) {
-  const layers = strokeLayersOn();
+  const layers = strokeLayersOn() || penTooth('pencil');   // strokeCompositor makes one
   seekStop();
   const go = (from, comp) => {
     const to = cache ? cache.indexAt(ms) : 0;
@@ -1172,13 +1186,13 @@ function seekCanvas(cache, timeline, ms, at, comp, done, step) {
     const target = cache.indexAt(ms), s = cache.start(target, (!!comp === layers) ? at : null, ctx);
     if (s) {
       restoreSeq++;
-      if (s.restored) comp = layers ? makeStrokeCompositor(ctx, canvas) : null;
+      if (s.restored) comp = strokeCompositor(ctx, canvas);
       if (timeline.rc) timeline.rc.from(s.index);   // a recolour's run behind it carries on
       return go(s.index, comp);
     }
   }
   clearAndRestore(() => {
-    comp = layers ? makeStrokeCompositor(ctx, canvas) : null;
+    comp = strokeCompositor(ctx, canvas);
     go(0, comp);
   });
 }
@@ -1514,42 +1528,9 @@ function _initRecent() {
 function addRecent(hex) { _initRecent(); if (_recent) _recent.add(hex); }
 function renderRecent() { _initRecent(); if (_recent) _recent.render(); }
 
-/* The artwork stage lives in lib/artwork.js — ONE implementation shared with
- * Flip. See that file for the rule and for what each surface was getting wrong.
- * Pad deliberately does NOT wrap it in a local paintArtwork(): flip.js already
- * defines that name, and verify_surfaces.py ratchets how many functions the two
- * files define in common. It caught exactly that on a release run. */
-const artCv = document.createElement('canvas');
-
-function padArtwork() {
-  const dpr = canvasRatio();
-  const showing = photoBgImg && photoBgImg.src && photoBgImg.complete
-    && photoBgImg.naturalWidth && photoBgImg.style.display !== 'none';
-  return window.SkriblArtwork.stage({
-    canvas: artCv, w: canvas.width / dpr, h: canvas.height / dpr, dpr: dpr,
-    bg: bgColor,
-    photo: showing ? { img: photoBgImg, fit: photoFit, offX: photoOffsetX,
-                       offY: photoOffsetY, zoom: photoZoom,
-                       opacity: photoOpacityVal_, blur: photoBlur_ } : null,
-    // Pad's canvas holds artwork only: the nib is a DOM element, and the wet
-    // layer is a stroke in progress, which IS artwork.
-    strokes: canvas
-  });
-}
-
-function sampleColorAt(x, y) {
-  try {
-    const dpr = canvasRatio();
-    const art = padArtwork();
-    const d = art.getContext('2d').getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data;
-    // The stage is opaque, so this fallback should never fire now. Kept because
-    // a zero-sized canvas before first layout would otherwise return black.
-    let hex = d[3] < 10 ? bgColor
-      : '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
-    setPenColor(hex);
-  } catch (err) {}
-  stopPicking();
-}
+// The Pad's artwork stage (padArtwork, its canvas) and the eyedropper's pick
+// (sampleColorAt) are editor_draw.js's: only the editors call them (the
+// tenth carve, which paid the player's bytes for FUTURE.md 6ay's M2 and M3).
 
 let _eyedropper = null;
 function stopPicking() {
@@ -2266,7 +2247,7 @@ playBtn.addEventListener('click', () => {
   clearAndRestore(() => {
     playIndex = 0;
     const beginFrames = () => {
-      playComp = strokeLayersOn() ? makeStrokeCompositor(ctx, canvas) : null;
+      playComp = strokeCompositor(ctx, canvas);
       playStart = performance.now();
       requestAnimationFrame(editorReplayFrame);
     };
@@ -4477,7 +4458,7 @@ function showPlayerError(msg, canRetry) {
     const fresh = idx === 0;
     const begin = () => {
       running = true;
-      if (fresh) strokeComp = strokeLayersOn() ? makeStrokeCompositor(ctx, canvas) : null;
+      if (fresh) strokeComp = strokeCompositor(ctx, canvas);
       segStart = performance.now() + lead;
       waitAudio = elapsedBase + segElapsed() < 0 || performance.now() < musicAt;
       audioStart();

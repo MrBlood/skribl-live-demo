@@ -1886,9 +1886,23 @@ function paintStatic(c, strokeArr, overBudget){
     /* A PENCIL'S LINE ON A PAPER is laid once, solid, in a layer its own box,
        and then meets the paper's tooth (lib/grain.js pencilRun; the Pad's
        penTooth, app.js, has the reasoning): its own box, so no budget. */
-    // (Not the live line with a mirror on: drawLine paints its reflections.)
-    if(!seg[0].erase && seg[0].pen === 'pencil' && bgGrain && window.SkriblGrain && !_mirrorLive()
-       && window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, seg)){ i = j; continue; }
+    // THE LIVE LINE WITH A MIRROR ON too, and each of its reflections laid
+    // whole beside it (FUTURE.md 6ay, M3). It used to go to drawLine, which
+    // paints the reflections, so the line and its copies were laid a piece at
+    // a time (lib/grain.js pen) until the pen lifted and the copies became
+    // lines of their own: about a tenth of their pixels changed at the lift.
+    if(!seg[0].erase && seg[0].pen === 'pencil' && bgGrain && window.SkriblGrain
+       && window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, seg)){
+      if(_mirrorLive()){
+        const _copies = [];
+        for(const q of seg){
+          const r = SkriblMirror.reflect(q, CW, CH);
+          for(let k = 0; k < r.length; k++) (_copies[k] = _copies[k] || []).push(Object.assign({}, q, { x: r[k].x, y: r[k].y }));
+        }
+        for(const cp of _copies) window.SkriblGrain.pencilRun(c, bgGrain, CW, CH, cp);
+      }
+      i = j; continue;
+    }
     let a = (seg[0].erase || !_layered) ? 1 : alphaOf(seg[0].color);
     /* THE RUN A FIELD TOOL LEFT BEHIND. Additive to everything above: this can
        only lower `a` for a run that was NOT already layered and that paintSeg
@@ -2020,6 +2034,10 @@ function paintArtwork(){
   actx.setTransform(RS,0,0,RS,0,0);
   actx.clearRect(0,0,CW,CH);
   drawBackdrop(actx);
+  // THE PAINT (lib/flipwater.js): the page's water, over the backdrop and
+  // under the ink, as paintFrame lays it, or a pick over a wash reads the
+  // paper. As it stands: nothing kicked, nothing signed.
+  if(_flipWater && !_flipRevealing) _flipWater.paint(actx, frame().strokes, { dried: waterDried() });
   _fcvTag = null;
   fctx.clearRect(0,0,CW,CH);
   paintStatic(fctx, frame().strokes);
@@ -6142,11 +6160,10 @@ if(window.SkriblRecolor){
       const f = frame(), pts = f.strokes, groups = f.strokeGroups;
       let a = 0, changed = false;
       for(let g = 0; g < g0; g++) a += groups[g];
-      let z = a;
-      for(let g = g0; g <= g1; g++) z += groups[g];
-      for(let i = a; i < z && i < pts.length; i++){
-        const c = SkriblRecolor.tint(pts[i].color, hex);
-        if(c !== pts[i].color){ pts[i].color = c; changed = true; }
+      for(let g = g0; g <= g1; g++){
+        const z = a + groups[g];
+        if(selRecolorLine(pts, a, z, hex)) changed = true;
+        a = z;
       }
       if(changed) rcDetach(f);
       return changed;
@@ -11631,21 +11648,39 @@ function selMirror(axis){
    selection that already wears the colour is left as it is. */
 function selColor(){
   if(!selSpans.length || !window.SkriblRecolor) return;
-  const f = frame(), T = SkriblRecolor.tint;
+  const f = frame();
   // Each span is one line (lib/selection.js spans); an eraser's is no ink.
   const lines = selSpans.filter(([a, z]) => a < f.strokes.length && !f.strokes[a].erase
-    && f.strokes.slice(a, z).some(p => T(p.color, color) !== p.color));
+    && SkriblRecolor.changes(f.strokes, a, Math.min(z, f.strokes.length), color));
   if(!lines.length){ chip('Already that color'); return; }
   const before = selFrameSnap();
   if(_recolor) _recolor.hold();
-  for(const [a, z] of lines){
-    for(let i = a; i < z && i < f.strokes.length; i++) f.strokes[i].color = T(f.strokes[i].color, color);
-  }
+  for(const [a, z] of lines) selRecolorLine(f.strokes, a, Math.min(z, f.strokes.length), color);
   rcDetach(f);
   selCommitFrame(before, 'Color');
   selRender(null);
   if(_recolor) _recolor.ran(lines.map(([a, z]) => f.strokes.slice(a, z)));
   chip('Colored');
+}
+/* One line, pts[a..z), takes `hex`: as ink, each point at its own opacity
+   (lib/recolor.js tint); a painted line as its paint (lib/recolor.js
+   painted: the owner's yes, Dec 17, W2), its first point a new one so the
+   page's water is worked out again from it (lib/flipwater.js catchUp). True
+   when it changed. Select's Color and Recolor both. */
+function selRecolorLine(pts, a, z, hex){
+  const w = SkriblRecolor.painted ? SkriblRecolor.painted(pts[a], hex) : null;
+  if(w === false) return false;
+  if(w){
+    pts[a] = w.q;
+    for(let i = a + 1; i < z && i < pts.length; i++) pts[i].color = w.color;
+    return true;
+  }
+  let changed = false;
+  for(let i = a; i < z && i < pts.length; i++){
+    const c = SkriblRecolor.tint(pts[i].color, hex);
+    if(c !== pts[i].color){ pts[i].color = c; changed = true; }
+  }
+  return changed;
 }
 /* The Color button's glyph is the pen's colour (paintPenSwoosh keeps it). */
 function syncSelColor(){

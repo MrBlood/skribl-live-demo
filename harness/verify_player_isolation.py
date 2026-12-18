@@ -1209,7 +1209,14 @@ with sync_playwright() as sp:
     #   line, +1,117 B -- app.js's hooks for a Flip's pages' paint; the
     #   work-ahead's loop went into lib/watercolor.js first (-254 B). 171,435
     #   measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 171_435, 153_800
+    # LOWERED (the eyedropper reading paint and the small Pencil fixes,
+    #   FUTURE.md 6ay M2 and M3: the owner's yes, Dec 17), with
+    #   verify_jsstrip's line, -741 B: the tenth carve took the Pad's artwork
+    #   stage and the eyedropper's pick (padArtwork, sampleColorAt) to
+    #   editor_draw.js (-1,077 B), which paid for the paint's hook in the
+    #   stage and the Pencil's own layer with stroke layers off (app.js
+    #   strokeCompositor, +336 B before). 170,694 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 170_694, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

@@ -30,8 +30,9 @@
 // It declares nothing. It reads and assigns globals app.js declares
 // (recentColors, _eyedropper, bgColor, recording, hasContent, clearBackup) and
 // calls its functions (attachSegSlider, updateEraserCursor, showToast,
-// setPenColor, stopPicking, getPos, padArtwork, makeHistoryState, clearCanvas,
-// clearAutosave, updateClearUndoBtn, renderRecent). Top-level let/const live in
+// setPenColor, stopPicking, getPos, makeHistoryState, clearCanvas,
+// clearAutosave, updateClearUndoBtn, renderRecent; and padArtwork, which is
+// editor_draw.js's since the tenth carve). Top-level let/const live in
 // the shared global lexical environment, so a later classic script reaches
 // them — the same mechanism editor_shapes.js documents.
 //
@@ -192,7 +193,16 @@
         for (let g = g0; g <= g1; g++) {
           const n = strokeGroups[g], was = strokes[a] ? strokes[a].color : null;
           let here = false;
-          for (let i = a; i < a + n; i++) {
+          // A painted line takes the colour as its paint (lib/recolor.js
+          // painted: the owner's yes, Dec 17, W2): its first point new, so
+          // the water is worked out again from it (padWaterCatchUp).
+          const w = SkriblRecolor.painted ? SkriblRecolor.painted(strokes[a], hex) : null;
+          if (w) {
+            strokes[a] = w.q;
+            for (let i = a + 1; i < a + n; i++) strokes[i] = Object.assign({}, strokes[i], { color: w.color });
+            here = true;
+            if (typeof padWaterKick === 'function') padWaterKick();
+          } else if (w === null) for (let i = a; i < a + n; i++) {
             const c = SkriblRecolor.tint(strokes[i].color, hex);
             if (c !== strokes[i].color) { strokes[i] = Object.assign({}, strokes[i], { color: c }); here = true; }
           }

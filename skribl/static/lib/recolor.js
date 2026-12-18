@@ -87,6 +87,64 @@
      the one rule: every replay recolours a line by it too). */
   function tint(old, hex) { return window.SkriblRecolorPlay.tint(old, hex); }
 
+  /* A PAINTED LINE TAKES THE NEW COLOUR AS ITS PAINT (the owner's yes, Dec
+     17, to W2 of the ideas on file: "the new colour becomes the paint"). A
+     Watercolor line is the water its paint makes (lib/watercolor.js), and its
+     colour is only what a player without watercolor draws: a new colour
+     changed nothing that showed, and the chip said Colored. So the colour is
+     laid as the real paint, or two of them mixed, that looks most like it
+     laid over white, as each paint's dot in the paint row shows a paint
+     (lib/paintrow.js, its hex at 0.7): every paint alone, and every two in
+     tenths, the Mix slider's steps. Nearest by OKLab, the colours as seen. */
+  var PAINT_AT = 0.7, nearest = {};
+  function oklab(h) {
+    var n = parseInt(h.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) {
+      v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]),
+        m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]),
+        s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function paintFor(color) {
+    var W = window.SkriblWatercolor, P = window.SkriblRecolorPlay, hex = P && P.hexOf(color);
+    if (!W || !hex) return null;
+    if (nearest[hex]) return nearest[hex];
+    var want = oklab(hex), ids = W.PAINTS.map(function (q) { return q.id; }), best = null, bd = Infinity;
+    function weigh(list) {
+      var o = oklab(W.hex(list, PAINT_AT)), d = (o[0] - want[0]) * (o[0] - want[0]) + (o[1] - want[1]) * (o[1] - want[1]) + (o[2] - want[2]) * (o[2] - want[2]);
+      if (d < bd) { bd = d; best = list; }
+    }
+    for (var i = 0; i < ids.length; i++) {
+      weigh([[ids[i], 1]]);
+      for (var j = i + 1; j < ids.length; j++) for (var k = 1; k < 10; k++) weigh([[ids[i], (10 - k) / 10], [ids[j], k / 10]]);
+    }
+    return (nearest[hex] = best);
+  }
+  /* What a recolour to `color` makes of a line whose first point is `q`:
+     null for a line that is not a painted one (it takes the colour as ink,
+     tint), false for one already in that paint, else { q, color }: its first
+     point new, with the paint (a new point, so each editor's water is worked
+     out again from it), and the colour its points carry for a player without
+     watercolor, the paint's as the brush writes it (lib/flipwater.js begin). */
+  function painted(q, color) {
+    var W = window.SkriblWatercolor, p = q && q.pen === 'water' && q.wc ? paintFor(color) : null;
+    if (!p) return null;
+    var h = W.hex(p, 0.55), soft = 'rgba(' + parseInt(h.slice(1, 3), 16) + ', ' + parseInt(h.slice(3, 5), 16) + ', ' + parseInt(h.slice(5, 7), 16) + ', 0.55)';
+    var was = q.wc.p || [];
+    if (q.color === soft && was.length === p.length && p.every(function (e, i) { return was[i][0] === e[0] && was[i][1] === e[1]; })) return false;
+    return { q: Object.assign({}, q, { wc: Object.assign({}, q.wc, { p: p.map(function (e) { return e.slice(); }) }), color: soft }), color: soft };
+  }
+  /* Would a recolour to `color` change the line pts[a..b)? */
+  function changes(pts, a, b, color) {
+    var w = painted(pts[a], color);
+    if (w !== null) return !!w;
+    for (var i = a; i < b; i++) if (tint(pts[i].color, color) !== pts[i].color) return true;
+    return false;
+  }
+
   /* ---- lines ------------------------------------------------------------- */
 
   /* What the hit-test reads, built once a gesture: where each group starts and
@@ -780,8 +838,8 @@
       if (s.touched[line[0]]) return true;
       var hex = o.color(), pts = ix.pts, a = ix.st[line[0]], b = ix.st[line[1] + 1];
       var change = false;
-      for (var i = a; i < b && !change; i++) if (tint(pts[i].color, hex) !== pts[i].color) change = true;
-      for (var g = line[0]; g <= line[1]; g++) s.touched[g] = true;
+      for (var g = line[0]; g <= line[1] && !change; g++) change = changes(pts, ix.st[g], Math.min(ix.st[g + 1], pts.length), hex);
+      for (g = line[0]; g <= line[1]; g++) s.touched[g] = true;
       if (!change) return true;
       if (!s.changed && o.begin) o.begin();
       run.hold();
@@ -872,5 +930,5 @@
     try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again); } catch (e) {}
   })();
 
-  window.SkriblRecolor = { RUN: RUN, tint: tint, index: index, hit: hit, lineOf: lineOf, runner: runner, create: create };
+  window.SkriblRecolor = { RUN: RUN, tint: tint, painted: painted, changes: changes, index: index, hit: hit, lineOf: lineOf, runner: runner, create: create };
 }());
