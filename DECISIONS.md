@@ -67748,3 +67748,48 @@ s after Unfollow; on that slow lane the site's answer came later (88/89
 there, 89/89 in the same run's sqlite lane and here). It now waits for the
 counts to say what they should, up to 10 s: 10/10 as built, and red (9/10)
 with the page's own count update taken out.
+
+## After v331 -- Draw back from the full screen (W8: the owner's "All yes", Dec 18 evening)
+
+The next in FUTURE.md 6ay's order, W8, offered on Dec 4 ("Draw back in the
+full screen at a drawing's end: a design change, to mock if wanted"), when
+the card's two end pills were taken out of a post's full screen because
+they sat on the band's four buttons. Mocked ("Draw back from the full
+screen (W8)", https://claude.ai/artifact/TrZb4Tv2Avfy1VkSPkhDYd): today's
+full screen at the end (Restart, Play, Loop, Leave, and a moment later
+everything stepped back so the drawing is seen whole; no Draw back), beside
+three options, on a phone and a desk, light and dark, on cream and Dark
+paper, measured. A, Draw back rises alone at the end, 12px above the
+scrubber (Cal's pick: the moment you have watched it all, said once, as
+the band's Play already says watch again); B, the pen in the band, always
+there, lit at the end (a fifth button, an icon beside a purple Play); C,
+Home's two pills (watch again said twice, and the pills never stepping
+back). And a second pick: A steps back with the band (Cal's pick: the
+owner's rule that a finished drawing in full screen is seen whole) or
+stays. Asked in plain words under the pictures; the owner: "All yes".
+
+FOUND WHILE MOCKING, AND NOT A FAULT: Draw back tapped from the full screen
+looked as if it opened a blank Pad on a phone. It was the Pad still loading
+on its first open in this box (5.4 s cold, then 0.7 s, the same as the pen
+under the card), not the full screen.
+
+BUILT as mocked:
+- AT THE END (posts.js, social.css): where the post has Draw back's pen,
+  the end's Watch again stays aside in a full screen (not shown, so out of
+  a keyboard's way too), and Draw back stands 12px above the band's
+  scrubber, in the middle, measured from it as the box or the band changes
+  size: the same pill as on a card (white on the action's fill 5.33:1 in
+  both themes; against cream paper 4.77:1, against Dark paper 3.60:1).
+- IT STEPS BACK WITH THE BAND: .chrome-asleep on the stage
+  (lib/chromefade.js) takes it with the band, at the band's own 0.35s; the
+  first tap, a mouse that moves or a key brings both back.
+- PRESSED: the full screen leaves first, through a seam of the engine's
+  own (`skribl:leavefull`, taken by lib/postfull.js from inside the stage
+  as its × does; docs/INTEGRATION.md), and the composer opens once the box
+  is a card again, a frame later. A desk's real full screen goes a moment
+  after it is asked and hands the focus back to its button as it goes;
+  opened after that, the editor keeps the focus.
+- ON A POST'S OWN PAGE TOO: the pill is made there now, and shown only in
+  the full screen (.db-lit), where the bar's lit Draw back is out of sight.
+- PAD AND FLIP: a posted Flip plays in the same full screen and gets the
+  same Draw back; the editors do not change.
