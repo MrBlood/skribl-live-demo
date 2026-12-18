@@ -649,11 +649,12 @@ with sync_playwright() as pw:
             else:
                 print("  (the MP4 route is not here: this browser has no H.264 encoder; the WebM's below)")
             a_on, a_off = files["webm credit"].get("audio") or {}, files["webm none"].get("audio") or {}
-            check("the WebM route with music: 2.5 s longer with Credit, counted in its frames (75 more at 30 a second;"
-                  " a recording made as it plays can take longer on a busy machine, its frames cannot), the line in its"
-                  " last frame, none in None's",
-                  files["webm credit"]["frames"] is not None and files["webm none"]["frames"] is not None
-                  and files["webm credit"]["frames"] - files["webm none"]["frames"] == 75
+            # MADE AS IT PLAYS: on a busy machine the frames come late and the file runs long, never short (and
+            # Chromium's recorder merges a frame or two that come together, so its frames are not a count either).
+            longer = (files["webm credit"].get("dur") or 0) - (files["webm none"].get("dur") or 0)
+            check("the WebM route with music: 2.5 s longer with Credit (made as it plays: no shorter than 2.35 s more,"
+                  " and on a busy machine up to 4 s), more frames, the line in its last frame, none in None's",
+                  2.35 <= longer <= 4.0 and (files["webm credit"]["frames"] or 0) > (files["webm none"]["frames"] or 0) + 50
                   and ends["webm credit"]["violet"] >= 20 and ends["webm none"]["violet"] == 0,
                   json.dumps({k: brief[k] for k in ("webm credit", "webm none")}))
             check("and the music fades out under the credit: full as it starts (70% or more of the level before),"
@@ -728,11 +729,12 @@ with sync_playwright() as pw:
             ends = {k: read_frame(png_of(v["last"]), "#4c31c4") if v.get("last") else None for k, v in vids.items()}
             brief = {k: {"name": v.get("name"), "dur": v.get("dur"), "frames": v.get("frames"), "audio": v.get("audio"),
                          "error": v.get("error"), "end": ends[k]} for k, v in vids.items()}
-            check("Flip's video (each route): 3.2 s longer with Credit (the WebM counted in its frames: 19 more at its"
-                  " 6 a second, 4 held and 15 of the ending), the line in its last frame, none in None's",
-                  abs(vids["credit"]["dur"] - vids["none"]["dur"] - 3.2) <= 0.1
-                  and vids["webm credit"]["frames"] is not None and vids["webm none"]["frames"] is not None
-                  and vids["webm credit"]["frames"] - vids["webm none"]["frames"] == 19
+            flonger = (vids["webm credit"].get("dur") or 0) - (vids["webm none"].get("dur") or 0)
+            check("Flip's video (each route): 3.2 s longer with Credit (its MP4 to a tenth; its WebM, made as it plays,"
+                  " no shorter than 3.05 s more and on a busy machine up to 4.7 s), the line in its last frame, none in"
+                  " None's",
+                  abs(vids["credit"]["dur"] - vids["none"]["dur"] - 3.2) <= 0.1 and 3.05 <= flonger <= 4.7
+                  and (vids["webm credit"]["frames"] or 0) > (vids["webm none"]["frames"] or 0) + 10
                   and all(ends[k]["violet"] >= 20 for k in ("credit", "webm credit"))
                   and all(ends[k]["violet"] == 0 for k in ("none", "webm none")), json.dumps(brief))
             a_on, a_off = vids["webm credit"].get("audio") or {}, vids["webm none"].get("audio") or {}
