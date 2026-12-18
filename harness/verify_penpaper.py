@@ -36,6 +36,10 @@ What this suite pins, each part shown red by breaking it:
           again on it; back to the first paper, the first picture.
   old     A drawing without a note paints without asking lib/grain.js
           anything about pens: the same pixels with those parts gone.
+  drawback A draw-back's resting picture (lib/drawback.js paintUnder) lays
+          her Pencil through her paper's tooth and her Ink with its feathers,
+          the Pad's own painting of her lines, not plain lines (FUTURE.md 6ay,
+          M3).
 
 PENPAPER_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -459,6 +463,57 @@ with sync_playwright() as p_:
         b2 = alpha(pg, "#canvas")
         check("a drawing without a note, on a paper, paints and replays without asking lib/grain.js anything about"
               " pens, and paints as it did", asked == 0 and compare(a, b2) == (0, 0), f"asked {asked}")
+        ctx.close()
+
+    # ------------------------------------------------------------- drawback
+    if part("drawback"):
+        print("\nHER PENS UNDER HIS LINES — a draw-back's resting picture lays her Pencil and Ink as every painter does")
+        # The composer's Pad (?compose=1), where lib/drawback.js is loaded.
+        ctx = b.new_context(**DESK)
+        pg = ctx.new_page()
+        errs = []
+        pg.on("pageerror", lambda x: errs.append(str(x)))
+        pg.goto(BASE + "/skribl-pad?compose=1", wait_until="load")
+        pg.wait_for_function("() => !!window.SkriblDrawBack", timeout=15000)
+        pg.wait_for_timeout(800)
+        lg = pg.evaluate("() => getCanvasLogicalSize()")
+        W, H = lg["width"], lg["height"]
+        her, g = drawing(W, H, True)
+        plain, _ = drawing(W, H, False)
+        # Her drawing on Rough, taken to draw back on (lib/drawback.js take), its
+        # resting picture painted (paintUnder, the picture a draw-back posts
+        # rests on), against the Pad's own painter laying the same lines on the
+        # same paper, with their notes and without.
+        got = pg.evaluate("""async ([her, plain, g, W, H]) => {
+          const payload = { frames: [{ strokes: her, strokeGroups: g, background: { color: '#f6f2ea', grain: 'rough' } }],
+                            canvasSize: { cssWidth: W, cssHeight: H } };
+          SkriblDrawBack.take({ payload, first: 'Ana' });
+          for (let k = 0; k < 100 && !(window.SkriblGrain && bgGrain === 'rough'); k++) await new Promise(r => setTimeout(r, 50));
+          const read = (cv) => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+          const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+          SkriblDrawBack.paintUnder(out.getContext('2d'), out.width);
+          const a = read(out);
+          SkriblDrawBack.stop();
+          const paint = (s) => { strokes = s; strokeGroups = g; hasContent = true; bgGrain = 'rough'; layGrain();
+                                 clearAndRestore(() => paintStrokesStatic(strokes)); return read(canvas); };
+          const pens = paint(her), flat = paint(plain);
+          // the Pencil's band (the lower half), and Ink's (the upper)
+          const half = (canvas.width * Math.floor(canvas.height / 2)) * 4;
+          let same = 0, inked = 0, tooth = 0, n = 0;
+          for (let i = 3; i < a.length; i += 4) {
+            if (pens[i] > 10 || a[i] > 10) { inked++; if (Math.abs(a[i] - pens[i]) > 8) same++; }
+            if (i > half && flat[i] > 200) { n++; tooth += Math.abs(a[i] - flat[i]); }
+          }
+          let feather = 0, flatTop = 0;
+          for (let i = 3; i < half; i += 4) { if (a[i] > 10) feather++; if (flat[i] > 10) flatTop++; }
+          return { inked, off: same, tooth: Math.round(tooth / Math.max(1, n) * 10) / 10, grain: bgGrain,
+                   rough: SkriblGrain ? true : false };
+        }""", [her, plain, g, W, H])
+        check("a draw-back's resting picture lays her lines as every painter does: on her Rough paper her Pencil"
+              " catches the tooth (tens of levels of 255 from even in its line) and her lines are the Pad's own"
+              " painting of them, pixel for pixel but a few",
+              got["tooth"] > 25 and got["inked"] > 2000 and got["off"] <= max(60, got["inked"] // 100), json.dumps(got))
+        check("no errors", not errs, "; ".join(errs[:3]))
         ctx.close()
 
     b.close()

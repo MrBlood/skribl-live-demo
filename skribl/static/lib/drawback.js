@@ -170,17 +170,35 @@
 
   /* Her strokes, opaque, at `s` canvas pixels to one of hers (`sy` down,
      where a picture is not her shape: Flip's page tiles), on page `i` (the
-     page under the pen when not said). */
+     page under the pen when not said). HER PENS ON HER PAPER (the pens on
+     the papers, B; FUTURE.md 6ay, M3): a Pencil's line laid whole and then
+     through her paper's tooth, an Ink's with its feathers on a thirsty one,
+     by lib/grain.js as every player lays them; without it her Pencil rested
+     plain in the picture a draw-back rests on. Plain, or the module not
+     here, each line as it always was. */
   function ink(ctx, s, i, sy, ex, ey) {
     var page = run.pages[i == null ? run.page : i] || [];
+    var G = window.SkriblGrain, grain = run.grain || '', W = run.size.w, H = run.size.h;
     ctx.save();
     ctx.setTransform(s, 0, 0, sy == null ? s : sy, ex || 0, ey || 0);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     page.forEach(function (st) {
+      var pen = grain && G && st[0] ? st[0].pen : null;
+      if (pen === 'pencil' && !st[0].erase && G.pencilRun) {
+        var laid = false;
+        try { laid = G.pencilRun(ctx, grain, W, H, st); } catch (e) {}
+        if (laid) return;
+      }
       for (var j = 0; j < st.length; j++) {
-        var p = st[j], q = j ? st[j - 1] : p;
+        var p = st[j], q = j ? st[j - 1] : p, done = false;
         if (p.erase) continue;
+        if (pen && G.pen) {
+          try { done = G.pen(ctx, grain, W, H, pen, p.color || '#1f1b2e', Math.max(0.6, p.size || 4), q.x, q.y, p.x, p.y); } catch (e) {}
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+        }
+        if (done) continue;
         ctx.strokeStyle = p.color || '#1f1b2e';
         ctx.lineWidth = Math.max(0.6, p.size || 4);
         ctx.beginPath();
@@ -480,7 +498,7 @@
     pill.appendChild(btn);
     document.body.appendChild(pill);
     document.body.classList.add('drawback');
-    run = { pages: pagesOf(payload), page: 0, size: size, guide: guide, pill: pill, btn: btn, state: 0, off: null,
+    run = { pages: pagesOf(payload), page: 0, size: size, grain: grainOf(payload), guide: guide, pill: pill, btn: btn, state: 0, off: null,
             first: first, own: !!(o && o.own), paper: !!(o && o.paper), folded: false, host: host,
             onResize: function () { place(); paint(); paintPhoto(); }, onScroll: function () { corner(); } };
     // THE FIRST STROKE folds the pill (fold, above): down on the drawing and
