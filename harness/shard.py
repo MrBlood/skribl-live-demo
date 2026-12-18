@@ -142,10 +142,10 @@ MEASURED = {
     # server of its own, both editors' GIFs and videos made and read back,
     # four recorded as they play); CI runs slower.
     "verify_credit.py": 220,
-    # Dec 18, the site locked: about a minute and a half here, whole (a
-    # server of its own started twice, three people's passkeys, the splash
+    # Dec 18, the site locked: 42 seconds here, whole, beside two other
+    # suites (a server of its own started twice, three passkeys, the splash
     # read until it rests on two screens); CI runs slower.
-    "verify_lock.py": 150,
+    "verify_lock.py": 90,
     # Dec 14, the papers: about 2 minutes here, whole (the Pad and Flip on a
     # phone, two posts, a link page and the feed); CI runs slower.
     "verify_papers.py": 200,

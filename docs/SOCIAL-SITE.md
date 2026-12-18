@@ -922,6 +922,10 @@ DNS only; `SKRIBL_SOCIAL_HOSTS=blooby.app,skribl-live-demo.onrender.com`,
 owner's passkey at blooby.app from a sign-in link. DECISIONS.md, "Handoff,
 Dec 13".
 
+**Locked, Dec 18** (section 134): everybody but the owner sees the splash at
+blooby.app, and the Render address sends everyone there; `BLOOBY_LOCK=0` on
+Render opens it.
+
 ## 10. Built: phase 2, comments
 
 From the comments mock and the owner's "all yes on both" (Nov 12), in the
@@ -7320,3 +7324,60 @@ then Load more; typed in the box; a card's ⋯; its look, light and dark,
 phone and desk, and a row of drawings on a phone's first screen; the
 Gallery as it was; signed out the same), and section 13 reads the new
 words.
+
+## 134. The site, locked (Dec 18)
+
+The owner, Dec 18: "Can we make it so no one can see anything if they go
+to blooby app or the render site. I want it to only be a splash screen for
+everyone but me." Then "All yes" to the lock mock's four picks
+(https://claude.ai/artifact/6XdSdXuH51iRsBuVnHAdzD; DECISIONS.md, "The
+site, locked"): the splash with one quiet line, "Coming soon."; only the
+owner, signed in, gets in; the Render address sends everyone to blooby.app;
+and it turns on by itself once deployed.
+
+**What it shows, what stays open, who passes** (`social/lock.py`): anybody
+but the site's admin, signed in (the first person to join, the owner; nobody
+else ever becomes one), gets the splash for any page and 403
+`{"error": "locked"}` for the API, a `.json` and any post. Members who sign
+in see the splash too; nothing of anybody's is touched. Open to anybody:
+the sign-in page and its passkey ceremony, the way back in for a lost
+passkey (a one-time link's page and ceremony, and the sign-in page's ask
+for one), signing out, the files (the app's, Skribl's and the site's own
+pictures and code), both apps' manifests and service workers, and
+`/healthz`.
+
+**Where and when** (`app.py`, `_site_lock`, `_lock_on`): on wherever
+`SKRIBL_SOCIAL_HOME_HOSTS` is set (blooby.app on Render), so it came on with
+the deploy, nothing set; `BLOOBY_LOCK=0` (Render, Environment) opens the
+site again; `BLOOBY_LOCK=1` locks an app with no address of its own. At the
+site's address the lock's check runs before every other check of a
+request's. Every other address (the Render one) sends every GET to the same
+path and query at blooby.app (302), the owner too, whose passkey works only
+there; a post there is refused; `/healthz` answers at every address, as
+Render asks it of every deploy. The stand-in at `/host`, an app of its own,
+is held by the same verdict (`_lock_stand_in`).
+
+**The page** (`social/templates/social/locked.html`): the Blooby app's
+splash, the very markup of every page's (`_splash.html`), playing the first
+time's show every load (the word draws itself, the lamp, Blooby's jump, the
+period's wink) and resting on its last frame (`splash.js`, THE REST:
+nothing lets it go, it waits up to 8 s for its pictures, and under Reduce
+Motion it rests still, the light on him in his last pose). Then "Coming
+soon." comes up under it (`social.css`, THE SITE, LOCKED): the icon's lilac,
+17px, 8.3:1 on the purple it is painted on. No script in the page; with no
+script at all, the night and the line. A link's preview reads the name
+alone (title and og:title, no description, no picture); `noindex`, and no
+cache keeps it.
+
+**The owner's pages stay theirs**: Render answers through Cloudflare, and a
+cache like it keeps a file by its name for anybody unless told otherwise,
+so everything the admin is answered past the lock is told private (public
+and s-maxage taken off, a max-age kept) and varies by the cookie.
+
+Checks: `verify_lock.py` (the switch four ways; signed out, every page the
+splash and nothing of anybody's in it, the API refused; what stays open; a
+member; the owner, the site as it is and private; the Render address; the
+owner signing in under the lock, and a lost passkey's link on a new device;
+the splash resting on a phone and a desk, the line's ink as painted, a tap
+never letting it go, Reduce Motion, no script, the link's preview). The
+suites that put the site at home run it unlocked (`BLOOBY_LOCK=0`).

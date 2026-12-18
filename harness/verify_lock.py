@@ -38,7 +38,8 @@ and app.py, _site_lock.
     it rests on its last frame and "Coming soon." comes up, 4.5:1 or more on
     the purple it is painted on (8.2:1 as mocked); a tap or a key never lets
     it go. Under Reduce Motion it rests still, the light on him in his last
-    pose. With no script, the night and the line at once. The splash is an
+    pose; a show that cannot play (a picture missing) rests the same way.
+    With no script, the night and the line at once. The splash is an
     image named Blooby; the line is words a screen reader reads. A link's
     preview: the name alone (title, og:title), no description and no picture.
  9. No page errors, no console errors and no CSP violations.
@@ -615,6 +616,15 @@ with sync_playwright() as pw:
             st, took = rest_of(pg, wait=6)
             check("under Reduce Motion it rests still, the light on him in his last pose, and the line comes up",
                   took is not None and "is-still" in st["splash"] and "is-lit" in st["splash"], json.dumps(st))
+            close_ctx(ctx, pg)
+            ctx, pg = browser(b, "phone")
+            pg.route("**/brand/blooby-splash-jump.webp*", lambda r: r.abort())
+            pg.goto(BASE + "/social/")
+            gone, took = rest_of(pg, wait=6)
+            check("a show that cannot play (Blooby's picture never comes) rests as the still one does, the light up"
+                  " and the line, never the page under it", took is not None and gone["display"] == "block"
+                  and gone["opacity"] == "1" and "is-still" in gone["splash"] and "is-lit" in gone["splash"],
+                  json.dumps(gone))
             title = pg.title()
             meta = pg.evaluate("""() => ({ og: [...document.querySelectorAll('meta[property^="og:"]')].map(m => [m.getAttribute('property'), m.content]),
                 desc: !!document.querySelector('meta[name="description"]'), robots: (document.querySelector('meta[name="robots"]') || {}).content,
