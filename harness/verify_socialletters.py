@@ -1413,18 +1413,25 @@ with sync_playwright() as p:
                   " more (14.1); the quiet line 4.5:1 or more on the page (6.98)",
                   abs(lit_on - 1.18) <= 0.04 and name_on >= 4.5 and quiet >= 4.5,
                   f"lit {lit_on} name {name_on} quiet {quiet}")
-            # Another of theirs, and another person: the row the address names lights.
+            # Another of theirs, and another person: the row the address names lights, from a page of its own
+            # (a load) and from a tap beside it (the same page, the address's end changed).
+            pg.goto(BASE + "/social/letters")
+            ready(pg)
             pg.goto(BASE + f"/social/letters/@vik#l-{to_vik}")
             ready(pg)
             named = pg.evaluate(LOOK17)["lit"]
+            pg.click(f'[data-lt-side] .lt-row[data-letter-row="{from_vik}"]')
+            pg.wait_for_timeout(400)
+            tapped = pg.evaluate(LOOK17)["lit"]
             pg.click(f'[data-lt-side] .lt-row[data-letter-row="{from_wes}"]')
             pg.wait_for_url(re.compile(r".*/social/letters/@wes"), timeout=15000)
             ready(pg)
             wes_lit = pg.evaluate(LOOK17)
-            check("the address names an older letter of Vik's: its row lit, not the newest; a tap on Wes's row opens the two"
-                  " of you with Wes beside the list, Wes's row lit and Vik's not",
-                  named == [to_vik] and wes_lit["lit"] == [from_wes] and wes_lit["who"]
-                  and wes_lit["who"]["href"] == "/social/@wes", f"{named} {wes_lit['lit']} {wes_lit['who']}")
+            check("the address names an older letter of Vik's: opened from elsewhere, its row lit, not the newest; a tap"
+                  " on Vik's newest row lights it instead; a tap on Wes's row opens the two of you with Wes beside the"
+                  " list, Wes's row lit and Vik's not",
+                  named == [to_vik] and tapped == [from_vik] and wes_lit["lit"] == [from_wes] and wes_lit["who"]
+                  and wes_lit["who"]["href"] == "/social/@wes", f"{named} {tapped} {wes_lit['lit']} {wes_lit['who']}")
             # The list stays where it is while the letters scroll.
             pg.set_viewport_size({"width": 1280, "height": 620})
             pg.goto(BASE + "/social/letters/@vik")
@@ -1513,10 +1520,18 @@ with sync_playwright() as p:
             except Exception:
                 pass                          # read below: red, not a crash
             after17 = pg.evaluate(COUNT17)
+            try:
+                pg.click("[data-letters-with] [data-lt-next]", timeout=8000)
+                pg.wait_for_function("() => document.querySelectorAll('[data-letters-with] .lt-sheet').length > 20", timeout=15000)
+            except Exception:
+                pass                          # read below: red, not a crash
+            pg.wait_for_timeout(300)
+            sheets17 = pg.evaluate(COUNT17)
             close_ctx(ctx, pg)
-            check("beside the two of you, the list's own Load more brings its next rows into the list, and the letters"
-                  " stay as they were", before17[0] == 100 and after17 == [101, before17[1]],
-                  f"{before17} -> {after17}")
+            check("beside the two of you, each list its own Load more: the list's brings its next rows into the list,"
+                  " the letters as they were; the letters' brings their next twenty, the list as it was",
+                  before17 == [100, 20] and after17 == [101, 20] and sheets17 == [101, 40],
+                  f"{before17} -> {after17} -> {sheets17}")
         except Exception as exc:  # noqa: BLE001
             stopped(17, exc)
 
