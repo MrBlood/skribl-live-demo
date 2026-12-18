@@ -195,8 +195,8 @@ ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-social
            SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
            SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000",
            # THE SITE'S OWN ADDRESS (section 9), as blooby.app is: 127.0.0.1 here. Every other section asks at
-           # localhost, which keeps the demo's name.
-           SKRIBL_SOCIAL_HOME_HOSTS="127.0.0.1")
+           # localhost, which keeps the demo's name. Unlocked: the lock is verify_lock's (app.py, _site_lock).
+           SKRIBL_SOCIAL_HOME_HOSTS="127.0.0.1", BLOOBY_LOCK="0")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
           "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS"):
     ENV.pop(k, None)

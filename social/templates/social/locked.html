@@ -1,0 +1,44 @@
+{#  THE SITE, LOCKED (the owner, Dec 18: "I want it to only be a splash screen
+    for everyone but me", then "All yes" to the lock mock's B): what anybody
+    but the site's admin sees at any address of the site while it is locked
+    (social/lock.py says what is open and who passes; app.py, _site_lock,
+    where and when). The Blooby app's splash (_splash.html), played once, the
+    first time's show every time (the word draws itself, the lamp comes up,
+    Blooby jumps, the period winks), resting on its last frame, and under it
+    one quiet line, "Coming soon.", which comes up once the show has rested
+    (splash-boot.js and splash.js, THE REST; social.css, THE SITE, LOCKED).
+    Nothing to tap, nothing to sign in with on the screen: the owner signs
+    in at the sign-in page's own address, which stays open.
+
+    A PAGE OF ITS OWN, not base.html: no bar, no rail, no composer, no menu,
+    nothing of the site's but its splash. Dark only, as the splash always
+    is. Its <html> says the splash is showing and rests, so a browser that
+    runs no script still shows the night and the line. A link's preview reads
+    the name and nothing else; no script in the page (its policy is the
+    site's, script-src 'self'). #}
+{% from 'skribl/_skribl_inline_player.html' import skribl_inline_assets %}
+<!doctype html>
+<html lang="en" class="is-splashing is-splash-first is-splash-rest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1218">
+<title>{{ brand.app_name }}</title>
+<meta property="og:site_name" content="{{ brand.app_name }}">
+<meta property="og:title" content="{{ brand.app_name }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ brand.app_name }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ social_asset('blooby-icon-192.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ social_asset('blooby-home-180.png') }}">
+{{ skribl_inline_assets() }}
+<link rel="stylesheet" href="{{ social_asset('social.css') }}">
+<script src="{{ social_asset('splash-boot.js') }}" data-word="{{ social_asset('brand/blooby-hello.json') }}" data-jump="{{ social_asset('brand/blooby-splash-jump.webp') }}"></script>
+<script src="{{ social_asset('splash.js') }}" defer></script>
+</head>
+<body class="locked">
+{% include 'social/_splash.html' %}
+<p class="lock-line">Coming soon.</p>
+</body>
+</html>

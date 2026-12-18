@@ -70,6 +70,8 @@ DB = os.path.join(_tmp, "brand.db")
 HOME = "localhost"
 ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="harness-brand-suite",
            SKRIBL_SOCIAL="1", SKRIBL_SOCIAL_HOME_HOSTS=HOME,
+           # The site as it is, unlocked: the lock is verify_lock's (app.py, _site_lock).
+           BLOOBY_LOCK="0",
            SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
 TITLE = "Blooby — Draw, Animate & Share"
 DESCRIPTION = "Draw on Blooby, watch each stroke play back, and make flipbooks to share with friends."
@@ -159,7 +161,7 @@ if rc_skribl or rc_site:
     raise SystemExit(1)
 
 os.environ.update({k: ENV[k] for k in ("DATABASE_URL", "SECRET_KEY", "SKRIBL_SOCIAL", "SKRIBL_SOCIAL_HOME_HOSTS",
-                                       "SKRIBL_RATE_MAX_POSTS", "SKRIBL_RATE_MAX_ATTEMPTS")})
+                                       "BLOOBY_LOCK", "SKRIBL_RATE_MAX_POSTS", "SKRIBL_RATE_MAX_ATTEMPTS")})
 from app import app  # noqa: E402
 import social.brand as brand  # noqa: E402
 

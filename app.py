@@ -658,6 +658,7 @@ def _mount_social(app):
     _site_post_target(app)
     _site_studio(app)
     _site_moved(app)
+    _site_lock(app)
 
 
 def _health(app):
@@ -1040,6 +1041,126 @@ def _site_moved(app):
     skribl.set_moved(where, app=app)
 
 
+def _lock_on():
+    """THE LOCK'S SWITCH (the owner's "All yes", Dec 18, to the lock mock's
+    fourth pick: "by itself once it's deployed, with nothing for you to set
+    on Render. Opening the site again later is one setting on Render or one
+    merge"): on wherever the site has an address of its own
+    (SKRIBL_SOCIAL_HOME_HOSTS, blooby.app on Render), unless BLOOBY_LOCK is
+    0, the one setting that opens it; BLOOBY_LOCK=1 locks it at every
+    address, a home of its own or none."""
+    flag = os.environ.get("BLOOBY_LOCK", "").strip()
+    if flag == "0":
+        return False
+    return flag == "1" or bool(_site_homes())
+
+
+def _kept_private(said):
+    """A Cache-Control no shared cache may keep (_site_lock): as it was where
+    it says private or no-store already; else private, without public and
+    s-maxage, its own max-age kept (a browser may keep its own copy as long),
+    and no-cache where nothing else is left."""
+    parts = [p.strip() for p in (said or "").split(",") if p.strip()]
+    if any(p.lower() in ("private", "no-store") for p in parts):
+        return ", ".join(parts)
+    kept = [p for p in parts if p.lower() != "public" and not p.lower().startswith("s-maxage")]
+    return ", ".join(["private"] + (kept or ["no-cache"]))
+
+
+def _site_lock(app):
+    """THE SITE, LOCKED: ONLY ITS OWNER GETS PAST THE SPLASH (the owner, Dec
+    18: "Can we make it so no one can see anything if they go to blooby app
+    or the render site. I want it to only be a splash screen for everyone but
+    me.", then "All yes" to the lock mock's four picks). What it shows, what
+    stays open and who passes are the site's (social/lock.py); here, where
+    and when (_lock_on).
+
+    - AT THE SITE'S OWN ADDRESS (those SKRIBL_SOCIAL_HOME_HOSTS names; with
+      none, every address): anybody but the site's admin, signed in, is
+      answered by the lock, the splash for a page and 403 for anything else,
+      except what social/lock.py leaves open (the sign-in page among it).
+    - EVERY OTHER ADDRESS (the Render one) SENDS EVERYONE TO THE FIRST, the
+      same path and query, whoever they are (the mock's third pick: the
+      owner's passkey works only at blooby.app, so the owner signs in there);
+      302, as the lock is for now. A request that is not a GET or a HEAD is
+      refused there instead.
+    - /healthz ANSWERS AT EVERY ADDRESS: Render asks it of every deploy.
+    - FIRST: the lock's check runs before every other check of a request's
+      (the site's, Skribl's, the moved address's), so nothing behind it says
+      anything, a missing page's 404 included; and the stand-in at /host,
+      an app of its own that this app's checks never see, is held by the
+      same verdict (_lock_stand_in).
+    - NO SHARED CACHE KEEPS WHAT PASSES: Render answers through Cloudflare
+      (server: cloudflare, read off the demo's own name on Dec 18), and a
+      cache like it keeps a file by its name (a .png, a .js) for anybody
+      unless it is told otherwise; so whatever the admin is answered past
+      the lock is private, and varies by the cookie. What stays open is
+      everybody's alike and keeps its own.
+
+    Only once the site has started, as the site's other seams: a deploy
+    whose site did not start never takes Render's traffic (/healthz answers
+    503 there)."""
+    if not _lock_on():
+        return
+    from urllib.parse import quote
+
+    from flask import g, redirect, request
+
+    import social.lock as lock
+    from social.security import is_https
+
+    order = [h.strip().lower().rstrip(".") for h in os.environ.get("SKRIBL_SOCIAL_HOME_HOSTS", "").split(",")
+             if h.strip()]
+    homes = set(order)
+
+    def elsewhere():
+        # The same page at the site's own address: a port only where the
+        # site's address has none and this request one (a test's own server;
+        # Render's addresses have none).
+        host = order[0]
+        if ":" not in host and request.host.count(":") == 1:
+            host += ":" + request.host.rsplit(":", 1)[1]
+        qs = request.query_string.decode("latin-1")
+        return (("https" if is_https() else request.scheme) + "://" + host
+                + quote(request.path, safe="/@:!$&'()*+,;=~-._") + ("?" + qs if qs else ""))
+
+    def verdict():
+        """None when this request passes; else what the lock answers it:
+        "elsewhere" (to the site's own address), "refused" or "lock"."""
+        if request.path == "/healthz":
+            return None
+        if homes and not _at_home(request.host, homes):
+            return "elsewhere" if request.method in ("GET", "HEAD") else "refused"
+        if lock.is_open(request.endpoint):
+            return None
+        if lock.may_pass():
+            g.blooby_lock_passed = True
+            return None
+        return "lock"
+
+    def held():
+        said = verdict()
+        if said is None:
+            return None
+        if said == "elsewhere":
+            resp = redirect(elsewhere(), 302)
+            resp.headers["Cache-Control"] = "no-store"
+            resp.headers["X-Robots-Tag"] = lock.UNSEEN
+            return resp
+        return lock.refused() if said == "refused" else lock.answer()
+
+    app.before_request_funcs.setdefault(None, []).insert(0, held)
+
+    @app.after_request
+    def _passed_kept_private(resp):
+        if g.get("blooby_lock_passed"):
+            resp.headers["Cache-Control"] = _kept_private(resp.headers.get("Cache-Control"))
+            resp.vary.add("Cookie")
+        return resp
+
+    app.extensions["blooby_lock"] = verdict
+
+
 # ---- THE SKRIBLS.NET STAND-IN, AT /host --------------------------------------
 #
 # examples/host_app is the worked host: pretend people and posts of its own, the
@@ -1099,5 +1220,45 @@ def _mount_stand_in(app):
                              STAND_IN_PATH)
 
 
+def _lock_stand_in(app):
+    """THE STAND-IN, LOCKED TOO (_site_lock): it is an app of its own beside
+    this one (_mount_stand_in), so this app's checks never see its requests.
+    Each is asked of the lock first, in a request of this app's; one the lock
+    holds is answered by this app (the splash, the 403 or the way to the
+    site's own address, as at any address of this app's), and one it lets
+    pass goes on to the stand-in."""
+    verdict = app.extensions.get("blooby_lock")
+    prefix = app.config.get("SKRIBL_STAND_IN")
+    if verdict is None or not prefix:
+        return
+    from flask import Flask
+    inner = app.wsgi_app
+
+    def locked(environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if not (path == prefix or path.startswith(prefix + "/")):
+            return inner(environ, start_response)
+        with app.request_context(environ):
+            held = verdict() is not None
+        if held:
+            return Flask.wsgi_app(app, environ, start_response)
+
+        # Past the lock, the stand-in's answer is the admin's alone, as
+        # this app's is (_kept_private): private, and varying by the cookie.
+        def private(status, headers, exc_info=None):
+            said = next((v for k, v in headers if k.lower() == "cache-control"), "")
+            vary = [x.strip() for k, v in headers if k.lower() == "vary" for x in v.split(",") if x.strip()]
+            if "cookie" not in {x.lower() for x in vary}:
+                vary.append("Cookie")
+            headers = [(k, v) for k, v in headers if k.lower() not in ("cache-control", "vary")]
+            headers += [("Cache-Control", _kept_private(said)), ("Vary", ", ".join(vary))]
+            return start_response(status, headers, exc_info) if exc_info else start_response(status, headers)
+
+        return inner(environ, private)
+
+    app.wsgi_app = locked
+
+
 app = create_app()
 _mount_stand_in(app)
+_lock_stand_in(app)

@@ -703,6 +703,10 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         return resp
 
     app.register_blueprint(bp)
+    # The site's own files by their content, for a page of the site's that
+    # leaves through a seam of the host's on any address (the lock's,
+    # social/lock.py page), where this blueprint's context is not asked.
+    app.extensions["social_asset"] = social_asset
     if site is not None:
         from .cli import group
         from .security import finish_cookie
