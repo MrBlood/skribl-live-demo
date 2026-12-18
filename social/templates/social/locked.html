@@ -8,7 +8,11 @@
     one quiet line, "Coming soon.", which comes up once the show has rested
     (splash-boot.js and splash.js, THE REST; social.css, THE SITE, LOCKED).
     Nothing to tap, nothing to sign in with on the screen: the owner signs
-    in at the sign-in page's own address, which stays open.
+    in at the sign-in page's own address, which stays open. IN THE HOME
+    SCREEN APP, AND ONLY THERE (the owner's "Yes", Dec 18, to the mock's C
+    there: a sign-in lasts 30 days, and the app has no address bar to reach
+    the sign-in page by), a small Sign in at the top, coming up with the line
+    (splash-boot.js says is-app; social.css shows it).
 
     A PAGE OF ITS OWN, not base.html: no bar, no rail, no composer, no menu,
     nothing of the site's but its splash. Dark only, as the splash always
@@ -38,6 +42,7 @@
 <script src="{{ social_asset('splash.js') }}" defer></script>
 </head>
 <body class="locked">
+<a class="lock-signin" href="{{ url_for('social.signin') }}">Sign in</a>
 {% include 'social/_splash.html' %}
 <p class="lock-line">Coming soon.</p>
 </body>

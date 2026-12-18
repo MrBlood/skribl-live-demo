@@ -7369,6 +7369,15 @@ script at all, the night and the line. A link's preview reads the name
 alone (title and og:title, no description, no picture); `noindex`, and no
 cache keeps it.
 
+**In the Home Screen app, a way in** (the owner's "Yes", Dec 18, to the
+mock's C there, and only there): a sign-in lasts 30 days and the app has no
+address bar, so in the installed app (`navigator.standalone`, or the
+standalone display; `splash-boot.js` says `is-app`) the resting splash shows
+the mock's small Sign in at the top right, in the line's lilac, 600 15px,
+44px to a finger, 11:1 on the night as painted, coming up with the line
+(hidden while the show plays, so no key reaches it). Every browser's tab
+keeps B, with no Sign in anywhere.
+
 **The owner's pages stay theirs**: Render answers through Cloudflare, and a
 cache like it keeps a file by its name for anybody unless told otherwise,
 so everything the admin is answered past the lock is told private (public
@@ -7379,5 +7388,7 @@ splash and nothing of anybody's in it, the API refused; what stays open; a
 member; the owner, the site as it is and private; the Render address; the
 owner signing in under the lock, and a lost passkey's link on a new device;
 the splash resting on a phone and a desk, the line's ink as painted, a tap
-never letting it go, Reduce Motion, no script, the link's preview). The
-suites that put the site at home run it unlocked (`BLOOBY_LOCK=0`).
+never letting it go, Reduce Motion, no script, the link's preview; in a
+browser's tab no Sign in, in the Home Screen app its Sign in as mocked, and
+the owner signing in through it). The suites that put the site at home run
+it unlocked (`BLOOBY_LOCK=0`).

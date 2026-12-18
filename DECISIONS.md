@@ -67544,3 +67544,53 @@ telling more than the name, the boot letting it go, a key letting it go,
 and the word woken by a tap). One break first came back green: a tap made to
 let the splash go, which the splash's own pointer-events: none still
 caught; redone as the key's break and that guard's, both red.
+
+## After v331 -- The lock's Sign in, in the Home Screen app only (the owner's "Yes", Dec 18 late morning)
+
+Found after the lock merged and asked (the entry above, "FOUND AFTER THE
+MOCK, ASKED"): a sign-in lasts 30 days, and the Home Screen app has no
+address bar, so the day the owner's app signs them out it would open on the
+splash with nothing to tap. Cal's pick, in plain words under the mock's
+pictures: in the Home Screen app only, the mock's C (its small Sign in at
+the top); every browser keeps B. The owner, after a "?" (answered more
+plainly, and asked again): "Yes".
+
+BUILT as mocked (C's own rule, from the mock's script): in the installed
+app (navigator.standalone, or the standalone display: splash-boot.js says
+is-app on the lock's page), "Sign in" at the top right of the resting
+splash, right max(16px, the safe area), top max(10px, the safe area), 600
+15px in the line's lilac (the --splash-line token), 44px to a finger,
+10.9:1 on the night as painted (mocked 11.0). It waits while the show
+plays (opacity 0 and hidden, so no key reaches it) and comes up with the
+line. It opens the sign-in page; signed in, the owner is Home. First in the
+page's reading order, as it is at its top. A browser's tab never shows it
+(display: none), so B stands everywhere a stranger looks; the only people
+who see it are those who installed Blooby before the lock: the owner and
+members (who, signed in, see the splash again).
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing.
+
+NOT TESTED HERE: an iPhone (no WebKit here); the app is read as Chromium
+with navigator.standalone made true.
+
+CHECKS: verify_lock, five rows more (in a browser's tab no Sign in, phone
+and desk; in the app, waiting while the show plays; then C as mocked, its
+size, place, ink as painted and nothing over it; a tap opening the sign-in
+page) and section 7's last row: in the app, signed out, its Sign in, the
+passkey, and Home.
+
+RUNS: side by side (harness/run_parallel.py -j 3) on 8cf2ab8 (social.css and
+splash-boot.js, which every page loads, so every site suite): 31 of 31 ok:
+lock 49/49, social 59/59, socialactivity 51/51, socialapp 135/135 (the
+splash every page shows, its boot's app check reordered), socialauth 99/99,
+socialart 95/95, socialbookmarks 37/37, socialfirst 33/33, socialfollow
+89/89, socialinput 13/13, socialcomments 200/200, socialletters 49/49,
+socialdrawback 246/246, socialmentions 51/51, socialmute 70/70, sociallikes
+114/114, socialposts 86/86, socialprofile 118/118, socialposts2 142/142,
+socialpush 118/118, socialsafety 40/40, socialsearch 53/53, surfaces 16/16,
+socialreposts 116/116, socialsettings 61/61, csp 34/34, a11y 479/479,
+a11ypages 162/162, docs 164/164, contrast 361/361, contrastdark 361/361.
+Shown red: six single breaks, each in a worktree of its own (the Sign in
+in a browser's tab, not in the app, there while the show plays, visible
+but faded while it plays, 28px to a finger, leading Home). Main's full run
+after the lock itself (#1395) green.
