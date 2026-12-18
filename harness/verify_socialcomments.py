@@ -6508,13 +6508,13 @@ with sync_playwright() as p:
                 return {"said": said, "lines": pg.evaluate(CM_LINES)}
 
             got, err = steps(change_before)
-            said, lines = got.get("said") or {}, got.get("lines") or []
+            said54, lines = got.get("said") or {}, got.get("lines") or []
             check("a Change under Before Play opens the editor's own sheet on the drawing, saying it goes into a comment"
                   " (Add to your comment; It goes in your comment, and plays there; Add to comment), no gallery tick;"
                   " the first line chosen there and Add, the line says it",
-                  err is None and said.get("open") and said.get("head") == "Add to your comment"
-                  and said.get("sub") == "It goes in your comment, and plays there" and said.get("button") == "Add to comment"
-                  and not said.get("tick") and len(lines) == 3 and lines[0] == "Viewers start at Auto · Change"
+                  err is None and said54.get("open") and said54.get("head") == "Add to your comment"
+                  and said54.get("sub") == "It goes in your comment, and plays there" and said54.get("button") == "Add to comment"
+                  and not said54.get("tick") and len(lines) == 3 and lines[0] == "Viewers start at Auto · Change"
                   and re.fullmatch(r"Before Play: the drawing at \d+:\d\d · Change", lines[1] or "") is not None
                   and lines[2] == "Wrapping paper: none · Add",
                   f"{got}; stopped {err}")
@@ -6663,8 +6663,13 @@ with sync_playwright() as p:
             yara = someone(b, "yara", "Yara Bloom")
             quin = someone(b, "quin", "Quin Moss")
             post = make_post(wren, "Section 56, a kestrel", seed=56)
-            yara_c = said(yara, post, "Section 56, Yara's, before")
-            quin_c = said(quin, post, "Section 56, Quin's, before")
+            # Not the suite's `said`: section 54 takes that name for a reading of its own.
+            def said56(who, words):
+                st, j = say(who, post, words)
+                return j.get("comment") if st == 200 and isinstance(j, dict) else None
+
+            yara_c = said56(yara, "Section 56, Yara's, before")
+            quin_c = said56(quin, "Section 56, Quin's, before")
 
             def post56(who, path, body):
                 c = who.client()

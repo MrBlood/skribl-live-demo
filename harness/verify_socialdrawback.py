@@ -2958,7 +2958,7 @@ with app.test_request_context("/social/"):
             others_menu = {"somebody else, on her post": menu_of(tom, cat), "her Flip that loops": menu_of(nia, fl), "her words alone": menu_of(nia, words_only)}
 
             def pilled(v, on="everyone"):
-                return bool(v and v["card"] and v["open"] and v["nth"] == 1 and v["cards"] == 4 and v["head"] == "Who can draw back"
+                return bool(v and v["card"] and v["open"] and v["nth"] == 1 and v["cards"] == 5 and v["head"] == "Who can draw back"
                             and v["headType"] == "17px 600" and v["pen"] and v["group"] == "group" and v["named"] == "Who can draw back"
                             and [c["is"] for c in v["choices"]] == ["everyone", "follow", "nobody"]
                             and [c["says"] for c in v["choices"]] == ["Everyone", "People I follow", "Nobody"]
@@ -2980,12 +2980,14 @@ with app.test_request_context("/social/"):
                       for v in hers_menu.values()),
                   json.dumps({sc: v and v["card"] and [(c["says"], c["bold"], c["grow"]) for c in v["choices"]]
                               for sc, v in hers_menu.items()}))
-            # Her own posts' ⋯ has "Who can quote" under it since Talking (Nov 28; verify_socialreposts 22): four
-            # cards with the pill, three on her own where nothing can be drawn back on, two on somebody else's.
+            # Her own posts' ⋯ has "Who can quote" under it since Talking (Nov 28; verify_socialreposts 22), and
+            # "Who can comment" between the two since B06 (Dec 18; verify_socialcomments 56) on a post that takes
+            # words: five cards with the pill, four on her own where nothing can be drawn back on, two on somebody
+            # else's.
             check("...and only there: no such card in the ⋯ of somebody else's post (its two cards), of her own Flip that"
-                  " loops, or of her own post of words alone (nothing there can be drawn back on; who can quote's card"
-                  " between its two)",
-                  all(v and v["open"] and v["card"] is False and v["cards"] == (2 if k.startswith("somebody") else 3)
+                  " loops, or of her own post of words alone (nothing there can be drawn back on; who can comment's and"
+                  " who can quote's cards between its two)",
+                  all(v and v["open"] and v["card"] is False and v["cards"] == (2 if k.startswith("somebody") else 4)
                       for k, v in others_menu.items()), json.dumps(others_menu))
 
             # FROM A CARD TOO: the same sheet wherever her post is a card (same markup is not same behaviour).
