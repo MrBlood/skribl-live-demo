@@ -67647,3 +67647,87 @@ docs 164/164. Shown red: six single breaks, each in a worktree of its own
 (the front page noindexed again, its description without "Coming soon.",
 its canonical gone, every address listed, /favicon.ico closed by the lock,
 and gone).
+
+## After v331 -- Letters side by side on a desk (W9: the owner's "Yes", Dec 18 afternoon)
+
+The next in FUTURE.md 6ay's order, W9: the Nov 26 desk board (the drawn
+letters mock's desk: the rail, the list and the letter side by side), said
+yes to then and not built ("NOT BUILT, AND SAID", the entry "Drawn letters,
+the pages"), to be shown again before it was built. Shown again on today's
+site ("Letters side by side on a desk (W9)",
+https://claude.ai/artifact/27sQozbjW79HDkNtDaFJYV): the Nov 26 picture,
+today's two pages in light and dark, and the board laid over today's pages
+(a letter drawing itself with its row lit, Mira's answer at rest, nothing
+picked, and the narrowest desk it takes), measured. Three picks, Cal's
+first in each, asked in plain words under the pictures; the owner: "Yes".
+
+1. BUILD IT, as the Nov 26 board on today's site.
+2. NOTHING PICKED: one quiet line, "Pick a letter to open it here." (not
+   the newest opened by itself: that would open a sealed letter nobody
+   chose to, and a sealed one draws itself only the first time).
+3. FROM 1200px WIDE (most laptops); narrower, two pages. At 1100px the
+   list's lines wrapped into three and four.
+
+BUILT as mocked:
+- THE LIST, SAID ONCE (_letters_side.html): Letters' own page and the
+  column beside the two of you are one markup. Its head: "Letters", Write,
+  and on the board the one line under them; elsewhere the line closes the
+  list as before. Beside the two of you it is a nav whose title is no
+  heading, so the letter's "Letters with ..." stays the page's one heading.
+- THE BOARD (social.css, LETTERS SIDE BY SIDE): from 1200px, the list's
+  column (clamp 340 to 440px) beside the letters, sticky while a long
+  conversation scrolls, set off by the rail's own edge; the lit row in the
+  tint a picked choice wears (the list under an @, the Rules and Privacy
+  pill); over the letters their face, name and @handle, to their page.
+- THE ROW LIT (letters.js): their newest (the server's), or the one the
+  address names, on a load and on a tap beside it; kept in sight in the
+  list's own scroll. While a new letter draws itself its row says "Watching
+  now" and is no longer new; resting, nothing more. Each list its own Load
+  more (the two of you now holds two lists).
+- letters.py hands the two of you Letters' first page for the column.
+
+ONE THING MORE THAN THE MOCK, said here: a desk from 900px has Write at the
+list's head. A desk had no Write on Letters at all (its top, where a
+phone's Write is, is a phone's); the board's Write is the same button, and
+at 900 to 1199px the list is the page, so it shows there too.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing.
+
+NOT TESTED HERE: Safari, a real iPad (an iPad Pro in landscape is 1366px
+wide: the board; an iPad Air, 1180: two pages), Segoe UI.
+
+CHECKS: verify_socialletters 17 (ten rows: the board's column, head and
+quiet line, nothing lit or opened; the list beside the two of you, the lit
+row, the person over the letters, one heading; Watching now, then nothing,
+the letter opened as it plays; the address's row on a load and on a tap,
+another person's row; the list staying put; the tint and the quiet line as
+painted, light and dark; 1199px and a phone as before; each list's own Load
+more), and section 16 reads each list's own Load more (the two of you holds
+two lists now).
+
+RUNS: side by side (harness/run_parallel.py -j 3) on 0501be7 (social.css,
+which every page loads, so every site suite): 30 of 30 ok: socialletters
+59/59, social 59/59, socialactivity 51/51, socialapp 135/135, socialauth
+99/99, socialart 95/95, socialbookmarks 37/37, socialfirst 33/33,
+socialfollow 89/89, socialinput 13/13, socialdrawback 246/246,
+socialcomments 200/200, socialmentions 51/51, sociallikes 114/114,
+socialmute 70/70, socialposts 86/86, socialposts2 142/142, socialprofile
+118/118, socialpush 118/118, socialsafety 40/40, socialsearch 53/53,
+surfaces 16/16, socialreposts 116/116, socialsettings 61/61, csp 34/34,
+a11ypages 162/162, a11y 479/479, lock 52/52, contrast 361/361,
+contrastdark 361/361. Shown red: fifteen single breaks, each in a worktree
+of its own (no board, the list gone beside the letters, no quiet line,
+nothing lit, no Watching now, the address not read on a load, a tap
+beside it not read, the list not staying put, two headings, nobody over
+the letters, the board from 900px, Write at a phone's list head, one Load
+more for both lists, no tint, the line said twice). Two first came back
+green: the address and the Load more rows read the wrong path (a tap's
+hash change, and only the list's own button); redone to read a page's load,
+a tap beside it and both buttons, all red.
+
+ALSO, A FIX TO A CHECK (main's postgresql lane after #1397, Dec 18): verify_
+socialfollow's "your page's counts change with the tap" read the counts 1.3
+s after Unfollow; on that slow lane the site's answer came later (88/89
+there, 89/89 in the same run's sqlite lane and here). It now waits for the
+counts to say what they should, up to 10 s: 10/10 as built, and red (9/10)
+with the page's own count update taken out.

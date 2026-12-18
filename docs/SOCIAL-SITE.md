@@ -4167,7 +4167,7 @@ Letters (`verify_socialapp` holds its five rows).
 NOT BUILT, AND SAID: the mock's desk board put the list and the letter side
 by side, three columns; here a desk shows Letters and the two of you as two
 pages, each in the rail's layout. Day headings ("Today") are not drawn: each
-sheet says its own time.
+sheet says its own time. (BUILT Dec 18, from 1200px wide: section 135.)
 
 `verify_socialletters` 15 holds it (each row shown red first). Not tested
 here: WebKit, SF, Segoe UI.
@@ -7401,3 +7401,44 @@ browser's tab no Sign in, in the Home Screen app its Sign in as mocked, and
 the owner signing in through it; the front page listed as "coming soon",
 every other address out; `/favicon.ico` Blooby's icon). The suites that put the site at home run
 it unlocked (`BLOOBY_LOCK=0`).
+
+## 135. Letters side by side on a desk (Dec 18)
+
+The Nov 26 desk board (section 46: "NOT BUILT, AND SAID"), shown again on
+today's site before it was built (the artifact "Letters side by side on a
+desk (W9)", https://claude.ai/artifact/27sQozbjW79HDkNtDaFJYV: the Nov 26
+picture, today's two pages, the board, light and dark, measured), and the
+owner's "Yes" to all three picks (DECISIONS.md, "Letters side by side on a
+desk"): build it; with nothing picked, one quiet line; from 1200px wide.
+
+**From 1200px wide** (`social.css`, LETTERS SIDE BY SIDE): Letters' list in a
+column of its own (between 340 and 440px), beside the rail, and beside it the
+letters. The list is the one Letters shows (`_letters_side.html`, the same
+rows), its head "Letters", Write and "Only the two of you ever see a
+letter." (the line closes the list everywhere else). It stays where it is
+while a long conversation scrolls, set off by the rail's own edge.
+
+**Nothing picked** (`/social/letters`): one quiet line beside the list,
+"Pick a letter to open it here." (6.98:1 light, 10.12:1 dark); never the
+newest opened by itself, which would open a sealed letter nobody chose to.
+
+**A letter picked** (`/social/letters/@<handle>`, as before): the list
+beside it, their newest row lit in the tint a picked choice wears (1.18 on
+the page in light, 1.44 in dark; the name on it 14.1 and 11.5), or the row
+the address names (`#l-<letter>`, on a load and on a tap beside it); over
+the letters their face, name and @handle, to their page, as a phone's top
+says it (the page's heading, "Letters with ...", is still its one heading,
+read and not shown; the list is a `nav` whose title is no heading). While a
+new letter draws itself, its row says "Watching now" and is no longer new,
+then says nothing more (`letters.js`). Each list has its own Load more.
+
+**Narrower, and on every phone**: two pages, as before. A desk from 900px
+has Write at the list's head (its top is a phone's, where Write was).
+
+Checks: `verify_socialletters.py` 17 (the board's column, head and quiet
+line, nothing lit or opened; the list beside the two of you, the lit row,
+the person over it, one heading; Watching now, then nothing, the letter
+opened as it plays; the address's row on a load and on a tap; another
+person's row; the list staying put; the tint and the line as painted, light
+and dark; 1199px and a phone as before; each list's own Load more), and
+section 16 reads each list's own Load more.
