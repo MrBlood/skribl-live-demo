@@ -523,8 +523,8 @@ comments, no pinned skribl.
 
 | Where | What it is |
 |---|---|
-| `/social/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, at 4x or quicker so it takes about four seconds; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
-| `/social/you/edit` | **Edit profile**: your name and a few lines about you, a form that works without a script, the server's limits said kindly under each field. |
+| `/social/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, at 4x or quicker so it takes about four seconds; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
+| `/social/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
 | `/social/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
 | `/social/you` | **Settings** now (the gear's): the account page of piece 2, and since section 14 the Theme first. |
 
@@ -7154,3 +7154,58 @@ changed alone; nothing private in a preview; the name on trial only behind
 its switch; its fit on a phone in both faces), the site suites' tab rows
 (`verify_social`, `verify_socialapp`, `verify_socialposts`,
 `verify_socialsearch`), `verify_icons` (the TV).
+
+## 131. One link on your page (Dec 17)
+
+The outside review's B08 and the owner's "All yes" to its mock, A
+(https://claude.ai/artifact/TKfhTcUrTvSa85qBkkN2QD; DECISIONS.md, "One link on
+your page"): a person's own website or shop, one link, on their page.
+
+**On the page** (`profile.html`, `.prof-link` in `social.css`): its own line
+under the bio, or under the counts when there is no bio; Copy link's chain
+and the address as it is said, without https:// (`link_shown`), in the
+small violet words (`--accent-ink`: 7.5:1 and more on the page in light,
+9.8:1 in dark, read off the paint); 44px to a finger, a negative margin
+giving the room back so the line sits evenly between the bio and the buttons;
+a long address cut with an ellipsis, its name first. It opens in a new tab
+straight away (`target="_blank"`, `rel="me nofollow noopener noreferrer
+ugc"`), named for a screen reader with "opens in a new tab". Nothing of it
+for somebody who blocked them, and nothing without one. Opening the page
+fetches nothing from its site: no preview, ever.
+
+**In Edit profile** (`edit.html`): Your link, optional, under About you, a
+web address's own field (`type="url"`, its keyboard, `autocomplete="url"`;
+the form keeps `novalidate`, so the server says what is wrong), 17px and
+52px as Your name (`social.css` gives `input[type="url"]` the text field's
+rule). Its words: "Your own website or shop, if you have one. It shows
+under your bio." Cleared, the link is gone.
+
+**What is kept** (`accounts.check_link`): always an https:// web address with
+a plain name, at most 200 characters (`models.LINK_MAX`). yourname.com is
+kept as https://yourname.com, and an http:// address as https://. Refused,
+each in its own words, what was typed kept: not a web address ("That
+doesn’t look like a web address yet. Try one like yourname.com."), any other
+kind of address, javascript:, mailto:, tel: and data: among them ("Only a web
+address can go here, one like yourname.com."), and too long ("That’s a
+little long: 200 characters at most."). A name with a password or a port
+before or after it is refused (https://good.example@elsewhere.example says
+one place and opens another), as are an IP address, a name outside a-z,
+spaces and hidden characters; a letter outside ASCII after the name is
+encoded, as a browser would, and the page shows the address as kept, never
+decoded. The example is yourname.com, never a real-looking site's name.
+
+**Reported**: a person's card in Reports says "Their link:" and the address,
+as words, never a link to follow (`reports.html`, `.rep-link`), veiled with
+the rest when the card is.
+
+**Data.** One nullable column, `social_people.link` (migration
+`de6f49b1c068`, on the site's own chain, with its downgrade). It goes with
+its row when an account is deleted.
+
+**Pad and Flip:** not touched; the link is the site's.
+
+Checks: `verify_socialprofile.py` 24 (the field; saved through the real form
+and shown; http kept as https; six refusals; a visitor and signed out, and
+nothing fetched; a long one and no bio; its words and targets from the
+paint, light and dark, phone and desk; a block; a report; cleared), and its
+reader of fields now reads a web address's field for 16px (section 8).

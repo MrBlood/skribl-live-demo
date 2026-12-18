@@ -67094,3 +67094,92 @@ hands is in the order of work now (FUTURE.md 6ay, 31, the last of the
 medium, before the conversation played as one film, which builds on it),
 and Cal brings the switch up again once it is built. The switch stays off
 on Render meanwhile.
+
+## After v331 -- One link on your page (B08: the owner's "All yes", Dec 17 evening)
+
+The next in FUTURE.md 6ay's order after the fixes, the outside review's B08
+("Give artists one portfolio link"), mocked first: "One link on your page"
+(https://claude.ai/artifact/TKfhTcUrTvSa85qBkkN2QD), the site's own profile
+and Edit profile shot with three places for the link, phone and desk, light
+and dark, today's beside each, measured. The owner: "All yes", to the three
+choices with Cal's first in each:
+
+1. WHERE IT SHOWS: A, its own line under the bio (not B, on the @name line,
+   22px to a finger; not C, a button in the row, which broke a phone's row
+   in two).
+2. WHEN SOMEBODY TAPS IT: their site opens in a new tab straight away (not
+   a sheet first saying where it goes).
+3. THE FIELD'S NAME: "Your link" (not "Website").
+
+BUILT as mocked:
+- THE LINE (profile.html, social.css .prof-link): under the bio, under the
+  counts when there is no bio; Copy link's chain and the address without
+  https:// in the small violet words; 44px to a finger with the room given
+  back, so it sits evenly between the bio and the buttons (16.4px and 16.8px,
+  the mock's); a long address cut with an ellipsis, its name first. A new tab,
+  rel me nofollow noopener noreferrer ugc, named with "opens in a new tab".
+  Nothing for somebody who blocked them; nothing without one; no preview of
+  the other site fetched, ever.
+- THE FIELD (edit.html): Your link, optional, under About you, a web
+  address's field at 17px and 52px as Your name, its one line of words as
+  mocked.
+- WHAT IS KEPT (accounts.check_link): an https:// web address with a plain
+  name, 200 characters at most; http:// kept as https://; refused kindly,
+  what was typed kept: not an address, any other kind of address
+  (javascript:, mailto:, data:...), a password or a port beside the name
+  (https://good.example@elsewhere.example opens elsewhere.example), an IP
+  address, a name outside a-z, too long. Shown as kept, never decoded.
+- REPORTED: a person's card in Reports says their link as words, never a
+  link to follow (the mock's "Report on their page covers the link").
+- DATA: social_people.link (migration de6f49b1c068, with its downgrade).
+
+ONE CHANGE FROM THE MOCK'S WORDS, said here: the error's example is
+yourname.com, not the mock's anaink.com. In the mock anaink.com was Ana's,
+sample content; on the site an example is everybody's, and a real-looking
+name could be somebody's real site.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing; the link is the site's.
+
+FOUND ON THE WAY:
+- The site suites' reader of text fields (16px, or a phone magnifies the
+  page) never read a field of type url: the new field would have been
+  checked by nobody. verify_socialprofile's reader reads one now. The other
+  site suites' copies of the reader read pages with no such field.
+- The migration's way down first broke the chain: dropping the column
+  rebuilds social_people on SQLite, the rebuild cannot carry the names'
+  index on an expression (6dc6c4054756), and the next step down could not
+  drop it. Five suites that take the chain down went red on it
+  (socialactivity, socialauth, socialcomments, socialfollow, sociallikes).
+  The index is taken off first and put back after now, as the chain's other
+  column drops already did (d4a9e7b31c08, f3d8a6b20c15).
+
+CHECKS: verify_socialprofile 24 (ten rows: the field; saved through the
+real form and shown as mocked; http kept as https; six refusals, each in its
+own words; a visitor and signed out, nothing fetched; a long one, and no
+bio; its words at 4.5:1 and its targets 44px from the paint, light and dark,
+phone and desk; a block; a report; cleared). Shown red: on the old code (main), the part
+could not get past the missing field (0/2); and each of nine single breaks
+in its own row: http kept as http; javascript: and mailto: let through; a
+password before the name let through (it opened elsewhere.example); no new
+tab or rel; the line out of the block's reach; the report's line gone; no
+ellipsis; no 44px; the field unstyled. The ellipsis's row first passed with
+the ellipsis taken away: it asked whether the text was wider than its box,
+which spilled text is too. It reads what is seen now: one line, clipped, an
+ellipsis at its end, inside the screen.
+
+RUNS, side by side (harness/run_parallel.py -j 3, each suite a server of
+its own):
+- On c57516f, every site suite with verify_studio and verify_docs (the
+  stylesheet every page carries changed), 20 of 25 ok: social 59/59,
+  socialapp 135/135, socialart 95/95, socialbookmarks 37/37, socialdrawback
+  246/246, socialfirst 33/33, socialinput 13/13, socialletters 49/49,
+  socialmentions 51/51, socialmute 70/70, socialposts 86/86, socialposts2
+  142/142, socialprofile 118/118, socialpush 118/118, socialreposts
+  116/116, socialsafety 40/40, socialsearch 48/48, socialsettings 61/61,
+  studio 77/77, docs 164/164. The five reds were the one defect of Cal's
+  above, the migration's way down, not load: socialactivity 50/51,
+  socialauth 98/99, socialcomments 187/189, socialfollow 88/89, sociallikes
+  112/114.
+- On a18d2c4, the way down mended: socialactivity 51/51, socialauth 99/99,
+  socialcomments 189/189, socialfollow 89/89, sociallikes 114/114.
+The full battery was not run here; main's full run follows the merge.

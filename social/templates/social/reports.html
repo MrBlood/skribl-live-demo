@@ -57,6 +57,9 @@
           {% else %}{% set said = '' %}{% endif %}
           {% if c.child %}<p class="rep-words" data-veil-hide>Hidden until you open it.</p>{% if said %}<p class="rep-words" hidden data-veil-show>{{ said }}</p>{% endif %}
           {% elif said %}<p class="rep-words">{{ said }}</p>{% endif %}
+          {#- A PERSON'S LINK (B08), as words, never a link: what you would be
+              sent to, to read before you go there. #}
+          {% if c.kind == 'person' and c.who and c.who.link %}<p class="rep-words rep-link"{% if c.child %} hidden data-veil-show{% endif %}>Their link: {{ c.who.link }}</p>{% endif %}
           {% if c.url %}<a class="rep-open" href="{{ c.url }}"{% if c.child %} hidden data-veil-link{% endif %}>See it on its page</a>{% endif %}
         </div>
       </div>

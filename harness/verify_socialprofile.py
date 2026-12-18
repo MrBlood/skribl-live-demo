@@ -132,6 +132,21 @@ events with pressure, a hand's timing).
       face's lower right, 44px, named, opening Your face, the whole face its
       target too; the row Edit profile, Studio and Share on one line; none of
       it on anybody else's page.
+  24. YOUR LINK (B08: the owner's "All yes", Dec 17, to its mock, A): Edit
+      profile's Your link under About you (a web address's field, 17px,
+      52px, its words); saved through the real form, it is kept as an
+      https:// address and shown on its own line under the bio (the chain,
+      the address without https://, 44px to a finger, a new tab, rel me
+      nofollow noopener noreferrer ugc, its name said with "opens in a new
+      tab"); an http:// address kept as https://; refused kindly, what was
+      typed kept and the link kept as it was: not an address, javascript:,
+      mailto:, a password before the name, a port, too long; a visitor and
+      somebody signed out see it, and opening the page fetches nothing from
+      its site; a long one cut with an ellipsis, its name first, inside a
+      phone's width; under the counts when there is no bio; nothing of it
+      for somebody who blocked them; the link at 4.5:1 or more on what is
+      painted behind it, light and dark; a person reported shows an admin
+      their link as words; cleared, it is gone.
 
 The layers (the site imports only Skribl's documented names, and its
 templates only documented partials, the face player's now among them) stay
@@ -917,7 +932,8 @@ READ = """(sel) => {
                                            if (r.width >= 44 && hit(0) && hit(-21) && hit(21)) return; }
       if (r.width < 44 || r.height < 44) out.small.push((e.className || e.tagName) + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
   });
-  document.querySelectorAll('input[type=text], input:not([type]), input[type=search], textarea, select').forEach(e => {
+  // A web address's field too (Your link, B08): it takes text, and under 16px a phone magnifies the page.
+  document.querySelectorAll('input[type=text], input:not([type]), input[type=search], input[type=url], textarea, select').forEach(e => {
     if (!e.getClientRects().length) return;
     const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 16) out.fields.push((e.id || e.name) + ' ' + fs + 'px');
   });
@@ -4476,6 +4492,178 @@ with app.app_context():
             check("...and a finger in the middle of your face opens Your face, the sheet behind it", opened, str(opened))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             check("your face's pen: the part ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+
+    if part(24, "your link: one link on your page, under your bio, set in Edit profile"):
+        try:
+            lina = _people.get("linkana") or member(b, "linkana", "Lina Ink")
+            benl = _people.get("linkben") or member(b, "linkben", "Ben Looker")
+            adal = _people.get("linkada") or member(b, "linkada", "Ada Admin")
+            db("update social_people set is_admin = 1 where handle_key = 'linkada'", write=True)
+
+            def kept():
+                got = db("select link from social_people where handle_key = 'linkana'")
+                return got[0][0] if got else "no row"
+            LINE24 = """() => { const a = document.querySelector('.prof-link'); if (!a) return null;
+              const r = a.getBoundingClientRect(), s = a.querySelector('span'), prev = a.previousElementSibling;
+              return { href: a.getAttribute('href'), text: s && s.textContent, target: a.target, rel: a.rel.split(/\\s+/).sort(),
+                       label: a.getAttribute('aria-label'), icon: !!a.querySelector('svg.ic'), h: Math.round(r.height),
+                       under: prev ? prev.className : null, right: Math.round(r.right), vw: innerWidth,
+                       cut: s ? s.scrollWidth > s.clientWidth + 0.5 : null,
+                       // Cut as a person sees it: one line, clipped, an ellipsis at its end, inside the screen.
+                       seen: s ? { ell: getComputedStyle(s).textOverflow, clip: getComputedStyle(s).overflowX,
+                                   wrap: getComputedStyle(s).whiteSpace, lines: s.getClientRects().length,
+                                   right: Math.round(s.getBoundingClientRect().right) } : null,
+                       bio: !!document.querySelector('.prof-bio'), url: location.pathname + location.search }; }"""
+            FIELD24 = """() => { const i = document.getElementById('editLink'); if (!i) return null;
+              const l = document.querySelector('label[for=editLink]'), h = document.getElementById('editLinkHint'), e = document.getElementById('editLinkErr');
+              const prev = i.closest('.field').previousElementSibling;
+              return { type: i.type, mode: i.inputMode, auto: i.autocomplete, value: i.value, font: getComputedStyle(i).fontSize,
+                       h: Math.round(i.getBoundingClientRect().height), label: l && l.textContent.replace(/\\s+/g, ' ').trim(),
+                       hint: h && h.textContent.trim(), err: e && e.textContent.trim(), invalid: i.getAttribute('aria-invalid'),
+                       described: i.getAttribute('aria-describedby'), afterBio: !!(prev && prev.querySelector('#editBio')) }; }"""
+            # The field, before anything is kept.
+            ctx, pg = browser_as(b, lina, "phone")
+            pg.goto(BASE + "/social/you/edit")
+            pg.wait_for_timeout(600)
+            f0 = pg.evaluate(FIELD24)
+            check("Edit profile has Your link under About you: a web address's own field (type url, its keyboard,"
+                  " autocomplete url), 17px and 52px as Your name, its words said, empty to start",
+                  bool(f0) and f0["type"] == "url" and f0["mode"] == "url" and f0["auto"] == "url" and f0["value"] == ""
+                  and f0["font"] == "17px" and f0["h"] == 52 and f0["afterBio"] and f0["label"] == "Your link optional"
+                  and f0["hint"] == "Your own website or shop, if you have one. It shows under your bio."
+                  and f0["described"] == "editLinkHint", json.dumps(f0))
+            # Saved through the real form, typed as people type it.
+            pg.fill("#editBio", "Ink and watercolour.\nMostly cats.")
+            pg.fill("#editLink", "lina.example/shop")
+            with pg.expect_navigation(timeout=20000):
+                pg.click("form[data-edit-profile] button[type=submit]")
+            pg.wait_for_timeout(900)
+            l1 = pg.evaluate(LINE24)
+            close_ctx(ctx, pg)
+            check("saved, it is kept as an https:// address and shown on its own line under the bio: the chain, the"
+                  " address without https://, a finger's 44px, a new tab, rel me nofollow noopener noreferrer ugc, its"
+                  " name said with \"opens in a new tab\"",
+                  kept() == "https://lina.example/shop" and bool(l1) and l1["href"] == "https://lina.example/shop"
+                  and l1["text"] == "lina.example/shop" and l1["target"] == "_blank"
+                  and l1["rel"] == ["me", "nofollow", "noopener", "noreferrer", "ugc"]
+                  and l1["label"] == "lina.example/shop, opens in a new tab" and l1["icon"] and l1["h"] == 44
+                  and l1["under"] == "prof-bio" and l1["url"].endswith("?note=saved"),
+                  json.dumps({"kept": kept(), "line": l1}))
+            # An http:// address is kept as https://.
+            c = lina.client()
+            c.get("/social/you/edit")
+            st24 = c.post_form("/social/you/edit", {"name": "Lina Ink", "bio": "Ink and watercolour.\nMostly cats.",
+                                                    "link": "http://lina.example/new"})[0]
+            check("an http:// address is kept as https://", st24 == 303 and kept() == "https://lina.example/new",
+                  f"{st24} {kept()}")
+            # Refused kindly: what was typed kept, the link kept as it was.
+            BAD = "That doesn’t look like a web address yet. Try one like yourname.com."
+            WEB = "Only a web address can go here, one like yourname.com."
+            LONG = "That’s a little long: 200 characters at most."
+            refused = []
+            ctx, pg = browser_as(b, lina, "phone")
+            for raw, words in (("lina", BAD), ("javascript:alert(1)", WEB), ("mailto:lina@mail.example", WEB),
+                               ("https://lina.example@elsewhere.example", BAD), ("https://lina.example:8080/", BAD),
+                               ("lina.example/" + "x" * 200, LONG)):
+                pg.goto(BASE + "/social/you/edit")
+                pg.wait_for_timeout(400)
+                pg.fill("#editLink", raw)
+                with pg.expect_navigation(timeout=20000):
+                    pg.click("form[data-edit-profile] button[type=submit]")
+                pg.wait_for_timeout(300)
+                f1 = pg.evaluate(FIELD24)
+                ok = (bool(f1) and f1["err"] == words and f1["invalid"] == "true" and f1["value"] == raw[:200]
+                      and f1["described"] == "editLinkHint editLinkErr" and kept() == "https://lina.example/new")
+                if not ok:
+                    refused.append({"raw": raw[:40], "got": f1, "kept": kept()})
+            close_ctx(ctx, pg)
+            check("refused kindly, each in its own words, what was typed kept and the link kept as it was: not an"
+                  " address, javascript:, mailto:, a password before the name, a port, too long",
+                  not refused, json.dumps(refused)[:900])
+            # A visitor and somebody signed out see it; nothing is fetched from its site.
+            seen24, fetched = {}, []
+            for who, tag in ((benl, "visitor"), (None, "signed out")):
+                ctx, pg = browser_as(b, who, "phone")
+                pg.on("request", lambda r: fetched.append(urllib.parse.urlsplit(r.url).hostname or ""))
+                pg.goto(BASE + "/social/@linkana")
+                pg.wait_for_timeout(1400)
+                seen24[tag] = pg.evaluate(LINE24)
+                close_ctx(ctx, pg)
+            check("a visitor and somebody signed out see it, and opening the page fetches nothing from its site",
+                  all(v and v["href"] == "https://lina.example/new" and v["text"] == "lina.example/new" for v in seen24.values())
+                  and not any(h.endswith("lina.example") for h in fetched),
+                  json.dumps({"seen": seen24, "hosts": sorted(set(fetched))})[:700])
+            # A long one, on a phone; and with no bio, under the counts.
+            db("update social_people set link = ?, bio = NULL where handle_key = 'linkana'",
+               ("https://studio.linainkillustration.example/portfolio/watercolours/autumn-leaves-and-cats",), write=True)
+            ctx, pg = browser_as(b, benl, "phone")
+            pg.goto(BASE + "/social/@linkana")
+            pg.wait_for_timeout(1200)
+            l2 = pg.evaluate(LINE24)
+            close_ctx(ctx, pg)
+            check("a long one is cut with an ellipsis inside a phone's width, its name first; with no bio it sits under"
+                  " the counts", bool(l2) and l2["cut"] and l2["right"] <= l2["vw"]
+                  and l2["seen"] == {"ell": "ellipsis", "clip": "hidden", "wrap": "nowrap", "lines": 1, "right": l2["seen"]["right"]}
+                  and l2["seen"]["right"] <= l2["vw"]
+                  and (l2["text"] or "").startswith("studio.linainkillustration.example/") and not l2["bio"]
+                  and "fo-counts" in (l2["under"] or ""), json.dumps(l2))
+            db("update social_people set link = ?, bio = ? where handle_key = 'linkana'",
+               ("https://lina.example/new", "Ink and watercolour.\nMostly cats."), write=True)
+            # Its words read, light and dark, phone and desk (the site's own reader, from the paint).
+            low = {}
+            for screen, scheme in (("phone", "light"), ("phone", "dark"), ("desk", "light"), ("desk", "dark")):
+                ctx, pg = browser_as(b, benl, screen, scheme)
+                pg.goto(BASE + "/social/@linkana")
+                pg.wait_for_timeout(1200)
+                r24 = pg.evaluate(READ, ".prof-words")
+                low[f"{screen} {scheme}"] = {"low": r24["low"], "small": r24["small"], "lowest": r24["lowest"],
+                                             "line": bool(pg.evaluate(LINE24))}
+                close_ctx(ctx, pg)
+            check("its words at 4.5:1 or more on what is painted behind them, every target 44px, light and dark, phone"
+                  " and desk", all(v["line"] and not v["low"] and not v["small"] for v in low.values()),
+                  json.dumps(low)[:700])
+            # Somebody who blocked them sees nothing of it.
+            c = benl.client()
+            c.get("/social/@linkana")
+            blk = c.post_json("/social/@linkana/block", {})[0]
+            ctx, pg = browser_as(b, benl, "phone")
+            pg.goto(BASE + "/social/@linkana")
+            pg.wait_for_timeout(900)
+            hidden24 = pg.evaluate("() => ({ line: !!document.querySelector('.prof-link'),"
+                                   " blocked: !!document.querySelector('.prof-blocked'),"
+                                   " src: document.documentElement.outerHTML.includes('lina.example') })")
+            close_ctx(ctx, pg)
+            c.get("/social/@linkana")
+            unb = c.post_form("/social/@linkana/unblock", {"back": "profile"})[0]
+            check("nothing of it for somebody who blocked them, not even in the page's source",
+                  blk in (200, 201) and hidden24["blocked"] and not hidden24["line"] and not hidden24["src"],
+                  json.dumps({"block": blk, "unblock": unb, **hidden24}))
+            # Reported, an admin sees their link as words.
+            c = benl.client()
+            c.get("/social/@linkana")
+            rep24 = c.post_json("/social/report", {"kind": "person", "target": "linkana", "reason": "fake", "note": ""})[0]
+            ctx, pg = browser_as(b, adal, "desk")
+            pg.goto(BASE + "/social/reports")
+            pg.wait_for_timeout(900)
+            said24 = pg.evaluate("() => [...document.querySelectorAll('.rep-link')].map(e => ({ text: e.textContent.trim(),"
+                                 " link: !!e.closest('a') || !!e.querySelector('a') }))")
+            close_ctx(ctx, pg)
+            check("a person reported shows an admin their link, as words (never a link to follow)",
+                  rep24 == 202 and any(x["text"] == "Their link: https://lina.example/new" and not x["link"] for x in said24),
+                  json.dumps({"report": rep24, "said": said24}))
+            # Cleared, it is gone.
+            c = lina.client()
+            c.get("/social/you/edit")
+            st24 = c.post_form("/social/you/edit", {"name": "Lina Ink", "bio": "Ink and watercolour.\nMostly cats.", "link": "   "})[0]
+            ctx, pg = browser_as(b, benl, "phone")
+            pg.goto(BASE + "/social/@linkana")
+            pg.wait_for_timeout(900)
+            gone24 = pg.evaluate(LINE24)
+            close_ctx(ctx, pg)
+            check("cleared, it is gone: nothing kept and no line", st24 == 303 and kept() is None and gone24 is None,
+                  f"{st24} {kept()} {gone24}")
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            check("your link: the part ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
 
     if part(10, "no page errors, no console errors, no CSP violations"):
         for p in list(_people.values()):

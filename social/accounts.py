@@ -55,7 +55,7 @@ from flask import (abort, current_app, g, jsonify, redirect, render_template, re
 from werkzeug.routing import BuildError
 
 from . import passkeys
-from .models import (BIO_LINES, BIO_MAX, WAY_BACK_NOTE_MAX, Challenge, Invite, Passkey, Person, Post,
+from .models import (BIO_LINES, BIO_MAX, LINK_MAX, WAY_BACK_NOTE_MAX, Challenge, Invite, Passkey, Person, Post,
                      WayBackAsk, as_utc, new_person_id, new_public_id, utcnow)
 from .security import (client_subject, csrf_token, current_person, guard, origin_ok, over,
                        public_origin, sign_in, sign_out, site, token_ok)
@@ -213,6 +213,79 @@ def check_bio(raw):
     if _hidden_in(bio):
         return None, "bio_chars"
     return bio, None
+
+
+# A web address's own characters (RFC 3986: unreserved, reserved and the
+# percent sign); anything else is encoded or refused (check_link).
+_URL_OK = re.compile(r"^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*$")
+_HOST_LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
+
+
+def check_link(raw):
+    """A person's one link (B08: the owner's "All yes", Dec 17), as it is
+    kept, or why not. Empty is allowed: no link. What is kept is always an
+    https:// web address with a plain name: anaink.com is kept as
+    https://anaink.com, and an http:// address as https://. Refused, kindly:
+    anything that is not a web address (javascript:, mailto:, tel:, data:
+    and every other kind), a name that is not a name (no dot, an IP address,
+    letters outside a-z), a name with a password or a port before or after
+    it (https://good.example@elsewhere.example says one place and opens
+    another), spaces and hidden characters, and more than LINK_MAX. A letter
+    outside ASCII after the name is encoded, as a browser would. Anything but
+    text is no link, answered, never a 500."""
+    from urllib.parse import quote, urlsplit
+    text = unicodedata.normalize("NFC", raw if isinstance(raw, str) else "").strip()
+    if not text:
+        return None, None
+    if len(text) > LINK_MAX:
+        return None, "link_long"
+    if _hidden_in(text) or any(ch.isspace() for ch in text):
+        return None, "link_bad"
+    if "://" in text:
+        scheme, _, rest = text.partition("://")
+        if scheme.lower() not in ("http", "https"):
+            return None, "link_web"
+    else:
+        # "javascript:alert(1)", "mailto:me@x.example": a word and a colon
+        # first, with no dot in the word, is another kind of address.
+        head = re.split(r"[/?#]", text, maxsplit=1)[0]
+        if ":" in head and "." not in head.split(":", 1)[0]:
+            return None, "link_web"
+        rest = text
+    try:
+        parts = urlsplit("https://" + rest)
+        port = parts.port
+    except ValueError:
+        return None, "link_bad"
+    host = parts.hostname or ""
+    labels = host.split(".")
+    if (port is not None or parts.username is not None or parts.password is not None
+            or parts.netloc.lower() != host or len(labels) < 2
+            or not all(_HOST_LABEL.match(x) for x in labels)
+            or not (labels[-1].isalpha() and len(labels[-1]) >= 2 or labels[-1].startswith("xn--"))):
+        return None, "link_bad"
+    after = parts.path or ""
+    if parts.query:
+        after += "?" + parts.query
+    if parts.fragment:
+        after += "#" + parts.fragment
+    after = quote(after, safe="-._~:/?#[]@!$&'()*+,;=%")
+    link = "https://" + host + (after if after not in ("", "/") else "")
+    if not _URL_OK.match(link):
+        return None, "link_bad"
+    if len(link) > LINK_MAX:
+        return None, "link_long"
+    return link, None
+
+
+def link_shown(link):
+    """A kept link as the page says it: its name and the rest, without the
+    https:// in front (anaink.com/shop). As kept, never decoded: an encoded
+    character is shown encoded, so nothing hidden can be smuggled into the
+    words a person reads."""
+    if not isinstance(link, str):
+        return ""
+    return link[len("https://"):] if link.startswith("https://") else link
 
 
 def _body():
