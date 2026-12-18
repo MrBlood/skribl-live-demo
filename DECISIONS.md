@@ -66954,3 +66954,121 @@ ONE ORDER FOR ALL OF IT, smallest first, Cal's sizing (FUTURE.md 6ay): the
 fixes first (no mock, merged on green), then the small, the medium and the
 big, the review's fourteen and these twenty-six together, each mocked first
 unless it is a fix.
+
+## After v331 -- The eyedropper reads paint, three Pencil fixes and a painted line's new colour (M2, M3 and W2, Dec 17 evening)
+
+The owner, Dec 17 evening, once B04 had merged: "Can you keep going? GitHub
+about later.. deleting w15. Wait on render stuff. But bring it up after next
+wave". The next wave is the fixes of FUTURE.md 6ay after B04: M2, M3 and W2,
+W2 as the ideas page put it to the owner ("Yes here means: the new colour
+becomes the paint"). Fixes, so no mock. W15 is done (the unused mock
+deleted, the owner confirming); the About line waits on the owner.
+
+M2, THE EYEDROPPER AND ITS LENS READ THE PAINT. The artwork they read
+(lib/artwork.js stage: the ground, the photo, the ink) left the paint out in
+both editors since watercolor's first step, so over a wash the lens showed
+the paper and the pick was the paper's colour (FUTURE.md 6ax). The stage
+takes an `under` painter now, laid after the photo and before the ink: the
+Pad's water in the drawing's own pixels (padArtwork), and the page's water
+in Flip, dried as the page shows it (paintArtwork, lib/flipwater.js paint).
+
+M3, THE THREE SMALL PENCIL FIXES ("The pens on the papers", KNOWN, NOT DONE):
+- A draw-back's resting picture (lib/drawback.js paintUnder) drew her lines
+  with its own painter, solid, so her Pencil rested plain and her Ink
+  without its feather. It lays them as every painter does now: her Pencil
+  whole through her paper's tooth (lib/grain.js pencilRun), her Ink with its
+  feather.
+- Flip's live Pencil line with a mirror on went past the whole-line Pencil
+  so drawLine could paint its reflections, and the line and its copies were
+  laid a piece at a time until the pen lifted: about a tenth of their pixels
+  changed at the lift. The live line is laid whole now, and each reflection
+  beside it (flip.js paintStatic).
+- With stroke layers switched off (the Tune drawer's Stroke layers), the
+  Pad's live pen, its Play, the link page's replay, a seek, Repeat, the
+  select repaint and the exports walked a Pencil a piece at a time,
+  though the drawing at rest lays it whole. One helper, app.js
+  strokeCompositor, gives each of them its compositor: with the switch off,
+  one that holds only a Pencil on a paper (a see-through Pen line is still
+  painted straight through, darker where it overlaps: off still means off);
+  and the live pen puts a Pencil on its wet layer either way.
+
+W2, A PAINTED LINE RECOLOURED TAKES THE NEW COLOUR AS ITS PAINT. Select's
+Color and Recolor in Flip, and Recolor in the Pad, changed only a Watercolor
+line's soft colour (what a player without watercolor draws), so the chip
+said Colored and the paint stayed. Now the line takes the real paint, or two
+mixed in tenths (the Mix slider's steps), that looks most like the pen's
+colour laid over white, as the paint row's dots show each paint
+(lib/recolor.js painted, nearest in OKLab). Its first point is a new one,
+so each editor's water is worked out again from it; a line already in that
+paint changes nothing and adds no step of undo; and a page's water picture,
+which Play and the files lay, is keyed by its lines' paints as well as
+where they lie (lib/watercolor.js mix), so it is made again, not kept. Cal's
+reading where the page said nothing, until the owner says otherwise: the
+colour is the pen's, the one on the Color button and on Recolor's dot,
+whatever the brush; a line of clear water recoloured takes the paint too.
+
+WHAT IT DOES TO FLIP: shared. The stage, the recolour's paint rule and the
+water's key are one module each for both editors. The mirror fix is Flip's
+own (the Pad lays a mirror's copies at the lift); stroke layers off was the
+Pad's alone (Flip's paintStatic always laid a Pencil whole).
+
+THE PLAYER PAYS NOTHING: its JavaScript grew 336 B (the stage's paint hook
+in app.js, and the helper), paid by the tenth carve, not a raise: the Pad's
+artwork stage and the eyedropper's pick (padArtwork, its canvas and
+sampleColorAt), which only the editors call, moved unchanged from app.js to
+editor_draw.js (-1,077 B). The link page's JavaScript is 170,694 B, 741 B
+lighter than before, and the ratchets follow it down
+(verify_player_isolation, verify_jsstrip). Its reachable lines go 1,865 ->
+1,869 (verify_seam): the helper, and the compositor saying which kind it is,
+since the link page's replay is one of the places that walked a Pencil.
+
+CHECKS, each shown red by breaking what it pins:
+- verify_watercolor "lens" and verify_flipwater "lens": over a wash at rest
+  the pick is the paint as painted there (within 8 a channel); red on the
+  old stage, the pick the paper's (246, 242, 234).
+- verify_penpaper "drawback": her resting picture is the Pad's own painting
+  of her lines; red on the old drawback.js (6,139 pixels off).
+- verify_penpaper "mirror": the live line and its reflection against their
+  resting pixels, 0 off each; red on the old rule (249 and 261 off) and with
+  the reflections' loop taken out (the reflection 2,382 off).
+- verify_penpaper "layersoff": the live line and Play against the drawing
+  at rest, 0 off; the link page's replay against its still picture; a
+  see-through Pen line still darker than one pass, live and played; no
+  replay or export making a compositor but through the helper. Red on the
+  old code, and red for each part broken alone (the live pen, Play, the link
+  page, the replay's rule and the live pen's rule for see-through lines).
+- verify_flipwater "recolour" and verify_watercolor "recolour": Select's
+  Color and Recolor in Flip, Recolor in the Pad: the paint, the water worked
+  out again on screen and in the players' picture, a second Color or tap
+  doing nothing, Undo. Red on the old code, and each part broken alone red
+  in its own row (the paint left out of the key, the Pad's water not woken,
+  no "already that paint", and the old pre-check in a tap, which left an
+  empty step of undo).
+
+FOUND ON THE WAY: the first mirror check could not fail. It gave Flip's
+Pencil an rgba colour where the colour well gives a hex; the Pencil makes
+its own rgba of the hex (lib/brushes.js colorFor), read none from that, and
+both rules fell back to the same plain line. Drawn in a hex, as a person
+draws, the check told the old rule from the fix.
+
+KNOWN, NOT DONE: a recoloured painted line in the Pad's replay plays in its
+new paint from its start (FUTURE.md 6ax): an ink line changes at the
+recolour's moment, and a painted one would need its water worked out again
+there. Not tested here: an iPhone, Safari.
+
+RUNS, side by side (harness/run_parallel.py -j 3, each suite a server of
+its own):
+- On 6c5c5e1 (M2 and M3, before W2 and the carve), 17 of 20 ok: penpaper
+  37/37, beading 37/37, watercolor 39/39, flipwater 38/38, undofast 98/98,
+  padrepeat 26/26, replayspeed 200/200, recolorplay 23/23, padopen 41/41,
+  exportui 70/70, docs 164/164, reveal 42/42, smudgeblur 95/95, flipspeed
+  20/20, parity 436/436, socialdrawback 246/246, tools 166/166. The three
+  reds were Cal's, and defects, not load: seam 598/599 (the reachable lines
+  past 1,865), jsstrip 38/40 and player_isolation 84/85 (the player's bytes,
+  84/85 alone too). The note on the ceiling and the carve answer them.
+- On caf4ec2, the code as it merges, 16 of 16 ok: recolor 118/118,
+  watercolor 43/43, recolorplay 23/23, flipwater 43/43, visual 81/81,
+  surfaces 16/16, seam 599/599, bigcanvas 79/79, tools 166/166, docs
+  164/164, jsstrip 40/40, player_isolation 85/85, penpaper 37/37, learncard
+  150/150, parity 436/436, socialdrawback 246/246.
+The full battery was not run here; main's full run follows the merge.
