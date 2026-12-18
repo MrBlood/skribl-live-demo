@@ -138,7 +138,8 @@ ENV = dict(os.environ, DATABASE_URL=f"sqlite:///{DB}", SECRET_KEY="verify-editpo
            # answered (social_posts.drawn_on_skribl_id), as the owner's switch does on the live site.
            SKRIBL_SOCIAL_TWO_HANDS="1",
            # THE SITE'S OWN ADDRESS, as blooby.app is: 127.0.0.1 here; every other request asks at localhost.
-           SKRIBL_SOCIAL_HOME_HOSTS="127.0.0.1")
+           # Unlocked: the lock is verify_lock's (app.py, _site_lock).
+           SKRIBL_SOCIAL_HOME_HOSTS="127.0.0.1", BLOOBY_LOCK="0")
 for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
           "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS", "SKRIBL_SQLITE_FOREIGN_KEYS", "SKRIBL_MEDIA_BACKEND"):
     ENV.pop(k, None)

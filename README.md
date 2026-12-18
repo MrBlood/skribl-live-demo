@@ -321,7 +321,9 @@ All optional in development, where safe defaults apply. **`SECRET_KEY` is requir
 
 Blooby's own addresses (`SKRIBL_SOCIAL_HOSTS`, `SKRIBL_SOCIAL_HOME_HOSTS`,
 `SKRIBL_SOCIAL_MOVED_HOSTS`) and the rest of the site's settings are in
-`docs/SOCIAL-SITE.md`, "The move to blooby.app".
+`docs/SOCIAL-SITE.md`, "The move to blooby.app"; the lock that shows
+everybody but the site's admin the splash (`BLOOBY_LOCK`, on by itself where
+`SKRIBL_SOCIAL_HOME_HOSTS` is set, `0` opens it) in its section 134.
 
 ## Deploy
 

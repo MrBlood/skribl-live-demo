@@ -203,6 +203,8 @@ BATCHES = [
     ["verify_videoexport.py"],             # measures — records real WebM in Chromium and reads its tracks
     # A credit at the end (I28, the owner's "Yes to all", Dec 18): its own server, the site at home.
     ["verify_credit.py"],                  # measures — records real WebM in Chromium and reads its sound, fading
+    # The site, locked (the owner's "All yes", Dec 18): its own server, restarted with the lock on.
+    ["verify_lock.py"],                    # measures — the splash read until it rests, the line's ink off the paint; its own server
     # store: posts through both editors' sheets to the shared server (one
     # unticked, one ticked, per surface) and reads the listing back, so it
     # stays out of verify_deletion_foundation's batch.

@@ -55,12 +55,35 @@
  * as Skribl's hello is asked for: every suite's browser is a tab, and a desk's
  * with a mouse, so it never meets the first visit's show either unless it asks
  * for that one (window.__bloobySplashDesk) or says it is a person (no
- * navigator.webdriver). */
+ * navigator.webdriver).
+ *
+ * THE SITE, LOCKED (the owner, Dec 18; social/lock.py, locked.html): there
+ * the splash is the page, and the page's own <html> says so (is-splashing,
+ * is-splash-first and is-splash-rest, so a browser that runs no script still
+ * shows the night). Every load plays the first time's show, nothing is kept
+ * of it, and nothing lets it go (no LONGEST): splash.js rests on its last
+ * frame (THE REST). While it plays, the line under it waits
+ * (is-splash-playing). */
 (function () {
   'use strict';
   var LONGEST = 9000;
   var me = document.currentScript;
   var root = document.documentElement, nav = window.navigator;
+  function ask(href, as) {
+    if (!href) return;
+    var l = document.createElement('link');
+    l.rel = 'preload'; l.as = as; l.href = href;
+    if (as === 'fetch') l.crossOrigin = 'anonymous';
+    document.head.appendChild(l);
+  }
+  function pictures() {
+    if (me) { ask(me.getAttribute('data-word'), 'fetch'); ask(me.getAttribute('data-jump'), 'image'); }
+  }
+  if (root.classList.contains('is-splash-rest')) {
+    root.classList.add('is-splash-playing');
+    pictures();
+    return;
+  }
   var app = nav.standalone === true || window.__bloobySplashForce === true;
   try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
   var again = false;
@@ -85,14 +108,7 @@
   }
   root.classList.add('is-splashing');
   if (first) root.classList.add('is-splash-first');
-  var ask = function (href, as) {
-    if (!href) return;
-    var l = document.createElement('link');
-    l.rel = 'preload'; l.as = as; l.href = href;
-    if (as === 'fetch') l.crossOrigin = 'anonymous';
-    document.head.appendChild(l);
-  };
-  if (me) { ask(me.getAttribute('data-word'), 'fetch'); ask(me.getAttribute('data-jump'), 'image'); }
+  pictures();
   var NIGHT = '#0f1218';
   var metas = document.querySelectorAll('meta[name="theme-color"]');
   for (var i = 0; i < metas.length; i++) {

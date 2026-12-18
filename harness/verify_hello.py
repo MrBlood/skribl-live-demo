@@ -644,7 +644,9 @@ def site_server():
     tmp = tempfile.mkdtemp(prefix="hello-site-")
     env = dict(os.environ, DATABASE_URL="sqlite:///" + os.path.join(tmp, "site.db"),
                SECRET_KEY="verify-hello-site", SKRIBL_STAND_IN="0", SKRIBL_ALLOW_SQLITE="1",
-               SKRIBL_SOCIAL_HOME_HOSTS=SITE_HOST, SKRIBL_RATE_MAX_POSTS="100000")
+               SKRIBL_SOCIAL_HOME_HOSTS=SITE_HOST, SKRIBL_RATE_MAX_POSTS="100000",
+               # unlocked: the lock is verify_lock's (app.py, _site_lock)
+               BLOOBY_LOCK="0")
     for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_CSRF_PROTECT"):
         env.pop(k, None)
     subprocess.run([sys.executable, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
@@ -1247,7 +1249,8 @@ print("RESULT " + json.dumps(out))
     for name, homes in (("named", "blooby.example"), ("none", "")):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, DATABASE_URL="sqlite:///" + os.path.join(tmp, "p.db"), SKRIBL_STAND_IN="0",
-                       SECRET_KEY="verify-hello-pages", SKRIBL_ALLOW_SQLITE="1", SKRIBL_SOCIAL_HOME_HOSTS=homes)
+                       SECRET_KEY="verify-hello-pages", SKRIBL_ALLOW_SQLITE="1", SKRIBL_SOCIAL_HOME_HOSTS=homes,
+                       BLOOBY_LOCK="0")
             env.pop("SKRIBL_CSRF_PROTECT", None)
             r = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
             line = next((ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")), None)

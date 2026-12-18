@@ -202,8 +202,10 @@ raise SystemExit(0)
 def ask_app(env=None, prelude=""):
     with tempfile.TemporaryDirectory() as tmp:
         e = dict(os.environ)
+        # Unlocked (BLOOBY_LOCK=0): the site's own address as it is; the lock is verify_lock's.
         e.update({"DATABASE_URL": "sqlite:///" + os.path.join(tmp, "social.db"),
-                  "SKRIBL_STAND_IN": "0", "SECRET_KEY": "verify-social-only", "SKRIBL_ALLOW_SQLITE": "1"})
+                  "SKRIBL_STAND_IN": "0", "SECRET_KEY": "verify-social-only", "SKRIBL_ALLOW_SQLITE": "1",
+                  "BLOOBY_LOCK": "0"})
         e.update(env or {})
         out = subprocess.run([sys.executable, "-c", APP.format(prelude=prelude)], cwd=ROOT, env=e,
                              capture_output=True, text=True, timeout=120)

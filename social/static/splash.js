@@ -42,10 +42,21 @@
  * page starts by itself (Home's first visit, a post's own page, a drawing
  * answer landed on) would stop the splash's, unseen under it. Each asks
  * BloobySplash.after(fn), which runs fn at once without a splash, or as the
- * splash has gone. */
+ * splash has gone.
+ *
+ * THE REST (the site, locked: the owner, Dec 18; social/lock.py): where the
+ * splash is the page (is-splash-rest), it never goes. The first time's show
+ * plays, and where it would fade into the page it rests instead, on its last
+ * frame: the word whole, the lamp and its light, Blooby in his last pose; the
+ * stage painted again if the screen turns. Then the line under it comes up
+ * (is-splash-playing comes off: social.css, THE SITE, LOCKED). Nothing cuts it
+ * short (no tap, click or key lets it go) and it waits longer for its
+ * pictures (PATIENT, not LATE); under Reduce Motion it rests as the still show
+ * ends. A show that cannot play (a picture or the player missing) rests as the
+ * still one does, the light on him in his last pose, and the line comes up. */
 (function () {
   'use strict';
-  var LATE = 1500, REST = 250, STILL = 700, FADE = 480;
+  var LATE = 1500, REST = 250, STILL = 700, FADE = 480, PATIENT = 8000;
   // THE SHOW'S BEATS (ms), as the films the owner said yes to: the dark before the word draws itself (as long as
   // the show's own fade, so no line of it is drawn half seen); from its period at rest to the lamp (the first
   // time); from the show coming up to the lamp (every time after); the lamp's lens warming before its light comes
@@ -82,9 +93,10 @@
   var img = jump && jump.querySelector('img');
   var shadow = el && el.querySelector('.splash-shadow');
   var first = root.classList.contains('is-splash-first');
+  var resting = root.classList.contains('is-splash-rest');
   var still = false;
   try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* moving, then */ }
-  var gone = false, late = 0;
+  var gone = false, rested = false, late = 0;
 
   // THE STAGE, PAINTED HERE: the night, the lamp and its light. Painted, not a CSS gradient (the owner, Dec 5,
   // with a screenshot from the Home Screen app: "What's going on with the spotlight?"): a light that fades as
@@ -352,7 +364,25 @@
     });
   }
 
+  // THE REST: the show stays where it ended (played), or, where it could not play, the light comes up on him in
+  // his last pose; then the line under it comes up.
+  function settle(played) {
+    if (rested) return;
+    rested = true;
+    window.clearTimeout(late);
+    if (!played && el) {
+      if (img && !img.getAttribute('src')) img.src = img.getAttribute('data-src');
+      el.classList.add('is-on', 'is-lamp', 'is-lit', 'is-still');
+    }
+    root.classList.remove('is-splash-playing');
+  }
+  function done() {
+    if (resting) settle(true);
+    else leave();
+  }
+
   function leave() {
+    if (resting) { settle(false); return; }
     if (gone) return;
     gone = true;
     window.clearTimeout(late);
@@ -452,7 +482,7 @@
       el.classList.add('is-still');
       player.seek(rest);
       el.classList.add('is-on', 'is-lamp', 'is-lit');
-      window.setTimeout(leave, LIT + STILL);
+      window.setTimeout(done, LIT + STILL);
       return;
     }
     function after(ms, fn) { window.setTimeout(function () { if (!gone) fn(); }, ms); }
@@ -479,7 +509,7 @@
       (function watch() {
         if (gone) return;
         var h = player.playhead();
-        if (!h.playing && h.ms >= total - 1) { after(REST, leave); return; }
+        if (!h.playing && h.ms >= total - 1) { after(REST, done); return; }
         window.requestAnimationFrame(watch);
       })();
     }
@@ -505,9 +535,11 @@
   }
 
   if (!el || !box || !img || !shadow || !window.SkriblInline || !window.fetch || !window.Promise) { leave(); return; }
-  el.addEventListener('pointerdown', leave);
-  document.addEventListener('keydown', leave, { once: true });
-  late = window.setTimeout(leave, LATE);
+  if (!resting) {
+    el.addEventListener('pointerdown', leave);
+    document.addEventListener('keydown', leave, { once: true });
+  }
+  late = window.setTimeout(leave, resting ? PATIENT : LATE);
 
   var drawing = window.fetch(el.getAttribute('data-splash'), { credentials: 'same-origin' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -522,12 +554,12 @@
   window.addEventListener('resize', restage);
   Promise.all([drawing, picture])
     .then(function (got) {
-      if (gone) return;
+      if (gone || rested) return;
       var payload = got[0], added = marks(payload, first ? WINK : BLINK);
       var player = window.SkriblInline.attach(box, payload);
       if (!player) throw new Error('not the player\'s markup');
       (function ready() {
-        if (gone) return;
+        if (gone || rested) return;
         if (!player.state().loaded) { window.requestAnimationFrame(ready); return; }
         play(player, payload, added);
       })();
