@@ -67594,3 +67594,50 @@ Shown red: six single breaks, each in a worktree of its own (the Sign in
 in a browser's tab, not in the app, there while the show plays, visible
 but faded while it plays, 28px to a finger, leading Home). Main's full run
 after the lock itself (#1395) green.
+
+## After v331 -- blooby.app stays in Google as "coming soon" (the owner's pick, Dec 18 midday)
+
+The owner, at 12:30 PM, with a screenshot of Google's results for "blooby"
+(blooby.app listed with a plain globe for its icon, "Blooby — Draw, Animate
+& Share" and the homepage's description, between a "Blooby" desktop mascot
+and two apps called Blobby and Blobi): "Before we continue, should there be
+an icon for blooby.app? What should it say?"
+
+Cal's answer: it has one already, the waving Blooby every page names (the
+tab's icon), which Google had not picked up yet; but the lock (the entry
+above, "Search engines are asked to stay out") tells Google to leave every
+page out, so the whole listing would go at Google's next visit and come back
+only days or weeks after the site opens. Two choices: keep the front page in
+Google as "coming soon" (Cal's pick: other things are already called Blooby,
+and a listing that says "Coming soon" shows nothing of anybody's), or keep
+it out. The owner: "Keep blooby.app in Google as 'coming soon'".
+
+BUILT:
+- THE FRONT PAGE, LISTED (social/lock.py front and page; locked.html): the
+  site's address with no path (a query or none) answers the resting splash
+  with no noindex, the homepage's title ("Blooby — Draw, Animate & Share"),
+  the description "Coming soon." and the homepage's own ("Draw on Blooby,
+  watch each stroke play back, and make flipbooks to share with friends."),
+  its canonical address https://blooby.app/, the preview's tags as the
+  homepage's were (og:type, site_name, title, description, url; the
+  twitter card), and Blooby's icon. A link to it in a message reads the
+  same. Still no-store, and still nothing of anybody's.
+- EVERY OTHER ADDRESS stays out (noindex, the name alone), as the lock was
+  said yes to: "this undoes one line of the lock, for the front page only".
+- BLOOBY AT /favicon.ico (app.py _site_favicon), said in the same answer:
+  it answered the splash page while locked (and a missing page before);
+  now the waving Blooby itself, image/png, kept a day, at the site's
+  address, locked or not (social/lock.py OPEN). The Render address sends it
+  on to blooby.app with everything else.
+
+The words "Coming soon." live once (social/lock.py SOON): the line under the
+splash and the description's start.
+
+NOT TESTED HERE: Google itself. It reads the front page again on its own
+schedule; its icon can take days to weeks to show.
+
+CHECKS: verify_lock, three rows more (the front page listed, with a query
+too; /favicon.ico Blooby's icon, unlocked and locked) and section 2's and
+section 6's lists without and with them.
+
+RUNS: @@RUNS3@@
