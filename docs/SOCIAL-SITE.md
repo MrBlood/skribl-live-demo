@@ -7275,3 +7275,48 @@ whom she follows as ever; Load more; her page's line and Change; her ⋯'s
 three pills in order, kept at once, the line following; nobody else's ⋯ and
 her art post's; Settings, kept, and three kinds of new post), and
 `verify_socialreposts.py` 23, which reads Settings' three pills.
+
+## 133. Search finds posts of words (Dec 18)
+
+The outside review's B13 and the owner's "Yes to all" to its mock, A
+(https://claude.ai/artifact/2PTXBPf6hG8YwYr9U1ujPc; DECISIONS.md, "Search
+finds posts of words"). Search read every post's words already, but a post
+of words alone never showed: a result needed a drawing to be a tile.
+
+    /social/search?q=<words>&who=posts
+                                    See all of the posts: every one that
+                                    matches, newest first, Home's own list,
+                                    a page of twenty
+    /social/search/more?q=<words>&who=posts[&before=<cursor>]
+                                    its next page, as Home's own cards
+
+**On Search** (`gallery.found_posts`, `_people.html` `posts_box`,
+`search.html`): between People and the drawings, "Posts" in People's own
+heading, two of Home's own cards (`posts.cards`, `_post.html` `post_card`),
+newest first, 10px apart as mocked, and See all at the heading's end in
+People's own small violet words (16px, 600, 44px: 7.63:1 in light, 9.89:1
+in dark) when more than two match. Two, so a row of drawings still starts on
+a phone's first screen (675px down in CI's face, of 874). With posts and no
+people, the drawings keep their heading; with posts and no drawings, "No
+drawings match that." The section comes and goes with the People part as
+the box is typed in (explore.js), and its cards work as Home's: their ⋯,
+repost, heart and mute, with Home's own scripts and sheets on the page.
+
+**What is found**: a post with no drawing of its own (words alone, a quote
+of words among them) whose words, or whose maker's name or @handle, hold
+the search, as the drawings are found. A post with a drawing stays a tile
+among the drawings. Every rule Home's has: nothing taken down, nobody taken
+down, nobody a block hides either way, nobody the viewer muted.
+
+**The box's words**: "Search people, posts and drawings", and before a
+search "Find people, posts and drawings." The Gallery's box keeps its own,
+"Search people and drawings": the Gallery is art, and finds no posts of
+words.
+
+Checks: `verify_socialsearch.py` 14 (the section between People and the
+drawings, its two cards newest first, See all; a drawn post a tile, never a
+card; nothing taken down, muted or across a block; See all's page, twenty
+then Load more; typed in the box; a card's ⋯; its look, light and dark,
+phone and desk, and a row of drawings on a phone's first screen; the
+Gallery as it was; signed out the same), and section 13 reads the new
+words.

@@ -67369,3 +67369,56 @@ own): on b0c1aee, 27 of 27 ok: credit 18/18, hostseams 200/200, docs
 hello 52/52, editpost 45/45, social 59/59, contrast 361/361, contrastdark
 361/361. verify_mp4 skips here (no H.264 in this Chromium); CI's mp4 lane
 runs it in real Chrome after the merge.
+
+## After v331 -- Search finds posts of words (B13: the owner's "Yes to all", Dec 18 morning)
+
+The next in FUTURE.md 6ay's order after I28, the outside review's B13
+("Search finds words-only posts"), mocked first: "Search finds posts of
+words" (https://claude.ai/artifact/2PTXBPf6hG8YwYr9U1ujPc), Search's own
+page shot with each option over it, phone and desk, light and dark, today's
+beside each, measured. Search read every post's words already, but a post
+of words alone never showed: a result needed a drawing to be a tile. The
+owner, to it and the two mocks beside it: "Yes / Yes to all", the three
+choices with Cal's first in each:
+
+1. HOW A POST OF WORDS SHOWS: A, a Posts section of Home's own cards
+   between People and the drawings (not B, each a tile among the drawings).
+2. HOW MANY BEFORE SEE ALL: two, so a row of drawings still shows on a
+   phone (not three, as People has).
+3. THE BOX'S WORDS: "Search people, posts and drawings".
+
+BUILT as mocked:
+- THE SECTION (_people.html posts_box; gallery.found_posts; search.html):
+  "Posts" in People's own heading, two of Home's own cards, newest first,
+  10px apart, See all at the heading's end when more match. It comes and
+  goes with the People part as the box is typed in (explore.js), and with
+  posts and no drawings it says "No drawings match that."
+- WHAT IS FOUND: a post with no drawing of its own (a quote of words among
+  them) whose words, or whose maker's name or @handle, hold the search, as
+  the drawings are found; a post with a drawing stays a tile. Every rule
+  Home's has: nothing taken down, nobody taken down, nobody a block hides
+  either way, nobody muted.
+- SEE ALL, its own page (?who=posts): "Posts" at its top with the way back
+  to the search, the box keeping to posts, Home's own list, twenty a page,
+  Load more.
+- THE CARDS WORK AS HOME'S: their ⋯, repost, heart and mute; Search now
+  loads Home's own scripts and sheets.
+- THE WORDS: the box "Search people, posts and drawings", and before a
+  search "Find people, posts and drawings." The Gallery's box keeps "Search
+  people and drawings": the Gallery is art and finds no posts of words.
+
+ONE CHANGE FROM THE MOCK, said here: See all wears People's own small violet
+words, 16px with its ›, where the mock drew 15px. The two See alls sit on
+one page and the mock's own words were "as People's See all": SAME ROLE,
+SAME TOKEN. 7.63:1 in light and 9.89:1 in dark, as mocked; 44px.
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing; Search is the site's.
+
+CHECKS: verify_socialsearch 14 (the section's place between People and the
+drawings, its two cards, See all; a drawn post a tile, never a card;
+nothing taken down, muted or across a block; See all's page, twenty, then
+Load more in order; typed in the box, two alone with no See all, no
+drawings said kindly; a card's ⋯ opening its sheet; its look in light and
+dark, phone and desk, the drawings still on a phone's first screen, 675px
+down in CI's own face; the Gallery as it was; signed out the same), and
+section 13 reads Search's new words.
