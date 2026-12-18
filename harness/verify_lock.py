@@ -88,7 +88,7 @@ def stopped(n, exc):
 
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageChops
     from playwright.sync_api import sync_playwright
 except ImportError as exc:
     print(f"SUITE-SKIPPED: {exc}")
@@ -604,12 +604,26 @@ with sync_playwright() as pw:
                 check(f"{screen}: \"Coming soon.\" in the icon's lilac at 17px, 4.5:1 or more on the purple it is"
                       f" painted on (8.2:1 as mocked)", ln["words"] == "Coming soon." and ln["size"] == "17px"
                       and r >= 4.5 and abs(r - 8.2) < 0.6, f"{round(r, 2)} {ink} on {ground}")
-                pg.mouse.click(DESK["viewport"]["width"] // 2 if screen == "desk" else 201, 300)
+                # A tap on the word itself (a click on a desk), then two keys: the splash stays, and the word
+                # stays as it rested, pixel for pixel (its player is not woken by the tap).
+                word = pg.evaluate("() => { const r = document.querySelector('.splash-word').getBoundingClientRect();"
+                                   " return [r.left, r.top, r.width, r.height]; }")
+                box = (round(word[0]), round(word[1]), round(word[0] + word[2]), round(word[1] + word[3]))
+                before = img.crop(box)
+                at = (word[0] + word[2] / 2, word[1] + word[3] * 0.46)
+                if screen == "phone":
+                    pg.touchscreen.tap(*at)
+                else:
+                    pg.mouse.click(*at)
                 pg.keyboard.press("Escape")
-                time.sleep(1.0)
+                pg.keyboard.press("Space")
+                time.sleep(1.2)
                 after = pg.evaluate(STATE)
-                check(f"{screen}: a tap or a key never lets it go", after["display"] == "block"
-                      and after["opacity"] == "1" and "is-splashing" in after["html"], json.dumps(after))
+                moved = ImageChops.difference(before, Image.open(io.BytesIO(pg.screenshot())).convert("RGB").crop(box)
+                                              ).getbbox()
+                check(f"{screen}: a tap on the word or a key never lets it go, and the word stays as it rested",
+                      after["display"] == "block" and after["opacity"] == "1" and "is-splashing" in after["html"]
+                      and moved is None, json.dumps([after, moved]))
                 close_ctx(ctx, pg)
             ctx, pg = browser(b, "phone", reduced=True)
             pg.goto(BASE + "/social/")
