@@ -67793,3 +67793,100 @@ BUILT as mocked:
   the full screen (.db-lit), where the bar's lit Draw back is out of sight.
 - PAD AND FLIP: a posted Flip plays in the same full screen and gets the
   same Draw back; the editors do not change.
+
+## After v331 -- Handoff, Dec 18 evening: the lock, Letters side by side, Draw back from the full screen; main green
+
+The session that began Dec 17 in the morning (Mountain Time), after the
+handoff above, ran through Dec 18. The owner, Dec 18, about 4:50 PM:
+"Finish up. And tidy up. We should start a new session when we finish the
+round". Not sealed since v331, and that is fine.
+
+MERGED (each with its own entry above):
+- #1384 (Dec 17, 2:50 PM): the outside review, picked: sixteen yes in order
+  of work (docs).
+- #1385 (3:38 PM): the GIF library joins I20, and every other idea on a
+  page (docs).
+- #1386 (6:15 PM): everyone in your people lists (B04).
+- #1387 (7:42 PM): the eyedropper reads paint, three Pencil fixes and a
+  painted line's new colour (M2, M3, W2).
+- #1388 (7:56 PM): Two hands stays off until it is finished (docs).
+- #1389 (9:32 PM): one link on your page (B08), and #1391 (9:38 PM) its
+  line in FUTURE.md.
+- #1392 (Dec 18, 7:13 AM): who can comment (B06).
+- #1393 (7:49 AM): a credit at the end of an export (I28).
+- #1394 (8:37 AM): Search finds posts of words (B13).
+- #1395 (10:58 AM): the site, locked: only the owner gets past the splash
+  (the owner's own ask that morning, not on the list).
+- #1396 (12:17 PM): the lock's Sign in, in the Home Screen app only.
+- #1397 (1:02 PM): blooby.app stays in Google as "coming soon"; Blooby at
+  /favicon.ico.
+- #1399 (3:23 PM): Letters side by side on a desk (W9).
+- W8PR (this entry's pull request): Draw back from the full screen (W8).
+
+MAIN: green at f5770fe (#1399), every job, read at 4:31 PM. W8's own run is
+read after it merges, before the owner is told the new session can start;
+the next session's starter says how it went (a red there runs once more and
+is named, as always). Reds since the last handoff, each named and each green
+after: at 3e3682f (#1387) and again at db2efef (#1396), `verify_drawerreveal`
+220/221 on postgresql 5/8, the same row of Flip's music both times ("...
+length: ...gliding there, never back up", a phone's, then a desk's), green
+on sqlite and here; at db2efef also `verify_musictimeline` 183/184 on the
+same shard ("held near the edge that already shows the song's start"),
+green here; at 8f5df07 (#1397) `verify_socialfollow` 88/89 on postgresql
+6/8, a count read on a timer, fixed in #1399 (it waits for the words now).
+Each red-main issue closed itself at the next green push (#1390, #1398).
+
+OPEN: nothing. No pull request, no scheduled task, no server; the session
+branch holds only what main holds. GitHub holds 150 branches besides main
+(149 on Dec 17, every one merged; the session branch among them): Y6, "the
+old branches", on the Later list, the owner's to delete. The mocks of this session are private artifacts,
+each named in its own entry above; none needs anything.
+
+THE OWNER'S CALLS ON FILE (none asked and waiting):
+- THE ORDER OF WORK (FUTURE.md 6ay, "The ideas on file, picked"), next:
+  11 W5 Peel the wrapping with a finger (6av); 12 W7 "Drawn in 47 min" on
+  the wrapping (6av); 13 M4 the Studio's next bits; 14 N5 Blooby's other
+  poses; 15 W1 Let it dry in every replay; 16 N4 your own replay settings;
+  then the medium, from 17, I20 with the owner's GIF library (one sticker
+  tray). Each mocked first (light and dark, a phone and a desk, now beside
+  it, measured), built on the owner's yes.
+- THE OWNER'S OWN STEPS: Y5 GitHub's About line (the owner sets it); X4's
+  switch on Render once item 31 is built. Render, which the owner asked on
+  Dec 17 to wait and be brought up after that evening's wave ("Wait on
+  render stuff. But bring it up after next wave"): Y1, Render's Health Check
+  Path set to /healthz, is on the Later list, not known whether done
+  (/healthz answers 200 under the lock). The lock is on at Render by
+  default (`BLOOBY_LOCK`; docs/SOCIAL-SITE.md section 134).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after W8's merge. Then the
+next in the order, W5, Peel the wrapping with a finger (FUTURE.md 6av):
+mock it first, and ask in plain words under the pictures.
+
+LEARNED, FOR THE NEXT SESSION:
+- Name the affected suites one by one, the source suites too. W9's first
+  version read Letters' first page beside the two of you on every screen,
+  and `verify_letterpages` (no browser, a page's reads) went red in the
+  pull request's smoke; it reads the files the diff touched and had not
+  been run here.
+- A count read on a timer reads too early on CI's slowest lane: wait for
+  the words to say what they should (`verify_socialfollow`, after #1397).
+- A drawing on Repeat never ends: a check that plays one to its end turns
+  Repeat off first (`verify_socialposts` 18 sets Repeat earlier on).
+- The Pad's first open in this box is slow when the server is cold (5.4 s,
+  then 0.7 s): a picture of where a tap lands waits for the editor to say
+  so ("Drawing back on Ana's"), never a fixed time. A blank Pad in a quick
+  shot is the Pad loading.
+- Breaks run under the system python3 skip every suite (exit 77, no
+  Playwright) and read as "not red": run them with /tmp/skribl-venv/bin/
+  python3 and read each suite's last line.
+- A run started with `( ... ) &` inside a backgrounded command outlives it:
+  wait on the log's own last line, not on the command.
+- A script laid over the site's pages in a mock cannot use `new Function`
+  (the site's CSP): inline the helper.
+- One red to look at, when the owner wants it: `verify_drawerreveal`'s
+  Flip music "length ... gliding there" row, red twice in two days on
+  postgresql 5/8 and green everywhere else. A check of motion read on
+  every frame is the first suspect ("A CHECK OF MOTION MUST NOT HELP THE
+  MOTION").
+- After each merge the session branch restarts from main (force-with-lease,
+  merged history only), or the stop hook calls the merged commit unpushed.
