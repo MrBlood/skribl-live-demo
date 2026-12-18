@@ -63,7 +63,10 @@
  * shows the night). Every load plays the first time's show, nothing is kept
  * of it, and nothing lets it go (no LONGEST): splash.js rests on its last
  * frame (THE REST). While it plays, the line under it waits
- * (is-splash-playing). */
+ * (is-splash-playing). And in the Home Screen app, and only there, the page
+ * says is-app (the owner's "Yes", Dec 18, to the mock's C there): its Sign
+ * in shows (social.css, THE SITE, LOCKED), as the app has no address bar to
+ * reach the sign-in page by. */
 (function () {
   'use strict';
   var LONGEST = 9000;
@@ -79,13 +82,15 @@
   function pictures() {
     if (me) { ask(me.getAttribute('data-word'), 'fetch'); ask(me.getAttribute('data-jump'), 'image'); }
   }
+  var installed = nav.standalone === true;
+  try { installed = installed || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
   if (root.classList.contains('is-splash-rest')) {
+    if (installed) root.classList.add('is-app');
     root.classList.add('is-splash-playing');
     pictures();
     return;
   }
-  var app = nav.standalone === true || window.__bloobySplashForce === true;
-  try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
+  var app = installed || window.__bloobySplashForce === true;
   var again = false;
   try { again = /[?&]splash=again(&|$)/.test(window.location.search); } catch (e) { /* none, then */ }
   var desk = false;

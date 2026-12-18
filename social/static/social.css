@@ -715,6 +715,21 @@ html.is-splashing body { overflow: hidden; }
 }
 html.is-splash-playing .lock-line { opacity: 0; }
 html.is-splash-rest .splash { pointer-events: none; }
+/* IN THE HOME SCREEN APP, A WAY IN (the owner's "Yes", Dec 18, to the mock's
+   C there, and only there: a sign-in lasts 30 days and the app has no
+   address bar): the mock's small Sign in at the top right, in the line's
+   lilac, 600 15px, 44px to a finger, 11:1 on the night it sits on, coming up
+   with the line once the show has rested (hidden, so no key reaches it
+   before). A browser's tab never shows it: there the splash is B, as chosen
+   (html.is-app is the app's alone, splash-boot.js). */
+.lock-signin { display: none; }
+html.is-app .lock-signin {
+  position: fixed; z-index: 201; right: max(16px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top));
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  color: var(--splash-line); text-decoration: none; font: 600 15px/1 var(--font);
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+html.is-app.is-splash-playing .lock-signin { opacity: 0; visibility: hidden; }
 
 /* THE APP'S TOP EDGE (the owner, Nov 15, from the Home Screen app: "the top
    bar is fuzzy on top (top of blooby is blurry)"). iOS 26 lays a glass blur

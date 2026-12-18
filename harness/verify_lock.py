@@ -32,13 +32,19 @@ and app.py, _site_lock.
  7. THE OWNER SIGNS IN UNDER THE LOCK: signed out, the splash; the sign-in
     page's passkey, and Home. And the way back in for a lost passkey: a
     one-time link (the site's CLI) on a new device, its passkey made, and
-    Home.
+    Home. And in the Home Screen app, signed out: the splash's own Sign in,
+    the passkey, and Home.
  8. THE SPLASH RESTS, on a phone and a desk: the first time's show plays
     (the word, the lamp, Blooby's jump), the line waits while it plays, then
     it rests on its last frame and "Coming soon." comes up, 4.5:1 or more on
     the purple it is painted on (8.2:1 as mocked); a tap or a key never lets
     it go. Under Reduce Motion it rests still, the light on him in his last
     pose; a show that cannot play (a picture missing) rests the same way.
+    In a browser's tab no Sign in anywhere (B, as chosen); in the Home Screen
+    app (the owner's "Yes" to C there), the mock's small Sign in at the top
+    right, waiting while the show plays, then up with the line: 600 15px,
+    44px, 11:1 on the night as painted, nothing over it, opening the sign-in
+    page.
     With no script, the night and the line at once. The splash is an
     image named Blooby; the line is words a screen reader reads. A link's
     preview: the name alone (title, og:title), no description and no picture.
@@ -274,12 +280,14 @@ def join(b, link, handle, name):
     return p
 
 
-def browser(b, screen="phone", reduced=False, js=True, cookies=None):
+def browser(b, screen="phone", reduced=False, js=True, cookies=None, app=False):
     kw = {"reduced_motion": "reduce"} if reduced else {}
     ctx = b.new_context(color_scheme="dark", java_script_enabled=js,
                         extra_http_headers={"X-Forwarded-For": address()},
                         **(PHONE if screen == "phone" else DESK), **kw)
     ctx.add_init_script(WATCH)
+    if app:
+        ctx.add_init_script(APP)
     if cookies:
         ctx.add_cookies(cookies)
     pg = ctx.new_page()
@@ -334,6 +342,16 @@ STATE = """() => { const s = document.getElementById('bloobySplash'), cs = getCo
            line: getComputedStyle(document.querySelector('.lock-line')).opacity,
            pose: (() => { const i = s.querySelector('.splash-jump img'); return i ? getComputedStyle(i).transform : ''; })(),
            img: (() => { const i = s.querySelector('.splash-jump img'); return !!(i && i.complete && i.naturalWidth); })() }; }"""
+# The Home Screen app, as iOS says it (navigator.standalone), before any of the page's scripts run.
+APP = "Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true });"
+# The lock's Sign in as it is painted, and what a finger at its middle reaches.
+SIGNIN = """() => { const a = document.querySelector('.lock-signin'), cs = getComputedStyle(a), r = a.getBoundingClientRect();
+  const range = document.createRange(); range.selectNodeContents(a); const t = range.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { display: cs.display, visibility: cs.visibility, opacity: cs.opacity, words: a.textContent.trim(),
+           size: cs.fontSize, weight: cs.fontWeight, color: cs.color, box: [r.left, r.top, r.width, r.height],
+           text: [t.left, t.top, t.width, t.height], right: innerWidth - r.right, hit: !!hit && (hit === a || a.contains(hit)),
+           app: document.documentElement.classList.contains('is-app'), href: a.getAttribute('href') }; }"""
 # Which of his seven poses shows: the strip's shift, against its own width (the seventh, his last: -6/7).
 POSE = """() => { const i = document.querySelector('.splash-jump img');
   return new DOMMatrix(getComputedStyle(i).transform).m41 / i.offsetWidth; }"""
@@ -576,6 +594,22 @@ with sync_playwright() as pw:
                   and fresh.pg.locator("[data-make]").count() > 0,
                   f"{link and link.split('#')[0]} {fresh.pg.url}")
             fresh.ctx.close()
+            # And in the Home Screen app, signed out (a sign-in lasts 30 days; the app has no address bar).
+            owner.ctx.add_init_script(APP)
+            owner.ctx.clear_cookies()
+            pg.goto(BASE + "/social/")
+            _, took = rest_of(pg)
+            with pg.expect_navigation(timeout=20000):
+                pg.click(".lock-signin")
+            pg.wait_for_function("() => document.readyState === 'complete'")
+            on_signin = pg.url.split("?")[0].endswith("/social/signin")
+            with pg.expect_navigation(timeout=20000):
+                pg.click('button[data-passkey="signin"]')
+            pg.wait_for_load_state("load")
+            check("in the Home Screen app, signed out: the splash, its Sign in once it rests, the sign-in page, the"
+                  " passkey, and Home (never the splash)", took is not None and on_signin
+                  and pg.url.rstrip("/").endswith("/social") and not is_lock(pg.content())
+                  and pg.locator("[data-make]").count() > 0, f"{round(took or -1, 1)} {on_signin} {pg.url}")
         except Exception as exc:  # noqa: BLE001
             stopped(7, exc)
 
@@ -604,6 +638,9 @@ with sync_playwright() as pw:
                 check(f"{screen}: \"Coming soon.\" in the icon's lilac at 17px, 4.5:1 or more on the purple it is"
                       f" painted on (8.2:1 as mocked)", ln["words"] == "Coming soon." and ln["size"] == "17px"
                       and r >= 4.5 and abs(r - 8.2) < 0.6, f"{round(r, 2)} {ink} on {ground}")
+                tab = pg.evaluate(SIGNIN)
+                check(f"{screen}: in a browser's tab, no Sign in anywhere (B, as chosen)", tab["display"] == "none"
+                      and not tab["app"], json.dumps(tab))
                 # A tap on the word itself (a click on a desk), then two keys: the splash stays, and the word
                 # stays as it rested, pixel for pixel (its player is not woken by the tap).
                 word = pg.evaluate("() => { const r = document.querySelector('.splash-word').getBoundingClientRect();"
@@ -625,6 +662,32 @@ with sync_playwright() as pw:
                       after["display"] == "block" and after["opacity"] == "1" and "is-splashing" in after["html"]
                       and moved is None, json.dumps([after, moved]))
                 close_ctx(ctx, pg)
+            ctx, pg = browser(b, "phone", app=True)
+            pg.goto(BASE + "/social/")
+            early = pg.evaluate(SIGNIN)
+            _, took = rest_of(pg)
+            time.sleep(0.8)
+            sign = pg.evaluate(SIGNIN)
+            shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            tx, ty, tw, th = sign["text"]
+            ground = shot.getpixel((round(tx) - 6, round(ty + th / 2)))
+            ink = tuple(int(v) for v in re.findall(r"\d+", sign["color"])[:3])
+            r = ratio(ink, ground)
+            check("in the Home Screen app, while the show plays, its Sign in waits, out of reach of a finger and a key",
+                  early["app"] and early["visibility"] == "hidden" and early["opacity"] == "0", json.dumps(early))
+            check("then, with the line, the mock's C: Sign in at the top right, 600 15px in the line's lilac, 44px to"
+                  " a finger, 11:1 on the night as painted, nothing over it", took is not None
+                  and sign["visibility"] == "visible" and sign["opacity"] == "1" and sign["words"] == "Sign in"
+                  and sign["size"] == "15px" and sign["weight"] == "600" and sign["box"][3] >= 44
+                  and 10 <= sign["box"][1] <= 60 and 15.5 <= sign["right"] <= 16.5 and sign["hit"]
+                  and r >= 4.5 and abs(r - 11) < 0.8, f"{round(r, 2)} {ink} on {ground} {json.dumps(sign)}")
+            with pg.expect_navigation(timeout=20000):
+                pg.tap(".lock-signin")
+            pg.wait_for_function("() => document.readyState === 'complete'")
+            check("a tap on it opens the sign-in page, its passkey button there",
+                  pg.url.split("?")[0].endswith("/social/signin") and pg.locator('button[data-passkey="signin"]').count() == 1,
+                  pg.url)
+            close_ctx(ctx, pg)
             ctx, pg = browser(b, "phone", reduced=True)
             pg.goto(BASE + "/social/")
             st, took = rest_of(pg, wait=6)
