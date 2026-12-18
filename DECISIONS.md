@@ -67072,3 +67072,25 @@ its own):
   164/164, jsstrip 40/40, player_isolation 85/85, penpaper 37/37, learncard
   150/150, parity 436/436, socialdrawback 246/246.
 The full battery was not run here; main's full run follows the merge.
+
+## After v331 -- Two hands stays off until it is finished (the owner, Dec 17 evening)
+
+After the wave of fixes merged, Cal went over what turning Two hands on
+would change, as the ideas page promised ("Yes here means: we go over what
+turning it on changes, then you flip it"): on, every new draw-back keeps
+each artist's strokes apart (Both, hers alone, his alone on its page; cards
+play Both as now); draw-backs made before stay joined; and what is made
+while it is on stays two hands whichever way it is set later. What it
+cannot do yet, for the draw-backs made while it is on ("Draw back, two
+hands", NOT YET): be drawn back on, have its plays of Both counted, show
+both when quoted.
+
+The owner: "I'm afraid I'll forget to finish if we flip it.  Should we or
+just go next". Cal's answer: don't flip it; go next. Off loses nothing,
+every draw-back joined as it always was; on, answering a new draw-back with
+a drawing would be gone until the rest is built, and the owner's rule is
+never to lose a function. And the owner need not remember: finishing Two
+hands is in the order of work now (FUTURE.md 6ay, 31, the last of the
+medium, before the conversation played as one film, which builds on it),
+and Cal brings the switch up again once it is built. The switch stays off
+on Render meanwhile.

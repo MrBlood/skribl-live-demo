@@ -2914,19 +2914,26 @@ Medium
 28. N3 A moving glimpse when a drawing's link is shared.
 29. X5 Draw along with anyone (6am, idea 6).
 30. W4 Several loops in one Flip (6k).
+31. X4 Two hands, finished, so its switch can go on with nothing lost: a
+    two-hands draw-back drawn back on (the Two Hands mock's seventh answer:
+    solid up to five hands deep, past five the nearest five with a link up
+    the chain), its plays of Both counted, a quote of it showing both
+    (DECISIONS.md, "Draw back, two hands", NOT YET; "Two hands stays off
+    until it is finished"). Then Cal brings the switch up again.
 
 Big
-31. X1 Flip letters (decided Nov 26: "a Flip letter next, on the list").
-32. B15 An ordered series on your page, then I26 the portfolio, B08's link
+32. X1 Flip letters (decided Nov 26: "a Flip letter next, on the list").
+33. B15 An ordered series on your page, then I26 the portfolio, B08's link
     in it.
-33. I10 Animated profile pictures.
-34. I02 As the conversation played as one film (6am, idea 10), not the tree.
-35. W3 Two layers, rough and clean (section 4, its second idea; 6d).
-36. S3 Smudge that carries ink (6f).
+34. I10 Animated profile pictures.
+35. I02 As the conversation played as one film (6am, idea 10), not the tree.
+36. W3 Two layers, rough and clean (section 4, its second idea; 6d).
+37. S3 Smudge that carries ink (6f).
 
-The owner's own steps, at any time: X4 Two hands (built Nov 25 behind the
-owner's switch on Render; gone over first); Y5 GitHub's About line (the
-owner sets it); W15 the unused mock (the owner's confirm).
+The owner's own steps, at any time: X4 Two hands' switch on Render, once
+item 31 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
+finish if we flip it"); Y5 GitHub's About line (the owner sets it). W15,
+the unused mock, is deleted (the owner's confirm, Dec 17).
 
 LATER, on file: the review's twenty-seven and the ideas page's twenty-nine,
 listed in the DECISIONS.md entries above.
