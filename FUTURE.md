@@ -2893,8 +2893,9 @@ Small
    mock).
 8. B13 Search finds words-only posts. BUILT Dec 18 (DECISIONS.md, "Search
    finds posts of words"; the owner's "Yes to all" to its mock).
-9. W9 Letters on a desk, side by side (in the Nov 26 mock the owner said yes
-   to; shown again before it is built).
+9. W9 Letters on a desk, side by side. BUILT Dec 18 (DECISIONS.md,
+   "Letters side by side on a desk"; the owner's "Yes" to all three picks
+   of the Nov 26 board shown again on today's site).
 10. W8 Draw back from the full screen.
 11. W5 Peel the wrapping with a finger (6av).
 12. W7 "Drawn in 47 min" on the wrapping (6av).

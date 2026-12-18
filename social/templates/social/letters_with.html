@@ -15,7 +15,15 @@
     WRITE BACK AND NEW LETTER under the newest sheet only, where you may
     write: one pair on the page, never one under every sheet. Each sheet's ⋯
     has Report (one that came to you), Block, and Take back (yours, not
-    opened yet) or Delete. #}
+    opened yet) or Delete.
+
+    ON A DESK 1200px WIDE AND UP, BESIDE THE LIST (W9: the owner's "Yes" to
+    all three picks, Dec 18, to the Nov 26 board shown again on today's
+    site): Letters' own list in its column (_letters_side.html), their row
+    lit, and over the letters who they are with (their face, name and
+    @handle, to their page), as a phone's top says it. While a new one draws
+    itself, its row says "Watching now" (letters.js). Narrower, and on a
+    phone, the page as it was. #}
 {% extends 'social/base.html' %}
 {% from 'social/_post.html' import face, post_words with context %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline %}
@@ -24,6 +32,7 @@
 {% from 'social/_report.html' import report_sheet %}
 {% from 'social/_mute.html' import mute_parts %}
 {% from 'social/_letters.html' import sheet with context %}
+{% from 'social/_letters_side.html' import side with context %}
 
 {% block title %}{{ brand.page_title(who.display_name ~ ' · Letters') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>
@@ -39,6 +48,10 @@
 
 
 {% block main %}
+<div class="lt-board lt-board-with">
+{{ side(none, none, can_write, current=who.handle) }}
+<div class="lt-pane">
+<a class="lt-pane-who" href="{{ url_for('social.profile', handle=who.handle) }}">{{ face(who, initial=true) }}<span><b>{{ who.display_name }}</b><small>@{{ who.handle }}</small></span></a>
 <div class="lt lt-with" data-letters-with data-handle="{{ who.handle }}" data-first="{{ first }}"
      data-open="{{ url_for('social.letter_open', public_id='__ID__') }}"
      data-take-back="{{ url_for('social.letter_take_back', public_id='__ID__') }}"
@@ -60,6 +73,8 @@
   </section>
   {% endif %}
   {% if sheets %}<p class="lt-only">Only the two of you ever see a letter.</p>{% endif %}
+</div>
+</div>
 </div>
 {{ post_words() }}
 {% endblock %}
@@ -95,6 +110,8 @@
   <span data-word="sending">{{ site_words.sending }}</span>
   <span data-word="pick">{{ site_words.pick }}</span>
   <span data-word="failed">{{ site_words.failed }}</span>
+  <span data-word="watching">Watching now</span>
+  <span data-word="more">Load more</span>
 </div>
 {{ safety_sheets() }}
 {% endblock %}
