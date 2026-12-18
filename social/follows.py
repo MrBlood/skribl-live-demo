@@ -10,6 +10,8 @@ everything", Nov 13, the map's step 5), which replaced B's "no counts, ever".
                         it twice
     /home/show          POST {show}: what Home opens on, "following" or
                         "everyone", kept for the account (JSON)
+    /follows/more       GET ?list=followers|following&before=: the next page
+                        of your own list ({html, next}); yours alone
     /home/new           GET ?show&since: what Home's `show` has above the
                         card it was opened with (`since`, home_top's token):
                         {n, words, faces, top, more}, and with &cards=1 their
@@ -59,15 +61,20 @@ reposts merged newest first, a repost the original's card with "Mira Lopez
 reposted" at its top; the same post twice in a page once, the newest, and
 Fresh from everyone leaves out a post the page already shows.
 """
+import base64
+from datetime import datetime, timezone
+
 import sqlalchemy as sa
 from flask import jsonify, render_template, request
+from sqlalchemy.orm import aliased
 
 from .accounts import _json_error, _rests
 from .models import HOME_FEEDS, Follow, Person, as_utc, utcnow
 from .safety import _person_by_handle, between, hidden_ids
 from .security import current_person, origin_ok, over, site, token_ok
 
-#: The most people each list shows, newest first (the line's count is exact).
+#: The most people a page of each list shows, newest first (the line's count
+#: is exact); Load more brings the next page (people_page).
 WHO_MAX = 200
 
 #: Activity reads at most this many follows of you, newest first.
@@ -122,11 +129,68 @@ def _people(me, which, *cols):
     return q
 
 
+def _cursor(follow, person):
+    """Where a page of a list ended: the follow's moment and the person's
+    address, naming no internal id (letters.py's cursor, for people)."""
+    raw = f"{int(as_utc(follow.created_at).timestamp() * 1_000_000)}.{person.public_id}"
+    return base64.urlsafe_b64encode(raw.encode()).rstrip(b"=").decode()
+
+
+def _after(me, which, text):
+    """What comes after a page of `me`'s `which` that ended at `text`
+    (_cursor), newest first: an older follow, or one at that very moment
+    below it in the list's own order. True with no cursor; None for one that
+    is not ours (a bad request).
+
+    THE ORDER IS THE INDEX'S (the moment, then the follow's own row), so a
+    page is read straight off ix_social_follows_followed_created or
+    _follower_created, never sorted again (verify_socialfollow 12). The cursor
+    names the person, never a row: their row is found again here from their
+    address. A follow keeps its row when it ends (one row a pair), so only a
+    block can take it away between two pages; then the next page starts
+    below that moment, which only somebody followed in the very same
+    microsecond could miss."""
+    if not text:
+        return sa.true()
+    try:
+        raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4)).decode()
+        us, pid = raw.split(".", 1)
+        at = datetime.fromtimestamp(int(us) / 1_000_000, tz=timezone.utc)
+    except (ValueError, TypeError, UnicodeDecodeError, OverflowError, OSError):
+        return None
+    if not (0 < len(pid) <= 40):
+        return None
+    f, p = aliased(Follow), aliased(Person)
+    mine, other = (f.followed_id, f.follower_id) if which == "followers" else (f.follower_id, f.followed_id)
+    row = (sa.select(f.id).join(p, p.id == other).where(mine == me.id, p.public_id == pid)
+           .limit(1).scalar_subquery())
+    return sa.or_(Follow.created_at < at, sa.and_(Follow.created_at == at, Follow.id < row))
+
+
+def people_page(me, which, before=None, limit=WHO_MAX):
+    """Who follows `me` ("followers") or whom they follow ("following"),
+    newest first, a page (WHO_MAX) at a time after `before`: ([(follow,
+    person)], the next page's cursor or None), nobody hidden from them; None
+    for a cursor that is not ours. THE WHOLE LIST IN REACH (the outside
+    review's B04, Dec 17): the lists stopped at their newest 200 and the
+    rest dropped off without a word, though the counts said them; now the
+    first page is the same 200 and Load more brings the rest. One more than
+    the page is read, to know whether there is a next."""
+    after = _after(me, which, before)
+    if after is None:
+        return None
+    got = site().session().execute(
+        _people(me, which, Follow, Person).where(after)
+        .order_by(Follow.created_at.desc(), Follow.id.desc()).limit(limit + 1)).all()
+    page = got[:limit]
+    return page, (_cursor(*page[-1]) if len(got) > limit and page else None)
+
+
 def people(me, which, limit=WHO_MAX):
     """Who follows `me` ("followers") or whom they follow ("following"),
-    newest first: [(follow, person)], nobody hidden from them."""
-    q = _people(me, which, Follow, Person).order_by(Follow.created_at.desc(), Follow.id.desc()).limit(limit)
-    return site().session().execute(q).all()
+    newest first: [(follow, person)], nobody hidden from them; the first
+    page of people_page()."""
+    return people_page(me, which, limit=limit)[0]
 
 
 def how_many(me, which):
@@ -162,10 +226,12 @@ def for_owner(me, n):
     anything."""
     if me is None or not (n["followers"] or n["following"]):
         return None
-    followers = people(me, "followers")
-    return {"followers": followers, "following": people(me, "following"),
+    followers, more_followers = people_page(me, "followers")
+    following, more_following = people_page(me, "following")
+    return {"followers": followers, "following": following,
             "back": following_ids(me, [p.id for _f, p in followers]),
-            "tab": "followers" if n["followers"] else "following"}
+            "tab": "followers" if n["followers"] else "following",
+            "next": {"followers": more_followers, "following": more_following}}
 
 
 def following_ids(me, ids):
@@ -515,5 +581,28 @@ def register(bp):
         site().session().execute(sa.update(Person).where(Person.id == me.id).values(home_feed=show))
         site().session().flush()
         return jsonify({"ok": True, "show": show})
+
+    @bp.get("/follows/more")
+    @_rests(json_answer=True)
+    def follows_more():
+        """LOAD MORE, IN YOUR FOLLOWS SHEET (the outside review's B04): the
+        next page of your own Followers or Following after `before` ({html,
+        next}), as Letters' Load more answers. Yours alone: it reads only the
+        signed-in person's lists, so nobody is ever sent anybody else's."""
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        which = request.args.get("list")
+        if which not in ("followers", "following"):
+            return _json_error("bad", 400)
+        got = people_page(me, which, request.args.get("before") or None)
+        if got is None:
+            return _json_error("bad", 400)
+        rows, nxt = got
+        back = following_ids(me, [p.id for _f, p in rows]) if which == "followers" else set()
+        resp = jsonify({"html": render_template("social/_follow_rows.html", rows=rows, which=which, back=back),
+                        "next": nxt})
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
 
     return bp

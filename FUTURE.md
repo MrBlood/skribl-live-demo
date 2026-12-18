@@ -2854,45 +2854,78 @@ says the paint is still moving, and Let it dry, are built (DECISIONS.md,
 
 None of these started.
 
-## 6ay. The outside review's picks, in order of work (owner, Dec 17: "ALL yes on the 14 above ideas too")
+## 6ay. The owner's picks, in one order of work (owner, Dec 17: "ALL yes on the 14 above ideas too", then twenty-six from the ideas on file)
 
-The owner picked through the outside developer's review
-(docs/research/blooby-developer-review-and-29-ideas/) on a page of all 47
-(https://claude.ai/artifact/AJBbKKFxFR6WbGUQCgXSUX) and said yes to sixteen,
-which make fourteen pieces of work. Why each is the size it is, what
-combines, and the two that change earlier yeses are in DECISIONS.md, "The
-outside review, picked". In order, smallest first:
+Two pages of picks: the outside developer's review
+(docs/research/blooby-developer-review-and-29-ideas/;
+https://claude.ai/artifact/AJBbKKFxFR6WbGUQCgXSUX) and every other idea on
+file (https://claude.ai/artifact/DB2UZSjSVcRk6aXiexdHNz). Why each is the
+size it is, what combines and what changes an earlier yes are in
+DECISIONS.md, "The outside review, picked", "The GIF library joins I20" and
+"The ideas on file, picked". One order for all of it, smallest first (Cal's
+sizing; the owner reorders at will). A fix merges on green; everything else
+is mocked first (light and dark, a phone and a desk, now beside it) and
+built only on the owner's OK of its mock.
 
-1. B04 Everyone in your people lists (a bug fix; no mock).
-2. B08 One link on your page.
-3. B06 Choose who can comment.
-4. I28 A credit at the end of an export (6ar, its second idea).
-5. B13 Search finds words-only posts.
-6. I20 Drawing stickers, with the owner's GIF library, as one sticker tray:
-   Flip's stamps come to the Pad and follow you, and the animations you
-   made go into comments and posts without being drawn again, played by
-   Skribl as drawn (a bigger medium).
-7. B07 Describe a drawing.
-8. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
-   alerts in the Studio", off to start (the owner's switch, Cal's A).
-9. B11 Be the first to draw back.
-10. B16 Typed words in a letter (shown after the letter has played).
-11. B12 Download everything.
-12. B15 an ordered series on your page, then I26 the portfolio, B08's link
+Fixes
+1. B04 Everyone in your people lists. BUILT Dec 17 (DECISIONS.md,
+   "Everyone in your people lists").
+2. M2 The eyedropper and its lens read paint, not the paper under it.
+3. M3 Three small Pencil fixes (a draw-back's resting picture, Flip's
+   mirrored line, stroke layers off).
+4. W2 Recolouring a painted line: the new colour becomes the paint.
+
+Small
+5. B08 One link on your page.
+6. B06 Choose who can comment.
+7. I28 A credit at the end of an export (6ar, its second idea).
+8. B13 Search finds words-only posts.
+9. W9 Letters on a desk, side by side (in the Nov 26 mock the owner said yes
+   to; shown again before it is built).
+10. W8 Draw back from the full screen.
+11. W5 Peel the wrapping with a finger (6av).
+12. W7 "Drawn in 47 min" on the wrapping (6av).
+13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts".
+14. N5 Blooby's other poses, the oops and the sleep (6l).
+15. W1 Let it dry in every replay (6ax).
+16. N4 Your own replay settings: speed, sound, playing by themselves.
+
+Medium
+17. I20 with the owner's GIF library, one sticker tray: Flip's stamps come
+    to the Pad and follow you, and the animations you made go into comments
+    and posts without being drawn again, played by Skribl as drawn.
+18. B07 Describe a drawing.
+19. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
+    alerts in the Studio", off to start (the owner's switch, Cal's A).
+20. B11 Be the first to draw back.
+21. X6 Blooby peeking from the empty places.
+22. N7 Your signed-in devices.
+23. N6 Little touches from the first brief: undo you can feel, a colour
+    picker that blooms, export progress drawn as a sketch filling in.
+24. B16 Typed words in a letter (shown after the letter has played).
+25. B12 Download everything.
+26. X3 Watercolor, step 3: 8x and 16x keeping up, an example to watch, a
+    long painting kept packed (6ax).
+27. M1 A faster first open (6af, the owner's "all yes" of Nov 8).
+28. N3 A moving glimpse when a drawing's link is shared.
+29. X5 Draw along with anyone (6am, idea 6).
+30. W4 Several loops in one Flip (6k).
+
+Big
+31. X1 Flip letters (decided Nov 26: "a Flip letter next, on the list").
+32. B15 An ordered series on your page, then I26 the portfolio, B08's link
     in it.
-13. I10 Animated profile pictures.
-14. I02 as the conversation played as one film (6am, idea 10), not the tree.
+33. I10 Animated profile pictures.
+34. I02 As the conversation played as one film (6am, idea 10), not the tree.
+35. W3 Two layers, rough and clean (section 4, its second idea; 6d).
+36. S3 Smudge that carries ink (6f).
 
-Each is mocked first (light and dark, a phone and a desk, now beside it) and
-built only on the owner's OK of its mock; B04 merges on green as a bug fix.
-The owner's twenty-seven Later stay on file, listed in the same DECISIONS.md
-entry. The owner's own idea of the same day, a library of their own
-animations used like stickers in comments and posts, joins I20 ("Add it
-with I20"). Every other idea on file, in motion, waiting, paused, stopped
-or never taken, is on a second page to pick from
-(https://claude.ai/artifact/DB2UZSjSVcRk6aXiexdHNz).
+The owner's own steps, at any time: X4 Two hands (built Nov 25 behind the
+owner's switch on Render; gone over first); Y5 GitHub's About line (the
+owner sets it); W15 the unused mock (the owner's confirm).
 
-None of these started.
+LATER, on file: the review's twenty-seven and the ideas page's twenty-nine,
+listed in the DECISIONS.md entries above.
 
 ## 7. The honest state
 

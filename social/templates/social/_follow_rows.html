@@ -1,0 +1,5 @@
+{#  The next page of your own Followers or Following, for Load more in your
+    follows sheet (follows.py, follows_more; the outside review's B04): the
+    rows the sheet's first page draws, in the same markup. #}
+{% from 'social/_follow.html' import follow_rows with context %}
+{{- follow_rows(rows, which, back) -}}

@@ -294,6 +294,41 @@
     first: function () { return whoWrap.querySelector('.lk-row') || whoWrap.querySelector('.make-cancel'); }
   }) : null;
 
+  /* LOAD MORE (the outside review's B04): past a page of 200, the next page
+     of who liked it under the rows (/likes/more, the maker's alone), as
+     Letters' Load more does (letters.js): its times said; the button goes at
+     the end, and a key that pressed it lands on the first person it brought.
+     The list can be drawn again by a like meanwhile (maker()), so the button
+     is found from the tap, never kept. A fetch that fails says the site's
+     own network words. */
+  if (whoWrap) {
+    whoWrap.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-like-next]');
+      if (!b || b.disabled) return;
+      var list = b.closest('[data-like-who]'), row = b.parentNode;
+      b.disabled = true;
+      fetch(list.getAttribute('data-more') + '?before=' + encodeURIComponent(b.getAttribute('data-like-next')),
+            { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+        .then(function (j) {
+          if (!row.parentNode) return;            // drawn again meanwhile: its own Load more stands
+          var box = doc.createElement('ul');
+          box.innerHTML = j.html || '';
+          var got = Array.prototype.slice.call(box.children);
+          got.forEach(function (c) { list.insertBefore(c, row); });
+          if (window.SocialWhen) window.SocialWhen(list);
+          if (j.next) { b.setAttribute('data-like-next', j.next); b.disabled = false; return; }
+          var had = doc.activeElement === b;
+          row.parentNode.removeChild(row);
+          var to = had && got[0] && got[0].querySelector('a');
+          if (to) to.focus();
+        }, function () {
+          b.disabled = false;
+          tell(say('lk_network'));
+        });
+    });
+  }
+
   /* Their own like, given or taken back: the line and the rows as they stand.
      The line names the others, never the maker (likes.py by_line), so their
      own tap leaves it as it was; it comes or goes only when somebody else's

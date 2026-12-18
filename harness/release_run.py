@@ -240,7 +240,8 @@ BATCHES = [
     ["verify_keys.py", "verify_strokegroups.py", "verify_sheetfit.py",
      "verify_apiedges.py", "verify_txcontract.py", "verify_assetcache.py",
      "verify_mimeparity.py", "verify_socialinput.py", "verify_previewcache.py",
-     "verify_letterpages.py"],             # in process, on a temp SQLite file of its own
+     "verify_letterpages.py",              # in process, on a temp SQLite file of its own
+     "verify_peoplepages.py"],             # the same: the people lists' pages (B04)
     ["verify_jsstrip.py"],                 # unrecorded
     ["verify_s3.py"],                      # unrecorded
     ["verify_layout.py"],                  # measures — geometry at eight widths
