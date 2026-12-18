@@ -835,8 +835,16 @@
   var pics = typeof WeakMap !== 'undefined' ? new WeakMap() : null, revs = pics ? new WeakMap() : null;
   /* A page's points as they are, in a number: where each is, its size and
    * its time, so a line moved in place (Flip's Select: a move, a mirror)
-   * is a new page to its water, as a new point is. */
-  function mix(h, q) { return (h * 31 + ((q.x * 100) | 0) + ((q.y * 100) | 0) * 7 + (q.t | 0) * 3 + ((q.size * 100) | 0)) | 0; }
+   * is a new page to its water, as a new point is; and a water line's
+   * paint, so one recoloured (lib/recolor.js painted) is too. */
+  function mix(h, q) {
+    h = (h * 31 + ((q.x * 100) | 0) + ((q.y * 100) | 0) * 7 + (q.t | 0) * 3 + ((q.size * 100) | 0)) | 0;
+    for (var p = q.wc && q.wc.p, i = 0; p && i < p.length; i++) {
+      for (var s = String(p[i][0]), j = 0; j < s.length; j++) h = (h * 31 + s.charCodeAt(j)) | 0;
+      h = (h * 31 + ((p[i][1] * 100) | 0)) | 0;
+    }
+    return h;
+  }
   function geo(strokes, n) { var h = 0; for (var k = 0; k < n; k++) h = mix(h, strokes[k] || {}); return h; }
   function pageKey(strokes, o) { return o.w + 'x' + o.h + ':' + (o.paper || '') + ':' + o.ground + ':' + strokes.length + ':' + geo(strokes, strokes.length); }
   function lay2(ctx, cv, o) {

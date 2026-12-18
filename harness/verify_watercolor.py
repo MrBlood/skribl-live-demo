@@ -33,6 +33,11 @@ it again from the drawing's points, so the replay is the painting.
   lens    The eyedropper and its lens read the paint (FUTURE.md 6ax): over a
           dried wash the colour they read is the wash as painted there, not
           the paper under it.
+  recolour The Pad's Recolor gives a painted line the new colour as its paint
+          (the owner's yes, Dec 17, W2; lib/recolor.js painted): the paint
+          that looks most like the pen's colour, the water worked out again
+          in it, one step of undo and one recolour kept; a second tap changes
+          nothing; Undo puts the old paint back, and its water.
 
 WATERCOLOR_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -615,6 +620,58 @@ with sync_playwright() as pw:
               " painted there (its layer over the paper, within 8 a channel), not the paper's",
               dry and got["water"][3] > 60 and off <= 8 and far > 20,
               json.dumps(dict(got, off=off, from_paper=far)))
+        ctx.close()
+
+    # ---------------------------------------------------------------- recolour
+    if part("recolour"):
+        print("\nRECOLOUR — the Pad's Recolor gives a painted line the new colour as its paint")
+        ctx, pg = pad(b)
+        stroke(pg, A, rest=300)
+        dry = done_and_dry(pg)
+        # The line's paint, and the water's own layer: red and blue pixels, every fourth.
+        READ = """() => { const q = strokes[0], el = canvas.__water; let red = 0, blue = 0;
+          if (el && el.style.display !== 'none') { const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+            for (let i = 0; i < d.length; i += 16) { if (d[i + 3] < 20) continue; const r = d[i], g = d[i + 1], b = d[i + 2];
+              if (r - b > 30 && r - g > 30) red++; else if (b - r > 30) blue++; } }
+          return { p: JSON.stringify(q && q.wc && q.wc.p), color: q && q.color, red, blue, undo: undoStack.length, rc: recolors.length }; }"""
+
+        def settled():
+            for _ in range(300):
+                if pg.evaluate("() => !PW.raf && !!PW.wc && PW.laid.length === strokes.length && !PW.wc.busy()"):
+                    return True
+                pg.wait_for_timeout(100)
+            return False
+
+        def tap_line():
+            x0, y0, w, h = pg.evaluate("() => { const r = canvas.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+            pg.mouse.click(x0 + A[9][0] * w, y0 + A[9][1] * h)
+            pg.wait_for_timeout(700)
+        was = pg.evaluate(READ)
+        red = pg.evaluate("() => SkriblWatercolor.hex('cadred', 0.7)")
+        pg.evaluate("(c) => { color = c; SkriblPadRecolor.arm(); }", red)
+        pg.wait_for_timeout(300)
+        tap_line()
+        ok = settled()
+        got = pg.evaluate(READ)
+        check("the Pad's Recolor, a tap on a painted line, gives it the paint that looks most like the pen's colour"
+              " (Cadmium red for its own dot's colour): one step of undo, one recolour kept",
+              dry and was["p"] == '[["cerulean",1]]' and got["p"] == '[["cadred",1]]'
+              and got["undo"] == was["undo"] + 1 and got["rc"] == was["rc"] + 1,
+              json.dumps({"was": was["p"], "now": got["p"], "undo": [was["undo"], got["undo"]], "rc": [was["rc"], got["rc"]]}))
+        check("...and the water is worked out again in it: red where it was blue",
+              ok and was["blue"] > 400 and got["red"] > 400 and got["blue"] < was["blue"] // 10,
+              json.dumps({"settled": ok, "was": [was["red"], was["blue"]], "now": [got["red"], got["blue"]]}))
+        tap_line()
+        again = pg.evaluate(READ)
+        check("a second tap, the line already in that paint, changes nothing (no step of undo, no recolour kept)",
+              again["p"] == got["p"] and again["undo"] == got["undo"] and again["rc"] == got["rc"],
+              json.dumps({"p": again["p"], "undo": again["undo"], "rc": again["rc"]}))
+        pg.evaluate("() => undoBtn.click()")
+        pg.wait_for_timeout(400)
+        ok = settled()
+        back = pg.evaluate(READ)
+        check("Undo puts the old paint back, and its water", ok and back["p"] == '[["cerulean",1]]'
+              and back["blue"] > 400 and back["red"] < 100, json.dumps({"p": back["p"], "red": back["red"], "blue": back["blue"]}))
         ctx.close()
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")

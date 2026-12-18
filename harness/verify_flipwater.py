@@ -41,6 +41,12 @@ paints it; the Pad's files paint the Pad's.
   lens     Flip's eyedropper and its lens read the paint (FUTURE.md 6ax): over
            a wash at rest the colour they read is the page as painted there,
            not the paper under it.
+  recolour A painted line takes the new colour as its paint (the owner's yes,
+           Dec 17, W2; lib/recolor.js painted): Select's Color and Recolor
+           each give it the paint that looks most like the pen's colour, the
+           page's water worked out again in it, on screen and in the picture
+           Play and the files lay; a second Color changes nothing; Undo puts
+           the old paint back.
 
 FLIPWATER_ONLY=<part>[,<part>] runs those parts only (calibration).
 """
@@ -634,6 +640,80 @@ with sync_playwright() as pw:
         check("Flip's eyedropper and its lens read the paint: over a wash at rest the colour they read is the page as"
               " painted there (within 8 a channel), not the paper's",
               not got["busy"] and off <= 8 and far > 20, json.dumps(dict(got, off=off, from_paper=far)))
+        ctx.close()
+
+    # ---------------------------------------------------------------- recolour
+    if part("recolour"):
+        print("\nRECOLOUR — a painted line takes the new colour as its paint")
+        ctx, pg = flip(b)
+        paint(pg)                                   # cerulean
+
+        def settle():
+            for _ in range(300):
+                if not pg.evaluate("() => !!_flipWater && _flipWater.busy()"):
+                    break
+                pg.wait_for_timeout(100)
+            pg.evaluate("() => render()")
+            pg.wait_for_timeout(250)
+        # The page on screen, and the picture of it Play and the files lay
+        # (lib/flipwater.js paint, dried: lib/watercolor.js pageWater): red,
+        # blue and green pixels, every fourth.
+        READ = """() => { const q = frame().strokes[0], pad = document.getElementById('pad');
+          const cv = document.createElement('canvas'); cv.width = pad.width; cv.height = pad.height;
+          const cx = cv.getContext('2d'); cx.setTransform(RS, 0, 0, RS, 0, 0); _flipWater.paint(cx, frame().strokes, { dried: true });
+          const count = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const n = { red: 0, blue: 0, green: 0 };
+            for (let i = 0; i < d.length; i += 16) { if (d[i + 3] < 20) continue; const r = d[i], g = d[i + 1], b = d[i + 2];
+              if (r - b > 30 && r - g > 30) n.red++; else if (b - r > 30) n.blue++; else if (g - b > 30 && g > r) n.green++; } return n; };
+          return { p: JSON.stringify(q && q.wc && q.wc.p), color: q && q.color, page: count(pad), picture: count(cv), log: actionLog.length }; }"""
+        fstroke(pg, 0.5)
+        settle()
+        was = pg.evaluate(READ)
+        red = pg.evaluate("() => SkriblWatercolor.hex('cadred', 0.7)")
+        pg.evaluate("""(red) => { SkriblBrush.setBrush('pen'); setColor(red); setTool('select');
+          selSpans = [[0, frame().strokes.length]]; syncSelBar(); selRender(null); }""", red)
+        pg.wait_for_timeout(250)
+        pg.click("#sbColor")
+        pg.wait_for_timeout(500)
+        settle()
+        got = pg.evaluate(READ)
+        soft = pg.evaluate("""() => { const h = SkriblWatercolor.hex([['cadred', 1]], 0.55);
+          return 'rgba(' + parseInt(h.slice(1, 3), 16) + ', ' + parseInt(h.slice(3, 5), 16) + ', ' + parseInt(h.slice(5, 7), 16) + ', 0.55)'; }""")
+        check("Select's Color on a painted line gives it the paint that looks most like the pen's colour (Cadmium red"
+              " for its own dot's colour), every point the paint's soft colour, one step of undo",
+              was["p"] == '[["cerulean",1]]' and got["p"] == '[["cadred",1]]' and got["color"] == soft
+              and got["log"] == was["log"] + 1, json.dumps({"was": was["p"], "now": got["p"], "color": got["color"],
+                                                             "log": [was["log"], got["log"]]}))
+        check("...and the page's water is worked out again in it: red where it was blue, on screen and in the picture"
+              " Play and the files lay (never the old paint kept)",
+              was["page"]["blue"] > 400 and was["picture"]["blue"] > 400
+              and got["page"]["red"] > 400 and got["page"]["blue"] < was["page"]["blue"] // 10
+              and got["picture"]["red"] > 400 and got["picture"]["blue"] < was["picture"]["blue"] // 10,
+              json.dumps({"was": [was["page"], was["picture"]], "now": [got["page"], got["picture"]]}))
+        pg.click("#sbColor")
+        pg.wait_for_timeout(400)
+        again = pg.evaluate(READ)
+        check("a second Color, the line already in that paint, changes nothing (no step of undo)",
+              again["p"] == got["p"] and again["log"] == got["log"], json.dumps({"p": again["p"], "log": again["log"]}))
+        pg.evaluate("() => { selClear(true); setTool('pen'); }")
+        pg.click("#undo")
+        pg.wait_for_timeout(400)
+        settle()
+        back = pg.evaluate(READ)
+        check("Undo puts the old paint back, and its water", back["p"] == '[["cerulean",1]]' and back["page"]["blue"] > 400
+              and back["page"]["red"] < 100, json.dumps({"p": back["p"], "page": back["page"]}))
+        # RECOLOR, a tap on the line with a green pen.
+        green = pg.evaluate("() => SkriblWatercolor.hex('sap', 0.7)")
+        pg.evaluate("(g) => { setColor(g); _recolor.arm(); }", green)
+        pg.wait_for_timeout(300)
+        bx = pg.locator("#pad").bounding_box()
+        pg.mouse.click(bx["x"] + 0.5 * bx["width"], bx["y"] + 0.5 * bx["height"])
+        pg.wait_for_timeout(700)
+        settle()
+        rc = pg.evaluate(READ)
+        check("Recolor, a tap on a painted line, gives it the paint too (Sap green for its own dot's colour), its"
+              " water worked out again in it",
+              rc["p"] == '[["sap",1]]' and rc["page"]["green"] > 400 and rc["page"]["blue"] < back["page"]["blue"] // 4,
+              json.dumps({"p": rc["p"], "page": rc["page"]}))
         ctx.close()
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")

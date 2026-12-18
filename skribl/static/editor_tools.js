@@ -192,7 +192,16 @@
         for (let g = g0; g <= g1; g++) {
           const n = strokeGroups[g], was = strokes[a] ? strokes[a].color : null;
           let here = false;
-          for (let i = a; i < a + n; i++) {
+          // A painted line takes the colour as its paint (lib/recolor.js
+          // painted: the owner's yes, Dec 17, W2): its first point new, so
+          // the water is worked out again from it (padWaterCatchUp).
+          const w = SkriblRecolor.painted ? SkriblRecolor.painted(strokes[a], hex) : null;
+          if (w) {
+            strokes[a] = w.q;
+            for (let i = a + 1; i < a + n; i++) strokes[i] = Object.assign({}, strokes[i], { color: w.color });
+            here = true;
+            if (typeof padWaterKick === 'function') padWaterKick();
+          } else if (w === null) for (let i = a; i < a + n; i++) {
             const c = SkriblRecolor.tint(strokes[i].color, hex);
             if (c !== strokes[i].color) { strokes[i] = Object.assign({}, strokes[i], { color: c }); here = true; }
           }
