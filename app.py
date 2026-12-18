@@ -879,6 +879,16 @@ def _site_brand(app):
         icon = busted("blooby-home-180.png")
         if icon:
             out["app"] = {"manifest": url_for("social.manifest"), "name": app_name, "icon": icon}
+        # A CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its
+        # mock's B): a GIF or a video from the Pad or Flip here ends with
+        # Blooby's icon and "drawn on Blooby · @ana" under the drawing, so a
+        # drawing shared somewhere else leads back; signed out, "drawn on
+        # Blooby" alone. The Export sheet's Ending turns it off.
+        mark = busted("blooby-icon-192.png")
+        if mark:
+            from social.security import current_person
+            me = current_person()
+            out["credit"] = {"label": app_name, "icon": mark, **({"who": "@" + me.handle} if me is not None else {})}
         return out
 
     skribl.set_brand_resolver(brand, app=app)

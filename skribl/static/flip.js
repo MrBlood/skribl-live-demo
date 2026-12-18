@@ -7895,12 +7895,25 @@ let exporting=false;
      keeps its full time.
    * NO EMPTY SUCCESS. A recording with nothing in it, or a recorder error,
      says so and saves nothing, instead of downloading a 0-byte file. */
-function exportWebM(){
+/* THE CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its mock's
+   B; lib/exportcredit.js, the Pad's own): where the sheet's Ending says
+   Credit, every file but a PNG ends with it. The last page holds 0.7 s, as
+   the Pad holds a finished drawing, then settles smaller and the line comes
+   in under it; a video's music fades out under it. */
+const CREDIT_HOLD_MS = 700;
+function creditFor(){
+  return window.SkriblCredit ? window.SkriblCredit.ready(window.SkriblCredit.from(document)) : Promise.resolve(null);
+}
+function creditPicture(from, w, h){
+  const pic=document.createElement('canvas'); pic.width=w; pic.height=h; pic.getContext('2d').drawImage(from,0,0); return pic;
+}
+async function exportWebM(){
   if(exporting) return;
   if(frames.length<2){ chip('Add a page or two first'); return; }
   const R=window.SkriblVideoRecord;
   if(typeof MediaRecorder==='undefined' || !HTMLCanvasElement.prototype.captureStream || !R){ chip('Video export not supported here'); return; }
   exporting=true; exportShow('Recording WebM…');
+  const ending=await creditFor();
   const _d=exDims(), _r=exRange();
   const cv=document.createElement('canvas'); cv.width=_d.w; cv.height=_d.h; const c=cv.getContext('2d');
   // drawFrameTo paints in CW/CH coordinates, so scale the context once rather
@@ -7912,8 +7925,18 @@ function exportWebM(){
   // Tick in base-fps units, not pages, so a held page simply occupies more ticks.
   const _units=exportUnits(_r.from-1, _r.to-1);
   const total=_units.length*exLoops;   // from the export sheet; see exLoops
-  R.recordVideo({ canvas:cv, fps, frames:total, music:loopBuf,
-    draw:(k)=>{ const _u=_units[k%_units.length]; drawFrameTo(c, frames[_u.i], _u.prog); },
+  const held=total+(ending ? Math.round(CREDIT_HOLD_MS*fps/1000) : 0);
+  const endFrames=ending ? Math.round(window.SkriblCredit.MS*fps/1000) : 0;
+  let pic=null;
+  R.recordVideo({ canvas:cv, fps, frames:held+endFrames, music:loopBuf,
+    fade: ending ? { from:held, gain:window.SkriblCredit.gain } : null,
+    draw:(k)=>{
+      if(k>=total){   // the credit's: the last page held, then the ending
+        if(!pic) pic=creditPicture(cv, _d.w, _d.h);
+        if(k>=held) window.SkriblCredit.paint(c, _d.w, _d.h, (k-held+1)*1000/fps, { credit:ending, picture:pic, paper:bgColor });
+        return;
+      }
+      const _u=_units[k%_units.length]; drawFrameTo(c, frames[_u.i], _u.prog); },
     progress:(f)=>exportSet(f),
     cancelled:()=>_exportAbort,
     cancel:()=>{ exporting=false; exportHide(); chip('Export cancelled'); },
@@ -7930,6 +7953,7 @@ async function exportGIF(){
   if(exporting) return; if(!frames.length){ chip('Draw something first'); return; }
   exporting=true; exportShow('Rendering GIF…');
   try{
+    const ending=await creditFor();
     // Size now comes from the export sheet. Before v108 this was a hardcoded
     // 480px cap with no way out; 'full' is the new default, so a GIF is native
     // resolution unless the user asks for smaller.
@@ -7956,20 +7980,35 @@ async function exportGIF(){
       if(still && last && last.still && last.i===u.i && last.n<frameHold(frames[u.i])) last.n++;
       else _order.push({ i:u.i, prog:still ? undefined : u.prog, still, n:1 });
     }
+    function writeImg(img, ms, first){
+      const palette=G.quantize(img.data,256,{format:fmt, oneBitAlpha:transparent});
+      const index=G.applyPalette(img.data,palette,fmt);
+      const opts={palette,delay:ms}; if(first) opts.repeat=0;   // loop forever
+      if(transparent){ let tIdx=palette.findIndex(c=>c.length>3&&c[3]===0); if(tIdx<0) tIdx=0; opts.transparent=true; opts.transparentIndex=tIdx; opts.dispose=2; }
+      enc.writeFrame(index,outW,outH,opts);
+    }
     for(let k=0;k<_order.length;k++){ const i=_order[k].i, prog=_order[k].prog;
       if(_exportAbort){ exportHide(); chip('Export cancelled'); exporting=false; return; }
       // ink only (the page's and the one under it, each with its paint as it rests), on transparent
       if(transparent){ _flipFile++; try{ fc.clearRect(0,0,CW,CH); drawUnderPage(fc, i); paintRevealed(fc, frames[i], prog); } finally { _flipFile--; } }
       else { drawFrameTo(fc, frames[i], prog); }
       octx.clearRect(0,0,outW,outH); octx.drawImage(full,0,0,outW,outH);
-      const img=octx.getImageData(0,0,outW,outH);
-      const palette=G.quantize(img.data,256,{format:fmt, oneBitAlpha:transparent});
-      const index=G.applyPalette(img.data,palette,fmt);
-      const opts={palette,delay:delay*_order[k].n}; if(k===0) opts.repeat=0;   // loop forever
-      if(transparent){ let tIdx=palette.findIndex(c=>c.length>3&&c[3]===0); if(tIdx<0) tIdx=0; opts.transparent=true; opts.transparentIndex=tIdx; opts.dispose=2; }
-      enc.writeFrame(index,outW,outH,opts);
-      exportSet((k+1)/_order.length);
+      writeImg(octx.getImageData(0,0,outW,outH), delay*_order[k].n, k===0);
+      exportSet(((k+1)/_order.length)*(ending ? 0.8 : 1));
       if((k&1)===0) await new Promise(r=>setTimeout(r,0));               // yield so the UI stays responsive
+    }
+    // THE CREDIT AT THE END: the last page held, then the ending, a frame
+    // each 1/15 s while anything moves and the rest held in one.
+    if(ending){
+      const pic=creditPicture(out, outW, outH), ends=window.SkriblCredit.steps(15);
+      writeImg(octx.getImageData(0,0,outW,outH), CREDIT_HOLD_MS, false);
+      for(let e=0;e<ends.length;e++){
+        if(_exportAbort){ exportHide(); chip('Export cancelled'); exporting=false; return; }
+        window.SkriblCredit.paint(octx, outW, outH, ends[e].t, { credit:ending, picture:pic, paper:transparent ? null : bgColor, chip:bgColor });
+        writeImg(octx.getImageData(0,0,outW,outH), ends[e].ms, false);
+        exportSet(0.8+0.2*((e+1)/ends.length));
+        if((e&3)===0) await new Promise(r=>setTimeout(r,0));
+      }
     }
     enc.finish();
     download(new Blob([enc.bytes()],{type:'image/gif'}), window.SkriblName ? window.SkriblName.exportName('gif') : 'skribl-flip.gif');
@@ -8002,14 +8041,29 @@ async function exportViaWebCodecsMp4(){
   }
   if(exporting) return true; exporting=true; exportShow('Encoding video…');
   try{
+    const ending=await creditFor();
     const rec=document.createElement('canvas'); rec.width=w; rec.height=h; const rctx=rec.getContext('2d');
     rctx.setTransform(w/CW, 0, 0, h/CH, 0, 0);   // same reason as the WebM path
     const loops = frames.length>1 ? exLoops : 1;              // from the export sheet; a single page has nothing to loop
     const _units=exportUnits(_r.from-1, _r.to-1);
-    const totalSec=(_units.length/fps)*loops;
+    const animSec=(_units.length/fps)*loops;
+    // THE CREDIT AT THE END: the last page held, then the ending, the music
+    // fading out under it to the file's last sample.
+    const endAt=animSec*1000+CREDIT_HOLD_MS;
+    const totalSec=ending ? endAt/1000+window.SkriblCredit.MS/1000 : animSec;
+    const lastF=Math.ceil(animSec*30)-1;
+    let pic=null;
     const buffer=await window.SkriblMp4.encode({
       ready, canvas:rec, durationSec:totalSec, audio: useAudio ? audioBuf : null,
-      drawFrame:(f)=>{ const _u=_units[Math.floor((f/30)*fps)%_units.length]; drawFrameTo(rctx, frames[_u.i], _u.prog); },
+      level: ending ? (sec)=>window.SkriblCredit.gain(sec*1000-endAt) : null,
+      drawFrame:(f)=>{
+        if(ending && f>lastF){
+          if(!pic) pic=creditPicture(rec, w, h);
+          const ms=f*1000/30;
+          if(ms>endAt) window.SkriblCredit.paint(rctx, w, h, ms-endAt, { credit:ending, picture:pic, paper:bgColor });
+          return;
+        }
+        const _u=_units[Math.floor((f/30)*fps)%_units.length]; drawFrameTo(rctx, frames[_u.i], _u.prog); },
       aborted:()=>_exportAbort,
       progress:(frac,label)=>exportSet(frac,label),
     });

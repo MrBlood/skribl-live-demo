@@ -929,6 +929,7 @@ rather than a shared rule.
 | `editorswitch.js` | Pad+Flip | The menu's Pad | Flip switch moves before it goes (owner's iPhone, after v323: "when I click flip, starts loading flip and never shows the button move, then boom you're in flip. |
 | `erasersize.js` | Pad+Flip | Eraser size — shared by both editors. |
 | `eventpoint.js` | Pad+Flip+player | Which contact a gesture belongs to — shared by Pad, Flip and the player. |
+| `exportcredit.js` | Pad+Flip | The credit at the end (I28: the owner's "Yes to all", Dec 18, to its mock's B; DECISIONS.md, "A credit at the end"). |
 | `eyedropper.js` | Pad+Flip | Eyedropper — the armed-state machine, shared by both editors. |
 | `face.js` | face | The face player: somebody's drawn face, still, or drawing itself once. |
 | `faceframe.js` | face | A face from a drawing you already have, placed in the circle and made a face of its own. |

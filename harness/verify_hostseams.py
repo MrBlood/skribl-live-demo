@@ -1476,6 +1476,41 @@ check("`how` (item 16): where the host has a How it works of its own, the Pad's 
       _hw_got == {"pad": [("/site/how", "How Example works")], "flip": [("/site/how", "How Example works")]}
       and _hw_none == {"no how": [], "alone": []} and not _hw_refused,
       json.dumps({"got": _hw_got, "none": _hw_none, "taken": _hw_refused}))
+# A CREDIT AT THE END (brand.py `credit`; I28, the owner's "Yes to all", Dec 18, to its mock's B): where the host
+# gives one, both editors' Export sheet holds Ending, Credit first, its line saying the credit's words, and the row
+# carries them for the files (lib/exportcredit.js; what the files hold is verify_credit's); without one, and at any
+# other address, none of it; a wrong one is refused at once.
+_CR = {"label": "Example", "icon": "/static/example/icon.png", "who": "@sam"}
+_cr_host = _brand_host(_for_host(dict(_BRAND, credit=_CR)))
+_cr_out = _brand_host(_for_host(dict(_BRAND, credit={"label": "Example", "icon": "/static/example/icon.png"})))
+_cr_row = (r'<div class="export-gif-toggle export-end" id="exportEnd" data-credit-label="([^"]*)"\s+'
+           r'data-credit-who="([^"]*)" data-credit-icon="([^"]*)">')
+_cr_say = r'id="exportEndNote"><span data-end-says="credit">(.*?)</span>'
+_cr_got = {k: _re.findall(_cr_row, _page(_cr_host, r)[1]) for k, r in (("pad", "/skribl-pad"), ("flip", "/flip"))}
+_cr_words = {"signed in": _re.findall(_cr_say, _page(_cr_host, "/skribl-pad")[1]),
+             "signed out": _re.findall(_cr_say, _page(_cr_out, "/skribl-pad")[1])}
+_cr_none = {"no credit": "exportEnd" in _page(_brand, "/skribl-pad")[1],
+            "alone": "exportEnd" in _page(_cr_host, "/skribl-pad", host="other.example")[1],
+            "no brand": "exportEnd" in _page(_plain, "/skribl-pad")[1]}
+_cr_refused = []
+for _what, _ans in (("not a mapping", "Example"), ("no icon", {"label": "Example"}),
+                    ("an icon off this site", {"label": "Example", "icon": "https://x.example/i.png"}),
+                    ("a label past 40", {"label": "x" * 41, "icon": "/i.png"}),
+                    ("a who on two lines", {"label": "Example", "icon": "/i.png", "who": "@sam\n@eve"}),
+                    ("a key it does not take", {"label": "Example", "icon": "/i.png", "href": "/x"})):
+    _code, _html = _page(_brand_host(_for_host(dict(_BRAND, credit=_ans))), "/skribl-pad")
+    if _code != 500:
+        _cr_refused.append(_what)
+check("`credit` (I28): where the host gives one, the Pad's and Flip's Export hold Ending with its words (\"drawn on"
+      " Example · @sam\", or \"drawn on Example\" for nobody signed in) and the row carries them for the files;"
+      " without one, at any other address, and with no brand, none of it; not a mapping, no icon, an icon off this"
+      " site, a label past 40, a who on two lines or a key it does not take is refused",
+      _cr_got == {"pad": [("Example", "@sam", "/static/example/icon.png")],
+                  "flip": [("Example", "@sam", "/static/example/icon.png")]}
+      and _cr_words == {"signed in": ["Video and GIF end with <b>drawn on Example · @sam</b>, after the drawing."],
+                        "signed out": ["Video and GIF end with <b>drawn on Example</b>, after the drawing."]}
+      and _cr_none == {"no credit": False, "alone": False, "no brand": False} and not _cr_refused,
+      json.dumps({"got": _cr_got, "words": _cr_words, "none": _cr_none, "taken": _cr_refused}, ensure_ascii=False))
 # SKRIBL NAMES NO HOST. The seam's own code and markup name nobody, and
 # nothing under skribl/ names the site's address, mark, hello or blush: the
 # site reaches Skribl through the seam, never the other way (verify_social

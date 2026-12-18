@@ -6,6 +6,9 @@
  *     frames,          how many frames
  *     draw(k),         paint frame k (0-based) on the canvas
  *     music,           the AudioBuffer to carry, or null for none
+ *     fade,            {from, gain(ms)}: the music fades from frame `from` to
+ *                      the end, gain(ms since then) its level (the credit at
+ *                      the end, lib/exportcredit.js); or null, full throughout
  *     progress(f),     0..1 as frames go in
  *     cancelled(),     true once the person cancels
  *     done(blob, ext, info), fail(why), cancel()
@@ -85,7 +88,7 @@
     return { stream: canvas.captureStream(fps), manual: false, push: function () {} };
   }
 
-  function music(buffer, stream) {
+  function music(buffer, stream, fade) {
     if (!buffer) return null;
     var AC = global.AudioContext || global.webkitAudioContext;
     if (!AC) return null;
@@ -101,7 +104,18 @@
           if (ctx.state === 'suspended') ctx.resume();
           src = ctx.createBufferSource();
           src.buffer = buffer; src.loop = true;
-          src.connect(dest);
+          var into = dest;
+          if (fade) {
+            // THE MUSIC FADES OUT UNDER THE CREDIT: its level, as the MP4's
+            // samples take it, laid on a gain from the frame the ending starts.
+            var g = ctx.createGain(), now = ctx.currentTime, n = 64, curve = new Float32Array(n);
+            for (var i = 0; i < n; i++) curve[i] = fade.gain((i / (n - 1)) * fade.ms);
+            g.gain.setValueAtTime(1, now);
+            g.gain.setValueCurveAtTime(curve, now + fade.at, fade.ms / 1000);
+            g.connect(dest);
+            into = g;
+          }
+          src.connect(into);
           src.start();
         } catch (e) {}
       },
@@ -189,7 +203,9 @@
 
   function recordVideo(o) {
     if (typeof MediaRecorder === 'undefined' || !o.canvas.captureStream) { o.fail('start'); return false; }
-    var cap = capture(o.canvas, o.fps), bed = music(o.music, cap.stream);
+    var fade = o.fade && o.fade.from < o.frames
+      ? { at: o.fade.from / o.fps, ms: 1000 * (o.frames - o.fade.from) / o.fps, gain: o.fade.gain } : null;
+    var cap = capture(o.canvas, o.fps), bed = music(o.music, cap.stream, fade);
     var mime = (cap.stream.getAudioTracks().length ? SOUND.concat(TYPES) : TYPES)
       .filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
     var chunks = [], error = null, rec, iv = null, wait = null, over = false, k = 0;

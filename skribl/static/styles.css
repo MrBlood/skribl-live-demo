@@ -4634,6 +4634,20 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   padding: 6px 14px;
   transition: color 0.15s ease;
 }
+/* THE CREDIT AT THE END (I28, the owner's "Yes to all", Dec 18, to its mock's
+   B; _skribl_export.html): Ending, Credit or None, under the formats' card in
+   Background's own row and pill, and one line under it in the sheet's
+   secondary words (9.0:1 in light, 9.7:1 in dark, as mocked), what the files
+   will do, its credit's words in 600. */
+.export-end { margin: 12px 2px 0; }
+.export-end-note { margin: 6px 4px 0; font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+.export-end-note b { font-weight: 600; color: inherit; }
+/* Its two sentences in one place, the one not said unseen (and unread), so
+   the line is the taller one's height either way and a tap on None moves
+   nothing under it. */
+.export-end-note { display: grid; }
+.export-end-note > span { grid-area: 1 / 1; }
+.export-end-note > [data-end-off] { visibility: hidden; }
 
 .export-progress { padding: 8px 14px 4px; }
 .export-progress[hidden] { display: none; }
