@@ -2880,7 +2880,8 @@ Fixes
    Dec 17.
 
 Small
-5. B08 One link on your page.
+5. B08 One link on your page. BUILT Dec 17 (DECISIONS.md, "One link on
+   your page"; the owner's "All yes" to its mock).
 6. B06 Choose who can comment.
 7. I28 A credit at the end of an export (6ar, its second idea).
 8. B13 Search finds words-only posts.
