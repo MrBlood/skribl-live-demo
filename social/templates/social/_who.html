@@ -65,6 +65,33 @@
 </div>
 {%- endmacro %}
 
+{#  WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18, to its mock): the
+    same pill and line, for a comment or a reply; in her own post's ⋯ between
+    who can draw back and who can quote, and in Settings' New posts start as.
+    Not on an art post, which takes no words. #}
+{% macro comment_switch(title) -%}
+<div class="who-block">
+  <p class="who-head" id="{{ title }}">{{ ic.comment(fit=true) }}<span>Who can comment</span></p>
+  <div class="theme-switch who-switch" role="group" aria-labelledby="{{ title }}" data-comment-switch>
+    <span class="theme-pill" aria-hidden="true"></span>
+    <button type="button" data-choice="everyone" aria-pressed="true" data-bold="Everyone">Everyone</button>
+    <button type="button" data-choice="follow" aria-pressed="false" data-bold="People I follow">People I follow</button>
+    <button type="button" data-choice="nobody" aria-pressed="false" data-bold="Nobody">Nobody</button>
+  </div>
+  <p class="who-say" data-comment-say role="status" data-says-everyone="Anyone on {{ brand.app_name }} can comment on this."
+     data-says-follow="Only people you follow can comment on this."
+     data-says-nobody="Nobody else can comment on this. The comments it has stay.">Anyone on {{ brand.app_name }} can comment on this.</p>
+</div>
+{%- endmacro %}
+
+{#  ...AND ON HER OWN POST'S PAGE, under the comments' label: one quiet line
+    while comments are not Everyone, with Change, which opens her post's ⋯
+    (posts.js). At Everyone it is in the page, unseen, for the pill to show. #}
+{% macro comment_note(by) -%}
+{%- set says = {'follow': 'Only people you follow can comment.', 'nobody': 'Nobody else can comment.'} -%}
+<p class="db-note db-who cm-who" data-cm-who{% if by == 'everyone' %} hidden{% endif %}><span data-cm-who-words data-says-follow="{{ says.follow }}" data-says-nobody="{{ says.nobody }}">{{ says.get(by, '') }}</span> <button class="db-change" type="button" data-who-change aria-haspopup="dialog" aria-controls="postSheet">Change</button></p>
+{%- endmacro %}
+
 {#  ON HER OWN POST'S PAGE: one quiet line while it is not Everyone, hers
     alone, with Change, which opens her post's ⋯ where the pill is (posts.js).
     Under the draw-backs' label where there are some; alone under the date

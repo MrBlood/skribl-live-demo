@@ -193,6 +193,32 @@ class On:
         takes nothing new then.)"""
         return not self.down and not between(viewer, self.owner)
 
+    def heard(self, viewer):
+        """HER SAY, WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18,
+        to its mock): whether its maker lets `viewer` comment on it, a reply
+        too (posts.comment_open_to: its maker always can). A drawing shown
+        outside a post has no say: anybody who may say something can."""
+        if self.post is None:
+            return True
+        from .posts import comment_open_to
+        return viewer is not None and self.post.id in comment_open_to([self.post], viewer)
+
+    def kept_from(self, viewer):
+        """Why the say keeps `viewer` from commenting, for the quiet line in
+        the answer bar: "nobody" (anybody but its maker, signed in or not),
+        "follow" (somebody signed in its maker doesn't follow), or None. Signed
+        out on "follow" it is None: the sign-in sheet is still the way, since
+        its maker may follow them."""
+        if self.post is None or (viewer is not None and viewer.id == self.owner.id):
+            return None
+        from .posts import comment_by
+        by = comment_by(self.post)
+        if by == "nobody":
+            return "nobody"
+        if by == "follow" and viewer is not None and not self.heard(viewer):
+            return "follow"
+        return None
+
     @property
     def quiet(self):
         """AN ART POST TAKES NO WORDS (the map, part three: the owner's "No
@@ -887,6 +913,7 @@ def section(on, viewer, skribl_blueprint="skribl", focus=None):
     mode, for a drawing answer: no gallery tick). On a comment's own page
     (`focus`: seen(..., whole=True)) its replies stand where the comments
     do (replies_of), all of them (no Load more), and the box replies to it."""
+    from .posts import comment_by as _comment_by
     if focus is None:
         items, nxt = thread(on, viewer)
         count = count_on(on, viewer)
@@ -902,8 +929,17 @@ def section(on, viewer, skribl_blueprint="skribl", focus=None):
             "count": count,
             # A place takes no reply: nothing is there to reply to. Nor does
             # anything on an art post (On.quiet).
-            "can": (may_comment(viewer) and on.open_to(viewer) and not on.quiet
+            "can": (may_comment(viewer) and on.open_to(viewer) and not on.quiet and on.heard(viewer)
                     and (focus is None or focus["c"].gone is None)),
+            # HER SAY, WHO CAN COMMENT (B06): why the say keeps this viewer
+            # out ("follow" or "nobody"), for the quiet line where Say
+            # something was; and on her own post, what it is set to, for her
+            # page's quiet line with Change.
+            "kept": None if on.quiet else on.kept_from(viewer),
+            "owner_first": first_name(on.owner.display_name),
+            "comment_by": (_comment_by(on.post)
+                           if on.post is not None and not on.quiet and viewer is not None and viewer.id == on.owner.id
+                           else None),
             "post_mine": viewer is not None and viewer.id == on.owner.id,
             # A comment's own page: what its box replies to, and whose it is.
             "subject": focus["c"].public_id if focus is not None else None,
@@ -1143,6 +1179,10 @@ def register(bp, skribl_blueprint="skribl"):
             # AN ART POST TAKES NO WORDS (On.quiet): said kindly, from a page
             # that offered a box before it was art.
             return _json_error("art_quiet", 403)
+        if not on.heard(me):
+            # HER SAY, WHO CAN COMMENT (B06): a comment or a reply, typed or
+            # drawn, from somebody its maker doesn't let.
+            return _json_error("comment_by", 403)
         parent = answers = to = None
         if body.get("answer_to") is not None:
             got = seen(body.get("answer_to"), me)
@@ -1213,7 +1253,7 @@ def register(bp, skribl_blueprint="skribl"):
         if on is None:
             return _json_error("gone", 404)
         items, nxt = thread(on, me, before=request.args.get("before"))
-        can = may_comment(me) and on.open_to(me) and not on.quiet
+        can = may_comment(me) and on.open_to(me) and not on.quiet and on.heard(me)
         return jsonify({"html": _cards(items, me, can, me is not None and me.id == on.owner.id), "next": nxt})
 
     @bp.post("/p/<public_id>/comments")

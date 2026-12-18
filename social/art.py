@@ -79,6 +79,8 @@ def adopt(sess, sid, who, made=None, title=None):
                title=art_title({"title": title}),
                undrawable=drawable(kept) if kept is not None else None,
                drawback_by=None if by in (None, "everyone") else by, quote_by=getattr(who, "new_quote_by", None),
+               # Who can comment (B06) rides along unseen: an art post takes no words.
+               comment_by=getattr(who, "new_comment_by", None),
                **({"created_at": as_utc(made)} if made is not None else {}))
     sess.add(row)
     sess.flush()

@@ -3409,7 +3409,7 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(22, exc)
 
-    if part(23, "new posts start as: two pills in Settings, kept with the account; the composer and the site start"
+    if part(23, "new posts start as: three pills in Settings, kept with the account; the composer and the site start"
                 " a new post as they say"):
         try:
             yan = someone(b, "yan", "Yan Rho")
@@ -3433,11 +3433,13 @@ with sync_playwright() as p:
               const on = k.querySelector('[data-choice][aria-pressed="true"]'); return on && on.getAttribute('data-choice'); })""")
             start = pg.evaluate("() => (document.getElementById('composeSheet') || { getAttribute: () => null }).getAttribute('data-who-start')")
             close_ctx(ctx, pg)
-            check("Settings: \"New posts start as\", a pill for who can draw back and one for who can quote, Everyone"
-                  " pressed; a tap is kept with the account and pressed after a reload; the composer starts there; refused"
-                  " (a which or a choice not there 400, signed out 403)",
-                  title == "New posts start as" and pills == [["drawback", "everyone"], ["quote", "everyone"]]
-                  and kept == [("nobody", "follow")] and again == ["nobody", "follow"] and start == "nobody"
+            check("Settings: \"New posts start as\", a pill for who can draw back, one for who can comment (B06;"
+                  " verify_socialcomments 56) and one for who can quote, Everyone pressed; a tap is kept with the account"
+                  " and pressed after a reload; the composer starts there; refused (a which or a choice not there 400,"
+                  " signed out 403)",
+                  title == "New posts start as"
+                  and pills == [["drawback", "everyone"], ["comment", "everyone"], ["quote", "everyone"]]
+                  and kept == [("nobody", "follow")] and again == ["nobody", "everyone", "follow"] and start == "nobody"
                   and ref["not which"] == 400 and ref["not a choice"] == 400 and ref["signed out"] == 403,
                   json.dumps({"title": title, "pills": pills, "kept": kept, "again": again, "start": start, "ref": ref}))
             # A TAP THAT NEVER REACHES THE SITE: the pill goes back, and the panel says so in the site's own words

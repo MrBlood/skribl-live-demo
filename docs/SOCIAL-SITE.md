@@ -7209,3 +7209,69 @@ and shown; http kept as https; six refusals; a visitor and signed out, and
 nothing fetched; a long one and no bio; its words and targets from the
 paint, light and dark, phone and desk; a block; a report; cleared), and its
 reader of fields now reads a web address's field for 16px (section 8).
+
+## 132. Who can comment (Dec 18)
+
+The outside review's B06 and the owner's "Yes to all" to its mock, B
+(https://claude.ai/artifact/X9VrKti9BrMENsf535AAjz; DECISIONS.md, "Who can
+comment"): her say over who can comment on her post, the third pill beside
+who can draw back and who can quote.
+
+    /p/<id>/comment-by  POST {by}: who can comment on her post ("everyone",
+                        "follow", "nobody"), hers alone, never on an art
+                        post ({ok, by})
+    /you/new-posts      POST {which, by}: "comment" now, beside "drawback"
+                        and "quote" (section 65)
+
+**Her pill** (`_who.html` `comment_switch`, `_post.html`, `posts.js`): in her
+own post's ⋯, between who can draw back and who can quote, "Who can comment":
+Everyone, People I follow or Nobody, with one line under it saying what the
+choice means ("Anyone on Blooby can comment on this.", "Only people you
+follow can comment on this.", "Nobody else can comment on this. The comments
+it has stay."). A tap is the change, sent at once (`/p/<id>/comment-by`), as
+who can quote's. Only on her own post that takes words: never on an art
+post, and nobody else's ⋯ has it. And in Settings' New posts start as,
+between the same two (`you.html`, `you.js`; `/you/new-posts` takes "comment"),
+kept with the account: every new post of hers starts there (words alone, a
+drawing, an older drawing; an art post too, where it waits unseen).
+
+**What the site holds to** (`comments.On.heard`, `posts.comment_open_to`:
+`open_to`'s one rule, so its maker always can): a comment or a reply, typed
+or drawn, from somebody she doesn't let is refused (403, `comment_by`), and
+the box, Reply under each comment and Load more's Reply are not offered
+them. People I follow means whom she follows now. The comments it has stay,
+and nobody is told.
+
+**Where Say something was** (`_comments.html` `answer_bar`, `.cm-limited` in
+`social.css`): for somebody she doesn't let, one quiet line about the post,
+never about them: "People Ana follows can comment." or "Comments on this post
+are off.", signed out too on Nobody (no sign-in sheet for what signing in
+can't open; on People I follow, signed out still has Say something, since she
+may follow them once they are in). The secondary words at 15px (7.33:1 on a
+phone in light, 10.47:1 in dark; 6.98:1 and 10.12:1 on a desk), as many lines
+as it needs, 44px tall at the least, so the bar keeps its height; no face;
+Draw back stays. The row's cloud opens nothing for them, on a post's page and
+on a comment's own page.
+
+**On her own post's page** (`_who.html` `comment_note`): one quiet line under
+the comments' label while it is not Everyone, "Only people you follow can
+comment." or "Nobody else can comment.", with Change (44px to a finger),
+which opens her ⋯; the line follows the pill without a reload. Nobody else
+is shown it.
+
+**Data.** `social_posts.comment_by` and `social_people.new_comment_by`, both
+nullable, nothing meaning Everyone (migration `01264d275672`, on the site's
+own chain, with its downgrade, which takes the names' index off first and
+puts it back after). The signed-in person's snapshot (`security._Snapshot`)
+carries `new_comment_by`, as it carries the other two.
+
+**Pad and Flip:** not touched; comments are the site's.
+
+Checks: `verify_socialcomments.py` 56 (twelve rows: the pill's route refused
+four ways and on an art post; the site's refusals on People I follow and
+Nobody, a reply and a drawing too, hers always, the comments kept; the quiet
+line's words, look and paint, signed in and out, a comment's own page too;
+whom she follows as ever; Load more; her page's line and Change; her ⋯'s
+three pills in order, kept at once, the line following; nobody else's ⋯ and
+her art post's; Settings, kept, and three kinds of new post), and
+`verify_socialreposts.py` 23, which reads Settings' three pills.

@@ -3432,6 +3432,16 @@ a.post-face { text-decoration: none; }
   color: var(--ink-2); font: 400 16px/1.2 var(--font); text-align: left; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-tap-highlight-color: transparent;
 }
+/* HER SAY, WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18, to its
+   mock's B): where "Say something…" was, for somebody its maker doesn't let
+   comment, one quiet line in the secondary words, 15px, as many lines as it
+   needs (on a phone "People Ana follows can comment." takes two beside Draw
+   back), never a box: nothing here is a field. 44px tall at the least, so
+   the bar keeps its height. */
+.ans-bar .cm-limited {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 4px 0 2px;
+  color: var(--ink-2); font-size: 15px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere;
+}
 .ans-draw { margin: 0 0 0 auto; transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
 .ans-draw.is-go { background: var(--fill); color: var(--on-fill); --line: transparent; box-shadow: var(--fill-drop); }
 .ans-draw.is-go .db-line { stroke: currentColor; }

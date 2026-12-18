@@ -1683,7 +1683,11 @@ with sync_playwright() as p:
             # its underline), and what is PAINTED: with the words made see-through, the pixels of the chosen
             # one's box in a colour the other's box does not hold at all. A background would be one (and is,
             # outside the mode: the tint); in the mode there is no background to be one, so it is the edge.
+            # Each group brought to the middle of the window first: a clip is taken of what the window shows,
+            # and a group under the fold had none (Settings' Moving on your page, once New posts start as held
+            # three pills: B06, Dec 18).
             STATE12 = """([sel, i]) => { const g = document.querySelectorAll(sel)[i]; if (!g) return null;
+              g.scrollIntoView({ block: 'center' });
               const kids = [...g.querySelectorAll(':scope > button, :scope > a')];
               const isOn = (e) => e.getAttribute('aria-pressed') === 'true' || e.hasAttribute('aria-current');
               const on = kids.find(isOn), off = kids.find(e => !isOn(e)); if (!on || !off) return null;

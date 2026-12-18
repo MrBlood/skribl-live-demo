@@ -2882,7 +2882,8 @@ Fixes
 Small
 5. B08 One link on your page. BUILT Dec 17 (DECISIONS.md, "One link on
    your page"; the owner's "All yes" to its mock).
-6. B06 Choose who can comment.
+6. B06 Choose who can comment. BUILT Dec 18 (DECISIONS.md, "Who can
+   comment"; the owner's "Yes to all" to its mock).
 7. I28 A credit at the end of an export (6ar, its second idea).
 8. B13 Search finds words-only posts.
 9. W9 Letters on a desk, side by side (in the Nov 26 mock the owner said yes

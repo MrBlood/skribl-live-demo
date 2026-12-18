@@ -275,7 +275,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     and whether it is the one pinned. #}
 {% macro pin_data(c) -%}
 {%- if c.pin is not none %} data-pinnable{% if c.pin %} data-pinned{% endif %}{% endif %}{% if c.quiet %} data-quiet{% endif %}
-{%- if c.quote_by %} data-quote-by="{{ c.quote_by }}"{% endif %}{% if c.detachable %} data-detachable="{{ c.detachable }}"{% endif %}
+{%- if c.quote_by %} data-quote-by="{{ c.quote_by }}"{% endif %}{% if c.comment_by %} data-comment-by="{{ c.comment_by }}"{% endif %}{% if c.detachable %} data-detachable="{{ c.detachable }}"{% endif %}
 {#- EDIT POST (DECISIONS.md, "Edit post, built"; the owner's "all yes, build
     it", Dec 9): on your own post, not taken down, the menu's first line
     (where Wrap it again was: it moved inside the edit), asking what the edit
@@ -495,6 +495,9 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
         (/p/<id>/drawback-by): nothing to confirm, as in Settings. #}
     {% if me %}{% from 'social/_who.html' import who_switch %}
     <div class="post-acts who-acts" data-who-card data-who-url="{{ url_for('social.post_drawback_by', public_id='__ID__') }}" hidden>{{ who_switch('postWhoTitle', true) }}</div>
+    {#- WHO CAN COMMENT (B06): between who can draw back and who can quote. #}
+    {% from 'social/_who.html' import comment_switch %}
+    <div class="post-acts who-acts" data-comment-by-card data-comment-url="{{ url_for('social.post_comment_by', public_id='__ID__') }}" hidden>{{ comment_switch('postCommentTitle') }}</div>
     {#- WHO CAN QUOTE (Talking, mocked): on any post of her own. #}
     {% from 'social/_who.html' import quote_switch %}
     <div class="post-acts who-acts" data-quote-by-card data-quote-url="{{ url_for('social.post_quote_by', public_id='__ID__') }}" hidden>{{ quote_switch('postQuoteTitle') }}</div>{% endif %}

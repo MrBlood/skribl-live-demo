@@ -3702,11 +3702,12 @@ print("PLAN " + json.dumps(out))
             # Your own post that can be drawn back on has a card between the two since Her say (Nov 20): "Who can
             # draw back", Settings' pill in it (verify_socialdrawback 12 holds what it does).
             # Quiet this post (Nov 28, quiet.py) in the first card of every post's ⋯, yours and theirs; and on
-            # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22).
+            # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22),
+            # and "Who can comment" between the two (B06, Dec 18; verify_socialcomments 56).
             # And Edit post first on yours, where Wrap it again was (Dec 9, DECISIONS.md "Edit post, built").
             WANT16 = {"your post's ⋯": [["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
                                          "Share…", "Quiet this post"],
-                                        ["Who can draw back"], ["Who can quote"], ["Delete post"]],
+                                        ["Who can draw back"], ["Who can comment"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post",
                                           "Mute @ben"],
                                          ["Report this post", "Block @ben"]],

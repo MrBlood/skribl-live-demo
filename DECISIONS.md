@@ -67183,3 +67183,95 @@ its own):
 - On a18d2c4, the way down mended: socialactivity 51/51, socialauth 99/99,
   socialcomments 189/189, socialfollow 89/89, sociallikes 114/114.
 The full battery was not run here; main's full run follows the merge.
+
+## After v331 -- Who can comment (B06: the owner's "Yes to all", Dec 18 morning)
+
+The next in FUTURE.md 6ay's order after B08, the outside review's B06
+("Choose who can comment"), mocked first: "Who can comment"
+(https://claude.ai/artifact/X9VrKti9BrMENsf535AAjz), the site's own ⋯,
+Settings and a post's page shot with each option laid over them, phone and
+desk, light and dark, today's beside each, measured. The owner, to it and
+the two mocks beside it (I28, B13): "Yes / Yes to all", the three choices
+with Cal's first in each:
+
+1. WHERE SHE CHOOSES: her post's ⋯ and Settings, as who can quote, with who
+   can comment between draw back and quote (not also a line in the
+   composer, as who can draw back has).
+2. SOMEBODY WHO CAN'T COMMENT: B, a quiet line where "Say something…" was
+   (not A, nothing there, as the pen isn't).
+3. THE WORDS: "People Ana follows can comment." and "Comments on this post
+   are off."
+
+BUILT as mocked:
+- HER PILL (_who.html comment_switch; _post.html; posts.js): in her own
+  post's ⋯ between who can draw back and who can quote, its line under it;
+  a tap kept at once (/p/<id>/comment-by). Only on her own post that takes
+  words: never an art post, never anybody else's ⋯.
+- SETTINGS (you.html, you.js): New posts start as holds three pills now,
+  draw back, comment, quote; kept with the account; every new post starts
+  there (words alone, a drawing, an older drawing, an art post unseen).
+- THE SITE HOLDS TO IT (comments.On.heard; posts.comment_open_to, open_to's
+  one rule, so its maker always can): a comment or a reply, typed or drawn,
+  refused (403, comment_by); no box, no Reply under a comment, none in Load
+  more. The comments it has stay; nobody is told.
+- THE QUIET LINE (_comments.html answer_bar; social.css .cm-limited): the
+  post's words, never about them; signed out too on Nobody, with nothing
+  to open (signing in can't open it); signed out on People I follow, Say
+  something as ever, since she may follow them. No face; Draw back stays.
+  The row's cloud opens nothing for them, on a post's page and a comment's.
+  7.33:1 and 10.47:1 on a phone, 6.98:1 and 10.12:1 on a desk, as mocked.
+- HER PAGE (_who.html comment_note): one quiet line under the comments'
+  label while it is not Everyone, with Change opening her ⋯; it follows
+  the pill without a reload. Hers alone.
+- DATA: social_posts.comment_by and social_people.new_comment_by (migration
+  01264d275672, its way down taking the names' index off first and putting
+  it back after, as B08's learnt).
+
+WHAT IT DOES TO THE PAD AND FLIP: nothing; comments are the site's.
+
+FOUND ON THE WAY: the signed-in person is a snapshot of named columns
+(security._Snapshot), read once a request. The new default was saved to the
+account and shown nowhere: Settings came back on Everyone after a reload,
+and a new post started on Everyone, because the snapshot didn't carry it.
+It carries new_comment_by now; section 56's Settings row went red on it
+before the fix (the one row a new default needs, so it stays).
+
+CHECKS: verify_socialcomments 56 (twelve rows: the route refused four ways
+and on her art post; People I follow and Nobody at the site, a reply and a
+drawing too, hers always, the comments kept; the quiet line's words, size,
+paint and room beside Draw back, signed in and out, a comment's own page
+too; whom she follows as ever; Load more; her page's line and Change; her
+⋯'s three pills in order, kept at once, the line following, gone at
+Everyone after a reload; nobody else's ⋯, nor her art post's; Settings,
+kept, three kinds of new post). verify_socialreposts 23 reads Settings'
+three pills now. Shown red: each of twenty-four single breaks in a
+worktree of its own, each red in its own row (the site's refusal, the
+section's can, the line, signed out's say, the face, Load more, her note,
+the pill's tap, the note following, the card on an art post, the route on
+an art post, Settings' pill, an older drawing's default, the line's style,
+both clouds, Nobody's line, the card shown, you.js, the route's which, the
+snapshot, the card's data, hers alone, the note hers alone).
+
+ON THE WAY, IN THE SUITES (the first full run): her ⋯ holds five cards now,
+so verify_socialdrawback 12 and verify_socialposts 16 count and read them;
+the bubble in the new card stood 18.10 units where a sheet's icons stand
+18.33 (verify_icons), so it has a sheet's own drawing (ic.comment(fit=true));
+Settings' taller panel pushed Moving on your page below a desk's window,
+where verify_socialsettings 12 photographed it, so that section brings each
+switch into view first; and verify_socialcomments 54 took the suite's
+helper name `said` for a reading of its own, so a later section calling the
+helper broke (56 was the first), renamed there.
+
+RUNS, side by side (harness/run_parallel.py -j 3, each suite a server of its
+own): on 6bbbe21, every site suite with verify_studio, verify_docs and
+verify_icons, 21 of 26 ok (social 59/59, socialactivity 51/51, socialauth
+99/99, socialapp 135/135, socialart 95/95, socialbookmarks 37/37,
+socialfirst 33/33, socialfollow 89/89, socialinput 13/13, socialletters
+49/49, socialmentions 51/51, socialmute 70/70, sociallikes 114/114,
+socialprofile 118/118, socialposts2 142/142, socialpush 118/118,
+socialsearch 48/48, socialsafety 40/40, socialreposts 116/116, studio
+77/77, docs 164/164); the five reds were the five above, mine. Fixed: on
+c48efe5 socialposts 86/86, socialdrawback 246/246, socialcomments 199/200
+beside others (a glide read on every frame, under load) and 200/200 alone;
+on fb4ba03 icons 89/89, socialsettings 60/61 beside others (a sheet's rise
+read on every frame, under load) and 61/61 alone.
