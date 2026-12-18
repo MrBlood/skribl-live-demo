@@ -67422,3 +67422,16 @@ drawings said kindly; a card's ⋯ opening its sheet; its look in light and
 dark, phone and desk, the drawings still on a phone's first screen, 675px
 down in CI's own face; the Gallery as it was; signed out the same), and
 section 13 reads Search's new words.
+
+RUNS, side by side (harness/run_parallel.py -j 2, each suite a server of its
+own), on 259c598 (B13 on main after B06): every site suite with
+verify_studio, verify_docs and verify_icons, 26 of 26 ok: social 59/59,
+socialactivity 51/51, socialart 95/95, socialapp 135/135, socialbookmarks
+37/37, socialauth 99/99, socialdrawback 246/246, socialcomments 200/200,
+socialfirst 33/33, socialinput 13/13, socialletters 49/49, socialfollow
+89/89, socialmentions 51/51, sociallikes 114/114, socialmute 70/70,
+socialposts 86/86, socialposts2 142/142, socialpush 118/118, socialprofile
+118/118, socialsafety 40/40, socialreposts 116/116, socialsearch 53/53,
+socialsettings 61/61, docs 164/164, studio 77/77, icons 89/89. Shown red:
+eighteen single breaks, each in a worktree of its own (the names one first
+came back green: the break left name matching in place; redone, red).
