@@ -1,0 +1,34 @@
+{#  THE LIST OF LETTERS, said once: Letters' own page (letters.html), and on a
+    desk 1200px wide and up the column beside the two of you
+    (letters_with.html), LETTERS SIDE BY SIDE (W9: the owner's "Yes" to all
+    three picks, Dec 18, to the Nov 26 desk board shown again on today's
+    site). Its head says Letters, Write (on a desk: a phone's top has its own)
+    and, on the board, the one line ("Only the two of you ever see a
+    letter."), which otherwise closes the list as it always has.
+
+    `current`, beside the two of you: whose letters are open, their newest
+    row lit (aria-current; letters.js lights the one the address names, if
+    another of theirs). There the list is the page's way between letters, a
+    `nav`, its title no heading: the letter's side holds the page's one. #}
+{% from 'social/_letters.html' import row with context %}
+{% import 'social/_icons.html' as ic %}
+{% macro side(rows, next, can_write, current=none) -%}
+{%- set lit = namespace(done=false) -%}
+{%- set tag = 'nav' if current else 'div' -%}
+<{{ tag }} class="act lt lt-side"{% if current %} aria-label="Letters"{% endif %} data-lt-side>
+  <header class="page-head act-head lt-head lt-list-head">
+    {% if current %}<p class="page-title">Letters</p>{% else %}<h1 class="page-title">Letters</h1>{% endif %}
+    {% if can_write %}<a class="btn lt-head-write" href="{{ url_for('social.letters_write') }}">{{ ic.envelope() }}<span>Write</span></a>{% endif %}
+    <p class="lt-only lt-head-only">Only the two of you ever see a letter.</p>
+  </header>
+  <ul class="act-list lt-list" aria-label="Letters" data-lt-list data-more="{{ url_for('social.letters_more') }}">
+  {%- for r in rows %}
+    {%- set here = current is not none and not lit.done and r.who.handle == current %}
+    {%- if here %}{% set lit.done = true %}{% endif %}{{ row(r, here) }}
+  {%- endfor -%}
+  </ul>
+  {#- LOAD MORE (BUG-012): the rest of them, a page at a time, as Home's (letters.js). #}
+  {% if next %}<button class="btn btn-wide feed-more" type="button" data-lt-next="{{ next }}">Load more</button>{% endif %}
+  <p class="lt-only lt-foot-only">Only the two of you ever see a letter.</p>
+</{{ tag }}>
+{%- endmacro %}

@@ -717,8 +717,11 @@ def register(bp, skribl_blueprint="skribl"):
         if who is None or who.id == me.id or between(me, who) or (who.taken_down_at is not None):
             abort(404)
         got, nxt = sheets(me, who, skribl_blueprint)
+        # BESIDE THE LIST, ON A DESK 1200px WIDE AND UP (W9, the owner's "Yes",
+        # Dec 18): Letters' own first page, as its page has it.
+        side_rows, side_next = rows(me, skribl_blueprint)
         return _page("letters_with.html", here="letters", who=who, sheets=got, next=nxt, may=pair_ok(me, who),
-                     token=csrf_token())
+                     side_rows=side_rows, side_next=side_next, can_write=bool(friends(me)), token=csrf_token())
 
     @bp.get("/letters/@<handle>/more")
     @_rests(json_answer=True)

@@ -142,15 +142,20 @@
 
   /* ---- THE TWO OF YOU ---------------------------------------------------- */
   var page = doc.querySelector('[data-letters-with]');
+  /* LETTERS' LIST, on its own page or beside the two of you on a desk 1200px
+     wide and up (W9, the owner's "Yes", Dec 18; _letters_side.html). */
+  var side = doc.querySelector('[data-lt-side]');
+  if (side) loadMore(side.querySelector('[data-lt-list]'), null);
   if (page) twoOfYou(page);
-  else loadMore(null);
 
   /* ---- LOAD MORE (an outside review's deeper pass, BUG-012 and BUG-013):
      Letters' rows and the two of you come a page at a time, the rest a tap
      away; the next page lands under the last, as Home's does (posts.js), its
-     times said and its players mounted. `added` is told what came. */
-  function loadMore(added) {
-    var list = doc.querySelector('[data-lt-list]'), more = doc.querySelector('[data-lt-next]');
+     times said and its players mounted. `added` is told what came. Each
+     list its own: beside the two of you, Letters' list has its own Load
+     more, the one at its foot. */
+  function loadMore(list, added) {
+    var more = list && list.parentNode ? list.parentNode.querySelector(':scope > [data-lt-next]') : null;
     if (!list || !more) return;
     var net = doc.querySelector('[data-post-words] [data-word="network"]');
     more.addEventListener('click', function () {
@@ -193,27 +198,80 @@
     var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     function at(attr, id) { return page.getAttribute(attr).replace('__ID__', encodeURIComponent(id)); }
 
+    /* ITS ROW, BESIDE IT (W9): the list's row of a letter on this page. */
+    function rowOf(id) {
+      return side && id ? side.querySelector('.lt-row[data-letter-row="' + id.replace(/["\\]/g, '') + '"]') : null;
+    }
+    /* What a row says under who wrote it: "Watching now" while its letter
+       draws itself beside it, nothing once it rests. */
+    function peek(row, text) {
+      var p = row.querySelector('.lt-peek');
+      if (!p && text) {
+        p = doc.createElement('span');
+        p.className = 'act-peek lt-peek';
+        row.querySelector('.act-text').appendChild(p);
+      }
+      if (!p) return;
+      p.textContent = text || '';
+      p.hidden = !text;
+    }
+
     /* OPENED AS IT STARTS PLAYING, never by this page's GET: once, the first
        time the player of a letter that came to you plays (its own first draw,
-       or a tap under Reduce Motion). */
+       or a tap under Reduce Motion). Beside the list, its row lights, says
+       "Watching now" while it plays, and is no longer new. */
     function watchOpen(sheet) {
       var box = sheet.querySelector('[data-skribl-inline]');
       if (!box) return;
-      var said = false;
+      var said = false, rested = false;
+      var row = rowOf(sheet.getAttribute('data-letter'));
       function playing() {
-        if (said || !box.classList.contains('is-playing')) return;
-        said = true;
-        sheet.removeAttribute('data-new');
-        post(at('data-open', sheet.getAttribute('data-letter')));
+        var on = box.classList.contains('is-playing');
+        if (on && !said) {
+          said = true;
+          sheet.removeAttribute('data-new');
+          post(at('data-open', sheet.getAttribute('data-letter')));
+          if (row) {
+            row.classList.remove('is-new');
+            var sr = row.querySelector('.act-text > .sr');
+            if (sr) sr.remove();
+            light(row);
+            peek(row, PAGE.watching);
+          }
+        } else if (!on && said && !rested && row) {
+          rested = true;
+          peek(row, '');
+        }
       }
       if (window.MutationObserver) new MutationObserver(playing).observe(box, { attributes: true, attributeFilter: ['class'] });
       playing();
+    }
+    /* THE ROW LIT, BESIDE IT: the one the address names (#l-<letter>), if it
+       is one of theirs, else their newest (the server's); kept in sight in
+       the list's own scroll. */
+    function light(row) {
+      if (!side || !row) return;
+      Array.prototype.forEach.call(side.querySelectorAll('.lt-row[aria-current]'), function (r) {
+        if (r !== row) r.removeAttribute('aria-current');
+      });
+      row.setAttribute('aria-current', 'page');
+    }
+    function named() {
+      return /^#l-/.test(window.location.hash || '') ? rowOf(window.location.hash.slice(3)) : null;
+    }
+    if (side) {
+      if (named()) light(named());
+      var lit = side.querySelector('.lt-row[aria-current]');
+      var wide = window.matchMedia ? window.matchMedia('(min-width: 1200px)') : null;
+      if (lit && wide && wide.matches && lit.scrollIntoView) lit.scrollIntoView({ block: 'nearest' });
+      /* Another of theirs, picked in the list: the page goes to it, and its row lights. */
+      window.addEventListener('hashchange', function () { if (named()) light(named()); });
     }
     var fresh = Array.prototype.slice.call(page.querySelectorAll('.lt-sheet[data-new]'));
     fresh.forEach(watchOpen);
     /* An older page (Load more) can hold one not opened yet: opened as it
        plays, the same way. */
-    loadMore(function (got) {
+    loadMore(page.querySelector('[data-lt-list]'), function (got) {
       got.forEach(function (s) { if (s.matches && s.matches('.lt-sheet[data-new]')) watchOpen(s); });
     });
     /* IT DRAWS ITSELF THE FIRST TIME: the newest one waiting, at the

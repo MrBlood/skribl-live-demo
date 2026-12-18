@@ -6,12 +6,19 @@
     picture would be, so the list doesn't spoil it ("It draws itself when you
     open it"). Opened, or yours, its picture. Each row opens the two of you,
     at that sheet. Write, at the top, where there is somebody to write to.
-    ONLY THE TWO OF YOU: said once, quietly, under the list. #}
+    ONLY THE TWO OF YOU: said once, quietly, under the list.
+
+    ON A DESK 1200px WIDE AND UP, THE LIST AND A LETTER SIDE BY SIDE (W9:
+    the owner's "Yes" to all three picks, Dec 18): the list in its column
+    (_letters_side.html, which the two of you shows beside a letter), and
+    beside it, while no letter is picked, one quiet line ("Pick a letter to
+    open it here."): never the newest opened by itself, which would open a
+    sealed one nobody chose to. Narrower, and on a phone, as it was. #}
 {% extends 'social/base.html' %}
 {% from 'social/_post.html' import face, post_words with context %}
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_mute.html' import mute_parts %}
-{% from 'social/_letters.html' import row with context %}
+{% from 'social/_letters_side.html' import side with context %}
 
 {% block title %}{{ brand.page_title('Letters') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>
@@ -25,24 +32,24 @@
 
 
 {% block main %}
+{% if rows %}
+<div class="lt-board">
+  {{ side(rows, next, can_write) }}
+  <div class="lt-pane lt-pane-none"><p>Pick a letter to open it here.</p></div>
+</div>
+{% else %}
 <div class="act lt">
   <header class="page-head act-head lt-head">
     <h1 class="page-title">Letters</h1>
   </header>
-  {% if rows %}
-  <ul class="act-list lt-list" aria-label="Letters" data-lt-list data-more="{{ url_for('social.letters_more') }}">{% for r in rows %}{{ row(r) }}{% endfor %}</ul>
-  {#- LOAD MORE (BUG-012): the rest of them, a page at a time, as Home's (letters.js). #}
-  {% if next %}<button class="btn btn-wide feed-more" type="button" data-lt-next="{{ next }}">Load more</button>{% endif %}
-  <p class="lt-only">Only the two of you ever see a letter.</p>
-  {% else %}
   <section class="act-empty" aria-labelledby="ltEmptyTitle">
     <img class="si-icon" src="{{ social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
     <h2 class="act-empty-title" id="ltEmptyTitle">No letters yet</h2>
     <p class="act-empty-words">A letter is a drawing for one person. It draws itself when they open it, and only the two of you ever see it. You can write to people who follow you back.</p>
     {% if can_write %}<a class="btn btn-primary btn-big" href="{{ url_for('social.letters_write') }}">{{ ic.envelope() }}<span>Write a letter</span></a>{% endif %}
   </section>
-  {% endif %}
 </div>
+{% endif %}
 {{ post_words() }}
 {% endblock %}
 

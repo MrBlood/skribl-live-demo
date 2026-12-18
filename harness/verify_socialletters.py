@@ -60,12 +60,22 @@ with a virtual passkey; the letters through the site's own routes.
      "Writing back to Ana · only the two of you see it", the eraser aside;
      sent, the letter is written back on, hers then his. A pill on fresh
      paper over the drawing goes at the first stroke; one clear of it stays.
+ 17. SIDE BY SIDE ON A DESK (W9: the owner's "Yes", Dec 18, to all three
+     picks): from 1200px wide, Letters' list in its column and beside it one
+     quiet line, nothing opened by itself; the two of you beside the list,
+     their newest row lit (or the one the address names), "Watching now"
+     while a new one draws itself, their face, name and @handle over it, one
+     heading on the page; a tap on another's row opens theirs; the list stays
+     put as the letters scroll; the tint and the line as painted, light and
+     dark; at 1199px and on a phone, two pages as they were, a desk with
+     Write at the list's head; the list's own Load more beside the letters.
 
 SOCIALLETTERS_PART=<n>[,<m>] runs those sections only (calibration). Every
 row was shown red by breaking one part and green as built: DECISIONS.md,
 "Drawn letters, the server".
 """
 import base64
+import io
 import json
 import math
 import os
@@ -116,11 +126,30 @@ def stopped(n, exc):
 
 
 try:
+    from PIL import Image
     from playwright.sync_api import sync_playwright
 except ImportError as exc:
     print(f"SUITE-SKIPPED: {exc}")
     print("No assertions were executed. This is NOT evidence drawn letters work.")
     raise SystemExit(77)
+
+
+def _lum(c):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def ratio(a, b):
+    """WCAG's ratio of two painted colours, to two places."""
+    la, lb = _lum(a), _lum(b)
+    return round((max(la, lb) + 0.05) / (min(la, lb) + 0.05), 2)
+
+
+def rgb_of(css):
+    """A computed colour's red, green and blue."""
+    return tuple(int(float(v)) for v in re.findall(r"[\d.]+", css)[:3])
 try:
     import webauthn  # noqa: F401  -- the site's own dependency (constraints.txt)
 except ImportError as exc:
@@ -1227,13 +1256,13 @@ with sync_playwright() as p:
             ctx, pg = browser_as(b, pia)
             pg.goto(BASE + "/social/letters")
             ready(pg)
-            ROWS16 = """() => { const rows = document.querySelectorAll('[data-lt-list] .lt-row'), more = document.querySelector('[data-lt-next]');
+            ROWS16 = """() => { const rows = document.querySelectorAll('[data-lt-list] .lt-row'), more = document.querySelector('[data-lt-side] [data-lt-next]');
               const r = more ? more.getBoundingClientRect() : null;
               return { rows: rows.length, more: !!more && !more.hidden && !!r && r.height > 0,
                        words: more ? more.textContent.trim() : null, h: r ? Math.round(r.height) : 0 }; }"""
             before = pg.evaluate(ROWS16)
             try:
-                pg.click("[data-lt-next]", timeout=8000)
+                pg.click("[data-lt-side] [data-lt-next]", timeout=8000)
                 pg.wait_for_function("() => document.querySelectorAll('[data-lt-list] .lt-row').length > 100", timeout=15000)
             except Exception:
                 pass                          # read below: red on its own row, not a crash
@@ -1254,13 +1283,13 @@ with sync_playwright() as p:
             pg.goto(BASE + "/social/letters/@rex")
             ready(pg)
             pg.wait_for_timeout(900)
-            SHEETS16 = """() => { const s = [...document.querySelectorAll('[data-lt-list] .lt-sheet')], more = document.querySelector('[data-lt-next]');
+            SHEETS16 = """() => { const s = [...document.querySelectorAll('[data-lt-list] .lt-sheet')], more = document.querySelector('[data-letters-with] [data-lt-next]');
               return { sheets: s.length, more: !!more && !more.hidden,
                        mounted: s.filter(x => { const box = x.querySelector('[data-skribl-inline]');
                          return !!box && !!window.SkriblInline.find(box.getAttribute('data-skribl-id')); }).length }; }"""
             first = pg.evaluate(SHEETS16)
             try:
-                pg.click("[data-lt-next]", timeout=8000)
+                pg.click("[data-letters-with] [data-lt-next]", timeout=8000)
                 pg.wait_for_function("() => document.querySelectorAll('[data-lt-list] .lt-sheet').length > 20", timeout=15000)
             except Exception:
                 pass                          # read below: red on its own row, not a crash
@@ -1289,6 +1318,207 @@ with sync_playwright() as p:
                   f"{older}: before {was and was['opened']}, after {now and now['opened']}")
         except Exception as exc:  # noqa: BLE001
             stopped(16, exc)
+
+    # ------------------------------------------------------------------ 17
+    if part(17, "side by side on a desk"):
+        try:
+            uma = someone(b, "uma", "Uma Reyes")
+            vik = someone(b, "vik", "Vik Novak")
+            wes = someone(b, "wes", "Wes Abe")
+            friends(uma, vik)
+            friends(uma, wes)
+            # Oldest first: Uma to Vik; Wes to Uma, opened; then Vik's to Uma, new, at a hand's pace.
+            to_vik = sent(uma, "vik", drawing(n=30, seed=171))
+            from_wes = sent(wes, "uma", drawing(n=30, seed=172))
+            act(uma, from_wes, "open")
+            from_vik = sent(vik, "uma", drawing(n=150, seed=173))
+
+            LOOK17 = """() => {
+              const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0;
+              const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
+              const side = document.querySelector('[data-lt-side]'), none = document.querySelector('.lt-pane-none');
+              const lit = [...document.querySelectorAll('[data-lt-side] .lt-row[aria-current="page"]')];
+              const who = document.querySelector('.lt-pane-who');
+              const hit = (e) => { if (!vis(e)) return false; const r = e.getBoundingClientRect();
+                const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === e || e.contains(h)); };
+              const write = document.querySelector('.lt-head-write'), topWrite = document.querySelector('.lt-top-write');
+              return { side: vis(side), sideBox: box(side), sideTag: side ? side.tagName : null,
+                       sidePos: side ? getComputedStyle(side).position : null,
+                       none: vis(none) ? none.textContent.trim() : null, noneHit: hit(none && none.querySelector('p')),
+                       lit: lit.map(r => r.getAttribute('data-letter-row')),
+                       litBg: lit[0] ? getComputedStyle(lit[0]).backgroundColor : null,
+                       who: vis(who) ? { href: who.getAttribute('href'), name: who.querySelector('b').textContent.trim(),
+                                         handle: who.querySelector('small').textContent.trim(),
+                                         face: !!who.querySelector('.face-ring') } : null,
+                       h1: [...document.querySelectorAll('h1')].map(h => h.textContent.trim()),
+                       headWrite: hit(write) ? write.getAttribute('href') : null, topWrite: vis(topWrite),
+                       headWriteShown: !!write && getComputedStyle(write).display !== 'none',
+                       headOnly: vis(document.querySelector('.lt-head-only')), footOnly: vis(document.querySelector('.lt-foot-only')),
+                       pageHead: vis(document.querySelector('.lt-with .lt-head')) && (document.querySelector('.lt-with .lt-head').getBoundingClientRect().width > 2),
+                       listW: side ? Math.round(side.getBoundingClientRect().width) : null };
+            }"""
+            ctx, pg = browser_as(b, uma, "desk", "light")
+            pg.goto(BASE + "/social/letters")
+            ready(pg)
+            board = pg.evaluate(LOOK17)
+            check("A DESK 1200px WIDE AND UP, LETTERS: the list in its column (340 to 440px), its head Letters (the page's"
+                  " one heading), Write and the one line, the foot's copy put away; beside it one quiet line, \"Pick a"
+                  " letter to open it here.\", nothing lit and nothing opened by itself",
+                  board["side"] and 340 <= board["listW"] <= 440 and board["h1"] == ["Letters"]
+                  and board["headWrite"] == "/social/letters/write" and board["headOnly"] and not board["footOnly"]
+                  and board["none"] == "Pick a letter to open it here." and board["noneHit"] and board["lit"] == []
+                  and letter(from_vik)["opened"] is None, json.dumps(board))
+            # Painted: the quiet line's ink on the page as painted.
+            ink = pg.evaluate("() => getComputedStyle(document.querySelector('.lt-pane-none p')).color")
+            shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            nb = pg.evaluate("() => { const r = document.querySelector('.lt-pane-none p').getBoundingClientRect(); return [r.left, r.top, r.height]; }")
+            ground = shot.getpixel((int(nb[0]) - 10, int(nb[1] + nb[2] / 2)))
+            quiet = ratio(rgb_of(ink), ground)
+            pg.goto(BASE + "/social/letters/@vik")
+            ready(pg)
+            pg.wait_for_timeout(600)
+            playing = pg.evaluate(LOOK17)
+            watch = pg.evaluate("(id) => { const r = document.querySelector('[data-lt-side] .lt-row[data-letter-row=\"' + id + '\"]');"
+                                " const p = r && r.querySelector('.lt-peek'); return r ? { peek: p && !p.hidden ? p.textContent : null,"
+                                " dot: r.classList.contains('is-new') } : null; }", from_vik)
+            try:
+                pg.wait_for_function("(id) => { const r = document.querySelector('[data-lt-side] .lt-row[data-letter-row=\"' + id + '\"]');"
+                                     " const p = r && r.querySelector('.lt-peek'); return !!r && (!p || p.hidden); }",
+                                     arg=from_vik, timeout=20000)
+            except Exception:
+                pass                          # read below: red, not a crash
+            rested = pg.evaluate("(id) => { const r = document.querySelector('[data-lt-side] .lt-row[data-letter-row=\"' + id + '\"]');"
+                                 " const p = r && r.querySelector('.lt-peek'); return r ? (p && !p.hidden ? p.textContent : '') : null; }", from_vik)
+            check("THE TWO OF YOU BESIDE IT: the list (a nav, its title no heading: the letter's \"Letters with Vik\" stays the"
+                  " page's one heading, read, not shown), Vik's newest row lit and no other; over the letters Vik's face, name"
+                  " and @handle, to Vik's page",
+                  playing["side"] and playing["sideTag"] == "NAV" and playing["h1"] == ["Letters with Vik Novak"]
+                  and not playing["pageHead"] and playing["lit"] == [from_vik]
+                  and playing["who"] == {"href": "/social/@vik", "name": "Vik Novak", "handle": "@vik", "face": True},
+                  json.dumps(playing))
+            check("while Vik's new letter draws itself beside it, its row says \"Watching now\" and is no longer new; resting,"
+                  " the row says nothing more; the letter is opened, by the page's POST as it plays",
+                  watch == {"peek": "Watching now", "dot": False} and rested == "" and letter(from_vik)["opened"] is not None,
+                  f"{watch} rested {rested!r}")
+            # The lit row's tint, as painted, on the page; its name on it.
+            shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            geo = pg.evaluate("""() => { const r = document.querySelector('[data-lt-side] .lt-row[aria-current]'), s = document.querySelector('[data-lt-side]');
+              const a = r.getBoundingClientRect(), b = s.getBoundingClientRect();
+              return { row: [a.left + 6, a.top + 6], page: [b.left + b.width - 20, b.top + b.height - 20],
+                       ink: getComputedStyle(r.querySelector('.act-say b')).color }; }""")
+            tint = shot.getpixel(tuple(int(v) for v in geo["row"]))
+            page = shot.getpixel(tuple(int(v) for v in geo["page"]))
+            lit_on, name_on = ratio(tint, page), ratio(rgb_of(geo["ink"]), tint)
+            check("light: the lit row 1.18 on the page as painted (the tint a picked choice wears), its name on it 4.5:1 or"
+                  " more (14.1); the quiet line 4.5:1 or more on the page (6.98)",
+                  abs(lit_on - 1.18) <= 0.04 and name_on >= 4.5 and quiet >= 4.5,
+                  f"lit {lit_on} name {name_on} quiet {quiet}")
+            # Another of theirs, and another person: the row the address names lights.
+            pg.goto(BASE + f"/social/letters/@vik#l-{to_vik}")
+            ready(pg)
+            named = pg.evaluate(LOOK17)["lit"]
+            pg.click(f'[data-lt-side] .lt-row[data-letter-row="{from_wes}"]')
+            pg.wait_for_url(re.compile(r".*/social/letters/@wes"), timeout=15000)
+            ready(pg)
+            wes_lit = pg.evaluate(LOOK17)
+            check("the address names an older letter of Vik's: its row lit, not the newest; a tap on Wes's row opens the two"
+                  " of you with Wes beside the list, Wes's row lit and Vik's not",
+                  named == [to_vik] and wes_lit["lit"] == [from_wes] and wes_lit["who"]
+                  and wes_lit["who"]["href"] == "/social/@wes", f"{named} {wes_lit['lit']} {wes_lit['who']}")
+            # The list stays where it is while the letters scroll.
+            pg.set_viewport_size({"width": 1280, "height": 620})
+            pg.goto(BASE + "/social/letters/@vik")
+            ready(pg)
+            pg.evaluate("() => window.scrollTo(0, 500)")
+            pg.wait_for_timeout(300)
+            stay = pg.evaluate("() => { const s = document.querySelector('[data-lt-side]').getBoundingClientRect(); return [Math.round(s.top), Math.round(window.scrollY)]; }")
+            check("the list stays where it is while a long letter is read (the page scrolled, the list's top still at the"
+                  " screen's)", stay[1] > 0 and stay[0] == 0, json.dumps(stay))
+            close_ctx(ctx, pg)
+            # Dark.
+            ctx, pg = browser_as(b, uma, "desk", "dark")
+            pg.goto(BASE + "/social/letters/@vik")
+            ready(pg)
+            shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            geo = pg.evaluate("""() => { const r = document.querySelector('[data-lt-side] .lt-row[aria-current]'), s = document.querySelector('[data-lt-side]');
+              const a = r.getBoundingClientRect(), b = s.getBoundingClientRect();
+              return { row: [a.left + 6, a.top + 6], page: [b.left + b.width - 20, b.top + b.height - 20],
+                       ink: getComputedStyle(r.querySelector('.act-say b')).color }; }""")
+            tint = shot.getpixel(tuple(int(v) for v in geo["row"]))
+            page = shot.getpixel(tuple(int(v) for v in geo["page"]))
+            d_lit, d_name = ratio(tint, page), ratio(rgb_of(geo["ink"]), tint)
+            pg.goto(BASE + "/social/letters")
+            ready(pg)
+            ink = pg.evaluate("() => getComputedStyle(document.querySelector('.lt-pane-none p')).color")
+            shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+            nb = pg.evaluate("() => { const r = document.querySelector('.lt-pane-none p').getBoundingClientRect(); return [r.left, r.top, r.height]; }")
+            d_quiet = ratio(rgb_of(ink), shot.getpixel((int(nb[0]) - 10, int(nb[1] + nb[2] / 2))))
+            close_ctx(ctx, pg)
+            check("dark: the lit row 1.44 on the page as painted, its name on it 4.5:1 or more (11.5); the quiet line 4.5:1"
+                  " or more (10.12)", abs(d_lit - 1.44) <= 0.05 and d_name >= 4.5 and d_quiet >= 4.5,
+                  f"lit {d_lit} name {d_name} quiet {d_quiet}")
+            # Narrower than 1200px: two pages, as they were; a desk has Write at the list's head.
+            ctx, pg = browser_as(b, uma, "desk", "light")
+            pg.set_viewport_size({"width": 1199, "height": 860})
+            pg.goto(BASE + "/social/letters")
+            ready(pg)
+            narrow_list = pg.evaluate(LOOK17)
+            pg.goto(BASE + "/social/letters/@vik")
+            ready(pg)
+            narrow_with = pg.evaluate(LOOK17)
+            close_ctx(ctx, pg)
+            check("1199px wide: two pages, as they were (the list alone, no quiet line, the one line closing the list; the"
+                  " two of you alone, its own heading shown, no list beside it, nobody over it), and Write at the list's"
+                  " head, which a desk had nowhere",
+                  narrow_list["side"] and narrow_list["listW"] <= 640 and narrow_list["none"] is None
+                  and not narrow_list["headOnly"] and narrow_list["footOnly"]
+                  and narrow_list["headWrite"] == "/social/letters/write"
+                  and not narrow_with["side"] and narrow_with["pageHead"] and narrow_with["who"] is None,
+                  json.dumps([narrow_list, narrow_with]))
+            # A phone: as it was.
+            ctx, pg = browser_as(b, uma, "phone", "light")
+            pg.goto(BASE + "/social/letters")
+            ready(pg)
+            ph_list = pg.evaluate(LOOK17)
+            pg.goto(BASE + "/social/letters/@vik")
+            ready(pg)
+            ph_with = pg.evaluate(LOOK17)
+            close_ctx(ctx, pg)
+            check("a phone, as it was: Write in its top, none at the list's head, the one line closing the list, no quiet"
+                  " line; the two of you alone, no list beside it, nobody over it",
+                  ph_list["topWrite"] and ph_list["headWrite"] is None and not ph_list["headWriteShown"]
+                  and ph_list["footOnly"] and not ph_list["headOnly"]
+                  and ph_list["none"] is None and not ph_with["side"] and ph_with["who"] is None,
+                  json.dumps([ph_list, ph_with]))
+            # The list's own Load more, beside the two of you (Pia's 101, section 16's people).
+            pia = _people.get("pia")
+            if pia is None:
+                pia = someone(b, "pia", "Pia Laine")
+                rex = someone(b, "rex", "Rex Ono")
+                sol = someone(b, "sol", "Sol Vega")
+                friends(pia, rex)
+                friends(pia, sol)
+                for k in range(55):
+                    sent(rex, "pia", drawing(n=12, seed=160 + k))
+                for k in range(46):
+                    sent(sol, "pia", drawing(n=12, seed=260 + k))
+            ctx, pg = browser_as(b, pia, "desk", "light")
+            pg.goto(BASE + "/social/letters/@rex")
+            ready(pg)
+            COUNT17 = "() => [document.querySelectorAll('[data-lt-side] .lt-row').length, document.querySelectorAll('[data-letters-with] .lt-sheet').length]"
+            before17 = pg.evaluate(COUNT17)
+            try:
+                pg.click("[data-lt-side] [data-lt-next]", timeout=8000)
+                pg.wait_for_function("() => document.querySelectorAll('[data-lt-side] .lt-row').length > 100", timeout=15000)
+            except Exception:
+                pass                          # read below: red, not a crash
+            after17 = pg.evaluate(COUNT17)
+            close_ctx(ctx, pg)
+            check("beside the two of you, the list's own Load more brings its next rows into the list, and the letters"
+                  " stay as they were", before17[0] == 100 and after17 == [101, before17[1]],
+                  f"{before17} -> {after17}")
+        except Exception as exc:  # noqa: BLE001
+            stopped(17, exc)
 
     # ------------------------------------------------------------------ 12
     if part(12, "no page errors, no console errors and no CSP violations"):

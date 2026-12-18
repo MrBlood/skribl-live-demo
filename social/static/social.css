@@ -4424,6 +4424,51 @@ button.how-row, a.how-row { cursor: pointer; }
   /* A desk shows the page's own heading (there is no top). */
   .lt-with .lt-head { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin-bottom: 4px; }
 }
+/* LETTERS SIDE BY SIDE ON A DESK (W9: the owner's "Yes" to all three picks,
+   Dec 18, to the Nov 26 desk board shown again on today's site;
+   _letters_side.html, letters.html, letters_with.html). From 1200px wide
+   (where most laptops are; narrower, the list's lines wrap into three and
+   four), the list and the letter side by side beside the rail: the list in
+   a column of its own that stays where it is while a letter is read, set off
+   by the rail's own edge; the row whose letters are open lit in the tint a
+   picked choice wears (the list under an @, the Rules and Privacy pill: 1.18
+   on the page in light, 1.44 in dark, its words 14.1 and 11.5); over the
+   letters, who they are with, as a phone's top says it; and with nothing
+   picked, one quiet line (6.98 and 10.12). Narrower, and on every phone,
+   each its own page, as it was. A desk from 900px has Write at the list's
+   head (the phone's is in its top), and the one line closes the list until
+   the board puts it under the title. */
+.lt-head-write, .lt-head-only, .lt-pane-none, .lt-pane-who, .lt-board-with > .lt-side { display: none; }
+@media (min-width: 900px) {
+  .lt-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; }
+  .lt-head-write { display: inline-flex; min-height: 40px; padding: 0 16px; }
+  .lt-head-write .ic { width: 20px; height: 20px; }
+}
+@media (min-width: 1200px) {
+  .main > .col:has(> .lt-board) { max-width: none; padding: 0; }
+  .lt-board { display: grid; grid-template-columns: clamp(340px, 34vw, 440px) minmax(0, 1fr); min-height: 100vh; }
+  .lt-board-with > .lt-side { display: block; }
+  .lt-side { position: sticky; top: 0; align-self: start; box-sizing: border-box; max-width: none; height: 100vh;
+             overflow: auto; overscroll-behavior: contain; padding: 0 0 24px;
+             border-right: 1px solid transparent; box-shadow: var(--edge) 0 0 0 var(--nav-line); }
+  .lt-side .lt-list-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; margin: 0; padding: 32px 28px 16px; }
+  .lt-side .lt-head-only { display: block; grid-column: 1 / -1; margin: 0; font-size: 15px; text-align: left; }
+  .lt-side .lt-foot-only { display: none; }
+  .lt-side .act-row { padding-left: 28px; padding-right: 28px; }
+  .lt-side .act-peek { text-wrap: pretty; }
+  .lt-side .act-row[aria-current="page"] { background: var(--tint); }
+  .lt-pane { box-sizing: border-box; min-width: 0; padding: 26px 28px 64px; }
+  .lt-pane > .lt { max-width: 640px; }
+  .lt-pane .lt-with .lt-head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lt-pane-who { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 0 6px; color: inherit; text-decoration: none; }
+  .lt-pane-who > .face-ring { --skribl-face-size: 44px; flex: none; width: 44px; height: 44px; }
+  .lt-pane-who > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .lt-pane-who b { overflow: hidden; font-size: 19px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  .lt-pane-who small { color: var(--ink-2); font-size: 15px; }
+  .lt-pane-who:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+  .lt-pane-none { display: grid; place-items: center; min-height: calc(100vh - 96px); text-align: center; }
+  .lt-pane-none p { margin: 0; color: var(--ink-2); font-size: 16px; }
+}
 
 /* ---- FIRST STEPS (the owner's "All yes", Nov 29, to the first-steps mock's A; first.py, first.html,
    first.js): three short screens after joining. The site's top and bar step aside (body.stepping), as
