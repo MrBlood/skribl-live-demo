@@ -226,6 +226,37 @@
         });
       });
   }
+  /* WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18, to its mock):
+     the same pill, for a comment or a reply, on her own post that takes
+     words (its card says: data-comment-by). Every card of that post takes
+     the choice, and her page's quiet line follows (social:commentby). */
+  var cCard = menuWrap ? menuWrap.querySelector('[data-comment-by-card]') : null;
+  var cSw = cCard ? cCard.querySelector('[data-comment-switch]') : null;
+  var cSay = cCard ? cCard.querySelector('[data-comment-say]') : null;
+  if (cSw && SW) SW.watch(cSw);
+  function commentOf(p) { return p && p.mine && p.kind === 'p' ? p.el.getAttribute('data-comment-by') : null; }
+  var cBusy = false;
+  function commentSet(p, want) {
+    var was = commentOf(p);
+    if (!was || want === was || cBusy) return;
+    cBusy = true;
+    SW.press(cSw, want, false);
+    SW.says(cSay, want);
+    tell(menuWrap.querySelector('[data-post-say]'), '');
+    post(cCard.getAttribute('data-comment-url').replace('__ID__', encodeURIComponent(p.id)), { by: want }, { 'X-Social-CSRF': token })
+      .then(function (j) {
+        cBusy = false;
+        if (!j.ok) {
+          if (current === p) { SW.press(cSw, was, false); SW.says(cSay, was); tell(menuWrap.querySelector('[data-post-say]'), markWhy(j)); }
+          return;
+        }
+        Array.prototype.forEach.call(doc.querySelectorAll('.post-card[data-post], .post-page[data-post]'), function (el) {
+          if (el.getAttribute('data-post') !== p.id || !el.hasAttribute('data-comment-by')) return;
+          el.setAttribute('data-comment-by', want);
+          el.dispatchEvent(new CustomEvent('social:commentby', { bubbles: true, detail: { by: want } }));
+        });
+      });
+  }
   /* TAKE MY DRAWING OUT (Talking, mocked): on a quote of a post of yours
      (its card: data-detachable "in" or "out"). The quote's small card
      becomes a note, or comes back; the toast says it, with Undo. */
@@ -332,13 +363,15 @@
         mu.querySelector('[data-mute-say]').textContent = say(current.muted ? 'mu_say_un' : 'mu_say');
       }
       tell(menuWrap.querySelector('[data-post-say]'), '');
-      var by = whoOf(current), qby = quoteOf(current);
+      var by = whoOf(current), qby = quoteOf(current), cby = commentOf(current);
       if (whoCard) whoCard.hidden = !by || !SW;
+      if (cCard) cCard.hidden = !cby || !SW;
       if (qCard) qCard.hidden = !qby || !SW;
       menu.open(m);
       /* Placed once the sheet is laid out (it is, from here on: it rises by
          a transform, which moves no box inside it). */
       if (by) whoShow(by, true);
+      if (cby && cSw) { SW.press(cSw, cby, true); SW.says(cSay, cby); }
       if (qby && qSw) { SW.press(qSw, qby, true); SW.says(qSay, qby); }
       return;
     }
@@ -388,6 +421,16 @@
     if (w && text) w.textContent = text;
     note.hidden = !text;
   });
+  /* ...and so does the comments' (B06; _who.html comment_note). */
+  doc.addEventListener('social:commentby', function (e) {
+    var page = e.target && e.target.closest ? e.target.closest('.post-page') : null;
+    var note = page ? page.querySelector('[data-cm-who]') : null;
+    if (!note) return;
+    var by = e.detail && e.detail.by, w = note.querySelector('[data-cm-who-words]');
+    var text = w ? w.getAttribute('data-says-' + by) : '';
+    if (w && text) w.textContent = text;
+    note.hidden = !text;
+  });
 
   /* EDIT POST (DECISIONS.md, "Edit post, built"; the owner's "all yes, build
      it", Dec 9): the sheet goes down, what the edit opens with is asked of
@@ -415,6 +458,8 @@
       if (c && current) { whoSet(current, c.getAttribute('data-choice')); return; }
       var qc = e.target.closest('[data-quote-by-card] [data-choice]');
       if (qc && current) { quoteSet(current, qc.getAttribute('data-choice')); return; }
+      var cc = e.target.closest('[data-comment-by-card] [data-choice]');
+      if (cc && current) { commentSet(current, cc.getAttribute('data-choice')); return; }
       var a = e.target.closest('[data-act]');
       if (!a || !current) return;
       var act = a.getAttribute('data-act'), box = menuWrap.querySelector('[data-post-say]');

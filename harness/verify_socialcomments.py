@@ -211,6 +211,14 @@ built, tried and set aside; docs/SOCIAL-SITE.md section 18):
      Dec 12): "Wrapping paper: none · Add" under Before Play, opening the
      sheet already on its papers; Kraft picked, the line names it and Before
      Play steps aside; posted, the comment's drawing carries the paper.
+ 56. WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18, to its mock's
+     B): her pill in her own post's ⋯, between who can draw back and who can
+     quote, and in Settings' New posts start as; the site refuses a comment,
+     a reply or a drawing from whom she doesn't let (403, comment_by), hers
+     always; the comments it has stay; where Say something was, a quiet line
+     ("People Wren follows can comment.", "Comments on this post are off.",
+     signed out too), no face, no Reply; on her own page one quiet line with
+     Change while it is not Everyone; never on an art post.
 
 SOCIALCOMMENTS_PART=<n>[,<m>] runs those sections only (calibration); a
 section makes the people it needs. Every row was shown red by breaking one
@@ -6645,6 +6653,230 @@ with sync_playwright() as p:
                   f"lines {after}; comment {cid}; skribl {skr}; wrap {(pj or {}).get('wrap')}; stopped {err}")
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(55, exc)
+
+    if part(56, "who can comment: her pill in her own post's ⋯ and in Settings; the site holds to it (a comment, a"
+                " reply, a drawing); a quiet line where Say something was; her own page's line with Change"):
+        # HER SAY, WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18, to its mock's B; DECISIONS.md, "Who can
+        # comment, built"): who can quote's pill (verify_socialreposts 22), for a comment or a reply. Its own people.
+        try:
+            wren = someone(b, "wren", "Wren Hale")
+            yara = someone(b, "yara", "Yara Bloom")
+            quin = someone(b, "quin", "Quin Moss")
+            post = make_post(wren, "Section 56, a kestrel", seed=56)
+            yara_c = said(yara, post, "Section 56, Yara's, before")
+            quin_c = said(quin, post, "Section 56, Quin's, before")
+
+            def post56(who, path, body):
+                c = who.client()
+                c.get("/social/")
+                return c.post_json(path, body)
+
+            def by56(p):
+                return db("select comment_by from social_posts where public_id = ?", (p,))
+
+            def set56(want):
+                return post56(wren, f"/social/p/{post}/comment-by", {"by": want})[0]
+
+            st_a, j_a = post56(wren, "/social/posts", {"art": True, "title": "Section 56, art", "payload": drawing(seed=561)})
+            art = j_a.get("post") if st_a == 200 and isinstance(j_a, dict) else None
+            ref = {"signed out": Client().post_json(f"/social/p/{post}/comment-by", {"by": "nobody"}, token=False)[0],
+                   "not hers": post56(yara, f"/social/p/{post}/comment-by", {"by": "nobody"})[0],
+                   "not a choice": post56(wren, f"/social/p/{post}/comment-by", {"by": "friends"})[0],
+                   "not there": post56(wren, "/social/p/nothing0000/comment-by", {"by": "nobody"})[0],
+                   "her art post": post56(wren, f"/social/p/{art}/comment-by", {"by": "nobody"})[0]}
+            check("who can comment refused, nothing changed: signed out (no token) 403; not hers, not there, and her"
+                  " art post (it takes no words) 404; not a choice 400",
+                  ref == {"signed out": 403, "not hers": 404, "not a choice": 400, "not there": 404, "her art post": 404}
+                  and art is not None and by56(post) == [(None,)] and by56(art) == [(None,)], json.dumps({**ref, "art": art}))
+            # THE SITE HOLDS TO IT: a comment, a reply and a drawing, from whom she doesn't let; hers always.
+            st_set = set56("follow")
+            post56(wren, "/social/@quin/follow", {"following": True})
+            st_f = {"quin, followed": say(quin, post, "Section 56, Quin, followed")[0],
+                    "quin's reply": say(quin, post, "Section 56, Quin answers Yara", answer_to=yara_c)[0],
+                    "yara": say(yara, post, "Section 56, Yara, not followed"),
+                    "yara's reply": say(yara, post, "Section 56, Yara answers Quin", answer_to=quin_c)[0]}
+            yara_n = st_f.pop("yara")
+            check("People I follow: the one she follows comments and replies; another is refused, a reply too (403,"
+                  " comment_by)",
+                  st_set == 200 and by56(post) == [("follow",)] and st_f == {"quin, followed": 200, "quin's reply": 200,
+                                                                            "yara's reply": 403}
+                  and yara_n[0] == 403 and (yara_n[1] or {}).get("error") == "comment_by",
+                  json.dumps({"set": st_set, **st_f, "yara": yara_n}))
+            set56("nobody")
+            c_y = yara.client()
+            c_y.get(f"/social/p/{post}")
+            st_n = {"quin": say(quin, post, "Section 56, Quin, nobody")[0],
+                    "yara, a drawing": c_y.post_json(f"/social/p/{post}/comments", {"words": "", "payload": drawing(seed=562)})[0],
+                    "wren, her own": say(wren, post, "Section 56, Wren's own")[0],
+                    "wren's reply": say(wren, post, "Section 56, Wren answers Yara", answer_to=yara_c)[0]}
+            kept = db("select count(*) from social_comments c join social_posts p on p.id = c.post_id"
+                      " where p.public_id = ? and c.gone is null", (post,))
+            check("Nobody: anybody else refused (403), a drawing too; she comments and replies on her own; the comments"
+                  " it has stay (2 before, 2 of Quin's while followed, 2 of hers)",
+                  st_n == {"quin": 403, "yara, a drawing": 403, "wren, her own": 200, "wren's reply": 200}
+                  and kept == [(6,)], json.dumps({**st_n, "comments": kept}))
+            # THE ANSWER BAR: a quiet line where Say something was, about the post, never about them. Draw back stays.
+            BAR = """() => { const bar = document.querySelector('[data-ans-bar]'), lim = bar && bar.querySelector('[data-cm-limited]');
+              const back = bar && bar.querySelector('.ans-draw'), say = document.querySelector('[data-ans-bar] [data-cm-new]');
+              const out = { line: lim ? lim.textContent.trim() : null, say: say ? say.textContent.trim() : null,
+                out: say ? say.getAttribute('aria-controls') : null, face: !!(bar && bar.querySelector('.ans-face')),
+                back: !!back, replies: document.querySelectorAll('[data-cm-answer]').length,
+                cloud: !!document.querySelector('.post-page:not(.cm-page) > .post-row [data-cm-new], .cm-page .cm-row [data-cm-new]'),
+                note: !!document.querySelector('[data-cm-who]'), told: !!document.querySelector('[data-comment-by]') };
+              if (lim) { const r = lim.getBoundingClientRect(), s = getComputedStyle(lim), b = back && back.getBoundingClientRect();
+                const at = document.elementFromPoint(r.left + 12, r.top + r.height / 2);
+                out.look = { font: s.fontSize, tall: r.height >= 44, wraps: s.whiteSpace === 'normal',
+                  painted: !!at && lim.contains(at), clear: !b || r.right <= b.left + 0.5,
+                  inside: r.left >= 0 && r.right <= innerWidth,
+                  fits: Math.abs(bar.getBoundingClientRect().height - Math.max(44, r.height) - 16) <= 1 }; }
+              return out; }"""
+
+            def bar56(who):
+                ctx, pg = browser_as(b, who)
+                open_post(pg, post)
+                got = pg.evaluate(BAR)
+                close_ctx(ctx, pg)
+                return got
+
+            nobody_y, nobody_out = bar56(yara), bar56(None)
+            # A comment's own page holds to it too (a reply is a comment): its line, and its cloud opens nothing.
+            ctx, pg = browser_as(b, None)
+            pg.goto(BASE + f"/social/c/{quin_c}")
+            ready(pg)
+            pg.wait_for_timeout(300)
+            nobody_cpage = pg.evaluate(BAR)
+            close_ctx(ctx, pg)
+            set56("follow")
+            follow_y, follow_q, follow_out = bar56(yara), bar56(quin), bar56(None)
+            look = {"font": "15px", "tall": True, "wraps": True, "painted": True, "clear": True, "inside": True, "fits": True}
+            check("somebody she doesn't follow, on People I follow: \"People Wren follows can comment.\" where Say"
+                  " something was, 15px, wrapping, at least 44px tall, painted, clear of Draw back, the bar its height"
+                  " and 8px above and below; no face, no line to open, no Reply under a comment; Draw back stays;"
+                  " nothing says what it is set to but the line",
+                  {k: follow_y.get(k) for k in ("line", "say", "face", "back", "replies", "cloud", "note", "told")}
+                  == {"line": "People Wren follows can comment.", "say": None, "face": False, "back": True, "replies": 0,
+                      "cloud": False, "note": False, "told": False} and follow_y.get("look") == look,
+                  json.dumps(follow_y))
+            check("on Nobody, signed in or out: \"Comments on this post are off.\", nothing to open (no sign-in sheet"
+                  " for what signing in can't open), the row's cloud neither; a comment's own page the same",
+                  nobody_y.get("line") == "Comments on this post are off." and nobody_y.get("say") is None
+                  and nobody_out.get("line") == "Comments on this post are off." and nobody_out.get("say") is None
+                  and nobody_out.get("cloud") is False and nobody_out.get("look", {}).get("painted") is True
+                  and nobody_cpage.get("line") == "Comments on this post are off." and nobody_cpage.get("say") is None
+                  and nobody_cpage.get("cloud") is False,
+                  json.dumps({"yara": nobody_y, "signed out": nobody_out, "a comment's page": nobody_cpage}))
+            check("whom she follows has Say something with their face, and Reply under each comment; signed out on"
+                  " People I follow, Say something opens the sign-in sheet (she may follow them)",
+                  follow_q.get("say") == "Say something…" and follow_q.get("face") is True and follow_q.get("line") is None
+                  and follow_q.get("replies", 0) >= 4 and follow_out.get("say") == "Say something…"
+                  and follow_out.get("out") == "commentOutSheet" and follow_out.get("line") is None,
+                  json.dumps({"quin": follow_q, "signed out": follow_out}))
+            more = {"yara": yara.client().get_json(f"/social/p/{post}/comments")[1],
+                    "quin": quin.client().get_json(f"/social/p/{post}/comments")[1]}
+            more = {k: ("data-cm-answer" in v.get("html", "")) if isinstance(v, dict) else v for k, v in more.items()}
+            check("Load more's cards hold to it too: no Reply for her, Reply for whom she follows",
+                  more == {"yara": False, "quin": True}, json.dumps(more))
+            # HER OWN PAGE: one quiet line under the comments' label while it is not Everyone, with Change; her ⋯'s
+            # pill between who can draw back and who can quote. A tap is kept at once, and the line follows.
+            ctx, pg = browser_as(b, wren)
+            open_post(pg, post)
+            NOTE = """() => { const n = document.querySelector('[data-cm-who]'); if (!n) return null;
+              const ch = n.querySelector('[data-who-change]'), r = ch.getBoundingClientRect();
+              return { shown: !n.hidden && n.getClientRects().length > 0, words: n.querySelector('[data-cm-who-words]').textContent.trim(),
+                       change: ch.textContent.trim(), tall: r.height >= 44,
+                       under: !!n.previousElementSibling && n.previousElementSibling.matches('[data-cm-head]') }; }"""
+            note_f = pg.evaluate(NOTE)
+            bar_w = pg.evaluate(BAR)
+            pg.click("[data-cm-who] [data-who-change]")
+            pg.wait_for_function(OPEN, arg="postSheet", timeout=10000)
+            pg.wait_for_timeout(450)
+            CARDS = """() => [...document.querySelectorAll('#postSheet .who-acts')].filter(k => !k.hidden).map(k => {
+              const on = k.querySelector('[data-choice][aria-pressed="true"]');
+              return [k.querySelector('.who-head').textContent.trim(), on && on.getAttribute('data-choice'),
+                      k.querySelector('.who-say').textContent.trim()]; })"""
+            cards = pg.evaluate(CARDS)
+            pg.locator('#postSheet [data-comment-by-card] [data-choice="nobody"]').click()
+            pg.wait_for_timeout(900)
+            after_n = by56(post)
+            note_n = pg.evaluate(NOTE)
+            pg.locator('#postSheet [data-comment-by-card] [data-choice="everyone"]').click()
+            pg.wait_for_timeout(900)
+            after_e = by56(post)
+            note_e = pg.evaluate(NOTE)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, wren)
+            open_post(pg, post)
+            note_load = pg.evaluate(NOTE)
+            close_ctx(ctx, pg)
+            check("her own page on People I follow: \"Only people you follow can comment. Change\" under the comments'"
+                  " label, Change 44px to a finger, and Say something for her as ever",
+                  note_f == {"shown": True, "words": "Only people you follow can comment.", "change": "Change", "tall": True,
+                             "under": True} and bar_w.get("say") == "Say something…" and bar_w.get("line") is None,
+                  json.dumps({"note": note_f, "bar": {k: bar_w.get(k) for k in ("say", "line")}}))
+            check("Change opens her ⋯: \"Who can comment\" between who can draw back and who can quote, People I follow"
+                  " pressed, its line under it; Nobody is kept at once and her line says so; Everyone, and the line"
+                  " goes (in the page, unseen, after a reload too)",
+                  cards == [["Who can draw back", "everyone", "Anyone on Blooby can draw back on this."],
+                            ["Who can comment", "follow", "Only people you follow can comment on this."],
+                            ["Who can quote", "everyone", "Anyone on Blooby can quote this."]]
+                  and after_n == [("nobody",)] and (note_n or {}).get("words") == "Nobody else can comment."
+                  and (note_n or {}).get("shown") is True and after_e == [(None,)] and (note_e or {}).get("shown") is False
+                  and (note_load or {}).get("shown") is False,
+                  json.dumps({"cards": cards, "nobody": [after_n, note_n], "everyone": [after_e, note_e], "reload": note_load}))
+            # NOBODY ELSE'S ⋯ has it, and not on an art post.
+            ctx, pg = browser_as(b, yara)
+            open_post(pg, post)
+            pg.click(".post-page .post-more")
+            pg.wait_for_function(OPEN, arg="postSheet", timeout=10000)
+            theirs = pg.evaluate("() => { const k = document.querySelector('#postSheet [data-comment-by-card]'); return !!k && !k.hidden; }")
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, wren)
+            open_post(pg, art)
+            pg.click(".post-page .post-more")
+            pg.wait_for_function(OPEN, arg="postSheet", timeout=10000)
+            on_art = pg.evaluate("() => { const k = document.querySelector('#postSheet [data-comment-by-card]'); return !!k && !k.hidden; }")
+            art_told = pg.evaluate("() => !!document.querySelector('[data-comment-by], [data-cm-who]')")
+            close_ctx(ctx, pg)
+            check("another's ⋯ on her post has no such pill; nor has hers on her art post, which takes no words",
+                  theirs is False and on_art is False and art_told is False,
+                  json.dumps({"theirs": theirs, "art": on_art, "art told": art_told}))
+            # SETTINGS: New posts start as, the pill between the two; kept with the account; a new post starts there.
+            ctx, pg = browser_as(b, wren)
+            pg.goto(BASE + "/social/you")
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSwitch", timeout=15000)
+            pg.wait_for_timeout(300)
+            PILLS = """() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
+              const on = k.querySelector('[data-choice][aria-pressed="true"]'); return [k.getAttribute('data-np'), on && on.getAttribute('data-choice')]; })"""
+            pills = pg.evaluate(PILLS)
+            line = pg.evaluate("() => (document.querySelector('[data-np=\"comment\"] .who-head') || {}).textContent")
+            pg.locator('[data-np="comment"] [data-choice="nobody"]').click()
+            pg.wait_for_timeout(900)
+            said_np = pg.evaluate("() => (document.querySelector('[data-np=\"comment\"] [data-comment-say]') || {}).textContent")
+            kept_np = db("select new_comment_by from social_people where handle_key = 'wren'")
+            pg.goto(BASE + "/social/you")
+            pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSwitch", timeout=15000)
+            pg.wait_for_timeout(300)
+            again = pg.evaluate(PILLS)
+            sid = make_drawing(wren, "Section 56, an older drawing", seed=563)
+            close_ctx(ctx, pg)
+            made = {"words": post56(wren, "/social/posts", {"words": "Section 56, words alone"}),
+                    "a drawing": post56(wren, "/social/posts", {"words": "Section 56, drawn", "payload": drawing(seed=564)}),
+                    "an older drawing": post56(wren, "/social/posts", {"words": "Section 56, older", "skribl": sid})}
+            made = {k: by56(j.get("post")) if st == 200 and isinstance(j, dict) else st for k, (st, j) in made.items()}
+            bad_np = post56(wren, "/social/you/new-posts", {"which": "comment", "by": "friends"})[0]
+            check("Settings' New posts start as: who can comment between who can draw back and who can quote, Everyone"
+                  " pressed; Nobody is kept with the account, pressed after a reload, and a new post starts there (words"
+                  " alone, a drawing, an older drawing); not a choice 400",
+                  pills == [["drawback", "everyone"], ["comment", "everyone"], ["quote", "everyone"]]
+                  and (line or "").strip() == "Who can comment"
+                  and (said_np or "").strip() == "Nobody else can comment on this. The comments it has stay."
+                  and kept_np == [("nobody",)] and again == [["drawback", "everyone"], ["comment", "nobody"], ["quote", "everyone"]]
+                  and made == {"words": [("nobody",)], "a drawing": [("nobody",)], "an older drawing": [("nobody",)]}
+                  and bad_np == 400,
+                  json.dumps({"pills": pills, "line": line, "said": said_np, "kept": kept_np, "again": again,
+                              "made": made, "bad": bad_np}, default=str))
+        except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
+            stopped(56, exc)
 
     if part(19, "no page errors, no console errors and no CSP violations"):
         try:

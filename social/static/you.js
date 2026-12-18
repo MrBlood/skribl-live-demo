@@ -68,9 +68,9 @@
     });
   });
 
-  /* NEW POSTS START AS… (Talking, mocked): two pills, who can draw back and
-     who can quote, each a tap and done; a failure puts the pill back and
-     says why in the panel. */
+  /* NEW POSTS START AS… (Talking, mocked): the pills, who can draw back,
+     who can comment (B06) and who can quote, each a tap and done; a failure
+     puts the pill back and says why in the panel. */
   (function newPosts() {
     var panel = doc.querySelector('[data-new-posts]'), SW = window.SocialSwitch;
     if (!panel || !SW) return;
@@ -78,7 +78,8 @@
     var sayEl = panel.querySelector('[data-np-say]');
     Array.prototype.forEach.call(panel.querySelectorAll('[data-np]'), function (blk) {
       var which = blk.getAttribute('data-np');
-      var sw = blk.querySelector('[data-who-switch], [data-quote-switch]'), says = blk.querySelector('[data-who-say], [data-quote-say]');
+      var sw = blk.querySelector('[data-who-switch], [data-quote-switch], [data-comment-switch]'),
+          says = blk.querySelector('[data-who-say], [data-quote-say], [data-comment-say]');
       var on = panel.getAttribute('data-np-' + which) || 'everyone';
       SW.watch(sw);
       SW.press(sw, on, true);

@@ -185,6 +185,9 @@ class Person(SocialBase):
     #: everyone, as every post started before).
     new_drawback_by = sa.Column(sa.String(8), nullable=True)
     new_quote_by = sa.Column(sa.String(8), nullable=True)
+    #: ...and who can comment on it (B06: the owner's "Yes to all", Dec 18,
+    #: to its mock), as the other two.
+    new_comment_by = sa.Column(sa.String(8), nullable=True)
     #: MOVING ON YOUR PAGE (Settings; Draw-backs, round two: the owner's
     #: "default yes", Nov 30, to the mock): what somebody who picks Moving on
     #: their page sees first, "week" (the past seven days) or None (all time,
@@ -502,6 +505,11 @@ class Post(SocialBase):
     #: 28): as drawback_by, for a quote of it (posts.quote_open_to). None:
     #: everyone signed in.
     quote_by = sa.Column(sa.String(8), nullable=True)
+    #: HER SAY, WHO CAN COMMENT ON IT (B06: the owner's "Yes to all", Dec 18,
+    #: to its mock): as drawback_by, for a comment or a reply on it
+    #: (posts.comment_open_to). None: everyone signed in. The comments it has
+    #: stay.
+    comment_by = sa.Column(sa.String(8), nullable=True)
     #: TAKEN OUT BY ITS ARTIST (Talking, mocked): on a QUOTE, when the maker of
     #: the post it quotes took their drawing out of it. The quote keeps its
     #: words, and shows a note where the drawing was. None: as it was.

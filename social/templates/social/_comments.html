@@ -311,15 +311,23 @@
 
     WHEN A REPLAY ENDS on the page, Draw back here lights up (posts.js), and
     Watch again alone rises on the drawing: the invitation, said once. #}
+{#  HER SAY, WHO CAN COMMENT (B06: the owner's "Yes to all", Dec 18, to its
+    mock's B): somebody its maker doesn't let comment sees, where "Say
+    something…" was, one quiet line about the post, never about them:
+    "People Ana follows can comment." or "Comments on this post are off."
+    (signed out too: no sign-in sheet for what signing in can't open). No
+    face then: nothing here is theirs to say. Draw back stays as it was. #}
 {% macro answer_bar(cm, card=none) -%}
-{%- set say = cm and (cm.can or not me) and not cm.closed -%}
+{%- set kept = cm and cm.kept and not cm.closed -%}
+{%- set say = cm and (cm.can or (not me and not kept)) and not cm.closed -%}
 {%- set back = card and card.drawable and me -%}
-{%- if say or back %}
+{%- if say or back or kept %}
 <div class="ans" data-ans>
   <div class="ans-bar" data-ans-bar>
-    {% if me %}<span class="ans-face" aria-hidden="true">{{ face(me, initial=true) }}</span>{% endif %}
+    {% if me and not kept %}<span class="ans-face" aria-hidden="true">{{ face(me, initial=true) }}</span>{% endif %}
     {% if say %}<button class="ans-say cm-say" type="button" data-cm-new aria-expanded="false"
-            {%- if not cm.can %} aria-haspopup="dialog" aria-controls="commentOutSheet"{% endif %}>{{ ('Reply to ' ~ cm.first ~ '…' if cm.first else 'Reply…') if cm.subject else 'Say something…' }}</button>{% endif %}
+            {%- if not cm.can %} aria-haspopup="dialog" aria-controls="commentOutSheet"{% endif %}>{{ ('Reply to ' ~ cm.first ~ '…' if cm.first else 'Reply…') if cm.subject else 'Say something…' }}</button>
+    {%- elif kept %}<p class="cm-limited" data-cm-limited>{{ 'Comments on this post are off.' if cm.kept == 'nobody' else 'People ' ~ cm.owner_first ~ ' follows can comment.' }}</p>{% endif %}
     {% if back %}<button class="btn btn-small db-word ans-draw" type="button" data-drawback="{{ card.post.public_id }}" data-drawback-first="{{ card.who.display_name|first_name }}"{% if card.mine %} data-drawback-own{% endif %}>{{ ic.drawback() }}<span>Draw back</span></button>{% endif %}
   </div>
   {% if cm and cm.can %}<div class="cm-fold" id="commentFold" data-cm-fold><div class="cm-fold-in" hidden>{{ comment_box() }}</div></div>{% endif %}
@@ -340,6 +348,10 @@
 <section class="comments" id="comments" aria-labelledby="commentsTitle" data-comments data-new="{{ cm.new }}"
          data-more="{{ cm.more }}" data-drop="{{ cm.drop }}" data-hide="{{ cm.hide }}"{% if cm.post_mine %} data-post-mine{% endif %}{% if cm.subject %} data-subject="{{ cm.subject }}"{% endif %}>
   <h2 class="pp-label comments-title" id="commentsTitle" data-cm-head{% if not cm.count %} hidden{% endif %}><span class="cm-count" data-cm-count>{{ cm.count }}</span> <span data-cm-noun data-one="{{ noun[0] }}" data-many="{{ noun[1] }}">{{ noun[0] if cm.count == 1 else noun[1] }}</span></h2>
+  {#- HER SAY, WHO CAN COMMENT (B06), on her own post's page alone: one quiet
+      line under the label while it is not Everyone, with Change (_who.html
+      comment_note). Nobody else is shown it. #}
+  {%- if cm.comment_by and not cm.subject %}{% from 'social/_who.html' import comment_note %}{{ comment_note(cm.comment_by) }}{% endif %}
   {#- EVERY OTHER CONVERSATION ON A BAND (the owner's D, Dec 10): the first,
       then every other one, on the page's first render; comments.js keeps each
       one's band as comments arrive or a page more is loaded. #}
