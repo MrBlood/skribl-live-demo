@@ -838,7 +838,16 @@
      ON A POST'S OWN PAGE THE INVITATION IS SAID ONCE (the Calm Post Page;
      the owner's "All yes to everything", Nov 20): the answer bar is there
      with Draw back in it (`lit`), so Watch again rises alone and the bar's
-     Draw back lights up, the pill's own purple, until it plays again. */
+     Draw back lights up, the pill's own purple, until it plays again. The
+     pill is made there too, for the full screen alone (below), where the bar
+     is out of sight under it (social.css, .db-lit).
+     IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
+     second pick; the owner's "All yes", Dec 18): the band's Restart and Play
+     are the end's Watch again, so that pill stays aside there, and Draw back
+     stands 12px above the band's scrubber. It steps back with the band, so a
+     finished drawing is still seen whole, and a tap brings both back
+     (social.css). Its tap leaves the full screen first, then opens the
+     editor over the page. */
   doc.addEventListener('skribl:ended', function (e) {
     var box = e.target, art = box && box.closest ? box.closest('.post-art') : null;
     var root = art && art.closest('[data-post], .post-page');
@@ -846,7 +855,7 @@
     if (!art || !pen || box.querySelector('.db-end')) return;
     var lit = root.querySelector('.ans-bar .ans-draw');
     var end = doc.createElement('div');
-    end.className = 'db-end';
+    end.className = 'db-end' + (lit ? ' db-lit' : '');
     var again = doc.createElement('button');
     again.type = 'button';
     again.className = 'db-again';
@@ -854,42 +863,73 @@
     again.appendChild(doc.createTextNode(say('db_again') || 'Watch again'));
     end.appendChild(again);
     if (lit) lit.classList.add('is-go');
-    else {
-      var go = doc.createElement('button');
-      go.type = 'button';
-      go.className = 'db-go';
-      go.setAttribute('data-drawback', pen.getAttribute('data-drawback'));
-      go.setAttribute('data-drawback-first', pen.getAttribute('data-drawback-first') || '');
-      if (pen.hasAttribute('data-drawback-own')) go.setAttribute('data-drawback-own', '');
-      go.innerHTML = (pen.querySelector('svg') || { outerHTML: '' }).outerHTML;
-      go.appendChild(doc.createTextNode(say('db_go') || 'Draw back'));
-      end.appendChild(go);
-      /* Its own click, so the box's tap (play or pause) never takes it first. */
-      go.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        away();
+    var go = doc.createElement('button');
+    go.type = 'button';
+    go.className = 'db-go';
+    go.setAttribute('data-drawback', pen.getAttribute('data-drawback'));
+    go.setAttribute('data-drawback-first', pen.getAttribute('data-drawback-first') || '');
+    if (pen.hasAttribute('data-drawback-own')) go.setAttribute('data-drawback-own', '');
+    go.innerHTML = (pen.querySelector('svg') || { outerHTML: '' }).outerHTML;
+    go.appendChild(doc.createTextNode(say('db_go') || 'Draw back'));
+    end.appendChild(go);
+    /* Its own click, so the box's tap (play or pause) never takes it first.
+       In a full screen the editor would open under it: the full screen is
+       asked to leave (lib/postfull.js, `skribl:leavefull`), and the editor
+       opens once the box is a card again, a frame later. A desk's real full
+       screen goes a moment after it is asked (an iPhone's stand-in at once),
+       and as it goes it gives the focus back to its button: the editor opens
+       after that, so the focus is the editor's. One that never says it has
+       gone is not waited for long. */
+    go.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      away();
+      var open = function () {
         if (window.SocialComposer && window.SocialComposer.drawBack) {
           window.SocialComposer.drawBack({ id: go.getAttribute('data-drawback'), first: go.getAttribute('data-drawback-first'),
                                            own: go.hasAttribute('data-drawback-own'), from: pen });
         }
-      });
-    }
+      };
+      if (!box.classList.contains('is-immersive')) { open(); return; }
+      var left = false, wait = 0, out = new MutationObserver(function () { if (!box.classList.contains('is-immersive')) then(); });
+      function then() {
+        if (left) return;
+        left = true;
+        out.disconnect();
+        clearTimeout(wait);
+        window.requestAnimationFrame(open);
+      }
+      out.observe(box, { attributes: true, attributeFilter: ['class'] });
+      wait = setTimeout(then, 1500);
+      box.dispatchEvent(new CustomEvent('skribl:leavefull', { bubbles: true }));
+    });
     /* In the drawing's own box, at its foot; the box's own replay button
        steps aside while they are up (they say it in words). */
     box.appendChild(end);
     /* The box can run taller than the drawing (room for its line): the pills
        stand 12px above the drawing's own foot, measured, AND MEASURED AGAIN
        whenever the box changes size: a drawing that ended in a post's full
-       screen left them 886px up once it was a card again (Dec 4). While it
-       is full screen they step aside (social.css): its band speaks then. */
+       screen left them 886px up once it was a card again (Dec 4). IN THE
+       FULL SCREEN Draw back stands 12px above the band's scrubber, the
+       topmost of its controls (the whole band where it has none), measured
+       as the box or the band changes size (going full screen and coming
+       back are both a new size); a band not yet shown is not measured. */
+    var band = null;
     function place() {
-      var cv = box.querySelector('canvas, img'), br = box.getBoundingClientRect(), cr = cv ? cv.getBoundingClientRect() : br;
+      var br = box.getBoundingClientRect();
+      if (box.classList.contains('is-immersive')) {
+        var st = box.closest('.skribl-post-stage'), bar = st && st.querySelector('.player-bar');
+        if (bar && bar !== band) { band = bar; if (fit) fit.observe(bar); }
+        var top = bar && (bar.querySelector('.player-progress:not([hidden])') || bar);
+        if (top && top.getClientRects().length) end.style.bottom = Math.max(12, br.bottom - top.getBoundingClientRect().top + 12) + 'px';
+        return;
+      }
+      var cv = box.querySelector('canvas, img'), cr = cv ? cv.getBoundingClientRect() : br;
       end.style.bottom = Math.max(12, br.bottom - cr.bottom + 12) + 'px';
     }
-    place();
     var fit = window.ResizeObserver ? new ResizeObserver(place) : null;
     if (fit) fit.observe(box);
+    place();
     box.classList.add('db-ended');
     void end.offsetHeight;
     end.classList.add('is-up');

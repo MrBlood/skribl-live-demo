@@ -288,7 +288,10 @@ swipe up in the full screen (a quick one, mostly upward) or ↓ on a keyboard
 goes to (the Skribl site's Watch, from this post). Anything but a path
 (`/…`, never `//…`) is ignored. The drawing carries
 on from where it was, playing or paused (one never played is played), and
-leaving gives the post its line back and the focus back to the button. On an
+leaving gives the post its line back and the focus back to the button. A
+control of yours inside the box can ask it to leave: dispatch
+`skribl:leavefull` from it, bubbling, and it closes as its × does (the Skribl
+site's Draw back does, before it opens an editor over the page). On an
 iPhone, which has no full screen for a part of a page, it is a stand-in pinned
 over the page (`lib/immersive.js`), so, as the Gallery's (below), keep the
 post out of an element with `transform`, `filter` or `contain`. Load it once
