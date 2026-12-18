@@ -649,12 +649,14 @@ with sync_playwright() as pw:
             else:
                 print("  (the MP4 route is not here: this browser has no H.264 encoder; the WebM's below)")
             a_on, a_off = files["webm credit"].get("audio") or {}, files["webm none"].get("audio") or {}
-            # MADE AS IT PLAYS: on a busy machine the frames come late and the file runs long, never short (and
-            # Chromium's recorder merges a frame or two that come together, so its frames are not a count either).
+            # MADE AS IT PLAYS: on a busy machine the frames come late and the file runs long, never short (4 s
+            # more with seven suites at once here), and Chromium's recorder merges frames that come together, so
+            # its frames are not an exact count either. The floor is the ending's; its exact length is the MP4's
+            # and the GIF's rows, painted by the same module.
             longer = (files["webm credit"].get("dur") or 0) - (files["webm none"].get("dur") or 0)
-            check("the WebM route with music: 2.5 s longer with Credit (made as it plays: no shorter than 2.35 s more,"
-                  " and on a busy machine up to 4 s), more frames, the line in its last frame, none in None's",
-                  2.35 <= longer <= 4.0 and (files["webm credit"]["frames"] or 0) > (files["webm none"]["frames"] or 0) + 50
+            check("the WebM route with music: longer with Credit by the ending's 2.5 s (made as it plays: no less than"
+                  " 2.35 s more, and more on a busy machine), more frames, the line in its last frame, none in None's",
+                  longer >= 2.35 and (files["webm credit"]["frames"] or 0) > (files["webm none"]["frames"] or 0) + 50
                   and ends["webm credit"]["violet"] >= 20 and ends["webm none"]["violet"] == 0,
                   json.dumps({k: brief[k] for k in ("webm credit", "webm none")}))
             check("and the music fades out under the credit: full as it starts (70% or more of the level before),"
@@ -731,9 +733,8 @@ with sync_playwright() as pw:
                          "error": v.get("error"), "end": ends[k]} for k, v in vids.items()}
             flonger = (vids["webm credit"].get("dur") or 0) - (vids["webm none"].get("dur") or 0)
             check("Flip's video (each route): 3.2 s longer with Credit (its MP4 to a tenth; its WebM, made as it plays,"
-                  " no shorter than 3.05 s more and on a busy machine up to 4.7 s), the line in its last frame, none in"
-                  " None's",
-                  abs(vids["credit"]["dur"] - vids["none"]["dur"] - 3.2) <= 0.1 and 3.05 <= flonger <= 4.7
+                  " no less than 3.05 s more), the line in its last frame, none in None's",
+                  abs(vids["credit"]["dur"] - vids["none"]["dur"] - 3.2) <= 0.1 and flonger >= 3.05
                   and (vids["webm credit"]["frames"] or 0) > (vids["webm none"]["frames"] or 0) + 10
                   and all(ends[k]["violet"] >= 20 for k in ("credit", "webm credit"))
                   and all(ends[k]["violet"] == 0 for k in ("none", "webm none")), json.dumps(brief))

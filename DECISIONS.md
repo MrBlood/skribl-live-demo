@@ -67275,3 +67275,87 @@ c48efe5 socialposts 86/86, socialdrawback 246/246, socialcomments 199/200
 beside others (a glide read on every frame, under load) and 200/200 alone;
 on fb4ba03 icons 89/89, socialsettings 60/61 beside others (a sheet's rise
 read on every frame, under load) and 61/61 alone.
+
+## After v331 -- A credit at the end (I28: the owner's "Yes to all", Dec 18 morning)
+
+The next in FUTURE.md 6ay's order after B06, FUTURE 6ar's second idea ("a
+closing moment on a GIF or video, drawn on Blooby · @handle, so a drawing
+shared somewhere else leads back"), mocked first: "A credit at the end"
+(https://claude.ai/artifact/RBvevMsXrdtaotPVJ9RYtr), three endings moving,
+the music's three ways drawn, and the Export sheet with its new row, phone
+and desk, light and dark, measured. The owner, to it and the two mocks
+beside it: "Yes / Yes to all", the three choices with Cal's first in each:
+
+1. HOW IT ENDS: B, the drawing stays and the credit comes in under it (not
+   A, a card of its own; not C, just the words).
+2. ON BY DEFAULT, with Ending: Credit or None in Export (not off by default).
+3. THE MUSIC fades out with the credit (not stopping with the drawing; not
+   playing on).
+
+BUILT as mocked:
+- ONE MODULE (skribl/static/lib/exportcredit.js), for both editors and
+  every file: the Pad's GIF, MP4 and WebM, Flip's the same. The finished
+  drawing holds as it always has (the Pad's 0.7 s; Flip's last page the
+  same); then over 0.6 s it settles to 73% of itself toward the top while,
+  from 0.25 s, the line comes in under it: the host's icon and "drawn on
+  Blooby · @ana", the name in the violet; it rests to 2.5 s. The mock's
+  shapes in proportion at any size, a line too wide for a small GIF made
+  smaller until it fits.
+- THE INK: the mock's on its two papers (16.1:1 and 7.4:1 on the cream,
+  16.9:1 and 10.1:1 on the dark); on any other paper whichever pair reads
+  better.
+- THE MUSIC fades out under it from its first frame to the file's end, a
+  quarter of a cosine, never cut: the MP4 sample by sample
+  (lib/mp4export.js `level`), the WebM on a gain (lib/videorecord.js
+  `fade`).
+- THE SHEET (_skribl_export.html, styles.css): Ending, Credit or None,
+  under the formats in Background's own pill, and the line under it: "Video
+  and GIF end with drawn on Blooby · @ana, after the drawing." in the
+  sheet's secondary words (8.98:1 in light, 9.69:1 in dark, read off the
+  page).
+- WHOSE NAME (FUTURE 6ar's question): the host's, through Skribl's brand
+  seam (skribl/brand.py `credit`: label, icon, and who for somebody signed
+  in); the site gives Blooby's icon and the person's @name (app.py), and
+  signed out "drawn on Blooby" alone. Skribl's own pages give none: no row,
+  and every file ends as it always has.
+- Never on a PNG: a still has no end.
+
+FIVE THINGS THE MOCK DID NOT SHOW, decided here and said:
+- A SEE-THROUGH GIF has no paper for the words: the line sits on a small
+  rounded piece of the drawing's own paper, so it reads wherever the GIF
+  lands (and its words keep smooth edges, which a GIF's one bit of
+  see-through cannot give).
+- A MIDDLING PAPER (Skribl's own purple, a pure red) gave neither of the
+  mock's inks 4.5:1 (4.13 and 4.49): there the words are black or white,
+  whichever reads better, never under 4.58:1.
+- WITH NONE the line says "Video and GIF end with the drawing." (the mock
+  showed Credit's sentence only); the two share one place, so the sheet
+  keeps its height and nothing under it moves.
+- FLIP'S LAST PAGE HOLDS 0.7 s before the ending, as the Pad's finished
+  drawing does, so Flip's files are 3.2 s longer.
+- FLIP'S WEBM (the fallback where a browser cannot make an MP4) steps its
+  ending at the animation's own frame rate, as the rest of that file does;
+  its MP4 and GIF move at 30 and 15 a second.
+
+FOUND ON THE WAY: a WebM is recorded as it plays, and on a busy machine its
+frames come late while its music never does: the fade, set on the music's
+own clock, finished ahead of the picture (the credit came in over silence).
+Each frame of the ending now sets the music's level as it is pushed, so the
+fade follows the picture on a slow phone too.
+
+WHAT IT DOES TO THE PAD AND FLIP: both, the same, from one module; only at
+an address whose host gives a credit.
+
+CHECKS: verify_credit (new: a server of its own with the site at home; real
+files from both editors, read back in the page that made them, so CI needs
+no ffmpeg): the sheet in light and dark, phone and desk, Flip's, signed
+out, and at another address none; the Pad's GIF 2.5 s longer, its frames
+the same until then, its last frame the drawing at 73% with the line; the
+Pad's MP4 and its WebM with music (the music full as the ending starts,
+about 0.7 half way, under 30% at the end; None's full to its end); the MP4's
+samples through a stand-in encoder (0.5, 0.5, 0.354, silent); Flip's GIF,
+video and WebM with music; a see-through GIF; a PNG the same either way;
+signed out narrower by "· @ana"; the ink on fourteen papers; the music's
+curve. verify_hostseams: the `credit` key, its words in both editors, and
+six wrong answers refused. Shown red: twenty-one single breaks, each in a
+worktree of its own, each red in its own row.

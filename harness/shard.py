@@ -138,6 +138,10 @@ MEASURED = {
     # here, whole (the Pad and Flip on three screens, a post, a feed, a link
     # page); CI runs slower.
     "verify_photoblur.py": 120,
+    # Dec 18, a credit at the end (I28): about 2.5 minutes here, whole (a
+    # server of its own, both editors' GIFs and videos made and read back,
+    # four recorded as they play); CI runs slower.
+    "verify_credit.py": 220,
     # Dec 14, the papers: about 2 minutes here, whole (the Pad and Flip on a
     # phone, two posts, a link page and the feed); CI runs slower.
     "verify_papers.py": 200,
