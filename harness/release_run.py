@@ -201,6 +201,8 @@ BATCHES = [
     ["verify_letters.py"],                 # measures — the line writing itself read on every frame, the guides' paint; posts to the shared server
     ["verify_text.py"],                    # measures — words written over real time, the sheet's rise read on every frame
     ["verify_videoexport.py"],             # measures — records real WebM in Chromium and reads its tracks
+    # A credit at the end (I28, the owner's "Yes to all", Dec 18): its own server, the site at home.
+    ["verify_credit.py"],                  # measures — records real WebM in Chromium and reads its sound, fading
     # store: posts through both editors' sheets to the shared server (one
     # unticked, one ticked, per surface) and reads the listing back, so it
     # stays out of verify_deletion_foundation's batch.

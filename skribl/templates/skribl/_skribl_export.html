@@ -87,6 +87,25 @@
         </div>
       </div>
     </div>
+    {#- THE CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its
+        mock's B): where the host gives one (skribl/brand.py `credit`), Ending,
+        Credit or None, under the formats, as Background's pill, Credit
+        first; and one line under it saying what the files will do. A video
+        and a GIF then end with the host's icon and "drawn on <label> · <who>"
+        under the drawing (lib/exportcredit.js); a PNG never. Without one,
+        none of this is in the page. #}
+    {%- set credit = skribl_brand.credit if skribl_brand else none %}
+    {%- if credit %}
+    <div class="export-gif-toggle export-end" id="exportEnd" data-credit-label="{{ credit.label }}"
+         data-credit-who="{{ credit.who or '' }}" data-credit-icon="{{ credit.icon }}">
+      <span class="export-optlbl" id="exportEndLbl">Ending</span>
+      <div class="gif-seg" role="group" aria-labelledby="exportEndLbl">
+        <button type="button" class="gif-seg-btn active" data-end="credit" aria-pressed="true">Credit</button>
+        <button type="button" class="gif-seg-btn" data-end="none" aria-pressed="false">None</button>
+      </div>
+    </div>
+    <p class="export-end-note" id="exportEndNote"><span data-end-says="credit">Video and GIF end with <b>drawn on {{ credit.label }}{% if credit.who %} · {{ credit.who }}{% endif %}</b>, after the drawing.</span><span data-end-says="none" data-end-off>Video and GIF end with the drawing.</span></p>
+    {%- endif %}
 {% if kind == 'flip' %}
     {# Size and Pages apply to Video and GIF, NOT to PNG — exportPNG() draws at
        CW/CH and exports the current frame only. The format buttons export on

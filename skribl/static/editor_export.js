@@ -229,6 +229,9 @@
     const timeline = buildPlaybackTimeline();
     if (!timeline.length) return;
     const transparent = (gifBgMode === 'transparent');
+    // THE CREDIT AT THE END (I28; lib/exportcredit.js), when the sheet's
+    // Ending says Credit: its icon is loaded before the first frame.
+    const ending = window.SkriblCredit ? await window.SkriblCredit.ready(window.SkriblCredit.from(document)) : null;
 
     // Cap output size so GIFs stay a sane weight (256-color, no inter-frame delta).
     // The drawing's own size, not the canvas's: the canvas may have grown to
@@ -284,30 +287,51 @@
       const totalFrames = Math.max(1, Math.ceil(((totalMs + holdMs) / 1000) * fps));
       const fw = fileWater(timeline, totalMs, holdMs);
       const fmt = transparent ? 'rgba4444' : 'rgb565';
-      let ti = 0;
-      for (let f = 0; f < totalFrames; f++) {
-        if (_exportAbort) {
-          videoBtn.disabled = false; pngBtn.disabled = false; gifBtn.disabled = false;
-          progress.hidden = true; showToast('Export cancelled', null);
-          return;
-        }
-        const elapsed = f * (1000 / fps);
-        if (comp) { ti = replayTimelineToCanvas(timeline, ti, elapsed, comp.dotFn, comp.lineFn, comp); comp.present(); }
-        else { ti = replayTimelineToCanvas(timeline, ti, elapsed, sDot, sLine); }
-        if (f === totalFrames - 1 && comp) { comp.finish(); comp.present(); }
-        if (fw) fw.at(ti, elapsed);
-        const img = frameData(elapsed, elapsed < totalMs && ti > 0 ? timeline[ti - 1] : null);
+      function writeImg(img, ms, first) {
         const palette = G.quantize(img.data, 256, { format: fmt, oneBitAlpha: transparent });
         const index = G.applyPalette(img.data, palette, fmt);
-        const opts = { palette, delay };
-        if (f === 0) opts.repeat = 0;                 // loop forever
+        const opts = { palette, delay: ms };
+        if (first) opts.repeat = 0;                   // loop forever
         if (transparent) {
           let tIdx = palette.findIndex((c) => c.length > 3 && c[3] === 0);
           if (tIdx < 0) tIdx = 0;
           opts.transparent = true; opts.transparentIndex = tIdx; opts.dispose = 2;
         }
         enc.writeFrame(index, outW, outH, opts);
-        if ((f & 3) === 0) { progressFill.style.width = Math.min(95, (f / totalFrames) * 95) + '%'; await new Promise((r) => setTimeout(r, 0)); }
+      }
+      const stopped = () => {
+        if (!_exportAbort) return false;
+        videoBtn.disabled = false; pngBtn.disabled = false; gifBtn.disabled = false;
+        progress.hidden = true; showToast('Export cancelled', null);
+        return true;
+      };
+      let ti = 0;
+      for (let f = 0; f < totalFrames; f++) {
+        if (stopped()) return;
+        const elapsed = f * (1000 / fps);
+        if (comp) { ti = replayTimelineToCanvas(timeline, ti, elapsed, comp.dotFn, comp.lineFn, comp); comp.present(); }
+        else { ti = replayTimelineToCanvas(timeline, ti, elapsed, sDot, sLine); }
+        if (f === totalFrames - 1 && comp) { comp.finish(); comp.present(); }
+        if (fw) fw.at(ti, elapsed);
+        const img = frameData(elapsed, elapsed < totalMs && ti > 0 ? timeline[ti - 1] : null);
+        writeImg(img, delay, f === 0);
+        if ((f & 3) === 0) { progressFill.style.width = Math.min(95, (f / totalFrames) * 95) * (ending ? 0.8 : 1) + '%'; await new Promise((r) => setTimeout(r, 0)); }
+      }
+      // THE CREDIT AT THE END: the finished drawing, as its last frame held
+      // it, settles smaller and the line comes in under it, a frame each
+      // 1/15 s while anything moves and the rest held in one.
+      if (ending) {
+        const pic = document.createElement('canvas'); pic.width = outW; pic.height = outH;
+        pic.getContext('2d').drawImage(out, 0, 0);
+        const paper = bgColor || '#0d0f14', ends = window.SkriblCredit.steps(fps);
+        for (let e = 0; e < ends.length; e++) {
+          if (stopped()) return;
+          window.SkriblCredit.paint(octx, outW, outH, ends[e].t,
+            { credit: ending, picture: pic, paper: transparent ? null : paper, chip: paper });
+          writeImg(octx.getImageData(0, 0, outW, outH), ends[e].ms, false);
+          progressFill.style.width = (76 + (e / ends.length) * 19) + '%';
+          if ((e & 3) === 0) await new Promise((r) => setTimeout(r, 0));
+        }
       }
       enc.finish();
       const bytes = enc.bytes();
@@ -502,11 +526,28 @@
       const totalMs = timeline[timeline.length - 1].playT || 0;
       const holdMs = 700;
       const fw = fileWater(timeline, totalMs, holdMs);
-      let ti = 0;
+      // THE CREDIT AT THE END (I28; lib/exportcredit.js): after the hold, the
+      // finished drawing settles and the line comes in, the music fading out
+      // under it to the file's last sample.
+      const ending = window.SkriblCredit ? await window.SkriblCredit.ready(window.SkriblCredit.from(document)) : null;
+      const endAt = totalMs + holdMs;
+      let ti = 0, pic = null;
       const buffer = await window.SkriblMp4.encode({
-        ready, canvas: rec, durationSec: (totalMs + holdMs) / 1000, audio: useAudio ? audioBuf : null,
+        ready, canvas: rec, durationSec: (endAt + (ending ? window.SkriblCredit.MS : 0)) / 1000, audio: useAudio ? audioBuf : null,
+        level: ending ? (sec) => window.SkriblCredit.gain(sec * 1000 - endAt) : null,
         drawFrame: (f, isLast) => {
           const elapsed = f * (1000 / 30);
+          if (ending && elapsed > endAt) {
+            if (!pic) {
+              // The finished drawing, as the hold has shown it, finished.
+              if (comp) { comp.finish(); comp.present(); }
+              composite();
+              pic = document.createElement('canvas'); pic.width = w; pic.height = h;
+              pic.getContext('2d').drawImage(rec, 0, 0);
+            }
+            window.SkriblCredit.paint(rctx, w, h, elapsed - endAt, { credit: ending, picture: pic, paper: bgColor || '#0d0f14' });
+            return;
+          }
           if (comp) { ti = replayTimelineToCanvas(timeline, ti, elapsed, comp.dotFn, comp.lineFn, comp); comp.present(); }
           else { ti = replayTimelineToCanvas(timeline, ti, elapsed, sDot, sLine); }
           if (isLast && comp) { comp.finish(); comp.present(); }
@@ -616,11 +657,23 @@
       let idx = 0, finished = false;
       const drawn = Math.ceil(totalMs * fps / 1000) + 1;
       const fw = fileWater(timeline, totalMs, HOLD_MS);
+      // THE CREDIT AT THE END (I28; lib/exportcredit.js): after the hold, its
+      // frames, and the music fading out under them.
+      const ending = window.SkriblCredit ? await window.SkriblCredit.ready(window.SkriblCredit.from(document)) : null;
+      const held = drawn + Math.round(HOLD_MS * fps / 1000);
+      const endFrames = ending ? Math.round(window.SkriblCredit.MS * fps / 1000) : 0;
+      let pic = null;
       progressLabel.textContent = 'Recording…';
       _exportAbort = false;
       window.SkriblVideoRecord.recordVideo({
-        canvas: rec, fps, frames: drawn + Math.round(HOLD_MS * fps / 1000), music: loop,
+        canvas: rec, fps, frames: held + endFrames, music: loop,
+        fade: ending ? { from: held, gain: window.SkriblCredit.gain } : null,
         draw: (k) => {
+          if (ending && k >= held) {
+            if (!pic) { pic = document.createElement('canvas'); pic.width = w; pic.height = h; pic.getContext('2d').drawImage(rec, 0, 0); }
+            window.SkriblCredit.paint(rctx, w, h, (k - held + 1) * 1000 / fps, { credit: ending, picture: pic, paper: bgColor || '#0d0f14' });
+            return;
+          }
           if (k < drawn) {
             at = Math.min(totalMs, k * 1000 / fps);
             if (comp) { idx = replayTimelineToCanvas(timeline, idx, at, comp.dotFn, comp.lineFn, comp); comp.present(); }

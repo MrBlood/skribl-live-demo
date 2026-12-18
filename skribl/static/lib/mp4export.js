@@ -112,6 +112,9 @@
 
   /* o: { ready (from prepare), canvas (w x h, the frame source),
    *      durationSec, audio (AudioBuffer of ONE loop, or null),
+   *      level(sec)            the music's level at sec, 0 to 1, or null for
+   *                            full throughout (the credit at the end fades
+   *                            it out: lib/exportcredit.js gain),
    *      drawFrame(f, isLast)  paints frame f into canvas (called in order),
    *      aborted()             true to stop, progress(frac, label) }
    * Resolves to the MP4's ArrayBuffer, or null if aborted. Throws on an
@@ -170,13 +173,15 @@
         var chans = [];
         for (var c = 0; c < ch; c++) chans.push(audio.getChannelData(c));
         var totalSamples = Math.ceil(o.durationSec * sr), blk = 1024, pos = 0;
+        var level = typeof o.level === 'function' ? o.level : null;
         while (pos < totalSamples) {
           if (o.aborted()) { close(); return null; }
           var n = Math.min(blk, totalSamples - pos);
           var data = new Float32Array(n * ch);          // f32-planar: [ch0…, ch1…]
           for (var k = 0; k < ch; k++) {
             var src = chans[k], off = k * n;
-            for (var j = 0; j < n; j++) data[off + j] = src[(pos + j) % loopLen];
+            if (level) for (var q = 0; q < n; q++) data[off + q] = src[(pos + q) % loopLen] * level((pos + q) / sr);
+            else for (var j = 0; j < n; j++) data[off + j] = src[(pos + j) % loopLen];
           }
           var ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: ch,
                                    timestamp: Math.round((pos / sr) * 1000000), data: data });

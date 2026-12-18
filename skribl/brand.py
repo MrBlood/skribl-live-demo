@@ -82,7 +82,16 @@ and, any of them with or without the five above, the host's own places:
                    and its steps say the host's name with its icon;
     how            the host's own How it works: the Pad's and Flip's own end
                    with a line to it, `href` and `label` (1 to 40, "How
-                   <label> works", say).
+                   <label> works", say);
+    credit         a credit at the end of a GIF or a video made on the Pad or
+                   Flip (I28): `label` (1 to 40, the name it was drawn on:
+                   "drawn on <label>"), `icon` (a path on this site to a
+                   square picture, beside the words) and, for somebody signed
+                   in, `who` (1 to 40, how the host names them: "@ana"). The
+                   Export sheet then offers Ending, Credit or None, Credit
+                   first, and the files end with it (lib/exportcredit.js); a
+                   PNG never. Without it there is no such row, and every file
+                   ends as it always has.
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
@@ -154,7 +163,7 @@ _PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
            "door": (("href", 0), ("label", 24), ("sub", 60), ("icon", 0)),
            "app": (("manifest", 0), ("name", 24), ("icon", 0)),
            "how": (("href", 0), ("label", 40))}
-_KEYS = _LOOK + ("back", "own_app") + tuple(_PLACES)
+_KEYS = _LOOK + ("back", "own_app", "credit") + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
 _UNSET = object()
@@ -238,6 +247,26 @@ def _place(key, got):
     return out
 
 
+def _credit(got):
+    """The host's credit for the end of a file (`credit`), checked: its label
+    and icon, and whom it names when somebody is signed in."""
+    if not isinstance(got, Mapping):
+        raise TypeError(f"brand resolver: `credit` is a mapping of label, icon and who, not {type(got).__name__}")
+    if not {"label", "icon"} <= set(got) or set(got) - {"label", "icon", "who"}:
+        raise ValueError("brand resolver: `credit` takes `label` and `icon`, and `who` for somebody signed in; "
+                         f"got {sorted(got)}")
+    out = {"label": None, "icon": _path(got["icon"], "credit icon"), "who": None}
+    for name in ("label", "who"):
+        v = got.get(name)
+        if name == "who" and v is None:
+            continue
+        if (not isinstance(v, str) or not 1 <= len(v.strip()) <= 40
+                or any(ord(c) < 32 or ord(c) == 127 for c in v)):
+            raise ValueError(f"brand resolver: `credit`'s `{name}` is 1 to 40 characters on one line. Got {v!r}.")
+        out[name] = v.strip()
+    return out
+
+
 def in_own_app():
     """Is this request in Skribl's own installed app, opened from Skribl's own
     Home Screen icon? Its start address says so (?app=1), and the cookie the
@@ -287,7 +316,7 @@ def page_brand(composing=False):
                          "the host's own is remembered by a key of its own)")
     out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
            "back": False, "own_app": False, "library": None, "gallery": None, "home": None, "make": None,
-           "door": None, "app": None, "how": None}
+           "door": None, "app": None, "how": None, "credit": None}
     for flag in ("back", "own_app"):
         if flag in got:
             if not isinstance(got[flag], bool):
@@ -299,6 +328,8 @@ def page_brand(composing=False):
     for key in _PLACES:
         if key in got:
             out[key] = _place(key, got[key])
+    if "credit" in got:
+        out["credit"] = _credit(got["credit"])
     # SKRIBL'S OWN APP: the answer counts there only when the host said so,
     # and the door is that app's alone (a browser has its own way back).
     if own and not out["own_app"]:

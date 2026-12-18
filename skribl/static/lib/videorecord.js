@@ -6,6 +6,14 @@
  *     frames,          how many frames
  *     draw(k),         paint frame k (0-based) on the canvas
  *     music,           the AudioBuffer to carry, or null for none
+ *     fade,            {from, gain(ms)}: the music fades from frame `from` to
+ *                      the end, gain(ms since then) its level (the credit at
+ *                      the end, lib/exportcredit.js); or null, full throughout.
+ *                      THE FADE FOLLOWS THE FRAMES: each frame from `from` on
+ *                      sets the level its own moment has, reached by the next,
+ *                      so a recording that falls behind its clock (a busy
+ *                      phone: the frames come late, the music never does)
+ *                      still fades under the picture, never ahead of it
  *     progress(f),     0..1 as frames go in
  *     cancelled(),     true once the person cancels
  *     done(blob, ext, info), fail(why), cancel()
@@ -85,8 +93,9 @@
     return { stream: canvas.captureStream(fps), manual: false, push: function () {} };
   }
 
-  function music(buffer, stream) {
+  function music(buffer, stream, fade) {
     if (!buffer) return null;
+    var g = null;
     var AC = global.AudioContext || global.webkitAudioContext;
     if (!AC) return null;
     var ctx, dest, src;
@@ -101,8 +110,27 @@
           if (ctx.state === 'suspended') ctx.resume();
           src = ctx.createBufferSource();
           src.buffer = buffer; src.loop = true;
-          src.connect(dest);
+          var into = dest;
+          if (fade) {
+            // THE MUSIC FADES OUT UNDER THE CREDIT, through a gain the
+            // ending's frames set (level, below).
+            g = ctx.createGain();
+            g.gain.value = 1;
+            g.connect(dest);
+            into = g;
+          }
+          src.connect(into);
           src.start();
+        } catch (e) {}
+      },
+      // The level `v`, reached over `secs` from now (one frame's time).
+      level: function (v, secs) {
+        if (!g || !ctx) return;
+        try {
+          var now = ctx.currentTime;
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(g.gain.value, now);
+          g.gain.linearRampToValueAtTime(v, now + secs);
         } catch (e) {}
       },
       // Called from the stop AND the recorder's own onstop; once is enough,
@@ -189,7 +217,8 @@
 
   function recordVideo(o) {
     if (typeof MediaRecorder === 'undefined' || !o.canvas.captureStream) { o.fail('start'); return false; }
-    var cap = capture(o.canvas, o.fps), bed = music(o.music, cap.stream);
+    var fade = o.fade && o.fade.from < o.frames ? o.fade : null;
+    var cap = capture(o.canvas, o.fps), bed = music(o.music, cap.stream, fade);
     var mime = (cap.stream.getAudioTracks().length ? SOUND.concat(TYPES) : TYPES)
       .filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
     var chunks = [], error = null, rec, iv = null, wait = null, over = false, k = 0;
@@ -227,7 +256,13 @@
         else if (Date.now() - t0 > limit) finish(function () { o.fail('stalled'); });
       }, 200);
     };
-    var tick = function () { o.draw(k); cap.push(); k++; if (o.progress) o.progress(k / o.frames); };
+    var tick = function () {
+      o.draw(k);
+      cap.push();
+      if (bed && fade && k >= fade.from) bed.level(fade.gain((k - fade.from + 1) * 1000 / o.fps), 1 / o.fps);
+      k++;
+      if (o.progress) o.progress(k / o.frames);
+    };
     if (!cap.manual) o.draw(0);   // auto capture samples whatever is there from the start
     rec.start();
     if (bed) bed.start();

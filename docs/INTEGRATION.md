@@ -2500,6 +2500,17 @@ Your own places, with or without a mark (places alone need no `label`):
   saying `label` (1 to 40: "How Example works", say). End yours with a line
   back to them: the editors' own addresses with `?help=1` open them with
   their How it works showing.
+- **`credit`**: `{"label", "icon"}`, with `"who"` for somebody signed in. A
+  GIF or a video made on the Pad or Flip at your address ends with it (I28):
+  the finished drawing holds as ever, then settles to 73% of itself, and one
+  line comes in under it, your `icon` (a path on your site to a square
+  picture) and "drawn on `label`" (1 to 40), with " · `who`" (1 to 40, one
+  line: "@ana", say) when you give one; on the drawing's own paper, in an
+  ink that reads there; the music fading out under it. 2.5 s longer than
+  without. The Export sheet then has Ending, Credit or None, Credit first,
+  with a line saying what the files will do. Never on a PNG. Without it there
+  is no such row, and every file ends as it always has
+  (`lib/exportcredit.js`).
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
 counts unless you say `own_app`: its ☰, its Library and Gallery, and a

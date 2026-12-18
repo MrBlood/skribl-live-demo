@@ -2500,6 +2500,10 @@ These three are not, and the owner asked for them to be noted:
    on the picture. To settle first: on by default or a choice in Export;
    Pad and Flip both, one module; and whose name it says, since Skribl must
    stand without any one host (the host's own words, or none). Mock first.
+   BUILT Dec 18 (I28; DECISIONS.md, "A credit at the end"): on by default
+   with Ending, Credit or None, in Export; one module for both editors; the
+   host's words through its brand (skribl/brand.py `credit`), none on
+   Skribl's own pages.
 3. **MAYBE: A PERSON'S PAGE, WHAT THEY STARTED AND WHAT THEY DREW BACK.** A
    way to see how someone talks in drawings, their own drawings apart from
    their answers. Only if it stays calm: their page already has Posts |
@@ -2884,7 +2888,9 @@ Small
    your page"; the owner's "All yes" to its mock).
 6. B06 Choose who can comment. BUILT Dec 18 (DECISIONS.md, "Who can
    comment"; the owner's "Yes to all" to its mock).
-7. I28 A credit at the end of an export (6ar, its second idea).
+7. I28 A credit at the end of an export (6ar, its second idea). BUILT Dec
+   18 (DECISIONS.md, "A credit at the end"; the owner's "Yes to all" to its
+   mock).
 8. B13 Search finds words-only posts.
 9. W9 Letters on a desk, side by side (in the Nov 26 mock the owner said yes
    to; shown again before it is built).
