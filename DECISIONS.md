@@ -67640,4 +67640,10 @@ CHECKS: verify_lock, three rows more (the front page listed, with a query
 too; /favicon.ico Blooby's icon, unlocked and locked) and section 2's and
 section 6's lists without and with them.
 
-RUNS: @@RUNS3@@
+RUNS: side by side (harness/run_parallel.py -j 3) on ce0c55a (app.py,
+the lock's page and its renderer): 8 of 8 ok: lock 52/52, social 59/59,
+hostseams 200/200, hostconfig 61/61, brand 29/29, csp 34/34, studio 77/77,
+docs 164/164. Shown red: six single breaks, each in a worktree of its own
+(the front page noindexed again, its description without "Coming soon.",
+its canonical gone, every address listed, /favicon.ico closed by the lock,
+and gone).
