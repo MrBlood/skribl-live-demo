@@ -67359,3 +67359,13 @@ signed out narrower by "· @ana"; the ink on fourteen papers; the music's
 curve. verify_hostseams: the `credit` key, its words in both editors, and
 six wrong answers refused. Shown red: twenty-one single breaks, each in a
 worktree of its own, each red in its own row.
+
+RUNS, side by side (harness/run_parallel.py -j 3, each suite a server of its
+own): on b0c1aee, 27 of 27 ok: credit 18/18, hostseams 200/200, docs
+164/164, seam 602/602, player_isolation 85/85, jsstrip 40/40, exportui
+70/70, exopts 26/26, gifenc 39/39, videoexport 26/26, hold 74/74, flipnib
+17/17, flipwater 43/43, recolorplay 23/23, photoblur 52/52, muxer 25/25, csp
+34/34, canvas 48/48, bigcanvas 79/79, tips 72/72, ux 491/491, brand 29/29,
+hello 52/52, editpost 45/45, social 59/59, contrast 361/361, contrastdark
+361/361. verify_mp4 skips here (no H.264 in this Chromium); CI's mp4 lane
+runs it in real Chrome after the merge.
