@@ -66852,11 +66852,15 @@ AS BUILT, as Letters' pages were (Dec 6):
   more") under the rows, inside the list, so it comes and goes with its list
   as the pill moves.
 - THE NEXT PAGE IS ASKED BY A CURSOR that names no internal id: the moment
-  and the person's address (follows.py `people_page`, likes.py `who_page`),
-  the address breaking a tie in time in the order and in the cursor, so a
-  page never repeats or skips anybody. A person's address is up to 40 long,
-  so the likes' cursor reader takes a length now (`_liked_uncursor`'s
-  `longest`; your Likes tab's stays 24).
+  and the person's address (follows.py `people_page`, likes.py `who_page`).
+  THE ORDER STAYS THE INDEX'S (the moment, then the follow's or the like's
+  own row), and the server finds the person's row again from their address,
+  so a page never repeats or skips anybody and is never sorted again. Only a
+  row taken away between two pages (a block; a like taken back) leaves the
+  next page starting below that moment, which only somebody in the very same
+  microsecond could miss. A person's address is up to 40 long, so the likes'
+  cursor reader takes a length now (`_liked_uncursor`'s `longest`; your
+  Likes tab's stays 24).
 - YOURS ALONE, AS THE LISTS ARE: `/social/follows/more?list=&before=` reads
   only the signed-in person's own lists (it takes no handle);
   `/social/p/<id>/likes/more` and `/social/b/<skribl_id>/likes/more` answer
@@ -66884,10 +66888,10 @@ CHECKS:
   a takedown hidden; 200 exactly and one more; a post liked by 205; who may
   ask; and a like redrawing the sheet with its Load more. On the code before
   the fix: 4/16 (the four still green guard what the fix keeps: nobody hidden
-  shows, a visitor sees none of it, 200 exactly is as it was). Six breaks,
-  one at a time, each red on its own rows: the follows' order without its
-  tie-break, the cursor ignored, signed out not refused, the likes' order
-  without its tie-break, the maker's check gone, the sheet given no next.
+  shows, a visitor sees none of it, 200 exactly is as it was). Breaks, one at
+  a time, each red on its own rows: the cursor ignored, signed out not
+  refused, the maker's check gone, the sheet given no next, and on each list
+  its ties out of their rows' order and the cursor's own row read again.
 - verify_socialfollow 17 and verify_sociallikes 17, on a touch phone: 205
   people seeded straight into the database, the sheet's 200 and Load more
   (44px, its words), a tap bringing the other 5, newest first, nobody twice,
@@ -66895,6 +66899,16 @@ CHECKS:
   script's Load more unwired, and each leaving the new rows' times unsaid.
 - docs/SOCIAL-SITE.md says the lists' Load more where it said "the newest
   200".
+
+FOUND ON THE WAY: the first build broke a tie in time by the person's
+address, in the order too, and verify_socialfollow 12 (the reads as the code
+sends them, on their own indexes) went red, beside others and alone: SQLite
+sorted the page again (a TEMP B-TREE for the order's right part). A green
+from this pull request's own new suite had not seen it; the suites the
+change touches did. The order is the index's again, as above. And section
+17's own person was first "zed", whom an earlier section of the same suite
+had made and followed, so the full run read 206: she is "pgo" now, nobody
+else's.
 
 ## After v331 -- The ideas on file, picked: twenty-six yes, and one order for all of it (the owner's picks, Dec 17 evening)
 

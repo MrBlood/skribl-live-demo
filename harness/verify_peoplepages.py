@@ -127,16 +127,14 @@ with app.app_context():
         db.session.add(Follow(follower_id=ana_id, followed_id=other, created_at=START + timedelta(minutes=500)))
     db.session.add(Block(blocker_id=ana_id, blocked_id=kip_id))
     db.session.commit()
-    by_id = {p.id: p for p in db.session.query(Person).all()}
 
 
-def want(ids_moments):
-    """The order the lists promise: newest first, the address breaking a tie."""
-    rows = sorted(ids_moments, key=lambda r: (r[1], by_id[r[0]].public_id), reverse=True)
-    return [by_id[i].handle for i, _m in rows]
-
-
-EXPECT = want([(pid, moment(i)) for i, (pid, _pub) in enumerate(crowd)])
+# The order the lists promise, and always had: newest first, and in one moment
+# the newest made first (the follow's or the like's own row, as its index
+# keeps them). The crowd follows, is followed and likes in the order it was
+# made, a minute apart but for the eleven in one moment: so newest first is
+# p204 down to p000, read from how the fixture was made, never from the code.
+EXPECT = [f"p{i:03d}" for i in range(N - 1, -1, -1)]
 ANA = signed_in(ana_pid)
 MIRA = signed_in(mira_pid)
 

@@ -66,6 +66,7 @@ from datetime import datetime, timezone
 
 import sqlalchemy as sa
 from flask import jsonify, render_template, request
+from sqlalchemy.orm import aliased
 
 from .accounts import _json_error, _rests
 from .models import HOME_FEEDS, Follow, Person, as_utc, utcnow
@@ -135,10 +136,20 @@ def _cursor(follow, person):
     return base64.urlsafe_b64encode(raw.encode()).rstrip(b"=").decode()
 
 
-def _after(text):
-    """What comes after a page that ended at `text` (_cursor), newest first:
-    an older follow, or one at that very moment after it by address. True
-    with no cursor; None for one that is not ours (a bad request)."""
+def _after(me, which, text):
+    """What comes after a page of `me`'s `which` that ended at `text`
+    (_cursor), newest first: an older follow, or one at that very moment
+    below it in the list's own order. True with no cursor; None for one that
+    is not ours (a bad request).
+
+    THE ORDER IS THE INDEX'S (the moment, then the follow's own row), so a
+    page is read straight off ix_social_follows_followed_created or
+    _follower_created, never sorted again (verify_socialfollow 12). The cursor
+    names the person, never a row: their row is found again here from their
+    address. A follow keeps its row when it ends (one row a pair), so only a
+    block can take it away between two pages; then the next page starts
+    below that moment, which only somebody followed in the very same
+    microsecond could miss."""
     if not text:
         return sa.true()
     try:
@@ -149,7 +160,11 @@ def _after(text):
         return None
     if not (0 < len(pid) <= 40):
         return None
-    return sa.or_(Follow.created_at < at, sa.and_(Follow.created_at == at, Person.public_id < pid))
+    f, p = aliased(Follow), aliased(Person)
+    mine, other = (f.followed_id, f.follower_id) if which == "followers" else (f.follower_id, f.followed_id)
+    row = (sa.select(f.id).join(p, p.id == other).where(mine == me.id, p.public_id == pid)
+           .limit(1).scalar_subquery())
+    return sa.or_(Follow.created_at < at, sa.and_(Follow.created_at == at, Follow.id < row))
 
 
 def people_page(me, which, before=None, limit=WHO_MAX):
@@ -159,15 +174,14 @@ def people_page(me, which, before=None, limit=WHO_MAX):
     for a cursor that is not ours. THE WHOLE LIST IN REACH (the outside
     review's B04, Dec 17): the lists stopped at their newest 200 and the
     rest dropped off without a word, though the counts said them; now the
-    first page is the same 200 and Load more brings the rest. The person's
-    address breaks a tie in time, so a page never repeats or skips anybody.
-    One more than the page is read, to know whether there is a next."""
-    after = _after(before)
+    first page is the same 200 and Load more brings the rest. One more than
+    the page is read, to know whether there is a next."""
+    after = _after(me, which, before)
     if after is None:
         return None
     got = site().session().execute(
         _people(me, which, Follow, Person).where(after)
-        .order_by(Follow.created_at.desc(), Person.public_id.desc()).limit(limit + 1)).all()
+        .order_by(Follow.created_at.desc(), Follow.id.desc()).limit(limit + 1)).all()
     page = got[:limit]
     return page, (_cursor(*page[-1]) if len(got) > limit and page else None)
 

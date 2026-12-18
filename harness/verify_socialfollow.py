@@ -2481,8 +2481,9 @@ with sync_playwright() as p:
     if part(17, "past a page (the outside review's B04): 205 followers, the newest 200 and Load more under them; a tap"
                 " brings the other 5, their times said; the button goes; nobody twice"):
         try:
-            zed = someone(b, "zed", "Zed Ames")
-            zid = db("select id from social_people where handle = 'zed'")[0][0]
+            # Her own handle, nobody else's in this suite: her list is the 205 and nobody more.
+            peg = someone(b, "pgo", "Peg Ono")
+            zid = db("select id from social_people where handle = 'pgo'")[0][0]
             con = sqlite3.connect(DB, timeout=10)
             try:
                 for i in range(205):
@@ -2497,8 +2498,8 @@ with sync_playwright() as p:
                 con.commit()
             finally:
                 con.close()
-            ctx, pg = browser_as(b, zed)
-            go(pg, "/social/@zed")
+            ctx, pg = browser_as(b, peg)
+            go(pg, "/social/@pgo")
             pg.locator("[data-follows-open=followers]").tap()
             pg.wait_for_timeout(800)
             READ = """() => { const l = document.querySelector('#followsSheet [data-list="followers"]');

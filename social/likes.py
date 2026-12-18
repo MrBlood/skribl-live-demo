@@ -78,6 +78,7 @@ from datetime import datetime, timezone
 
 import sqlalchemy as sa
 from flask import jsonify, render_template, request
+from sqlalchemy.orm import aliased
 
 from .accounts import _json_error, _rests
 from .models import Like, Person, Post, as_utc, first_name
@@ -178,20 +179,27 @@ def who_page(on, viewer, before=None, limit=WHO_MAX):
     cursor or None), nobody hidden from `viewer`; None for a cursor that is
     not ours. THE WHOLE LIST IN REACH (the outside review's B04, Dec 17): it
     stopped at the newest 200 and the rest dropped off without a word; the
-    first page is the same 200, and Load more brings the rest. The cursor is
-    the like's moment and the liker's address (_liked_cursor's form), which
-    also breaks a tie in time, so a page never repeats or skips anybody."""
+    first page is the same 200, and Load more brings the rest. The order is
+    the one it always had (the like's moment, then its own row), read off the
+    likes' own index; the cursor (_liked_cursor's form) names the moment and
+    the liker, never a row, and their like is found again from their address.
+    A like taken back between two pages takes its row with it; then the next
+    page starts below that moment, which only a like in the very same
+    microsecond could miss."""
     at = _liked_uncursor(before, longest=PERSON_ID_MAX) if before else None
     if before and at is None:
         return None
     hidden = sorted(hidden_ids(viewer))
     q = (sa.select(Like, Person).join(Person, Person.id == Like.person_id).where(_where(on))
-         .order_by(Like.created_at.desc(), Person.public_id.desc()).limit(limit + 1))
+         .order_by(Like.created_at.desc(), Like.id.desc()).limit(limit + 1))
     if hidden:
         q = q.where(Like.person_id.notin_(hidden))
     if at:
         when, pid = at
-        q = q.where(sa.or_(Like.created_at < when, sa.and_(Like.created_at == when, Person.public_id < pid)))
+        mine, p = aliased(Like), aliased(Person)
+        on_it = mine.post_id == on.post.id if on.post is not None else mine.drawing_id == on.drawing
+        row = sa.select(mine.id).join(p, p.id == mine.person_id).where(on_it, p.public_id == pid).limit(1).scalar_subquery()
+        q = q.where(sa.or_(Like.created_at < when, sa.and_(Like.created_at == when, Like.id < row)))
     got = site().session().execute(q).all()
     page = got[:limit]
     return page, (_liked_cursor(page[-1][0].created_at, page[-1][1].public_id) if len(got) > limit and page else None)
