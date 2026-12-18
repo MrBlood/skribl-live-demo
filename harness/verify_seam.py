@@ -503,9 +503,18 @@ if _marker in _appjs:
     # ahead with Play waiting). PLAYER code in the player: the link page plays
     # a Flip's paint. Removed before asking: the work-ahead's loop went into
     # lib/watercolor.js (ahead).
+    #
+    # 1865 -> 1869 at the third of the small Pencil fixes (FUTURE.md 6ay, M3:
+    # the owner's yes, Dec 17), measured 1869: strokeCompositor +3, the one
+    # helper every replay and export asks for its compositor, so a Pencil
+    # keeps its own layer with stroke layers off; the compositor saying which
+    # kind it is (`layers`, for the Pad's Repeat) +1. PLAYER code in the
+    # player: the link page's replay is one of the places that walked a
+    # Pencil piece by piece. Removed before asking: the helper folded from
+    # four lines to three, 1870 -> 1869.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1865,
-          f"{_player_lines} lines reachable against a ceiling of 1,865")
+          _player_lines <= 1869,
+          f"{_player_lines} lines reachable against a ceiling of 1,869")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

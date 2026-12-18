@@ -992,8 +992,7 @@ function makeStrokeCompositor(visCtx, visCanvas, ratio, toothOnly) {
 // time. The compositor a replay, a seek or an export draws with; null when
 // neither is wanted.
 function strokeCompositor(visCtx, visCanvas, ratio) {
-  if (strokeLayersOn()) return makeStrokeCompositor(visCtx, visCanvas, ratio);
-  return penTooth('pencil') ? makeStrokeCompositor(visCtx, visCanvas, ratio, true) : null;
+  return strokeLayersOn() || penTooth('pencil') ? makeStrokeCompositor(visCtx, visCanvas, ratio, !strokeLayersOn()) : null;
 }
 
 // Static (non-timed) paint of a full strokes array — the poster/recovery render
