@@ -14,11 +14,15 @@ and app.py, _site_lock.
     person's, a drawing's link and its picture, the Pad, Flip, Skribl's
     Library and Gallery, joining, an admin's Invites, the stand-in at /host,
     a missing page) is the splash: 200, the lock page, nothing of anybody's
-    in it, no-store, noindex. The API, a .json and a post are 403
-    {"error": "locked"}.
+    in it, no-store, noindex. The front page alone may be listed, as "coming
+    soon" (the owner, Dec 18): no noindex, the homepage's title, "Coming
+    soon." and the homepage's description, its canonical address the public
+    one, the preview's tags the same, Blooby's icon. The API, a .json and a
+    post are 403 {"error": "locked"}.
  3. WHAT STAYS OPEN, for anybody: the sign-in page and its passkey ceremony,
     the lost-passkey link's page, the health check, the files (the site's,
-    Skribl's), both apps' manifests and service workers, signing out.
+    Skribl's), both apps' manifests and service workers, signing out, and
+    /favicon.ico, Blooby's icon itself (locked or not).
  4. A MEMBER, SIGNED IN, sees the splash too, and the API refuses them;
     nothing of theirs is gone (their row is there).
  5. THE OWNER (the site's admin), signed in, sees the site as it is: Home,
@@ -56,6 +60,7 @@ then the same database with the lock on by itself. The site's address is
 localhost, the Render address 127.0.0.1. LOCK_PART=<n>[,<m>] runs those
 sections only.
 """
+import html
 import io
 import json
 import os
@@ -110,6 +115,10 @@ sys.path.insert(0, str(ROOT))
 from social.brand import current as brand_now  # noqa: E402
 
 NAME = brand_now().app_name
+HOME_TITLE = brand_now().home_title
+LISTED = "Coming soon. " + brand_now().home_description
+SITE = brand_now().public_website
+ICON = (ROOT / "social" / "static" / "blooby-icon-192.png").read_bytes()
 
 
 def free_port():
@@ -402,6 +411,11 @@ with sync_playwright() as pw:
                   " there the site's own page, no splash resting)",
                   s1 == 302 and h1.get("Location", "").endswith("/social/") and s2 == 200 and not is_lock(t2)
                   and 'class="splash"' in t2, f"{s1} {h1.get('Location')} {s2} lock={is_lock(t2)}")
+            fav = urllib.request.urlopen(BASE + "/favicon.ico", timeout=30)
+            got = fav.read()
+            check("unlocked too, /favicon.ico at the site's address is Blooby's icon (the waving one every page names)",
+                  fav.status == 200 and fav.headers.get_content_type() == "image/png" and got == ICON,
+                  f"{fav.status} {fav.headers.get_content_type()} {len(got)}")
             prog = ("import json, sys\nfrom app import app, db\napp.app_context().push(); db.create_all()\n"
                     "c = app.test_client(); out = []\n"
                     "for host in ('localhost', 'anywhere.example'):\n"
@@ -439,7 +453,7 @@ with sync_playwright() as pw:
     # ---- the lock on, by itself, over the same database --------------------------------------------------------
     # A share card told public (SKRIBL_PUBLIC_MEDIA_CACHE), so section 5 can see the lock make it private.
     serve(SKRIBL_PUBLIC_MEDIA_CACHE="1")
-    PAGES = ["/", "/social/", "/social/explore", "/social/search?q=lamp", "/social/@owner", "/social/@maya",
+    PAGES = ["/social/", "/social/explore", "/social/search?q=lamp", "/social/@owner", "/social/@maya",
              f"/social/p/{post}", f"/s/{sid}", f"/s/{sid}/card.png", f"/s/{sid}/poster", "/skribl-pad", "/flip",
              "/library", "/gallery", "/feed", "/social/join", "/social/invites", "/social/studio", "/host/",
              "/host/feed", "/no-such-page", "/robots.txt"]
@@ -452,10 +466,36 @@ with sync_playwright() as pw:
             seen = {p: ask(BASE + p) for p in PAGES}
             bad = {p: [s, unseen(h), is_lock(t)] for p, (s, h, t) in seen.items()
                    if not (s == 200 and unseen(h) and is_lock(t))}
-            check(f"every page of {len(PAGES)} (the site's, a post, a person, a drawing's link, its card and"
-                  " poster, the Pad, Flip, Library, Gallery, joining, Invites, the Studio, the stand-in at /host, a"
-                  " missing page) is the splash: 200, the lock's page, no-store and noindex", not bad,
+            check(f"every page of {len(PAGES)} but the front (the site's, a post, a person, a drawing's link, its"
+                  " card and poster, the Pad, Flip, Library, Gallery, joining, Invites, the Studio, the stand-in at"
+                  " /host, a missing page) is the splash: 200, the lock's page, no-store and noindex", not bad,
                   json.dumps(bad)[:400])
+            # THE FRONT PAGE, IN GOOGLE AS "COMING SOON" (the owner, Dec 18): listed, with the homepage's words.
+            fronts = {p: ask(BASE + p) for p in ("/", "/?utm_source=x")}
+            tags = {}
+            for p, (fs, fh, ft) in fronts.items():
+                tags[p] = {"status": fs, "lock": is_lock(ft), "cc": fh.get("Cache-Control"),
+                           "xr": fh.get("X-Robots-Tag"),
+                           "robots": re.findall(r'<meta name="robots"', ft),
+                           "title": html.unescape((re.findall(r"<title>(.*?)</title>", ft) or [""])[0]),
+                           "desc": html.unescape((re.findall(r'<meta name="description" content="([^"]*)"', ft) or [""])[0]),
+                           "canonical": (re.findall(r'<link rel="canonical" href="([^"]*)"', ft) or [""])[0],
+                           "og": {k: html.unescape(v) for k, v in re.findall(r'<meta property="og:(\w+)" content="([^"]*)"', ft)},
+                           "tw": {k: html.unescape(v) for k, v in re.findall(r'<meta name="twitter:(\w+)" content="([^"]*)"', ft)},
+                           "icon": bool(re.search(r'<link rel="icon" type="image/png" sizes="192x192" href="/social/static/blooby-icon-192\.png', ft)),
+                           "told": [w for w in ("The lamp over the stage", "A word before the lock", "@owner", "Maya")
+                                    if w in ft]}
+            want_og = {"type": "website", "site_name": NAME, "title": HOME_TITLE, "description": LISTED, "url": SITE}
+            want_tw = {"card": "summary", "title": HOME_TITLE, "description": LISTED}
+            bad = {p: t for p, t in tags.items()
+                   if not (t["status"] == 200 and t["lock"] and t["cc"] == "no-store" and t["xr"] is None
+                           and not t["robots"] and t["title"] == HOME_TITLE and t["desc"] == LISTED
+                           and t["canonical"] == SITE + "/" and t["og"] == want_og and t["tw"] == want_tw
+                           and t["icon"] and not t["told"])}
+            check(f"the front page alone may be listed (with a query too): the splash, no noindex anywhere, the"
+                  f" homepage's title \"{HOME_TITLE}\", the description \"{LISTED[:40]}...\", its canonical address"
+                  " the public one, the preview's tags the same, Blooby's icon named, nothing of anybody's", not bad,
+                  json.dumps(bad if bad else tags["/"])[:600])
             told = [p for p, (_, _, t) in seen.items()
                     if any(w in t for w in ("The lamp over the stage", "A word before the lock", "@owner", "Maya"))]
             check("nothing of anybody's in it: no drawing's title, no post's words, no handle, no name", not told,
@@ -497,6 +537,12 @@ with sync_playwright() as pw:
                   " kind", not bad and len(files) == 8, json.dumps(bad))
             cc = files[m.group(1)][1].get("Cache-Control", "") if m else ""
             check("a busted file of the site's keeps its long cache (everybody's alike)", "immutable" in cc, cc)
+            fav = urllib.request.urlopen(BASE + "/favicon.ico", timeout=30)
+            got = fav.read()
+            check("/favicon.ico is open and is Blooby's icon, the file itself (image/png, kept a day)",
+                  fav.status == 200 and fav.headers.get_content_type() == "image/png" and got == ICON
+                  and "max-age=86400" in (fav.headers.get("Cache-Control") or ""),
+                  f"{fav.status} {fav.headers.get_content_type()} {len(got)} {fav.headers.get('Cache-Control')}")
             s5, _, t5 = ask(BASE + "/social/signout", method="POST", body={})
             check("signing out is not the lock's to refuse (the site's own answer: no token, refused by the site)",
                   s5 != 200 and not locked_json(s5, t5), f"{s5} {t5[:80]}")
@@ -553,6 +599,7 @@ with sync_playwright() as pw:
         try:
             rows = {}
             for p in ("/", "/social/", "/social/@owner?tab=likes&x=%20y", "/skribl-pad", f"/s/{sid}", "/host/",
+                      "/favicon.ico",
                       "/static/skribl/styles.css"):
                 for who, ck in (("nobody", None), ("the owner", owner.cookie())):
                     s, h, _ = ask(RENDER + p, cookie=ck)
@@ -707,8 +754,8 @@ with sync_playwright() as pw:
                 desc: !!document.querySelector('meta[name="description"]'), robots: (document.querySelector('meta[name="robots"]') || {}).content,
                 role: document.getElementById('bloobySplash').getAttribute('role'), label: document.getElementById('bloobySplash').getAttribute('aria-label'),
                 hidden: !!document.querySelector('.lock-line').closest('[aria-hidden="true"], [role="img"]') })""")
-            check(f"a link's preview: the name alone (title and og:title \"{NAME}\"), no description and no picture;"
-                  " robots noindex", title == NAME and dict(meta["og"]) == {"og:site_name": NAME, "og:title": NAME}
+            check(f"every other address's preview: the name alone (title and og:title \"{NAME}\"), no description"
+                  " and no picture; robots noindex", title == NAME and dict(meta["og"]) == {"og:site_name": NAME, "og:title": NAME}
                   and not meta["desc"] and meta["robots"] == "noindex, nofollow", json.dumps([title, meta]))
             check("the splash is an image named for the app; the line is words a screen reader reads",
                   meta["role"] == "img" and meta["label"] == NAME and not meta["hidden"], json.dumps(meta))
