@@ -380,6 +380,53 @@ READ = r"""async () => {
   return out; }"""
 
 
+# A WebM's frames, counted in its own blocks (verify_videoexport's walk): a
+# recording made as it plays takes longer on a busy machine, its frames never
+# change in number (one pushed a tick).
+SEGMENT, CLUSTER, TRACKS, TRACKENTRY, BLOCKGROUP = 0x18538067, 0x1F43B675, 0x1654AE6B, 0xAE, 0xA0
+TRACKNUMBER, TRACKTYPE, SIMPLEBLOCK, BLOCK = 0xD7, 0x83, 0xA3, 0xA1
+
+
+def _vint(b, i, marker):
+    first, mask, n = b[i], 0x80, 1
+    while n <= 8 and not first & mask:
+        mask >>= 1
+        n += 1
+    v = first if marker else first & (mask - 1)
+    for k in range(1, n):
+        v = (v << 8) | b[i + k]
+    return v, n
+
+
+def webm_frames(data):
+    tracks, blocks, cur, i = {}, {}, {}, 0
+    while i < len(data) - 2:
+        try:
+            eid, a = _vint(data, i, True)
+            size, b2 = _vint(data, i + a, False)
+        except IndexError:
+            break
+        body = i + a + b2
+        if eid in (SEGMENT, CLUSTER, TRACKS, BLOCKGROUP):
+            i = body
+            continue
+        if eid == TRACKENTRY:
+            if cur.get("n"):
+                tracks[cur["n"]] = cur.get("t")
+            cur = {}
+            i = body
+            continue
+        if eid in (TRACKNUMBER, TRACKTYPE):
+            cur["n" if eid == TRACKNUMBER else "t"] = int.from_bytes(data[body:body + size], "big")
+        elif eid in (SIMPLEBLOCK, BLOCK):
+            tn, _ = _vint(data, body, False)
+            blocks[tn] = blocks.get(tn, 0) + 1
+        i = body + size
+    if cur.get("n"):
+        tracks[cur["n"]] = cur.get("t")
+    return sum(c for n, c in blocks.items() if tracks.get(n) == 1)
+
+
 def png_of(data_url):
     return Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[1]))).convert("RGBA")
 
@@ -587,12 +634,13 @@ with sync_playwright() as pw:
             pg.evaluate(NO_MP4)
             for how in ("credit", "none"):
                 data, name = export(pg, "pad", "#exportVideo", how)
-                files["webm " + how] = dict(pg.evaluate(READ), name=name)
+                files["webm " + how] = dict(pg.evaluate(READ), name=name,
+                                            frames=webm_frames(data) if name.endswith(".webm") else None)
             pg.evaluate(REAL_MP4)
             close_ctx(ctx, pg)
             ends = {k: read_frame(png_of(v["last"]), "#4c31c4") if v.get("last") else None for k, v in files.items()}
-            brief = {k: {"name": v.get("name"), "dur": v.get("dur"), "audio": v.get("audio"), "error": v.get("error"),
-                         "end": ends[k]} for k, v in files.items()}
+            brief = {k: {"name": v.get("name"), "dur": v.get("dur"), "frames": v.get("frames"), "audio": v.get("audio"),
+                         "error": v.get("error"), "end": ends[k]} for k, v in files.items()}
             if route:
                 check("its own MP4 route: 2.5 s longer with Credit, the line in its last frame, none in None's",
                       files["credit"]["name"].endswith(".mp4") and abs(files["credit"]["dur"] - files["none"]["dur"] - 2.5) <= 0.1
@@ -601,9 +649,11 @@ with sync_playwright() as pw:
             else:
                 print("  (the MP4 route is not here: this browser has no H.264 encoder; the WebM's below)")
             a_on, a_off = files["webm credit"].get("audio") or {}, files["webm none"].get("audio") or {}
-            check("the WebM route with music: 2.5 s longer with Credit (within a quarter of a second, recorded as it"
-                  " plays), the line in its last frame, none in None's",
-                  abs(files["webm credit"]["dur"] - files["webm none"]["dur"] - 2.5) <= 0.25
+            check("the WebM route with music: 2.5 s longer with Credit, counted in its frames (75 more at 30 a second;"
+                  " a recording made as it plays can take longer on a busy machine, its frames cannot), the line in its"
+                  " last frame, none in None's",
+                  files["webm credit"]["frames"] is not None and files["webm none"]["frames"] is not None
+                  and files["webm credit"]["frames"] - files["webm none"]["frames"] == 75
                   and ends["webm credit"]["violet"] >= 20 and ends["webm none"]["violet"] == 0,
                   json.dumps({k: brief[k] for k in ("webm credit", "webm none")}))
             check("and the music fades out under the credit: full as it starts (70% or more of the level before),"
@@ -661,7 +711,8 @@ with sync_playwright() as pw:
             pg.evaluate(NO_MP4)
             for how in ("credit", "none"):
                 data, name = export(pg, "flip", "#exportVideo", how)
-                vids["webm " + how] = dict(pg.evaluate(READ), name=name)
+                vids["webm " + how] = dict(pg.evaluate(READ), name=name,
+                                           frames=webm_frames(data) if name.endswith(".webm") else None)
             pg.evaluate(REAL_MP4)
             close_ctx(ctx, pg)
             on_f, on_d = gif_read(f_on)
@@ -675,11 +726,13 @@ with sync_playwright() as pw:
                   and end["violet"] >= 20 and read_frame(off_f[-1], "#4c31c4")["violet"] == 0,
                   json.dumps({"credit": [len(on_f), sum(on_d)], "none": [len(off_f), sum(off_d)], "shrink": shrink, "end": end}))
             ends = {k: read_frame(png_of(v["last"]), "#4c31c4") if v.get("last") else None for k, v in vids.items()}
-            brief = {k: {"name": v.get("name"), "dur": v.get("dur"), "audio": v.get("audio"), "error": v.get("error"),
-                         "end": ends[k]} for k, v in vids.items()}
-            check("Flip's video (each route): 3.2 s longer with Credit, the line in its last frame, none in None's",
+            brief = {k: {"name": v.get("name"), "dur": v.get("dur"), "frames": v.get("frames"), "audio": v.get("audio"),
+                         "error": v.get("error"), "end": ends[k]} for k, v in vids.items()}
+            check("Flip's video (each route): 3.2 s longer with Credit (the WebM counted in its frames: 19 more at its"
+                  " 6 a second, 4 held and 15 of the ending), the line in its last frame, none in None's",
                   abs(vids["credit"]["dur"] - vids["none"]["dur"] - 3.2) <= 0.1
-                  and abs(vids["webm credit"]["dur"] - vids["webm none"]["dur"] - 3.2) <= 0.25
+                  and vids["webm credit"]["frames"] is not None and vids["webm none"]["frames"] is not None
+                  and vids["webm credit"]["frames"] - vids["webm none"]["frames"] == 19
                   and all(ends[k]["violet"] >= 20 for k in ("credit", "webm credit"))
                   and all(ends[k]["violet"] == 0 for k in ("none", "webm none")), json.dumps(brief))
             a_on, a_off = vids["webm credit"].get("audio") or {}, vids["webm none"].get("audio") or {}
