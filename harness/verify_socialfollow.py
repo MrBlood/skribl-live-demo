@@ -1531,7 +1531,16 @@ with sync_playwright() as p:
             pg.wait_for_timeout(800)
             asked = pg.evaluate(ROWBTN)
             pg.locator("#unfollowSheet [data-unfollow]").tap()
-            pg.wait_for_timeout(1300)
+            # Read once the site has answered and the counts have faded back, not after a fixed 1.3 s: on a slow
+            # runner (main's postgresql lane, Dec 18) the answer came later and this read the counts before it.
+            # A page whose counts never change still waits out the 10 s and goes red below.
+            try:
+                pg.wait_for_function("() => { const c = document.querySelector('[data-follow-counts]');"
+                                     " return !!c && !c.classList.contains('is-out')"
+                                     " && c.innerText.replace(/\\s+/g, ' ').trim() === '3 followers'; }", timeout=10000)
+            except Exception:
+                pass                          # read below: red, not a crash
+            pg.wait_for_timeout(300)
             after = pg.evaluate(ROWBTN)
             ended = [r for r in follows_of("pia") if r[1] == "rik"]
             pg.keyboard.press("Escape")       # nothing over the lists now: Esc closes them
