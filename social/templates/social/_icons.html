@@ -486,8 +486,12 @@
 <svg class="ic ic-draft" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M 4.5,19.5 L 8.5,18.5 L 19.5,7.5 L 16.5,4.5 L 5.5,15.5 Z"/></svg>
 {%- endmacro %}
 
-{% macro comment() -%}
-{{ _svg('<path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.2-2.9-.5L4.5 19.5l1.2-3.6C4.6 14.7 4 13.1 4 11.3 4 7.5 7.6 4.5 12 4.5z"/>') }}
+{#- `fit`: the same bubble drawn to a sheet's one height (18.33 across with
+    its line, centred), for "Who can comment" in a post's sheet (B06). #}
+{% macro comment(fit=false) -%}
+{%- if fit %}{{ _svg('<path d="M 12 4.39 C 16.46 4.39 20.12 7.44 20.12 11.29 C 20.12 15.14 16.46 18.19 12 18.19 C 10.99 18.19 9.97 17.98 9.06 17.68 L 4.39 19.61 L 5.61 15.96 C 4.49 14.74 3.88 13.12 3.88 11.29 C 3.88 7.44 7.54 4.39 12 4.39 Z"/>') }}
+{%- else %}{{ _svg('<path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.2-2.9-.5L4.5 19.5l1.2-3.6C4.6 14.7 4 13.1 4 11.3 4 7.5 7.6 4.5 12 4.5z"/>') }}
+{%- endif %}
 {%- endmacro %}
 
 {# Say something: the comment's bubble with a small plus in it, in the pen (the
