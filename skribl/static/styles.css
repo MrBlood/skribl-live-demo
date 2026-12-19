@@ -268,6 +268,10 @@
      worded accent fill on the page. */
   --accent-fill: #6d4cf0;
   --accent-2-fill: #3f6ae0;
+  /* The palest lilac, for the words of the mode's box on --accent-fill (THE
+     MODE IN A BOX, the owner's pick of Dec 19), where white would be stark:
+     4.54:1 on it. The same in both themes, as the box is. */
+  --accent-fill-lilac: #efeaff;
   --accent-glow: rgba(0,0,0,0.32);
 
   /* Demoted-UI roles. The CLASSIFICATION is permanent -- every former accent
@@ -587,7 +591,7 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
 }
 /* THE MODE IN A BOX (the owner's pick, Dec 19, from the mock "PAD and FLIP in a box": "I like this at 70% (for
    flip too)"). It was "pad" / "flip" written by the signature's own pen (v270, three rounds of the owner's
-   review); now PAD and FLIP in a box of the accent purple (#6d4cf0), the palest lilac letters (#efeaff, 4.54:1),
+   review); now PAD and FLIP in a box of the accent purple (--accent-fill), the palest lilac letters (--accent-fill-lilac, 4.54:1),
    no outline, the same box on the light and dark headers. ITS GEOMETRY IS THE MARK'S OWN, in the 30-unit hand the
    mark is drawn in (--hand: 36px to 30 units, 26px on a phone): 70% of the mark's ink tall, centred on that ink,
    and 0.22 of the ink's height past its last stroke. Each mark's ink was measured from its drawing (its paths'
@@ -608,7 +612,7 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   height: calc(var(--hand) * var(--mode-h));
   margin: calc(var(--hand) * var(--mode-top)) 0 0 calc(var(--hand) * var(--mode-left) - var(--lock-gap, 4px));
   padding: 0 calc(var(--hand) * var(--mode-h) * .45); border-radius: calc(var(--hand) * var(--mode-h) * .2);
-  background: #6d4cf0; color: #efeaff; font-size: calc(var(--hand) * var(--mode-h) * .52); font-weight: 800;
+  background: var(--accent-fill); color: var(--accent-fill-lilac); font-size: calc(var(--hand) * var(--mode-h) * .52); font-weight: 800;
   letter-spacing: 0; }
 .header .brand:has(.brand-own) .brand-tag--box, .flip-word:has(.brand-own) .brand-tag--box {
   --mode-top: 6.54; --mode-left: 8.302; }
