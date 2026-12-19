@@ -2836,10 +2836,10 @@ painted line recoloured takes the new colour as its paint, built Dec 17
 (DECISIONS.md, "The eyedropper reads paint, three Pencil fixes and a
 painted line's new colour"). Next:
 
-- LET IT DRY'S TIME-LAPSE IN A REPLAY. In the editors Let it dry plays the
-  drying as a one-second time-lapse; a replay dries it in a blink, as it
-  dries Done's (it works a drying out as fast as it can). Every replay
-  playing it over a second of its clock too is the owner's call.
+- LET IT DRY'S TIME-LAPSE IN A REPLAY. BUILT Dec 19 (DECISIONS.md, "Let it
+  dry in every replay"; the owner's "All yes" to its mock): every replay
+  keeps up to a second of the pause after a Let it dry, whatever the pause
+  rule, and the paper dries in it; Done's stays quick.
 - A RECOLOURED PAINTED LINE IN THE PAD'S REPLAY plays in its new paint
   from its start. An ink line plays in the colour it was drawn in and
   changes at the recolour's moment (lib/recolorplay.js); a painted one
@@ -2912,7 +2912,8 @@ Small
 14. N5 Blooby's other poses, the oops and the sleep (6l). BUILT Dec 19
     (DECISIONS.md, "Blooby's oops, sleep and question mark"; the owner's "All
     yes" to its mock).
-15. W1 Let it dry in every replay (6ax).
+15. W1 Let it dry in every replay (6ax). BUILT Dec 19 (DECISIONS.md, "Let
+    it dry in every replay"; the owner's "All yes" to its mock).
 16. N4 Your own replay settings: speed, sound, playing by themselves.
 
 Medium
