@@ -116,7 +116,10 @@ people.
   21. FLIP KEEPS ITS SITTINGS (M4): its takes kept as it is drawn (a line
      half an hour and more after the last a new one), in the drawing and its
      autosave, never added by opening, playing or looking, gone with Clear
-     all pages and back with its Undo; counted by the Pad's rule; "3
+     all pages and back with its Undo; a Flip begun before its takes were
+     kept counting that work as one sitting more (its day unknown, {at: 0,
+     end: 0} first, put there by the first thing done to it); counted by the
+     Pad's rule; "3
      sittings · 3 pages" on a tile, the easel's "Started just now · 3
      sittings", its pill "3 pages, over 3 weeks"; posted, the same, and no
      times in the drawing anybody can fetch.
@@ -2505,6 +2508,25 @@ with sync_playwright() as p:
                 ed["cleared"] = pg.evaluate(TAKES)
                 pg.evaluate("() => restoreClear()")
                 ed["undone"] = pg.evaluate(TAKES)
+                # A FLIP BEGUN BEFORE ITS TAKES WERE KEPT: this one, its takes left out, opened as a draft is.
+                pg.evaluate("() => { const d = serializeFlip({ recipes: true }); delete d.takes; window.__old = JSON.stringify(d);"
+                            " applyFlipDraftObject(JSON.parse(window.__old)); }")
+                pg.wait_for_timeout(1700)   # past the load's own save
+                ed["old"] = pg.evaluate("() => ({ takes: JSON.parse(JSON.stringify(flipTakes)), doc: serializeFlip({ recipes: true }).takes || null })")
+                # Cleared and its Undo straight after (a line drawn first would spend the Undo): as it was.
+                pg.evaluate("() => { clearAllPages(); restoreClear(); }")
+                ed["old back"] = pg.evaluate(TAKES)
+                line21(0.4)
+                ed["old drawn"] = pg.evaluate("() => ({ now: Date.now(), takes: JSON.parse(JSON.stringify(flipTakes)),"
+                                              " doc: serializeFlip({ recipes: true }).takes })")
+                # ...and kept: saved and opened again, the work from before still first.
+                pg.evaluate("() => applyFlipDraftObject(JSON.parse(JSON.stringify(serializeFlip({ recipes: true }))))")
+                pg.wait_for_timeout(300)
+                ed["old again"] = pg.evaluate(TAKES)
+                # Opened once more as it was, then cleared, it is drawn new: a line, and only its own take.
+                pg.evaluate("() => { applyFlipDraftObject(JSON.parse(window.__old)); clearAllPages(); }")
+                line21(0.4)
+                ed["old cleared"] = pg.evaluate(TAKES)
             except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
                 ed["stopped"] = str(exc).splitlines()[0][:160]
             close_ctx(ctx, pg)
@@ -2520,6 +2542,17 @@ with sync_playwright() as p:
                   " were; Clear all pages starts over with none, and its Undo brings them back",
                   ed.get("back") == two and ed.get("played") == two and ed.get("cleared") == [] and ed.get("undone") == two,
                   json.dumps({k: ed.get(k) for k in ("back", "played", "cleared", "undone", "stopped")})[:500])
+            old, od = ed.get("old") or {}, ed.get("old drawn") or {}
+            ok_ = od.get("takes") or []
+            oc_ = ed.get("old cleared") or []
+            check("...and a Flip begun before its takes were kept (lines, and no takes) gets none for being opened; the"
+                  " first line after puts the work from before first, {at: 0, end: 0}, its day unknown, then its own, and"
+                  " opened again it is still first; cleared, it is drawn new (one take of its own), and Undo brings it"
+                  " back as it was",
+                  old.get("takes") == [] and old.get("doc") is None and len(ok_) == 2 and ok_[0] == {"at": 0, "end": 0}
+                  and abs(od["now"] - ok_[1]["at"]) < 120000 and ok_[1]["end"] >= ok_[1]["at"] and od.get("doc") == ok_
+                  and ed.get("old again") == ok_ and len(oc_) == 1 and oc_[0]["at"] > 0 and ed.get("old back") == [],
+                  json.dumps({k: ed.get(k) for k in ("old", "old cleared", "old back", "old drawn", "old again", "stopped")})[:600])
             # COUNTED AS THE PAD'S ARE, by the same half hour, from stretches in any order; none where nothing is drawn.
             three = [{"at": T0, "end": T0 + 60000}, {"at": T0 + 10 * DAY, "end": T0 + 10 * DAY + 90000},
                      {"at": T0 + 21 * DAY, "end": T0 + 21 * DAY + 30000}]
@@ -2531,14 +2564,19 @@ with sync_playwright() as p:
                 "half an hour": _payload_sittings(dict(flip3, takes=near)),
                 "nothing drawn": _payload_sittings(dict(flip3, frames=[{"strokes": [], "strokeGroups": []}] * 3, takes=three)),
                 "one page": _payload_sittings(dict(drawing(seed=93), takes=three)),
+                "before": _payload_sittings(dict(flip3, takes=[{"at": 0, "end": 0}] + three)),
+                "before alone": _payload_sittings(dict(flip3, takes=[{"at": 0, "end": 0}])),
             }
             check("counted by the Pad's own rule: three stretches three weeks apart are 3 sittings over three weeks, in any"
                   " order and past anything that is not a stretch; half an hour apart is one; a Flip with nothing drawn has"
-                  " none; a Flip of one page, posted as a replay, keeps its own; no places on its strip",
+                  " none; a Flip of one page, posted as a replay, keeps its own; the work from before its takes were kept"
+                  " one sitting more and no time, alone nothing; no places on its strip",
                   (counted["three"] or {}).get("sittings") == 3 and 21 * DAY <= counted["three"]["over"] < 22 * DAY
                   and counted["shuffled"] == counted["three"] and "begins" not in (counted["three"] or {"begins": 1})
                   and (counted["half an hour"] or {}).get("sittings") == 1 and counted["nothing drawn"] is None
-                  and (counted["one page"] or {}).get("sittings") == 3, json.dumps(counted))
+                  and (counted["one page"] or {}).get("sittings") == 3
+                  and counted["before"] == {"sittings": 4, "over": counted["three"]["over"]} and counted["before alone"] is None,
+                  json.dumps(counted))
             # THE STUDIO SAYS THEM: Ola's Flip of three weeks on her easel; Pia's tile beside a Flip of one sitting.
             ola = member(b, "ola", "Ola Berg")
             pia = member(b, "pia", "Pia Holt")

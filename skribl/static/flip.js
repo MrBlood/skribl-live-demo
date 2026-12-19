@@ -329,18 +329,25 @@ let idx = 0;
    skribl/validation.py SITTING_GAP_MS). Opening, playing or looking is none.
    A draft keeps them; a post's server counts them and keeps only how many
    sittings and over how long, never the times. No breaks on the strip: the
-   pages play in their order, which is not the order they were drawn in. */
-let flipTakes = [];
+   pages play in their order, which is not the order they were drawn in.
+   A FLIP BEGUN BEFORE ITS TAKES WERE KEPT (lines and no takes when it is
+   opened) counts that work as one sitting more, its day unknown, as the Pad
+   counts the lines before its first take: {at: 0, end: 0} first, put there
+   by the first thing done to it, so opening it still changes nothing. */
+let flipTakes = [], flipBefore = false;
 function flipSat(){
+  if(flipBefore){ flipBefore = false; if(!flipTakes.length) flipTakes.push({ at: 0, end: 0 }); }
   const now = Date.now(), k = flipTakes[flipTakes.length - 1];
   if(k && now >= k.at && (now - k.end <= 18e5 || flipTakes.length >= 2000)) k.end = Math.max(k.end, now);
   else flipTakes.push({ at: now, end: now });
 }
-// A draft's takes as kept: whole numbers, each ending where it began or after, in order.
+// A draft's takes as kept: whole numbers, each ending where it began or after,
+// in order, and the work from before they were kept first, where there was some.
 function flipTakesOf(d){
   const out = [];
   for(const k of (d && Array.isArray(d.takes) ? d.takes.slice(0, 2000) : [])){
     const at = Math.round(k && +k.at), end = Math.round(k && +k.end);
+    if(at === 0 && end === 0 && !out.length){ out.push({ at, end }); continue; }
     if(!(at > 0) || !(end >= at) || (out.length && at < out[out.length - 1].end)) continue;
     out.push({ at, end });
   }
@@ -1438,6 +1445,8 @@ function applyPayload(d){
       if (draw) frames[i].draw = true;
     }
   }
+  // Lines and no takes: begun before they were kept (flipTakes says what that counts as).
+  flipBefore = !flipTakes.length && frames.some(f => f.strokes && f.strokes.length);
   idx = Math.min(d.editIdx != null ? d.editIdx : (d.idx || 0), frames.length - 1);
   const savedBg = (d.frames[0] && d.frames[0].background) || d.background;
   if (typeof savedBg === 'string' && /^#[0-9a-f]{6}$/i.test(savedBg)) bgColor = savedBg;
@@ -7360,7 +7369,7 @@ window.SkriblDrawBackHost = {
       pages: her.map(f => ({ hold: f && f.hold, draw: !!(f && f.draw === true), ink: !!(f && Array.isArray(f.strokes) && f.strokes.length) }))
     };
     flipDocGen++;
-    invalidateClearUndo(); actionLog.length = 0; redoStack.length = 0; flipTakes = [];
+    invalidateClearUndo(); actionLog.length = 0; redoStack.length = 0; flipTakes = []; flipBefore = false;
     frames = _db.pages.map(() => newFrame()); idx = 0;
     // The first visit's "New here?" (its top-right corner) would sit on the
     // pill's Theirs button: he came to draw back, and How it works is in the ⋯.
@@ -13042,7 +13051,7 @@ function clearAllPages(opts){
   flipDocGen++;
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
   clearFramesBackup = { doc: doc, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
-                        bg: bgColor, grain: bgGrain, takes: flipTakes,
+                        bg: bgColor, grain: bgGrain, takes: flipTakes, before: flipBefore,
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,
                         // A new Skribl is a new title; Undo brings the old one back (v317).
@@ -13061,7 +13070,7 @@ function clearAllPages(opts){
   // a deleted page into the new drawing, or threw and left every later
   // stroke throwing until a reload.
   frames=[newFrame()]; idx=0; redoStack.length=0; actionLog.length=0;
-  flipTakes = [];   // ...and no sittings: what is drawn next is drawn new (Undo brings them back)
+  flipTakes = []; flipBefore = false;   // ...and no sittings: what is drawn next is drawn new (Undo brings them back)
   // The selection counters move first, so a photo or track still being read --
   // or still on its way back from the draft store -- lands on nothing.
   if(withMedia){ imageSelectionSeq++; removeBgImage(); removeMusic();
@@ -13120,7 +13129,7 @@ function restoreClear(){
   if(clearFramesBackup.name && window.SkriblName) window.SkriblName.restore(clearFramesBackup.name);
   if(window.SkriblSavedDrafts) window.SkriblSavedDrafts.resume(clearFramesBackup.draftId);   // and the saved draft it was
   if(clearFramesBackup.paper && window.SkriblWrapPaper) window.SkriblWrapPaper.restore(clearFramesBackup.paper);   // and its paper
-  flipTakes = clearFramesBackup.takes || [];   // and its sittings
+  flipTakes = clearFramesBackup.takes || []; flipBefore = !!clearFramesBackup.before;   // and its sittings
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there

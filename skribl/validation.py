@@ -371,13 +371,16 @@ def _flip_sittings(payload, takes):
     SITTING_GAP_MS, {"sittings": n, "over": ms} or None. A take that ends
     before it begins ends where it began; one that is not a stretch is not
     read; a Flip with no line on any page (and no page made from two) has
-    none to tell."""
+    none to tell. {"at": 0, "end": 0} is the work from before its takes were
+    kept (flip.js puts it first, on a Flip that had lines and no takes): one
+    sitting more, its day unknown, as the Pad counts the points before its
+    first take, and nothing in `over`; alone, it tells nothing."""
     frames = payload.get("frames")
     if not isinstance(frames, list) or not any(
             isinstance(f, dict) and ((isinstance(f.get("strokes"), list) and f["strokes"]) or f.get("gen"))
             for f in frames):
         return None
-    spans = []
+    spans, before = [], False
     for k in takes[:2000]:
         if not isinstance(k, dict):
             continue
@@ -386,13 +389,16 @@ def _flip_sittings(payload, takes):
                 or not isinstance(end, (int, float)) or not math.isfinite(at) or not math.isfinite(end)):
             continue
         at = int(at)
+        if at == 0 and int(end) == 0:
+            before = True                  # the work from before its takes were kept
+            continue
         if at <= 0:
             continue
         spans.append((at, max(at, int(end))))
     if not spans:
         return None
     spans.sort()
-    n, reach = 1, spans[0][1]
+    n, reach = 1 + (1 if before else 0), spans[0][1]
     for at, end in spans[1:]:
         if at - reach > SITTING_GAP_MS:
             n += 1
