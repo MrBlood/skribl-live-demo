@@ -68603,3 +68603,19 @@ row of the take centred reads Skribl's own address, where the whole lockup
 goes, so it could not see this.) With a take saved, the box shows at every
 width down to 375; at 360 fitBrand sheds it (tag-collapsed) and Record's
 words, where the written word fitted.
+
+FOUND BY THE SECOND RUN (3ded4e23, 23 suites, the two picks built), two
+more, both real (each red again alone):
+- verify_player_isolation and verify_jsstrip: the player's sheet keeps every
+  :root token whole (cssgraph, by design), so the lilac's token cost it 64
+  bytes it never paints (46,489 against its 46,425). No :root token goes
+  unused, so there was nothing to spend first; both budgets move together,
+  +64 B, with the reason written beside them as the others are.
+- verify_letitdry's header row, as written for the owner's pick: on a 360
+  phone with Play in Flip's row (two pages), Play ran 6px into the FLIP box,
+  where the written word fitted. Flip now puts the box away first wherever
+  the first control would come within 8px of the lockup (flip.js
+  fitFlipMode, measured with the box in each time the row changes), as the
+  Pad's fitBrand sheds its mode first: the same tag-collapsed rule. The row
+  reads the box put away at 360 and shown at 375, 402 and 440: red on
+  3ded4e23 (the overlap), green after.
