@@ -597,7 +597,7 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    and 0.22 of the ink's height past its last stroke. Each mark's ink was measured from its drawing (its paths'
    box, half the pen round it): Skribl's signature 23.48 units tall from 1.85 down, its tail ending 3.62 units
    short of its box; Blooby's mark (a host's, A HOST'S OWN MARK below) 31.28 tall from 1.85, his dot 1.42 units
-   past his box. Another host's mark, drawn in the same hand, takes Blooby's numbers. The words: half the box tall, 800, the capitals trimmed to their own height (text-box) and the
+   past his box. Another host's mark, drawn in the same hand, takes Blooby's numbers. The words: half the box tall (never under 10.1px: on a phone, 10.1), 800, the capitals trimmed to their own height (text-box) and the
    tracking's last space taken back, so they sit in the box's middle. Flip's lockup is the same (flip.css).
    ONE SIZE IN EVERY APP: the box is 70% of Blooby's height wherever it shows (the owner's words, "70% of
    Blooby"), so in Skribl's own app, whose signature has no tail below the line, PAD is the same box,
@@ -615,7 +615,10 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   height: calc(var(--hand) * var(--mode-h));
   margin: calc(var(--hand) * var(--mode-top)) 0 0 calc(var(--hand) * var(--mode-left) - var(--lock-gap, 4px));
   padding: 0 calc(var(--hand) * var(--mode-h) * .45); border-radius: calc(var(--hand) * var(--mode-h) * .2);
-  background: var(--accent-fill); color: var(--accent-fill-lilac); font-size: calc(var(--hand) * var(--mode-h) * .52); font-weight: 800;
+  background: var(--accent-fill); color: var(--accent-fill-lilac); font-weight: 800;
+  /* Half the box tall, never under 10.1px: on a phone that is 9.9, and no words are 10px or under (A11Y 20,
+     WAVE's very small text; the owner's "All yes", Dec 19: the same box, its letters a hair bigger). */
+  font-size: max(10.1px, calc(var(--hand) * var(--mode-h) * .52));
   letter-spacing: 0; }
 .header .brand:has(.brand-own) .brand-tag--box, .flip-word:has(.brand-own) .brand-tag--box {
   --mode-top: 6.54; --mode-left: 8.302; }

@@ -4220,7 +4220,10 @@ function drawThumb(cv,f,keptOnly){
 // drop's 37px ran Play into the wordmark (by 25px at 360, 10 at 375). So it
 // shows beside Play only where the row keeps 8px clear of the wordmark with
 // it in; where not, the page's tile carries it, and Let it dry is lit in the
-// drawer all the same (lib/wetsign.js update's room).
+// drawer all the same (lib/wetsign.js update's room). Since the mode's box
+// (Dec 19), wider than the written "flip" by about 13px, that is a phone
+// narrower than about 410, the owner's 402 among them (their pick: the box
+// as picked, the drop on the tile there).
 let _wetSaid = '';
 function _wetFits(){
   const word = document.querySelector('.flip-word'), acts = document.getElementById('actions'), d = document.getElementById('wetDrop');

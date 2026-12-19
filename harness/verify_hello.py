@@ -1117,7 +1117,7 @@ def _site_rows(bb, at_site, at_other):
                 continue
             x, y, w, h = m["box"]
             if not (m["bg"] == "rgb(%d, %d, %d)" % _hex(MODE_BOX) and m["fg"] == "rgb(%d, %d, %d)" % _hex(MODE_WORDS)
-                    and m["weight"] == "800" and abs(m["size"] / h - 0.52) <= 0.005 and m["words"] == mode.upper()
+                    and m["weight"] == "800" and abs(m["size"] - max(10.1, 0.52 * h)) <= 0.01 and m["words"] == mode.upper()
                     and m["bare"] and m["hidden"] == "true" and m["trim"] == "trim-both" and m["edge"] == "cap alphabetic"
                     and m["track"] > 0 and abs(m["back"]) < 0.01 and m["painted"] and m["over"] <= 0
                     and y >= m["header"][0] and y + h <= m["header"][1] and (m["next"] is None or x + w <= m["next"])):
@@ -1125,7 +1125,8 @@ def _site_rows(bb, at_site, at_other):
                     {k: m[k] for k in ("box", "bg", "fg", "weight", "size", "words", "bare", "hidden", "trim", "edge",
                                        "track", "back", "painted", "next", "header", "over")}))
     check(f"...the accent purple ({MODE_BOX}) with the palest lilac words ({MODE_WORDS}, "
-          f"{contrast(_hex(MODE_WORDS), _hex(MODE_BOX)):.2f}:1), 800, half the box tall, the capitals trimmed to their "
+          f"{contrast(_hex(MODE_WORDS), _hex(MODE_BOX)):.2f}:1), 800, half the box tall and never under 10.1px (on a phone "
+          "10.1: no words at 10px or under, A11Y 20), the capitals trimmed to their "
           "own height and the tracking's last space taken back; nothing said aloud (aria-hidden: the lockup's name "
           "says the mode); painted, inside the header and clear of the control after it; at both addresses",
           heads and not bad, "; ".join(bad[:2]))
