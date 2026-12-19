@@ -2905,7 +2905,9 @@ Small
     "Peel the wrapping with a finger"; the owner's "All yes" to its mock).
 12. W7 "Drawn in 47 min" on the wrapping (6av). BUILT Dec 19 (DECISIONS.md,
     "Drawn in 47 min on the wrapping"; the owner's "Yes" to its mock).
-13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts".
+13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts". BUILT
+    Dec 19 (DECISIONS.md, "The Studio's next bits"; the owner's "Yes" to its
+    mock).
 14. N5 Blooby's other poses, the oops and the sleep (6l).
 15. W1 Let it dry in every replay (6ax).
 16. N4 Your own replay settings: speed, sound, playing by themselves.

@@ -68177,3 +68177,128 @@ does not change).
 
 NOT TESTED HERE: Safari, a real iPhone, Segoe UI and SF (the fit is
 measured on the tag's own width, so it follows them).
+
+## After v331 -- The Studio's next bits: the room left, and Flip's sittings (M4: the owner's "Yes", Dec 19 early morning)
+
+The next in FUTURE.md 6ay's order, M4: two things the Studio's mocks said
+yes to and left for later. Round two's table had "N of 100 drafts" said
+quietly near the limit, and the one Studio's entry left it waiting, "the
+limit is not yet one of Skribl's seams"; round four left "Flip's sittings"
+for after. Today the 101st save just failed, saying "You have 100 saved
+drafts, which is the limit. Delete one to save another.", with nothing
+saying it was coming, and a Flip said "Flip · saved just now" where a Pad's
+draft says "3 sittings · 52 min".
+
+Mocked ("The Studio's next bits (M4)",
+https://claude.ai/artifact/WmoJo9XExbbwBaz17DoAXF): the Studio at 92 and at
+100 beside today's at 92, on a phone and a desk, light and dark; a Flip's
+tile and its posted pill beside a Pad's as they are; measured (the count
+6.98 on the light page, 10.12 on the dark). Three picks, Cal's first in
+each, asked in plain words under the pictures; the owner: "Yes".
+
+1. THE COUNT FROM 90, ten short of the limit (or from 80, or only when
+   full): ten is enough warning to tidy up, and below it the Studio keeps
+   no counts, as the owner wanted.
+2. THE EDITORS' WALL IN THE STUDIO'S WORDS: "Your Studio is full. Release a
+   piece, or delete one, to make room for this one." One voice for one
+   wall, and it names both ways out (a released piece's draft goes).
+3. FLIP'S SITTINGS, counts and how long, on its tile, the easel and its
+   pill, with NO BREAKS on its strip: a Flip's pages play in their order,
+   not the order they were drawn in, so a break would say something untrue.
+
+BUILT as mocked:
+- THE ROOM LEFT (`social/studio.py` room_left, from Skribl's new seam
+  `skribl.max_drafts()`): "92 of 100 drafts" at the right end of the
+  heading that shows (a phone's "Also working on", a desk's "Working on"),
+  on its baseline and its own line, 15px 400 in the page's secondary ink;
+  the heading's name says it too. At 100, one line under the heading:
+  "Your Studio is full. Release a piece, or delete one, to make room for the
+  next." A piece deleted in the Studio is said at once (studio.js
+  roomMade): one fewer, the line gone below the limit, the count gone
+  below ninety.
+- THE WALL'S WORDS (`skribl/drafts.py` full_words): where the person's host
+  keeps a Studio for them (Skribl's studiolink, the ☰'s Studio), the
+  Studio's; elsewhere "Your drafts are full. Delete one to make room for
+  this one.", and the same for the drafts a browser keeps signed out
+  (lib/savedrafts.js), which are in no Studio. The bytes limit's words are
+  as they were.
+- FLIP'S SITTINGS (`flip.js` flipTakes): a Flip's takes are stretches of
+  work, `{at, end}` by the clock on the wall, kept in its drafts, its
+  autosave and its files; a new one when something Undo can take back is
+  done (noteAction: a line, a fill, a stamp, words, a page made or let go,
+  a move) half an hour and more after the last, the Pad's own gap. Opening,
+  playing or looking makes none; Clear all pages and New start with none,
+  and their Undo brings them back; drawing back starts with none. The
+  server counts them by the same half hour (`validation.py`
+  _flip_sittings), told from the Pad's takes by their shape, never the
+  drawing's kind: a Flip of one page posts as a replay and keeps its own. A
+  Flip with nothing drawn has none. Its draft's line carries its `pages`,
+  so its tile says "3 sittings · 3 pages"; the easel "Started … · 3
+  sittings" and its pill "3 pages, over 3 weeks"; posted, its pill the
+  same, or "3 pages" where the whole does not fit (as a Pad's keeps its
+  time), its name saying all of it.
+- NEVER WHEN: Flip's takes travel as `takes`, as the Pad's do, so the one
+  place a post lets them go (creation.py, "what a post must not carry")
+  covers both; a post keeps how many sittings and over how long. Flip's
+  own Post sends them, as the Pad's does.
+
+FOUND WHILE BUILDING:
+- The Studio's easel handed its player how long a draft was made over for a
+  Pad's drawing alone (studio.js workPlayer), so a Flip's easel would have
+  said "3 pages" without "over 3 weeks": it hands it for a Flip too.
+- verify_seam's sweep of every module-level name reads module-level imports
+  alone, so full_words's import inside the function was red there; it is at
+  the top of drafts.py (studiolink needs only posttarget and Flask, so no
+  cycle).
+- The count is a flex item of its heading, so the heading's spoken name has
+  a space before it whatever the source says (taking the space out of the
+  template was no break, calibration's R5); the space is kept for the text.
+- The in-post player paid 14 B served for the Flip's words (inlineplayer.js
+  `bare`, the pages alone where the whole does not fit), exactly the 14 B
+  of margin W7 left: the embed is at its ratchet, 95,367 B, with none to
+  spare. The next change to the player spends first or raises it, by name.
+
+WHAT IT DOES TO THE PAD AND FLIP: Flip catches up to the Pad. Its sittings
+are counted by the Pad's rule and said where the Pad's are; the strip's
+breaks are not for Flip (its pages play out of the order they were drawn
+in). The Pad does not change. The wall's words are one function on the
+server for both editors, and one line in the browser's store for both.
+
+CHECKS:
+- verify_studio 20 (new, six rows): below ninety nothing; at 92 the count
+  as painted, where it sits on its heading's line (its right end, its
+  baseline within a quarter of a pixel), its ink and its size, the
+  heading's name, light and dark, phone and desk; at 100 the full line,
+  and a save past it refused (409) in the Studio's words; a deletion said
+  at once, from 100 and from 90.
+- verify_studio 21 (new, six rows): the real Flip keeps its takes as it is
+  drawn, in the drawing and its autosave; reloaded, played and stopped, as
+  they were; Clear all pages and its Undo; counted by the rule (in any
+  order, past what is not a stretch, half an hour one sitting, nothing
+  drawn none, one page its own); the tile, the easel and its pill; a tall
+  thin Flip keeping its pages; released by Flip's own Post, its line has
+  the count and the span and neither the stored drawing nor the one anybody
+  can fetch holds a time.
+- verify_seam and verify_hostseams: max_drafts exported, reading the
+  setting only, documented; its default and a site's own.
+- verify_clouddrafts: the wall's words outside a Studio.
+- CALIBRATED, 31 breaks, each in a scratch copy of the tree, the part it
+  reads run there, every one red where meant: the count from 90 (none, and
+  from 80), the heading not laid out, the count centred instead of on its
+  baseline (0.7px off: the tolerance was 1px and let it through, so it is a
+  quarter of a pixel now), hidden from a screen reader, in the page's ink,
+  the full line not drawn or not worked out, the old wall's words, the
+  deletion not said or said only in part; no sitting counted, every line
+  one sitting, none written or read back, opening counted, the clear not
+  starting over or its Undo not bringing them back, every stretch a
+  sitting, nothing drawn counted, the takes told apart by the kind, no
+  pages on the tile, none of the easel's "over" for a Flip, the pill's
+  "over" a Pad's alone, a Flip's line dropped at posting, Flip's Post
+  without its takes, the post keeping the times, the fallback to the pages
+  missing either way.
+- docs/SOCIAL-SITE.md section 139, docs/INTEGRATION.md (a Flip's takes and
+  its line; max_drafts), START-HERE's Studio row, FUTURE.md 6ay.
+
+NOT TESTED HERE: Safari, a real iPhone, Segoe UI and SF (the count's place
+is measured on its own words' box against its heading's, so it follows
+them).
