@@ -68619,3 +68619,21 @@ more, both real (each red again alone):
   Pad's fitBrand sheds its mode first: the same tag-collapsed rule. The row
   reads the box put away at 360 and shown at 375, 402 and 440: red on
   3ded4e23 (the overlap), green after.
+
+THE BATTERY: three runs side by side, in CI's faces, every red red again
+alone (a defect each, never load): 7111959b, 21 suites, 18 ok and the three
+above (the box's colour tokens changed partway through that run); 3ded4e23,
+23 suites, 20 ok and the two above; 0b6e6838, the reds and every suite that
+reads Flip's header, 10 of 10 ok; and the final tree (5576673f, one helper
+of Flip's renamed for verify_surfaces' shared-name ratchet, which the PR's
+smoke caught) letitdry, surfaces and docs again, ok. The counts, from each
+suite's last run: hello 57/57, hostseams 202/202, parity 436/436, ux
+491/491, layout 257/257, pointerpad 64/64, sizeclass 89/89, a11y 479/479,
+a11ypages 162/162, contrast 361/361, contrastdark 361/361, theme 169/169,
+brand 29/29, letitdry 31/31, flipwater 43/43, socialart 95/95, identity
+143/143, compose 97/97, motion 22/22, wrappaper 48/48, player_isolation
+85/85, jsstrip 40/40, surfaces 16/16, docs 164/164. Not run: the full
+battery (main's run after the merge).
+
+NOT TESTED HERE: Safari and a real iPhone (there the words are the phone's
+own SF at 800, its Heavy), Windows (Segoe UI has no 800: its Black).
