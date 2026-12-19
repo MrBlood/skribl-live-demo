@@ -517,6 +517,34 @@
        the box, which opens it from where it is. */
     if (w.off === 'peel') rest = cover(img, { off: 'peel' }, function () { me.toggle(); }, null, el.querySelector('.skribl-inline-nib'), tag,
                                        /^#[0-9a-f]{6}$/i.test(w.under) ? w.under : '#ffffff');
+    /* ITS TAG SAYS WHAT PLAY SAYS (W7, the owner's "Yes", Dec 19): on a card
+       at rest Play says how long the drawing took ("drawn in 15 sec", a
+       Flip's "12 pages"), and a wrapped one has the Open tag where Play was,
+       so the tag says it after Open, quieter (the player's own words,
+       me.says). Where it has room: the paper's width, 10px in, and short of
+       a turned corner by 8px; where they do not fit, the time alone, as Play
+       keeps it; then Open alone. The card's name says them already. */
+    var says = me.says, pill = tag.querySelector('.wrap-open-tag'), sp;
+    function fit() {
+      var gr = tag.querySelector('.wrap-grip'), room = tag.getBoundingClientRect().width - 10 - (gr ? gr.offsetWidth + 8 : 10), i;
+      if (!sp.isConnected) return;
+      for (i = 0; i < 2; i++) {
+        sp.hidden = !says[i];
+        sp.textContent = '\u00b7 ' + says[i];
+        if (says[i] && pill.getBoundingClientRect().width <= room) return;
+      }
+      sp.hidden = true;
+    }
+    if (says && pill) {
+      sp = pill.appendChild(document.createElement('span'));
+      sp.className = 'wrap-open-says';
+      fit();
+      if (global.ResizeObserver) {   // the box, and the turned corner as it is sized
+        sp.ro = new ResizeObserver(fit);
+        sp.ro.observe(tag);
+        if (tag.querySelector('.wrap-grip')) sp.ro.observe(tag.querySelector('.wrap-grip'));
+      }
+    }
     me.opening = function opening(q, wr) {
       var p = (wr && wr.paper) || {}, c;
       img.style.opacity = 1 - (p.see | 0) / 100;

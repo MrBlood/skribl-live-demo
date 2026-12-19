@@ -437,6 +437,10 @@ player:
 
 The box then shows the paper with a small Open tag in its corner (a bow and
 the word) where its Play was, and is called "Open …" where it was "Play …".
+Where its Play would say how long the drawing took (a box with no line, or
+one whose line waits: "drawn in 15 sec", a Flip's "12 pages"), the tag says
+it after Open, quieter, the longest of it that fits beside a turned corner
+(all, or the time alone), then Open alone (Dec 19, W7).
 A tap anywhere on it takes the paper off the artist's way, and the drawing
 begins a third of the way in; Reduce Motion fades it. Once open it stays
 open on that page: a replay, a loop or a scrub plays the drawing alone.

@@ -7539,3 +7539,34 @@ scrolling Home, a pull mostly upward from the corner moving the paper and
 not the page; let go past a third, the paper on from where it was held and
 the drawing playing in the same frame the paper is opened; short, back at
 rest and wrapped), and `verify_wrapopen.py` hand on the link page.
+
+## 138. "Drawn in 47 min" on the wrapping (Dec 19)
+
+On a card at rest Play says how long the drawing took ("▶ drawn in 15 sec";
+a Flip's "12 pages"), and a wrapped card has the Open tag where Play was, so
+the time went with it: only the cards lost it, as the drawing's own page
+(its line under the paper) and its Gallery tile say it. Mocked first (the
+artifact "Drawn in 47 min on the wrapping (W7)",
+https://claude.ai/artifact/VPAPd4H6grXiPoa8SuXLgw: today's cards beside A,
+the Open tag says it, and B, a small label of its own; phone and desk, light
+and dark, measured), and the owner's "Yes" to A and its two other picks (no
+switch for the artist, no colours; DECISIONS.md, "Drawn in 47 min on the
+wrapping").
+
+**The Open tag says what Play would say**, after Open and quieter (400 to
+Open's 600): "🎀 Open · drawn in 15 sec" on Home, a profile, a post's page,
+a drawn comment, a letter and the first visit, whichever way the paper comes
+off. The words are the player's own, worked out as for Play (a Flip's pages,
+a drawing made over days how long). Where they do not fit the tag's room
+(the paper's width, 10px in, and short of a turned corner by 8px) it keeps
+the time alone, as Play does ("Open · 1 hr 39 min" on a phone beside the
+corner), then Open alone. The card's name said it already, so a screen
+reader hears nothing new. The drawing's own page and the Gallery are as they
+were.
+
+Checks: `verify_socialposts.py` 32 (run in `verify_socialposts2.py`), item 18:
+on a card that lifts, one that peels and a Flip, the tag's words are what the
+box's own Play would say, the longest of them the tag itself measures into its
+room, quieter than Open; a drawing made slowly (1 hr 18 min) says the time
+alone beside its corner on a phone; a plain card as it was. Item 1 reads the
+tag's word "Open" alone now.

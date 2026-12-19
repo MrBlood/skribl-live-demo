@@ -514,11 +514,15 @@ with sync_playwright() as sp:
     # back; Reduce Motion's fade and settle), the click a drag ends kept from
     # opening it, and open() from wherever the corner is; card() lays it on a
     # card that is told it peels (16,342 measured); and the sheet by the
-    # grip's own rules, +236 B (1,816 measured).
+    # grip's own rules, +236 B (1,816 measured). RAISED by "Drawn in 47 min"
+    # on the wrapping (W7, the owner's "Yes", Dec 19), +700 B: card() puts
+    # what Play would say in the Open tag, the longest of it that fits beside
+    # a turned corner, kept fitted as the box and the corner are sized
+    # (17,042 measured); and the sheet by its quieter words, +59 B (1,875).
     _wo = len(strip_bytes((STATIC / "lib" / "wrapopen.js").read_bytes(), "lib/wrapopen.js"))
     _woc = len(strip_css_bytes((STATIC / "wrapopen.css").read_bytes()))
     check("the module a wrapped drawing fetches to open, and its sheet, stay under their own ratchets",
-          _wo <= 16_342 and _woc <= 1_816, f"{_wo:,} B parsed; its sheet {_woc:,} B")
+          _wo <= 17_042 and _woc <= 1_875, f"{_wo:,} B parsed; its sheet {_woc:,} B")
     # THE MODULE ONLY A PAPER THAT DRAWS ITSELF FETCHES (lib/paperdraws.js,
     # by lib/wrapopen.js where the page says SKRIBL_PAPERDRAWS: Wrap step 3,
     # Before Play), pinned the same way. 4,200 measured (its photo's blur in

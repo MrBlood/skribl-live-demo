@@ -2339,6 +2339,9 @@
     /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it says so after its time. */
     var made = says && brief && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
     if (made) says += ', ' + made;
+    /* ...and a wrapped box's Open tag says them too (W7: lib/wrapopen.js
+     * card()), or the time alone where they do not fit. */
+    me.says = says && [says, brief];
     if (says) {
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
