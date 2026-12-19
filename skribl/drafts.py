@@ -33,8 +33,9 @@ import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .models import SkriblDraft, normalise_user_id, session
-from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_line, _payload_sittings,
-                         _validate_media_data_url,
+from .studiolink import page_studio
+from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
+                         _payload_pages, _payload_sittings, _validate_media_data_url,
                          _validate_payload_complexity, _validate_payload_extra,
                          media_refusal)
 from .wrapping import MAX_TUNE_BYTES
@@ -46,7 +47,23 @@ MAX_THUMBNAIL_CHARS = 200_000
 
 
 def max_drafts():
+    """How many drafts one person may keep (SKRIBL_MAX_DRAFTS, 100 unless a
+    site sets it). A HOST'S SEAM TOO (skribl.__all__; M4, the owner's "Yes",
+    Dec 19): a page of the host's that lists a person's drafts (list_drafts)
+    can say, near it, how many more fit, as the Skribl site's Studio says "92
+    of 100 drafts" from ten short of it. Reads the setting only."""
     return _env_int("SKRIBL_MAX_DRAFTS", 100, minimum=1)
+
+
+def full_words():
+    """WHAT A SAVE PAST THE LIMIT SAYS (M4, the owner's "Yes", Dec 19: one
+    voice for one wall, and it names the ways out): where the person's host
+    keeps a Studio for them (studiolink, the ☰'s Studio), the Studio's own
+    words, Release among the ways out (a released piece's draft goes, so it
+    makes room as a deletion does); with none, Skribl's alone."""
+    if page_studio():
+        return "Your Studio is full. Release a piece, or delete one, to make room for this one."
+    return "Your drafts are full. Delete one to make room for this one."
 
 
 def max_draft_bytes():
@@ -264,13 +281,18 @@ def _without_kept_wrap(payload):
 
 def _draft_line(payload):
     """A draft's line as text for its column, or None: how long it took to
-    draw and, from the Pad's takes, in how many sittings over how long
-    (validation._payload_line and _payload_sittings, a post's own rules), so
-    a list says them without reading the drawing (the Studio's, Dec 12). A
-    draft keeps its takes' times; only these numbers leave it."""
+    draw and, from its takes (the Pad's, and Flip's since M4), in how many
+    sittings over how long (validation._payload_line and _payload_sittings,
+    a post's own rules), so a list says them without reading the drawing (the
+    Studio's, Dec 12). A draft keeps its takes' times; only these numbers
+    leave it."""
     line = _payload_line(payload) or {}
     out = {"drawn": line["drawn"]} if isinstance(line.get("drawn"), int) else {}
     out.update(_payload_sittings(payload) or {})
+    # A FLIP'S PAGES where it has sittings (M4, the owner's "Yes", Dec 19):
+    # its tile says "3 sittings · 3 pages" where a Pad's says how long.
+    if out.get("sittings") and _payload_kind(payload) == "flip":
+        out["pages"] = _payload_pages(payload)
     # AND THE REPLAY'S OWN LENGTH where it has sittings to place on it: a
     # player places a sitting at `begins` over `play`, both by the same clock
     # (validation._play_times), as a post's line does (the Studio's easel,
@@ -415,9 +437,7 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
         return _summary(d)
     count = s.query(SkriblDraft).filter(SkriblDraft.user_id == owner).count()
     if count >= max_drafts():
-        raise DraftRejected(
-            f"You have {count} saved drafts, which is the limit. Delete one to save another.",
-            status=409)
+        raise DraftRejected(full_words(), status=409)
     d = SkriblDraft(public_id=secrets.token_urlsafe(12), user_id=owner, kind=kind,
                     title=title, payload_json=payload, thumbnail=thumbnail,
                     line_json=_draft_line(payload),

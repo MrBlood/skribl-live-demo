@@ -749,7 +749,7 @@ try:
                      open: !document.getElementById('savedDraftsSheet').hidden }; }""")
         n_acct4 = durable("SELECT COUNT(*) FROM skribl_drafts WHERE user_id='1'")
         check("Flip, Drafts full: one tap replaces nothing, and the row says why, in the server's words",
-              capped["open"] and (capped["said"] or "").endswith("Delete one to save another. Nothing was replaced.")
+              capped["open"] and (capped["said"] or "").endswith("Delete one to make room for this one. Nothing was replaced.")
               and pa.evaluate(FLIP_PRINT) == flip_before and n_acct4 == CAP, f"{capped}; {n_acct4} drafts")
         pa.keyboard.press("Escape")
         # With room in Drafts (this browser's, signed out): one tap keeps the

@@ -108,6 +108,21 @@ def aspect(thumbnail):
     return f"{w} / {h}"
 
 
+#: How near the limit the Studio says how many drafts there are: ten short of it (M4, the owner's "Yes", Dec 19).
+ROOM_NEAR = 10
+
+
+def room_left(have):
+    """THE ROOM LEFT (M4, the owner's "Yes" to "92 of 100 drafts", Dec 19):
+    {have, most, near_at, near, full}. The Studio keeps no counts (the one Studio's
+    mock), so it says how many only from ten short of the limit (skribl's
+    max_drafts, its seam), quietly beside the shelf's heading, and at the
+    limit says what makes room."""
+    from skribl import max_drafts
+    most = max_drafts()
+    return {"have": have, "most": most, "near_at": most - ROOM_NEAR, "near": have >= most - ROOM_NEAR, "full": have >= most}
+
+
 def works(me, skribl_blueprint="skribl"):
     """The person's works in progress, newest saved first: each {id, kind,
     title, thumbnail, url (the editor that made it, ?draft=<id>), release
@@ -116,9 +131,9 @@ def works(me, skribl_blueprint="skribl"):
     Drafts tab listed them (profiles.draft_tiles), with when each was started
     and what its line knows (skribl.list_drafts "line", THE SITTINGS, round
     two's "All yes"): a tile's line "3 sittings · 52 min" and the easel's
-    "Started 3 weeks ago · 9 sittings" where the takes were kept; otherwise
-    "Pad · saved 2 hours ago" and "Started 3 weeks ago" (a Flip, and a draft
-    saved before the takes were)."""
+    "Started 3 weeks ago · 9 sittings" where the takes were kept, a Flip's
+    tile "3 sittings · 3 pages" (M4); otherwise "Pad · saved 2 hours ago"
+    and "Started 3 weeks ago" (a draft saved before the takes were)."""
     from skribl import list_drafts
     from .gallery import duration_words
     from .profiles import draft_tiles
@@ -129,11 +144,14 @@ def works(me, skribl_blueprint="skribl"):
         began = _ago(_iso(meta.get("createdAt")))
         began = f"Started {began}" if began else "Started"
         line = meta.get("line") or {}
-        n, drawn = line.get("sittings"), line.get("drawn")
+        n, drawn, pages = line.get("sittings"), line.get("drawn"), line.get("pages")
         tile, easel_line = d["line"], began
         if isinstance(n, int) and n > 0:
             sat = f"{n} sitting" + ("" if n == 1 else "s")
-            tile = sat + (f" · {duration_words(drawn)}" if isinstance(drawn, int) and drawn > 0 else "")
+            # ...and how long, or a Flip's pages (M4, the owner's "Yes", Dec 19): "3 sittings · 3 pages".
+            more = (duration_words(drawn) if isinstance(drawn, int) and drawn > 0
+                    else f"{pages} page" + ("" if pages == 1 else "s") if isinstance(pages, int) and pages > 0 else "")
+            tile = sat + (f" · {more}" if more else "")
             easel_line = f"{began} · {sat}"
         # RELEASE (round two, "All yes"): the same editor, the Post sheet up on Post as art
         # (&release=1, lib/savedrafts.js), and what it posts lets this draft go (posts.py).
@@ -268,6 +286,7 @@ def register(bp, skribl_blueprint="skribl"):
         coming = _coming(token, skribl_blueprint) if token else None
         q = (request.args.get("q") or "").strip()[:80]
         mine = works(me, skribl_blueprint)
+        room = room_left(len(mine))
         if q:
             mine = [d for d in mine if _named(d.get("title"), q)]
         out, nxt = released(me, q=q)
@@ -281,7 +300,7 @@ def register(bp, skribl_blueprint="skribl"):
                      draw_url=url_for(skribl_blueprint + ".skribl_editor"),
                      flip_url=url_for(skribl_blueprint + ".skribl_flip"),
                      coming=coming, bring_token=token if coming else None,
-                     bring_url=url_for("social.studio_bring"))
+                     bring_url=url_for("social.studio_bring"), room=room)
         if held is not None:
             page = make_response(page)
             page.delete_cookie(BRING_COOKIE, path=url_for("social.studio"), secure=is_https(), httponly=True,

@@ -142,7 +142,7 @@
         var now = new Date().toISOString();
         var existing = id ? items.filter(function (i) { return i.id === id; })[0] : null;
         if (!existing && items.length >= LIMIT) {
-          throw new Error('You have ' + items.length + ' saved drafts, which is the limit. Delete one to save another.');
+          throw new Error('Your drafts are full. Delete one to make room for this one.');   // this browser's: no Studio here (skribl/drafts.py full_words)
         }
         var sum = {
           id: existing ? existing.id : ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),

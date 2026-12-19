@@ -28,6 +28,9 @@
 {#- A PIECE IN PROGRESS'S ⋯ (the one Studio's third answer, "Yes", Dec 13): on
     the eye's own chip and in its place, the tile and it side by side in one
     cell (a link holds no button). #}
+{% macro room_words() -%}
+<span class="st-room" data-studio-room data-most="{{ room.most }}" data-near="{{ room.near_at }}"><span data-have>{{ room.have }}</span> of {{ room.most }} drafts</span>
+{%- endmacro %}
 {% macro work_dots(d, cls='gal-eye st-work-dots') -%}
 <button class="{{ cls }}" type="button" data-work-menu data-draft="{{ d.id }}" data-kind="{{ d.kind }}" data-title="{{ d.title }}"
         aria-haspopup="dialog" aria-controls="studioWorkSheet" aria-label="More for {{ d.title }}">
@@ -68,6 +71,12 @@
    exactly. */
 .st-page .page-head { margin-bottom: 18px; }
 .st-h { margin: 30px 0 14px; font: 700 17px/1.3 var(--font); color: var(--ink); }
+/* THE ROOM LEFT (M4): "92 of 100 drafts", quiet, at the heading's end on its baseline, in the page's secondary
+   ink; at the limit one line under the heading in the same ink. The heading that shows (a phone's "Also working
+   on", a desk's "Working on") lays it out; the one hidden stays hidden. */
+.st-room { flex: none; font: 400 15px/1.3 var(--font); color: var(--ink-2); white-space: nowrap; }
+.st-h.has-room { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.st-full { margin: -6px 0 14px; font: 400 15px/1.45 var(--font); color: var(--ink-2); }
 /* THE EASEL WEARS A POST'S DRAWING BOX (social.css, "A DRAWING'S BOX IS ITS OWN PAPER TO ITS EDGE"): the
    player's border kept and its token transparent, its ground the drawing's own (--plate-ground, which studio.js
    sets from the drawing) or the waiting colour, and one ring of --edge in the drawing's line with the lift. */
@@ -132,8 +141,8 @@
 .st-view-panel.is-flying .st-board { visibility: hidden; }
 /* A, THE EASEL TAKES ANY PIECE (the owner's "A on th easel", Dec 13): on a desk the wall is every piece, the one on
    the easel first, "On the easel"; on a phone, where the easel is right above, the rest under "Also working on". */
-@media (max-width: 899.98px) { .st-work-easel, .st-h-all { display: none; } }
-@media (min-width: 900px) { .st-h-also { display: none; } }
+@media (max-width: 899.98px) { .st-work-easel, .st-h-all, .st-h-all.has-room { display: none; } }
+@media (min-width: 900px) { .st-h-also, .st-h-also.has-room { display: none; } }
 /* A piece made ready out of sight before the easel turns to it, at the easel's width (studio.js). */
 .st-ready { position: absolute; left: -10000px; top: 0; visibility: hidden; }
 .st-piece .st-acts .btn { min-width: 0; }
@@ -240,8 +249,16 @@
   {% if rest %}
   {#- On a desk the wall is every piece, the one on the easel first and marked,
       so it is always one click back; on a phone, the rest. #}
-  <h2 class="st-h st-h-also">Also working on</h2>
-  <h2 class="st-h st-h-all">Working on</h2>
+  {#- THE ROOM LEFT (M4, the owner's "Yes", Dec 19): from ten short of the limit, quietly at the heading's end
+      (studio.py room_left); at the limit, what makes room. A piece deleted here says so at once (studio.js). #}
+  {%- set near = room and room.near %}
+  {#- Its words apart from the heading's in the text too ("Also working on 92 of 100 drafts"); its name has them
+      apart anyway, the count being a flex item of the heading's own. #}
+  <h2 class="st-h st-h-also{% if near %} has-room{% endif %}">Also working on{% if near %} {{ room_words() }}{% endif %}</h2>
+  <h2 class="st-h st-h-all{% if near %} has-room{% endif %}">Working on{% if near %} {{ room_words() }}{% endif %}</h2>
+  {%- if room and room.full %}
+  <p class="st-full" data-studio-full>Your Studio is full. Release a piece, or delete one, to make room for the next.</p>
+  {%- endif %}
   <div class="gal-grid is-wall" data-studio-works data-draft-base="{{ url_for(skribl_bp ~ '.get_saved_draft', draft_id='__ID__') }}">{{ work_tile(easel, true) }}{% for d in rest %}{{ work_tile(d) }}{% endfor %}</div>
   {% endif %}
   {% elif not q %}

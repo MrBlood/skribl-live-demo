@@ -2336,12 +2336,16 @@
     var ps = brief && Array.isArray(info.parts) ? info.parts : [];
     var hands = ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
     var says = (!line || waits) && RL && info && playEl && (info.pages > 1 ? info.pages + ' pages' : brief ? (info.by ? info.by + ' \u00b7 ' : 'drawn in ') + brief : '');
-    /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it says so after its time. */
-    var made = says && brief && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
+    /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it
+     * says so after its time, and a Flip after its pages (M4, Dec 19), which
+     * are what is said alone where they do not fit, as a Pad's time is
+     * (a Flip has no `brief`). */
+    var bare = brief || says;
+    var made = says && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
     if (made) says += ', ' + made;
     /* ...and a wrapped box's Open tag says them too (W7: lib/wrapopen.js
      * card()), or the time alone where they do not fit. */
-    me.says = says && [says, brief];
+    me.says = says && [says, bare];
     if (says) {
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
@@ -2360,7 +2364,7 @@
       var sp = playEl.lastChild, w = playEl.parentNode.clientWidth - 24;
       if (w <= 0) return;
       sp.textContent = says;
-      if (playEl.offsetWidth > w && brief) sp.textContent = brief;
+      if (playEl.offsetWidth > w && bare) sp.textContent = bare;
     }
     /* THE PILL IS GLASS, dark or light by the drawing under it (the owner's
      * pick D after v324), read where it sits, the middle of the drawing's

@@ -6532,7 +6532,7 @@ round one's lines under each piece ("9 sittings · 4 hr 12 min").
   watching at 8×", on a post and on its link page.
 
 **Pad and Flip:** Flip next. A Flip says its pages, not its time, and keeps
-no takes yet.
+no takes yet. (Built Dec 19, section 139: a Flip keeps its sittings.)
 
 Checks: `verify_studio.py` 11 (the real Pad keeps two takes, in the drawing
 and its autosave; a draft made over three weeks says "3 sittings" on the
@@ -6644,6 +6644,8 @@ come alive sitting by sitting.
   two clocks, in their own ink, and in the bubble while you scrub.
 - **Not on a card in a feed**: there the line is a hairline, and the pill
   already says "over 3 weeks". Not for Flip yet: a Flip keeps no sittings.
+  (A Flip keeps them since Dec 19, section 139, and its strip has no breaks:
+  its pages play in their order, not the order they were drawn in.)
 - **The Studio's easel** shows the same once it has the line under it, with
   the one Studio's player.
 
@@ -7570,3 +7572,58 @@ box's own Play would say, the longest of them the tag itself measures into its
 room, quieter than Open; a drawing made slowly (1 hr 18 min) says the time
 alone beside its corner on a phone; a plain card as it was. Item 1 reads the
 tag's word "Open" alone now.
+
+## 139. The Studio's next bits: the room left, and Flip's sittings (Dec 19)
+
+Two things the Studio's mocks said yes to and left for later (sections 111
+and 116), mocked first (the artifact "The Studio's next bits (M4)": the
+Studio at 92 and at 100 beside today's, a Flip's tile and pill beside a
+Pad's; phone and desk, light and dark, measured), and the owner's "Yes" to
+all three picks (DECISIONS.md, "The Studio's next bits").
+
+- **"92 of 100 drafts", from ten short of the limit** (`social/studio.py`
+  `room_left`, Skribl's `max_drafts`): quiet at the right end of the shelf's
+  heading, on its baseline and its own line, in the page's secondary ink
+  (6.98 on the light page, 10.12 on the dark one), 15px; below ninety the
+  Studio keeps no counts. The heading's name says it too, "Also working on
+  92 of 100 drafts".
+- **At the limit**, one line under the heading: "Your Studio is full.
+  Release a piece, or delete one, to make room for the next." (a released
+  piece's draft goes, so either makes room). A piece deleted in the Studio
+  is said at once (studio.js `roomMade`): one fewer, the full line gone
+  below the limit, the count gone below ninety.
+- **A save past it, from the Pad or Flip, in the same words**: "Your Studio
+  is full. Release a piece, or delete one, to make room for this one."
+  (`skribl/drafts.py` `full_words`, where the host keeps a Studio for the
+  person; elsewhere "Your drafts are full. Delete one to make room for this
+  one.", and the same for the drafts a browser keeps, which are in no
+  Studio).
+- **Flip keeps its sittings, as the Pad does** (`flip.js` `flipTakes`): when
+  it was worked on, each take a stretch of work, a new one when something
+  Undo can take back is done half an hour and more after the last (a line,
+  a fill, a stamp, words, a page made or let go, a move). Opening it,
+  playing it or looking at it is no sitting; Clear all pages starts over
+  with none, and its Undo brings them back. A Flip begun before its takes
+  were kept (before Dec 19) counts that work as one sitting more, its day
+  unknown, as the Pad counts the lines before its first take (`{at: 0, end:
+  0}` first, put there by the first thing done to it, so opening it still
+  changes nothing). Counted by the Pad's own rule
+  (`validation.py` `_flip_sittings`). Its tile says "3 sittings · 3 pages",
+  the easel "Started 3 weeks ago · 3 sittings" and its pill "3 pages, over 3
+  weeks", or "3 pages" where the whole does not fit; posted, the same, the
+  post keeping how many and over how long and never when. No breaks on its
+  strip: a Flip's pages play in their order, not the order they were drawn
+  in, so a break would say something untrue.
+
+**Pad and Flip:** Flip catching up to the Pad; the Pad does not change.
+
+Checks: `verify_studio.py` 20 (below ninety nothing; at 92 the count as
+painted, where it sits and its name, light and dark, phone and desk; at 100
+the full line, and a save past it refused in the Studio's words; a deletion
+said at once, from 100 and from 90) and 21 (the real Flip keeps its takes,
+in the drawing and its autosave, and none for opening, playing or looking;
+Clear all pages and its Undo; a Flip begun before them, opened, cleared and
+drawn on; the rule; the tile, the easel and the pill; a
+tall thin Flip keeping its pages; released by Flip's own Post, the line has
+the count and the span and no drawing anybody can fetch holds a time);
+`verify_clouddrafts.py` (the words elsewhere).

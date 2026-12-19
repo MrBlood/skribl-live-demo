@@ -297,14 +297,27 @@ def _payload_sittings(payload):
     kept) are one sitting more, its day unknown. `over` runs from the first
     take's start to the last one's end.
 
+    A FLIP'S TAKES (M4, the owner's "Yes", Dec 19: Flip keeps its sittings
+    as the Pad does) are stretches of work, {"at": ms, "end": ms} by the
+    same clock (flip.js flipTakes): Flip draws on any page in any order, so
+    a take names no point. _flip_sittings counts them by the same half
+    hour, with no `begins`: a Flip's pages play in their order, not in the
+    order they were drawn, so there is nowhere true to place a sitting.
+    Told apart by their shape, never by the kind: a Flip of one page posts
+    as a replay (flip.js, the post's playbackMode) and keeps its sittings.
+
     Only these numbers ever leave a draft: a post keeps them in its line
     and lets the times go (creation.py, "what a post must not carry"), so
-    nobody can read when somebody drew. None for a Flip, for a drawing
-    without takes, and for takes that name no point."""
-    if not isinstance(payload, dict) or _payload_kind(payload) == "flip":
+    nobody can read when somebody drew. None for a drawing without takes,
+    for takes that name no point, and for a Flip with nothing drawn."""
+    if not isinstance(payload, dict):
         return None
     takes = payload.get("takes")
     if not isinstance(takes, list) or not takes:
+        return None
+    if any(isinstance(k, dict) and "end" in k and "from" not in k for k in takes[:2000]):
+        return _flip_sittings(payload, takes)
+    if _payload_kind(payload) == "flip":
         return None
     frames = payload.get("frames")
     if isinstance(frames, list) and frames:
@@ -350,6 +363,47 @@ def _payload_sittings(payload):
         play_t = timed[2]
         out["begins"] = [int(round(play_t[i])) for i in starts]
     return out
+
+
+def _flip_sittings(payload, takes):
+    """A FLIP'S SITTINGS (_payload_sittings says why they differ): its takes,
+    each {"at", "end"} a whole stretch of work, put in order and counted by
+    SITTING_GAP_MS, {"sittings": n, "over": ms} or None. A take that ends
+    before it begins ends where it began; one that is not a stretch is not
+    read; a Flip with no line on any page (and no page made from two) has
+    none to tell. {"at": 0, "end": 0} is the work from before its takes were
+    kept (flip.js puts it first, on a Flip that had lines and no takes): one
+    sitting more, its day unknown, as the Pad counts the points before its
+    first take, and nothing in `over`; alone, it tells nothing."""
+    frames = payload.get("frames")
+    if not isinstance(frames, list) or not any(
+            isinstance(f, dict) and ((isinstance(f.get("strokes"), list) and f["strokes"]) or f.get("gen"))
+            for f in frames):
+        return None
+    spans, before = [], False
+    for k in takes[:2000]:
+        if not isinstance(k, dict):
+            continue
+        at, end = k.get("at"), k.get("end")
+        if (isinstance(at, bool) or isinstance(end, bool) or not isinstance(at, (int, float))
+                or not isinstance(end, (int, float)) or not math.isfinite(at) or not math.isfinite(end)):
+            continue
+        at = int(at)
+        if at == 0 and int(end) == 0:
+            before = True                  # the work from before its takes were kept
+            continue
+        if at <= 0:
+            continue
+        spans.append((at, max(at, int(end))))
+    if not spans:
+        return None
+    spans.sort()
+    n, reach = 1 + (1 if before else 0), spans[0][1]
+    for at, end in spans[1:]:
+        if at - reach > SITTING_GAP_MS:
+            n += 1
+        reach = max(reach, end)
+    return {"sittings": n, "over": reach - spans[0][0]}
 
 
 def _payload_canvas(payload):
