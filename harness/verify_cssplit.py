@@ -245,6 +245,17 @@ try:
         """Shoot every scene, optionally forcing the player back onto styles.css."""
         for name, path, (vw, vh), acts in SCENES:
             pg = b.new_page(viewport={"width": vw, "height": vh})
+            # FROZEN BEFORE THE FIRST PAINT as well (found by the mode's box beside
+            # the editors' mark, Dec 19). FREEZE squares every corner; laid on after
+            # the page had painted, it left a rounded box whose right edge sat on a
+            # fraction of a pixel (Flip's FLIP box, 450.61) with one pixel of its old
+            # corner's anti-aliasing outside the box's own repaint, in one pass and
+            # not the other: editor-flip and editor-help differed at (451, 34), with
+            # nothing between the two passes different. Frozen from the start, no
+            # corner is ever drawn round, so none is left behind.
+            pg.add_init_script("""(() => { const put = () => { const s = document.createElement('style');
+              s.textContent = %s; (document.head || document.documentElement).appendChild(s); };
+              if (document.documentElement) put(); else document.addEventListener('readystatechange', put, { once: true }); })();""" % json.dumps(FREEZE))
             if override:
                 # Serve the player the FULL stylesheet, so the "before" side of
                 # the comparison is the pre-split rendering rather than another
