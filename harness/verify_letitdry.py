@@ -373,7 +373,7 @@ with sync_playwright() as pw:
 
         def letdry_drawing():
             """A painting's points: a wet line, Let it dry, ink 1.8 s on, Let it dry again with ink 0.3 s on,
-            a Done, and a new take (its clock again from nothing)."""
+            a wet line still running at its Done, and a new take (its clock again from nothing)."""
             pts, t = [], 0
             for i in range(14):
                 q = {"x": 120 + i * 18, "y": 200 + (i % 3) * 4, "size": 34, "t": t, "color": "rgba(116, 82, 224, 0.55)"}
@@ -392,6 +392,11 @@ with sync_playwright() as pw:
                 q = {"x": 140 + i * 30, "y": 300, "size": 5, "t": t, "color": INKC}
                 if not i:
                     q.update(start=True)
+                pts.append(q); t += 40
+            for i in range(6):                              # paint still running at the Done, for it to dry
+                q = {"x": 140 + i * 22, "y": 380, "size": 30, "t": t, "color": "rgba(116, 82, 224, 0.55)"}
+                if not i:
+                    q.update(start=True, pen="water", wc=WC)
                 pts.append(q); t += 40
             pts.append(dry(t))                               # a Done: the take ends
             for i, tt in enumerate((20, 60, 100)):          # a new take, its clock from nothing
@@ -431,7 +436,8 @@ with sync_playwright() as pw:
             w = want(PTS, mode)
             server = _val._play_times({"strokes": PTS, "pauseMode": mode})[2]
             join = _db.played(PTS, mode)
-            got[mode] = {"pause after the first Let it dry": w[15] - w[14], "after the second": w[22] - w[21], "after the Done": w[27] - w[26]}
+            m1, m2, md = [i for i, q in enumerate(PTS) if (q.get("wc") or {}).get("do") == "done"]
+            got[mode] = {"pause after the first Let it dry": w[m1 + 1] - w[m1], "after the second": w[m2 + 1] - w[m2], "after the Done": w[md + 1] - w[md]}
             for name, seq in (("the Pad", js["pad"]), ("Home's cards", js["cards"]), ("the server's line", server), ("the draw-back's join", join)):
                 if [round(v) for v in seq] != w:
                     bad.append(f"{mode} {name}: {[round(v) for v in seq][13:18]} for {w[13:18]}")

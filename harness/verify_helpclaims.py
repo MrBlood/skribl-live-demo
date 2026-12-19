@@ -132,6 +132,8 @@ CLAIMS = {
                    # ...Let it dry and the drop (the canvas is alive, Dec 16)
                    "verify_letitdry.py::Let it dry is a moment of the take's",
                    "verify_letitdry.py::...it plays the drying as a time-lapse of about a second",
+                   # ...and a replay keeps that second (W1, Dec 19)
+                   "verify_letitdry.py::in the Pad's own replay of a painting at 1x, the pause after its Let it dry is a second",
                    "verify_letitdry.py::...full and breathing while the paint moves",
                    "verify_letitdry.py::...an outline while the paper is only damp",
                    "verify_letitdry.py::...and gone once it is dry",
