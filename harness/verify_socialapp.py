@@ -659,7 +659,9 @@ with sync_playwright() as pw:
                                        for v in gw.values()),
                   json.dumps({k: (v["corners"], v["paper"], v["word"], v["under"]) for k, v in gw.items()}))
             # The site's pages show the waving Blooby, in small, where they show Blooby: the sign-in page, joining (a link with no
-            # code still shows its card), recovery, a kind page (nobody there), and Activity's empty state.
+            # code still shows its card), recovery and Activity's empty state; and in his own frame and size, the kind cards
+            # say what happened in his pose (N5, the owner's "All yes", Dec 19): his question mark where somebody or a post
+            # isn't there (verify_social 11 reads every kind card).
             fresh = member(b, "pip_new", "Pip New")
             seen = {}
             for who, name, path in ((None, "sign in", "/social/signin"), (None, "joining", "/social/join"),
@@ -673,10 +675,14 @@ with sync_playwright() as pw:
                   const r = i.getBoundingClientRect(), c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                   return { src: i.getAttribute('src'), w: Math.round(r.width), nat: i.naturalWidth, painted: c === i }; }""")
                 close_ctx(ctx, pg)
-            check("where the site shows Blooby in small (sign in, joining, recovery, two kind pages, Activity's nothing yet)"
-                  " it is the waving Blooby (blooby-icon-180), 64px, loaded and painted (each kind page imports its card with the page's context)",
-                  all(v and v["src"].startswith("/social/static/blooby-icon-180.png") and v["w"] == 64 and v["nat"] == 180
-                      and v["painted"] for v in seen.values()), json.dumps(seen))
+            KIND = ("nobody there", "a post not there")
+            check("where the site shows Blooby in small (sign in, joining, recovery, Activity's nothing yet) it is the waving"
+                  " Blooby (blooby-icon-180), and on two kind cards his question mark (brand/kind-think.webp, N5), 64px,"
+                  " loaded and painted (each kind page imports its card with the page's context)",
+                  all(v and v["w"] == 64 and v["painted"]
+                      and (v["src"].startswith("/social/static/brand/kind-think.webp") and v["nat"] == 192 if name in KIND
+                           else v["src"].startswith("/social/static/blooby-icon-180.png") and v["nat"] == 180)
+                      for name, v in seen.items()), json.dumps(seen))
         except Exception as exc:  # noqa: BLE001
             stopped(3, exc)
 
