@@ -1216,7 +1216,13 @@ with sync_playwright() as sp:
     #   editor_draw.js (-1,077 B), which paid for the paint's hook in the
     #   stage and the Pencil's own layer with stroke layers off (app.js
     #   strokeCompositor, +336 B before). 170,694 measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 170_694, 153_800
+    # RAISED (Let it dry in every replay, W1: the owner's "All yes", Dec 19),
+    #   with verify_jsstrip's line, +209 B -- app.js's pauseAfter and its
+    #   LET_DRY_MS: every gap of the replay's clock asks it, a Let it dry's
+    #   kept up to a second. Nothing to spend first: lib/watercolor.js arrives
+    #   after the clock is built, so the rule cannot live there. 170,903
+    #   measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 170_903, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:
