@@ -5849,13 +5849,14 @@ print("PLAN " + json.dumps(out))
             global stage27
             pg.goto(BASE + "/social/?show=everyone")
             pg.wait_for_timeout(700)
-            home_go = pg.evaluate("() => { const a = document.querySelector('.wt-row .wt-go'); return a ? a.getAttribute('href') : null; }")
-            # CALLED FLOWS (the owner, Nov 28): the chip's words, the page's own name, and Watch's old address.
-            home_word = pg.evaluate("() => (document.querySelector('.wt-row .wt-go') || {}).innerText || null")
+            # THE WAY IN, AT THE TOP (the owner's "All yes", Dec 19, to the top-bar mock): the TV beside the ☰ on Home
+            # and the Gallery, named for the feed (it was a chip in Home's row and by the Gallery's title, Nov 28 on).
+            TVW = ("() => { const a = document.querySelector('header.top .top-tv');"
+                   " return a ? [a.getAttribute('href'), a.getAttribute('aria-label'), document.querySelectorAll('.wt-go').length] : null; }")
+            home_go, home_word, home_chips = pg.evaluate(TVW) or (None, None, None)
             pg.goto(BASE + "/social/explore")
             pg.wait_for_timeout(500)
-            gal_go = pg.evaluate("() => { const a = document.querySelector('.page-head .wt-go'); return a ? a.getAttribute('href') : null; }")
-            gal_word = pg.evaluate("() => (document.querySelector('.page-head .wt-go') || {}).innerText || null")
+            gal_go, gal_word, gal_chips = pg.evaluate(TVW) or (None, None, None)
             old_st, old_to = None, ""
             try:
                 urllib.request.build_opener(_NoRedirect).open(BASE + "/social/watch?show=everyone&start=abc", timeout=20)
@@ -5944,6 +5945,18 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(4500)
             stage27 = ("end", pg.url)
             end = pg.evaluate(W)
+            # THE CHIP'S THREE KEEP IT ALL SHOWING (the owner's "All yes", Dec 19, to the top-bar mock): on a phone
+            # what you are watching is one chip; open, nothing steps back however long it plays; closed again (a tap
+            # elsewhere, which does nothing more), quiet comes two seconds on as before. The long one, so it plays on.
+            pg.goto(BASE + f"/social/flows?show=everyone&start={longp}")
+            pg.wait_for_timeout(1200)
+            stage27 = ("chip", pg.url)
+            pg.tap("[data-wt-chip]")
+            pg.wait_for_timeout(2600)
+            chip_open = dict(pg.evaluate(W), open=pg.evaluate("() => document.querySelector('[data-wt-chip]').getAttribute('aria-expanded')"))
+            pg.touchscreen.tap(*spot["under"])
+            pg.wait_for_timeout(2600)
+            chip_shut = dict(pg.evaluate(W), open=pg.evaluate("() => document.querySelector('[data-wt-chip]').getAttribute('aria-expanded')"))
             # ON INTO WATCH: from the first post's own page, its full screen; ↓ goes to Watch from this post,
             # and so does a swipe up (a quick drag upward on the drawing).
             into = {}
@@ -5986,14 +5999,15 @@ print("PLAN " + json.dumps(out))
             check("from a post's full screen, ↓ or a swipe up carries on into Flows, which opens on that post",
                   all(v["url"] == f"/social/flows?start={first}" and v["on"] == first for v in into.values()), json.dumps(into))
             ok_in = (out_st in (301, 302, 303) and out_to.endswith("/social/") and home_go and home_go.startswith("/social/flows")
-                     and gal_go == "/social/flows?show=everyone")
-            check("the way in: a Flows chip at the end of Home's Following | Everyone and beside the Gallery's title; signed"
-                  " out, Flows is Home",
-                  ok_in, f"signed out {out_st}; Home {home_go!r}; Gallery {gal_go!r}")
+                     and gal_go == "/social/flows?show=everyone" and home_chips == 0 and gal_chips == 0)
+            check("the way in: the TV at the top of Home and the Gallery, beside the ☰ (the owner's \"All yes\", Dec 19; a chip"
+                  " in Home's row and by the Gallery's title before, and none left), the Gallery's opening Everyone; signed"
+                  " out, the feed is Home",
+                  ok_in, f"signed out {out_st}; Home {home_go!r}; Gallery {gal_go!r}; chips {home_chips} {gal_chips}")
             # CALLED BLOOBTOOB, LIVE (the owner, Dec 16: "I want bloobtoob live"; the name on trial in the notes
             # v3, Flows from Nov 28 until then): app.py turns social/brand.py's switch on, so both chips and the
             # page say BloobToob; the addresses stay /social/flows. verify_brand 5 holds the switch both ways.
-            check("CALLED BLOOBTOOB (the owner, Dec 16, Flows before): both chips say BloobToob, the page is"
+            check("CALLED BLOOBTOOB (the owner, Dec 16, Flows before): the TV on Home and on the Gallery is named BloobToob, the page is"
                   " \"BloobToob \u2014 Blooby\" (its heading BloobToob, its pill \"Show posts from\", Home's own words), and"
                   " Watch's old address lands on the feed with what it asked for",
                   (home_word or "").strip() == "BloobToob" and (gal_word or "").strip() == "BloobToob"
@@ -6034,6 +6048,11 @@ print("PLAN " + json.dumps(out))
                   " viewer picks carries on to the next",
                   at_long["on"] == longp and at_long["rate"] and abs(at_long["rate"] - 75 / 30) < 0.15
                   and carried["rate"] == 4, f"long {at_long['on']} at {at_long['rate']}; next at {carried['rate']}")
+            check("THE CHIP (Dec 19): its three open, nothing steps back two seconds and more into playing; closed by a tap"
+                  " elsewhere, which opens nothing, quiet comes as before",
+                  chip_open["open"] == "true" and chip_open["states"][0] == "playing" and not chip_open["quiet"]
+                  and chip_shut["open"] == "false" and chip_shut["quiet"] and chip_shut["url"] == "/social/flows",
+                  json.dumps({"open": chip_open, "shut": chip_shut})[:700])
             check("at the end it waits: \"Swipe up\" or \"↓ for the next\" under the drawing's own Watch again, nothing moves on",
                   end["hint"] and end["on"] == carried["on"], json.dumps({"hint": end["hint"], "on": end["on"], "was": carried["on"]}))
         except Exception as exc:  # noqa: BLE001
