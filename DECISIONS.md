@@ -68564,3 +68564,42 @@ dark, both editors:
 - docs/INTEGRATION.md ("Your brand on Skribl's editors": the slot its own
   width, the box placed for Blooby's mark, a mark of another shape may want
   numbers of its own), START-HERE's two rows.
+
+FOUND BY THE BATTERY'S FIRST RUN (7111959b), two things only the owner could
+decide, asked with pictures (now and each option, a 402 phone, light and
+dark), and the owner's "All yes" to both A's:
+- PAD and FLIP were 9.9px on a phone (half a box 70% of his height), and
+  verify_a11ypages A11Y 20 holds that no words are 10px or under (WAVE's very
+  small text; the owner's pick of v326). A: the same box, its letters never
+  under 10.1px (`max(10.1px, ...)`: 10.1 on a phone, 13.66 on a desk, as
+  before). B was 9.9 with the box the rule's one exception.
+- The box is about 13px wider than the written "flip", and on a 402 phone
+  with two pages Flip's wet drop no longer fits beside Play (40px of room for
+  the 45 flip.js `_wetFits` asks; it had 53). A: leave it, so on a 402 the
+  drop shows on the page's tile only, as on smaller phones, Let it dry in the
+  drawer as ever. B was the box's sides tighter, which fitted it at the
+  site's address but not in Skribl's own app. verify_letitdry's Flip part
+  taps the drop on a 440 phone now, and its header row reads the tile at 402.
+- And verify_theme: every near-grey token says its light value, so the
+  lilac's is said (the same: the box is the same on both headers).
+
+FOUND BY THE PR'S SMOKE: verify_surfaces holds every sheet's colours written
+straight into rules to a ceiling (styles.css 216), and the box's two made
+218. The purple is --accent-fill's own value (the role it was made for: a
+fill that carries words), and the lilac is named beside it,
+--accent-fill-lilac.
+
+FOUND LOOKING (the Pad's header measured while a take records, main beside
+the build): the box's look is written strongly, to win over Mobile's 15px
+`.brand > span`, and its display had come along and beat every rule that
+puts the lockup's pieces away. At the site's address (where the back arrow
+holds the lockup, so only `body.recording .brand > span` puts it away) a
+take recording on a phone kept the box and pushed the take's readout 21px
+right of the middle. Its display is written weakly now, on its own, and a
+new row in verify_hello holds it: put away while a take records and back
+after Done, and put away by fitBrand's brand-collapsed and tag-collapsed;
+red with the display back in the strong rule, green as built. (verify_ux's
+row of the take centred reads Skribl's own address, where the whole lockup
+goes, so it could not see this.) With a take saved, the box shows at every
+width down to 375; at 360 fitBrand sheds it (tag-collapsed) and Record's
+words, where the written word fitted.
