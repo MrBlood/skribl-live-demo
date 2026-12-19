@@ -68083,3 +68083,97 @@ suites (the editors do not change).
 
 NOT TESTED HERE: Safari and a real iPhone's touch (Chromium's touch input
 here, through CDP), Segoe UI.
+
+## After v331 -- "Drawn in 47 min" on the wrapping (W7: the owner's "Yes", Dec 19 early morning)
+
+The next in FUTURE.md 6ay's order, W7, Cal's "blind date made honest" from
+the owner's wrapper ideas (Dec 5: "'blind date' notes listing mood, palette
+and tools"): one quiet line on the paper from what only Skribl knows. The
+owner's "Yes" to start it came at 2:19 AM.
+
+FOUND READING THE RECORD, before any mock: on a card at rest Play already
+says how long the drawing took (its pill: "drawn in 15 sec", a Flip's "12
+pages"; inlineplayer.js `says`, where the box has no line or its line
+waits), and a wrapped card puts the Open tag where Play was (the Wrap mock's
+answer 7), so the time went with Play. The drawing's own page says it under
+the paper (its line) and its Gallery tile says it ("Ana · 15 sec"); only the
+cards lost it.
+
+Mocked on the real Home ("Drawn in 47 min on the wrapping (W7)",
+https://claude.ai/artifact/VPAPd4H6grXiPoa8SuXLgw): today's plain card, its
+wrapped card and the drawing's page beside A, the Open tag says it, "Open ·
+drawn in 15 sec" (Cal's pick: the same words in the same place as every
+other card, nothing new on the paper), and B, a small label of its own at
+the paper's top left; on a phone and a desk, light and dark, with a drawing
+made slowly ("1 hr 39 min") for the room beside the turned corner,
+measured. Three picks, Cal's first in each, asked in plain words under the
+pictures; the owner: "Yes".
+
+1. A, THE OPEN TAG SAYS IT.
+2. NO SWITCH for the artist (its page and its Gallery tile say the time
+   anyway, so a switch could hide it on cards alone; the Post sheet is long
+   already).
+3. NO COLOURS, not now (the time is the tease; colours begin to describe
+   the picture, and on a phone the tag would reach the turned corner).
+
+BUILT as mocked:
+- THE WORDS ARE PLAY'S (inlineplayer.js): the player works out what its Play
+  would say, as before, and hands it on (`me.says`: all of it, and the time
+  alone), for a wrapped box as for any. Nothing else in the player changes,
+  and every page that shows a post pays nothing it did not before (the
+  in-post player's ratchet, 14 B to spare).
+- THE TAG SAYS THEM (lib/wrapopen.js card(), fetched for a wrapped card
+  alone; wrapopen.css `.wrap-open-says`): after Open, in 400 to Open's 600,
+  "· drawn in 15 sec"; the longest that fits the tag's room (the paper's
+  width, 10px in, and short of a turned corner's grip by 8px), all, or the
+  time alone as Play keeps it, then Open alone; refitted as the box and the
+  turned corner are sized. Every way a paper comes off; a card's in a drawn
+  comment and a letter too. In full screen the tag moves to the paper's top
+  corner with its words.
+- AS MEASURED IN THE MOCK: "Open · drawn in 15 sec" 201 × 36px on a phone's
+  card, 27px clear of the turned corner; the slow one there says "Open · 1
+  hr 39 min" (171px; all its words would be 232 in its room of 210); on a
+  desk all of them.
+- UNCHANGED: the drawing's own page (its line says it), the Gallery's tile,
+  the card's name (it said the time already, so a screen reader hears
+  nothing new), a plain card.
+
+WHAT IT DOES TO THE PAD AND FLIP: shared. The player works the words out
+for a Pad drawing and a Flip alike (a Flip's tag says its pages); the
+editors and the Post sheet do not change.
+
+CHECKS:
+- verify_socialposts 32 (verify_socialposts2 runs it), item 18 (new, two
+  rows): on a card that lifts, one that peels and a Flip, the tag's words
+  are what the box's own Play would say, the longest of them the tag itself
+  measures into its room (so the rule is checked in whatever face draws
+  it, CI's DejaVu Sans included, never a width tuned here), quieter than
+  Open, the card's name saying them; a drawing made slowly (1 hr 18 min)
+  says the time alone beside its corner on a phone, and a plain card is as
+  it was. Item 1 reads the tag's word "Open" alone now (it read the tag's
+  whole text, which is "Open · drawn in 1 sec" there now).
+- CALIBRATED, five breaks, one at a time, each file put back: no words
+  handed to the tag (both rows red); the turned corner ignored and no
+  falling back to the time alone (the slow one's row); the words not
+  quieter (both); the time alone first (the first row).
+- verify_jsstrip: the wrap module's ratchet RAISED again, +700 B (17,042)
+  and its sheet +59 B (1,875), fetched for a wrapped drawing alone.
+- docs/SOCIAL-SITE.md section 138, docs/INTEGRATION.md ("A drawing wrapped
+  in paper"), START-HERE's invariants, FUTURE.md 6av and 6ay.
+
+THE BATTERY: run_parallel -j 4 on the committed tree, 37 suites (every site suite, the
+in-post player's script being on every page that shows a post; the paper, the players, the docs
+and the seams), drawn in CI's DejaVu Sans: 37 of 37 ok, none intermittent. socialposts 86/86,
+socialposts2 152/152, wrapopen 50/50, social 59/59, socialactivity 51/51, socialapp 135/135,
+socialart 95/95, socialauth 99/99, socialbookmarks 37/37, socialcomments 200/200, socialdrawback
+246/246, socialfirst 33/33, socialfollow 89/89, socialinput 13/13, socialletters 59/59,
+sociallikes 114/114, socialmentions 51/51, socialmute 70/70, socialprofile 118/118, socialpush
+118/118, socialreposts 116/116, socialsafety 40/40, socialsearch 53/53, socialsettings 61/61,
+inline 235/235, jsstrip 40/40, player_isolation 85/85, letterpages 7/7, docs 164/164, seam
+602/602, hostseams 200/200, surfaces 16/16, a11ypages 162/162, csp 34/34, studio 77/77, lock
+52/52, brand 29/29. Not run: contrast and contrastdark (no colour or token changed: the tag's own
+ink, 16.5 on its warm white), the editors' suites (they do not change), wrappaper (the Post sheet
+does not change).
+
+NOT TESTED HERE: Safari, a real iPhone, Segoe UI and SF (the fit is
+measured on the tag's own width, so it follows them).
