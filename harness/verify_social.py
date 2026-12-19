@@ -170,6 +170,53 @@ print("RESULT " + json.dumps({{"social": c.get("/social/").status_code,
 
 #: How it works made to break, for part 10: once plainly, once after a write
 #: the database refused. Prints its own RESULT line before the app's.
+# THE KIND CARDS' BLOOBY (part 11): every small kind page drawn by the site's
+# own _page in a process of its own, under an extra address on the site's
+# blueprint (so its hooks and context run as for any page of its own), each
+# card's picture read, and each picture fetched and looked at: its size, the
+# lilac at its corners and its top middle (where a star would show), and where
+# his ink is.
+KIND_PRELUDE = r"""
+import io as _io, json as _j, re as _re
+from PIL import Image as _I
+from app import app as _a, db as _db
+from social.accounts import _page as _pg
+_K = {"broke": ("broke.html", 500, {}), "stale": ("stale.html", 403, {"hide_nav": True}),
+      "limited": ("limited.html", 429, {"hide_nav": True}), "resting": ("resting.html", 503, {"hide_nav": True}),
+      "lost": ("lost.html", 404, {}), "post_gone": ("post_gone.html", 404, {}),
+      "nobody": ("nobody.html", 404, {"handle": "ana"}), "deleted": ("deleted.html", 200, {})}
+def _kind(name):
+    f, st, kw = _K[name]
+    return _pg(f, st, here=name, **kw)
+_a.add_url_rule("/social/__kind/<name>", endpoint="social.__kind", view_func=_kind)
+with _a.app_context():
+    _db.create_all()
+_t = _a.test_client()
+def _look(src):
+    r = _t.get(src)
+    try:
+        im = _I.open(_io.BytesIO(r.get_data())).convert("RGB")
+    except Exception as e:
+        return {"status": r.status_code, "error": str(e)}
+    w, h = im.size
+    g = im.convert("L")
+    ink = g.point(lambda v: 255 if v < 70 else 0).getbbox()
+    return {"status": r.status_code, "type": r.headers.get("Content-Type"), "size": [w, h],
+            "corners": [im.getpixel(q) for q in ((3, 3), (w - 4, 3), (3, h - 4), (w - 4, h - 4))],
+            "top": im.getpixel((w // 2, round(h * 0.035))), "ink": ink}
+_out = {}
+for _n in _K:
+    _r = _t.get("/social/__kind/" + _n, headers={"Accept": "text/html"})
+    _h = _r.get_data(as_text=True)
+    _m = _re.findall(r'<img class="si-icon" src="([^"]+)"([^>]*)>', _h)
+    _out[_n] = {"status": _r.status_code, "imgs": [[s, a] for s, a in _m],
+                "look": _look(_m[0][0]) if _m else None}
+_out["icon"] = _look("/social/static/blooby-icon-180.png")
+print("RESULT " + _j.dumps(_out))
+raise SystemExit(0)
+"""
+
+
 BROKE_PRELUDE = r"""
 import json as _j
 from app import app as _a, db as _db
@@ -1655,6 +1702,65 @@ with sync_playwright() as p:
             check(f"something broke ({how}), asked by a script: the bare 500 it always read, not the page",
                   got.get("script") == 500 and "si-card" not in (got.get("script_body") or ""),
                   f"{got.get('script')}; {(got.get('script_body') or '')[:80]!r}")
+
+    # ------------------------------------------------------------------ 11
+    if part(11, "the kind cards' Blooby says what happened: his oops, him asleep, his question mark (N5)"):
+        # N5, the owner's "All yes", Dec 19: each small kind card wears what it says in his pose, in the waving
+        # icon's own frame (social/templates/social/_kind.html, brand/kind-<pose>.webp), the same 64px.
+        kinds = ask_app(prelude=KIND_PRELUDE)[0] or {}
+        want = {"broke": "oops", "stale": "oops", "limited": "sleep", "resting": "sleep",
+                "lost": "think", "post_gone": "think", "nobody": "think", "deleted": None}
+        worn = {}
+        for n_, pose in want.items():
+            got = kinds.get(n_) or {}
+            imgs = got.get("imgs") or []
+            src = imgs[0][0] if len(imgs) == 1 else None
+            worn[n_] = (src or "").split("?")[0].rsplit("/", 1)[-1] or None
+        check("each kind card's Blooby says what happened: something broke and a page gone stale his oops, sign-in"
+              " resting and lots of tries him asleep, a page, a post and a person not there his question mark; a"
+              " goodbye (Your account is deleted) still waves; one picture each, at 64px, saying nothing aloud",
+              all(worn[n_] == (f"kind-{pose}.webp" if pose else "blooby-icon-180.png") for n_, pose in want.items())
+              and all(len((kinds.get(n_) or {}).get("imgs") or []) == 1
+                      and 'alt="" width="64" height="64"' in (kinds[n_]["imgs"][0][1]) for n_ in want),
+              json.dumps(worn))
+        icon = kinds.get("icon") or {}
+
+        def near(c1, c2, tol=12):
+            return c1 is not None and c2 is not None and all(abs(x - y) <= tol for x, y in zip(c1, c2))
+        looks = {}
+        for pose, n_ in (("oops", "broke"), ("sleep", "resting"), ("think", "lost")):
+            lk = (kinds.get(n_) or {}).get("look") or {}
+            ink = lk.get("ink") or [0, 0, 0, 0]
+            w_, h_ = (lk.get("size") or [0, 0])
+            looks[pose] = dict(lk, frame=all(near(a_, b_) for a_, b_ in zip(lk.get("corners") or [None] * 4, icon.get("corners") or []))
+                               and near(lk.get("top"), icon.get("top")),
+                               inside=ink[0] >= 3 and ink[1] >= 3 and ink[2] <= w_ - 3 and ink[3] <= h_ - 3,
+                               tall=(ink[3] - ink[1]) / max(1, h_))
+        check("...each picture his waving icon's own frame: served, 192px square, the lilac at its corners and at its"
+              " top middle as the waving icon's (no star), and he is inside it, more than half its height (his oops's"
+              " hands, flung wide, are fitted in)",
+              all(v.get("status") == 200 and v.get("size") == [192, 192] and v.get("frame") and v.get("inside")
+                  and v.get("tall", 0) > 0.5 for v in looks.values()),
+              json.dumps({k: {x: v.get(x) for x in ("status", "size", "frame", "inside", "tall", "ink", "corners", "top")}
+                          for k, v in looks.items()} | {"icon": {x: icon.get(x) for x in ("corners", "top")}})[:900])
+        # AS PAINTED, on the page a wrong address lands on: his question mark, loaded, at 64px.
+        for scheme in ("light", "dark"):
+            ctx = b.new_context(color_scheme=scheme, **PHONE)
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: errs.append(f"kind card: {e}"))
+            pg.goto(SITE + "/no-such-page-here")
+            pg.wait_for_load_state("load")
+            pg.wait_for_function("() => { const i = document.querySelector('.si-icon'); return i && i.complete; }", timeout=10000)
+            pg.evaluate("() => { const s = document.getElementById('bloobySplash'); if (s) s.remove(); }")
+            pg.wait_for_timeout(200)
+            seen = pg.evaluate("""() => { const i = document.querySelector('.si-icon'), r = i.getBoundingClientRect();
+              const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return { src: i.getAttribute('src').split('?')[0].split('/').pop(), w: r.width, h: r.height,
+                       natural: i.naturalWidth, painted: at === i, title: document.querySelector('.si-title').textContent }; }""")
+            ctx.close()
+            check(f"...and painted ({scheme}): a wrong address's card shows his question mark, loaded, at 64px",
+                  seen["src"] == "kind-think.webp" and seen["w"] == 64 and seen["h"] == 64 and seen["natural"] == 192
+                  and seen["painted"] and seen["title"] == "That page isn’t here", json.dumps(seen))
 
     check("no page errors on the site's pages", not errs, "; ".join(errs[:2]))
     b.close()
