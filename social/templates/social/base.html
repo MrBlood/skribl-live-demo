@@ -203,8 +203,9 @@
     rail tab under the Gallery. Its address from where you are: Everyone
     from the Gallery, as the Gallery's chip opened it; anywhere else what
     you picked on Home (watch.py). Its mark the TV while the name on trial
-    is on (social/brand.py, flows_ui), else Flows' play. #}
-{% set tv_href = url_for('social.watch', show='everyone') if here == 'explore' else url_for('social.watch') %}
+    is on (social/brand.py, flows_ui), else Flows' play. Only for somebody
+    signed in: a site without accounts has no feed to go to (verify_social). #}
+{% if accounts and me %}{% set tv_href = url_for('social.watch', show='everyone') if here == 'explore' else url_for('social.watch') %}{% endif %}
 {% macro flows_ic() %}{% if flows_ui is defined and flows_ui.preview %}{{ ic.tv() }}{% else %}{{ ic.play() }}{% endif %}{% endmacro %}
 {# Two wordmarks, one shown at a time: the phone's at the top of the page,
    the desk's at the top of the rail. Both are blooby. (social/_blooby_mark.html:

@@ -174,11 +174,11 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      by themselves leave a wrapped one for a tap: a post's own page, Flows, a
      comment's drawing landed on, a letter's first draw. A Flip opens the
      same way.
- 35. FLOWS WEARS MAKE'S ENAMEL (the owner's "yes, give flows the enamel",
-     Dec 10): Home's Flows chip wears the shadow Make's purple wears, phone
-     and desk, light and dark, read off the paint at 2x (a line of light
-     inside its top, a darker one inside its foot, against its fill), and
-     brightens under a mouse on a desk as Make does.
+ 35. BLOOBTOOB'S CHIP IS GONE, ITS ENAMEL WITH IT (the owner's "All yes",
+     Dec 19, to the top-bar mock; the chip wore Make's enamel from Dec 10):
+     on Home and the Gallery, phone and desk, light and dark, no chip; on a
+     phone the way in is the TV at the top, plain, on a desk the rail's
+     tab.
 
 SOCIALPOSTS_PART=<n>[,<m>] runs those sections only (calibration); a section
 makes the people it needs. Every row was shown red by breaking one part and
@@ -5494,6 +5494,10 @@ print("PLAN " + json.dumps(out))
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
                     cctx, cpg = browser_as(b, cris, screen, scheme)
+                    # AT REST IS AFTER THE TV'S TIP (Dec 19): the first time the TV shows on a phone its tip floats
+                    # under it a moment, once, with the toast's one shadow (below, the sheet's things that float);
+                    # this person has seen it, as everybody has after that first moment.
+                    cctx.add_init_script("try { localStorage.setItem('blooby.tvTip', '1'); } catch (e) {}")
                     for name, path in (("Home", "/social/?show=everyone"), ("a post", f"/social/p/{ids23[0]}"), ("the Gallery", "/social/explore"),
                                        ("your profile", "/social/@crisv/gallery"), ("Settings", "/social/you"),
                                        # A POST'S TILE IS SEARCH'S since step 3 (the Gallery and a profile's are the wall).
@@ -5594,10 +5598,13 @@ print("PLAN " + json.dumps(out))
                   " foot), over its edge and the page's line; a sheet casts nothing and has a line of light along its top;"
                   " the play pill on a drawing has a hairline and 1px/2px (nothing over 2px); light and dark",
                   floating("light") and floating("dark"), json.dumps({"floats": floats, "pill": {k: (v or {}).get("the pill") for k, v in heights.items()}})[:700])
-            want_soft = {".mu-toast", ".mn-list"}
+            # BloobToob's top (the owner's "All yes", Dec 19, to the top-bar mock, which drew them so): the TV's
+            # tip, once, and the chip's three, open over the drawing, float, so each wears the toast's one shadow.
+            want_soft = {".mu-toast", ".mn-list", ".tv-tip", ".wt-shows"}
             check("AND THE SITE'S SHEET DECLARES NO OTHER SOFT SHADOW, whatever the state: every box-shadow and text-shadow"
-                  " in social.css resolved in light and in dark, and the only rules with a soft layer are the two things"
-                  " that float (the toast and the list under an @), each the same one shadow",
+                  " in social.css resolved in light and in dark, and the only rules with a soft layer are the things that"
+                  " float (the toast, the list under an @, and since Dec 19 the TV's tip and BloobToob's three), each the"
+                  " same one shadow",
                   all(v and v["rules"] > 800 and v["shadows"] > 60 and not v["lost"] and {s[0] for s in v["soft"]} == want_soft
                       and all(s[1] == [[12, 22, -12]] for s in v["soft"]) for v in (sheet23.get("light"), sheet23.get("dark"))),
                   json.dumps(sheet23)[:600])
@@ -7904,50 +7911,32 @@ registerProcessor('skr-rec', SkrRec);"""
     # shadow Make's purple wears (the bar's circle on a phone, the rail's pill on a desk), read as painted at 2x:
     # a line of light just inside its top and a darker one just inside its foot, against its fill; under a mouse
     # on a desk it brightens as Make does.
-    if part(35, "Flows wears Make's enamel: the light along its top and the line under it, as Make's purple does; brighter under a mouse"):
+    if part(35, "BloobToob's chip is gone, its enamel with it: the way in is the TV at the top of a phone, the rail's tab on a desk"):
+        # FLOWS WORE MAKE'S ENAMEL from Dec 10 (the owner: "yes, give flows the enamel"), as a chip at the end of
+        # Home's row and beside the Gallery's title. The owner's "All yes" to the top-bar mock (Dec 19) made the way
+        # in a TV at the top of the page, beside the ☰, in the bell's ink with nothing round it, and a tab in a
+        # desk's rail: the chip went, and its enamel with it (verify_brand 5 holds the way in, both ways).
         try:
-            ENAMEL35 = """() => { const f = document.querySelector('.wt-row .wt-go');
-              const m = [...document.querySelectorAll('.nav .tab-make')].find(e => e.getClientRects().length);
-              const mi = m && m.querySelector('.tab-ic'), made = mi && getComputedStyle(mi).boxShadow !== 'none' ? mi : m;
-              if (!f || !made) return null; const b = f.getBoundingClientRect(), cs = getComputedStyle(f);
-              // Where the chip's content starts: its play mark, or where a phone hides the mark (BloobToob's TV,
-              // 390-449px: social.css, .wt-row[data-bloobtoob]) its word. A Range over its contents leaves out
-              // what is not drawn; the hidden mark's own box was all zeros, and the fill was read off the page.
-              const rg = document.createRange(); rg.selectNodeContents(f);
-              return { flows: cs.boxShadow, make: getComputedStyle(made).boxShadow, filter: cs.filter,
-                       box: [b.left, b.top, b.width, b.height], icLeft: rg.getBoundingClientRect().left }; }"""
+            WAY35 = """() => { const seen = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+              const tv = document.querySelector('header.top .top-tv'), tab = document.querySelector('.nav .tab-tv'), cs = tv && getComputedStyle(tv);
+              return { chips: document.querySelectorAll('.wt-go').length, tv: seen(tv), tab: seen(tab),
+                       plain: !!cs && cs.boxShadow === 'none' && /rgba\\(.*, 0\\)$|transparent/.test(cs.backgroundColor) }; }"""
             fl = someone(b, "flo35", "Flo Reyes")
-            rows35, hover35 = {}, {}
+            rows35 = {}
             for screen in ("phone", "desk"):
                 for scheme in ("light", "dark"):
-                    ctx, pg = browser_as(b, fl, screen=screen, scheme=scheme, scale=2)
-                    pg.goto(BASE + "/social/")
-                    pg.wait_for_timeout(700)
-                    m35 = pg.evaluate(ENAMEL35)
-                    if m35:
-                        img35 = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
-                        x0, y0, w0, h0 = m35["box"]
-                        lum = lambda p: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]
-                        # the fill: the chip's left padding, half way down, clear of its mark or its word
-                        fill = img35.getpixel((round((x0 + (m35["icLeft"] - x0) / 2) * 2), round((y0 + h0 / 2) * 2)))
-                        # just inside its top and its foot, at its middle (its sides round off)
-                        top = img35.getpixel((round((x0 + w0 / 2) * 2), round(y0 * 2) + 1))
-                        foot = img35.getpixel((round((x0 + w0 / 2) * 2), round((y0 + h0) * 2) - 2))
-                        m35.update(fill=fill, top=top, foot=foot, lit=round(lum(top) - lum(fill), 1), dark=round(lum(fill) - lum(foot), 1))
-                    rows35[f"{screen} {scheme}"] = m35
-                    if screen == "desk" and m35:
-                        pg.mouse.move(m35["box"][0] + m35["box"][2] / 2, m35["box"][1] + m35["box"][3] / 2)
-                        pg.wait_for_timeout(250)
-                        hover35[scheme] = pg.evaluate("() => getComputedStyle(document.querySelector('.wt-row .wt-go')).filter")
+                    ctx, pg = browser_as(b, fl, screen=screen, scheme=scheme)
+                    for where, path in (("Home", "/social/"), ("the Gallery", "/social/explore")):
+                        pg.goto(BASE + path)
+                        pg.wait_for_timeout(500)
+                        rows35[f"{where}, {screen} {scheme}"] = pg.evaluate(WAY35)
                     close_ctx(ctx, pg)
-            bad35 = [k for k, r in rows35.items()
-                     if not r or r["flows"] == "none" or r["flows"] != r["make"] or r["lit"] < 8 or r["dark"] < 8]
-            check("Home's Flows wears Make's enamel, phone and desk, light and dark: the shadow Make's purple wears,"
-                  " read as painted at 2x as a line of light just inside its top and a darker one inside its foot",
-                  not bad35, json.dumps({k: (r and {q: r[q] for q in ("lit", "dark", "fill", "top", "foot")}) for k, r in rows35.items()}
-                                        | {"unlike": bad35, "flows": (rows35.get("phone light") or {}).get("flows")})[:700])
-            check("...and under a mouse on a desk it brightens as Make does (brightness 1.08), light and dark",
-                  hover35 and all(v == "brightness(1.08)" for v in hover35.values()), json.dumps(hover35))
+            bad35 = [k for k, r in rows35.items() if r["chips"] or (r["tv"] and not r["plain"])
+                     or (r["tv"], r["tab"]) != ((True, False) if ", phone" in k else (False, True))]
+            check("BLOOBTOOB'S CHIP IS GONE, its enamel with it (the owner's \"All yes\", Dec 19): on Home and the Gallery,"
+                  " phone and desk, light and dark, no chip; on a phone the way in is the TV at the top, plain (no fill, no"
+                  " shadow), on a desk the rail's tab",
+                  len(rows35) == 8 and not bad35, json.dumps({"bad": bad35, "rows": rows35})[:700])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(35, exc)
 
