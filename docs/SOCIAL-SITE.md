@@ -7603,7 +7603,11 @@ all three picks (DECISIONS.md, "The Studio's next bits").
   Undo can take back is done half an hour and more after the last (a line,
   a fill, a stamp, words, a page made or let go, a move). Opening it,
   playing it or looking at it is no sitting; Clear all pages starts over
-  with none, and its Undo brings them back. Counted by the Pad's own rule
+  with none, and its Undo brings them back. A Flip begun before its takes
+  were kept (before Dec 19) counts that work as one sitting more, its day
+  unknown, as the Pad counts the lines before its first take (`{at: 0, end:
+  0}` first, put there by the first thing done to it, so opening it still
+  changes nothing). Counted by the Pad's own rule
   (`validation.py` `_flip_sittings`). Its tile says "3 sittings · 3 pages",
   the easel "Started 3 weeks ago · 3 sittings" and its pill "3 pages, over 3
   weeks", or "3 pages" where the whole does not fit; posted, the same, the
@@ -7618,7 +7622,8 @@ painted, where it sits and its name, light and dark, phone and desk; at 100
 the full line, and a save past it refused in the Studio's words; a deletion
 said at once, from 100 and from 90) and 21 (the real Flip keeps its takes,
 in the drawing and its autosave, and none for opening, playing or looking;
-Clear all pages and its Undo; the rule; the tile, the easel and the pill; a
+Clear all pages and its Undo; a Flip begun before them, opened, cleared and
+drawn on; the rule; the tile, the easel and the pill; a
 tall thin Flip keeping its pages; released by Flip's own Post, the line has
 the count and the span and no drawing anybody can fetch holds a time);
 `verify_clouddrafts.py` (the words elsewhere).

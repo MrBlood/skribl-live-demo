@@ -68228,8 +68228,12 @@ BUILT as mocked:
   done (noteAction: a line, a fill, a stamp, words, a page made or let go,
   a move) half an hour and more after the last, the Pad's own gap. Opening,
   playing or looking makes none; Clear all pages and New start with none,
-  and their Undo brings them back; drawing back starts with none. The
-  server counts them by the same half hour (`validation.py`
+  and their Undo brings them back; drawing back starts with none. A Flip
+  begun before its takes were kept (lines and no takes when it is opened)
+  counts that work as one sitting more, its day unknown, as the Pad counts
+  the points before its first take: `{at: 0, end: 0}` first, put there by
+  the first thing done to it, so opening it still changes nothing; nothing
+  in `over`. The server counts them by the same half hour (`validation.py`
   _flip_sittings), told from the Pad's takes by their shape, never the
   drawing's kind: a Flip of one page posts as a replay and keeps its own. A
   Flip with nothing drawn has none. Its draft's line carries its `pages`,
@@ -68253,6 +68257,11 @@ FOUND WHILE BUILDING:
 - The count is a flex item of its heading, so the heading's spoken name has
   a space before it whatever the source says (taking the space out of the
   template was no break, calibration's R5); the space is kept for the text.
+- Flips begun before today: the first build counted from the first sitting
+  after, so an old Flip added to would have said "1 sitting". Found reading
+  the Pad's rule again while the battery ran (the points before its first
+  take are one sitting more); the battery was stopped five minutes in and
+  run again on the tree with the marker.
 - The in-post player paid 14 B served for the Flip's words (inlineplayer.js
   `bare`, the pages alone where the whole does not fit), exactly the 14 B
   of margin W7 left: the embed is at its ratchet, 95,367 B, with none to
@@ -68271,18 +68280,21 @@ CHECKS:
   heading's name, light and dark, phone and desk; at 100 the full line,
   and a save past it refused (409) in the Studio's words; a deletion said
   at once, from 100 and from 90.
-- verify_studio 21 (new, six rows): the real Flip keeps its takes as it is
-  drawn, in the drawing and its autosave; reloaded, played and stopped, as
-  they were; Clear all pages and its Undo; counted by the rule (in any
-  order, past what is not a stretch, half an hour one sitting, nothing
-  drawn none, one page its own); the tile, the easel and its pill; a tall
+- verify_studio 21 (new, seven rows): the real Flip keeps its takes as it
+  is drawn, in the drawing and its autosave; reloaded, played and stopped,
+  as they were; Clear all pages and its Undo; a Flip begun before them
+  (opened: nothing; a line: the marker first, then its own; opened again:
+  kept; cleared and drawn on: its own alone; the clear's Undo: as it was);
+  counted by the rule (in any order, past what is not a stretch, half an
+  hour one sitting, nothing drawn none, one page its own, the marker one
+  more and no time, alone nothing); the tile, the easel and its pill; a tall
   thin Flip keeping its pages; released by Flip's own Post, its line has
   the count and the span and neither the stored drawing nor the one anybody
   can fetch holds a time.
 - verify_seam and verify_hostseams: max_drafts exported, reading the
   setting only, documented; its default and a site's own.
 - verify_clouddrafts: the wall's words outside a Studio.
-- CALIBRATED, 31 breaks, each in a scratch copy of the tree, the part it
+- CALIBRATED, 37 breaks, each in a scratch copy of the tree, the part it
   reads run there, every one red where meant: the count from 90 (none, and
   from 80), the heading not laid out, the count centred instead of on its
   baseline (0.7px off: the tolerance was 1px and let it through, so it is a
@@ -68295,7 +68307,9 @@ CHECKS:
   pages on the tile, none of the easel's "over" for a Flip, the pill's
   "over" a Pad's alone, a Flip's line dropped at posting, Flip's Post
   without its takes, the post keeping the times, the fallback to the pages
-  missing either way.
+  missing either way; and the marker never noted, never put first, lost on
+  opening again, not counted, kept through a clear, or not brought back by
+  its Undo.
 - docs/SOCIAL-SITE.md section 139, docs/INTEGRATION.md (a Flip's takes and
   its line; max_drafts), START-HERE's Studio row, FUTURE.md 6ay.
 

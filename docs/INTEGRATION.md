@@ -270,8 +270,11 @@ artist drew. The player says it after the time, "drawn in 4 hr 12 min, over
 A Flip keeps its sittings too (M4, Dec 19), by the same half hour: its takes
 are stretches of work (`[{"at": ms since 1970, "end": ms}]`, a new one when
 something Undo can take back is done half an hour and more after the last),
-since a Flip draws on any page in any order and a take names no point. Its
-stored line has `"sittings"` and `"over"` and no `"begins"` (its pages play
+since a Flip draws on any page in any order and a take names no point; a
+Flip begun before its takes were kept starts them with `{"at": 0, "end": 0}`,
+that work one sitting more, its day unknown, as the Pad counts the points
+before its first take. Its stored line has `"sittings"` and `"over"` and no
+`"begins"` (its pages play
 in their order, not the order they were drawn in), and its pill says them
 after its pages, "3 pages, over 3 weeks", or its pages alone where the whole
 does not fit. A Flip of one page posts as a replay and keeps its own.
