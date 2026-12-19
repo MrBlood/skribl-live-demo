@@ -6755,7 +6755,8 @@ print("PLAN " + json.dumps(out))
               return { cls: a.className, label: a.getAttribute('aria-label'), wrap: JSON.parse(a.getAttribute('data-skribl-wrap') || 'null'),
                        veil: veil ? getComputedStyle(veil).display : null, controls: ctl ? getComputedStyle(ctl).display : null,
                        box: R(a), tag: R(tag), tagShown: !!(open && getComputedStyle(open).display !== 'none'),
-                       words: tag ? tag.textContent.trim() : null, font: tag ? getComputedStyle(tag).fontFamily : null,
+                       words: tag ? (tag.querySelector('span:not(.wrap-open-says)') || tag).textContent.trim() : null,
+                       font: tag ? getComputedStyle(tag).fontFamily : null,
                        pillFont: pill ? getComputedStyle(pill).fontFamily : null, bow: (a.querySelector('.wrap-open-tag path') || {}).outerHTML || null,
                        paper: paper ? paper.tagName : null, ground: paper ? paper.style.backgroundColor : null,
                        poster: !!a.querySelector('.skribl-inline-poster'), state: a._skriblInline ? a._skriblInline.state().state : null }; }""".replace("ON32", ON32)
@@ -7192,6 +7193,68 @@ print("PLAN " + json.dumps(out))
                   and h_back["state"] == "idle" and h_back["poster"],
                   json.dumps({"held": h_short and h_short["gone"], "rest": h_rest2 and h_rest2["gone"],
                               "after": h_back and {k: h_back.get(k) for k in ("gone", "wrapped", "state")}}))
+            # 18. ITS TAG SAYS WHAT PLAY SAYS (W7, "Drawn in 47 min" on the wrapping; the owner's "Yes", Dec 19): on a
+            # card at rest Play says how long its drawing took; a wrapped card's Open tag says it after Open, quieter,
+            # where it has room (the paper's width, 10px in, short of a turned corner by 8px); where it does not fit,
+            # the time alone, as Play keeps it; then Open alone. Read in the tag's own face: what it should say is the
+            # longest of the words (all, or the time alone) that the tag itself measures into its room, so the rule
+            # is checked, never a width tuned to this box's font. A drawing made slowly is the one that runs long.
+            long_body = drawing(seed=3209)
+            for p_ in long_body["frames"][0]["strokes"]:
+                p_["t"] *= 4000   # the same doodle drawn slowly: 1 hr 18 min
+            long_body["wrap"] = {"paper": {"see": 0}}
+            long_body["wrapPaper"] = paper_png(816, 612)
+            long_body["thumbnail"] = wrapped_card(816, 612)
+            st_l, j_l = c32.post_json("/social/posts", {"words": "Section 32, it took a while", "payload": long_body})
+            long32 = j_l.get("post") if st_l == 200 and isinstance(j_l, dict) else None
+            TAG32 = """(id) => { const a = ON32; if (!a) return null; const p = a.querySelector('.wrap-open'), pill = a.querySelector('.wrap-open-tag'),
+                sp = a.querySelector('.wrap-open-says'), gr = a.querySelector('.wrap-grip'), play = a.querySelector('.skribl-inline-play span:last-child');
+              const words = play ? play.textContent : null;
+              if (!p || !pill) return { tag: false, words: words };
+              const r = p.getBoundingClientRect(), room = r.width - 10 - (gr ? gr.offsetWidth + 8 : 10);
+              const shown = sp && !sp.hidden ? sp.textContent.replace(/^\\u00b7 /, '') : null;
+              let want = null;
+              if (sp && words) {
+                const keep = [sp.textContent, sp.hidden], brief = words.replace(/^drawn in /, '');
+                for (const w of brief !== words ? [words, brief] : [words]) {
+                  sp.hidden = false; sp.textContent = '\\u00b7 ' + w;
+                  if (pill.getBoundingClientRect().width <= room) { want = w; break; } }
+                sp.textContent = keep[0]; sp.hidden = keep[1]; }
+              const t = pill.getBoundingClientRect();
+              return { tag: true, words: words, shown: shown, want: want, room: Math.round(room), right: Math.round(t.right - r.left),
+                weight: sp ? getComputedStyle(sp).fontWeight : null, open: getComputedStyle(pill).fontWeight,
+                label: a.getAttribute('aria-label') }; }""".replace("ON32", ON32)
+            ctx, pg = browser_as(b, wr)
+            pg.goto(BASE + "/social/")
+            tags32 = {}
+            for name_, pid_ in (("lifts", post32), ("peels", peel32), ("long", long32), ("flip", flip32), ("plain", plain32)):
+                try:
+                    pg.wait_for_function("(id) => { const a = ON32; return !!(a && (a.querySelector('.wrap-open-says') || !a.classList.contains('is-wrapped'))); }"
+                                         .replace("ON32", ON32), arg=pid_, timeout=8000)
+                except Exception:  # noqa: BLE001 -- none is the rows' red, never a stop
+                    pass
+                pg.evaluate("(id) => ON32 && ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), pid_)
+                pg.wait_for_timeout(300)
+                tags32[name_] = pg.evaluate(TAG32, pid_)
+            close_ctx(ctx, pg)
+
+            def says32(t_):
+                return (bool(t_) and t_["tag"] and bool(t_["words"]) and t_["shown"] is not None and t_["shown"] == t_["want"]
+                        and t_["right"] <= t_["room"] + 0.5 and t_["weight"] == "400" and t_["open"] == "600"
+                        and t_["words"] in (t_["label"] or ""))
+            check("a wrapped card's Open tag says what its Play would say on a card at rest, after Open and quieter (400"
+                  " to Open's 600): its words, the longest of them (all, or the time alone) that fits the room the tag has,"
+                  " short of a turned corner; a paper that lifts, one that peels and a Flip (its pages) alike, and the card's"
+                  " name saying them as before",
+                  all(says32(tags32.get(k)) for k in ("lifts", "peels", "flip"))
+                  and ((tags32.get("flip") or {}).get("shown") or "").endswith("pages"),
+                  json.dumps({k: tags32.get(k) for k in ("lifts", "peels", "flip")}))
+            check("one that took a while (1 hr 18 min) has not the room for all its words beside its turned corner on a"
+                  " phone: it says the time alone, as Play keeps it, and stays short of the corner; a plain card is as it"
+                  " was, its Play saying it and no tag",
+                  says32(tags32.get("long")) and (tags32.get("long") or {}).get("shown") == "1 hr 18 min"
+                  and bool(tags32.get("plain")) and not tags32["plain"]["tag"] and (tags32["plain"]["words"] or "").startswith("drawn in"),
+                  json.dumps({k: tags32.get(k) for k in ("long", "plain")}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(32, exc)
 
