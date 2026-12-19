@@ -68848,3 +68848,14 @@ in order, BloobToob between the Gallery and Search once signed in).
 FOUND BY THE BATTERY: a site without accounts answered every page with a
 500 (`verify_social`), the frame building BloobToob's address on every page
 where there is no feed to go to; it is built only for somebody signed in.
+BATTERY (run_parallel -j 4: every verify_social*.py, the frame having
+changed, with verify_brand, verify_icons, verify_a11y and verify_a11ypages;
+44.5 min): 24 ok on the first run, among them verify_brand 36/36,
+verify_socialfollow 89/89, verify_socialposts 86/86, verify_socialcomments
+200/200, verify_a11y 479/479, verify_a11ypages 162/162, verify_icons 89/89,
+verify_socialsearch 53/53 and verify_socialdrawback 246/246. Three the
+runner called intermittent were not load: each first run read the old
+design or met the bug above, put right before its run alone.
+verify_socialposts2 149/153, then 152/152 (35's two rows now one);
+verify_social 51/52, then 63/63; verify_socialactivity 50/51, then 51/51.
+verify_docs 164/164.
