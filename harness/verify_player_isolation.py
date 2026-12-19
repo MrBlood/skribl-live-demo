@@ -1618,7 +1618,15 @@ with sync_playwright() as sp:
     #   and hung below the line as at the top, one rule, its selector listed
     #   live. Spent first: one rule for whatever mark the host gives, not two
     #   (+281 B before). verify_jsstrip's line moves with it. 46,419 measured.
-    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_425, 119_844, 40_000
+    # RAISED (the owner's pick of the header mock, Dec 19, "PAD and FLIP in a
+    #   box"): +64 B -- the palest lilac of the mode's box as a token
+    #   (--accent-fill-lilac, in both themes' blocks: a near-grey must be a
+    #   :root token, verify_surfaces, and say its light value, verify_theme),
+    #   which the player keeps with every token though it paints none of it:
+    #   the token blocks are whole by design. Nothing to spend first (no :root
+    #   token goes unused). verify_jsstrip's line moves with it. 46,489
+    #   measured.
+    CSS_RATCHET, CSS_WAS, CSS_TARGET = 46_489, 119_844, 40_000
     total_css = sum(css_bytes.values())
     check(f"the player's CSS does not grow past {CSS_RATCHET:,} bytes "
           f"(was {CSS_WAS:,} at v194; target {CSS_TARGET:,})",

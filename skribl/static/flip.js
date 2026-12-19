@@ -4220,7 +4220,10 @@ function drawThumb(cv,f,keptOnly){
 // drop's 37px ran Play into the wordmark (by 25px at 360, 10 at 375). So it
 // shows beside Play only where the row keeps 8px clear of the wordmark with
 // it in; where not, the page's tile carries it, and Let it dry is lit in the
-// drawer all the same (lib/wetsign.js update's room).
+// drawer all the same (lib/wetsign.js update's room). Since the mode's box
+// (Dec 19), wider than the written "flip" by about 13px, that is a phone
+// narrower than about 410, the owner's 402 among them (their pick: the box
+// as picked, the drop on the tile there).
 let _wetSaid = '';
 function _wetFits(){
   const word = document.querySelector('.flip-word'), acts = document.getElementById('actions'), d = document.getElementById('wetDrop');
@@ -4233,6 +4236,29 @@ function _wetFits(){
   const left = Math.min(first.getBoundingClientRect().left, d.hidden ? Infinity : d.getBoundingClientRect().left);
   return left + now - word.getBoundingClientRect().right >= need + 8;
 }
+// THE MODE'S BOX ONLY WHERE IT FITS (found by verify_letitdry, Dec 19): the
+// box beside the mark is wider than the written "flip" was, and on a 360
+// phone with Play in the row, Play ran 6px into it. So where the first
+// control would come within 8px of the lockup, the box is put away first, as
+// the Pad's header sheds its mode first (app.js initBrandFit, tag-collapsed;
+// the rule is styles.css's): the mark still names the room, and the lockup's
+// name says "Flip" aloud. Measured with the box in, each time the row changes.
+(function fitFlipMode(){
+  const word = document.querySelector('.flip-word'), acts = document.getElementById('actions'), header = document.querySelector('.header');
+  if(!word || !acts || !header || !word.querySelector('.brand-tag--box')) return;
+  const first = () => { let l = Infinity; for(const el of acts.querySelectorAll('button, a')){ if(el.hidden || el.closest('[hidden]')) continue; const r = el.getBoundingClientRect(); if(r.width > 0) l = Math.min(l, r.left); } return l; };
+  let mo = null;
+  function fitMode(){
+    header.classList.remove('tag-collapsed');            // the box in, then measured
+    if(first() < word.getBoundingClientRect().right + 8) header.classList.add('tag-collapsed');
+    if(mo) mo.takeRecords();
+  }
+  const refit = () => requestAnimationFrame(fitMode);
+  if(typeof ResizeObserver !== 'undefined'){ const ro = new ResizeObserver(refit); ro.observe(acts); ro.observe(header); }
+  else window.addEventListener('resize', refit);
+  if(typeof MutationObserver !== 'undefined'){ mo = new MutationObserver(refit); mo.observe(acts, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'disabled'] }); }
+  refit();
+})();
 // A PAGE STILL WET says so on its tile in the strip (lib/wetsign.js tile), as
 // it was left; never on a picture of a page anywhere else (the poster's).
 function wetTile(cv,f){

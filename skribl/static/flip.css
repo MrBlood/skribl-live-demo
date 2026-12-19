@@ -28,27 +28,23 @@
      .flip-word still carries the WORD -- the bare-icon lesson applies to the
      mark too. */
   .flip-word { color: var(--text-primary); padding-left: 2px; display: flex; align-items: center; gap: 4px; } /* 4px like Pad's .brand — the tail carries its own air */
-  /* "flip"'s f starts at its viewBox edge with no lead-in air (pad's p
-     carries ~1.5px), so the shared -8px pull left the f touching the
-     signature's tail. Two px back evens the two lockups. */
-  .flip-word .brand-tag--script { margin-left: -6px; }
-  @media (max-width: 480px) { .flip-word .brand-tag--script { margin-left: -4px; } }
+  /* FLIP IN ITS BOX: placed from the mark's own ink, as the Pad's PAD (styles.css, THE MODE IN A BOX). */
   .flip-word .brand-mark { height: 36px; width: auto; display: block; overflow: visible;
     color: var(--brand-ink, var(--text-primary)); /* the signature's pen — brand violet in both themes; see the token in styles.css */
     filter: var(--brand-relief); } /* letterpress, same press as Pad's — see the token in styles.css */
   @media (max-width: 480px) { .flip-word .brand-mark { height: 26px; } } /* phone step, same as Pad's */
   /* A HOST'S OWN MARK in the signature's slot, as on the Pad: the same hand
-     and scale, the box's part past the hand hung below the line, the
-     signature's width kept so "flip" stays where it was, the same press and
-     purple. The reasons are at the Pad's rules (styles.css, A HOST'S OWN MARK). */
-  .flip-word .brand-own { display: flex; align-items: flex-start; min-width: calc(36px * 65 / 30); }
+     and scale, the box's part past the hand hung below the line, the slot
+     the mark's own width (so FLIP's box sits close after its last stroke), the
+     same press and purple. The reasons are at the Pad's rules (styles.css, A
+     HOST'S OWN MARK). */
+  .flip-word .brand-own { display: flex; align-items: flex-start; }
   .flip-word .brand-own > svg, .flip-word .brand-own > img {
     height: calc(36px * var(--brand-own-units, 30) / 30);
     margin-bottom: calc(36px * (30 - var(--brand-own-units, 30)) / 30);
     width: auto; display: block; overflow: visible; border-radius: 0; box-shadow: none;
     color: var(--accent); filter: var(--brand-relief); }
   @media (max-width: 480px) {
-    .flip-word .brand-own { min-width: calc(26px * 65 / 30); }
     .flip-word .brand-own > svg, .flip-word .brand-own > img {
       height: calc(26px * var(--brand-own-units, 30) / 30);
       margin-bottom: calc(26px * (30 - var(--brand-own-units, 30)) / 30); } }

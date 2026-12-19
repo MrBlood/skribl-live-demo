@@ -905,7 +905,11 @@ with sync_playwright() as sp:
     # AND 209 B MORE at the owner's yes to item 15 of "totally integrated"
     # (Dec 13: "made with blooby."): a host's own mark at a drawing's foot,
     # one rule (two before, +281 B). 46,419 measured, and 25 B again.
-    _css_target = 46_444
+    #
+    # AND 64 B MORE at the owner's pick of the header mock (Dec 19, "PAD and
+    # FLIP in a box"): the mode's box's lilac as a token, in both themes'
+    # blocks, which the player keeps whole. 46,489 measured, and 25 B again.
+    _css_target = 46_514
     check(f"the player's stylesheet is served stripped, under the {_css_target:,}-byte target (40,000 once its debt is paid)",
           _href is not None and 0 < len(_served_css) <= _css_target and len(_served_css) < len(_raw_css),
           f"{len(_served_css):,} B served of {len(_raw_css):,} B on disk")

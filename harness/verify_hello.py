@@ -694,6 +694,77 @@ HEAD = """() => { const b = document.querySelector('.header .brand, .flip-word')
            gradient: !!(svg && svg.querySelector('linearGradient')), header: R(document.querySelector('.header')), rest: rest }; }"""
 
 
+# THE MODE IN A BOX (the owner's pick, Dec 19, from the mock "PAD and FLIP in
+# a box": "I like this at 70% (for flip too)"): PAD and FLIP beside the mark in
+# a box of the accent purple with the palest lilac words, 70% of Blooby's
+# height, centred on the mark's ink and 0.22 of his height past its last
+# stroke (styles.css, THE MODE IN A BOX). The mark's ink is read off its own
+# drawing: its paths' box (the skew included), half the pen round it, in the
+# page's pixels; the box as the page lays it out, its words' own box, its
+# computed look, and the first control after it.
+BOXQ = """() => { const L = document.querySelector('.header .brand, .flip-word');
+  const svg = L && L.querySelector('.brand-own svg, svg.brand-mark'), t = L && L.querySelector('.brand-tag--box');
+  if (!svg || !t) return null;
+  const w = t.firstElementChild, bb = svg.getBBox(), pen = parseFloat(svg.getAttribute('stroke-width') || '2.3') / 2;
+  const c = svg.getScreenCTM(), r = t.getBoundingClientRect(), cs = getComputedStyle(t), ws = w && getComputedStyle(w);
+  const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), h = document.querySelector('.header');
+  const next = [...h.querySelectorAll('button, a')].filter(e => e.getClientRects().length && !e.closest('[hidden]') && !L.contains(e))
+    .map(e => e.getBoundingClientRect()).filter(q => q.width && q.left >= r.left).map(q => q.left);
+  return { ink: [c.e + c.a * (bb.x - pen), c.f + c.d * (bb.y - pen), c.e + c.a * (bb.x + bb.width + pen), c.f + c.d * (bb.y + bb.height + pen)],
+           box: [r.left, r.top, r.width, r.height], rad: parseFloat(cs.borderTopLeftRadius), bg: cs.backgroundColor, fg: cs.color,
+           size: parseFloat(cs.fontSize), weight: cs.fontWeight, words: t.textContent, hidden: t.getAttribute('aria-hidden'),
+           bare: t.children.length === 1 && !!w && !w.children.length, trim: ws && ws.textBoxTrim, edge: ws && ws.textBoxEdge,
+           back: ws ? parseFloat(ws.marginRight) + parseFloat(ws.letterSpacing) : null, track: ws ? parseFloat(ws.letterSpacing) : null,
+           painted: !!at && (at === t || t.contains(at)), next: next.length ? Math.min(...next) : null,
+           header: [h.getBoundingClientRect().top, h.getBoundingClientRect().bottom], over: h.scrollWidth - h.clientWidth }; }"""
+MODE_BOX, MODE_WORDS = "#6d4cf0", "#efeaff"    # the accent purple, the palest lilac (4.54:1)
+
+
+def _cover(px, a, b):
+    """How far `px` lies from colour `a` toward colour `b` (0 at a, 1 at b)."""
+    d = [y - x for x, y in zip(a, b)]
+    return sum((p - x) * k for p, x, k in zip(px, a, d)) / sum(k * k for k in d)
+
+
+def box_painted(png, origin, box, rad, dpr):
+    """The mode's box as PAINTED, off a picture taken from whole CSS pixels at
+    `origin` (a clip from anywhere else is moved to whole pixels, and the box
+    with it): the box's own edges (its colour against the header's ground
+    just left of it, from each pixel's coverage, down a column inside its
+    left end and along a row through its middle), the words' edges inside it
+    (their colour against the box's, clear of its round corners), and the
+    words' middle against the painted box's, in CSS px. The page snaps the box
+    and its words to whole CSS pixels together, so this is what the eye sees
+    where the layout's boxes say a fraction of a pixel else."""
+    im = _png(png).convert("RGB")
+    ox, oy = origin
+    x, y, w, h = [(box[0] - ox) * dpr, (box[1] - oy) * dpr, box[2] * dpr, box[3] * dpr]
+    ground = im.getpixel((max(0, int(x - 1.5 * dpr)), int(y + h / 2)))
+    box_c, ink_c = _hex(MODE_BOX), _hex(MODE_WORDS)
+    cx = int(x + rad * dpr) + 1
+    col = [_cover(im.getpixel((cx, yy)), ground, box_c) for yy in range(max(0, int(y) - 3), min(im.height, int(y + h) + 4))]
+    on = [i for i, v in enumerate(col) if v > 0.02]
+    my = int(y + h / 2)
+    row = [_cover(im.getpixel((xx, my)), ground, box_c) for xx in range(max(0, int(x) - 3), min(im.width, int(x + w) + 4))]
+    run = [i for i, v in enumerate(row) if v > 0.02]
+    if not on or not run:
+        return None
+    y0_, x0_ = max(0, int(y) - 3), max(0, int(x) - 3)
+    top = y0_ + on[0] + 1 - min(1, col[on[0]]); bot = y0_ + on[-1] + min(1, col[on[-1]])
+    lef = x0_ + run[0] + 1 - min(1, row[run[0]]); rig = x0_ + run[-1] + min(1, row[run[-1]])
+    xa, xb, ya, yb = int(lef + rad * dpr) + 1, int(rig - rad * dpr) - 1, int(top) + 2, int(bot) - 1
+    rows = [max(_cover(im.getpixel((xx, yy)), box_c, ink_c) for xx in range(xa, xb)) for yy in range(ya, yb)]
+    cols = [max(_cover(im.getpixel((xx, yy)), box_c, ink_c) for yy in range(ya, yb)) for xx in range(xa, xb)]
+    ri, ci = [i for i, v in enumerate(rows) if v > 0.1], [i for i, v in enumerate(cols) if v > 0.1]
+    if not ri or not ci:
+        return {"box": [lef / dpr + ox, top / dpr + oy, (rig - lef) / dpr, (bot - top) / dpr], "off": None, "tall": 0}
+    wt, wb = ya + ri[0] + 1 - min(1, rows[ri[0]]), ya + ri[-1] + min(1, rows[ri[-1]])
+    wl, wr = xa + ci[0] + 1 - min(1, cols[ci[0]]), xa + ci[-1] + min(1, cols[ci[-1]])
+    return {"box": [round(lef / dpr + ox, 2), round(top / dpr + oy, 2), round((rig - lef) / dpr, 2), round((bot - top) / dpr, 2)],
+            "off": [round(((wl + wr) - (lef + rig)) / 2 / dpr, 3), round(((wt + wb) - (top + bot)) / 2 / dpr, 3)],
+            "tall": round((wb - wt) / dpr, 2)}
+
+
 def _near(c, ref, d=60):
     return sum((a - b) ** 2 for a, b in zip(c, ref)) <= d * d
 
@@ -904,6 +975,13 @@ def _site_rows(bb, at_site, at_other):
                     q.goto(base + route, wait_until="load")
                     q.wait_for_timeout(600)
                     h = q.evaluate(HEAD)
+                    h["mode"] = q.evaluate(BOXQ)
+                    if dev == "phone" and h["mode"]:
+                        bx, by, bw, bh = h["mode"]["box"]
+                        o = (math.floor(bx) - 4, math.floor(by) - 4)
+                        h["mode"]["paint"] = box_painted(
+                            q.screenshot(clip={"x": o[0], "y": o[1], "width": math.ceil(bw) + 9, "height": math.ceil(bh) + 9},
+                                         scale="device"), o, h["mode"]["box"], h["mode"]["rad"], q.evaluate("() => devicePixelRatio"))
                     if name == "site" and h["slot"]:
                         x, y, ww, hh = h["slot"]
                         dpr = q.evaluate("() => devicePixelRatio")
@@ -945,9 +1023,14 @@ def _site_rows(bb, at_site, at_other):
         """What did not move between the two pages, by name. POST'S WIDTH
         FOLLOWS ITS WORDS (the owner's "all yes", Nov 12: "Post to Blooby" at
         the site's address, narrower than "Post to Skribl" in this face), so
-        Post keeps its right edge, top and height; everything else keeps its
-        box, to a quarter of a pixel (what the text's own subpixels move)."""
+        Post keeps its right edge, top and height. THE LOCKUP'S WIDTH FOLLOWS
+        ITS MARK (Dec 19: the slot is the mark's own width, so the mode's box
+        sits close after it), so the lockup keeps its left edge, top and
+        height, and the mode's box is placed by its own rows (THE MODE IN A
+        BOX). Everything else keeps its box, to a quarter of a pixel (what the
+        text's own subpixels move)."""
         A, B = _rects(a), _rects(b)
+        A.pop("brand-tag brand-tag--box", None), B.pop("brand-tag brand-tag--box", None)
         moved = sorted(set(A) ^ set(B))
         for k in set(A) & set(B):
             if len(A[k]) != len(B[k]):
@@ -955,6 +1038,7 @@ def _site_rows(bb, at_site, at_other):
                 continue
             for (ax, ay, aw, ah), (bx, by, bw, bh) in zip(A[k], B[k]):
                 far = (max(abs(ax + aw - bx - bw), abs(ay - by), abs(ah - bh)) if k == "postBtn"
+                       else max(abs(ax - bx), abs(ay - by), abs(ah - bh)) if k in ("brand", "flip-word")
                        else max(abs(ax - bx), abs(ay - by), abs(aw - bw), abs(ah - bh)))
                 if far > 0.25:
                     moved.append(f"{k} {[ax, ay, aw, ah]} for {[bx, by, bw, bh]}")
@@ -966,14 +1050,16 @@ def _site_rows(bb, at_site, at_other):
         sx, sy, sw, sh = s_["slot"]
         ox, oy, ow, oh = o_["svg"]
         vx, vy, vw, vh = s_["svg"]
-        line = (abs(sx - ox) < 0.02 and abs(sy - oy) < 0.02 and abs(sw - ow) < 0.02 and abs(sh - oh) < 0.02
+        line = (abs(sx - ox) < 0.02 and abs(sy - oy) < 0.02 and abs(sw - vw) < 0.02 and abs(sh - oh) < 0.02
                 and abs(vy - oy) < 0.02 and abs(vh - oh * 34 / 30) < 0.05 and abs(vw / vh - 57 / 34) < 0.01)
         moved = _unmoved(s_["rest"], o_["rest"])
         if not (line and not moved and s_["header"] == o_["header"]):
             bad.append(f"{dev} {scheme} {mode}: the slot {s_['slot']} for skribl's {o_['svg']}, the mark {s_['svg']}; "
                        f"header {s_['header']} / {o_['header']}; moved {moved[:4]}")
-    check("...the line where skribl's was: the slot is the signature's own box, the mark at the same scale and "
-          "top with its y's tail hung below (34 units for 30), and nothing else in the header or the dock moved",
+    check("...the line where skribl's was: the slot starts where the signature's box does, at its top and height, "
+          "and is the mark's own width (Dec 19: the signature's wider box it kept till then held the mode far from "
+          "his dot), the mark at the same scale and top with its y's tail hung below (34 units for 30); and nothing "
+          "else in the header or the dock moved but the lockup's width and the mode's box, which follow the mark",
           heads and not bad, "; ".join(bad[:3]) or f"{len(heads)} pairs of pages")
     bad = [f"{dev} {mode}: {pr['site']['label']!r}, {pr['site']['h1']!r}; other {pr['other']['label']!r}"
            for dev, scheme, mode, pr in heads
@@ -985,6 +1071,123 @@ def _site_rows(bb, at_site, at_other):
            if not (not pr["other"]["own"] and pr["other"]["gradient"] and pr["other"]["painted"])]
     check("at any other address on the same server, the editors wear the skribl mark, as today",
           heads and not bad, ", ".join(bad))
+
+    # THE MODE IN A BOX, where it stands against the mark, as the page lays it
+    # out (BOXQ says how the ink is read).
+    def _stands(m):
+        x, y, w, h = m["box"]
+        ink = m["ink"][3] - m["ink"][1]
+        return {"share": h / ink, "centre": (y + h / 2) - (m["ink"][1] + m["ink"][3]) / 2, "gap": x - m["ink"][2],
+                "ink": ink, "h": h}
+    bad, said = [], []
+    for dev, scheme, mode, pr in heads:
+        m = pr["site"].get("mode")
+        if not m:
+            bad.append(f"{dev} {scheme} {mode}: no box")
+            continue
+        g = _stands(m)
+        said.append(f"{dev} {scheme} {mode}: {g['share']:.4f} of his ink, {g['centre']:+.2f}px off its middle, "
+                    f"{g['gap'] / g['ink']:.4f} of it past his dot ({g['gap']:.2f}px)")
+        if not (abs(g["share"] - 0.70) <= 0.005 and abs(g["centre"]) <= 0.3 and abs(g["gap"] / g["ink"] - 0.22) <= 0.005):
+            bad.append(said[-1])
+    check("THE MODE IN A BOX (the owner's pick, Dec 19: \"I like this at 70% (for flip too)\"): at the site's "
+          "address PAD and FLIP stand in a box 70% of blooby.'s ink tall (within half a percent), centred on it "
+          "(0.3px) and 0.22 of its height past his dot (within half a percent), phone and desk, light and dark",
+          heads and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
+    bad, said = [], []
+    for dev, scheme, mode, pr in heads:
+        m, n = pr["site"].get("mode"), pr["other"].get("mode")
+        if not (m and n):
+            bad.append(f"{dev} {scheme} {mode}: no box")
+            continue
+        g, k = _stands(m), _stands(n)
+        said.append(f"{dev} {scheme} {mode}: {k['h']:.2f}px for {g['h']:.2f}, {k['centre']:+.2f}px off the "
+                    f"signature's middle, {k['gap']:.2f}px past its tail for {g['gap']:.2f}")
+        if not (abs(k["h"] - g["h"]) <= 0.05 and abs(k["centre"]) <= 0.3 and abs(k["gap"] - g["gap"]) <= 0.1):
+            bad.append(said[-1])
+    check("...and in Skribl's own app the same box: the same size, centred on the signature's own ink, and as far "
+          "past its tail as it stands from his dot (at 70% of the signature's own height its words would be 7px)",
+          heads and not bad, "; ".join(bad[:3]) or "; ".join(said[:2]))
+    bad = []
+    for dev, scheme, mode, pr in heads:
+        for name in ("site", "other"):
+            m = pr[name].get("mode")
+            if not m:
+                bad.append(f"{dev} {scheme} {mode} {name}: no box")
+                continue
+            x, y, w, h = m["box"]
+            if not (m["bg"] == "rgb(%d, %d, %d)" % _hex(MODE_BOX) and m["fg"] == "rgb(%d, %d, %d)" % _hex(MODE_WORDS)
+                    and m["weight"] == "800" and abs(m["size"] - max(10.1, 0.52 * h)) <= 0.01 and m["words"] == mode.upper()
+                    and m["bare"] and m["hidden"] == "true" and m["trim"] == "trim-both" and m["edge"] == "cap alphabetic"
+                    and m["track"] > 0 and abs(m["back"]) < 0.01 and m["painted"] and m["over"] <= 0
+                    and y >= m["header"][0] and y + h <= m["header"][1] and (m["next"] is None or x + w <= m["next"])):
+                bad.append(f"{dev} {scheme} {mode} {name}: " + json.dumps(
+                    {k: m[k] for k in ("box", "bg", "fg", "weight", "size", "words", "bare", "hidden", "trim", "edge",
+                                       "track", "back", "painted", "next", "header", "over")}))
+    check(f"...the accent purple ({MODE_BOX}) with the palest lilac words ({MODE_WORDS}, "
+          f"{contrast(_hex(MODE_WORDS), _hex(MODE_BOX)):.2f}:1), 800, half the box tall and never under 10.1px (on a phone "
+          "10.1: no words at 10px or under, A11Y 20), the capitals trimmed to their "
+          "own height and the tracking's last space taken back; nothing said aloud (aria-hidden: the lockup's name "
+          "says the mode); painted, inside the header and clear of the control after it; at both addresses",
+          heads and not bad, "; ".join(bad[:2]))
+    bad, said = [], []
+    for dev, scheme, mode, pr in heads:
+        if dev != "phone":
+            continue
+        for name in ("site", "other"):
+            m = pr[name].get("mode") or {}
+            pt = m.get("paint")
+            if not (pt and pt["off"]):
+                bad.append(f"{scheme} {mode} {name}: the words not painted ({pt})")
+                continue
+            dx, dy = pt["off"]
+            said.append(f"{scheme} {mode} {name}: {dx:+.2f} across, {dy:+.2f} down")
+            if not (abs(dx) <= 0.5 and abs(dy) <= 0.3 and abs(pt["box"][3] - m["box"][3]) <= 0.6
+                    and pt["tall"] >= 0.3 * m["box"][3]):
+                bad.append(f"{scheme} {mode} {name}: the words {dx:+.3f} across and {dy:+.3f} down in the box as "
+                           f"painted {pt['box']} (laid out {[round(v, 2) for v in m['box']]}), {pt['tall']}px tall")
+    check("...and its words sit in the middle of the box as painted, on a phone (3x; both addresses, light and "
+          "dark): within 0.3px up or down and 0.5 across (the page puts the box and its words on whole pixels "
+          "together; what is left is the face's own sidebearings)",
+          said and not bad, "; ".join(bad[:3]) or "; ".join(said[:4]))
+    # ...AND IT GOES WHERE THE MARK GOES (found by the battery, Dec 19: the box's
+    # look, written strongly, carried its display past the rules that put the
+    # lockup's pieces away, and a take recording on a phone at the site's
+    # address kept it, pushing the take's readout 21px off the middle). A take
+    # recording on a phone puts the mark away (styles.css, body.recording
+    # .brand > span), and fitBrand's sheds do (brand-collapsed, tag-collapsed):
+    # each takes the box with it, and Done brings it back.
+    c = bb.new_context(color_scheme="light", **PHONE)
+    q = c.new_page()
+    q.goto(at_site + "/skribl-pad", wait_until="load")
+    q.wait_for_timeout(700)
+    q.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
+    SHOWN = """() => { const t = document.querySelector('.header .brand .brand-tag--box'), m = document.querySelector('.header .brand > span');
+      const on = e => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+      return { box: on(t), mark: on(m), recording: document.body.classList.contains('recording') }; }"""
+    goes = {"rest": q.evaluate(SHOWN)}
+    cv = q.locator("#canvas").bounding_box()
+    q.mouse.move(cv["x"] + 0.25 * cv["width"], cv["y"] + 0.45 * cv["height"])
+    q.mouse.down()
+    for i in range(1, 13):
+        q.mouse.move(cv["x"] + (0.25 + 0.04 * i) * cv["width"], cv["y"] + (0.45 + 0.01 * (i % 3)) * cv["height"], steps=2)
+        q.wait_for_timeout(16)
+    q.mouse.up()
+    q.wait_for_timeout(500)
+    goes["recording"] = q.evaluate(SHOWN)
+    q.click("#recordBtn")
+    q.wait_for_timeout(600)
+    goes["after Done"] = q.evaluate(SHOWN)
+    for cls, on in (("brand-collapsed", ".header .brand"), ("tag-collapsed", ".header")):
+        goes[cls] = q.evaluate("""([cls, on]) => { const e = document.querySelector(on); e.classList.add(cls);
+          const t = document.querySelector('.header .brand .brand-tag--box'), d = getComputedStyle(t).display;
+          e.classList.remove(cls); return d; }""", [cls, on])
+    c.close()
+    check("...and it goes where the mark goes: while a take records on a phone at the site's address the box is put "
+          "away with the mark, and back after Done; fitBrand's brand-collapsed and tag-collapsed put it away too",
+          goes["rest"]["box"] and not goes["recording"]["box"] and not goes["recording"]["mark"]
+          and goes["recording"]["recording"] and goes["after Done"]["box"] and goes["after Done"]["mark"]
+          and goes["brand-collapsed"] == "none" and goes["tag-collapsed"] == "none", json.dumps(goes))
 
     # SKRIBL'S OWN APP AT THE SITE'S ADDRESS (step 4, piece three; round nine:
     # "skribl pad" when opened from Skribl's own icon; turned round Dec 13,

@@ -68451,3 +68451,189 @@ docs 164/164. Not run: the other suites that post through the sheet and never fa
 what this does not change).
 
 NOT TESTED HERE: Safari, a real iPhone.
+
+## After v331 -- PAD and FLIP in a box (the owner's pick, Dec 19 morning)
+
+The owner, with two pictures of the editors' header: "Maybe where it says pad
+( and flip - on flip) is should be PAD or FLIP in a box with background? But
+with accent purple and blush as text color?" Until now the mode was "pad" and
+"flip" written by the signature's own pen (v270). Five rounds of the mock
+("PAD and FLIP in a box", https://claude.ai/artifact/B86FVfWubwuwgJdchTew9D),
+phone and desk, light and dark, today's beside each, measured, each round
+moved by the owner's answer to the one before:
+
+1. Three colourings: A as asked, blush on the accent purple (1.64:1); B, pale
+   blush on a deep purple (6.90:1); C, deep purple on pale blush (6.90:1, the
+   box 1.08:1 on the light header). The owner: "PAD/FLIP are not centered in
+   the box and the box is not centered on the line. Make it height of
+   Blooby." (The box had been centred on the small letters' band.)
+2. The box as tall as Blooby's ink (the b's top to the y's tail), the capitals
+   centred in it. The owner: "Maybe smaller box, accent purple box with lilac
+   lettering? Or lilac box with blush lettering?"
+3. Smaller, in both: D as asked (2.59:1), D readable (#efeaff on #6d4cf0,
+   4.54:1, the box 4.8:1 on the light header and 3.48 on the dark), E as asked
+   (1.57:1), E readable (#bb1d55 on #e4dbff, 4.64:1, the box nearly gone on
+   the light header). Cal's pick, D readable. The owner: "I like your pick.
+   Can you show me a 1px letter outline with blush? Also show 70% and 75%"
+4. D at 70% and 75%, with and without a blush outline drawn outside the
+   letters. The owner: "Why is pad so far away from Blooby. ?" Because a
+   host's mark kept the signature's 65 units of width (blooby. is 57), and the
+   mock's own gap came after that.
+5. The box brought close, a fifth of his height past his dot. The owner: "I
+   like this at 70% (for flip too)".
+
+BUILT as picked, in both editors (styles.css THE MODE IN A BOX; the two
+templates; flip.css):
+- PAD and FLIP in a box of the accent purple (#6d4cf0) with the palest lilac
+  words (#efeaff), no outline, the same box on the light and dark headers;
+  800, half the box tall, the capitals trimmed to their own height
+  (`text-box: trim-both cap alphabetic`) and the tracking's last space taken
+  back, so they sit in its middle. The lockup's name already says the mode
+  ("Blooby Pad"), so the box says nothing aloud.
+- ITS GEOMETRY IS THE MARK'S OWN, in the 30-unit hand the mark is drawn in
+  (36px to 30 units, 26px on a phone): 70% of Blooby's ink tall (21.898
+  units), centred on his ink, and 0.22 of his height past his dot. Each mark's
+  ink was measured from its own drawing (its paths' box, the skew included,
+  half the pen round it): Blooby's 31.28 units from 1.85 down, his dot 1.42
+  past his box; Skribl's signature 23.48 from 1.85, its tail ending 3.62 short
+  of its box. The lockup's flex gap (4px; 3px on the Pad's phone header) comes
+  out of the margin, so the gap is the same on both editors.
+- A HOST'S MARK'S SLOT IS ITS OWN WIDTH now (the signature's 65 units it kept
+  held the box far from his dot). The controls to the right do not move: the
+  header puts them at its end.
+- SKRIBL'S OWN APP gets the same box, 70% of Blooby's height (at 70% of the
+  signature's own, shorter height, its words would be 7px), centred on the
+  signature's ink and as far past its tail. So "skribl pad" there is "skribl
+  PAD" in the box now.
+- The signature's gradient sweeps (101 on the Pad, 95 on Flip) are kept: the
+  signature looks as it did, and its gradient's id stays apart from the one
+  the "made with" under the Pad's player draws (65).
+
+WHAT IT DOES TO THE PAD AND FLIP: shared, one set of rules for both lockups.
+
+FOUND MEASURING: Chromium puts a text's baseline, an svg and a box's edges
+on whole CSS pixels, at 3x as at 1x. So the layout's boxes say the words sit
+up to half a pixel off (0.27 low at the site, 0.36 high in Skribl's app) where
+the painted box and its words are snapped together: as painted, the words sit
+within 0.11px of its middle up and down in CI's Liberation Sans and 0.09 in
+Inter, and within 0.41 across (the face's own sidebearings). Inter
+ExtraBold's own outlines (the face the mock was drawn in, shaped by HarfBuzz
+with its kerning) were tried in the words' place and did no better (up to 0.45
+across), so the words stay words.
+
+FOUND BY THE CHECK'S FIRST RUN: `FONTCONFIG_FILE` given as a relative path
+is read from Chromium's own folder, not the shell's, and Inter comes back
+(CDP's platform fonts: Inter ExtraBold, where the absolute path gives
+Liberation Sans). In Inter, Post's words differ in width between the two
+addresses and the header's controls moved 0.7px, which the slot row read as
+moved; in CI's face they do not move. Give it the absolute path, or leave it
+unset under run_parallel, which sets it.
+
+CHECKS: verify_hello's site part (`HELLO_PART=site` runs it alone), the
+pages it already reads at both addresses, phone (3x) and desk, light and
+dark, both editors:
+- THE MODE IN A BOX (new): at the site's address the box is 70% of blooby.'s
+  ink tall (within half a percent), centred on it (0.3px) and 0.22 of his
+  height past his dot (half a percent), the mark's ink read off its drawing.
+- ...in Skribl's own app the same box (the same size within 0.05px),
+  centred on the signature's own ink, and as far past its tail (0.1px).
+- ...the accent purple with the palest lilac words, 800, half the box tall,
+  the capitals trimmed (its computed `text-box`), the tracking's last space
+  taken back, aria-hidden, painted at its middle, inside the header and clear
+  of the control after it, at both addresses.
+- ...its words in the middle of the box AS PAINTED, on a phone: the box's own
+  edges and the words' read off one picture from whole CSS pixels by each
+  pixel's coverage, within 0.3px up or down and 0.5 across.
+- TURNED ROUND: "the line where skribl's was" held the slot to the
+  signature's width; it reads the mark's own width now, and nothing else in
+  the header or the dock moved but the lockup's width and the box.
+- CALIBRATED, thirteen breaks, each in a scratch copy of the tree with a
+  server of its own, red where meant: the box at 75% (the first three rows
+  and the paint); centred a unit high (the first); a unit further from his
+  dot (the first two); the phone's 3px gap not taken out (the first, the
+  Pad's phone); Skribl's own app's box a unit low (the second); the box in
+  the brighter purple, aria-hidden gone, the trim gone (the third, and the
+  paint for the trim), the tracking's space not taken back (the third and
+  the paint); the words at the box's top (the paint); 1px more room on their
+  left (the paint); the slot's old 65 units put back (the turned-round row
+  and the first two). One break changed nothing on screen and was replaced:
+  `justify-content: flex-start` (the box is exactly as wide as its words, so
+  start and centre are the same place). Beside three other runs, one break's
+  run also went red on the hello's period landing, a row it does not touch,
+  and green with one other run beside it: load.
+- docs/INTEGRATION.md ("Your brand on Skribl's editors": the slot its own
+  width, the box placed for Blooby's mark, a mark of another shape may want
+  numbers of its own), START-HERE's two rows.
+
+FOUND BY THE BATTERY'S FIRST RUN (7111959b), two things only the owner could
+decide, asked with pictures (now and each option, a 402 phone, light and
+dark), and the owner's "All yes" to both A's:
+- PAD and FLIP were 9.9px on a phone (half a box 70% of his height), and
+  verify_a11ypages A11Y 20 holds that no words are 10px or under (WAVE's very
+  small text; the owner's pick of v326). A: the same box, its letters never
+  under 10.1px (`max(10.1px, ...)`: 10.1 on a phone, 13.66 on a desk, as
+  before). B was 9.9 with the box the rule's one exception.
+- The box is about 13px wider than the written "flip", and on a 402 phone
+  with two pages Flip's wet drop no longer fits beside Play (40px of room for
+  the 45 flip.js `_wetFits` asks; it had 53). A: leave it, so on a 402 the
+  drop shows on the page's tile only, as on smaller phones, Let it dry in the
+  drawer as ever. B was the box's sides tighter, which fitted it at the
+  site's address but not in Skribl's own app. verify_letitdry's Flip part
+  taps the drop on a 440 phone now, and its header row reads the tile at 402.
+- And verify_theme: every near-grey token says its light value, so the
+  lilac's is said (the same: the box is the same on both headers).
+
+FOUND BY THE PR'S SMOKE: verify_surfaces holds every sheet's colours written
+straight into rules to a ceiling (styles.css 216), and the box's two made
+218. The purple is --accent-fill's own value (the role it was made for: a
+fill that carries words), and the lilac is named beside it,
+--accent-fill-lilac.
+
+FOUND LOOKING (the Pad's header measured while a take records, main beside
+the build): the box's look is written strongly, to win over Mobile's 15px
+`.brand > span`, and its display had come along and beat every rule that
+puts the lockup's pieces away. At the site's address (where the back arrow
+holds the lockup, so only `body.recording .brand > span` puts it away) a
+take recording on a phone kept the box and pushed the take's readout 21px
+right of the middle. Its display is written weakly now, on its own, and a
+new row in verify_hello holds it: put away while a take records and back
+after Done, and put away by fitBrand's brand-collapsed and tag-collapsed;
+red with the display back in the strong rule, green as built. (verify_ux's
+row of the take centred reads Skribl's own address, where the whole lockup
+goes, so it could not see this.) With a take saved, the box shows at every
+width down to 375; at 360 fitBrand sheds it (tag-collapsed) and Record's
+words, where the written word fitted.
+
+FOUND BY THE SECOND RUN (3ded4e23, 23 suites, the two picks built), two
+more, both real (each red again alone):
+- verify_player_isolation and verify_jsstrip: the player's sheet keeps every
+  :root token whole (cssgraph, by design), so the lilac's token cost it 64
+  bytes it never paints (46,489 against its 46,425). No :root token goes
+  unused, so there was nothing to spend first; both budgets move together,
+  +64 B, with the reason written beside them as the others are.
+- verify_letitdry's header row, as written for the owner's pick: on a 360
+  phone with Play in Flip's row (two pages), Play ran 6px into the FLIP box,
+  where the written word fitted. Flip now puts the box away first wherever
+  the first control would come within 8px of the lockup (flip.js
+  fitFlipMode, measured with the box in each time the row changes), as the
+  Pad's fitBrand sheds its mode first: the same tag-collapsed rule. The row
+  reads the box put away at 360 and shown at 375, 402 and 440: red on
+  3ded4e23 (the overlap), green after.
+
+THE BATTERY: three runs side by side, in CI's faces, every red red again
+alone (a defect each, never load): 7111959b, 21 suites, 18 ok and the three
+above (the box's colour tokens changed partway through that run); 3ded4e23,
+23 suites, 20 ok and the two above; 0b6e6838, the reds and every suite that
+reads Flip's header, 10 of 10 ok; and the final tree (5576673f, one helper
+of Flip's renamed for verify_surfaces' shared-name ratchet, which the PR's
+smoke caught) letitdry, surfaces and docs again, ok. The counts, from each
+suite's last run: hello 57/57, hostseams 202/202, parity 436/436, ux
+491/491, layout 257/257, pointerpad 64/64, sizeclass 89/89, a11y 479/479,
+a11ypages 162/162, contrast 361/361, contrastdark 361/361, theme 169/169,
+brand 29/29, letitdry 31/31, flipwater 43/43, socialart 95/95, identity
+143/143, compose 97/97, motion 22/22, wrappaper 48/48, player_isolation
+85/85, jsstrip 40/40, surfaces 16/16, docs 164/164. Not run: the full
+battery (main's run after the merge).
+
+NOT TESTED HERE: Safari and a real iPhone (there the words are the phone's
+own SF at 800, its Heavy), Windows (Segoe UI has no 800: its Black).

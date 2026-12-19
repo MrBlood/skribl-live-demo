@@ -291,6 +291,10 @@
      worded accent fill on the page. */
   --accent-fill: #6d4cf0;
   --accent-2-fill: #3f6ae0;
+  /* The palest lilac, for the words of the mode's box on --accent-fill (THE
+     MODE IN A BOX, the owner's pick of Dec 19), where white would be stark:
+     4.54:1 on it. The same in both themes, as the box is. */
+  --accent-fill-lilac: #efeaff;
   --accent-glow: rgba(0,0,0,0.32);
 
   /* Demoted-UI roles. The CLASSIFICATION is permanent -- every former accent
@@ -2425,6 +2429,7 @@ body.player-mode .app { position: relative; padding-bottom: calc(64px + env(safe
 
   /* Surfaces — the deepest dark becomes the lightest light */
   --surface-deep:            #ffffff;   /* the toolbar row's ground */
+  --accent-fill-lilac:       #efeaff;   /* the same: the mode's box is the same on both headers (THE MODE IN A BOX) */
   --surface-base:            #fbfcfd;
   --surface-raised:          #f7f5fa;
   --surface-sheet:           #f3f5f8;

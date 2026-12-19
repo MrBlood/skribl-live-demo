@@ -268,6 +268,10 @@
      worded accent fill on the page. */
   --accent-fill: #6d4cf0;
   --accent-2-fill: #3f6ae0;
+  /* The palest lilac, for the words of the mode's box on --accent-fill (THE
+     MODE IN A BOX, the owner's pick of Dec 19), where white would be stark:
+     4.54:1 on it. The same in both themes, as the box is. */
+  --accent-fill-lilac: #efeaff;
   --accent-glow: rgba(0,0,0,0.32);
 
   /* Demoted-UI roles. The CLASSIFICATION is permanent -- every former accent
@@ -585,39 +589,41 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
      same visual baseline. */
   padding-top: 3px;
 }
-/* Script form of the mode tag: "pad" / "flip" hand-lettered by the same pen
-   as the signature (one stroke, same skew), 24px to the mark's 36 — the mode
-   is a word the pen added after signing, not a second logo. Both share the
-   signature's 30-unit box and internal baseline (~23.5), so with bottoms
-   aligned the word's baseline sits 5.2px above its bottom edge vs the mark's
-   7.8 — the 2.6px bottom padding reseats them on ONE ruled line. width auto:
-   words are not square. overflow visible, tile opt-outs: same reasons as the
-   mark's own rule above — the player-only `.brand svg { 34px tile }` rule
-   below catches any svg inside .brand, and it is later in the file. */
-/* padding-top 0: the base .brand-tag still carries the 3px optical seat from
-   the TEXT-tag era, which grew this wrapper to 39px and centered the word
-   svg 1.5px below the signature -- measured and visible ("flip and
-   pad look like they sit lower than skribl"). Both svgs are 36px of the same
-   30-unit box, so with the seat gone, centering aligns tops and therefore
-   baselines exactly. No align-self either (a flex-end leftover compounded
-   the same error). */
-.brand-tag--script { display: flex; padding-top: 0;
-  /* The signature's exit tail sweeps through ~9px of air inside its own
-     viewBox, so the flex gap alone cannot seat the word next to the ink —
-     pull the word back under that air. Net ink-to-ink ≈ one word space. */
-  margin-left: -8px;
-  /* SAME INK as the signature -- the exact same lettering as skribl.
-     Same color, same halo — and at the SAME 36px of the same 30-unit box
-     with the same stroke-width 2.3, it is literally the same pen: mark and
-     word share one baseline, one x-height band, one line of handwriting.
-     Same --brand-ink and same --brand-relief as the mark, so the whole
-     lockup changes pen and press together. */
-  color: var(--brand-ink, var(--text-primary));
-  filter: var(--brand-relief); }
-.brand .brand-tag--script svg, .brand-tag--script svg {
-  height: 36px; width: auto; display: block; overflow: visible;
-  border-radius: 0; box-shadow: none;
-}
+/* THE MODE IN A BOX (the owner's pick, Dec 19, from the mock "PAD and FLIP in a box": "I like this at 70% (for
+   flip too)"). It was "pad" / "flip" written by the signature's own pen (v270, three rounds of the owner's
+   review); now PAD and FLIP in a box of the accent purple (--accent-fill), the palest lilac letters (--accent-fill-lilac, 4.54:1),
+   no outline, the same box on the light and dark headers. ITS GEOMETRY IS THE MARK'S OWN, in the 30-unit hand the
+   mark is drawn in (--hand: 36px to 30 units, 26px on a phone): 70% of the mark's ink tall, centred on that ink,
+   and 0.22 of the ink's height past its last stroke. Each mark's ink was measured from its drawing (its paths'
+   box, half the pen round it): Skribl's signature 23.48 units tall from 1.85 down, its tail ending 3.62 units
+   short of its box; Blooby's mark (a host's, A HOST'S OWN MARK below) 31.28 tall from 1.85, his dot 1.42 units
+   past his box. Another host's mark, drawn in the same hand, takes Blooby's numbers. The words: half the box tall (never under 10.1px: on a phone, 10.1), 800, the capitals trimmed to their own height (text-box) and the
+   tracking's last space taken back, so they sit in the box's middle. Flip's lockup is the same (flip.css).
+   ONE SIZE IN EVERY APP: the box is 70% of Blooby's height wherever it shows (the owner's words, "70% of
+   Blooby"), so in Skribl's own app, whose signature has no tail below the line, PAD is the same box,
+   centred on the signature's ink and the same 0.22 of Blooby's height past its last stroke (70% of the
+   signature's own height would have made its words 7px). The lockup's flex gap (4px; 3px on the Pad's phone
+   header, Mobile's .brand) is taken out of the margin. */
+.header .brand, .flip-word { --hand: 1.2px; --lock-gap: 4px; }
+@media (max-width: 640px) { .header .brand { --lock-gap: 3px; } }
+/* Its look is written as strongly as the Pad's own ".brand > span" (15px, Mobile), which the box also is; its
+   display weakly, on its own (below), so every rule that puts the lockup's pieces away still does: a take
+   recording on a phone, fitBrand's brand-collapsed and tag-collapsed. */
+.brand-tag--box { display: flex; }
+.header .brand .brand-tag--box, .flip-word .brand-tag--box { --mode-h: 21.898; --mode-top: 2.641; --mode-left: 3.262;
+  flex: none; align-self: flex-start; box-sizing: border-box; align-items: center; justify-content: center;
+  height: calc(var(--hand) * var(--mode-h));
+  margin: calc(var(--hand) * var(--mode-top)) 0 0 calc(var(--hand) * var(--mode-left) - var(--lock-gap, 4px));
+  padding: 0 calc(var(--hand) * var(--mode-h) * .45); border-radius: calc(var(--hand) * var(--mode-h) * .2);
+  background: var(--accent-fill); color: var(--accent-fill-lilac); font-weight: 800;
+  /* Half the box tall, never under 10.1px: on a phone that is 9.9, and no words are 10px or under (A11Y 20,
+     WAVE's very small text; the owner's "All yes", Dec 19: the same box, its letters a hair bigger). */
+  font-size: max(10.1px, calc(var(--hand) * var(--mode-h) * .52));
+  letter-spacing: 0; }
+.header .brand:has(.brand-own) .brand-tag--box, .flip-word:has(.brand-own) .brand-tag--box {
+  --mode-top: 6.54; --mode-left: 8.302; }
+.header .brand .brand-tag--box > span, .flip-word .brand-tag--box > span { display: block; line-height: 1; letter-spacing: .06em; margin-right: -.06em;
+  text-box: trim-both cap alphabetic; }
 /* The gradient the signature is inked with: accent melting to accent-2, the
    same pair in both themes, and ONE sweep across the whole line of handwriting
    rather than one per word. The stops live HERE as CSS so they stay tokens; the
@@ -679,10 +685,8 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    step down keeps the signature present with its neighbours intact. */
 @media (max-width: 480px) {
   .header .brand .brand-mark { height: 26px; }
-  /* The script word steps with the mark (36 -> 26, the same step): one line
-     of handwriting stays one line of handwriting on a phone. */
-  .brand .brand-tag--script svg, .brand-tag--script svg { height: 26px; }
-  .brand-tag--script { margin-left: -6px; }
+  /* The mode's box steps with the mark (36 -> 26, the same step): its hand. */
+  .header .brand, .flip-word { --hand: calc(26px / 30); }
 }
 /* A HOST'S OWN MARK (skribl/brand.py, _skribl_brand_own.html; docs/
    INTEGRATION.md, "Your brand on Skribl's editors"). A host that serves the
@@ -691,13 +695,14 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    signature's 30-unit hand at the signature's scale (36px to 30 units, 26px
    on a phone); the part of its box past the hand (--brand-own-units, its
    viewBox's height) hangs below the line by a negative margin, so the line
-   sits where the signature's does and the header keeps its height; and the
-   slot keeps the signature's 65 units of width, so the mode word beside it
-   stays where it was. It is pressed as the signature is, and its currentColor
+   sits where the signature's does and the header keeps its height. Its slot
+   is the mark's own width (the signature's 65 units it kept until Dec 19 held
+   the mode's box far from a narrower mark's last stroke: the owner, "Why is
+   pad so far away from Blooby.?"). It is pressed as the signature is, and its currentColor
    is Skribl's purple, the colour the signature's ink starts in; whatever the
    host's markup colours itself keeps its own colour. Flip's lockup has the
    same rules (flip.css). */
-.header .brand .brand-own { display: flex; align-items: flex-start; min-width: calc(36px * 65 / 30); }
+.header .brand .brand-own { display: flex; align-items: flex-start; }
 .header .brand .brand-own > svg, .header .brand .brand-own > img {
   height: calc(36px * var(--brand-own-units, 30) / 30);
   margin-bottom: calc(36px * (30 - var(--brand-own-units, 30)) / 30);
@@ -710,7 +715,6 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
   filter: var(--brand-relief);
 }
 @media (max-width: 480px) {
-  .header .brand .brand-own { min-width: calc(26px * 65 / 30); }
   .header .brand .brand-own > svg, .header .brand .brand-own > img {
     height: calc(26px * var(--brand-own-units, 30) / 30);
     margin-bottom: calc(26px * (30 - var(--brand-own-units, 30)) / 30);
@@ -10119,6 +10123,7 @@ body.replaying .media-card { pointer-events: none; }
 
   /* Surfaces — the deepest dark becomes the lightest light */
   --surface-deep:            #ffffff;   /* the toolbar row's ground */
+  --accent-fill-lilac:       #efeaff;   /* the same: the mode's box is the same on both headers (THE MODE IN A BOX) */
   --surface-base:            #fbfcfd;
   --surface-raised:          #f7f5fa;
   --surface-sheet:           #f3f5f8;

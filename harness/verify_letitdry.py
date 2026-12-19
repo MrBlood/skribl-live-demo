@@ -354,7 +354,11 @@ with sync_playwright() as pw:
     # ------------------------------------------------------------------ flip
     if part("flip"):
         print("\nFLIP — the drop beside Play, and on the tiles")
-        ctx = b.new_context(**PHONE)
+        # A 440 phone (the iPhone Pro Max): since the mode's box (Dec 19), wider than
+        # the written "flip", the drop beside Play no longer fits a 402 with two pages
+        # (the owner's pick: the box as picked, the drop on the tile there; the last
+        # row below reads both).
+        ctx = b.new_context(**dict(PHONE, viewport={"width": 440, "height": 956}))
         pg = ctx.new_page()
         watch(pg, "flip")
         pg.goto(BASE + "/flip")
@@ -411,7 +415,7 @@ with sync_playwright() as pw:
         ctx.close()
         # the header still fits on a phone with the drop in it
         fits = {}
-        for w in (360, 375, 402):
+        for w in (360, 375, 402, 440):
             ctx = b.new_context(viewport={"width": w, "height": 800}, device_scale_factor=2, is_mobile=True, has_touch=True)
             pg = ctx.new_page()
             watch(pg, "flip-fit")
@@ -428,12 +432,16 @@ with sync_playwright() as pw:
                 .sort((a, z) => a[0] - z[0]);
               const on = boxes.every(q => q[0] >= 0 && q[1] <= innerWidth), apart = boxes.every((q, i) => !i || q[0] >= boxes[i - 1][1]);
               const m = document.querySelector('#strip > .frame.on .tilewet');
-              return { on, apart, painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
+              const t = document.querySelector('.flip-word .brand-tag--box'), box = !!t && getComputedStyle(t).display !== 'none' && t.getClientRects().length > 0;
+              return { on, apart, box, painted: !d.hidden && (e === d || d.contains(e)), letDry: !document.getElementById('wcLetDry').disabled, tile: m ? m.dataset.state : '', boxes }; }""")
             ctx.close()
-        check("Flip's header keeps its room on a phone: the wordmark and every control on the screen and none over another (360, 375, 402);"
-              " the drop beside Play where it fits (402), and where it does not (360, 375) the page's tile carries it, Let it dry lit all the same",
-              all(v["on"] and v["apart"] and v["letDry"] and v["tile"] == "moving" for v in fits.values()) and fits[402]["painted"]
-              and not fits[360]["painted"] and not fits[375]["painted"], json.dumps(fits))
+        check("Flip's header keeps its room on a phone: the wordmark and every control on the screen and none over another (360, 375, 402,"
+              " 440), the mode's box put away at 360, where Play would run into it, as the Pad sheds its mode first; the drop beside Play"
+              " where it fits (440), and where it does not (360, 375, and 402 since the mode's box, the owner's pick of Dec 19) the page's"
+              " tile carries it, Let it dry lit all the same",
+              all(v["on"] and v["apart"] and v["letDry"] and v["tile"] == "moving" for v in fits.values()) and fits[440]["painted"]
+              and not fits[360]["painted"] and not fits[375]["painted"] and not fits[402]["painted"]
+              and not fits[360]["box"] and fits[375]["box"] and fits[402]["box"] and fits[440]["box"], json.dumps(fits))
 
     check("no page errors and no console errors, in every page the suite opened", not ERRS, f"{len(ERRS)}: {ERRS[:4]}")
     b.close()
