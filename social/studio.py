@@ -108,6 +108,21 @@ def aspect(thumbnail):
     return f"{w} / {h}"
 
 
+#: How near the limit the Studio says how many drafts there are: ten short of it (M4, the owner's "Yes", Dec 19).
+ROOM_NEAR = 10
+
+
+def room_left(have):
+    """THE ROOM LEFT (M4, the owner's "Yes" to "92 of 100 drafts", Dec 19):
+    {have, most, near_at, near, full}. The Studio keeps no counts (the one Studio's
+    mock), so it says how many only from ten short of the limit (skribl's
+    max_drafts, its seam), quietly beside the shelf's heading, and at the
+    limit says what makes room."""
+    from skribl import max_drafts
+    most = max_drafts()
+    return {"have": have, "most": most, "near_at": most - ROOM_NEAR, "near": have >= most - ROOM_NEAR, "full": have >= most}
+
+
 def works(me, skribl_blueprint="skribl"):
     """The person's works in progress, newest saved first: each {id, kind,
     title, thumbnail, url (the editor that made it, ?draft=<id>), release
@@ -268,6 +283,7 @@ def register(bp, skribl_blueprint="skribl"):
         coming = _coming(token, skribl_blueprint) if token else None
         q = (request.args.get("q") or "").strip()[:80]
         mine = works(me, skribl_blueprint)
+        room = room_left(len(mine))
         if q:
             mine = [d for d in mine if _named(d.get("title"), q)]
         out, nxt = released(me, q=q)
@@ -281,7 +297,7 @@ def register(bp, skribl_blueprint="skribl"):
                      draw_url=url_for(skribl_blueprint + ".skribl_editor"),
                      flip_url=url_for(skribl_blueprint + ".skribl_flip"),
                      coming=coming, bring_token=token if coming else None,
-                     bring_url=url_for("social.studio_bring"))
+                     bring_url=url_for("social.studio_bring"), room=room)
         if held is not None:
             page = make_response(page)
             page.delete_cookie(BRING_COOKIE, path=url_for("social.studio"), secure=is_https(), httponly=True,

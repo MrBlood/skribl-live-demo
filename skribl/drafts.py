@@ -46,7 +46,24 @@ MAX_THUMBNAIL_CHARS = 200_000
 
 
 def max_drafts():
+    """How many drafts one person may keep (SKRIBL_MAX_DRAFTS, 100 unless a
+    site sets it). A HOST'S SEAM TOO (skribl.__all__; M4, the owner's "Yes",
+    Dec 19): a page of the host's that lists a person's drafts (list_drafts)
+    can say, near it, how many more fit, as the Skribl site's Studio says "92
+    of 100 drafts" from ten short of it. Reads the setting only."""
     return _env_int("SKRIBL_MAX_DRAFTS", 100, minimum=1)
+
+
+def full_words():
+    """WHAT A SAVE PAST THE LIMIT SAYS (M4, the owner's "Yes", Dec 19: one
+    voice for one wall, and it names the ways out): where the person's host
+    keeps a Studio for them (studiolink, the ☰'s Studio), the Studio's own
+    words, Release among the ways out (a released piece's draft goes, so it
+    makes room as a deletion does); with none, Skribl's alone."""
+    from .studiolink import page_studio
+    if page_studio():
+        return "Your Studio is full. Release a piece, or delete one, to make room for this one."
+    return "Your drafts are full. Delete one to make room for this one."
 
 
 def max_draft_bytes():
@@ -415,9 +432,7 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
         return _summary(d)
     count = s.query(SkriblDraft).filter(SkriblDraft.user_id == owner).count()
     if count >= max_drafts():
-        raise DraftRejected(
-            f"You have {count} saved drafts, which is the limit. Delete one to save another.",
-            status=409)
+        raise DraftRejected(full_words(), status=409)
     d = SkriblDraft(public_id=secrets.token_urlsafe(12), user_id=owner, kind=kind,
                     title=title, payload_json=payload, thumbnail=thumbnail,
                     line_json=_draft_line(payload),

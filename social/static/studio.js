@@ -652,6 +652,18 @@
     return fetch(listUrl + '?limit=1', { credentials: 'same-origin' }).then(read, read);
   }
   function draftUrl(id) { return draftBase.replace('__ID__', encodeURIComponent(id)); }
+  /* THE ROOM LEFT (M4, studio.html room_words): a piece in progress deleted
+     here is one fewer, said at once; under ten short of the limit the
+     heading says nothing of it again, and below the limit the Studio is no
+     longer full. */
+  function roomMade() {
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-studio-room]'), function (r) {
+      var n = r.querySelector('[data-have]'), have = +n.textContent - 1;
+      if (have < +r.getAttribute('data-near')) { r.parentNode.classList.remove('has-room'); r.remove(); }
+      else n.textContent = String(have);
+      if (have < +r.getAttribute('data-most')) { var f = doc.querySelector('[data-studio-full]'); if (f) f.remove(); }
+    });
+  }
   function disarm(wrap, sel) {
     armed = false;
     var w = wrap && wrap.querySelector(sel);
@@ -736,11 +748,12 @@
         // Open in a phone's sheet (A, Dec 13): the sheet goes back into its tile first, then the tile goes.
         if (doc.querySelector('.st-view [data-work-menu][data-draft="' + cur.id + '"]')) {
           closeViewer();
-          setTimeout(function () { if (cell) cell.remove(); toast('deleted'); }, 450);
+          setTimeout(function () { if (cell) cell.remove(); toast('deleted'); roomMade(); }, 450);
           return;
         }
         if (cell) cell.remove();
         toast('deleted');
+        roomMade();
       }, function () { a.disabled = false; say(box, WORDS.failed); });
     }
   });

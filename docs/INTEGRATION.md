@@ -1562,6 +1562,13 @@ for that person, and show the list only on a page that is theirs alone: a
 draft is its author's and nobody else's. Asked for nobody (`None`) it
 refuses, as `GET /api/drafts` answers 401.
 
+`skribl.max_drafts()` is how many drafts one person may keep
+(`SKRIBL_MAX_DRAFTS`, 100 unless your site sets it), so that page can say,
+near the limit, how many more fit (M4, Dec 19: the Skribl site's Studio says
+"92 of 100 drafts" from ten short of it, and at the limit what makes room).
+It reads the setting only. A save past it is refused (409) with words a
+person can act on.
+
 `skribl.drop_draft(author_id, draft_id)` lets one go once it has become a
 post (Dec 12, the Skribl site's Studio: its Release posts a draft as art,
 and the draft goes in the same transaction as the post, so the piece is in

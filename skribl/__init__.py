@@ -45,7 +45,7 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .describing import line_of, read_payload
-from .drafts import list_drafts
+from .drafts import list_drafts, max_drafts
 from .drafts import drop_draft
 from .leaving import delete_author
 from .describing import author_skribls
@@ -129,6 +129,9 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # (skribl/drafts.py, docs/INTEGRATION.md "A person's drafts on
            # your own page").
            "list_drafts",
+           # ...how many one person may keep, so that page can say how many
+           # more fit near the limit (the Studio's "92 of 100 drafts", M4).
+           "max_drafts",
            # ...and one of them let go once it has become a post, in the
            # host's own transaction (the Studio's Release, Dec 12).
            "drop_draft",
