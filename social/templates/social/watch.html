@@ -2,7 +2,9 @@
     name the owner's, the same night; watch.py, watch.js): drawings full
     screen, one after another, each drawing itself.
     The site's bar and top step aside (body.watching, social.css); the page
-    brings its own way back and the Following | Everyone pill. Each slide is
+    brings its own way back, its own name ("bloobtoob." in Blooby's hand,
+    since Dec 19) and what you are watching: the Following | Everyone |
+    Moving pill where there is room, one chip on a phone. Each slide is
     a post's own card, so every sheet the cards open is here too, and Make
     (the composer, on every page) is here for Draw back. #}
 {% extends 'social/base.html' %}
@@ -22,10 +24,32 @@
 
 {% block main %}
 <h1 class="sr">{{ flows_ui.name }}</h1>
+{% set shows = (('following', 'Following'), ('everyone', 'Everyone'), ('moving', 'Moving')) %}
+{% set said = {'following': 'Following', 'everyone': 'Everyone', 'moving': 'Moving'}.get(show, 'Everyone') %}
 <div class="wt-top wt-fade">
   <a class="icon-btn top-back wt-back" href="{{ url_for('social.home') }}" data-wt-back aria-label="Back" title="Back">{{ ic.back() }}</a>
+  {#- ITS OWN NAME AT ITS TOP (the owner's "All yes", Dec 19, to the top-bar
+      mock: "just 'bloobtoob.'", in Blooby's hand, the period his blush),
+      after the way back, as a page's name is at its top; Flows in words
+      while the name on trial is off (social/brand.py). The heading above
+      says it to a screen reader, so this says nothing. #}
+  <span class="wt-name{% if not flows_ui.preview %} top-title{% endif %}" aria-hidden="true">
+    {%- if flows_ui.preview %}{% include 'social/_bloobtoob_mark.html' %}{% else %}{{ flows_ui.name }}{% endif -%}
+  </span>
+  {#- WHAT YOU ARE WATCHING. Where there is room (640px wide and over) the
+      pill, all three, on the middle of the screen, over the drawing. On a
+      phone ONE CHIP that says which (the mock's pick: one row, so the
+      drawing keeps all its room); a tap opens the three under it, the one
+      you are on ticked (watch.js, THE CHIP). #}
   <div class="wt-pill" role="group" aria-label="Show posts from">
-    {% for v, w in (('following', 'Following'), ('everyone', 'Everyone'), ('moving', 'Moving')) %}<a class="wt-opt" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}>{{ w }}</a>{% endfor %}
+    {% for v, w in shows %}<a class="wt-opt" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}>{{ w }}</a>{% endfor %}
+  </div>
+  <div class="wt-pick">
+    <button class="wt-chip" type="button" aria-expanded="false" aria-controls="wtShows" aria-label="Show posts from: {{ said }}" data-wt-chip>
+      <span>{{ said }}</span>{{ ic.down() }}</button>
+    <div class="wt-shows" id="wtShows" hidden data-wt-shows>
+      {% for v, w in shows %}<a class="wt-show" href="{{ url_for('social.watch', show=v) }}"{% if show == v %} aria-current="page"{% endif %}><span>{{ w }}</span>{% if show == v %}{{ ic.check() }}{% endif %}</a>{% endfor %}
+    </div>
   </div>
 </div>
 <div class="wt" data-watch data-show="{{ show }}" data-more="{{ url_for('social.watch_more') }}" data-next="{{ next or '' }}">

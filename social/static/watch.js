@@ -10,8 +10,9 @@
  * a post's page), and "Swipe up for the next" waits.
  *
  * QUIET: two seconds into playing, everything but the line steps back (the
- * way back, the pill, whose it is, the words, the heart, comments, Draw back
- * and the ⋯); a tap on the drawing pauses it and brings them back, with the
+ * way back, its name, the chip or the pill, whose it is, the words, the
+ * heart, comments, Draw back and the ⋯), never while the chip's three are
+ * open; a tap on the drawing pauses it and brings them back, with the
  * player's own play or pause; a mouse that moves brings them back too. Under
  * Reduce Motion nothing steps back by itself.
  *
@@ -65,7 +66,7 @@
     if (still()) return;
     quietT = setTimeout(function () {
       var pl = playerOf(on);
-      if (pl && pl.state().state === 'playing') doc.body.classList.add('wt-quiet');
+      if (pl && pl.state().state === 'playing' && !showsOpen()) doc.body.classList.add('wt-quiet');
     }, QUIET_MS);
   }
   /* At the end the drawing raises its own Watch again and Draw back (posts.js,
@@ -149,6 +150,65 @@
     else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
     else if (e.key === ' ' && !(t && /^(BUTTON|A)$/.test(t.tagName))) { e.preventDefault(); toggle(); }
   });
+
+  /* ---- THE CHIP ----------------------------------------------------------- */
+  /* (The owner's "All yes", Dec 19, to the top-bar mock.) On a phone what you
+     are watching is one chip at the top right (watch.html; a wider screen
+     has the pill); a tap opens Following, Everyone and Moving under it, the
+     one you are on ticked, and picking one goes there (each is a link). It
+     closes on the chip again, a tap anywhere else (which does nothing more:
+     what was under the three could not be seen as meant), Esc (back to the
+     chip), or the keyboard leaving it; ↑ and ↓ move among the three, never
+     to the next drawing. While it is open nothing steps back (quietSoon). */
+  var chip = doc.querySelector('[data-wt-chip]'), shows = doc.querySelector('[data-wt-shows]');
+  function showsOpen() { return !!(chip && chip.getAttribute('aria-expanded') === 'true'); }
+  function closeShows(toChip) {
+    if (!showsOpen()) return;
+    chip.setAttribute('aria-expanded', 'false');
+    shows.classList.remove('is-open');
+    // Hidden once its fade is done, unless it opened again meanwhile.
+    setTimeout(function () { if (!showsOpen()) shows.hidden = true; }, 220);
+    if (toChip) chip.focus();
+    quietSoon();
+  }
+  function openShows(toItem) {
+    if (!chip || !shows || showsOpen()) return;
+    loud();
+    shows.hidden = false;
+    chip.setAttribute('aria-expanded', 'true');
+    // Shown, then open on the next frame, so the fade and the tick have a start.
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (showsOpen()) shows.classList.add('is-open'); }); });
+    if (toItem) {
+      var cur = shows.querySelector('[aria-current]') || shows.querySelector('a');
+      if (cur) cur.focus();
+    }
+  }
+  if (chip && shows) {
+    chip.addEventListener('click', function () { if (showsOpen()) closeShows(false); else openShows(false); });
+    chip.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openShows(true); }
+      else if (e.key === 'Escape' && showsOpen()) { e.preventDefault(); closeShows(true); }
+    });
+    shows.addEventListener('keydown', function (e) {
+      var items = Array.prototype.slice.call(shows.querySelectorAll('a')), i = items.indexOf(doc.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); closeShows(true); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        var n = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+        if (n) n.focus();
+      }
+    });
+    doc.addEventListener('focusin', function (e) {
+      if (showsOpen() && !chip.parentNode.contains(e.target)) closeShows(false);
+    });
+    // Before the taps below: the window hears it first, and this one first of all.
+    window.addEventListener('click', function (e) {
+      if (!showsOpen() || (e.target && chip.parentNode.contains(e.target))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeShows(false);
+    }, true);
+  }
 
   /* ---- a tap: the drawing pauses or plays; the rest opens the post --------- */
   function toggle() {

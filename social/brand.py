@@ -25,12 +25,14 @@ from them, never typed again:
 And the full-screen feed's name (the owner's developer notes v3, Dec 16:
 "Only one label is being tested"):
 
-  flows_name          "Flows": Home's and the Gallery's way in, the viewer's
-                      tab ("Flows — Blooby") and its heading for a screen
-                      reader
-  flows_preview_name  "BloobToob": the name on trial, said in those three
-                      places, with a TV for the way in's play, only where
-                      the app's config says BLOOBTOOB_PREVIEW is True
+  flows_name          "Flows": the way in's name (the mark at the top of a
+                      phone's Home, Gallery and Search, and a desk's rail
+                      tab), the viewer's tab ("Flows — Blooby"), its name
+                      at its top and its heading for a screen reader
+  flows_preview_name  "BloobToob": the name on trial, said in those places,
+                      with a TV for the way in's mark and "bloobtoob." in
+                      Blooby's hand at the viewer's top (since Dec 19), only
+                      where the app's config says BLOOBTOOB_PREVIEW is True
                       (flows_ui, below). Off, nothing of it shows.
 
 Server and client read the same values: templates through the `brand`
@@ -124,8 +126,8 @@ PREVIEW = "BLOOBTOOB_PREVIEW"
 @dataclass(frozen=True)
 class FlowsUI:
     """The full-screen feed's way in as a page draws it: its name, and
-    whether that is the name on trial (its TV, and its row's room on a
-    phone: social.css, `.wt-row[data-bloobtoob]`)."""
+    whether that is the name on trial (its TV at the top and in the rail,
+    base.html; its name in Blooby's hand at the viewer's top, watch.html)."""
     preview: bool
     name: str
 

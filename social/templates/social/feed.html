@@ -32,7 +32,7 @@
 {% from 'social/_post.html' import post_card, post_sheets, post_words, face with context %}
 {% from 'social/_likes.html' import like_sheets with context %}
 {% from 'social/_safety.html' import safety_sheets with context %}
-{% from 'social/_follow.html' import home_pill, flows_go, feed_extra, follow_words with context %}
+{% from 'social/_follow.html' import home_pill, feed_extra, follow_words with context %}
 {% from 'social/_mute.html' import mute_parts with context %}
 {% import 'social/_icons.html' as ic %}
 
@@ -49,10 +49,12 @@
 {#- THE END OF THE FIRST STEPS (first.py; the owner's "All yes", Nov 29):
     said once, in the site's toast as the page arrives (social.js). #}
 {% if note == 'welcome' %}<span data-toast-now hidden>Welcome to {{ brand.app_name }}.</span>{% endif %}
-{#- WATCH (the owner's "all yes", Nov 28): the drawings of what you are
-    looking at, Following or Everyone, full screen one after another
-    (watch.py takes your pick when none is said). #}
-<div class="wt-row"{% if flows_ui.preview %} data-bloobtoob{% endif %}>{{ home_pill(show) }}{{ flows_go(url_for('social.watch')) }}</div>
+{#- THE PILL ALONE (the owner's "All yes", Dec 19, to the top-bar mock):
+    BloobToob's way in, at the end of this row since Nov 28, is the TV at
+    the top of the page beside the menu, and a desk's rail tab (base.html).
+    The row keeps its box, so the pill can give way on a narrow phone
+    (social.css, .wt-row > .fo-seg). #}
+<div class="wt-row">{{ home_pill(show) }}</div>
 <h2 class="sr">Posts</h2>
 <div class="feed-swap" data-feed-swap>
 {#- NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock): the faces
