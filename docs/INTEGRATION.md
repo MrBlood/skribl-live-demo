@@ -2448,12 +2448,17 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
 
 - **`mark`** or **`mark_template`**: your mark, as markup (trusted as your own
   HTML) or as the name of a template your app's loader finds, rendered in the
-  request. It stands where Skribl's signature stands, so nothing in the header
-  moves. Draw it in Skribl's hand (`skribl/_skribl_brand_mark.html`: a box 30
+  request. It stands where Skribl's signature stands, so nothing else in the
+  header moves. Draw it in Skribl's hand (`skribl/_skribl_brand_mark.html`: a box 30
   units tall, the baseline at 23.4, a pen 2.3 wide) and it is drawn at the
   signature's scale; the part of its `viewBox` past 30 units hangs below the
-  line, as a y's tail does; and its slot keeps the signature's 65 units of
-  width, so the mode word beside it ("pad", "flip") stays where it was. A box
+  line, as a y's tail does; and its slot is its own width, so the mode beside
+  it (PAD, FLIP, in a box of the accent purple) stands a little past its last
+  stroke. That box is placed for Blooby's mark, as the site draws it (a box 34
+  units tall, his ink from 1.85 to 33.13, his dot 1.42 past his box): 70% of
+  his ink tall, centred on it, and 0.22 of his height past his dot. A mark of
+  another shape gets the same box in the same place, so it may want numbers
+  of its own (`skribl/static/styles.css`, THE MODE IN A BOX). A box
   under 15 or over 60 units tall is a mark drawn at another scale, and is
   refused. It is pressed into the header as the signature is; its
   `currentColor` is Skribl's purple, and whatever your markup colours itself
