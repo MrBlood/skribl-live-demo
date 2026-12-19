@@ -1149,6 +1149,44 @@ def _site_rows(bb, at_site, at_other):
           "dark): within 0.3px up or down and 0.5 across (the page puts the box and its words on whole pixels "
           "together; what is left is the face's own sidebearings)",
           said and not bad, "; ".join(bad[:3]) or "; ".join(said[:4]))
+    # ...AND IT GOES WHERE THE MARK GOES (found by the battery, Dec 19: the box's
+    # look, written strongly, carried its display past the rules that put the
+    # lockup's pieces away, and a take recording on a phone at the site's
+    # address kept it, pushing the take's readout 21px off the middle). A take
+    # recording on a phone puts the mark away (styles.css, body.recording
+    # .brand > span), and fitBrand's sheds do (brand-collapsed, tag-collapsed):
+    # each takes the box with it, and Done brings it back.
+    c = bb.new_context(color_scheme="light", **PHONE)
+    q = c.new_page()
+    q.goto(at_site + "/skribl-pad", wait_until="load")
+    q.wait_for_timeout(700)
+    q.evaluate("() => { const t = document.querySelector('.skribl-hint'); if (t) t.click(); }")
+    SHOWN = """() => { const t = document.querySelector('.header .brand .brand-tag--box'), m = document.querySelector('.header .brand > span');
+      const on = e => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+      return { box: on(t), mark: on(m), recording: document.body.classList.contains('recording') }; }"""
+    goes = {"rest": q.evaluate(SHOWN)}
+    cv = q.locator("#canvas").bounding_box()
+    q.mouse.move(cv["x"] + 0.25 * cv["width"], cv["y"] + 0.45 * cv["height"])
+    q.mouse.down()
+    for i in range(1, 13):
+        q.mouse.move(cv["x"] + (0.25 + 0.04 * i) * cv["width"], cv["y"] + (0.45 + 0.01 * (i % 3)) * cv["height"], steps=2)
+        q.wait_for_timeout(16)
+    q.mouse.up()
+    q.wait_for_timeout(500)
+    goes["recording"] = q.evaluate(SHOWN)
+    q.click("#recordBtn")
+    q.wait_for_timeout(600)
+    goes["after Done"] = q.evaluate(SHOWN)
+    for cls, on in (("brand-collapsed", ".header .brand"), ("tag-collapsed", ".header")):
+        goes[cls] = q.evaluate("""([cls, on]) => { const e = document.querySelector(on); e.classList.add(cls);
+          const t = document.querySelector('.header .brand .brand-tag--box'), d = getComputedStyle(t).display;
+          e.classList.remove(cls); return d; }""", [cls, on])
+    c.close()
+    check("...and it goes where the mark goes: while a take records on a phone at the site's address the box is put "
+          "away with the mark, and back after Done; fitBrand's brand-collapsed and tag-collapsed put it away too",
+          goes["rest"]["box"] and not goes["recording"]["box"] and not goes["recording"]["mark"]
+          and goes["recording"]["recording"] and goes["after Done"]["box"] and goes["after Done"]["mark"]
+          and goes["brand-collapsed"] == "none" and goes["tag-collapsed"] == "none", json.dumps(goes))
 
     # SKRIBL'S OWN APP AT THE SITE'S ADDRESS (step 4, piece three; round nine:
     # "skribl pad" when opened from Skribl's own icon; turned round Dec 13,

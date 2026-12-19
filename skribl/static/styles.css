@@ -606,9 +606,12 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    header, Mobile's .brand) is taken out of the margin. */
 .header .brand, .flip-word { --hand: 1.2px; --lock-gap: 4px; }
 @media (max-width: 640px) { .header .brand { --lock-gap: 3px; } }
-/* Written as strongly as the Pad's own ".brand > span" (15px, Mobile), which the box also is. */
+/* Its look is written as strongly as the Pad's own ".brand > span" (15px, Mobile), which the box also is; its
+   display weakly, on its own (below), so every rule that puts the lockup's pieces away still does: a take
+   recording on a phone, fitBrand's brand-collapsed and tag-collapsed. */
+.brand-tag--box { display: flex; }
 .header .brand .brand-tag--box, .flip-word .brand-tag--box { --mode-h: 21.898; --mode-top: 2.641; --mode-left: 3.262;
-  flex: none; align-self: flex-start; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  flex: none; align-self: flex-start; box-sizing: border-box; align-items: center; justify-content: center;
   height: calc(var(--hand) * var(--mode-h));
   margin: calc(var(--hand) * var(--mode-top)) 0 0 calc(var(--hand) * var(--mode-left) - var(--lock-gap, 4px));
   padding: 0 calc(var(--hand) * var(--mode-h) * .45); border-radius: calc(var(--hand) * var(--mode-h) * .2);
@@ -10117,6 +10120,7 @@ body.replaying .media-card { pointer-events: none; }
 
   /* Surfaces — the deepest dark becomes the lightest light */
   --surface-deep:            #ffffff;   /* the toolbar row's ground */
+  --accent-fill-lilac:       #efeaff;   /* the same: the mode's box is the same on both headers (THE MODE IN A BOX) */
   --surface-base:            #fbfcfd;
   --surface-raised:          #f7f5fa;
   --surface-sheet:           #f3f5f8;

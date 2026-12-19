@@ -2429,6 +2429,7 @@ body.player-mode .app { position: relative; padding-bottom: calc(64px + env(safe
 
   /* Surfaces — the deepest dark becomes the lightest light */
   --surface-deep:            #ffffff;   /* the toolbar row's ground */
+  --accent-fill-lilac:       #efeaff;   /* the same: the mode's box is the same on both headers (THE MODE IN A BOX) */
   --surface-base:            #fbfcfd;
   --surface-raised:          #f7f5fa;
   --surface-sheet:           #f3f5f8;
