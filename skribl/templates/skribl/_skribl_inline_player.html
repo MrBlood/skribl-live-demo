@@ -196,7 +196,7 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -279,6 +279,13 @@
     where lib/paperdraws.js is, which draws a solid one on its ground. Anything
     but a mapping (none, or a host's key that is not there) is no paper: the
     box as it always was. #}
+{#  `comes_off` and `ground` (Dec 18, Peel by hand, W5: the owner's "All
+    yes") are describe_posts' own: how the paper comes off, and the colour
+    the drawing is painted on. Where it is "peel", the paper rests with its
+    bottom-right corner turned back and a finger (or the mouse) pulls it,
+    uncovering the drawing's ground, never the drawing; let go past a third
+    and it comes off as the drawing begins. Leave them out and a tap opens it,
+    as before. #}
 {#  `sharp` (the owner, Dec 13, of a drawing at rest in the feed: "The
     resolution on the feed images is poor compared to what they actually
     look like. Can that be fixed?") is describe_posts' `sharp`: the drawing
@@ -322,6 +329,9 @@
 {#- A paper that plays the gift's tune (Wrap, step 4): lib/gifttune.js, which
     inlineplayer.js fetches for such a box alone, plays it at the Open tap. #}
 {%- if wrap.tune %}{% set wrap_say = dict(wrap_say, gift=skribl_asset('lib/gifttune.js')) %}{% endif %}
+{#- One that peels (`comes_off`, Peel by hand, W5) rests with its corner
+    turned and a finger takes it; what it uncovers is the drawing's ground. #}
+{%- if comes_off == 'peel' %}{% set wrap_say = dict(wrap_say, off='peel', under=ground) if ground else dict(wrap_say, off='peel') %}{% endif %}
      data-skribl-wrap='{{ wrap_say|tojson }}'
 {%- endif %}
      role="button"

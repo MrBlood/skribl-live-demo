@@ -6974,10 +6974,11 @@ print("PLAN " + json.dumps(out))
             told = {k: {x: y for x, y in (v or {}).get("wrap", {}).items() if x not in ("src", "draws")}
                     for k, v in (("still", still), ("draws", low), ("thru", thru))}
             check("the server keeps a paper's see and ready beside it, and tells a card the ground, see and ready of one"
-                  " that draws itself (a Still one's card is told none)",
+                  " that draws itself (a Still one's card is told none); and of one that peels (the see-through one,"
+                  " Peel until the artist picks), that it peels and the drawing's own ground (Peel by hand, W5)",
                   kept == {"still": [0, None, None], "draws": [0, "stars", "#f6f2ea"], "thru": [40, "stars", "#f6f2ea"]}
                   and told == {"still": {}, "draws": {"ground": "#f6f2ea", "see": 0, "ready": "stars"},
-                               "thru": {"ground": "#f6f2ea", "see": 40, "ready": "stars"}}
+                               "thru": {"ground": "#f6f2ea", "see": 40, "ready": "stars", "off": "peel", "under": "#f6f2ea"}}
                   and "draws" in ((low or {}).get("wrap") or {}) and "draws" not in ((still or {}).get("wrap") or {}),
                   json.dumps({"kept": kept, "told": told}))
             # 13. FLOWS plays each drawing as it comes, and leaves a wrapped one for its viewer.
@@ -7071,6 +7072,126 @@ print("PLAN " + json.dumps(out))
                   and bool(fafter) and "is-wrapped" not in fafter["cls"] and not fafter["poster"] and fafter["tag"] is None,
                   json.dumps({"rest": frest and frest["label"], "tap": f_tap, "ink": f_ink, "gone": f_gone,
                               "after": fafter and fafter["cls"]}))
+            # 17. PEEL BY HAND ON A CARD (W5; DECISIONS.md, "Peel the wrapping with a finger", the owner's "All yes",
+            # Dec 18): a card whose paper peels is told so, rests with its corner turned, and a finger on the corner
+            # pulls it (the browser's own touch input), Home scrolling as ever from anywhere else on the card; let go
+            # past a third, the box plays and waits nothing once its drawing is here; short, it lies back, wrapped.
+            peel32 = wrapped32("Section 32, it peels", 3208, {"see": 0})
+            HAND32 = """(id) => { const a = ON32; if (!a) return null; const c = a.querySelector('.wrap-corner, .wrap-off'),
+                p = a.querySelector('.wrap-paper'), gr = a.querySelector('.wrap-grip'), pl = a._skriblInline;
+              const out = { say: JSON.parse(a.getAttribute('data-skribl-wrap') || 'null'), corner: !!a.querySelector('.wrap-corner'),
+                off: !!a.querySelector('.wrap-off'), grip: !!gr, wrapped: a.classList.contains('is-wrapped'),
+                poster: !!a.querySelector('.skribl-inline-poster'), state: pl ? pl.state().state : null, gone: c ? +c.dataset.gone : null,
+                scroll: scrollY };
+              if (!c || !p || !gr) return out;
+              const r = p.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data,
+                    px = (X, Y) => Array.from(d.slice((Y * c.width + X) * 4, (Y * c.width + X) * 4 + 4));
+              const L = Math.sqrt(r.width * r.width + 0.6724 * r.height * r.height), u = [-r.width / L, -0.82 * r.height / L],
+                    f = Math.min(0.2 * Math.min(r.width, r.height), 64), n = 1.78 * f * r.width / L,
+                    tip = [r.right + u[0] * (n - 4), r.bottom + u[1] * (n - 4)];
+              const at = (x, y) => { const e = document.elementFromPoint(x, y); return e === gr ? 'grip' : e && a.contains(e) ? 'box' : e ? e.className : null; };
+              return Object.assign(out, { box: [r.left, r.top, r.width, r.height], tip: tip, corner_px: px(c.width - 3, c.height - 3),
+                mid: px(c.width >> 1, c.height >> 1), touch: getComputedStyle(gr).touchAction,
+                at_tip: at(tip[0], tip[1]), at_middle: at(r.left + r.width / 2, r.top + r.height / 2) }); }""".replace("ON32", ON32)
+            REC32H = """([id, ms]) => { const a = ON32, out = window.__hand32 = { log: [], done: false }, t0 = performance.now();
+              (function f(now) { const c = a.querySelector('.wrap-corner, .wrap-off'), s = a._skriblInline.state();
+                out.log.push({ t: Math.round(now - t0), gone: c ? +c.dataset.gone : null, off: !!a.querySelector('.wrap-off'),
+                  corner: !!a.querySelector('.wrap-corner'), state: s.state, ms: Math.round(s.elapsedMs),
+                  wrapped: a.classList.contains('is-wrapped'), poster: !!a.querySelector('.skribl-inline-poster') });
+                if (now - t0 < ms) requestAnimationFrame(f); else out.done = true; })(t0); }""".replace("ON32", ON32)
+
+            def finger32(cdp, pg, pts, end=True):
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pts[0][0], "y": pts[0][1]}]})
+                for x_, y_ in pts[1:]:
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x_, "y": y_}]})
+                    pg.wait_for_timeout(25)
+                if end:
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+            def along32(a_, z_, n_=14):
+                return [(a_[0] + (z_[0] - a_[0]) * i / n_, a_[1] + (z_[1] - a_[1]) * i / n_) for i in range(n_ + 1)]
+
+            def ready32(pg):
+                pg.goto(BASE + "/social/")
+                pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
+                                     arg=peel32, timeout=15000)
+                try:   # its corner, laid once its paper is here; none is the rows' red, never a stop
+                    pg.wait_for_function("(id) => !!ON32.querySelector('.wrap-corner')".replace("ON32", ON32), arg=peel32, timeout=3000)
+                except Exception:  # noqa: BLE001
+                    pass
+                pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), peel32)
+                pg.wait_for_timeout(900)
+                return pg.evaluate(HAND32, peel32)
+            ctx, pg = browser_as(b, wr, scale=2)
+            cdp = ctx.new_cdp_session(pg)
+            h_rest = ready32(pg)
+            h_lift = pg.evaluate(HAND32, post32)
+            # a swipe up from the middle of the card scrolls Home, and leaves it wrapped
+            l_, t_, w_, hh = h_rest["box"] if h_rest and h_rest.get("box") else [0, 0, 300, 220]
+            finger32(cdp, pg, [(l_ + w_ * 0.4, t_ + hh * 0.8 - i * 14) for i in range(12)])
+            pg.wait_for_timeout(600)
+            h_swipe = pg.evaluate(HAND32, peel32)
+            # a pull from the paper's tip, short of a third and let go
+            h_rest2 = ready32(pg)
+            tip = h_rest2["tip"] if h_rest2 and h_rest2.get("tip") else [l_ + w_ - 10, t_ + hh - 10]
+            finger32(cdp, pg, along32(tip, (tip[0] - 50, tip[1] - 38), 8), end=False)
+            pg.wait_for_timeout(100)
+            h_short = pg.evaluate(HAND32, peel32)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            pg.wait_for_timeout(800)
+            h_back = pg.evaluate(HAND32, peel32)
+            # a long pull, held, then let go: every frame read. Mostly upward, as a thumb pulls a corner on a phone:
+            # the way the page would scroll if the corner did not take the finger itself.
+            h_rest3 = ready32(pg)
+            l_, t_, w_, hh = (h_rest3 or {}).get("box") or [0, 0, 300, 220]
+            tip3 = (h_rest3 or {}).get("tip") or [l_ + w_ - 10, t_ + hh - 10]
+            finger32(cdp, pg, along32(tip3, (l_ + w_ * 0.55, t_ + hh * 0.05)), end=False)
+            pg.wait_for_timeout(100)
+            h_held = pg.evaluate(HAND32, peel32)
+            pg.evaluate(REC32H, [peel32, 2600])
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            pg.wait_for_function("() => window.__hand32 && window.__hand32.done", timeout=20000)
+            h_log = pg.evaluate("() => window.__hand32.log")
+            h_end = pg.evaluate(HAND32, peel32)
+            close_ctx(ctx, pg)
+
+            def rgb32(c_):
+                return c_[:3] == [246, 242, 234] and c_[3] == 255
+            check("a card whose paper peels is told so, with the drawing's ground, and rests with its corner turned: what it"
+                  " uncovers is that ground at the very corner, nothing is painted in the middle, the grip at the corner"
+                  " takes the paper's turned-back tip and the finger itself; one that lifts is told nothing of it and has"
+                  " no corner",
+                  bool(h_rest) and h_rest["say"].get("off") == "peel" and h_rest["say"].get("under") == "#f6f2ea"
+                  and h_rest["corner"] and rgb32(h_rest["corner_px"]) and h_rest["mid"][3] == 0 and h_rest["touch"] == "none"
+                  and h_rest["at_tip"] == "grip" and h_rest["at_middle"] == "box"
+                  and bool(h_lift) and "off" not in h_lift["say"] and not h_lift["corner"] and not h_lift["grip"],
+                  json.dumps({"peels": h_rest and {k: h_rest.get(k) for k in ("say", "corner_px", "mid", "touch", "at_tip", "at_middle")},
+                              "lifts": h_lift and {k: h_lift.get(k) for k in ("say", "corner", "grip")}}))
+            check("Home scrolls as ever from the card's middle (a swipe up moves the page and opens nothing), and a pull"
+                  " from the corner takes the paper, not the page: held, the page stays, nothing plays, the box wrapped",
+                  bool(h_swipe) and bool(h_rest) and h_swipe["scroll"] > h_rest["scroll"] + 40 and h_swipe["wrapped"]
+                  and h_swipe["state"] == "idle" and bool(h_held) and bool(h_rest3) and h_held["scroll"] == h_rest3["scroll"]
+                  and h_held["state"] == "idle" and h_held["wrapped"] and h_held["poster"] and (h_held["gone"] or 0) > 0.33,
+                  json.dumps({"swipe": h_swipe and [h_rest["scroll"], h_swipe["scroll"], h_swipe["state"]],
+                              "held": h_held and {k: h_held.get(k) for k in ("scroll", "state", "wrapped", "gone")}}))
+            gones = [r_["gone"] for r_ in h_log if r_["gone"] is not None]
+            opened = next((r_["t"] for r_ in h_log if r_["off"]), None)
+            played = next((r_["t"] for r_ in h_log if r_["state"] == "playing"), None)
+            check("let go past a third, the box plays: the paper goes on from where it was held (never back) and is gone,"
+                  " and the drawing begins as soon as it is here, waiting nothing (where a tap waits half a second)",
+                  bool(h_held) and bool(gones) and h_held["gone"] is not None and gones[0] >= h_held["gone"] - 0.02
+                  and all(b_ >= a_ - 0.001 for a_, b_ in zip(gones, gones[1:]))
+                  and None not in (opened, played) and played - opened <= 150
+                  and bool(h_end) and not h_end["wrapped"] and not h_end["corner"] and not h_end["off"]
+                  and h_end["state"] in ("playing", "paused"),   # the 1.2 s doodle may be over by then, settled at its end
+                  json.dumps({"held": h_held and h_held["gone"], "first": gones[:3], "opened": opened, "playing": played,
+                              "end": h_end and {k: h_end.get(k) for k in ("wrapped", "corner", "off", "state")}}))
+            check("let go short of a third, the paper lies back down and the box stays wrapped and at rest: nothing played",
+                  bool(h_short) and bool(h_back) and bool(h_rest2) and None not in (h_short["gone"], h_back["gone"], h_rest2["gone"])
+                  and 0 < h_short["gone"] < 1 / 3 and abs(h_back["gone"] - h_rest2["gone"]) < 0.002 and h_back["wrapped"] and h_back["corner"]
+                  and h_back["state"] == "idle" and h_back["poster"],
+                  json.dumps({"held": h_short and h_short["gone"], "rest": h_rest2 and h_rest2["gone"],
+                              "after": h_back and {k: h_back.get(k) for k in ("gone", "wrapped", "state")}}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(32, exc)
 

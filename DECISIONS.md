@@ -67927,3 +67927,159 @@ LEARNED, FOR THE NEXT SESSION:
   MOTION").
 - After each merge the session branch restarts from main (force-with-lease,
   merged history only), or the stop hook calls the merged commit unpushed.
+
+## After v331 -- Peel the wrapping with a finger (W5: the owner's "All yes", Dec 18 evening)
+
+The next in FUTURE.md 6ay's order, W5, the other half of the owner's own
+"peel-back corner" (their wrapper ideas, Dec 5: "a peel-back corner"; the
+Gallery's tile had turned its corner since that morning, "D is nice if it's
+peel"). Mocked on the real pages ("Peel the wrapping with a finger (W5)",
+https://claude.ai/artifact/J6RN1sZYSec3YZFrmkd6c7): today's tap (the paper
+flat, then the corner curling away by itself in 1.5 s) beside three
+options, on Home's card and the drawing's own page, a phone and a desk,
+light and dark, measured, with a panel to pull the real hearts paper by
+hand in each. A, the corner rests turned back as on the Gallery's tile and
+a finger pulls it (Cal's pick: it asks to be pulled without a word, it is
+the corner the Gallery already turns, and Home keeps scrolling); B, a drag
+anywhere on the paper (on Home only a sideways one, and a drag from the
+middle moves a corner the finger is not on); C, the corner flat until found
+(nothing says it can be pulled). Asked in plain words under the pictures,
+three picks with Cal's first; the owner: "All yes".
+
+1. A, PULL THE CORNER.
+2. THE DRAWING STARTS AS YOU LET GO past a third (not while still held: a
+   peek put back costs nothing, and nothing plays under a paper that may
+   be put down).
+3. THE CORNER RESTS at a fifth of the shorter side, AT MOST 64px (not a
+   fifth everywhere: 120px on a desk's card, a big dog-ear).
+
+FOUND WHILE MOCKING: a paper lifted by hand uncovered the finished drawing
+under it (the link page keeps the finished drawing under its paper, and a
+card's picture wears the paper), which spoils the replay; so what a held
+paper uncovers is painted in the drawing's bare ground.
+
+BUILT as mocked (lib/wrapopen.js byHand, cover, card; wrapopen.css; the
+macro and the site's four callers; one line each in app.js and
+inlineplayer.js):
+- AT REST a paper that peels (Peel, the way until the artist picks) rests
+  with its bottom-right corner turned back, Peel's own first moment by its
+  own sums: one canvas over the paper (.wrap-corner) paints the fold, what
+  it uncovers in the drawing's ground and the paper's back over it, and
+  nothing else (the paper under it shows itself). 60px along the foot on a
+  phone's link page, 47 on a phone's card, 64 on a desk.
+- THE GRIP (.wrap-grip): the whole turned corner, what it uncovers and the
+  paper turned back to its tip, and 16px around it, grown to at least a
+  32px foot; touch-action none there alone, so a page scrolls from the
+  rest of the box as before.
+- HELD, the corner moves with the finger (from where it was taken: taken by
+  its tip, the tip stays under the finger), the drawing's ground under it,
+  nothing plays.
+- LET GO PAST A THIRD (or flicked toward the top left, past 8% of the way): it
+  goes on from where it is, in the rest of Peel's 1.5 s, and the player's
+  Play opens it; open() finds it on its way and waits nothing, so the
+  drawing begins as it is let go (a card, as soon as its drawing is here).
+  The gift's tune hands over by the paper's own time from there (`took`,
+  which both players now read; a tap's is the way's time, as before).
+- LET GO SHORT, it lies back down in 0.35 s, and the click a mouse's drag
+  ends is kept from opening it.
+- A TAP, Enter, Play or full screen opens it as before (1.5 s, the drawing
+  a third in), from the turned corner rather than from flat; a scrub lets it
+  go at once.
+- REDUCE MOTION: the corner still follows the finger (the finger moves it);
+  let go past a third it fades where it is, short it settles in 0.2 s.
+- A CARD is told by the macro (`comes_off` and `ground`, describe_posts'
+  own: data-skribl-wrap's `off` and `under`); Home's card, a comment's, a
+  letter's and the first visit's pass them. Leave them out and the card is
+  as it was: a flat paper a tap opens. describe_posts' `wrap` is unchanged.
+- The fold's canvas says how much of the way it has come off (data-gone),
+  which the checks read every frame instead of guessing from colours.
+
+FOUND WHILE BUILDING, AND FIXED BEFORE THE CHECKS:
+- The first grip was the uncovered triangle and 16px. The paper turned
+  back over it, where a finger goes first, was mostly outside it, so a
+  finger on it was a tap. The grip is the whole turned corner now.
+- The link page's drawing sits on its canvas-wrap's ground, which has a
+  soft inner shading (inset 70px) that shows wherever the canvas is
+  clear: under a held corner the plain ground, and the moment the drawing
+  began the shading appeared all at once. What the fold uncovers now fades
+  from the plain ground into what the drawing begins on over 0.3 s. That
+  shading is the player's own, from before, and not changed here.
+
+NOT BUILT, AND SAID: a drawing made on a photo uncovers its plain ground
+while held (the photo is drawn when the drawing begins); B and C. THE FULL
+SCREEN, not mocked, measured once built (the link page's own): on a phone
+the drawing sits in the middle of the screen and its corner pulls as on the
+page (the grip at its tip, before and after the band steps back); on a desk
+the drawing fills the height, the band's controls lie over its foot, and
+the turned corner shows under them, where the mouse meets the band, not the
+grip. A click on the paper above the band opens it there, as before. Left
+as it is: lifting the grip over the band means changing the player's
+layers, the owner's to ask for.
+
+WHAT IT DOES TO THE PAD AND FLIP: shared. A wrapped Flip opens through the
+same module on its link page and its card, so one that peels rests and
+pulls the same; the editors and the Post sheet do not change (Peel is the
+same pick in Comes off).
+
+CHECKS:
+- verify_wrapopen hand (new, ten rows with the two the part's posts need):
+  at rest on a phone (light, dark) and a desk, from what the module paints
+  (the foot and the height up the side, the ground at the very corner,
+  nothing in the middle, the grip at the corner taking the paper's tip and
+  the finger itself, the middle still the paper), a paper that lifts none;
+  held (the browser's own touch input), the tip 4px from the finger, what
+  it uncovers nothing but the drawing's ground (a screenshot: none of the
+  paper's hearts, none of the drawing's ink), nothing playing; let go past
+  a third, read every frame off data-gone: on from where it was held, never
+  back, gone in the rest of 1.5 s, the drawing begun within 0.2 s; short,
+  back to rest gliding (eleven frames part-way), nothing opened; a tap from
+  the turned corner, never flat first, the drawing a third in; a mouse the
+  same, and a short drag's click opening nothing; Reduce Motion following
+  the finger, then fading where it is in about 0.4 s.
+- CALIBRATED, thirteen breaks of lib/wrapopen.js, one at a time (a script
+  that put the file back after each): a corner a quarter of the side, no
+  64px cap, a grip without the turned paper (the rest row red for each,
+  and more); no bare ground (the rest row and the held row: the first held
+  row went green there, because what showed was the paper, not the
+  drawing's ink it looked for, so it reads every colour now); the tip off
+  the finger (held); lying back in one step (short); the drag's click let
+  through (the mouse row); let go not playing, playing from rest, waiting
+  the lead (let go past a third); a tap from flat (the tap row); a corner
+  for every way (the lift row); Reduce Motion without its fade (its row).
+- verify_wrapopen drawsopen: a paper that draws itself, opened mid-draw,
+  comes off as it stands; it peels, so its turned corner is left out of the
+  comparison (red with the corner and without the mask, green with it).
+- verify_socialposts 32 (verify_socialposts2 runs it): item 12 (a card
+  whose paper peels is told so, and the drawing's ground) and item 17 (new,
+  four rows: at rest; Home scrolling from the card's middle while a pull
+  mostly upward from the corner moves the paper and not the page; let go
+  past a third, the paper on from where it was held and the drawing playing
+  in the same frame the paper is opened; short, back at rest, wrapped).
+  Calibrated, five breaks: the card not told (Home's caller), no corner laid,
+  let go not playing the box, the corner letting the page scroll (red only
+  once the test's pull went mostly upward, as a thumb's does: sideways, the
+  box lets the finger through anyway), no ground told. A card with no
+  corner is the rows' red, never a stop.
+- verify_jsstrip: the module's ratchet RAISED, +8,032 B (16,342 parsed) and
+  its sheet +236 B (1,816): it is fetched for a wrapped drawing alone.
+- docs/SOCIAL-SITE.md section 137, docs/INTEGRATION.md ("A paper that
+  peels, pulled by a finger"), START-HERE's invariants (PEEL BY HAND),
+  FUTURE.md 6av and 6ay.
+
+THE BATTERY: run_parallel -j 4 on the committed tree, 39 suites, every site suite and those that read the paper,
+the players, the docs and the seams: 38 ok and one INTERMITTENT. wrapopen 50/50, socialposts 86/86,
+socialposts2 150/150, social 59/59, socialactivity 50/51 beside others and 51/51 alone (its row
+"it glows a moment in the note's tint ... part-way over many frames": a CSS glow this change does
+not touch, read on every frame, part-way 0 under four suites at once; load, not a defect), socialapp
+135/135, socialart 95/95, socialauth 99/99, socialbookmarks 37/37, socialcomments 200/200,
+socialdrawback 246/246, socialfirst 33/33, socialfollow 89/89, socialinput 13/13, socialletters
+59/59, sociallikes 114/114, socialmentions 51/51, socialmute 70/70, socialprofile 118/118,
+socialpush 118/118, socialreposts 116/116, socialsafety 40/40, socialsearch 53/53, socialsettings
+61/61, wrappaper 48/48, inline 235/235, jsstrip 40/40, player_isolation 85/85, letterpages 7/7,
+docs 164/164, seam 602/602, hostseams 200/200, createpost 112/112, surfaces 16/16, a11ypages
+162/162, csp 34/34, studio 77/77, lock 52/52, brand 29/29. Not run: contrast and contrastdark (no
+colour or token changed; the fold's colours are Peel's own, measured in the mock), the editors'
+suites (the editors do not change).
+
+NOT TESTED HERE: Safari and a real iPhone's touch (Chromium's touch input
+here, through CDP), Segoe UI.

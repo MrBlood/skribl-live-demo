@@ -504,11 +504,21 @@ with sync_playwright() as sp:
     # measured); and the sheet by the card's own rules, +307 B: no Play and
     # no controls while wrapped, the tag the box's look and not a button, in
     # the face the box's Play pill wears, and gone with the picture where the
-    # module did not come (1,580 measured).
+    # module did not come (1,580 measured). RAISED by Peel by hand (W5, the
+    # owner's "All yes", Dec 18), +8,032 B: byHand(), for a paper that peels
+    # alone: its corner turned at rest (one canvas over the paper, the
+    # drawing's ground under the fold, the fold's own data-gone), the grip a
+    # finger takes it by (the whole turned corner, its clip-path), the pull
+    # (the corner with the finger, the bare ground under it), letting go
+    # (past a third on from where it is, the player playing; short, gliding
+    # back; Reduce Motion's fade and settle), the click a drag ends kept from
+    # opening it, and open() from wherever the corner is; card() lays it on a
+    # card that is told it peels (16,342 measured); and the sheet by the
+    # grip's own rules, +236 B (1,816 measured).
     _wo = len(strip_bytes((STATIC / "lib" / "wrapopen.js").read_bytes(), "lib/wrapopen.js"))
     _woc = len(strip_css_bytes((STATIC / "wrapopen.css").read_bytes()))
     check("the module a wrapped drawing fetches to open, and its sheet, stay under their own ratchets",
-          _wo <= 8_310 and _woc <= 1_580, f"{_wo:,} B parsed; its sheet {_woc:,} B")
+          _wo <= 16_342 and _woc <= 1_816, f"{_wo:,} B parsed; its sheet {_woc:,} B")
     # THE MODULE ONLY A PAPER THAT DRAWS ITSELF FETCHES (lib/paperdraws.js,
     # by lib/wrapopen.js where the page says SKRIBL_PAPERDRAWS: Wrap step 3,
     # Before Play), pinned the same way. 4,200 measured (its photo's blur in

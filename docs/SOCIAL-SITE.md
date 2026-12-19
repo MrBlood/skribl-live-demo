@@ -7498,3 +7498,44 @@ full screen gone and the composer drawing back on the post; a desk's real
 full screen, gone before the composer is opened, the focus in it; a post
 page's full screen opened again at the drawing's end), and
 `verify_socialdrawback.py` 7 and 12 hold the post page's said-once end.
+
+## 137. Peel the wrapping with a finger (Dec 18)
+
+A drawing wrapped in paper that comes off by Peel opened only at a tap: the
+corner curled away by itself in 1.5 s. Mocked first (the artifact "Peel the
+wrapping with a finger (W5)", https://claude.ai/artifact/J6RN1sZYSec3YZFrmkd6c7:
+today's tap beside A, the corner turned back at rest and pulled; B, a drag
+anywhere on the paper; C, a flat corner found by the finger; phone and desk,
+light and dark, measured, with a panel to pull the real paper), and the
+owner's "All yes" to A and its two other picks (DECISIONS.md, "Peel the
+wrapping with a finger").
+
+**At rest the corner is turned back** on every card whose paper peels (Home,
+a profile, a post's page, a drawn comment, a letter, the first visit): Peel's
+own first moment, as the Gallery's tile turns it, its foot a fifth of the
+drawing's shorter side, never past 64px (47px on a phone's card, 64 on a
+desk's). The card is told by its macro (`comes_off`, and the drawing's
+`ground`, which is what the fold uncovers: `docs/INTEGRATION.md`, "A paper
+that peels, pulled by a finger"). Lift, Slide and Unwrap keep their paper
+flat.
+
+**A finger on the corner pulls it** (`lib/wrapopen.js` byHand): the corner
+moves with the finger, what it uncovers is the drawing's ground, never the
+drawing, and nothing plays while it is held. Only the corner takes the
+finger, so Home scrolls from anywhere else on the card, as before. Let go
+past a third of the way (or flicked toward the top left) and the box plays:
+the paper goes on from where it was held, in the rest of Peel's 1.5 s, and
+the drawing begins as soon as it is here, waiting nothing. Short of that it
+lies back down in 0.35 s, and nothing plays. A tap anywhere opens it as
+before, from the turned corner; a mouse pulls it the same way. Reduce
+Motion: the corner still follows the finger; let go, it fades.
+
+Checks: `verify_socialposts.py` 32 (run in `verify_socialposts2.py`), its
+item 12 (a card whose paper peels is told so, and the drawing's ground) and
+item 17 (at rest the corner turned, the ground at the very corner, nothing
+in the middle, the grip taking the paper's tip and the finger itself, a
+card whose paper lifts told nothing of it; a swipe up from the middle
+scrolling Home, a pull mostly upward from the corner moving the paper and
+not the page; let go past a third, the paper on from where it was held and
+the drawing playing in the same frame the paper is opened; short, back at
+rest and wrapped), and `verify_wrapopen.py` hand on the link page.

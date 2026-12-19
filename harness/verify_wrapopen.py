@@ -43,6 +43,26 @@ WHAT IS ASKED, AND HOW IT IS READ
     and the keyboard goes on to Play, which now says Pause.
   * FLIP: posted in Unwrap from Flip's sheet; its link page opens the same.
 
+PEEL BY HAND (W5; DECISIONS.md, "Peel the wrapping with a finger", the
+owner's "All yes", Dec 18): a paper that peels rests with its bottom-right
+corner turned back, a fifth of the shorter side and never past 64px; a
+finger (or the mouse) on the corner pulls it, uncovering the drawing's bare
+ground; let go past a third and it comes off as the drawing begins; short,
+it lies back down; a tap opens it as before.
+  * AT REST, phone (light and dark) and desk, from what the module paints:
+    the fold's foot and its height up the side, the drawing's ground at the
+    very corner and nothing in the middle, the grip at the corner taking the
+    paper's turned-back tip and the finger itself; a paper that lifts, none.
+  * HELD (a finger through the browser's touch input): the tip a few px from
+    the finger, none of the finished drawing's ink in what it uncovers (a
+    screenshot), nothing playing, the page where it was.
+  * LET GO, read on every frame off the fold's own data-gone: past a third,
+    on from where it was (never back) in the rest of 1.5 s, the drawing
+    begun within 0.2 s; short, back to rest gliding in about 0.35 s, nothing
+    opened. A tap: from the turned corner, never flat first. A mouse: the
+    same, and a short drag's click opens nothing. Reduce Motion: it follows
+    the finger, and let go it fades where it is.
+
 BEFORE PLAY ("Wrap, mocked", answer 6): "Still, picked first, and Draws
 itself (once, when it first comes into view, fitted to about four seconds,
 never a loop; Reduce Motion shows it finished); a "Before Play" pill above
@@ -92,7 +112,7 @@ steady 330 Hz, each read by its own frequency in every tenth of a second.
     pause, a scrub or Watch again ends it in a moment; a loop's lap does not.
   The card's own (inlineplayer.js) are verify_socialposts part 33.
 
-WRAPOPEN_PART=sheet,server,rest,ways,again,scrub,reduce,keys,flip,before,
+WRAPOPEN_PART=sheet,server,rest,ways,again,scrub,reduce,keys,hand,flip,before,
 draws,drawsreduce,drawsopen,drawsown,drawsfail,drawsstill,full,tune runs some
 parts (a calibration's trimmed run).
 """
@@ -280,20 +300,27 @@ EXACT = """async (src) => { const c = document.querySelector('canvas.wrap-paper'
   const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, q = y.getImageData(0, 0, c.width, c.height).data; let s = 0;
   for (let i = 0; i < p.length; i++) s += Math.abs(p[i] - q[i]); return +(s / p.length).toFixed(3); }"""
 # Opened while it draws: the paper as it stood and then, in the same task,
-# the canvas it comes off on, both read as DRAWS reads.
+# the canvas it comes off on, both read as DRAWS reads. A paper that peels
+# rests with its corner turned (Peel by hand, W5) and comes off from there,
+# so the part of the paper the turned corner covers (its grip's box, which
+# holds all of it) is left out of both: the rest is the paper as it stood.
 OPEN_NOW = """() => { const c = document.querySelector('canvas.wrap-paper');
   const m = (/(\\d+), (\\d+), (\\d+)/.exec(c.style.backgroundColor) || [0, 0, 0, 0]).slice(1).map(Number);
+  const r = c.getBoundingClientRect(), gr = document.querySelector('.wrap-grip'), gb = gr && gr.getBoundingClientRect();
+  const out = (i) => { if (!gb) return false; const j = i / 4, x = r.left + (j % 96 + 0.5) * r.width / 96, y = r.top + (Math.floor(j / 96) + 0.5) * r.height / 72;
+    return x >= gb.left - 2 && y >= gb.top - 2; };
   const flat = (src, bg) => { const k = document.createElement('canvas'); k.width = 96; k.height = 72; const g = k.getContext('2d');
     if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 96, 72); } g.drawImage(src, 0, 0, 96, 72); return g.getImageData(0, 0, 96, 72).data; };
   const inkOf = (d) => { let n = 0; for (let i = 0; i < d.length; i += 4)
-    if (d[i + 3] > 128 && Math.abs(d[i] - m[0]) + Math.abs(d[i + 1] - m[1]) + Math.abs(d[i + 2] - m[2]) > 60) n++; return n / 6912; };
+    if (!out(i) && d[i + 3] > 128 && Math.abs(d[i] - m[0]) + Math.abs(d[i + 1] - m[1]) + Math.abs(d[i + 2] - m[2]) > 60) n++; return n / 6912; };
   const before = flat(c, c.style.backgroundColor);
   document.querySelector('.wrap-open').click();
   const off = document.querySelector('canvas.wrap-off');
   if (!off) return { opened: false };
-  const after = flat(off, null); let s = 0;
-  for (let i = 0; i < before.length; i += 4) s += Math.abs(before[i] - after[i]) + Math.abs(before[i + 1] - after[i + 1]) + Math.abs(before[i + 2] - after[i + 2]);
-  return { opened: true, paperGone: !document.querySelector('canvas.wrap-paper'), ink: inkOf(before), inkOff: inkOf(after), mean: +(s / 6912).toFixed(2) }; }"""
+  const after = flat(off, null); let s = 0, n = 0;
+  for (let i = 0; i < before.length; i += 4) if (!out(i)) { n++; s += Math.abs(before[i] - after[i]) + Math.abs(before[i + 1] - after[i + 1]) + Math.abs(before[i + 2] - after[i + 2]); }
+  return { opened: true, paperGone: !document.querySelector('canvas.wrap-paper'), ink: inkOf(before), inkOff: inkOf(after), mean: +(s / Math.max(1, n)).toFixed(2),
+    corner: gb ? [Math.round(r.right - gb.left), Math.round(r.bottom - gb.top)] : null }; }"""
 # Where the paper and what goes with it are, against the drawing's own box.
 BOXES = """() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
     return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10); };
@@ -305,6 +332,108 @@ BOXES = """() => { const q = s => { const e = document.querySelector(s); if (!e)
 # The iPhone has no Fullscreen API for a page: the player's stand-in.
 NO_FULLSCREEN = ("delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen;"
                  " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
+
+# PEEL BY HAND (W5), read off what the module paints. AT REST: the corner's
+# canvas along its bottom row and its right column from the corner (the
+# fold's foot, and how far up the side), at the very corner and the middle;
+# the page's ground (the drawing's: what the paper uncovers); the grip, and
+# what a finger meets at the paper's turned-back tip (4px inside it) and in
+# the middle of the paper; the fold's own data-gone (how much of the way).
+HAND_REST = """() => { const w = document.querySelector('.canvas-wrap'), c = w.querySelector('.wrap-corner'),
+    p = w.querySelector('.wrap-paper'), gr = w.querySelector('.wrap-grip'), btn = w.querySelector('.wrap-open');
+  if (!c || !p || !gr) return { corner: !!c, grip: !!gr };
+  const r = p.getBoundingClientRect(), k = c.width / r.width, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  const px = (X, Y) => Array.from(d.slice((Y * c.width + X) * 4, (Y * c.width + X) * 4 + 4));
+  let foot = 0, up = 0;
+  while (foot < c.width && px(c.width - 1 - foot, c.height - 2)[3] > 0) foot++;
+  while (up < c.height && px(c.width - 2, c.height - 1 - up)[3] > 0) up++;
+  const L = Math.sqrt(r.width * r.width + 0.6724 * r.height * r.height), u = [-r.width / L, -0.82 * r.height / L],
+        f = Math.min(0.2 * Math.min(r.width, r.height), 64), n = 1.78 * f * r.width / L,
+        tip = [r.right + u[0] * (n - 4), r.bottom + u[1] * (n - 4)], g = gr.getBoundingClientRect();
+  const at = (x, y) => { const e = document.elementFromPoint(x, y); return e === gr ? 'grip' : e && btn.contains(e) ? 'paper' : e ? e.className : null; };
+  return { corner: true, box: [r.width, r.height], foot: foot / k, up: up / k, want: [f, f * r.width / (0.82 * r.height)],
+    corner_px: px(c.width - 3, c.height - 3), mid: px(c.width >> 1, c.height >> 1), ground: getComputedStyle(w).backgroundColor,
+    grip: [Math.round(r.right - g.right), Math.round(r.bottom - g.bottom), Math.round(g.width), Math.round(g.height)],
+    touch: getComputedStyle(gr).touchAction, at_tip: at(tip[0], tip[1]), at_middle: at(r.left + r.width / 2, r.top + r.height / 2),
+    tip: tip, gone: +c.dataset.gone }; }"""
+# HELD: how far the turned paper's tip is from the finger (the last painted
+# pixel along the line from the corner through the finger), how much of the
+# way it has come off, and whether anything plays.
+HAND_HELD = """([fx, fy]) => { const w = document.querySelector('.canvas-wrap'), c = w.querySelector('.wrap-corner'), p = w.querySelector('.wrap-paper');
+  if (!c || !p) return null;
+  const r = p.getBoundingClientRect(), k = c.width / r.width, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  const ox = r.right, oy = r.bottom, len = Math.hypot(fx - ox, fy - oy), ux = (fx - ox) / len, uy = (fy - oy) / len;
+  let last = 0;
+  for (let t = 0; t < len + 60; t += 0.5) { const X = Math.min(c.width - 1, Math.round((ox + ux * t - r.left) * k)),
+      Y = Math.min(c.height - 1, Math.round((oy + uy * t - r.top) * k));
+    if (X < 0 || Y < 0) break; if (d[(Y * c.width + X) * 4 + 3] > 128) last = t; }
+  const tag = w.querySelector('.wrap-open-tag').getBoundingClientRect();
+  return { tipFromFinger: Math.round((last - len) * 10) / 10, gone: +c.dataset.gone, paper: !!p, off: !!w.querySelector('.wrap-off'),
+    fill: parseFloat(document.getElementById('playerProgressFill').style.width) || 0, nib: !w.querySelector('.player-nib').hidden,
+    play: document.getElementById('playerPlayBtn').getAttribute('aria-label'), scroll: scrollY,
+    box: [r.left, r.top, r.width, r.height], tag: [tag.left - r.left, tag.top - r.top, tag.width, tag.height] }; }"""
+# Every frame from now until `ms` on: the fold's data-gone, what is on the
+# page, and whether the drawing has begun. Read off the fold's own mark, not
+# its box, so the reading helps nothing move.
+HAND_REC = """(ms) => { const w = document.querySelector('.canvas-wrap'), nib = w.querySelector('.player-nib'),
+    fill = document.getElementById('playerProgressFill'), o = window.__hand = { log: [], done: false }, t0 = performance.now();
+  const f = (now) => { const c = w.querySelector('.wrap-corner, .wrap-off');
+    o.log.push({ t: Math.round(now - t0), gone: c ? +c.dataset.gone : null, off: !!w.querySelector('.wrap-off'),
+      paper: !!w.querySelector('.wrap-paper'), btn: !!w.querySelector('.wrap-open'), fill: parseFloat(fill.style.width) || 0,
+      nib: !nib.hidden, opacity: c ? +(getComputedStyle(c).opacity) : null });
+    if (now - t0 < ms) requestAnimationFrame(f); else o.done = true; };
+  requestAnimationFrame(f); }"""
+
+
+def touches(pg, cdp, pts, end=True, step=25):
+    """A finger along `pts` (page px), through the browser's own touch input."""
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pts[0][0], "y": pts[0][1]}]})
+    for x, y in pts[1:]:
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y}]})
+        pg.wait_for_timeout(step)
+    if end:
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def line(a, z, n=14):
+    return [(a[0] + (z[0] - a[0]) * i / n, a[1] + (z[1] - a[1]) * i / n) for i in range(n + 1)]
+
+
+def rec(pg, ms, act):
+    pg.evaluate(HAND_REC, ms)
+    act()
+    pg.wait_for_function("() => window.__hand && window.__hand.done", timeout=ms + 20000)
+    return pg.evaluate("() => window.__hand.log")
+
+
+# WHAT A HELD PAPER UNCOVERS, as painted (a screenshot of the paper's box,
+# `k` picture px a CSS px): every pixel well inside what the crease has
+# passed (10px short of it, clear of its shade) and 16px in from the box's
+# edges (its rounded corners and the ring are the page's), the Open tag's box aside,
+# against the drawing's own ground. Anything else there is the paper still
+# (its hearts) or the finished drawing (its ink): how many such pixels.
+# The crease from the corner (`c`, CSS px in the box) toward its tip (`t`).
+UNCOVERED = """([b64, skip, k, c, t, ground]) => new Promise(res => { const im = new Image(); im.onload = () => {
+  const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d');
+  x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, cv.width, cv.height).data;
+  const n = Math.hypot(t[0] - c[0], t[1] - c[1]), u = [(t[0] - c[0]) / n, (t[1] - c[1]) / n], crease = n / 1.78;
+  let seen = 0, other = 0;
+  for (let Y = 0; Y < cv.height; Y += 2) for (let X = 0; X < cv.width; X += 2) {
+    const cx = X / k, cy = Y / k;
+    if (cx >= skip[0] - 2 && cx <= skip[0] + skip[2] + 2 && cy >= skip[1] - 2 && cy <= skip[1] + skip[3] + 2) continue;
+    if ((cx - c[0]) * u[0] + (cy - c[1]) * u[1] > crease - 10) continue;
+    if (cx < 16 || cy < 16 || cx > c[0] - 16 || cy > c[1] - 16) continue;   // the box's rounded corners and its edge's ring are the page's
+    const i = (Y * cv.width + X) * 4; seen++;
+    if (Math.abs(d[i] - ground[0]) + Math.abs(d[i + 1] - ground[1]) + Math.abs(d[i + 2] - ground[2]) > 30) other++; }
+  res({ seen: seen, other: other }); }; im.src = 'data:image/png;base64,' + b64; })"""
+
+
+def uncovered(pg, held, k, finger, ground):
+    l, t, w, h = held["box"]
+    png = pg.screenshot(clip={"x": l, "y": t, "width": w, "height": h})
+    c = [w, h]
+    tip = [finger[0] - l, finger[1] - t]
+    return pg.evaluate(UNCOVERED, [base64.b64encode(png).decode(), held["tag"], k, c, tip, ground])
 
 
 def drawn(S):
@@ -477,7 +606,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     ways = {}
 
-    if part("sheet") or part("ways") or part("again") or part("rest") or part("scrub") or part("reduce") or part("keys"):
+    if part("sheet") or part("ways") or part("again") or part("rest") or part("scrub") or part("reduce") or part("keys") or part("hand"):
         print("\nTHE SHEET: Comes off, only with Wrapping paper; posted, the drawing carries it")
         ctx, pg = pad(b)
         open_sheet(pg)
@@ -710,6 +839,166 @@ with sync_playwright() as p:
               and g.get("life") is not None and abs(g["life"] - MS["peel"]) <= 300
               and after and after[0] and after[1].lower().startswith("pause"),
               {"reached": on, "ring": ring, "ring painted": shot, "life": g.get("life"), "after": after})
+
+    if part("hand") and ways.get("peel") and ways.get("lift"):
+        print("\nPEEL BY HAND (W5): the corner rests turned, a finger pulls it, let go past a third and it opens")
+        # AT REST, on a phone (light and dark) and a desk; a paper that lifts beside it.
+        rest, lift = {}, None
+        for name, opts, scheme in (("phone", PHONE, "light"), ("phone, dark", PHONE, "dark"), ("desk", DESK, "light")):
+            ctx = b.new_context(color_scheme=scheme, **opts)
+            pg = ctx.new_page()
+            link(pg, ways["peel"])
+            rest[name] = pg.evaluate(HAND_REST)
+            if name == "phone":
+                link(pg, ways["lift"])
+                lift = pg.evaluate("() => [!!document.querySelector('.wrap-corner'), !!document.querySelector('.wrap-grip')]")
+            ctx.close()
+
+        def rgb(c):
+            return [int(v) for v in re.findall(r"\d+", c)[:3]]
+
+        def at_rest(r):
+            return (bool(r) and r.get("corner") and abs(r["foot"] - r["want"][0]) <= 2.5 and abs(r["up"] - r["want"][1]) <= 3
+                    and r["corner_px"][:3] == rgb(r["ground"]) and r["corner_px"][3] == 255 and r["mid"][3] == 0
+                    and r["grip"][:2] == [0, 0] and min(r["grip"][2:]) >= 48 and r["touch"] == "none"
+                    and r["at_tip"] == "grip" and r["at_middle"] == "paper")
+        check("a paper that peels rests with its bottom-right corner turned back: along the foot a fifth of the drawing's"
+              " shorter side, never past 64px (60 on a phone, 64 on a desk), up the side at Peel's angle; what it uncovers"
+              " is the drawing's own ground, nothing is painted away from the corner; the grip a finger takes it by is at"
+              " the corner, takes the paper's turned-back tip, and takes the finger itself (touch-action none), the middle"
+              " of the paper still the paper; the same in dark",
+              at_rest(rest["phone"]) and at_rest(rest["phone, dark"]) and at_rest(rest["desk"])
+              and abs(rest["phone"]["foot"] - 60.4) <= 2.5 and abs(rest["desk"]["foot"] - 64) <= 2.5,
+              {k: {x: v.get(x) for x in ("foot", "up", "want", "corner_px", "mid", "ground", "grip", "touch", "at_tip", "at_middle")}
+               for k, v in rest.items() if v})
+        check("a paper that lifts (or slides, or unwraps) keeps its paper as it was: no corner, nothing to take",
+              lift == [False, False], lift)
+
+        # HELD, then let go short: on a phone, a finger from the paper's tip.
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        cdp = ctx.new_cdp_session(pg)
+        link(pg, ways["peel"])
+        r0 = pg.evaluate(HAND_REST)
+        l, t, w, h = pg.evaluate("() => { const r = document.querySelector('.wrap-paper').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+        tip = r0["tip"] if r0 and r0.get("tip") else [l + w - 10, t + h - 10]
+        far_f = (l + w * 0.25, t + h * 0.22)   # the corner's tip near here: about 0.43 of the way
+        y0 = pg.evaluate("() => scrollY")
+        touches(pg, cdp, line(tip, far_f), end=False)
+        pg.wait_for_timeout(100)
+        held = pg.evaluate(HAND_HELD, list(far_f))
+        ink = uncovered(pg, held, 2, far_f, rgb(r0["ground"])) if held and r0 and r0.get("ground") else None
+        log_far = rec(pg, MS["peel"] + 600, lambda: cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}))
+        ctx.close()
+        check("held, the paper's corner moves with the finger (its tip a few px from where the finger is), what it"
+              " uncovers is the drawing's bare ground and nothing else (none of the paper's hearts, none of the finished"
+              " drawing's ink), and nothing plays: the paper still there, the drawing not begun, Play still Play, the"
+              " page where it was",
+              bool(held) and -2 <= held["tipFromFinger"] <= 8 and 0.3 <= held["gone"] <= 0.75 and held["paper"]
+              and not held["off"] and held["fill"] == 0 and not held["nib"] and held["play"] == "Play"
+              and held["scroll"] == y0 and bool(ink) and ink["seen"] > 2000 and ink["other"] == 0,
+              {"held": held and {k: v for k, v in held.items() if k not in ("box", "tag")}, "ink": ink})
+        after = [r for r in log_far if r["t"] >= 0]
+        began = next((r["t"] for r in after if r["fill"] > 0 or r["nib"]), None)
+        gones = [r["gone"] for r in after if r["gone"] is not None]
+        life = next((r["t"] for i, r in enumerate(after) if i and after[i - 1]["gone"] is not None and r["gone"] is None), None)
+        rest_of = round((1 - (held or {}).get("gone", 0)) * MS["peel"])
+        check("let go past a third, it comes off by itself from where it was held (never back, the rest of the way in the"
+              " rest of Peel's 1.5 s) and the drawing begins as it is let go, where a tap waits half a second",
+              bool(held) and began is not None and began <= 200 and bool(gones) and gones[0] >= held["gone"] - 0.02
+              and all(b2 >= a - 0.001 for a, b2 in zip(gones, gones[1:]))
+              and life is not None and life <= rest_of + 300 and not after[-1]["paper"] and not after[-1]["btn"],
+              {"held": (held or {}).get("gone"), "began": began, "first gone": gones[:3], "life": life,
+               "rest of the way": rest_of, "steps back": sum(1 for a, b2 in zip(gones, gones[1:]) if b2 < a - 0.001)})
+
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        cdp = ctx.new_cdp_session(pg)
+        link(pg, ways["peel"])
+        r0 = pg.evaluate(HAND_REST)
+        short_f = (r0["tip"][0] - 60, r0["tip"][1] - 45)   # 75px on from where the tip rests: about a fifth of the way
+        touches(pg, cdp, line(r0["tip"], short_f, 8), end=False)
+        pg.wait_for_timeout(100)
+        held_s = pg.evaluate(HAND_HELD, list(short_f))
+        log_short = rec(pg, 900, lambda: cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}))
+        pg.wait_for_timeout(200)
+        r1 = pg.evaluate(HAND_REST)
+        ctx.close()
+        gs = [r["gone"] for r in log_short if r["gone"] is not None]
+        span = (gs[0] - r0["gone"]) if gs else 0
+        part_way = sum(1 for v in gs if r0["gone"] + 0.1 * span < v < gs[0] - 0.1 * span)
+        settled = next((r["t"] for r in log_short if r["gone"] is not None and abs(r["gone"] - r0["gone"]) < 0.002), None)
+        step = max((a - b2 for a, b2 in zip(gs, gs[1:])), default=1)
+        check("let go short of a third, it lies back down, gliding (many frames part-way, no step more than a third of the"
+              " way back), at rest again in about 0.35 s exactly where it rested; nothing opened, the drawing not begun",
+              bool(held_s) and held_s["gone"] < 1 / 3 and span > 0.05 and part_way >= 6 and step <= span / 3
+              and settled is not None and settled <= 700 and abs(r1["gone"] - r0["gone"]) < 0.002 and at_rest(r1)
+              and not any(r["off"] or r["fill"] > 0 or r["nib"] for r in log_short) and all(r["paper"] for r in log_short),
+              {"held": (held_s or {}).get("gone"), "rest": r0["gone"], "part-way frames": part_way, "biggest step": round(step, 3),
+               "settled": settled, "after": r1 and r1.get("gone")})
+
+        # A TAP still opens it, from the corner as it rests (never flat first).
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        link(pg, ways["peel"])
+        r0 = pg.evaluate(HAND_REST)
+        log_tap = rec(pg, MS["peel"] + 600, lambda: tap_paper(pg))
+        ctx.close()
+        gt = [r["gone"] for r in log_tap if r["gone"] is not None]
+        began_t = next((r["t"] for r in log_tap if r["fill"] > 0 or r["nib"]), None)
+        check("a tap anywhere still opens it as before, from the corner as it rests: the first frame is the turned"
+              " corner, never the paper flat, and on, never back; the drawing a third of the way in",
+              bool(gt) and abs(gt[0] - r0["gone"]) < 0.01 and all(b2 >= a - 0.001 for a, b2 in zip(gt, gt[1:]))
+              and began_t is not None and LEAD * MS["peel"] - 60 <= began_t <= LEAD * MS["peel"] + 240,
+              {"rest": r0 and r0.get("gone"), "first": gt[:3], "began": began_t})
+
+        # A MOUSE: past a third it opens as a finger's does; short, the click that ends the drag opens nothing.
+        mouse = {}
+        for name, frac in (("past", (0.25, 0.22)), ("short", (0.82, 0.8))):
+            ctx = b.new_context(**DESK)
+            pg = ctx.new_page()
+            link(pg, ways["peel"])
+            r0 = pg.evaluate(HAND_REST)
+            l, t, w, h = pg.evaluate("() => { const r = document.querySelector('.wrap-paper').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+            pg.mouse.move(*r0["tip"])
+            pg.mouse.down()
+            for x, y in line(r0["tip"], (l + w * frac[0], t + h * frac[1]), 10)[1:]:
+                pg.mouse.move(x, y)
+                pg.wait_for_timeout(25)
+            lg = rec(pg, 1500, lambda: pg.mouse.up())
+            mouse[name] = {"began": next((r["t"] for r in lg if r["fill"] > 0 or r["nib"]), None),
+                           "end": {k: lg[-1][k] for k in ("paper", "btn", "off", "fill")},
+                           "wrapped": pg.evaluate("() => [!!document.querySelector('.wrap-paper'), !!document.querySelector('.wrap-corner')]")}
+            ctx.close()
+        check("with a mouse on a desk: pulled past a third it comes off and the drawing begins as it is let go; pulled"
+              " short and let go, it lies back down and the click that ended the drag opens nothing",
+              mouse["past"]["began"] is not None and mouse["past"]["began"] <= 200 and not mouse["past"]["end"]["paper"]
+              and mouse["short"]["began"] is None and mouse["short"]["wrapped"] == [True, True]
+              and mouse["short"]["end"]["fill"] == 0, mouse)
+
+        # REDUCE MOTION: the corner still follows the finger; let go, it fades where it is.
+        ctx = b.new_context(reduced_motion="reduce", **PHONE)
+        pg = ctx.new_page()
+        cdp = ctx.new_cdp_session(pg)
+        link(pg, ways["peel"])
+        r0 = pg.evaluate(HAND_REST)
+        l, t, w, h = pg.evaluate("() => { const r = document.querySelector('.wrap-paper').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+        touches(pg, cdp, line(r0["tip"], (l + w * 0.25, t + h * 0.22)), end=False)
+        pg.wait_for_timeout(100)
+        held_r = pg.evaluate(HAND_HELD, [l + w * 0.25, t + h * 0.22])
+        lr = rec(pg, FADE + 700, lambda: cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}))
+        ctx.close()
+        fading = [r for r in lr if r["gone"] is not None]
+        began_r = next((r["t"] for r in lr if r["fill"] > 0 or r["nib"]), None)
+        life_r = next((r["t"] for i, r in enumerate(lr) if i and lr[i - 1]["gone"] is not None and r["gone"] is None), None)
+        check("with Reduce Motion the corner still follows the finger; let go past a third, it fades where it is (the fold"
+              " does not move, it grows fainter) and is gone in about 0.4 s, the drawing begun as it is let go",
+              bool(held_r) and -2 <= held_r["tipFromFinger"] <= 8 and began_r is not None and began_r <= 200
+              and bool(fading) and max(r["gone"] for r in fading) - min(r["gone"] for r in fading) < 0.01
+              and sum(1 for r in fading if 0.1 < (r["opacity"] or 0) < 0.9) >= 3
+              and life_r is not None and FADE - 60 <= life_r <= FADE + 300,
+              {"held": held_r and held_r["tipFromFinger"], "began": began_r, "life": life_r,
+               "opacity": [r["opacity"] for r in fading][:12]})
 
     if part("flip"):
         print("\nFLIP: posted in Unwrap from its own sheet, opened the same")
@@ -957,7 +1246,7 @@ with sync_playwright() as p:
         ctx.close()
         fin = final or 0.08
         check("opened while it draws, it comes off as it stands: the paper coming off is the paper as it was"
-              " (part drawn, not finished), and then nothing of it is left",
+              " (part drawn, not finished; its turned corner aside), and then nothing of it is left",
               o.get("opened") and o["paperGone"] and 0.1 * fin <= o["ink"] <= 0.85 * fin
               and o["mean"] <= 3 and abs(o["inkOff"] - o["ink"]) <= 0.01 and not left,
               {"opened": o, "final": fin, "left": left, "errors": errs})
