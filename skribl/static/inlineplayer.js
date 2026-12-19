@@ -2194,7 +2194,7 @@
        * tune falls. The sound off, it is not asked for at all (want()). */
       if (!q && giftSrc && soundOn() && global.SkriblGiftTune) {
         gift = global.SkriblGiftTune.start({ ctx: ensureCtx(), src: giftSrc, on: true, music: !!music,
-          ms: global.SkriblWrapOpen ? l / global.SkriblWrapOpen.LEAD : 0,
+          ms: o.took || 0,   // how long the paper takes from here (lib/wrapopen.js; a pulled one, the rest of its way)
           fade: payload.wrap && payload.wrap.paper ? payload.wrap.paper.fade : null });
         if (gift && gift.at) { musicAt = gift.at; musicXf = gift.xf; }
       }

@@ -147,7 +147,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     for a drawing Skribl plays; one the site plays itself (`sk.api`, two
     hands) is the site's picture, with no paper of Skribl's to take off. #}
 {%- set wrap = sk.wrap if sk and not sk.api else none -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=lbl, wrap=wrap, sharp=sk.sharp) }}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=lbl, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground) }}
 {%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=lbl, wrap=wrap) }}{% endif %}
 {%- endmacro %}
 

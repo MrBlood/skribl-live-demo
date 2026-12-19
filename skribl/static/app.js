@@ -4009,14 +4009,14 @@ function showPlayerError(msg, canRetry) {
   if (giftTune) fetchJs(window.SKRIBL_GIFTTUNE).then(() => { if (!muted && window.SkriblGiftTune) SkriblGiftTune.ask(giftSrc); });
   let gift = null, musicAt = 0, musicXf = 0;
   const unwrap = (quick) => {
-    let lead = 0;
-    if (opener) lead = opener.open(quick);
+    let lead = 0, took = 0;   // how long the drawing waits; how long the paper takes from here (a pulled one, the rest of its way)
+    if (opener) { lead = opener.open(quick); took = opener.took; }
     else if (paper) paper.remove();
     if (paper && !quick && giftTune && !muted && window.SkriblGiftTune) {   // muted, it is not played
       gift = SkriblGiftTune.start({
         ctx: audioCtx, on: !muted, music: !!(audioCtx && post.hasAudio),
         src: giftSrc, fade: data.wrap.paper.fade,
-        ms: window.SkriblWrapOpen ? lead / SkriblWrapOpen.LEAD : 0,
+        ms: took,
         ended: () => syncAudioSession() });
       if (gift && gift.at) { musicAt = gift.at; musicXf = gift.xf; }
     }

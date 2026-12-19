@@ -72,3 +72,13 @@
 .skribl-inline:not(.is-wrapped) .wrap-open:not(.going) { display: none; }
 .skribl-inline .wrap-open-tag { font-family: var(--font-ui, system-ui, sans-serif); }
 .wrap-off { position: absolute; inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; pointer-events: none; }
+/* THE CORNER A FINGER TAKES (Peel by hand, W5: lib/wrapopen.js byHand): a
+   paper that peels rests with its corner turned, and this is that corner and
+   16px around it (its clip-path, from the module), never less than a 48px
+   square. It takes the finger itself, so the page does not scroll from it
+   (a card's included, where the box lets taps through to itself), and a
+   mouse sees a hand; anywhere else a tap opens the paper and a finger
+   scrolls the page, as before. */
+.wrap-grip { position: absolute; right: 0; bottom: 0; pointer-events: auto; touch-action: none; cursor: grab; -webkit-touch-callout: none; }
+.wrap-grip.is-held { cursor: grabbing; }
+.wrap-open.going .wrap-grip { pointer-events: none; }
