@@ -7113,8 +7113,12 @@ print("PLAN " + json.dumps(out))
 
             def ready32(pg):
                 pg.goto(BASE + "/social/")
-                pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-corner')); }".replace("ON32", ON32),
+                pg.wait_for_function("(id) => { const a = ON32; return !!(a && a.querySelector('.wrap-paper')); }".replace("ON32", ON32),
                                      arg=peel32, timeout=15000)
+                try:   # its corner, laid once its paper is here; none is the rows' red, never a stop
+                    pg.wait_for_function("(id) => !!ON32.querySelector('.wrap-corner')".replace("ON32", ON32), arg=peel32, timeout=3000)
+                except Exception:  # noqa: BLE001
+                    pass
                 pg.evaluate("(id) => ON32.scrollIntoView({ block: 'center' })".replace("ON32", ON32), peel32)
                 pg.wait_for_timeout(900)
                 return pg.evaluate(HAND32, peel32)
@@ -7136,10 +7140,12 @@ print("PLAN " + json.dumps(out))
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             pg.wait_for_timeout(800)
             h_back = pg.evaluate(HAND32, peel32)
-            # a long pull, held, then let go: every frame read
+            # a long pull, held, then let go: every frame read. Mostly upward, as a thumb pulls a corner on a phone:
+            # the way the page would scroll if the corner did not take the finger itself.
             h_rest3 = ready32(pg)
-            l_, t_, w_, hh = h_rest3["box"]
-            finger32(cdp, pg, along32(h_rest3["tip"], (l_ + w_ * 0.25, t_ + hh * 0.22)), end=False)
+            l_, t_, w_, hh = (h_rest3 or {}).get("box") or [0, 0, 300, 220]
+            tip3 = (h_rest3 or {}).get("tip") or [l_ + w_ - 10, t_ + hh - 10]
+            finger32(cdp, pg, along32(tip3, (l_ + w_ * 0.55, t_ + hh * 0.05)), end=False)
             pg.wait_for_timeout(100)
             h_held = pg.evaluate(HAND32, peel32)
             pg.evaluate(REC32H, [peel32, 2600])
@@ -7165,7 +7171,7 @@ print("PLAN " + json.dumps(out))
                   " from the corner takes the paper, not the page: held, the page stays, nothing plays, the box wrapped",
                   bool(h_swipe) and bool(h_rest) and h_swipe["scroll"] > h_rest["scroll"] + 40 and h_swipe["wrapped"]
                   and h_swipe["state"] == "idle" and bool(h_held) and bool(h_rest3) and h_held["scroll"] == h_rest3["scroll"]
-                  and h_held["state"] == "idle" and h_held["wrapped"] and h_held["poster"] and h_held["gone"] > 0.33,
+                  and h_held["state"] == "idle" and h_held["wrapped"] and h_held["poster"] and (h_held["gone"] or 0) > 0.33,
                   json.dumps({"swipe": h_swipe and [h_rest["scroll"], h_swipe["scroll"], h_swipe["state"]],
                               "held": h_held and {k: h_held.get(k) for k in ("scroll", "state", "wrapped", "gone")}}))
             gones = [r_["gone"] for r_ in h_log if r_["gone"] is not None]
@@ -7173,15 +7179,16 @@ print("PLAN " + json.dumps(out))
             played = next((r_["t"] for r_ in h_log if r_["state"] == "playing"), None)
             check("let go past a third, the box plays: the paper goes on from where it was held (never back) and is gone,"
                   " and the drawing begins as soon as it is here, waiting nothing (where a tap waits half a second)",
-                  bool(h_held) and bool(gones) and gones[0] >= h_held["gone"] - 0.02
+                  bool(h_held) and bool(gones) and h_held["gone"] is not None and gones[0] >= h_held["gone"] - 0.02
                   and all(b_ >= a_ - 0.001 for a_, b_ in zip(gones, gones[1:]))
                   and None not in (opened, played) and played - opened <= 150
-                  and bool(h_end) and not h_end["wrapped"] and not h_end["corner"] and not h_end["off"] and h_end["state"] == "playing",
+                  and bool(h_end) and not h_end["wrapped"] and not h_end["corner"] and not h_end["off"]
+                  and h_end["state"] in ("playing", "paused"),   # the 1.2 s doodle may be over by then, settled at its end
                   json.dumps({"held": h_held and h_held["gone"], "first": gones[:3], "opened": opened, "playing": played,
                               "end": h_end and {k: h_end.get(k) for k in ("wrapped", "corner", "off", "state")}}))
             check("let go short of a third, the paper lies back down and the box stays wrapped and at rest: nothing played",
-                  bool(h_short) and bool(h_back) and bool(h_rest2) and 0 < h_short["gone"] < 1 / 3
-                  and abs(h_back["gone"] - h_rest2["gone"]) < 0.002 and h_back["wrapped"] and h_back["corner"]
+                  bool(h_short) and bool(h_back) and bool(h_rest2) and None not in (h_short["gone"], h_back["gone"], h_rest2["gone"])
+                  and 0 < h_short["gone"] < 1 / 3 and abs(h_back["gone"] - h_rest2["gone"]) < 0.002 and h_back["wrapped"] and h_back["corner"]
                   and h_back["state"] == "idle" and h_back["poster"],
                   json.dumps({"held": h_short and h_short["gone"], "rest": h_rest2 and h_rest2["gone"],
                               "after": h_back and {k: h_back.get(k) for k in ("gone", "wrapped", "state")}}))
