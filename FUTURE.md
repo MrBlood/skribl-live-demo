@@ -2960,6 +2960,53 @@ the unused mock, is deleted (the owner's confirm, Dec 17).
 LATER, on file: the review's twenty-seven and the ideas page's twenty-nine,
 listed in the DECISIONS.md entries above.
 
+## 6az. A drawing's words: a .bloob beside the .skribl (owner, Dec 19: "Put this in the studio ideas")
+
+The owner, Dec 19, mid-afternoon, in the same message as the "All yes" to
+BloobToob in the top bar (kept on one line, as typed, so it can be quoted
+from this line whole):
+
+"Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense."
+
+CAL'S READING, until the owner says otherwise:
+- A drawing can have words that are part of the art: its story, its
+  lyrics, notes, anything. Plain words first; richer later, perhaps
+  (headings, emphasis, a picture, a sound).
+- The words are a file of their own, a .bloob, beside the drawing's
+  .skribl: the .skribl the drawing as it was performed, the .bloob its
+  language. Both are art; they go together, and neither has to.
+- The order, for now: a drawing never needs words, and words always
+  belong to a drawing (a .bloob is some .skribl's). One day a .bloob might
+  come first, or stand alone; not yet.
+- It is a Studio thing: written beside the drawing while it is a work in
+  progress, seen by nobody, released with it.
+- An editor that shows the words as they will look while you type them
+  (WYSIWYG, "what you see is what you get", as a word processor does)
+  maybe, later: "Maybe that's too much at first".
+
+WHAT THERE IS TO BUILD ON (checked Dec 19):
+- The .skribl file: the Pad's and Flip's Save as a file write the drawing
+  as JSON under that name (skribl/static/editor_draft.js).
+- A drawing's own words today: a title of 80 characters and a caption of
+  300 (skribl/core.py); a post's words beside it, on the site; words
+  drawn into the drawing itself (6ab, Text that writes itself).
+- The Studio's drafts keep a drawing with its title and its picture
+  (skribl/drafts.py): the place a draft's words would live beside it.
+
+FOR THE MOCK, NONE DECIDED:
+1. What a .bloob holds at first: plain words; words with a little shape
+   (a heading, bold, a list); or pictures and sound too.
+2. Where a viewer meets it: under the drawing, beside it on a desk, a line
+   that opens it, or, for lyrics, in time with the replay, each line
+   arriving as the drawing reaches it. That last is the one only a replay
+   could do (section 1: the recording is the rare thing): the drawing
+   stays the performance, and the words keep its time.
+3. Whether the words can change after the drawing is released.
+4. Whether .bloob is the file's name.
+
+Not started. Mocked first, in the Studio, on a phone and a desk, light and
+dark.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
