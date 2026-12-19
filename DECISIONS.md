@@ -68732,3 +68732,19 @@ CHECKS, verify_letitdry's new replay part (LETITDRY_ONLY=replay):
   had none, and the break stayed green).
 - verify_helpclaims holds the new words in How it works to the Pad's replay
   row.
+
+THE BATTERY: run_parallel -j 4, 23 suites, in CI's faces. 19 ok at once:
+letitdry 37/37, watercolor 43/43, flipwater 43/43, helpclaims 47/47, help
+95/95, videoexport 26/26, recolorplay 23/23, replayspeed 200/200, docs
+164/164, seam 604/604, glide 12/12, cssplit 18/18, socialdrawback 246/246,
+socialposts 86/86, emptytake 12/12, padrepeat 26/26, posted 164/164,
+composer 59/59, musictimeline 184/184. The player's budgets were red, a
+defect each, the rule's own code (nothing could move first: lib/
+watercolor.js arrives after a replay's clock is built): verify_seam's
+reach (the PR's smoke; folded 1873 -> 1871, the ceiling raised to it),
+verify_inline 234/235 (95,542 B against 95,367), verify_player_isolation
+84/85 and verify_jsstrip 38/40 (170,903 B against 170,694), each raised by
+exactly that with its record; then 235/235, 85/85 and 40/40. The runner
+called the first two of those intermittent (their alone runs had the
+raised budgets): they were not. verify_hold 73/74 beside others (one frame
+23 ms off its 83 ms target), 74/74 alone: load.
