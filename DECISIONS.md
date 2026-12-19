@@ -68313,6 +68313,28 @@ CHECKS:
 - docs/SOCIAL-SITE.md section 139, docs/INTEGRATION.md (a Flip's takes and
   its line; max_drafts), START-HERE's Studio row, FUTURE.md 6ay.
 
+THE BATTERY: run_parallel -j 4 on the committed tree (a9801de5), 64 suites (every site suite, the
+in-post player's script being on every page that shows a post; the players; the Flip editor's
+suites and those that save, open, post, hold, loop, page, tween and undo a Flip; the drafts; the
+seams; the docs), drawn in CI's DejaVu Sans: 63 of 64 ok, and verify_socialfirst INTERMITTENT, 32/33
+beside others and 33/33 alone. Its red was load: the first visit's "Not now" step faded in with one
+frame jumping from 0.08 to 0.64 while four suites shared the box, and M4 touches nothing on that
+page's glide. social 59/59, socialactivity 51/51, socialapp 135/135, socialart 95/95, socialauth
+99/99, socialbookmarks 37/37, socialcomments 200/200, socialdrawback 246/246, socialfollow 89/89,
+socialinput 13/13, socialletters 59/59, sociallikes 114/114, socialmentions 51/51, socialmute 70/70,
+socialposts 86/86, socialposts2 152/152, socialprofile 118/118, socialpush 118/118, socialreposts
+116/116, socialsafety 40/40, socialsearch 53/53, socialsettings 61/61, studio 90/90, lock 52/52,
+brand 29/29, letterpages 7/7, a11ypages 162/162, csp 34/34, surfaces 16/16, inline 235/235 (95,367 B
+served, 0 B of margin), jsstrip 40/40, player_isolation 85/85, flipdraft 28/28, flipedges 22/22,
+flipmeta 70/70, flipmotion 27/27, flipopen 34/34, flipbeat 40/40, flipspeed 20/20, flipwater 43/43,
+hold 74/74, tween 161/161, undofast 98/98, loopcap 22/22, loopui 152/152, parity 436/436, tools
+166/166, wrappaper 48/48, pages 103/103, recolor 118/118, canvas 48/48, bigcanvas 79/79, galib
+192/192, clouddrafts 120/120, drafts 101/101, draftrace 4/4, createpost 112/112, hostseams 202/202,
+seam 604/604, composer 59/59, integration 29/29, editpost 45/45, docs 164/164. Not run: contrast and
+contrastdark (no colour or token changed: the count wears the page's own secondary ink, read in
+verify_studio 20), the Pad's own editor suites past parity and tools (the Pad's code does not change
+but for savedrafts.js's one line of words, which clouddrafts and drafts read).
+
 NOT TESTED HERE: Safari, a real iPhone, Segoe UI and SF (the count's place
 is measured on its own words' box against its heading's, so it follows
 them).
