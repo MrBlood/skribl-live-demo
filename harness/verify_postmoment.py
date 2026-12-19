@@ -722,12 +722,20 @@ with sync_playwright() as p:
                   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                   return { words: l.textContent.trim(), above: r.bottom <= q.top + 0.5, both: q.bottom <= innerHeight && r.top >= 0,
                            painted: !!hit && s.contains(hit), ink: lc.color === ink, size: lc.fontSize, card: cs.backgroundColor === card,
-                           round: parseFloat(cs.borderTopLeftRadius) >= 12, mark: mk.content.indexOf('!') >= 0 && mk.backgroundColor === danger,
+                           round: parseFloat(cs.borderTopLeftRadius) >= 12,
+                           mark: mk.backgroundImage.indexOf('brand/blooby-oops.webp') >= 0 && mk.width === '36px' && mk.height === '36px'
+                                 && mk.content.indexOf('!') < 0 && mk.backgroundColor !== danger,
+                           markUrl: (mk.backgroundImage.match(/url\\("?([^")]+)"?\\)/) || [])[1] || null, cardH: r.height,
                            btn: b.textContent.trim() }; }""")
+                mark_ok = False
+                if r.get("markUrl"):
+                    got_ = pg.request.get(r["markUrl"])
+                    mark_ok = got_.ok and got_.headers.get("content-type", "").startswith("image/webp")
                 said[(ed, how)] = r["words"]
-                check(f"{ed}, {how}: the reason is a card in the sheet's own ink, 14px, with the danger's mark, painted right above Try again, both on screen",
+                check(f"{ed}, {how}: the reason is a card in the sheet's own ink, 14px, with Blooby's oops in the mark's place"
+                      " (N5: 36px, his picture served), painted right above Try again, both on screen",
                       r["above"] and r["both"] and r["painted"] and r["ink"] and r["size"] == "14px" and r["card"]
-                      and r["round"] and r["mark"] and r["btn"] == "Try again", str(r))
+                      and r["round"] and r["mark"] and mark_ok and r["btn"] == "Try again", str(r))
                 ctx.close()
         check("Flip says animation, and that it is saved on this device, as the owner's words have it",
               said[("Flip", "offline")] == "Couldn’t post. Your animation is still here, saved on this device. Try again when you’re back online."
@@ -735,6 +743,60 @@ with sync_playwright() as p:
               str({k: v for k, v in said.items() if k[0] == "Flip"}))
         check("...and the Pad's words are as they were", said[("Pad", "offline")].startswith("Couldn’t post. Your drawing is still here, saved on this device."),
               said[("Pad", "offline")])
+        # A POST THE PERSON STOPPED (N5): "Not posted", with the danger's plain mark, for nothing went wrong;
+        # and pressed again into a server that fails, the failure has his oops again.
+        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+            ctx = b.new_context(**PHONE)
+            pg = ctx.new_page()
+            goto(pg, path)
+            drawn(pg, "pad" if ed == "Pad" else "flip")
+            held = []
+            mode = {"fail": False}
+
+            def hold(route, request=None):
+                if route.request.method != "POST":
+                    return route.continue_()
+                if mode["fail"]:
+                    return route.fulfill(status=503, content_type="application/json", body="{}")
+                held.append(route)
+            pg.route("**/api/skribls", hold)
+            post(pg, title="Stopped", caption="", public=False, wait=False)
+            seen = {}
+            try:
+                # The button turns to Cancel once a post is slow (lib/postsheet.js SLOW_MS); pressed, it stops it.
+                pg.wait_for_function("() => (document.getElementById('postSubmitLabel') || {}).textContent === 'Cancel'",
+                                     timeout=45000)
+                pg.click("#postSubmitBtn")
+                pg.wait_for_selector("#postStatus.error:not([hidden])", timeout=20000)
+                pg.wait_for_timeout(300)
+                MARK = """() => { const s = document.getElementById('postStatus'), mk = getComputedStyle(s, '::before');
+                  const probe = document.createElement('i'); probe.style.background = 'var(--danger)'; s.parentNode.appendChild(probe);
+                  const danger = getComputedStyle(probe).backgroundColor; probe.remove();
+                  return { words: document.getElementById('postStatusLabel').textContent.trim(), stopped: s.classList.contains('is-stopped'),
+                           bang: mk.content.indexOf('!') >= 0 && mk.backgroundColor === danger && mk.width === '20px',
+                           oops: mk.backgroundImage.indexOf('brand/blooby-oops.webp') >= 0 }; }"""
+                seen["stopped"] = pg.evaluate(MARK)
+                mode["fail"] = True
+                pg.click("#postSubmitBtn")
+                pg.wait_for_function("() => { const s = document.getElementById('postStatus'); return s.classList.contains('error')"
+                                     " && !s.hidden && document.getElementById('postStatusLabel').textContent.indexOf('Not posted') < 0; }",
+                                     timeout=20000)
+                pg.wait_for_timeout(300)
+                seen["again"] = pg.evaluate(MARK)
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                seen["stopped at"] = str(exc).splitlines()[0][:160]
+            for route in held:
+                try:
+                    route.abort()
+                except Exception:  # noqa: BLE001 -- already answered
+                    pass
+            ctx.close()
+            st_, ag_ = seen.get("stopped") or {}, seen.get("again") or {}
+            check(f"{ed}: a post the person stopped says \"Not posted\" with the danger's plain mark, not his oops; pressed"
+                  " again into a server that fails, the failure has his oops again",
+                  (st_.get("words") or "").startswith("Not posted.") and st_.get("stopped") and st_.get("bang") and not st_.get("oops")
+                  and (ag_.get("words") or "").startswith("Couldn’t post.") and not ag_.get("stopped") and ag_.get("oops")
+                  and not ag_.get("bang"), str(seen)[:500])
         # While it sends, "Posting…" keeps its place under the button.
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()

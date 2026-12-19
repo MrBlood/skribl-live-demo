@@ -7627,3 +7627,36 @@ drawn on; the rule; the tile, the easel and the pill; a
 tall thin Flip keeping its pages; released by Flip's own Post, the line has
 the count and the span and no drawing anybody can fetch holds a time);
 `verify_clouddrafts.py` (the words elsewhere).
+
+## 140. Blooby says what happened on the kind cards (Dec 19)
+
+His oops and his sleep were drawn with his other poses and never used (FUTURE.md
+6l). Mocked first (the artifact "Blooby's oops and sleep (N5)",
+https://claude.ai/artifact/5hUXj1PvyWvTowz2QZLfTG: each card today beside it
+with his pose, phone and desk, light and dark), and the owner's "All yes" to
+its four picks (DECISIONS.md, "Blooby's oops, sleep and question mark").
+
+- **The small kind cards say it in his pose** (`_kind.html`, its `pose`): his
+  oops on "Something broke on our side" and "That didn't go through", where
+  something went wrong; him asleep on "Sign-in is resting" and "Lots of tries
+  from here", where something is resting; his question mark on "That page
+  isn't here", "This post isn't here anymore" and "Nobody here by that name",
+  as a drawing's own page says "couldn't be found" with it. "Your account is
+  deleted" still waves: it is a goodbye.
+- **One picture changes, nothing else**: the waving icon's own frame (its
+  lilac, no star, his shadow), the same 64px in the same place, saying
+  nothing aloud (the words say it all). Each pose is drawn by the real Pad
+  from his own strokes (`harness/tools/blooby.py kind`), 192px; his oops,
+  wider than he is tall, fitted inside it.
+- **The Post sheet, the Pad's and Flip's**: when a post doesn't go, his oops
+  stands in the reason card's mark's place, the cheer's opposite; a post the
+  person stopped keeps the plain mark.
+- **Left for later**: the empty places (Activity's "Nothing new yet", "No
+  letters yet") keep his icon; they are Peeking Blooby's (X6).
+
+Checks: `verify_social.py` 11 (each card's picture, read from the page the
+site's own `_page` draws; each picture his waving icon's frame, served,
+192px, the lilac at its corners and its top middle, him inside it; and
+painted on a wrong address's card, light and dark); `verify_postmoment.py`
+(the reason: his oops in the mark's place, served; a stopped post's plain
+mark, and the next failure his oops again).

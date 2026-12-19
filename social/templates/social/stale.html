@@ -4,4 +4,4 @@
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
 {% block title %}{{ brand.page_title('That didn’t go through') }}{% endblock %}
-{% block main %}{{ card("That didn’t go through", "This page went stale. Go back, reload it, and try again.") }}{% endblock %}
+{% block main %}{{ card("That didn’t go through", "This page went stale. Go back, reload it, and try again.", pose="oops") }}{% endblock %}

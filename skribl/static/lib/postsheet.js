@@ -171,7 +171,7 @@
         posting = false;
         unpost();
         status.hidden = true;
-        status.classList.remove('error');
+        status.classList.remove('error', 'is-stopped');
         progressFill.style.width = '0%';
         if (resultRow) resultRow.hidden = true;
         if (watchBtn) watchBtn.hidden = true;
@@ -193,7 +193,7 @@
       } else if (state === 'sending') {
         posting = true;
         status.hidden = false;
-        status.classList.remove('error');
+        status.classList.remove('error', 'is-stopped');
         // Art posts (POST AS ART, below): the host posts it, so it says so.
         statusLabel.textContent = asArt ? artOffer.busy : editing ? 'Saving…' : BUSY_LABEL;
         progressFill.style.width = '35%';
@@ -227,6 +227,10 @@
       } else if (state === 'error') {
         posting = false;
         status.classList.add('error');
+        // HIS OOPS BESIDE THE REASON (N5, styles.css), but for a post the
+        // person stopped: nothing went wrong there, so the plain mark.
+        status.classList.toggle('is-stopped', stopped);
+        stopped = false;
         statusLabel.textContent = 'Couldn’t post — try again';
         progressFill.style.width = '100%';
         body.style.opacity = '';
@@ -247,6 +251,7 @@
     function refuse(message) {
       status.hidden = false;
       status.classList.add('error');
+      status.classList.remove('is-stopped');
       statusLabel.textContent = message;
       progressFill.style.width = '100%';
     }
@@ -1410,7 +1415,7 @@
       submitBtn.disabled = !!on;
       submitLabel.textContent = on ? 'Saving the wrap\u2026' : 'Save the wrap';
       if (why) refuse(why);
-      else { status.hidden = true; status.classList.remove('error'); }
+      else { status.hidden = true; status.classList.remove('error', 'is-stopped'); }
     }
 
     /* POST AS ART, WHERE A HOST OFFERS IT (editor_compose.js,
@@ -1732,7 +1737,12 @@
      `noun` is what the editor makes: a drawing, unless it says otherwise.
      Flip's say animation (the owner's yes on the plain words: "Your
      animation is still here, saved on this device"). */
+  /* A POST THE PERSON STOPPED: the words failure() gave last were "Not
+     posted", which the card about to show (setState('error'), above) says
+     with the plain mark, not his oops. Both editors ask for the words first. */
+  var stopped = false;
   function failure(what, extra, noun) {
+    stopped = what === 'cancelled';
     var it = 'Your ' + (noun || 'drawing') + ' is still here', first = 'Couldn\u2019t post. ' + it;
     if (what === 'cancelled') return 'Not posted. ' + it + '; Try again sends it.';
     if (what === 'offline') return first + (extra ? ', saved on this device' : '') + '. Try again when you\u2019re back online.';

@@ -3,4 +3,4 @@
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
 {% block title %}{{ brand.page_title('Sign-in is resting') }}{% endblock %}
-{% block main %}{{ card("Sign-in is resting", "We can’t reach the site’s accounts right now. Drawing still works: the Pad and Flip don’t need an account. Try again soon.") }}{% endblock %}
+{% block main %}{{ card("Sign-in is resting", "We can’t reach the site’s accounts right now. Drawing still works: the Pad and Flip don’t need an account. Try again soon.", pose="sleep") }}{% endblock %}

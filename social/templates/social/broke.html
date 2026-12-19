@@ -6,4 +6,4 @@
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
 {% block title %}{{ brand.page_title('Something broke') }}{% endblock %}
-{% block main %}{{ card("Something broke on our side", "That one’s on us, not you. Try again in a moment.", again=true) }}{% endblock %}
+{% block main %}{{ card("Something broke on our side", "That one’s on us, not you. Try again in a moment.", again=true, pose="oops") }}{% endblock %}

@@ -5192,7 +5192,8 @@ body.tune-mode .media-card { margin-top: 12px; }
    the button rather than moved in the markup; "Posting…" keeps its place
    under the button the press started it from. The mark is the danger red
    behind a white "!", an icon (3:1 is its floor); the words say it all
-   (content's alt is empty). */
+   (content's alt is empty). Since N5 his oops stands in its place but for a
+   post the person stopped (below). */
 #postSubmitBtn, #postSubmitBtn ~ * { order: 2; }   /* on the band (.post-foot): the button and the line under it */
 #postSheet .post-status.error { order: 1; display: flex; gap: 10px; align-items: flex-start;
   margin: 2px 10px 10px; padding: 12px 14px; border-radius: 14px;
@@ -5201,7 +5202,15 @@ body.tune-mode .media-card { margin-top: 12px; }
 #postSheet .post-status.error .export-progress-bar { display: none; }
 #postSheet .post-status.error .export-progress-label { color: var(--text-primary); font-size: 14px; font-weight: 500;
   line-height: 1.4; text-align: left; }
-#postSheet .post-status.error::before { content: "!"; content: "!" / ""; flex: none; width: 20px; height: 20px;
+/* HIS OOPS IN THE MARK'S PLACE (N5, the owner's "All yes", Dec 19): when a
+   post didn't go, Blooby's oops (brand/blooby-oops.webp, the badge his cheer
+   on Posted! is drawn as: harness/tools/blooby.py badge), the cheer's
+   opposite, 36px, within the card's three lines so it is no taller. A post the
+   person stopped (.is-stopped, lib/postsheet.js) keeps the plain mark: nothing
+   went wrong there. Both pictures say nothing aloud; the words say it all. */
+#postSheet .post-status.error::before { content: ""; content: "" / ""; flex: none; width: 36px; height: 36px;
+  background: url("brand/blooby-oops.webp") center / 36px 36px no-repeat; }
+#postSheet .post-status.error.is-stopped::before { content: "!"; content: "!" / ""; width: 20px; height: 20px;
   border-radius: 50%; background: var(--danger); color: #fff; font-size: 13px; font-weight: 800; line-height: 20px;
   text-align: center; }
 @media (min-width: 641px) { #postSheet .post-status.error { margin: 2px 12px 10px; } }
