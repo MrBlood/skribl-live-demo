@@ -176,8 +176,8 @@
      right corner turned back, Peel's own first moment, as the Gallery's tile
      turns it: its foot along the bottom a fifth of the drawing's shorter
      side, never past 64px. A finger, or the mouse, that takes the corner
-     (the turned part and 16px around it, never less than a 48px square)
-     pulls it: the corner stays under the finger, and what the paper
+     (all of it, the paper turned back to its tip, and 16px around it, never
+     less than a fingertip's) pulls it: the corner moves with the finger, and what the paper
      uncovers is the drawing's bare ground (`bare`), never the drawing, so
      nothing plays under a paper still held. Let go past a third of the way
      (or flicked toward the top left) and it comes off by itself, the rest of
@@ -216,21 +216,28 @@
       }
       return P;
     }
-    // The box, the corner at rest, and the grip a finger takes it by.
+    /* The box, the corner at rest, and the grip a finger takes it by: the
+       whole turned corner, what it uncovers and the paper turned back over
+       it (to its tip, where a finger goes first), and 16px around it, never
+       less than a fingertip's (grown about the corner to a 32px foot). */
     function size() {
       var r = img.getBoundingClientRect(), S = Math.min(global.devicePixelRatio || 1, 2), w = r.width, h = r.height,
-          nW = Math.max(1, Math.round(w * S)), nH = Math.max(1, Math.round(h * S)), foot, fw, fh, q = SQUARE, pts;
+          nW = Math.max(1, Math.round(w * S)), nH = Math.max(1, Math.round(h * S)), foot, z, U, n, pts, gw, gh;
       if (w < 2 || h < 2) return false;
       if (nW !== W || nH !== H) { cv.width = W = nW; cv.height = H = nH; R = [[0, 0], [W, 0], [W, H], [0, H]]; if (!kept) P = null; }
       s = S;
+      U = way();
       foot = Math.min(FOOT * Math.min(w, h), MOST);
       rest = foot * S * W / Math.sqrt(W * W + H * H * 0.6724);
-      if (state === 'rest') { u = way(); d = rest; }
-      fw = Math.max(q, foot + REACH); fh = Math.max(q, foot * W / (0.82 * H) + REACH);
-      pts = q / fw + q / fh > 1 ? [[0, fh], [fw - q, fh * q / fw], [fw - q, fh - q], [q * fw / fh, fh - q], [fw, 0], [fw, fh]] : [[0, fh], [fw, 0], [fw, fh]];
-      grip.style.width = fw + 'px';
-      grip.style.height = fh + 'px';
-      grip.style.clipPath = 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')';
+      if (state === 'rest') { u = U; d = rest; }
+      z = Math.max(1, (SQUARE - REACH) / foot);
+      n = (1 + K) * rest / S * z;   // the tip, from the corner (CSS px)
+      pts = [[-(foot * z + REACH), 0], [U[0] * (n + REACH), U[1] * (n + REACH)], [0, -(foot * z * w / (0.82 * h) + REACH)], [0, 0]];
+      gw = -Math.min(pts[0][0], pts[1][0]);
+      gh = -Math.min(pts[1][1], pts[2][1]);
+      grip.style.width = gw + 'px';
+      grip.style.height = gh + 'px';
+      grip.style.clipPath = 'polygon(' + pts.map(function (p) { return (p[0] + gw).toFixed(1) + 'px ' + (p[1] + gh).toFixed(1) + 'px'; }).join(',') + ')';
       return true;
     }
     function paint() {
@@ -240,6 +247,7 @@
       // At rest, nothing until the paper itself is here: a corner turned on nothing would show the drawing.
       if (R && (pic || begun)) peelPart(g, pic, W, H, R, [W, H], u, d, K, { keep: begun ? alpha : 0, bare: bare,
         fade: begun ? 1 - (performance.now() - begun) / BARE : 1 });
+      cv.setAttribute('data-gone', part().toFixed(3));   // how much of the way it has come off, for a page (and a check) to read
     }
     function tip() { return [W + (1 + K) * d * u[0], H + (1 + K) * d * u[1]]; }
     // The corner where the finger has it (device px): the crease halfway, stretched as Peel lies its curl back.
