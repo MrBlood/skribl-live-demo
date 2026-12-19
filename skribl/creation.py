@@ -414,8 +414,9 @@ def create_post(payload, *, author_id=None, media_store=None,
     # After validation, so only proven media is walked; before storage, so no
     # stored post ever holds either. The flag tells the reader it was done.
     # AND WHEN SOMEBODY DREW (the Studio's sittings, Dec 12): the Pad's takes
-    # say each take's start by the clock; the post keeps only how many
-    # sittings and over how long (its line, below), never the times.
+    # say each take's start by the clock, and Flip's each stretch of work
+    # (M4, Dec 19); the post keeps only how many sittings and over how long
+    # (its line, below), never the times.
     _sittings = _payload_sittings(payload)
     payload = dict(strip_payload(payload))
     payload.pop("takes", None)
@@ -505,8 +506,10 @@ def create_post(payload, *, author_id=None, media_store=None,
     # re-walk the payload five times to reach the same two numbers.
     _canvas = _payload_canvas(payload)
     _line = _payload_line(payload)
-    if _line is not None and _sittings:
-        _line = dict(_line, **_sittings)   # "9 sittings", "over 3 weeks"
+    if _sittings:
+        # "9 sittings", "over 3 weeks"; a Flip's alone, which has no line
+        # of its own (its page count is the post's, SkriblPost.line).
+        _line = dict(_line or {}, **_sittings)
     # What it is painted on (after v330): its ground, "" for none a page could
     # use, and whether it is made on a picture, by the player's own rules, so
     # a page of a feed reads two small columns and never the drawing

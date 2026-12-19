@@ -252,8 +252,9 @@
   {#- THE ROOM LEFT (M4, the owner's "Yes", Dec 19): from ten short of the limit, quietly at the heading's end
       (studio.py room_left); at the limit, what makes room. A piece deleted here says so at once (studio.js). #}
   {%- set near = room and room.near %}
-  <h2 class="st-h st-h-also{% if near %} has-room{% endif %}">Also working on{% if near %}{{ room_words() }}{% endif %}</h2>
-  <h2 class="st-h st-h-all{% if near %} has-room{% endif %}">Working on{% if near %}{{ room_words() }}{% endif %}</h2>
+  {#- The space before it is the heading's name: "Also working on 92 of 100 drafts", never "on92". #}
+  <h2 class="st-h st-h-also{% if near %} has-room{% endif %}">Also working on{% if near %} {{ room_words() }}{% endif %}</h2>
+  <h2 class="st-h st-h-all{% if near %} has-room{% endif %}">Working on{% if near %} {{ room_words() }}{% endif %}</h2>
   {%- if room and room.full %}
   <p class="st-full" data-studio-full>Your Studio is full. Release a piece, or delete one, to make room for the next.</p>
   {%- endif %}

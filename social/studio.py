@@ -131,9 +131,9 @@ def works(me, skribl_blueprint="skribl"):
     Drafts tab listed them (profiles.draft_tiles), with when each was started
     and what its line knows (skribl.list_drafts "line", THE SITTINGS, round
     two's "All yes"): a tile's line "3 sittings · 52 min" and the easel's
-    "Started 3 weeks ago · 9 sittings" where the takes were kept; otherwise
-    "Pad · saved 2 hours ago" and "Started 3 weeks ago" (a Flip, and a draft
-    saved before the takes were)."""
+    "Started 3 weeks ago · 9 sittings" where the takes were kept, a Flip's
+    tile "3 sittings · 3 pages" (M4); otherwise "Pad · saved 2 hours ago"
+    and "Started 3 weeks ago" (a draft saved before the takes were)."""
     from skribl import list_drafts
     from .gallery import duration_words
     from .profiles import draft_tiles
@@ -144,11 +144,14 @@ def works(me, skribl_blueprint="skribl"):
         began = _ago(_iso(meta.get("createdAt")))
         began = f"Started {began}" if began else "Started"
         line = meta.get("line") or {}
-        n, drawn = line.get("sittings"), line.get("drawn")
+        n, drawn, pages = line.get("sittings"), line.get("drawn"), line.get("pages")
         tile, easel_line = d["line"], began
         if isinstance(n, int) and n > 0:
             sat = f"{n} sitting" + ("" if n == 1 else "s")
-            tile = sat + (f" · {duration_words(drawn)}" if isinstance(drawn, int) and drawn > 0 else "")
+            # ...and how long, or a Flip's pages (M4, the owner's "Yes", Dec 19): "3 sittings · 3 pages".
+            more = (duration_words(drawn) if isinstance(drawn, int) and drawn > 0
+                    else f"{pages} page" + ("" if pages == 1 else "s") if isinstance(pages, int) and pages > 0 else "")
+            tile = sat + (f" · {more}" if more else "")
             easel_line = f"{began} · {sat}"
         # RELEASE (round two, "All yes"): the same editor, the Post sheet up on Post as art
         # (&release=1, lib/savedrafts.js), and what it posts lets this draft go (posts.py).

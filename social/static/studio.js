@@ -112,7 +112,8 @@
   /* A piece in progress's player, as the easel's has always been put on: its pill's
    * line worked out from its drawing by the replay line's own measure ("drawn in 4
    * min", a Flip its pages), over how long it was made where its draft says so
-   * (studio.py `told`: "drawn in 4 hr 12 min, over 3 weeks"), and its own paper to
+   * (studio.py `told`: "drawn in 4 hr 12 min, over 3 weeks", a Flip's "3 pages,
+   * over 3 weeks" since M4), and its own paper to
    * its edge (the drawing's ground, as a post's box takes its own).
    *
    * AND A RELEASED PIECE'S LINE UNDER IT (the owner, Dec 13: "not player has no
@@ -131,7 +132,7 @@
       var drawn = RL.drawnMs(frames[0].strokes);
       if (drawn > 0) line = { drawn: drawn };
     }
-    if (line && line.drawn && over > 0) line.over = over;
+    if (line && over > 0) line.over = over;   // a Flip's too (M4): "3 pages, over 3 weeks"
     if (line && line.drawn && told && Array.isArray(told.begins) && told.begins.length && told.play > 0) {
       line.begins = told.begins; line.play = told.play;
     }

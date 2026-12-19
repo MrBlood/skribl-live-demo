@@ -107,6 +107,19 @@ people.
      grows the piece into the sheet, where it draws itself; swiped back from
      the first it stays, swiped on the next slides in, swiped down it goes
      back into its tile, each move under way.
+  20. THE ROOM LEFT (M4, the owner's "Yes", Dec 19): below ninety nothing
+     of how many; from ninety "92 of 100 drafts", quiet at the right end of
+     the heading that shows, on its baseline and its line, in the page's
+     secondary ink, 4.5:1 light and dark, the heading's name "Also working on
+     92 of 100 drafts"; at 100 the line that says what makes room, and a save
+     past it refused in the Studio's words; a deletion said at once.
+  21. FLIP KEEPS ITS SITTINGS (M4): its takes kept as it is drawn (a line
+     half an hour and more after the last a new one), in the drawing and its
+     autosave, never added by opening, playing or looking, gone with Clear
+     all pages and back with its Undo; counted by the Pad's rule; "3
+     sittings · 3 pages" on a tile, the easel's "Started just now · 3
+     sittings", its pill "3 pages, over 3 weeks"; posted, the same, and no
+     times in the drawing anybody can fetch.
   9. NO PAGE ERRORS, NO CONSOLE ERRORS AND NO CSP VIOLATIONS (run last).
 
 STUDIO_PART=<n>[,<m>] runs those sections only (calibration). Each row was
@@ -2283,6 +2296,319 @@ with sync_playwright() as p:
                   json.dumps({"picked": p19, "phone": ph, "stopped": seen19.get("stopped_phone")})[:700])
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(19, exc)
+
+    # ------------------------------------------------------------------ 20
+    if part(20, "the room left: \"92 of 100 drafts\" from ten short of the limit; at it, what makes room (M4)"):
+        try:
+            # M4, the owner's "Yes", Dec 19: quiet at the heading's end from ten short of the limit (100, as on the
+            # site), at it one line under the heading, a deletion said at once; a save past it in the Studio's words.
+            tag20 = secrets.token_hex(3)
+            rhea = member(b, "rhea", "Rhea Moss")
+            tiny = thumb_of((124, 92, 255), (120, 90))
+            made20 = []
+
+            def fill20(n):
+                while len(made20) < n:
+                    k = len(made20)
+                    made20.append(save_draft(rhea, "pad", f"Piece {k} {tag20}", drawing(seed=k, n=6), tiny))
+            # WHAT IS SAID, AS PAINTED: the count in the heading that shows, where it sits on that heading's line (its
+            # right end, its baseline: each one's words' box less its face's descent at its size, the face measured by
+            # a canvas), in what ink against the page's secondary ink, and the full line under the heading.
+            ROOM20 = r"""() => {
+              const box = e => e.getBoundingClientRect();
+              const words = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+              const painted = e => { if (!e || !e.getClientRects().length) return false; const r = box(e);
+                const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (at === e || e.contains(at)); };
+              const rooms = [...document.querySelectorAll('[data-studio-room]')], one = rooms.find(e => e.getClientRects().length);
+              const heads = [...document.querySelectorAll('.st-page h2.st-h')].filter(h => h.getClientRects().length);
+              const h = one ? one.closest('h2') : heads[0], full = document.querySelector('[data-studio-full]');
+              const grid = document.querySelector('[data-studio-works]');
+              const c = document.createElement('canvas').getContext('2d');
+              const base = (n, el) => { const s = getComputedStyle(el); c.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+                return words(n).bottom - c.measureText('x').fontBoundingBoxDescent; };
+              const probe = document.createElement('span'); probe.style.color = 'var(--ink-2)'; (h || document.body).appendChild(probe);
+              const ink2 = getComputedStyle(probe).color; probe.remove();
+              const s = one && getComputedStyle(one);
+              return { rooms: rooms.length, shown: rooms.filter(e => e.getClientRects().length).length,
+                       heads: heads.map(e => e.firstChild.textContent.trim()), headH: h ? box(h).height : null,
+                       words: one ? one.textContent.trim() : null, painted: painted(one),
+                       size: s && s.fontSize, weight: s && s.fontWeight, ink: s && s.color, ink2: ink2,
+                       right: one ? box(h).right - box(one).right : null, gap: one ? box(one).left - words(h.firstChild).right : null,
+                       inside: one ? box(one).top >= box(h).top - 0.5 && box(one).bottom <= box(h).bottom + 0.5 : null,
+                       baseline: one ? base(h.firstChild, h) - base(one.lastChild, one) : null,
+                       full: full ? { words: full.textContent.trim(), painted: painted(full), size: getComputedStyle(full).fontSize,
+                                      ink: getComputedStyle(full).color,
+                                      under: box(full).top >= box(h).bottom - 0.5 && (!grid || box(full).bottom <= box(grid).top + 0.5) } : null };
+            }"""
+            seen20 = {}
+
+            def look20(key, screen, scheme, n_head=None):
+                ctx, pg = browser_as(b, rhea, screen, scheme)
+                try:
+                    studio(pg, wait_player=False)
+                    seen20[key] = pg.evaluate(ROOM20)
+                    seen20[key]["contrast"] = pg.evaluate(READ, ".st-page .st-h.has-room, .st-page [data-studio-full]")
+                    if n_head:
+                        seen20[key]["named"] = pg.get_by_role("heading", name=n_head, exact=True).count()
+                except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                    seen20[key] = {"stopped": str(exc).splitlines()[0][:160]}
+                close_ctx(ctx, pg)
+            def within(v, tol):
+                return isinstance(v, (int, float)) and abs(v) <= tol
+            fill20(89)
+            look20("89", "phone", "light")
+            fill20(92)
+            look20("92", "phone", "light", "Also working on 92 of 100 drafts")
+            look20("92 dark", "phone", "dark")
+            look20("92 desk", "desk", "light", "Working on 92 of 100 drafts")
+            a, n92, dk, dsk = seen20["89"], seen20["92"], seen20["92 dark"], seen20["92 desk"]
+            check("below ninety, ten short of the limit, the Studio says nothing of how many: no count, no line",
+                  a.get("rooms") == 0 and a.get("full") is None and (a.get("heads") or [])[:1] == ["Also working on"], json.dumps(a)[:300])
+            check("at 92: \"92 of 100 drafts\", painted, at the right end of the heading that shows (\"Also working on\" on a"
+                  " phone, \"Working on\" on a desk), on its baseline and its own line (the heading no taller), 15px 400 in"
+                  " the page's secondary ink, 12px or more from the heading's words; the heading named \"Also working on 92"
+                  " of 100 drafts\", never \"on92\"",
+                  n92.get("words") == "92 of 100 drafts" and n92.get("painted") and n92.get("shown") == 1 and n92.get("rooms") == 2
+                  and (n92.get("heads") or [])[:1] == ["Also working on"] and within(n92.get("right"), 1) and within(n92.get("baseline"), 1)
+                  and n92.get("inside") and abs((n92.get("headH") or 0) - (a.get("headH") or 99)) <= 0.5
+                  and n92.get("size") == "15px" and n92.get("weight") == "400" and n92.get("ink") == n92.get("ink2")
+                  and (n92.get("gap") or 0) >= 11.5 and n92.get("named") == 1
+                  and dsk.get("words") == "92 of 100 drafts" and (dsk.get("heads") or [])[:1] == ["Working on"] and dsk.get("shown") == 1
+                  and within(dsk.get("right"), 1) and within(dsk.get("baseline"), 1) and dsk.get("named") == 1,
+                  json.dumps({"92": n92, "desk": dsk, "89 head": a.get("headH")})[:700])
+            check("...and it reads at 4.5:1 or more on what is painted behind it, light and dark",
+                  all(v.get("contrast", {}).get("read", 0) >= 1 and not v["contrast"].get("low") for v in (n92, dk))
+                  and dk.get("ink") == dk.get("ink2"),
+                  json.dumps({k: seen20[k].get("contrast") for k in ("92", "92 dark")}))
+            fill20(100)
+            look20("100", "phone", "light")
+            look20("100 dark", "phone", "dark")
+            f_, fd = seen20["100"], seen20["100 dark"]
+            ffull, fdfull = f_.get("full") or {}, fd.get("full") or {}
+            # A SAVE PAST IT, as the editors' Save sends one: refused, in the Studio's own words.
+            ctx_ = rhea.ctx
+            ctx_.request.get(BASE + "/api/skribls?limit=1")
+            tok = next((c["value"] for c in ctx_.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+            r101 = ctx_.request.post(BASE + "/api/drafts", data=json.dumps({"kind": "pad", "title": f"One more {tag20}",
+                                                                           "payload": drawing(seed=101, n=6), "thumbnail": tiny}),
+                                     headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok})
+            said101 = (r101.json() or {}).get("error") if r101.status != 200 else None
+            check("at 100: \"100 of 100 drafts\", and under the heading, above the pieces, \"Your Studio is full. Release a"
+                  " piece, or delete one, to make room for the next.\", painted, 15px, in the same ink, light and dark",
+                  f_.get("words") == "100 of 100 drafts" and ffull.get("words") == "Your Studio is full. Release a piece, or"
+                  " delete one, to make room for the next." and ffull.get("painted") and ffull.get("under")
+                  and ffull.get("size") == "15px" and ffull.get("ink") == f_.get("ink2") and fdfull.get("painted")
+                  and not (f_.get("contrast") or {}).get("low") and not (fd.get("contrast") or {}).get("low")
+                  and (fd.get("contrast") or {}).get("read", 0) >= 2,
+                  json.dumps({"100": f_, "dark": fd})[:700])
+            check("...and a save past it is refused (409) in the Studio's words: \"Your Studio is full. Release a piece, or"
+                  " delete one, to make room for this one.\"",
+                  r101.status == 409 and said101 == "Your Studio is full. Release a piece, or delete one, to make room for this one.",
+                  f"{r101.status} {said101!r}")
+            # A DELETION SAID AT ONCE: one piece deleted in the Studio (its ⋯, Delete, asked once), then from 90 one more.
+            gone = {}
+            ctx, pg = browser_as(b, rhea, "phone", "light")
+            try:
+                def delete_one():
+                    sel = "[data-studio-works] .gal-cell:not(.st-work-easel) [data-work-menu]"
+                    pg.evaluate("(s) => document.querySelector(s).scrollIntoView({ block: 'center' })", sel)
+                    pg.wait_for_timeout(200)
+                    pg.tap(sel)
+                    pg.wait_for_timeout(600)
+                    pg.tap("#studioWorkSheet [data-work-act=delete]")
+                    pg.wait_for_timeout(300)
+                    pg.tap("#studioWorkSheet [data-work-act=delete]")
+                    pg.wait_for_timeout(1500)
+                studio(pg, wait_player=False)
+                delete_one()
+                gone["99"] = pg.evaluate(ROOM20)
+                pg.reload(wait_until="load")
+                pg.wait_for_timeout(700)
+                gone["99 again"] = pg.evaluate(ROOM20)
+                # Nine more let go another way (Skribl's own address), the easel's piece kept: 90 left.
+                left = [d for (d,) in db("select public_id from skribl_drafts where user_id = (select user_id from"
+                                         " skribl_drafts where public_id = ?)", (made20[-1],)) if d != made20[-1]]
+                for d in left[:9]:
+                    rhea.ctx.request.delete(BASE + f"/api/drafts/{d}", headers={"X-Skribl-CSRF": tok})
+                gone["left"] = db("select count(*) from skribl_drafts where user_id = (select user_id from skribl_drafts"
+                                  " where public_id = ?)", (made20[-1],))[0][0]
+                pg.reload(wait_until="load")
+                pg.wait_for_timeout(700)
+                gone["90"] = pg.evaluate(ROOM20)
+                delete_one()
+                gone["89"] = pg.evaluate(ROOM20)
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                gone["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            g99, g99b, g90, g89 = (gone.get(k) or {} for k in ("99", "99 again", "90", "89"))
+            check("a piece deleted in the Studio is said at once: at 100, deleted, \"99 of 100 drafts\" and the full line gone,"
+                  " as the page says after a reload; from 90, one more and the count is gone too (the heading as it was)",
+                  g99.get("words") == "99 of 100 drafts" and g99.get("full") is None and g99b.get("words") == "99 of 100 drafts"
+                  and g99b.get("full") is None and g90.get("words") == "90 of 100 drafts" and g89.get("rooms") == 0
+                  and (g89.get("heads") or [])[:1] == ["Also working on"] and abs((g89.get("headH") or 0) - (a.get("headH") or 99)) <= 0.5,
+                  json.dumps({k: (gone.get(k) or {}).get("words") if isinstance(gone.get(k), dict) else gone.get(k)
+                              for k in gone})[:500])
+        except Exception as exc:  # noqa: BLE001
+            stopped(20, exc)
+
+    # ------------------------------------------------------------------ 21
+    if part(21, "Flip keeps its sittings: in the editor and its draft, on its tile and the easel, on its pill; never posted (M4)"):
+        try:
+            # M4, the owner's "Yes", Dec 19: Flip keeps its sittings as the Pad does, by the Pad's own half hour; said on
+            # its tile ("3 sittings · 3 pages"), the easel and its pill ("3 pages, over 3 weeks"); no breaks on its strip.
+            sys.path.insert(0, str(ROOT))
+            from skribl.validation import _payload_sittings
+            tag21 = secrets.token_hex(3)
+            DAY = 86400000
+            T0 = int(time.time() * 1000) - 30 * DAY
+            # THE EDITOR KEEPS THEM: a line, then (its sitting moved half an hour and more into the past) two more.
+            ed = {}
+            ctx, pg = browser_as(b, None, "desk", "light")
+            try:
+                pg.goto(BASE + "/flip")
+                pg.wait_for_function("() => typeof serializeFlip === 'function' && !!document.getElementById('pad')", timeout=20000)
+                pg.wait_for_timeout(600)
+                pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
+                box = pg.locator("#pad").bounding_box()
+
+                def line21(y):
+                    pg.mouse.move(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * y)
+                    pg.mouse.down()
+                    for k in range(1, 12):
+                        pg.mouse.move(box["x"] + box["width"] * (0.3 + 0.03 * k), box["y"] + box["height"] * y + (k % 3) * 3)
+                        pg.wait_for_timeout(16)
+                    pg.mouse.up()
+                    pg.wait_for_timeout(200)
+                TAKES = "() => JSON.parse(JSON.stringify(flipTakes))"
+                ed["before"] = pg.evaluate(TAKES)
+                line21(0.3)
+                ed["one"] = pg.evaluate("() => ({ now: Date.now(), takes: JSON.parse(JSON.stringify(flipTakes)) })")
+                pg.evaluate("() => { flipTakes[0].at -= 31 * 60000 + 5000; flipTakes[0].end -= 31 * 60000; }")
+                line21(0.5)
+                line21(0.7)
+                ed["two"] = pg.evaluate("() => ({ now: Date.now(), takes: JSON.parse(JSON.stringify(flipTakes)),"
+                                        " doc: serializeFlip({ recipes: true }).takes })")
+                pg.wait_for_timeout(1700)   # the autosave's quiet (scheduleSave)
+                ed["slot"] = pg.evaluate("() => { try { const s = JSON.parse(localStorage.getItem('skribl_flip_autosave_v1') || 'null');"
+                                         " return s && s.takes; } catch (e) { return 'unread'; } }")
+                pg.reload(wait_until="load")
+                pg.wait_for_function("() => typeof serializeFlip === 'function' && frames.some(f => f.strokes.length)", timeout=20000)
+                pg.wait_for_timeout(1700)   # past the restore's own save
+                ed["back"] = pg.evaluate(TAKES)
+                pg.evaluate("() => play()")
+                pg.wait_for_timeout(700)
+                pg.evaluate("() => stop()")
+                pg.wait_for_timeout(300)
+                ed["played"] = pg.evaluate(TAKES)
+                pg.evaluate("() => clearAllPages()")
+                ed["cleared"] = pg.evaluate(TAKES)
+                pg.evaluate("() => restoreClear()")
+                ed["undone"] = pg.evaluate(TAKES)
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                ed["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            one, two = (ed.get("one") or {}).get("takes") or [], (ed.get("two") or {}).get("takes") or []
+            check("Flip keeps when it was worked on: none before a line, one take at the first line (now), and a line more"
+                  " than half an hour after the last is a new one while the next, straight after, joins it; in the drawing"
+                  " and in its autosave",
+                  ed.get("before") == [] and len(one) == 1 and abs(ed["one"]["now"] - one[0]["at"]) < 120000
+                  and one[0]["end"] >= one[0]["at"] and len(two) == 2 and abs(ed["two"]["now"] - two[1]["at"]) < 120000
+                  and two[1]["end"] > two[1]["at"] and two[1]["at"] - two[0]["end"] > 30 * 60000
+                  and ed["two"].get("doc") == two and ed.get("slot") == two, json.dumps(ed)[:600])
+            check("...opening it, playing it and looking are no sittings: reloaded, played and stopped, its takes as they"
+                  " were; Clear all pages starts over with none, and its Undo brings them back",
+                  ed.get("back") == two and ed.get("played") == two and ed.get("cleared") == [] and ed.get("undone") == two,
+                  json.dumps({k: ed.get(k) for k in ("back", "played", "cleared", "undone", "stopped")})[:500])
+            # COUNTED AS THE PAD'S ARE, by the same half hour, from stretches in any order; none where nothing is drawn.
+            three = [{"at": T0, "end": T0 + 60000}, {"at": T0 + 10 * DAY, "end": T0 + 10 * DAY + 90000},
+                     {"at": T0 + 21 * DAY, "end": T0 + 21 * DAY + 30000}]
+            flip3 = drawing(seed=92, flip=True)
+            near = [{"at": T0, "end": T0 + 1000}, {"at": T0 + 1000 + 30 * 60000, "end": T0 + 2000 + 30 * 60000}]
+            counted = {
+                "three": _payload_sittings(dict(flip3, takes=three)),
+                "shuffled": _payload_sittings(dict(flip3, takes=[three[2], {"at": True, "end": 5}, "x", three[0], three[1]])),
+                "half an hour": _payload_sittings(dict(flip3, takes=near)),
+                "nothing drawn": _payload_sittings(dict(flip3, frames=[{"strokes": [], "strokeGroups": []}] * 3, takes=three)),
+                "one page": _payload_sittings(dict(drawing(seed=93), takes=three)),
+            }
+            check("counted by the Pad's own rule: three stretches three weeks apart are 3 sittings over three weeks, in any"
+                  " order and past anything that is not a stretch; half an hour apart is one; a Flip with nothing drawn has"
+                  " none; a Flip of one page, posted as a replay, keeps its own; no places on its strip",
+                  (counted["three"] or {}).get("sittings") == 3 and 21 * DAY <= counted["three"]["over"] < 22 * DAY
+                  and counted["shuffled"] == counted["three"] and "begins" not in (counted["three"] or {"begins": 1})
+                  and (counted["half an hour"] or {}).get("sittings") == 1 and counted["nothing drawn"] is None
+                  and (counted["one page"] or {}).get("sittings") == 3, json.dumps(counted))
+            # THE STUDIO SAYS THEM: Ola's Flip of three weeks on her easel; Pia's tile beside a Flip of one sitting.
+            ola = member(b, "ola", "Ola Berg")
+            pia = member(b, "pia", "Pia Holt")
+            w21 = save_draft(ola, "flip", f"Waving {tag21}", dict(flip3, takes=three), thumb_of((124, 92, 255)))
+            save_draft(pia, "flip", f"Waving {tag21}", dict(flip3, takes=three), thumb_of((124, 92, 255)))
+            save_draft(pia, "flip", f"One go {tag21}", dict(drawing(seed=94, flip=True),
+                                                            takes=[{"at": T0 + 25 * DAY, "end": T0 + 25 * DAY + 5000}]),
+                       thumb_of((31, 27, 46)))
+            ctx, pg = browser_as(b, ola, "phone", "light")
+            studio(pg)
+            g_ola = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, pia, "phone", "light")
+            studio(pg)
+            g_pia = pg.evaluate(READ_STUDIO)
+            close_ctx(ctx, pg)
+            e_ = g_ola.get("easel") or {}
+            pe = g_pia.get("easel") or {}
+            check("in the Studio: a Flip made over three weeks says \"Started just now · 3 sittings\" on the easel and its"
+                  " pill \"3 pages, over 3 weeks\", and on a tile \"3 sittings · 3 pages\"; one of one sitting, on the easel,"
+                  " \"Started just now · 1 sitting\" and \"3 pages\"",
+                  e_.get("title") == f"Waving {tag21}" and e_.get("line") == "Started just now · 3 sittings"
+                  and e_.get("pill") == "3 pages, over 3 weeks"
+                  and [(t["title"], t["line"]) for t in g_pia["works"]] == [(f"Waving {tag21}", "3 sittings · 3 pages")]
+                  and pe.get("title") == f"One go {tag21}" and pe.get("line") == "Started just now · 1 sitting"
+                  and pe.get("pill") == "3 pages",
+                  json.dumps({"ola easel": {k: e_.get(k) for k in ("title", "line", "pill")}, "pia easel":
+                              {k: pe.get(k) for k in ("title", "line", "pill")}, "pia works": g_pia.get("works")})[:600])
+            # POSTED BY FLIP'S OWN POST (Release, on the easel: the editor's own payload, never one built here), as the
+            # holds once went missing from it (flip.js, "PER-PAGE HOLDS HAVE NEVER TRAVELLED WITH A POST"): the line
+            # keeps the count and the span; the drawing holds no times.
+            rel21 = {}
+            ctx, pg = browser_as(b, ola, "phone", "light")
+            try:
+                studio(pg, wait_player=False)
+                pg.tap("[data-studio-release]")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path == "/flip", timeout=20000)
+                pg.wait_for_function("(id) => !!window.SkriblSavedDrafts && SkriblSavedDrafts.current() === id"
+                                     " && !!document.querySelector('.open #postSheet, #postSheet.open')", arg=w21, timeout=20000)
+                rel21["takes"] = pg.evaluate("() => flipTakes.length")
+                pg.tap("#postSubmitBtn")
+                pg.wait_for_url(lambda u: urllib.parse.urlsplit(u).path.startswith("/social/p/"), timeout=30000)
+                rel21["landed"] = urllib.parse.urlsplit(pg.url).path
+            except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
+                rel21["stopped"] = str(exc).splitlines()[0][:160]
+            close_ctx(ctx, pg)
+            st21 = 200 if rel21.get("landed") else rel21
+            post21 = (rel21.get("landed") or "").rsplit("/", 1)[-1] or None
+            sk21 = db("select skribl_id from social_posts where public_id = ?", (post21 or "",))
+            sk21 = sk21[0][0] if sk21 else None
+            stored21 = db("select payload_json, line_json from skribl_posts where public_id = ?", (sk21 or "",))
+            pay21, line21s = (stored21[0] if stored21 else ("", ""))
+            fetched21 = (ola.ctx.request.get(BASE + f"/api/skribls/{sk21}").json() or {}) if sk21 else {}
+            ctx, pg = browser_as(b, ola, "phone", "light")
+            pg.goto(BASE + "/social/@ola")
+            pg.wait_for_load_state("load")
+            pg.wait_for_timeout(800)
+            pill21 = pg.evaluate("(id) => { const e = document.querySelector('.post-card[data-post=\"' + id + '\"] .skribl-inline-play span');"
+                                 " return e ? e.textContent.trim() : null; }", post21)
+            close_ctx(ctx, pg)
+            l21 = json.loads(line21s) if line21s else {}
+            check("released by Flip's own Post, a Flip keeps how many sittings and over how long, and never when: its"
+                  " line has sittings 3 and three weeks; the drawing stored and the drawing anybody can fetch hold no"
+                  " takes; on a card its pill says \"3 pages, over 3 weeks\"",
+                  st21 == 200 and l21.get("sittings") == 3 and 21 * DAY <= l21.get("over", 0) < 22 * DAY
+                  and "takes" not in json.loads(pay21 or "{}") and '"takes"' not in json.dumps(fetched21)
+                  and pill21 == "3 pages, over 3 weeks",
+                  json.dumps({"released": rel21, "line": l21, "stored has takes": '"takes"' in (pay21 or ""),
+                              "fetched has takes": '"takes"' in json.dumps(fetched21), "pill": pill21})[:600])
+        except Exception as exc:  # noqa: BLE001
+            stopped(21, exc)
 
     if part(9, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))

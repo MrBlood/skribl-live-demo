@@ -33,8 +33,8 @@ import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .models import SkriblDraft, normalise_user_id, session
-from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_line, _payload_sittings,
-                         _validate_media_data_url,
+from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
+                         _payload_pages, _payload_sittings, _validate_media_data_url,
                          _validate_payload_complexity, _validate_payload_extra,
                          media_refusal)
 from .wrapping import MAX_TUNE_BYTES
@@ -281,13 +281,18 @@ def _without_kept_wrap(payload):
 
 def _draft_line(payload):
     """A draft's line as text for its column, or None: how long it took to
-    draw and, from the Pad's takes, in how many sittings over how long
-    (validation._payload_line and _payload_sittings, a post's own rules), so
-    a list says them without reading the drawing (the Studio's, Dec 12). A
-    draft keeps its takes' times; only these numbers leave it."""
+    draw and, from its takes (the Pad's, and Flip's since M4), in how many
+    sittings over how long (validation._payload_line and _payload_sittings,
+    a post's own rules), so a list says them without reading the drawing (the
+    Studio's, Dec 12). A draft keeps its takes' times; only these numbers
+    leave it."""
     line = _payload_line(payload) or {}
     out = {"drawn": line["drawn"]} if isinstance(line.get("drawn"), int) else {}
     out.update(_payload_sittings(payload) or {})
+    # A FLIP'S PAGES where it has sittings (M4, the owner's "Yes", Dec 19):
+    # its tile says "3 sittings · 3 pages" where a Pad's says how long.
+    if out.get("sittings") and _payload_kind(payload) == "flip":
+        out["pages"] = _payload_pages(payload)
     # AND THE REPLAY'S OWN LENGTH where it has sittings to place on it: a
     # player places a sitting at `begins` over `play`, both by the same clock
     # (validation._play_times), as a post's line does (the Studio's easel,
