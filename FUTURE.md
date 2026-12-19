@@ -767,7 +767,8 @@ small with the whole star, which brings its own lilac, so one picture reads in
 both themes and on every canvas colour (owner, of the white-edged sticker it
 replaced on the empty Library: "the sticker doesn't cut it and looks bad in
 both themes"). The oops and sleep poses are drawn and unused. What the owner
-asked for next is 6m.
+asked for next is 6m. (Used since Dec 19, N5: his oops, sleep and question
+mark on the site's kind cards, and his oops on the Post sheet's failure card.)
 
 Carried as "still open" through two seals and put here by the owner, asked
 before the seal after v320, so it is a plan rather than an open question.
@@ -2908,7 +2909,9 @@ Small
 13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts". BUILT
     Dec 19 (DECISIONS.md, "The Studio's next bits"; the owner's "Yes" to its
     mock).
-14. N5 Blooby's other poses, the oops and the sleep (6l).
+14. N5 Blooby's other poses, the oops and the sleep (6l). BUILT Dec 19
+    (DECISIONS.md, "Blooby's oops, sleep and question mark"; the owner's "All
+    yes" to its mock).
 15. W1 Let it dry in every replay (6ax).
 16. N4 Your own replay settings: speed, sound, playing by themselves.
 

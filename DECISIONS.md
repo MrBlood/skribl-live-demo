@@ -68338,3 +68338,95 @@ but for savedrafts.js's one line of words, which clouddrafts and drafts read).
 NOT TESTED HERE: Safari, a real iPhone, Segoe UI and SF (the count's place
 is measured on its own words' box against its heading's, so it follows
 them).
+
+## After v331 -- Blooby's oops, sleep and question mark (N5: the owner's "All yes", Dec 19 morning)
+
+The next in FUTURE.md 6ay's order, N5: Blooby's oops and sleep, drawn from his
+own strokes with his other poses (harness/tools/blooby.py pose(), FUTURE.md
+6l) and never used. The idea's own line: "used where something goes wrong or
+a place is resting".
+
+FOUND READING THE RECORD, before any mock:
+- The site's small kind cards (`_kind.html`, "something did not go through,
+  and it is nobody's fault") wear the site's own waving icon, the owner's
+  "All yes" of Nov 15. Among them are "Something broke on our side" (500),
+  "That didn't go through" (a page gone stale), "Sign-in is resting" (that
+  very word) and "Lots of tries from here" ("wait a little"). Three say
+  something isn't there: a page, a post, a person.
+- A drawing's own page already says "couldn't be found" with his question
+  mark (the think badge, #474).
+- The Post sheet's reason card, when a post doesn't go, has a small pink "!",
+  the owner's pick B of Dec 5 ("a calm card... with a small mark").
+- The empty places (Activity's "Nothing new yet", "No letters yet") are
+  Peeking Blooby's (X6), later in the order.
+
+Mocked on the real pages ("Blooby's oops and sleep (N5)",
+https://claude.ai/artifact/5hUXj1PvyWvTowz2QZLfTG): each card as it is beside
+it with his pose in the same frame, phone and desk, light and dark, and the
+Post sheet's card with his oops in the mark's place. Four picks, Cal's first
+in each, asked in plain words under the pictures; the owner: "All yes".
+
+1. HIS OOPS on "Something broke" and "That didn't go through" (or on
+   "Something broke" only): where something actually went wrong.
+2. HIM ASLEEP on "Sign-in is resting" and "Lots of tries from here" (or the
+   first only): both ask you to come back in a little while.
+3. HIS QUESTION MARK on the three "isn't here" cards (or keep him waving):
+   a drawing's own page already says it that way.
+4. HIS OOPS IN THE POST SHEET'S FAILURE CARD, in the small mark's place (or
+   keep the mark): the cheer's opposite, and the card no taller. It changed
+   the owner's own pick B, which the mock said, so it was theirs to say.
+
+BUILT as mocked:
+- THE KIND CARD'S POSE (`_kind.html` card's `pose`; broke and stale "oops",
+  resting and limited "sleep", lost, post_gone and nobody "think"): one
+  picture changes, at the same 64px in the same place, saying nothing aloud.
+  Without a pose he waves, so "Your account is deleted" (a goodbye) is as it
+  was.
+- THE PICTURES (`social/static/brand/kind-oops.webp`, `kind-sleep.webp`,
+  `kind-think.webp`, 192px, drawn by `harness/tools/blooby.py kind POSE`):
+  each pose drawn by the real Pad from his own strokes, composed in the
+  waving icon's own frame (`site_icon_compose`: the lilac, no star, his
+  shadow). His oops is wider than he is tall, so a pose that wide is fitted
+  inside the tile (`SITE_ICON_WIDE`, 0.90 of its side; at the waving one's
+  height his hands ran off its edges). The waving icon itself is far
+  narrower, so the site's own icons do not change.
+- THE POST SHEET'S OOPS (styles.css `#postSheet .post-status.error::before`;
+  `skribl/static/brand/blooby-oops.webp`, the badge his cheer is drawn as,
+  `blooby.py badge ... oops`): 36px where the mark was 20, within the card's
+  three lines, so the card is no taller (91px either way on a phone). A post
+  the person stopped ("Not posted") keeps the danger's plain mark:
+  `failure('cancelled')`, which both editors ask for the words before the
+  card shows, notes it, and the card (`setState('error')`) wears
+  `is-stopped`; leaving the card, sending again, or a refusal before
+  anything is sent clears it, so the next failure has his oops again. The
+  Pad's "saved on this device" path marks the card itself, which is why the
+  sending state clears it.
+
+WHAT IT DOES TO THE PAD AND FLIP: shared. The Post sheet is one for both
+editors (lib/postsheet.js), and so are its words; the site's kind cards are
+the site's alone.
+
+CHECKS:
+- verify_social 11 (new, four rows and its page-error row): every kind card
+  drawn by the site's own `_page` in a process of its own, under an extra
+  address on the site's blueprint, its one picture read (the pose each says,
+  the goodbye still waving, 64px, no words of its own); each picture fetched
+  and looked at (served, 192px square, the lilac at its corners and its top
+  middle as the waving icon's, so no star, him inside it and more than half
+  its height); and on a wrong address's own card, his question mark painted
+  and loaded at 64px, light and dark.
+- verify_postmoment, the reason: its four rows read his oops in the mark's
+  place now (36px, his picture served as WebP), where they read the danger's
+  "!"; and a new row each for the Pad and Flip: a post the person stopped
+  says "Not posted" with the danger's plain mark, and pressed again into a
+  server that fails, the failure has his oops again.
+- CALIBRATED, twelve breaks, each in a scratch copy of the tree with a server
+  of its own, every one red where meant: the card ignoring its pose; Something
+  broke without its pose; Sign-in is resting with the wrong one; the goodbye
+  given one; a star where the sleep picture is; the oops not fitted (his
+  hands at the tile's edges); the wrong address's card without its pose; the
+  old mark for every failure; the stop never noted; the plain mark's rule
+  gone; the sending state not clearing it (the Pad's row alone: Flip's
+  failures go through the card's own reset); his picture missing.
+- docs/SOCIAL-SITE.md section 140, START-HERE's rows (the kind cards; the
+  Post sheet's reason), FUTURE.md 6l and 6ay.
