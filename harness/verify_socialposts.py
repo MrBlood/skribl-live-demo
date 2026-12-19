@@ -4414,15 +4414,25 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(500)
             page["left"] = pg.evaluate(PILLS, ".post-page")
             page["lit"] = pg.evaluate("() => { const d = document.querySelector('.post-page .ans-bar .ans-draw'); return !!d && d.classList.contains('is-go'); }")
-            pf, pl_ = page["full"] or {}, page["left"] or {}
+            # ...and opened again with the drawing still at its end (ended
+            # before this full screen), Draw back is put back in.
+            pg.click(".post-page .skribl-inline-full")
+            pg.wait_for_timeout(700)
+            page["again"] = pg.evaluate(PILLS, ".post-page")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            pf, pl_, pa_ = page["full"] or {}, page["left"] or {}, page["again"] or {}
             check("ON A POST'S OWN PAGE TOO (W8): played to its end in its full screen, Draw back rises alone, 12px above the"
                   " band's scrubber, over none of its buttons (the bar's lit Draw back is out of sight under it); left, the page"
                   " says it once again: Watch again on the drawing, Draw back the bar's, lit, and no pill of it left on the"
-                  " page, hidden or shown",
+                  " page, hidden or shown; full screen again, the drawing still at its end, Draw back is back above the"
+                  " scrubber",
                   (pf.get("go") or {}).get("painted") is True and (pf.get("again") or {}).get("shown") is False
                   and abs((pf.get("gap") or 0) - 12) <= 1 and len(page["band"]) >= 3 and all(page["band"])
                   and (pl_.get("again") or {}).get("painted") is True and "go" in pl_ and pl_["go"] is None
-                  and page["lit"] is True, json.dumps(page)[:600])
+                  and page["lit"] is True and (pa_.get("go") or {}).get("painted") is True
+                  and (pa_.get("again") or {}).get("shown") is False and abs((pa_.get("gap") or 0) - 12) <= 1,
+                  json.dumps(page)[:700])
             # FROM HOME, ON A CARD (the owner's screenshots, Dec 4, an iPhone):
             # the card's full screen painted under the tab bar, every post's ⋯
             # and time, and the next post's drawing. Played first, as a card's
