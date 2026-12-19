@@ -33,6 +33,7 @@ import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .models import SkriblDraft, normalise_user_id, session
+from .studiolink import page_studio
 from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
                          _payload_pages, _payload_sittings, _validate_media_data_url,
                          _validate_payload_complexity, _validate_payload_extra,
@@ -60,7 +61,6 @@ def full_words():
     keeps a Studio for them (studiolink, the ☰'s Studio), the Studio's own
     words, Release among the ways out (a released piece's draft goes, so it
     makes room as a deletion does); with none, Skribl's alone."""
-    from .studiolink import page_studio
     if page_studio():
         return "Your Studio is full. Release a piece, or delete one, to make room for this one."
     return "Your drafts are full. Delete one to make room for this one."

@@ -995,6 +995,16 @@ check("drop_draft is exported (skribl.__all__, from drafts.py) and lets go only 
       and "delete_draft(author_id, public_id)" in _dd_code and "except (DraftNotFound, DraftRejected)" in _dd_code
       and "_find(_owner(author_id), public_id)" in _del_code and not re.search(r"\.commit\(", _dd_code + _del_code),
       _dd_code[:240])
+# ...AND HOW MANY ONE PERSON MAY KEEP (M4, Dec 19: the Skribl site's Studio says
+# "92 of 100 drafts" from ten short of it): the setting read, and nothing else,
+# the same number a save past it is refused at.
+_md_fn = next((n for n in ast.parse(_drafts_src).body if isinstance(n, ast.FunctionDef) and n.name == "max_drafts"), None)
+_md_code = ast.unparse(ast.Module(body=_md_fn.body[1:], type_ignores=[])) if _md_fn else ""
+check("max_drafts is exported (skribl.__all__, from drafts.py) and reads the setting only (SKRIBL_MAX_DRAFTS, 100"
+      " unless a site sets it), the number save_draft refuses a save past",
+      '"max_drafts"' in _init and "from .drafts import list_drafts, max_drafts" in _init and bool(_md_fn)
+      and not _md_fn.args.args and _md_code.strip() == "return _env_int('SKRIBL_MAX_DRAFTS', 100, minimum=1)"
+      and "if count >= max_drafts():" in _drafts_src, _md_code[:200] or "no max_drafts")
 check("it is general: nothing in it names a host or a host's rows",
       bool(_ld_code) and not re.search(r"social|blooby|site:|Person|(?<!Skribl)Post\b", _ld_code), _ld_code[:120])
 _sdjs = strip_comments((_layout.STATIC_DIR / "lib" / "savedrafts.js").read_text(encoding="utf-8"))
@@ -1014,6 +1024,10 @@ check("docs/INTEGRATION.md documents it: skribl.list_drafts(author_id), newest s
                                             "theirs alone", "refuses", "?draft=<id>", "asked about",
                                             "skribl.skribl_editor", "skribl.skribl_flip")),
       _dgw[:200] or "no such paragraph")
+check("...and how many one person may keep: skribl.max_drafts(), SKRIBL_MAX_DRAFTS (100 unless the site sets it),"
+      " reading the setting only, a save past it refused (409)",
+      all(w in _dgw for w in ("skribl.max_drafts()", "SKRIBL_MAX_DRAFTS", "100 unless your site sets it",
+                              "reads the setting only", "refused (409)")), _dgw[:200] or "no such paragraph")
 _prof_code = source.read_py(ROOT / "social" / "profiles.py")
 check("the site goes through the seam alone: its profile's Drafts lists them with list_drafts, for the person whose"
       " page it is, and opens each at the editor's own address with draft=; no module of social/ reaches Skribl's"

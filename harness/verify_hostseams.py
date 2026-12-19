@@ -1807,6 +1807,24 @@ check("it is a documented name: list_drafts in skribl.__all__, its docstring nam
       "list_drafts" in skribl.__all__ and "?draft=<id>" in (skribl.list_drafts.__doc__ or "")
       and "host" in (skribl.list_drafts.__doc__ or ""))
 
+# ...AND HOW MANY ONE PERSON MAY KEEP (M4, Dec 19: the Skribl site's Studio says
+# "92 of 100 drafts" from ten short of it): max_drafts(), the setting as a host's
+# app has it, the default and one the site sets.
+_md_was = os.environ.pop("SKRIBL_MAX_DRAFTS", None)
+try:
+    _md_default = skribl.max_drafts()
+    os.environ["SKRIBL_MAX_DRAFTS"] = "12"
+    _md_set = skribl.max_drafts()
+finally:
+    os.environ.pop("SKRIBL_MAX_DRAFTS", None)
+    if _md_was is not None:
+        os.environ["SKRIBL_MAX_DRAFTS"] = _md_was
+check("max_drafts() is how many drafts one person may keep: 100, or what the site sets (SKRIBL_MAX_DRAFTS, 12 here)",
+      _md_default == 100 and _md_set == 12, f"{_md_default} {_md_set}")
+check("it is a documented name: max_drafts in skribl.__all__, its docstring naming the setting and a host's page",
+      "max_drafts" in skribl.__all__ and "SKRIBL_MAX_DRAFTS" in (skribl.max_drafts.__doc__ or "")
+      and "host" in (skribl.max_drafts.__doc__ or "").lower())
+
 # ...AND ONE LET GO ONCE IT IS A POST (the Skribl site's Studio, its Release,
 # Dec 12): drop_draft() in the host's own transaction, the person's own draft
 # only. Asked as a host asks it, in its request's session: Ann's Flip let go,

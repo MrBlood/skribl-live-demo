@@ -267,6 +267,15 @@ and stores no times, so nobody reading a posted drawing learns when its
 artist drew. The player says it after the time, "drawn in 4 hr 12 min, over
 3 weeks", on its pill and in the line under it, from two days on.
 
+A Flip keeps its sittings too (M4, Dec 19), by the same half hour: its takes
+are stretches of work (`[{"at": ms since 1970, "end": ms}]`, a new one when
+something Undo can take back is done half an hour and more after the last),
+since a Flip draws on any page in any order and a take names no point. Its
+stored line has `"sittings"` and `"over"` and no `"begins"` (its pages play
+in their order, not the order they were drawn in), and its pill says them
+after its pages, "3 pages, over 3 weeks", or its pages alone where the whole
+does not fit. A Flip of one page posts as a replay and keeps its own.
+
 And where each sitting after the first began (Dec 13, round four's A):
 `"begins"`, a list of places in the replay, each in ms at 1x on the replay's
 own clock (the one `"play"` is measured on), never a time of day. The
@@ -1556,7 +1565,8 @@ updatedAt, line}`, `kind` `"pad"` or `"flip"`, `thumbnail` the editor's own smal
 picture as a `data:` URL (a JPEG, PNG or WebP Skribl checked when it was
 saved) or `None`, `line` what Skribl read of the drawing when it was saved,
 `{"drawn"}` and, from the Pad's takes, `"sittings"` and `"over"` (each only
-when known; `None` for a draft saved before Dec 12, until it is saved again). No payload is read; it reads only, on your session, and
+when known; `None` for a draft saved before Dec 12, until it is saved again);
+a Flip's, from its own takes, `"sittings"`, `"over"` and `"pages"` (M4). No payload is read; it reads only, on your session, and
 flushes and commits nothing. Pass the id your `current_user_id` hands Skribl
 for that person, and show the list only on a page that is theirs alone: a
 draft is its author's and nobody else's. Asked for nobody (`None`) it

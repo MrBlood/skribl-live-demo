@@ -2313,7 +2313,8 @@ with sync_playwright() as p:
                     made20.append(save_draft(rhea, "pad", f"Piece {k} {tag20}", drawing(seed=k, n=6), tiny))
             # WHAT IS SAID, AS PAINTED: the count in the heading that shows, where it sits on that heading's line (its
             # right end, its baseline: each one's words' box less its face's descent at its size, the face measured by
-            # a canvas), in what ink against the page's secondary ink, and the full line under the heading.
+            # a canvas; within a quarter of a pixel, as centring it instead puts it 0.7px off), in what ink against the
+            # page's secondary ink, and the full line under the heading.
             ROOM20 = r"""() => {
               const box = e => e.getBoundingClientRect();
               const words = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
@@ -2367,14 +2368,14 @@ with sync_playwright() as p:
             check("at 92: \"92 of 100 drafts\", painted, at the right end of the heading that shows (\"Also working on\" on a"
                   " phone, \"Working on\" on a desk), on its baseline and its own line (the heading no taller), 15px 400 in"
                   " the page's secondary ink, 12px or more from the heading's words; the heading named \"Also working on 92"
-                  " of 100 drafts\", never \"on92\"",
+                  " of 100 drafts\"",
                   n92.get("words") == "92 of 100 drafts" and n92.get("painted") and n92.get("shown") == 1 and n92.get("rooms") == 2
-                  and (n92.get("heads") or [])[:1] == ["Also working on"] and within(n92.get("right"), 1) and within(n92.get("baseline"), 1)
+                  and (n92.get("heads") or [])[:1] == ["Also working on"] and within(n92.get("right"), 1) and within(n92.get("baseline"), 0.25)
                   and n92.get("inside") and abs((n92.get("headH") or 0) - (a.get("headH") or 99)) <= 0.5
                   and n92.get("size") == "15px" and n92.get("weight") == "400" and n92.get("ink") == n92.get("ink2")
                   and (n92.get("gap") or 0) >= 11.5 and n92.get("named") == 1
                   and dsk.get("words") == "92 of 100 drafts" and (dsk.get("heads") or [])[:1] == ["Working on"] and dsk.get("shown") == 1
-                  and within(dsk.get("right"), 1) and within(dsk.get("baseline"), 1) and dsk.get("named") == 1,
+                  and within(dsk.get("right"), 1) and within(dsk.get("baseline"), 0.25) and dsk.get("named") == 1,
                   json.dumps({"92": n92, "desk": dsk, "89 head": a.get("headH")})[:700])
             check("...and it reads at 4.5:1 or more on what is painted behind it, light and dark",
                   all(v.get("contrast", {}).get("read", 0) >= 1 and not v["contrast"].get("low") for v in (n92, dk))
