@@ -7660,3 +7660,41 @@ site's own `_page` draws; each picture his waving icon's frame, served,
 painted on a wrong address's card, light and dark); `verify_postmoment.py`
 (the reason: his oops in the mark's place, served; a stopped post's plain
 mark, and the next failure his oops again).
+
+## 141. BloobToob in the top bar (Dec 19)
+
+The full-screen feed's way in moves to the top of the page, and the feed
+says its own name (the owner: "Should we make bloobtoob just a tv icon in
+top area? Then have it open like reels with a bloobtoob label on top instead
+of blooby. ?"). Mocked first ("BloobToob in the top bar",
+https://claude.ai/artifact/UuNzBYsSKgFhvkbSQamd6R: the real pages, phone and
+desk, light and dark, today beside each), and the owner's "All yes" to its
+five picks (DECISIONS.md, "BloobToob in the top bar").
+
+- **The TV at the top** of a phone's Home, Gallery and Search, beside the ☰
+  (`base.html`, `.top-tv`), for somebody signed in: the bell's size and ink,
+  the two sides of the bar mirroring each other, the wordmark in the middle
+  with the same room either side. From the Gallery it opens Everyone; from
+  Home and Search, what you picked on Home (`watch.py`). The chips at the end
+  of Home's row and beside the Gallery's title (section 63's way in) are
+  gone: Home's row is the pill alone.
+- **A desk's rail**: BloobToob under the Gallery, with the TV (`.tab-tv`). A
+  phone's bar keeps its five places.
+- **The tip, once** (`social.js`, THE TV'S TIP): the first time the TV shows
+  on a phone, "BloobToob lives here now: drawings, one after another." under
+  it, in the toast's card, kept on the phone (localStorage) as it shows.
+  Taps go through it; it goes at a touch, a key, a scroll or six seconds.
+- **Its name at its top**: "bloobtoob." in Blooby's hand
+  (`_bloobtoob_mark.html`, blooby.'s own strokes and a new t), after the way
+  back, as a page's name is; Flows in words while the name on trial is off.
+- **What you are watching**: on a phone (under 640px) one chip at the top
+  right, a tap opening Following, Everyone and Moving under it, the one you
+  are on ticked (`watch.js`, THE CHIP: a tap elsewhere closes it and does
+  nothing more, Esc goes back to the chip, ↑ and ↓ move among the three,
+  nothing steps back while it is open). Wider, the pill, on the middle of
+  the screen over the drawing's.
+
+Checks: `verify_brand.py` 5 to 7 (the way in both ways of the switch, the
+fit on phones and desks in this box's face and CI's, bloobtoob.'s ink on
+the way back's line as painted, the tip and the chip in use);
+`verify_socialposts.py` 27 and `verify_socialfollow.py` 16.

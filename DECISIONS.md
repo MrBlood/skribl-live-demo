@@ -68748,3 +68748,90 @@ exactly that with its record; then 235/235, 85/85 and 40/40. The runner
 called the first two of those intermittent (their alone runs had the
 raised budgets): they were not. verify_hold 73/74 beside others (one frame
 23 ms off its 83 ms target), 74/74 alone: load.
+
+## After v331 -- BloobToob in the top bar (the owner's "All yes", Dec 19 afternoon)
+
+The owner, Dec 19, a little before 3 PM, after the day's builds: "Should we make
+bloobtoob just a tv icon in top area? Then have it open like reels with a
+bloobtoob label on top instead of blooby. ?" Cal's view: yes; it frees
+Home's row, puts the feed one tap from Home, the Gallery and Search, and the
+viewer can say where you are; an icon says less than a word, so a tip once.
+Then "Bloobtoob mock".
+
+THE MOCK ("BloobToob in the top bar",
+https://claude.ai/artifact/UuNzBYsSKgFhvkbSQamd6R), shot on a scratch copy
+of the site with four people and the help drawers' drawings (each with its
+own pictures, made by the editors' own card code), the pages changed in the
+browser: a 402px touch phone and a desk, light and dark, today beside each.
+Measuring it changed two picks before they were asked:
+- The TV beside Letters (B) touches the wordmark on a 320px phone (0.6px);
+  beside the ☰ (A) it keeps the same room either side at every width.
+- Following | Everyone | Moving on a second row under the name would cover
+  the top of a tall drawing by 36px on a 402px phone, or cost it 6% of its
+  size (a sixth on a 375 by 667 phone) to clear it; one chip that opens the
+  three keeps the drawing's room exactly. And the name in the middle beside
+  the chip came within a pixel of it on a 375px phone in CI's face (and
+  overlapped at 360), so the name sits after the way back, as every page's
+  name does at its top.
+
+THE OWNER'S ANSWER, mid-afternoon: "All yes, but it should not say
+"blooby." And "bloobtoob" on same line, just "bloobtoob."  Should it have a
+period?  Probably." The mock's close-up had shown blooby. and bloobtoob.
+side by side, to show one hand; the name at BloobToob's top was only ever
+"bloobtoob.", and is. The period stays, his blush, as the mock drew it and
+"Probably" leans. In the same message, a Studio idea, filed as FUTURE.md
+6az (#1409): a .bloob, a drawing's words, beside the .skribl.
+
+BUILT, as picked (docs/SOCIAL-SITE.md section 141):
+1. THE TV AT THE TOP of a phone's Home, Gallery and Search, beside the ☰
+   (base.html `.top-tv`), signed in, as the chips were: the bell's size and
+   ink; the ☰ and the TV 18px apart, as Letters and the bell are; the two
+   sides mirror each other (15px and 59px in from the edges), blooby. in the
+   middle with the same room either side (86px on a 402px phone, 45 on a
+   320). From the Gallery it opens Everyone, as its chip did; from Home and
+   Search, your pick on Home. The chips at the end of Home's row and beside
+   the Gallery's title are gone, with their rules; Home's row is the pill
+   alone, as the Gallery's is.
+2. A DESK'S RAIL: BloobToob under the Gallery, with the TV (`.tab-tv`); a
+   phone's bar keeps its five places.
+3. THE TIP, once, the first time the TV shows on a phone (social.js, THE
+   TV'S TIP; its words base.html's): "BloobToob lives here now: drawings,
+   one after another.", under the TV and pointing at it, in the toast's card.
+   Kept on the phone as it shows, so never again; where nothing can be kept,
+   never rather than every time. Taps go through it; it goes at the first
+   touch, key or scroll, or after six seconds; not over the splash; never on
+   a desk.
+4. THE NAME AT THE VIEWER'S TOP, "bloobtoob." in Blooby's hand
+   (`social/_bloobtoob_mark.html`: blooby.'s own strokes, a new t, his blush
+   period), after the way back, at blooby.'s scale, its ink's middle on the
+   arrow's line (a quarter pixel off, as painted). The page's heading still
+   says BloobToob to a screen reader.
+5. ONE CHIP on a phone (under 640px; watch.js, THE CHIP): what you are
+   watching, at the top right, in the way back's dress; a tap opens
+   Following, Everyone and Moving under it, the one you are on ticked (the
+   tick draws itself in); a tap elsewhere closes it and does nothing more;
+   Esc goes back to the chip; ↑ and ↓ move among the three, never to the next
+   drawing; open, nothing steps back. Where there is room for all three
+   (640px and wider, in CI's face too), the pill, now on the middle of the
+   screen over the drawing's (it stood 5px left of it, between the way back
+   and a spacer as wide).
+The switch still works both ways: off (BLOOBTOOB_PREVIEW taken away), the
+way in is Flows with its play, and the viewer's name Flows in words.
+Pad and Flip: nothing changes there.
+
+CHECKS. `verify_brand` 5 to 7, rewritten and new: the way in at the top and
+in the rail of Home, the Gallery and Search both ways, its tip's words, no
+chip left; the fit on phones 320 to 402px (the marks) and the viewer's top
+at 360 to 402px in this box's face and CI's DejaVu Sans, the pill at 640
+and 1280 on the middle, bloobtoob.'s ink on the line as painted, light and
+dark; the tip once, through, gone, never on a desk; the chip by finger and
+keyboard. 36 rows, shown red seventeen ways, one at a time, each in its own
+row: the TV beside Letters, the rail's tab on a phone, the Gallery's TV
+opening your pick, the chip everywhere, the pill off the middle, the name
+not moved onto the line, the tip catching taps, not kept, never going by
+itself, shown on a desk, an outside tap not closing the three, Esc not going
+back to the chip, ↑ and ↓ not moving in them, the name in words when on, a
+chip left in Home's row, the TV signed out, the pill's words squeezed.
+`verify_socialposts` 27 (the way in at the top, the chip's three keeping it
+all showing) and `verify_socialfollow` 16 (Home's pill alone; the chip in
+BloobToob) read the new shape.
