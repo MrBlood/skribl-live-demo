@@ -68793,7 +68793,10 @@ BUILT, as picked (docs/SOCIAL-SITE.md section 141):
    the Gallery's title are gone, with their rules; Home's row is the pill
    alone, as the Gallery's is.
 2. A DESK'S RAIL: BloobToob under the Gallery, with the TV (`.tab-tv`); a
-   phone's bar keeps its five places.
+   phone's bar keeps its five places. Signed in, Search (right under the
+   Gallery since Nov 22, "Blooby and Search") is a row down, under
+   BloobToob: the mock drew it so and said what is under the tab moves down
+   one row; signed out it is right under the Gallery, as it was.
 3. THE TIP, once, the first time the TV shows on a phone (social.js, THE
    TV'S TIP; its words base.html's): "BloobToob lives here now: drawings,
    one after another.", under the TV and pointing at it, in the toast's card.
@@ -68834,4 +68837,14 @@ back to the chip, ↑ and ↓ not moving in them, the name in words when on, a
 chip left in Home's row, the TV signed out, the pill's words squeezed.
 `verify_socialposts` 27 (the way in at the top, the chip's three keeping it
 all showing) and `verify_socialfollow` 16 (Home's pill alone; the chip in
-BloobToob) read the new shape.
+BloobToob) read the new shape, and so do the rows that read the rest of it
+word for word or by its paint: `verify_socialposts` 23 (at rest is after the
+one-time tip; the tip and BloobToob's three join the toast and the list
+under an @ as the things that float, each the same one shadow) and 35 (the
+chip's enamel, Dec 10, went with the chip: the row holds that no chip is
+left and the way in is the TV, plain, or the rail's tab),
+`verify_socialactivity` 1 and `verify_socialsearch` 12 (the rail's places
+in order, BloobToob between the Gallery and Search once signed in).
+FOUND BY THE BATTERY: a site without accounts answered every page with a
+500 (`verify_social`), the frame building BloobToob's address on every page
+where there is no feed to go to; it is built only for somebody signed in.

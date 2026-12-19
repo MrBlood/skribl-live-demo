@@ -40,7 +40,8 @@ people.
  12. SEARCH OF ITS OWN, ITS PLACE (the owner's "Yes to all", Nov 22, to
      round two of the "Blooby and Search" mock): a phone's bar Home, Gallery,
      Make, Search, You, one width each, Make's round in the very middle; a
-     desk's rail with Search right under the Gallery; Search lit on its own
+     desk's rail with Search right under the Gallery (signed in, under
+     BloobToob's tab, which is under the Gallery: Dec 19); Search lit on its own
      page alone, its magnifier's line heavier there; a keyboard takes the
      places in the order seen, phone and desk, signed in and out.
  13. SEARCH'S PAGE: the Gallery's box, the ☰ and the bell; nothing searched
@@ -1284,12 +1285,14 @@ with app.app_context():
                     close_ctx(ctx, pg)
             want = {("phone", "in"): ["Home", "Gallery", "Make", "Search", "You"],
                     ("phone", "out"): ["Home", "Gallery", "Make", "Search", "Sign in"],
-                    ("desk", "in"): ["Home", "Gallery", "Search", "Activity", "Letters", "Make", "How it works", "Settings", "You"],
+                    # Signed in, BloobToob's tab under the Gallery (Dec 19; the top-bar mock showed what is under it one row down)
+                    ("desk", "in"): ["Home", "Gallery", "BloobToob", "Search", "Activity", "Letters", "Make", "How it works", "Settings", "You"],
                     ("desk", "out"): ["Home", "Gallery", "Search", "Make", "How it works", "Sign in"]}
             names = {" ".join(k): [x["name"] for x in v["seen"]] for k, v in got12.items()}
             check("the places, in the order seen: a phone's bar Home, Gallery, Make, Search, You (Sign in before you"
-                  " sign in); a desk's rail Home, Gallery, Search, Activity, Letters, Make, How it works, Settings, You (Search"
-                  " under the Gallery, Make the big button below); on Home and on Search",
+                  " sign in); a desk's rail Home, Gallery, BloobToob, Search, Activity, Letters, Make, How it works, Settings, You"
+                  " (Search under the Gallery, BloobToob between them once you are signed in, since Dec 19; Make the big button"
+                  " below); on Home and on Search",
                   len(got12) == 8 and all(names[" ".join(k)] == want[k[:2]] for k in got12), json.dumps(names))
             bar = {}
             for k, v in got12.items():
@@ -1319,11 +1322,14 @@ with app.app_context():
             for k, v in got12.items():
                 if k[0] != "desk":
                     continue
-                g = next((x for x in v["seen"] if x["name"] == "Gallery"), None)
-                s_ = next((x for x in v["seen"] if x["name"] == "Search"), None)
-                rail[" ".join(k)] = round(s_["top"] - g["bottom"], 1) if g and s_ else None
-            check("on a desk's rail Search sits right under the Gallery, the rail's own 4px between them",
-                  len(rail) == 4 and all(x == 4 for x in rail.values()), json.dumps(rail))
+                # Signed in, BloobToob's tab stands between them (Dec 19): each the rail's own 4px from the next.
+                order = ["Gallery", "BloobToob", "Search"] if k[1] == "in" else ["Gallery", "Search"]
+                got = [next((x for x in v["seen"] if x["name"] == n), None) for n in order]
+                rail[" ".join(k)] = ([round(z["top"] - a["bottom"], 1) for a, z in zip(got, got[1:])]
+                                     if all(got) else None)
+            check("on a desk's rail Search sits right under the Gallery, the rail's own 4px between them; signed in,"
+                  " BloobToob's tab between them (Dec 19), 4px from each",
+                  len(rail) == 4 and all(x and all(g == 4 for g in x) for x in rail.values()), json.dumps(rail))
             keys = {" ".join(k): v["keys"] for k, v in got12.items()}
             check("a keyboard takes the places in the order they are seen, phone and desk, signed in and out (one Search"
                   " link shown at each width, each where it is read; CSS order would move the picture and not the focus)",
