@@ -471,6 +471,28 @@ corner back where it is `"peel"`, Peel's first moment
 (`social/gallery.py` `peel_corner`): a tile is a picture, so it says how
 the drawing opens without playing it.
 
+**A paper that peels, pulled by a finger** (Dec 18, W5: the owner's "All
+yes"). Hand the player `comes_off` and the drawing's `ground` too, both as
+`describe_posts` gives them:
+
+```jinja
+{{ skribl_inline(post.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h,
+                 line_info=sk.line, wrap=sk.wrap, comes_off=sk.comes_off,
+                 ground=sk.ground) }}
+```
+
+Where it is `"peel"` the box rests with the paper's bottom-right corner
+turned back (a fifth of the drawing's shorter side, never past 64px), and
+a finger or the mouse on that corner pulls it: the corner moves with the
+finger, and what the paper uncovers is the drawing's ground, never the
+drawing, so nothing plays while it is held. Let go past a third of the way
+and the paper comes off from where it is and the drawing begins at once;
+short of that it lies back down. A tap anywhere opens it as before. Only
+the corner takes the finger (`touch-action: none` there), so a page that
+scrolls still scrolls from anywhere else on the box. The box's
+`data-skribl-wrap` says it (`"off": "peel"`, the ground as `"under"`).
+Leave them out and the paper rests flat and a tap opens it, as before.
+
 **What it costs and when.** `skribl_inline_assets()` pulls
 `inlineplayer.css`, `inlineplayer.js`, and the shared rule modules
 `lib/canvassizes.js`, `lib/holdtiming.js`, `lib/audiosession.js`,

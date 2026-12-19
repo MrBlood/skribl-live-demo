@@ -2749,7 +2749,8 @@ and no "gift" in the words on the screen.
 
 CAL'S VIEW, which the owner has not answered beyond the question:
 1. WORTH DOING: the peel-back corner's other half, a finger pulling the
-   corner (a tap still opens); blueprint and newspaper among the ready-made
+   corner (a tap still opens: BUILT Dec 18 as W5, "Peel the wrapping with a
+   finger"); blueprint and newspaper among the ready-made
    papers, drawn in the Pad like the first six (kraft with string is one
    already); the blind date made honest, one quiet line on the paper from
    what only Skribl knows ("drawn in 47 min · 3 colours"), the artist
@@ -2898,7 +2899,8 @@ Small
    of the Nov 26 board shown again on today's site).
 10. W8 Draw back from the full screen. BUILT Dec 18 (DECISIONS.md, "Draw
     back from the full screen"; the owner's "All yes" to its mock).
-11. W5 Peel the wrapping with a finger (6av).
+11. W5 Peel the wrapping with a finger (6av). BUILT Dec 18 (DECISIONS.md,
+    "Peel the wrapping with a finger"; the owner's "All yes" to its mock).
 12. W7 "Drawn in 47 min" on the wrapping (6av).
 13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts".
 14. N5 Blooby's other poses, the oops and the sleep (6l).

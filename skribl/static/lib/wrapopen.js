@@ -14,7 +14,7 @@
  * its own few rules (wrapopen.css, the page's SKRIBL_WRAPOPEN_CSS), so a
  * drawing without a paper pays nothing for either.
  *
- *   SkriblWrapOpen.cover(img, p, tap, next, under, own)  -> { open(quick) }
+ *   SkriblWrapOpen.cover(img, p, tap, next, under, own, bare)  -> { open(quick), took }
  *     img    the paper's picture over the drawing; its box is the drawing's.
  *            A canvas for one that draws itself (Before Play), on its ground:
  *            lib/paperdraws.js, fetched for it alone (the page's
@@ -30,14 +30,26 @@
  *     own    a tag the page drew itself (the in-post player's, in its macro,
  *            aria-hidden): there the player's box is the button, so this is
  *            only the paper's look, and needs no tap or next
+ *     bare   what a paper that peels uncovers while it is held: the
+ *            drawing's ground (a card's `under`); none, the page's own
+ *            ground under the paper (the link page's canvas-wrap)
  *   open()       takes the paper off and says how long the drawing waits (ms)
  *   open(true)   for a scrub: the paper goes in a moment, and nothing waits
+ *   took         after open(), how long the paper takes from there (ms): the
+ *                gift's tune hands over by it (a paper let go past a third,
+ *                the rest of its way)
+ *
+ *   A paper that peels, with a tap to play, rests with its corner turned and
+ *   a finger takes it (PEEL BY HAND, byHand, below); its canvas says how
+ *   much of the way it has come off (data-gone, 0 to 1).
  *
  *   SkriblWrapOpen.card(el, me, wrap)
  *     the in-post player (inlineplayer.js), for a box that says
  *     data-skribl-wrap (the paper's address, and its ground for one that
- *     draws itself): the paper over the drawing, and me.opening, which the
+ *     draws itself; `off` 'peel' and the drawing's ground, `under`, for one
+ *     that peels): the paper over the drawing, and me.opening, which the
  *     player calls at the tap or a scrub and which says how long it waits
+ *     (and, as its `took`, how long the paper takes from there)
  *
  * The four ways are the mock's own, in the owner's rounds: Peel a page curl,
  * the crease moving from the bottom right corner, the paper's back with its
@@ -177,11 +189,12 @@
      turns it: its foot along the bottom a fifth of the drawing's shorter
      side, never past 64px. A finger, or the mouse, that takes the corner
      (all of it, the paper turned back to its tip, and 16px around it, never
-     less than a fingertip's) pulls it: the corner moves with the finger, and what the paper
-     uncovers is the drawing's bare ground (`bare`), never the drawing, so
-     nothing plays under a paper still held. Let go past a third of the way
-     (or flicked toward the top left) and it comes off by itself, the rest of
-     Peel's 1.5 s from where it is, and the drawing begins as it is let go:
+     less than a fingertip's) pulls it: the corner moves with the finger,
+     and what the paper uncovers is the drawing's bare ground (`bare`), never
+     the drawing, so nothing plays under a paper still held. Let go past a
+     third of the way (or flicked toward the top left) and it comes off by
+     itself, the rest of Peel's 1.5 s from where it is, and the drawing
+     begins as it is let go:
      `go`, the player's Play, whose open() finds the paper on its way and
      waits nothing. Let go short and it lies back down in 0.35 s. A tap,
      Enter or Play takes it off as before, from where the corner rests.
