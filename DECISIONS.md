@@ -67795,6 +67795,42 @@ BUILT as mocked:
 - PAD AND FLIP: a posted Flip plays in the same full screen and gets the
   same Draw back; the editors do not change.
 
+THE FIRST BATTERY CAUGHT ONE THING, FIXED: the first version made the pill on
+a post's own page too and hid it outside the full screen. Two older checks
+met the hidden pill: verify_socialart 7 (a click on the first
+[data-drawback] waited 30 s on it: "section 7 ran to its end") and
+verify_socialdrawback 12 (the said-once end read it as there; 245/246). Now
+it is there only while the box is full screen, and verify_socialdrawback is
+main's again (Art 7 11/11, Draw back 7 and 12 28/28).
+
+CHECKS: verify_socialposts 18, 22/22 (it runs in verify_socialposts2 in a
+whole run; docs/SOCIAL-SITE.md section 136 lists its rows). Shown red, each
+break in a worktree of its own: the full screen's five on the first version
+(the code they break is unchanged since): Watch again shown in the full
+screen (four rows), no stepping back, placed by the drawing instead of the
+scrubber, the editor opened without waiting (the desk's row alone: an
+iPhone's stand-in leaves at once), the full screen never asked to leave
+(the phone's and the desk's rows); and the post page's pill four ways on
+the final version: never put in, never taken out, the class watch gone (red
+once a step was added that opens the full screen again at the end; green
+before it, which is why it was added), and always made (verify_
+socialdrawback 7 and 12, three rows; section 18 stays green there, the watch
+taking it out on leaving). The battery on e0e579a, side by side
+(run_parallel -j 4), every site suite and those that read the full screen,
+the docs and the seams, 32 of 32 ok: social 59/59, socialactivity 51/51,
+socialbookmarks 37/37, socialauth 99/99, socialart 95/95, socialapp
+135/135, socialfirst 33/33, socialinput 13/13, socialletters 59/59,
+socialfollow 89/89, socialmentions 51/51, sociallikes 114/114,
+socialdrawback 246/246, socialcomments 200/200, socialmute 70/70,
+socialpush 118/118, socialprofile 118/118, socialposts2 146/146,
+socialposts 86/86, socialreposts 116/116, socialsafety 40/40, socialsearch
+53/53, surfaces 16/16, socialsettings 61/61, studio 77/77, lock 52/52, csp
+34/34, docs 164/164, seam 602/602, brand 29/29, inline 235/235, a11ypages
+162/162. Not run: contrast and contrastdark (no colour or token changed,
+and they read the editors' sheets). Not tested here: Safari and a real
+iPhone (its stand-in full screen read in Chromium with the Fullscreen API
+taken away), Segoe UI.
+
 ## After v331 -- Handoff, Dec 18 evening: the lock, Letters side by side, Draw back from the full screen; main green
 
 The session that began Dec 17 in the morning (Mountain Time), after the
@@ -67822,7 +67858,7 @@ MERGED (each with its own entry above):
 - #1397 (1:02 PM): blooby.app stays in Google as "coming soon"; Blooby at
   /favicon.ico.
 - #1399 (3:23 PM): Letters side by side on a desk (W9).
-- W8PR (this entry's pull request): Draw back from the full screen (W8).
+- #1400 (this entry's pull request): Draw back from the full screen (W8).
 
 MAIN: green at f5770fe (#1399), every job, read at 4:31 PM. W8's own run is
 read after it merges, before the owner is told the new session can start;
