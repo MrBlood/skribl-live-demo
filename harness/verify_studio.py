@@ -2566,6 +2566,22 @@ with sync_playwright() as p:
                   and pe.get("pill") == "3 pages",
                   json.dumps({"ola easel": {k: e_.get(k) for k in ("title", "line", "pill")}, "pia easel":
                               {k: pe.get(k) for k in ("title", "line", "pill")}, "pia works": g_pia.get("works")})[:600])
+            # TOO NARROW FOR THE WHOLE: a tall thin Flip of three weeks, alone on Quin's easel, keeps its pages, as a
+            # Pad's keeps its time (inlineplayer.js fitSays), inside its drawing; its name still says it all.
+            quin = member(b, "quin", "Quin Avery")
+            save_draft(quin, "flip", f"Tall one {tag21}", dict(drawing(seed=95, flip=True, size=(200, 800)), takes=three),
+                       thumb_of((124, 92, 255), (60, 240)))
+            ctx, pg = browser_as(b, quin, "phone", "light")
+            studio(pg)
+            g_q = pg.evaluate(READ_STUDIO)
+            q_name = pg.evaluate("() => { const b = document.getElementById('studioEasel'); return b && b.getAttribute('aria-label'); }")
+            close_ctx(ctx, pg)
+            qe = g_q.get("easel") or {}
+            check("a Flip too narrow for \"3 pages, over 3 weeks\" says \"3 pages\", inside its drawing, as a Pad's keeps its"
+                  " time; its name still says all of it",
+                  qe.get("pill") == "3 pages" and qe.get("pillPainted") and (q_name or "").endswith(", 3 pages, over 3 weeks")
+                  and (qe.get("w") or 999) < 200,
+                  json.dumps({k: qe.get(k) for k in ("title", "pill", "pillPainted", "w", "h")} | {"name": q_name}))
             # POSTED BY FLIP'S OWN POST (Release, on the easel: the editor's own payload, never one built here), as the
             # holds once went missing from it (flip.js, "PER-PAGE HOLDS HAVE NEVER TRAVELLED WITH A POST"): the line
             # keeps the count and the span; the drawing holds no times.
