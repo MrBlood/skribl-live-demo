@@ -4417,10 +4417,11 @@ print("PLAN " + json.dumps(out))
             pf, pl_ = page["full"] or {}, page["left"] or {}
             check("ON A POST'S OWN PAGE TOO (W8): played to its end in its full screen, Draw back rises alone, 12px above the"
                   " band's scrubber, over none of its buttons (the bar's lit Draw back is out of sight under it); left, the page"
-                  " says it once again: Watch again on the drawing, Draw back the bar's, lit",
+                  " says it once again: Watch again on the drawing, Draw back the bar's, lit, and no pill of it left on the"
+                  " page, hidden or shown",
                   (pf.get("go") or {}).get("painted") is True and (pf.get("again") or {}).get("shown") is False
                   and abs((pf.get("gap") or 0) - 12) <= 1 and len(page["band"]) >= 3 and all(page["band"])
-                  and (pl_.get("again") or {}).get("painted") is True and (pl_.get("go") or {}).get("shown") is False
+                  and (pl_.get("again") or {}).get("painted") is True and "go" in pl_ and pl_["go"] is None
                   and page["lit"] is True, json.dumps(page)[:600])
             # FROM HOME, ON A CARD (the owner's screenshots, Dec 4, an iPhone):
             # the card's full screen painted under the tab bar, every post's ⋯

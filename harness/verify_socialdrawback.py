@@ -2055,15 +2055,12 @@ with app.test_request_context("/social/"):
             # bar is there with Draw back in it, so Watch again rises alone and
             # the bar's Draw back lights up: the action's fill, white on it,
             # until it plays again. A card on Home keeps both pills (above).
-            # The pills read are the ones SHOWN: the page holds a Draw back
-            # pill for its full screen alone, where the bar is out of sight
-            # (W8; verify_socialposts 18 reads it there).
             LIT = """() => { const page = document.querySelector('.post-page'), e = page.querySelector('.db-end'), d = page.querySelector('.ans-bar .ans-draw');
               const cs = getComputedStyle(d), probe = document.createElement('i');
               probe.style.cssText = 'background: var(--fill); color: var(--on-fill)'; document.body.appendChild(probe);
               const fill = getComputedStyle(probe).backgroundColor, onFill = getComputedStyle(probe).color; probe.remove();
               const r = d.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-              return { pills: e ? [...e.querySelectorAll('button')].filter(b => b.getClientRects().length).map(b => b.textContent.trim()) : [], up: !!e && e.classList.contains('is-up'),
+              return { pills: e ? [...e.querySelectorAll('button')].map(b => b.textContent.trim()) : [], up: !!e && e.classList.contains('is-up'),
                        lit: d.classList.contains('is-go'), filled: cs.backgroundColor === fill, white: cs.color === onFill,
                        hit: !!at && d.contains(at), words: d.textContent.trim() }; }"""
             own = {}

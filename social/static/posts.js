@@ -839,8 +839,8 @@
      the owner's "All yes to everything", Nov 20): the answer bar is there
      with Draw back in it (`lit`), so Watch again rises alone and the bar's
      Draw back lights up, the pill's own purple, until it plays again. The
-     pill is made there too, for the full screen alone (below), where the bar
-     is out of sight under it (social.css, .db-lit).
+     pill is there only while the box is full screen (below), where the bar
+     is out of sight under it.
      IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
      second pick; the owner's "All yes", Dec 18): the band's Restart and Play
      are the end's Watch again, so that pill stays aside there, and Draw back
@@ -855,7 +855,7 @@
     if (!art || !pen || box.querySelector('.db-end')) return;
     var lit = root.querySelector('.ans-bar .ans-draw');
     var end = doc.createElement('div');
-    end.className = 'db-end' + (lit ? ' db-lit' : '');
+    end.className = 'db-end';
     var again = doc.createElement('button');
     again.type = 'button';
     again.className = 'db-again';
@@ -871,7 +871,16 @@
     if (pen.hasAttribute('data-drawback-own')) go.setAttribute('data-drawback-own', '');
     go.innerHTML = (pen.querySelector('svg') || { outerHTML: '' }).outerHTML;
     go.appendChild(doc.createTextNode(say('db_go') || 'Draw back'));
-    end.appendChild(go);
+    /* ON A POST'S OWN PAGE IT IS THE FULL SCREEN'S ALONE: put in as the box
+       goes full screen and taken out as it comes back, so the page itself
+       holds Draw back once, in the bar, and nothing hidden besides. */
+    function goWhere() {
+      var full = box.classList.contains('is-immersive');
+      if (full && !go.parentNode) end.appendChild(go);
+      else if (!full && go.parentNode) go.remove();
+    }
+    if (lit) goWhere();
+    else end.appendChild(go);
     /* Its own click, so the box's tap (play or pause) never takes it first.
        In a full screen the editor would open under it: the full screen is
        asked to leave (lib/postfull.js, `skribl:leavefull`), and the editor
@@ -948,7 +957,10 @@
       var p = box._skriblInline;
       if (p && p.play) p.play();
     });
-    var watch = new MutationObserver(function () { if (box.classList.contains('is-playing')) away(); });
+    var watch = new MutationObserver(function () {
+      if (box.classList.contains('is-playing')) { away(); return; }
+      if (lit) goWhere();
+    });
     watch.observe(box, { attributes: true, attributeFilter: ['class'] });
   });
 
