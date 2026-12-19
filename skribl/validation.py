@@ -104,6 +104,18 @@ _LINE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 # inlineplayer.js PAUSE_CAPS, and its default: a payload with no pauseMode
 # replays Tight, so its line has to measure Tight too. None is Keep (no cap).
 _PAUSE_CAPS = {"keep": None, "trim": 250, "tight": 50}
+# LET IT DRY KEEPS ITS SECOND (W1, the owner's "All yes", Dec 19; app.js
+# LET_DRY_MS, word for word): the pause after a Let it dry (a watercolour
+# 'done' moment the take goes on after: a Done's next point is a new take, a
+# gap back in time) is kept up to a second whatever the pause setting, so
+# every replay shows the paper drying in it.
+_LET_DRY_MS = 1000
+
+
+def _let_dry(p):
+    """A Let it dry's point (or a Done's: only a gap forward follows a Let it dry)."""
+    return isinstance(p, dict) and bool(p.get("start")) and p.get("pen") == "water" \
+        and isinstance(p.get("wc"), dict) and p["wc"].get("do") == "done"
 
 
 def _line_num(p, key):
@@ -192,7 +204,8 @@ def _play_times(payload):
         gap = (b - a) if (a is not None and b is not None) else 0
         if gap > 0:
             drawn += gap
-            play_t.append(play_t[-1] + (gap if cap is None else min(gap, cap)))
+            c = cap if cap is None or not _let_dry(pts[i - 1]) else max(cap, _LET_DRY_MS)
+            play_t.append(play_t[-1] + (gap if c is None else min(gap, c)))
         else:
             play_t.append(play_t[-1])
     moments = _recolor_moments(pts, first if isinstance(frames, list) and frames else payload)
@@ -223,7 +236,7 @@ def _payload_line(payload):
              consecutive points, uncapped -- the artist's time.
       play   inlineplayer.js buildTimeline(): the same gaps, each capped by the
              payload's pauseMode (Tight when it has none, as the player
-             replays it) -- how long the replay runs at 1x, which Fit's number
+             replays it; a Let it dry's kept up to a second, _LET_DRY_MS) -- how long the replay runs at 1x, which Fit's number
              and "long pauses skipped" are worked out from. Each recolour
              moment adds lib/recolorplay.js's RUN where it was made (the
              points after it wait for the colour to run along its line), by

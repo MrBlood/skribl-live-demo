@@ -164,6 +164,17 @@ def view(original, mine, which):
 
 #: The pause rules a replay knows (app.js PAUSE_CAPS), in milliseconds.
 PAUSE_CAPS = {"keep": None, "trim": 250, "tight": 50}
+#: A Let it dry keeps up to a second of the pause after it, whatever the rule
+#: (W1, the owner's "All yes", Dec 19; app.js LET_DRY_MS, word for word), so
+#: the replay shows the paper drying in it.
+LET_DRY_MS = 1000
+
+
+def _let_dry(p):
+    """A Let it dry's point: a watercolour 'done' moment (a gap forward after
+    it is a Let it dry's; a Done's next point is a new take, back in time)."""
+    return isinstance(p, dict) and bool(p.get("start")) and p.get("pen") == "water" \
+        and isinstance(p.get("wc"), dict) and p["wc"].get("do") == "done"
 
 
 def _frame0(payload):
@@ -344,7 +355,8 @@ def _moments(of, af, strokes):
 def played(points, pause_mode):
     """Each point's time as the replay plays it: the gaps between points, a
     gap past the pause rule's cap played as the cap (app.js
-    buildPlaybackTimeline), a gap back in time (a new take) as none."""
+    buildPlaybackTimeline; a Let it dry's kept up to a second, LET_DRY_MS), a
+    gap back in time (a new take) as none."""
     # Tight for anything but a rule it knows, a list or an object included
     # (Skribl stores the key as it comes; its own line reads it the same way).
     cap = PAUSE_CAPS[pause_mode] if isinstance(pause_mode, str) and pause_mode in PAUSE_CAPS else PAUSE_CAPS["tight"]
@@ -353,7 +365,8 @@ def played(points, pause_mode):
         if i:
             gap = _t(p) - _t(points[i - 1])
             if gap > 0:
-                at += gap if cap is None else min(gap, cap)
+                c = cap if cap is None or not _let_dry(points[i - 1]) else max(cap, LET_DRY_MS)
+                at += gap if c is None else min(gap, c)
         out.append(at)
     return out
 
