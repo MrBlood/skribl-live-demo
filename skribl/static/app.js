@@ -1690,10 +1690,9 @@ function pauseCapMs() {
 // word for word: inlineplayer.js buildTimeline, skribl/validation.py
 // _play_times, social/drawback.py played, social/static/compose.js joined.
 const LET_DRY_MS = 1000;
-function pauseAfter(list, i) {   // the cap on the gap before point i
-  const q = list[i - 1];
-  return q && q.start && q.pen === 'water' && q.wc && q.wc.do === 'done' ? Math.max(pauseCapMs(), LET_DRY_MS) : pauseCapMs();
-}
+// The cap on the gap before point i.
+function pauseAfter(list, i) { const q = list[i - 1];
+  return q && q.start && q.pen === 'water' && q.wc && q.wc.do === 'done' ? Math.max(pauseCapMs(), LET_DRY_MS) : pauseCapMs(); }
 function setPauseMode(m) {
   if (!Object.prototype.hasOwnProperty.call(PAUSE_CAPS, m)) return pauseMode;
   pauseMode = m;
