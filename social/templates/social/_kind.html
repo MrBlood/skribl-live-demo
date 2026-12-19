@@ -2,11 +2,16 @@
     fault. One card, what happened, what to do next. Each page that uses it
     gives its words; this is the card they sit on. Imported WITH CONTEXT:
     its Blooby is the site's own icon (blooby.app's, the owner's "All yes",
-    Nov 15), which social_asset names, and that is the page's, not a global. #}
-{% macro card(title, words, home=true, again=false, signin=false) -%}
+    Nov 15), which social_asset names, and that is the page's, not a global.
+    WITH WHAT THE CARD SAYS IN HIS POSE (N5, the owner's "All yes", Dec 19):
+    `pose` "oops" where something went wrong, "sleep" where something is
+    resting, "think" where something isn't there; his pose in the waving
+    icon's own frame (brand/kind-<pose>.webp, harness/tools/blooby.py kind),
+    the same 64px in the same place. Without one, he waves. #}
+{% macro card(title, words, home=true, again=false, signin=false, pose=none) -%}
 <div class="si si-solo">
   <section class="si-card" aria-labelledby="kindTitle">
-    <img class="si-icon" src="{{ social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
+    <img class="si-icon" src="{{ social_asset('brand/kind-' ~ pose ~ '.webp') if pose else social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
     <h1 class="si-title" id="kindTitle">{{ title }}</h1>
     <p class="si-lede">{{ words }}</p>
     <div class="cta">

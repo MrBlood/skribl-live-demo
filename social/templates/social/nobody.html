@@ -4,4 +4,4 @@
 {% extends 'social/base.html' %}
 {% from 'social/_kind.html' import card with context %}
 {% block title %}{{ brand.page_title('Nobody here') }}{% endblock %}
-{% block main %}{{ card("Nobody here by that name", ("There’s no one on " ~ brand.app_name ~ " at @" ~ handle ~ "." if handle else "There’s no one on " ~ brand.app_name ~ " at that address.") ~ " Check the spelling, or look around for someone’s drawings.") }}{% endblock %}
+{% block main %}{{ card("Nobody here by that name", ("There’s no one on " ~ brand.app_name ~ " at @" ~ handle ~ "." if handle else "There’s no one on " ~ brand.app_name ~ " at that address.") ~ " Check the spelling, or look around for someone’s drawings.", pose="think") }}{% endblock %}

@@ -6,6 +6,7 @@
     python3 harness/tools/blooby.py site-icon social/static [MASTER.png]
     python3 harness/tools/blooby.py home-icon social/static [docs/brand]
     python3 harness/tools/blooby.py badge skribl/static/brand [POSE]
+    python3 harness/tools/blooby.py kind social/static/brand POSE
     python3 harness/tools/blooby.py jump skribl/static/brand
     python3 harness/tools/blooby.py splash-jump social/static/brand
 
@@ -559,6 +560,17 @@ BADGE_FILL = 0.70
 # verify_socialapp reads the site's files against them.
 SITE_ICON_FILL = 0.82
 SITE_ICON_SIZES = {"blooby-icon-512.png": 512, "blooby-icon-192.png": 192, "blooby-icon-180.png": 180}
+# A POSE WIDER THAN HE IS TALL (the oops, his arms flung out) is fitted inside
+# the tile, no wider than this share of its side: at the waving one's height
+# his hands would run off its edges. The waving one is far narrower than this.
+SITE_ICON_WIDE = 0.90
+# THE KIND CARDS' BLOOBY (N5, the owner's "All yes", Dec 19): the waving icon's
+# frame (the lilac, no star, his shadow) with what the card says in his pose:
+# his oops where something went wrong, him asleep where something is resting,
+# his question mark where something isn't there (social/templates/social/
+# _kind.html). 3x the 64px a card shows him at.
+KIND_SIDE = 192
+KIND_POSES = ("oops", "sleep", "think")
 # SINCE DEC 15 THE WAVING ICON ABOVE IS BLOOBY IN SMALL, not the Home Screen's:
 # every page that shows him small (sign in, joining, recovery, the kind pages,
 # Activity's and Letters' empty states, the Pad's row to Blooby), his face on
@@ -736,6 +748,9 @@ def site_icon_compose(him, side=ICON_MASTER, fill=SITE_ICON_FILL):
     tile = icon_ground(1024).resize((side, side), Image.BICUBIC).convert("RGBA")
     h = round(side * fill)
     w = round(him.width * h / him.height)
+    if w > side * SITE_ICON_WIDE:          # a wide pose, fitted inside (SITE_ICON_WIDE)
+        h = round(h * side * SITE_ICON_WIDE / w)
+        w = round(him.width * h / him.height)
     him = him.resize((w, h), Image.LANCZOS)
     inside = _enclosed(him.getchannel("A"))
     by_box, by_weight = (side - w) / 2, side / 2 - _weight_x(inside)
@@ -929,9 +944,23 @@ def draw_badge(out, base="http://127.0.0.1:5001", name="wave"):
     """Draw Blooby in pose `name` and write OUT/blooby-star.webp (waving: the
     empty Library's) or OUT/blooby-<name>.webp (pen: the empty canvas; think:
     a drawing or a list that can't be shown; cheer: the post sheet once a
-    drawing has posted). Needs the local server."""
+    drawing has posted; oops: the post sheet's card when a post didn't go,
+    N5). Needs the local server."""
     path = pathlib.Path(out) / ("blooby-star.webp" if name == "wave" else f"blooby-{name}.webp")
     badge_compose(draw_him(base, dpr=4, name=name)).save(path, "WEBP", quality=92, method=6)
+    return path
+
+
+def draw_kind(out, base="http://127.0.0.1:5001", name="oops"):
+    """Draw Blooby in pose `name` (one of KIND_POSES) and write
+    OUT/kind-<name>.webp: the kind cards' picture, his pose in the waving
+    icon's frame at KIND_SIDE. Needs the local server."""
+    from PIL import Image
+    if name not in KIND_POSES:
+        raise SystemExit(f"kind: a pose of {KIND_POSES}, not {name!r}")
+    path = pathlib.Path(out) / f"kind-{name}.webp"
+    tile = site_icon_compose(draw_him(base, dpr=4, name=name), side=1024)
+    tile.resize((KIND_SIDE, KIND_SIDE), Image.LANCZOS).save(path, "WEBP", quality=90, method=6)
     return path
 
 
@@ -1098,8 +1127,9 @@ def draw_splash_jump(out, base="http://127.0.0.1:5001"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("card", "icon", "site-icon", "home-icon", "badge", "jump",
-                                                           "splash-jump") \
-            or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "home-icon", "badge")):
+                                                           "splash-jump", "kind") \
+            or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "home-icon", "badge", "kind")) \
+            or (sys.argv[1] == "kind" and len(sys.argv) != 4):
         raise SystemExit(__doc__.split("\n\n")[1])
     if sys.argv[1] == "home-icon":
         print("wrote", ", ".join(str(x) for x in draw_home_icons(sys.argv[2], filed=(sys.argv[3:] or [None])[0])))
@@ -1118,6 +1148,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if sys.argv[1] == "badge":
         print("wrote", draw_badge(sys.argv[2], name=(sys.argv[3:] or ["wave"])[0]))
+        raise SystemExit(0)
+    if sys.argv[1] == "kind":
+        print("wrote", draw_kind(sys.argv[2], name=sys.argv[3]))
         raise SystemExit(0)
     draw_card(sys.argv[2])
     print("wrote", ", ".join(f"{sys.argv[2]}/{n}" for n in ("card.png", "card-paper.png", "card-dark.png")))
