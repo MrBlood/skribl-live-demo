@@ -699,6 +699,22 @@
    * A water line is a line whose first point has `pen: 'water'` and its
    * brush in `wc`; a moment is such a one-point line whose `wc` has `do`.
    *
+   * LET IT DRY IN EVERY REPLAY (W1, the owner's "All yes", Dec 19): a Let it
+   * dry is a 'done' moment the take goes on after (a Done ends its take, and
+   * the next take's clock starts again: a seam). Its drying is not done at
+   * once: every replay keeps up to a second of the pause after it (the
+   * timelines' LET_DRY_MS), and toward() dries the paper over the replay's
+   * crossing of that pause, rims and all, by the water's own level: f of the
+   * way across, the most water a cell holds has come down f of the way from
+   * where it stood to the 0.02 that moves. So where it stands at any point
+   * of the pause is the same however the replay got there (played, scrubbed,
+   * a file's exact frames), and it shrinks with the speed, as the pause does.
+   * Once nothing moves, the damp rest goes a frame's few ms at a time, and
+   * whatever is left goes at once before the next point is laid, as a
+   * replay finishes any drying before anything new. Steps are steps however
+   * they are dealt: the paper ends exactly as it did when it dried at once.
+   * Not for a Flip's page ({ page: true }): a page plays as it is.
+   *
    *   var tr = SkriblWatercolor.track(strokes, { w, h, paper, ground })
    *
    * The Pad goes on from its own: { wc: its water, from: the points it has
@@ -709,7 +725,7 @@
    * so a point earlier than the one before it is no seam and dries nothing:
    * no time passed (a page reopened after a reload, whose clock restarted).
    * A page stays as wet as it was left (the owner's yes, Dec 16). */
-  var LINE = 1, MOMENT = 2, LAST = 4, SEAM = 8, DONE = 16;
+  var LINE = 1, MOMENT = 2, LAST = 4, SEAM = 8, DONE = 16, LETDRY = 32;
   function track(strokes, opts) {
     opts = opts || {};
     var n = strokes.length, at = new Float64Array(n), first = new Int32Array(n), flags = new Uint8Array(n);
@@ -728,6 +744,8 @@
       if (line0 >= 0) flags[k] |= strokes[line0].wc.do ? (strokes[line0].wc.do === 'done' ? MOMENT | DONE : MOMENT) : LINE;
     }
     if (line0 >= 0 && n) flags[n - 1] |= LAST;
+    // A Let it dry: a 'done' moment the take goes on after (W1, above).
+    if (!opts.page) for (var j = 0; j + 1 < n; j++) if ((flags[j] & DONE) && !(flags[j + 1] & SEAM)) flags[j] |= LETDRY;
     var wc = opts.wc || (any ? create(opts.w, opts.h, opts) : null), next = Math.max(0, Math.min(n, opts.from | 0)), phase = 0, ended = false;
     // SAVED STATES along the way, so a seek back starts near its target (a
     // scrub, scratch to watch): the water as it stood at a line's first
@@ -735,6 +753,23 @@
     // than KEEP, thinned to every other one (and spaced twice as far) when
     // full, so they stay spread over the whole drawing.
     var cps = [], every = 300, KEEP = 8, lastCp = -1e9;
+    // A LET IT DRY UNDER WAY (W1, above): the most water a cell held when it
+    // came, and the drying over the pause after it.
+    var lap = null;
+    function lapTo(f, until) {
+      if (!lap) return true;
+      if (f < 1) {
+        var goal = lap.h0 - (lap.h0 - 0.02) * Math.max(0, f);
+        while (wc.busy() && wc.moving() && wc.level() > goal) {
+          wc.settle(0, 1);
+          if (until && global.performance && global.performance.now() > until) return false;
+        }
+        if (wc.busy() && wc.moving()) return true;   // as far as this point of the pause: on with the next frame
+      }
+      if (!wc.settle(until)) return false;            // the damp rest, or all that is left
+      lap = null;
+      return true;
+    }
     function moment(d) {
       if (d.do === 'wet') wc.wet();
       else if (d.do === 'dry') wc.dry();
@@ -744,6 +779,7 @@
       if (!wc) { next = Math.max(next, Math.min(k, n)); return true; }
       if (k > n) k = n;
       while (next < k) {
+        if (lap && !lapTo(Infinity, until)) return false;   // a drying under way is done before anything new is laid
         var f = flags[next];
         if (phase === 0 && (next === 0 || (strokes[next] && strokes[next].start === true)) &&
             wc.steps() - lastCp >= every && !(cps.length && cps[cps.length - 1].k >= next)) {
@@ -755,7 +791,8 @@
         if (phase === 2) {
           if (f & LINE) wc.line(strokes, next, strokes[first[next]].wc, at[next], first[next]);
           else if (f & MOMENT) moment(strokes[first[next]].wc);
-          phase = f & DONE ? 3 : 4;
+          if (f & LETDRY) { lap = { h0: wc.level() }; phase = 4; }
+          else phase = f & DONE ? 3 : 4;
         }
         if (phase === 3) { if (!wc.settle(until)) return false; }
         if (f & LAST) wc.lift();
@@ -765,6 +802,7 @@
     }
     function toward(k, f, until) {
       if (!wc || next !== k || phase !== 0 || k >= n || k < 1) return true;
+      if (lap) return lapTo(f, until);   // the pause after a Let it dry: its drying, while the clock waits
       return wc.to(at[k - 1] + (at[k] - at[k - 1]) * Math.max(0, Math.min(1, f)), until);
     }
     function end(until) {
@@ -774,14 +812,14 @@
       ended = true;
       return true;
     }
-    function reset() { next = 0; phase = 0; ended = false; if (wc) wc.reset(); }
+    function reset() { next = 0; phase = 0; ended = false; lap = null; if (wc) wc.reset(); }
     /* Back to point k (a seek behind where the water stands): the nearest
      * saved state at or before it, else the start. Ahead, reach() goes on. */
     function seek(k) {
       if (!wc || (k >= next && !ended)) return;
       var best = null;
       for (var i = 0; i < cps.length; i++) if (cps[i].k <= k) best = cps[i];
-      ended = false; phase = 0;
+      ended = false; phase = 0; lap = null;
       if (best) { wc.restore(best.s); next = best.k; lastCp = wc.steps(); }
       else { wc.reset(); next = 0; lastCp = -1e9; }
     }

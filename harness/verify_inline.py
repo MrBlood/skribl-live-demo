@@ -2043,7 +2043,12 @@ with sync_playwright() as sp:
     #   for them). Spent first: the work-ahead's loop went into
     #   lib/watercolor.js (ahead), one for both players and Flip (-285 B).
     #   95,367 B measured.
-    EMBED_RATCHET = 95_367
+    # RAISED (Let it dry in every replay, W1: the owner's "All yes", Dec 19),
+    #   +175 B: inlineplayer.js's letDry and LET_DRY_MS, the cap on each gap
+    #   of a post's replay, a Let it dry's kept up to a second, as app.js and
+    #   the server's line keep it. Nothing to spend first: lib/watercolor.js
+    #   arrives after the timeline is built. 95,542 B measured.
+    EMBED_RATCHET = 95_542
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

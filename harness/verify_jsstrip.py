@@ -467,8 +467,13 @@ with sync_playwright() as sp:
     # (-1,077 B), which paid for the paint's hook in the stage and the
     # Pencil's own layer with stroke layers off (app.js strokeCompositor,
     # +336 B before). 170,694 measured, 6 B under the target line.
+    # And RAISED, in both places together, by Let it dry in every replay (W1:
+    # the owner's "All yes", Dec 19), +209 B: app.js's pauseAfter and its
+    # LET_DRY_MS, the cap every gap of the replay's clock asks, a Let it dry's
+    # kept up to a second. Nothing to spend first: lib/watercolor.js arrives
+    # after the clock is built. 170,903 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 170_694,
+          lean_total <= 170_903,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -711,7 +716,11 @@ with sync_playwright() as sp:
     # AND 741 B LESS at the tenth carve (Dec 17): the Pad's artwork stage and
     # the eyedropper's pick to editor_draw.js (-1,077 B), paying for the
     # paint's hook in the stage and the Pencil's own layer (+336 B).
-    _target = 170_700
+    #
+    # AND 209 B MORE at the owner's "All yes" to Let it dry in every replay
+    # (W1, Dec 19): the cap every gap of the replay's clock asks (app.js
+    # pauseAfter, LET_DRY_MS); lib/watercolor.js arrives too late to hold it.
+    _target = 170_909
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

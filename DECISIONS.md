@@ -68637,3 +68637,114 @@ battery (main's run after the merge).
 
 NOT TESTED HERE: Safari and a real iPhone (there the words are the phone's
 own SF at 800, its Heavy), Windows (Segoe UI has no 800: its Black).
+
+## After v331 -- Let it dry in every replay (W1: the owner's "All yes", Dec 19)
+
+Next in FUTURE.md 6ay's order, W1 (6ax): in the Pad, Let it dry plays the
+drying as a one-second time-lapse, rims and all; a replay dried it in a
+blink and went straight on. Mocked as real replays of a flower painted
+through the Pad (violet petals and a rose middle in watercolour, Let it dry
+while the paint still ran, ink over it after), today's beside a working
+prototype, phone and desk, light and dark, as short looping videos with
+stills and measures ("Let it dry in every replay",
+https://claude.ai/artifact/PLQLPzV7ZqfhhXBgZWgrwR).
+
+FOUND MOCKING: the replay tightens every pause to 50 ms (Tight, the Pad's
+start; Trim 250), so a drying spread over "a second of the replay's clock"
+would still be a blink: the replay has to keep a second there. Four picks,
+Cal's first in each, asked in plain words under the pictures; the owner:
+"All yes".
+
+1. Every replay keeps a second at a Let it dry and shows the paint settling
+   in it (or keep the blink).
+2. Even with pauses tightened, a Let it dry keeps its second (or it shrinks
+   with the other pauses).
+3. At fast speeds the second shrinks with the speed, an eighth of a second
+   at 8x (or never shorter than a quarter second).
+4. Done's drying at a take's end stays as it is, quick (or the same second).
+
+BUILT:
+- THE KEPT SECOND, one rule in every clock a replay keeps: the pause after a
+  Let it dry (a watercolour 'done' moment the take goes on after; a Done's
+  next point is a new take, a gap back in time, so it is never a pause) is
+  kept up to a second whatever the pause rule (Keep keeps it all). app.js
+  `LET_DRY_MS`, `pauseAfter` (the Pad's Play, a drawing's page, the GIF and
+  videos), inlineplayer.js `buildTimeline` (every in-post player: Home's
+  cards, the Gallery, the Studio, draw-backs), skribl/validation.py `_play_times` (the line under a post),
+  social/drawback.py `played` (a draw-back's join) and social/static/
+  compose.js `joined` (its preview), word for word. lib/paperdraws.js is
+  left as it is: a paper's recording plays its ink alone, so there is no
+  drying there to watch.
+- THE DRYING OVER IT (lib/watercolor.js track, LET IT DRY IN EVERY REPLAY):
+  not at once, but over the replay's crossing of that pause, by the water's
+  own level: f of the way across, the most water a cell holds has come down
+  f of the way from where it stood to the 0.02 that moves. So where it
+  stands at any point of the pause is the same however the replay got there
+  (played, scrubbed, a file's exact frames), and it shrinks with the speed
+  as the pause does. Once nothing moves, the damp rest goes a frame's few ms
+  at a time; whatever is left goes at once before the next point, as a
+  replay finishes any drying before anything new. Steps are steps however
+  they are dealt: the paper ends exactly as it did when it dried at once. A
+  Flip's page (page mode) is left as it is: a page plays as it is.
+- How it works (the Pad's Watercolor tip): "(a replay keeps that second, so
+  you watch it dry again)".
+
+THE PROTOTYPE FIRST paced the drying by the Pad's own time-lapse (wall
+time) and, once, by counting the drying's steps up front on a copy, which
+froze the replay for 0.7 s at the moment. The build paces by the water's
+level instead: nothing counted ahead, and the same at every frame rate.
+
+STORED LINES: the line under a post is worked out when it is posted
+(validation.py) and kept. A watercolour post from Dec 16-19 with a Let it
+dry in it keeps a line about a second short per Let it dry until
+`python -m skribl.backfill_line` is run; only the line's numbers before it
+plays (its length, Fit's speed, its shape's columns) are off, and the
+replay itself is right.
+
+WHAT IT DOES TO THE PAD AND FLIP: the Pad's, and every player's; not for
+Flip (a Flip plays its pages as they are, each page's water worked out
+before the pages turn).
+
+CHECKS, verify_letitdry's new replay part (LETITDRY_ONLY=replay):
+- every replay's clock keeps up to a second after a Let it dry, Tight, Trim
+  and Keep, and a Done's none: the Pad's timeline and duration, Home's
+  cards', the server's line and the draw-back's join, point for point
+  against the rule written once more in the suite; and the draw-back's
+  preview, its own code (lifted from compose.js and run in the page), as the
+  join posts it;
+- the paper dries over the pause by the water's own level (a quarter, half
+  and three quarters across: partway down and lower each time, still
+  drying); the same however the replay got there (half way at once, by a
+  quarter first, seeking back and on: cell for cell); once across, the very
+  paper it ended on when a replay dried it at once, and a Done's still dry
+  the moment the replay reaches it;
+- the Pad's own replay of a painting drawn with the mouse, at 1x: the pause
+  after its Let it dry is a second, and the paper dries across it, sixty
+  frames, none taking more than 3% of the fall.
+- CALIBRATED, nine breaks, each in a scratch copy of the tree with a server
+  of its own, red where meant: no Let it dry flag in the water (the drying
+  rows and the Pad's replay); the Pad's clock without the kept second (the
+  clock row and the Pad's replay); Home's cards' without it; the server's;
+  the join's (and the preview row: they disagree); the preview's; the
+  drying at once in the pause; paced by the number of asks, not the level
+  (the "however it got there" row); a Done's drying paced too (the Done
+  row, once the fixture gave its Done wet paint to dry: the first fixture
+  had none, and the break stayed green).
+- verify_helpclaims holds the new words in How it works to the Pad's replay
+  row.
+
+THE BATTERY: run_parallel -j 4, 23 suites, in CI's faces. 19 ok at once:
+letitdry 37/37, watercolor 43/43, flipwater 43/43, helpclaims 47/47, help
+95/95, videoexport 26/26, recolorplay 23/23, replayspeed 200/200, docs
+164/164, seam 604/604, glide 12/12, cssplit 18/18, socialdrawback 246/246,
+socialposts 86/86, emptytake 12/12, padrepeat 26/26, posted 164/164,
+composer 59/59, musictimeline 184/184. The player's budgets were red, a
+defect each, the rule's own code (nothing could move first: lib/
+watercolor.js arrives after a replay's clock is built): verify_seam's
+reach (the PR's smoke; folded 1873 -> 1871, the ceiling raised to it),
+verify_inline 234/235 (95,542 B against 95,367), verify_player_isolation
+84/85 and verify_jsstrip 38/40 (170,903 B against 170,694), each raised by
+exactly that with its record; then 235/235, 85/85 and 40/40. The runner
+called the first two of those intermittent (their alone runs had the
+raised budgets): they were not. verify_hold 73/74 beside others (one frame
+23 ms off its 83 ms target), 74/74 alone: load.

@@ -367,6 +367,12 @@
    * authored under so it replays the way it was posted rather than the way this
    * browser happens to be set — the same reason loadSkribl() adopts it. */
   var PAUSE_CAPS = { keep: Infinity, trim: 250, tight: 50 };
+  /* LET IT DRY KEEPS ITS SECOND (W1, the owner's "All yes", Dec 19; app.js
+   * LET_DRY_MS, word for word): the pause after a Let it dry (a watercolour
+   * 'done' moment the take goes on after) is kept up to a second whatever the
+   * pause setting, so the paper dries in it (lib/watercolor.js track). */
+  var LET_DRY_MS = 1000;
+  function letDry(q) { return !!(q && q.start && q.pen === 'water' && q.wc && q.wc.do === 'done'); }
 
   /* THE RECOLOUR MODULE, ONLY FOR A POST THAT NEEDS IT. A line recoloured on
    * the Pad changes colour in the replay when it was changed
@@ -452,7 +458,7 @@
                  erase: s0.erase, start: s0.start, pen: pen, playT: 0, i: 0 }];
     for (var i = 1; i < strokes.length; i++) {
       var gap = strokes[i].t - strokes[i - 1].t;
-      if (gap > 0) playT += Math.min(gap, cap);
+      if (gap > 0) playT += Math.min(gap, letDry(strokes[i - 1]) ? Math.max(cap, LET_DRY_MS) : cap);
       var s = strokes[i];
       if (s.start) pen = s.pen;   // a line's pen, noted on its first point
       out.push({ x: s.x, y: s.y, color: s.color, size: s.size,

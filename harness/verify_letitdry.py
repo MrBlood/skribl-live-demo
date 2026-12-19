@@ -25,6 +25,17 @@ over lib/watercolor.js's moving() and busy().
   tip     Once ever, the first time the drop shows at a lift: "Wet paint keeps
           moving until it dries.", under the drop; never over the take's tip,
           which says so first.
+  replay  LET IT DRY IN EVERY REPLAY (W1, the owner's "All yes", Dec 19): every
+          replay keeps up to a second of the pause after a Let it dry,
+          whatever the pause rule, and Done's none (a new take): the Pad's
+          clock and duration, Home's cards' (inlineplayer.js), the server's
+          line (validation.py), the draw-back's join (drawback.py) and its
+          preview (compose.js), all one rule. The paper dries over that
+          pause, by the water's own level: partway at each point of it, the
+          same however the replay got there, and ending on the very paper it
+          ended on when it dried at once; a Done's still dries at once. In the
+          Pad's own replay of a painting, at 1x, the drying is watched across
+          the second, frame by frame.
   flip    The drop beside Play says how wet the page you are on is, and none
           while the Flip plays; a wet page's tile carries the drop as the page
           was left, still and named; a tap opens Flip's drawer on Let it dry
@@ -349,6 +360,184 @@ with sync_playwright() as pw:
         check("...then, at a lift with no tip up, 'Wet paint keeps moving until it dries.' hangs under the drop", second == TIP and under["under"] and under["below"],
               json.dumps({"text": second, **under}))
         check("...once ever: not again", third == "", third)
+        ctx.close()
+
+    # ---------------------------------------------------------------- replay
+    if part("replay"):
+        print("\nREPLAY — Let it dry in every replay (W1)")
+        from skribl import validation as _val  # noqa: E402  (the repo is on the path, above)
+        from social import drawback as _db  # noqa: E402
+        CAPS = {"tight": 50, "trim": 250, "keep": None}
+        WC = {"p": [["violet", 1]], "w": 12, "b": 50, "g": 50, "e": 40}
+        INKC = "rgba(43, 37, 64, 1)"
+
+        def letdry_drawing():
+            """A painting's points: a wet line, Let it dry, ink 1.8 s on, Let it dry again with ink 0.3 s on,
+            a wet line still running at its Done, and a new take (its clock again from nothing)."""
+            pts, t = [], 0
+            for i in range(14):
+                q = {"x": 120 + i * 18, "y": 200 + (i % 3) * 4, "size": 34, "t": t, "color": "rgba(116, 82, 224, 0.55)"}
+                if not i:
+                    q.update(start=True, pen="water", wc=WC)
+                pts.append(q); t += 40
+            dry = lambda tt: {"x": 0, "y": 0, "size": 0.01, "t": tt, "color": "rgba(0, 0, 0, 0)", "start": True, "pen": "water", "wc": {"do": "done"}}
+            pts.append(dry(t + 100)); t += 100 + 1800
+            for i in range(6):
+                q = {"x": 120 + i * 30, "y": 260, "size": 5, "t": t, "color": INKC}
+                if not i:
+                    q.update(start=True)
+                pts.append(q); t += 40
+            pts.append(dry(t)); t += 300
+            for i in range(4):
+                q = {"x": 140 + i * 30, "y": 300, "size": 5, "t": t, "color": INKC}
+                if not i:
+                    q.update(start=True)
+                pts.append(q); t += 40
+            for i in range(6):                              # paint still running at the Done, for it to dry
+                q = {"x": 140 + i * 22, "y": 380, "size": 30, "t": t, "color": "rgba(116, 82, 224, 0.55)"}
+                if not i:
+                    q.update(start=True, pen="water", wc=WC)
+                pts.append(q); t += 40
+            pts.append(dry(t))                               # a Done: the take ends
+            for i, tt in enumerate((20, 60, 100)):          # a new take, its clock from nothing
+                q = {"x": 200 + i * 20, "y": 340, "size": 5, "t": tt, "color": INKC}
+                if not i:
+                    q.update(start=True)
+                pts.append(q)
+            return pts
+
+        def want(pts, mode):
+            """The rule, written once more here: each gap forward capped by the pause rule, the one after a
+            Let it dry kept up to a second; a gap back in time (a new take) none."""
+            cap, out, at = CAPS[mode], [0], 0
+            for i in range(1, len(pts)):
+                gap = pts[i]["t"] - pts[i - 1]["t"]
+                if gap > 0:
+                    a = pts[i - 1]
+                    c = cap if (cap is None or not (a.get("start") and a.get("pen") == "water" and (a.get("wc") or {}).get("do") == "done")) else max(cap, 1000)
+                    at += gap if c is None else min(gap, c)
+                out.append(at)
+            return out
+
+        PTS = letdry_drawing()
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        watch(pg, "replay")
+        pg.goto(BASE + "/skribl-pad")
+        pg.wait_for_timeout(1200)
+        pg.add_script_tag(url=BASE + "/static/skribl/inlineplayer.js")
+        pg.wait_for_function("() => window.SkriblInline && SkriblInline.engine")
+        CLOCKS = """([pts, mode]) => { const keep = strokes, km = pauseMode; strokes = pts; setPauseMode(mode);
+          const pad = buildPlaybackTimeline().map(e => e.playT), dur = getPlaybackDuration(); strokes = keep; setPauseMode(km);
+          return { pad, dur, cards: SkriblInline.engine.timeline(pts, mode).map(e => e.playT) }; }"""
+        got, bad = {}, []
+        for mode in ("tight", "trim", "keep"):
+            js = pg.evaluate(CLOCKS, [PTS, mode])
+            w = want(PTS, mode)
+            server = _val._play_times({"strokes": PTS, "pauseMode": mode})[2]
+            join = _db.played(PTS, mode)
+            m1, m2, md = [i for i, q in enumerate(PTS) if (q.get("wc") or {}).get("do") == "done"]
+            got[mode] = {"pause after the first Let it dry": w[m1 + 1] - w[m1], "after the second": w[m2 + 1] - w[m2], "after the Done": w[md + 1] - w[md]}
+            for name, seq in (("the Pad", js["pad"]), ("Home's cards", js["cards"]), ("the server's line", server), ("the draw-back's join", join)):
+                if [round(v) for v in seq] != w:
+                    bad.append(f"{mode} {name}: {[round(v) for v in seq][13:18]} for {w[13:18]}")
+            if round(js["dur"]) != w[-1]:
+                bad.append(f"{mode} the Pad's duration {js['dur']} for {w[-1]}")
+        check("every replay's clock keeps up to a second of the pause after a Let it dry, whatever the pause rule (Tight, Trim, "
+              "Keep), and a Done's none (its next take starts its clock again): the Pad's timeline and duration, Home's cards' "
+              "(inlineplayer.js), the server's line (validation.py) and the draw-back's join (drawback.py), point for point",
+              not bad and got["tight"]["pause after the first Let it dry"] == 1000 and got["trim"]["pause after the first Let it dry"] == 1000
+              and got["keep"]["pause after the first Let it dry"] == 1800 and got["tight"]["after the second"] == 300
+              and got["tight"]["after the Done"] == 0, "; ".join(bad[:4]) or json.dumps(got))
+        # The draw-back's preview (compose.js joined), its own code run here: the original's points timed as the join times them.
+        src = Path(__file__).resolve().parents[1].joinpath("social", "static", "compose.js").read_text(encoding="utf-8")
+
+        def lift(name):
+            i = src.index("  function " + name + "(")
+            j, depth = src.index("{", i), 0
+            for k in range(j, len(src)):
+                depth += {"{": 1, "}": -1}.get(src[k], 0)
+                if depth == 0:
+                    return src[i:k + 1]
+        consts = src[src.index("  var OVERTURE = 3000"):src.index("  function letDry(")]
+        prev_js = consts + lift("letDry") + "\n" + lift("joined")
+        ANS = [{"x": 10, "y": 10, "size": 5, "t": 0, "color": INKC, "start": True}, {"x": 20, "y": 10, "size": 5, "t": 40, "color": INKC}]
+        bad = []
+        for mode in ("tight", "keep"):
+            orig = {"frames": [{"strokes": PTS}], "pauseMode": mode, "canvasSize": {"w": 816, "h": 612}}
+            mine = {"frames": [{"strokes": ANS}], "pauseMode": "tight"}
+            prev = pg.evaluate("""([code, orig, mine]) => { const f = new Function('pagesOf', 'joinedPages', code + '; return joined;')(() => null, () => null);
+              return f(orig, mine).frames[0].strokes.map(q => q.t); }""", [prev_js, orig, mine])
+            post = [q["t"] for q in _db.join(orig, {"frames": [{"strokes": ANS}], "pauseMode": "tight"})["frames"][0]["strokes"]]
+            if [abs(a - c) <= 1 for a, c in zip(prev[:len(PTS)], post[:len(PTS)])].count(False) or len(prev) != len(post):
+                bad.append(f"{mode}: preview {prev[13:17]}, posted {post[13:17]}")
+        check("...and the draw-back's preview (compose.js joined, its own code) times the original as the join posts it "
+              "(within a millisecond's rounding), Let it dry's second and all", not bad, "; ".join(bad))
+
+        # THE WATER: a real painting's water through the replay's own helper.
+        ENGINE = """([pts]) => { const lg = getCanvasLogicalSize(), W = SkriblWatercolor;
+          const opts = { w: Math.round(lg.width), h: Math.round(lg.height), paper: '', ground: '#f6f2ea' };
+          const paint = (wc) => (%s)(wc), k = pts.findIndex(q => q.wc && q.wc.do === 'done'), done = pts.length - 4;
+          const at = (fs) => { const T = W.track(pts, opts); for (let g = 0; g < 1e5 && !T.reach(k + 1); g++);
+            const h0 = T.water.level(), lv = [];
+            for (const f of fs) { for (let g = 0; g < 1e5 && !T.toward(k + 1, f); g++); lv.push([f, T.water.level(), T.water.busy()]); }
+            return { T, h0, lv }; };
+          const a = at([0.25, 0.5, 0.75]), b = at([0.5]), c = at([0.25, 0.5]);
+          const seek = W.track(pts, opts); for (let g = 0; g < 1e5 && !seek.reach(pts.length); g++); seek.seek(3);
+          for (let g = 0; g < 1e5 && !seek.reach(k + 1); g++); for (let g = 0; g < 1e5 && !seek.toward(k + 1, 0.5); g++);
+          // across the pause, then on: against straight past it (dried at once, as before)
+          for (let g = 0; g < 1e5 && !a.T.toward(k + 1, 1); g++); for (let g = 0; g < 1e5 && !a.T.reach(k + 2); g++);
+          const S = W.track(pts, opts); for (let g = 0; g < 1e5 && !S.reach(k + 2); g++);
+          // a Done: dry the moment the next take's first point is asked for
+          const D = W.track(pts, opts); for (let g = 0; g < 1e5 && !D.reach(done + 1); g++);
+          const busyAtDone = D.water.busy(); for (let g = 0; g < 1e5 && !D.reach(done + 2); g++);
+          return { h0: a.h0, lv: a.lv, half: paint(b.T.water), twoSteps: paint(c.T.water), seek: paint(seek.water),
+                   across: paint(a.T.water), straight: paint(S.water), doneDry: !D.water.busy(), busyAtDone }; }""" % PAINT
+        e = pg.evaluate(ENGINE, [PTS])
+        lv = [x[1] for x in e["lv"]]
+        check("THE PAPER DRIES OVER THE PAUSE, by the water's own level: a quarter, half and three quarters of the way "
+              "across it, the most water a cell holds is partway down from where it stood to the 0.02 that moves, lower "
+              "each time, and still drying",
+              e["h0"] > 0.1 and all(e["h0"] > v > 0.02 for v in lv) and lv[0] > lv[1] > lv[2] and all(x[2] for x in e["lv"]),
+              json.dumps(e["lv"]) + f" from {e['h0']:.3f}")
+        check("...the same however the replay got there: half way at once, by a quarter first, or seeking back and on, "
+              "cell for cell", e["half"] == e["twoSteps"] == e["seek"], json.dumps({k: e[k] for k in ("half", "twoSteps", "seek")}))
+        check("...and once across, the very paper it ended on when a replay dried it at once; a Done's (a take's end) "
+              "still dries at once (dry the moment the replay reaches it)", e["across"] == e["straight"] and e["doneDry"] and not e["busyAtDone"],
+              json.dumps({k: e[k] for k in ("across", "straight", "doneDry", "busyAtDone")}))
+        ctx.close()
+
+        # THE PAD'S OWN REPLAY, at 1x: a painting drawn with the mouse, Let it dry, ink after it, Done, Play.
+        ctx, pg = pad(b, water=12)
+        line(pg, 0.30, n=14)
+        pg.wait_for_timeout(120)
+        pg.evaluate("() => document.getElementById('wcLetDry').click()")
+        pg.wait_for_timeout(1700)
+        pick(pg, "pen")
+        line(pg, 0.55, n=8)
+        pg.wait_for_timeout(200)
+        pg.evaluate("() => document.getElementById('recordBtn').click()")
+        pg.wait_for_timeout(900)
+        pg.evaluate("""() => { setPreviewSpeed(1); window.__w1 = []; const k = strokes.findIndex(q => q.wc && q.wc.do === 'done');
+          const tick = () => { if (playing && playTimeline && playTimeline.water) { const w = playTimeline.water.water;
+            window.__w1.push([performance.now(), (performance.now() - playStart) * replayRate, w.level(), w.busy(), w.moving()]); }
+            if (!window.__w1done) requestAnimationFrame(tick); };
+          window.__w1k = k; requestAnimationFrame(tick); document.getElementById('playBtn').click(); }""")
+        pg.wait_for_function("() => playing", timeout=10000)
+        pg.wait_for_function("() => !playing", timeout=60000)
+        pg.evaluate("() => { window.__w1done = true; }")
+        rp = pg.evaluate("""() => { const tl = buildPlaybackTimeline(), k = window.__w1k, e = tl.find(x => (x.i | 0) >= k), n = tl.find(x => (x.i | 0) >= k + 1);
+          return { at: e ? e.playT : null, next: n ? n.playT : null, frames: window.__w1 }; }""")
+        inpause = [f for f in rp["frames"] if rp["at"] is not None and rp["at"] <= f[1] <= rp["next"]]
+        levels = [f[2] for f in inpause if f[3]]
+        falls = [levels[i] - levels[i + 1] for i in range(len(levels) - 1)]
+        total = (levels[0] - levels[-1]) if len(levels) > 1 else 0
+        check("in the Pad's own replay of a painting at 1x, the pause after its Let it dry is a second, and the paint dries "
+              "across it, watched frame by frame: ten frames or more with the paper drying, none taking half the fall",
+              rp["next"] is not None and abs((rp["next"] - rp["at"]) - 1000) <= 1 and len(levels) >= 10 and total > 0
+              and max(falls or [1]) <= total / 2,
+              json.dumps({"pause": (rp["next"] - rp["at"]) if rp["next"] is not None else None, "frames drying": len(levels),
+                          "fall": round(total, 3), "biggest": round(max(falls or [0]), 3)}))
         ctx.close()
 
     # ------------------------------------------------------------------ flip

@@ -512,9 +512,16 @@ if _marker in _appjs:
     # player: the link page's replay is one of the places that walked a
     # Pencil piece by piece. Removed before asking: the helper folded from
     # four lines to three, 1870 -> 1869.
+    #
+    # 1869 -> 1871 at Let it dry in every replay (W1: the owner's "All yes",
+    # Dec 19), measured 1871: pauseAfter +2, the cap on each gap of the
+    # replay's clock, a Let it dry's pause kept up to a second (the timeline
+    # and the duration both ask it). PLAYER code in the player: the link
+    # page's replay keeps the second too. Removed before asking: the helper
+    # folded from four lines to two, its note above it, 1873 -> 1871.
     check("the player's reachable set has not ballooned",
-          _player_lines <= 1869,
-          f"{_player_lines} lines reachable against a ceiling of 1,869")
+          _player_lines <= 1871,
+          f"{_player_lines} lines reachable against a ceiling of 1,871")
     # THIS ASSERTION USED TO READ `_editor_lines > _player_lines`, under the
     # name "a split is still worth doing". It was a TODO wearing a test's
     # clothes: it could only pass while the work was OUTSTANDING, and it went

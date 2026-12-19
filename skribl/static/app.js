@@ -1682,6 +1682,17 @@ function pauseCapMs() {
   return Object.prototype.hasOwnProperty.call(PAUSE_CAPS, pauseMode)
     ? PAUSE_CAPS[pauseMode] : PAUSE_CAPS.tight;
 }
+// LET IT DRY KEEPS ITS SECOND (W1, the owner's "All yes", Dec 19): the pause
+// after a Let it dry (a watercolour 'done' moment the take goes on after) is
+// kept up to a second whatever the pause setting, so every replay shows the
+// paper drying in it (lib/watercolor.js track, LET IT DRY IN EVERY REPLAY). A
+// Done's is no pause: the next take's clock starts again. One rule, ported
+// word for word: inlineplayer.js buildTimeline, skribl/validation.py
+// _play_times, social/drawback.py played, social/static/compose.js joined.
+const LET_DRY_MS = 1000;
+// The cap on the gap before point i.
+function pauseAfter(list, i) { const q = list[i - 1];
+  return q && q.start && q.pen === 'water' && q.wc && q.wc.do === 'done' ? Math.max(pauseCapMs(), LET_DRY_MS) : pauseCapMs(); }
 function setPauseMode(m) {
   if (!Object.prototype.hasOwnProperty.call(PAUSE_CAPS, m)) return pauseMode;
   pauseMode = m;
@@ -1689,7 +1700,8 @@ function setPauseMode(m) {
 }
 
 // True playback duration: sums the gaps between strokes exactly the way
-// the replay does (capping any gap at 50ms), so long idle pauses don't count.
+// the replay does (capping any gap at the pause setting's cap, a Let it dry's
+// at a second), so long idle pauses don't count.
 // Build a compact playback timeline: same capped-gap logic as preview, so the
 // exported video matches what Play shows (long idle pauses are compressed).
 function buildPlaybackTimeline() {
@@ -1699,7 +1711,7 @@ function buildPlaybackTimeline() {
   const timeline = [{ x: strokes[0].x, y: strokes[0].y, color: strokes[0].color, size: strokes[0].size, erase: strokes[0].erase, start: strokes[0].start, pen: pen, playT: 0, i: 0 }];
   for (let i = 1; i < strokes.length; i++) {
     const gap = strokes[i].t - strokes[i - 1].t;
-    if (gap > 0) playT += Math.min(gap, pauseCapMs());
+    if (gap > 0) playT += Math.min(gap, pauseAfter(strokes, i));
     const s = strokes[i];
     if (s.start) pen = s.pen;   // a line's pen, noted on its first point
     timeline.push({ x: s.x, y: s.y, color: s.color, size: s.size, erase: s.erase, start: s.start, pen: pen, playT: playT, i: i });
@@ -1735,7 +1747,7 @@ function getPlaybackDuration() {
   let total = 0;
   for (let i = 1; i < strokes.length; i++) {
     const gap = strokes[i].t - strokes[i - 1].t;
-    if (gap > 0) total += Math.min(gap, pauseCapMs());
+    if (gap > 0) total += Math.min(gap, pauseAfter(strokes, i));
   }
   return total + (window.SkriblRecolorPlay ? SkriblRecolorPlay.extra(strokes, recolors) : 0);
 }

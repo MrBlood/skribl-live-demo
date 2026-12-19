@@ -737,6 +737,10 @@
      is the one that counts): theirs as it plays, squeezed to about three
      seconds, then yours at your pace, on their shape and paper. */
   var OVERTURE = 3000, CAPS = { keep: Infinity, trim: 250, tight: 50 };
+  /* A Let it dry keeps up to a second of the pause after it, whatever the
+     rule (W1; app.js LET_DRY_MS and drawback.py played, word for word). */
+  var LET_DRY_MS = 1000;
+  function letDry(q) { return !!(q && q.start && q.pen === 'water' && q.wc && q.wc.do === 'done'); }
   /* A FLIP'S, PAGE FOR PAGE (drawback.py _join_pages, the owner's "all
      yes", Nov 25): each of her pages with his on it, at her speed, on her
      paper and her shape; her picture and song on the first page. */
@@ -771,7 +775,7 @@
     var op = of.strokes || [], mp = mf.strokes || [];
     var cap = CAPS[orig.pauseMode] || CAPS.tight, at = 0, times = [];
     op.forEach(function (p, i) {
-      if (i) { var g = (p.t || 0) - (op[i - 1].t || 0); if (g > 0) at += Math.min(g, cap); }
+      if (i) { var g = (p.t || 0) - (op[i - 1].t || 0); if (g > 0) at += Math.min(g, letDry(op[i - 1]) ? Math.max(cap, LET_DRY_MS) : cap); }
       times.push(at);
     });
     var k = at > 0 ? Math.min(1, OVERTURE / at) : 1, out = [];
