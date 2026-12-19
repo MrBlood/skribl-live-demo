@@ -7445,3 +7445,56 @@ opened as it plays; the address's row on a load and on a tap; another
 person's row; the list staying put; the tint and the line as painted, light
 and dark; 1199px and a phone as before; each list's own Load more), and
 section 16 reads each list's own Load more.
+
+## 136. Draw back from the full screen (Dec 18)
+
+A post's full screen (`lib/postfull.js`; docs/INTEGRATION.md, "Full screen on
+a post") ended a drawing with
+no Draw back: the band brought Restart and Play back, then stepped back so
+the drawing was seen whole, and the card's two pills hid there (on Dec 4
+they sat on the band's four buttons), so answering meant leaving and
+finding the pen under the card. Mocked first (the artifact "Draw back from
+the full screen (W8)", https://claude.ai/artifact/TrZb4Tv2Avfy1VkSPkhDYd:
+today's full screen beside A, Draw back rising alone; B, the pen in the
+band; C, Home's two pills; phone and desk, light and dark, cream and Dark
+paper, measured), and the owner's "All yes" to A and its second pick
+(DECISIONS.md, "Draw back from the full screen").
+
+**At the end, Draw back rises alone** (`posts.js`, `social.css`): the band's
+Restart and Play are the end's Watch again, so that pill stays aside in a
+full screen, out of a keyboard's way too, and Draw back stands 12px above
+the band's scrubber, in the middle, the same pill as on a card (white on
+the action's fill 5.33:1 in both themes; the pill against cream paper
+4.77:1, against Dark paper 3.60:1). It is measured from the scrubber as the
+box or the band changes size.
+
+**It steps back with the band**: after the full screen's quiet spell
+(`lib/chromefade.js`, `.chrome-asleep` on the stage) neither is painted nor
+to be pressed, so a finished drawing is still seen whole; the first tap, a
+mouse that moves or a key brings both back.
+
+**Pressed**, the full screen leaves first (`skribl:leavefull`, which
+`lib/postfull.js` takes from inside the stage as its × does;
+docs/INTEGRATION.md), and once the box is a card again the composer opens
+drawing back on the post, the Pad (or Flip) over the page with theirs faint
+under the pen, as the pen under the card opens it. A desk's real full
+screen goes a moment after it is asked and hands the focus back to its
+button as it goes, so the editor is opened after that.
+
+**On a post's own page too**: there the bar's lit Draw back says it, so the
+pill is put in as the box goes full screen, where the bar is out of sight
+under it, and taken out as it comes back (`posts.js` goWhere): the page
+itself holds Draw back once, and nothing hidden besides (the first version
+hid a pill there, and two older checks met it). A posted Flip plays in the
+same full screen and gets the same Draw back. Letters, a comment's drawing
+and the Studio have no Draw back, and nothing changes there.
+
+Checks: `verify_socialposts.py` 18 (on a post's own page and from Home on an
+iPhone's terms: Draw back alone, 12px above the scrubber, in the middle,
+over none of the band's buttons, when the drawing ended before and when it
+ends there; Watch again not shown; stepping back with the band and the
+first tap bringing both back; leaving, both back over the card; pressed, the
+full screen gone and the composer drawing back on the post; a desk's real
+full screen, gone before the composer is opened, the focus in it; a post
+page's full screen opened again at the drawing's end), and
+`verify_socialdrawback.py` 7 and 12 hold the post page's said-once end.

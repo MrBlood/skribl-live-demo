@@ -67748,3 +67748,182 @@ s after Unfollow; on that slow lane the site's answer came later (88/89
 there, 89/89 in the same run's sqlite lane and here). It now waits for the
 counts to say what they should, up to 10 s: 10/10 as built, and red (9/10)
 with the page's own count update taken out.
+
+## After v331 -- Draw back from the full screen (W8: the owner's "All yes", Dec 18 evening)
+
+The next in FUTURE.md 6ay's order, W8, offered on Dec 4 ("Draw back in the
+full screen at a drawing's end: a design change, to mock if wanted"), when
+the card's two end pills were taken out of a post's full screen because
+they sat on the band's four buttons. Mocked ("Draw back from the full
+screen (W8)", https://claude.ai/artifact/TrZb4Tv2Avfy1VkSPkhDYd): today's
+full screen at the end (Restart, Play, Loop, Leave, and a moment later
+everything stepped back so the drawing is seen whole; no Draw back), beside
+three options, on a phone and a desk, light and dark, on cream and Dark
+paper, measured. A, Draw back rises alone at the end, 12px above the
+scrubber (Cal's pick: the moment you have watched it all, said once, as
+the band's Play already says watch again); B, the pen in the band, always
+there, lit at the end (a fifth button, an icon beside a purple Play); C,
+Home's two pills (watch again said twice, and the pills never stepping
+back). And a second pick: A steps back with the band (Cal's pick: the
+owner's rule that a finished drawing in full screen is seen whole) or
+stays. Asked in plain words under the pictures; the owner: "All yes".
+
+FOUND WHILE MOCKING, AND NOT A FAULT: Draw back tapped from the full screen
+looked as if it opened a blank Pad on a phone. It was the Pad still loading
+on its first open in this box (5.4 s cold, then 0.7 s, the same as the pen
+under the card), not the full screen.
+
+BUILT as mocked:
+- AT THE END (posts.js, social.css): where the post has Draw back's pen,
+  the end's Watch again stays aside in a full screen (not shown, so out of
+  a keyboard's way too), and Draw back stands 12px above the band's
+  scrubber, in the middle, measured from it as the box or the band changes
+  size: the same pill as on a card (white on the action's fill 5.33:1 in
+  both themes; against cream paper 4.77:1, against Dark paper 3.60:1).
+- IT STEPS BACK WITH THE BAND: .chrome-asleep on the stage
+  (lib/chromefade.js) takes it with the band, at the band's own 0.35s; the
+  first tap, a mouse that moves or a key brings both back.
+- PRESSED: the full screen leaves first, through a seam of the engine's
+  own (`skribl:leavefull`, taken by lib/postfull.js from inside the stage
+  as its × does; docs/INTEGRATION.md), and the composer opens once the box
+  is a card again, a frame later. A desk's real full screen goes a moment
+  after it is asked and hands the focus back to its button as it goes;
+  opened after that, the editor keeps the focus.
+- ON A POST'S OWN PAGE TOO: the pill is put in as the box goes full screen
+  and taken out as it comes back (posts.js goWhere), so the page itself
+  still holds Draw back once, in the bar, lit, and nothing hidden besides.
+- PAD AND FLIP: a posted Flip plays in the same full screen and gets the
+  same Draw back; the editors do not change.
+
+THE FIRST BATTERY CAUGHT ONE THING, FIXED: the first version made the pill on
+a post's own page too and hid it outside the full screen. Two older checks
+met the hidden pill: verify_socialart 7 (a click on the first
+[data-drawback] waited 30 s on it: "section 7 ran to its end") and
+verify_socialdrawback 12 (the said-once end read it as there; 245/246). Now
+it is there only while the box is full screen, and verify_socialdrawback is
+main's again (Art 7 11/11, Draw back 7 and 12 28/28).
+
+CHECKS: verify_socialposts 18, 22/22 (it runs in verify_socialposts2 in a
+whole run; docs/SOCIAL-SITE.md section 136 lists its rows). Shown red, each
+break in a worktree of its own: the full screen's five on the first version
+(the code they break is unchanged since): Watch again shown in the full
+screen (four rows), no stepping back, placed by the drawing instead of the
+scrubber, the editor opened without waiting (the desk's row alone: an
+iPhone's stand-in leaves at once), the full screen never asked to leave
+(the phone's and the desk's rows); and the post page's pill four ways on
+the final version: never put in, never taken out, the class watch gone (red
+once a step was added that opens the full screen again at the end; green
+before it, which is why it was added), and always made (verify_
+socialdrawback 7 and 12, three rows; section 18 stays green there, the watch
+taking it out on leaving). The battery on e0e579a, side by side
+(run_parallel -j 4), every site suite and those that read the full screen,
+the docs and the seams, 32 of 32 ok: social 59/59, socialactivity 51/51,
+socialbookmarks 37/37, socialauth 99/99, socialart 95/95, socialapp
+135/135, socialfirst 33/33, socialinput 13/13, socialletters 59/59,
+socialfollow 89/89, socialmentions 51/51, sociallikes 114/114,
+socialdrawback 246/246, socialcomments 200/200, socialmute 70/70,
+socialpush 118/118, socialprofile 118/118, socialposts2 146/146,
+socialposts 86/86, socialreposts 116/116, socialsafety 40/40, socialsearch
+53/53, surfaces 16/16, socialsettings 61/61, studio 77/77, lock 52/52, csp
+34/34, docs 164/164, seam 602/602, brand 29/29, inline 235/235, a11ypages
+162/162. Not run: contrast and contrastdark (no colour or token changed,
+and they read the editors' sheets). Not tested here: Safari and a real
+iPhone (its stand-in full screen read in Chromium with the Fullscreen API
+taken away), Segoe UI.
+
+## After v331 -- Handoff, Dec 18 evening: the lock, Letters side by side, Draw back from the full screen; main green
+
+The session that began Dec 17 in the morning (Mountain Time), after the
+handoff above, ran through Dec 18. The owner, Dec 18, about 4:50 PM:
+"Finish up. And tidy up. We should start a new session when we finish the
+round". Not sealed since v331, and that is fine.
+
+MERGED (each with its own entry above):
+- #1384 (Dec 17, 2:50 PM): the outside review, picked: sixteen yes in order
+  of work (docs).
+- #1385 (3:38 PM): the GIF library joins I20, and every other idea on a
+  page (docs).
+- #1386 (6:15 PM): everyone in your people lists (B04).
+- #1387 (7:42 PM): the eyedropper reads paint, three Pencil fixes and a
+  painted line's new colour (M2, M3, W2).
+- #1388 (7:56 PM): Two hands stays off until it is finished (docs).
+- #1389 (9:32 PM): one link on your page (B08), and #1391 (9:38 PM) its
+  line in FUTURE.md.
+- #1392 (Dec 18, 7:13 AM): who can comment (B06).
+- #1393 (7:49 AM): a credit at the end of an export (I28).
+- #1394 (8:37 AM): Search finds posts of words (B13).
+- #1395 (10:58 AM): the site, locked: only the owner gets past the splash
+  (the owner's own ask that morning, not on the list).
+- #1396 (12:17 PM): the lock's Sign in, in the Home Screen app only.
+- #1397 (1:02 PM): blooby.app stays in Google as "coming soon"; Blooby at
+  /favicon.ico.
+- #1399 (3:23 PM): Letters side by side on a desk (W9).
+- #1400 (this entry's pull request): Draw back from the full screen (W8).
+
+MAIN: green at f5770fe (#1399), every job, read at 4:31 PM. W8's own run is
+read after it merges, before the owner is told the new session can start;
+the next session's starter says how it went (a red there runs once more and
+is named, as always). Reds since the last handoff, each named and each green
+after: at 3e3682f (#1387) and again at db2efef (#1396), `verify_drawerreveal`
+220/221 on postgresql 5/8, the same row of Flip's music both times ("...
+length: ...gliding there, never back up", a phone's, then a desk's), green
+on sqlite and here; at db2efef also `verify_musictimeline` 183/184 on the
+same shard ("held near the edge that already shows the song's start"),
+green here; at 8f5df07 (#1397) `verify_socialfollow` 88/89 on postgresql
+6/8, a count read on a timer, fixed in #1399 (it waits for the words now).
+Each red-main issue closed itself at the next green push (#1390, #1398).
+
+OPEN: nothing. No pull request, no scheduled task, no server; the session
+branch holds only what main holds. GitHub holds 150 branches besides main
+(149 on Dec 17, every one merged; the session branch among them): Y6, "the
+old branches", on the Later list, the owner's to delete. The mocks of this session are private artifacts,
+each named in its own entry above; none needs anything.
+
+THE OWNER'S CALLS ON FILE (none asked and waiting):
+- THE ORDER OF WORK (FUTURE.md 6ay, "The ideas on file, picked"), next:
+  11 W5 Peel the wrapping with a finger (6av); 12 W7 "Drawn in 47 min" on
+  the wrapping (6av); 13 M4 the Studio's next bits; 14 N5 Blooby's other
+  poses; 15 W1 Let it dry in every replay; 16 N4 your own replay settings;
+  then the medium, from 17, I20 with the owner's GIF library (one sticker
+  tray). Each mocked first (light and dark, a phone and a desk, now beside
+  it, measured), built on the owner's yes.
+- THE OWNER'S OWN STEPS: Y5 GitHub's About line (the owner sets it); X4's
+  switch on Render once item 31 is built. Render, which the owner asked on
+  Dec 17 to wait and be brought up after that evening's wave ("Wait on
+  render stuff. But bring it up after next wave"): Y1, Render's Health Check
+  Path set to /healthz, is on the Later list, not known whether done
+  (/healthz answers 200 under the lock). The lock is on at Render by
+  default (`BLOOBY_LOCK`; docs/SOCIAL-SITE.md section 134).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after W8's merge. Then the
+next in the order, W5, Peel the wrapping with a finger (FUTURE.md 6av):
+mock it first, and ask in plain words under the pictures.
+
+LEARNED, FOR THE NEXT SESSION:
+- Name the affected suites one by one, the source suites too. W9's first
+  version read Letters' first page beside the two of you on every screen,
+  and `verify_letterpages` (no browser, a page's reads) went red in the
+  pull request's smoke; it reads the files the diff touched and had not
+  been run here.
+- A count read on a timer reads too early on CI's slowest lane: wait for
+  the words to say what they should (`verify_socialfollow`, after #1397).
+- A drawing on Repeat never ends: a check that plays one to its end turns
+  Repeat off first (`verify_socialposts` 18 sets Repeat earlier on).
+- The Pad's first open in this box is slow when the server is cold (5.4 s,
+  then 0.7 s): a picture of where a tap lands waits for the editor to say
+  so ("Drawing back on Ana's"), never a fixed time. A blank Pad in a quick
+  shot is the Pad loading.
+- Breaks run under the system python3 skip every suite (exit 77, no
+  Playwright) and read as "not red": run them with /tmp/skribl-venv/bin/
+  python3 and read each suite's last line.
+- A run started with `( ... ) &` inside a backgrounded command outlives it:
+  wait on the log's own last line, not on the command.
+- A script laid over the site's pages in a mock cannot use `new Function`
+  (the site's CSP): inline the helper.
+- One red to look at, when the owner wants it: `verify_drawerreveal`'s
+  Flip music "length ... gliding there" row, red twice in two days on
+  postgresql 5/8 and green everywhere else. A check of motion read on
+  every frame is the first suspect ("A CHECK OF MOTION MUST NOT HELP THE
+  MOTION").
+- After each merge the session branch restarts from main (force-with-lease,
+  merged history only), or the stop hook calls the merged commit unpushed.

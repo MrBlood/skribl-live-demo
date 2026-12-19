@@ -2844,11 +2844,20 @@ a.post-face { text-decoration: none; }
 .db-end button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .db-ended .skribl-inline-play { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .db-end { transform: none; } }
-/* IN A POST'S FULL SCREEN THE BAND SPEAKS (lib/postfull.js puts the box in
-   .is-immersive): its Restart and Play are the end's Watch again, so the pills
-   step aside, and out of a keyboard's way, until it is a card again. They sat
-   on the band's four buttons (Dec 4, from Home). */
-.skribl-inline.is-immersive .db-end { display: none; }
+/* IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
+   second pick; the owner's "All yes", Dec 18; lib/postfull.js puts the box in
+   .is-immersive). The band's Restart and Play are the end's Watch again, so
+   that pill stays aside, out of a keyboard's way too (on Dec 4 the two sat on
+   the band's four buttons), and Draw back stands 12px above the band's
+   scrubber (posts.js measures it), the same pill as on a card. It STEPS BACK
+   WITH THE BAND (lib/chromefade.js puts .chrome-asleep on the stage, and the
+   band's own fade is 0.35s), so a finished drawing is still seen whole, and
+   the tap or the key that brings the band back brings it too. On a post's
+   own page the pill is there only while it is full screen (posts.js): the
+   page says Draw back once, in the bar, lit. */
+.skribl-inline.is-immersive .db-end .db-again { display: none; }
+.skribl-inline.is-immersive .db-end { transition: opacity .35s cubic-bezier(0.4, 0, 0.2, 1), transform .22s ease; }
+.chrome-asleep .skribl-inline.is-immersive .db-end.is-up { opacity: 0; pointer-events: none; }
 
 /* DRAW-BACKS ON IT (Draw back, step 2): a strip under the answer bar, its
    small quiet label ("3 draw-backs": .pp-label, above), then the draw-backs'

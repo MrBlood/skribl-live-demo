@@ -4372,6 +4372,67 @@ print("PLAN " + json.dumps(out))
             cmp18 = (cmf or {}).get("paint")
             check("...the whole screen as painted there too: nothing of the page over a comment's full screen",
                   bool(cmp18) and cmp18["n"] > 300 and cmp18["ours"] == cmp18["n"], json.dumps(cmp18)[:400])
+            # The drawing's own end pills: how many are painted (on top at
+            # their middles), whether they are shown at all, and how far their
+            # foot is above the drawing's; each pill's own (shown, painted,
+            # can be pressed), and in a full screen Draw back's gap down to the
+            # band's scrubber and its middle against the screen's.
+            PILLS = """(s) => { const box = document.querySelector(s + ' [data-skribl-inline]'), e = box && box.querySelector('.db-end');
+                if (!e) return null;
+                const bs = [...e.querySelectorAll('button')], cv = box.querySelector('.skribl-inline-canvas');
+                const hit = b => { const r = b.getBoundingClientRect(); if (!r.width) return false;
+                  const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); };
+                const one = b => b ? { shown: b.getClientRects().length > 0, painted: hit(b), press: getComputedStyle(b).pointerEvents !== 'none' } : null;
+                const st = box.closest('.skribl-post-stage'), pr = st && st.querySelector('.player-bar .player-progress'), g = e.querySelector('.db-go');
+                const gr = g && g.getClientRects().length ? g.getBoundingClientRect() : null, prr = pr && pr.getClientRects().length ? pr.getBoundingClientRect() : null;
+                const r = e.getBoundingClientRect(), d = cv ? cv.getBoundingClientRect() : null;
+                return { n: bs.length, painted: bs.filter(hit).length, shown: e.getClientRects().length > 0,
+                         above: d && r.height ? Math.round(d.bottom - r.bottom) : null,
+                         again: one(e.querySelector('.db-again')), go: one(g), asleep: !!st && st.classList.contains('chrome-asleep'),
+                         gap: gr && prr && box.classList.contains('is-immersive') ? Math.round((prr.top - gr.bottom) * 10) / 10 : null,
+                         mid: gr ? Math.round(((gr.left + gr.right) / 2 - innerWidth / 2) * 10) / 10 : null }; }"""
+            # The full screen's own buttons, each on top at its middle.
+            BANDTOP = """(s) => [...document.querySelectorAll(s + ' .player-bar .player-controls .player-btn')].filter(b => b.getClientRects().length).map(b => {
+                const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return !!h && (h === b || b.contains(h)); })"""
+            # ON A POST'S OWN PAGE TOO (W8): played to its end in its full
+            # screen, Draw back rises alone, the bar's lit Draw back being out
+            # of sight under it; left, the page says it once again.
+            page = {}
+            pg.evaluate("() => document.querySelector('.post-page [data-skribl-inline]').scrollIntoView({ block: 'center' })")
+            pg.wait_for_timeout(300)
+            pg.click(".post-page .skribl-inline-full")
+            pg.wait_for_timeout(700)
+            # Repeat is on from above, and a repeating drawing never ends: off.
+            pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.setLoop(false); p.seek(0); p.play(); }")
+            pg.wait_for_function("""() => { const b = document.querySelector('.post-page [data-skribl-inline]');
+                return b._skriblInline.state().state !== 'playing' && !!b.querySelector('.db-end.is-up'); }""", timeout=15000)
+            pg.wait_for_timeout(450)
+            page["full"] = pg.evaluate(PILLS, ".post-page")
+            page["band"] = pg.evaluate(BANDTOP, ".post-page .skribl-post-stage")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            page["left"] = pg.evaluate(PILLS, ".post-page")
+            page["lit"] = pg.evaluate("() => { const d = document.querySelector('.post-page .ans-bar .ans-draw'); return !!d && d.classList.contains('is-go'); }")
+            # ...and opened again with the drawing still at its end (ended
+            # before this full screen), Draw back is put back in.
+            pg.click(".post-page .skribl-inline-full")
+            pg.wait_for_timeout(700)
+            page["again"] = pg.evaluate(PILLS, ".post-page")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            pf, pl_, pa_ = page["full"] or {}, page["left"] or {}, page["again"] or {}
+            check("ON A POST'S OWN PAGE TOO (W8): played to its end in its full screen, Draw back rises alone, 12px above the"
+                  " band's scrubber, over none of its buttons (the bar's lit Draw back is out of sight under it); left, the page"
+                  " says it once again: Watch again on the drawing, Draw back the bar's, lit, and no pill of it left on the"
+                  " page, hidden or shown; full screen again, the drawing still at its end, Draw back is back above the"
+                  " scrubber",
+                  (pf.get("go") or {}).get("painted") is True and (pf.get("again") or {}).get("shown") is False
+                  and abs((pf.get("gap") or 0) - 12) <= 1 and len(page["band"]) >= 3 and all(page["band"])
+                  and (pl_.get("again") or {}).get("painted") is True and "go" in pl_ and pl_["go"] is None
+                  and page["lit"] is True and (pa_.get("go") or {}).get("painted") is True
+                  and (pa_.get("again") or {}).get("shown") is False and abs((pa_.get("gap") or 0) - 12) <= 1,
+                  json.dumps(page)[:700])
             # FROM HOME, ON A CARD (the owner's screenshots, Dec 4, an iPhone):
             # the card's full screen painted under the tab bar, every post's ⋯
             # and time, and the next post's drawing. Played first, as a card's
@@ -4389,21 +4450,6 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(400)
             pg.evaluate("(s) => { const b = document.querySelector(s + ' .skribl-inline-full'); if (b) b.scrollIntoView({ block: 'center' }); }", card18)
             pg.wait_for_timeout(400)
-            # The drawing's own end pills: how many are painted (on top at
-            # their middles), whether they are shown at all, and how far their
-            # foot is above the drawing's.
-            PILLS = """(s) => { const box = document.querySelector(s + ' [data-skribl-inline]'), e = box && box.querySelector('.db-end');
-                if (!e) return null;
-                const bs = [...e.querySelectorAll('button')], cv = box.querySelector('.skribl-inline-canvas');
-                const hit = b => { const r = b.getBoundingClientRect(); if (!r.width) return false;
-                  const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); };
-                const r = e.getBoundingClientRect(), d = cv ? cv.getBoundingClientRect() : null;
-                return { n: bs.length, painted: bs.filter(hit).length, shown: e.getClientRects().length > 0,
-                         above: d && r.height ? Math.round(d.bottom - r.bottom) : null }; }"""
-            # The full screen's own buttons, each on top at its middle.
-            BANDTOP = """(s) => [...document.querySelectorAll(s + ' .player-bar .player-controls .player-btn')].filter(b => b.getClientRects().length).map(b => {
-                const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-                return !!h && (h === b || b.contains(h)); })"""
             home = {"under": pg.evaluate("(s) => !!document.querySelector(s).parentElement.querySelector(s + ' ~ article.post-card')", card18),
                     "card": pg.evaluate(PILLS, card18)}
             pg.click(card18 + " .skribl-inline-full")
@@ -4424,23 +4470,66 @@ print("PLAN " + json.dumps(out))
                 return b._skriblInline.state().state !== 'playing' && !!b.querySelector('.db-end.is-up'); }""", arg=card18, timeout=15000)
             pg.wait_for_timeout(400)
             home["fullEnd"] = pg.evaluate(PILLS, card18)
+            home["bandEnd"] = pg.evaluate(BANDTOP, card18 + " .skribl-post-stage")
+            # IT STEPS BACK WITH THE BAND (the W8 mock's second pick): the full
+            # screen's own quiet spell, untouched, puts the band away and
+            # Draw back with it; the first tap on the drawing brings both back
+            # (and only that: lib/chromefade.js swallows it).
+            pg.wait_for_function("(s) => document.querySelector(s + ' .skribl-post-stage').classList.contains('chrome-asleep')",
+                                 arg=card18, timeout=8000)
+            pg.wait_for_timeout(500)                     # the band's own fade, 0.35s
+            home["asleep"] = pg.evaluate(PILLS, card18)
+            home["asleepOp"] = pg.evaluate("(s) => getComputedStyle(document.querySelector(s + ' .db-end')).opacity", card18)
+            pg.touchscreen.tap(201, 300)
+            pg.wait_for_timeout(500)
+            home["woken"] = pg.evaluate(PILLS, card18)
+            home["wokenPlaying"] = pg.evaluate("(s) => document.querySelector(s + ' [data-skribl-inline]')._skriblInline.state().state", card18)
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
             home["leftEnd"] = pg.evaluate(PILLS, card18)
             home["back"] = pg.evaluate("""(s) => ({ on: document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page'),
                 lifted: document.querySelectorAll('.skribl-unstack').length, art: getComputedStyle(document.querySelector(s + ' .post-art')).zIndex })""", card18)
+            # ...and Draw back pressed IN the full screen: the full screen goes
+            # first, then the composer opens drawing back on this post, over
+            # the page and not under a full screen.
+            pg.click(card18 + " .skribl-inline-full")
+            pg.wait_for_timeout(700)
+            pg.tap(card18 + " .db-end .db-go")
+            try:
+                pg.wait_for_function("() => window.SocialComposer && !!SocialComposer.drawingBack()", timeout=10000)
+            except Exception:  # noqa: BLE001 -- the reading below is the row's red
+                pass
+            pg.wait_for_timeout(300)
+            home["pressed"] = pg.evaluate("""(s) => ({ immersive: !!document.querySelector(s + ' .skribl-inline.is-immersive'),
+                stand: document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page'),
+                lock: document.documentElement.classList.contains('skribl-immersive'),
+                back: window.SocialComposer ? SocialComposer.drawingBack() : null, end: !!document.querySelector(s + ' .db-end') })""", card18)
             hp = home["paint"]
             check("FROM HOME, ON A CARD, on an iPhone's terms (the owner's screenshots, Dec 4): the whole screen as painted,"
                   " nothing over it: not the tab bar, a post's ⋯ or its time, nor the drawing of the post under it",
                   home["under"] and home["on"] and bool(hp) and hp["n"] > 300 and hp["ours"] == hp["n"], json.dumps(home)[:500])
             hc, hf, hb = home["card"] or {}, home["full"] or {}, home["band"] or []
             check("...its drawing played to its end first, as the owner's had been: in the full screen its own buttons are on"
-                  " top, none of the drawing's Watch again or Draw back over them",
-                  hc.get("n") == 2 and hc.get("painted") == 2 and hf.get("painted") == 0 and len(hb) >= 3 and all(hb),
+                  " top, and of the drawing's end pills Draw back alone is painted, 12px above the band's scrubber, in the"
+                  " middle, over none of them (the W8 mock's A; the owner's \"All yes\", Dec 18)",
+                  hc.get("n") == 2 and hc.get("painted") == 2 and hf.get("painted") == 1 and (hf.get("go") or {}).get("painted") is True
+                  and abs((hf.get("gap") or 0) - 12) <= 1 and hf.get("mid") is not None and abs(hf["mid"]) <= 1
+                  and len(hb) >= 3 and all(hb),
                   f"card {hc} full {hf} band {hb}")
-            check("...and the drawing's end pills are gone while it is full screen, out of a keyboard's way too (not shown,"
-                  " not merely off the screen): when it ended before, and when it ends there",
-                  hf.get("shown") is False and (home["fullEnd"] or {}).get("shown") is False, f"{hf} {home['fullEnd']}")
+            hfe = home["fullEnd"] or {}
+            check("...and Watch again is gone while it is full screen, out of a keyboard's way too (not shown, not merely off"
+                  " the screen: the band's Restart and Play say it), Draw back alone up: when it ended before, and when it"
+                  " ends there",
+                  (hf.get("again") or {}).get("shown") is False and (hfe.get("again") or {}).get("shown") is False
+                  and (hfe.get("go") or {}).get("painted") is True and abs((hfe.get("gap") or 0) - 12) <= 1
+                  and len(home["bandEnd"]) >= 3 and all(home["bandEnd"]), f"{hf} {hfe} {home['bandEnd']}")
+            ha, hw = home["asleep"] or {}, home["woken"] or {}
+            check("...and it steps back with the band: after the full screen's quiet spell neither is painted nor to be"
+                  " pressed, so the finished drawing is seen whole; the first tap brings both back, and only that",
+                  ha.get("asleep") is True and (ha.get("go") or {}).get("painted") is False and (ha.get("go") or {}).get("press") is False
+                  and home["asleepOp"] == "0" and hw.get("asleep") is False and (hw.get("go") or {}).get("painted") is True
+                  and (hw.get("go") or {}).get("press") is True and home["wokenPlaying"] != "playing",
+                  json.dumps({k: home.get(k) for k in ("asleep", "asleepOp", "woken", "wokenPlaying")}))
             hl, he = home["left"] or {}, home["leftEnd"] or {}
             check("...and leaving, they are back over the card's drawing, 12px above its foot, as on a card: after a full"
                   " screen they were up for, and after one the drawing ended in",
@@ -4448,6 +4537,53 @@ print("PLAN " + json.dumps(out))
                   and abs((he.get("above") or 0) - 12) <= 2, f"{hl} {he}")
             check("...and leaving puts the card back as it was: its drawing on its own layer again (z-index 1), nothing left lifted",
                   not home["back"]["on"] and home["back"]["lifted"] == 0 and home["back"]["art"] == "1", str(home["back"]))
+            hpr = home["pressed"] or {}
+            check("...and Draw back pressed in the full screen leaves it first, then opens the composer drawing back on this"
+                  " post, over the page (no full screen, no stand-in, the page's lock let go)",
+                  hpr.get("immersive") is False and hpr.get("stand") is False and hpr.get("lock") is False
+                  and (hpr.get("back") or {}).get("id") == pid18 and hpr.get("end") is False, json.dumps(hpr))
+            close_ctx(ctx, pg)
+            # ON A DESK'S REAL FULL SCREEN (the Fullscreen API), which goes a
+            # moment after it is asked and gives the focus back to its button
+            # as it goes: the composer is opened only once it has gone (read
+            # at the call itself), so the focus is the editor's.
+            ctx, pg = browser_as(b, fs, "desk")
+            desk = {}
+            pg.goto(BASE + "/social/")
+            pg.wait_for_function("(s) => { const b = document.querySelector(s + ' [data-skribl-inline]'); return !!(b && b._skriblInline); }",
+                                 arg=card18, timeout=20000)
+            pg.evaluate("(s) => document.querySelector(s + ' [data-skribl-inline]').scrollIntoView({ block: 'center' })", card18)
+            pg.wait_for_timeout(300)
+            pg.click(card18 + " [data-skribl-inline]")
+            pg.wait_for_timeout(600)
+            pg.evaluate("(s) => document.querySelector(s + ' .skribl-inline-full').click()", card18)
+            pg.wait_for_function("() => !!document.fullscreenElement", timeout=8000)
+            pg.evaluate("(s) => { const p = document.querySelector(s + ' [data-skribl-inline]')._skriblInline; p.setLoop(false); p.seek(0); p.play(); }", card18)
+            pg.wait_for_function("""(s) => { const b = document.querySelector(s + ' [data-skribl-inline]');
+                return b._skriblInline.state().state !== 'playing' && !!b.querySelector('.db-end.is-up'); }""", arg=card18, timeout=15000)
+            pg.wait_for_timeout(400)
+            desk["full"] = pg.evaluate(PILLS, card18)
+            desk["native"] = pg.evaluate("() => !!document.fullscreenElement")
+            pg.evaluate("""() => { const sc = window.SocialComposer, was = sc.drawBack; window.__atCall = null;
+                sc.drawBack = function () { window.__atCall = { fs: !!document.fullscreenElement,
+                  immersive: !!document.querySelector('.skribl-inline.is-immersive') }; return was.apply(this, arguments); }; }""")
+            pg.click(card18 + " .db-end .db-go")
+            try:
+                pg.wait_for_function("() => window.SocialComposer && !!SocialComposer.drawingBack()", timeout=10000)
+            except Exception:  # noqa: BLE001 -- the reading below is the row's red
+                pass
+            pg.wait_for_timeout(1500)
+            desk["pressed"] = pg.evaluate("""() => { const a = document.activeElement;
+                return { atCall: window.__atCall, fs: !!document.fullscreenElement, immersive: !!document.querySelector('.skribl-inline.is-immersive'),
+                         back: SocialComposer.drawingBack(), focus: a ? (a.closest('#composeSheet, #composePad, #composeFlip') ? 'editor' : (a.className || a.tagName)) : null }; }""")
+            df, dp = desk["full"] or {}, desk["pressed"] or {}
+            check("ON A DESK'S REAL FULL SCREEN TOO: Draw back alone, 12px above the scrubber; pressed, the full screen has"
+                  " gone before the composer is opened (read at the call), which draws back on this post with the focus"
+                  " in it, not handed back to the full-screen button behind it",
+                  desk["native"] is True and (df.get("go") or {}).get("painted") is True and (df.get("again") or {}).get("shown") is False
+                  and abs((df.get("gap") or 0) - 12) <= 1 and dp.get("atCall") == {"fs": False, "immersive": False}
+                  and dp.get("fs") is False and (dp.get("back") or {}).get("id") == pid18 and dp.get("focus") == "editor",
+                  json.dumps(desk)[:600])
             close_ctx(ctx, pg)
         except Exception as exc:  # noqa: BLE001
             check("section 18 ran to its end", False, str(exc).splitlines()[0][:200])

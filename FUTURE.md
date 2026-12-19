@@ -2896,7 +2896,8 @@ Small
 9. W9 Letters on a desk, side by side. BUILT Dec 18 (DECISIONS.md,
    "Letters side by side on a desk"; the owner's "Yes" to all three picks
    of the Nov 26 board shown again on today's site).
-10. W8 Draw back from the full screen.
+10. W8 Draw back from the full screen. BUILT Dec 18 (DECISIONS.md, "Draw
+    back from the full screen"; the owner's "All yes" to its mock).
 11. W5 Peel the wrapping with a finger (6av).
 12. W7 "Drawn in 47 min" on the wrapping (6av).
 13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts".

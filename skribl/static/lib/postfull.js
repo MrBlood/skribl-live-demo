@@ -87,6 +87,10 @@
       meta: function () { return m; },
       onExit: function () { it.imm.close(); }
     });
+    /* A HOST CAN ASK IT TO LEAVE: `skribl:leavefull`, from inside the stage,
+       closes it as its x does (the Skribl site's Draw back, which opens an
+       editor over the page; the owner's "All yes" to W8, Dec 18). */
+    st.addEventListener('skribl:leavefull', function () { if (it.imm.isOn()) it.imm.close(); });
     /* ON TO THE NEXT (a host's `next` in data-skribl-full: the Skribl site's
        Watch, from this post; the owner's "all yes", Nov 28): in the full
        screen a swipe up, a quick one mostly upward, or ↓ on a keyboard, goes
