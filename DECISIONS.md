@@ -68430,3 +68430,24 @@ CHECKS:
   failures go through the card's own reset); his picture missing.
 - docs/SOCIAL-SITE.md section 140, START-HERE's rows (the kind cards; the
   Post sheet's reason), FUTURE.md 6l and 6ay.
+
+FOUND BY THE BATTERY: verify_socialapp 3 held that two kind cards ("nobody
+there", "a post not there") show the waving Blooby; they show his question
+mark now, as the owner picked. The row was turned round to read the waving
+Blooby where he greets (sign in, joining, recovery, Activity's nothing yet)
+and his question mark on those two cards, and shown red with the kind card's
+pose taken out (in a scratch copy of the tree).
+
+THE BATTERY: run_parallel -j 4 on the committed tree (692cbe8e), 23 suites (the kind pages' suites,
+the Post sheet's failure readers and the sheets, the docs), drawn in CI's DejaVu Sans: 22 of 23 ok.
+verify_socialapp was red beside the others (134/135, the row above, a defect in the check, never
+load) and 135/135 when it ran again alone at the end, after the row was turned round (55a0b9e8):
+the battery's own runner calls that "intermittent", which it was not. social 63/63, socialactivity
+51/51, socialapp 135/135 on the final tree, socialauth 99/99, socialdrawback 246/246, sociallikes
+114/114, socialposts 86/86, socialposts2 152/152, socialprofile 118/118, postmoment 84/84, posted
+164/164, contrast 361/361, contrastdark 361/361, a11y 479/479, a11ypages 162/162, sheetfit 36/36,
+identity 143/143, clouddrafts 120/120, composer 59/59, editpost 45/45, flipmeta 70/70, ux 491/491,
+docs 164/164. Not run: the other suites that post through the sheet and never fail a post (they read
+what this does not change).
+
+NOT TESTED HERE: Safari, a real iPhone.
