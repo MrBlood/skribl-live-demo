@@ -2754,7 +2754,9 @@ CAL'S VIEW, which the owner has not answered beyond the question:
    papers, drawn in the Pad like the first six (kraft with string is one
    already); the blind date made honest, one quiet line on the paper from
    what only Skribl knows ("drawn in 47 min · 3 colours"), the artist
-   choosing whether it shows.
+   choosing whether it shows (BUILT Dec 19 as W7: a wrapped card's Open tag
+   says what Play would say, the time; no switch and no colours, the
+   owner's picks).
 2. MAYBE LATER: a wax seal, for drawn letters (an envelope is where a seal
    belongs), flat and crisp; a tear strip, a fifth way the paper comes off;
    a tag with a clue (the Post sheet is long already, and Draw on it lets an
@@ -2901,7 +2903,8 @@ Small
     back from the full screen"; the owner's "All yes" to its mock).
 11. W5 Peel the wrapping with a finger (6av). BUILT Dec 18 (DECISIONS.md,
     "Peel the wrapping with a finger"; the owner's "All yes" to its mock).
-12. W7 "Drawn in 47 min" on the wrapping (6av).
+12. W7 "Drawn in 47 min" on the wrapping (6av). BUILT Dec 19 (DECISIONS.md,
+    "Drawn in 47 min on the wrapping"; the owner's "Yes" to its mock).
 13. M4 The Studio's next bits: Flip's sittings, "N of 100 drafts".
 14. N5 Blooby's other poses, the oops and the sleep (6l).
 15. W1 Let it dry in every replay (6ax).
