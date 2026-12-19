@@ -4248,12 +4248,12 @@ function _wetFits(){
   if(!word || !acts || !header || !word.querySelector('.brand-tag--box')) return;
   const first = () => { let l = Infinity; for(const el of acts.querySelectorAll('button, a')){ if(el.hidden || el.closest('[hidden]')) continue; const r = el.getBoundingClientRect(); if(r.width > 0) l = Math.min(l, r.left); } return l; };
   let mo = null;
-  function fit(){
+  function fitMode(){
     header.classList.remove('tag-collapsed');            // the box in, then measured
     if(first() < word.getBoundingClientRect().right + 8) header.classList.add('tag-collapsed');
     if(mo) mo.takeRecords();
   }
-  const refit = () => requestAnimationFrame(fit);
+  const refit = () => requestAnimationFrame(fitMode);
   if(typeof ResizeObserver !== 'undefined'){ const ro = new ResizeObserver(refit); ro.observe(acts); ro.observe(header); }
   else window.addEventListener('resize', refit);
   if(typeof MutationObserver !== 'undefined'){ mo = new MutationObserver(refit); mo.observe(acts, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'disabled'] }); }
