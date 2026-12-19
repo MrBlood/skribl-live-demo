@@ -7482,10 +7482,12 @@ screen goes a moment after it is asked and hands the focus back to its
 button as it goes, so the editor is opened after that.
 
 **On a post's own page too**: there the bar's lit Draw back says it, so the
-pill is made for the full screen alone (`.db-lit`), where the bar is out of
-sight under it. A posted Flip plays in the same full screen and gets the
-same Draw back. Letters, a comment's drawing and the Studio have no Draw
-back, and nothing changes there.
+pill is put in as the box goes full screen, where the bar is out of sight
+under it, and taken out as it comes back (`posts.js` goWhere): the page
+itself holds Draw back once, and nothing hidden besides (the first version
+hid a pill there, and two older checks met it). A posted Flip plays in the
+same full screen and gets the same Draw back. Letters, a comment's drawing
+and the Studio have no Draw back, and nothing changes there.
 
 Checks: `verify_socialposts.py` 18 (on a post's own page and from Home on an
 iPhone's terms: Draw back alone, 12px above the scrubber, in the middle,
@@ -7493,5 +7495,6 @@ over none of the band's buttons, when the drawing ended before and when it
 ends there; Watch again not shown; stepping back with the band and the
 first tap bringing both back; leaving, both back over the card; pressed, the
 full screen gone and the composer drawing back on the post; a desk's real
-full screen, gone before the composer is opened, the focus in it), and
-`verify_socialdrawback.py` 7 reads the post page's pills as shown.
+full screen, gone before the composer is opened, the focus in it; a post
+page's full screen opened again at the drawing's end), and
+`verify_socialdrawback.py` 7 and 12 hold the post page's said-once end.

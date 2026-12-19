@@ -67789,8 +67789,9 @@ BUILT as mocked:
   is a card again, a frame later. A desk's real full screen goes a moment
   after it is asked and hands the focus back to its button as it goes;
   opened after that, the editor keeps the focus.
-- ON A POST'S OWN PAGE TOO: the pill is made there now, and shown only in
-  the full screen (.db-lit), where the bar's lit Draw back is out of sight.
+- ON A POST'S OWN PAGE TOO: the pill is put in as the box goes full screen
+  and taken out as it comes back (posts.js goWhere), so the page itself
+  still holds Draw back once, in the bar, lit, and nothing hidden besides.
 - PAD AND FLIP: a posted Flip plays in the same full screen and gets the
   same Draw back; the editors do not change.
 
