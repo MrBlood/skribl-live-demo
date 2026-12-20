@@ -1,0 +1,88 @@
+{#  RUNNING BLOOBY (FUTURE.md 6ay, 19), the admins' one page: what needs you,
+    how Blooby is, its room, totals only and the switches in words. Admins
+    only: anybody else gets the 404 a missing page gives (running.py). Rows are
+    Settings' own (the passkeys' .keys/.key: an icon's tile, a line in bold, a
+    quieter line under it). MOCK, NOT MERGED. #}
+{% extends 'social/base.html' %}
+{% import 'social/_icons.html' as ic %}
+
+{% block title %}{{ brand.page_title('Running ' ~ brand.app_name) }}{% endblock %}
+{% block scripts %}<script src="{{ social_asset('you.js') }}" defer></script>{% endblock %}
+
+{% block top %}
+  <a class="icon-btn top-back" href="{{ url_for('social.you') }}" aria-label="Back">{{ ic.back() }}</a>
+  <span class="top-title">Running {{ brand.app_name }}</span>
+{% endblock %}
+
+{% macro row(icon, title, meta, href=None, go=None) -%}
+  <li class="key">
+    <span class="key-ic">{{ icon }}</span>
+    <div class="key-body">
+      <p class="key-name">{{ title }}</p>
+      <p class="key-meta">{{ meta }}</p>
+    </div>
+    {% if href %}<a class="btn btn-small" href="{{ href }}">{{ go }}</a>{% endif %}
+  </li>
+{%- endmacro %}
+
+{% block main %}
+{% set reports = 0 if mock_empty else s.reports %}
+{% set asks = 0 if mock_empty else s.asks %}
+<div class="acct run">
+  <div class="page-head in-top">
+    <h1 class="page-title">Running {{ brand.app_name }}</h1>
+    <p class="page-sub">How {{ brand.app_name }} is doing, for you who run it. Totals only: nothing here follows any one person.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="runNeeds">
+    <h2 class="panel-title" id="runNeeds">What needs you</h2>
+    <ul class="keys">
+      {{ row(ic.flag(), (reports ~ (' report open' if reports == 1 else ' reports open')) if reports else 'No reports open',
+             'Keep it, or take it down.' if reports else 'When somebody reports something, it shows here.',
+             url_for('social.reports'), 'See') }}
+      {{ row(ic.link(), (asks ~ (' person asking' if asks == 1 else ' people asking') ~ ' for a way back in') if asks else 'Invites',
+             'A passkey lost: send them a sign-in link.' if asks else brand.app_name ~ ' is invite-only for now. You let people in.',
+             url_for('social.invites'), 'Open') }}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="runHealth">
+    <h2 class="panel-title" id="runHealth">Health</h2>
+    <ul class="keys">
+      {% set since %}Since <time datetime="{{ when_iso(s.since) }}" data-time>{{ when_day(s.since) }}</time>{% endset %}
+      {{ row(ic.reload(), brand.app_name ~ ' ' ~ s.version ~ ' is live',
+             since ~ (' · its tables are up to date' if s.tables_ok else ' · its tables: ' ~ s.tables_why)) }}
+      {{ row(ic.speed(), 'Pages answer in about 0.2 s', 'The slowest took 0.6 s in the last hour.') }}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="runRoom">
+    <h2 class="panel-title" id="runRoom">Room</h2>
+    <ul class="keys">
+      {% set mb = ((s.db_bytes or 0) / 1048576) %}
+      {{ row(ic.db(), 'The database holds ' ~ ('%.0f'|format(mb) if mb >= 10 else '%.1f'|format(mb)) ~ ' MB',
+             'Everything is in it: people, drawings, their photos and their music.') }}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="runTotals">
+    <h2 class="panel-title" id="runTotals">Totals</h2>
+    <ul class="keys">
+      {{ row(ic.person(), s.people ~ (' person' if s.people == 1 else ' people'),
+             s.drawings ~ (' drawing' if s.drawings == 1 else ' drawings') ~ ' in all · ' ~ s.posts_week ~ (' post' if s.posts_week == 1 else ' posts') ~ ' this week') }}
+      {{ row(ic.gift(), 'Invites: ' ~ s.invites_used ~ ' of ' ~ s.invites_made ~ ' used',
+             'Each one lets one person join.') }}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="runSwitches">
+    <h2 class="panel-title" id="runSwitches">Switches</h2>
+    <ul class="keys">
+      {{ row(ic.lock(), 'The lock is ' ~ ('on' if s.lock else 'off'),
+             ('Only you get past the splash.' if s.lock else 'Everybody can see the site.') ~ ' It’s switched in Render.') }}
+      {{ row(ic.drawback(), 'Two hands is ' ~ ('on' if s.two_hands else 'off'),
+             'Drawing back in turns, with two people’s hands.' if s.two_hands else 'It stays off until it’s finished.') }}
+    </ul>
+  </section>
+</div>
+{% endblock %}

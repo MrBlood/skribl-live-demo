@@ -485,6 +485,8 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         first.register(bp, skribl_blueprint)
         quiet.register(bp)
         reports.register(bp, skribl_blueprint)
+        from . import running as _running   # MOCK: Running Blooby, not merged
+        _running.register(bp)
         rules.register(bp)
         how.register(bp)
         studio.register(bp, skribl_blueprint)
