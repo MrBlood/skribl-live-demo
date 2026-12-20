@@ -2749,10 +2749,10 @@ with sync_playwright() as p:
             tv = hp.evaluate("() => { const t = document.querySelector('.top-tv'); return t ? t.getAttribute('aria-label') : null; }")
             hp.close()
             said = (f" leaves Home, {tv} and your page, and waits in your Studio as a draft until you release it."
-                    " Its hearts and comments don’t come with it.")
+                    " Its hearts, comments and reposts don’t come with it, and quotes of it will say it’s gone.")
             check("tapped, it asks once: \"Back to your Studio?\", naming the piece by its title (\"Kind Kitten … leaves"
-                  " Home, BloobToob and your page, and waits in your Studio as a draft until you release it. Its hearts and"
-                  " comments don’t come with it.\"), Keep it here, and Move it back in an action's purple, not Delete's red",
+                  " Home, BloobToob and your page, and waits in your Studio as a draft until you release it. Its hearts,"
+                  " comments and reposts don’t come with it, and quotes of it will say it’s gone.\"), Keep it here, and Move it back in an action's purple, not Delete's red",
                   ask and ask["open"] and ask["title"] == "Back to your Studio?"
                   and ask["lede"] == f"Kind Kitten {tag22}" + said
                   and ask["buttons"] == [["Keep it here", False, False], ["Move it back", True, False]],

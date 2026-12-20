@@ -69891,3 +69891,18 @@ doesn't let me"); On a loop draws it again straight away with its music in
 step, as the viewer's ∞ does now, the ∞ starting pressed; Flip's plays the
 whole animation again, and a Flip whose page loop plays forever says so.
 Three questions wait (FUTURE.md 6ay, 42).
+
+## After v331 -- Back to your Studio's sheet says what goes, whole (Dec 20, late afternoon)
+
+The owner, about 4:10 PM: "What happens to reposts of a release that is
+called back to drafts". Read from the code (`drop_post`, as Delete): its
+reposts go (a repost only points at the post); quotes stay, their own words
+and drawings, the quoted card saying "This post is gone."; draw-backs on it
+stay their makers', no longer answering it; its hearts, comments and
+bookmarks go; nobody is told; released again it is a new post. The sheet
+said only "Its hearts and comments don’t come with it." Cal's pick, a line
+that says it whole: "Its hearts, comments and reposts don’t come with it,
+and quotes of it will say it’s gone." The owner: "Yes, change the sheet's
+wording". Done (`_post.html` #studioSheet, both its named and its "It"
+words); verify_studio 22 reads the new line word for word, and read the old
+one red against it.
