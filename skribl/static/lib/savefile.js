@@ -1,9 +1,12 @@
-/* SAVE TO PHOTOS (the owner, Dec 20: "Where is it exporting the .png to?",
- * then "yes, put save to photos on the list. Mock that", then "All yes" to
- * its mock's two answers: the ready step for every format; phones and
- * tablets only). One for both editors, as the Export sheet is
- * (_skribl_export.html): the Pad's editor_export.js and Flip's download()
- * hand every file they make here.
+/* SAVE TO PHOTOS: on a phone or a tablet an exported picture, GIF or video
+ * waits in the Export sheet for the phone's own share sheet; elsewhere it
+ * downloads, as before.
+ *
+ * The owner, Dec 20: "Where is it exporting the .png to?", then "yes, put
+ * save to photos on the list. Mock that", then "All yes" to its mock's two
+ * answers (the ready step for every format; phones and tablets only). One
+ * for both editors, as the Export sheet is (_skribl_export.html): the Pad's
+ * editor_export.js and Flip's download() hand every file they make here.
  *
  *     SkriblSaveFile.deliver(blob, name, { dims, open, done }) -> 'ready' | 'download'
  *     SkriblSaveFile.reset()      the formats again (the sheet closing, or
