@@ -1197,8 +1197,18 @@ body:not(.player-mode) {
    ring alone, one screen pixel. It wore a second line along its top, the
    dark canvas's white highlight at 60% written in --wash-rgb, which the
    light theme flips to black, so the light theme's Paper had a dark lip
-   along its top (the edges mock, Nov 15). */
-.canvas-wrap.light-bg {
+   along its top (the edges mock, Nov 15).
+   AND FROM THE FIRST FRAME (Dec 20, the owner's iPhone, the Pad opened from
+   the pencil: "it starts black and fades in paper fast"). Until a script
+   gave the canvas its ground, the light theme's Paper wore the dark canvas's
+   vignette, 40% black and 70px in, which on a phone reads as black, and
+   swapped it for this one in the 0.3s box-shadow fade once app.js added
+   light-bg. So until a script sets its ground inline it wears these edges
+   too (the second selector), and lib/canvasground.js adds light-bg itself
+   before app.js runs, so nothing fades. A draft on Dark brought back in the
+   light theme still gets the dark edges, from its own inline ground. */
+.canvas-wrap.light-bg,
+:root[data-theme="light"] body:not(.player-mode) .canvas-wrap:not([style*="background"]) {
   /* Darker ring: a white ring on a white canvas is not an edge. */
   --canvas-ring: inset 0 0 0 calc(1px * var(--hair, 1)) rgba(0,0,0,0.22);
   box-shadow: var(--canvas-ring), inset 0 0 70px rgba(0,0,0,0.06);
@@ -1821,8 +1831,13 @@ html[data-hello-cover="lift"] body::after { opacity: 0; pointer-events: none; }
    show on light background", and the empty-state hint with it). The canvas
    is the drawing's own colour, so it is the CANVAS's luminance that decides,
    never the theme: the Pad marks its wrap .light-bg (updateVignette), Flip its
-   zoom layer (applyBg), and the hint and lib/gridoverlay.js read the tokens. */
-.light-bg {
+   zoom layer (applyBg), and the hint and lib/gridoverlay.js read the tokens.
+   Before any script, the light theme's new Pad drawing is on Paper already
+   (the second selector, as the edges' .canvas-wrap.light-bg: Dec 20), so its
+   words are in dark ink from the first frame, as the dark theme's are in
+   light ink, rather than all but invisible until the scripts come. */
+.light-bg,
+:root[data-theme="light"] body:not(.player-mode) .canvas-wrap:not([style*="background"]) {
   --on-canvas-rgb: 20,23,29; --on-canvas-grid-rgb: 20,23,29;
   /* Dark ink at the dark ground's alphas measured 3.99 and 3.12:1 on white;
      these give ~6.0 and ~5.0 (5.7 and 4.8 on cream), the dark ground's own

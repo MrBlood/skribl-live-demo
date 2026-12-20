@@ -1507,6 +1507,57 @@ with sync_playwright() as _pr:
             _cx.close()
     _br.close()
 
+# 6. AND THE CANVAS'S EDGES FROM THE FIRST FRAME (Dec 20, the owner's iPhone,
+# the Pad opened from the pencil: "it starts black and fades in paper fast").
+# Until a script gave the canvas its ground, the light theme's Paper wore the
+# dark canvas's vignette (40% black, 70px in), which on a phone reads as
+# black, and swapped it for Paper's in a 0.3s box-shadow fade once app.js
+# added light-bg. Read two ways, neither of which helps the motion along:
+# with every script held back (the page as it is painted while they load),
+# the canvas's computed edges must already be Paper's, the same as once it
+# is up; and on a real open, standalone and as the post box, the canvas
+# must start no box-shadow transition at all (transitionrun events,
+# recorded from before the page parses, read after). The dark theme's row
+# shows the edges read are the theme's own: the dark canvas keeps its
+# vignette there.
+_TRANS = """(() => { const t = []; window.__edgeRuns = t;
+  document.addEventListener('transitionrun', e => {
+    if (e.target && e.target.classList && e.target.classList.contains('canvas-wrap') && e.propertyName === 'box-shadow') t.push(Math.round(e.elapsedTime * 1000));
+  }, true); })();"""
+_EDGES = ("() => { const s = getComputedStyle(document.querySelector('.canvas-wrap'));"
+          " return s.boxShadow + ' | ink ' + s.getPropertyValue('--on-canvas-rgb').trim(); }")
+with sync_playwright() as _pr:
+    _br = _pr.chromium.launch()
+    for _scheme in ("light", "dark"):
+        _kw = dict(viewport={"width": 402, "height": 874}, color_scheme=_scheme, is_mobile=True, has_touch=True)
+        _cx = _br.new_context(**_kw)
+        _pg = _cx.new_page()
+        _pg.route("**/*", lambda r: r.abort() if r.request.resource_type == "script" else r.continue_())
+        _pg.goto(BASE + "/skribl-pad")
+        _pg.wait_for_timeout(400)
+        _held = _pg.evaluate(_EDGES)
+        _cx.close()
+        for _path in ("/skribl-pad", "/skribl-pad?compose=1"):
+            _cx = _br.new_context(**_kw)
+            _cx.add_init_script(_TRANS)
+            _pg = _cx.new_page()
+            browsing.goto(_pg, BASE, _path)
+            _pg.wait_for_function("() => window.__skriblBoot && window.__skriblBoot.pad")
+            _pg.wait_for_timeout(500)
+            _up = _pg.evaluate(_EDGES)
+            _runs = _pg.evaluate("() => window.__edgeRuns")
+            _cx.close()
+            if _scheme == "light":
+                if _path == "/skribl-pad":
+                    check("light: with every script held back, a new drawing's Pad canvas already wears Paper's edges and its words' dark ink, the same as once it is up",
+                          _held == _up and "0.4)" not in _held, f"held back: {_held}; up: {_up}")
+                check(f"light: the Pad's canvas starts no edge fade as it comes up ({_path})",
+                      _runs == [], f"box-shadow transitions run: {len(_runs)}")
+            elif _path == "/skribl-pad":
+                check("dark: the dark canvas keeps its own vignette, held back and up (the edges read are the theme's own)",
+                      _held == _up and "0.4)" in _held, f"held back: {_held}; up: {_up}")
+    _br.close()
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(n for _, n in bad)))
