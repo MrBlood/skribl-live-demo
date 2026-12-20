@@ -248,6 +248,7 @@ BATCHES = [
      "verify_letterpages.py",              # in process, on a temp SQLite file of its own
      "verify_peoplepages.py"],             # the same: the people lists' pages (B04)
     ["verify_jsstrip.py"],                 # unrecorded
+    ["verify_firstopen.py"],               # measures — what a first open asks for by its boot mark, which a busy box moves
     ["verify_s3.py"],                      # unrecorded
     ["verify_layout.py"],                  # measures — geometry at eight widths
     ["verify_drafts.py"],                  # measures — multi-second settles
