@@ -1222,7 +1222,13 @@ with sync_playwright() as sp:
     #   kept up to a second. Nothing to spend first: lib/watercolor.js arrives
     #   after the clock is built, so the rule cannot live there. 170,903
     #   measured, as there.
-    BYTES_RATCHET, BYTES_TARGET = 170_903, 153_800
+    # RAISED (a new drawing's ground from its first frame: a bug found Dec 20
+    #   filming M1's mock, the Pad coming up black in the light theme), with
+    #   verify_jsstrip's line, +55 B -- app.js's bgColor reads
+    #   lib/canvasground.js's first, which the editors load before it and the
+    #   player never does; the read has to be where the ground is first
+    #   painted. 170,958 measured, as there.
+    BYTES_RATCHET, BYTES_TARGET = 170_958, 153_800
     # The page's own HTML. The brand is the one-stroke skribl signature INLINE
     # in the page (~1.4KB of paths, a ~0.9KB nonce'd draw-on script, and the
     # <linearGradient> defs), and inline is load-bearing rather than lazy:

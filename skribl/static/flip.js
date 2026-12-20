@@ -479,7 +479,9 @@ function exDims(){
   return { w: Math.max(2, Math.round(CW * scale)),
            h: Math.max(2, Math.round(CH * scale)), scale: scale };
 }
-let bgColor = '#0d0f14', strokeOpacity = 1, smoothingAlpha = 1;   // Pad-parity draw settings
+// A new drawing's ground from the first frame, the theme's, as the Pad's
+// (lib/canvasground.js; Dec 20). start() further down still gives it.
+let bgColor = window.SkriblCanvasGround ? SkriblCanvasGround.first : '#0d0f14', strokeOpacity = 1, smoothingAlpha = 1;   // Pad-parity draw settings
 // THE PAPER (the papers, A; the Pad's bgGrain): the grain the Flip is on, ''
 // for Plain, one for every page as its colour is, kept beside it as
 // background.grain. Painted with the ground (drawBackdrop) and its shadow over

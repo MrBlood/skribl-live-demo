@@ -66,5 +66,23 @@
     });
   }
 
-  global.SkriblCanvasGround = { DARK: DARK, PAPER: PAPER, groundFor: groundFor, start: start, follow: follow };
+  /* THE THEME'S GROUND FROM THE FIRST FRAME (Dec 20, found filming M1's mock
+   * of a first open). The draw drawer's template lights the dark swatch, and
+   * an editor gave a new drawing its ground only once its draft code ran,
+   * dozens of scripts later: in the light theme the Pad's canvas came up
+   * black, and both editors' empty-canvas rows rang Dark, before Paper. So
+   * the swatch is lit for the theme here, before lib/paperpick.js first reads
+   * it, and each editor starts its ground from first (app.js, flip.js: the
+   * player shares app.js but loads no canvasground, so it pays one read).
+   * A restored draft still lights its own, as before; this gives nothing, so
+   * the theme's follow() is unchanged. */
+  var first = groundFor(global.SkriblTheme ? global.SkriblTheme.get() : 'dark');
+  if (global.document) {
+    var sw = global.document.querySelectorAll('.bg-swatch[data-bg]');
+    for (var i = 0; i < sw.length; i++) {
+      sw[i].classList.toggle('active', String(sw[i].getAttribute('data-bg')).toLowerCase() === first);
+    }
+  }
+
+  global.SkriblCanvasGround = { DARK: DARK, PAPER: PAPER, first: first, groundFor: groundFor, start: start, follow: follow };
 })(window);

@@ -1464,6 +1464,49 @@ with sync_playwright() as _pr:
         _cx.close()
     _br.close()
 
+# 5. A NEW DRAWING HAS THE THEME'S GROUND FROM ITS FIRST FRAME (Dec 20, found
+# filming M1's mock of a first open): the Pad's canvas started on the dark
+# ground in app.js and turned to Paper only when editor_draft.js ran, some
+# fifty scripts later, so in the light theme it flashed black with Dark ringed
+# as it came up, a quarter of a second on the slow phone. Every ground the
+# canvas is GIVEN, and every paper the empty canvas's row rings, is recorded
+# as it is set (a MutationObserver installed before the page parses, read
+# after): the check paints nothing and reads no box, so it can neither help
+# the flash along nor hide it. Flip, which already started on the theme's
+# ground, is held to the same rule for its row.
+_REC = """(() => { const g = [], r = []; window.__grounds = g; window.__rings = r;
+  new MutationObserver(ms => { for (const m of ms) { const t = m.target;
+    if (m.attributeName === 'style' && t.classList && t.classList.contains('canvas-wrap') && t.style.backgroundColor) g.push(t.style.backgroundColor);
+    if (m.attributeName === 'aria-pressed' && t.hasAttribute && t.hasAttribute('data-paper') && t.getAttribute('aria-pressed') === 'true') r.push(t.getAttribute('data-paper').toLowerCase());
+  } }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style', 'aria-pressed'] }); })();"""
+_DARK_RGB = "rgb(13, 15, 20)"   # #0d0f14, the dark canvas (lib/canvasground.js DARK)
+with sync_playwright() as _pr:
+    _br = _pr.chromium.launch()
+    for _scheme in ("light", "dark"):
+        for _ed, _path in (("pad", "/skribl-pad"), ("flip", "/flip")):
+            _cx = _br.new_context(viewport={"width": 402, "height": 874}, color_scheme=_scheme,
+                                  is_mobile=True, has_touch=True)
+            _cx.add_init_script(_REC)
+            _pg = _cx.new_page()
+            browsing.goto(_pg, BASE, _path)
+            _pg.wait_for_function(f"() => window.__skriblBoot && window.__skriblBoot.{_ed}")
+            _pg.wait_for_timeout(300)
+            _g = _pg.evaluate("() => window.__grounds")
+            _r = _pg.evaluate("() => window.__rings")
+            if _scheme == "light":
+                if _ed == "pad":
+                    check("light: a new drawing's Pad canvas is never given the dark ground on its way up, only Paper",
+                          bool(_g) and _DARK_RGB not in _g, f"grounds given, in order: {_g}")
+                check(f"light: the {_ed}'s empty-canvas row never rings Dark on its way up",
+                      "#0d0f14" not in _r, f"papers rung, in order: {_r}")
+            elif _ed == "pad":
+                # The same record, shown able to see the dark ground: in the
+                # dark theme it is the one a new drawing is given.
+                check("dark: the same record sees the dark ground given to a new drawing's Pad canvas (the instrument reads it)",
+                      _DARK_RGB in _g, f"grounds given, in order: {_g}")
+            _cx.close()
+    _br.close()
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
       + ("" if not bad else "  FAILURES: " + ", ".join(n for _, n in bad)))
