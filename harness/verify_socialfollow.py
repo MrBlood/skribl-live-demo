@@ -2407,7 +2407,8 @@ with sync_playwright() as p:
             go(pg, "/social/")
             reopened = pg.evaluate(PILL, "[data-home-pill]")
             go(pg, "/social/flows", wait=700)
-            flows16 = pg.evaluate("() => [(document.querySelector('.wt-opt[aria-current]') || {}).textContent, [...document.querySelectorAll('.wt-slide .post-card')].map(c => c.dataset.post)]")
+            # What it says it is playing, as a phone shows it: the chip (Dec 19; the pill before, which a wider screen keeps).
+            flows16 = pg.evaluate("() => [((document.querySelector('[data-wt-chip]') || {}).innerText || '').trim(), [...document.querySelectorAll('.wt-slide .post-card')].map(c => c.dataset.post)]")
             top16 = pg.evaluate("() => document.querySelector('[data-feed]') ? document.querySelector('[data-feed]').getAttribute('data-feed-top') : null")
             close_ctx(ctx, pg)
             c16 = nia.client()
@@ -2420,7 +2421,7 @@ with sync_playwright() as p:
                   and shown["note"] == "Drawings people drew back on most this week." and not shown["noneShown"]
                   and kept16 == [("moving",)] and reopened and reopened["pressed"] == "Moving",
                   json.dumps({"shown": shown, "kept": kept16, "reopened": reopened and reopened["pressed"]}))
-            check("Flows plays Moving, its pill saying so, in Moving's order; nothing comes in above Moving (it is an order,"
+            check("Flows plays Moving, its chip saying so, in Moving's order; nothing comes in above Moving (it is an order,"
                   " not a stream: no \"new drawings\")",
                   flows16[0] == "Moving" and [name16.get(x, "other") for x in flows16[1][:4]] == ["big", "sams", "tie", "mid"]
                   and st_new == 200 and new16.get("n") == 0,
@@ -2440,26 +2441,25 @@ with sync_playwright() as p:
             # IT FITS A PHONE, in this box's face and in CI's (DejaVu Sans, wider than SF or Segoe UI). THE RULE,
             # not a fact about a font: the page is never wider than the phone (a phone lays a page out wider than
             # its screen when what is on it will not fit, and shows it zoomed out, so it is held to the phone's own
-            # 402, never to a window that has grown); on Home the pill and Flows on one line, apart, Flows whole
-            # in the row; every option's word whole in its own option with 8px or more a side, READ OFF THE WORD
-            # (a Range over it), never the pill's box; where the pill's own width fits the row, nothing gives way
-            # (each word its full 14px a side). In CI's face the row is 26px over a phone and the pill gives way
-            # (social.css, .wt-row > .fo-seg); in this box's it fits by 2px. Flows' own pill clear of its way back.
-            FIT = """() => { const p = document.querySelector('[data-home-pill]'), g = document.querySelector('.wt-go');
+            # 402, never to a window that has grown); on Home the pill alone (BloobToob's way in, at the row's end
+            # from Nov 28, is the TV at the top since Dec 19); every option's word whole in its own option with 8px
+            # or more a side, READ OFF THE WORD (a Range over it), never the pill's box; where the pill's own width
+            # fits the row, nothing gives way (each word its full 14px a side; social.css, .wt-row > .fo-seg). In
+            # BloobToob, on a phone, one chip saying which (Dec 19), clear of the feed's name, inside the phone.
+            FIT = """() => { const p = document.querySelector('[data-home-pill]');
               const r1 = (n) => Math.round(n * 10) / 10;
               const words = (pill) => [...pill.children].filter(o => o.matches('button, a')).map(o => {
                 const t = [...o.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
                 const rg = document.createRange(); rg.selectNodeContents(t); const w = rg.getBoundingClientRect(), b = o.getBoundingClientRect();
                 return { word: t.textContent.trim(), side: r1(Math.min(w.left - b.left, b.right - w.right)) }; });
               const wide = document.documentElement.scrollWidth;
-              if (p && g) { const a = p.getBoundingClientRect(), z = g.getBoundingClientRect(), row = p.parentElement;
-                const room = row.getBoundingClientRect(), gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+              if (p) { const row = p.parentElement;
                 p.style.minWidth = 'max-content'; const own = p.getBoundingClientRect().width; p.style.minWidth = '';
-                return { home: true, wide, line: Math.abs(a.top - z.top) < 30, gap: r1(z.left - a.right), flows: r1(room.right - z.right),
-                         fits: own + gap + z.width <= room.width + 0.5, words: words(p) }; }
-              const w = document.querySelector('.wt-pill'), k = document.querySelector('[data-wt-back]');
-              const r = k ? k.getBoundingClientRect() : null, s = w.getBoundingClientRect();
-              return { wide, gap: r ? r1(s.left - r.right) : null, inside: s.right <= 402.5, words: words(w) }; }"""
+                return { home: true, wide, alone: row.children.length === 1, fits: own <= row.getBoundingClientRect().width + 0.5,
+                         words: words(p) }; }
+              const n = document.querySelector('.wt-name'), c = document.querySelector('[data-wt-chip]');
+              const a = n.getBoundingClientRect(), z = c.getBoundingClientRect();
+              return { wide, gap: r1(z.left - a.right), inside: z.right <= 402.5 && z.width > 0, said: c.innerText.trim() }; }"""
             fits = {}
             for face in ("site", "dejavu"):
                 ctx, pg = browser_as(b, nia, init=None if face == "site" else
@@ -2472,18 +2472,17 @@ with sync_playwright() as p:
                 fits[face + " flows"] = pg.evaluate(FIT)
                 close_ctx(ctx, pg)
             def fit_ok(v):
-                if not v or v["wide"] > 402 or v["gap"] is None or v["gap"] < 8 or len(v["words"]) != 3:
-                    return False
-                if any(w["side"] < 8 for w in v["words"]):
+                if not v or v["wide"] > 402:
                     return False
                 if v.get("home"):
-                    return v["line"] and v["flows"] >= -0.5 and (not v["fits"] or all(w["side"] >= 13.5 for w in v["words"]))
-                return v["inside"]
+                    return (v["alone"] and len(v["words"]) == 3 and all(w["side"] >= 8 for w in v["words"])
+                            and (not v["fits"] or all(w["side"] >= 13.5 for w in v["words"])))
+                return v["gap"] >= 8 and v["inside"] and v["said"] in ("Following", "Everyone", "Moving")
             check("Following | Everyone | Moving fits a phone, in this box's face and in CI's: the page never wider than the"
-                  " phone; on Home beside Flows on one line, 8px apart or more, Flows whole, each word whole in its option"
-                  " with 8px or more a side, and where the pill's own width fits, nothing gives way; in Flows, its pill"
-                  " clear of the way back by 8px or more",
-                  all(fit_ok(v) for v in fits.values()), json.dumps(fits))
+                  " phone; on Home the pill alone, each word whole in its option with 8px or more a side, and where the"
+                  " pill's own width fits, nothing gives way; in BloobToob one chip saying which (Dec 19), clear of its"
+                  " name by 8px or more and inside the phone",
+                  all(fit_ok(v) for v in fits.values()) and len(fits) == 4, json.dumps(fits))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(16, exc)
 

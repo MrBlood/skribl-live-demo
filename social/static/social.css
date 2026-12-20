@@ -564,6 +564,9 @@ body {
 /* ...and so is How it works (the owner's "All yes", Nov 19): on a phone it
    is the ☰'s first row. */
 .nav .tab-how { display: none; }
+/* ...and BloobToob (the owner's "All yes", Dec 19): on a phone it is the TV
+   at the top of Home, the Gallery and Search; on a desk, under the Gallery. */
+.nav .tab-tv { display: none; }
 /* SEARCH (the owner's "Yes to all", Nov 22, to round two of "Blooby and
    Search"): five places in a phone's bar, Make in the middle (Home, Gallery,
    Make, Search, You), each 77px of a 402px phone; on a desk's rail Search is
@@ -851,6 +854,7 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
   .nav .tab-how + .tab-settings, .nav .tab-how + .tab-you { margin-top: 4px; }
   .nav .tab-search.is-rail { display: flex; }
   .nav .tab-search.is-bar { display: none; }
+  .nav .tab-tv { display: flex; }
   .nav .tab-me { min-height: 60px; }
   .nav .tab-me .tab-name { display: none; }
   .nav .tab-me .tab-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
@@ -3749,6 +3753,41 @@ a.post-face { text-decoration: none; }
 .top-letters { margin-left: auto; color: var(--ink); }
 .top-letters + .top-bell { margin-left: 0; }
 .top-letters .ic { width: 26px; height: 26px; }
+/* BLOOBTOOB'S TV BESIDE THE ☰ (the owner's "All yes", Dec 19, to the
+   top-bar mock's A): the bell's own size and ink. Its 44px starts where the
+   ☰'s ends (the ☰ keeps 2px to its right), so the ☰ and the TV are 44px
+   apart as Letters and the bell are, and the two sides mirror each other:
+   the ☰ and the bell 15px in from the screen's edges, the TV and Letters
+   59px. The wordmark keeps the middle, with the same room either side. */
+.top > .top-tv { margin-left: -2px; color: var(--ink); }
+.top > .top-tv .ic { width: 26px; height: 26px; }
+/* THE TV'S TIP (the same "All yes"): once, the first time the TV shows
+   (social.js, THE TV'S TIP), under it, pointing at it, in the toast's card
+   and words (CRISP: it floats, so the toast's one drop). Taps go through
+   it to what is under it, so it never keeps anything from a finger; it goes
+   at the first touch, a key, a scroll or six seconds. A fade and a short
+   rise; under Reduce Motion the fade alone. */
+.tv-tip {
+  position: absolute; z-index: 30; top: 60px; left: 12px; width: 236px; padding: 10px 14px;
+  border-radius: 14px; background: var(--card); color: var(--ink);
+  box-shadow: 0 0 0 var(--edge) var(--card-edge), var(--float-drop);   /* CRISP: it floats */
+  font-size: 15px; font-weight: 500; line-height: 1.35; pointer-events: none;
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tv-tip[hidden] { display: none; }
+.tv-tip.is-up { opacity: 1; transform: none; }
+/* Its point at the TV's middle (72px in; the tip starts 12px in): a square
+   on its corner, its two upper edges the card's line, its lower half over
+   the tip's own edge, so the line runs round the point unbroken. */
+.tv-tip::before {
+  content: ""; position: absolute; top: -6px; left: 54px; width: 12px; height: 12px;
+  background: var(--card); transform: rotate(45deg);
+  border-top: var(--edge) solid var(--card-edge); border-left: var(--edge) solid var(--card-edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-tip { transform: none; transition: opacity 0.2s ease; }
+}
 .ic-env .act-dot { fill: var(--new-dot); stroke: var(--page); stroke-width: 1.8; transition: opacity 0.4s ease; }
 .nav :is(.tab-activity, .tab-letters) { display: none; }
 /* THE LIST: a row each, its rule between, as the comments are; every row one
@@ -4629,15 +4668,62 @@ html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
   .wt-slide .post-row { right: -76px; bottom: calc(50% - 120px); }
 }
 .wt-slide .post-who { min-width: 0; }
-/* The way back and the pill, over the top. */
+/* The way back, its name and what you are watching, over the top. */
 .wt-top { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top) + 10px); left: 12px; right: 12px;
   display: flex; align-items: center; gap: 12px; pointer-events: none; }
 .wt-top > * { pointer-events: auto; }
 .wt-top .wt-back { background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); border-radius: 999px; }
-.wt-pill { margin: 0 auto; display: flex; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); }
+/* ITS NAME (the owner's "All yes", Dec 19, to the top-bar mock: "just
+   'bloobtoob.'"): after the way back, as a page's name is at its top, in
+   Blooby's hand at blooby.'s own scale (.brand: a 32px hand in a box 4
+   units taller, for a tail this word has none of), the brand's colour, the
+   period his blush. Its ink's middle on the way back's: the hand rises from
+   its line and nothing hangs below, so its ink stands 1.75px over its box's
+   middle, and the drawing is moved down by that much. Flows in the words a
+   page's name is said in while the name on trial is off. */
+.wt-name { flex: none; display: flex; align-items: center; color: var(--brand); }
+.wt-name .brand-bloobtoob { display: block; height: calc(32px * 34 / 30); width: auto; overflow: visible;
+  margin-bottom: calc(-32px * 4 / 30); transform: translateY(1.75px); }
+.brand-bloobtoob .brand-period { stroke: var(--blooby-blush); }
+.wt-name.top-title { color: var(--ink); }
+/* WHAT YOU ARE WATCHING, ON A PHONE: ONE CHIP (the same "All yes": one row,
+   so the drawing keeps all its room; three in a row under the name would
+   have cost a tall drawing 6% of its size on a 402px phone and a sixth on a
+   375 by 667 one). It says which, at the right, in the way back's dress; a
+   tap opens the three under it (watch.js, THE CHIP), the one you are on
+   ticked, the tick drawn in as they open. */
+.wt-pill { display: none; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); }
 .wt-opt { padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--ink-2); text-decoration: none; min-height: 36px; display: grid; place-items: center; }
 .wt-opt[aria-current] { background: var(--fill); color: var(--on-fill); }
-.wt-top::after { content: ""; width: 44px; flex: none; }
+.wt-pick { position: relative; margin-left: auto; }
+.wt-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 999px;
+  background: var(--card); box-shadow: 0 0 0 1px var(--card-edge); color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; }
+.wt-chip .ic { width: 18px; height: 18px; transition: transform 0.2s ease; }
+.wt-chip[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.wt-shows { position: absolute; top: calc(100% + 8px); right: 0; width: 200px; padding: 6px 0; border-radius: 16px;
+  background: var(--card); box-shadow: 0 0 0 1px var(--card-edge), var(--float-drop);   /* CRISP: it floats over the drawing */
+  opacity: 0; transform: translateY(-4px); transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wt-shows[hidden] { display: none; }
+.wt-shows.is-open { opacity: 1; transform: none; }
+.wt-show { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 0 14px 0 16px;
+  color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; }
+.wt-show[aria-current] { color: var(--accent-ink); font-weight: 700; }
+.wt-show .ic { flex: none; width: 20px; height: 20px; }
+.wt-shows.is-open .fo-check path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.36s cubic-bezier(0.3, 0.6, 0.3, 1) 0.1s; }
+.wt-chip:focus-visible, .wt-show:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .wt-chip .ic { transition: none; }
+  .wt-shows { transform: none; transition: opacity 0.16s ease; }
+  .wt-shows.is-open .fo-check path { transition: none; }
+}
+/* ...WHERE THERE IS ROOM FOR ALL THREE (640px and wider, in CI's widest
+   face too), the pill: on the middle of the screen, over the drawing's
+   middle (it stood 5px left of it, between the way back and a spacer as
+   wide), and no chip. */
+@media (min-width: 640px) {
+  .wt-top .wt-pill { display: flex; position: absolute; left: 50%; transform: translateX(-50%); }
+  .wt-pick { display: none; }
+}
 /* At the end, under the drawing's own Watch again and Draw back: what comes next. */
 .wt-hint[hidden] { display: none; }
 .wt-hint { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 220px); margin: 0; pointer-events: none;
@@ -4658,56 +4744,18 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
   .wt { scroll-behavior: auto; }
   .wt-fade, .wt-slide .post-head, .wt-slide .post-words, .wt-slide .db-peek, .wt-slide .post-row, .wt-desk { transition: none; }
 }
-/* The way in: a chip at the end of Home's Following | Everyone, and beside
-   the Gallery's title (signed in), 44px to a finger as the pill is. */
+/* HOME'S ROW: Following | Everyone | Moving alone since Dec 19 (the owner's
+   "All yes" to the top-bar mock); BloobToob's way in, a chip at its end from
+   Nov 28 (and beside the Gallery's title), is the TV at the top of the page
+   and a desk's rail tab (base.html). */
 .wt-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 /* WHEN THE WORDS NEED MORE ROOM THAN A PHONE HAS, THE PILL GIVES WAY, never
-   the page. Following | Everyone | Moving beside Flows fills a 402px phone
-   with 2px to spare in this box's face; a wider face (CI's DejaVu Sans,
-   26px over) or a page zoomed in made the whole page wider than the screen,
-   which a phone then shows zoomed out. So the pill may be narrower than its
+   the page (a wider face, CI's DejaVu Sans, or a page zoomed in made the
+   whole page wider than the screen, which a phone then shows zoomed out,
+   while the way in stood beside it). So the pill may be narrower than its
    words: each option gives up its own side room, its word whole and centred
-   in what is left (13px words keep 9px or more a side in DejaVu Sans), and
-   Flows keeps its size. Where the row fits, nothing moves. */
+   in what is left. Where the row fits, nothing moves. */
 .wt-row > .fo-seg { min-width: 0; }
-.page-head.has-watch { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-/* FLOWS WEARS MAKE'S ENAMEL (the owner, Dec 10: "can you give the flows
-   button the same treatment as the make treatment?", then "yes, give flows
-   the enamel"): the light along its top and the one close line under it
-   that Make's purple wears (--fill-drop, CRISP's fill: no glow), and under
-   a mouse Make's little brightening. Nothing moves: a shadow takes no room. */
-.wt-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
-  background: var(--fill); color: var(--on-fill); font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: var(--fill-drop); }
-.wt-go .ic { width: 18px; height: 18px; }
-/* THE NAME ON TRIAL NEEDS MORE ROOM (the owner's developer notes v3, Dec 16;
-   brand.py, flows_ui; feed.html marks the row): "BloobToob" with its TV is
-   34px wider than Flows with its play. On Home, beside the three-word pill,
-   a 402px phone kept 8px a side in each option's words in this box's face
-   and 2px in CI's DejaVu Sans, under the pill's 8 (verify_brand). So from
-   390 to 449px wide Home's way in draws its word in the pill's 13px, and
-   closer; under 390 the pill takes its own line and the way in the next,
-   whole. The Gallery's, beside the title, keeps its TV and its size. Off,
-   the row has no mark and none of this applies.
-   ITS TV FITS (the owner, Dec 16, of the live row on a phone: "I think you
-   can fit the tv on the bloobtoob button, can't you?", then "yes"): from 390
-   to 449px the TV is 16px, as the 13px word wants, 4px from it, and the
-   button's padding on its side 6px (the drawing's own margin sets its ink
-   8px in, as the word's other side is). Measured at 402px: the pill's words
-   keep their full 14px a side in this box's face, nothing giving way, and
-   8.3px in CI's DejaVu Sans, over the floor; the Gallery's 18px TV left 7.1
-   there. */
-@media (min-width: 390px) and (max-width: 449.98px) {
-  .wt-row[data-bloobtoob] { gap: 8px; }
-  .wt-row[data-bloobtoob] .wt-go { padding-inline: 6px 8px; gap: 4px; font-size: 13px; }
-  .wt-row[data-bloobtoob] .wt-go .ic { width: 16px; height: 16px; }
-}
-@media (max-width: 389.98px) {
-  .wt-row[data-bloobtoob] { flex-direction: column; gap: 8px; margin-bottom: 14px; }
-  .wt-row[data-bloobtoob] > .fo-seg { max-width: 100%; margin-bottom: 0; }
-  .wt-row[data-bloobtoob] .wt-go { align-self: flex-end; }
-}
-.wt-go:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-@media (hover: hover) { .wt-go:hover { filter: brightness(1.08); } }
 
 /* THE GALLERY IS ART, ON A WALL OF ITS OWN (the map, part three, step 3:
    round three of the art posts mock, its art-only wall and its b; the

@@ -528,6 +528,12 @@
 {{ _svg('<path d="M 5.5,15.25 L 12,8.75 L 18.5,15.25"/>') }}
 {%- endmacro %}
 
+{# Down: the way back turned downward, centred as it is (BloobToob's chip:
+   a tap opens Following, Everyone and Moving under it). #}
+{% macro down() -%}
+{{ _svg('<path d="M 5.5,8.75 L 12,15.25 L 18.5,8.75"/>') }}
+{%- endmacro %}
+
 {% macro close() -%}
 {{ _svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>') }}
 {%- endmacro %}

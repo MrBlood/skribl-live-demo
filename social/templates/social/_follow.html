@@ -36,10 +36,6 @@
                         sheet's first, and Load more's next (_follow_rows.html).
     home_pill(show)     Home's pill under the composer: Following | Everyone |
                         Moving.
-    flows_go(href)      the way into the full-screen feed, at the end of
-                        Home's row and beside the Gallery's title: its play
-                        and "Flows", or the name on trial with its TV where
-                        the app's BLOOBTOOB_PREVIEW is True (flows_ui).
     gallery_pill(pick, signed_in)   the Gallery's one slider: Following |
                         Everyone | Hot | Moving, signed out without Following.
     person_sorts(sort, over)   over a person's posts: New | Moving, and with
@@ -214,15 +210,6 @@
     drawing on a two-hands draw-back's own page. posts.js shows the view
     chosen. Somebody's draw-back on their own drawing says First and Second,
     since both would be their name. #}
-{#  THE WAY INTO FLOWS (watch.py): one drawing for Home's row and the
-    Gallery's title, its name and mark from social/brand.py (flows_ui, the
-    page's): Flows and its play, or the name on trial (the owner's notes v3,
-    "Only one label is being tested") and its TV. The button's name for a
-    screen reader is its word; the mark is decoration. #}
-{% macro flows_go(href) -%}
-<a class="wt-go" href="{{ href }}">{% if flows_ui.preview %}{{ ic.tv() }}{% else %}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>{% endif %}<span>{{ flows_ui.name }}</span></a>
-{%- endmacro %}
-
 {% macro hands_pill(hers, his, own=false) -%}
 {{ _pill('Watch', (('both', 'Both'), ('hers', 'First' if own else hers ~ '’s'), ('his', 'Second' if own else his ~ '’s')), 'both', 'hands', 'hands-seg') }}
 {%- endmacro %}

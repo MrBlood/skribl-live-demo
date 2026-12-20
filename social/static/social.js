@@ -1319,3 +1319,54 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
     doc.fonts.ready.then(function () { fold(lines(doc.body).map(function (l) { return l.parentNode; })); });
   }
 })();
+
+/* ---- THE TV'S TIP (the owner's "All yes", Dec 19, to the top-bar mock):
+ * BloobToob's way in moved from a chip at the end of Home's row (and beside
+ * the Gallery's title) to a TV at the top of the page, beside the ☰. Once,
+ * the first time the TV shows on this phone, a tip under it says where it
+ * went and what it is ("BloobToob lives here now: drawings, one after
+ * another."; its words are base.html's). ONCE: kept on this phone
+ * (localStorage) as it shows, so a reload never shows it again; where
+ * nothing can be kept, it never shows rather than shows every time.
+ * NEVER IN THE WAY: taps go through it (social.css), so a finger meant for
+ * the pill under it lands there; it goes at the first touch, key or scroll,
+ * or after six seconds, in a fade. Not over the splash: it waits for the
+ * splash to go. A desk has no TV at its top (its rail says BloobToob), so it
+ * never shows there. */
+(function () {
+  'use strict';
+  var doc = document, tip = doc.querySelector('[data-tv-tip]');
+  var tv = tip && doc.querySelector('header.top .top-tv');
+  if (!tip || !tv) return;
+  var KEY = 'blooby.tvTip', SHOW_MS = 6000;
+  try { if (window.localStorage.getItem(KEY) === '1') return; } catch (e) { return; }
+  var root = doc.documentElement, upT = 0, goneT = 0, shown = false;
+  function seen() { var r = tv.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(tv).visibility !== 'hidden'; }
+  function go() {
+    if (!shown) return;
+    shown = false;
+    clearTimeout(goneT);
+    ['pointerdown', 'keydown', 'scroll'].forEach(function (t) { window.removeEventListener(t, go, true); });
+    tip.classList.remove('is-up');
+    setTimeout(function () { tip.hidden = true; }, 260);
+  }
+  function show() {
+    if (shown || !seen() || root.classList.contains('is-splashing')) return;
+    try { window.localStorage.setItem(KEY, '1'); } catch (e) { return; }
+    shown = true;
+    tip.hidden = false;
+    // Hidden to shown, then up on the next frame, so the fade has a start.
+    requestAnimationFrame(function () { requestAnimationFrame(function () { tip.classList.add('is-up'); }); });
+    ['pointerdown', 'keydown', 'scroll'].forEach(function (t) { window.addEventListener(t, go, { capture: true, passive: true }); });
+    goneT = setTimeout(go, SHOW_MS);
+  }
+  function soon() { clearTimeout(upT); upT = setTimeout(show, 700); }
+  if (root.classList.contains('is-splashing') && window.MutationObserver) {
+    var mo = new MutationObserver(function () {
+      if (!root.classList.contains('is-splashing')) { mo.disconnect(); soon(); }
+    });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  } else {
+    soon();
+  }
+})();
