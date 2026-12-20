@@ -1,8 +1,9 @@
 # FUTURE.md — where Skribl goes next
 
-This is not a backlog. `START-HERE.md` has the known-open list, ordered and
-honest. This is the argument for what Skribl *is*, what it could become, and
-which of the obvious next moves are traps.
+This is the argument for what Skribl *is*, what it could become, and which
+of the obvious next moves are traps, and since Dec 17 it holds the order of
+work too: section 6ay, the owner's picks, each marked BUILT as it merges.
+Every other idea here waits on file until the owner picks it.
 
 Read it after you have the demo running. It is opinionated on purpose; disagree
 with it in writing and replace this file.
@@ -3006,6 +3007,40 @@ FOR THE MOCK, NONE DECIDED:
 
 Not started. Mocked first, in the Studio, on a phone and a desk, light and
 dark.
+
+## 6ba. What BloobToob shows, and the Gallery's eye (owner, Dec 19: "Make a note")
+
+The owner, Dec 19, early evening: "Make a note that .skribls that are
+private are showing in bloobtoob, but not gallery.  Gallery is correct,
+bloobtoob is not, or is there no setting?  Gallery equals bloobtoob right?"
+
+WHAT THE CODE DOES (read Dec 19; nothing private leaks):
+- BLOOBTOOB IS HOME, FULL SCREEN (social/watch.py, since Nov 28: "the
+  drawings of what you are looking at"): every post with a drawing in
+  Following, Everyone or Moving, art or not, whatever its eye says. Home is
+  posts only (posts.feed_page), and every post is seen by everyone there.
+- THE GALLERY IS THE ART WALL (social/gallery.py `_reads`): posts made as art
+  (`is_art`) whose eye is open (`gallery_hidden_at` empty).
+- SO TWO KINDS SHOW IN BLOOBTOOB AND NOT IN THE GALLERY: a drawing added to
+  a post ("Add to a post", not "Post as art"), and art its maker hid from the
+  Gallery (the tile's eye, or the Studio's "Hide from your Gallery"; the
+  Studio then says "Released · not in your Gallery"). The eye's meaning, the
+  owner's "Yes, the eye in view" of Nov 14, is the Gallery alone: "the post
+  stays on Home, in your Posts and everywhere a post is". Neither kind is
+  private: both are on Home for everyone.
+- WHAT IS PRIVATE, AND STAYS SO: the Studio's pieces before release, and a
+  drawing kept link only outside a post (Home never lists those). No setting
+  says what BloobToob shows; it follows Home's pill.
+
+THE OWNER'S CALL, mocked first when picked up (none decided):
+A. BloobToob keeps a drawing hidden from the Gallery out too, Home as it is
+   (one meaning for the eye: out of the places that show drawings off).
+B. BloobToob shows the Gallery's art only: "Gallery equals bloobtoob".
+C. As it is, with words that say it: the eye says "Not in the Gallery (still
+   on Home)", and BloobToob is said to be Home's drawings.
+D. Separately, if what is wanted is truly private: a post only you see.
+The owner's own words lean to A or B ("Gallery is correct, bloobtoob is
+not"). Not built.
 
 ## 7. The honest state
 

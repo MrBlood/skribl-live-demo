@@ -68919,8 +68919,11 @@ THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge.
 Then 16 N4: read the record for the replay's speed, sound and autoplay,
 then mock it first.
 
-STALENESS, CHECKED (Dec 19): `docs/NEXT-SESSION.md` held Nov 26's snapshot
-(back by mistake with #1340, Dec 13) and points here now. `docs/MISSION.md`
+STALENESS, CHECKED (Dec 19): `docs/NEXT-SESSION.md` held a snapshot last
+written Nov 27 (#1125) and points here now. (Corrected the same evening:
+this said it came back by mistake with #1340 on Dec 13. It did not: this
+box's checkout was shallow, its oldest commit #1340, where every file reads
+as new. The tidy entry below says so.) `docs/MISSION.md`
 has the owner's .bloob words (202 quotes; WORKING-AGREEMENTS says 202) and a
 line for it in the Studio's paragraph. The device checklist has the day's
 lines. No maintained doc names BloobToob's old chip, `flows_go` or `.wt-go`

@@ -6,8 +6,8 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `6677846b`
-- `skribl/static/styles.css`, content stamp `5bc314be`
+- `social/static/social.css`, content stamp `26b9ad50`
+- `skribl/static/styles.css`, content stamp `8a3a73d7`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
 whether either has changed since. Making it again needs a running copy and a browser (the command is in
@@ -23,26 +23,26 @@ which properties read the token, and how often.
 
 ## The site (`social/static/social.css`)
 
-64 colour tokens.
+71 colour tokens.
 
 | Token | Light HEX/sRGB | Light OKLCH | Dark HEX/sRGB | Dark OKLCH | Usage |
 |---|---|---|---|---|---|
-| `--page` | `#f7f5fa` | `oklch(97.3% 0.007 304)` | `#0f1218` | `oklch(18.2% 0.013 264)` | ring or shadow ×4; icon ×4; fill ×4; feeds `--sheet-line` |
-| `--ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×61 |
-| `--ink-2` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×95; feeds `--text-dim` |
-| `--accent-ink` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | text ×30; focus ×1 |
-| `--brand` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#8f74ff` | `oklch(65.2% 0.198 289)` | text ×5; icon ×5; edge ×4; feeds `--tile-hover` |
-| `--blooby-ink` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | icon ×4 |
-| `--blooby-blush` | `#ff6f91` | `oklch(72.5% 0.177 8)` | `#ff6f91` | `oklch(72.5% 0.177 8)` | icon ×3; feeds `--heart`, `--heart-line`, `--new-dot` |
-| `--blooby-paper` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | fill ×2; icon ×1 |
-| `--fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×8; native control ×3 |
-| `--on-fill` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×8 |
-| `--focus` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | focus ×13 |
-| `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×8; feeds `--tint` |
-| `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×6; edge ×1; feeds `--line`, `--tile-hover` |
-| `--btn2-ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×3 |
+| `--page` | `#f7f5fa` | `oklch(97.3% 0.007 304)` | `#0f1218` | `oklch(18.2% 0.013 264)` | fill ×5; ring or shadow ×4; icon ×4; feeds `--sheet-line` |
+| `--ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×76; feeds `--text-primary` |
+| `--ink-2` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×109; feeds `--text-dim`, `--text-secondary` |
+| `--accent-ink` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | text ×38; focus ×5; fill ×1; edge ×1 |
+| `--brand` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#8f74ff` | `oklch(65.2% 0.198 289)` | text ×6; icon ×6; edge ×4; ring or shadow ×2; feeds `--accent`, `--tile-hover` |
+| `--blooby-ink` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | icon ×5 |
+| `--blooby-blush` | `#ff6f91` | `oklch(72.5% 0.177 8)` | `#ff6f91` | `oklch(72.5% 0.177 8)` | icon ×4; feeds `--heart`, `--heart-line`, `--new-dot` |
+| `--blooby-paper` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | fill ×3; icon ×2 |
+| `--fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×10; native control ×3; ring or shadow ×1; feeds `--accent-fill` |
+| `--on-fill` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×10 |
+| `--focus` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | focus ×17; feeds `--ui-hi` |
+| `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×13; icon ×1; feeds `--surface-control-hover`, `--tint` |
+| `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×8; edge ×1; feeds `--hairline-strong`, `--line`, `--tile-hover` |
+| `--btn2-ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×4; feeds `--text-primary` |
 | `--nav-bg` | `rgb(251 252 253 / 0.94)` | `oklch(99.1% 0.002 248 / 0.94)` | `rgb(11 13 18 / 0.92)` | `oklch(15.9% 0.011 268 / 0.92)` | fill ×2 |
-| `--nav-line` | `rgb(20 23 29 / 0.08)` | `oklch(20.4% 0.013 264 / 0.08)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | ring or shadow ×3 |
+| `--nav-line` | `rgb(20 23 29 / 0.08)` | `oklch(20.4% 0.013 264 / 0.08)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | ring or shadow ×4 |
 | `--nav-ink` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×2; ring or shadow ×1; edge ×1 |
 | `--nav-on` | `#14171d` | `oklch(20.4% 0.013 264)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×2; ring or shadow ×1; edge ×1 |
 | `--nav-hover` | `rgb(124 92 255 / 0.08)` | `oklch(59.9% 0.230 286 / 0.08)` | `rgb(124 92 255 / 0.08)` | `oklch(59.9% 0.230 286 / 0.08)` | fill ×1 |
@@ -50,17 +50,20 @@ which properties read the token, and how often.
 | `--row-bg` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×7 |
 | `--grip` | `rgb(20 23 29 / 0.2)` | `oklch(20.4% 0.013 264 / 0.2)` | `rgb(255 255 255 / 0.22)` | `oklch(100.0% 0.000 none / 0.22)` | fill ×1 |
 | `--scrim` | `rgb(23 20 42 / 0.36)` | `oklch(20.7% 0.043 288 / 0.36)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | fill ×2 |
-| `--draw-wait` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2e2650` | `oklch(30.0% 0.074 290)` | fill ×9; feeds `--bg-elev`, `--draw-edge` |
-| `--draw-edge` | `#dbd5ed` | `oklch(88.6% 0.032 296)` | `#3f375e` | `oklch(36.4% 0.066 292)` | ring or shadow ×2 |
-| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×13; icon ×2; ring or shadow ×1; feeds `--balloon-ink`, `--card-edge`, `--card-edge-hc` |
-| `--card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | ring or shadow ×10 |
-| `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×12; edge ×5; feeds `--line` |
-| `--balloon-ink` | `#504d5c` | `oklch(42.9% 0.024 295)` | `#a1a1af` | `oklch(71.3% 0.020 286)` | ring or shadow ×2; icon ×2; fill ×1 |
+| `--draw-wait` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2e2650` | `oklch(30.0% 0.074 290)` | fill ×11; feeds `--bg-elev`, `--draw-edge` |
+| `--pic-mark` | `rgb(15 12 30 / 0.72)` | `oklch(16.9% 0.037 290 / 0.72)` | `rgb(15 12 30 / 0.72)` | `oklch(16.9% 0.037 290 / 0.72)` | fill ×1 |
+| `--pic-mark-ring` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | ring or shadow ×1 |
+| `--pic-mark-ink` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | icon ×1 |
+| `--draw-edge` | `#dbd5ed` | `oklch(88.6% 0.032 296)` | `#3f375e` | `oklch(36.4% 0.066 292)` | ring or shadow ×3 |
+| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×18; ring or shadow ×3; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
+| `--card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | ring or shadow ×13; feeds `--card-ring`, `--menu-card-edge`, `--menu-card-line` |
+| `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×18; edge ×3; feeds `--line` |
 | `--quote-page` | `#e8e3fb` | `oklch(92.7% 0.033 295)` | `#201b3c` | `oklch(24.7% 0.061 288)` | fill ×2 |
-| `--sheet-line` | `#ad99fd` | `oklch(74.1% 0.142 292)` | `#7155e8` | `oklch(56.1% 0.212 286)` | fill ×1 |
+| `--sheet-line` | `#ad99fd` | `oklch(74.1% 0.142 292)` | `#7155e8` | `oklch(56.1% 0.212 286)` | fill ×5 |
 | `--quote-face` | `#d9cfff` | `oklch(87.8% 0.066 295)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×1 |
 | `--row-band` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#171723` | `oklch(21.1% 0.024 284)` | fill ×1; feeds `--tile-edge` |
 | `--row-band-sheet` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#171723` | `oklch(21.1% 0.024 284)` | feeds `--row-band` |
+| `--cm-glow` | `rgb(124 92 255 / 0.02)` | `oklch(59.9% 0.230 286 / 0.02)` | `rgb(124 92 255 / 0.03)` | `oklch(59.9% 0.230 286 / 0.03)` | fill ×1 |
 | `--tile-edge` | `#dfdcf0` | `oklch(90.3% 0.027 293)` | `#2b2b39` | `oklch(29.6% 0.025 285)` | ring or shadow ×1 |
 | `--tile-hover` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | feeds `--tile-edge` |
 | `--sheet-top` | `rgb(255 255 255 / 0.85)` | `oklch(100.0% 0.000 none / 0.85)` | `rgb(255 255 255 / 0.1)` | `oklch(100.0% 0.000 none / 0.1)` | ring or shadow ×1 |
@@ -74,7 +77,7 @@ which properties read the token, and how often.
 | `--nav-line-hc` | `rgb(20 23 29 / 0.24)` | `oklch(20.4% 0.013 264 / 0.24)` | `rgb(255 255 255 / 0.24)` | `oklch(100.0% 0.000 none / 0.24)` | feeds `--nav-line` |
 | `--field` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×5 |
 | `--field-line` | `rgb(124 92 255 / 0.82)` | `oklch(59.9% 0.230 286 / 0.82)` | `rgb(167 146 255 / 0.7)` | `oklch(72.4% 0.155 291 / 0.7)` | ring or shadow ×5 |
-| `--tint` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×16; feeds `--quote-face` |
+| `--tint` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×18; feeds `--quote-face` |
 | `--danger-ink` | `#7a0a2d` | `oklch(37.5% 0.142 12)` | `#ffb3c6` | `oklch(84.4% 0.091 3)` | text ×4; edge ×2 |
 | `--danger-fill` | `#b3283f` | `oklch(50.8% 0.174 17)` | `#b3283f` | `oklch(50.8% 0.174 17)` | fill ×2; ring or shadow ×1; edge ×1 |
 | `--new-dot` | `#e64a78` | `oklch(63.8% 0.194 7)` | `#ff6f91` | `oklch(72.5% 0.177 8)` | icon ×3; fill ×1 |
@@ -83,23 +86,28 @@ which properties read the token, and how often.
 | `--heart-2` | `#e33157` | `oklch(60.4% 0.211 15)` | `#ff4d78` | `oklch(68.1% 0.214 11)` | feeds `--mark-2` |
 | `--heart-3` | `#d11a32` | `oklch(55.2% 0.211 23)` | `#ff2d5f` | `oklch(65.1% 0.239 15)` | feeds `--mark-3` |
 | `--heart-paper` | `#e64a78` | `oklch(63.8% 0.194 7)` | `#e64a78` | `oklch(63.8% 0.194 7)` | icon ×1 |
-| `--pill-on-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | fill ×3 |
-| `--pill-on-ink` | `#301c8c` | `oklch(34.1% 0.171 280)` | `#dad1ff` | `oklch(88.3% 0.063 294)` | text ×3 |
+| `--pill-on-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | fill ×3; feeds `--seg-on-fill` |
+| `--pill-on-ink` | `#301c8c` | `oklch(34.1% 0.171 280)` | `#dad1ff` | `oklch(88.3% 0.063 294)` | text ×3; feeds `--seg-on-ink` |
 | `--pill-off-ink` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×2 |
 | `--says-ink` | `#3a24a8` | `oklch(38.9% 0.195 280)` | `#3a24a8` | `oklch(38.9% 0.195 280)` | text ×2 |
 | `--says-glass` | `rgb(255 255 255 / 0.82)` | `oklch(100.0% 0.000 none / 0.82)` | `rgb(255 255 255 / 0.82)` | `oklch(100.0% 0.000 none / 0.82)` | fill ×2 |
+| `--art-fill` | `#fff0bf` | `oklch(95.5% 0.065 93)` | `#3a2e0e` | `oklch(30.7% 0.050 88)` | fill ×1 |
+| `--art-ink` | `#6e4b00` | `oklch(44.0% 0.092 78)` | `#ffd774` | `oklch(89.4% 0.126 88)` | text ×1 |
+| `--art-line` | `#e9b93a` | `oklch(80.8% 0.147 87)` | `#8a6a1c` | `oklch(54.2% 0.100 85)` | ring or shadow ×1 |
 | `--splash-top` | `#0f1218` | `oklch(18.2% 0.013 264)` | `#0f1218` | `oklch(18.2% 0.013 264)` | fill ×1 |
 | `--splash-mid` | `#17143a` | `oklch(22.0% 0.071 282)` | `#17143a` | `oklch(22.0% 0.071 282)` | fill ×1 |
 | `--splash-foot` | `#2e2178` | `oklch(32.5% 0.140 282)` | `#2e2178` | `oklch(32.5% 0.140 282)` | fill ×1 |
+| `--splash-line` | `#c9bfff` | `oklch(83.5% 0.089 292)` | `#c9bfff` | `oklch(83.5% 0.089 292)` | text ×2 |
 
 ### Shadow tokens (x y blur spread colour, layer by layer)
 
 | Token | Light | Dark | Usage |
 |---|---|---|---|
-| `--fill-drop` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | ring or shadow ×7 |
+| `--fill-drop` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | ring or shadow ×8 |
+| `--float-lift` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | feeds `--chip-lift` |
 | `--draw-lift` | `0 1 0 #3c288c at 0.13` | `0 0 0 #000000 at 0` | ring or shadow ×1 |
 | `--card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×14; feeds `--draw-lift` |
-| `--float-drop` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×2 |
+| `--float-drop` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×4 |
 
 ### See-through tokens, on the grounds they can land on
 
@@ -116,7 +124,10 @@ widest Delta E OK between two of those colours: how much the token changes with 
 | `--nav-hover` | 0.08 | `#ede9fa` 1.10 | `#f5f2ff` 1.10 | `#f5f2ff` 1.10 | `#e9e4ff` 1.10 | `#f5f2ff` 1.10 | `#ded5ff` 1.09 | 0.082 |
 | `--grip` | 0.2 | `#cac9ce` 1.53 | `#d0d1d2` 1.53 | `#d0d1d2` 1.53 | `#c6c5d2` 1.52 | `#d0d1d2` 1.53 | `#bdb8d2` 1.51 | 0.074 |
 | `--scrim` | 0.36 | `#a6a4af` 2.27 | `#abaab2` 2.29 | `#abaab2` 2.29 | `#a4a1b2` 2.25 | `#abaab2` 2.29 | `#9c97b2` 2.21 | 0.061 |
+| `--pic-mark` | 0.72 | `#504d5c` 7.57 | `#52505d` 7.87 | `#52505d` 7.87 | `#4f4c5d` 7.43 | `#52505d` 7.87 | `#4b475d` 6.96 | 0.030 |
+| `--pic-mark-ring` | 0.5 | `#fbfafc` 1.04 | `#ffffff` 1.00 | `#ffffff` 1.00 | `#f9f8ff` 1.06 | `#ffffff` 1.00 | `#f3f0ff` 1.13 | 0.044 |
 | `--card-line` | 0.34 | `#cdc1fc` 1.54 | `#d2c8ff` 1.56 | `#d2c8ff` 1.56 | `#cbbeff` 1.52 | `#d2c8ff` 1.56 | `#c3b3ff` 1.47 | 0.059 |
+| `--cm-glow` | 0.02 | `#f5f2fa` 1.02 | `#fcfcff` 1.02 | `#fcfcff` 1.02 | `#f1edff` 1.02 | `#fcfcff` 1.02 | `#e5ddff` 1.02 | 0.087 |
 | `--tile-hover` | 0.34 | `#cdc1fc` 1.54 | `#d2c8ff` 1.56 | `#d2c8ff` 1.56 | `#cbbeff` 1.52 | `#d2c8ff` 1.56 | `#c3b3ff` 1.47 | 0.059 |
 | `--sheet-top` | 0.85 | `#fefefe` 1.07 | `#ffffff` 1.00 | `#ffffff` 1.00 | `#fdfdff` 1.10 | `#ffffff` 1.00 | `#fbfaff` 1.23 | 0.013 |
 | `--rule` | 0.1 | `#e6e2f2` 1.17 | `#eeecf6` 1.17 | `#eeecf6` 1.17 | `#e3def6` 1.17 | `#eeecf6` 1.17 | `#d8d0f6` 1.16 | 0.081 |
@@ -139,7 +150,10 @@ widest Delta E OK between two of those colours: how much the token changes with 
 | `--nav-hover` | 0.08 | `#18182a` 1.07 | `#1f1d35` 1.08 | `#2a234b` 1.09 | `#1f1a3b` 1.08 | `#1f1d35` 1.08 | `#392e65` 1.09 | 0.138 |
 | `--grip` | 0.22 | `#44464b` 1.99 | `#4a4a53` 2.03 | `#535066` 2.04 | `#4a4859` 2.01 | `#4a4a53` 2.03 | `#60597d` 1.99 | 0.103 |
 | `--scrim` | 0.5 | `#08090c` 1.06 | `#0c0c12` 1.10 | `#120f1e` 1.19 | `#0c0a15` 1.09 | `#0c0c12` 1.10 | `#1a152c` 1.36 | 0.084 |
+| `--pic-mark` | 0.72 | `#0f0e1c` 1.02 | `#110f1f` 1.06 | `#151126` 1.16 | `#110e21` 1.05 | `#110f1f` 1.06 | `#19142e` 1.36 | 0.046 |
+| `--pic-mark-ring` | 0.5 | `#87888c` 5.32 | `#8b8b91` 5.24 | `#918e9d` 4.99 | `#8b8a94` 5.24 | `#8b8b91` 5.24 | `#9994ac` 4.47 | 0.060 |
 | `--card-line` | 0.26 | `#373354` 1.58 | `#3c375c` 1.60 | `#453c6e` 1.61 | `#3c3561` 1.60 | `#3c375c` 1.60 | `#514583` 1.57 | 0.102 |
+| `--cm-glow` | 0.03 | `#12141f` 1.02 | `#1a192a` 1.03 | `#262041` 1.03 | `#1a1630` 1.03 | `#1a192a` 1.03 | `#352c5d` 1.03 | 0.148 |
 | `--tile-hover` | 0.4 | `#4c4574` 2.16 | `#51487b` 2.17 | `#584c89` 2.14 | `#51467f` 2.17 | `#51487b` 2.17 | `#61549b` 2.01 | 0.080 |
 | `--sheet-top` | 0.1 | `#272a2f` 1.30 | `#2e2e39` 1.33 | `#39344f` 1.35 | `#2e2c3f` 1.32 | `#2e2e39` 1.33 | `#473f69` 1.36 | 0.128 |
 | `--rule` | 0.12 | `#212134` 1.19 | `#28263d` 1.21 | `#332c53` 1.23 | `#282344` 1.21 | `#28263d` 1.21 | `#41366c` 1.23 | 0.128 |
@@ -156,6 +170,7 @@ widest Delta E OK between two of those colours: how much the token changes with 
 
 - `--ink`, `--btn2-ink`
 - `--ink-2`, `--nav-ink`
+- `--on-fill`, `--pic-mark-ink`
 - `--btn2-bg`, `--tint`
 - `--btn2-line`, `--tile-hover`
 - `--row-bg`, `--card`
@@ -171,18 +186,18 @@ None.
 
 ## The Pad and Flip (`skribl/static/styles.css`)
 
-94 colour tokens.
+95 colour tokens.
 
 | Token | Light HEX/sRGB | Light OKLCH | Dark HEX/sRGB | Dark OKLCH | Usage |
 |---|---|---|---|---|---|
 | `--surface-base` | `#fbfcfd` | `oklch(99.1% 0.002 248)` | `#0b0d12` | `oklch(15.9% 0.011 268)` | fill ×3; ring or shadow ×1 |
-| `--surface-raised` | `#f7f5fa` | `oklch(97.3% 0.007 304)` | `#0f1218` | `oklch(18.2% 0.013 264)` | fill ×9; ring or shadow ×2; feeds `--raised-edge` |
+| `--surface-raised` | `#f7f5fa` | `oklch(97.3% 0.007 304)` | `#0f1218` | `oklch(18.2% 0.013 264)` | fill ×9; ring or shadow ×3; feeds `--raised-edge` |
 | `--surface-panel` | `#f1f3f7` | `oklch(96.4% 0.006 265)` | `#13161c` | `oklch(20.0% 0.013 264)` | fill ×4 |
 | `--surface-control` | `#edf0f4` | `oklch(95.4% 0.006 255)` | `#171b23` | `oklch(22.2% 0.017 264)` | fill ×12; feeds `--control-edge`, `--control-edge-strong` |
 | `--surface-control-hover` | `#e2e7ee` | `oklch(92.6% 0.011 257)` | `#1c212c` | `oklch(24.8% 0.022 266)` | fill ×12 |
 | `--surface-nudge` | `#dde3ec` | `oklch(91.4% 0.014 258)` | `#232734` | `oklch(27.5% 0.025 271)` | fill ×1 |
 | `--surface-nudge-hover` | `#d1d9e5` | `oklch(88.3% 0.019 258)` | `#2c3140` | `oklch(31.5% 0.028 270)` | fill ×1 |
-| `--surface-deep` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#06070a` | `oklch(12.9% 0.008 269)` | fill ×5; feeds `--deep-edge`, `--dot-ring` |
+| `--surface-deep` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#06070a` | `oklch(12.9% 0.008 269)` | fill ×6; feeds `--deep-edge`, `--dot-ring` |
 | `--surface-sheet` | `#f3f5f8` | `oklch(96.9% 0.005 258)` | `#12151b` | `oklch(19.5% 0.013 264)` | fill ×3; feeds `--dot-ring` |
 | `--surface-sheet-2` | `#eff2f6` | `oklch(96.0% 0.006 255)` | `#14171e` | `oklch(20.5% 0.015 267)` | fill ×5 |
 | `--surface-well` | `#eaeef4` | `oklch(94.8% 0.009 258)` | `#161a22` | `oklch(21.7% 0.017 264)` | fill ×1 |
@@ -213,25 +228,25 @@ None.
 | `--deep-edge` | `#d9d9d9` | `oklch(88.5% 0.000 none)` | `#1c1d20` | `oklch(23.2% 0.005 271)` | ring or shadow ×1 |
 | `--raised-edge` | `#e1dfe4` | `oklch(90.6% 0.006 304)` | `#1c1f25` | `oklch(23.9% 0.012 264)` | ring or shadow ×1 |
 | `--hairline` | `rgb(0 0 0 / 0.09)` | `oklch(0.0% 0.000 none / 0.09)` | `rgb(255 255 255 / 0.055)` | `oklch(100.0% 0.000 none / 0.055)` | edge ×30; ring or shadow ×9; fill ×2 |
-| `--hairline-strong` | `rgb(0 0 0 / 0.15)` | `oklch(0.0% 0.000 none / 0.15)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | edge ×14; ring or shadow ×2 |
-| `--text-primary` | `#11161e` | `oklch(19.9% 0.018 260)` | `#f6f7f9` | `oklch(97.6% 0.003 265)` | text ×96; fill ×3; ring or shadow ×1; feeds `--row-line` |
-| `--text-secondary` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×81; fill ×4; feeds `--text-muted`, `--text-soft`, `--text-soft-2` … |
-| `--text-muted` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×23; edge ×1 |
+| `--hairline-strong` | `rgb(0 0 0 / 0.15)` | `oklch(0.0% 0.000 none / 0.15)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | edge ×17; ring or shadow ×4 |
+| `--text-primary` | `#11161e` | `oklch(19.9% 0.018 260)` | `#f6f7f9` | `oklch(97.6% 0.003 265)` | text ×98; fill ×3; ring or shadow ×1; feeds `--row-line` |
+| `--text-secondary` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×89; fill ×4; feeds `--text-muted`, `--text-soft`, `--text-soft-2` … |
+| `--text-muted` | `#3b4251` | `oklch(37.9% 0.027 265)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×26; edge ×1 |
 | `--text-dim` | `#8c94a3` | `oklch(66.5% 0.024 263)` | `#575f6e` | `oklch(48.4% 0.026 263)` | text ×2 |
 | `--text-muted-hc` | `#3d4452` | `oklch(38.6% 0.026 264)` | `#b8bfcc` | `oklch(80.3% 0.020 263)` | feeds `--text-muted` |
 | `--text-dim-hc` | `#4f5765` | `oklch(45.5% 0.025 262)` | `#9aa2b1` | `oklch(71.1% 0.024 263)` | feeds `--text-dim` |
 | `--hairline-hc` | `rgb(0 0 0 / 0.28)` | `oklch(0.0% 0.000 none / 0.28)` | `rgb(255 255 255 / 0.22)` | `oklch(100.0% 0.000 none / 0.22)` | feeds `--hairline` |
 | `--hairline-strong-hc` | `rgb(0 0 0 / 0.42)` | `oklch(0.0% 0.000 none / 0.42)` | `rgb(255 255 255 / 0.34)` | `oklch(100.0% 0.000 none / 0.34)` | feeds `--hairline-strong` |
-| `--brand-ink` | `#4a33c2` | `oklch(44.7% 0.209 281)` | `#9179ff` | `oklch(66.2% 0.191 288)` | text ×2 |
+| `--brand-ink` | `#4a33c2` | `oklch(44.7% 0.209 281)` | `#9179ff` | `oklch(66.2% 0.191 288)` | text ×1 |
 | `--header-rim` | `rgb(255 255 255 / 0.9)` | `oklch(100.0% 0.000 none / 0.9)` | `rgb(0 0 0 / 0.55)` | `oklch(0.0% 0.000 none / 0.55)` | ring or shadow ×1; feeds `--glass` |
 | `--glass-fill` | `rgb(234 238 244 / 0.78)` | `oklch(94.8% 0.009 258 / 0.78)` | `rgb(23 26 34 / 0.78)` | `oklch(21.8% 0.016 269 / 0.78)` | fill ×4 |
 | `--glass-drop` | `rgb(20 24 40 / 0.14)` | `oklch(21.3% 0.032 273 / 0.14)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | feeds `--glass` |
-| `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×20; feeds `--menu-paper-edge` |
-| `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×55; ring or shadow ×1; feeds `--menu-card-edge` |
-| `--menu-card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | fill ×7; ring or shadow ×3; edge ×2 |
+| `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×23; feeds `--menu-paper-edge` |
+| `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×51; ring or shadow ×2; feeds `--menu-card-edge` |
+| `--menu-card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | fill ×8; ring or shadow ×2; edge ×2 |
 | `--menu-card-rule` | `rgb(80 60 170 / 0.1)` | `oklch(44.4% 0.168 286 / 0.1)` | `rgb(167 146 255 / 0.12)` | `oklch(72.4% 0.155 291 / 0.12)` | edge ×6; ring or shadow ×1 |
-| `--seg-on-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | fill ×25 |
-| `--seg-on-ink` | `#301c8c` | `oklch(34.1% 0.171 280)` | `#dad1ff` | `oklch(88.3% 0.063 294)` | text ×30 |
+| `--seg-on-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | fill ×26 |
+| `--seg-on-ink` | `#301c8c` | `oklch(34.1% 0.171 280)` | `#dad1ff` | `oklch(88.3% 0.063 294)` | text ×32 |
 | `--press-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.38)` | `oklch(59.9% 0.230 286 / 0.38)` | fill ×3 |
 | `--press-ring` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#a593ff` | `oklch(72.4% 0.154 290)` | ring or shadow ×4 |
 | `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×25; ring or shadow ×1 |
@@ -241,14 +256,15 @@ None.
 | `--off-ink` | `#9088b6` | `oklch(65.1% 0.068 292)` | `#756e9c` | `oklch(56.3% 0.071 291)` | text ×2 |
 | `--tip-well` | `#f0ecff` | `oklch(95.2% 0.026 296)` | `#16112b` | `oklch(20.0% 0.051 290)` | fill ×1 |
 | `--count-fill` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2b2450` | `oklch(29.3% 0.078 288)` | fill ×1 |
-| `--draw-wait` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2e2650` | `oklch(30.0% 0.074 290)` | fill ×1 |
-| `--accent` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×28; focus ×6; text ×5; ring or shadow ×4; edge ×3; stop-color ×1; icon ×1; feeds `--focus-ring`, `--ui-active`, `--ui-hi` … |
+| `--draw-wait` | `#ece6ff` | `oklch(93.7% 0.034 297)` | `#2e2650` | `oklch(30.0% 0.074 290)` | fill ×2 |
+| `--accent` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×27; text ×6; ring or shadow ×6; focus ×5; edge ×3; stop-color ×1; icon ×1; feeds `--focus-ring`, `--ui-active`, `--ui-hi` … |
 | `--accent-2` | `#5b8cff` | `oklch(66.2% 0.179 265)` | `#5b8cff` | `oklch(66.2% 0.179 265)` | stop-color ×1; fill ×1 |
 | `--accent-bright` | `#9179ff` | `oklch(66.2% 0.191 288)` | `#9179ff` | `oklch(66.2% 0.191 288)` | fill ×3; text ×1; edge ×1; feeds `--brand-ink` |
-| `--accent-fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×33; ring or shadow ×1 |
+| `--accent-fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×34; ring or shadow ×1 |
 | `--accent-2-fill` | `#3f6ae0` | `oklch(56.0% 0.186 266)` | `#3f6ae0` | `oklch(56.0% 0.186 266)` | fill ×1 |
+| `--accent-fill-lilac` | `#efeaff` | `oklch(94.7% 0.029 297)` | `#efeaff` | `oklch(94.7% 0.029 297)` | text ×1 |
 | `--accent-glow` | `rgb(0 0 0 / 0.16)` | `oklch(0.0% 0.000 none / 0.16)` | `rgb(0 0 0 / 0.32)` | `oklch(0.0% 0.000 none / 0.32)` | ring or shadow ×2 |
-| `--ui-hi` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×22; text ×10; fill ×8; ring or shadow ×4; native control ×2; icon ×1; edge ×1 |
+| `--ui-hi` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×24; text ×10; fill ×8; ring or shadow ×4; native control ×2; icon ×1; edge ×1 |
 | `--ui-active` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×5; feeds `--switch-off` |
 | `--ui-line` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | edge ×8; ring or shadow ×2 |
 | `--focus-ring` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×9 |
@@ -265,9 +281,9 @@ None.
 | `--good` | `#0a7350` | `oklch(49.3% 0.103 163)` | `#30e8a7` | `oklch(82.8% 0.169 163)` | fill ×2 |
 | `--accent-tint` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#d6ccff` | `oklch(87.0% 0.071 294)` | text ×1 |
 | `--accent-tint-2` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#d5cfff` | `oklch(87.5% 0.066 291)` | not read in this sheet |
-| `--accent-ink` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | text ×23; fill ×2 |
-| `--menu-card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×3; feeds `--card-ring` |
-| `--menu-paper-edge` | `#cbbeff` | `oklch(83.4% 0.091 293)` | `#3c3561` | `oklch(35.8% 0.076 290)` | edge ×1; feeds `--paper-ring` |
+| `--accent-ink` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | text ×28; fill ×2; ring or shadow ×1 |
+| `--menu-card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×2; feeds `--card-ring` |
+| `--menu-paper-edge` | `#cbbeff` | `oklch(83.4% 0.091 293)` | `#3c3561` | `oklch(35.8% 0.076 290)` | ring or shadow ×1; edge ×1; feeds `--paper-ring` |
 | `--on-glass-2` | `#3b4251` | `oklch(37.9% 0.027 265)` | – | – | feeds `--text-muted`, `--text-secondary`, `--text-soft` … |
 
 ### Shadow tokens (x y blur spread colour, layer by layer)
@@ -277,10 +293,10 @@ None.
 | `--label-edge` | `0 1 0 #ffffff at 0.95` | `0 1 0 #000000 at 0.55` | text shadow ×1 |
 | `--glass` | `0 0 0 1 #ffffff at 0.9`; `0 1 2 #141828 at 0.14` | `0 0 0 1 #000000 at 0.55`; `0 1 2 #000000 at 0.5` | ring or shadow ×12 |
 | `--fill-drop` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | `inset 0 1 0 #ffffff at 0.32`; `inset 0 -1 0 #241078 at 0.34`; `0 1 2 #3c288c at 0.36` | ring or shadow ×3 |
-| `--menu-card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×15 |
-| `--chip-lift` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×17 |
-| `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×39 |
-| `--paper-ring` | `0 0 0 1 #cbbeff` | `0 0 0 1 #3c3561` | ring or shadow ×7 |
+| `--menu-card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×14 |
+| `--chip-lift` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×15 |
+| `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×35 |
+| `--paper-ring` | `0 0 0 1 #cbbeff` | `0 0 0 1 #3c3561` | ring or shadow ×8 |
 
 ### See-through tokens, on the grounds they can land on
 
@@ -371,18 +387,17 @@ or a near miss.
 | `--nav-on` | `--text-primary` | `#14171d` / `#11161e` | `#ffffff` / `#f6f7f9` | 0.0242 |
 | `--quote-page` | `--surface-tint-lit` | `#e8e3fb` / `#e6e0ff` | `#201b3c` / `#1a1830` | 0.0269 |
 | `--draw-edge` | `--btn2-hover` | `#dbd5ed` / `#ddd4ff` | `#3f375e` / `#3b3166` | 0.0273 |
-| `--balloon-ink` | `--text-dim-hc` | `#504d5c` / `#4f5765` | `#a1a1af` / `#9aa2b1` | 0.0293 |
 | `--row-band-sheet` | `--surface-pop` | `#ffffff` / `#ffffff` | `#171723` / `#1b1f27` | 0.0299 |
 | `--row-band` | `--surface-pop` | `#ffffff` / `#ffffff` | `#171723` / `#1b1f27` | 0.0299 |
 
-Exact copies: 17 of the site's 64 colour tokens.
+Exact copies: 17 of the site's 71 colour tokens.
 
 ## What the stylesheets say
 
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
-| `social/static/social.css` | 99 | 13 | 18 | 7 | 78 | 0 | 3 | 1 |
-| `skribl/static/styles.css` | 160 | 216 | 42 | 21 | 166 | 30 | 3 | 1 |
+| `social/static/social.css` | 129 | 13 | 16 | 9 | 95 | 0 | 7 | 1 |
+| `skribl/static/styles.css` | 169 | 216 | 41 | 21 | 168 | 30 | 3 | 1 |
 | `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 30 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
 | `skribl/static/pagemenu.css` | 20 | 1 | 4 | 0 | 5 | 0 | 0 | 0 |

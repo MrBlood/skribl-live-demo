@@ -804,13 +804,6 @@ html.is-app body.facepad-open { position: static; top: auto; overflow: hidden; }
 .home-steps-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .home-steps-note { margin: 0 4px 16px; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
 .home-steps .btn-primary { justify-content: center; width: 100%; min-height: 50px; font-size: 17px; }
-/* THE SKRIBL CARD (_homescreen.html, skriblSteps; the cohesion review's sixth
-   decision): Got it is the site's plain wide button, 10px under Copy link, as
-   mocked; what Copy link says rises above the two (the sheet stands on the
-   screen's foot, so they hold still as it shows), the URL broken where it
-   must be when it is to be copied by hand. */
-.home-steps .btn-primary + .btn { margin-top: 10px; }
-.home-steps-said { margin: 0 4px 12px; color: var(--ink); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 
 /* ---- the frame on a desk: THE RAIL -------------------------------------- */
 @media (min-width: 900px) {
@@ -2615,9 +2608,6 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
    with the mock's 12px corners where the icon has no shape of its own (a
    post's row, the bar's tabs); a pill keeps its own (:where adds nothing). */
 :where(.lc-target) { border-radius: 12px; }
-/* An app's own icon in small (Skribl on your Home Screen, round nine): the
-   row's icon size, with the corners an icon has at that size. */
-.post-act .ic-app { flex: none; border-radius: 6px; }
 .post-act.is-danger, .post-act.is-danger .ic { color: var(--danger-ink); }
 /* BOOKMARKS (the bookmarks mock, the owner's "All yes", Nov 14): the ribbon
    in our pen in the row's own icon ink, its inside empty; once the post is
@@ -4609,7 +4599,7 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
 }
 .wt-slide > .post-card { position: absolute; inset: 0; margin: 0 auto; max-width: 760px; padding: 0; }
 .wt-slide > .post-card::before { content: none; }
-.wt-slide .post-card > .rp-by, .wt-slide .post-card > .pin-by, .wt-slide .gal-quote, .wt-slide .hands-note { display: none; }
+.wt-slide .post-card > .rp-by, .wt-slide .post-card > .pin-by, .wt-slide .hands-note { display: none; }
 /* THE SLIDE IS A GRID (the owner's phone, Nov 28: "the text is over the
    user", and the comment button sat on the drawing's corner). Whose it is,
    the words and the line were each pinned at a height of their own from the

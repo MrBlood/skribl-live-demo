@@ -373,8 +373,12 @@ code they describe changes; a config check before a release) and not its maratho
    not maintained after. The stories behind the rules below live there.
 3. **`docs/SESSION-CONTEXT.md`**: checking the ground, getting a server
    (`harness/bootstrap.sh`), the seal as actually executed, how the owner works.
-4. **`FUTURE.md`** for direction, **`docs/INTEGRATION.md`** to mount Skribl
-   into another Flask app.
+4. **`FUTURE.md`** for direction and the order of work (its 6ay),
+   **`docs/INTEGRATION.md`** for Skribl's seams, the contract by which Blooby
+   uses its drawing engine (a host of its own is history since Dec 13).
+5. **At the end, before the next session: `docs/TIDY.md`**: what a session
+   can lose and what keeps it, where mess gathers, and the half-hour that
+   leaves every place true.
 
 Conversations are not the memory; these files are. Prefer a fresh session
 reading them over a long one carrying a compacted summary.
