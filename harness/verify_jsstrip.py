@@ -472,8 +472,15 @@ with sync_playwright() as sp:
     # LET_DRY_MS, the cap every gap of the replay's clock asks, a Let it dry's
     # kept up to a second. Nothing to spend first: lib/watercolor.js arrives
     # after the clock is built. 170,903 measured, 6 B under the target line.
+    # And RAISED, in both places together, by a new drawing's ground from its
+    # first frame (Dec 20, a bug found filming M1's mock: the Pad came up
+    # black in the light theme until editor_draft.js gave it Paper), +55 B:
+    # app.js's bgColor reads lib/canvasground.js's first, which the editors
+    # load before it and the player never does. Nothing to spend first: the
+    # one read has to be in app.js, where the ground is first painted.
+    # 170,958 measured, 6 B under the target line.
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 170_903,
+          lean_total <= 170_958,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
@@ -720,7 +727,11 @@ with sync_playwright() as sp:
     # AND 209 B MORE at the owner's "All yes" to Let it dry in every replay
     # (W1, Dec 19): the cap every gap of the replay's clock asks (app.js
     # pauseAfter, LET_DRY_MS); lib/watercolor.js arrives too late to hold it.
-    _target = 170_909
+    #
+    # AND 55 B MORE for a new drawing's ground from its first frame (Dec 20):
+    # app.js's bgColor reads lib/canvasground.js's first, so the Pad no
+    # longer comes up black in the light theme.
+    _target = 170_964
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,

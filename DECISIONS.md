@@ -69341,3 +69341,54 @@ LEARNED, FOR THE NEXT SESSION:
   `with sync_playwright() as p:`, gives people by passkey and posts. A
   "long" drawing needs many short gaps (2,600 points 30ms apart), since the
   player skips long pauses.
+
+## After v331 -- A new drawing's ground from its first frame: the light theme's black flash (a bug found filming M1's mock, Dec 20)
+
+FOUND, Dec 20 in the morning, filming first opens for M1's mock (FUTURE.md
+6ay, 18: a recording, which reads nothing on the page). In the light theme
+the Pad's canvas came up black with Dark ringed in its empty-canvas row, for
+five frames at 20 fps on the slow phone (a quarter of a second; a frame or
+a few on a quick one), then turned to Paper. On a phone and a desk, today
+and with the editors' scripts joined alike. Flip's canvas never flashed, but
+both editors' rows rang Dark before Paper. A bug, so no mock: it merges on
+green.
+
+WHY. app.js started `bgColor` on the dark canvas (`#0d0f14`, the canvas
+default since the first Skribl) and painted it as it laid the canvas out;
+only editor_draft.js, thirteen scripts later (the Pad's 126th of 126),
+gave a new drawing the theme's ground (lib/canvasground.js `start()`). And
+the draw drawer's template lights the dark swatch, which lib/paperpick.js
+rings the row from.
+
+THE FIX, shared by both editors:
+- lib/canvasground.js works out `first`, the theme's ground, when it loads
+  (before lib/paperpick.js, app.js and flip.js, in both templates), and
+  lights the drawer's swatch for it.
+- app.js and flip.js start `bgColor` from it. `start()` still gives a new
+  drawing its ground, so the theme's `follow()` is unchanged, and a restored
+  draft still brings its own.
+- The player shares app.js but loads no canvasground: a posted drawing
+  brings its own ground, and the player's start stays the dark canvas.
+- A draft on another ground still changes once as it comes back, as it
+  always did: before any script the stylesheet shows the canvas in the
+  theme's colour, so a Dark draft in the light theme went light to dark at
+  app.js before, and light to dark at editor_draft.js now. What is gone is
+  the extra trip to black for a new drawing or a Paper draft.
+
+PAD AND FLIP: shared (one module). Flip's own line matches the Pad's start;
+no row can fail without it (Flip paints its ground in its canvas, after
+`start()`), so it is said here rather than pinned.
+
+THE CHECK, verify_theme 5 (four rows): a MutationObserver installed before
+the page parses records each ground the Pad's canvas is given and each paper
+the row rings, read after, so it paints nothing and reads no box. Red on
+the tree before the fix (the Pad's canvas given dark three times, then
+Paper; both rows `#0d0f14` then `#f6f2ea`). Each half reverted alone turns
+its own rows red: app.js's start the Pad's canvas row, canvasground's swatch
+both rows. The dark theme's row shows the record does see the dark ground.
+
+BUDGET: the player loads app.js, so both its ratchets rise by the one read,
++55 B (verify_jsstrip, verify_player_isolation), 170,958 measured.
+
+NOT TESTED HERE: Safari and the owner's iPhone. The tell: in the light theme,
+the Pad opened fresh comes up on Paper with no black blink.

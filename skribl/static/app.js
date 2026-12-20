@@ -63,7 +63,11 @@ function updateShapeCursor(x, y) {
   shapeCursor.style.top = y + 'px';
 }
 
-let bgColor = '#0d0f14';
+// A new drawing's ground from the first frame: the theme's (lib/canvasground.js
+// first, loaded before this file; Dec 20, the Pad came up black in the light
+// theme until editor_draft.js gave it Paper). The player loads no canvasground,
+// and a posted Skribl brings its own ground, so there it stays the dark canvas.
+let bgColor = window.SkriblCanvasGround ? SkriblCanvasGround.first : '#0d0f14';
 // THE PAPER (the papers, A: the owner's "All yes", Dec 14): the grain the
 // drawing is on (lib/grain.js), '' for Plain, kept beside its colour as
 // background.grain. Read as it was saved, so a paper this page does not know
