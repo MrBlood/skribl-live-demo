@@ -69597,15 +69597,15 @@ MERGED (each with its own entry above; Mountain Time):
   rig kept as tools (harness/tools/h2front.py, joinscripts.js; firstopen.py's
   PROFILE).
 
-MAIN: after #1419 (4d20812), every job green, read 9:40 AM (both databases'
+MAIN: after #1421 (006fc85) and #1419 (4d20812), every job green, read 11:31 and 9:40 AM (both databases'
 sixteen shards, the MP4, Firefox, WebKit, the main watch). The red after
 #1417 (3ebb3d3, sqlite 5/8: verify_drawerreveal's 241 ms frame and
 verify_sheetstill's glide on time) was the box: green on PostgreSQL in the
 same run, on the next run (221/221, 28/28) and on CI's re-run of that job on
 the same commit; main's watch closed its issue (#1420). After #1418 the run
-was cancelled by #1419's. After #1421 (006fc85): Firefox, the MP4 and WebKit
-green, the shards part way at 10:59 AM: NOT READ, and this entry's merge
-will start one more.
+was cancelled by #1419's. After #1421 (006fc85): every job green, read
+11:31 AM (this entry's merge waited for it, so as not to cancel it). This
+entry's merge starts one more: docs and tools only.
 
 OPEN: this entry's pull request, nothing else. No server of the session's,
 no worktree, no stash. The hourly check-in is deleted once the owner is
@@ -69656,9 +69656,9 @@ THE OWNER'S CALLS ON FILE:
   measured where it happens: read it there after some taps before changing
   anything about speed (the trip, the server, or the phone).
 
-THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge (and
-#1421's if it is still the newest), every job. Then 20, N7: read the record
-(FUTURE.md and the ideas page's N7), mock it first.
+THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
+every job. Then 20, N7: read the record (FUTURE.md and the ideas page's N7),
+mock it first.
 
 STALENESS, CHECKED (Dec 20, by docs/TIDY.md):
 - START-HERE: the live demo (the Health Check Path seen set; edge caching,
