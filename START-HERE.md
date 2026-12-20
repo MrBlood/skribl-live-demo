@@ -734,7 +734,7 @@ made through the site as people use it, by `harness/tools/demo_people.py`
 real pen input in the site's own Pad and Flip, so every tile shows its
 picture. Their passkeys lived in that session's scratch folder and went with
 it; to act as them again, ask the owner for a sign-in link each (Settings,
-Invites and sign-in links).
+Running Blooby, Invites: since Dec 20 Invites is on Running Blooby's page).
 
 **Since Dec 13 the public address is blooby.app** (Blooby is the one home):
 the demo's address sends a browser on to the same page there
@@ -1146,8 +1146,8 @@ that fails or takes over two minutes is logged and left: the demo serves, and
 the site's sign-in answers a kind 503 until its tables are there.
 
 **The health check, `/healthz`** (`app.py` `_health`, `social.ready`; the
-owner's "All yes", Nov 29), set as the Render service's **Health Check Path**,
-holds such a deploy back: a new deploy takes traffic only once it answers 200,
+owner's "All yes", Nov 29), set as the Render service's **Health Check Path**
+(seen set on the owner's phone, Dec 20), holds such a deploy back: a new deploy takes traffic only once it answers 200,
 and the one before keeps serving meanwhile. It answers 503 for what a deploy
 can get wrong: the site meant to start and not started, its tables missing, or
 behind the code (nothing stamped in `social_alembic_version`, or only
@@ -1158,6 +1158,15 @@ says so: the start command's migration reaches the database before gunicorn
 starts, and Render takes the traffic from a serving instance that answers 503
 for 15 seconds and restarts it at 60, which would take the editors down with
 the database.
+
+**Edge caching** (the service's Settings, Edge Caching: "Common static files",
+turned on by the owner Dec 20, at no listed charge): a file whose address
+carries its content's fingerprint (`?v=`, `public, max-age=31536000,
+immutable`) comes from Render's edge after the first ask (`cf-cache-status:
+HIT`); a page is `no-store` (`DYNAMIC`) and a protected picture `no-store`
+(`BYPASS`), so nothing private is kept. Render empties it on every deploy,
+so the first minutes after one still reach the server. Running Blooby's
+"Pages answer in" counts pages only, which are never cached.
 
 On Render, the middle two run together from the dashboard **Start Command**
 (`python -m alembic upgrade head && gunicorn app:app`) — set in v270, when it

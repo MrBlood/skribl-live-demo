@@ -110,7 +110,17 @@ command is in WORKING-AGREEMENTS.md), `editordup.py` measures what Pad and Flip
 still duplicate, and `mainwatch.py` reads main's battery for the CI job that
 opens an issue on red. `firstopen.py` times a first open of each editor at a
 slow phone's speed (files, bytes, first paint, ready to draw, the phone's busy
-time; FUTURE.md 6af). The rest are below.
+time; FUTURE.md 6af), or a mid or quick one (`PROFILE`). The rest are below.
+
+`h2front.py` puts HTTP/2, as phones reach Blooby, in front of a local server,
+and can load an editor's deferred scripts in one file, two, eight, or eight
+with drawing first (its `MODE`; DECISIONS.md, "M1, measured on three
+phones"): `firstopen.py` reads through it. It joins scripts with
+`joinscripts.js`, which keeps each file behaving as its own script (scripts
+glued as they are break: a later file's function hoisted where an earlier
+file's typeof guard finds it). A measuring rig for FUTURE.md 18b; nothing
+ships joined. Its docstring says how to run it (hypercorn and httpx in a
+venv of its own, node with acorn and magic-string, a certificate of its own).
 
 `coloraudit.py` makes `docs/COLOR-TOKENS.md`: every colour token of the site
 and of the editors as a browser resolves it, light and dark, as HEX or sRGB
