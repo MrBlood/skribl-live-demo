@@ -285,7 +285,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     answer): on your own post with a drawing of your own (never a draw-back,
     which holds somebody else's lines too), not taken down, the repost sheet's
     third line, asking the site for a copy (posts.post_again). -#}
-{%- if c.mine and c.post and c.post.skribl_id and not c.post.is_drawback and not c.post.taken_down_at %} data-again="{{ url_for('social.post_again', public_id=c.post.public_id) }}"{% endif %}
+{#- BACK TO YOUR STUDIO (the owner's "Yes" to the mock's A, Dec 20): where
+    Post again is, a post of your own with a drawing of your own, the ⋯'s
+    last line in its first card; its name, an art post's title, for the
+    sheet that asks (posts.post_to_studio). -#}
+{%- if c.mine and c.post and c.post.skribl_id and not c.post.is_drawback and not c.post.taken_down_at %} data-again="{{ url_for('social.post_again', public_id=c.post.public_id) }}" data-studio="{{ url_for('social.post_to_studio', public_id=c.post.public_id) }}"{% if c.post.title %} data-studio-name="{{ c.post.title }}"{% endif %}{% endif %}
 {%- endmacro %}
 
 {% macro rp_data(c) -%}
@@ -486,6 +490,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {% if me %}<button class="post-act" type="button" data-act="detach" data-detach="{{ url_for('social.post_detach', public_id='__ID__') }}" hidden>{{ ic.quote() }}<span data-detach-words>Take my drawing out</span></button>{% endif %}
       {% if me %}<button class="post-act mu-act qt-act" type="button" data-act="quiet" hidden>{{ ic.bell_off() }}<span class="mu-words"><b data-quiet-name>Quiet this post</b><span class="mu-say" data-quiet-say>Its comments and draw-backs stop reaching your Activity. Nobody is told.</span></span></button>{% endif %}
       {% if me %}{{ mute_row('', false, 'post') }}{% endif %}
+      {#- BACK TO YOUR STUDIO (the owner's "Yes" to the mock's A, Dec 20):
+          your own drawing in a post, a draft again; asked once (its sheet,
+          below). posts.js shows it where the card has data-studio. #}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="studio" hidden>{{ ic.draft(fit=true) }}<span class="mu-words"><b>Back to your Studio</b><span class="mu-say">Off Home and your page. A draft again, until you release it.</span></span></button>{% endif %}
     </div>
     {#- HER SAY, WHO CAN DRAW BACK (the owner's "All yes to everything", Nov
         20; _who.html): on her own post that can be drawn back on, a card of
@@ -592,6 +600,26 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     </div>
   </div>
 </div>
+
+{#  BACK TO YOUR STUDIO, asked once (the owner's "Yes" to the mock's A, Dec
+    20): where it goes, where it waits, and what stays behind, said before
+    anything happens. Move it back in the purple of an action, not Delete's
+    red: nothing drawn is lost. Done, the Studio, where it waits. #}
+{% if me %}{% set tv_name = flows_ui.name if flows_ui is defined else 'Flows' %}
+<div class="make post-sheet" id="studioSheet" hidden>
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="make-title" id="studioTitle">Back to your Studio?</h2>
+    <p class="post-lede" data-studio-lede data-it="It leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts and comments don’t come with it."
+       data-named="{name} leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts and comments don’t come with it.">It leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts and comments don’t come with it.</p>
+    <p class="say post-say" data-studio-say role="status" hidden></p>
+    <div class="post-sheet-acts">
+      <button class="btn btn-big" type="button" data-make-close>Keep it here</button>
+      <button class="btn btn-primary btn-big" type="button" data-studio-now>Move it back</button>
+    </div>
+  </div>
+</div>{% endif %}
 {%- endmacro %}
 
 {% macro post_words() -%}
@@ -660,6 +688,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="report_limited">Too many reports from here right now. Try again later.</span>
   <span data-word="done">Done</span>
   <span data-word="deleting">Deleting…</span>
+  <span data-word="moving">Moving it back…</span>
   <span data-word="deleted">Your post is gone, its drawing with it.</span>
   <span data-word="deleted_c">Your comment is gone.</span>
   <span data-word="kw_sheet_p">This post</span>

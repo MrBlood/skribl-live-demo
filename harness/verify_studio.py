@@ -2665,6 +2665,187 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(21, exc)
 
+    # ------------------------------------------------------------------ 22
+    if part(22, "back to your Studio: your own posted drawing a draft again, the post gone; asked once (Dec 20)"):
+        try:
+            # THE OWNER, Dec 20, of their Kind Kitten: "Move it back as a draft", then "Yes" to the mock's A
+            # (https://claude.ai/artifact/4DuUNDbGs1VKzYk1h4jzXf): the ⋯'s last line in its first card on your own
+            # post with a drawing of yours, asked once; the drawing a draft again, its hearts and comments not
+            # coming with it; the Studio, where it waits.
+            tag22 = secrets.token_hex(3)
+            nia, omar, pia = member(b, "nia", "Nia Holt"), member(b, "omar", "Omar Vale"), member(b, "pia", "Pia Lund")
+            small22 = thumb_of((255, 111, 145), (120, 90))
+            nc = nia.client()
+            nc.get("/social/")
+            kit_body = dict(drawing(seed=41), thumbnailSmall=small22)
+            st_k, j_k = nc.post_json("/social/posts", {"art": True, "title": f"Kind Kitten {tag22}", "payload": kit_body})
+            kit = j_k.get("post") if st_k == 200 and isinstance(j_k, dict) else None
+            st_f, j_f = nc.post_json("/social/posts", {"art": True, "title": f"Flip piece {tag22}",
+                                                       "payload": drawing(seed=42, flip=True)})
+            flip22 = j_f.get("post") if st_f == 200 and isinstance(j_f, dict) else None
+            words22 = post_words(nia, f"Words and a doodle {tag22}", 43)
+            st_w, j_w = nc.post_json("/social/posts", {"words": f"Just words {tag22}"})
+            only22 = j_w.get("post") if st_w == 200 and isinstance(j_w, dict) else None
+            theirs22 = post_art(omar, f"Omar's art {tag22}", 44)
+            back22 = post_words(nia, f"Her draw-back {tag22}", 45)
+            _con = sqlite3.connect(DB, timeout=10)
+            _con.execute("update social_posts set is_drawback = 1 where public_id = ?", (back22,))
+            _con.commit()
+            _con.close()
+            sk = dict(db("select public_id, skribl_id from social_posts where public_id in (?, ?)", (kit, flip22)))
+            # Omar's heart on the Kind Kitten (an art post takes no new words): it does not come with it.
+            oc = omar.client()
+            oc.get(f"/social/p/{kit}")
+            st_like, _ = oc.post_json(f"/social/p/{kit}/like", {"liked": True})
+            check("(setup) Nia's Kind Kitten (art, with its own small picture), a Flip of hers, a post of words with a"
+                  " drawing, one of words alone, a draw-back of hers; Omar's art, and his heart on her Kind Kitten",
+                  all([kit, flip22, words22, only22, theirs22, back22]) and st_like == 200,
+                  f"{[kit, flip22, words22, only22, theirs22, back22]} like {st_like}")
+
+            ROWS22 = """() => { const s = document.getElementById('postSheet'); if (!s) return null;
+              const cards = [...s.querySelectorAll(':scope .make-sheet > .post-acts')];
+              return cards.map(c => [...c.querySelectorAll(':scope > .post-act')].filter(b => !b.hidden && b.getClientRects().length)
+                .map(b => ((b.querySelector('b') || b.querySelector('span') || b).textContent || '').trim())); }"""
+
+            def menu_of(who, pid):
+                ctx, pg = browser_as(b, who, "phone", "light")
+                pg.goto(BASE + f"/social/p/{pid}")
+                pg.wait_for_timeout(700)
+                pg.locator(".post-page .post-row [data-post-menu]").first.click()
+                pg.wait_for_timeout(800)
+                got = pg.evaluate(ROWS22)
+                return ctx, pg, got
+            seen = {}
+            for name, who, pid in (("her art", nia, kit), ("her words and drawing", nia, words22),
+                                   ("her words alone", nia, only22), ("her draw-back", nia, back22),
+                                   ("his art", omar, kit), ("his own art, seen by her", nia, theirs22)):
+                ctx, pg, got = menu_of(who, pid)
+                seen[name] = got and got[0]
+                close_ctx(ctx, pg)
+            check("Back to your Studio is the last line of the first card of your own post's ⋯ where it has a drawing of"
+                  " yours (art, or words with a drawing), and nowhere else: not on words alone, not on your draw-back"
+                  " (it holds somebody else's lines too), not on anybody else's",
+                  (seen["her art"] or [])[-1:] == ["Back to your Studio"]
+                  and (seen["her words and drawing"] or [])[-1:] == ["Back to your Studio"]
+                  and all("Back to your Studio" not in (seen[k] or ["?"]) for k in
+                          ("her words alone", "her draw-back", "his art", "his own art, seen by her")),
+                  json.dumps(seen))
+
+            ctx, pg, _ = menu_of(nia, kit)
+            pg.locator("#postSheet [data-act=studio]").click()
+            pg.wait_for_timeout(800)
+            ASK22 = """() => { const s = document.getElementById('studioSheet'); if (!s) return null;
+              const tv = document.querySelector('.top-tv');
+              return { open: !s.hidden && !!s.querySelector('.make-sheet').getClientRects().length,
+                       title: s.querySelector('.make-title').textContent.trim(),
+                       lede: s.querySelector('[data-studio-lede]').textContent.trim(),
+                       buttons: [...s.querySelectorAll('.post-sheet-acts .btn')].map(x => [x.textContent.trim(),
+                                 x.classList.contains('btn-primary'), x.classList.contains('btn-danger')]) }; }"""
+            ask = pg.evaluate(ASK22)
+            # The feed's name as the site says it in its top bar (BloobToob on trial, else Flows).
+            hp = pg.context.new_page()
+            hp.goto(BASE + "/social/")
+            hp.wait_for_timeout(500)
+            tv = hp.evaluate("() => { const t = document.querySelector('.top-tv'); return t ? t.getAttribute('aria-label') : null; }")
+            hp.close()
+            said = (f" leaves Home, {tv} and your page, and waits in your Studio as a draft until you release it."
+                    " Its hearts and comments don’t come with it.")
+            check("tapped, it asks once: \"Back to your Studio?\", naming the piece by its title (\"Kind Kitten … leaves"
+                  " Home, BloobToob and your page, and waits in your Studio as a draft until you release it. Its hearts and"
+                  " comments don’t come with it.\"), Keep it here, and Move it back in an action's purple, not Delete's red",
+                  ask and ask["open"] and ask["title"] == "Back to your Studio?"
+                  and ask["lede"] == f"Kind Kitten {tag22}" + said
+                  and ask["buttons"] == [["Keep it here", False, False], ["Move it back", True, False]],
+                  json.dumps(ask))
+            pg.locator("#studioSheet .post-sheet-acts [data-make-close]").click()
+            pg.wait_for_timeout(700)
+            kept = pg.evaluate("() => document.getElementById('studioSheet').hidden")
+            close_ctx(ctx, pg)
+            ctx, pg, _ = menu_of(nia, words22)
+            pg.locator("#postSheet [data-act=studio]").click()
+            pg.wait_for_timeout(800)
+            it = pg.evaluate(ASK22)
+            close_ctx(ctx, pg)
+            check("Keep it here puts it away and nothing changes; a post with no title is \"It\" (\"It leaves Home, …\")",
+                  kept and db("select count(*) from social_posts where public_id = ?", (kit,)) == [(1,)]
+                  and it and it["lede"] == "It" + said, f"kept {kept}; {it and it['lede']!r}")
+
+            ctx, pg, _ = menu_of(nia, kit)
+            pg.locator("#postSheet [data-act=studio]").click()
+            pg.wait_for_timeout(800)
+            try:
+                with pg.expect_navigation(timeout=20000):
+                    pg.locator("#studioSheet [data-studio-now]").click()
+                pg.wait_for_timeout(1200)
+            except Exception:  # noqa: BLE001 -- not landing is the row's red
+                pass
+            landed = urllib.parse.urlparse(pg.url).path
+            easel = pg.evaluate("() => { const t = document.getElementById('stEaselTitle');"
+                                " return t ? t.textContent.trim() : (document.body.innerText.includes(%s) ? 'listed' : null); }"
+                                % json.dumps(f"Kind Kitten {tag22}"))
+            close_ctx(ctx, pg)
+            draft = db("select title, kind, payload_json, thumbnail from skribl_drafts where title = ?", (f"Kind Kitten {tag22}",))
+            pl = json.loads(draft[0][2]) if draft else {}
+            check("Move it back lands in the Studio, where it waits: a draft of hers again, its title, the Pad's, the"
+                  " drawing whole (every stroke), its own small picture as the draft's",
+                  landed.endswith("/studio") and easel in (f"Kind Kitten {tag22}", "listed") and len(draft) == 1
+                  and draft[0][1] == "pad" and len(pl.get("frames", [{}])[0].get("strokes", [])) == 40
+                  and draft[0][3] == small22,
+                  f"landed {landed}; easel {easel!r}; drafts {[(d[0], d[1], d[3] == small22) for d in draft]}")
+            check("...and the post is gone as Delete takes it: its row, its drawing and Omar's heart",
+                  db("select count(*) from social_posts where public_id = ?", (kit,)) == [(0,)]
+                  and db("select count(*) from skribl_posts where public_id = ?", (sk.get(kit),)) == [(0,)]
+                  and db("select count(*) from social_likes l join social_people p on p.id = l.person_id"
+                         " where p.handle_key = 'omar'") == [(0,)],
+                  str(db("select count(*) from social_posts where public_id = ?", (kit,))))
+
+            st_fl, j_fl = nc.post_json(f"/social/p/{flip22}/studio", {})
+            fd = db("select kind, payload_json from skribl_drafts where title = ?", (f"Flip piece {tag22}",))
+            check("a Flip goes back as a Flip: a draft that opens in Flip, its three pages",
+                  st_fl == 200 and isinstance(j_fl, dict) and j_fl.get("ok") and len(fd) == 1 and fd[0][0] == "flip"
+                  and len(json.loads(fd[0][1]).get("frames", [])) == 3, f"{st_fl} {j_fl} {[f[0] for f in fd]}")
+
+            nc.get("/social/")
+            st_th, _ = nc.post_json(f"/social/p/{theirs22}/studio", {})
+            st_db, _ = nc.post_json(f"/social/p/{back22}/studio", {})
+            st_ow, _ = nc.post_json(f"/social/p/{only22}/studio", {})
+            stale = Client(cookies=nia.ctx.cookies(BASE), xff=nia.xff)
+            stale.token = "stale"
+            st_st, _ = stale.post_json(f"/social/p/{words22}/studio", {})
+            check("never anybody else's (404), never your draw-back (404), never words alone (404), never without the"
+                  " page's token (403): each post stays, and no draft is made",
+                  (st_th, st_db, st_ow, st_st) == (404, 404, 404, 403)
+                  and db("select count(*) from social_posts where public_id in (?, ?, ?, ?)",
+                         (theirs22, back22, only22, words22)) == [(4,)]
+                  and db("select count(*) from skribl_drafts where title in (?, ?, ?)",
+                         (f"Omar's art {tag22}", f"Her draw-back {tag22}", f"Words and a doodle {tag22}")) == [(0,)],
+                  f"theirs {st_th}, draw-back {st_db}, words alone {st_ow}, stale {st_st}")
+
+            # A STUDIO WITH NO ROOM: the drafts' own words, and the post stays.
+            pc = pia.client()
+            pc.get("/social/")
+            st_p, j_p = pc.post_json("/social/posts", {"art": True, "title": f"Pia's piece {tag22}", "payload": drawing(seed=46)})
+            pias = j_p.get("post") if st_p == 200 and isinstance(j_p, dict) else None
+            for k in range(100):
+                save_draft(pia, "pad", f"Pia {k} {tag22}", drawing(seed=k, n=6), None)
+            n_pia = db("select count(*) from skribl_drafts d where d.title like ?", (f"Pia % {tag22}",))[0][0]
+            ctx, pg, _ = menu_of(pia, pias)
+            pg.locator("#postSheet [data-act=studio]").click()
+            pg.wait_for_timeout(800)
+            pg.locator("#studioSheet [data-studio-now]").click()
+            pg.wait_for_timeout(1500)
+            full = pg.evaluate("() => { const s = document.querySelector('[data-studio-say]'); return s && !s.hidden ? s.textContent.trim() : null; }")
+            at22 = urllib.parse.urlparse(pg.url).path
+            close_ctx(ctx, pg)
+            check("with a Studio already holding all it can (100 drafts), the sheet says so in the drafts' own words and"
+                  " the post stays where it is",
+                  n_pia == 100 and full == "Your Studio is full. Release a piece, or delete one, to make room for this one."
+                  and at22.endswith(f"/p/{pias}")
+                  and db("select count(*) from social_posts where public_id = ?", (pias,)) == [(1,)],
+                  f"drafts {n_pia}; said {full!r}; at {at22}")
+        except Exception as exc:  # noqa: BLE001
+            stopped(22, exc)
+
     if part(9, "no page errors, no console errors, no CSP violations"):
         check("no page errors, console errors or CSP violations on any page this suite opened", not ERRS, "; ".join(ERRS[:6]))
 

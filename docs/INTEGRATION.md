@@ -1621,6 +1621,19 @@ draft was that person's and is gone, `False` when it was not there or was
 somebody else's (nothing changes, nothing is raised: your post stands all
 the same). It flushes and commits nothing.
 
+`skribl.draft_from_post(public_id, author_id)` goes the other way (Dec 20,
+the Skribl site's Back to your Studio): a drawing that person posted, made
+a draft of theirs again, so you can let the post go and keep the drawing.
+The draft is the drawing whole: its payload as `read_payload` reads it, with
+its picture and its music as data, its title, the editor that made it, and
+its own small picture where the post kept one. It is saved as any draft is,
+so the drafts' limits hold. It hands back the new draft's id; raises
+`SkriblNotFound` for a post that is not there or not that person's (one
+answer for both), and `SkriblRejected` (`.message` safe to show, `.status`
+409 when their drafts are full) when the drafts will not take it. It
+flushes and commits nothing: let the post go (`delete_post`) in the same
+transaction, so the piece is in one place, never both and never neither.
+
 To open one in your composer, give its id to the compose handle of the
 editor that made it, `pad.openDraft(d["id"])` ("A saved draft, from your
 own list", above). To open one on its own page, link to the editor that made

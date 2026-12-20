@@ -534,3 +534,58 @@ def drop_draft(author_id, public_id):
         return True
     except (DraftNotFound, DraftRejected):
         return False
+
+
+def draft_from_post(public_id, author_id):
+    """A HOST'S SEAM (Back to your Studio: the owner's "Yes", Dec 20, to its
+    mock's A): a drawing its author posted, made a draft of theirs again,
+    so a host can let the post go and keep the drawing, in the host's own
+    transaction (flushes, never commits). The host lets the post go in that
+    same transaction: the piece in one place, never both and never neither,
+    as drop_draft keeps it the other way round.
+
+    THE DRAFT IS THE DRAWING WHOLE: its payload as read_payload hands it
+    back, stripped as the payload route strips one, with its picture and its
+    music as data, as a draft keeps them; its title; the editor that made it
+    (_payload_kind, as every player decides it); and its own small picture
+    as the draft's, where the post kept one the drafts' rule allows. Saved
+    through save_draft, so the drafts' own limits hold (max_drafts, the
+    bytes) and their words say it.
+
+    Returns the new draft's id. Raises SkriblNotFound for a post that is not
+    there or not the author's (one answer for both, as delete_post gives),
+    and SkriblRejected, its message safe to show and its status the drafts'
+    (409 when they are full), when the drafts will not take it."""
+    from .creation import SkriblRejected
+    from .deletion import SkriblNotFound
+    from .describing import read_payload
+    from .models import SkriblPost
+    if not isinstance(public_id, str) or not public_id or len(public_id) > 32 or author_id is None:
+        raise SkriblNotFound()
+    owner = normalise_user_id(author_id)
+    post = session().query(SkriblPost).filter_by(public_id=public_id).first()
+    if post is None or post.user_id != owner:
+        raise SkriblNotFound()
+    payload = read_payload(public_id, viewer_id=author_id, inline_media=True)
+    if payload is None:
+        raise SkriblNotFound()
+    # ITS OWN SMALL PICTURE, as the tiles show it (pictures.picture_for: the
+    # one kept beside the drawing, else the payload's own), when the drafts'
+    # rule for a picture allows it; else none, and the Studio plays it.
+    kept = post.payload_json if isinstance(post.payload_json, dict) else {}
+    seen = [kept.get("thumbnailSmall"), kept.get("thumbnail")]
+    try:
+        from .pictures import picture_for
+        with session().begin_nested():
+            seen.insert(0, picture_for(public_id, True)[1])
+    except sa.exc.SQLAlchemyError:
+        pass
+    thumbnail = next((t for t in seen
+                      if isinstance(t, str) and len(t) <= MAX_THUMBNAIL_CHARS and _thumbnail_ok(t)), None)
+    try:
+        made = save_draft(author_id, payload, kind=_payload_kind(payload), title=post.title, thumbnail=thumbnail)
+    except DraftRejected as no:
+        refused = SkriblRejected(no.message, detail=no.detail)
+        refused.status = no.status
+        raise refused from None
+    return made["id"]

@@ -46,7 +46,7 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .describing import line_of, read_payload
 from .drafts import list_drafts, max_drafts
-from .drafts import drop_draft
+from .drafts import draft_from_post, drop_draft
 from .leaving import delete_author
 from .describing import author_skribls
 from .moderation import close_reports, list_reports
@@ -135,6 +135,10 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # ...and one of them let go once it has become a post, in the
            # host's own transaction (the Studio's Release, Dec 12).
            "drop_draft",
+           # ...and the other way: a drawing its author posted, made a draft
+           # of theirs again, in the host's own transaction, so the host can
+           # let the post go (Back to your Studio, Dec 20).
+           "draft_from_post",
            # EVERYTHING OF ONE AUTHOR'S, for a host whose person deletes their
            # account: every skribl they made, at every visibility, as a
            # subquery for the page that says what goes (author_skribls), and
