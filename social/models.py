@@ -1325,6 +1325,59 @@ class PushSubscription(SocialBase):
     )
 
 
+class SignIn(SocialBase):
+    """One sign-in, on one phone or computer (N7, your signed-in devices: the
+    owner's "Yes to all", Dec 20, to its mock): what Settings' Signing out
+    lists, and what lets a person sign one of them out from another.
+
+    WHAT IT KEEPS, AND ALL IT KEEPS (the mock's third answer): the kind of
+    device (phone, tablet or computer), what it is ("iPhone", "Windows
+    computer") and its browser ("Safari", "Edge", "Home Screen app"), named
+    from what the browser says of itself as it signs in (signins.describe;
+    the browser's own words are never kept), and two days: the day it signed
+    in and the last day it was used, each in the device's own time where it
+    told us its offset from UTC as it signed in (that offset rides in its own
+    cookie, never here). Never a place, an internet address or a time of day.
+
+    IT IS THE SIGN-IN'S, BY ITS MARK: a keyed hash of the cookie's own random
+    part (security.sign_mark), the same one the device's nudges carry, so
+    signing a device out takes its nudges too. Every request a signed-in
+    cookie makes is checked against it (security.current_person): a row
+    ENDED is a sign-in signed out (here, or from another device), and its
+    cookie is nobody's, a copy of it too. A cookie with no row is a sign-in
+    from before the list (or one whose row was lost): it is given one, its
+    day from the cookie's own signed time.
+
+    IT GOES WITH ITS COOKIE: a sign-in lasts 30 days (security.SIGNED_IN_FOR),
+    so a row is listed for 30 days from the day it signed in, and deleted
+    two days after that (signins.sweep), an ended one too, when its cookie
+    cannot be read by anybody. Sign out everywhere deletes a person's rows
+    (their generation moved on, so every cookie is nobody's anyway); deleting
+    an account deletes them in code (signins.drop_person_signins), and the ON
+    DELETE CASCADE is the net under it."""
+    __tablename__ = "social_signins"
+
+    id = sa.Column(BigId, primary_key=True)
+    public_id = sa.Column(sa.String(24), nullable=False)
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=False)
+    mark = sa.Column(sa.String(64), nullable=False)
+    kind = sa.Column(sa.String(8), nullable=False)
+    device = sa.Column(sa.String(24), nullable=True)
+    browser = sa.Column(sa.String(24), nullable=True)
+    signed_in_on = sa.Column(sa.Date(), nullable=False)
+    seen_on = sa.Column(sa.Date(), nullable=False)
+    ended = sa.Column(sa.Boolean(), nullable=False, default=False, server_default=sa.false())
+
+    __table_args__ = (
+        #: A sign-in's own id, for the form that signs it out.
+        sa.Index("ix_social_signins_public_id", "public_id", unique=True),
+        #: One row a sign-in: every request finds its own by it.
+        sa.Index("ix_social_signins_mark", "mark", unique=True),
+        #: A person's sign-ins: Settings' list, Sign out everywhere, deleting.
+        sa.Index("ix_social_signins_person_id", "person_id"),
+    )
+
+
 def attach_to_metadata(metadata):
     """Put the site's tables on a host's metadata, so its create_all() makes
     them too (the demo's `flask init-db` and the harness's fresh databases).

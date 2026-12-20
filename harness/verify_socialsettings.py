@@ -1572,10 +1572,13 @@ with sync_playwright() as p:
                   and held and held["hidden"] and not held["open"] and not any(held["inert"]),
                   f"landed {json.dumps(landed)}; a row picked, the sheet hidden {held and held['hidden']}")
 
-            # (g) Sign out signs out, from Home and from the Gallery
+            # (g) Sign out signs out, from Home and from the Gallery: each by
+            # somebody of its own, since signing out ends a sign-in and every
+            # copy of its cookie (N7, your signed-in devices), and the rows
+            # below go on with `plain` signed in.
             gone = {}
-            for path in ("/social/", "/social/explore"):
-                ctx, pg = browser_as(b, plain, "phone", "light", theme=None)
+            for path, leaver in (("/social/", ("out_home", "Ida Home")), ("/social/explore", ("out_gallery", "Gus Gallery"))):
+                ctx, pg = browser_as(b, someone(b, *leaver), "phone", "light", theme=None)
                 go(pg, path)
                 press(pg, "[data-site-menu]")
                 pg.wait_for_timeout(600)

@@ -2960,7 +2960,9 @@ which the code and the suites cite.
     and the switches in words (the lock, Two hands). Admins only, a 404 to
     anybody else, from Settings. BUILT Dec 20 (DECISIONS.md, "Running Blooby,
     built"; the owner's "All yes, build Running Blooby" to its mock).
-20. N7 Your signed-in devices.
+20. N7 Your signed-in devices. BUILT Dec 20 (DECISIONS.md, "Your signed-in
+    devices, built"; the owner's "Yes to all" to its mock): Settings'
+    Signing out lists each, one signed out from another.
 21. X2 Real people first: three to five friends with the owner's invites,
     once 18 to 20 are in and the owner's device check is done (Y2, below).
     No code: Cal helps choose who, and what to watch for. What they do
