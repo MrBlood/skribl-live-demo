@@ -183,6 +183,19 @@ so its first time is its own.
       its letters in the box's middle (SF here; the suites measure other
       faces) → anything off-centre is a bug; send a picture.
 
+## Watching, your own replay settings (Dec 19)
+
+Signed in, in the Home Screen app. Settings → Watching.
+
+- [ ] Sound → On. Open a drawing with music → as it starts, it plays with
+      sound after your first tap on the page, the ringer switch on silent
+      too. Tap its speaker → quiet, and the next drawing starts quiet too
+      until the app is closed.
+- [ ] Playing by themselves → When I tap. Open BloobToob → the drawing waits
+      at its start with its play button; tap it → it plays.
+- [ ] With Reduce Motion on (Settings → Accessibility → Motion) and Watching
+      back on As they open → BloobToob waits for a tap too.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.

@@ -537,7 +537,9 @@ with sync_playwright() as p:
                 r1 = rates(where)
                 check(f"{where}, Fit picked: the artist's As drawn starts fitted (about 30s of 78), the line says Fit",
                       r1["drawn"]["rate"] > 2 and "watching at Fit" in r1["drawn"]["line"], f"{r1['drawn']['rate']} {r1['drawn']['line']!r}")
-                check(f"{where}, Fit picked: a Flip keeps its own pace (1×)", r1["flip"]["rate"] == 1, str(r1["flip"]["rate"]))
+                check(f"{where}, Fit picked: a Flip keeps its own pace (1×, its line never Fit: a loop has no whole to fit)",
+                      r1["flip"]["rate"] == 1 and "Fit" not in r1["flip"]["line"].split("long pauses")[0],
+                      f"{r1['flip']['rate']} {r1['flip']['line'][:60]!r}")
                 set_watch(viv, "start", "drawn")
                 r2 = rates(where)
                 check(f"{where}, As drawn picked: the artist's Fit starts as drawn (1×), the line says 1×",

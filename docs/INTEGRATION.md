@@ -1080,6 +1080,37 @@ the same. `verify_theme.py` holds the boot on a host page (both metas, dark
 said with every script blocked), and `verify_socialsettings.py` holds the
 site's use of it, its policy included.
 
+## Your viewer's own way of watching
+
+A host that knows how its viewer likes to watch says so on its page's
+`<html>`, and Skribl's in-post player (`inlineplayer.js`) reads it there each
+time it makes a player (the site at `/social` does, from its Settings'
+Watching, docs/SOCIAL-SITE.md section 142):
+
+```html
+<html lang="en" data-watch-start="fit" data-watch-sound="on" data-watch-self="tap">
+```
+
+- **`data-watch-start`**, `fit` or `drawn`: every drawing starts there in
+  place of the speed its artist picked (`playSpeed`, the Post sheet's
+  "Viewers start at"); the viewer can still change it as it plays. A Flip
+  keeps its own pace whatever is said: it has no Fit. Nothing said is the
+  artist's pick, as before.
+- **`data-watch-sound`**, `on`: players start with sound. A mute or an
+  unmute in the tab (the player's own `skribl.inline.sound`, in
+  `sessionStorage`) is the viewer's latest word and wins. Nothing said is
+  off until the speaker is tapped, as before. On an iPhone the viewer's
+  first tap on the page claims the audio session (`lib/audiosession.js`),
+  since there is no unmute tap to claim it with.
+- **`data-watch-self`**, `tap`: for your own scripts that start a drawing by
+  itself. Skribl's faces (`lib/face.js`, `data-play="once"`) read it and
+  rest finished, as under Reduce Motion; the player never starts itself, so
+  it has nothing else to read.
+
+Change an attribute while the page is open and the next player made reads
+it. Say only what your viewer chose: a value Skribl does not know is nothing
+said.
+
 ## Drawing one from your own composer
 
 Your composer has a row of attachment buttons — photo, video, GIF, poll. One of

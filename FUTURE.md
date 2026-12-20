@@ -2918,7 +2918,9 @@ Small
     yes" to its mock).
 15. W1 Let it dry in every replay (6ax). BUILT Dec 19 (DECISIONS.md, "Let
     it dry in every replay"; the owner's "All yes" to its mock).
-16. N4 Your own replay settings: speed, sound, playing by themselves.
+16. N4 Your own replay settings: speed, sound, playing by themselves. BUILT
+    Dec 19 (DECISIONS.md, "Watching, your own replay settings"; the owner's
+    "All yes, build it" to its mock).
 
 Medium
 17. I20 with the owner's GIF library, one sticker tray: Flip's stamps come
