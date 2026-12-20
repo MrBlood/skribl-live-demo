@@ -617,6 +617,11 @@ READY7 = """() => { const s = document.getElementById('exportSheet'), r = docume
            shared: window.__shared }; }"""
 
 
+def tap7(pg, sel):
+    """A control's own click, without waiting for it: a control that is not there makes its row red, never a stop."""
+    pg.evaluate("(s) => { const e = document.querySelector(s); if (e) e.click(); }", sel)
+
+
 def _open7(ctx, ed):
     pg = ctx.new_page()
     downloads = []
@@ -651,7 +656,7 @@ with sync_playwright() as p7:
     c7 = b7.new_context(accept_downloads=True, **PHONE12)
     c7.add_init_script(SHARE7)
     pg, dl = _open7(c7, "Pad")
-    pg.click("#exportPng")
+    tap7(pg, "#exportPng")
     pg.wait_for_timeout(1200)
     r1 = pg.evaluate(READY7)
     check("on a phone, the Pad's Image waits in the Export sheet instead of downloading: \"Your picture is ready\", its"
@@ -661,7 +666,7 @@ with sync_playwright() as p7:
           and r1["name"].endswith(".png") and re.fullmatch(r"Image · \d+ × \d+", r1["size"]) and r1["pic"]
           and r1["say"] == "Your phone’s own sheet opens next: tap Save Image." and r1["focus"] == "exportReadySave"
           and not dl and not r1["shared"], str({k: v for k, v in r1.items() if k != "shared"}) + f" downloads {dl}")
-    pg.click("#exportReadySave")
+    tap7(pg, "#exportReadySave")
     pg.wait_for_timeout(900)
     r2 = pg.evaluate(READY7)
     check("Save to Photos hands the phone's own sheet the one file (its name, image/png, not empty), and the Export"
@@ -670,15 +675,15 @@ with sync_playwright() as p7:
           and r2["shared"][0][0][1] == "image/png" and r2["shared"][0][0][2] > 0 and not r2["open"] and not dl,
           f"shared {r2['shared']}; open {r2['open']}; downloads {dl}")
     # Closed without a choice: it waits again. Refused: a download, as before.
-    pg.click("#menuBtn"); pg.wait_for_timeout(450); pg.click("#exportItem"); pg.wait_for_timeout(800)
+    tap7(pg, "#menuBtn"); pg.wait_for_timeout(450); tap7(pg, "#exportItem"); pg.wait_for_timeout(800)
     r3 = pg.evaluate(READY7)
-    pg.click("#exportPng"); pg.wait_for_timeout(1200)
+    tap7(pg, "#exportPng"); pg.wait_for_timeout(1200)
     pg.evaluate("() => { window.__shareMode = 'abort'; }")
-    pg.click("#exportReadySave"); pg.wait_for_timeout(700)
+    tap7(pg, "#exportReadySave"); pg.wait_for_timeout(700)
     r4 = pg.evaluate(READY7)
     n4 = len(dl)
     pg.evaluate("() => { window.__shareMode = 'refuse'; }")
-    pg.click("#exportReadySave"); pg.wait_for_timeout(1200)
+    tap7(pg, "#exportReadySave"); pg.wait_for_timeout(1200)
     r5 = pg.evaluate(READY7)
     check("opened again it shows the formats, not the file before; the phone's sheet closed without a choice, the file"
           " waits again; refused, it downloads as before, and the sheet goes",
@@ -687,13 +692,21 @@ with sync_playwright() as p7:
           and not r5["open"] and len(dl) == 1 and dl[0].endswith(".png"),
           f"again {r3['formats']} {r3['sub']!r}; closed {r4['ready']}, downloads then {n4}; refused open {r5['open']}"
           f" shared {len(r5['shared'])} downloads {dl}")
-    pg.click("#menuBtn"); pg.wait_for_timeout(450); pg.click("#exportItem"); pg.wait_for_timeout(800)
-    pg.click("#exportPng"); pg.wait_for_timeout(1200)
-    pg.click("#exportReadyOther"); pg.wait_for_timeout(400)
+    tap7(pg, "#menuBtn"); pg.wait_for_timeout(450); tap7(pg, "#exportItem"); pg.wait_for_timeout(800)
+    tap7(pg, "#exportPng"); pg.wait_for_timeout(1200)
+    e1 = pg.evaluate(READY7)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+    tap7(pg, "#menuBtn"); pg.wait_for_timeout(450); tap7(pg, "#exportItem"); pg.wait_for_timeout(800)
+    e2 = pg.evaluate(READY7)
+    check("a file waiting, the sheet closed without saving (Esc), and opened again: the formats, not the file before",
+          e1["ready"] and e2["open"] and e2["formats"] and not e2["ready"] and e2["sub"] == "Choose a format",
+          f"waiting {e1['ready']}; again {[e2[k] for k in ('open', 'formats', 'ready', 'sub')]}")
+    tap7(pg, "#exportPng"); pg.wait_for_timeout(1200)
+    tap7(pg, "#exportReadyOther"); pg.wait_for_timeout(400)
     r6 = pg.evaluate(READY7)
     check("Choose another format brings the formats back, and Choose a format", r6["open"] and r6["formats"]
           and not r6["ready"] and r6["sub"] == "Choose a format", str({k: r6[k] for k in ("open", "formats", "ready", "sub")}))
-    pg.click("#exportGif")
+    tap7(pg, "#exportGif")
     try:
         pg.wait_for_function("() => document.getElementById('exportSheet').classList.contains('is-ready')", timeout=60000)
     except Exception:  # noqa: BLE001 -- not ready is the row's red
@@ -709,10 +722,10 @@ with sync_playwright() as p7:
     c7 = b7.new_context(accept_downloads=True, **PHONE12)
     c7.add_init_script(SHARE7)
     pg, dl = _open7(c7, "Flip")
-    pg.click("#exportPng")
+    tap7(pg, "#exportPng")
     pg.wait_for_timeout(1500)
     f1 = pg.evaluate(READY7)
-    pg.click("#exportReadySave")
+    tap7(pg, "#exportReadySave")
     pg.wait_for_timeout(900)
     f2 = pg.evaluate(READY7)
     check("Flip the same, one sheet for both: its Image waits in the sheet, up again, and Save to Photos hands over"
@@ -727,7 +740,7 @@ with sync_playwright() as p7:
         c7 = b7.new_context(accept_downloads=True, **DESK12)
         c7.add_init_script(SHARE7)
         pg, dl = _open7(c7, ed)
-        pg.click("#exportPng")
+        tap7(pg, "#exportPng")
         pg.wait_for_timeout(1500)
         d1 = pg.evaluate(READY7)
         check(f"{ed} on a desk downloads its Image as before, a share sheet or not: no ready step, nothing handed over",
@@ -737,7 +750,7 @@ with sync_playwright() as p7:
     # A PHONE WHOSE BROWSER HAS NO SHARE SHEET THAT TAKES FILES: a download.
     c7 = b7.new_context(accept_downloads=True, **PHONE12)
     pg, dl = _open7(c7, "Pad")
-    pg.click("#exportPng")
+    tap7(pg, "#exportPng")
     pg.wait_for_timeout(1500)
     n1 = pg.evaluate("() => document.getElementById('exportSheet').classList.contains('is-ready')")
     check("a phone whose browser cannot hand a file to a share sheet downloads it, as before",
