@@ -7868,8 +7868,10 @@ with it (DECISIONS.md, "Back to your Studio, built").
   never words alone, never one taken down.
 - **Asked once** (`#studioSheet`, Delete's own sheet): "Back to your
   Studio?", "Kind Kitten leaves Home, BloobToob and your page, and waits in
-  your Studio as a draft until you release it. Its hearts and comments don’t
-  come with it." (an art post by its title, set as text; any other "It"; the
+  your Studio as a draft until you release it. Its hearts, comments and
+  reposts don’t come with it, and quotes of it will say it’s gone." (since the
+  owner's "Yes, change the sheet's wording", Dec 20: what Delete takes, said
+  whole; an art post by its title, set as text; any other "It"; the
   feed by the name the site gives it), Keep it here, and Move it back in an
   action's purple, not Delete's red: nothing drawn is lost.
 - **Moved** (`posts.post_to_studio`): Skribl makes the draft

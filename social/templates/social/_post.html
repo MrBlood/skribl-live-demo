@@ -603,7 +603,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 
 {#  BACK TO YOUR STUDIO, asked once (the owner's "Yes" to the mock's A, Dec
     20): where it goes, where it waits, and what stays behind, said before
-    anything happens. Move it back in the purple of an action, not Delete's
+    anything happens: its reposts too, and its quotes' "This post is gone."
+    (the owner's "Yes, change the sheet's wording", Dec 20). Move it back in the purple of an action, not Delete's
     red: nothing drawn is lost. Done, the Studio, where it waits. #}
 {% if me %}{% set tv_name = flows_ui.name if flows_ui is defined else 'Flows' %}
 <div class="make post-sheet" id="studioSheet" hidden>
@@ -611,8 +612,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="make-title" id="studioTitle">Back to your Studio?</h2>
-    <p class="post-lede" data-studio-lede data-it="It leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts and comments don’t come with it."
-       data-named="{name} leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts and comments don’t come with it.">It leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts and comments don’t come with it.</p>
+    <p class="post-lede" data-studio-lede data-it="It leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts, comments and reposts don’t come with it, and quotes of it will say it’s gone."
+       data-named="{name} leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts, comments and reposts don’t come with it, and quotes of it will say it’s gone.">It leaves Home, {{ tv_name }} and your page, and waits in your Studio as a draft until you release it. Its hearts, comments and reposts don’t come with it, and quotes of it will say it’s gone.</p>
     <p class="say post-say" data-studio-say role="status" hidden></p>
     <div class="post-sheet-acts">
       <button class="btn btn-big" type="button" data-make-close>Keep it here</button>
