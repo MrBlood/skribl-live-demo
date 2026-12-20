@@ -76,7 +76,7 @@
     <h2 class="panel-title" id="runTotals">Totals</h2>
     <ul class="keys">
       {{ row(ic.person(), s.people ~ (' person' if s.people == 1 else ' people'),
-             s.drawings ~ (' drawing' if s.drawings == 1 else ' drawings') ~ ' in all · ' ~ s.posts_week ~ (' post' if s.posts_week == 1 else ' posts') ~ ' this week') }}
+             s.drawings ~ (' drawing' if s.drawings == 1 else ' drawings') ~ ' posted · ' ~ s.posts_week ~ (' post' if s.posts_week == 1 else ' posts') ~ ' this week') }}
       {{ row(ic.gift(), 'Invites: ' ~ s.invites_used ~ ' of ' ~ s.invites_made ~ ' used',
              'Each one lets one person join.') }}
     </ul>

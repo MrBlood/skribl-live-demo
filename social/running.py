@@ -89,11 +89,10 @@ def stats():
     from skribl import SKRIBL_VERSION   # a documented name (skribl.__all__)
     import social
     ready, why = social.ready()
-    try:
-        drawings = _count(sess, sa.text("select count(*) from skribl_posts"))
-    except Exception:   # noqa: BLE001 -- a host without Skribl's table counts none
-        sess.rollback()
-        drawings = 0
+    # DRAWINGS POSTED, from the site's own posts (a post that carries one):
+    # the site goes through Skribl's seams alone and never reads its rows
+    # (verify_seam), and no seam counts them all.
+    drawings = _count(sess, sa.select(sa.func.count()).select_from(Post).where(Post.skribl_id.isnot(None)))
     joins = sa.select(sa.func.count()).select_from(Invite).where(Invite.kind == "join")
     return {
         "reports": open_count(),

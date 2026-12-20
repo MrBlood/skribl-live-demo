@@ -7767,8 +7767,9 @@ Blooby, built").
   - **Room:** what the database holds (PostgreSQL's own count, or the SQLite
     file's size). Not against the plan: the page cannot read the host's
     limit (the owner's third pick).
-  - **Totals:** people, drawings, posts this week, invites used of made.
-    Nothing about any one person.
+  - **Totals:** people, drawings posted (from the site's own posts: the
+    site never reads Skribl's rows, and no seam counts them all), posts
+    this week, invites used of made. Nothing about any one person.
   - **Switches:** the lock (`BLOOBY_LOCK`, on wherever the site's home
     address is set) and Two hands (`SKRIBL_SOCIAL_TWO_HANDS`), said in words;
     they are switched on the host, not here.
