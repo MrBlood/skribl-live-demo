@@ -118,7 +118,10 @@ About half an hour. In order.
    owner is told.
 3. **The owner's words.** Everything said this session that decides, asks or
    imagines is in DECISIONS.md or FUTURE.md, whole and dated. Words about the
-   mission are in MISSION.md, with its count.
+   mission are in MISSION.md, with its count. Cite a `file:line` last, after
+   every edit above it: FUTURE.md is edited anywhere, and an edit to an
+   entry above the newest moves DECISIONS.md's lines too (on Dec 19 two
+   citations made earlier that evening had moved, by four lines and by five).
 4. **What is current, checked.** Do this once, in these places:
    - START-HERE.md's opening block, "Known-open" and "The live demo";
    - FUTURE.md's header, and 6ay's BUILT marks against what merged;

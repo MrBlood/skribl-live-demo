@@ -68910,7 +68910,9 @@ THE OWNER'S CALLS ON FILE (none asked and waiting):
 - ON FILE, NOT STARTED: 6az, the .bloob (a drawing's words beside it, the
   drawing first), to be mocked in the Studio when the owner picks it up;
   and 6ba, what BloobToob shows beside the Gallery's eye (A to D, the
-  owner's to pick; nothing private leaks), from the tidy's message.
+  owner's to pick; nothing private leaks), from the tidy's message; and
+  6bb, a key that signs a released piece for a certificate of
+  authenticity, especially for sale (6ag's thread), the same evening.
 - THE OWNER'S OWN STEPS, unchanged: Y5 GitHub's About line; X4's switch on
   Render once item 31 is built; Y1 Render's Health Check Path (/healthz),
   not known whether done; GitHub's old branches (Y6), the owner's to delete.

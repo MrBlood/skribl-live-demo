@@ -2094,6 +2094,9 @@ itself, and for payments, sales tax and shipping; a payment service, which
 would cost money and so waits for the owner's yes (WORKING-AGREEMENTS,
 "Spending"); and the artist's choices above, made in the Post sheet.
 
+Dec 19: the owner's key for a certificate of authenticity, 6bb, is the
+next step of this thread (a key that signs a piece, rather than hides it).
+
 ## 6ah. One Skribl, two doors: the app and skribls.net (owner, Nov 9: "Is this becoming more of a standalone app, or can it be both, or what should we be doing here?")
 
 The owner: "when I post to skribl, as opposed to adding to post on feed
@@ -3041,6 +3044,57 @@ C. As it is, with words that say it: the eye says "Not in the Gallery (still
 D. Separately, if what is wanted is truly private: a post only you see.
 The owner's own words lean to A or B ("Gallery is correct, bloobtoob is
 not"). Not built.
+
+## 6bb. A key for authenticity: a .skribl that proves it is the one (owner, Dec 19: "Also on the list")
+
+The owner, Dec 19, evening (kept on one line, as typed):
+
+"Also on the list:  a key to encrypt the .skribl so it can't be duplicated.. to prevent for eventual certificate of authenticity.. especially for sale."
+
+It is 6ag's thread (Nov 8: "make .skribl proprietary", numbered editions,
+"a signed record of who holds edition 3 is what makes a number mean
+something").
+
+CAL'S READING, until the owner says otherwise:
+- NO KEY CAN STOP A FILE BEING COPIED: whatever can be played can be
+  copied, and a replay can be filmed off a screen. What a key can do is make
+  a copy unable to pass for the original, which is what a certificate of
+  authenticity is.
+- SO THE KEY SIGNS, RATHER THAN HIDES. When a piece is released, it is
+  signed (by Blooby for the artist, or with the artist's own key): the
+  signature covers every point of the drawing, its artist, its date and its
+  edition ("3 of 25"). Change one point and the signature no longer fits; a
+  forger cannot make one. Anybody can check it.
+- WHO OWNS IT IS A RECORD, NOT A FILE: Blooby keeps who holds edition 3,
+  and a sale moves the record. A copy of the file stays a copy; the
+  certificate stays with its owner.
+- ENCRYPTION HAS A SMALLER PLACE: a paid edition could open only for its
+  holder (sealed to their account), which keeps casual copies from playing.
+  It cannot stop a screen being filmed, so it is never the proof.
+- THE REPLAY IS A SIGNATURE OF ITS OWN: the artist's hand and timing, which
+  a picture copied from it does not carry (6ag: "in a time of AI pictures
+  ... a record that a person drew it").
+
+WHAT THERE IS TO BUILD ON (checked Dec 19):
+- The .skribl file: every point with its pressure and its time
+  (skribl/static/editor_draft.js writes it).
+- The Studio's Release, where a piece becomes public: where signing would
+  happen.
+- Skribl's own Post sheet, from before Blooby was the one home, already
+  gave a drawing posted without an account "a key to delete it from
+  anywhere" (skribl/templates/skribl/_skribl_post.html): a key of another
+  kind.
+
+FOR THE MOCK, NONE DECIDED:
+1. What the certificate looks like, and where it shows: the drawing's page,
+   the Studio, a print's code.
+2. What a buyer receives: the signed file, its edition number, its record
+   moved to them.
+3. Whether Blooby signs for the artist (simplest) or the artist holds a key.
+4. Whether a paid edition is also sealed to its holder.
+Not started. With 6ag: a lawyer before anything is sold, and a payment
+service waits for the owner's yes, since it bills (WORKING-AGREEMENTS,
+"Spending").
 
 ## 7. The honest state
 
