@@ -69037,3 +69037,92 @@ verify_socialpush 118/118, verify_socialletters 59/59, verify_socialsearch
 verify_socialbookmarks 37/37, verify_socialfirst 33/33, verify_social
 63/63, verify_socialinput 13/13, verify_composer 59/59, verify_surfaces
 16/16.
+
+## After v331 -- Watching, your own replay settings (N4: the owner's "All yes, build it", Dec 19 evening)
+
+FUTURE.md 6ay item 16, from Settings' "could come later" list
+(docs/SOCIAL-SITE.md section 14: the speed a drawing plays at, sound on,
+playing a post's drawing by itself). Read the record first: the owner's
+rule "The author picks the default speed; the viewer can change it"
+(after v321, "D1, the author picks where viewers start"), so a viewer's
+own start must never quietly take the artist's place for everybody. Mocked
+on the real Settings page, phone (402, touch) and desk, light and dark, now
+beside each, measured (https://claude.ai/artifact/G9iC7CK4sjBBiWSQ95oUgN),
+three picks asked in plain words under the pictures, each with a default.
+The owner, about 7:20 PM: "All yes, build it".
+
+THE PICKS, AS ANSWERED:
+1. The three rows as shown, starting on Artist's pick, Off and As they open
+   (exactly how drawings played before). "Home plays too" left out: Home
+   would get busy.
+2. Kept with the account, so they follow a person from a phone to a desk
+   (not per device, as Theme is).
+3. Under Reduce Motion BloobToob waits for a tap, as a post's own page and
+   a new letter already did. The record had never decided it either way.
+
+WHAT WAS BUILT (docs/SOCIAL-SITE.md section 142):
+- Settings' Watching, under Moving on your page, in that panel's own pieces:
+  Drawings start at (Artist's pick, Fit, As drawn), Sound (Off, On),
+  Playing by themselves (As they open, When I tap); a head with its icon
+  (two new ones in the set's line, `speed` and `sound`; `play` as it was),
+  the one pill, a line saying what each choice does. A tap is the change
+  (`you.js`); a refused tap puts the pill back and says why.
+- `Person.watch_start`, `watch_sound`, `watch_self` (migration
+  `7c41e9a2d5b6`), POST `/social/you/watching` {"which", "to"}; the first
+  choice of each kept as nothing. The signed-in snapshot carries them.
+- `base.html` says what is not the default on `<html>` (`data-watch-start`,
+  `data-watch-sound`, `data-watch-self`), nothing signed out: a seam of
+  Skribl's, documented (docs/INTEGRATION.md, "Your viewer's own way of
+  watching"). Skribl's in-post player starts at the viewer's Fit or As
+  drawn over the artist's pick, a Flip at its own pace; starts with sound
+  when On, a mute in the tab the latest word; and with sound On, the first
+  tap on the page claims the iPhone's audio session (no unmute tap to claim
+  it with). When I tap holds a post's page (`posts.js`), BloobToob
+  (`watch.js`), a new letter (`letters.js`), a drawn answer a page opens at
+  (`comments.js`) and a face that draws itself (Skribl's `lib/face.js`).
+  BloobToob's own Fit for a long drawing with no pick gives way to the
+  viewer's start.
+
+DECIDED IN THE BUILDING, Cal's, until the owner says otherwise:
+- When I tap covers faces drawing themselves once too: the line says
+  "Everything waits for your tap", and a face is a drawing.
+- Skribl's own link page (`/s/<id>`) is not Blooby's and reads none of it:
+  it already waits for Play, and nothing new is built for Skribl's pages
+  (Dec 13).
+
+PAD AND FLIP: shared. Every drawing on the site plays through one player,
+so sound and playing by themselves are the same for a Pad drawing and a
+Flip; the start is for Pad drawings, since a Flip loops and has no Fit.
+Neither editor changes.
+
+THE INSTRUMENT: `verify_socialwatching.py` (new, its own server), eight
+sections: the panel, the account and its refusals, <html> on every page,
+the start (Home's cards and a post's page, the line read too; BloobToob's
+own Fit), sound, what plays by itself (a post's page, BloobToob, Reduce
+Motion), the letter, the drawn answer and the face, and no errors.
+CALIBRATED by eighteen breaks, one per part, each turning its own rows red
+and only those: the viewer's start ignored (4 rows), a Flip not exempt (2;
+its rows first read only the rate, which a short Flip keeps at 1x either
+way, so they pinned nothing until they read the line too), sound On
+ignored, a tab's mute ignored, BloobToob's When I tap, its Reduce Motion
+and its own Fit, a post's page, the letter, the drawn answer, the face,
+<html>'s word (4), Settings' <html> not updated (3), the default stored as
+a value, the panel always pressing the first, a refusal leaving <html>,
+the snapshot dropping them (4), the route taking anything (2).
+
+FOUND BY THE AFFECTED SUITES (run_parallel -j 4, 37 suites, 46.4 min), each
+fixed before the merge:
+- `verify_inline`'s budget for what the in-post player costs a host: 694 B
+  over. The served file carries no comments, so the cost is the code: the
+  ratchet is raised +675 B with its ledger line (hostWatch, viewerStart,
+  soundOn, the first tap's claim), 96,217 B measured; 235/235.
+- `verify_audiosession` 2 holds that the in-post player first claims the
+  iPhone's audio session after `setSoundOn` (the unmute path, never at
+  mount). The first tap's claim, a gesture all the same, now sits after it;
+  41/41.
+- `verify_icons`: the two new icons' ink was off its box's centre (the dial
+  a unit high, the speaker half a unit right); both moved; 89/89.
+Red beside others and green alone, and load, not this change:
+`verify_sociallikes` (113/114, then 114/114: a like row's landing glow read
+on every frame) and `verify_socialpush` (117/118, then 118/118: a nudge
+handed to the service worker).

@@ -44,6 +44,7 @@
   var touch = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
   var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function still() { return !!(reduced && reduced.matches); }
+  function waits() { return still() || doc.documentElement.getAttribute('data-watch-self') === 'tap'; }
   var QUIET_MS = 2000, FIT_OVER = 60000, FIT_MS = 30000, NEAR = 3;
   var on = null, quietT = 0, viewerRate = 0, asking = false;
 
@@ -112,7 +113,10 @@
     var pl = playerOf(s);
     if (!pl) return;
     if (viewerRate) pl.setRate(viewerRate);
-    else {
+    /* The viewer's own start in Settings (Watching, N4; <html>'s
+       data-watch-start, which the player has read already) is theirs: no
+       Fit of this feed's own over it. */
+    else if (!doc.documentElement.hasAttribute('data-watch-start')) {
       var ln = lineOf(s);
       var plays = ln.play || ln.drawn || 0;      // how long it plays (long pauses skipped), not how long it took
       if (ln.speed == null && plays > FIT_OVER && pl.rate() === 1) pl.setRate(Math.max(1, plays / FIT_MS));
@@ -121,7 +125,11 @@
     pl.seek(0);
     /* A drawing wrapped in paper waits for the tap that opens it (Wrap,
        step 3): its paper and Open tag, as on its link page. */
-    if (!pl.el.classList.contains('is-wrapped')) pl.play();
+    /* IT WAITS FOR A TAP under Reduce Motion, as a post's own page and a
+       new letter do, and for whoever picked "When I tap" in Settings
+       (Watching, N4: the owner's "All yes", Dec 19): the drawing at its
+       start, its play button on it. */
+    if (!pl.el.classList.contains('is-wrapped') && !waits()) pl.play();
     quietSoon();
   }
   var io = new IntersectionObserver(function (es) {

@@ -327,7 +327,8 @@
        time. Not under Reduce Motion: a tap plays it. */
     if (window.SkriblInline) {
       window.SkriblInline.mount(page);
-      if (fresh.length && !(reduced && reduced.matches)) {
+      /* Nor for whoever picked "When I tap" (Settings, Watching; N4). */
+      if (fresh.length && !(reduced && reduced.matches) && doc.documentElement.getAttribute('data-watch-self') !== 'tap') {
         var box = fresh[0].querySelector('[data-skribl-inline]');
         var p = box ? window.SkriblInline.find(box.getAttribute('data-skribl-id')) : null;
         var after = window.BloobySplash ? window.BloobySplash.after : function (fn) { fn(); };

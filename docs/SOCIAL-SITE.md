@@ -7698,3 +7698,44 @@ Checks: `verify_brand.py` 5 to 7 (the way in both ways of the switch, the
 fit on phones and desks in this box's face and CI's, bloobtoob.'s ink on
 the way back's line as painted, the tip and the chip in use);
 `verify_socialposts.py` 27 and `verify_socialfollow.py` 16.
+
+## 142. Watching: your own replay settings (Dec 19)
+
+N4 in FUTURE.md 6ay, from Settings' "could come later" list (section 14).
+Mocked on the real Settings page (phone and desk, light and dark, now beside
+each), and the owner's "All yes, build it" to its three picks (DECISIONS.md,
+"Watching, your own replay settings").
+
+- **The panel**, on Settings under Moving on your page and above Your
+  passkeys (`you.html`, `.wt-panel`): Watching, three rows in Moving's own
+  pieces, each a head with its icon (`_icons.html` `speed`, `sound`,
+  `play`), the one pill and a line that says what it does. A tap is the
+  change (`you.js`, WATCHING); a refused tap puts the pill back and says
+  why.
+  - **Drawings start at**: Artist's pick, Fit, As drawn. The artist's pick
+    stays where everybody starts (the owner: "The author picks the default
+    speed"); this is for somebody who always wants the same. A Flip keeps
+    its own pace.
+  - **Sound**: Off, On. On starts every drawing with sound; a mute in the
+    tab is the latest word.
+  - **Playing by themselves**: As they open (a drawing's own page,
+    BloobToob, a new letter, a drawn answer a page opens at, a face that
+    draws itself once), or When I tap, where all of them wait. Home always
+    waits for a tap.
+- **Kept with the account** (`Person.watch_start`, `watch_sound`,
+  `watch_self`, migration `7c41e9a2d5b6`; `/social/you/watching`), so it
+  follows you from a phone to a desk; the first choice of each is kept as
+  nothing, as everybody started. The signed-in snapshot reads them once a
+  request (`security.py`).
+- **Said on `<html>`** (`base.html`, `data-watch-start`, `data-watch-sound`,
+  `data-watch-self`), only what is not the default, and nothing for somebody
+  signed out. Skribl's player reads the first two there (docs/INTEGRATION.md,
+  "Your viewer's own way of watching"); the site's scripts that start a
+  drawing by itself read the third (`posts.js`, `watch.js`, `letters.js`,
+  `comments.js`, and Skribl's `lib/face.js`). BloobToob's own Fit for a long
+  drawing with no pick gives way to the viewer's start.
+- **BloobToob under Reduce Motion waits for a tap** (the owner's yes to the
+  mock's third question), as a post's own page and a new letter already did.
+
+Checks: `verify_socialwatching.py` (new), each row shown red by breaking its
+part.

@@ -147,6 +147,57 @@
     });
   })();
 
+  /* WATCHING (N4, your own replay settings: the owner's "All yes, build
+     it", Dec 19): three rows, each the pill and its line, as Moving on your
+     page. A tap is the change; it is kept with the account and the page's
+     <html> says it at once, so the players on the next page read it (and
+     this one too: base.html's data-watch-*). A refusal puts the pill back
+     and says why in the panel. */
+  (function watching() {
+    var panel = doc.querySelector('[data-watching]'), SW = window.SocialSwitch;
+    if (!panel || !SW) return;
+    var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
+    var failEl = panel.querySelector('[data-wt-fail]');
+    var FIRST = { start: 'artist', sound: 'off', self: 'open' };
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-wt-switch]'), function (sw) {
+      var which = sw.getAttribute('data-wt-switch');
+      var says = sw.parentNode.querySelector('[data-wt-say]');
+      var pressed = sw.querySelector('button[aria-pressed="true"]');
+      var on = pressed ? pressed.getAttribute('data-choice') : FIRST[which];
+      SW.watch(sw);
+      SW.press(sw, on, true);
+      SW.says(says, on);
+      function say(to) {
+        if (to === FIRST[which]) doc.documentElement.removeAttribute('data-watch-' + which);
+        else doc.documentElement.setAttribute('data-watch-' + which, to);
+      }
+      sw.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-choice]');
+        if (!c) return;
+        var want = c.getAttribute('data-choice'), was = on;
+        if (want === was) return;
+        on = want;
+        SW.press(sw, want, false);
+        SW.says(says, want);
+        say(want);
+        failEl.hidden = true;
+        fetch(panel.getAttribute('data-watching'), { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
+          body: JSON.stringify({ which: which, to: want }) })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+          .then(null, function () {
+            on = was;
+            SW.press(sw, was, false);
+            SW.says(says, was);
+            say(was);
+            /* The site's own words (words.py), written by the page. */
+            failEl.textContent = failEl.getAttribute('data-network') || '';
+            failEl.hidden = false;
+          });
+      });
+    });
+  })();
+
   var T = window.SkriblTheme, sw = doc.querySelector('[data-theme-switch]');
   if (!T || !sw) return;
   var pill = sw.querySelector('.theme-pill');

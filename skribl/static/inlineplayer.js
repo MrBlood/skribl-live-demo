@@ -282,10 +282,26 @@
 
   var SOUND_KEY = 'skribl.inline.sound';
 
-  function soundOn() {
-    try { return global.sessionStorage.getItem(SOUND_KEY) === '1'; }
-    catch (e) { return false; }        // private mode, or a host that blocks it
+  /* THE VIEWER'S OWN WAY OF WATCHING, said on <html> by the host
+   * (docs/INTEGRATION.md, "Your viewer's own way of watching"). */
+  function hostWatch(k) {
+    var d = global.document && global.document.documentElement;
+    return d ? d.getAttribute('data-watch-' + k) : null;
   }
+  function viewerStart(choice, isFlip) {
+    if (isFlip) return choice;
+    var w = hostWatch('start');
+    return w === 'fit' ? 'fit' : w === 'drawn' ? 1 : choice;
+  }
+
+  function soundOn() {
+    var kept = null;
+    try { kept = global.sessionStorage.getItem(SOUND_KEY); }
+    catch (e) {}                       // private mode, or a host that blocks it
+    /* The tab's mute or unmute is the latest word; before one, the host's. */
+    return kept === '1' || (kept !== '0' && hostWatch('sound') === 'on');
+  }
+
 
   function setSoundOn(on) {
     try { global.sessionStorage.setItem(SOUND_KEY, on ? '1' : '0'); } catch (e) {}
@@ -317,6 +333,15 @@
       else global.SkriblAudioSession.release();
     }
     for (var i = 0; i < players.length; i++) players[i].applySound();
+  }
+
+  /* SOUND ON FROM THE HOST has no unmute tap to claim with: the first tap
+   * on the page does, once. A gesture, never on load. */
+  if (global.addEventListener) {
+    global.addEventListener('pointerdown', function first() {
+      global.removeEventListener('pointerdown', first, true);
+      if (global.SkriblAudioSession && hostWatch('sound') === 'on' && soundOn()) global.SkriblAudioSession.claim();
+    }, true);
   }
 
   /* ---- payload reading ---------------------------------------------------
@@ -1374,8 +1399,8 @@
         drawnMs = dm;
         if (RL && timeline.length > 1) clockFn = RL.clockMap(timeline, st);
         /* A speed the viewer picked before the drawing arrived is theirs. */
-        if (!picked) choice = ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
-          : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1;
+        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
+          : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1, !!flipFrames);
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
       }
 
@@ -2441,7 +2466,7 @@
       /* The listing knows whether there is sound, so mute holds its place
        * from the first paint and the row does not change at the first tap. */
       if (info && typeof info.sound === 'boolean') mark('is-silent', !info.sound && !giftSrc);
-      if (info) { choice = RL.fromPost(info.speed, info.drawn); rate = RL.rate(choice, info.play); }
+      if (info) { choice = viewerStart(RL.fromPost(info.speed, info.drawn), pagesN > 1); rate = RL.rate(choice, info.play); }
       /* A host's marks, given with the post (skribl_inline marks=...), so
        * they are on the line from its first paint. */
       try { marks = [].concat(JSON.parse(el.getAttribute('data-skribl-marks')) || []); } catch (e) {}

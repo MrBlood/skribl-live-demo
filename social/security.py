@@ -241,7 +241,8 @@ def sign_in(person):
     g.social_person = _Snapshot(person.id, person.public_id, person.handle, person.display_name,
                                 bool(person.is_admin), int(person.session_gen),
                                 person.face_id, person.face_w, person.face_h, person.activity_seen_at,
-                                person.new_drawback_by, person.new_quote_by, person.new_comment_by)
+                                person.new_drawback_by, person.new_quote_by, person.new_comment_by,
+                                person.watch_start, person.watch_sound, person.watch_self)
     _write_cookie(data, SIGNED_IN_FOR)
     return data["s"]
 
@@ -262,11 +263,12 @@ class _Snapshot:
     looked at Activity, for the bell's dot (notifications)."""
     __slots__ = ("id", "public_id", "handle", "display_name", "is_admin", "session_gen",
                  "face_id", "face_w", "face_h", "activity_seen_at", "new_drawback_by", "new_quote_by",
-                 "new_comment_by")
+                 "new_comment_by", "watch_start", "watch_sound", "watch_self")
 
     def __init__(self, id, public_id, handle, display_name, is_admin, session_gen,
                  face_id=None, face_w=None, face_h=None, activity_seen_at=None,
-                 new_drawback_by=None, new_quote_by=None, new_comment_by=None):
+                 new_drawback_by=None, new_quote_by=None, new_comment_by=None,
+                 watch_start=None, watch_sound=None, watch_self=None):
         self.id, self.public_id, self.handle = id, public_id, handle
         self.display_name, self.is_admin, self.session_gen = display_name, is_admin, session_gen
         self.face_id, self.face_w, self.face_h = face_id, face_w, face_h
@@ -276,6 +278,9 @@ class _Snapshot:
         # post_new read them.
         self.new_drawback_by, self.new_quote_by = new_drawback_by, new_quote_by
         self.new_comment_by = new_comment_by
+        # How drawings play for them (Settings, "Watching"; N4): base.html
+        # says these on <html>, where the players read them.
+        self.watch_start, self.watch_sound, self.watch_self = watch_start, watch_sound, watch_self
 
 
 def read_aside(stmt):
@@ -313,7 +318,7 @@ def read_person_row(public_id):
     rows = read_aside(sa.select(t.c.id, t.c.public_id, t.c.handle, t.c.display_name,
                                 t.c.is_admin, t.c.session_gen, t.c.face_id, t.c.face_w,
                                 t.c.face_h, t.c.activity_seen_at, t.c.new_drawback_by, t.c.new_quote_by,
-                                t.c.new_comment_by)
+                                t.c.new_comment_by, t.c.watch_start, t.c.watch_sound, t.c.watch_self)
                       .where(t.c.public_id == public_id))
     return rows[0] if rows else None
 
@@ -341,7 +346,8 @@ def current_person():
                 person = _Snapshot(row.id, row.public_id, row.handle, row.display_name,
                                    bool(row.is_admin), int(row.session_gen),
                                    row.face_id, row.face_w, row.face_h, row.activity_seen_at,
-                                   row.new_drawback_by, row.new_quote_by, row.new_comment_by)
+                                   row.new_drawback_by, row.new_quote_by, row.new_comment_by,
+                                   row.watch_start, row.watch_sound, row.watch_self)
             else:
                 _signed_out_here(data)               # signed out everywhere since
         elif row is None:

@@ -1273,6 +1273,8 @@
   var page = doc.querySelector('.post-page[data-autoplay]');
   function playOwn() {
     if (!page || (reduced && reduced.matches) || !window.SkriblInline) return;
+    /* Nor for whoever picked "When I tap" (Settings, Watching; N4). */
+    if (doc.documentElement.getAttribute('data-watch-self') === 'tap') return;
     /* The post's own drawing alone: a comment's waits for a tap (phase 2). */
     var players = window.SkriblInline.mount(page.querySelector('.post-art') || page);
     /* Not under the Blooby app's splash (splash.js): it plays as that goes. */

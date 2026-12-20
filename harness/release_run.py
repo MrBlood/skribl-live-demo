@@ -169,6 +169,7 @@ BATCHES = [
     ["verify_socialsearch.py"],            # measures — the People rows read from the paint, a search's fade on every frame; its own server
     ["verify_socialfollow.py"],            # measures — the button's fade and draw and Home's pill read on every frame; its own server
     ["verify_socialsettings.py"],          # measures — the theme's cross-fade read off the screen on every frame, the first frames of the next page; its own server
+    ["verify_socialwatching.py"],          # Watching (N4): the panel, the account, <html>, the start, sound and what plays by itself, read off the players; its own server
     ["verify_socialmute.py"],              # measures — a card folding away, the line, the toast and Show read on every frame, words read from the paint; its own server
     ["verify_socialfirst.py"],             # measures — the steps' glide read on every frame, the drawings' turns, the hello and a face through the real Pad; its own server
     ["verify_socialpush.py"],              # measures — the card's glide read on every frame, the card and the switches read from the paint; its own server and a stand-in push service
