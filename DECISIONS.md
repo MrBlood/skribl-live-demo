@@ -69392,3 +69392,59 @@ BUDGET: the player loads app.js, so both its ratchets rise by the one read,
 
 NOT TESTED HERE: Safari and the owner's iPhone. The tell: in the light theme,
 the Pad opened fresh comes up on Paper with no black blink.
+
+## After v331 -- The Pad's canvas in Paper's edges and ink from the first frame (the owner's iPhone, Dec 20 morning)
+
+THE OWNER, about 7:55 AM, after #1417 ("in light, open the Pad fresh"):
+"After the splash, I push the pencil, then select pad, it takes about 2
+seconds (says opening pad).. then looks like it starts black and fades in
+paper fast". So not the app's splash (the dark one is the owner's own pick,
+Nov 15: "Do it on the dark background. I like that with no stars"), and not
+#1417's flash, which the post box's frame showed fixed in Chromium (the
+canvas given Paper only).
+
+WHAT IT WAS: the stylesheet. Until a script gives the canvas its ground, the
+light theme's Pad wore the dark canvas's vignette, `inset 0 0 70px` at 40%
+black, over Paper: on a phone the edges read as black. app.js then added
+`light-bg` and the 0.3 s box-shadow transition faded it to Paper's own
+(`transition: box-shadow 0.3s` on `.canvas-wrap`): the owner's "fades in
+paper fast". In the post box (the Pad in a frame over the page) the
+owner saw "Opening the Pad…" for about two seconds, then those edges, then
+the fade; how long Safari shows them is not known here. And the words on
+the empty canvas were in the dark canvas's near-white ink until then
+(`--on-canvas-rgb`, also `.light-bg`'s), all but invisible on Paper, where
+the dark theme's show from the first frame.
+
+THE FIX:
+- styles.css: `.canvas-wrap.light-bg` (Paper's edges) and `.light-bg`
+  (the dark ink) each take a second selector, the light theme's Pad canvas
+  before a script sets its ground inline (`:not([style*="background"])`),
+  so the page wears both before any script.
+- lib/canvasground.js adds `light-bg` to the Pad's canvas as it loads, when
+  the theme's ground is Paper. Without it the shadow still faded twice:
+  app.js sets the ground inline (the second selector lets go) before its
+  updateVignette() adds the class.
+- A draft on Dark brought back in the light theme still takes the dark
+  edges, from its own inline ground. The dark theme is untouched. The
+  player's stylesheet is untouched (re-emitted: no change).
+
+PAD AND FLIP: not for Flip, as it stands. Flip shows no ground before
+flip.js paints one (its canvas is transparent until then), so it never
+starts dark. FLIP NEXT, noted: its empty card's words are in the near-white
+ink until flip.js marks its layer `light-bg` (applyBg), the same ink
+question as the Pad's, smaller.
+
+THE CHECK, verify_theme 6 (four rows): with every script held back, the
+light theme's new Pad canvas wears the same edges and ink as once it is up;
+on a real open, standalone and as the post box, its canvas starts no
+box-shadow transition (`transitionrun`, recorded from before the page
+parses, read after: nothing is read every frame); the dark theme's canvas
+keeps its own vignette held back and up. Red on the tree before the fix
+(1/4). Each part undone alone: the edges selector, three rows red; the
+canvasground line, the two fade rows red (two transitions); the ink
+selector, the held-back row red (ink 246,247,249 held back, 20,23,29 up).
+
+NOT TESTED HERE: Safari and the owner's iPhone, where the black was seen;
+this box has no WebKit. The tell: in light, pencil, Pad: after "Opening
+the Pad…" the canvas comes up on clean Paper with "Draw anything" readable,
+no dark edges, nothing fading.

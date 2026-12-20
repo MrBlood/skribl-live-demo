@@ -75,13 +75,21 @@
    * it, and each editor starts its ground from first (app.js, flip.js: the
    * player shares app.js but loads no canvasground, so it pays one read).
    * A restored draft still lights its own, as before; this gives nothing, so
-   * the theme's follow() is unchanged. */
+   * the theme's follow() is unchanged.
+   * AND ITS EDGES (the owner's iPhone, the same morning: "it starts black and
+   * fades in paper fast"): the Pad's canvas takes Paper's edges (light-bg,
+   * which app.js's updateVignette() keeps from then on) here, so they never
+   * fade in from the dark canvas's when app.js gives it its ground; the
+   * stylesheet wears them before any script (styles.css, .light-bg). Flip's
+   * canvas has no .canvas-wrap. */
   var first = groundFor(global.SkriblTheme ? global.SkriblTheme.get() : 'dark');
   if (global.document) {
     var sw = global.document.querySelectorAll('.bg-swatch[data-bg]');
     for (var i = 0; i < sw.length; i++) {
       sw[i].classList.toggle('active', String(sw[i].getAttribute('data-bg')).toLowerCase() === first);
     }
+    var wrap = global.document.querySelector('.canvas-wrap');
+    if (wrap && first === PAPER) wrap.classList.add('light-bg');
   }
 
   global.SkriblCanvasGround = { DARK: DARK, PAPER: PAPER, first: first, groundFor: groundFor, start: start, follow: follow };
