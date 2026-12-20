@@ -1989,6 +1989,11 @@ Render, so the lasting fix belongs to Pad and Flip themselves.
   page and the Home Screen icon no longer download during a first open
   (DECISIONS: "A quieter first open"): Pad 3.20 to 3.05 s, Flip 3.67 to
   3.31 s on the slow phone over HTTP/2.
+- **THE SPEED BUDGET, BUILT** (Dec 20, the plan's step 1): `verify_firstopen`
+  holds what the Pad, Flip and the post box ask for before they can be drawn
+  on, files and compressed bytes, each with about 5% of room. Measured the
+  same day (DECISIONS: "M1, measured on three phones"): the Pad had grown to
+  133 files and 494 KB before it can be drawn on.
 - **MEASURED, NOT BUILT** (Nov 8, the same slow phone over HTTP/2):
   - Drawing first, everything that is not drawing loaded right after the
     editor is up: Pad 3.2 to 2.3 s, Flip 3.6 to 2.9 s. Loading those pieces

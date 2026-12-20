@@ -69448,3 +69448,70 @@ NOT TESTED HERE: Safari and the owner's iPhone, where the black was seen;
 this box has no WebKit. The tell: in light, pencil, Pad: after "Opening
 the Pad…" the canvas comes up on clean Paper with "Draw anything" readable,
 no dark edges, nothing fading.
+
+## After v331 -- M1, measured on three phones, and the speed budget (FUTURE.md 6ay, 18; Dec 20 morning)
+
+READ FIRST: FUTURE.md 6af (the owner's "all yes" of Nov 8 to steps 1 and 2:
+a speed budget, and fewer files per editor), its Nov 8 measures, and the
+handoff's "measured first: nothing on the screen is meant to change".
+
+MEASURED (this box: the local server, Chrome's phone emulation, an empty
+cache; HTTP/2 through a small hypercorn front, as Nov 8's was; medians of
+five opens; https://claude.ai/artifact/3kLgtAcnEJ6pvSrp6mCSni, both
+versions):
+- The editors have grown since Nov 8: the Pad 122 to 135 requests, 508 to
+  616 KB, and 4.5 to 5.0 s to draw on the slow phone over HTTP/1.1.
+- Ready to draw, the Pad (Flip, the post box alike): quick phone (full
+  speed, 20 Mbps, 40 ms) 0.6 s today, 0.45 with eight files, 0.3 drawing
+  first; so-so (half speed, 5 Mbps, 100 ms) 1.6, 1.2, 0.9; slow (a quarter,
+  1.6 Mbps, 150 ms) 4.3, 3.0, 1.9. One file instead of eight: the same.
+- WHAT THE FIRST MOCK MISSED, AND THE OWNER CAUGHT: "It doesn't seem much
+  faster". Eight files is about a second on the slow phone and a frame or
+  two on film. The second version put three phones side by side and drawing
+  first beside today.
+- AND WHAT THE SECOND GOT WRONG: it said "on your phone it's already quick"
+  from the quick phone's 0.6 s. The owner's own open from the pencil, the
+  same morning: "it takes about 2 seconds (says opening pad)". The live site
+  adds what this box cannot see (Render building the page, the trip to it,
+  Safari): blooby.app is not reachable from here.
+
+LEARNED, FOR WHOEVER BUILDS IT:
+- SCRIPTS GLUED TOGETHER ARE NOT THE SAME SCRIPTS: the first joined Pad
+  stopped on "Cannot access 'PW' before initialization", because a function
+  declared in a later file is hoisted to the top of one big script, where
+  an earlier file's typeof guard now finds it. Joined so that each file
+  behaves as its own (its top-level functions assigned at its own start,
+  its let, const and class as var), both editors open with no error.
+- Joining is not free: 13 suites route a single script file, and 10
+  scripts read document.currentScript.
+- Drawing first, as measured, moved 37 pieces after the editor is up
+  (music, export, posting, How it works, the Text tool, watercolor,
+  recolor, the eyedropper, the photo extras): 47% of the Pad's script
+  bytes. lib/audioloop.js and lib/photofit.js have to come first (app.js
+  and flip.js call them as they start). Moved as they are, nothing errs,
+  but on Nov 8 the same move broke 7 of 10 features: each piece has to plug
+  itself in when it arrives, so a tap in the first second waits for it.
+- How it works' drawer is 94 KB of the Pad's 235 KB page, sent on every
+  first open.
+
+THE OPTIONS, and Cal's pick, A: the speed budget now, drawing first to
+"Later, when it's calm" as its own project, How it works first; then 19,
+Running Blooby. B: drawing first now, piece by piece. C: eight files. The
+owner, about 7:45 AM: "If so then yes to your choices. If not, fix that?",
+of the black start, which was not right and is fixed (#1418, the entry
+above). So the yes to A is the owner's once the black start is gone on
+their phone; the budget needs none (it is step 1 of the Nov 8 yes, and in
+every option).
+
+THE SPEED BUDGET, BUILT: verify_firstopen. What the Pad, Flip and the post
+box ask for before they can be drawn on (their boot mark), files and
+compressed bytes, with an empty cache on a phone: the same on every run of
+a tree (the page's tokens move its bytes by a few), where a time on CI is
+the runner's mood. Dec 20: the Pad 133 files and 494,201 B, Flip 129 and
+529,120 B, the post box 136 and 502,799 B; budgets about 5% over (files:
+five), because a ratchet at today's byte would be red on nearly every
+editor change. The instrument is shown able to see: each open counted the
+editor's own big files, and the Pad with one more 40,007 B script counts
+one file and exactly those bytes more. Every budget set just under today's
+size goes red. In release_run's batches, alone ("measures": a busy box
+moves the boot mark).

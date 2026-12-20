@@ -1,0 +1,129 @@
+"""A first open stays inside its speed budget (FUTURE.md 6af, the plan's step 1: the owner's "all yes", Nov 8).
+
+Every newcomer waits through an editor's first open, and nothing held its
+size: from Nov 8 to Dec 20 the Pad went from 122 files to 135 and a slow
+phone's wait from about 4.5 to 5.0 seconds (harness/tools/firstopen.py, the
+local server), with nobody choosing it. This suite is the budget the plan
+asked for: a check that fails when a first open grows past it.
+
+WHAT IT HOLDS, AND WHY NOT SECONDS. For the Pad, Flip and the Pad in a post
+box, opened with an empty cache on a phone, it counts what the page has asked
+for by the moment it can be drawn on (its __skriblBoot mark): the files, and
+their bytes as they came over the wire (encodedBodySize, compressed). Both
+are the same on every run of a tree (the page's tokens move its bytes by a
+few, Dec 20: 494,201 to 494,206 for the Pad), where a time on CI is the
+runner's mood. The seconds are harness/tools/firstopen.py's, by hand.
+
+THE BUDGET IS A CEILING WITH ROOM, NOT A RATCHET AT TODAY'S BYTE. Every
+change to an editor moves its bytes, so a budget at today's byte would be red
+on nearly every editor pull request and teach everyone to raise it without
+looking. So each has about 5% of room over Dec 20 (files: five), and the run
+says how much is left. Past it, either the growth is chosen (raise the line
+here, with a ledger line naming what it bought) or something moves out of
+the first open (drawing first, FUTURE.md 6af's step 3).
+
+THE INSTRUMENT IS SHOWN ABLE TO SEE. A count of nothing passes any ceiling,
+so each open must have counted the editor's own big files (app.js and
+styles.css on the Pad, flip.js on Flip) and at least a hundred files; and
+the same count is made of the Pad given one more script at the end of its page
+(40 KB of a comment that will not compress, served by the route), which must
+come out one file and its bytes heavier, so a measure that missed a late
+script would show it here.
+"""
+import base64
+import os
+import sys
+
+from assertions import make_check
+import browsing
+
+BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    print("SKIP: playwright is not installed")
+    sys.exit(0)
+
+results = []
+check = make_check(results)
+
+# THE BUDGETS (Dec 20, measured on the tree after #1418: Pad 133 files and
+# 494,206 B, Flip 129 and 529,119 B, the post box 136 and 502,804 B; each
+# about 5% over, rounded up to 10,000 B, and five files over). The ledger:
+# a line raised says when and what it bought.
+BUDGET = {
+    "the Pad": {"path": "/skribl-pad", "boot": "pad", "own": ("app.js", "styles.css"), "files": 138, "bytes": 520_000},
+    "Flip": {"path": "/flip", "boot": "flip", "own": ("flip.js", "styles.css"), "files": 134, "bytes": 560_000},
+    "the Pad in a post box": {"path": "/skribl-pad?compose=1", "boot": "pad", "own": ("app.js", "styles.css"),
+                              "files": 141, "bytes": 530_000},
+}
+
+# What the page has asked for by the moment it can be drawn on: the document
+# and every resource started before the boot mark was read.
+COUNT = """(boot) => { const n = performance.getEntriesByType('navigation')[0];
+  const rs = performance.getEntriesByType('resource').filter(e => e.startTime <= boot);
+  const after = rs.reduce((a, e) => a + (e.encodedBodySize || 0), 0);
+  return { files: rs.length + 1, bytes: after + (n.encodedBodySize || 0), after: after,
+           names: rs.map(e => e.name.split('/').pop().split('?')[0]) }; }"""
+
+
+def first_open(b, path, boot, extra=None):
+    """One open with an empty cache, on a phone; `extra` adds one script to the page."""
+    ctx = b.new_context(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True,
+                        service_workers="block")
+    pg = ctx.new_page()
+    if extra:
+        def page_with_one_more(route):
+            resp = route.fetch()
+            html = resp.text().replace("</body>", f'<script src="{extra}" defer></script></body>', 1)
+            keep = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-encoding", "content-length")}
+            route.fulfill(status=resp.status, headers=keep, body=html)
+
+        def the_script(route):
+            route.fulfill(status=200, body=EXTRA_BODY, headers={"Content-Type": "text/javascript"})
+
+        pg.route(lambda u: u.split("?")[0].endswith(path.split("?")[0]) and "/static/" not in u, page_with_one_more)
+        pg.route("**" + extra, the_script)
+    pg.goto(BASE + path, wait_until="commit")
+    pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=60000, polling=50)
+    got = pg.evaluate(COUNT, pg.evaluate("performance.now()"))
+    ctx.close()
+    return got
+
+
+# 40 KB that will not compress, in a comment: a script that weighs and does nothing.
+EXTRA_BODY = "/* " + base64.b64encode(os.urandom(30_000)).decode() + " */\n"
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    seen = {}
+    for name, bud in BUDGET.items():
+        got = first_open(b, bud["path"], bud["boot"])
+        seen[name] = got
+        own = all(f in got["names"] for f in bud["own"])
+        check(f"{name}: the measure counted the editor's own files ({', '.join(bud['own'])}) and at least a hundred",
+              own and got["files"] >= 100, f"{got['files']} files; own files counted: {own}")
+        check(f"{name}: a first open asks for no more than {bud['files']} files before it can be drawn on",
+              got["files"] <= bud["files"], f"{got['files']} files, {bud['files'] - got['files']} of room left")
+        check(f"{name}: and downloads no more than {bud['bytes']:,} B (compressed) before it can be drawn on",
+              got["bytes"] <= bud["bytes"], f"{got['bytes']:,} B, {bud['bytes'] - got['bytes']:,} B of room left")
+        print(f"  {name}: {got['files']} files, {got['bytes']:,} B")
+
+    # The instrument, shown able to see a heavier first open: the same Pad with
+    # one more script at the end of its page counts one file and its bytes more.
+    # Read on what came after the page itself: the route serves the page
+    # uncompressed, so its own bytes are not comparable.
+    pad = seen["the Pad"]
+    heavier = first_open(b, "/skribl-pad", "pad", extra="/static/skribl/one-more-for-verify-firstopen.js")
+    grew = heavier["after"] - pad["after"]
+    check("the measure sees a heavier first open: one more script is one more file and its bytes",
+          heavier["files"] == pad["files"] + 1 and abs(grew - len(EXTRA_BODY)) <= 64,
+          f"{pad['files']} -> {heavier['files']} files; the files after the page {grew:+,} B, the script {len(EXTRA_BODY):,} B")
+    b.close()
+
+bad = [r for r in results if not r[0]]
+print(f"\n{'=' * 62}\n{len(results) - len(bad)}/{len(results)} passed"
+      + ("" if not bad else "  FAILURES: " + ", ".join(n for _, n in bad)))
+sys.exit(1 if bad else 0)
