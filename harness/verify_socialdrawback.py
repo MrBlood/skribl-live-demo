@@ -622,7 +622,7 @@ def media_of(payload):
 # database and a store of its own, with no site in between: on SQLite the
 # site's own reads hold the lock the store's claim commits under, and a post
 # with media then answers busy, which is a property of SQLite beside a store,
-# not of draw back (docs/NEXT-SESSION.md). The server above keeps media in
+# not of draw back (docs/NEXT-SESSION.md as it stood Nov 25: git show 928e5d73:docs/NEXT-SESSION.md). The server above keeps media in
 # the drawing, as the live site does.
 STORE = r"""
 import base64, json, sys

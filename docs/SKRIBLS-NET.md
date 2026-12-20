@@ -1,5 +1,10 @@
 # Mounting Skribl in skribls.net: what the real site needs
 
+> **History since Dec 13** (the owner: "Yes, blooby.app only"): Blooby is the
+> one home, and Skribl is its drawing engine, never mounted in another site
+> (WORKING-AGREEMENTS.md, *Blooby is the one home*). Read this for why
+> Skribl's seams are shaped as they are, not as a plan.
+
 Written from a saved copy of a real skribls.net page (a profile, with its own
 `style.css`, `app.js`, `composer.js`, `composer-core.js` and
 `infinitescroll.js`), served locally with a real Skribl in-post player placed

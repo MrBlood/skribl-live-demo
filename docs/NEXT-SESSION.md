@@ -6,7 +6,6 @@ The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
 `START-HERE.md`, as WORKING-AGREEMENTS' read order says.
 
 Handoffs have been entries in `DECISIONS.md` since Nov 16. This file held a
-snapshot of its own once (Nov 26: `git show 1ef69961:docs/NEXT-SESSION.md`;
-the one before it, `git show 4749eb0:docs/NEXT-SESSION.md`), came back by
-mistake with the pull request for the Studio's player (#1340, Dec 13), and
-only went stale; since Dec 19 it points to the entry instead.
+snapshot of its own too, last written Nov 27 (#1125:
+`git show f57b98c0:docs/NEXT-SESSION.md`), and only went stale; since Dec 19
+it points to the entry instead.

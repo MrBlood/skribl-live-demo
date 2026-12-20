@@ -68867,7 +68867,8 @@ handoff above ("Hi Cal, new session. Read the newest Handoff in DECISIONS.md
 and pick up from there."), ran through Dec 19. The owner, Dec 19, a little
 after 5 PM: "When this done, clean up.. check staleness, clean the tree and
 make a handoff so we can start a new session but lose no time." Not sealed
-since v331, and that is fine.
+since v331, and that is fine. THE ENTRY AFTER THIS ONE, the tidy (the same
+evening), is the session's last word: read it too.
 
 MERGED (each with its own entry above; Mountain Time):
 - #1401 (Dec 18, 9:23 PM): Peel the wrapping with a finger (W5).
@@ -68907,7 +68908,9 @@ THE OWNER'S CALLS ON FILE (none asked and waiting):
   dark, a phone and a desk, now beside it, measured), built on the owner's
   yes; the picks asked in plain words under the pictures, never in a card.
 - ON FILE, NOT STARTED: 6az, the .bloob (a drawing's words beside it, the
-  drawing first), to be mocked in the Studio when the owner picks it up.
+  drawing first), to be mocked in the Studio when the owner picks it up;
+  and 6ba, what BloobToob shows beside the Gallery's eye (A to D, the
+  owner's to pick; nothing private leaks), from the tidy's message.
 - THE OWNER'S OWN STEPS, unchanged: Y5 GitHub's About line; X4's switch on
   Render once item 31 is built; Y1 Render's Health Check Path (/healthz),
   not known whether done; GitHub's old branches (Y6), the owner's to delete.
@@ -68915,12 +68918,15 @@ THE OWNER'S CALLS ON FILE (none asked and waiting):
   TV, tip and chip, the wrapping's corner by finger, the editors' tops),
   what this box cannot confirm (no WebKit, no SF).
 
-THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge.
-Then 16 N4: read the record for the replay's speed, sound and autoplay,
-then mock it first.
+THE NEXT SESSION'S FIRST JOB: read main's run after the last merge (the
+tidy's, below). Then 16 N4: read the record for the replay's speed, sound
+and autoplay, then mock it first.
 
-STALENESS, CHECKED (Dec 19): `docs/NEXT-SESSION.md` held Nov 26's snapshot
-(back by mistake with #1340, Dec 13) and points here now. `docs/MISSION.md`
+STALENESS, CHECKED (Dec 19): `docs/NEXT-SESSION.md` held a snapshot last
+written Nov 27 (#1125) and points here now. (Corrected the same evening:
+this said it came back by mistake with #1340 on Dec 13. It did not: this
+box's checkout was shallow, its oldest commit #1340, where every file reads
+as new. The tidy entry below says so.) `docs/MISSION.md`
 has the owner's .bloob words (202 quotes; WORKING-AGREEMENTS says 202) and a
 line for it in the Studio's paragraph. The device checklist has the day's
 lines. No maintained doc names BloobToob's old chip, `flows_go` or `.wt-go`
@@ -68960,3 +68966,72 @@ LEARNED, FOR THE NEXT SESSION:
 - A CLOSE-UP OF TWO THINGS SIDE BY SIDE CAN READ AS ONE DESIGN: the owner
   read the mock's "blooby. bloobtoob." comparison as the proposed name. Say
   "for comparison" on such a picture.
+
+## After v331 -- Tidy, Dec 19 evening: a procedure for the end of a session, and what it found
+
+The owner, Dec 19, after the handoff above merged (kept on one line, as
+typed):
+
+"Clean as thoroughly as possible. I think this repo is probably messy Make a cleaning up procedure.  The best way (the place you find the most mess) to tidy up before a next sessions.  Anticipate what might get lost and articulate it.  Be subtle nuanced and grounded in our philosophy.  Maintain the deluxe simplicity of power and intuition as kind comfort.  Integrated understanding and contentment.  The knowing that comes with art.  Fun intricacy and exacting truth in delivery.  Beautiful and simple (powerful)."
+
+In the same message, a note, filed as FUTURE.md 6ba: "Make a note that
+.skribls that are private are showing in bloobtoob, but not gallery.
+Gallery is correct, bloobtoob is not, or is there no setting?  Gallery
+equals bloobtoob right?" Nothing private leaks. BloobToob is Home, full
+screen: every post with a drawing. The Gallery is art with its eye open.
+So a drawing added to a post, or art hidden from the Gallery, shows in one
+and not the other, and both are on Home for everyone. Whether BloobToob
+should follow the Gallery is the owner's call, A to D there, mocked first.
+
+THE PROCEDURE: `docs/TIDY.md`. It says what a session can lose and what
+keeps it (ten things), where mess gathers (five places, in the order this
+tidy found it) and the half-hour that leaves every place true, ending with
+how it should feel. WORKING-AGREEMENTS' read order ends with it (5).
+
+WHAT IT FOUND (each review looked in one place, and stopped):
+- PROSE IN THE PRESENT TENSE. START-HERE's "Known-open" still pointed at the
+  seals' "Still open" after 6ay became the order of work. It points to 6ay
+  and the newest Handoff now, keeps the device check (pointed at the
+  checklist), and the closed toolbar redesign is left to history. Its live
+  demo now says blooby.app (Dec 13) and the lock (Dec 18). FUTURE.md's
+  header sent readers to START-HERE for the order. WORKING-AGREEMENTS' read
+  order called INTEGRATION.md the way to mount Skribl in another app; it is
+  Skribl's seams, Blooby's contract with its engine.
+- HISTORY THAT READ AS A PLAN: `docs/SKRIBLS-NET.md` says at its top that it
+  has been history since Dec 13.
+- SNAPSHOTS: `docs/COLOR-TOKENS.md` made again with its tool (last made Nov
+  28; 64 tokens then, 71 now, its stamps the stylesheets' as they are).
+- A REMOVED FEATURE'S LEFTOVERS: three dead rules in social.css. Two were
+  the Skribl card's (its Got it spacing and its words) and one was the ☰
+  row's app icon, all gone with #1334 on Dec 13; the third was `.gal-quote`
+  in BloobToob's slide rule, which no slide draws. The dead-class scan read
+  767 classes and found only these.
+- THE RECORD'S OWN MISTAKE: the handoff said NEXT-SESSION.md came back by
+  mistake with #1340 on Dec 13. It was last written Nov 27 (#1125). This
+  box's checkout was shallow (60 commits, the oldest #1340, where every file
+  reads as new); it was deepened to 1,983 to read the file's history.
+  Corrected in the file, in the handoff above, and in #1411's description.
+- OUTSIDE THE TREE: `__pycache__` and the example host's instance folder
+  cleared, after the day's temporary databases (350 MB) and suite folders.
+- LOOKED FOR AND NOT FOUND: files nothing refers to. Of 674 static files,
+  templates and tools, the 228 no file names are How it works' clips, found
+  by pattern.
+- LEFT, AND SAID: GitHub's merged branches (the owner's to delete, Y6); two
+  disabled scheduled tasks of older sessions (Dec 10 and Dec 12), harmless;
+  the scratchpad, which goes with the container.
+
+CHECKS: `verify_docs` 164/164. The dead-class scan, as TIDY.md writes it,
+prints the three on the stylesheet before this tidy and nothing after. THE
+BATTERY (social.css changed, so every `verify_social*.py`, with
+`verify_composer` and `verify_surfaces`; run_parallel -j 4, 31.4 min): 25
+of 25 ok on the first run. verify_socialposts 86/86, verify_socialposts2
+152/152, verify_socialcomments 200/200, verify_socialdrawback 246/246,
+verify_socialapp 135/135, verify_socialprofile 118/118, verify_socialreposts
+116/116, verify_socialart 95/95, verify_sociallikes 114/114,
+verify_socialfollow 89/89, verify_socialmute 70/70, verify_socialsettings
+61/61, verify_socialactivity 51/51, verify_socialauth 99/99,
+verify_socialpush 118/118, verify_socialletters 59/59, verify_socialsearch
+53/53, verify_socialmentions 51/51, verify_socialsafety 40/40,
+verify_socialbookmarks 37/37, verify_socialfirst 33/33, verify_social
+63/63, verify_socialinput 13/13, verify_composer 59/59, verify_surfaces
+16/16.

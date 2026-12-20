@@ -116,9 +116,9 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-202 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
-one added Dec 12 (the Studio), three Dec 13 (blooby.app only), and one Dec
-19 (a drawing's words, the .bloob).
+203 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+one added Dec 12 (the Studio), three Dec 13 (blooby.app only), and two Dec
+19 (a drawing's words, the .bloob; tidying before a new session).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -455,7 +455,8 @@ bottom, so its numbers hold.
 - "Finish up, tidy up, and make a handoff so next session transitions smoothly." — Nov 16, about 5 AM — `DECISIONS.md:44247`
 - "make a handoff so I can start a new session without losing where we are or work we're doing", then "Tidy up and synthesize, make a comprehensive handoff.", wanting the next work from a fresh session "freshly grounded in our style. 4 pillars and the other quotes that indicate intent and direction." — Nov 29, end of the day — `DECISIONS.md:56305`
 - Stopping for the week: "let's not start anything new" — Nov 22 — `DECISIONS.md:52905`
-- Of the parked to-do items: "I'm not sure any of those things on the todo list need to be dealt with immediately, if at all." — Nov 26, as the session closed — `docs/NEXT-SESSION.md:41`
+- Of tidying before a new session: "Clean as thoroughly as possible. I think this repo is probably messy Make a cleaning up procedure.  The best way (the place you find the most mess) to tidy up before a next sessions.  Anticipate what might get lost and articulate it.  Be subtle nuanced and grounded in our philosophy.  Maintain the deluxe simplicity of power and intuition as kind comfort.  Integrated understanding and contentment.  The knowing that comes with art.  Fun intricacy and exacting truth in delivery.  Beautiful and simple (powerful)." — Dec 19, evening — `DECISIONS.md:68972` (what came of it: `docs/TIDY.md`)
+- Of the parked to-do items: "I'm not sure any of those things on the todo list need to be dealt with immediately, if at all." — Nov 26, as the session closed — `docs/NEXT-SESSION.md:41` as it stood Nov 27 (`git show f57b98c0:docs/NEXT-SESSION.md`; the file only points to the handoff since Dec 19)
 - Helpers only on request: "use a workflow" — (undated) — `docs/SESSION-CONTEXT.md:454`
 
 #### Money
@@ -547,7 +548,7 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: Cal's read, *Blooby looks like itself, which is the hard part; what it does not have yet is quiet*; the calm post page ("All yes to everything. Make it smart and beautiful."), then the crisp count of shadows and the way back.
 13. Of Bluesky's reply screen: "When I click the reply talky cloud on Bluesky I get this... Is that what we're going for? Should it go to reply page?" — Nov 21 — `docs/SOCIAL-SITE.md:3630`
     - What came of it: the talk cloud in a post's row opens the comment box (the mock's B).
-14. "Do we have any consistence in our toggles and cards? Backgrounds? Borders?" — (Nov 26 session) — `docs/NEXT-SESSION.md:56`
+14. "Do we have any consistence in our toggles and cards? Backgrounds? Borders?" — (Nov 26 session) — `docs/NEXT-SESSION.md:56` as it stood Nov 27 (`git show f57b98c0:docs/NEXT-SESSION.md`)
     - What came of it: answered with a census; mocks offered and not answered; parked by the owner as not urgent.
 15. "What could we do to make the blooby home page more exciting?", then "Should blooby be more playful? I like your ideas, but first let's talk about the look overall. Be creative. Let's be something no other site is. What are we doing that is unique? What is trite? What else could we do to be innovative/inventive and become indispensable?" — Nov 27, morning — `DECISIONS.md:54913`
     - What came of it: "Record these new ideas. Mock up the sketchbook look." (`DECISIONS.md:54931`): the ideas are FUTURE.md 6am; from the sketchbook mocks the light page became Skribl's lilac (#F7F5FA, "Go for it"), and posts became sheets with hand-drawn separators.

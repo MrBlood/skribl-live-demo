@@ -733,6 +733,14 @@ picture. Their passkeys lived in that session's scratch folder and went with
 it; to act as them again, ask the owner for a sign-in link each (Settings,
 Invites and sign-in links).
 
+**Since Dec 13 the public address is blooby.app** (Blooby is the one home):
+the demo's address sends a browser on to the same page there
+(docs/SOCIAL-SITE.md section 120). **Since Dec 18 the site is locked**
+(section 134): everyone but the owner, signed in, sees the splash ("Coming
+soon."), and the Render address sends everyone to blooby.app. So a session
+sees the live site only as the owner shows it; to look for yourself, a local
+server (harness/bootstrap.sh).
+
 **The deployed code can lag this tree** — Render deploys from `main`, so
 anything merged is live after its build finishes and anything unmerged is not.
 Check the version label, the last line of the editors' ⋯ menu, before
@@ -1058,34 +1066,20 @@ and the player did not). Both are covered by `verify_sharedrules.py`.
 
 ## Known-open, in the order worth doing
 
-The owner's open decisions are the "Still open" list at the end of the latest
-seal's entry in DECISIONS.md; ideas for later are in FUTURE.md.
+THE ORDER OF WORK IS THE OWNER'S, in FUTURE.md 6ay ("The owner's picks, in
+one order of work", Dec 17): each item marked BUILT as it merges, the next
+one the first not marked. Where things stand today, and what is next, is the
+newest "Handoff" entry at the bottom of DECISIONS.md. Ideas on file and not
+picked are FUTURE.md's other sections. (This section used to keep a list of
+its own, from the seals' "Still open"; since Dec 17 6ay is the list.)
 
-### First after the seal and its outside audit: the owner's device check
+### Always open: the owner's device check
 
-The owner checking the build on an iPhone (Safari, the Home Screen app,
-VoiceOver) and on Windows, from a checklist of what to screenshot and what to
-look for. It has been carried as still open at every seal since v318, because
-neither device's fonts nor its engine exist in this container. Skipped for the
-seal after v320 at the owner's word, with this instruction: raise it as one of
-the first things once that seal and its audit are done. Refresh the checklist
-for the build as sealed before offering it.
-
-Put on its checklist Blooby around the app (FUTURE 6l), which the owner asked
-about in that cleanup and parked until after the audit: he is built now, his
-pen on the empty canvas, his question mark where a drawing can't be shown, his
-cheer after a post, and the owner has seen each only in mocks made here.
-
-### Closed: the bottom-toolbar redesign
-
-The proposal was a labelled "Tools" sheet holding Image, Music and Magnify, and
-it left two questions it never settled: where Undo and Redo go once they leave
-the bar, and whether Image and Music belong in "Tools" at all, being content
-rather than tools. The dock the owner chose instead answered both (#271 on):
-Undo and Redo stayed in it, and Image and Music became one Media button. The
-pen, eraser and shape sit on it with More tools beside them, and Magnify shows
-on a desk, where there is room. The measurements the proposal argued from are
-in git history, and were already out of date when this section closed.
+What the suites cannot prove, because neither the iPhone's engine and fonts
+nor Windows' exist in this container: `docs/DEVICE-CHECKLIST.md`, about half
+an hour on an iPhone. Offer it before a release the owner will show people,
+and after anything touching input, audio, zoom or text size; add a line for
+each new thing only a real phone can confirm, as it is built.
 
 ## Things that will bite an unwary helper
 
