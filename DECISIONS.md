@@ -69126,3 +69126,43 @@ Red beside others and green alone, and load, not this change:
 `verify_sociallikes` (113/114, then 114/114: a like row's landing glow read
 on every frame) and `verify_socialpush` (117/118, then 118/118: a nudge
 handed to the service worker).
+
+## After v331 -- The sticker tray, mocked and shelved (17, I20 with the owner's GIF library; the owner, Dec 19 evening)
+
+The owner: "Yes, start the sticker tray, mock first". Read first: I20
+("Flip's stamps come to the Pad, ... then kept on the account"), the GIF
+library ("played by Skribl as drawn ... Never GIFs from elsewhere"), Flip's
+stamp shelf and its entries above, and the code. Mocked on the real Pad,
+Flip and comment box, phone (402, touch) and desk, light and dark, now
+beside each (https://claude.ai/artifact/QwxtSN5Uzybh3f2EoRGuLa), with seven
+picks.
+
+WHAT THE MOCK FOUND:
+- The Pad has no Select (v219: a moved line replays at its old time), so
+  it can place a stamp but cannot make one; Flip's Select is the only maker.
+- A placed stamp drops its timing (lib/stamps.js keeps no `t`): it lands in
+  a replay as one burst, not drawn.
+- A fourth tool wakes the Pad's chevron (lib/toolshelf.js: past shelfMax,
+  shelfMax - 1 tools and Tools), so the Pad's bar becomes Flip's: Pen, the
+  tool used last, Tools; Eraser and Shape go behind Tools until used. All
+  four on the bar does not fit a phone: at 402 the drawer runs off the edge.
+- The composer's Yours lists drafts and drawings not in a post, and MOVES a
+  picked drawing into the post; comments have no Yours.
+- In dark, Flip's shelf already paints a stamp on the page's own ground, so
+  black ink (the cat, the skull) is nearly invisible there.
+
+THE OWNER ASKED "Is this a good idea", and Cal's honest read: the comments
+and posts half (a copy of your own animation, dropped in) is strong, cheap
+and talking in drawings; the Pad half is weaker. A stamp is a pasted
+drawing in a performance, and the fourth tool costs every drawing the
+Eraser's place on the bar. Two better options for the Pad, not mocked: (a)
+stamps inside Shape's picker, a Yours row, the bar unchanged; (b) a stamp
+keeps its own original drawing time and replays as first drawn. Then:
+"What's after this? (maybe we should shelve this?)", and to Cal's yes:
+"Yes, shelve the sticker tray."
+
+SHELVED, WHOLE (FUTURE.md 6ay, 17): when it comes back, the Pad's half is
+mocked again with (a) and (b) beside today's Pad, and the tray stays one
+piece, as the owner joined it (Dec 17). Flip's stamps stay as they are.
+Nothing was built; the mock's code was a throwaway copy, and the tree was
+left as it was.

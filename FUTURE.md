@@ -2925,7 +2925,10 @@ Small
 Medium
 17. I20 with the owner's GIF library, one sticker tray: Flip's stamps come
     to the Pad and follow you, and the animations you made go into comments
-    and posts without being drawn again, played by Skribl as drawn.
+    and posts without being drawn again, played by Skribl as drawn. SHELVED
+    Dec 19, mocked (the owner's "Yes, shelve the sticker tray"; DECISIONS.md,
+    "The sticker tray, mocked and shelved"): it comes back whole, the Pad's
+    half mocked again first.
 18. B07 Describe a drawing.
 19. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
     alerts in the Studio", off to start (the owner's switch, Cal's A).
