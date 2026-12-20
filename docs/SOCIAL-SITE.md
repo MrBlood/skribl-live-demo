@@ -7739,3 +7739,47 @@ each), and the owner's "All yes, build it" to its three picks (DECISIONS.md,
 
 Checks: `verify_socialwatching.py` (new), each row shown red by breaking its
 part.
+
+## 143. Running Blooby, the admins' one page (Dec 20)
+
+Item 19 in FUTURE.md 6ay (the owner, Dec 20: "should there be an admin
+dashboard for the sysops?"; Cal's "yes to a small one, not yet the big
+kind"). Mocked for real on a test site (phone and desk, light and dark,
+Settings now beside A and B;
+https://claude.ai/artifact/RJ8Fg68PNtc9YREJJ18FTW), and the owner's "All
+yes, build Running Blooby" to its three picks (DECISIONS.md, "Running
+Blooby, built").
+
+- **For the admin alone** (`social/running.py`, `/social/running`):
+  anybody else, signed in or not, meets the 404 a missing page gives, as Your
+  Reports and Invites do, and sees no panel.
+- **In Settings, one panel in the place of Reports' and Invites'** (the
+  mock's B; `you.html`, `#runTitle`): it says what needs you there, once,
+  with how many ("1 report open · 2 asking for a way back in."), or "Nothing
+  needs you."; See how Blooby is running opens the page, which holds both.
+- **The page, in Settings' own rows** (the passkeys' `.keys`/`.key`:
+  an icon's tile, a line in bold, a quieter line; no new style):
+  - **What needs you:** reports open (See, to Your Reports) and asks for a
+    way back in, or Invites (Open), always there for inviting people.
+  - **Health:** the version live and since when (this process's start, in
+    your own zone by `you.js`), whether the site's tables are up to date
+    (`social.ready()`, as `/healthz` asks), and how quickly pages answer.
+  - **Room:** what the database holds (PostgreSQL's own count, or the SQLite
+    file's size). Not against the plan: the page cannot read the host's
+    limit (the owner's third pick).
+  - **Totals:** people, drawings posted (from the site's own posts: the
+    site never reads Skribl's rows, and no seam counts them all), posts
+    this week, invites used of made. Nothing about any one person.
+  - **Switches:** the lock (`BLOOBY_LOCK`, on wherever the site's home
+    address is set) and Two hands (`SKRIBL_SOCIAL_TWO_HANDS`), said in words;
+    they are switched on the host, not here.
+- **How quickly pages answer** (`PACE`, the owner's second pick): every GET
+  that answers a page of HTML leaves when it was answered and how many
+  milliseconds the server took, nothing else (no address, no person, no
+  page's name), kept an hour, five thousand at most; the page says the middle
+  and the slowest. Each server process keeps its own.
+
+Checks: `verify_socialsafety.py` (Settings' panel and the page's first row,
+the 404s, a figure for how quickly pages answer, every word at 4.5:1 and
+every control 44px on the page), `verify_socialauth.py` (the site names
+itself in the panel and the Invites row; the asks counted in the panel).

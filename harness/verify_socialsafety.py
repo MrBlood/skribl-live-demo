@@ -1063,12 +1063,28 @@ with sync_playwright() as p:
         sent.append(oc.post_json("/social/report", {"kind": "person", "target": "lee", "reason": "impersonation"})[0])
         nctx, npg = browser_as(b, None)
         anon = status(npg, "/social/reports")
+        anon_run = status(npg, "/social/running")
         close_ctx(nctx, npg)
         not_admin = status(ora.pg, "/social/reports")
+        not_admin_run = status(ora.pg, "/social/running")
+        status(ora.pg, "/social/you")
+        ora_panel = ora.pg.evaluate("() => !!document.getElementById('runTitle')")
         pg = mira.pg
         pg.goto(BASE + "/social/you")
         pg.wait_for_timeout(500)
-        panel = pg.evaluate("() => { const t = document.getElementById('repTitle'); return t ? t.nextElementSibling.textContent : null; }")
+        # RUNNING BLOOBY (FUTURE.md 6ay, 19; the mock's B, Dec 20): Settings
+        # gives an admin one panel in the place of Reports' and Invites', and
+        # says what needs them there; its page holds both.
+        panel = pg.evaluate("() => { const t = document.getElementById('runTitle'); return t ? t.nextElementSibling.textContent : null; }")
+        old_panels = pg.evaluate("() => !!(document.getElementById('repTitle') || document.getElementById('invTitle'))")
+        run_st = status(pg, "/social/running")
+        run_row = pg.evaluate("""() => { const r = document.querySelector('[aria-labelledby=runNeeds] .key'); if (!r) return null;
+            const a = r.querySelector('a.btn'); return { name: r.querySelector('.key-name').textContent.trim(),
+            go: a && a.textContent.trim(), href: a && new URL(a.href).pathname }; }""")
+        # HOW QUICKLY PAGES ANSWER, measured as they are answered (pages this
+        # suite asked for already): a figure, never "No pages asked for".
+        pace_row = pg.evaluate("""() => [...document.querySelectorAll('[aria-labelledby=runHealth] .key-name')]
+            .map(e => e.textContent.trim()).find(t => t.startsWith('Pages') || t.startsWith('No pages')) || null""")
         pg.goto(BASE + "/social/reports")
         pg.wait_for_timeout(800)
         # What is painted: a blur is a computed filter, a control is one with a box.
@@ -1085,10 +1101,18 @@ with sync_playwright() as p:
           law: (c.querySelector('.rep-law') || {}).textContent || null })"""
         cards = pg.evaluate(f"() => [...document.querySelectorAll('[data-rep]')].map({CARD})")
         check("Your Reports is an admin's: anybody else, signed in or not, meets the same 404 as a page that is not there;"
-              " Settings tells an admin how many wait",
+              " Settings tells an admin how many wait, in Running Blooby's panel",
               sent == [202] * 5 and anon == 404 and not_admin == 404
-              and panel == "3 open. You run this site, so reports come to you.",
-              f"sent {sent}; signed out {anon}; not an admin {not_admin}; panel {panel!r}")
+              and panel == "3 reports open." and old_panels is False,
+              f"sent {sent}; signed out {anon}; not an admin {not_admin}; panel {panel!r}; Reports' or Invites' own panel still: {old_panels}")
+        check("Running Blooby is an admin's too: anybody else, signed in or not, meets the 404 and no panel in Settings;"
+              " its page says the same count first, See taking you to Your Reports",
+              run_st == 200 and anon_run == 404 and not_admin_run == 404 and ora_panel is False
+              and run_row == {"name": "3 reports open", "go": "See", "href": "/social/reports"},
+              f"admin {run_st}; signed out {anon_run}; not an admin {not_admin_run}, panel {ora_panel}; first row {run_row}")
+        check("Running Blooby says how quickly pages answer, from the pages it has answered: a figure in seconds",
+              bool(pace_row) and re.fullmatch(r"Pages answer in (under 0\.1 s|about \d+\.\d s)", pace_row) is not None,
+              f"{pace_row!r}")
         want0 = {"kind": "drawing", "child": True, "tag": "A child’s safety", "why": ["Spam or misleading"],
                  "meta": "2 reports", "who": "Lee Varga @lee · a drawing", "notes": ["Somebody wrote: From a Gallery card"],
                  "by": "Reported by Ora Quinn, somebody through Skribl's own report", "veiled": 1, "words": ["Hidden until you open it."],
@@ -1344,9 +1368,12 @@ with sync_playwright() as p:
                 seen[(screen, scheme, "reports")] = cpg.evaluate(READ, "main")
                 cpg.goto(BASE + "/social/you")
                 cpg.wait_for_timeout(500)
-                cpg.evaluate("() => document.getElementById('repTitle').scrollIntoView({ block: 'center' })")
+                cpg.evaluate("() => document.getElementById('runTitle').scrollIntoView({ block: 'center' })")
                 cpg.wait_for_timeout(300)
                 seen[(screen, scheme, "settings")] = cpg.evaluate(READ, "main")
+                cpg.goto(BASE + "/social/running")
+                cpg.wait_for_timeout(500)
+                seen[(screen, scheme, "running")] = cpg.evaluate(READ, "main")
                 close_ctx(cctx, cpg)
         con = sqlite3.connect(DB, timeout=10)
         try:
@@ -1370,7 +1397,7 @@ with sync_playwright() as p:
         low = [(k, v["low"]) for k, v in seen.items() if v["low"]]
         small = [(k, v["small"]) for k, v in seen.items() if v["small"]]
         lowest = min((v["lowest"], " ".join(k)) for k, v in seen.items())
-        check("every word on Your Reports (a child's safety's card among them), Settings' Reports and a post its maker sees"
+        check("every word on Your Reports (a child's safety's card among them), Settings' Running Blooby, its page and a post its maker sees"
               " taken down reads at 4.5:1 or more on what is painted behind it, and every control is 44px or more each way:"
               " phone and desk, light and dark",
               not low and not small and all(v["read"] >= 3 for v in seen.values()),

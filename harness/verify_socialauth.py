@@ -764,10 +764,16 @@ with sync_playwright() as p_:
         title = text_of(p.pg, "#siTitle").strip()
         boss = admin(b)
         boss.pg.goto(BASE + "/social/you")
-        invites = text_of(boss.pg, "section[aria-labelledby=invTitle] .panel-sub").strip()
-        check("where the site names itself it says Blooby, never Skribl: sign-in's heading, and the Invites line on Settings",
-              title == "Sign in to Blooby" and invites.startswith("Blooby is invite-only") and "Skribl" not in title + invites,
-              f"heading {title!r}; invites {invites!r}")
+        running = text_of(boss.pg, "#runTitle").strip()
+        boss.pg.goto(BASE + "/social/running")
+        invites = (boss.pg.evaluate("""() => { const r = [...document.querySelectorAll('[aria-labelledby=runNeeds] .key')]
+            .find(k => k.querySelector('a.btn') && new URL(k.querySelector('a.btn').href).pathname === '/social/invites');
+            return r ? r.querySelector('.key-meta').textContent : ''; }""") or "").strip()
+        check("where the site names itself it says Blooby, never Skribl: sign-in's heading, Settings' Running Blooby and its"
+              " Invites line",
+              title == "Sign in to Blooby" and running == "Running Blooby" and invites.startswith("Blooby is invite-only")
+              and "Skribl" not in title + running + invites,
+              f"heading {title!r}; panel {running!r}; invites {invites!r}")
         pre = session_data((p.cookie() or {}).get("value", ""))
         pre_token = p.pg.get_attribute("meta[name=social-csrf]", "content")
         back = signin(p)
@@ -2473,7 +2479,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
               json.dumps([limited[0], fine, asks()]))
         owner.pg.goto(BASE + "/social/you")
         owner.pg.wait_for_load_state()
-        said = (text_of(owner.pg, "#invTitle + .panel-sub") or "").strip()
+        said = (text_of(owner.pg, "#runTitle + .panel-sub") or "").strip()
         bo.pg.goto(BASE + "/social/you")
         bo.pg.wait_for_load_state()
         members = bo.pg.evaluate("() => document.body.innerText.includes('asking for a way back in')")
@@ -2488,9 +2494,9 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                             [...r.querySelectorAll('button')].map(x => x.textContent.trim())]) }; }""")
         check("an admin's Invites says who is asking first: \"Asking for a way back in\", to send the link the way they"
               " already reach them, never to an address in an ask; newest first, each their name and handle, when, what"
-              " they wrote, then Not now and Make a sign-in link. Their Settings says \"2 asking for a way back in.\";"
+              " they wrote, then Not now and Make a sign-in link. Their Settings' Running Blooby says \"2 asking for a way back in.\";"
               " a member's says nothing of it",
-              said == "2 asking for a way back in. Blooby is invite-only for now: you let people in." and members is False
+              said == "2 asking for a way back in." and members is False
               and bool(listed) and listed["first"] and listed["title"] == "Asking for a way back in"
               and listed["sub"] == "Make their sign-in link, then send it the way you already reach them: never to an"
                                    " address written in an ask."
