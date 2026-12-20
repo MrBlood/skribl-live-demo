@@ -282,9 +282,42 @@
 
   var SOUND_KEY = 'skribl.inline.sound';
 
+  /* THE VIEWER'S OWN WAY OF WATCHING, said by the host page on <html>
+   * (docs/INTEGRATION.md, "Your viewer's own way of watching"; Blooby's
+   * Settings, Watching, N4): data-watch-start "fit" or "drawn" starts every
+   * drawing there in place of its artist's pick (a Flip keeps its own pace,
+   * having no Fit), and data-watch-sound "on" starts with sound until the
+   * viewer mutes. Nothing said is the artist's pick and sound off, as every
+   * host had before. Read when asked, so a page that changes it (Settings)
+   * is followed by the next player it makes. */
+  function hostWatch(k) {
+    var d = global.document && global.document.documentElement;
+    return d ? d.getAttribute('data-watch-' + k) : null;
+  }
+  function viewerStart(choice, isFlip) {
+    if (isFlip) return choice;
+    var w = hostWatch('start');
+    return w === 'fit' ? 'fit' : w === 'drawn' ? 1 : choice;
+  }
+
   function soundOn() {
-    try { return global.sessionStorage.getItem(SOUND_KEY) === '1'; }
-    catch (e) { return false; }        // private mode, or a host that blocks it
+    var kept = null;
+    try { kept = global.sessionStorage.getItem(SOUND_KEY); }
+    catch (e) {}                       // private mode, or a host that blocks it
+    /* A mute or an unmute in this tab is the viewer's latest word; before
+     * one, the host's (on, or nothing: off). */
+    return kept === '1' || (kept !== '0' && hostWatch('sound') === 'on');
+  }
+
+  /* SOUND ON FROM THE START HAS NO UNMUTE TAP to claim the iPhone's audio
+   * session with (setSoundOn, below): so the viewer's first tap anywhere on
+   * the page claims it, once, while sound is still on. A gesture, as the
+   * unmute was; never on load. */
+  if (global.document && global.addEventListener) {
+    global.addEventListener('pointerdown', function first() {
+      global.removeEventListener('pointerdown', first, true);
+      if (global.SkriblAudioSession && hostWatch('sound') === 'on' && soundOn()) global.SkriblAudioSession.claim();
+    }, true);
   }
 
   function setSoundOn(on) {
@@ -1374,8 +1407,8 @@
         drawnMs = dm;
         if (RL && timeline.length > 1) clockFn = RL.clockMap(timeline, st);
         /* A speed the viewer picked before the drawing arrived is theirs. */
-        if (!picked) choice = ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
-          : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1;
+        if (!picked) choice = viewerStart(ps === 'fit' || (ps === 'auto' && dm > 60000) ? 'fit'
+          : [0.25, 0.5, 1, 2, 4, 8, 16].indexOf(ps) >= 0 ? ps : 1, !!flipFrames);
         rate = choice === 'fit' ? Math.max(1, totalMs / 30000) : choice;
       }
 
@@ -2441,7 +2474,7 @@
       /* The listing knows whether there is sound, so mute holds its place
        * from the first paint and the row does not change at the first tap. */
       if (info && typeof info.sound === 'boolean') mark('is-silent', !info.sound && !giftSrc);
-      if (info) { choice = RL.fromPost(info.speed, info.drawn); rate = RL.rate(choice, info.play); }
+      if (info) { choice = viewerStart(RL.fromPost(info.speed, info.drawn), pagesN > 1); rate = RL.rate(choice, info.play); }
       /* A host's marks, given with the post (skribl_inline marks=...), so
        * they are on the line from its first paint. */
       try { marks = [].concat(JSON.parse(el.getAttribute('data-skribl-marks')) || []); } catch (e) {}

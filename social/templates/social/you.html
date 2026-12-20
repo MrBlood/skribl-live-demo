@@ -216,6 +216,45 @@
     <p class="say" data-mv-fail role="status" hidden data-network="{{ site_words.network }}"></p>
   </section>
 
+  {#- WATCHING (N4, your own replay settings: the owner's "All yes, build
+      it", Dec 19, to its mock): how drawings play for you, on every device
+      (Person.watch_start, watch_sound, watch_self; base.html says them on
+      <html>, where the players read them). "Moving on your page"'s own
+      pieces: a head, the one pill, a line that says what it does. A tap is
+      the change (you.js). Where a drawing starts never overrides the
+      artist for everybody: the artist's pick is where each starts unless
+      you pick otherwise, and a Flip keeps its own pace (the player). #}
+  {%- set w_start = me.watch_start if me.watch_start in ('fit', 'drawn') else 'artist' %}
+  {%- set w_sound = 'on' if me.watch_sound == 'on' else 'off' %}
+  {%- set w_self = 'tap' if me.watch_self == 'tap' else 'open' %}
+  {%- macro w_row(key, icon, head, choices, says, on) %}
+    <div class="who-block">
+      <p class="who-head" id="wt-{{ key }}">{{ icon }}<span>{{ head }}</span></p>
+      <div class="theme-switch who-switch" role="group" aria-labelledby="wt-{{ key }}" data-wt-switch="{{ key }}">
+        <span class="theme-pill" aria-hidden="true"></span>
+        {%- for c, word in choices %}
+        <button type="button" data-choice="{{ c }}" aria-pressed="{{ 'true' if c == on else 'false' }}" data-bold="{{ word }}">{{ word }}</button>
+        {%- endfor %}
+      </div>
+      <p class="who-say" data-wt-say{% for c, line in says %} data-says-{{ c }}="{{ line }}"{% endfor %}>{% for c, line in says if c == on %}{{ line }}{% endfor %}</p>
+    </div>
+  {%- endmacro %}
+  <section class="panel mv-panel wt-panel" aria-labelledby="wtTitle" data-watching="{{ url_for('social.watching') }}">
+    <h2 class="panel-title" id="wtTitle">Watching</h2>
+    {{ w_row('start', ic.speed(), 'Drawings start at',
+             [('artist', 'Artist’s pick'), ('fit', 'Fit'), ('drawn', 'As drawn')],
+             [('artist', 'Each drawing starts at the speed its artist picked. You can change it as it plays.'),
+              ('fit', 'A long drawing fits into about 30 seconds; a short one plays as drawn. You can change it as it plays.'),
+              ('drawn', 'Every drawing plays at the pace it was drawn. You can change it as it plays.')], w_start) }}
+    {{ w_row('sound', ic.sound(), 'Sound', [('off', 'Off'), ('on', 'On')],
+             [('off', 'Drawings start quiet. Tap the speaker on one to hear it.'),
+              ('on', 'A drawing with music plays it as it starts.')], w_sound) }}
+    {{ w_row('self', ic.play(), 'Playing by themselves', [('open', 'As they open'), ('tap', 'When I tap')],
+             [('open', 'A drawing’s own page, ' ~ flows_ui.name ~ ' and a new letter play as they open. Home waits for your tap.'),
+              ('tap', 'Everything waits for your tap, ' ~ flows_ui.name ~ ' too.')], w_self) }}
+    <p class="say" data-wt-fail role="status" hidden data-network="{{ site_words.network }}"></p>
+  </section>
+
   <section class="panel" aria-labelledby="keysTitle">
     <h2 class="panel-title" id="keysTitle">Your passkeys</h2>
     <p class="panel-sub">Each one signs you in on a phone, a computer or a security key.</p>

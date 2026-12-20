@@ -122,7 +122,11 @@
       if (face._skriblFace) continue;
       face._skriblFace = true;
       watchStill(face);
-      if (face.getAttribute('data-play') === 'once' && !reduced()) drawOnce(face);
+      /* Nor when the host says its viewer starts drawings with a tap
+       * (<html data-watch-self="tap">: docs/INTEGRATION.md, "Your viewer's
+       * own way of watching"): the face rests finished, as under Reduce Motion. */
+      var tapOnly = doc.documentElement && doc.documentElement.getAttribute('data-watch-self') === 'tap';
+      if (face.getAttribute('data-play') === 'once' && !reduced() && !tapOnly) drawOnce(face);
     }
   }
 

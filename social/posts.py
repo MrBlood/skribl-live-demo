@@ -410,6 +410,12 @@ def person_page(person, viewer, before=None, limit=PAGE, skip=None):
 #: (Person.moving_over, Settings); whoever looks can switch.
 OVERS = ("all", "week")
 
+#: WATCHING (Settings; N4, the owner's "All yes, build it", Dec 19): each row
+#: and its choices, the first of each the default, kept as None
+#: (Person.watch_start, watch_sound, watch_self; base.html says them on
+#: <html> for the players).
+WATCHING = {"start": ("artist", "fit", "drawn"), "sound": ("off", "on"), "self": ("open", "tap")}
+
 
 def person_moving_page(person, viewer, over="all"):
     """MOVING ON A PERSON'S PAGE (the mock's B: https://claude.ai/artifact/
@@ -2243,6 +2249,33 @@ def register(bp, skribl_blueprint="skribl"):
         row.moving_over = None if want == "all" else want
         sess.flush()
         return jsonify({"ok": True, "over": want})
+
+    @bp.post("/you/watching")
+    @_rests(json_answer=True)
+    def watching():
+        """WATCHING (Settings; N4, the owner's "All yes, build it", Dec 19, to
+        its mock): {"which": "start", "sound" or "self", "to": one of its
+        choices (WATCHING)}, how drawings play for this person on every
+        device, kept with the account; the first choice of each is kept as
+        None, as everybody started."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        which = body.get("which") if isinstance(body, dict) else None
+        want = body.get("to") if isinstance(body, dict) else None
+        if not isinstance(which, str) or which not in WATCHING or not isinstance(want, str) \
+                or want not in WATCHING[which]:
+            return _json_error("bad", 400)
+        sess = site().session()
+        row = sess.execute(sa.select(Person).where(Person.id == me.id)).scalar_one()
+        setattr(row, "watch_" + which, None if want == WATCHING[which][0] else want)
+        sess.flush()
+        return jsonify({"ok": True, "which": which, "to": want})
 
     @bp.post("/p/<public_id>/quote-by")
     @_rests(json_answer=True)

@@ -1347,7 +1347,8 @@
     }, GLOW_MS);
   }
   function drawOnce(art) {
-    if (still() || !window.SkriblInline) return;
+    /* Nor for whoever picked "When I tap" (Settings, Watching; N4). */
+    if (still() || doc.documentElement.getAttribute('data-watch-self') === 'tap' || !window.SkriblInline) return;
     var players = window.SkriblInline.mount(art);
     /* Not under the Blooby app's splash (splash.js): it draws as that goes. */
     var after = window.BloobySplash ? window.BloobySplash.after : function (fn) { fn(); };

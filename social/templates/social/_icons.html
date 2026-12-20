@@ -451,6 +451,17 @@
 {{ _svg('<path d="M8.5 6.5v11l9-5.5z" fill="currentColor"/>') }}
 {%- endmacro %}
 
+{# WATCHING (Settings; N4, the owner's "All yes, build it", Dec 19, to its
+   mock), its rows' heads in the set's line: where a drawing starts, a dial
+   with its needle; sound, a speaker with two waves. #}
+{% macro speed() -%}
+{{ _svg('<path d="M4.6 16.5a8 8 0 1 1 14.8 0"/><path d="M12 13.5l4-4.5"/>') }}
+{%- endmacro %}
+
+{% macro sound() -%}
+{{ _svg('<path d="M4.5 9.5h3l4.5-3.5v12l-4.5-3.5h-3z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>') }}
+{%- endmacro %}
+
 {# BloobToob's TV (the owner's developer notes v3, Dec 16: "small TV icon
    where it fits"), the full-screen feed's way in while that name is on
    trial (brand.py, flows_ui): the notes' drawing, two antennae, a screen

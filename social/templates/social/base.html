@@ -95,7 +95,18 @@
 {% import 'social/_icons.html' as ic %}
 {% set composing = accounts and not hide_nav %}
 <!doctype html>
-<html lang="en">
+{#- WATCHING (Settings; N4): how drawings play for whoever is signed in,
+    said here for the players (docs/INTEGRATION.md, "Your viewer's own
+    way of watching"): data-watch-start (fit, drawn) and data-watch-sound
+    (on) for Skribl's in-post player, data-watch-self (tap) for the site's
+    own scripts that start a drawing by itself. Nothing said is the
+    default: the artist's pick, sound off, and as they open. #}
+<html lang="en"
+{%- if accounts and me %}
+{%- if me.watch_start in ('fit', 'drawn') %} data-watch-start="{{ me.watch_start }}"{% endif %}
+{%- if me.watch_sound == 'on' %} data-watch-sound="on"{% endif %}
+{%- if me.watch_self == 'tap' %} data-watch-self="tap"{% endif %}
+{%- endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

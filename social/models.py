@@ -193,6 +193,16 @@ class Person(SocialBase):
     #: their page sees first, "week" (the past seven days) or None (all time,
     #: the default). Whoever looks can switch (profiles.py).
     moving_over = sa.Column(sa.String(8), nullable=True)
+    #: WATCHING (Settings; N4, the owner's "All yes, build it", Dec 19, to
+    #: its mock): how drawings play for them, on every device. Where a
+    #: drawing starts, "fit" or "drawn" (None: the artist's pick, as every
+    #: drawing started before); sound, "on" (None: off until they tap the
+    #: speaker); and "tap" when nothing plays until they tap (None: a
+    #: drawing's own page, BloobToob and a new letter play as they open).
+    #: The page says them on <html> (base.html); the players read them there.
+    watch_start = sa.Column(sa.String(8), nullable=True)
+    watch_sound = sa.Column(sa.String(8), nullable=True)
+    watch_self = sa.Column(sa.String(8), nullable=True)
 
     __table_args__ = (
         sa.Index("ix_social_people_public_id", "public_id", unique=True),
