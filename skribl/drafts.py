@@ -32,7 +32,11 @@ from datetime import datetime, timezone
 import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
-from .models import SkriblDraft, normalise_user_id, session
+from .creation import SkriblRejected
+from .deletion import SkriblNotFound
+from .describing import read_payload
+from .models import SkriblDraft, SkriblPost, normalise_user_id, session
+from .pictures import picture_for
 from .studiolink import page_studio
 from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
                          _payload_pages, _payload_sittings, _validate_media_data_url,
@@ -556,10 +560,6 @@ def draft_from_post(public_id, author_id):
     there or not the author's (one answer for both, as delete_post gives),
     and SkriblRejected, its message safe to show and its status the drafts'
     (409 when they are full), when the drafts will not take it."""
-    from .creation import SkriblRejected
-    from .deletion import SkriblNotFound
-    from .describing import read_payload
-    from .models import SkriblPost
     if not isinstance(public_id, str) or not public_id or len(public_id) > 32 or author_id is None:
         raise SkriblNotFound()
     owner = normalise_user_id(author_id)
@@ -575,7 +575,6 @@ def draft_from_post(public_id, author_id):
     kept = post.payload_json if isinstance(post.payload_json, dict) else {}
     seen = [kept.get("thumbnailSmall"), kept.get("thumbnail")]
     try:
-        from .pictures import picture_for
         with session().begin_nested():
             seen.insert(0, picture_for(public_id, True)[1])
     except sa.exc.SQLAlchemyError:

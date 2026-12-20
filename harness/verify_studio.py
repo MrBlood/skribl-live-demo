@@ -2673,7 +2673,7 @@ with sync_playwright() as p:
             # post with a drawing of yours, asked once; the drawing a draft again, its hearts and comments not
             # coming with it; the Studio, where it waits.
             tag22 = secrets.token_hex(3)
-            nia, omar, pia = member(b, "nia", "Nia Holt"), member(b, "omar", "Omar Vale"), member(b, "pia", "Pia Lund")
+            nia, omar, pia = member(b, "nia", "Nia Holt"), member(b, "omar", "Omar Vale"), member(b, "pia_full", "Pia Lund")
             small22 = thumb_of((255, 111, 145), (120, 90))
             nc = nia.client()
             nc.get("/social/")
@@ -2826,9 +2826,12 @@ with sync_playwright() as p:
             pc.get("/social/")
             st_p, j_p = pc.post_json("/social/posts", {"art": True, "title": f"Pia's piece {tag22}", "payload": drawing(seed=46)})
             pias = j_p.get("post") if st_p == 200 and isinstance(j_p, dict) else None
-            for k in range(100):
+            # Every draft of hers counted (somebody of this section's own, so no other section's drafts are hers).
+            pid22 = db("select public_id from social_people where handle_key = 'pia_full'")[0][0]
+            have22 = db("select count(*) from skribl_drafts where user_id = ?", (pid22,))[0][0]
+            for k in range(max(0, 100 - have22)):
                 save_draft(pia, "pad", f"Pia {k} {tag22}", drawing(seed=k, n=6), None)
-            n_pia = db("select count(*) from skribl_drafts d where d.title like ?", (f"Pia % {tag22}",))[0][0]
+            n_pia = db("select count(*) from skribl_drafts where user_id = ?", (pid22,))[0][0]
             ctx, pg, _ = menu_of(pia, pias)
             pg.locator("#postSheet [data-act=studio]").click()
             pg.wait_for_timeout(800)

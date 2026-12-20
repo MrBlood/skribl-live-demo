@@ -46,7 +46,8 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .describing import line_of, read_payload
 from .drafts import list_drafts, max_drafts
-from .drafts import draft_from_post, drop_draft
+from .drafts import drop_draft
+from .drafts import draft_from_post
 from .leaving import delete_author
 from .describing import author_skribls
 from .moderation import close_reports, list_reports
