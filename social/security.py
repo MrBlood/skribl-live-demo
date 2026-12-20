@@ -3,17 +3,23 @@
 THE SITE'S OWN COOKIE, `social_session`: signed (itsdangerous, under a key
 derived from the app's SECRET_KEY for the site alone), HttpOnly, SameSite=Lax,
 Secure wherever the page arrived over HTTPS, path /, so Skribl's own requests
-(the Pad posting) carry it too. It holds three things:
+(the Pad posting) carry it too. It holds three things, and a fourth:
 
     s   the browser's session id: random, made again at every sign-in, so a
         cookie planted before sign-in is never the one signed in (fixation)
     p   the person's public id, once signed in
     g   the person's sign-in generation when it was made
+    z   the device's offset from UTC, as its page said as it signed in (N7):
+        the days its sign-in row keeps are its own. Not in a cookie made
+        before Dec 20, nor where a page did not say.
 
 EVERY REQUEST CHECKS THE GENERATION against the person's row: "Sign out
 everywhere" adds one to it, and every cookie made before is then nobody's.
+AND ITS SIGN-IN (N7, your signed-in devices), in the same read: the row in
+social_signins its mark finds (sign_mark), which an ended sign-in (signed
+out here, or from another device) makes nobody's (signins.py).
 The web servers remember nothing between requests (docs/SOCIAL-SITE.md,
-section 3, rule 7): all of it is the cookie and the row.
+section 3, rule 7): all of it is the cookie and the rows.
 
 THE ROW IS READ ON A CONNECTION OF ITS OWN, closed straight away, never through
 the request's session: on SQLite an open read holds the file's read lock until
@@ -52,7 +58,7 @@ import sqlalchemy.orm  # noqa: F401  (sa.orm.scoped_session)
 from flask import abort, current_app, g, has_request_context, request
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from .models import Person, RateEvent, utcnow
+from .models import Person, RateEvent, SignIn, utcnow
 
 COOKIE = "social_session"
 #: How long a sign-in lasts. A passkey makes signing in again one tap.
@@ -173,16 +179,42 @@ def _b64(raw):
 
 def read_cookie():
     """The cookie's contents if it is ours and not too old, else None."""
+    return read_cookie_timed()[0]
+
+
+def read_cookie_timed():
+    """(the cookie's contents, when it was signed) if it is ours and not too
+    old, else (None, None). A sign-in's cookie is signed once, as it signs
+    in, and never again, so its time is the sign-in's own."""
     raw = request.cookies.get(COOKIE)
     if not raw or len(raw) > 1024:
-        return None
+        return None, None
     try:
-        data = site().serializer.loads(raw, max_age=SIGNED_IN_FOR)
+        data, signed_at = site().serializer.loads(raw, max_age=SIGNED_IN_FOR, return_timestamp=True)
     except BadSignature:
-        return None
+        return None, None
     if not isinstance(data, dict) or not isinstance(data.get("s"), str):
+        return None, None
+    return data, signed_at
+
+
+def sign_mark(sid):
+    """Which sign-in this is, as a keyed hash of its cookie's random part:
+    what its row in social_signins is found by (signins.py), and what its
+    device's nudges carry (push.browser_mark), so signing out takes both."""
+    return hmac.new(site().key, ("push|" + str(sid)).encode(), hashlib.sha256).hexdigest()
+
+
+#: A device's offset from UTC as its browser says it (getTimezoneOffset, in
+#: minutes: UTC is 0, Mountain Time 420 or 360), at most this far either way.
+ZONE_SPAN = (-840, 720)
+
+
+def zone_of(value):
+    """A browser's offset from UTC (an int in ZONE_SPAN), or None."""
+    if isinstance(value, bool) or not isinstance(value, int):
         return None
-    return data
+    return value if ZONE_SPAN[0] <= value <= ZONE_SPAN[1] else None
 
 
 def _write_cookie(data, max_age):
@@ -233,10 +265,23 @@ def sid_hash(sid):
     return hashlib.sha256(("sid|" + sid).encode()).hexdigest()
 
 
-def sign_in(person):
+def sign_in(person, here=None):
     """A new session id and the person's generation, in a new cookie: what
-    the browser held before (a planted cookie included) is not carried on."""
+    the browser held before (a planted cookie included) is not carried on.
+
+    AND ITS ROW (N7, your signed-in devices; signins.begin): what kind of
+    device this is and its browser, the day, through the request's own
+    session, so the sign-in and its row are kept or lost together. `here` is
+    what the page said of itself as it signed in (passkey.js: its offset from
+    UTC, whether it is an iPad that says it is a Mac, whether it is a Home
+    Screen app). The offset rides in the cookie as z, so every day this
+    device is seen on is its own day, and the site keeps no zone."""
     data = {"s": _b64(secrets.token_bytes(16)), "p": person.public_id, "g": int(person.session_gen)}
+    z = zone_of(here.get("tz")) if isinstance(here, dict) else None
+    if z is not None:
+        data["z"] = z
+    from .signins import begin
+    g.social_signin = begin(person.id, sign_mark(data["s"]), here, z)
     g.social_fresh = data
     g.social_person = _Snapshot(person.id, person.public_id, person.handle, person.display_name,
                                 bool(person.is_admin), int(person.session_gen),
@@ -248,10 +293,12 @@ def sign_in(person):
 
 
 def sign_out():
-    """The cookie goes. (A copy taken before is still good until "Sign out
-    everywhere", as with any signed cookie: that button is the answer.)"""
+    """The cookie goes. Its sign-in's row is ended by the route that signs
+    out (signins.end_here), so a copy of the cookie taken before is nobody's
+    either (before N7 it stayed good until "Sign out everywhere")."""
     g.social_fresh = None
     g.social_person = None
+    g.social_signin = None
     g.social_cookie = (None, 0)
 
 
@@ -312,48 +359,76 @@ def read_aside(stmt):
         return conn.execute(stmt).all()
 
 
-def read_person_row(public_id):
-    """The person's row (read_aside), or None."""
+def read_person_row(public_id, mark=None):
+    """The person's row (read_aside), or None; with `mark`, and in the same
+    read, that sign-in's row (N7), its columns named si_... and all None
+    where it has none."""
     t = Person.__table__
-    rows = read_aside(sa.select(t.c.id, t.c.public_id, t.c.handle, t.c.display_name,
-                                t.c.is_admin, t.c.session_gen, t.c.face_id, t.c.face_w,
-                                t.c.face_h, t.c.activity_seen_at, t.c.new_drawback_by, t.c.new_quote_by,
-                                t.c.new_comment_by, t.c.watch_start, t.c.watch_sound, t.c.watch_self)
-                      .where(t.c.public_id == public_id))
+    si = SignIn.__table__
+    cols = [t.c.id, t.c.public_id, t.c.handle, t.c.display_name,
+            t.c.is_admin, t.c.session_gen, t.c.face_id, t.c.face_w,
+            t.c.face_h, t.c.activity_seen_at, t.c.new_drawback_by, t.c.new_quote_by,
+            t.c.new_comment_by, t.c.watch_start, t.c.watch_sound, t.c.watch_self]
+    if mark is None:
+        stmt = sa.select(*cols)
+    else:
+        stmt = (sa.select(*cols, si.c.id.label("si_id"), si.c.public_id.label("si_public_id"),
+                          si.c.kind.label("si_kind"), si.c.seen_on.label("si_seen_on"),
+                          si.c.ended.label("si_ended"))
+                .select_from(t.outerjoin(si, sa.and_(si.c.person_id == t.c.id, si.c.mark == mark))))
+    rows = read_aside(stmt.where(t.c.public_id == public_id))
     return rows[0] if rows else None
 
 
 def current_person():
     """The signed-in person for this request, or None. Read once a request.
     A cookie whose generation is not the person's (signed out everywhere),
-    or whose person is gone, is cleared on the way out."""
+    whose sign-in has ended (signed out here, or from another device: N7),
+    or whose person is gone, is cleared on the way out.
+
+    ITS SIGN-IN, IN THE SAME READ (N7, your signed-in devices): the row its
+    mark finds. A sign-in with none is one from before the list (or whose row
+    was lost): signins.keep_up gives it one, as it gives a row a new day the
+    first time a device is used on it."""
     if not has_request_context() or "social" not in current_app.extensions:
         return None
     if "social_person" in g:
         return g.social_person
     person = None
-    data = read_cookie()
+    data, signed_at = read_cookie_timed()
     if data and isinstance(data.get("p"), str):
+        mark = sign_mark(data["s"])
         try:
-            row = read_person_row(data["p"])
+            row = read_person_row(data["p"], mark)
         except sa.exc.SQLAlchemyError:
             row = False
-            site().say_once("unread", "the site could not read its people (social_people): nobody is "
-                                      "signed in to the site until it can. Are its tables built? "
+            site().say_once("unread", "the site could not read its people (social_people, social_signins): "
+                                      "nobody is signed in to the site until it can. Are its tables built? "
                                       "python -m alembic -c social/alembic.ini upgrade head")
         if row:
-            if row.session_gen == data.get("g"):
+            if row.session_gen != data.get("g"):
+                _signed_out_here(data)               # signed out everywhere since
+            elif row.si_ended:
+                _signed_out_here(data)               # this sign-in was signed out
+            else:
                 person = _Snapshot(row.id, row.public_id, row.handle, row.display_name,
                                    bool(row.is_admin), int(row.session_gen),
                                    row.face_id, row.face_w, row.face_h, row.activity_seen_at,
                                    row.new_drawback_by, row.new_quote_by, row.new_comment_by,
                                    row.watch_start, row.watch_sound, row.watch_self)
-            else:
-                _signed_out_here(data)               # signed out everywhere since
+                from .signins import keep_up
+                g.social_signin = keep_up(row, mark, zone_of(data.get("z")), signed_at)
         elif row is None:
             _signed_out_here(data)                   # the person is gone
     g.social_person = person
     return person
+
+
+def this_signin():
+    """This request's sign-in, as signins.Here (its row's id and public id,
+    its kind, its mark, its zone), or None: signed out, or not asked yet."""
+    current_person()
+    return g.get("social_signin")
 
 
 def current_user_id():

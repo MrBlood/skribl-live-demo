@@ -82,7 +82,7 @@ from flask import current_app, jsonify, request, url_for
 
 from .accounts import _json_error, _rests
 from .models import PUSH_DEFAULTS, PUSH_KINDS, Person, PushSubscription, as_utc, utcnow
-from .security import current_person, origin_ok, over, public_origin, read_cookie, site, token_ok
+from .security import current_person, origin_ok, over, public_origin, read_cookie, sign_mark, site, token_ok
 
 #: The switch each of Activity's rows is under (models.PUSH_KINDS).
 SWITCH_OF = {"comment": "replies", "answer": "replies", "answer_drawing": "replies", "drawing": "replies",
@@ -510,7 +510,7 @@ def browser_mark():
     """Which browser's sign-in this is, as a keyed hash of its cookie's own
     random part: kept on a device so signing out there takes its nudges."""
     data = read_cookie() or {}
-    return hmac.new(site().key, ("push|" + str(data.get("s", ""))).encode(), hashlib.sha256).hexdigest()
+    return sign_mark(data.get("s", ""))
 
 
 def page_mark():

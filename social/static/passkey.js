@@ -23,6 +23,13 @@
  * the page's check address, and then either fades its form in (a recovery
  * link names whose account it is for) or shows the kind "doesn't work
  * anymore" card in its place; the code then rides in the body of each step.
+ *
+ * WHAT THIS DEVICE IS, AS IT SIGNS IN (N7, your signed-in devices): the
+ * answer carries `here`, its offset from UTC (so the days Settings' list
+ * keeps are this device's own: the offset rides in its cookie, never in a
+ * row), whether it is an iPad (Safari there calls itself a Mac) and whether
+ * it is a Home Screen app (signins.describe names it from these and the
+ * browser's own words).
  */
 (function () {
   'use strict';
@@ -92,6 +99,13 @@
                          authenticatorData: toB64u(r.authenticatorData),
                          signature: toB64u(r.signature),
                          userHandle: r.userHandle ? toB64u(r.userHandle) : null } };
+  }
+
+  function here() {
+    var nav = navigator, app = nav.standalone === true;
+    try { app = app || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* none */ }
+    return { tz: new Date().getTimezoneOffset(), ipad: nav.platform === 'MacIntel' && nav.maxTouchPoints > 1,
+             app: app };
   }
 
   function post(url, body) {
@@ -181,7 +195,8 @@
                           : navigator.credentials.create({ publicKey: creation(j.options) });
       return asked.then(function (c) {
         if (!c) throw { error: 'cancelled' };
-        var answer = { credential: getting ? signed(c) : made(c), next: el.getAttribute('data-next') || '' };
+        var answer = { credential: getting ? signed(c) : made(c), next: el.getAttribute('data-next') || '',
+                       here: here() };
         if (linkCode) answer.code = linkCode;
         return post(el.getAttribute('data-verify'), answer);
       }, function (e) {

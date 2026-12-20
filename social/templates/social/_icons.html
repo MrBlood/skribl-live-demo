@@ -357,6 +357,21 @@
 {{ _svg('<circle cx="9.5" cy="7" r="3.5"/><path d="M 3.5,19.5 A 6,6 0 0 1 13,14.6"/><circle cx="18" cy="13" r="2.5"/><path d="M 18,15.5 V 20.5 M 18,18 H 20"/>') }}
 {%- endmacro %}
 
+{# YOUR SIGNED-IN DEVICES (N7, the owner's "Yes to all", Dec 20, to its
+   mock): a phone, a tablet and a computer, each a row's tile in Settings'
+   Signing out, as the passkey is Your passkeys'. Each centred on (12, 12). #}
+{% macro phone() -%}
+{{ _svg('<rect x="6.8" y="2.6" width="10.4" height="18.8" rx="2.6"/><path d="M 10.6,18 L 13.4,18"/>') }}
+{%- endmacro %}
+
+{% macro tablet() -%}
+{{ _svg('<rect x="4.4" y="3" width="15.2" height="18" rx="2.4"/><path d="M 10.8,18 L 13.2,18"/>') }}
+{%- endmacro %}
+
+{% macro computer() -%}
+{{ _svg('<rect x="4.2" y="4.6" width="15.6" height="10.8" rx="1.8"/><path d="M 2.6,19.2 L 21.4,19.2"/>') }}
+{%- endmacro %}
+
 {# HOW IT WORKS (the owner's "All yes", Nov 19, to the door from the site to
    How it works): a play mark in a ring, "watch how it works". The ☰'s first
    row and a tab in a desk's rail; on its own page the mark is filled, as

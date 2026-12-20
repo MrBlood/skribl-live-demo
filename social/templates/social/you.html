@@ -64,7 +64,8 @@
   {% elif note == 'limited' %}<p class="note" role="status">Lots of that in a short while. Wait a little, then try again.</p>
   {% elif note == 'taken_back' %}<p class="note" role="status">Taken back. That link won’t work now, and the invite is yours to give again.</p>
   {% elif note == 'no_invites' %}<p class="note" role="status">You’ve given all three of your invites.</p>
-  {% elif note == 'twice' %}<p class="note" role="status">Two at once, so neither link was made. Try once more.</p>{% endif %}
+  {% elif note == 'twice' %}<p class="note" role="status">Two at once, so neither link was made. Try once more.</p>
+  {% elif note == 'signed_out' %}<p class="note" role="status">Signed out there. Coming back takes your passkey.</p>{% endif %}
 
   {#  INVITE A FRIEND (the owner's A, three each, Dec 11; DECISIONS.md,
       "Bringing a friend"), first on a member's Settings, as mocked: how many
@@ -361,11 +362,45 @@
     {% endif %}
   </section>
 
+  {#  SIGNING OUT, AND WHERE YOU'RE SIGNED IN (N7, your signed-in devices:
+      the owner's "Yes to all", Dec 20, to its mock, A). Each phone and
+      computer you're signed in on, in Your passkeys' own rows (signins.py):
+      this one first, with no button of its own, since the big one under the
+      list signs it out and says so; every other with a small Sign out that
+      asks once. Its name is made from what its browser says, its two days
+      in that device's own time. #}
   <section class="panel" aria-labelledby="outTitle">
     <h2 class="panel-title" id="outTitle">Signing out</h2>
+    {% if devices %}
+    {% set n_signed = devices|length + (0 if devices|selectattr('here')|list else 1) %}
+    <p class="panel-sub">{% if n_signed == 1 %}You’re signed in on this {{ here_kind }} only.{% else %}You’re signed in on these {{ n_signed }}.{% endif %}</p>
+    <ul class="keys devices">
+      {% for d in devices %}
+      <li class="key"{% if d.here %} data-here{% endif %}>
+        <span class="key-ic">{% if d.kind == 'phone' %}{{ ic.phone() }}{% elif d.kind == 'tablet' %}{{ ic.tablet() }}{% else %}{{ ic.computer() }}{% endif %}</span>
+        <div class="key-body">
+          <p class="key-name">{{ d.name }}</p>
+          <p class="key-meta">{{ d.meta }}</p>
+          {% if not d.here %}
+          <div class="key-acts">
+            <details class="key-more">
+              <summary class="btn btn-small" aria-label="Sign out of {{ d.the_device }}{% if d.browser %}, {{ d.browser }}{% endif %}">Sign out</summary>
+              <form class="key-form" method="post" action="{{ url_for('social.signin_out', public_id=d.public_id) }}">
+                <input type="hidden" name="csrf" value="{{ token }}">
+                <p>Sign out of {{ d.the_device }}? Coming back there takes your passkey.</p>
+                <button class="btn btn-primary" type="submit">Sign out there</button>
+              </form>
+            </details>
+          </div>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     <form method="post" action="{{ url_for('social.signout') }}">
       <input type="hidden" name="csrf" value="{{ token }}">
-      <button class="btn btn-wide" type="submit">Sign out</button>
+      <button class="btn btn-wide" type="submit">Sign out of this {{ here_kind }}</button>
     </form>
     <form method="post" action="{{ url_for('social.signout_everywhere') }}">
       <input type="hidden" name="csrf" value="{{ token }}">

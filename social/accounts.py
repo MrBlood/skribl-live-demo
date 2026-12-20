@@ -10,6 +10,8 @@ yet; invite-only until a lawyer has read the terms.
     /signin                          "Sign in with a passkey": the passkey
                                      says whose it is, nothing typed
     /signout, /signout/everywhere    this browser; every browser
+    /signins/<id>/out                one of your other devices, from
+                                     Settings' list of them (N7, signins.py)
     /you                             name and handle, the passkeys (add,
                                      rename, remove, never the last), sign
                                      out, delete the account
@@ -459,7 +461,8 @@ def delete_person(sess, person_id):
     the words that named them staying, plain (mentions); their follows, both
     ways (follows); their mutes, both ways (mutes); the ways they were found
     (finding people); every letter they sent or received, with its drawing
-    (letters); the devices nudged for them (push); and last, once nothing
+    (letters); the devices nudged for them (push); their sign-ins
+    (signins: N7); and last, once nothing
     of the site's holds a drawing of theirs, everything Skribl keeps for
     them: their drawings in no post (at every visibility), their drafts in
     the Studio and the papers they kept (Skribl's delete_author: B, the
@@ -518,6 +521,10 @@ def delete_person(sess, person_id):
     # cascade).
     from .push import drop_person_pushes
     drop_person_pushes(person_id, sess)
+    # Their sign-ins (signins.py, N7: said here too, never left to the
+    # cascade).
+    from .signins import drop_person_signins
+    drop_person_signins(person_id, sess)
     # Answers to them, by people who stay, stay too, answering nobody now
     # (notifications: Activity's "replied to your comment" reads whom).
     from .models import Comment
@@ -662,7 +669,7 @@ def register(bp):
         key.sign_count = ok.new_sign_count
         key.backed_up = bool(ok.credential_backed_up)
         key.last_used_at = utcnow()
-        sign_in(person)
+        sign_in(person, _body().get("here"))
         back_in(sess, person.id)
         return jsonify({"ok": True, "go": _safe_next(_body().get("next"))})
 
@@ -704,13 +711,42 @@ def register(bp):
         """Sign out of this browser."""
         if not origin_ok() or not token_ok():
             return _refused_page()
-        # This browser's nudges go with its sign-in (push.py).
+        # This browser's nudges go with its sign-in (push.py), and its row
+        # ends (signins.py: N7), so a copy of its cookie is nobody's too.
         person = current_person()
         if person is not None:
             from .push import drop_browser_pushes
+            from .signins import end_here
             drop_browser_pushes(person.id)
+            end_here(person.id)
         sign_out()
         return redirect(url_for("social.signin", out="1"), 303)
+
+    @bp.post("/signins/<public_id>/out")
+    @_rests()
+    def signin_out(public_id):
+        """SIGN ONE DEVICE OUT (N7, your signed-in devices: the owner's "Yes
+        to all", Dec 20, to its mock): from Settings' Signing out, a row's
+        Sign out, asked once. Its row ends, so its cookie is nobody's from
+        its next page, and its nudges go. This device's own row signs out
+        here, as Sign out does. Back to Settings, which says so."""
+        if not origin_ok() or not token_ok():
+            return _refused_page()
+        person, away = me_or_signin()
+        if away:
+            return away
+        from .security import this_signin
+        from .signins import end_one
+        here = this_signin()
+        if here is not None and _is_here(public_id, here):
+            return signout()
+        end_one(person.id, public_id)
+        return redirect(url_for("social.you", note="signed_out"), 303)
+
+    def _is_here(public_id, here):
+        """Whether a row's public id is this sign-in's own."""
+        return here.public_id is not None and hmac.compare_digest(str(public_id)[:24].encode(),
+                                                                  here.public_id.encode())
 
     @bp.post("/signout/everywhere")
     @_rests()
@@ -727,9 +763,11 @@ def register(bp):
                      .values(session_gen=Person.session_gen + 1)
                      .execution_options(synchronize_session=False))
         # And every device's nudges (push.py): each was made by a sign-in
-        # that has just ended.
+        # that has just ended; and every sign-in's row (signins.py: N7).
         from .push import drop_person_pushes
+        from .signins import end_all
         drop_person_pushes(person.id)
+        end_all(person.id)
         sign_out()
         return redirect(url_for("social.signin", out="all"), 303)
 
@@ -872,7 +910,7 @@ def register(bp):
                     else _json_error("gone", 410))
         except _Gone:
             return _json_error("gone", 410)
-        sign_in(person)
+        sign_in(person, _body().get("here"))
         # FIRST STEPS (the owner's "All yes", Nov 29): your face, three
         # artists, Blooby's card, then Home (first.py).
         return jsonify({"ok": True, "go": url_for("social.first")})
@@ -967,7 +1005,7 @@ def register(bp):
                 sess.flush()
         except (_Gone, sa.exc.IntegrityError):
             return _json_error("gone", 410)
-        sign_in(person)
+        sign_in(person, _body().get("here"))
         back_in(sess, person.id)
         return jsonify({"ok": True, "go": url_for("social.you")})
 
@@ -989,6 +1027,7 @@ def register(bp):
         from .mutes import muted_people
         from .reports import open_count
         from .safety import blocked_people
+        from .signins import here_kind, listed
         # MOVING ON YOUR PAGE (Settings): what somebody who picks Moving on
         # your page sees first, "all" until you pick (posts.OVERS).
         own = sess.get(Person, person.id)
@@ -999,9 +1038,10 @@ def register(bp):
                      open_reports=open_count() if person.is_admin else 0,
                      n_asks=len(way_back_asks(sess)) if person.is_admin else 0,
                      invite=member_invites(sess, person), made=made,
+                     devices=listed(person), here_kind=here_kind(),
                      note=note if note in ("added", "renamed", "removed", "last", "name",
                                            "unmuted", "unblocked", "limited", "taken_back",
-                                           "no_invites", "twice") else None)
+                                           "no_invites", "twice", "signed_out") else None)
 
     # -- invite a friend (the owner's A, three each, Dec 11) --------------------
     #
