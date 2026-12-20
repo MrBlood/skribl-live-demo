@@ -58,6 +58,7 @@ green as built: DECISIONS.md, "Sign-in at /social".
 """
 import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -278,9 +279,10 @@ class Person:
     """One browser (a context, one page, its own virtual authenticator), from
     an address of its own."""
 
-    def __init__(self, b, screen="phone", scheme="light", uv=True):
+    def __init__(self, b, screen="phone", scheme="light", uv=True, **extra):
         self.xff = address()
         opts = dict(PHONE if screen == "phone" else DESK)
+        opts.update(extra)          # a browser's own words and zone (section 21: user_agent, timezone_id)
         self.ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": self.xff}, **opts)
         self.ctx.add_init_script(WATCH)
         self.pg = self.ctx.new_page()
@@ -1108,12 +1110,13 @@ with sync_playwright() as p_:
         target, fresh = _admin["rosa"]
         pg = target.pg
         pg.goto(BASE + "/social/you")
-        names = pg.evaluate("() => [...document.querySelectorAll('.key-name')].map(e => e.textContent.trim())")
+        # Your passkeys' own list: Signing out's devices wear the same rows (N7).
+        names = pg.evaluate("() => [...document.querySelectorAll('ul.keys:not(.devices) .key-name')].map(e => e.textContent.trim())")
         pg.click(".key:first-child .key-more summary >> text=Rename")
         pg.fill(".key:first-child .key-form input[name=nickname]", "Rosa's phone")
         pg.click(".key:first-child .key-form button[type=submit]")
         pg.wait_for_url("**/social/you?note=renamed")
-        renamed = pg.evaluate("() => [...document.querySelectorAll('.key-name')].map(e => e.textContent.trim())")
+        renamed = pg.evaluate("() => [...document.querySelectorAll('ul.keys:not(.devices) .key-name')].map(e => e.textContent.trim())")
         check("a passkey is renamed in place, and the list says the new name",
               len(names) == 2 and renamed[0] == "Rosa's phone", f"{names} -> {renamed}")
         others = db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key != 'rosa' limit 1")
@@ -1474,7 +1477,8 @@ with sync_playwright() as p_:
                 "social_quiet_posts",                    # quiet this post (Nov 28)
                 "social_letters",                        # drawn letters (Nov 26)
                 "social_answer_tiles",                   # the answers line's tiles (Draw-backs on Home, Nov 29)
-                "social_way_back_asks"}                  # a way back in for a lost passkey (B02, Dec 16)
+                "social_way_back_asks",                  # a way back in for a lost passkey (B02, Dec 16)
+                "social_signins"}                        # your signed-in devices (N7, Dec 20)
         want_idx = {"ix_social_people_public_id", "ix_social_people_handle_key", "ix_social_people_user_handle",
                     "ix_social_passkeys_credential_id", "ix_social_passkeys_public_id", "ix_social_passkeys_person_id",
                     "ix_social_invites_code_hash", "ix_social_invites_public_id", "ix_social_invites_expires_at",
@@ -1543,8 +1547,10 @@ with sync_playwright() as p_:
                     "ix_social_quiet_posts_person_post", "ix_social_quiet_posts_post_id", "ix_social_posts_person_client_key",
                     # a way back in (B02, Dec 16): an ask's own id, one open ask a person, the oldest let go
                     "ix_social_way_back_asks_public_id", "ix_social_way_back_asks_person_id",
-                    "ix_social_way_back_asks_created_at"}
-        check("on an empty SQLite file the site's chain builds its twenty-three tables with every index, stamps its own"
+                    "ix_social_way_back_asks_created_at",
+                    # your signed-in devices (N7, Dec 20): a sign-in's own id, its mark, a person's
+                    "ix_social_signins_public_id", "ix_social_signins_mark", "ix_social_signins_person_id"}
+        check("on an empty SQLite file the site's chain builds its twenty-four tables with every index, stamps its own"
               " version table (social_alembic_version) at its head, and touches nothing of Skribl's",
               r1.returncode == 0 and names == want | {"social_alembic_version"} and want_idx <= idx
               and stamps == {"social_alembic_version": [heads]},
@@ -2567,6 +2573,335 @@ with app.app_context():
         check("...said by the code, never left to the cascade: with SQLite's cascade off, deleting Bo takes his ask",
               said.get("fk") == 0 and said.get("asks") == [1, 0], json.dumps(said))
         for p_ in (ana, bo):
+            p_.close()
+
+    # ------------------------------------------------------------------ 21
+    if part(21, "your signed-in devices (N7): each listed in Signing out with its own days, one signed out from another"):
+        from datetime import date, datetime, timedelta, timezone
+
+        from itsdangerous import TimestampSigner, URLSafeTimedSerializer
+        sys.path.insert(0, str(ROOT))
+        from social.signins import describe, name_of
+        IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+                  " Version/18.1 Mobile/15E148 Safari/604.1")
+        IPHONE_APP = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+                      " Mobile/15E148")
+        MAC = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+               " Version/18.1 Safari/605.1.15")
+        WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0"
+        EDGE = WIN + " Safari/537.36 Edg/131.0.0.0"
+        ANDROID = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko)"
+                   " Chrome/131.0.0.0 Mobile Safari/537.36")
+
+        # (a) THE NAMES, from what a browser says of itself (signins.describe),
+        # read in this process: an app's own browser before the browsers its
+        # words borrow, Edge and Opera before Chrome, all before Safari.
+        table = [
+            (IPHONE, None, "phone", "iPhone · Safari"),
+            (IPHONE_APP, None, "phone", "iPhone · Home Screen app"),          # a Home Screen app names no browser
+            (IPHONE, {"app": True}, "phone", "iPhone · Home Screen app"),     # ...and its page says it is one
+            (IPHONE_APP, {"app": False, "ipad": False}, "phone", "iPhone"),   # an app's own browser: unknown
+            (IPHONE.replace("Version/18.1", "CriOS/131.0.6778.73"), None, "phone", "iPhone · Chrome"),
+            (IPHONE.replace("Version/18.1", "FxiOS/133.0"), None, "phone", "iPhone · Firefox"),
+            (IPHONE.replace("Version/18.1", "GSA/345.0"), None, "phone", "iPhone · Google app"),
+            (IPHONE_APP + " Instagram 360.0.0", None, "phone", "iPhone · Instagram"),
+            (MAC, {"ipad": True}, "tablet", "iPad · Safari"),                 # Safari on an iPad says Mac
+            (MAC, None, "computer", "Mac · Safari"),
+            (ANDROID, None, "phone", "Android phone · Chrome"),
+            (ANDROID.replace(" Mobile", ""), None, "tablet", "Android tablet · Chrome"),
+            (ANDROID.replace("Chrome/131.0.0.0", "SamsungBrowser/26.0 Chrome/131.0.0.0"), None, "phone",
+             "Android phone · Samsung Internet"),
+            (EDGE, None, "computer", "Windows computer · Edge"),
+            (WIN + " Safari/537.36", None, "computer", "Windows computer · Chrome"),
+            (WIN + " Safari/537.36 OPR/115.0.0.0", None, "computer", "Windows computer · Opera"),
+            ("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0", None, "computer",
+             "Windows computer · Firefox"),
+            ("Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0"
+             " Safari/537.36", None, "computer", "Chromebook · Chrome"),
+            ("Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0", None, "computer",
+             "Linux computer · Firefox"),
+            ("curl/8.5.0", None, "computer", "Phone or computer"),
+            ("", None, "computer", "Phone or computer"),
+        ]
+        named = [(describe(ua, h)[0], name_of(*describe(ua, h)[1:])) for ua, h, _, _ in table]
+        want_named = [(k, n) for _, _, k, n in table]
+        check("a sign-in is named from what its browser says of itself: iPhone, iPad (that says Mac, as its page tells),"
+              " Android phone or tablet, Mac, Windows computer, Chromebook, Linux computer; Safari, Chrome, Edge,"
+              " Firefox, Opera, Samsung Internet, an app's own browser by its name, and the Home Screen app",
+              named == want_named,
+              "; ".join(f"{g} not {w}" for g, w in zip(named, want_named) if g != w))
+
+        def panel(pg):
+            """Settings' Signing out as drawn: the line under its title, each
+            row's name, its line, whether it is this device's and its button,
+            what it asks, and the panel's wide buttons."""
+            pg.goto(BASE + "/social/you")
+            return pg.evaluate("""() => { const t = document.getElementById('outTitle'); if (!t) return null;
+              const s = t.closest('section'), sub = s.querySelector(':scope > .panel-sub');
+              const one = (e, q) => { const x = e.querySelector(q); return x ? x.textContent.trim() : null; };
+              return { sub: sub ? sub.textContent.trim() : null,
+                rows: [...s.querySelectorAll('ul.devices > li.key')].map(li => ({
+                  name: one(li, '.key-name'), meta: one(li, '.key-meta'), here: li.hasAttribute('data-here'),
+                  button: one(li, 'summary'), label: li.querySelector('summary') ? li.querySelector('summary').getAttribute('aria-label') : null,
+                  ask: one(li, '.key-form p'), go: one(li, '.key-form button'),
+                  icon: li.querySelector('.key-ic svg') ? li.querySelector('.key-ic svg').innerHTML.slice(0, 24) : null })),
+                wide: [...s.querySelectorAll(':scope > form button')].map(b => b.textContent.trim()) }; }""")
+
+        def rows_of(handle):
+            return db("select s.public_id, s.kind, s.device, s.browser, s.signed_in_on, s.seen_on, s.ended, s.mark"
+                      " from social_signins s join social_people p on p.id = s.person_id where p.handle_key = ?"
+                      " order by s.id", (handle,))
+
+        def local_day(z):
+            return (datetime.now(timezone.utc) - timedelta(minutes=z)).date() if z is not None else \
+                datetime.now(timezone.utc).date()
+
+        def said_day(d, today):
+            d = d if isinstance(d, date) else date.fromisoformat(d)
+            if d >= today:
+                return "today"
+            if d == today - timedelta(days=1):
+                return "yesterday"
+            w = f"{d:%b} {d.day}"
+            return w if d.year == today.year else f"{w}, {d.year}"
+
+        # (b) A JOIN ON AN IPHONE, in a zone whose day is not UTC's right now
+        # (so a day kept in UTC would read wrong): one row, its days its own.
+        far = ("Pacific/Kiritimati", -840) if datetime.now(timezone.utc).hour >= 11 else ("Pacific/Pago_Pago", 660)
+        link, _ = cli("invite")
+        ph = Person(b, user_agent=IPHONE, timezone_id=far[0])
+        joined = join(ph, link, "Nell Vance", "nell")
+        z = (session_data((ph.cookie() or {}).get("value", "")) or {}).get("z")
+        mine = rows_of("nell")
+        cols = [r[1] for r in db("pragma table_info(social_signins)")]
+        check(f"joining on an iPhone ({far[0]}, {far[1]:+d} minutes from UTC) makes one row: phone, iPhone, Safari,"
+              " signed in and last here on its own day, not UTC's; its cookie carries its offset (z), and the row"
+              " keeps nothing else: no browser's words, no address, no time of day",
+              joined.get("path") == "/social/first" and z == far[1] and len(mine) == 1
+              and mine[0][1:7] == ("phone", "iPhone", "Safari", str(local_day(far[1])), str(local_day(far[1])), 0)
+              and local_day(far[1]) != datetime.now(timezone.utc).date()
+              and cols == ["id", "public_id", "person_id", "mark", "kind", "device", "browser", "signed_in_on",
+                           "seen_on", "ended"],
+              f"joined {joined.get('path')}; z {z}; rows {[r[:7] for r in mine]}; columns {cols}")
+        one = panel(ph.pg)
+        check("Settings' Signing out lists it: \"You’re signed in on this phone only.\", iPhone · Safari, \"This phone ·"
+              " signed in today\", no button on its own row, and the wide buttons say Sign out of this phone and Sign"
+              " out everywhere",
+              one and one["sub"] == "You’re signed in on this phone only." and len(one["rows"]) == 1
+              and one["rows"][0]["name"] == "iPhone · Safari" and one["rows"][0]["meta"] == "This phone · signed in today"
+              and one["rows"][0]["here"] and one["rows"][0]["button"] is None
+              and one["wide"] == ["Sign out of this phone", "Sign out everywhere"],
+              json.dumps(one))
+
+        # (c) A SECOND DEVICE: a Windows computer signed in by its own passkey
+        # ceremony (the same passkey, as a synced one would be).
+        def device(owner, ua, screen="desk", **kw):
+            """Another of Nell's devices, in the phone's zone, signed in with
+            her passkey: a count past the one the site holds, or it is
+            refused as a copied key (section 4)."""
+            d = Person(b, screen=screen, user_agent=ua, timezone_id=far[0], **kw)
+            cred = {k: v for k, v in owner.creds()[0].items() if k in ("credentialId", "isResidentCredential", "rpId",
+                                                                       "privateKey", "userHandle")}
+            cred["signCount"] = (db("select max(k.sign_count) from social_passkeys k join social_people p"
+                                    " on p.id = k.person_id where p.handle_key = 'nell'")[0][0] or 0) + 5
+            d.cdp.send("WebAuthn.addCredential", {"authenticatorId": d.aid, "credential": cred})
+            return d, signin(d)
+        pc, at = device(ph, EDGE)
+        two = panel(ph.pg)
+        pcs = panel(pc.pg)
+        check("a second device listed on both: on the phone \"You’re signed in on these 2.\", this phone first and the"
+              " Windows computer · Edge \"Signed in today\" with a Sign out; on the computer, \"This computer · signed"
+              " in today\" and Sign out of this computer, the iPhone with its Sign out",
+              at.get("path") == "/social/" and two and two["sub"] == "You’re signed in on these 2."
+              and [(r["name"], r["meta"], r["here"], r["button"]) for r in two["rows"]]
+              == [("iPhone · Safari", "This phone · signed in today", True, None),
+                  ("Windows computer · Edge", "Signed in today", False, "Sign out")]
+              and pcs and [(r["name"], r["here"], r["button"]) for r in pcs["rows"]]
+              == [("Windows computer · Edge", True, None), ("iPhone · Safari", False, "Sign out")]
+              and pcs["rows"][0]["meta"] == "This computer · signed in today"
+              and pcs["wide"] == ["Sign out of this computer", "Sign out everywhere"],
+              f"computer {at.get('path')}; phone {json.dumps(two)}; computer {json.dumps(pcs)}")
+        other = two["rows"][1] if two and len(two["rows"]) > 1 else {}
+        check("its Sign out says which (\"Sign out of the Windows computer, Edge\") and asks once: \"Sign out of the"
+              " Windows computer? Coming back there takes your passkey.\", Sign out there",
+              other.get("label") == "Sign out of the Windows computer, Edge"
+              and other.get("ask") == "Sign out of the Windows computer? Coming back there takes your passkey."
+              and other.get("go") == "Sign out there", json.dumps(other))
+
+        # (d) SIGNED OUT FROM THE PHONE: the computer's next page is signed
+        # out, on the site and to Skribl; its nudges go, the phone's stay.
+        ph_mark, pc_mark = rows_of("nell")[0][7], rows_of("nell")[1][7]
+        for ep, mk in (("https://push.example/pc", pc_mark), ("https://push.example/ph", ph_mark)):
+            db("insert into social_push_subscriptions (person_id, endpoint, p256dh, auth, gen, browser, replies, mentions,"
+               " likes, follows, reposts, letters, badge, created_at) select id, ?, 'k', 'a', session_gen, ?, 1, 1, 0, 0,"
+               " 0, 1, 1, '2026-12-20 00:00:00' from social_people where handle_key = 'nell'", (ep, mk), write=True)
+        drafts_before = pc.ctx.request.get(BASE + "/api/drafts").status
+        ph.pg.goto(BASE + "/social/you")
+        ph.pg.click("ul.devices li.key:not([data-here]) summary")
+        with ph.pg.expect_navigation(timeout=15000):
+            ph.pg.click("ul.devices li.key:not([data-here]) form button[type=submit]")
+        note = text_of(ph.pg, ".note")
+        pc.pg.goto(BASE + "/social/you")
+        pc_at = pc.pg.url
+        drafts_after = pc.ctx.request.get(BASE + "/api/drafts").status
+        after = rows_of("nell")
+        check("Sign out there signs the computer out: Settings says \"Signed out there. Coming back takes your"
+              " passkey.\", the computer's next page is the sign-in page and Skribl's drafts answer it 401, its row is"
+              " ended, and the phone is still signed in",
+              note == "Signed out there. Coming back takes your passkey." and "/social/signin" in pc_at
+              and drafts_before == 200 and drafts_after == 401 and [r[6] for r in after] == [0, 1]
+              and ph.who() == "nell" and pc.who() is None,
+              f"note {note!r}; computer at {pc_at}; drafts {drafts_before} then {drafts_after}; ended {[r[6] for r in after]}")
+        pushes = db("select endpoint from social_push_subscriptions where endpoint like 'https://push.example/%'"
+                    " order by endpoint")
+        check("...and takes the computer's nudges with it (they carry its mark), leaving the phone's",
+              pushes == [("https://push.example/ph",)], str(pushes))
+        gone = panel(ph.pg)
+        check("...and the list has only this phone again", gone and [r["name"] for r in gone["rows"]] == ["iPhone · Safari"]
+              and gone["sub"] == "You’re signed in on this phone only.", json.dumps(gone))
+
+        # (e) NEVER ANOTHER'S: a row of somebody else's, posted with my own
+        # page's token, signs nobody out.
+        ivo, _ = new_member(b, "ivo", "Ivo Brandt")
+        ivo_row = rows_of("ivo")[0][0]
+        tok = ph.pg.get_attribute("meta[name=social-csrf]", "content")
+        r_other = ph.ctx.request.post(BASE + f"/social/signins/{ivo_row}/out", form={"csrf": tok},
+                                      headers={"Origin": BASE}, max_redirects=0)
+        r_bare = ph.ctx.request.post(BASE + f"/social/signins/{ivo_row}/out", form={"csrf": "nope"},
+                                     headers={"Origin": BASE}, max_redirects=0)
+        check("a row of somebody else's, posted from my own Settings with its token, signs nobody out (back to Settings,"
+              " their row live, they still signed in); without the token the form is refused (403)",
+              r_other.status == 303 and rows_of("ivo")[0][6] == 0 and ivo.who() == "ivo" and r_bare.status == 403,
+              f"theirs {r_other.status}, row ended {rows_of('ivo')[0][6]}, they are {ivo.who()}; no token {r_bare.status}")
+
+        # (f) SIGNING OUT HERE ENDS ITS ROW: a copy of the cookie taken before
+        # is nobody's too (before N7 it stayed good until Sign out everywhere).
+        copied = dict(ivo.cookie())
+        sign_out_here(ivo)
+        thief = b.new_context(**DESK, extra_http_headers={"X-Forwarded-For": address()})
+        thief.add_cookies([pw_cookie(copied)])
+        stolen = thief.request.get(BASE + "/social/you", max_redirects=0)
+        thief.close()
+        check("Sign out here ends this sign-in's row, so a copy of its cookie taken before is nobody's (sent to sign in)",
+              [r[6] for r in rows_of("ivo")] == [1] and stolen.status == 303, f"rows {rows_of('ivo')}; copy {stolen.status}")
+
+        # (g) A SIGN-IN FROM BEFORE THE LIST: a cookie the site signed three
+        # days ago with no row (and no z) is given one on its next page, its
+        # day the cookie's own; signed out from another device, it stays out.
+        key = hmac.new(ENV["SECRET_KEY"].encode(), b"skribl site: sessions, tokens and limits", hashlib.sha256).digest()
+
+        class Then(TimestampSigner):
+            def get_timestamp(self):
+                return int(time.time()) - 3 * 86400
+        pid_gen = db("select public_id, session_gen from social_people where handle_key = 'nell'")[0]
+        old = URLSafeTimedSerializer(key, salt="social-session", signer=Then).dumps(
+            {"s": base64.urlsafe_b64encode(secrets.token_bytes(16)).rstrip(b"=").decode(), "p": pid_gen[0], "g": pid_gen[1]})
+        was = Person(b, screen="desk", user_agent=MAC)
+        was.ctx.add_cookies([{"name": "social_session", "value": old, "domain": "localhost", "path": "/",
+                              "httpOnly": True, "sameSite": "Lax"}])
+        before_rows = len(rows_of("nell"))
+        then = panel(was.pg)
+        made = rows_of("nell")
+        utc_then = (datetime.now(timezone.utc) - timedelta(days=3)).date()
+        check("a sign-in from before the list (its cookie signed three days ago, no row, no offset) is given one on its"
+              " next page: Mac · Safari, signed in on its cookie's own day, last here today; its own Settings says"
+              " \"This computer · signed in <that day>\"",
+              len(made) == before_rows + 1 and made[-1][1:7] == ("computer", "Mac", "Safari", str(utc_then),
+                                                                  str(datetime.now(timezone.utc).date()), 0)
+              and then and then["rows"] and then["rows"][0]["here"]
+              and then["rows"][0]["meta"] == f"This computer · signed in {said_day(utc_then, datetime.now(timezone.utc).date())}",
+              f"rows {[r[1:7] for r in made]}; its panel {json.dumps(then)}")
+        seen = panel(ph.pg)
+        mac = next((r for r in (seen or {}).get("rows", []) if r["name"] == "Mac · Safari"), {})
+        today_ph = local_day(far[1])
+        check("...and the phone lists it: \"Signed in <that day> · last here today\", read on the phone's own day",
+              mac.get("meta") == f"Signed in {said_day(utc_then, today_ph)} · last here {said_day(datetime.now(timezone.utc).date(), today_ph)}",
+              json.dumps(mac))
+        ph.pg.goto(BASE + "/social/you")
+        ph.pg.click("ul.devices li.key:not([data-here]) summary")
+        with ph.pg.expect_navigation(timeout=15000):
+            ph.pg.click("ul.devices li.key:not([data-here]) form button[type=submit]")
+        out1 = was.ctx.request.get(BASE + "/social/you", max_redirects=0).status
+        again = was.ctx.request.get(BASE + "/social/you", max_redirects=0).status
+        check("...signed out from the phone, it is out, and stays out: its ended row is not made again",
+              out1 == 303 and again == 303 and len(rows_of("nell")) == len(made) and rows_of("nell")[-1][6] == 1,
+              f"{out1} {again}; rows {[r[1:7] for r in rows_of('nell')]}")
+        was.close()
+
+        # (h) LAST HERE MOVES ON, once a day: a device last seen two days ago
+        # is today's on its next page.
+        pc2, _ = device(ph, EDGE)
+        pc2_id = rows_of("nell")[-1][0]
+        db("update social_signins set signed_in_on = ?, seen_on = ? where public_id = ?",
+           (str(utc_then), str(utc_then + timedelta(days=1)), pc2_id), write=True)
+        mid = panel(ph.pg)
+        pc2.pg.goto(BASE + "/social/")
+        moved = db("select seen_on from social_signins where public_id = ?", (pc2_id,))[0][0]
+        late = panel(ph.pg)
+        row_mid = next((r for r in (mid or {}).get("rows", []) if r["name"] == "Windows computer · Edge"), {})
+        row_late = next((r for r in (late or {}).get("rows", []) if r["name"] == "Windows computer · Edge"), {})
+        check("a device last here two days ago says so (\"last here <that day>\"), and its next page makes it today's",
+              row_mid.get("meta") == f"Signed in {said_day(utc_then, today_ph)} · last here {said_day(utc_then + timedelta(days=1), today_ph)}"
+              and moved == str(today_ph) and row_late.get("meta", "").endswith("· last here today"),
+              f"before {row_mid.get('meta')!r}; seen_on {moved}; after {row_late.get('meta')!r}")
+
+        # (i) AS LONG AS ITS COOKIE LASTS: a row signed in 32 days ago is not
+        # listed (31 would be, read from a day behind UTC's); one 40 days ago
+        # is swept at the next sign-in, the 32 kept.
+        for days, tag in ((32, "r32"), (40, "r40")):
+            d0 = str(datetime.now(timezone.utc).date() - timedelta(days=days))
+            db("insert into social_signins (public_id, person_id, mark, kind, device, browser, signed_in_on, seen_on, ended)"
+               " select ?, id, ?, 'computer', 'Mac', 'Safari', ?, ?, 0 from social_people where handle_key = 'nell'",
+               (tag, "mark-" + tag, d0, d0), write=True)
+        listed = panel(ph.pg)
+        pc3, _ = device(ph, EDGE)
+        left = {r[0] for r in rows_of("nell")}
+        check("a sign-in is listed as long as its cookie lasts (30 days): one 32 days old is not, and one 40 days old is"
+              " swept at the next sign-in while the 32's row waits out its two days",
+              listed and not any(r["name"] == "Mac · Safari" for r in listed["rows"])
+              and "r32" in left and "r40" not in left,
+              f"listed {[r['name'] for r in (listed or {}).get('rows', [])]}; rows {sorted(left)}")
+
+        # (k) DELETING AN ACCOUNT takes its rows in code: with SQLite's cascade
+        # off, on a copy.
+        copy = os.path.join(TMP, "signins-cascade-off.db")
+        src, dst = sqlite3.connect(DB), sqlite3.connect(copy)
+        src.backup(dst)
+        src.close()
+        dst.close()
+        PROBE21 = r"""
+import json, sys
+from app import create_app, db
+import sqlalchemy as sa
+app = create_app()
+with app.app_context():
+    from social.models import Person, SignIn
+    from social.accounts import delete_person
+    fk = db.session.execute(sa.text("PRAGMA foreign_keys")).scalar()
+    who = db.session.execute(sa.select(Person).where(Person.handle_key == sys.argv[1])).scalar_one()
+    n = lambda w: db.session.execute(sa.select(sa.func.count()).select_from(SignIn).where(w)).scalar()
+    had, others = n(SignIn.person_id == who.id), n(SignIn.person_id != who.id)
+    pid = who.id
+    delete_person(db.session, pid)
+    db.session.commit()
+    print(json.dumps({"fk": fk, "had": had, "left": n(SignIn.person_id == pid), "others": others,
+                      "kept": n(SignIn.person_id != pid)}))
+"""
+        probe = subprocess.run([sys.executable, "-c", PROBE21, "ivo"], cwd=ROOT, capture_output=True, text=True,
+                               timeout=120, env=dict(ENV, DATABASE_URL=f"sqlite:///{copy}", SKRIBL_SQLITE_FOREIGN_KEYS="0"))
+        try:
+            said = json.loads(probe.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            said = {"exit": probe.returncode, "err": probe.stderr.strip()[-300:]}
+        check("deleting an account takes its sign-ins in code (SQLite's cascade off, on a copy), and leaves everybody"
+              " else's", said.get("fk") == 0 and said.get("had", 0) >= 1 and said.get("left") == 0
+              and said.get("others", 0) >= 1 and said.get("kept") == said.get("others"), json.dumps(said))
+        # (j) SIGN OUT EVERYWHERE deletes every row of theirs.
+        sign_out_here(ph, everywhere=True)
+        check("Sign out everywhere deletes every row of theirs (their generation moved on: no cookie needs one)",
+              rows_of("nell") == [] and ph.who() is None and pc3.who() is None, str(rows_of("nell")))
+
+        for p_ in (ph, pc, pc2, pc3, ivo):
             p_.close()
 
     if part(16, "no page errors, no console errors, no CSP violations"):
