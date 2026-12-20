@@ -3,7 +3,7 @@
 What the suites cannot prove. They run headless Chromium on Linux: no iOS
 Safari, no Apple Pencil, no VoiceOver, no silent switch, no Dynamic Type. Every
 line below is a thing that has broken on a real phone before, or would, with
-the suites green. About twenty-five minutes on an iPhone; do it before a release
+the suites green. About thirty minutes on an iPhone; do it before a release
 the owner will show people, and after anything touching input, audio, zoom or
 text size.
 
@@ -160,6 +160,28 @@ the address to see it again; every reload of that address replays it.
 - [ ] How it works → Trading card (a Pad example) and A card that waves (a
       Flip one) → the skribl title's dot sits straight over the i, as in the
       header.
+
+## BloobToob, the wrapping and the editors' tops (Dec 18 to 19)
+
+Signed in. Safari, then the Home Screen app: the app keeps its own storage,
+so its first time is its own.
+
+- [ ] On Home, the TV beside the ☰ at the top left → tap it: BloobToob opens
+      on what Home shows, "bloobtoob." in Blooby's hand after the back arrow,
+      and the chip at the top right saying which ("Everyone ⌄", say).
+- [ ] The first time the TV shows, a tip under it: "BloobToob lives here now:
+      drawings, one after another." → touch the pill under it: the pill
+      switches and the tip goes. Reload → no tip.
+- [ ] In BloobToob, tap the chip → Following, Everyone and Moving under it,
+      the one playing ticked; tap the drawing → they close, it keeps playing
+      and nothing opens; tap the chip, then Moving → Moving plays and the chip
+      says Moving.
+- [ ] A drawing wrapped in paper that peels, on Home: its corner rests turned
+      back → pull it with a finger: the paper follows; let go past a third →
+      it comes off and the drawing starts; let go short → it lies back down.
+- [ ] The Pad's top, then Flip's: PAD (FLIP) in a purple box beside blooby.,
+      its letters in the box's middle (SF here; the suites measure other
+      faces) → anything off-centre is a bug; send a picture.
 
 ## Blooby on the Home Screen
 
