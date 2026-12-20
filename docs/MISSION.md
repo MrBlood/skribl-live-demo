@@ -116,9 +116,10 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-203 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
-one added Dec 12 (the Studio), three Dec 13 (blooby.app only), and two Dec
-19 (a drawing's words, the .bloob; tidying before a new session).
+204 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+one added Dec 12 (the Studio), three Dec 13 (blooby.app only), and three
+Dec 19 (a drawing's words, the .bloob; tidying before a new session; a key
+for a certificate of authenticity).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -174,7 +175,7 @@ bottom, so its numbers hold.
 
 - "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready" — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
   - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
-- "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:2969`
+- "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:2973`
 
 #### Pad and Flip: siblings that must not drift
 
@@ -455,7 +456,7 @@ bottom, so its numbers hold.
 - "Finish up, tidy up, and make a handoff so next session transitions smoothly." — Nov 16, about 5 AM — `DECISIONS.md:44247`
 - "make a handoff so I can start a new session without losing where we are or work we're doing", then "Tidy up and synthesize, make a comprehensive handoff.", wanting the next work from a fresh session "freshly grounded in our style. 4 pillars and the other quotes that indicate intent and direction." — Nov 29, end of the day — `DECISIONS.md:56305`
 - Stopping for the week: "let's not start anything new" — Nov 22 — `DECISIONS.md:52905`
-- Of tidying before a new session: "Clean as thoroughly as possible. I think this repo is probably messy Make a cleaning up procedure.  The best way (the place you find the most mess) to tidy up before a next sessions.  Anticipate what might get lost and articulate it.  Be subtle nuanced and grounded in our philosophy.  Maintain the deluxe simplicity of power and intuition as kind comfort.  Integrated understanding and contentment.  The knowing that comes with art.  Fun intricacy and exacting truth in delivery.  Beautiful and simple (powerful)." — Dec 19, evening — `DECISIONS.md:68972` (what came of it: `docs/TIDY.md`)
+- Of tidying before a new session: "Clean as thoroughly as possible. I think this repo is probably messy Make a cleaning up procedure.  The best way (the place you find the most mess) to tidy up before a next sessions.  Anticipate what might get lost and articulate it.  Be subtle nuanced and grounded in our philosophy.  Maintain the deluxe simplicity of power and intuition as kind comfort.  Integrated understanding and contentment.  The knowing that comes with art.  Fun intricacy and exacting truth in delivery.  Beautiful and simple (powerful)." — Dec 19, evening — `DECISIONS.md:68977` (what came of it: `docs/TIDY.md`)
 - Of the parked to-do items: "I'm not sure any of those things on the todo list need to be dealt with immediately, if at all." — Nov 26, as the session closed — `docs/NEXT-SESSION.md:41` as it stood Nov 27 (`git show f57b98c0:docs/NEXT-SESSION.md`; the file only points to the handoff since Dec 19)
 - Helpers only on request: "use a workflow" — (undated) — `docs/SESSION-CONTEXT.md:454`
 
@@ -497,6 +498,7 @@ bottom, so its numbers hold.
 ### 6. Anything else inspirational
 
 - "make .skribl proprietary and the owner can sell rights, or prints (numbered editions)... We can monetize skribl down the road. As a coop for artists." — Nov 8 — `FUTURE.md:2058`
+  - "Also on the list:  a key to encrypt the .skribl so it can't be duplicated.. to prevent for eventual certificate of authenticity.. especially for sale." — Dec 19, evening — `FUTURE.md:3052`
 - "eventually skribl will sit inside a social media site not on render, so eventually we need to look at overall efficiency and speed of pad/flip" — Nov 8 — `FUTURE.md:1959`
   - A first open of the post box took "over 5 seconds" ("It's a long time"); the wish was that the rest loads while the words write themselves, "so you don't notice" — Nov 8 — `FUTURE.md:1961`
   - "Do you have a bigger picture plan to make it load instantly eventually?" — Nov 8 — `FUTURE.md:2033`
