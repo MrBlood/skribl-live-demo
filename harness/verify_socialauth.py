@@ -48,6 +48,11 @@ keys and user verification on, as Face ID or Windows Hello would be.
   15. THE NEW SCREENS: every word at 4.5:1 on what is painted behind it,
       every target 44px, every text field 16px, phone and desk, light and dark.
   16. NO PAGE ERRORS AND NO CSP VIOLATIONS on any of it.
+  21. YOUR SIGNED-IN DEVICES (N7, Dec 20): a row a sign-in, named from the
+      browser's words, its days in its own zone; Settings' Signing out lists
+      them; one signed out from another, never another's; signing out here
+      ends every copy; a sign-in from before the list, last here moving on,
+      30 days listed, swept after; everywhere and deleting take them all.
 
 The layers (the site imports nothing of Skribl's but its documented names, and
 Skribl never imports the site) stay verify_social's, section 8.
