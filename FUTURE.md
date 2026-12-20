@@ -2978,15 +2978,19 @@ which the code and the suites cite.
     or tablet, Export's picture, video or GIF goes to the phone's own sheet
     (Save Image, Save Video), a computer keeps the download; the Pad and Flip
     alike (one Export sheet). MOCKED Dec 20
-    (https://claude.ai/artifact/67Sef8XkugN6ETvWinF8uc): its two questions
-    wait for the owner.
+    (https://claude.ai/artifact/67Sef8XkugN6ETvWinF8uc); the owner's "All
+    yes" to its two answers (the ready step for every format; phones and
+    tablets only). BUILT Dec 20 (DECISIONS.md, "Save to Photos, built").
 42. Loop as the artist's pick (the owner, Dec 20: "I forgot to turn loop on
     and edit doesn't let me. Should it?"): a Pad drawing's Plays once or On
     a loop, chosen in the Post sheet and in Edit post, the viewer still able
     to change it, as the speed is; Flip's loop is its animation already.
-    Cal's yes, offered to mock after Back to your Studio; waiting for the
-    owner's word. (Today a Pad replay plays once, its loop the viewer's own:
-    the owner's "don't automatically start with loop on", Nov 15.)
+    Cal's yes; the owner's "All yes" to mocking it. MOCKED Dec 20
+    (https://claude.ai/artifact/HDW1eV3PmrrypcubFz5Dvn: a Plays switch, Once
+    or On a loop, under "Viewers start at" in the Post sheet the Pad and Flip
+    share, and so in Edit post's "Save your changes"); its three questions
+    wait for the owner. (Today a Pad replay plays once, its loop the viewer's
+    own: the owner's "don't automatically start with loop on", Nov 15.)
 
 3. Artists first: the Studio, and a drawing's words.
 40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it
