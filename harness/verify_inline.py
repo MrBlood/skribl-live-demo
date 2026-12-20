@@ -2048,7 +2048,15 @@ with sync_playwright() as sp:
     #   of a post's replay, a Let it dry's kept up to a second, as app.js and
     #   the server's line keep it. Nothing to spend first: lib/watercolor.js
     #   arrives after the timeline is built. 95,542 B measured.
-    EMBED_RATCHET = 95_542
+    # RAISED (Watching, your own replay settings, N4: the owner's "All yes,
+    #   build it", Dec 19), +675 B: inlineplayer.js reads the viewer's own
+    #   way of watching off <html> (hostWatch; docs/INTEGRATION.md): the
+    #   start over the artist's pick (viewerStart, a Flip exempt), sound On
+    #   with the tab's mute the latest word (soundOn), and the first tap's
+    #   claim of the iPhone's audio session when sound starts on. Spent
+    #   first: its comments, which the served file does not carry (-19 B of
+    #   the code they sat in). 96,217 B measured.
+    EMBED_RATCHET = 96_217
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

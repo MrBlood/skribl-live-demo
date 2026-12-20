@@ -282,14 +282,8 @@
 
   var SOUND_KEY = 'skribl.inline.sound';
 
-  /* THE VIEWER'S OWN WAY OF WATCHING, said by the host page on <html>
-   * (docs/INTEGRATION.md, "Your viewer's own way of watching"; Blooby's
-   * Settings, Watching, N4): data-watch-start "fit" or "drawn" starts every
-   * drawing there in place of its artist's pick (a Flip keeps its own pace,
-   * having no Fit), and data-watch-sound "on" starts with sound until the
-   * viewer mutes. Nothing said is the artist's pick and sound off, as every
-   * host had before. Read when asked, so a page that changes it (Settings)
-   * is followed by the next player it makes. */
+  /* THE VIEWER'S OWN WAY OF WATCHING, said on <html> by the host
+   * (docs/INTEGRATION.md, "Your viewer's own way of watching"). */
   function hostWatch(k) {
     var d = global.document && global.document.documentElement;
     return d ? d.getAttribute('data-watch-' + k) : null;
@@ -304,21 +298,10 @@
     var kept = null;
     try { kept = global.sessionStorage.getItem(SOUND_KEY); }
     catch (e) {}                       // private mode, or a host that blocks it
-    /* A mute or an unmute in this tab is the viewer's latest word; before
-     * one, the host's (on, or nothing: off). */
+    /* The tab's mute or unmute is the latest word; before one, the host's. */
     return kept === '1' || (kept !== '0' && hostWatch('sound') === 'on');
   }
 
-  /* SOUND ON FROM THE START HAS NO UNMUTE TAP to claim the iPhone's audio
-   * session with (setSoundOn, below): so the viewer's first tap anywhere on
-   * the page claims it, once, while sound is still on. A gesture, as the
-   * unmute was; never on load. */
-  if (global.document && global.addEventListener) {
-    global.addEventListener('pointerdown', function first() {
-      global.removeEventListener('pointerdown', first, true);
-      if (global.SkriblAudioSession && hostWatch('sound') === 'on' && soundOn()) global.SkriblAudioSession.claim();
-    }, true);
-  }
 
   function setSoundOn(on) {
     try { global.sessionStorage.setItem(SOUND_KEY, on ? '1' : '0'); } catch (e) {}
@@ -350,6 +333,15 @@
       else global.SkriblAudioSession.release();
     }
     for (var i = 0; i < players.length; i++) players[i].applySound();
+  }
+
+  /* SOUND ON FROM THE HOST has no unmute tap to claim with: the first tap
+   * on the page does, once. A gesture, never on load. */
+  if (global.addEventListener) {
+    global.addEventListener('pointerdown', function first() {
+      global.removeEventListener('pointerdown', first, true);
+      if (global.SkriblAudioSession && hostWatch('sound') === 'on' && soundOn()) global.SkriblAudioSession.claim();
+    }, true);
   }
 
   /* ---- payload reading ---------------------------------------------------

@@ -69109,3 +69109,20 @@ and its own Fit, a post's page, the letter, the drawn answer, the face,
 <html>'s word (4), Settings' <html> not updated (3), the default stored as
 a value, the panel always pressing the first, a refusal leaving <html>,
 the snapshot dropping them (4), the route taking anything (2).
+
+FOUND BY THE AFFECTED SUITES (run_parallel -j 4, 37 suites, 46.4 min), each
+fixed before the merge:
+- `verify_inline`'s budget for what the in-post player costs a host: 694 B
+  over. The served file carries no comments, so the cost is the code: the
+  ratchet is raised +675 B with its ledger line (hostWatch, viewerStart,
+  soundOn, the first tap's claim), 96,217 B measured; 235/235.
+- `verify_audiosession` 2 holds that the in-post player first claims the
+  iPhone's audio session after `setSoundOn` (the unmute path, never at
+  mount). The first tap's claim, a gesture all the same, now sits after it;
+  41/41.
+- `verify_icons`: the two new icons' ink was off its box's centre (the dial
+  a unit high, the speaker half a unit right); both moved; 89/89.
+Red beside others and green alone, and load, not this change:
+`verify_sociallikes` (113/114, then 114/114: a like row's landing glow read
+on every frame) and `verify_socialpush` (117/118, then 118/118: a nudge
+handed to the service worker).
