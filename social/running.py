@@ -86,7 +86,7 @@ def stats():
     """Everything the page says, read once per visit."""
     sess = site().session()
     week = utcnow() - timedelta(days=7)
-    from skribl.core import SKRIBL_VERSION
+    from skribl import SKRIBL_VERSION   # a documented name (skribl.__all__)
     import social
     ready, why = social.ready()
     try:

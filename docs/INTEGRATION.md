@@ -3262,6 +3262,11 @@ counted here, because a count typed in prose is a number that rots.
 
 Two notes worth having in advance:
 
+* `SKRIBL_VERSION` (`from skribl import SKRIBL_VERSION`) is the engine's
+  release, the string the seal stamps ("v331"). Say it where you look after
+  your site (Blooby's Running Blooby says "Blooby v331 is live"); the build a
+  page was made from is `/build.json`, by content, which is what changes on a
+  deploy between releases.
 * `SKRIBL_MODE` is **not** a server switch. It is a client-side template flag
   distinguishing editor from player, and it gates nothing on the server.
 * Every ceiling is **process-wide**. The per-author numbers are

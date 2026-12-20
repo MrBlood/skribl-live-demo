@@ -196,6 +196,19 @@ Signed in, in the Home Screen app. Settings → Watching.
 - [ ] With Reduce Motion on (Settings → Accessibility → Motion) and Watching
       back on As they open → BloobToob waits for a tap too.
 
+## The light Pad's first frame, and Running Blooby (Dec 20)
+
+Signed in, in the Home Screen app, in the light theme.
+
+- [ ] Swipe the app away and open it again, then the pencil → Pad → after
+      "Opening the Pad…" the canvas comes up on clean Paper, "Draw
+      anything" readable: no black, no dark edges, nothing fading in
+      (#1417, #1418; this box has no Safari to see it).
+- [ ] Settings → Running Blooby says what needs you (or "Nothing needs
+      you."); See how Blooby is running → the page, with a way back to
+      Settings at the top. The lock reads on; "Pages answer in about …"
+      shows a figure after a few taps around the site.
+
 ## Blooby on the Home Screen
 
 Open Blooby from its Home Screen icon for these.
