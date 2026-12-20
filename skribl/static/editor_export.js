@@ -99,6 +99,8 @@
   }
   function closeExport() {
     overlay.classList.remove('open');
+    // A file waiting for Save to Photos goes with the sheet (lib/savefile.js).
+    if (window.SkriblSaveFile) window.SkriblSaveFile.reset();
     // Restore focus now rather than on the 350ms timer: the sheet is already
     // going and a keyboard user should not be focus-less for a third of a
     // second while it animates out.
@@ -335,11 +337,10 @@
       }
       enc.finish();
       const bytes = enc.bytes();
-      downloadBlob(new Blob([bytes], { type: 'image/gif' }), (window.SkriblName ? window.SkriblName.exportName('gif') : 'skribl.gif'));
+      const waits = handOver(new Blob([bytes], { type: 'image/gif' }), (window.SkriblName ? window.SkriblName.exportName('gif') : 'skribl.gif'), [outW, outH]);
       progressFill.style.width = '100%'; progressLabel.textContent = 'Done!';
-      showToast('GIF exported', null);
       videoBtn.disabled = false; pngBtn.disabled = false; gifBtn.disabled = false;
-      setTimeout(closeExport, 800);
+      if (!waits) { showToast('GIF exported', null); setTimeout(closeExport, 800); }
     } catch (err) {
       console.error('GIF export failed:', err);
       showToast('GIF export failed', null);
@@ -394,7 +395,7 @@
     drawComposite(octx, w, h);
     out.toBlob((blob) => {
       if (!blob) { showToast('Export failed', null); return; }
-      downloadBlob(blob, (window.SkriblName ? window.SkriblName.exportName('png') : 'skribl.png'));
+      if (handOver(blob, (window.SkriblName ? window.SkriblName.exportName('png') : 'skribl.png'), [w, h])) return;
       showToast('Image exported', null);
       closeExport();
     }, 'image/png');
@@ -562,10 +563,9 @@
         progress.hidden = true; cleanup(); showToast('Export cancelled', null);
         return true;
       }
-      downloadBlob(new Blob([buffer], { type: 'video/mp4' }), (window.SkriblName ? window.SkriblName.exportName('mp4') : 'skribl.mp4'));
-      showToast('MP4 exported', null);
+      const waits = handOver(new Blob([buffer], { type: 'video/mp4' }), (window.SkriblName ? window.SkriblName.exportName('mp4') : 'skribl.mp4'));
       cleanup();
-      setTimeout(closeExport, 800);
+      if (!waits) { showToast('MP4 exported', null); setTimeout(closeExport, 800); }
       return true;
     } catch (err) {
       console.error('WebCodecs MP4 export failed:', err);
@@ -690,12 +690,15 @@
         cancelled: () => _exportAbort,
         cancel: () => { release(); progress.hidden = true; },
         done: (blob, ext, info) => {
-          downloadBlob(blob, window.SkriblName ? window.SkriblName.exportName(ext) : 'skribl.' + ext);
+          const waits = handOver(blob, window.SkriblName ? window.SkriblName.exportName(ext) : 'skribl.' + ext);
           progressLabel.textContent = 'Done!';
           progressFill.style.width = '100%';
-          showToast(want && (!loop || info.withoutMusic) ? 'Video exported, without its music: this browser could not add it' : 'Video exported', null);
+          // Said either way: without its music is worth knowing before it is saved.
+          if (!waits || (want && (!loop || info.withoutMusic))) {
+            showToast(want && (!loop || info.withoutMusic) ? 'Video exported, without its music: this browser could not add it' : 'Video exported', null);
+          }
           release();
-          setTimeout(closeExport, 800);
+          if (!waits) setTimeout(closeExport, 800);
         },
         fail: (why) => {
           release();
@@ -719,6 +722,22 @@
     a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  // SAVE TO PHOTOS (the owner's "All yes", Dec 20; lib/savefile.js): on a
+  // phone or a tablet the file waits in this sheet for Save to Photos, and
+  // the sheet stays up; elsewhere it downloads, as before. True when it waits.
+  function handOver(blob, filename, dims) {
+    const S = window.SkriblSaveFile;
+    if (!S) { downloadBlob(blob, filename); return false; }
+    // It downloads the file itself where nothing waits (a desk, a browser whose
+    // share sheet takes no files): once, never here as well.
+    const waits = S.deliver(blob, filename, {
+      dims: dims, open: openExport, done: closeExport,
+      still: () => { try { return canvas.toDataURL('image/jpeg', 0.8); } catch (e) { return null; } },
+    }) === 'ready';
+    if (waits) progress.hidden = true;
+    return waits;
   }
 })();
 

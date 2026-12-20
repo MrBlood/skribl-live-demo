@@ -22,6 +22,11 @@ It also pins the two content decisions, both of which were wrong before:
 And every word the sheet paints is 12px or more, in both editors on a phone
 and a desk, the Pad's progress line while a file is made included (section 6;
 the owner's "all yes" to every word at 12px, Nov 4).
+
+And Save to Photos (section 7; the owner's "All yes", Dec 20): on a phone or a
+tablet a picture or a GIF waits in the sheet for the phone's own share sheet,
+in the Pad and Flip alike; on a desk, or where no share sheet takes a file, a
+download, as before.
 """
 import os
 import re
@@ -584,5 +589,160 @@ with sync_playwright() as p6:
                       pr["laid"] and pr["px"] >= 12, str(pr))
             c6.close()
     b6.close()
+
+print("\nEXPORT SHEET — section 7: Save to Photos on a phone or a tablet, a download elsewhere")
+#
+# The owner, Dec 20: "Where is it exporting the .png to?", then "yes, put save
+# to photos on the list. Mock that", then "All yes" to the mock's two answers:
+# the ready step for every format; phones and tablets only (lib/savefile.js).
+# The phone's own share sheet is the phone's: here a stand-in records what it
+# is handed (each file's name, type and size) and answers as told (chosen,
+# closed without a choice, refused), and a download is a download event.
+SHARE7 = """(() => { window.__shared = []; window.__shareMode = 'ok';
+  navigator.canShare = (d) => !!(d && d.files && d.files.length);
+  navigator.share = (d) => { window.__shared.push((d && d.files || []).map(f => [f.name, f.type, f.size]));
+    if (window.__shareMode === 'abort') return Promise.reject(new DOMException('closed', 'AbortError'));
+    if (window.__shareMode === 'refuse') return Promise.reject(new DOMException('no', 'NotAllowedError'));
+    return Promise.resolve(); }; })();"""
+READY7 = """() => { const s = document.getElementById('exportSheet'), r = document.getElementById('exportReady'),
+  o = document.getElementById('exportOverlay'), seen = e => !!e && !!e.getClientRects().length;
+  const formats = [...s.querySelectorAll(':scope > .export-list')].some(seen);
+  return { open: o.classList.contains('open') && !o.hidden, ready: s.classList.contains('is-ready') && seen(r), formats,
+           sub: document.getElementById('exportSub').textContent.trim(),
+           name: document.getElementById('exportReadyName').textContent.trim(),
+           size: document.getElementById('exportReadySize').textContent.trim(),
+           say: r.querySelector('.export-ready-say').textContent.trim(),
+           pic: !!document.getElementById('exportReadyPic').getAttribute('src'),
+           focus: document.activeElement && document.activeElement.id,
+           shared: window.__shared }; }"""
+
+
+def _open7(ctx, ed):
+    pg = ctx.new_page()
+    downloads = []
+    pg.on("download", lambda d: downloads.append(d.suggested_filename))
+    path, canvas, menu, item = (("/", "#canvas", "#menuBtn", "#exportItem") if ed == "Pad"
+                                else ("/flip", "#pad", "#moreBtn", "#miExport"))
+    browsing.goto(pg, BASE, path)
+    pg.wait_for_timeout(800)
+    pg.evaluate("() => { const h = document.querySelector('.skribl-hint'); if (h) { h.classList.remove('in'); h.hidden = true; } }")
+    box = pg.locator(canvas).bounding_box()
+    cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    pg.mouse.move(cx - 80, cy)
+    pg.mouse.down()
+    for i in range(24):
+        pg.mouse.move(cx - 80 + i * 7, cy + (i % 6) * 6)
+        pg.wait_for_timeout(10)
+    pg.mouse.up()
+    pg.wait_for_timeout(250)
+    if ed == "Pad" and pg.is_visible("#recordBtn"):
+        pg.click("#recordBtn")
+        pg.wait_for_timeout(700)
+    pg.click(menu)
+    pg.wait_for_timeout(450)
+    pg.click(item)
+    pg.wait_for_timeout(800)
+    return pg, downloads
+
+
+with sync_playwright() as p7:
+    b7 = p7.chromium.launch()
+    # THE PAD ON A PHONE: a picture waits in the sheet.
+    c7 = b7.new_context(accept_downloads=True, **PHONE12)
+    c7.add_init_script(SHARE7)
+    pg, dl = _open7(c7, "Pad")
+    pg.click("#exportPng")
+    pg.wait_for_timeout(1200)
+    r1 = pg.evaluate(READY7)
+    check("on a phone, the Pad's Image waits in the Export sheet instead of downloading: \"Your picture is ready\", its"
+          " picture, its name and size (Image · width × height), Save to Photos to hand, \"…tap Save Image.\", the"
+          " formats put away",
+          r1["open"] and r1["ready"] and not r1["formats"] and r1["sub"] == "Your picture is ready"
+          and r1["name"].endswith(".png") and re.fullmatch(r"Image · \d+ × \d+", r1["size"]) and r1["pic"]
+          and r1["say"] == "Your phone’s own sheet opens next: tap Save Image." and r1["focus"] == "exportReadySave"
+          and not dl and not r1["shared"], str({k: v for k, v in r1.items() if k != "shared"}) + f" downloads {dl}")
+    pg.click("#exportReadySave")
+    pg.wait_for_timeout(900)
+    r2 = pg.evaluate(READY7)
+    check("Save to Photos hands the phone's own sheet the one file (its name, image/png, not empty), and the Export"
+          " sheet goes; nothing downloads",
+          len(r2["shared"]) == 1 and len(r2["shared"][0]) == 1 and r2["shared"][0][0][0] == r1["name"]
+          and r2["shared"][0][0][1] == "image/png" and r2["shared"][0][0][2] > 0 and not r2["open"] and not dl,
+          f"shared {r2['shared']}; open {r2['open']}; downloads {dl}")
+    # Closed without a choice: it waits again. Refused: a download, as before.
+    pg.click("#menuBtn"); pg.wait_for_timeout(450); pg.click("#exportItem"); pg.wait_for_timeout(800)
+    r3 = pg.evaluate(READY7)
+    pg.click("#exportPng"); pg.wait_for_timeout(1200)
+    pg.evaluate("() => { window.__shareMode = 'abort'; }")
+    pg.click("#exportReadySave"); pg.wait_for_timeout(700)
+    r4 = pg.evaluate(READY7)
+    n4 = len(dl)
+    pg.evaluate("() => { window.__shareMode = 'refuse'; }")
+    pg.click("#exportReadySave"); pg.wait_for_timeout(1200)
+    r5 = pg.evaluate(READY7)
+    check("opened again it shows the formats, not the file before; the phone's sheet closed without a choice, the file"
+          " waits again; refused, it downloads as before, and the sheet goes",
+          r3["open"] and r3["formats"] and not r3["ready"] and r3["sub"] == "Choose a format"
+          and r4["ready"] and r4["open"] and n4 == 0 and len(r5["shared"]) == 3
+          and not r5["open"] and len(dl) == 1 and dl[0].endswith(".png"),
+          f"again {r3['formats']} {r3['sub']!r}; closed {r4['ready']}, downloads then {n4}; refused open {r5['open']}"
+          f" shared {len(r5['shared'])} downloads {dl}")
+    pg.click("#menuBtn"); pg.wait_for_timeout(450); pg.click("#exportItem"); pg.wait_for_timeout(800)
+    pg.click("#exportPng"); pg.wait_for_timeout(1200)
+    pg.click("#exportReadyOther"); pg.wait_for_timeout(400)
+    r6 = pg.evaluate(READY7)
+    check("Choose another format brings the formats back, and Choose a format", r6["open"] and r6["formats"]
+          and not r6["ready"] and r6["sub"] == "Choose a format", str({k: r6[k] for k in ("open", "formats", "ready", "sub")}))
+    pg.click("#exportGif")
+    try:
+        pg.wait_for_function("() => document.getElementById('exportSheet').classList.contains('is-ready')", timeout=60000)
+    except Exception:  # noqa: BLE001 -- not ready is the row's red
+        pass
+    r7 = pg.evaluate(READY7)
+    check("a GIF waits the same: \"Your GIF is ready\", GIF · its size, \"…tap Save Image.\"",
+          r7["ready"] and r7["sub"] == "Your GIF is ready" and r7["name"].endswith(".gif")
+          and re.fullmatch(r"GIF · \d+ × \d+", r7["size"]) and r7["say"].endswith("tap Save Image.") and not dl[1:],
+          str({k: v for k, v in r7.items() if k != "shared"}))
+    c7.close()
+
+    # FLIP ON A PHONE: its sheet goes down as the export begins, and comes up again with the file.
+    c7 = b7.new_context(accept_downloads=True, **PHONE12)
+    c7.add_init_script(SHARE7)
+    pg, dl = _open7(c7, "Flip")
+    pg.click("#exportPng")
+    pg.wait_for_timeout(1500)
+    f1 = pg.evaluate(READY7)
+    pg.click("#exportReadySave")
+    pg.wait_for_timeout(900)
+    f2 = pg.evaluate(READY7)
+    check("Flip the same, one sheet for both: its Image waits in the sheet, up again, and Save to Photos hands over"
+          " the page's picture",
+          f1["open"] and f1["ready"] and f1["sub"] == "Your picture is ready" and f1["name"].endswith(".png")
+          and len(f2["shared"]) == 1 and f2["shared"][0][0][1] == "image/png" and not f2["open"] and not dl,
+          str({k: v for k, v in f1.items() if k != "shared"}) + f"; shared {f2['shared']}; downloads {dl}")
+    c7.close()
+
+    # A DESK, the same stand-in there too: a download, as before.
+    for ed in ("Pad", "Flip"):
+        c7 = b7.new_context(accept_downloads=True, **DESK12)
+        c7.add_init_script(SHARE7)
+        pg, dl = _open7(c7, ed)
+        pg.click("#exportPng")
+        pg.wait_for_timeout(1500)
+        d1 = pg.evaluate(READY7)
+        check(f"{ed} on a desk downloads its Image as before, a share sheet or not: no ready step, nothing handed over",
+              len(dl) == 1 and dl[0].endswith(".png") and not d1["ready"] and not d1["shared"],
+              f"downloads {dl}; ready {d1['ready']}; shared {d1['shared']}")
+        c7.close()
+    # A PHONE WHOSE BROWSER HAS NO SHARE SHEET THAT TAKES FILES: a download.
+    c7 = b7.new_context(accept_downloads=True, **PHONE12)
+    pg, dl = _open7(c7, "Pad")
+    pg.click("#exportPng")
+    pg.wait_for_timeout(1500)
+    n1 = pg.evaluate("() => document.getElementById('exportSheet').classList.contains('is-ready')")
+    check("a phone whose browser cannot hand a file to a share sheet downloads it, as before",
+          len(dl) == 1 and not n1, f"downloads {dl}; ready {n1}")
+    c7.close()
+    b7.close()
 
 summarise_and_exit()

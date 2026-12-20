@@ -1029,6 +1029,7 @@ rather than a shared rule.
 | `reveal.js` | Flip | REVEAL, Flip's tool that rubs the page before back onto this page (the owner's idea, Dec 5: "a tool on flip like an eraser that allows you to erase the canvas and reveal the onion skin"; their pick, A: "A is it"). |
 | `rewrap.js` | Pad+Flip | WRAP IT AGAIN (DECISIONS.md, "Wrap, mocked", answer 11): the editor opened on a drawing its author has already posted, to change what shows before Play and nothing else. |
 | `savedrafts.js` | Pad+Flip+library | Saved drafts — ⋯ "Save draft" and "Open a draft…" on both editors (v316), and the Library's Drafts tab (v317). |
+| `savefile.js` | Pad+Flip | SAVE TO PHOTOS (Dec 20): on a phone or a tablet an exported picture, GIF or video waits in the Export sheet for Save to Photos, the phone's own share sheet; elsewhere a download. |
 | `scrubkeys.js` | Pad+Flip+player+library+in-post | Keyboard operation and live value for the three playback scrubbers. |
 | `seekcache.js` | Pad+player+library+in-post | SCRUBBING STARTS NEAR WHERE YOU POINT: a few snapshots of a replay's canvas, so a seek draws only what lies between the nearest one and the target (v322 plan, step 3). |
 | `segslider.js` | Pad+Flip+library+gallery+host gallery | THE PILL. Every pick-one control in the product slides one soft tint under its selected option, and this is the one thing that places it (the owner, choosing between four mocked shapes: "a on the pill"). |

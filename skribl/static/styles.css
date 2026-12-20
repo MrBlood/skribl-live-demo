@@ -4563,6 +4563,17 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   flex: none;
 }
 .export-list > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--menu-card-rule); }
+/* SAVE TO PHOTOS (Dec 20; lib/savefile.js, _skribl_export.html): on a phone
+   or a tablet the file made waits in the sheet in place of the formats, its
+   picture in the format's icon's place, Save to Photos the Post sheet's own
+   button, the line under it the formats' own small words. */
+.export-sheet.is-ready > :is(.export-nameblock, .export-list, .export-end, .export-end-note, .export-options, .export-progress) { display: none; }
+.export-ready-file .export-opt { cursor: default; }
+.export-ready-pic { width: 56px; height: 42px; padding: 0; overflow: hidden; border-radius: 8px; }
+.export-ready-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.export-ready-save { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 6px 0 0; }
+.export-ready-say { display: block; margin: 10px 16px 4px; text-align: center; }
+.export-ready-other { justify-content: center; min-height: 48px; margin-top: 4px; }
 
 /* A ROW ON IT: nothing of its own behind its words, a tint under a pointer. */
 .export-opt {

@@ -13,6 +13,27 @@
     <div class="menu-handle"></div>
     <div class="export-head">Export your {{ W.piece }}</div>
     <div class="export-sub" id="exportSub">Choose a format</div>
+    {# SAVE TO PHOTOS (the owner's "All yes", Dec 20, to its mock: the ready
+       step for every format, phones and tablets only; lib/savefile.js). On a
+       phone or a tablet the file made waits here in place of the formats:
+       its picture, its name and size, Save to Photos (the phone's own sheet,
+       where Save Image or Save Video puts it in Photos), what to tap there,
+       and Choose another format. A desk downloads it, as before. Its words
+       are here, the script's are none. #}
+    <div class="export-ready" id="exportReady" hidden
+         data-ready-picture="Your picture is ready" data-ready-gif="Your GIF is ready" data-ready-video="Your video is ready"
+         data-kind-picture="Image" data-kind-gif="GIF" data-kind-video="Video"
+         data-verb-image="Save Image" data-verb-video="Save Video">
+      <div class="export-list export-ready-file">
+        <div class="export-opt">
+          <div class="export-opt-icon export-ready-pic"><img id="exportReadyPic" alt=""></div>
+          <div class="export-opt-text"><span class="export-opt-title" id="exportReadyName"></span><span class="export-opt-desc" id="exportReadySize"></span></div>
+        </div>
+      </div>
+      <button type="button" class="post-submit export-ready-save" id="exportReadySave">Save to Photos</button>
+      <p class="export-opt-desc export-ready-say">Your phone’s own sheet opens next: tap <b id="exportReadyVerb">Save Image</b>.</p>
+      <button type="button" class="export-opt export-ready-other" id="exportReadyOther"><span class="export-opt-title">Choose another format</span></button>
+    </div>
     {# THE FILE NAME. Every export used to be a hardcoded literal — skribl.gif,
        skribl.png, skribl-flip.mp4 — so two exports of the same drawing came out
        as "skribl.gif" and "skribl (1).gif", and titling the drawing changed
