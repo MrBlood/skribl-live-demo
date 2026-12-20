@@ -69784,13 +69784,14 @@ at 12:38 PM.
 THE OWNER'S QUESTIONS, ONE AFTER ANOTHER (Mountain Time):
 - 12:24 PM, a picture of their art post Kind Kitten: "How do I make it so
   people can't see this post on home or bloobtoob". No such choice yet
-  (above). 1:20 PM, to Cal's two ways: "Move it back as a draft". Mocked
+  (above). Then, to Cal's two ways (after "Pick what?" and Cal's plainer
+  second asking): "Move it back as a draft". Mocked
   (https://claude.ai/artifact/4DuUNDbGs1VKzYk1h4jzXf), one question: its
   hearts and comments, A, they don't come with it (as Delete; released
   again it is a new post), or B, kept to come back on release (the Pad's
-  and Flip's Release changed). About 2:05 PM: "Yes for kind kitten
+  and Flip's Release changed). About 2 PM: "Yes for kind kitten
   question": A.
-- About 1:45 PM: "I forgot to turn loop on and edit doesn't let me. Should
+- While it was mocked: "I forgot to turn loop on and edit doesn't let me. Should
   it?" Read from the code: a Pad replay keeps no loop at all; whether it
   repeats is each viewer's own (the full screen's Loop, the ∞ under a
   drawing once played), off to start, the owner's own word of Nov 15
@@ -69800,12 +69801,12 @@ THE OWNER'S QUESTIONS, ONE AFTER ANOTHER (Mountain Time):
   viewer still able to change it, as the speed is; offered to mock after
   Back to your Studio. NOT ANSWERED when this was written (FUTURE.md 6ay,
   42).
-- About 1:55 PM: "Where is it exporting the .png to?" Read from the code:
+- Just before 2 PM: "Where is it exporting the .png to?" Read from the code:
   every export (picture, video, GIF; the Pad's editor_export.js and Flip's
   own) is a download (an a-download of the file), so Downloads on Windows,
   Files' Downloads from Safari on an iPhone, and from the Home Screen app
   whatever an iPhone does with a download there (NOT TESTED HERE). Never
-  Photos. About 2:05 PM: "yes, put save to photos on the list. Mock that".
+  Photos. About 2 PM: "yes, put save to photos on the list. Mock that".
   Mocked (https://claude.ai/artifact/67Sef8XkugN6ETvWinF8uc): on a phone or
   tablet, a ready step in the Export sheet ("Your picture is ready", its
   picture, Save to Photos, "Your phone's own sheet opens next: tap Save
