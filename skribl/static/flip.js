@@ -7438,7 +7438,18 @@ document.addEventListener('DOMContentLoaded', () => {
 draftInput.addEventListener('change',e=>{ const file=e.target.files&&e.target.files[0]; e.target.value=''; if(file) loadDraftFile(file); });
 
 /* ---- export: PNG (current frame) + WebM (the loop) ---- */
-function download(blob, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); }
+function download(blob, name){
+  /* SAVE TO PHOTOS (the owner's "All yes", Dec 20; lib/savefile.js, the Pad's
+     editor_export.js the same): on a phone or a tablet a picture, a GIF or a
+     video waits in the Export sheet, up again, for Save to Photos; elsewhere
+     a download, as before. The drawing's own file (.skribl) is not this. */
+  if(window.SkriblSaveFile && /^(image|video)\//.test(blob.type||'')){
+    const dims=/^image\/png/.test(blob.type) ? [CW, CH] : null;
+    return window.SkriblSaveFile.deliver(blob, name, { dims, open:openExportSheet, done:closeExportSheet,
+        still:()=>{ try{ return document.getElementById('pad').toDataURL('image/jpeg', 0.8); }catch(e){ return null; } } });
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  return 'download'; }
 
 /* ---- Share: post the Skribl to /api/skribls (the Pad's endpoint) and open the
    real player at /s/<id> — where loop / mute / restart / progress live. The post
@@ -8010,8 +8021,9 @@ async function exportWebM(){
     cancelled:()=>_exportAbort,
     cancel:()=>{ exporting=false; exportHide(); chip('Export cancelled'); },
     fail:(why)=>{ exporting=false; exportHide(); chip(why==='start' ? 'Video export failed' : 'The video came out empty, so nothing was saved. Try again.'); },
-    done:(blob, ext, info)=>{ exporting=false; download(blob, window.SkriblName ? window.SkriblName.exportName(ext) : 'skribl-animation.'+ext); exportSet(1,'Done!'); setTimeout(exportHide,500);
-      chip(wantMusic && (!loopBuf || info.withoutMusic) ? 'Animation exported, without its music: this browser could not add it' : 'Animation exported'); },
+    done:(blob, ext, info)=>{ exporting=false; const waits=download(blob, window.SkriblName ? window.SkriblName.exportName(ext) : 'skribl-animation.'+ext)==='ready'; exportSet(1,'Done!'); setTimeout(exportHide,500);
+      // Without its music is worth knowing before it is saved; "exported" waits for Save to Photos.
+      if(!waits || (wantMusic && (!loopBuf || info.withoutMusic))) chip(wantMusic && (!loopBuf || info.withoutMusic) ? 'Animation exported, without its music: this browser could not add it' : 'Animation exported'); },
   });
 }
 async function exportGIF(){
@@ -8080,8 +8092,8 @@ async function exportGIF(){
       }
     }
     enc.finish();
-    download(new Blob([enc.bytes()],{type:'image/gif'}), window.SkriblName ? window.SkriblName.exportName('gif') : 'skribl-flip.gif');
-    exportSet(1,'Done!'); setTimeout(exportHide,500); chip('GIF exported');
+    const waits=download(new Blob([enc.bytes()],{type:'image/gif'}), window.SkriblName ? window.SkriblName.exportName('gif') : 'skribl-flip.gif')==='ready';
+    exportSet(1,'Done!'); setTimeout(exportHide,500); if(!waits) chip('GIF exported');
   }catch(err){ console.error('GIF export failed:', err); exportHide(); chip('GIF export failed'); }
   exporting=false;
 }
@@ -8137,8 +8149,8 @@ async function exportViaWebCodecsMp4(){
       progress:(frac,label)=>exportSet(frac,label),
     });
     if(!buffer){ exportHide(); chip('Export cancelled'); exporting=false; return true; }
-    download(new Blob([buffer],{type:'video/mp4'}), window.SkriblName ? window.SkriblName.exportName('mp4') : 'skribl-flip.mp4');
-    exportSet(1,'Done!'); setTimeout(exportHide,500); chip('MP4 exported'); exporting=false; return true;
+    const waits=download(new Blob([buffer],{type:'video/mp4'}), window.SkriblName ? window.SkriblName.exportName('mp4') : 'skribl-flip.mp4')==='ready';
+    exportSet(1,'Done!'); setTimeout(exportHide,500); if(!waits) chip('MP4 exported'); exporting=false; return true;
   }catch(err){ console.error('WebCodecs MP4 export failed:', err); exportHide(); chip('MP4 failed — using WebM'); exporting=false; return false; }
 }
 // Video export entry: try a real MP4 (with audio) first, else the WebM fallback.
@@ -8662,6 +8674,7 @@ if(exLoopsSeg) exLoopsSeg.addEventListener('click', e=>{
 });
 
 function closeExportSheet(){ exportOverlay.classList.remove('open');
+  if(window.SkriblSaveFile) window.SkriblSaveFile.reset();   // a file waiting for Save to Photos goes with it
   // Hand focus back now, not on the 350ms timer: a keyboard user should not be
   // focus-less for a third of a second while the sheet animates out.
   if(window.SkriblModal) window.SkriblModal.close(exportSheet);

@@ -69836,3 +69836,58 @@ post anyway; no token asked; a refusal left unsaid; the row not last). The
 first try of "not last" put its extra row above, and stayed green: the
 mutation was wrong, not the check; put below, red. verify_socialposts and
 verify_socialmute read the ⋯ word for word and say the new row.
+
+## After v331 -- Save to Photos, built; Loop mocked (Dec 20 afternoon)
+
+THE OWNER, about 2:40 PM, to the Save to Photos mock
+(https://claude.ai/artifact/67Sef8XkugN6ETvWinF8uc) and to mocking Loop: "All
+yes". Its two answers: the ready step for every format; phones and tablets
+only, a computer keeping the download.
+
+BUILT (`skribl/static/lib/savefile.js`, one for both editors, as the Export
+sheet is): on a phone or a tablet (a finger first, `(pointer: coarse)`, and a
+share sheet that can be handed the file, `navigator.canShare({files})`) a
+picture, a GIF or a video made in Export waits in the Export sheet in place
+of the formats: "Your picture is ready" (GIF, video), its picture, its name
+and size, Save to Photos (the Post sheet's own button), "Your phone's own
+sheet opens next: tap Save Image." (Save Video), and Choose another format.
+The sheet comes up again where the export took it down (Flip's goes down at
+once, the Pad's once a video is made). Save to Photos hands the file to the
+phone's own sheet with the person's own tap (the phone opens it only for
+one, and a video takes seconds to make); their sheet closed without a
+choice, it waits again; refused for any other reason, it downloads, as
+before, so nothing is lost; the Export sheet's closing and Choose another
+format put the formats back. A desk, or a browser whose share sheet takes no
+files, downloads once, as before. The drawing's own file (.skribl) is not
+this. "Image exported" (and the like) is said only when it downloads; a
+video without its music still says so.
+
+FOUND BUILDING IT: the Pad's first wiring downloaded twice on a desk (the
+shared piece downloads where nothing waits, and the Pad then downloaded too):
+caught by section 7's desk row, red then green.
+
+CHECKS: verify_exportui section 7 (80 rows in the suite): the Pad on a phone,
+a picture waiting with its words, handed over whole, the sheet going; closed
+without a choice, waiting again; refused, a download; Esc while it waits,
+then the formats; Choose another format; a GIF; Flip the same, its sheet up
+again; a desk, a share sheet or not, downloading once; a phone with no share
+sheet for files, downloading. The phone's own sheet is a stand-in that
+records what it is handed and answers as told. Each part broken in a copy of
+the tree, on a server of its own: 10 of 10 red (never a phone; a desk too;
+closed meaning a download; refused saving nothing; the Pad closing it
+anyway; Flip never handing it over; Choose another format not going back;
+Save Video said for a picture; downloaded twice; the sheet keeping the old
+file). The first round left three of those green or stopped: the section
+clicked controls that a broken part never showed, and stopped there, and it
+never closed the sheet without saving; its taps now never wait (a missing
+control is a red row), and Esc is a case of its own. NOT TESTED HERE: a real
+iPhone's share sheet (no WebKit), whether its Save Image keeps a GIF moving
+in Photos, and what an iPad with a trackpad says it is.
+
+LOOP, MOCKED (https://claude.ai/artifact/HDW1eV3PmrrypcubFz5Dvn): a Plays
+switch, Once or On a loop, under "Viewers start at" in the Post sheet the Pad
+and Flip share, so in Edit post's "Save your changes" too (the owner's "edit
+doesn't let me"); On a loop draws it again straight away with its music in
+step, as the viewer's ∞ does now, the ∞ starting pressed; Flip's plays the
+whole animation again, and a Flip whose page loop plays forever says so.
+Three questions wait (FUTURE.md 6ay, 42).
