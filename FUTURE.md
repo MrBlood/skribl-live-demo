@@ -2973,8 +2973,26 @@ which the code and the suites cite.
     long painting kept packed (6ax).
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
+41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
+    to?", then "yes, put save to photos on the list. Mock that"): on a phone
+    or tablet, Export's picture, video or GIF goes to the phone's own sheet
+    (Save Image, Save Video), a computer keeps the download; the Pad and Flip
+    alike (one Export sheet). MOCKED Dec 20
+    (https://claude.ai/artifact/67Sef8XkugN6ETvWinF8uc): its two questions
+    wait for the owner.
+42. Loop as the artist's pick (the owner, Dec 20: "I forgot to turn loop on
+    and edit doesn't let me. Should it?"): a Pad drawing's Plays once or On
+    a loop, chosen in the Post sheet and in Edit post, the viewer still able
+    to change it, as the speed is; Flip's loop is its animation already.
+    Cal's yes, offered to mock after Back to your Studio; waiting for the
+    owner's word. (Today a Pad replay plays once, its loop the viewer's own:
+    the owner's "don't automatically start with loop on", Nov 15.)
 
 3. Artists first: the Studio, and a drawing's words.
+40. Back to your Studio (the owner, Dec 20, of their Kind Kitten: "Move it
+    back as a draft"): your own posted drawing a draft again, from its ⋯.
+    BUILT Dec 20 (DECISIONS.md, "Back to your Studio, built"; the owner's
+    "Yes" to the mock's A).
 25. B07 Describe a drawing, mocked with 6az, the .bloob: both are words
     that go with a drawing (a short description read aloud; the drawing's
     own story or lyrics), so they are designed as one, never two boxes

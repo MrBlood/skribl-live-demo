@@ -1251,14 +1251,15 @@ with sync_playwright() as p:
             # Edit post first on your own post, where Wrap it again was (the Edit post mock's
             # first answer, Dec 9, DECISIONS.md "Edit post, built").
             check("never on your own post (Edit post, Bookmark, Pin to your page, Copy link, Copy drawing link, Share…,"
-                  " Quiet this post, Delete post), on Home or your own page's Posts,"
+                  " Quiet this post, Back to your Studio, Delete post), on Home or your own page's Posts,"
                   " nor of you on your own page (no ⋯ of yours, no Mute @ann in it); never signed out (a person's ⋯ says"
                   " Report @ben alone, a post's Bookmark, Copy link, Copy drawing link, Share…, Report this post)",
                   own_card == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
-                               "Quiet this post", "Delete post"]
+                               "Quiet this post", "Back to your Studio", "Delete post"]
                   and not own_page["more"] and not own_page["self"]
                   and own_page.get("card") == ["Edit post", "Bookmark", "Pin to your page", "Copy link",
-                                               "Copy drawing link", "Share…", "Quiet this post", "Delete post"]
+                                               "Copy drawing link", "Share…", "Quiet this post", "Back to your Studio",
+                                               "Delete post"]
                   and out_person == ["Report @ben"]
                   and out_post == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Report this post"],
                   f"own card {own_card}; own page {own_page}; signed out {out_person} / {out_post}")

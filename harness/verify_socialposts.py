@@ -1262,11 +1262,12 @@ with sync_playwright() as p:
         reported = db("select reason, note from social_reports where kind = 'post' and target = ?", (pid,))
         check("your own post's ⋯ says Edit post (where Wrap it again was: DECISIONS.md \"Edit post, built\"), Bookmark"
               " (bookmarks), Pin to your page (pins), Copy link, Copy drawing link (the owner's \"All yes\" to the link"
-              " mock, Dec 9), Share…, Quiet this post (quiet), Delete post; Copy link gives the link (or says it to copy"
+              " mock, Dec 9), Share…, Quiet this post (quiet), Back to your Studio (Dec 20), Delete post; Copy link gives"
+              " the link (or says it to copy"
               " by hand); somebody else's says Bookmark, Copy link, Copy drawing link, Share…, Quiet this post, Mute"
               " @them (mutes), Report this post",
               mine == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
-                       "Quiet this post", "Delete post"]
+                       "Quiet this post", "Back to your Studio", "Delete post"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @mira",
                              "Report this post", "Block @mira"]
               and (copied == "Link copied." or copied.startswith("Here’s the link to copy: " + BASE + f"/social/p/{pid}")),
@@ -3704,9 +3705,10 @@ print("PLAN " + json.dumps(out))
             # Quiet this post (Nov 28, quiet.py) in the first card of every post's ⋯, yours and theirs; and on
             # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22),
             # and "Who can comment" between the two (B06, Dec 18; verify_socialcomments 56).
-            # And Edit post first on yours, where Wrap it again was (Dec 9, DECISIONS.md "Edit post, built").
+            # And Edit post first on yours, where Wrap it again was (Dec 9, DECISIONS.md "Edit post, built"); and
+            # Back to your Studio last in its first card, on yours with a drawing of yours (Dec 20).
             WANT16 = {"your post's ⋯": [["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
-                                         "Share…", "Quiet this post"],
+                                         "Share…", "Quiet this post", "Back to your Studio"],
                                         ["Who can draw back"], ["Who can comment"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post",
                                           "Mute @ben"],
@@ -3743,10 +3745,10 @@ print("PLAN " + json.dumps(out))
                             continue
                         key = (screen, scheme, name)
                         # ON A SCREEN TALL ENOUGH TO HOLD THE TALLEST SHEET WHOLE (your own post's ⋯, since Copy
-                        # drawing link: the owner's "All yes" to the link mock, Dec 9), a phone's and a desk's: this
-                        # check is each card's paint, read off the screen; a sheet taller than its screen scrolls to
-                        # its foot (TALL16's).
-                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1200 if screen == "phone" else 1100)
+                        # drawing link: the owner's "All yes" to the link mock, Dec 9; a line taller since Back to
+                        # your Studio, Dec 20), a phone's and a desk's: this check is each card's paint, read off the
+                        # screen; a sheet taller than its screen scrolls to its foot (TALL16's).
+                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1200)
                         try:
                             open16(cpg, page, steps, wrap)
                             got = cpg.evaluate(ONECARD, f"#{wrap} .make-sheet")

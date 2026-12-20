@@ -7845,3 +7845,48 @@ signing out here ends every copy; a sign-in from before the list, its day,
 and staying out; last here moving on; 30 days listed, swept after; Sign out
 everywhere; deleting an account with SQLite's cascade off), and section 14's
 census of the site's tables and indexes.
+
+## 145. Back to your Studio (Dec 20)
+
+The owner, Dec 20, of their art post Kind Kitten: "How do I make it so
+people can't see this post on home or bloobtoob", then "Move it back as a
+draft". Mocked in the real pages (the ⋯ now and with the row, what it asks,
+the Studio after; https://claude.ai/artifact/4DuUNDbGs1VKzYk1h4jzXf), and the
+owner's "Yes" to its one question, A: its hearts and comments do not come
+with it (DECISIONS.md, "Back to your Studio, built").
+
+    /social/p/<id>/studio   POST (JSON, the page's token): your own post's
+                            drawing a draft again, the post gone; {ok, go}
+                            to the Studio
+
+- **The row** (`_post.html`, `data-act="studio"`): "Back to your Studio",
+  "Off Home and your page. A draft again, until you release it.", the last
+  line of the first card of your own post's ⋯, wearing a draft's pen tip at
+  a sheet's height (`_icons.html` `draft(fit=true)`). Where Post again is
+  (the card's `data-again`, and now `data-studio`): a post of yours with a
+  drawing of yours, never a draw-back (it holds somebody else's lines too),
+  never words alone, never one taken down.
+- **Asked once** (`#studioSheet`, Delete's own sheet): "Back to your
+  Studio?", "Kind Kitten leaves Home, BloobToob and your page, and waits in
+  your Studio as a draft until you release it. Its hearts and comments don’t
+  come with it." (an art post by its title, set as text; any other "It"; the
+  feed by the name the site gives it), Keep it here, and Move it back in an
+  action's purple, not Delete's red: nothing drawn is lost.
+- **Moved** (`posts.post_to_studio`): Skribl makes the draft
+  (`skribl.draft_from_post`, docs/INTEGRATION.md: the drawing whole, its
+  picture and music as data, its title, the editor that made it, its own
+  small picture), then the post goes as Delete takes it (`drop_post`: its
+  hearts, comments, reposts, bookmarks, pin, the drawing), in one
+  transaction. Then the Studio, where it waits on the easel; Release puts it
+  out again as a new post, the Studio's own Release, unchanged.
+- **No room**: a Studio holding all it can (100 drafts) answers in the
+  drafts' own words, "Your Studio is full. Release a piece, or delete one,
+  to make room for this one.", said in the sheet, and the post stays.
+- **Not for the Pad or Flip**: their Release is unchanged (A).
+
+Checks: `verify_studio.py` section 22 (where the row is and is not; what it
+asks, named and not; Keep it here; Move it back: the Studio, the draft whole
+with its picture, the post and its heart gone; a Flip as a Flip; never
+another's, a draw-back, words alone, or without the token; a full Studio),
+each part shown red by breaking it; the ⋯'s words in `verify_socialposts`
+and `verify_socialmute`.

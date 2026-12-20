@@ -159,7 +159,8 @@
              quoted: p.getAttribute('data-quoted') || '',
              pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
              quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable'),
-             edit: p.getAttribute('data-edit') || '', again: p.getAttribute('data-again') || '' };
+             edit: p.getAttribute('data-edit') || '', again: p.getAttribute('data-again') || '',
+             studio: p.getAttribute('data-studio') || '', studioName: p.getAttribute('data-studio-name') || '' };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -187,6 +188,12 @@
     : null;
   var del = deleteWrap && window.SocialSheet
     ? window.SocialSheet(deleteWrap, { doorCloses: false, first: function () { return deleteWrap.querySelector('[data-make-close]:not(.make-scrim):not(.make-grip)'); } })
+    : null;
+  /* BACK TO YOUR STUDIO (the owner's "Yes" to the mock's A, Dec 20): asked
+     once, as Delete is, focus first on Keep it here. */
+  var studioWrap = doc.getElementById('studioSheet');
+  var studio = studioWrap && window.SocialSheet
+    ? window.SocialSheet(studioWrap, { doorCloses: false, first: function () { return studioWrap.querySelector('[data-make-close]:not(.make-scrim):not(.make-grip)'); } })
     : null;
   var opener = null;
 
@@ -350,6 +357,10 @@
       /* EDIT POST: on your own post, not taken down (its card's data-edit). */
       var ed = menuWrap.querySelector('[data-act="edit"]');
       if (ed) ed.hidden = !(current.mine && current.edit && current.kind === 'p');
+      /* BACK TO YOUR STUDIO: where Post again is, your own drawing in a post
+         (its card's data-studio). */
+      var bs = menuWrap.querySelector('[data-act="studio"]');
+      if (bs) bs.hidden = !(current.studio && current.mine && current.kind === 'p' && studio);
       var dt = menuWrap.querySelector('[data-act="detach"]');
       if (dt) {
         dt.hidden = !current.detachable;
@@ -519,6 +530,15 @@
           menu.close(true);
           foldAway(was.el, say('deleted_c'));
         });
+      } else if (act === 'studio' && studio && current.studio) {
+        menu.close(true);
+        tell(studioWrap.querySelector('[data-studio-say]'), '');
+        /* Its name where it has one (an art post's title), as text. */
+        var lede = studioWrap.querySelector('[data-studio-lede]');
+        lede.textContent = current.studioName
+          ? lede.getAttribute('data-named').split('{name}').join(current.studioName)
+          : lede.getAttribute('data-it');
+        studio.open(opener);
       } else if (act === 'delete' && del) {
         menu.close(true);
         tell(deleteWrap.querySelector('[data-delete-say]'), '');
@@ -1202,6 +1222,21 @@
           b.disabled = false;
           tell(box, why(j));
         });
+    });
+  }
+
+  if (studioWrap) {
+    studioWrap.querySelector('[data-studio-now]').addEventListener('click', function (e) {
+      if (!current || !current.studio) return;
+      var b = e.currentTarget, box = studioWrap.querySelector('[data-studio-say]');
+      b.disabled = true;
+      tell(box, say('moving'));
+      post(current.studio, {}, { 'X-Social-CSRF': token }).then(function (j) {
+        /* Moved: the Studio, where it waits on the easel. */
+        if (j.ok && j.go) { window.location.assign(j.go); return; }
+        b.disabled = false;
+        tell(box, why(j));
+      });
     });
   }
 

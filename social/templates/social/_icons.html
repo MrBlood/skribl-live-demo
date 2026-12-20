@@ -508,8 +508,11 @@
 {# A draft's chip on its tile (a profile's Drafts, the map's step 4), small
    where a Gallery tile's ▶ sits: a pen at work, the step 4 mock's own line,
    so at 11px it still reads as a pen. #}
-{% macro draft() -%}
-<svg class="ic ic-draft" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M 4.5,19.5 L 8.5,18.5 L 19.5,7.5 L 16.5,4.5 L 5.5,15.5 Z"/></svg>
+{% macro draft(fit=false) -%}
+{%- if fit %}{# BACK TO YOUR STUDIO's row (Dec 20): the same pen tip at a
+    sheet's height (18.33 at its longer side, its line included), in the
+    set's one line, centred on (12, 12). #}{{ _svg('<path d="M 3.89,20.11 L 8.21,19.03 L 20.11,7.13 L 16.87,3.89 L 4.97,15.79 Z"/>') }}
+{%- else %}<svg class="ic ic-draft" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M 4.5,19.5 L 8.5,18.5 L 19.5,7.5 L 16.5,4.5 L 5.5,15.5 Z"/></svg>{% endif %}
 {%- endmacro %}
 
 {#- `fit`: the same bubble drawn to a sheet's one height (18.33 across with

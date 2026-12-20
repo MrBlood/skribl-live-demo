@@ -1976,6 +1976,44 @@ def register(bp, skribl_blueprint="skribl"):
         sess.flush()
         return jsonify({"ok": True, "go": url_for("social.home", note="deleted")})
 
+    @bp.post("/p/<public_id>/studio")
+    @_rests(json_answer=True)
+    def post_to_studio(public_id):
+        """BACK TO YOUR STUDIO (the owner, Dec 20, of their Kind Kitten: "Move
+        it back as a draft", then "Yes" to the mock's A): your own post's
+        drawing a draft in your Studio again, and the post gone as Delete
+        takes it, its hearts and comments with it, in one transaction
+        (skribl.draft_from_post, then drop_post): the piece in one place,
+        never both and never neither. Where Post again is offered (the card's
+        data-again): a post of yours with a drawing, never a draw-back's (it
+        holds somebody else's lines too), never one taken down. A Studio with
+        no room says so in the drafts' own words, and the post stays. Off to
+        the Studio, where it waits on the easel."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        # The limit first, before anything is read (post_edit's order).
+        if over("post", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        got, refusal = _editable(public_id, me)
+        if refusal is not None:
+            return refusal
+        me, row = got
+        if not row.skribl_id or row.is_drawback:
+            return _json_error("gone", 404)
+        from skribl import SkriblNotFound, SkriblRejected, draft_from_post
+        try:
+            draft_from_post(row.skribl_id, me.public_id)
+        except SkriblNotFound:
+            return _json_error("drawing_gone", 404)
+        except SkriblRejected as no:
+            return _json_error("rejected", getattr(no, "status", 400), message=no.message)
+        drop_post(me.public_id, row)
+        site().session().flush()
+        return jsonify({"ok": True, "go": url_for("social.studio")})
+
     # ---- EDIT POST --------------------------------------------------------------
     # The owner's "all yes, build it", Dec 9, to the Edit post mock (DECISIONS.md,
     # "Edit post, built"; docs/SOCIAL-SITE.md, "Edit post"), on two answers of

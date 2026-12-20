@@ -69778,3 +69778,61 @@ PostgreSQL 6/8, verify_sheetstill's "Flip, a phone ... glides" 27/28 (the
 post sheet's top a frame late), green on SQLite in the same run (28/28):
 the box, as after #1417. Main's watch opened #1423; the failed job re-run
 at 12:38 PM.
+
+## After v331 -- Back to your Studio, built; Save to Photos mocked; Loop asked (Dec 20 afternoon)
+
+THE OWNER'S QUESTIONS, ONE AFTER ANOTHER (Mountain Time):
+- 12:24 PM, a picture of their art post Kind Kitten: "How do I make it so
+  people can't see this post on home or bloobtoob". No such choice yet
+  (above). Then, to Cal's two ways (after "Pick what?" and Cal's plainer
+  second asking): "Move it back as a draft". Mocked
+  (https://claude.ai/artifact/4DuUNDbGs1VKzYk1h4jzXf), one question: its
+  hearts and comments, A, they don't come with it (as Delete; released
+  again it is a new post), or B, kept to come back on release (the Pad's
+  and Flip's Release changed). About 2 PM: "Yes for kind kitten
+  question": A.
+- While it was mocked: "I forgot to turn loop on and edit doesn't let me. Should
+  it?" Read from the code: a Pad replay keeps no loop at all; whether it
+  repeats is each viewer's own (the full screen's Loop, the ∞ under a
+  drawing once played), off to start, the owner's own word of Nov 15
+  ("don't automatically start with loop on"); Flip's loop is its animation,
+  set on its pages, and Edit post opens a Flip in Flip. Cal: yes, the artist
+  should pick Plays once or On a loop (in the Post sheet and Edit post), the
+  viewer still able to change it, as the speed is; offered to mock after
+  Back to your Studio. NOT ANSWERED when this was written (FUTURE.md 6ay,
+  42).
+- Just before 2 PM: "Where is it exporting the .png to?" Read from the code:
+  every export (picture, video, GIF; the Pad's editor_export.js and Flip's
+  own) is a download (an a-download of the file), so Downloads on Windows,
+  Files' Downloads from Safari on an iPhone, and from the Home Screen app
+  whatever an iPhone does with a download there (NOT TESTED HERE). Never
+  Photos. About 2 PM: "yes, put save to photos on the list. Mock that".
+  Mocked (https://claude.ai/artifact/67Sef8XkugN6ETvWinF8uc): on a phone or
+  tablet, a ready step in the Export sheet ("Your picture is ready", its
+  picture, Save to Photos, "Your phone's own sheet opens next: tap Save
+  Image", Choose another format); a computer keeps the download. Two
+  questions wait (the ready step for every format; phones and tablets only).
+  FUTURE.md 6ay, 41.
+
+BACK TO YOUR STUDIO, BUILT (docs/SOCIAL-SITE.md section 145): the last line
+of the first card of your own post's ⋯, where Post again is (a post of
+yours with a drawing of yours; never a draw-back, words alone, or one taken
+down), asked once in Delete's own sheet, Move it back in an action's purple.
+Skribl makes the draft (`skribl.draft_from_post`, a new documented seam:
+docs/INTEGRATION.md; the drawing whole with its picture and music, its
+title, the editor that made it, its own small picture; its owner checked
+again there), then the post goes as Delete takes it, in one transaction;
+then the Studio, where it waits on the easel. A full Studio answers in the
+drafts' own words and the post stays. The Pad's and Flip's Release are
+unchanged (A).
+
+CHECKS: verify_studio section 22 (9 rows); each part broken in a copy of the
+tree and section 22 run there, 14 of 14 red where they should be (the row
+on anybody's post; on a draw-back; the title never named; Move it back in
+red; no draft made; the post kept; no picture carried; always the Pad's;
+a draw-back allowed by the route; anybody's, with both the route's and the
+seam's owner checks broken (either alone holds); a full Studio losing the
+post anyway; no token asked; a refusal left unsaid; the row not last). The
+first try of "not last" put its extra row above, and stayed green: the
+mutation was wrong, not the check; put below, red. verify_socialposts and
+verify_socialmute read the ⋯ word for word and say the new row.
