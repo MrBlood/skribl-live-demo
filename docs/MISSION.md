@@ -116,10 +116,11 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-204 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
-one added Dec 12 (the Studio), three Dec 13 (blooby.app only), and three
-Dec 19 (a drawing's words, the .bloob; tidying before a new session; a key
-for a certificate of authenticity).
+207 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
+(a drawing's words, the .bloob; tidying before a new session; a key for a
+certificate of authenticity), and three Dec 20 (questions about direction:
+the sticker tray, an admin page, the order of work; section 7, 19 to 21).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -175,7 +176,7 @@ bottom, so its numbers hold.
 
 - "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready" — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
   - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
-- "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:2973`
+- "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:3021`
 
 #### Pad and Flip: siblings that must not drift
 
@@ -498,7 +499,7 @@ bottom, so its numbers hold.
 ### 6. Anything else inspirational
 
 - "make .skribl proprietary and the owner can sell rights, or prints (numbered editions)... We can monetize skribl down the road. As a coop for artists." — Nov 8 — `FUTURE.md:2058`
-  - "Also on the list:  a key to encrypt the .skribl so it can't be duplicated.. to prevent for eventual certificate of authenticity.. especially for sale." — Dec 19, evening — `FUTURE.md:3052`
+  - "Also on the list:  a key to encrypt the .skribl so it can't be duplicated.. to prevent for eventual certificate of authenticity.. especially for sale." — Dec 19, evening — `FUTURE.md:3100`
 - "eventually skribl will sit inside a social media site not on render, so eventually we need to look at overall efficiency and speed of pad/flip" — Nov 8 — `FUTURE.md:1959`
   - A first open of the post box took "over 5 seconds" ("It's a long time"); the wish was that the rest loads while the words write themselves, "so you don't notice" — Nov 8 — `FUTURE.md:1961`
   - "Do you have a bigger picture plan to make it load instantly eventually?" — Nov 8 — `FUTURE.md:2033`
@@ -560,3 +561,9 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: Cal's honest answer, *in feel, yes; in where the time went, not quite* (more than half of the fifty merges from Dec 8 to Dec 12 were the social site's), and that the studio of Nov 9 (item 5) never had a room of its own; the owner's yes to its name, the Studio, and to mocks first (`DECISIONS.md`, "The Studio, the owner's big idea").
 18. "I'll answer, but if we are not going to be a part of Skribls.net, but only blooby.app does it change our direction?  I feel like we've been riding the fence about our direction and it has confused us.  I want artists to be able to go to studio to be artist only, but also have conceptual integrity and be a part of blooby." — Dec 13, 6:00 AM — `WORKING-AGREEMENTS.md:318` (also `WORKING-AGREEMENTS.md:125`)
     - What came of it: Cal's honest answer, *yes, and it makes things simpler*: building every screen to stand alone and to fit inside any host is where the doubles came from (Skribl's Library and Gallery beside Blooby's Studio and Gallery, the Pad acting differently by address). "Yes, blooby.app only" (6:02 AM): Blooby is the product and Skribl its drawing engine, one place for each job, nothing lost (WORKING-AGREEMENTS, *Blooby is the one home*); item 5's two front doors end here.
+19. Of the sticker tray's mock: "Is this a good idea", then "What's after this? (maybe we should shelve this?)" — the night of Dec 19 to 20 (the record holds no clock for them) — `DECISIONS.md:69154`
+    - What came of it: Cal's honest read, *the comments half strong, the Pad half weaker* (a stamp is a pasted drawing in a performance, and a fourth tool costs every drawing the Eraser's place on the bar), and "Yes, shelve the sticker tray." (Dec 20, about 5:45 AM, `DECISIONS.md:69162`): shelved whole, to come back with the Pad's half mocked again (FUTURE.md 6ay, 17).
+20. "Another question, should there be an admin dashboard for the sysops?" — Dec 20, about 5:45 AM — `DECISIONS.md:69181`
+    - What came of it: *yes to a small one, not yet the big kind*: Running Blooby, the admins' one page (what needs you, health, room, totals only, the switches), before friends are invited (FUTURE.md 6ay, 19).
+21. "What order should we do things?" — Dec 20, about 6 AM — `DECISIONS.md:69204`
+    - What came of it: the order by what matters, in four steps (ready for friends, then invite them; Pad first; artists first; talking in drawings), and "Let's get started, or should we get ready then start a new session?": the order written into FUTURE.md 6ay, and a fresh session to begin it.

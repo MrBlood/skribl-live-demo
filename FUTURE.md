@@ -2875,10 +2875,12 @@ https://claude.ai/artifact/AJBbKKFxFR6WbGUQCgXSUX) and every other idea on
 file (https://claude.ai/artifact/DB2UZSjSVcRk6aXiexdHNz). Why each is the
 size it is, what combines and what changes an earlier yes are in
 DECISIONS.md, "The outside review, picked", "The GIF library joins I20" and
-"The ideas on file, picked". One order for all of it, smallest first (Cal's
-sizing; the owner reorders at will). A fix merges on green; everything else
-is mocked first (light and dark, a phone and a desk, now beside it) and
-built only on the owner's OK of its mock.
+"The ideas on file, picked". One order for all of it: smallest first (Cal's
+sizing) up to 17, then, from Dec 20, by what matters (the owner's "What
+order should we do things?", below); the owner reorders at will. A fix
+merges on green; everything else is mocked first (light and dark, a phone
+and a desk, now beside it) and built only on the owner's OK of its mock.
+The next is the first item marked neither BUILT nor SHELVED.
 
 Fixes
 1. B04 Everyone in your people lists. BUILT Dec 17 (DECISIONS.md,
@@ -2922,49 +2924,90 @@ Small
     Dec 19 (DECISIONS.md, "Watching, your own replay settings"; the owner's
     "All yes, build it" to its mock).
 
-Medium
+Shelved
 17. I20 with the owner's GIF library, one sticker tray: Flip's stamps come
     to the Pad and follow you, and the animations you made go into comments
     and posts without being drawn again, played by Skribl as drawn. SHELVED
-    Dec 19, mocked (the owner's "Yes, shelve the sticker tray"; DECISIONS.md,
-    "The sticker tray, mocked and shelved"): it comes back whole, the Pad's
-    half mocked again first.
-18. B07 Describe a drawing.
-19. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
-    alerts in the Studio", off to start (the owner's switch, Cal's A).
-20. B11 Be the first to draw back.
-21. X6 Blooby peeking from the empty places.
-22. N7 Your signed-in devices.
-23. N6 Little touches from the first brief: undo you can feel, a colour
-    picker that blooms, export progress drawn as a sketch filling in.
-24. B16 Typed words in a letter (shown after the letter has played).
-25. B12 Download everything.
-26. X3 Watercolor, step 3: 8x and 16x keeping up, an example to watch, a
+    Dec 20, mocked Dec 19 (the owner's "Yes, shelve the sticker tray";
+    DECISIONS.md, "The sticker tray, mocked and shelved"): it comes back
+    whole, the Pad's half mocked again first, with stamps inside Shape's
+    picker and a stamp that keeps its own drawing time.
+
+THE ORDER FROM DEC 20, BY WHAT MATTERS. The owner, Dec 20 morning: "What
+order should we do things?"; to Cal's four steps, "Let's get started"
+(DECISIONS.md, "The order, by what matters, and Running Blooby"). The
+numbers go on from 17; the names in front (M1, B07) are the picks' own,
+which the code and the suites cite.
+
+1. Ready for friends, then invite them (the biggest gap is not a feature:
+   the owner is Blooby's only member).
+18. M1 A faster first open (6af, the owner's "all yes" of Nov 8): every
+    newcomer waits through it; one or two files where there are about 125.
+    Measured first: nothing on the screen is meant to change.
+19. Running Blooby, the admins' one page (the owner, Dec 20: "should there
+    be an admin dashboard for the sysops?"; W11's "Running Blooby", brought
+    forward): what needs you (open reports, asks for a way back in), health
+    (the version live, the tables up to date), room (the database and the
+    files against the plan), totals only (nothing that watches one person),
+    and the switches in words (the lock, Two hands). Admins only, a 404 to
+    anybody else, from Settings. Mocked first.
+20. N7 Your signed-in devices.
+21. X2 Real people first: three to five friends with the owner's invites,
+    once 18 to 20 are in and the owner's device check is done (Y2, below).
+    No code: Cal helps choose who, and what to watch for. What they do
+    reorders the rest.
+
+2. Pad first: watching a drawing come alive.
+22. X3 Watercolor, step 3: 8x and 16x keeping up, an example to watch, a
     long painting kept packed (6ax).
-27. M1 A faster first open (6af, the owner's "all yes" of Nov 8).
-28. N3 A moving glimpse when a drawing's link is shared.
-29. X5 Draw along with anyone (6am, idea 6).
-30. W4 Several loops in one Flip (6k).
-31. X4 Two hands, finished, so its switch can go on with nothing lost: a
+23. N3 A moving glimpse when a drawing's link is shared.
+24. X5 Draw along with anyone (6am, idea 6).
+
+3. Artists first: the Studio, and a drawing's words.
+25. B07 Describe a drawing, mocked with 6az, the .bloob: both are words
+    that go with a drawing (a short description read aloud; the drawing's
+    own story or lyrics), so they are designed as one, never two boxes
+    doing almost the same job.
+26. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
+    alerts in the Studio", off to start (the owner's switch, Cal's A).
+27. B12 Download everything.
+28. B15 An ordered series on your page, then I26 the portfolio, B08's link
+    in it.
+
+4. Talking in drawings.
+29. B11 Be the first to draw back.
+30. X1 Flip letters (decided Nov 26: "a Flip letter next, on the list").
+31. B16 Typed words in a letter (shown after the letter has played).
+32. X4 Two hands, finished, so its switch can go on with nothing lost: a
     two-hands draw-back drawn back on (the Two Hands mock's seventh answer:
     solid up to five hands deep, past five the nearest five with a link up
     the chain), its plays of Both counted, a quote of it showing both
     (DECISIONS.md, "Draw back, two hands", NOT YET; "Two hands stays off
     until it is finished"). Then Cal brings the switch up again.
+33. I02 As the conversation played as one film (6am, idea 10), not the
+    tree; it stands on 32.
 
-Big
-32. X1 Flip letters (decided Nov 26: "a Flip letter next, on the list").
-33. B15 An ordered series on your page, then I26 the portfolio, B08's link
-    in it.
-34. I10 Animated profile pictures.
-35. I02 As the conversation played as one film (6am, idea 10), not the tree.
-36. W3 Two layers, rough and clean (section 4, its second idea; 6d).
-37. S3 Smudge that carries ink (6f).
+Later, when it's calm
+34. X6 Blooby peeking from the empty places.
+35. N6 Little touches from the first brief: undo you can feel, a colour
+    picker that blooms, export progress drawn as a sketch filling in.
+36. I10 Animated profile pictures.
+37. W4 Several loops in one Flip (6k).
+38. W3 Two layers, rough and clean (section 4, its second idea; 6d).
+39. S3 Smudge that carries ink (6f).
+And 17, the sticker tray, shelved; and 6bb, the key for a certificate of
+authenticity, after a lawyer (6ag).
+
+Anytime, the owner's pick: 6ba, what BloobToob shows beside the Gallery's
+eye (A to D).
 
 The owner's own steps, at any time: X4 Two hands' switch on Render, once
-item 31 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
-finish if we flip it"); Y5 GitHub's About line (the owner sets it). W15,
-the unused mock, is deleted (the owner's confirm, Dec 17).
+item 32 is built (gone over Dec 17; the owner: "I'm afraid I'll forget to
+finish if we flip it"); Y5 GitHub's About line (the owner sets it). Before
+21: Y2, the device check (docs/DEVICE-CHECKLIST.md, about 25 minutes on
+the iPhone and the Windows machine), and P1, backups in a second place
+(the hosting plan, held Dec 6: money, so only ever on the owner's yes).
+W15, the unused mock, is deleted (the owner's confirm, Dec 17).
 
 LATER, on file: the review's twenty-seven and the ideas page's twenty-nine,
 listed in the DECISIONS.md entries above.
