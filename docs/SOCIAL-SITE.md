@@ -497,7 +497,7 @@ admin, in the database. Deleting an account deletes the person, their
 passkeys and their invites.
 
 **Not yet:** the emailed link (an email service, asked first); a list of
-signed-in devices; a short undo before an account is deleted (rule 9's undo
+signed-in devices (since built: section 144, Dec 20); a short undo before an account is deleted (rule 9's undo
 window waits for the job queue); and an account's skribls going with it,
 which needs a seam Skribl does not have yet (docs/INTEGRATION.md documents
 deleting one post by its id, not an author's all): until then the delete
@@ -7783,3 +7783,65 @@ Checks: `verify_socialsafety.py` (Settings' panel and the page's first row,
 the 404s, a figure for how quickly pages answer, every word at 4.5:1 and
 every control 44px on the page), `verify_socialauth.py` (the site names
 itself in the panel and the Invites row; the asks counted in the panel).
+
+## 144. Your signed-in devices (Dec 20)
+
+Item 20 in FUTURE.md 6ay (N7 of the ideas on file: "See which phones and
+computers are signed in to your account, and sign one out"). Mocked in
+Settings itself on a test site (phone and desk, light and dark, now beside
+A, B and C; https://claude.ai/artifact/3QdJJzaW5XG8qm8mGbiGAJ), and the
+owner's "Yes to all" to its four answers (DECISIONS.md, "Your signed-in
+devices, built").
+
+- **Where: Settings' Signing out** (the mock's A; `you.html`, `#outTitle`).
+  Each phone and computer you're signed in on, in Your passkeys' own rows
+  (`.keys`/`.key`, the list marked `.devices`): an icon's tile (a phone, a
+  tablet or a computer, `_icons.html`), its name, and a quieter line. This
+  one first ("This phone · signed in today"), with no button of its own: the
+  wide button under the list signs it out and says so, "Sign out of this
+  phone" (tablet, computer). Every other row has a small Sign out that asks
+  once ("Sign out of the Windows computer? Coming back there takes your
+  passkey.", Sign out there) and comes back to Settings with "Signed out
+  there. Coming back takes your passkey." The line under the title counts
+  them: "You’re signed in on these 3.", or "...on this phone only."
+- **Names made from the browser, no Rename** (the second answer;
+  `signins.describe`): what it is (iPhone, iPad, Android phone or tablet,
+  Mac, Windows computer, Chromebook, Linux computer) and its browser (Safari,
+  Chrome, Edge, Firefox, Opera, Samsung Internet, an app's own browser by its
+  name, or the Home Screen app), from what the browser says of itself as it
+  signs in. Its page adds what a browser cannot say (`passkey.js`, `here`):
+  an iPad whose Safari calls itself a Mac, and a Home Screen app. The
+  browser's own words are never kept.
+- **What it keeps, and all it keeps** (the third answer; `social_signins`):
+  the kind, the device, the browser, and two days, the day it signed in and
+  the last day it was used, each in the device's own time where its page
+  said its offset from UTC as it signed in. That offset rides in the
+  device's own cookie (`z`), never in a row. Never a place, an internet
+  address or a time of day.
+- **No note in Activity when a new one signs in** (the fourth answer): on the
+  Later list, for when strangers can join.
+- **How it works.** A row a sign-in, found by its mark (a keyed hash of the
+  cookie's random part, the one its nudges carry). Every signed-in request
+  reads it with the person's row, in one read (`security.current_person`):
+  an ended row is a sign-in signed out, and its cookie, any copy of it too,
+  is nobody's. Signing out here ends this one's row (before this, a copy of
+  the cookie stayed good until Sign out everywhere); signing one out from
+  another ends its row and takes its nudges; Sign out everywhere deletes
+  them all (the generation moves on as before); deleting an account deletes
+  them in code. A sign-in from before the list is given its row on its next
+  page, its day from the cookie's own signed time (a sign-in's cookie is
+  signed once). A row is listed for 30 days from the day it signed in, as
+  its cookie lasts, and swept two days after. The two writes a page can
+  make (that row, and "last here" moved on to today, once a day) are its
+  first, on a connection of their own, and only before the request's own
+  session has begun (`signins._aside`).
+- **Not for the Pad or Flip**: Settings on the site only.
+
+Checks: `verify_socialauth.py` section 21 (the names from a browser's words;
+one row at joining, its days in its own zone and its offset in the cookie,
+the table's columns; the list on both devices and its words; one signed out
+from another, its nudges with it; never another's, never without the token;
+signing out here ends every copy; a sign-in from before the list, its day,
+and staying out; last here moving on; 30 days listed, swept after; Sign out
+everywhere; deleting an account with SQLite's cascade off), and section 14's
+census of the site's tables and indexes.

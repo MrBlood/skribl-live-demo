@@ -69706,3 +69706,75 @@ LEARNED, FOR THE NEXT SESSION:
 - GLUED SCRIPTS BREAK; harness/tools/joinscripts.js keeps each file its own
   script; harness/tools/h2front.py measures one, two, eight files or drawing
   first, over HTTP/2.
+
+## After v331 -- Your signed-in devices, built (N7, FUTURE.md 6ay, 20; Dec 20 afternoon)
+
+The session called dec20 began about 11:50 AM (Mountain Time) with the
+handoff above. N7 was read from the record (the ideas page's card: "See
+which phones and computers are signed in to your account, and sign one
+out"; Size small; Sign out everywhere built) and mocked in Settings itself
+on a test site, Signing out as it is beside A, B and C, phone and desk,
+light and dark (https://claude.ai/artifact/3QdJJzaW5XG8qm8mGbiGAJ). The
+owner, about 12:10 PM: "Yes to all". Its four answers:
+1. A: the list inside Signing out, above its two buttons; this device's row
+   with no button, the wide one under the list saying "Sign out of this
+   phone"; every other row a small Sign out that asks once.
+2. Names made from the browser, no Rename ("iPhone · Safari").
+3. It keeps the kind of device, the browser and two days (signed in, last
+   used): never a place, an internet address or a time of day.
+4. No note in Activity when a new device signs in: Later, for when
+   strangers can join.
+
+BUILT (docs/SOCIAL-SITE.md section 144; `social/signins.py`, the table
+`social_signins`, migration a544b015e729): a row a sign-in, found by its
+cookie's mark (the one its nudges carry), read with the person's own row in
+the one read every signed-in request makes. An ended row is a sign-in
+signed out, and its cookie is nobody's.
+
+DECIDED IN THE BUILD, AND SAID HERE:
+- THE DAYS ARE EACH DEVICE'S OWN. A day kept in UTC would say "signed in
+  Dec 21" for an evening sign-in in Denver. So the page says its offset from
+  UTC as it signs in (passkey.js, `here`), it rides in the device's own
+  cookie (`z`), and each day is reckoned with it: the site keeps no zone,
+  no time of day. A device in another zone than the reader's can read a
+  day off; Cal's reading, until the owner says otherwise: rare enough.
+- A SIGN-IN FROM BEFORE TODAY'S DEPLOY gets its row on its next page, its
+  day from the cookie's own signed time (the cookie is signed once, as it
+  signs in), in UTC, since it never said its offset. So the owner's own
+  devices show their real day, not the mock's "signed in before Dec 20",
+  and may read a day off in the evening until each signs in again (30 days
+  at most). Better than the mock's words, and said here.
+- SIGNING OUT HERE NOW ENDS EVERY COPY of that sign-in's cookie (before, a
+  copy stayed good until Sign out everywhere): the row has to end, or the
+  list would show a signed-out phone for a month. verify_socialsettings 10
+  signed out in one browser and went on with a copy of the same cookie in
+  another; its two sign-outs are now each by somebody of their own.
+- THE HOME SCREEN APP: on an iPhone the Home Screen app keeps its own
+  sign-in, apart from Safari's, so it is named so ("iPhone · Home Screen
+  app"), from what its page says, or, before today, from its words naming
+  no browser. NOT TESTED HERE (no WebKit): the owner's phone says.
+
+CHECKS: verify_socialauth section 21 (17 rows) and section 14's census of
+the site's tables; each part broken in a copy of the tree, section 21 run
+there: 17 of 17 red where they should be (the names' order; no offset sent;
+the offset ignored; this row given a button; the count off by one; not
+ended; nudges kept; anybody's row; no token; Sign out here keeping its
+row; an ended row read as live; a day from before read as today; last
+here never moving; listed for ever; never swept; Sign out everywhere
+keeping rows; deleting an account leaving them, SQLite's cascade off).
+
+THE OWNER'S QUESTION ON THE WAY (12:24 PM, a picture of their post "Kind
+Kitten — Original Expre...", an art post): "How do I make it so people
+can't see this post on home or bloobtoob". The answer, from the code: there
+is no such choice yet. Home shows every post, BloobToob plays Home's drawn
+ones, and the eye hides a drawing from the Gallery only, so the one way off
+both is Delete post, which deletes the drawing for good. Offered, to mock
+after N7 (not built, no answer yet): a choice in the post's ⋯, either "Only
+on your page" (off Home and BloobToob, on your page and at its link) or
+"Back to the Studio" (off everywhere, a draft again until released).
+
+MAIN AFTER #1422 (03c1143, docs and tools only): every job green but
+PostgreSQL 6/8, verify_sheetstill's "Flip, a phone ... glides" 27/28 (the
+post sheet's top a frame late), green on SQLite in the same run (28/28):
+the box, as after #1417. Main's watch opened #1423; the failed job re-run
+at 12:38 PM.
