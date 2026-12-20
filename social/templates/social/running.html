@@ -1,8 +1,9 @@
-{#  RUNNING BLOOBY (FUTURE.md 6ay, 19), the admins' one page: what needs you,
-    how Blooby is, its room, totals only and the switches in words. Admins
-    only: anybody else gets the 404 a missing page gives (running.py). Rows are
-    Settings' own (the passkeys' .keys/.key: an icon's tile, a line in bold, a
-    quieter line under it). MOCK, NOT MERGED. #}
+{#  RUNNING BLOOBY (FUTURE.md 6ay, 19; the owner's "All yes, build Running
+    Blooby", Dec 20), the admins' one page: what needs you, how Blooby is, its
+    room, totals only and the switches in words. Admins only: anybody else gets
+    the 404 a missing page gives (running.py). Rows are Settings' own (the
+    passkeys' .keys/.key: an icon's tile, a line in bold, a quieter line under
+    it), so it is read as Settings is. Times in your own zone (you.js). #}
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 
@@ -26,8 +27,8 @@
 {%- endmacro %}
 
 {% block main %}
-{% set reports = 0 if mock_empty else s.reports %}
-{% set asks = 0 if mock_empty else s.asks %}
+{% set reports = s.reports %}
+{% set asks = s.asks %}
 <div class="acct run">
   <div class="page-head in-top">
     <h1 class="page-title">Running {{ brand.app_name }}</h1>
@@ -52,7 +53,13 @@
       {% set since %}Since <time datetime="{{ when_iso(s.since) }}" data-time>{{ when_day(s.since) }}</time>{% endset %}
       {{ row(ic.reload(), brand.app_name ~ ' ' ~ s.version ~ ' is live',
              since ~ (' · its tables are up to date' if s.tables_ok else ' · its tables: ' ~ s.tables_why)) }}
-      {{ row(ic.speed(), 'Pages answer in about 0.2 s', 'The slowest took 0.6 s in the last hour.') }}
+      {% if s.pace %}
+        {% set mid, slow = s.pace[0], s.pace[1] %}
+        {{ row(ic.speed(), ('Pages answer in under 0.1 s' if mid < 0.1 else 'Pages answer in about ' ~ '%.1f'|format(mid) ~ ' s'),
+               'The slowest took ' ~ ('under 0.1 s' if slow < 0.1 else '%.1f'|format(slow) ~ ' s') ~ ' in the last hour.') }}
+      {% else %}
+        {{ row(ic.speed(), 'No pages asked for in the last hour', 'Each page’s time is kept for an hour, and nothing of who asked.') }}
+      {% endif %}
     </ul>
   </section>
 

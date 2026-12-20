@@ -300,35 +300,16 @@
     </div>
   </section>
 
-  {% set run_mock = request.args.get('mock') %}
-  {% if me.is_admin and run_mock == 'b' %}
-  {#  MOCK B: Running Blooby in place of Reports and Invites (they are on its page). #}
+  {% if me.is_admin %}
+  {#  RUNNING BLOOBY (FUTURE.md 6ay, 19; the owner's "All yes, build Running
+      Blooby", Dec 20, the mock's B): the admin's one panel, in the place of
+      Reports' and Invites', which are on its page. It says what needs you
+      here, once, with how many: no bell, no push. #}
   <section class="panel" aria-labelledby="runTitle">
     <h2 class="panel-title" id="runTitle">Running {{ brand.app_name }}</h2>
     <p class="panel-sub">{% if open_reports or n_asks %}{% if open_reports %}{{ open_reports }} {{ 'report' if open_reports == 1 else 'reports' }} open{% endif %}{% if open_reports and n_asks %} · {% endif %}{% if n_asks %}{{ n_asks }} asking for a way back in{% endif %}.{% else %}Nothing needs you. How {{ brand.app_name }} is doing, its room and its switches.{% endif %}</p>
     <a class="btn btn-wide" href="{{ url_for('social.running') }}">{{ ic.gear() }}<span>See how {{ brand.app_name }} is running</span></a>
   </section>
-  {% elif me.is_admin %}
-  {#  YOUR REPORTS (piece 5): admins only, as Invites. #}
-  <section class="panel" aria-labelledby="repTitle">
-    <h2 class="panel-title" id="repTitle">Reports</h2>
-    <p class="panel-sub">{% if open_reports %}{{ open_reports }} open{% else %}Nothing open{% endif %}. You run this site, so reports come to you.</p>
-    <a class="btn btn-wide" href="{{ url_for('social.reports') }}">{{ ic.flag() }}<span>See reports</span></a>
-  </section>
-  <section class="panel" aria-labelledby="invTitle">
-    <h2 class="panel-title" id="invTitle">Invites</h2>
-    {#- Somebody asking for a way back in (B02) is said first, once, with how many: no bell, no push. #}
-    <p class="panel-sub">{% if n_asks %}{{ n_asks }} asking for a way back in. {{ brand.app_name }} is invite-only for now: you let people in.{% else %}{{ brand.app_name }} is invite-only for now. You let people in.{% endif %}</p>
-    <a class="btn btn-wide" href="{{ url_for('social.invites') }}">{{ ic.link() }}<span>Invites and sign-in links</span></a>
-  </section>
-  {% if run_mock == 'a' %}
-  {#  MOCK A: Running Blooby as a third panel, after Reports and Invites. #}
-  <section class="panel" aria-labelledby="runTitle">
-    <h2 class="panel-title" id="runTitle">Running {{ brand.app_name }}</h2>
-    <p class="panel-sub">How {{ brand.app_name }} is doing, its room and its switches.</p>
-    <a class="btn btn-wide" href="{{ url_for('social.running') }}">{{ ic.gear() }}<span>See how {{ brand.app_name }} is running</span></a>
-  </section>
-  {% endif %}
   {% endif %}
 
   {#  MUTED (mutes; the owner's "Yes to all", Nov 13), just above Blocked, in

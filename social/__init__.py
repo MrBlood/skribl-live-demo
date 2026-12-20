@@ -462,8 +462,8 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
 
     if site is not None:
         from . import (accounts, activity, bookmarks, comments, compose, first, follows, gallery, how, letters, likes,
-                       mentions, mutes, pins, posts, profiles, push, reports, reposts, rules, safety, studio, watch,
-                       quiet)
+                       mentions, mutes, pins, posts, profiles, push, reports, reposts, rules, running, safety, studio,
+                       watch, quiet)
         accounts.register(bp)
         gallery.register(bp)
         profiles.register(bp, skribl_blueprint)
@@ -485,8 +485,7 @@ def init_social(app, *, session=None, url_prefix="/social", skribl_blueprint="sk
         first.register(bp, skribl_blueprint)
         quiet.register(bp)
         reports.register(bp, skribl_blueprint)
-        from . import running as _running   # MOCK: Running Blooby, not merged
-        _running.register(bp)
+        running.register(bp)   # Running Blooby, the admin's one page (FUTURE.md 6ay, 19)
         rules.register(bp)
         how.register(bp)
         studio.register(bp, skribl_blueprint)

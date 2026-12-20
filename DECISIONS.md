@@ -69515,3 +69515,65 @@ editor's own big files, and the Pad with one more 40,007 B script counts
 one file and exactly those bytes more. Every budget set just under today's
 size goes red. In release_run's batches, alone ("measures": a busy box
 moves the boot mark).
+
+## After v331 -- Running Blooby, built; and the live site's speed, read from here (Dec 20 morning)
+
+THE ORDER MOVES ON. The owner, about 8:50 AM, to A (the speed budget now,
+drawing first to Later, then Running Blooby): "Yes, move on, but help me do
+the healthz checks first." FUTURE.md 6ay: 18's budget is built (#1419), its
+rest is 18b under Later.
+
+RENDER, WALKED ON THE OWNER'S PHONE (about 8:50 to 9:00 AM, screenshots):
+- Y1, THE HEALTH CHECK PATH, WAS ALREADY SET: the service's Settings, Health
+  Checks, says `/healthz` (it was "not known whether done"). Done.
+- EDGE CACHING, FOUND BESIDE IT, IS "None". Cal's read: "Common static files"
+  would keep only the files whose addresses carry their content's
+  fingerprint (`public, max-age=31536000, immutable`); the lock's answers and
+  a protected picture are `no-store` and an unversioned file `no-cache`, so
+  nothing private can be kept, checked from here on blooby.app. Its price:
+  Render lists none for the feature on a paid service (this one is Starter);
+  bandwidth is the same bytes either way (Hobby: 5 GB a month, then $0.15 a
+  GB). The owner's call, asked: "Should I turn on edge caching? Will it
+  cost?"; Cal's answer, yes, probably free, reversible, and the Billing page
+  to watch. NOT ANSWERED when this was written.
+- Found on the way, not fixed: Skribl's static files set the `skribl_csrf`
+  cookie on every answer to a request that carries none (a browser gets it
+  with the page, so it costs nothing in practice). A file should set none:
+  a small fix for later.
+
+THE LIVE SITE'S SPEED, READ FROM HERE (blooby.app allowed in this
+environment's network at about 8:40 AM, on the owner's approval):
+- Warm, its server hands over a first open's 144 files in 0.8 s from this
+  box (1.2 s for a request without the cookie); the smallest page it has
+  (the lock's splash) comes back in 0.2 to 0.6 s.
+- JUST AFTER A DEPLOY it is slow for minutes: 9.7 s for the same files a
+  minute after #1419 went live (8:33), 2.3 s at 8:34, 1.9 at 8:35, 1.0 at
+  8:36; after #1418, 11.3, 5.1 and 3.8 s. Three deploys that morning, and the
+  owner testing after each: "It's not just flip or pad that are slow,
+  everything is slow ... Even splash screen is slow."
+- AND CAL'S OWN MEASURING ADDED TO IT: bursts of 144 to 288 requests at
+  once, from 8:28 to 8:36, on a half-CPU server answering eight at a time,
+  while the owner was using it. Stopped, and said so. A LESSON: never time
+  the live site with bursts; one small request at a time, or the owner's
+  own page (below).
+- The owner, after: "It takes around 1 second no matter what button. Does
+  that seem right?" Cal: no; a tap should answer in a few tenths of a
+  second; part of it is the trip, before any page work; what the server's
+  own share is cannot be seen from here, because the site is locked to its
+  owner. So Running Blooby measures it.
+
+RUNNING BLOOBY, BUILT. The mock (https://claude.ai/artifact/RJ8Fg68PNtc9YREJJ18FTW:
+built for real on a test site from Settings' own rows, phone and desk,
+light and dark, Settings now beside A and B; contrast quoted, 44px targets,
+a 404 for anybody else), and the owner, about 9:15 AM: "All yes, build
+Running Blooby". Its three picks:
+1. B: one panel in Settings in the place of Reports' and Invites', which
+   says what needs you; the page holds both.
+2. How quickly pages answer, measured: PACE in `social/running.py`, when
+   and how long, nothing else, an hour.
+3. Room: what the database holds, not against the plan.
+docs/SOCIAL-SITE.md section 143 says what it is. Checks in
+verify_socialsafety (the panel, the 404s, the first row and its See, a
+figure for the pages, every word and control on the page) and
+verify_socialauth (the site names itself there; the asks counted in the
+panel), each shown red by breaking its part.

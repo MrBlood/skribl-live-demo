@@ -2948,14 +2948,18 @@ which the code and the suites cite.
    the owner is Blooby's only member).
 18. M1 A faster first open (6af, the owner's "all yes" of Nov 8): every
     newcomer waits through it; one or two files where there are about 125.
-    Measured first: nothing on the screen is meant to change.
+    Measured first: nothing on the screen is meant to change. The speed
+    budget BUILT Dec 20 (verify_firstopen); the rest, drawing first, moved
+    to Later as its own project, How it works first (the owner's yes to A,
+    Dec 20; DECISIONS.md, "M1, measured on three phones").
 19. Running Blooby, the admins' one page (the owner, Dec 20: "should there
     be an admin dashboard for the sysops?"; W11's "Running Blooby", brought
     forward): what needs you (open reports, asks for a way back in), health
-    (the version live, the tables up to date), room (the database and the
-    files against the plan), totals only (nothing that watches one person),
+    (the version live, the tables up to date, how quickly pages answer), room
+    (what the database holds), totals only (nothing that watches one person),
     and the switches in words (the lock, Two hands). Admins only, a 404 to
-    anybody else, from Settings. Mocked first.
+    anybody else, from Settings. BUILT Dec 20 (DECISIONS.md, "Running Blooby,
+    built"; the owner's "All yes, build Running Blooby" to its mock).
 20. N7 Your signed-in devices.
 21. X2 Real people first: three to five friends with the owner's invites,
     once 18 to 20 are in and the owner's device check is done (Y2, below).
@@ -2993,6 +2997,13 @@ which the code and the suites cite.
     tree; it stands on 32.
 
 Later, when it's calm
+18b. Drawing first (M1's rest, the owner's yes to A, Dec 20): what drawing
+    needs loads first, and music, export, posting, How it works, the Text
+    tool, watercolor, recolor, the eyedropper and the photo extras right
+    after, each plugging itself in as it arrives (a tap in the first second
+    waits for it). Piece by piece, How it works first (its drawer is
+    two-fifths of the Pad's page), each piece measured by verify_firstopen.
+    The slow phone: the Pad 4.3 to 1.9 s.
 34. X6 Blooby peeking from the empty places.
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in.
