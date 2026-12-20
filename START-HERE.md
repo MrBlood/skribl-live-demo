@@ -1068,8 +1068,9 @@ and the player did not). Both are covered by `verify_sharedrules.py`.
 ## Known-open, in the order worth doing
 
 THE ORDER OF WORK IS THE OWNER'S, in FUTURE.md 6ay ("The owner's picks, in
-one order of work", Dec 17): each item marked BUILT as it merges, the next
-one the first not marked. Where things stand today, and what is next, is the
+one order of work", Dec 17; by what matters since the owner's ask of Dec
+20): each item marked BUILT as it merges, or SHELVED, the next one the
+first marked neither. Where things stand today, and what is next, is the
 newest "Handoff" entry at the bottom of DECISIONS.md. Ideas on file and not
 picked are FUTURE.md's other sections. (This section used to keep a list of
 its own, from the seals' "Still open"; since Dec 17 6ay is the list.)

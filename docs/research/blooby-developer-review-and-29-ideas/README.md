@@ -29,6 +29,6 @@ What is here, as the reviewer named it:
 - `Verification.md`: what the reviewer checked on a running copy, and how to
   repeat it.
 
-**Picked, Dec 17.** The owner said yes to sixteen of these, now in an order
-of work from smallest to biggest: FUTURE.md 6ay, and the reasons in
-DECISIONS.md, "The outside review, picked".
+**Picked, Dec 17.** The owner said yes to sixteen of these, now in the
+order of work, FUTURE.md 6ay (smallest to biggest until Dec 20, then by what
+matters), and the reasons in DECISIONS.md, "The outside review, picked".

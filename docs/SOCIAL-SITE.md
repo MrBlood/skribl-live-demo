@@ -7707,7 +7707,7 @@ each), and the owner's "All yes, build it" to its three picks (DECISIONS.md,
 "Watching, your own replay settings").
 
 - **The panel**, on Settings under Moving on your page and above Your
-  passkeys (`you.html`, `.wt-panel`): Watching, three rows in Moving's own
+  passkeys (`you.html`, `[data-watching]`): Watching, three rows in Moving's own
   pieces, each a head with its icon (`_icons.html` `speed`, `sound`,
   `play`), the one pill and a line that says what it does. A tap is the
   change (`you.js`, WATCHING); a refused tap puts the pill back and says

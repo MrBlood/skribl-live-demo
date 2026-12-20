@@ -69127,7 +69127,7 @@ Red beside others and green alone, and load, not this change:
 on every frame) and `verify_socialpush` (117/118, then 118/118: a nudge
 handed to the service worker).
 
-## After v331 -- The sticker tray, mocked and shelved (17, I20 with the owner's GIF library; the owner, Dec 19 evening)
+## After v331 -- The sticker tray, mocked and shelved (17, I20 with the owner's GIF library; mocked Dec 19 evening, shelved Dec 20 morning)
 
 The owner: "Yes, start the sticker tray, mock first". Read first: I20
 ("Flip's stamps come to the Pad, ... then kept on the account"), the GIF
@@ -69166,3 +69166,178 @@ mocked again with (a) and (b) beside today's Pad, and the tray stays one
 piece, as the owner joined it (Dec 17). Flip's stamps stay as they are.
 Nothing was built; the mock's code was a throwaway copy, and the tree was
 left as it was.
+
+CORRECTED Dec 20, by the tidy: this entry's heading said "the owner, Dec 19
+evening", and FUTURE.md said "SHELVED Dec 19". By the session's own clock
+(the session branch's reflog), the owner's "Yes, start the sticker tray,
+mock first" came about 9:25 PM on Dec 19 and "Yes, shelve the sticker
+tray." about 5:45 AM on Dec 20; "Is this a good idea" and "What's after
+this? (maybe we should shelve this?)" came between them, at times the record
+does not hold.
+
+## After v331 -- The order, by what matters, and Running Blooby (the owner, Dec 20 morning)
+
+THE OWNER'S QUESTION, about 5:45 AM, in the message that shelved the
+sticker tray: "Another question, should there be an admin dashboard for the
+sysops?"
+
+Read first, what an admin has today: Reports (the queue: Take it down, Keep
+it), Invites with the asks for a way back in, the lock (Dec 18), `flask
+social` in Render's shell (invite, recover, words, art), `/healthz` for
+Render, and main's watch on GitHub. Nothing answers "is Blooby OK?" in one
+place.
+
+Cal's answer: yes to a small one, not yet the big kind. The owner is still
+the only member, and Blooby is not about counts (the Studio is quiet; your
+numbers are behind a switch, off to start). The name is W11's "Running
+Blooby" (the ideas page, Later since Dec 17). It would be admins only, a 404
+to anybody else as Reports and Invites are, reached from Settings:
+- what needs you: open reports, asks for a way back in;
+- health: the version live, the tables up to date;
+- room: the database and the files against the plan;
+- totals only: people, posts this week, invites used, nothing that watches
+  one person;
+- the switches in words: the lock, Two hands.
+It costs nothing to run, only reads of what is kept. It goes before friends
+are invited, because that is when looking after people starts.
+
+THE ORDER. The owner, about 6 AM: "What order should we do things?"
+
+Cal's answer: stop ordering by size and order by what matters, in four
+steps (FUTURE.md 6ay, from 18):
+1. Ready for friends, then invite them: M1 a faster first open, Running
+   Blooby, N7 your signed-in devices, then X2 (three to five friends); the
+   device check and the backups question are the owner's.
+2. Pad first: X3 watercolor's step 3, N3 a moving glimpse when shared, X5
+   draw along.
+3. Artists first: B07 describe a drawing, mocked with 6az (the .bloob),
+   then B14 with I21, B12, and B15 then I26.
+4. Talking in drawings: B11, X1 Flip letters, B16, X4 two hands finished,
+   I02.
+Later, when it's calm: X6, N6, I10, W4, W3, S3, the sticker tray, 6bb.
+Anytime: 6ba, the owner's pick.
+
+Why: on Dec 12 the time had gone to the social site rather than to artists.
+This keeps the Pad and the Studio near the top and gets real people in
+sooner. One thing in it is new: B07 and 6az are both words that go with a
+drawing, so they are mocked as one, never two boxes doing almost the same
+job ("one place for each job", Dec 13). No entry had said that before.
+
+THE OWNER, about 6:05 AM: "Let's get started, or should we get ready then
+start a new session?" Taken as a yes to the order, which is written into
+FUTURE.md 6ay. Cal's pick was a fresh session, for two reasons: this one
+had run since 7 PM Dec 19, and M1 changes how both editors load and touches
+many checks. So the tidy and the handoff come next.
+
+## After v331 -- Handoff, Dec 20 morning: Watching built, the sticker tray mocked and shelved, the order by what matters; main green
+
+The session began Dec 19, about 7 PM (Mountain Time), with the session
+starter ("Hi Cal, new session. Read docs/MISSION.md, then the newest
+Handoff ... Keep an hourly check-in while you work, and when we wrap up,
+tidy by docs/TIDY.md."), and ran overnight into Dec 20. The owner, about
+6:05 AM: "Let's get started, or should we get ready then start a new
+session?" Cal's pick was a new session (the entry above says why), so this
+is the tidy and the handoff. Not sealed since v331, and that is fine.
+
+MERGED (each with its own entry above; Mountain Time):
+- #1414 (Dec 19, 8:31 PM): Watching, your own replay settings (N4).
+- #1415 (Dec 20, 5:51 AM): the sticker tray, mocked and shelved.
+- This entry's pull request: the order by what matters and Running Blooby,
+  the tidy, the handoff.
+
+MAIN: after #1413 (64df684), every job green, read 8:00 PM Dec 19. After
+#1414 (1ae81ff), every job green, read 9:29 PM: both databases' sixteen
+shards, the MP4, Firefox, WebKit (iPhone 15) and the main watch. After #1415
+(971d934, docs only): Firefox, WebKit and the MP4 green, the shards part
+way, when this was written. A push to main cancels the run before it (the
+Dec 19 tidy's was), so this entry's merge will likely replace it, and its
+run covers both. That run is the next session's to read.
+
+OPEN: nothing once this merges. No pull request, no server of the
+session's, and the hourly check-in deleted once the owner is told. The
+session's two mocks are private artifacts: Watching
+(https://claude.ai/artifact/G9iC7CK4sjBBiWSQ95oUgN) and the sticker tray
+(https://claude.ai/artifact/QwxtSN5Uzybh3f2EoRGuLa).
+
+THE OWNER'S CALLS ON FILE:
+- THE ORDER (FUTURE.md 6ay, by what matters since Dec 20). Next is 18, M1 a
+  faster first open: measured first, since nothing on the screen is meant
+  to change. Then 19, Running Blooby, mocked first; 20, N7 your signed-in
+  devices; 21, X2, friends invited.
+- CAL'S CALLS IN THE WATCHING BUILD, the owner's to overrule: When I tap
+  also holds a face that draws itself. Skribl's own link page (/s/<id>)
+  reads none of it, since it already waits for Play and nothing new is
+  built for Skribl's pages.
+- SHELVED: 17, the sticker tray, whole. When it comes back, the Pad's half
+  is mocked again, with stamps inside Shape's picker and a stamp that keeps
+  its own drawing time.
+- ON FILE: 6az, the .bloob, now to be mocked with B07 (25); 6ba, the
+  owner's A to D pick, anytime; 6bb, after a lawyer.
+- THE OWNER'S OWN STEPS: Y2, the device check, now before 21; P1, backups
+  in a second place (money: only on the owner's yes); Y5, GitHub's About
+  line; X4's switch on Render once 32 is built; Y1, Render's Health Check
+  Path, not known whether done; Y6, GitHub's old branches.
+- ON A REAL IPHONE: docs/DEVICE-CHECKLIST.md, "Watching, your own replay
+  settings": sound starting after the first tap, When I tap in BloobToob,
+  and Reduce Motion. This box cannot confirm them (no WebKit, no SF).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
+every job. Then 18, M1: read the record (FUTURE.md 6af, the owner's "all
+yes" of Nov 8, measured again Dec 6), measure what the Pad and Flip load on
+a first open, and say what would change before changing it.
+
+STALENESS, CHECKED (Dec 20, by docs/TIDY.md):
+- FUTURE.md 6ay: 16 BUILT; 17 SHELVED, its date corrected (Dec 20, not
+  Dec 19); the order from 18. START-HERE's Known-open says the next is the
+  first item marked neither BUILT nor SHELVED. The research README no
+  longer says "smallest to biggest".
+- DECISIONS: the sticker tray's heading corrected (shelved Dec 20 morning,
+  not Dec 19 evening), with a line saying so and why.
+- MISSION.md: 207 quotes, and WORKING-AGREEMENTS says 207; section 7, 19 to
+  21. Its file:line sources outside DECISIONS.md are "as they stood that
+  day" (its own words): 75 of 246 have moved since, mostly from
+  WORKING-AGREEMENTS' and FUTURE.md's own growth, and are left as that
+  rule says. The two from Dec 19 in FUTURE.md moved with this session's
+  edits and point at their lines again (3021, 3100).
+- docs/NEXT-SESSION.md points at this entry.
+- SOCIAL-SITE section 142 names `[data-watching]`, which you.js reads,
+  where it said `.wt-panel`. That class is styled and read by nothing; it
+  stays on the element, as Moving's `mv-panel` does.
+- No stylesheet changed since the Dec 19 tidy, so docs/COLOR-TOKENS.md
+  stands as made. The dead-class scan read 764 classes and found none dead.
+  Nothing was removed this session.
+- Outside the tree: the session's temporary databases, suite folders,
+  server logs and `__pycache__` cleared, and its server stopped. GitHub's
+  merged branches are the owner's (Y6).
+- `verify_docs` 164/164.
+
+LEARNED, FOR THE NEXT SESSION:
+- THE SESSION'S CLOCK FOR THE OWNER'S WORDS is the session branch's reflog
+  (`git reflog --date=iso`). A commit or a reset made just after a message
+  dates it. It caught two wrong dates today: the shelving was Dec 20, not
+  Dec 19.
+- A NEW TOOL IN THE PAD, MOCKED FOR REAL: register it in a throwaway copy,
+  both an entry with a `btn` in app.js's `tools: [...]` and its button in
+  skribl_editor.html after Shape's. Bounce the server (templates are
+  cached), shoot, then put both files back from copies taken first, never
+  with git checkout. lib/toolshelf.js then decides the bar: past shelfMax,
+  it shows shelfMax - 1 tools and Tools.
+- PICTURES FOR A MOCK'S DRAFTS, without the editors: lib/stamps.js's
+  `fromRuns` and `draw` paint a drawing's first page whole. Then POST
+  /api/drafts from the Pad's own page, with `X-Skribl-CSRF` set to
+  `SKRIBL_CSRF_TOKEN` and the PNG as `thumbnail`. The composer's Yours shows
+  them as tiles.
+- `verify_inline`'s budget for a host counts the bytes served, and those
+  carry no comments: comments are free, code is not. A ratchet that is
+  raised names its cost in its ledger.
+- `verify_audiosession` reads the first `SkriblAudioSession` in
+  inlineplayer.js after `function setSoundOn`. A claim placed above it reads
+  as "at mount", even inside a gesture.
+- A ROW THAT A PROPERTY CANNOT FAIL PINS NOTHING: a short Flip plays at 1x
+  whether or not it is spared Fit, so the Flip rows stayed green under the
+  break until they read the line too. Read what the person sees, not only
+  the number.
+- A QUICK SITE FOR A MOCK: `verify_socialwatching`'s fixture, its file up to
+  `with sync_playwright() as p:`, gives people by passkey and posts. A
+  "long" drawing needs many short gaps (2,600 points 30ms apart), since the
+  player skips long pauses.
