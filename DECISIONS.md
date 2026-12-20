@@ -68859,3 +68859,104 @@ design or met the bug above, put right before its run alone.
 verify_socialposts2 149/153, then 152/152 (35's two rows now one);
 verify_social 51/52, then 63/63; verify_socialactivity 50/51, then 51/51.
 verify_docs 164/164.
+
+## After v331 -- Handoff, Dec 19 evening: W5 to W1 done, PAD and FLIP in a box, BloobToob in the top bar; main green
+
+The session that began Dec 18 in the evening (Mountain Time), after the
+handoff above ("Hi Cal, new session. Read the newest Handoff in DECISIONS.md
+and pick up from there."), ran through Dec 19. The owner, Dec 19, a little
+after 5 PM: "When this done, clean up.. check staleness, clean the tree and
+make a handoff so we can start a new session but lose no time." Not sealed
+since v331, and that is fine.
+
+MERGED (each with its own entry above; Mountain Time):
+- #1401 (Dec 18, 9:23 PM): Peel the wrapping with a finger (W5).
+- #1402 (Dec 19, 3:49 AM): "Drawn in 47 min" on the wrapping (W7).
+- #1403 (7:47 AM): the Studio's next bits, the room left and Flip's
+  sittings (M4).
+- #1404 (9:27 AM): Blooby's oops, sleep and question mark (N5).
+- #1405 (11:51 AM): PAD and FLIP in a box (the owner's own ask, with two
+  pictures; not on the list).
+- #1407 (1:00 PM): verify_cssplit frozen before the first paint (main red
+  after #1405).
+- #1408 (1:36 PM): Let it dry in every replay (W1).
+- #1409 (3:56 PM): FUTURE.md 6az, a drawing's words, a .bloob beside the
+  .skribl (the owner's Studio idea; not started).
+- #1410 (5:04 PM): BloobToob in the top bar (the owner's own ask, mocked
+  first).
+- This entry's pull request: the handoff, and the staleness it found.
+
+MAIN: green after every merge but one, every job read. At 616c89b (#1405)
+`verify_cssplit` 16/18: its frozen corners were laid on after the first
+paint, which left stale anti-aliased pixels, the check's own fault; #1407
+froze them before it (18/18), and the main watch's issue #1406 closed itself
+at the next green push. After #1410 (8a8d6e9) every job green, read at
+6:02 PM: both databases' sixteen shards, the MP4, Firefox and WebKit
+(iPhone 15) lanes. The run after this entry's merge is the next session's
+to read.
+
+OPEN: nothing once this merges. No pull request, no scheduled task, no
+server of the session's; the session branch holds only what main holds. The
+mocks of this session are private artifacts, each named in its own entry
+above; none needs anything.
+
+THE OWNER'S CALLS ON FILE (none asked and waiting):
+- THE ORDER OF WORK (FUTURE.md 6ay), next: 16 N4, your own replay settings
+  (speed, sound, playing by themselves); then the medium, from 17, I20 with
+  the owner's GIF library (one sticker tray). Each mocked first (light and
+  dark, a phone and a desk, now beside it, measured), built on the owner's
+  yes; the picks asked in plain words under the pictures, never in a card.
+- ON FILE, NOT STARTED: 6az, the .bloob (a drawing's words beside it, the
+  drawing first), to be mocked in the Studio when the owner picks it up.
+- THE OWNER'S OWN STEPS, unchanged: Y5 GitHub's About line; X4's switch on
+  Render once item 31 is built; Y1 Render's Health Check Path (/healthz),
+  not known whether done; GitHub's old branches (Y6), the owner's to delete.
+- ON A REAL IPHONE: docs/DEVICE-CHECKLIST.md has five new lines (BloobToob's
+  TV, tip and chip, the wrapping's corner by finger, the editors' tops),
+  what this box cannot confirm (no WebKit, no SF).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge.
+Then 16 N4: read the record for the replay's speed, sound and autoplay,
+then mock it first.
+
+STALENESS, CHECKED (Dec 19): `docs/NEXT-SESSION.md` held Nov 26's snapshot
+(back by mistake with #1340, Dec 13) and points here now. `docs/MISSION.md`
+has the owner's .bloob words (202 quotes; WORKING-AGREEMENTS says 202) and a
+line for it in the Studio's paragraph. The device checklist has the day's
+lines. No maintained doc names BloobToob's old chip, `flows_go` or `.wt-go`
+(DECISIONS and SOCIAL-SITE's dated sections keep them as written).
+`verify_docs` 164/164.
+
+LEARNED, FOR THE NEXT SESSION:
+- A MOCK'S SITE, IN MINUTES, as BloobToob's was made: `verify_socialposts`'
+  own fixture (its file run up to `with sync_playwright() as p:`, with
+  SOCIALPOSTS_PART=999 so no section runs) starts a server with people who
+  join by passkey; the help drawers' drawings
+  (`skribl/static/help/demos/*.json`) post as theirs. THEIR PICTURES come
+  from the editors' own code, or every card rests blank: paint the drawing
+  whole with `SkriblInline.attach` on a clone of a feed's player box, then
+  `SkriblPostedCard.buildPair(flat)` and `.sharp(flat)` (lib/sharecard.js
+  and lib/postedcard.js added to the page), posted as `thumbnail`,
+  `thumbnailSmall` and `thumbnailLarge`. Faces: POST /social/you/face with
+  the drawing; follows: POST /social/@handle/follow {"following": true}. Copy
+  the database and serve it with the fixture's environment on a port of
+  your own, and it stays between scripts.
+- THE RUNNER'S INTERMITTENT IS NOT ALWAYS LOAD: a suite changed between its
+  run beside others and its run alone (a fix, a suite brought up to date)
+  reads INTERMITTENT too. Say which it was in the PR (#1408, #1410).
+- A SITE WITHOUT ACCOUNTS RENDERS THE FRAME TOO: anything base.html builds
+  from a route of the accounts (`url_for('social.watch')`) goes inside
+  `accounts and me` (`verify_social`, its no-accounts row, caught it).
+- WHAT EVERY PAGE CARRIES RUNS EVERY SITE SUITE, and three read the rail's
+  or the bar's places word for word: `verify_socialactivity` 1,
+  `verify_socialsearch` 12 and `verify_social` (signed out).
+  `verify_socialposts` 23 counts the soft shadows at rest and lists the
+  things that float: a new floating thing joins that list.
+- A ROW ABOUT A PROPERTY TWO MECHANISMS KEEP is shown red by breaking both
+  (BloobToob's chip keeps the top showing by clearing quiet's timer as it
+  opens and by quiet's own guard; either alone kept the row green).
+- A PLAYER PAUSED BY `seek()` SHOWS ITS PLAY BUTTON: for a mock's still
+  mid-drawing, seek, then play, and shoot within a frame or two.
+- A CLOSE-UP OF TWO THINGS SIDE BY SIDE CAN READ AS ONE DESIGN: the owner
+  read the mock's "blooby. bloobtoob." comparison as the proposed name. Say
+  "for comparison" on such a picture.
