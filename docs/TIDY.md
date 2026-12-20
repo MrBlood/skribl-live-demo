@@ -91,6 +91,9 @@ Ordered by how much the Dec 19 tidy found in each place.
    its oldest commit; on Dec 19 that read as "a file came back by mistake",
    and it had not. Before judging age from history, run `git rev-parse
    --is-shallow-repository`, then `git fetch --deepen=2000 origin main`.
+   And a doc that is replaced takes its line numbers with it: replacing
+   NEXT-SESSION.md broke two of MISSION.md's sources (it cites `file:line`)
+   and a suite's comment, until each was pointed at the version it meant.
 5. **Outside the tree.** Branches on GitHub (merged ones are the owner's to
    delete, Y6). Scheduled tasks. Temporary databases and suite folders in
    /tmp. `__pycache__`. The scratchpad. These are small, but they tell the
@@ -122,6 +125,8 @@ About half an hour. In order.
    - WORKING-AGREEMENTS.md's read order, and MISSION.md's quote count;
    - docs/NEXT-SESSION.md, which only points to the newest Handoff;
    - the names of anything removed this session, searched across the tree;
+   - a doc replaced or removed: its name searched, with and without a line
+     number, and each mention pointed at `git show <rev>:<path>`;
    - generated docs, made again: `docs/COLOR-TOKENS.md` with
      `harness/tools/coloraudit.py` (it needs a server of this tree; its
      docstring says how);
@@ -146,6 +151,25 @@ About half an hour. In order.
 7. **The owner.** A few lines: it's done, main is green, how to begin ("Hi
    Cal, new session. Read the newest Handoff in DECISIONS.md and pick up from
    there."), and what is next.
+
+## The dead-class scan
+
+Every class `social/static/social.css` styles, searched as a whole word in
+the site's and Skribl's templates, scripts and Python. Each one it prints is
+a lead, not a verdict: read its rule and the comment above it, find what
+used to draw it (`git log -S<class>`), then remove both or say why it stays.
+
+    python3 - <<'PY'
+    import re, glob
+    css = re.sub(r'/\*.*?\*/', '', open('social/static/social.css').read(), flags=re.S)
+    names = set(re.findall(r'\.([a-zA-Z][\w-]*)', re.sub(r'url\([^)]*\)', '', css)))
+    text = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for pat in (
+        'social/templates/social/*.html', 'social/static/*.js', 'social/*.py',
+        'skribl/templates/skribl/*.html', 'skribl/static/*.js', 'skribl/static/lib/*.js',
+        'skribl/*.py', 'app.py') for f in glob.glob(pat))
+    print(sorted(n for n in names if not n[0].isdigit()
+                 and not re.search(r'(?<![\w-])' + re.escape(n) + r'(?![\w-])', text)))
+    PY
 
 ## How it should feel
 
