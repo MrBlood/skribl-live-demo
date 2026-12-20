@@ -24,7 +24,9 @@ Skribl Pad first."
 And "We're artists first." The **Studio** (named Dec 12, built in Blooby that
 night) is where an artist makes art away from the social site: drafts, a body of
 work built over days, weeks or months, and a release when it's ready.
-Nobody sees anything until then. Fast fun art keeps its place too.
+Nobody sees anything until then. Fast fun art keeps its place too. On file
+since Dec 19: a drawing's own words, a story or lyrics, in a **.bloob**
+beside its .skribl, the drawing first for now (FUTURE.md 6az).
 
 **Blooby** is the place people talk in drawings. It looks like a social site
 (cards, faces, a feed, Activity), but what is new in it is art answering art:
@@ -114,8 +116,9 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-201 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
-one added Dec 12 (the Studio), and three Dec 13 (blooby.app only).
+202 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+one added Dec 12 (the Studio), three Dec 13 (blooby.app only), and one Dec
+19 (a drawing's words, the .bloob).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -171,6 +174,7 @@ bottom, so its numbers hold.
 
 - "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready" — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
   - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
+- "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:2969`
 
 #### Pad and Flip: siblings that must not drift
 
@@ -218,7 +222,7 @@ bottom, so its numbers hold.
 - Pad comes first: a drawing is a performance to watch, fast, slow or as drawn, from a doodle to an artist's long piece.
 - Watching has to be the best it can be ("supreme quality"), never too fast to follow.
 - Pad and Flip are siblings: change one, think about the other, share all you can.
-- Artists first: a Studio of their own, away from the social site, where work is safe until they release it; room for art made over months, and for fast fun art.
+- Artists first: a Studio of their own, away from the social site, where work is safe until they release it; room for art made over months, and for fast fun art; and, on file, a drawing's own words beside it (a .bloob), the drawing first.
 - Blooby is a real social site that looks like one, but what is new in it is art answering art: Draw back and drawn letters.
 - A drawing's impact (draw-backs most of all) should be felt at a glance and rewarded, everywhere in the app.
 - Blooby is the one home, blooby.app only (Dec 13): Skribl is its drawing engine, a clean part of it, never a second world; one place for each job, and nothing lost when two places become one.
