@@ -10,7 +10,7 @@ sheet's Pad; and the rest (follows, likes, comments, an answer, a drawn answer, 
 goes through the site's own endpoints with each person's own token.
 
 THE PEOPLE'S WAY IN is the owner's: an invite link per new person, and a sign-in link per person who exists already
-("Help someone back in"), both from the owner's Settings, Invites and sign-in links (or `flask social invite` /
+("Help someone back in"), both from the owner's Running Blooby, Invites (or `flask social invite` /
 `flask social recover HANDLE` from a shell). Each person gets a passkey of their own (Chromium's virtual
 authenticator), kept in STATE.json with their cookies, so a run can stop and go on.
 

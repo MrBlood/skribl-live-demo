@@ -69577,3 +69577,132 @@ verify_socialsafety (the panel, the 404s, the first row and its See, a
 figure for the pages, every word and control on the page) and
 verify_socialauth (the site names itself there; the asks counted in the
 panel), each shown red by breaking its part.
+
+## After v331 -- Handoff, Dec 20 midday: the light Pad's first frame, M1's speed budget, Running Blooby, edge caching on; main green at #1419
+
+The session began Dec 20 about 6:20 AM (Mountain Time) with the session
+starter, and the owner, about 11:00 AM, to Cal's default (tidy and hand off
+now; the next session starts with 20): "Your default makes sense". Not
+sealed since v331, and that is fine.
+
+MERGED (each with its own entry above; Mountain Time):
+- #1417 (7:21 AM): a new drawing's ground from its first frame (the light
+  theme's black flash, found filming M1).
+- #1418 (8:20 AM): the Pad's canvas in Paper's edges and ink from the first
+  frame (the owner's iPhone: "it starts black and fades in paper fast").
+- #1419 (8:32 AM): M1, the speed budget for a first open (verify_firstopen),
+  and the measures on three phones.
+- #1421 (10:03 AM): Running Blooby, the admin's one page.
+- This entry's pull request: the tidy and the handoff, and M1's measuring
+  rig kept as tools (harness/tools/h2front.py, joinscripts.js; firstopen.py's
+  PROFILE).
+
+MAIN: after #1421 (006fc85) and #1419 (4d20812), every job green, read 11:31 and 9:40 AM (both databases'
+sixteen shards, the MP4, Firefox, WebKit, the main watch). The red after
+#1417 (3ebb3d3, sqlite 5/8: verify_drawerreveal's 241 ms frame and
+verify_sheetstill's glide on time) was the box: green on PostgreSQL in the
+same run, on the next run (221/221, 28/28) and on CI's re-run of that job on
+the same commit; main's watch closed its issue (#1420). After #1418 the run
+was cancelled by #1419's. After #1421 (006fc85): every job green, read
+11:31 AM (this entry's merge waited for it, so as not to cancel it). This
+entry's merge starts one more: docs and tools only.
+
+OPEN: this entry's pull request, nothing else. No server of the session's,
+no worktree, no stash. The hourly check-in is deleted once the owner is
+told. Two older sessions' check-ins (Dec 10, "the card's blooby. strip";
+Dec 12, "read main's run after #1315") sit disabled on the account: not
+this session's, left as they are.
+
+THE OWNER'S WORDS, THE REST OF THE MORNING (beside the entries above):
+- About 7:15 AM: "Why did effort switch back to medium. I want max effort
+  to stay on! Always." Claude Code's docs: Opus 5.5 starts every session at
+  medium; a level picked in a session is that session's; `max` cannot be
+  saved in a settings file; the one route is `CLAUDE_CODE_EFFORT_LEVEL=max`
+  in the environment. The session may not set it (the server refuses it as
+  reserved), so it is THE OWNER'S STEP: the session's title bar, the
+  environment (skribl-live-demo), Edit, environment variables. Not known
+  whether done; this session ran at max.
+- About 7:20 AM: "A menu showed and I hit something but I don't know what".
+  Checked: nothing changed (the environment, the session's effort and mode,
+  the check-in); most likely the card a documentation lookup shows.
+- About 9:20 AM: "Should I turn on edge caching? Will it cost?" Cal: yes,
+  probably free, reversible. At 10:50 the owner sent Render's own dialog
+  ("Static assets will be cached at the edge based on your app's
+  Cache-Control headers. The cache will be purged automatically on
+  redeploy."; no charge named), and at 10:51 the setting: Common static
+  files. Checked from here, one request at a time: a fingerprinted file MISS
+  (0.46 s) then HIT (0.15, 0.11 s); a page `DYNAMIC`; a protected picture's
+  address `BYPASS`. CORRECTED, in the chat as said: Cal had said it would
+  "mostly remove the slow minutes after a deploy"; it cannot, the cache is
+  emptied on each deploy. START-HERE's live demo says what it does.
+- About 11:00 AM: "Your default makes sense": this tidy and handoff.
+- The M1 mock's headline ("on your phone it's already quick") is corrected
+  on the page itself, at its top.
+
+THE OWNER'S CALLS ON FILE:
+- THE ORDER (FUTURE.md 6ay): 18 and 19 BUILT. Next is 20, N7 your signed-in
+  devices, mocked first; then 21, X2, friends invited, once the owner's
+  device check (Y2) is done. 18b, drawing first, is under Later (How it
+  works first, each piece measured by verify_firstopen).
+- THE OWNER'S OWN STEPS: the effort variable (above); Y2, the device check,
+  now with the light Pad's first frame and Running Blooby
+  (docs/DEVICE-CHECKLIST.md); P1, backups in a second place (money: only on
+  the owner's yes); Y5, GitHub's About line; Y6, GitHub's old branches; X4's
+  switch once 32 is built. Y1 is DONE (the Health Check Path was already
+  `/healthz`). Edge caching is ON.
+- A SMALL FIX ON FILE: Skribl's static files set the `skribl_csrf` cookie on
+  an answer to a request without one; a file should set none.
+- RUNNING BLOOBY'S "Pages answer in" is the owner's one-second question,
+  measured where it happens: read it there after some taps before changing
+  anything about speed (the trip, the server, or the phone).
+
+THE NEXT SESSION'S FIRST JOB: read main's run after this entry's merge,
+every job. Then 20, N7: read the record (FUTURE.md and the ideas page's N7),
+mock it first.
+
+STALENESS, CHECKED (Dec 20, by docs/TIDY.md):
+- START-HERE: the live demo (the Health Check Path seen set; edge caching,
+  what it keeps and that a deploy empties it; Invites now on Running
+  Blooby's page); the invariants (verify_firstopen, Running Blooby).
+- FUTURE.md 6ay: 18 (the budget built, its rest as 18b under Later), 19
+  BUILT. docs/NEXT-SESSION.md points at this entry.
+- docs/COLOR-TOKENS.md made again (`coloraudit.py --emit`): styles.css's
+  stamp only (two rules' selectors changed, no colour).
+- The dead-class scan: 764 classes, none dead. Present-tense mentions of
+  Settings' old Reports and Invites panels: START-HERE and
+  harness/tools/demo_people.py, both pointed at Running Blooby; the two in
+  docs/SOCIAL-SITE.md (section 38) and docs/COLOR-AUDIT.md are history.
+- MISSION.md: 207 quotes, unchanged (nothing said today was about the
+  mission). `verify_docs` 164/164.
+- Outside the tree: the session's servers stopped (5001 and the HTTP/2
+  fronts), temporary databases, suite folders and `__pycache__` cleared.
+
+LEARNED, FOR THE NEXT SESSION:
+- blooby.app IS REACHABLE FROM THIS ENVIRONMENT since Dec 20 (an allowed
+  host, on the owner's approval). It is locked to its owner: from here you
+  see the splash, the files, `/healthz`. NEVER time it with bursts: it runs
+  on half a CPU answering eight at once, and the owner may be using it; one
+  small request at a time (Dec 20: 144 to 288 at once, while the owner felt
+  everything slow).
+- AFTER A DEPLOY THE LIVE SITE IS SLOW FOR A FEW MINUTES: a first open's
+  files 9.7 s a minute after #1419 went live, 1.0 s three minutes later; warm,
+  0.8 s. The owner tests right after merges: say so before they find it.
+- A NEW MODULE OF THE SITE RUNS verify_seam AND verify_social before it is
+  pushed: the site uses only names Skribl documents (`skribl.__all__` that
+  docs/INTEGRATION.md names) and never reads Skribl's rows. They are the
+  pull request's smoke; Running Blooby went red on both.
+- WHAT A PAGE PAINTS BEFORE ITS SCRIPTS: route every script to abort (the
+  inline theme boot still runs) and read the computed style. A look only a
+  script sets (`light-bg`) leaves the stylesheet's default for the whole
+  load; on a phone opening the post box that is seconds.
+- A CSS TRANSITION, CAUGHT WITHOUT HELPING IT: a `transitionrun` listener
+  from an init script, read after (verify_theme 6).
+- THE POST BOX'S PAD, FILMED: verify_composer's fixture, its file up to
+  `with sync_playwright() as p:` (someone, open_composer, tap
+  `[data-compose-open=pad]`, editor_frame).
+- RENDER'S PHONE DASHBOARD: Projects, the project, the service; the
+  service's own pages are in the breadcrumb's dropdown ("Deploys ⌄"),
+  Settings among them (Health Checks, Edge Caching).
+- GLUED SCRIPTS BREAK; harness/tools/joinscripts.js keeps each file its own
+  script; harness/tools/h2front.py measures one, two, eight files or drawing
+  first, over HTTP/2.
