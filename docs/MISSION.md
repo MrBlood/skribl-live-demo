@@ -39,6 +39,12 @@ beside its .skribl, the drawing first for now (FUTURE.md 6az).
 pen; drawn letters; drawn faces. The drawing always leads, and its impact,
 the draw-backs most of all, is known and rewarded wherever it shows.
 
+Beneath it all, since Dec 21: **becoming yourself is the purpose**. Making
+art, and watching yourself make it, is a way to find out who you are and who
+you are becoming; sharing it lets others meet you where words fall short.
+The question beside the four pillars: *does this help someone become more
+fully themselves?*
+
 It should feel **powerful, playful, simple and kind**, kind first; look
 **crisp and luxurious, colourful and fun, never dingy**, "like a sophisticated
 hippy"; keep the canvas the hero and Blooby hand-drawn; and never look busy,
@@ -51,6 +57,9 @@ for each job, and nothing lost when two places become one.
 Plain words, Cal's, each standing on quotes in the section after this one.
 
 **What it's for**
+- Becoming yourself is the purpose beneath the rest: art is the medium,
+  connection the opportunity. Ask of every decision whether it helps
+  someone become more fully themselves.
 - Pad comes first: a drawing is a performance to watch, fast, slow or as
   drawn, from a doodle to an artist's long piece. Watching has to be supreme
   quality, never too fast to follow.
@@ -114,18 +123,20 @@ Asked "what are we doing here?", a new session might answer something like:
 "We're building Skribl, where a drawing is recorded as it's drawn and plays
 itself back, and Blooby, where people talk in drawings by drawing back on
 each other's art. Pad comes first, artists first: the Studio is where
-they make art away from the crowd, until it's ready. Everything is meant to feel
+they make art away from the crowd, until it's ready. Underneath, it's about
+becoming more fully yourself through making art. Everything is meant to feel
 powerful, playful, simple and kind, and to look crisp and luxurious, never
 dingy. Right now we're at" (then the newest Handoff entry's state, and what
 is waiting on the owner).
 
 ## The owner's words, all of them
 
-207 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+208 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
-certificate of authenticity), and three Dec 20 (questions about direction:
-the sticker tray, an admin page, the order of work; section 7, 19 to 21).
+certificate of authenticity), three Dec 20 (questions about direction:
+the sticker tray, an admin page, the order of work; section 7, 19 to 21),
+and one Dec 21 (becoming yourself, the purpose beneath; section 1).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold.
 
@@ -162,6 +173,7 @@ bottom, so its numbers hold.
   - "The art should look messy. The interface should be immaculate." (`DESIGN-DIRECTION.md:16`)
   - "Autosaved: maybe don't even tell me. Just save it." (`DESIGN-DIRECTION.md:193`)
 - "Does Blooby still feel right?" (`DECISIONS.md:56107`): the title of the Nov 29 morning review; the record does not say whose words it is.
+- "Does this help someone become more fully themselves?" and "Becoming yourself is the purpose." (`FUTURE.md`, 6bc): an outside reader's words, Dec 21, with the beliefs under *The human purpose of Blooby* there; the owner took up the philosophy ("incorporate the philosophy", section 1), so the question stands beside the four pillars, but the words are the reader's.
 - "Drawn in 47 min · watching at 8×" (`DECISIONS.md:15291`): the example wording of the speed line in Cal's mock, which the owner approved; not something they said.
 
 ---
@@ -182,6 +194,11 @@ bottom, so its numbers hold.
 - "What are we doing here?  Are we staying true?  Let's get perspective.  We're artists first.  We need to create a world away from the social media part, where artists can be alone creating art.  Saving drafts, building a library as an artist, then releasing the art when it's ready.  The way we are is good, like you post and add a doodle, but also.. artists will release art they've created over days, weeks, months..  we need to save space for serious art, but acknowledge fun fast art.  Just a way to make profile go to skribl away from social media.  A separate place where you make the art.  You're safe from the masses, until you're ready" — Dec 12, about 5:35 PM — `DECISIONS.md:63599`
   - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
 - "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:3021`
+
+#### Becoming yourself: the purpose beneath (Dec 21)
+
+- Sending an outside reader's ideas (self-discovery through making art: the Studio as a place of becoming, and "What stayed with you?"): "I'm not sure we need to pursue either idea immediately but I love the perspective and direction/ideas/philosophy.  Read the attached ideas and make note, file them, and incorporate the philosophy." — Dec 21, about 9:10 AM — `DECISIONS.md:70662`
+  - The reader saw it growing from the owner's own Dec 19 words, "Integrated understanding and contentment. The knowing that comes with art." (section 5, *Pace, handoffs and fresh sessions*). The ideas wait in `FUTURE.md` 6bc; the philosophy, in the reader's words the owner took up (theirs, so in italics): *Powerful, playful, simple and kind describe the experience. Art provides the medium. Connection provides the opportunity. Becoming yourself is the purpose.*
 
 #### Pad and Flip: siblings that must not drift
 
@@ -226,6 +243,7 @@ bottom, so its numbers hold.
   - Then, of a trademark search: "not sure about the trademark search quite yet. shelve it for now" — (6aj, Nov 11) — `FUTURE.md:2185`
 
 **What these add up to**
+- Becoming yourself is the purpose beneath the rest (Dec 21): through making art, and watching yourself make it, a person finds out who they are becoming; ask of every decision whether it helps someone become more fully themselves.
 - Pad comes first: a drawing is a performance to watch, fast, slow or as drawn, from a doodle to an artist's long piece.
 - Watching has to be the best it can be ("supreme quality"), never too fast to follow.
 - Pad and Flip are siblings: change one, think about the other, share all you can.

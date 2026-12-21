@@ -103,6 +103,24 @@ the artist's own timing is the rare thing. Flip, the Studio, the Gallery and
 Blooby all serve that. When a choice is unclear, ask which option makes
 watching a drawing better.
 
+**Becoming yourself is the purpose** (the owner, Dec 21, of an outside
+reader's ideas: "I love the perspective and direction/ideas/philosophy.
+... make note, file them, and incorporate the philosophy"). Beneath the
+mission and the four pillars: through making art, and watching yourself
+make it, a person finds out who they are and who they are becoming, and
+sharing it lets others meet them where words fall short. The reader's
+words, which the owner took up: *Powerful, playful, simple and kind
+describe the experience. Art provides the medium. Connection provides the
+opportunity. Becoming yourself is the purpose.* Cal's reading of it, until
+the owner says otherwise: every mock and every pick asks, beside the four
+pillars, *does this help someone become more fully themselves?*, and says
+the answer in a line; it is asked, never scored, and a "no" is said
+plainly, not a veto. It sits with what is already the owner's: the
+Studio with no counts, and nothing that watches one person. The reader's two ideas
+(the Studio as a place of becoming, "Draw from here"; "What stayed with
+you?") wait in FUTURE.md 6bc: "not sure we need to pursue either idea
+immediately".
+
 **Where Pad goes next — watching a drawing come alive.**
 - Real time, time-lapse (fit an hour into 15–60 seconds) and slow motion, all
   required. A speed range of about ¼× to 16×, plus "fit".
@@ -343,7 +361,8 @@ friend. Safety facts are said once, kindly, where they matter.
 Kind came first, on its own, and it applies everywhere: to the words on the screen,
 to how mistakes are handled (nothing is lost, and the person is never blamed), to
 beginners, and to how we work together. The other three came after the 12px and
-drafts mocks. Check every mock against all four, and say in it how it does.
+drafts mocks. Check every mock against all four, and say in it how it does; and beside
+them the question beneath (*Becoming yourself is the purpose*, above).
 And what two of them mean, in the owner's words (Nov 10, the evening the
 first person joined the site): "Make it make sense. Simple and kind means
 intuitive and fun." Simple is "would a person get it without being told?";
@@ -360,7 +379,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 207 of their quotes with their
+   the mission, the vibe, every principle, and 208 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its

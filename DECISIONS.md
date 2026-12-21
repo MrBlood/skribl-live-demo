@@ -70652,3 +70652,35 @@ LEARNED, FOR THE NEXT SESSION:
   paper and a Let it dry make the water several times the replay's length
   (here five seconds of work against under one at 16x), so "the clock was
   held" is a row that can go red.
+
+## After v331 -- Becoming yourself: the purpose beneath the four pillars, and two ideas filed (the owner, Dec 21 morning)
+
+The owner, Dec 21, about 9:10 AM, sending an outside reader's ideas (self-
+discovery through making art: the Studio as a place of becoming, with "Draw
+from here"; and "What stayed with you?", a draw-back on a blank paper):
+
+"I'm not sure we need to pursue either idea immediately but I love the perspective and direction/ideas/philosophy.  Read the attached ideas and make note, file them, and incorporate the philosophy."
+
+WHAT WAS DONE (docs only, nothing on screen changed):
+- FILED: FUTURE.md 6bc holds the reader's text whole, the two ideas in
+  short, and Cal's notes (what there is to build on; one tension, "no
+  psychological profiling" beside the owner's own 6ap, said and not
+  decided; the reader's Kind Kitten story is the reader's, the record holds
+  the drawing, not its making). Neither idea is in 6ay's order: "not sure
+  we need to pursue either idea immediately".
+- THE PHILOSOPHY, INCORPORATED: docs/MISSION.md gains "Becoming yourself:
+  the purpose beneath" (the owner's words above, quote 208, and the
+  reader's lines the owner took up, marked as not the owner's), and a line
+  in "In a few sentences", the principles, "Saying it back" and section 1's
+  "What these add up to". WORKING-AGREEMENTS.md gains
+  *Becoming yourself is the purpose*: the four pillars describe how it
+  feels; beneath them, the reader's question, asked of every mock and
+  every pick beside the four: "Does this help someone become more fully
+  themselves?"
+- CAL'S READING, until the owner says otherwise: the question is asked,
+  not scored; the answer is said in a line, like the pillars', and a "no"
+  is not a veto but a thing to say plainly. It sits with what is already
+  the owner's: the Studio safe until you're ready; no counts there;
+  nothing that watches one person (Running Blooby, totals only); and Dec
+  19's "Integrated understanding and contentment. The knowing that comes
+  with art.", which the reader saw it growing from.
