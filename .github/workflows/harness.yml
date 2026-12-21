@@ -180,7 +180,7 @@ jobs:
           echo "every PR-gate suite ran"
 
   sqlite:
-    name: harness (sqlite ${{ matrix.shard }}/8)
+    name: harness (sqlite ${{ matrix.shard }}/9)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # SIX SHARDS SIDE BY SIDE, which is what the note this replaced said to do
@@ -197,14 +197,18 @@ jobs:
     # "cancelled"). Splitting, not budgeting: seven take about 45 by the table.
     # EIGHT SINCE DEC 6 (harness/shard.py says why: one shard cut at the hour
     # again, the seven at 53 to 55 minutes once re-weighed; eight take 46 to
-    # 49). Standard runners on a public repository cost nothing however many
-    # there are; eight shards of two databases plus the mp4, Firefox and WebKit
-    # jobs is 19 of the 20 jobs a free account runs at once. 60 minutes a
-    # shard keeps the old habit of room to grow.
+    # 49). NINE SINCE DEC 20: sqlite 4/8 was cut at the hour after #1432, its
+    # runner 5 minutes installing Chromium and its suites 54.5; re-weighed,
+    # eight come to 54.5 at their slowest and nine to 48.5. Standard runners
+    # on a public repository cost nothing however many there are; nine shards
+    # of two databases plus the mp4, Firefox and WebKit jobs is 21, one more
+    # than the 20 jobs a free account runs at once, so the last to start waits
+    # a minute or two for a smoke job to finish. 60 minutes a shard keeps the
+    # old habit of room to grow.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
@@ -237,7 +241,7 @@ jobs:
         # without it the browser launches and dies on a missing shared object.
         run: python -m playwright install --with-deps chromium
       - name: Run the harness
-        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/8)
+        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/9)
       # THE JOB THAT RUNS ALL 100 SUITES WAS THE ONE WITH NO SKIP GUARD, while
       # the two jobs that run a single suite each had one. run_harness.sh exits
       # 0 on a skip -- correctly, because two lanes MAY skip here: verify_mp4
@@ -272,7 +276,7 @@ jobs:
           path: harness/LAST-RUN.txt
 
   postgres:
-    name: harness (postgresql ${{ matrix.shard }}/8)
+    name: harness (postgresql ${{ matrix.shard }}/9)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # SIX SHARDS SIDE BY SIDE, which is what the note this replaced said to do
@@ -289,14 +293,18 @@ jobs:
     # "cancelled"). Splitting, not budgeting: seven take about 45 by the table.
     # EIGHT SINCE DEC 6 (harness/shard.py says why: one shard cut at the hour
     # again, the seven at 53 to 55 minutes once re-weighed; eight take 46 to
-    # 49). Standard runners on a public repository cost nothing however many
-    # there are; eight shards of two databases plus the mp4, Firefox and WebKit
-    # jobs is 19 of the 20 jobs a free account runs at once. 60 minutes a
-    # shard keeps the old habit of room to grow.
+    # 49). NINE SINCE DEC 20: sqlite 4/8 was cut at the hour after #1432, its
+    # runner 5 minutes installing Chromium and its suites 54.5; re-weighed,
+    # eight come to 54.5 at their slowest and nine to 48.5. Standard runners
+    # on a public repository cost nothing however many there are; nine shards
+    # of two databases plus the mp4, Firefox and WebKit jobs is 21, one more
+    # than the 20 jobs a free account runs at once, so the last to start waits
+    # a minute or two for a smoke job to finish. 60 minutes a shard keeps the
+    # old habit of room to grow.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
     timeout-minutes: 60
 
     services:
@@ -395,7 +403,7 @@ jobs:
         # run_harness.sh honours an externally supplied DATABASE_URL and resets
         # by dropping and recreating Skribl's tables, so this is a genuine
         # PostgreSQL run with per-run isolation intact.
-        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/8)
+        run: ./harness/run_harness.sh $(python3 harness/shard.py ${{ matrix.shard }}/9)
       - name: Verify the migration chain on PostgreSQL
         if: matrix.shard == 1
         # A SEPARATE, EMPTY database. run_harness.sh resets the supplied one with
