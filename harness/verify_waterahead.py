@@ -30,6 +30,16 @@ pictures it sends, and its clock goes no further than its paint.
           another post plays.
   pad     The Pad's own Play at 16x: one helper, the brush never ahead of its
           paint, its thread let go when Play stops.
+  flip    A painted Flip's pages worked out ahead (ahead(), Flip's half of the
+          same yes): past their first few ms here, made on a helper thread
+          and laid here the same as made here, Play's wait called once and
+          at once after the last page (nothing made again here), the thread
+          let go; stopped part way, let go and never called; with no Worker
+          or a thread that fails, the frame loop here makes them, the same.
+          The link page of a posted painted Flip: its pages on one helper,
+          let go, and the Flip played to its end with Play pressed at once.
+          (The feed's player and Flip's own Play ask the same ahead();
+          verify_flipwater's players and play rows run through it.)
 
 NOT TESTED HERE: a song that keeps the clock (the paint catches up there, as
 before: waterHold is not asked); Safari's workers (no WebKit here).
@@ -111,6 +121,25 @@ window.WApaint = function (paper) {
   return { strokes, groups, opts: OPTS };
 };
 """
+# A PAINTED FLIP: n pages on dry paper, three wet lines on each, a few
+# hundred ms of water work a page here, so its pages outlast their first few
+# ms on the page's own thread and go to the helper.
+FLIPPAGES = r"""(n) => { const P = [], B = { p: [['cerulean', 0.6], ['rose', 0.4]], w: 9, b: 70, g: 70, e: 55 };
+  for (let k = 0; k < n; k++) { const s = []; let t = 0;
+    for (let L = 0; L < 3; L++) { for (let i = 0; i < 40; i++) {
+        const p = { x: 60 + i * 17, y: 120 + L * 150 + Math.round(400 * Math.sin(i / 6 + k)) / 10, size: 34, t, color: 'rgba(79, 163, 214, 0.55)' };
+        if (!i) { p.start = true; p.pen = 'water'; p.wc = B; } s.push(p); t += 16; } t += 300; }
+    P.push({ strokes: s, strokeGroups: [40, 40, 40] }); }
+  return P; }"""
+# Each page as laid (pageWater, only: never made there) against the picture
+# made afresh on the page's own thread: how many values apart, and inked.
+SAMEPAGES = """(pages, o) => pages.map((pg) => { const W = SkriblWatercolor, cols = Math.ceil(o.w / 4), rows = Math.ceil(o.h / 4);
+  const at = () => { const c = document.createElement('canvas'); c.width = cols; c.height = rows; const x = c.getContext('2d'); x.setTransform(cols / o.w, 0, 0, rows / o.h, 0, 0); return x; };
+  const a = at(), laid = W.pageWater(a, pg.strokes, o, true), b = at(), pic = W.picture(pg.strokes, Object.assign({ dried: true }, o));
+  b.save(); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high'; b.drawImage(pic, 0, 0, o.w, o.h); b.restore();
+  const A = a.getImageData(0, 0, cols, rows).data, Bd = b.getImageData(0, 0, cols, rows).data; let apart = 0, inked = 0;
+  for (let i = 0; i < A.length; i++) { if (A[i] !== Bd[i]) apart++; if ((i & 3) === 3 && A[i]) inked++; }
+  return [laid, apart, inked]; })"""
 # A replay's water as laid: drawn a pixel a cell on a canvas of its own, as
 # every player lays it, and printed (an engine, a track and a helper all draw).
 PIC = """(w) => { const z = w && (w.size || (w.water && w.water.size)); if (!z || !w.draw) return null;
@@ -138,7 +167,8 @@ def WATCH(noworker=False):
   const OW = window.Worker;
   if (%s) window.Worker = undefined;
   else if (OW) window.Worker = function (u) { X.made++; const w = new OW(u);
-    w.addEventListener('message', (e) => { const d = e.data || {}; if (d.t === 'pic') X.pics.push([performance.now(), d.ms, d.gen, !!d.dry]); });
+    w.addEventListener('message', (e) => { const d = e.data || {}; if (d.t === 'pic') X.pics.push([performance.now(), d.ms, d.gen, !!d.dry]);
+      if (d.t === 'page') X.pages = (X.pages || 0) + 1; });
     const t = w.terminate.bind(w); w.terminate = () => { X.gone++; t(); }; return w; };
   document.addEventListener('skribl:ended', () => { X.ended = performance.now(); });
   setInterval(() => { const W = window.SkriblWatercolor; if (!W || W.__wa) return; W.__wa = true; const fo = W.follow, ho = W.hold;
@@ -385,6 +415,78 @@ with sync_playwright() as pw:
         ok, why = ahead_ok(x)
         check("the Pad's Play: one helper, the brush never ahead of its paint once the first picture is there; its thread let go when Play stops",
               x["made"] == 1 and ok and x["held"] > 0 and x["gone"] == 1, json.dumps(dict(why, threads=x["made"], let_go=x["gone"])))
+        ctx.close()
+
+    # ------------------------------------------------------------------ flip
+    if part("flip"):
+        print("\nFLIP — a painted Flip's pages worked out ahead")
+        AHEAD = f"""async ([n, mode]) => {{
+          const X = {{ made: 0, gone: 0, got: 0, lastAt: 0, failed: 0 }}, OW = window.Worker;
+          if (mode === 'noworker') window.Worker = undefined;
+          else if (mode === 'failing') window.Worker = function () {{
+            const w = new OW(URL.createObjectURL(new Blob(['throw new Error("{EXPECTED}")'], {{ type: 'text/javascript' }})));
+            w.addEventListener('error', () => {{ X.failed++; }}); return w; }};
+          else window.Worker = function (u) {{ X.made++; const w = new OW(u);
+            w.addEventListener('message', (e) => {{ if ((e.data || {{}}).t === 'page') {{ X.got++; X.lastAt = performance.now(); }} }});
+            const t = w.terminate.bind(w); w.terminate = () => {{ X.gone++; t(); }}; return w; }};
+          const W = SkriblWatercolor, pages = ({FLIPPAGES})(n), o = {{ w: 816, h: 612, paper: 'cold', ground: '#f6f2ea' }};
+          let calls = 0, doneAt = 0;
+          const h = W.ahead(pages, [2], () => o, () => {{ calls++; doneAt = performance.now(); }});
+          if (mode === 'stop') {{ await new Promise(r => setTimeout(r, 300)); if (h) h.stop(); await new Promise(r => setTimeout(r, 2500)); }}
+          else if (h) {{ const t1 = performance.now(); while (!calls && performance.now() - t1 < 60000) await new Promise(r => setTimeout(r, 20));
+            await new Promise(r => setTimeout(r, 150)); }}
+          return Object.assign(X, {{ h: !!h, calls, after: X.lastAt && doneAt ? Math.round(doneAt - X.lastAt) : null,
+                                    same: mode === 'stop' ? null : ({SAMEPAGES})(pages, o) }});
+        }}"""
+
+        def alike(r):
+            return bool(r.get("same")) and all(x[0] and x[1] == 0 and x[2] > 300 for x in r["same"])
+
+        pg = engine_page(ctx0)
+        r = pg.evaluate(AHEAD, [6, "helper"])
+        check("six painted pages: made on a helper thread past their first few ms, each laid here the same as made here",
+              r["h"] and r["made"] == 1 and r["got"] >= 5 and alike(r), json.dumps({k: r[k] for k in ("made", "got", "same")}))
+        check("...Play's wait called once, at once after the last page (nothing made again here), and the thread let go",
+              r["calls"] == 1 and r["after"] is not None and r["after"] < 250 and r["gone"] == 1,
+              json.dumps({k: r[k] for k in ("calls", "after", "gone")}))
+        pg.close()
+        pg = engine_page(ctx0)
+        r = pg.evaluate(AHEAD, [6, "stop"])
+        check("stopped part way (Play pressed again, a page left): the thread let go, and the wait never called",
+              r["h"] and r["made"] == 1 and r["gone"] == 1 and r["calls"] == 0, json.dumps({k: r[k] for k in ("made", "got", "gone", "calls")}))
+        pg.close()
+        for mode, says in (("noworker", "with no Worker"), ("failing", "a thread that fails")):
+            pg = engine_page(ctx0)
+            r = pg.evaluate(AHEAD, [4, mode])
+            check(f"{says}: the frame loop here makes the pages, the same pictures, and the wait called once",
+                  r["h"] and r["calls"] == 1 and alike(r) and (mode != "failing" or r["failed"] == 1),
+                  json.dumps({k: r[k] for k in ("calls", "failed", "same")}))
+            pg.close()
+        ep = engine_page(ctx0)
+        fpages = ep.evaluate(f"(n) => ({FLIPPAGES})(n)", 6)
+        ep.close()
+        tok = next((c["value"] for c in ctx0.cookies(BASE) if c["name"] == "skribl_csrf"), "")
+        fpay = {"version": 2, "schemaVersion": 2, "playbackMode": "flip", "fps": 4, "canvasSize": {"cssWidth": 816, "cssHeight": 612, "dpr": 1},
+                "frames": [dict(f, background={"color": "#f6f2ea", "grain": "cold"}) for f in fpages],
+                "title": "Wet pages", "caption": "", "visibility": "public"}
+        rr = ctx0.request.post(BASE + "/api/skribls", data=json.dumps(fpay), headers={"Content-Type": "application/json", "X-Skribl-CSRF": tok})
+        fid = (rr.json() or {}).get("id") if rr.ok else None
+        ctx = b.new_context(viewport={"width": 1280, "height": 860})
+        ctx.add_init_script(WATCH())
+        pg = ctx.new_page()
+        watch(pg, "flip link")
+        pg.goto(BASE + f"/s/{fid}")
+        until(pg, "() => !!document.getElementById('playerPlayBtn') && !!window.SkriblWatercolor", 20)
+        m0 = pg.evaluate("() => SkriblWatercolor.made()")
+        pg.click("#playerPlayBtn")
+        went = until(pg, "() => document.getElementById('playerPlayBtn').getAttribute('aria-label') === 'Pause'", 10)
+        ended = went and until(pg, """() => document.getElementById('playerPlayBtn').getAttribute('aria-label') === 'Play'
+                                         && window.__skriblPlayerPage() === 5""", 90)
+        x = pg.evaluate("() => ({ made: window.__WA.made, gone: window.__WA.gone, pages: window.__WA.pages || 0, m: SkriblWatercolor.made() })")
+        check("a posted painted Flip's link page: its pages made on one helper, let go, and with Play pressed at once the Flip"
+              " plays to its last page, no picture made at once",
+              fid and x["made"] == 1 and x["pages"] >= 5 and x["gone"] == 1 and ended and x["m"] == m0,
+              json.dumps(dict(x, id=fid, ended=ended, made_at_once=x["m"] - m0)))
         ctx.close()
 
     ctx0.close()

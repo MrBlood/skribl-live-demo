@@ -70419,3 +70419,52 @@ NOT TESTED HERE: a real iPhone (no WebKit here). The helper draws on no
 canvas (it hands over the water's pixels), so a Safari with Web Workers
 runs it, and one without keeps the page's own thread, held. A song that
 keeps the clock on a painting: the paint catches up there.
+
+## After v331 -- Watercolor at 16x, Flip's half: a painted Flip's pages made on the helper (X3; Dec 21 morning)
+
+The same yes ("1. Yes to cal's picks.", Dec 21 about 4:40 AM). The mock
+said of Flip: the same helper makes a painted Flip's pages ahead (then on
+the screen's own thread), and a page that draws itself waits for its paint
+the same way. The first half is built here; the second waits (below).
+
+BUILT (#1441: lib/watercolor.js `ahead`, and the helper's own side):
+before a painted Flip plays (the link page, the feed's player, Flip's own
+Play), every page's dried picture is worked out ahead, so no page waits on
+its first showing, and Play waits for the last of them. Past its first few
+ms on the page's own thread, every page still to make is now made on a
+helper thread (lib/watercolor.js loaded again), in the same order (the page
+at rest and the one underneath first), and kept in the pictures as each
+comes; the frame loop then finds them made, and Play goes. A page whose
+points or size changed meanwhile is made on the page's thread, as before;
+no Worker, or a thread that fails, and the frame loop does it all, as
+before. Play pressed again (stop) lets the thread go. Nothing on the screen
+changes: the page's own thread does none of the work, and the wait is
+shorter.
+
+MEASURED HERE, five heavy pages (each a whole wet sheet and its lines,
+about three seconds of water each): 18.1 s on the helper with the page's
+thread free, against 24.5 s on the page's thread at a frame's 8 ms at a
+time; the same pictures, no value apart.
+
+NOT BUILT, THE OWNER'S CALL: whether a page that draws itself waits for its
+paint. A Flip's pages per second are its animation, and a song can keep its
+clock, so holding a Flip's clock for its paint is a change to how a Flip
+plays, for a mock. Until then such a page's paint grows a frame's few ms at
+a time on the page's thread (`pageDraws`), as before.
+
+WHAT IT DOES TO THE PAD: nothing; the Pad has no pages.
+
+THE CHECK, `verify_waterahead`'s flip part (six pages on dry paper, three
+wet lines each, about half a second of water a page), each part broken on
+its own server, the unbroken tree beside them 7/7:
+- the pages never sent to a helper: five rows (the pages made there, the
+  wait, the stop, the failing thread's, the link page's);
+- blank pages from the helper: the pages laid the same as made here;
+- stop keeping the thread: the stop row;
+- the wait not called after the helper's last page: the wait row, and the
+  link page's Flip never playing;
+- no frame loop after a failing thread: its row (the wait never called);
+- the helper's pages kept under the wrong key: the wait row (called 12.5 s
+  after the last page, every page made again here).
+The feed's player and Flip's own Play ask the same `ahead`;
+verify_flipwater's players and play rows run through it.

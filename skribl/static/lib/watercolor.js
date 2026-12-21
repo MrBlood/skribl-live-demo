@@ -977,16 +977,53 @@
    * (no paint, or all of it made in its first few ms); else a handle, and
    * done() once all are made, unless stop() ended it first. wo() gives the
    * size, paper and ground as they are then; me, the caller's own (warm). */
+  //
+  // ON A HELPER THREAD (X3, Flip's half of the owner's "Yes to cal's picks",
+  // Dec 21): past its first few ms here, where there is a helper (a Worker,
+  // this file loaded by a script of its own), every page still to make is
+  // made there, in the same order, and kept in the pictures here as each
+  // comes, so this thread does none of it; then the frame loop below finds
+  // them made (a page whose points or size changed meanwhile is made here,
+  // as before). A thread that fails, or none: the frame loop does it all,
+  // as before. stop() lets the thread go.
   function ahead(frames, first, wo, done, me) {
-    var list = [], h = { on: true, stop: function () { h.on = false; } }, t = function (ms) { return (global.performance ? global.performance.now() : Date.now()) + ms; };
+    var list = [], wk = null, h = { on: true, stop: function () { h.on = false; quit(); } }, t = function (ms) { return (global.performance ? global.performance.now() : Date.now()) + ms; };
     (first || []).concat(frames.map(function (f, i) { return i; })).forEach(function (i) { if (frames[i] && frames[i].strokes) list.push(frames[i].strokes); });
     me = me || {};
+    function quit() { if (wk) { try { wk.terminate(); } catch (e) { /* gone already */ } wk = null; } }
+    function loop() {
+      global.requestAnimationFrame(function step() {
+        if (!h.on) return;
+        if (!warm(list, wo(), t(8), me)) { global.requestAnimationFrame(step); return; }
+        h.on = false; done();
+      });
+    }
     if (warm(list, wo(), t(4), me)) return null;
-    global.requestAnimationFrame(function step() {
-      if (!h.on) return;
-      if (!warm(list, wo(), t(8), me)) { global.requestAnimationFrame(step); return; }
-      h.on = false; done();
-    });
+    var o0 = wo(), todo = [];
+    if (SRC && global.document && typeof global.Worker === 'function') {
+      list.forEach(function (st) {
+        var e = pics.get(st);
+        if (todo.indexOf(st) < 0 && has(st) && !(e && e.k === pageKey(st, o0))) todo.push(st);
+      });
+      if (todo.length) try { wk = new global.Worker(SRC); } catch (e) { wk = null; }
+    }
+    if (wk) {
+      var n = 0;
+      me.st = me.tr = null;   // the page begun here is the helper's now
+      wk.onmessage = function (e) {
+        var d = e.data || {}, st = todo[d.i];
+        if (!h.on || d.t !== 'page' || !st) return;
+        var cv = global.document.createElement('canvas');
+        cv.width = d.cols; cv.height = d.rows;
+        cv.getContext('2d').putImageData(new global.ImageData(new Uint8ClampedArray(d.px), d.cols, d.rows), 0, 0);
+        pics.set(st, { k: pageKey(st, o0), pic: cv });
+        if (++n === todo.length) { quit(); loop(); }
+      };
+      wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); quit(); if (h.on) loop(); };
+      wk.postMessage({ t: 'pages', pages: todo, opts: { w: o0.w, h: o0.h, paper: o0.paper, ground: o0.ground } });
+      return h;
+    }
+    loop();
     return h;
   }
   /* Whether a drawing's points hold any watercolor (a player asks before it
@@ -1281,7 +1318,7 @@
    * ms at a time so a seek or a speed is heard between slices. */
   function worker() {
     var TL = null, R = null, strokes = null, o = null, cap = CAP, rate = 1, gen = 0, next = 0, ahead = 0,
-        pDone = true, dry = false, mark = '', rK = -2, rDone = true, busy = false;
+        pDone = true, dry = false, mark = '', rK = -2, rDone = true, busy = false, F = null, fo = null, fi = 0, fwc = null, ftr = null;
     function search(ms) {
       var lo = 0, hi = TL.length;
       while (lo < hi) { var m = (lo + hi) >> 1; if (TL[m].playT <= ms) lo = m + 1; else hi = m; }
@@ -1313,6 +1350,14 @@
       if (done) pDone = true;
       return true;
     }
+    // A Flip's pages (ahead, above): each dried out in its turn, its pixels sent.
+    function onF(until) {
+      if (!ftr) { fwc = create(fo.w, fo.h, fo); ftr = track(F[fi], { wc: fwc, page: true }); }
+      if (!ftr.end(until)) return;
+      var px = fwc.pixels().slice();
+      global.postMessage({ t: 'page', i: fi, px: px.buffer, cols: fwc.size.cols, rows: fwc.size.rows }, [px.buffer]);
+      fi++; ftr = fwc = null;
+    }
     function onR(until) {
       if (!(rK >= 0 ? R.reach(rK, until) : R.end(until))) return;
       rDone = true;
@@ -1325,6 +1370,7 @@
       while (now() < until) {
         if (TL && !pDone && ahead < cap) { if (!onP(until)) break; continue; }
         if (R && !rDone) { onR(until); continue; }
+        if (F && fi < F.length) { onF(until); continue; }
         return;
       }
       if (!busy) { busy = true; global.setTimeout(loop, 0); }
@@ -1346,6 +1392,8 @@
           if (d.gen === gen) ahead = Math.max(0, ahead - d.n);
         } else if (d.t === 'rate') {
           rate = d.r || 1;
+        } else if (d.t === 'pages') {
+          F = d.pages; fo = d.opts; fi = 0; ftr = fwc = null;
         }
       } catch (err) {
         global.postMessage({ t: 'fail' });

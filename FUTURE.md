@@ -2864,10 +2864,13 @@ painted line's new colour"). Next:
   (DECISIONS.md, "Watercolor at 16x, built"; the owner's "Yes to cal's
   picks" to the mock's B): a long wet painting's water is more work than a
   16x replay is long, so a helper thread works the paint out from the
-  moment the drawing is open, and the brush waits for its paint. Next, a
-  painted Flip's pages through the same helper (they are worked out ahead
-  on the screen's own thread today). And a watercolor example to watch in
-  the drawer, drawn through the real Pad to the replay's bar.
+  moment the drawing is open, and the brush waits for its paint. A painted
+  Flip's pages, worked out ahead before it plays, are made on the helper
+  too (Dec 21, "Watercolor at 16x, Flip's half"). Open: whether a Flip page
+  that draws itself waits for its paint, as the mock said (a Flip's pages
+  per second are its animation, and a song can keep its clock), for a mock.
+  And a watercolor example to watch in the drawer, drawn through the real
+  Pad to the replay's bar.
 - WITH STEP 3, A LONG PAINTING KEPT PACKED. Past 20,000 points the editors
   keep their autosave packed (lib/pointpack.js), and a water line is not
   packable yet: pack() refuses what it cannot describe, by design, so a
@@ -2979,9 +2982,10 @@ which the code and the suites cite.
     "Watercolor at 16x, built"; the owner's "Yes to cal's picks" to
     https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu): a helper thread
     works the paint out from when the drawing opens, and the brush waits
-    for its paint, in the Pad's Play, the link page and the feed's player.
-    Next: a painted Flip's pages through the helper; then the example to
-    watch, and a long painting kept packed.
+    for its paint, in the Pad's Play, the link page and the feed's player;
+    a painted Flip's pages made on the helper too ("Watercolor at 16x,
+    Flip's half"). Next: whether a Flip page that draws itself waits for
+    its paint (a mock); the example to watch; a long painting kept packed.
 23. N3 A moving glimpse when a drawing's link is shared.
 24. X5 Draw along with anyone (6am, idea 6).
 41. Save to Photos (the owner, Dec 20: "Where is it exporting the .png
