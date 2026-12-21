@@ -70482,7 +70482,7 @@ picture goes when the ink is whole, which for a painting is at once (a
 water line lays no ink), so its fade went over bare paper. Render deploys
 main, so blooby.app had it from 6:30 AM.
 
-FIXED (#RESTPR: lib/watercolor.js, the helper; app.js `paintIn`):
+FIXED (#1442: lib/watercolor.js, the helper; app.js `paintIn`):
 - At rest the helper works out the drawing as it rests first, its picture
   sent as it grows (every 200 ms of its work), then the replay's head
   start; once Play is pressed it is told, and the replay's pictures come
