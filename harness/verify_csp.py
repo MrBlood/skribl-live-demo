@@ -54,7 +54,7 @@ with urllib.request.urlopen(req) as r:
     api_headers = dict(r.headers)
     public_id = json.loads(r.read())["id"]
 
-SURFACES = [("Pad", "/"), ("Flip", "/flip"), ("Player", f"/s/{public_id}")]
+SURFACES = [("Pad", "/skribl-pad"), ("Flip", "/flip"), ("Player", f"/s/{public_id}")]
 
 LISTEN = """
 window.__csp = [];

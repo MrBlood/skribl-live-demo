@@ -511,8 +511,9 @@ def create_app():
                        # Skribl is mounted without its own, as any host with a
                        # homepage mounts it. With the site left out on purpose
                        # this is Skribl standing alone, and the Pad is its
-                       # homepage.
-                       index_route=not _site_on)
+                       # homepage; and in a folder of its own Skribl keeps the
+                       # top of that folder, which is nobody else's.
+                       index_route=bool(url_prefix) or not _site_on)
 
     # The site, beside Skribl in this same app (see _mount_social below).
     _mount_social(app)

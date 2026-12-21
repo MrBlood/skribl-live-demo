@@ -116,7 +116,7 @@ with sync_playwright() as p:
     # Screen readers resolve aria-labelledby and aria-describedby the same way,
     # so this is an accessibility assertion and not only an HTML-validity one:
     # a label pointing at the first of two ids describes the wrong control.
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip"),
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip"),
                          ("/library", "Library"), ("/feed", "the host feed"),
                          ("/gallery", "the gallery")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     # focused, moved, or read. Asserted by pressing keys, because the attribute
     # being present is exactly what was true while it was broken.
     for path, sel, label, setup in (
-            ("/", "#playScrub", "Pad", "record-and-play"),
+            ("/skribl-pad", "#playScrub", "Pad", "record-and-play"),
             ("/flip", "#flipProgress", "Flip", None),
     ):
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -304,21 +304,21 @@ with sync_playwright() as p:
              "(document.querySelector('#handOver iframe'))")
     MODALS = {
         # (route, id)          (how to open, expected focus-return target)
-        ("/", "menuSheet"):    ("click:#menuBtn",                "menuBtn"),
-        ("/", "helpDrawer"):   ("click:#menuBtn|click:#helpItem", None),
-        ("/", "exportSheet"):  ("click:#menuBtn|click:#exportItem", None),
-        ("/", "reportSheet"):  ("click:#menuBtn|click:#reportItem", None),
+        ("/skribl-pad", "menuSheet"):    ("click:#menuBtn",                "menuBtn"),
+        ("/skribl-pad", "helpDrawer"):   ("click:#menuBtn|click:#helpItem", None),
+        ("/skribl-pad", "exportSheet"):  ("click:#menuBtn|click:#exportItem", None),
+        ("/skribl-pad", "reportSheet"):  ("click:#menuBtn|click:#reportItem", None),
         # Post is gated on a FINISHED take, not on ink: drawing auto-starts
         # recording and #recordBtn stops it. The first recipe here was
         # "draw|click:#postBtn" and timed out on a button that is hidden and
         # disabled mid-take — the enumeration turning a silent no-op into a
         # loud failure, which is the whole reason it replaced the specimen.
-        ("/", "postSheet"):    ("draw|click:#recordBtn|click:#postBtn", None),
+        ("/skribl-pad", "postSheet"):    ("draw|click:#recordBtn|click:#postBtn", None),
         # atRisk() is `!flushPadDraft()`, so a draft that saves cleanly is not
         # at risk and the anchor simply navigates. Stubbing the flush puts the
         # app in the state the sheet exists for; the click, the handler and the
         # sheet are all still the product's.
-        ("/", "leaveSheet"):   ("js:window.flushPadDraft = () => false"
+        ("/skribl-pad", "leaveSheet"):   ("js:window.flushPadDraft = () => false"
                                   "|click:#menuBtn|click:#flipBtn", None),
         # Flip's copy (v294 audit, finding 6): same stub, its own predicate.
         ("/flip", "leaveSheet"): ("js:window.mediaBytesAtRisk = () => true"
@@ -329,15 +329,15 @@ with sync_playwright() as p:
         # closed them (after v321) this census never saw a close at all; with
         # no opener in focus, a close lands on <body> and says nothing about
         # the product. The Library's recovery has a real button, so it clicks.
-        ("/", "reckeyOverlay"): ("js:document.getElementById('menuBtn').focus()"
+        ("/skribl-pad", "reckeyOverlay"): ("js:document.getElementById('menuBtn').focus()"
                               "|js:window.SkriblRecoveryKey.present("
                                   "{key:'test-recovery-key-abc123'})", "menuBtn"),
         # The import half of the recovery key, and the guard that stands
         # between "Clear list" and every key it would take with it. Both are
         # built by lib/recoverykey.js the first time they are shown.
-        ("/", "recoverOverlay"): ("js:document.getElementById('menuBtn').focus()"
+        ("/skribl-pad", "recoverOverlay"): ("js:document.getElementById('menuBtn').focus()"
                               "|js:window.SkriblRecoveryKey.openRecover()", "menuBtn"),
-        ("/", "clearKeysOverlay"): ("js:document.getElementById('menuBtn').focus()"
+        ("/skribl-pad", "clearKeysOverlay"): ("js:document.getElementById('menuBtn').focus()"
                               "|js:window.SkriblRecoveryKey.confirmClear("
                                   "[{id:'x',tok:'k'}], function () {})", "menuBtn"),
         # FLIP'S POST SHEET, the one dialog this census could not see (v290).
@@ -405,7 +405,7 @@ with sync_playwright() as p:
         # time ⋯ Open a draft… is pressed, on both editors, so it is primed
         # below like the recovery-key overlays. Escape returns focus to the
         # row that opened it, which is inside the menu and closed by then.
-        ("/", "savedDraftsSheet"):     ("click:#menuBtn|click:#openCloudDraftItem", None),
+        ("/skribl-pad", "savedDraftsSheet"):     ("click:#menuBtn|click:#openCloudDraftItem", None),
         ("/flip", "savedDraftsSheet"): ("click:#moreBtn|click:#openCloudDraftItem", None),
         # HOW IT WORKS' FULL-SCREEN EXAMPLE (v320; outside audit V319-002).
         # It covers the panel and was role="region", so this census never saw
@@ -413,13 +413,13 @@ with sync_playwright() as p:
         # dialog now, one per editor; Escape closes it alone and hands focus
         # back to its card. (The examples were a sheet over the panel too; since
         # Ask they are a strip on its home, FUTURE.md 6p.)
-        ("/", "learnViewer"):     ("click:#menuBtn|click:#helpItem"
+        ("/skribl-pad", "learnViewer"):     ("click:#menuBtn|click:#helpItem"
                                    "|click:#helpWatch .learn-card .learn-stage", None),
         ("/flip", "learnViewer"): ("click:#moreBtn|click:#miInfo"
                                    "|click:#helpWatch .learn-card .learn-stage", None),
         # THE LITTLE BOOK (lib/book.js): Ask's New here? opens it, a dialog
         # of its own over the editor (How it works steps aside).
-        ("/", "bookRoot"):        ("click:#menuBtn|click:#helpItem|click:#askTour", None),
+        ("/skribl-pad", "bookRoot"):        ("click:#menuBtn|click:#helpItem|click:#askTour", None),
         ("/flip", "bookRoot"):    ("click:#moreBtn|click:#miInfo|click:#askTour", None),
         # FLIP'S EXPORT PROGRESS (v320), found by A11Y 2a's layer sweep on its
         # first run: a full-screen overlay with a Cancel in it that Tab walked
@@ -430,7 +430,7 @@ with sync_playwright() as p:
         # editors. Its row and banner show only in an iPhone or iPad tab, so the
         # census opens it the way the module's own entry point does; Escape
         # hands focus to the ⋯ the row lives under, never to <body>.
-        ("/", "homeScreenSteps"):     ("js:window.SkriblHomeScreen.open()", "menuBtn"),
+        ("/skribl-pad", "homeScreenSteps"):     ("js:window.SkriblHomeScreen.open()", "menuBtn"),
         ("/flip", "homeScreenSteps"): ("js:window.SkriblHomeScreen.open()", "moreBtn"),
         # YOUR HAND, OVER THE EDITOR INSIDE A POST (lib/handover.js; found
         # the night it merged, by the template census below, on main). The
@@ -514,8 +514,8 @@ with sync_playwright() as p:
     # WHAT THIS CANNOT SEE, said rather than found later: a dialog BOTH
     # render is driven on the editor's own page only. Where compose changes
     # how one of those opens or closes, this section does not know.
-    _COMPOSE = {"/skribl-pad?compose=1": "/", "/flip?compose=1": "/flip"}
-    for _surface in ("/", "/flip", "/gallery", "/library") + tuple(_COMPOSE):
+    _COMPOSE = {"/skribl-pad?compose=1": "/skribl-pad", "/flip?compose=1": "/flip"}
+    for _surface in ("/skribl-pad", "/flip", "/gallery", "/library") + tuple(_COMPOSE):
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
         browsing.goto(pg, BASE, _surface)
         # Prime the runtime-built dialog so the census can see it (see above).
@@ -746,7 +746,7 @@ with sync_playwright() as p:
                          + (host ? ' (over #' + host.id + ')' : ''));
         }
         return out; }"""
-    for _path in ("/", "/flip", "/library", "/gallery"):
+    for _path in ("/skribl-pad", "/flip", "/library", "/gallery"):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
         browsing.goto(_pg, BASE, _path)
         _found = _pg.evaluate(_UNDECLARED)
@@ -772,7 +772,7 @@ with sync_playwright() as p:
     # tree before the card too -- it guards the achievement, so it is
     # calibrated by that mutation (re-parent the strip in lib/mediatabs.js
     # sync), which turns it red on both editors.
-    for _path in ("/", "/flip"):
+    for _path in ("/skribl-pad", "/flip"):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
         browsing.goto(_pg, BASE, _path)
         _pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
@@ -810,7 +810,7 @@ with sync_playwright() as p:
         if (!named) out.push(el.id || el.className || el.type);
       });
       return out; }"""
-    for path, label, opener in (("/", "Pad", "#photoBtn"), ("/flip", "Flip", "#imgBtn")):
+    for path, label, opener in (("/skribl-pad", "Pad", "#photoBtn"), ("/flip", "Flip", "#imgBtn")):
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
         pg.goto(BASE + path, wait_until="load")
         pg.wait_for_timeout(1200)
@@ -856,7 +856,7 @@ with sync_playwright() as p:
         if (btns.filter(b => !b.disabled).length > 1 && stops.length !== 1) out.stops.push(key(g) + ' (' + stops.length + ')');
       }
       return out; }"""
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip")):
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
         browsing.goto(pg, BASE, _path)
         pg.wait_for_timeout(600)
@@ -870,7 +870,7 @@ with sync_playwright() as p:
         check(f"{_name}: every seg is one Tab stop, not one per option", not r["stops"],
               ", ".join(r["stops"]) + " — a keyboard user pays a press per option to cross a row")
         # ...and it FOLLOWS a click, on a seg that was class-only before v292.
-        if _path == "/":
+        if _path == "/skribl-pad":
             _seg = "#hintSeg"          # Tips, on the ⋯ menu's Settings page
             pg.click("#menuBtn")
             pg.wait_for_timeout(300)
@@ -913,7 +913,7 @@ with sync_playwright() as p:
     # assertions: a live region is an attribute contract, and there is nothing
     # behavioural to press.
     pg = browser.new_page(viewport={"width": 1280, "height": 900})
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     # Your Skribls' region lives on the profile page since v304 (the list
     # moved there), so it is read on its own page rather than on the Pad.
     _lib = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -1030,7 +1030,7 @@ with sync_playwright() as p:
       const h1 = [...document.querySelectorAll('h1')].filter(live);
       const mains = [...document.querySelectorAll('main, [role="main"]')].filter(live);
       return { h1: h1.map(h => (h.textContent || '').trim()), mains: mains.length }; }"""
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip"), ("/s/" + _pid, "the player"),
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip"), ("/s/" + _pid, "the player"),
                          ("/library", "the library"), ("/feed", "the host feed"),
                          ("/gallery", "the gallery")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -1058,7 +1058,7 @@ with sync_playwright() as p:
         return { role: el.getAttribute('role'), name: el.getAttribute('aria-label') || '',
                  rd: el.getAttribute('aria-roledescription') || '',
                  desc: desc ? (desc.textContent || '').trim() : '' }; }"""
-    for _path, _sel, _name in (("/", "#canvas", "Pad"), ("/flip", "#pad", "Flip")):
+    for _path, _sel, _name in (("/skribl-pad", "#canvas", "Pad"), ("/flip", "#pad", "Flip")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
         browsing.goto(_pg, BASE, _path)
         _c = _pg.evaluate(CANVAS, _sel)
@@ -1114,7 +1114,7 @@ with sync_playwright() as p:
       const k = window.__a11yKey(el);
       return { k, changed: window.__a11ySnap[k] === undefined ? null
                           : window.__a11ySnap[k] !== window.__a11yStyle(el) }; }"""
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip"),
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip"),
                          ("/library", "the library"), ("/feed", "the host feed"),
                          ("/gallery", "the gallery")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -1234,7 +1234,7 @@ with sync_playwright() as p:
         if (under.length) floor.push(name + ' (' + under.join('') + ')');
       }
       return { dead, floor }; }"""
-    _states = (("/", "Pad", None), ("/", "Pad, tune drawer open", "#tuneBtn"),
+    _states = (("/skribl-pad", "Pad", None), ("/skribl-pad", "Pad, tune drawer open", "#tuneBtn"),
                ("/flip", "Flip", None), ("/flip", "Flip, tune drawer open", "#tuneBtn"),
                ("/library", "the library", None), ("/feed", "the host feed", None),
                ("/gallery", "the gallery", None),
@@ -1273,7 +1273,7 @@ with sync_playwright() as p:
     # 200% browser zoom on a 1280x900 window is a 640x450 CSS viewport at
     # device scale 2, so each page is laid out exactly that way and must show
     # no horizontal overflow and keep its primary control on screen.
-    for _path, _name, _primary in (("/", "Pad", "#postBtn"), ("/flip", "Flip", "#postBtn"),
+    for _path, _name, _primary in (("/skribl-pad", "Pad", "#postBtn"), ("/flip", "Flip", "#postBtn"),
                                    ("/s/" + _pid, "the player", "#playerPlayBtn"),
                                    # Empty here (a fresh browser), so its primary control is the
                                    # empty card's Make one; with posts, the player's Restart.
@@ -1338,7 +1338,7 @@ with sync_playwright() as p:
                    fs: Math.round(parseFloat(getComputedStyle(el).fontSize) * 100) / 100 });
       }
       return out; }"""
-    for _path, _name, _least in (("/", "Pad", 6), ("/flip", "Flip", 8),
+    for _path, _name, _least in (("/skribl-pad", "Pad", 6), ("/flip", "Flip", 8),
                                  ("/s/" + _pid, "the player", 0),
                                  ("/library", "the library", 3),
                                  ("/feed", "the host feed", 1),
@@ -1413,7 +1413,7 @@ with sync_playwright() as p:
         out.push((e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.')) + ' in ' + cs.fontFamily.split(',')[0]); }
       return out; }"""
     _faces = {}
-    for _path, _name, _opens, _least in (("/", "Pad", ("draw", "#tuneBtn", "#menuBtn"), 30),
+    for _path, _name, _opens, _least in (("/skribl-pad", "Pad", ("draw", "#tuneBtn", "#menuBtn"), 30),
                                          ("/flip", "Flip", ("move", "#toolMoreBtn", "#moreBtn"), 30),
                                          ("/s/" + _pid, "the player", (), 3),
                                          ("/library", "the library", (), 3),
@@ -1471,7 +1471,7 @@ with sync_playwright() as p:
         out.fields++; if (eff(e) === 'none') out.odd.push('field ' + name(e)); }
       return out; }"""
     _held = {}
-    for _path, _name, _opens, _least in (("/", "Pad", ("draw", "text", "#tuneBtn", "#menuBtn"), 40),
+    for _path, _name, _opens, _least in (("/skribl-pad", "Pad", ("draw", "text", "#tuneBtn", "#menuBtn"), 40),
                                          ("/flip", "Flip", ("move", "text", "#toolMoreBtn", "#moreBtn"), 40),
                                          ("/s/" + _pid, "the player", (), 3),
                                          ("/library", "the library", (), 3),
@@ -1574,7 +1574,7 @@ with sync_playwright() as p:
         out.push({ id, ink: hex(ink), ground: hex(g), ratio: Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100 });
       }
       return out; }"""
-    for _path, _name, _least in (("/", "Pad", 7), ("/flip", "Flip", 7), ("/library", "the library", 2),
+    for _path, _name, _least in (("/skribl-pad", "Pad", 7), ("/flip", "Flip", 7), ("/library", "the library", 2),
                                  ("/feed", "the host feed", 1), ("/gallery", "the gallery", 2)):
         _low, _seen = [], {}
         for _theme in ("light", "dark"):
@@ -1641,7 +1641,7 @@ with sync_playwright() as p:
         const ink = over([c[0], c[1], c[2], c[3] * parseFloat(cs.opacity || '1')], g), a = lum(ink), b = lum(g);
         return { name: (el.getAttribute('aria-label') || el.title).split(' ')[0], ink: hex(ink), ground: hex(g), opacity: cs.opacity,
                  ratio: Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100 }; }); }"""
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip")):
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         _off = {}
         for _theme in ("light", "dark"):
             _pg = browser.new_page(viewport={"width": 390, "height": 844})
@@ -1687,7 +1687,7 @@ with sync_playwright() as p:
         for (const b of btns) { const t = (b.textContent || '').trim(); if (/^[A-Za-z]$/.test(t)) out.letters.push(key + ' ' + JSON.stringify(t)); }
       }
       return out; }"""
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip")):
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
         _pg.goto(BASE + _path, wait_until="load")
         _pg.wait_for_timeout(900)
@@ -1747,7 +1747,7 @@ with sync_playwright() as p:
       const a = document.activeElement; if (!a || a === document.body) return null;
       const h = a.closest('[aria-hidden="true"]');
       return h ? (h.id ? '#' + h.id : h.tagName.toLowerCase()) + ' > ' + (a.id ? '#' + a.id : a.tagName.toLowerCase() + ' ' + (a.textContent || '').trim().slice(0, 14)) : null; }"""
-    for _path, _name in (("/", "Pad"), ("/flip", "Flip")):
+    for _path, _name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900})
         _pg.goto(BASE + _path, wait_until="load")
         _pg.wait_for_timeout(900)
@@ -1779,7 +1779,7 @@ with sync_playwright() as p:
         # reveal() lesson in WORKING-AGREEMENTS.md). So focus() is instrumented, and a
         # call whose target sits inside a hidden surface is the defect —
         # whether or not the browser then honoured it.
-        _menu = "#menuBtn" if _path == "/" else "#moreBtn"
+        _menu = "#menuBtn" if _path == "/skribl-pad" else "#moreBtn"
         _pg.evaluate("""() => { const f = HTMLElement.prototype.focus; window.__hiddenFocus = [];
           HTMLElement.prototype.focus = function (...a) {
             const h = this.closest('[aria-hidden="true"], [inert]');
@@ -1834,7 +1834,7 @@ with sync_playwright() as p:
       const t = hex(cs.getPropertyValue('--text-muted')), p = hex(cs.getPropertyValue('--surface-panel'));
       if (!t || !p) return null;
       const a = rel(t), b = rel(p); return { muted: cs.getPropertyValue('--text-muted').trim(), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }; }"""
-    for _path, _name, _seg in (("/", "Pad", "#pauseSeg"), ("/flip", "Flip", "#fps")):
+    for _path, _name, _seg in (("/skribl-pad", "Pad", "#pauseSeg"), ("/flip", "Flip", "#fps")):
         _pg = browser.new_page(viewport={"width": 1280, "height": 900}, color_scheme="dark")
         _pg.emulate_media(forced_colors="active")
         _pg.goto(BASE + _path, wait_until="load")
@@ -1972,7 +1972,7 @@ with sync_playwright() as p:
     # (lib/toolshelf.js) and Shape starts in the tray, so Shape is picked first
     # to bring its button onto the shelf, where it read the same as Pad's.
     _TOOLS = {"#penToolBtn": "Pen", "#eraserToolBtn": "Eraser", "#shapeToolBtn": "Shape"}
-    for _path, _ed in (("/", "Pad"), ("/flip", "Flip")):
+    for _path, _ed in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         for _label, _vp, _touch in (("a narrow window and a mouse", {"width": 402, "height": 874}, False),
                                     ("a phone", {"width": 390, "height": 844}, True)):
             _ctx = browser.new_context(viewport=_vp, has_touch=_touch, is_mobile=_touch)
@@ -1999,7 +1999,7 @@ with sync_playwright() as p:
     # not part of its name. Both editors share the sheet.
     _ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     _pg = _ctx.new_page()
-    browsing.goto(_pg, BASE, "/")
+    browsing.goto(_pg, BASE, "/skribl-pad")
     _pg.wait_for_timeout(1000)
     _drive(_pg, "draw|click:#recordBtn|click:#postBtn")
     # The caption folds to "Add a caption" (the owner's B, Dec 5): a button that says what it does, and once
@@ -2017,7 +2017,7 @@ with sync_playwright() as p:
     # The first Tab after an editor opens lands in its header, on both. Flip
     # scrolled its strip to the current page at boot with scrollIntoView,
     # which moves where Tab starts, so the first stop was page 1's hold badge.
-    for _path, _ed in (("/", "Pad"), ("/flip", "Flip")):
+    for _path, _ed in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         _ctx = browser.new_context(viewport={"width": 1280, "height": 900})
         _pg = _ctx.new_page()
         browsing.goto(_pg, BASE, _path)
@@ -2139,7 +2139,7 @@ with sync_playwright() as p:
     _names, _bands, _armed, _census = {}, [], [], []
     _files = {"photo": {"name": "t.png", "mimeType": "image/png", "buffer": _png8()},
               "music": {"name": "t.wav", "mimeType": "audio/wav", "buffer": _wav1()}}
-    for _path, _ins in (("/", {"photo": "#photoInput", "music": "#musicInput"}),
+    for _path, _ins in (("/skribl-pad", {"photo": "#photoInput", "music": "#musicInput"}),
                         ("/flip", {"photo": "#imageInput", "music": "#musicInput"})):
         for _ptr, _vp, _touch in (("fine", {"width": 1280, "height": 900}, False),
                                   ("coarse", {"width": 390, "height": 844}, True)):
@@ -2270,7 +2270,7 @@ with sync_playwright() as p:
     # selecting pages, Reposition on -- so the sweep below, which reads a
     # page at rest, never met one. They wear the action violet now, Make
     # one's, 5.3:1, as Preview Loop already did; each is read by its rule.
-    for _route, _specs in (("/", [[".pending-btn"], [".autosave-readd"], ["button.name-done"],
+    for _route, _specs in (("/skribl-pad", [[".pending-btn"], [".autosave-readd"], ["button.name-done"],
                                   ["#postBtn"], ["#postSubmitBtn"],
                                   [".othertab-open"], [".trim-bubble"],
                                   [".learn-n"], ["#homeScreenDone"]]),

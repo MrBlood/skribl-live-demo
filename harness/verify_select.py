@@ -524,7 +524,7 @@ with sync_playwright() as p:
 
     print("\nSELECT — Pad still does not have it")
     pad = browser.new_page(viewport={"width": 900, "height": 800})
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     check("Pad's registry does not list select",
           pad.evaluate("() => window.SkriblPadTools.list()") == ["pen", "eraser", "shape"],
           str(pad.evaluate("() => window.SkriblPadTools.list()"))

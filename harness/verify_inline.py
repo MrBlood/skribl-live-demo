@@ -3633,7 +3633,7 @@ with sync_playwright() as _sp3:
     _ids = {}
     try:
         _gp = _b3.new_page()
-        browsing.goto(_gp, BASE, "/")
+        browsing.goto(_gp, BASE, "/skribl-pad")
         for _kind, _mixed in (("layered", True), ("opaque", False)):
             _gen = _gp.evaluate(LONGPOST, [19000, _mixed])
             _req = urllib.request.Request(
@@ -3728,7 +3728,7 @@ with sync_playwright() as _sp4:
     _ffid = None
     try:
         _gp = _b4.new_page()
-        browsing.goto(_gp, BASE, "/")
+        browsing.goto(_gp, BASE, "/skribl-pad")
         _gen = _gp.evaluate(LONGPOST, [120000, True])
         _req = urllib.request.Request(
             BASE + "/api/skribls", headers={"Content-Type": "application/json"},

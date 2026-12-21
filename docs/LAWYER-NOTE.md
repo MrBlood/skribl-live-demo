@@ -109,7 +109,13 @@ Nothing here is legal advice; it was written by the people building the site.
 8. **The name.** The owner named the site Blooby (Nov 12), and its pages
    say so; the drawing tools inside it keep the name Skribl. A trademark
    search for "blooby" is still worth doing, and a view on "Skribl" beside
-   skribbl.io and skribl.com.
+   skribbl.io and skribl.com. MORE WORTH IT SINCE DEC 21: the owner found
+   blooby.me, somebody else's product, a desktop app called Blooby with an
+   animated mascot for each of a programmer's Claude Code sessions, free, with
+   more mascots sold for credits. It does another job under the same name, and
+   both are built round a drawn character. Who used it first, where, and
+   whether both can go on as they are is the question; best answered before
+   friends are invited and before the site opens.
 
 ## A friend's read (Nov 12), and where each point stands
 

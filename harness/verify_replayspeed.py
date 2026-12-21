@@ -116,7 +116,7 @@ with sync_playwright() as p:
     # ---- 1. THE RULES, from the lib itself ------------------------------------
     print("\nTHE RULES (lib/replayline.js)")
     pg = b.new_page()
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     rules = pg.evaluate("""() => { const L = window.SkriblReplayLine;
         return {
           start: [[undefined, 30e3], ['auto', 30e3], ['auto', 90e3], ['fit', 5e3], [8, 1e3], ['drawn', 90e3],
@@ -416,7 +416,7 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={"width": vw, "height": vh})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         pg.evaluate("() => localStorage.removeItem('skribl_replay_rate')")
         box = pg.locator("#canvas").bounding_box()
         for k in range(2):
@@ -550,7 +550,7 @@ with sync_playwright() as p:
     print("\nTHE PAD ON A PHONE: ROOM TO BREATHE")
     for vh in (874, 813, 750, 664):
         pg = b.new_page(viewport={"width": 402, "height": vh})
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         box = pg.locator("#canvas").bounding_box()
         for k in range(2):
             pg.mouse.move(box["x"] + 80, box["y"] + 140 + k * 100)
@@ -671,7 +671,7 @@ with sync_playwright() as p:
     pg = phone.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     box = pg.locator("#canvas").bounding_box()
     for k in range(2):
         pg.mouse.move(box["x"] + 60, box["y"] + 120 + k * 120)
@@ -821,9 +821,9 @@ with sync_playwright() as p:
     # ---- 6. THE POST SHEET ----------------------------------------------------
     print("\nTHE POST SHEET")
     pg = b.new_page(viewport={"width": 402, "height": 874})
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => localStorage.setItem('skribl_replay_rate', '8')")
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     box = pg.locator("#canvas").bounding_box()
     pg.mouse.move(box["x"] + 60, box["y"] + 200)
     pg.mouse.down()
@@ -1090,7 +1090,7 @@ with sync_playwright() as p:
     # reference is drawn on an offscreen canvas so the player's own state is
     # left as it is between seeks.
     _d = b.new_page()
-    browsing.goto(_d, BASE, "/")
+    browsing.goto(_d, BASE, "/skribl-pad")
     _gen = _d.evaluate("(n) => (" + LONG + ")(n)", 19000)
     _d.close()
     _st, _body = post({"version": 2, "schemaVersion": 2, "playbackMode": "replay", "fps": None,
@@ -1277,7 +1277,7 @@ with sync_playwright() as p:
 
     # ---- the shared player, on a 2x desk ---------------------------------------
     _fg = b.new_page()
-    browsing.goto(_fg, BASE, "/")
+    browsing.goto(_fg, BASE, "/skribl-pad")
     _gen = _fg.evaluate("(n) => (" + LONG + ")(n)", FF_N)
     _fg.close()
     _st2, _body2 = post({"version": 2, "schemaVersion": 2, "playbackMode": "replay", "fps": None,
@@ -1491,7 +1491,7 @@ with sync_playwright() as p:
                                  (402, "#padLine", "the Pad's line while it plays", "screen"),
                                  (1280, "#padSpeed", "the Pad's speed pill on a desk", None)):
         pg = b.new_page(viewport={"width": vw, "height": 874})
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         box = pg.locator("#canvas").bounding_box()
         for k in range(2):
             pg.mouse.move(box["x"] + 80, box["y"] + 140 + k * 100); pg.mouse.down()
@@ -1511,7 +1511,7 @@ with sync_playwright() as p:
         pg.close()
     for vw in (320, 360, 375, 402, 430, 1280):
         pg = b.new_page(viewport={"width": vw, "height": 860})
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         pg.click("#tuneBtn"); pg.wait_for_timeout(600)
         pg.evaluate("() => document.querySelector('#tuneSpeed .rl-speed').click()"); pg.wait_for_timeout(400)
         ok, said = ends_faces(pg, "#tuneSpeed .rl-chips")
@@ -1631,7 +1631,7 @@ with sync_playwright() as p:
         # Repeat on, so the replay, and its song, go round while the rows look.
         pg.add_init_script("try { localStorage.setItem('skribl_replay_repeat', '1'); } catch (e) {}")
         pg.add_init_script(HEAR)
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         box = pg.locator("#canvas").bounding_box()
         for k in range(2):

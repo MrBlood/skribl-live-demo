@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
 
     print("\nTHE PAD")
-    c, q = page(b, "/")
+    c, q = page(b, "/skribl-pad")
     full = q.evaluate(BOX, "#canvas")
     q.mouse.move(400, 300)
     q.mouse.down()
@@ -112,7 +112,7 @@ with sync_playwright() as pw:
           during == full and after == full, f"fresh {full}, resized with Tune open {during}, shut {after}")
     c.close()
 
-    c, q = page(b, "/", PHONE)
+    c, q = page(b, "/skribl-pad", PHONE)
     full = q.evaluate(BOX, "#canvas")
     q.click("#tuneBtn")
     q.wait_for_timeout(700)

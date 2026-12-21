@@ -282,7 +282,7 @@ check("the boot script cannot throw the page down",
 
 # ------------------------------------------------------------------ live ----
 KEY = "skribl_theme_v1"
-SURFACES = [("Pad", "/"), ("Flip", "/flip")]
+SURFACES = [("Pad", "/skribl-pad"), ("Flip", "/flip")]
 
 
 def lum(rgb):
@@ -1207,7 +1207,7 @@ with sync_playwright() as p:
 
     print("\nTHEME — one setting, shared by the two surfaces")
     page = browser.new_page(viewport={"width": 1000, "height": 900})
-    browsing.goto(page, BASE, "/")
+    browsing.goto(page, BASE, "/skribl-pad")
     page.evaluate("() => window.SkriblTheme.set('light')")
     browsing.goto(page, BASE, "/flip")
     check("light chosen on Pad is light on Flip",
@@ -1327,7 +1327,7 @@ with sync_playwright() as p:
     pg4 = browser.new_page(viewport={"width": 1000, "height": 900}, color_scheme="dark")
     pg4.goto(BASE + "/skribl-pad", wait_until="load")
     pg4.evaluate(f"() => localStorage.setItem('{KEY}', 'dark')")
-    for _path in ("/", "/flip", "/gallery", "/library", "/skribl-pad?compose=1"):
+    for _path in ("/skribl-pad", "/flip", "/gallery", "/library", "/skribl-pad?compose=1"):
         _u = _path + ("&" if "?" in _path else "?") + "theme=light"
         pg4.goto(BASE + _u, wait_until="load")
         pg4.wait_for_function("() => !!window.SkriblTheme", timeout=10000)
@@ -1417,7 +1417,7 @@ with sync_playwright() as p:
     """)
     errs = []
     page2.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(page2, BASE, "/")
+    browsing.goto(page2, BASE, "/skribl-pad")
     check("a page whose localStorage throws on ACCESS still loads, following the OS (light here)",
           page2.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light",
           "; ".join(errs[:2]) or "with no choice readable, the OS is the choice — in the boot AND the lib, or it flashes")

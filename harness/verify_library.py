@@ -1341,7 +1341,7 @@ with sync_playwright() as sp:
       const out = { a: getComputedStyle(a).stopColor, b: getComputedStyle(b2).stopColor,
                     accent: getComputedStyle(probe).color, accent2: getComputedStyle(probe2).color };
       probe.remove(); probe2.remove(); return out; }"""
-    for _route in ("/", "/flip", f"/s/{ids[0]}", "/library"):
+    for _route in ("/skribl-pad", "/flip", f"/s/{ids[0]}", "/library"):
         _bp = b.new_page(viewport={"width": 390, "height": 844})
         browsing.goto(_bp, BASE, _route)
         _bp.wait_for_timeout(500)

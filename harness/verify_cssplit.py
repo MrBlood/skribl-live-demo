@@ -209,12 +209,12 @@ try:
         # .player-btn.active and this one renders it pressed OUT (with Mute
         # pressed in) -- the same two states, compared the other way round.
 
-        ("editor-pad", "/", (1280, 900), []),
-        ("editor-pad-phone", "/", (390, 844), []),
+        ("editor-pad", "/skribl-pad", (1280, 900), []),
+        ("editor-pad-phone", "/skribl-pad", (390, 844), []),
         ("editor-flip", "/flip", (1280, 900), []),
         ("editor-flip-phone", "/flip", (390, 844), []),
-        ("editor-menu", "/", (1280, 900), ["menu"]),
-        ("editor-export", "/", (1280, 900), ["menu", "export"]),
+        ("editor-menu", "/skribl-pad", (1280, 900), ["menu"]),
+        ("editor-export", "/skribl-pad", (1280, 900), ["menu", "export"]),
         ("editor-help", "/flip", (1280, 900), ["help"]),
         ("player-pressed", plain["url"], (1280, 900), ["loop", "mute"]),
     ]

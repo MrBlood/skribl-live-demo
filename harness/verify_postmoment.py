@@ -244,7 +244,7 @@ with sync_playwright() as p:
         for theme in ("light", "dark"):
             ctx = b.new_context(color_scheme=theme, **PHONE)
             pg = ctx.new_page()
-            goto(pg, "/")
+            goto(pg, "/skribl-pad")
             # A WIDE DRAWING, so the sheet has a new height to glide to: the
             # card's drawing takes the room the sheet has, so a tall one leaves
             # the posted sheet as full as the form was, and nothing glides.
@@ -381,7 +381,7 @@ with sync_playwright() as p:
         print("\nREDUCE MOTION: none of it moves")
         ctx = b.new_context(reduced_motion="reduce", **PHONE)
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         drawn(pg, "pad")
         pg.evaluate(SAMPLER)
         post(pg)
@@ -466,7 +466,7 @@ with sync_playwright() as p:
         def shaped(ed, size, shape, theme="light", caption=CAPTION):
             ctx = b.new_context(color_scheme=theme, **{"phone": PHONE, "desk": DESK, "tall window": TALLWIN}[size])
             pg = ctx.new_page()
-            goto(pg, "/" if ed == "Pad" else "/flip")
+            goto(pg, "/skribl-pad" if ed == "Pad" else "/flip")
             w, h = SHAPES[shape]
             pg.evaluate(f"() => {'establishEditorCanvas' if ed == 'Pad' else 'applyCanvasSize'}({w}, {h})")
             pg.wait_for_timeout(500)
@@ -563,7 +563,7 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- where to go next
     if part("next"):
         print("\nWHERE TO GO NEXT: Make another, both editors, with New Skribl's Undo")
-        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+        for ed, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             ctx = b.new_context(**PHONE)
             pg = ctx.new_page()
             goto(pg, path)
@@ -594,7 +594,7 @@ with sync_playwright() as p:
 
     if part("home"):
         print("\nBACK TO THE SITE, only when the site named it")
-        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+        for ed, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             ctx = b.new_context(**PHONE)
             pg = ctx.new_page()
             goto(pg, path)
@@ -622,7 +622,7 @@ with sync_playwright() as p:
         print("\nTHE X")
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         drawn(pg, "pad")
         post(pg, public=False)
         pg.wait_for_timeout(500)
@@ -641,7 +641,7 @@ with sync_playwright() as p:
         for app in (True, False):
             ctx = b.new_context(**PHONE)
             pg = ctx.new_page()
-            goto(pg, "/")
+            goto(pg, "/skribl-pad")
             if app:
                 pg.evaluate("() => document.documentElement.setAttribute('data-skribl-app', '')")
             drawn(pg, "pad")
@@ -696,7 +696,7 @@ with sync_playwright() as p:
     if part("reason"):
         print("\nTHE REASON, IN A CALM CARD RIGHT ABOVE TRY AGAIN")
         said = {}
-        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+        for ed, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             for how in ("offline", "server"):
                 ctx = b.new_context(**PHONE)
                 pg = ctx.new_page()
@@ -745,7 +745,7 @@ with sync_playwright() as p:
               said[("Pad", "offline")])
         # A POST THE PERSON STOPPED (N5): "Not posted", with the danger's plain mark, for nothing went wrong;
         # and pressed again into a server that fails, the failure has his oops again.
-        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+        for ed, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             ctx = b.new_context(**PHONE)
             pg = ctx.new_page()
             goto(pg, path)
@@ -800,7 +800,7 @@ with sync_playwright() as p:
         # While it sends, "Posting…" keeps its place under the button.
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         drawn(pg, "pad")
         held = []
         pg.route("**/api/skribls", lambda route: held.append(route) if route.request.method == "POST" else route.continue_())
@@ -828,7 +828,7 @@ with sync_playwright() as p:
             const e = document.querySelector('#postSheet ' + s); if (!e) continue; const c = getComputedStyle(e);
             out.at[k] = c.fontSize + '/' + c.fontWeight; }
           return out; }"""
-        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+        for ed, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             for size, kw in (("phone", PHONE), ("desk", DESK)):
                 ctx = b.new_context(**kw)
                 pg = ctx.new_page()

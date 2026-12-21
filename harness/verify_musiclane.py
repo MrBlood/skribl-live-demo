@@ -265,7 +265,7 @@ with sync_playwright() as pw:
         got = []
         for face, opts in FACES:
             for scheme in ("light", "dark"):
-                c, pg, errs = editor(b, "Pad", "/", opts=opts, scheme=scheme)
+                c, pg, errs = editor(b, "Pad", "/skribl-pad", opts=opts, scheme=scheme)
                 tk = pg.evaluate(TOKENS)
                 p = pg.evaluate(PAINT)
                 ms = first_turn(p["marks"])
@@ -448,7 +448,7 @@ with sync_playwright() as pw:
 
     print("\nMUSIC LANE — Flip's lane taller for its pictures")
     if part("height"):
-        for _n, _p in (("Flip", "/flip"), ("Pad", "/")):
+        for _n, _p in (("Flip", "/flip"), ("Pad", "/skribl-pad")):
             got = {}
             for face, opts in FACES:
                 c, pg, errs = editor(b, _n, _p, opts=opts)
@@ -571,7 +571,7 @@ with sync_playwright() as pw:
           return (trimStart + getPlaybackDuration() / 1000 - v[0]) / v[1] * cv.clientWidth; }"""
         got = []
         for face, opts, scheme in (("phone", PHONE, "light"), ("desk", DESK, "dark")):
-            c, pg, errs = editor(b, "Pad", "/", opts=opts, scheme=scheme)
+            c, pg, errs = editor(b, "Pad", "/skribl-pad", opts=opts, scheme=scheme)
             pg.evaluate(DOTS); pg.wait_for_timeout(500)
             end, P = pg.evaluate(END), pg.evaluate(PAINT)
             lane, ms = P["lane"] or 26, first_turn(P["marks"])
@@ -594,7 +594,7 @@ with sync_playwright() as pw:
         ALPHA = """(pts) => { const cv = document.getElementById('musicTlCanvas'), d = cv.width / cv.clientWidth, x = cv.getContext('2d');
           return pts.map(([px, py]) => x.getImageData(Math.floor(px * d), Math.floor(py * d), 1, 1).data[3]); }"""
         got = []
-        for name, path in (("Pad", "/"), ("Flip", "/flip")):
+        for name, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             c, pg, errs = editor(b, name, path, opts=DESK, scheme="dark")
             pg.click("#musicTlIn"); pg.wait_for_timeout(700)
             p = pg.evaluate(PAINT)
@@ -613,7 +613,7 @@ with sync_playwright() as pw:
         # the box's rounded corner too, not drawn square over it: just outside
         # the corner's curve, above the mark's middle, the canvas holds no
         # more than the box's own edge does, on the phone's fine pixels.
-        c, pg, errs = editor(b, "Pad", "/", opts=PHONE, scheme="light")
+        c, pg, errs = editor(b, "Pad", "/skribl-pad", opts=PHONE, scheme="light")
         cross = []
         for _ in range(5):                                  # in until a stroke crosses the edge
             pg.click("#musicTlIn"); pg.wait_for_timeout(700)

@@ -330,7 +330,7 @@ with sync_playwright() as p:
         return pg
 
     def pad():
-        pg = page("/")
+        pg = page("/skribl-pad")
         print(f"  ({ENGINE} offers: {pg.evaluate(OFFERS)})")
         draw(pg, "#canvas")
         pts, ink = pg.evaluate("() => strokes.length"), pg.evaluate(INK, "#canvas")

@@ -88,7 +88,7 @@ def page(b, opts=DESK):
     q = c.new_page()
     errs = []
     q.on("pageerror", lambda e: errs.append(str(e)[:200]))
-    browsing.goto(q, BASE, "/")
+    browsing.goto(q, BASE, "/skribl-pad")
     q.wait_for_timeout(500)
     q.evaluate("() => window.SkriblHints && SkriblHints.hide()")
     return c, q, errs
@@ -177,7 +177,7 @@ def old_save(b, base_png):
     c.add_init_script("if (!sessionStorage.getItem('old-save')) { sessionStorage.setItem('old-save', '1');"
                       " localStorage.setItem(%s, %s); }" % (json.dumps(KEY), json.dumps(json.dumps(rec))))
     q = c.new_page()
-    browsing.goto(q, BASE, "/")
+    browsing.goto(q, BASE, "/skribl-pad")
     q.wait_for_timeout(1500)
     q.evaluate("() => window.SkriblHints && SkriblHints.hide()")
     return c, q, bool(rec.get("redoStrokes"))

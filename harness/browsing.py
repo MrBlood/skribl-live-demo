@@ -31,6 +31,10 @@ import time
 
 import waits
 
+# "/" IS THE PAD ONLY WHERE SKRIBL STANDS ALONE (SKRIBL_SOCIAL=0, or a host that
+# asks for index_route); on the harness's servers it is Blooby's Home since Dec
+# 21, and the Pad is asked for by its own address, /skribl-pad. The marker stays
+# listed so that a suite asking "/" for the Pad stops here, by name.
 BOOT_MARKER = {
     "/": "pad", "/skribl-pad": "pad", "/flip": "flip",
     "/library": "library", "/feed": "feed", "/gallery": "gallery",

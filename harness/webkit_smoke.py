@@ -168,7 +168,7 @@ with sync_playwright() as p:
                 done(rec["pg"], broke)
 
     def pad():
-        pg = page("/")
+        pg = page("/skribl-pad")
         draw(pg, "#canvas")
         pts, ink = pg.evaluate("() => strokes.length"), pg.evaluate(INK, "#canvas")
         check("the Pad boots, and a stroke is drawing data and ink on its canvas",

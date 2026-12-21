@@ -238,7 +238,7 @@ def see(pg, v):
 def pad(b):
     ctx = b.new_context(**PHONE)
     pg = ctx.new_page()
-    goto(pg, "/")
+    goto(pg, "/skribl-pad")
     pg.evaluate("(d) => loadSkribl(d)", CAT)
     pg.wait_for_timeout(1200)
     return ctx, pg
@@ -583,14 +583,14 @@ with sync_playwright() as p:
             DONE = "() => !!currentAudioBuffer && !document.querySelector('#musicPickText .mt-pick-listen')"
             ctx3 = b.new_context(**PHONE)
             pg3 = ctx3.new_page()
-            goto(pg3, "/")
+            goto(pg3, "/skribl-pad")
             src3 = pg3.evaluate("() => document.querySelector('script[data-tune]').getAttribute('data-tune')")
             goto(pg3, src3)
             once3 = pg3.evaluate("() => document.getElementById('musicPanel').hasAttribute('data-once')")
             choose_song(pg3, song(4, melody=False))
             pg3.wait_for_function(DONE, timeout=20000)
             tune_line = pg3.evaluate(LINE)
-            goto(pg3, "/")
+            goto(pg3, "/skribl-pad")
             pg3.evaluate("() => openDrawer('music')")
             pg3.wait_for_timeout(500)
             choose_song(pg3, song(4, melody=False))
@@ -1013,7 +1013,7 @@ with sync_playwright() as p:
         pic = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         api = """(b) => fetch(SKRIBL_API_BASE, { method: 'POST', credentials: 'same-origin',
           headers: Object.assign({ 'Content-Type': 'application/json' }, window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
           body: JSON.stringify(b) }).then(async r => [r.status, await r.json().catch(() => null)])"""
@@ -1090,8 +1090,8 @@ with sync_playwright() as p:
             return ctx, pg, row
 
         got = {}
-        for name, path, sel, count in (("pad", "/", "#canvas", "() => strokes.filter((s, i) => i === 0 || s.start).length"),
-                                       ("compose", "/?compose=1", "#canvas", "() => strokes.filter((s, i) => i === 0 || s.start).length"),
+        for name, path, sel, count in (("pad", "/skribl-pad", "#canvas", "() => strokes.filter((s, i) => i === 0 || s.start).length"),
+                                       ("compose", "/skribl-pad?compose=1", "#canvas", "() => strokes.filter((s, i) => i === 0 || s.start).length"),
                                        ("flip", "/flip", "#pad", "() => frames.length")):
             try:
                 ctx, pg, got[name] = one(path, sel, count)
@@ -1152,7 +1152,7 @@ with sync_playwright() as p:
         for where, dev in (("phone", PHONE), ("desk", DESK)):
             ctx = b.new_context(**dev)
             pg = ctx.new_page()
-            goto(pg, "/")
+            goto(pg, "/skribl-pad")
             pg.evaluate("(d) => loadSkribl(d)", CAT)
             pg.wait_for_timeout(1200)
             open_sheet(pg)
@@ -1606,7 +1606,7 @@ with sync_playwright() as p:
         # chosen, and a line drawn on it makes a paper that can draw itself.
         # A new page in the same browser, where Yours is kept (this device).
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         pg.evaluate("(d) => loadSkribl(d)", CAT)
         pg.wait_for_timeout(1200)
         open_sheet(pg)

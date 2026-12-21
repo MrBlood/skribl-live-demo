@@ -400,7 +400,7 @@ with sync_playwright() as p:
     if part("library"):
         print("\nTHE LIBRARY: the list keeps the caption; the stage says it all, each row one line")
         # THE POST SHEET, DRIVEN. Each editor's own sheet, a drawing, a caption.
-        for ed, path in (("Pad", "/"), ("Flip", "/flip")):
+        for ed, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
             c = b.new_context(color_scheme="light", **DESK)
             pg = c.new_page()
             browsing.goto(pg, BASE, path)
@@ -609,7 +609,7 @@ with sync_playwright() as p:
         # THE POSTED! CARD, through the Pad's own sheet, on a phone.
         c = b.new_context(color_scheme="dark", **PHONE)
         pg = c.new_page()
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         pg.wait_for_timeout(900)
         pg.evaluate("() => { window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide(); }")
         box = pg.locator("#canvas").bounding_box()

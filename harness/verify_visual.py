@@ -149,13 +149,13 @@ with sync_playwright() as p:
         # so this Pad can never set its marker. That is the whole assertion —
         # the editor must not be blank in the window a visitor sits in while
         # app.js downloads, which is the regression a user photographed.
-        browsing.goto(pg, BASE, "/", require_boot=False)
+        browsing.goto(pg, BASE, "/skribl-pad", require_boot=False)
         frame_checks(pg, "editor pre-JS", vw)
         pg.close()
 
     print("\nVISUAL — the editor, settled")
     pg = ctx.new_page()
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     for vw, vh in VIEWPORTS:
         pg.set_viewport_size({"width": vw, "height": vh})
         pg.wait_for_timeout(350)
@@ -229,7 +229,7 @@ with sync_playwright() as p:
     # This lives in verify_visual.py rather than verify_flipmotion.py precisely so
     # it cannot be satisfied by fixing one surface: it asserts the same property of
     # each, in one place, in one loop.
-    for _label, _path, _input in (("Pad", "/", "#photoInput"), ("Flip", "/flip", None)):
+    for _label, _path, _input in (("Pad", "/skribl-pad", "#photoInput"), ("Flip", "/flip", None)):
         _pg = ctx.new_page()
         _pg.set_viewport_size({"width": 1100, "height": 950})
         _pg.goto(BASE + _path, wait_until="load")

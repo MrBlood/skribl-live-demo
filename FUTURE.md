@@ -2202,7 +2202,15 @@ walk", a drawing as something that happens in time) and Blooby (the face of
 the brand). Nothing is chosen. The owner shelved the trademark search ("not
 sure about the trademark search quite yet. shelve it for now"). The two
 lettered marks are kept in docs/brand/wordmark-linewalk.svg and
-docs/brand/wordmark-blooby.svg. Before any name is used: a real trademark
+docs/brand/wordmark-blooby.svg. SINCE DEC 21 THERE IS A REASON TO TAKE THE
+SEARCH OFF THE SHELF: blooby.me, somebody else's (the owner, that afternoon),
+is a desktop app called Blooby, a drawn mascot for each of a programmer's
+Claude Code sessions, free with more mascots for credits (read off its front
+page that day). It does another job, but it has the name, and a character to
+go with it. Cal's advice then: have the search made before friends are
+invited or the lock comes off, while a change is still cheap; whose name it
+is, is a lawyer's to say (docs/LAWYER-NOTE.md, question 8), and a search may
+cost money, so it is asked first. Before any name is used: a real trademark
 search, then a domain (it costs money, so it is asked first); then Blooby's
 card and the first hello redrawn, and the name people see changed in the
 few hundred places it is written (the code's own name can stay).
@@ -3567,7 +3575,7 @@ artist comes back when they want to. The first step, if the owner ever
 wants one, would be 1 and 2 together, mocked: a work's tries and "This is
 it".
 
-## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob")
+## 6bd. Blooby at the top of blooby.app, and BloobToob's address (owner, Dec 21: "I noticed the address still says /flows not /bloobtoob") — DECIDED: A, everything at the top
 
 The owner, Dec 21, early afternoon, in order (each kept on one line, as typed):
 
@@ -3603,11 +3611,41 @@ CAL'S READING, until the owner says otherwise:
   /social/ address.
 - WAITED FOR on the owner's "Should we wait until next session?" (Cal: yes;
   nothing is broken, old links work, only the owner gets past the lock, and
-  deciding the top first saves a second move). The next session asks
-  first: the top of blooby.app, as a plan with its addresses before and
-  after (A, everything at the top; B, /social stays and BloobToob's address
-  alone moves), Cal's pick said with it; then BloobToob's address in
-  whichever is picked.
+  deciding the top first saves a second move).
+
+DECIDED, the same afternoon, in the next session. Cal gave the plan with its
+addresses before and after (A, everything at the top; B, /social stays and
+BloobToob's address alone moves) and picked A. The owner, about 4 PM (each
+kept on one line, as typed):
+
+"Here are some ideas for future.  Bloobtoob.com is owned by me and could be its own thing.  Not sure yet.  There is a Blooby.me that is a Claude app.  If I keep everything at blooby.app, what would be the best way for this to proceed and be as neat and tidy as it can be?  Also, how does Bluesky do it?  Think about this and talk to me."
+
+Then, to Cal's answer (one house with several front doors: every page of
+Blooby's at the top of blooby.app, BloobToob at /bloobtoob, and
+bloobtoob.com, the owner's, forwarding to it):
+
+"blooby.me is someone else's.  One house at blooby.app with bloobtoob forwarding in for now."
+
+And as it was being built:
+
+"This seems complicated.  Double check everything, then a more macro check.  Wow this is important.  Better get this right."
+
+How it is built, and its checks: DECISIONS.md, "Blooby at the top of
+blooby.app, and BloobToob at /bloobtoob".
+
+WHAT CAL SAID OF THE REST, on file for when it is wanted:
+- HOW BLUESKY DOES IT: the whole app at one address, bsky.app; a person at
+  /profile/<name> and their post under that; Messages and Settings at the
+  top, no folder in front; the company's own pages (its blog, its guides) at
+  another, bsky.social. Blooby takes the first and makes it shorter,
+  blooby.app/@mira: with the @, nobody's name can ever be a page's address.
+  A site of the company's own can wait for a reason.
+- BLOOBTOOB.COM AS ITS OWN THING, NOT NOW: a passkey belongs to one address,
+  so people would sign in twice, and the drawings and their draw-backs would
+  be in two places. Should it ever grow into something people watch without
+  joining, the name is already the owner's. The forwarding is the owner's to
+  set, where the name was bought (its steps: DECISIONS.md, the same entry).
+- BLOOBY.ME IS SOMEBODY ELSE'S PRODUCT UNDER BLOOBY'S NAME (6aj, below it).
 
 ## 7. The honest state
 

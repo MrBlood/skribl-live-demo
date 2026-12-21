@@ -218,7 +218,7 @@ with sync_playwright() as p:
     pg.add_init_script(AS_IPHONE)
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     check("the module loaded and knows it is on iOS",
           pg.evaluate("() => !!window.SkriblAudioSession && window.SkriblAudioSession._isIOS()"))
     check("nothing is held before anything asks for sound",
@@ -265,7 +265,7 @@ with sync_playwright() as p:
     # The gap that let this be reported by a person: verify_audiostate drives
     # preview under a hung unlock and asserts the plumbing; nothing asserted
     # that sound comes out on the ordinary path.
-    for path, label in [("/", "Pad"), ("/flip", "Flip")]:
+    for path, label in [("/skribl-pad", "Pad"), ("/flip", "Flip")]:
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(TAP)
         pg.goto(BASE + path, wait_until="load")
@@ -495,7 +495,7 @@ with sync_playwright() as p:
         return Promise.reject(new DOMException('blocked', 'NotAllowedError'));
       };
     """)
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     rejected = pg.evaluate("""() => new Promise(res => {
         window.SkriblAudioSession.claim();
         setTimeout(() => res(window.SkriblAudioSession.active()), 300); })""")
@@ -534,7 +534,7 @@ with sync_playwright() as p:
     # music has nothing to be heard and must not claim (a lock-screen entry
     # for silence).
     print("\n7 — THE EDITORS' PLAY HOLDS THE SESSION WHEN THERE IS MUSIC")
-    for editor, route, play_id in (("Pad", "/", "playBtn"), ("Flip", "/flip", "play")):
+    for editor, route, play_id in (("Pad", "/skribl-pad", "playBtn"), ("Flip", "/flip", "play")):
         for music in (True, False):
             pg = b.new_page(viewport={"width": 1280, "height": 900})
             pg.add_init_script(AS_IPHONE)
@@ -592,7 +592,7 @@ with sync_playwright() as p:
         if (this.src && this.src.indexOf('data:audio/wav') === 0 && this.loop) window.__order.push('claim');
         return _play.apply(this, arguments);
       };"""
-    for editor, route, play_id in (("Pad", "/", "playBtn"), ("Flip", "/flip", "play")):
+    for editor, route, play_id in (("Pad", "/skribl-pad", "playBtn"), ("Flip", "/flip", "play")):
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.add_init_script(AS_IPHONE)
         pg.add_init_script(ORDER)

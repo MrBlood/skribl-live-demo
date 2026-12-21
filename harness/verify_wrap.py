@@ -128,7 +128,7 @@ def post(pg, title):
 def open_pad(b):
     ctx = b.new_context(**PHONE)
     pg = ctx.new_page()
-    goto(pg, "/")
+    goto(pg, "/skribl-pad")
     pg.evaluate("(d) => loadSkribl(d)", CAT)
     pg.wait_for_timeout(1200)
     pg.click("#postBtn")
@@ -237,7 +237,7 @@ with sync_playwright() as p:
         def fresh_pad():
             ctx = b.new_context(**PHONE)
             pg = ctx.new_page()
-            goto(pg, "/")
+            goto(pg, "/skribl-pad")
             cv = pg.locator("#canvas").bounding_box()
             for x0, y0, x1, y1 in ((0.2, 0.2, 0.8, 0.25), (0.2, 0.5, 0.8, 0.55), (0.2, 0.8, 0.8, 0.85)):
                 pg.mouse.move(cv["x"] + cv["width"] * x0, cv["y"] + cv["height"] * y0)

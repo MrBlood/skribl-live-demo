@@ -169,7 +169,7 @@ with sync_playwright() as p:
                         " here: location.pathname })")
     check("tapping Flip with an un-durable drawing raises the leave sheet",
           state["sheet"] is True, str(state))
-    check("and navigation did NOT happen", state["here"] == "/", state["here"])
+    check("and navigation did NOT happen", state["here"] == "/skribl-pad", state["here"])
     ctx.close()
 
     # ---------- 3. media bytes round-trip through IndexedDB ------------------
@@ -273,7 +273,7 @@ with sync_playwright() as p:
     # real work here may treat empty as a deliberate clear.
     print("\nIDLE TAB — flushing an empty fresh session leaves the stored draft alone")
     for path, key, plant in [
-        ("/", "skribl_autosave_v1",
+        ("/skribl-pad", "skribl_autosave_v1",
          "{version:1, savedAt:'2026-01-01T00:00:00Z', strokes:[{x:1,y:1}],"
          " strokeGroups:[1], background:{color:'#fff'}}"),
         # Flip auto-restores a healthy draft (no banner), which makes the tab
@@ -293,7 +293,7 @@ with sync_playwright() as p:
         pg.add_init_script(f"localStorage.setItem('{key}', JSON.stringify({plant}));")
         pg.goto(f"{BASE}{path}", wait_until="load")
         pg.wait_for_timeout(900)
-        if path == "/":
+        if path == "/skribl-pad":
             # Do NOT touch the banner — the draft is unclaimed, which is the point.
             pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); }")
         survived = pg.evaluate(
@@ -304,7 +304,7 @@ with sync_playwright() as p:
               document.dispatchEvent(new Event('visibilitychange'));
               return localStorage.getItem('{key}') !== null;
             }}""")
-        check(f"{'Pad' if path == '/' else 'Flip'}: the stored draft survives an idle flush",
+        check(f"{'Pad' if path == '/skribl-pad' else 'Flip'}: the stored draft survives an idle flush",
               survived is True,
               "an empty fresh tab's visibilitychange flush deleted a pre-existing draft")
         ctx.close()

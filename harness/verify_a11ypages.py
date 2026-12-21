@@ -229,7 +229,7 @@ _GRIDPX = """(id) => { const g = document.getElementById(id); if (!g || !g.width
     return [d[0], d[1], d[2], d[3]]; }"""
 with sync_playwright() as _hp:
     _hb = _hp.chromium.launch()
-    for _route, _grid in (("/", "padGrid"), ("/flip", "flipGrid")):
+    for _route, _grid in (("/skribl-pad", "padGrid"), ("/flip", "flipGrid")):
         for _ground in (_CANVAS, "#ffffff", "#f6f2ea"):
             _pg = _hb.new_page(viewport={"width": 390, "height": 844})
             browsing.goto(_pg, BASE, _route)
@@ -377,7 +377,7 @@ with sync_playwright() as _pt:
     # drawing for every state. Each page is driven by element.click() and its
     # mouse is never left over a control (section 17 says why).
     _pages = {}
-    for _ed, _path in (("Pad", "/"), ("Flip", "/flip")):
+    for _ed, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         for _form, _vp, _mob in (("phone", {"width": 402, "height": 874}, True),
                                  ("desk", {"width": 1280, "height": 860}, False)):
             _cx = _bt.new_context(viewport=_vp, color_scheme="dark", is_mobile=_mob, has_touch=_mob)
@@ -610,7 +610,7 @@ with sync_playwright() as _pt:
                 _pg.wait_for_timeout(350)
         _cx.close()
 
-    for _ed, _path in (("Pad", "/"), ("Flip", "/flip")):
+    for _ed, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         _cx = _bt.new_context(viewport={"width": 402, "height": 874}, color_scheme="light",
                               is_mobile=True, has_touch=True)
         _cx.add_init_script("try{localStorage.setItem('skribl_theme_v1','light')}catch(e){}")
@@ -721,7 +721,7 @@ with sync_playwright() as _pn:
     _bn = _pn.chromium.launch()
     for _form, _vp, _mob in (("desk", {"width": 1280, "height": 860}, False),
                              ("phone", {"width": 402, "height": 874}, True)):
-        for _ed, _path, _more in (("Pad", "/", "#menuBtn"), ("Flip", "/flip", "#moreBtn")):
+        for _ed, _path, _more in (("Pad", "/skribl-pad", "#menuBtn"), ("Flip", "/flip", "#moreBtn")):
             _cx = _bn.new_context(viewport=_vp, is_mobile=_mob, has_touch=_mob)
             _pg = _cx.new_page()
             browsing.goto(_pg, BASE, _path)
@@ -770,7 +770,7 @@ _HOVER_RULES = r"""() => { const bad = []; let seen = 0, sheets = 0;
   return { bad, seen, sheets }; }"""
 with sync_playwright() as _ph:
     _bh = _ph.chromium.launch()
-    for _name, _path in (("Pad", "/"), ("Flip", "/flip"), ("the player", "/s/" + _pid)):
+    for _name, _path in (("Pad", "/skribl-pad"), ("Flip", "/flip"), ("the player", "/s/" + _pid)):
         _pg = _bh.new_page(viewport={"width": 402, "height": 874})
         browsing.goto(_pg, BASE, _path)
         _pg.wait_for_timeout(500)
@@ -846,7 +846,7 @@ with sync_playwright() as _pw:
                                          is_mobile=True, has_touch=True)),
                          ("desk", dict(viewport={"width": 1280, "height": 900}))):
         _ctx = _bw.new_context(**_opts)
-        for _name, _path in (("the Pad", "/"), ("Flip", "/flip"), ("the Gallery", "/gallery"),
+        for _name, _path in (("the Pad", "/skribl-pad"), ("Flip", "/flip"), ("the Gallery", "/gallery"),
                              ("the Library", "/library"), ("the feed", "/feed"),
                              ("a share link", "/s/" + _wj["id"])):
             _pg = _ctx.new_page()
@@ -932,14 +932,14 @@ with sync_playwright() as _pw:
         _pg = _ctx.new_page()
         _read = {}
         # The Pad at rest, then its drawers.
-        _boot20(_pg, "/", "pad")
+        _boot20(_pg, "/skribl-pad", "pad")
         _read["the Pad"] = _pg.evaluate(_SMALL)
         browsing.pad_drawer(_pg, "draw")
         _pg.evaluate("() => { const r = document.getElementById('recentRow'); if (r) r.hidden = false; }")
         _pg.wait_for_timeout(200)
         _read["the draw drawer, with Recent"] = _pg.evaluate(_SMALL)
         _at = _pg.evaluate(_AT, _WAS10["the draw drawer, with Recent"])
-        _boot20(_pg, "/", "pad")
+        _boot20(_pg, "/skribl-pad", "pad")
         _pg.click('[data-tool="shape"]'); _pg.wait_for_timeout(300)
         if _pg.evaluate("() => document.getElementById('shapePop').hidden"):
             _pg.click('[data-tool="shape"]'); _pg.wait_for_timeout(300)
@@ -947,13 +947,13 @@ with sync_playwright() as _pw:
         _pg.wait_for_timeout(300)
         _read["the shape card, Sides"] = _pg.evaluate(_SMALL)
         _at += _pg.evaluate(_AT, _WAS10["the shape card, Sides"])
-        _boot20(_pg, "/", "pad")
+        _boot20(_pg, "/skribl-pad", "pad")
         _pg.evaluate("() => openHelpDrawer()"); _pg.wait_for_timeout(600)
         _pg.evaluate("() => { document.getElementById('helpWatch').hidden = true; document.getElementById('helpLook').hidden = false; }")
         _pg.wait_for_timeout(500)
         _read["How it works, its tip counts"] = _pg.evaluate(_SMALL)
         _at += _pg.evaluate(_AT, _WAS10["How it works, its tip counts"])
-        _boot20(_pg, "/", "pad")
+        _boot20(_pg, "/skribl-pad", "pad")
         _pg.click("#mediaOpenBtn"); _pg.wait_for_timeout(300)
         _pg.evaluate("() => { const t = document.getElementById('mediaTabMusic'); if (t) t.click(); }")
         _pg.wait_for_timeout(300)

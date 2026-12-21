@@ -232,7 +232,7 @@ def waited(pg, cond, timeout):
         return False
 
 
-def pad(b, view, rate=1, path="/"):
+def pad(b, view, rate=1, path="/skribl-pad"):
     c = b.new_context(**view)
     pg = c.new_page()
     errs = []

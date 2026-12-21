@@ -109,7 +109,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     try:
         page = br.new_page(viewport={"width": 1280, "height": 950})
-        browsing.goto(page, BASE, "/")
+        browsing.goto(page, BASE, "/skribl-pad")
 
         print("\nSETUP — one 22%-alpha stroke, drawn with the mouse")
         check("stroke layers are ON, which is what this fix protects",

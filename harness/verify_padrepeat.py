@@ -177,10 +177,10 @@ def pad(b, opts=DESK, ctx=None, repeat=None, song=SONG, rate="2"):
     pg = c.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("""([r, rep]) => { localStorage.setItem('skribl_replay_rate', r);
       if (rep === null) localStorage.removeItem('skribl_replay_repeat'); else localStorage.setItem('skribl_replay_repeat', rep); }""", [rate, repeat])
-    browsing.goto(pg, BASE, "/")
+    browsing.goto(pg, BASE, "/skribl-pad")
     pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide && window.SkriblHints.hide()")
     box = pg.locator("#canvas").bounding_box()
     for k in range(3):
@@ -340,7 +340,7 @@ with sync_playwright() as p:
         both = pg.evaluate("() => [...document.querySelectorAll('.rl-repeat')].map(x => x.getAttribute('aria-pressed'))")
         kept = pg.evaluate("() => localStorage.getItem('skribl_replay_repeat')")
         pg.click("#playBtn"); pg.wait_for_timeout(150)
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         z = pg.evaluate(BTN, "#padSpeed .rl-repeat")
         check("Repeat is remembered across a reload, on and off, and the pill, the line and the bar's end say the same",
               a["pressed"] == "true" and a["lit"] and both == ["false", "false", "false"] and kept == "0" and z["pressed"] == "false" and not z["lit"],

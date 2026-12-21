@@ -166,7 +166,7 @@ with sync_playwright() as _b2:
     _br2 = _b2.chromium.launch()
     for _nm, _path, _open in (
         # Both editors open the draw drawer from the pen, tapped again (a fresh page holds the pen).
-        ("pad",  "/",     "() => { if (_padDrawerCtl.current() !== 'draw') document.getElementById('penToolBtn').click(); }"),
+        ("pad",  "/skribl-pad",     "() => { if (_padDrawerCtl.current() !== 'draw') document.getElementById('penToolBtn').click(); }"),
         ("flip", "/flip", "() => { if (_flipDrawerCtl.current() !== 'draw') document.getElementById('penToolBtn').click(); }"),
     ):
         _c2 = _br2.new_context(viewport={"width": 1100, "height": 900})
@@ -404,7 +404,7 @@ with sync_playwright() as _b5:
     _br5 = _b5.chromium.launch()
     _curves = {}
     for _nm5, _path5, _call5, _open5 in (
-        ("pad",  "/",     "(r) => pressureSize({pointerType:'pen', pressure:r}, 10, false)",
+        ("pad",  "/skribl-pad",     "(r) => pressureSize({pointerType:'pen', pressure:r}, 10, false)",
          "() => { if (_padDrawerCtl.current() !== 'draw') document.getElementById('penToolBtn').click(); }"),
         ("flip", "/flip", "(r) => sizeFor({pointerType:'pen', pressure:r}, 10)",
          "() => { if (_flipDrawerCtl.current() !== 'draw') document.getElementById('penToolBtn').click(); }"),
@@ -495,7 +495,7 @@ def _wobble(_pg, _sel, _shift):
 
 with sync_playwright() as _b6:
     _br6 = _b6.chromium.launch()
-    for _nm6, _path6, _sel6 in (("pad", "/", "#canvas"), ("flip", "/flip", "#pad")):
+    for _nm6, _path6, _sel6 in (("pad", "/skribl-pad", "#canvas"), ("flip", "/flip", "#pad")):
         _res6 = {}
         for _sh in (False, True):
             _c6 = _br6.new_context(viewport={"width": 1100, "height": 900})
@@ -541,7 +541,7 @@ print("\nV213i — tool, size and grid shortcuts on both editors")
 with sync_playwright() as _b7:
     _br7 = _b7.chromium.launch()
     for _nm7, _path7, _sizeId, _eraserExpr in (
-        ("pad",  "/",     "brushSizeRange", "() => tool === 'eraser'"),
+        ("pad",  "/skribl-pad",     "brushSizeRange", "() => tool === 'eraser'"),
         ("flip", "/flip", "size",           "() => !!erasing"),
     ):
         _c7 = _br7.new_context(viewport={"width": 1100, "height": 900})
@@ -849,7 +849,7 @@ _MIR_FLIP = """() => { const f=frames[idx]; return {groups:f.strokeGroups.length
 with sync_playwright() as _b9:
     _br9 = _b9.chromium.launch()
     for _nm9, _path9, _sel9, _q9, _rec9 in (
-        ("pad", "/", "#canvas", _MIR_PAD, True),
+        ("pad", "/skribl-pad", "#canvas", _MIR_PAD, True),
         ("flip", "/flip", "#pad", _MIR_FLIP, False),
     ):
         _seen9 = {}
@@ -1157,7 +1157,7 @@ def _bstroke(_pg, _sel, _fast):
 with sync_playwright() as _b11:
     _br11 = _b11.chromium.launch()
     for _nm11, _path11, _sel11, _rec11 in (
-        ("pad", "/", "#canvas", True), ("flip", "/flip", "#pad", False),
+        ("pad", "/skribl-pad", "#canvas", True), ("flip", "/flip", "#pad", False),
     ):
         _c11 = _br11.new_context(viewport={"width": 1200, "height": 950})
         _p11 = _c11.new_page()
@@ -1695,7 +1695,7 @@ _mkwav(_WA, 3.0, 220); _mkwav(_WB, 9.0, 440)
 
 with sync_playwright() as _b16:
     _br16 = _b16.chromium.launch()
-    for _nm16, _path16 in (("pad", "/"), ("flip", "/flip")):
+    for _nm16, _path16 in (("pad", "/skribl-pad"), ("flip", "/flip")):
         _c16 = _br16.new_context(viewport={"width": 1100, "height": 900})
         _c16.add_init_script(_DGATE)
         _p16 = _c16.new_page()
@@ -2105,7 +2105,7 @@ with sync_playwright() as _bmd:
     _pmd = _brmd.new_page(viewport={"width": 1280, "height": 1000})
     _errs_md = []
     _pmd.on("pageerror", lambda e: _errs_md.append(str(e)))
-    browsing.goto(_pmd, BASE, "/")
+    browsing.goto(_pmd, BASE, "/skribl-pad")
 
     check("no page error from the carved bundle", not _errs_md,
           "; ".join(_errs_md[:2]))
@@ -2228,7 +2228,7 @@ def _ink_stroke(pg, cv, plan):
 
 with sync_playwright() as _bi:
     _bri = _bi.chromium.launch()
-    for _nm, _path, _canvas in (("pad", "/", "#canvas"), ("flip", "/flip", "#pad")):
+    for _nm, _path, _canvas in (("pad", "/skribl-pad", "#canvas"), ("flip", "/flip", "#pad")):
         _ci = _bri.new_context(viewport={"width": 1100, "height": 900})
         _pi = _ci.new_page()
         _pi.goto(BASE + _path, wait_until="load"); _pi.wait_for_timeout(800)

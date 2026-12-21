@@ -70,7 +70,7 @@ with sync_playwright() as sp:
     # player's byte ratchet is currently red. Assert the absence, or "Flip-only"
     # is a claim rather than a fact.
     pg2 = b.new_page()
-    browsing.goto(pg2, BASE, "/")
+    browsing.goto(pg2, BASE, "/skribl-pad")
     check("and is NOT loaded on Pad, which shares app.js with the player",
           pg2.evaluate("() => typeof KeyRegistry === 'undefined'"),
           "app.js is the player's file; a lib it needs would ship to every "

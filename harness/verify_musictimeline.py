@@ -122,7 +122,7 @@ from PIL import Image  # noqa: E402
 # whole, playhead, restart, cut, bake, post) one part. A real run sets neither.
 ONLY = os.environ.get("MUSICTL_ONLY", "")
 PART = os.environ.get("MUSICTL_PART", "")
-EDITORS = [e for e in (("Pad", "/"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
+EDITORS = [e for e in (("Pad", "/skribl-pad"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
 
 
 def eds(name):

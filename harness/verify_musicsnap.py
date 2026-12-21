@@ -94,7 +94,7 @@ import waits  # noqa: E402
 # A real run sets neither.
 ONLY = os.environ.get("MUSICSNAP_ONLY", "")
 PART = os.environ.get("MUSICSNAP_PART", "")
-EDITORS = [e for e in (("Pad", "/"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
+EDITORS = [e for e in (("Pad", "/skribl-pad"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
 
 
 def eds(name):

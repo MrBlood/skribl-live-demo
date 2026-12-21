@@ -126,7 +126,7 @@ import waits  # noqa: E402
 # one part, so a row can be shown red in seconds. A real run sets neither.
 ONLY = os.environ.get("MUSICDOORS_ONLY", "")
 PART = os.environ.get("MUSICDOORS_PART", "")
-EDITORS = [e for e in (("Pad", "/"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
+EDITORS = [e for e in (("Pad", "/skribl-pad"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
 
 
 def part(name):
@@ -660,7 +660,7 @@ with sync_playwright() as pw:
     # drawing changing, not the person: the line says only that it no longer
     # fits, and the way back fits the drawing as it is now.
     if part("pick") and (not ONLY or ONLY == "Pad"):
-        c, pg, _ = editor(b, "Pad", "/", drawn=False, song=None)
+        c, pg, _ = editor(b, "Pad", "/skribl-pad", drawn=False, song=None)
         box = pg.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(); return { x: r.x, y: r.y }; }")
         for row in (0, 1):
             pg.mouse.move(box["x"] + 60, box["y"] + 60 + row * 90); pg.mouse.down()
@@ -686,7 +686,7 @@ with sync_playwright() as pw:
     # person rounds what they read: a drawing 4.448s long was "4.4 seconds"
     # over a line saying 4.45s. Built point by point, 8ms apart.
     if part("pick") and (not ONLY or ONLY == "Pad"):
-        c, pg, _ = editor(b, "Pad", "/", drawn=False, song=None)
+        c, pg, _ = editor(b, "Pad", "/skribl-pad", drawn=False, song=None)
         pg.evaluate("""() => { strokes.length = 0;
             for (let k = 0; k <= 556; k++) strokes.push({ x: 0.2 + k * 0.001, y: 0.4, color: '#7c5cff', size: 6, t: k * 8, start: k === 0 });
             strokeGroups.length = 0; strokeGroups.push(strokes.length); updateDrawingTimeLabels(); }""")

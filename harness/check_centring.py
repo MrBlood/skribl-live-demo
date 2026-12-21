@@ -245,7 +245,7 @@ def _centroid(w):
 
 def where(pg):
     """The page a note is about: its address after the server's."""
-    return pg.url.removeprefix(BASE)[:30] or "/"
+    return pg.url.removeprefix(BASE)[:30] or "/skribl-pad"
 
 
 MOVING = []   # controls whose own patch kept changing with nothing hidden
@@ -771,13 +771,13 @@ def scenarios(fx):
     idp = fx["url"].rsplit("/", 1)[-1]
     seed = "(" + SEED_POSTED + ")(" + json.dumps({"id": idp, "url": fx["url"], "tok": fx.get("deleteToken")}) + ");"
     return [
-        ("/", pad_states, {}, [seed], {}, None),
+        ("/skribl-pad", pad_states, {}, [seed], {}, None),
         ("/flip", flip_states, {}, [seed], {}, None),
         ("/flip", flip_stamps_empty, {}, [], {}, None),
-        ("/?compose=1", lambda pg: compose_states(pg, "#menuBtn", "#flipBtn"), {}, [], {}, None),
+        ("/skribl-pad?compose=1", lambda pg: compose_states(pg, "#menuBtn", "#flipBtn"), {}, [], {}, None),
         ("/flip?compose=1", lambda pg: compose_states(pg, "#moreBtn", "#padBtn"), {}, [], {}, None),
-        ("/", lambda pg: iphone_states(pg, "#menuBtn"), {"user_agent": IPHONE_UA}, [], {}, {"phone", "short"}),
-        ("/", lambda pg: standalone_states(pg, "#menuBtn"), {}, ["Object.defineProperty(navigator, 'standalone', { get: () => true });"], {}, None),
+        ("/skribl-pad", lambda pg: iphone_states(pg, "#menuBtn"), {"user_agent": IPHONE_UA}, [], {}, {"phone", "short"}),
+        ("/skribl-pad", lambda pg: standalone_states(pg, "#menuBtn"), {}, ["Object.defineProperty(navigator, 'standalone', { get: () => true });"], {}, None),
         ("/library", library_states, {}, [seed, "(" + SHARE_STUB + ")();"], {}, None),
         ("/gallery", gallery_states, {}, [], {}, None),
         ("/gallery", error_states, {}, [], {"**/api/skribls?*": 500}, None),
@@ -785,11 +785,11 @@ def scenarios(fx):
         ("/feed", error_states, {}, [], {"**/api/skribls?limit=*": 500}, None),
         (fx["url"], player_states, {}, [], {}, None),
         (fx["url"], error_states, {}, [], {"**/api/skribls/" + idp: 500}, None),
-        ("/", lambda pg: (yield from help_error(pg, "#menuBtn", "#helpItem")), {}, [], {"**/help/demos/**": 500}, None),
+        ("/skribl-pad", lambda pg: (yield from help_error(pg, "#menuBtn", "#helpItem")), {}, [], {"**/help/demos/**": 500}, None),
         ("/gallery", signed_states, {}, [], {"**/api/skribls?limit=24&sort=*": with_cursor()}, None),
         ("/library", signed_states, {}, [SIGNED_IN], {"**/api/skribls?limit=24&user_id=*": 500}, None),
         ("/library", signed_states, {}, [SIGNED_IN], {"**/api/skribls?limit=24&user_id=*": with_cursor("/api/skribls?limit=24")}, None),
-        ("/", drafts_blocked, {}, [IDB_BLOCKED], {}, None),
+        ("/skribl-pad", drafts_blocked, {}, [IDB_BLOCKED], {}, None),
     ]
 
 

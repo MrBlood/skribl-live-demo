@@ -154,7 +154,7 @@ with sync_playwright() as p:
     # exposes SkriblFlipTools (verify_tray drives both), so the claim can just
     # be checked.
     _pad = browser.new_page(viewport={"width": 1100, "height": 900})
-    browsing.goto(_pad, BASE, "/")
+    browsing.goto(_pad, BASE, "/skribl-pad")
     _pad_tools = _pad.evaluate("() => window.SkriblPadTools"
                                " ? window.SkriblPadTools.list().map(t => t.id || t) : null")
     check("Pad's tool registry was readable at all",

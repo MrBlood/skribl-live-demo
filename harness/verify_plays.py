@@ -166,7 +166,7 @@ with sync_playwright() as p:
         pg = ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        browsing.goto(pg, BASE, "/")
+        browsing.goto(pg, BASE, "/skribl-pad")
         draw_on_pad(pg)
         open_sheet(pg)
         row = pg.evaluate(ROW)
@@ -201,7 +201,7 @@ with sync_playwright() as p:
             # THE AUTOSAVE: the page again, the drawing and its pick with it.
             pg.evaluate("() => { if (typeof saveNow === 'function') saveNow(); }")
             pg.wait_for_timeout(600)
-            browsing.goto(pg, BASE, "/")
+            browsing.goto(pg, BASE, "/skribl-pad")
             pg.wait_for_timeout(600)
             open_sheet(pg)
             check("the page again (its autosave): the sheet says On a loop, as it was left",

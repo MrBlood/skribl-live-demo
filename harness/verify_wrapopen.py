@@ -496,7 +496,7 @@ def post(pg, title):
 def pad(b):
     ctx = b.new_context(**PHONE)
     pg = ctx.new_page()
-    goto(pg, "/")
+    goto(pg, "/skribl-pad")
     pg.evaluate("(d) => loadSkribl(d)", CAT)
     pg.wait_for_timeout(1200)
     return ctx, pg
@@ -682,7 +682,7 @@ with sync_playwright() as p:
         pic = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         api = """(b) => fetch(SKRIBL_API_BASE, { method: 'POST', credentials: 'same-origin',
           headers: Object.assign({ 'Content-Type': 'application/json' }, window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
           body: JSON.stringify(b) }).then(async r => [r.status, await r.json().catch(() => null)])"""
@@ -1128,7 +1128,7 @@ with sync_playwright() as p:
                         thumbnailTile=pic)
         ctx = b.new_context(**PHONE)
         pg = ctx.new_page()
-        goto(pg, "/")
+        goto(pg, "/skribl-pad")
         api = """(b) => fetch(SKRIBL_API_BASE, { method: 'POST', credentials: 'same-origin',
           headers: Object.assign({ 'Content-Type': 'application/json' }, window.SKRIBL_CSRF_TOKEN ? { 'X-Skribl-CSRF': SKRIBL_CSRF_TOKEN } : {}),
           body: JSON.stringify(b) }).then(async r => [r.status, await r.json().catch(() => null)])"""

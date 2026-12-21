@@ -147,7 +147,7 @@ with sync_playwright() as p:
     pad = ctx.new_page()
     pad.on("pageerror", lambda e: pad_errors.append(str(e)))
     pad.on("request", lambda r: pad_reqs.append(r.url))
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     load_gifenc(pad)
     d = pad.evaluate(API)
     check("Pad exposes the same global", d["hasGlobal"] and d["hasEncoder"])

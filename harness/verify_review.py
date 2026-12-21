@@ -1055,7 +1055,7 @@ with sync_playwright() as p7:
     pad7 = ctx7.new_page()
     perr7 = []
     pad7.on("pageerror", lambda e: perr7.append(str(e)))
-    browsing.goto(pad7, BASE, "/")
+    browsing.goto(pad7, BASE, "/skribl-pad")
     res = pad7.evaluate("""async (b64) => {
         const out = {};
         const text = () => new Uint8Array([104,101,108,108,111,33]);

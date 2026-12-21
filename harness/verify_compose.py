@@ -418,7 +418,7 @@ with sync_playwright() as sp:
     pad = b.new_page(viewport={"width": 1180, "height": 900}, color_scheme="dark")
     perrs = []
     pad.on("pageerror", lambda e: perrs.append(str(e)))
-    browsing.goto(pad, BASE, "/")
+    browsing.goto(pad, BASE, "/skribl-pad")
     draw(pad, pad.locator("#canvas").bounding_box(), turns=2)
     pad.wait_for_timeout(300)
     pad.locator("#recordBtn").click()

@@ -90,7 +90,7 @@ import waits  # noqa: E402
 # ink) one part. A real run sets neither.
 ONLY = os.environ.get("MUSICUNDO_ONLY", "")
 PART = os.environ.get("MUSICUNDO_PART", "")
-EDITORS = [e for e in (("Pad", "/"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
+EDITORS = [e for e in (("Pad", "/skribl-pad"), ("Flip", "/flip")) if not ONLY or e[0] == ONLY]
 
 
 def part(name):
@@ -648,7 +648,7 @@ with sync_playwright() as pw:
         check(f"{_n}: no page errors through the bin and back", not errs, "; ".join(errs[:2]))
         c.close()
     if part("bin") and (not ONLY or ONLY == "Pad"):
-        c, pg, _ = editor(b, "Pad", "/")
+        c, pg, _ = editor(b, "Pad", "/skribl-pad")
         pg.evaluate("() => { window.__said = []; const o = showToast; showToast = function (m) { window.__said.push(String(m)); return o.apply(this, arguments); }; }")
         pg.evaluate("() => clearAllWithUndo()")
         waits.settle(pg, 500)
