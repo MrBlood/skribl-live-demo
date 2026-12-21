@@ -215,7 +215,7 @@
 
   <!-- Post composer sheet (shared partial — the one sheet for Pad + Flip) -->
   {# A face plays at its host's speed (the face player's), so it asks none. #}
-  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune) %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
+  {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area" role="main">
   <div class="canvas-wrap">

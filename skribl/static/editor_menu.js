@@ -102,6 +102,8 @@ function resetAll() {
   bgGrain = '';
   if (window._skriblGrainRow) _skriblGrainRow.show('');
   if (typeof updateVignette === 'function') updateVignette();
+  // ...and plays once (the Post sheet's Plays), as every new drawing does.
+  authorLoop = false;
   if (typeof clearAutosave === 'function') clearAutosave();
 }
 

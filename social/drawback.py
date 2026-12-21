@@ -125,7 +125,7 @@ def own(original, answer):
            "frames": [frame], "canvasSize": original.get("canvasSize")}
     if frame["strokes"]:
         frame["strokes"][0]["start"] = True
-    for k2 in ("playSpeed", "visibility", "caption"):
+    for k2 in ("playSpeed", "playLoop", "visibility", "caption"):
         if answer.get(k2) is not None:
             out[k2] = answer[k2]
     return out
@@ -397,14 +397,14 @@ def _timed(points, base):
 def _paged(original, answer, frames):
     """A Flip draw-back's envelope around `frames`: her pages per second (and
     the time grid it was written for), her shape; the answer's starting
-    speed, its gallery choice and its caption, as on the Pad: it is the
+    speed, its Plays, its gallery choice and its caption, as on the Pad: it is the
     answer's post."""
     out = {"version": answer.get("version", 2), "schemaVersion": answer.get("schemaVersion", 2),
            "playbackMode": "flip", "fps": original.get("fps"), "frames": frames,
            "canvasSize": original.get("canvasSize")}
     if original.get("subdiv") is not None:
         out["subdiv"] = original["subdiv"]
-    for k2 in ("playSpeed", "visibility", "caption"):
+    for k2 in ("playSpeed", "playLoop", "visibility", "caption"):
         if answer.get(k2) is not None:
             out[k2] = answer[k2]
     return out
@@ -542,6 +542,8 @@ def join(original, answer):
            "frames": [frame], "canvasSize": original.get("canvasSize")}
     if answer.get("playSpeed") is not None:
         out["playSpeed"] = answer.get("playSpeed")
+    if answer.get("playLoop") is not None:     # ...and Plays, On a loop: the answer's pick
+        out["playLoop"] = answer.get("playLoop")
     for k2 in ("visibility", "caption"):
         if k2 in answer:
             out[k2] = answer[k2]

@@ -83,7 +83,7 @@
            ?gallery=1 there is no tick, and the caption stays hidden too.
            Rendered here rather than hidden by script, so the sheet never shows
            a field for a frame that it then takes away. #}
-        <div class="post-fields"{% if compose and not gallery_choice and not speed_row and not wrap_row %} hidden{% endif %}>
+        <div class="post-fields"{% if compose and not gallery_choice and not speed_row and not wrap_row and not plays_row %} hidden{% endif %}>
           {# WRAP, A MOMENT (the owner's own idea, Dec 1; the mock's A, Dec 2:
              DECISIONS.md, "Wrap, mocked"). What shows before Play, under the
              picture it changes: on the Pad a slider through the replay with a
@@ -170,6 +170,27 @@
             <span class="seg" id="postSpeedSeg" role="group" aria-labelledby="postSpeedLabel"><span class="seg-slider"></span><button type="button" data-speed="auto" class="on">Auto</button><button type="button" data-speed="drawn">As drawn</button><button type="button" data-speed="fit">Fit</button><button type="button" data-speed="pick" id="postSpeedPick" aria-expanded="false" aria-controls="postSpeedChips"><span>Speed</span><svg class="post-speed-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button></span>
             <span class="post-speed-chips" id="postSpeedChips" role="group" aria-label="Speed" hidden>{% for r, l in [("0.25","¼×"),("0.5","½×"),("1","1×"),("2","2×"),("4","4×"),("8","8×"),("16","16×")] %}<button type="button" data-rate="{{ r }}">{{ l }}</button>{% endfor %}</span>
             <span class="post-speed-hint" id="postSpeedHint"></span>
+          </div>
+          {% endif %}
+          {# PLAYS, ONCE OR ON A LOOP (the owner's "All yes", Dec 20: DECISIONS.md,
+             "Loop as your pick, built"). The artist's pick, under where a viewer
+             starts: Once, as every drawing has played since Nov 15, until the
+             artist picks On a loop; then it rides in the payload as
+             `playLoop: true`, and each player that plays it in place starts with
+             its ∞ pressed (inlineplayer.js), anyone watching free to stop it.
+             lib/postsheet.js is its behaviour, the same for both editors; the
+             words under it are each editor's (`plays_row` says which). A Flip
+             whose pages already loop forever loops whatever this says, so there
+             the line says so and nothing is asked. Shown in compose mode too, as
+             the speed is: it is part of the drawing. #}
+          {% if plays_row %}{% set _flip = plays_row == 'flip' %}
+          <div class="post-field post-plays" id="postPlays">
+            <span class="post-field-label" id="postPlaysLabel">Plays</span>
+            <span class="seg" id="postPlaysSeg" role="group" aria-labelledby="postPlaysLabel"><span class="seg-slider"></span><button type="button" data-plays="once" class="on">Once</button><button type="button" data-plays="loop">On a loop</button></span>
+            <span class="post-speed-hint" id="postPlaysHint"
+                  data-once="{{ 'Plays once, then rests on its last page.' if _flip else 'Plays once, then rests on the finished drawing.' }}"
+                  data-loop="{{ 'Plays again from page 1, until somebody stops it.' if _flip else 'Draws itself again, until somebody stops it.' }}"
+                  data-forever="Forever, because of the Loop on its pages. Anyone watching can stop it.">{{ 'Plays once, then rests on its last page.' if _flip else 'Plays once, then rests on the finished drawing.' }}</span>
           </div>
           {% endif %}
           {# THE PUBLIC CHOICE, OPT-IN (v304). A post is unlisted unless the
