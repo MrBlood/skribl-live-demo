@@ -70514,3 +70514,141 @@ lib/watercolor.js).
 
 WHAT IT DOES TO FLIP: nothing new; a Flip's link page lays no single water
 (its pages carry their own), and its post picture goes as before.
+
+## After v331 -- Handoff, Dec 21 morning: watercolor keeps up at 16x (X3's keeping up, the Pad's Play, the players and a Flip's pages); five fixes; main's runs after #1442 and this entry to read first
+
+The session (dec21) began Dec 20 about 8:05 PM (Mountain Time) with the
+session starter, after the evening handoff (#1432). Not sealed since v331,
+and that is fine.
+
+MERGED (each with its own entry above; Mountain Time):
+- #1433 (Dec 20, 9:35 PM): the water keeps its deadline between points
+  (frozen frames in a fast replay, found measuring X3).
+- #1434 (9:39 PM): nine CI shards, the table re-weighed (main after #1432
+  had a shard cut at its hour).
+- #1435 (9:45 PM): Skribl's files set no cookie (the small fix on file).
+- #1436 (9:50 PM): two invites made at the same instant (main after #1431).
+- #1437 (10:33 PM): X3 measured and mocked (docs).
+- #1439 (11:17 PM): verify_editpost's client takes Skribl's token from a
+  Skribl page (main red after #1435: Cal's miss, and a rule for it).
+- #1440 (Dec 21, 6:30 AM): X3 built, the owner's B: a helper thread works
+  a painting's water out, and the brush waits for its paint.
+- #1441 (6:55 AM): X3, Flip's half: a painted Flip's pages made on the
+  helper.
+- #1442 (7:59 AM): a painting's link page shows its paint at rest again
+  (Cal's bug in #1440, found re-reading it: the paper bare for 17 to 19 s
+  at rest; on blooby.app from #1440's deploy until #1442's).
+- This entry's pull request: the tidy, the handoff, and
+  `harness/tools/breaks.py`.
+
+MAIN (every job read): after #1431 (d0bee31), the one red (verify_text's
+Flip drawer glide, SQLite 7/8) was the box: green on its re-run, which then
+found verify_socialauth's invite race, a real bug (#1436). After #1432
+(eb3af60): SQLite 4/8 cut at its hour (a Chromium install of 5 minutes, not
+22 s, on a thin shard; green on its re-run, and #1434 for the margin) and
+PostgreSQL 7/8's verify_text Pad glide, the box (245/245 on its re-run).
+The runs after #1433, #1434 and #1435 were cancelled by the next merges.
+After #1436 (19c7023, the first on nine shards) and #1437 (0d67589): shard
+2/9 red on both databases, verify_editpost 44/45, #1435's (fixed in #1439).
+After #1439 (6246f43): every job green, shards 43 to 50 minutes; #1429 and
+#1438 closed themselves. After #1440 (a845cfd, X3): every job green
+(finished 7:21 AM; shards 43 to 50 minutes; verify_waterahead 15/15 on
+both databases). After #1441 (d519e7b, Flip's half): every
+job green (finished 8:10 AM; shards 43 to 50 minutes). After #1442
+(fbdac24) and this entry's merge: RUNNING at the time of writing, NOT READ.
+
+OPEN: this entry's pull request, nothing else. No server of the session's,
+no worktree, no stash. The hourly check-in is deleted once the owner is
+told. Two older sessions' check-ins (Dec 10, Dec 12) sit disabled on the
+account: not this session's, left as they are.
+
+THE OWNER'S WORDS THIS SESSION: the session starter (read main's runs after
+#1431 and #1432; then 21, X2, asking first; then 22, X3, measured or mocked,
+a pick, and a wait for a yes); at about 4:40 AM, to X3's mock and to X2:
+"1. Yes to cal's picks.  2. Not t yet" (B, the brush waits for the paint,
+and nothing new on the screen; X2 not yet, the device check not done);
+"How far from being done are you" (about 5:50 AM), "How long?" (about
+6:40 AM), "How long to go?" (about 7:40 AM) and "When will everything be
+done?" (about 8:00 AM), each answered with a time.
+
+THE OWNER'S CALLS ON FILE:
+- THE ORDER (FUTURE.md 6ay): 21, X2, the friends invited (no code), waits
+  for the owner's device check (Y2, docs/DEVICE-CHECKLIST.md, now with
+  "Watercolor at 16x"): "Not t yet". 22, X3: keeping up BUILT (the Pad's
+  Play, the link page, the feed's player, a Flip's pages ahead). Still open
+  in X3, each to be mocked or decided first: whether a Flip page that draws
+  itself waits for its paint (the mock said it would; a Flip's pages per
+  second are its animation, and a song can keep its clock); a watercolor
+  example to watch in the drawer, drawn through the real Pad; a long
+  painting kept packed (lib/pointpack.js does not describe a water line
+  yet). Then 23, N3, a moving glimpse when a drawing's link is shared.
+- THE OWNER'S OWN STEPS (as before): the effort variable; Y2, the device
+  check; P1, backups in a second place (money: only on the owner's yes);
+  Y5, GitHub's About line; Y6, GitHub's old branches; X4's switch once 32 is
+  built.
+
+THE NEXT SESSION'S FIRST JOB: read main's runs after #1442 and after this
+entry's merge, every job; a red in a measuring suite runs again
+(rerun-failed-jobs) before it is believed. verify_waterahead is new on CI
+(about two minutes here): its time goes into shard.py's table at the next
+re-weigh. Then ask the owner what is next: X2 once the device
+check is done, X3's open parts (each a mock first), or 23.
+
+STALENESS, CHECKED (Dec 21, by docs/TIDY.md):
+- START-HERE: a new row for the helper and the brush's wait
+  (verify_waterahead); the module index made again by gen_docs.py;
+  "Known-open" and the opening block point at live sources, unchanged.
+- FUTURE.md 6ax and 6ay 22: keeping up BUILT, the Flip half with it, the
+  open parts named. 21 (X2) is next once the device check is done.
+- WORKING-AGREEMENTS: one rule added (#1439: WHERE SKRIBL'S TOKEN COMES FROM
+  RUNS EVERY SUITE THAT SENDS IT). MISSION.md: 207 quotes, unchanged
+  (nothing said this session was about the mission).
+- docs/SESSION-CONTEXT.md §3 points at `harness/tools/breaks.py` for a
+  check shown red; harness/tools/README.md has its section.
+- docs/DEVICE-CHECKLIST.md: "Watercolor at 16x" (a painting's link at
+  rest, the Pad's Play and a post at 16x, a painted Flip, and what to say if
+  a replay stops).
+- docs/NEXT-SESSION.md points at this entry. docs/COLOR-TOKENS.md:
+  `coloraudit.py --check` says it is made from the stylesheets as they stand
+  (none changed this session).
+- SAID WRONG AND PUT RIGHT: "Watercolor at 16x, measured and mocked" (and
+  its mock) said the helper needs Web Workers that can draw (Safari 16.4
+  and later). As built it draws on no canvas (it hands over the water's
+  pixels), so any Safari with Web Workers runs it ("Watercolor at 16x,
+  built" says so).
+- The dead-class scan: 764 classes, none dead. `verify_docs` 164/164.
+- Outside the tree: no server of the session's running; its temporary
+  databases, suite folders, logs and `__pycache__` cleared. The calibration
+  worktrees went with their runs (`git worktree list` shows one).
+
+LEARNED, FOR THE NEXT SESSION:
+- A PLAYER AT REST IS A SURFACE TOO: X3's check read every replay and none
+  of the pages before Play, and #1440 left a painting's link page bare at
+  rest for 19 s. A change to how a player works its paint is looked at
+  before Play as well as during it (verify_waterahead now reads the page at
+  rest: its picture first and as it grows, the post's picture going only
+  over paint).
+- A CHECK SHOWN RED, SCRIPTED: `harness/tools/breaks.py BREAKS.json` (its
+  docstring has the format): each break a worktree of HEAD with one exact
+  text change, this tree's copy of the suite, a server of its own, the
+  suite run in the copy; a control beside them, three at a time. Commit the
+  code under test first. X3's nineteen breaks ran this way.
+- A NEW SUITE GOES IN A RELEASE BATCH, AND START-HERE'S MODULE INDEX IS
+  GENERATED: verify_docs reads both in the PR's smoke ("every suite on disk
+  is in exactly one of release_run.py's batches"; gen_docs.py makes the
+  index from each module's first comment). #1440's first smoke was red on
+  both, Cal's misses, caught before the merge.
+- A HELPER THREAD IS THE ENGINE LOADED AGAIN: lib/watercolor.js takes its
+  own address from `document.currentScript.src` as it loads, and runs its
+  worker side where there is no document; the pixels go over as a
+  transferred ArrayBuffer, never copied; slices of 40 ms (nested
+  `setTimeout(0)` is held to 4 ms, so 10 ms slices lost about a quarter).
+  The same water in a worker is as fast as on the page (5.1 to 5.7 s here
+  against 4.5 to 6.0).
+- THE FEED'S `skribl:ended` IS THE REPLAY'S LAST POINT; the paper dries on
+  after it, a picture a frame. Read a replay's end once its water says
+  `ended()`.
+- A CHECK OF THE BRUSH'S WAIT NEEDS A PAINTING HEAVIER THAN ITS REPLAY: wet
+  paper and a Let it dry make the water several times the replay's length
+  (here five seconds of work against under one at 16x), so "the clock was
+  held" is a row that can go red.

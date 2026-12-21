@@ -159,14 +159,16 @@ anyway, restore the run record and the stamped documents from the last commit
 before committing; they hold no uncommitted work of yours, which is the one
 condition under which WORKING-AGREEMENTS.md's rule against `git checkout` does not apply.
 
-**Every new assertion is calibrated per component before it is believed**, and
-the shape of the script that does it is worth keeping even though the script
-itself is rewritten each time: back the files up with `cp` (never `git
-checkout` — the fix is uncommitted), apply ONE mutation whose anchor string is
-asserted to occur exactly once (a mutation that silently fails to apply reads
-as a pass), run only the pins that should move, restore by `cp`, and go to the
-next. Two surfaces sharing a fix may need different assertions; WORKING-AGREEMENTS.md
-records why.
+**Every new assertion is calibrated per component before it is believed**,
+each part broken on its own server, the owner's way: `harness/tools/breaks.py`
+(since Dec 21) takes a list of breaks and gives each a worktree of HEAD with
+ONE change whose old text must occur exactly once (a break that silently fails
+to apply reads as a pass), this tree's copy of the suite, a server of its own
+on a fresh database, and the suite run in that copy with only its parts that
+should move; an unbroken control runs beside them, three at a time. Commit the
+code under test first; the working tree is never touched, so nothing needs
+restoring. Two surfaces sharing a fix may need different assertions;
+WORKING-AGREEMENTS.md records why.
 
 **Commit with an explicit file list, push, open a pull request, quote the
 suite runs in it, squash-merge.** Pull requests run the smoke job, which is the boot suite plus the
