@@ -63,6 +63,9 @@
   'use strict';
 
   var CELL = 4, HZ = 30, REST = 4;   // a brush still for REST steps (0.13 s) is resting
+  // This file's own address, for its helper thread (helper(), below): read as
+  // the file runs, the one moment a script knows it.
+  var SRC = global.document && global.document.currentScript ? global.document.currentScript.src : '';
 
   /* THE PAPERS, by the specs a drawing book prints on its cover (the mock's;
    * lib/grain.js draws their look): tooth, how much the grain shows and
@@ -247,6 +250,8 @@
     var RL = new Float32Array(N * 3), GND = new Float32Array(N * 3);
     var off = global.document ? global.document.createElement('canvas') : null, ox = null, img = null;
     if (off) { off.width = GW; off.height = GH; ox = off.getContext('2d'); img = ox.createImageData(GW, GH); }
+    // THE HELPER THREAD HAS NO CANVAS (X3): the same pixels, kept in an array of its own (pixels()).
+    else img = { data: new Uint8ClampedArray(GW * GH * 4), width: GW, height: GH };
 
     function touch(x0, y0, x1, y1) {
       if (!rbox) rbox = { x0: x0, y0: y0, x1: x1, y1: y1 };
@@ -551,9 +556,19 @@
 
     /* ---- the layer on the screen ---- */
     function draw(ctx) {
-      if (!ctx || !img) return;
+      if (!ctx || !ox) return;
+      var b = render();
+      if (b) ox.putImageData(img, 0, 0, b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1);
+      lay(ctx);
+    }
+    /* The layer's pixels as they stand, a pixel a cell (the helper thread's
+     * picture: helper(), below). */
+    function pixels() { render(); return img.data; }
+    /* The layer's pixels brought up to date where the water moved (img), and
+     * the box of cells it redid, or null when nothing moved. */
+    function render() {
       var all = full;
-      if (!all && !rbox) { lay(ctx); return; }
+      if (!all && !rbox) return null;
       var X0 = all ? 0 : rbox.x0, Y0 = all ? 0 : rbox.y0, X1 = all ? GW - 1 : rbox.x1, Y1 = all ? GH - 1 : rbox.y1;
       full = false; rbox = null;
       var NA = AP.length, x, y, i, o, a, p;
@@ -614,8 +629,7 @@
         d[j] = to8(a0 * SH[oo]); d[j + 1] = to8(a1 * SH[oo + 1]); d[j + 2] = to8(a2 * SH[oo + 2]);
         d[j + 3] = Math.round(255 * cover);
       }
-      ox.putImageData(img, 0, 0, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1);
-      lay(ctx);
+      return [bx0, by0, bx1, by1];
     }
     function lay(ctx) {
       ctx.save();
@@ -659,7 +673,7 @@
 
     paper(opts.paper || '');
     return {
-      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, settle: settle, earliest: earliest, draw: draw,
+      line: line, lift: lift, wet: wetAll, dry: dryAll, tilt: tilt, to: to, settle: settle, earliest: earliest, draw: draw, pixels: pixels,
       snapshot: snapshot, restore: restore, reset: reset,
       wetness: function (on) { showWet = !!on; full = true; },
       paper: function (id) { paper(id); },
@@ -752,7 +766,7 @@
     // point, its brush lifted, every EVERY steps of its clock; never more
     // than KEEP, thinned to every other one (and spaced twice as far) when
     // full, so they stay spread over the whole drawing.
-    var cps = [], every = 300, KEEP = 8, lastCp = -1e9;
+    var cps = [], every = 300, KEEP = opts.keep != null ? opts.keep : 8, lastCp = -1e9;   // keep: 0 for none (the helper's resting copy)
     // A LET IT DRY UNDER WAY (W1, above): the most water a cell held when it
     // came, and the drying over the pause after it.
     var lap = null;
@@ -781,7 +795,7 @@
       while (next < k) {
         if (lap && !lapTo(Infinity, until)) return false;   // a drying under way is done before anything new is laid
         var f = flags[next];
-        if (phase === 0 && (next === 0 || (strokes[next] && strokes[next].start === true)) &&
+        if (phase === 0 && KEEP > 0 && (next === 0 || (strokes[next] && strokes[next].start === true)) &&
             wc.steps() - lastCp >= every && !(cps.length && cps[cps.length - 1].k >= next)) {
           if (cps.length >= KEEP) { cps = cps.filter(function (c, i) { return i % 2; }); every *= 2; }
           cps.push({ k: next, s: wc.snapshot() }); lastCp = wc.steps();
@@ -1028,19 +1042,43 @@
    * index), with its water in tl.water; i: the entries drawn; ms: its clock. */
   // exact (a file: the GIF, the videos): where the replay stands, whatever it
   // takes, not a frame's few ms, so the file is the same every time.
+  //
+  // IT ANSWERS WHETHER THE WATER GOT THERE (X3, the owner's "Yes to cal's
+  // picks", Dec 21: the brush waits for the paint): true when it stands where
+  // the replay is, false when it ran out of its few ms short of it; a player
+  // holds its clock where the water is (hold(), below). A replay on a helper
+  // thread (helper(), below) answers from the pictures the helper has sent.
   function follow(tl, i, ms, exact) {
     var w = tl.water;
-    if (!w) return;
-    var k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0, g, until = exact ? 0 : (global.performance ? global.performance.now() : Date.now()) + 8;
+    if (!w) return true;
+    if (w.helper) return w.want(i, ms);
+    var g, got = followTo(tl, i, ms, exact ? 0 : (global.performance ? global.performance.now() : Date.now()) + 8);
+    if (exact) for (g = 0; g < 1e5 && !got; g++) got = followTo(tl, i, ms, 0);
+    w.got = got; w.gotMs = ms;
+    return got;
+  }
+  function followTo(tl, i, ms, until) {
+    var w = tl.water, k = i > 0 ? (tl[i - 1].i | 0) + 1 : 0;
     w.played = true;
     w.seek(k);
     var got = w.reach(k, until);
-    if (exact) for (g = 0; g < 1e5 && !got; g++) got = w.reach(k);
     if (got && i > 0 && i < tl.length) {
       var a = tl[i - 1].playT, b = tl[i].playT, f = b > a ? (ms - a) / (b - a) : 0;
       got = w.toward(tl[i].i | 0, f, until);
-      if (exact) for (g = 0; g < 1e5 && !got; g++) got = w.toward(tl[i].i | 0, f);
     }
+    return got;
+  }
+  /* THE BRUSH WAITS FOR THE PAINT (X3, B): how far a replay's clock may go at
+   * `ms` this frame. A helper thread's water: as far as the pictures it has
+   * sent (rate: the replay's speed, which spaces them). This thread's: where
+   * the last frame asked, while the water had not got there yet. A player
+   * whose clock a drawing's song keeps does not ask (the song leads, and the
+   * paint catches up). */
+  function hold(tl, ms, rate) {
+    var w = tl && tl.water;
+    if (!w) return ms;
+    if (w.helper) return w.room(ms, rate);
+    return w.got === false && w.gotMs != null && w.gotMs < ms ? w.gotMs : ms;
   }
   /* A FILE'S HOLD (the Pad's GIF and videos): after the last point the
    * water dries out over the hold, frac of the way (0..1) by its steps,
@@ -1063,12 +1101,267 @@
   /* After its last point: the water dries out a frame's few ms at a time.
    * True when it is dry. */
   function finish(tl) {
+    if (tl && tl.water && tl.water.helper) return tl.water.finish();
     return !tl || !tl.water || tl.water.end((global.performance ? global.performance.now() : Date.now()) + 8);
   }
+
+  /* ---- A REPLAY'S WATER ON A HELPER THREAD (X3: the owner's "Yes to cal's
+   * picks", Dec 21, to https://claude.ai/artifact/FWCpbqLkBRTpsM4bEsGmGu;
+   * DECISIONS.md, "Watercolor at 16x, measured and mocked"). ----
+   *
+   * A long wet painting's water is more work than a fast replay is long (a
+   * 94-second landscape: about 7 s of work on a 2.3 GHz core, against 4 s at
+   * 16x), so it is worked out on a thread of its own (a Web Worker: this
+   * file, loaded again), from the moment a player has the drawing, not from
+   * Play; the screen's thread only lays the pictures it sends. Where the
+   * helper is behind, the replay waits for it (hold): the brush never runs
+   * ahead of its paint, and nothing new is said on the screen.
+   *
+   *   var tr = SkriblWatercolor.helper(strokes, { w, h, paper, ground, rate }, timeline)
+   *
+   * with the replay's timeline (its entries' `i` and `playT`, as follow reads
+   * them); null where no helper is to be had (no Worker, no water, this file
+   * not loaded by a script of its own), and the player keeps track()'s. It
+   * answers where the players ask a track (follow, finish, hold, draw, ended,
+   * at; reach and end for the drawing at rest), and:
+   *   tr.sleep()   its thread goes (a feed's post settled, the Pad's Play
+   *                stopped); asked again, it starts again where it is asked.
+   *   tr.pace(r)   the speed the player starts at, once it knows it (the
+   *                author's pick): the pictures ahead start again at it.
+   *
+   * THE PICTURES: the water worked out along the replay's own clock, a
+   * picture (the layer's pixels, a pixel a cell, as draw lays them) at each
+   * frame's place at the replay's speed, never more than CAP ahead of the
+   * last one laid; where the water has not moved, a word that it stands as
+   * before. Past the last point the paper dries out, a picture every few
+   * steps, laid one a frame as a replay's end lays them. A seek (a scrub back,
+   * Watch again, a loop, a jump ahead) starts it from its nearest saved state;
+   * a slower speed too, so the pictures stay a frame apart.
+   *
+   * IF THE THREAD FAILS (it could not start, or stopped with an error), the
+   * water goes on here as before (track(), a frame's few ms), and the replay
+   * still waits for it (hold). */
+  var CAP = 45;
+  function now() { return global.performance ? global.performance.now() : Date.now(); }
+  function helper(strokes, opts, tl) {
+    if (!SRC || typeof global.Worker !== 'function' || !global.document || !tl || !has(strokes)) return null;
+    var o = { w: opts.w, h: opts.h, paper: opts.paper || '', ground: opts.ground || '#ffffff' };
+    var cols = Math.max(8, Math.ceil(o.w / CELL)), rows = Math.max(8, Math.ceil(o.h / CELL));
+    var cv = global.document.createElement('canvas');
+    cv.width = cols; cv.height = rows;
+    var cx = cv.getContext('2d'), plan = [], q;
+    for (q = 0; q < tl.length; q++) plan.push([tl[q].i | 0, tl[q].playT]);
+    var wk = null, fall = null, ftl = null, gen = 0, pics = [], px = null, fresh = false, k = 0, newest = -1, cur = {},
+        endIn = false, endShown = false, last = 0, rate = opts.rate || 1, rest = null, restDone = false, restAsked = -2;
+    function step() { return Math.max(1, 1000 / 60 * rate); }
+    function post(m, t) { if (wk) try { wk.postMessage(m, t || []); } catch (e) { takeOver(); } }
+    function start() {
+      if (wk || fall) return;
+      try { wk = new global.Worker(SRC); } catch (e) { wk = null; takeOver(); return; }
+      wk.onmessage = got;
+      wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); takeOver(); };
+      post({ t: 'init', strokes: strokes, opts: o, plan: plan, rate: rate, cap: CAP, gen: gen, from: last });
+      if (restAsked > -2 && !restDone) post({ t: 'rest', k: restAsked });
+    }
+    function got(e) {
+      var d = e.data || {};
+      if (d.t === 'rest') { rest = d.px; restDone = true; if (!me.played) fresh = true; return; }
+      if (d.t === 'fail') { takeOver(); return; }
+      if (d.t !== 'pic' || d.gen !== gen) return;
+      pics.push(d);
+      newest = d.ms;
+      if (d.end) endIn = true;
+    }
+    // The thread failed: the water on this one, as before, from where it is asked.
+    function takeOver() {
+      if (wk) { try { wk.terminate(); } catch (e) { /* gone already */ } wk = null; }
+      if (fall) return;
+      fall = track(strokes, o);
+      fall.played = me.played;
+      ftl = tl.slice(); ftl.water = fall;
+    }
+    function seekTo(ms) {
+      gen++; pics = []; newest = -1; endIn = endShown = false;
+      if (ms <= 0) { px = null; cx.clearRect(0, 0, cols, rows); }   // from the start: no paint yet
+      post({ t: 'seek', gen: gen, ms: ms });
+    }
+    // The pictures at or before ms are laid, the newest kept; a drying one
+    // (past the last point) only when `dry`, and then one a call.
+    function lay(ms, dry) {
+      var took = 0;
+      while (pics.length && pics[0].ms <= ms) {
+        var p = pics[0];
+        if (p.dry && !dry) break;
+        pics.shift(); took++;
+        if (p.px) { px = p.px; fresh = true; }
+        k = p.k; cur = p;
+        if (p.end) endShown = true;
+        if (p.dry) break;
+      }
+      if (took) post({ t: 'used', gen: gen, n: took });
+    }
+    function want(i, ms) {
+      if (!me.played) { me.played = true; cx.clearRect(0, 0, cols, rows); fresh = !!px; if (fall) fall.played = true; }
+      if (fall) { var g = followTo(ftl, i, ms, now() + 8); fall.got = g; fall.gotMs = ms; return g; }
+      start();
+      if (fall) return want(i, ms);
+      if (ms < last - 0.5 || (ms > newest && ms - last > 8 * step())) seekTo(ms);
+      last = ms;
+      lay(ms, false);
+      return endIn || newest >= ms;
+    }
+    function room(ms, r) {
+      if (r && r !== rate) {
+        var slower = r < rate;
+        rate = r;
+        post({ t: 'rate', r: r });
+        if (slower && !fall) seekTo(last);
+      }
+      if (fall) return fall.got === false && fall.gotMs != null && fall.gotMs < ms ? fall.gotMs : ms;
+      start();
+      if (endIn) return ms;
+      return Math.min(ms, Math.max(newest, last));
+    }
+    function finish() {
+      if (fall) return fall.end(now() + 8);
+      start();
+      if (fall) return fall.end(now() + 8);
+      lay(Infinity, true);
+      return endShown;
+    }
+    function draw(ctx) {
+      if (fall) { fall.draw(ctx); return; }
+      var src = me.played ? px : rest;
+      if (!src) return;
+      if (fresh) { cx.putImageData(new global.ImageData(new Uint8ClampedArray(src), cols, rows), 0, 0); fresh = false; }
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cv, 0, 0, o.w, o.h);
+      ctx.restore();
+    }
+    // At rest (a player's poster, its wrap): the drawing as it stands at point
+    // kk, or at its end (-1), dried; worked out by the helper on a second
+    // copy of the water, after the replay's pictures.
+    function restAt(kk, until) {
+      if (fall) return kk >= 0 ? fall.reach(kk, until) : fall.end(until);
+      if (restAsked !== kk) { restAsked = kk; restDone = false; start(); post({ t: 'rest', k: kk }); }
+      return restDone;
+    }
+    function sleep() {
+      if (wk) { try { wk.terminate(); } catch (e) { /* gone already */ } wk = null; }
+      gen++; pics = []; newest = -1; endIn = endShown = false; last = 0;
+      if (!restDone) restAsked = -2;
+    }
+    var me = {
+      helper: true, has: true, played: false, water: null,
+      want: want, room: room, finish: finish, draw: draw, sleep: sleep,
+      // The speed a player starts at, known once it has the drawing: before
+      // Play the pictures start again a frame apart at it (its head start).
+      pace: function (r) { if (!r || r === rate || fall) return; rate = r; post({ t: 'rate', r: r }); if (!me.played) seekTo(last); },
+      ended: function () { return fall ? fall.ended() : me.played ? endShown : restDone; },
+      at: function () { return fall ? fall.at() : k; },
+      // The water of the picture laid, as its engine says it (the level the
+      // drying goes by, busy, moving): a replay's water read on this thread.
+      level: function () { return fall ? fall.water.level() : cur.lv || 0; },
+      busy: function () { return fall ? fall.water.busy() : !!cur.bz; },
+      moving: function () { return fall ? fall.water.moving() : !!cur.mv; },
+      reach: function (kk, until) { return me.played ? true : restAt(kk, until); },
+      end: function (until) { return me.played ? finish() : restAt(-1, until); },
+      toward: function () { return true; }, seek: function () {}, reset: function () {},
+      saved: function () { return 0; }
+    };
+    start();
+    return me;
+  }
+
+  /* THE HELPER'S OWN SIDE: this file, loaded as a worker (no document). It
+   * keeps two copies of the water, the replay's (P, with its saved states,
+   * for a seek back) and the drawing at rest (R, with none), and works on
+   * P while fewer than CAP of its pictures are waiting to be laid, on R
+   * when asked and P has enough, and on nothing otherwise, a slice of a few
+   * ms at a time so a seek or a speed is heard between slices. */
+  function worker() {
+    var TL = null, R = null, strokes = null, o = null, cap = CAP, rate = 1, gen = 0, next = 0, ahead = 0,
+        pDone = true, dry = false, mark = '', rK = -2, rDone = true, busy = false;
+    function search(ms) {
+      var lo = 0, hi = TL.length;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (TL[m].playT <= ms) lo = m + 1; else hi = m; }
+      return lo;
+    }
+    function picture(ms, extra) {
+      var wc = TL.water.water, m = wc.steps() + ':' + TL.water.at(),
+          msg = { t: 'pic', gen: gen, ms: ms, k: TL.water.at(), lv: wc.level(), bz: wc.busy(), mv: wc.moving() };
+      for (var key in extra) msg[key] = extra[key];
+      if (m === mark && !msg.end) { global.postMessage(msg); return; }
+      mark = m;
+      var px = wc.pixels().slice();
+      msg.px = px.buffer;
+      global.postMessage(msg, [px.buffer]);
+    }
+    // P: on to the next frame's place, within the slice; false if not there yet.
+    function onP(until) {
+      var total = TL.length ? TL[TL.length - 1].playT : 0;
+      if (!dry) {
+        var i = search(next);
+        if (!followTo(TL, i, next, until)) return false;
+        if (i < TL.length) { picture(next); ahead++; next += Math.max(1, 1000 / 60 * rate); return true; }
+        dry = true;
+      }
+      // Past the last point the paper dries out, a picture every few steps.
+      var wc = TL.water.water, done = !wc.busy() || wc.settle(until, 6);
+      picture(total, done ? { dry: true, end: true } : { dry: true });
+      ahead++;
+      if (done) pDone = true;
+      return true;
+    }
+    function onR(until) {
+      if (!(rK >= 0 ? R.reach(rK, until) : R.end(until))) return;
+      rDone = true;
+      var px = R.water.pixels().slice();
+      global.postMessage({ t: 'rest', px: px.buffer }, [px.buffer]);
+    }
+    function loop() {
+      busy = false;
+      var t0 = now(), until = t0 + 40;
+      while (now() < until) {
+        if (TL && !pDone && ahead < cap) { if (!onP(until)) break; continue; }
+        if (R && !rDone) { onR(until); continue; }
+        return;
+      }
+      if (!busy) { busy = true; global.setTimeout(loop, 0); }
+    }
+    global.onmessage = function (e) {
+      var d = e.data || {};
+      try {
+        if (d.t === 'init') {
+          strokes = d.strokes; o = d.opts; cap = d.cap || CAP; rate = d.rate || 1; gen = d.gen || 0; next = d.from || 0;
+          TL = d.plan.map(function (p) { return { i: p[0], playT: p[1] }; });
+          TL.water = track(strokes, o);
+          pDone = !TL.water.water; dry = false; ahead = 0; mark = '';
+        } else if (d.t === 'rest') {
+          if (!R) R = track(strokes, { w: o.w, h: o.h, paper: o.paper, ground: o.ground, keep: 0 });
+          if (rK !== d.k) { rK = d.k; rDone = false; }
+        } else if (d.t === 'seek' && TL) {
+          gen = d.gen; next = d.ms; ahead = 0; dry = false; mark = ''; pDone = !TL.water.water;
+        } else if (d.t === 'used') {
+          if (d.gen === gen) ahead = Math.max(0, ahead - d.n);
+        } else if (d.t === 'rate') {
+          rate = d.r || 1;
+        }
+      } catch (err) {
+        global.postMessage({ t: 'fail' });
+        return;
+      }
+      if (!busy) { busy = true; global.setTimeout(loop, 0); }
+    };
+  }
+  if (!global.document && typeof global.importScripts === 'function') worker();
 
   global.SkriblWatercolor = {
     create: create, track: track, has: has, picture: picture, pageWater: pageWater, pageDraws: pageDraws, warm: warm, ahead: ahead, mix: mix, geo: geo,
     made: function () { return made; }, PAINTS: PAINTS, PALETTES: PALETTES, WATER: WATER, SETTINGS: SETTINGS, hex: hex,
-    CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish, dryOver: dryOver
+    CELL: CELL, HZ: HZ, layer: layer, paint: paint, follow: follow, finish: finish, dryOver: dryOver,
+    helper: helper, hold: hold
   };
-})(window);
+})(typeof window !== 'undefined' ? window : self);
