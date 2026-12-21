@@ -244,8 +244,11 @@ WebKit on Cal's box).
       the paint stays with the brush, never an empty sheet with the bar
       running on; in the wet parts the bar slows instead. Stop part way,
       Play again → it starts clean from the first stroke (#1440).
-- [ ] Post it at 16x → open its link → look at it a few seconds, then Play
-      → it plays closer to 16x than with Play pressed at once, and ends on
+- [ ] Open a long painting's link → its paint is there as the post's
+      picture fades, never bare paper, and goes on filling in (#1442).
+- [ ] Post it at 16x → open its link → look at it until its paint has
+      filled in and a few seconds more, then Play → it plays closer to 16x
+      than with Play pressed at once, and ends on
       the drawing as posted. On Home, play it, then play another post → the
       painting goes back to rest (#1440).
 - [ ] In Flip, paint five or six pages with Watercolor (Wet paper on each,

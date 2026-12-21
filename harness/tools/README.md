@@ -103,6 +103,18 @@ light and dark. It reads every option's paint off the screen (its fill with its
 contents hidden, what is under it, its mark) into `measure.json`. Start an
 editor's next colour mock from it.
 
+## Checks shown red
+
+`breaks.py` runs a new check against each part broken on its own server
+(WORKING-AGREEMENTS.md, "Calibrate the instrument before believing it"): a
+JSON file names the suite, the variable that runs part of it, and the breaks,
+each a file with its exact old text and the new; each break gets a worktree of
+HEAD with its one change, this tree's copy of the suite, a server of its own
+on a fresh database, and the suite run in that copy. An unbroken control runs
+beside them, three at a time. Its docstring has the format. X3's breaks of
+verify_waterahead were run this way (DECISIONS.md, "Watercolor at 16x,
+built").
+
 ## Measurement
 
 `cssgraph.py` emits `player.css` (run it after any `styles.css` change — the
