@@ -69973,6 +69973,9 @@ BUILT, as mocked (https://claude.ai/artifact/HDW1eV3PmrrypcubFz5Dvn):
   picture as it was. verify_sheetstill's window for the scrollbar's room
   went from 1000 to 1100px tall: at 1000 the Pad's sheet no longer fit at
   rest, and the bar was there before Wrapping paper was asked to bring it.
+  verify_socialart's switch glide (section 7) reads its desk at 1000px tall
+  too: at 860 the Pad's sheet in a post box is now as tall as the window
+  lets it be, and Post stays put there, as on a phone, by design.
 - THE PLAYERS' BUDGETS: the link page's, +93 B (verify_player_isolation
   and verify_jsstrip, raised together): app.js's Loop starting lit, and
   loadSkribl reading the pick for the editors; spent first, the Loop
