@@ -291,6 +291,34 @@ with _fa.test_request_context("/", headers={"Cookie": "skribl_csrf=planted"}):
     _reissued = _g.skribl_csrf_is_new and _g.skribl_csrf_token != "planted"
 check("a planted cookie is replaced with a real token, not echoed into the page", _reissued is True)
 
+# ---------------------------------------------------------------------------
+print("\nA FILE SETS NO COOKIE (Dec 20: Render's edge keeps the common files)")
+# Skribl's files went through the token's hooks like its pages: a file asked
+# for without the cookie answered with a fresh one. A file is the same for
+# everybody, and an edge cache may keep its answer whole, cookie and all, for
+# the next person. Asked here with no cookie at all, as a first visit asks.
+import re as _re
+
+
+def _set_cookies(path):
+    with urllib.request.urlopen(urllib.request.Request(BASE + path), timeout=15) as r:
+        r.read()
+        return r.status, [v for k, v in r.headers.items() if k.lower() == "set-cookie"]
+
+
+_busted = _re.search(r'/static/skribl/[\w/.-]+\.js\?v=[0-9a-f]+', page)
+_st, _pg = _set_cookies("/flip")
+check("a page asked for with no cookie sets the token's (the instrument sees a Set-Cookie)",
+      _st == 200 and any(c.startswith(COOKIE + "=") for c in _pg), f"{_st} {_pg}")
+_st, _fc = _set_cookies(_busted.group(0)) if _busted else (0, ["no busted file in the page"])
+check("one of Skribl's files, its address busted as a page names it, sets no cookie",
+      _st == 200 and not _fc, f"{_busted.group(0) if _busted else None}: {_st} {_fc}")
+_st, _fc = _set_cookies("/static/skribl/lib/watercolor.js")
+check("...nor one asked for by its plain address", _st == 200 and not _fc, f"{_st} {_fc}")
+_st, _ = raw_req("POST", "/api/skribls", {"frames": [{"strokes": [], "strokeGroups": [],
+                                          "background": {"color": "#101418"}}]}, _hdr)
+check("...and the token still works for a post after files were fetched", _st == 201, str(_st))
+
 bad = [r for r in results if not r[0]]
 print(f"\n{'='*62}\n{len(results)-len(bad)}/{len(results)} passed" +
       ("" if not bad else "  FAILURES: " + ", ".join(r[1] for r in bad)))
