@@ -1144,8 +1144,8 @@ before it takes a request (`skribl.warm_assets`, a few seconds; the log says
 how many files and how long), so the first visitor after a deploy does not
 wait for it. The stand-in that `app.py` mounts at `/host` (examples/host_app,
 with a Skribl of its own) is warmed after that, on a thread that rests after
-each file, so the demo's own visitors are not held for it. The site at
-`/social` shares the demo's Skribl, whose files are the ones warmed first
+each file, so the demo's own visitors are not held for it. The site
+shares the demo's Skribl, whose files are the ones warmed first
 (`SKRIBL_SOCIAL=0` leaves it out); its own tables are on a migration chain of
 their own, which `gunicorn.conf.py`'s `on_starting` brings up to date once,
 in gunicorn's master before any worker loads the app

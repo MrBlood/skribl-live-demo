@@ -1,7 +1,7 @@
 # A note for the lawyer
 
-Blooby, the social site built on Skribl's drawing tools (at `/social`, and
-on blooby.app), has three rules
+Blooby, the social site built on Skribl's drawing tools (on
+blooby.app), has three rules
 pages, written in plain words and marked as drafts: Terms, Privacy and
 Community rules (`social/templates/social/rules.html`). The site is invite-only
 for now. Before it opens to everyone, a lawyer reads them. This note says what

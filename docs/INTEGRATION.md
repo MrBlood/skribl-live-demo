@@ -977,7 +977,7 @@ says the name; where the mark is the only place the name is written, name it:
 `{% with brand_label='Skribl' %}...{% endwith %}`. Two on one page take two
 sweeps, `{% with brand_sweep=66 %}`, so their gradients have two ids (a page
 with one id twice is invalid, and the second mark would draw with the
-first's). The site at `/social` wears it this way, at the top of a phone's
+first's). The Skribl site wears it this way, at the top of a phone's
 page and at the top of a desk's rail (docs/SOCIAL-SITE.md), and
 `verify_social.py` holds the site's templates to the partials this page
 documents. The other way round, your mark on Skribl's own editors, is
@@ -1004,7 +1004,7 @@ the word beside them; the purple stays the Pad's. Each is hidden from a
 screen reader, beside a word that says the same. To draw the nib in, draw
 `.nib-line` (one unit long, `pathLength`) and ride `.nib-pen` along it, 17
 units from its start: the site's `social.css` does it as Make's sheet rises.
-The site at `/social` shows them on Make's cards, the composer's and a
+The Skribl site shows them on Make's cards, the composer's and a
 comment's Draw and Flip (docs/SOCIAL-SITE.md, section 106), and Skribl's own
 editors in their switch; `verify_icons.py` (THE NIB) holds the drawing to the
 pen button's own.
@@ -1015,7 +1015,7 @@ Skribl keeps one light-or-dark choice for its pages: System, Dark or Light,
 in `localStorage` under `skribl_theme_v1` at its own address, set by the
 switch in the Pad's and Flip's menus. A page of yours at the same address can
 wear that same choice, so a person picks once for your pages and Skribl's
-alike (the site at `/social` does: its Settings has the switch,
+alike (the Skribl site does: its Settings has the switch,
 docs/SOCIAL-SITE.md). Two parts, both Skribl's own:
 
 ```jinja
@@ -1088,7 +1088,7 @@ site's use of it, its policy included.
 
 A host that knows how its viewer likes to watch says so on its page's
 `<html>`, and Skribl's in-post player (`inlineplayer.js`) reads it there each
-time it makes a player (the site at `/social` does, from its Settings'
+time it makes a player (the Skribl site does, from its Settings'
 Watching, docs/SOCIAL-SITE.md section 142):
 
 ```html
@@ -1990,7 +1990,7 @@ small picture goes and drawing itself once where their own page opens (after
 v330; the owner's "all yes": "everyone's picture is a skribl they draw of
 themselves; it draws itself once, in about four seconds (at 4×), when
 someone opens their profile, and sits still everywhere else"). The Skribl
-site at `/social` does this through the seams below (docs/SOCIAL-SITE.md),
+site does this through the seams below (docs/SOCIAL-SITE.md),
 and so can any host.
 
 **Drawing one: the Pad's face mode.** Open the Pad in compose mode with
@@ -2192,7 +2192,9 @@ at your root: `/skribl-pad`, `/flip`, `/s/<id>`.
 for it with `index_route=True`. This used to be unconditional, and because Flask
 resolves duplicate rules by registration order and the blueprint registers
 first, mounting Skribl *silently replaced the host's front page*. The default is
-now False; the standalone demo opts in explicitly.
+now False. The demo asks for it only where Skribl stands alone
+(`SKRIBL_SOCIAL=0`): its top is otherwise Blooby's Home, a host with a homepage
+like any other, and the Pad there is `/skribl-pad`.
 
 ## Transaction ownership  <!-- signed off (v201): host-owned transactions, independent limiter accounting, promotion-forfeiture rule as written -->
 
@@ -2695,7 +2697,7 @@ Answer `None`, or install nothing, and the Gallery is Skribl's own as it
 was: a card opens nothing but its drawing, and ⋯ → Open opens its player
 page (`/s/<id>`) in a new tab. One address serves every card on the page,
 so give one that answers for every drawing the section can show, those that
-have no page of yours included: the Skribl site's `/social/b/<id>` goes on
+have no page of yours included: the Skribl site's `/b/<id>` goes on
 to the post where the drawing is a post's, and to Skribl's own page for a
 drawing made outside the site. A wrong answer (not a string, no `__ID__`, a
 script, another site's `//`, a backslash or a space) raises on the first
@@ -2911,7 +2913,9 @@ refused.
 The Skribl site answers it at the addresses `SKRIBL_SOCIAL_MOVED_HOSTS`
 names (the demo's own onrender name, once blooby.app is the site's home),
 with the first address `SKRIBL_SOCIAL_HOME_HOSTS` names (`app.py`,
-`_site_moved`). `verify_hostseams.py` holds the seam; `verify_social.py`
+`_site_moved`). A host with a homepage of its own (`index_route` false) says
+for itself where that goes: the seam speaks for Skribl's pages alone, and the
+top is the site's Home there, which `_site_moved` sends on too. `verify_hostseams.py` holds the seam; `verify_social.py`
 (section 1) the site's answer.
 
 #### Bringing an old app's drawings along

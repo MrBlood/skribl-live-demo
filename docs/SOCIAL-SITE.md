@@ -4,6 +4,12 @@
 section 8.** Nothing here is built yet except where it says "have", and phase
 1's first piece, the frame, which section 9 describes.
 
+**Where its pages are, since Dec 21: at the top of the address** (the owner:
+"One house at blooby.app with bloobtoob forwarding in for now."), blooby.app/
+and not blooby.app/social/, and every address in this file is said so,
+whenever its section was written. Section 146 has the move, what stayed in
+/social/ and how an old address lands.
+
 **The map since Nov 13 is section 16**: a post is the one thing people
 share. Where an earlier section says otherwise (Home holding every drawing,
 what Explore and a profile show, no follower counts), section 16 is the
@@ -240,14 +246,13 @@ here is tested (a check shown red before it is believed).
   **One Skribl, shared.** A drawing made in the Pad is a skribl on the site,
   and the site's people are the people the Pad posts as. So `social/` is a
   package the host process plugs in beside Skribl (`init_social(app)`, at
-  /social on the demo), not a second Skribl: one database, the site's tables
+  the top of the address since Dec 21), not a second Skribl: one database, the site's tables
   under their own names (`social_...`) with their own migration chain, so
   Skribl's chain and Skribl alone are untouched. It still reaches Skribl only
-  through the public seams, and Skribl never imports it. Once the site has a
-  domain, the same process answers there with the site at the top.
+  through the public seams, and Skribl never imports it.
 
   **The build order, one piece at a time, each something to look at:**
-  1. *The frame, read-only.* `social/` at /social: the Sketchbook look, the
+  1. *The frame, read-only.* `social/`: the Sketchbook look, the
      bar and the rail, Home as the first visit (Blooby's card above the
      newest public skribls), Explore as the Gallery section, Make's sheet
      into the Pad and Flip. No accounts yet, so no You.
@@ -340,8 +345,8 @@ The owner answered "all yes" on Nov 10: every default below is the decision.
    `examples/host_app`. *Default: yes.*
 2. **The stand-in at /host stays the skribls.net stand-in;** the site gets its
    own address on the demo until it has a domain. *Default: yes.* The
-   address, the owner's yes (Nov 10): **/social** on the demo
-   (skribl-live-demo.onrender.com/social).
+   address, the owner's yes (Nov 10), was /social on the demo
+   (skribl-live-demo.onrender.com/social) until it had one.
 3. **Name and domain:** the owner's call. *Default: "Skribl" for now, domain
    later.*
    **A domain is best bought before sign-in is built (phase 1).** Passkeys
@@ -386,8 +391,8 @@ building our own would be better." Then "all yes":
 
 ## 9. Built: phase 1, piece 1, the frame
 
-The site's frame, read-only, in the owner's A (Sketchbook), at **/social** on
-the demo. `social/` is its package: `init_social(app)` in
+The site's frame, read-only, in the owner's A (Sketchbook). `social/` is its
+package: `init_social(app)` in
 `social/__init__.py`, its pages in `social/templates/social/`, its own files
 in `social/static/`. The demo's `app.py` plugs it into its own app right after
 `init_skribl`, so the site and the Pad share one Skribl and one database.
@@ -396,8 +401,8 @@ left out: the demo never depends on it.
 
 | Where | What it is |
 |---|---|
-| `/social/` | **Home.** For now the first visit, for everyone: Blooby draws his card (How it works' own Flip, in Skribl's own player, resting finished under Reduce Motion), "Drawings that draw themselves", **Make a drawing** (Make a skribl until Dec 9) and **Look around**, and the newest public skribls under it, in Skribl's own Gallery section. |
-| `/social/explore` | **Explore:** Skribl's own Gallery section, New and Hot, search, Report, Load more. A card opens the drawing's page here from anywhere on it (`/social/b/<id>`, on to its post where it is a post's; "Every card opens its post", below). |
+| `/` | **Home.** For now the first visit, for everyone: Blooby draws his card (How it works' own Flip, in Skribl's own player, resting finished under Reduce Motion), "Drawings that draw themselves", **Make a drawing** (Make a skribl until Dec 9) and **Look around**, and the newest public skribls under it, in Skribl's own Gallery section. |
+| `/explore` | **Explore:** Skribl's own Gallery section, New and Hot, search, Report, Load more. A card opens the drawing's page here from anywhere on it (`/b/<id>`, on to its post where it is a post's; "Every card opens its post", below). |
 | Make | Not a page: a small sheet with two doors, **Draw** (Skribl's Pad) and **Flip** (Skribl's Flip), from the bar on a phone, the rail on a desk and Home's button. |
 
 A phone has a bar along the bottom (Home, Explore, Make; You comes with
@@ -454,11 +459,11 @@ email yet), 13 and over, invite-only.
 
 | Where | What it is |
 |---|---|
-| `/social/join#<code>` | **Join**, from an invite link: a name, a handle, "I'm 13 or older", a passkey; signed in. The code is after the `#`, which a browser never sends to a server, so no log holds it: the page posts it to `/join/check`, then `/join/options` and `/join/verify`. A link that does not work (used, run out, revoked, never made) gets one kind card, and the server one answer. |
-| `/social/signin` | **Sign in with a passkey**: nothing typed (`/signin/options`, `/signin/verify`). Sign out is a button (`/signout`); so is **Sign out everywhere** (`/signout/everywhere`). |
-| `/social/you` | **You**: name and handle, the passkeys (add another: `/you/passkeys/options`, `/you/passkeys/verify`; rename and remove: `/you/passkeys/<key_id>/rename`, `/you/passkeys/<key_id>/remove`, never the last), signing out (and each of your other devices, listed: `/signins/<public_id>/out`, section 144), and **Delete my account** (`/you/delete`). In the bar on a phone, at the rail's foot on a desk, once signed in; Sign in in its place before. |
-| `/social/invites` | **Invites**, admins only (a 404 like any missing page to anyone else): a join link (once, 14 days), a recovery link for a named person (`/invites/recover`: once, an hour, adds a passkey to their account), the unused ones, revoke (`/invites/<invite_id>/revoke`). |
-| `/social/recover#<code>` | **A recovery link**: names whose account it is for (`/recover/check`), makes a passkey there and signs in (`/recover/options`, `/recover/verify`). The stand-in for an emailed link until there is email. |
+| `/join#<code>` | **Join**, from an invite link: a name, a handle, "I'm 13 or older", a passkey; signed in. The code is after the `#`, which a browser never sends to a server, so no log holds it: the page posts it to `/join/check`, then `/join/options` and `/join/verify`. A link that does not work (used, run out, revoked, never made) gets one kind card, and the server one answer. |
+| `/signin` | **Sign in with a passkey**: nothing typed (`/signin/options`, `/signin/verify`). Sign out is a button (`/signout`); so is **Sign out everywhere** (`/signout/everywhere`). |
+| `/you` | **You**: name and handle, the passkeys (add another: `/you/passkeys/options`, `/you/passkeys/verify`; rename and remove: `/you/passkeys/<key_id>/rename`, `/you/passkeys/<key_id>/remove`, never the last), signing out (and each of your other devices, listed: `/signins/<public_id>/out`, section 144), and **Delete my account** (`/you/delete`). In the bar on a phone, at the rail's foot on a desk, once signed in; Sign in in its place before. |
+| `/invites` | **Invites**, admins only (a 404 like any missing page to anyone else): a join link (once, 14 days), a recovery link for a named person (`/invites/recover`: once, an hour, adds a passkey to their account), the unused ones, revoke (`/invites/<invite_id>/revoke`). |
+| `/recover#<code>` | **A recovery link**: names whose account it is for (`/recover/check`), makes a passkey there and signs in (`/recover/options`, `/recover/verify`). The stand-in for an emailed link until there is email. |
 
 **The first person.** `SKRIBL_SOCIAL_FIRST_INVITE` is an invite code (not a
 passkey: the passkey is made by the phone or computer the person joins on)
@@ -523,13 +528,13 @@ comments, no pinned skribl.
 
 | Where | What it is |
 |---|---|
-| `/social/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, at 4x or quicker so it takes about four seconds; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
-| `/social/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
-| `/social/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
-| `/social/you` | **Settings** now (the gear's): the account page of piece 2, and since section 14 the Theme first. |
+| `/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, at 4x or quicker so it takes about four seconds; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
+| `/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
+| `/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
+| `/you` | **Settings** now (the gear's): the account page of piece 2, and since section 14 the Theme first. |
 
 **You is your profile.** The bar's You and the rail's foot lead to
-`/social/@<handle>` and wear your face, still and small; before you have
+`/@<handle>` and wear your face, still and small; before you have
 drawn one, an empty circle, never a stock silhouette: on your own profile it
 says "Draw your face" and opens the Pad, and to anybody else it is empty.
 Somebody else's profile marks no place in the bar. A Gallery card shows a
@@ -638,17 +643,17 @@ with drawn faces at /social") says what each check was shown red by.
 From the approved mocks (Home's composer and feed, "A post", the ⋯ sheet)
 and the owner's "all yes" to piece 4's choices (Nov 11). `social/posts.py`:
 
-    /social/              Home, signed in: everyone's posts, newest first
+    /                     Home, signed in: everyone's posts, newest first
                           (Following came with phase 2; Home's box, "Say
                           something, then draw it…", went on Nov 14: Make is
                           the way to post). Signed out, the first visit.
-    /social/posts         a post: the words and the drawing (JSON)
-    /social/feed          the next page of the feed, for Load more (JSON)
-    /social/p/<id>        a post's own page: its drawing plays by itself
-    /social/p/<id>/delete your own post, gone: its words and its drawing (JSON)
-    /social/b/<skribl_id> a drawing shown outside a post, on a page of its own;
+    /posts                a post: the words and the drawing (JSON)
+    /home/more            the next page of the feed, for Load more (JSON)
+    /p/<id>               a post's own page: its drawing plays by itself
+    /p/<id>/delete        your own post, gone: its words and its drawing (JSON)
+    /b/<skribl_id>        a drawing shown outside a post, on a page of its own;
                           where every gallery card on the site opens
-    /social/b/<skribl_id>/delete  your own such drawing, gone (JSON)
+    /b/<skribl_id>/delete         your own such drawing, gone (JSON)
 
 **A post is a drawing and words** (the words optional, up to 500
 characters). Draw and Flip open Skribl's editor over Home in compose mode;
@@ -688,7 +693,7 @@ id.
 
 **A drawing shown outside a post has a page of its own**: one posted from
 the Pad on its own page (Make's Draw) and shown in the gallery
-(`/social/b/<id>`: its drawing plays by itself, its ⋯ and its Delete, its
+(`/b/<id>`: its drawing plays by itself, its ⋯ and its Delete, its
 author's alone, and since phase 2 its comments, section 10; More from its
 author's posts and drawings stood on it until the Calm Post Page, Nov 20,
 section 23). From Nov 12 (the owner's "all yes" to A, of Home
@@ -714,9 +719,9 @@ profile's are the site's own tiles since the map's steps 3 and 4, and the
 first visit's are the Gallery's six newest since Nov 14), and they open where the site says, through
 Skribl's seam for it (`skribl.set_card_url`, docs/INTEGRATION.md "Where a
 Gallery card opens"; the demo's `app.py` sets it for the site's own pages):
-`/social/b/<id>`, from anywhere on the card that is the card's own, by Home's
+`/b/<id>`, from anywhere on the card that is the card's own, by Home's
 rules, with the title a link to it and the ⋯'s Open going there. One address
-serves every card: `/social/b/<id>` takes a post's drawing on to its post for
+serves every card: `/b/<id>` takes a post's drawing on to its post for
 anybody who may see it (and is as gone as the post to anybody else, naming
 nothing), and sends a drawing by somebody not on the site, which has no page
 here, to Skribl's own page for it. Skribl's own `/gallery` is as it was.
@@ -751,11 +756,11 @@ choices is one card", at the end).
 From the Safety mock and the owner's "all yes" (Nov 12): report anything;
 block both ways, quietly. `social/safety.py`:
 
-    /social/report              a report of somebody, a post, or a drawing
+    /report                     a report of somebody, a post, or a drawing
                                 shown outside a post (JSON), from anybody who
                                 can see it, signed in or not
-    /social/@<handle>/block     block them (JSON)
-    /social/@<handle>/unblock   lift your block (JSON from a sheet; a form
+    /@<handle>/block            block them (JSON)
+    /@<handle>/unblock          lift your block (JSON from a sheet; a form
                                 from Settings or their profile)
 
 **Report anything.** A profile's ⋯ (beside Share, never on your own) says
@@ -797,9 +802,9 @@ The second part of the same "all yes". `social/reports.py`, for the site's
 admins alone: anybody else, signed in or not, gets the same 404 as a page
 that is not there (Invites' rule).
 
-    /social/reports          the open reports, a card per thing
-    /social/reports/down     Take it down (a form)
-    /social/reports/keep     Keep it (a form)
+    /reports                 the open reports, a card per thing
+    /reports/down            Take it down (a form)
+    /reports/keep            Keep it (a form)
 
 **One queue from two.** The site's own reports (somebody, a post, a drawing
 shown outside a post) and Skribl's (what people reported on Skribl's own
@@ -845,11 +850,11 @@ The third part of the same "all yes": three short pages in plain words,
 `social/rules.py`, each saying it is a draft that a lawyer reads before the
 site opens to everyone, with the mock's pills between them.
 
-    /social/terms     Terms: the mock's own words (your drawings are yours,
+    /terms            Terms: the mock's own words (your drawings are yours,
                       who can join, be kind, when something is reported)
-    /social/privacy   Privacy: what is kept, what is not done, who sees what,
+    /privacy          Privacy: what is kept, what is not done, who sees what,
                       and what goes when you leave
-    /social/rules     Community rules: one rule, with an example, for each
+    /rules            Community rules: one rule, with an example, for each
                       reason a report can give
 
 Anybody can read them, signed in or not. Join and Settings link all three at
@@ -888,13 +893,15 @@ each stroke, the word at 3:1 or more, and the line where the old mark's was.
 ### The move to blooby.app
 
 The owner bought blooby.app (Nov 11; on Cloudflare) and said "all yes" to:
-blooby.app opens the site's Home, its pages at /social/... for now; the
-name "Skribl" inside for now; Cloudflare's proxy off (DNS only), so Render
+blooby.app opens the site's Home, its pages at /social/... for now (until
+Dec 21: section 146); the name "Skribl" inside for now; Cloudflare's proxy off (DNS only), so Render
 makes the HTTPS certificate and the rate limits' one proxy hop stays one.
 
-What the app does: the top of an address `SKRIBL_SOCIAL_HOME_HOSTS` names
-goes to the site's Home (302: "for now"); every other address keeps the
-demo's own top, the Pad. `harness/verify_social.py` section 1 holds both.
+What the app does: the top of every address is the site's Home, and
+`SKRIBL_SOCIAL_HOME_HOSTS` says which addresses are the site's own (the
+lock, the Pad and Flip saying Blooby, the Library as the Studio, where
+`SKRIBL_SOCIAL_MOVED_HOSTS` sends people). `harness/verify_social.py`
+section 1 holds the top.
 
 What the owner sets up, once:
 
@@ -909,7 +916,7 @@ Moving people: a passkey belongs to the address it was made at, so each
 person adds one at blooby.app with a recovery link. On the old address, an
 admin opens Invites and makes a recovery link for the person (themselves
 first); the link is opened with `blooby.app` in place of the old address
-(`https://blooby.app/social/recover#...`), which adds a passkey there.
+(`https://blooby.app/recover#...`), which adds a passkey there.
 From a shell instead: `flask --app app social recover HANDLE --base
 https://blooby.app`. The old address keeps working meanwhile.
 
@@ -931,15 +938,15 @@ Render opens it.
 From the comments mock and the owner's "all yes on both" (Nov 12), in the
 mock's own classes, sizes and words. `social/comments.py`:
 
-    /social/p/<id>/comments           POST: a comment on a post, or a reply
+    /p/<id>/comments                  POST: a comment on a post, or a reply
                                       to one at any depth (JSON); GET: the
                                       next page of its comments, for Load more
-    /social/b/<skribl_id>/comments    the same, on a drawing shown outside a
+    /b/<skribl_id>/comments           the same, on a drawing shown outside a
                                       post (below)
-    /social/c/<id>                    a comment's or a reply's own page (the
+    /c/<id>                           a comment's or a reply's own page (the
                                       comment thread, section 18): the way to
                                       it, it as big as a post, its replies
-    /social/c/<id>/delete             your own comment, gone; or, on your own
+    /c/<id>/delete                    your own comment, gone; or, on your own
                                       post or drawing, anybody's, removed from
                                       it; one with replies under it keeps its
                                       place, so they stay (JSON)
@@ -987,7 +994,7 @@ them), and at none its icon alone, named "Comment" (below).
 **On every drawing** (the owner's yes, Nov 12: "Comments on every drawing,
 however it was made, so whatever you open has the comment box"). A drawing
 shown outside a post, made in the Pad or Flip on their own pages and shown in
-the gallery, has the same comments on its own page (`/social/b/<id>`): the
+the gallery, has the same comments on its own page (`/b/<id>`): the
 box, answers, drawing answers, the ⋯ (its maker removes, as a post's author
 does), reports, Load more, the count in the row under it (on Home's card
 until the map's step 3). They follow its page, which decides who may see it
@@ -1124,7 +1131,7 @@ drawing's page, a reply on the page of what it answers.
 From the notifications mock and the owner's "all yes" (Nov 12), A, in the
 mock's own classes, sizes and words. `social/activity.py`:
 
-    /social/activity    who said something on your posts, and who answered
+    /activity           who said something on your posts, and who answered
                         you: New, then Earlier, a row each; opening it marks
                         everything seen
 
@@ -1221,9 +1228,9 @@ From the likes mock and the owner's "I like d." (Nov 13), then "All yes, b":
 everyone sees how many, and who liked it is only ever the maker's to see.
 `social/likes.py`:
 
-    /social/p/<id>/like             POST {liked, at_ms}: your like on a post,
+    /p/<id>/like                    POST {liked, at_ms}: your like on a post,
                                     given or taken back
-    /social/b/<skribl_id>/like      the same, on a drawing shown outside a post
+    /b/<skribl_id>/like             the same, on a drawing shown outside a post
 
 **Since Nov 13 the heart is in the row under the drawing** (section 16,
 step 2: after the comments, before Share and the ⋯), and Skribl's line has no
@@ -1233,7 +1240,7 @@ lead any more; what follows is the heart as it was first built.
 mock's own path), in a pill at the start of the line under the drawing (the
 owner's way 3, "Yes", after "I don't even see the heart to like on many
 pages"): on Home's cards, a post's page and a drawing's own page
-(`/social/b/<id>`) alike. It is that line's lead, Skribl's general seam for
+(`/b/<id>`) alike. It is that line's lead, Skribl's general seam for
 one control of a host's (docs/INTEGRATION.md, "A control at the line's
 start"), so Skribl dresses it as the loop button at the line's other end:
 32px tall, its lilac ground and the line's ink, its hover and focus ring, a
@@ -1400,9 +1407,9 @@ From the follow mock and the owner's "Yes to all" (Nov 13): B, yours alone.
 Who follows whom is only ever the person's own to see; nobody has a count on
 show. `social/follows.py`:
 
-    /social/@<handle>/follow    POST {following}: follow them, or stop (a yes
+    /@<handle>/follow           POST {following}: follow them, or stop (a yes
                                 or a no, never "toggle")
-    /social/home/show           POST {show}: what Home opens on, "following"
+    /home/show                  POST {show}: what Home opens on, "following"
                                 or "everyone", kept for the account
 
 **The button.** First in the row on somebody's page, before Share and ⋯ (on a
@@ -1532,7 +1539,7 @@ From the Settings mock and the owner's "Yes to all" (Nov 13), asked after
 "where is the theme picker and other settings?": one choice for Blooby, the
 Pad and Flip, and Settings easier to find.
 
-**The Theme row, first on Settings** (`/social/you`), its own small card
+**The Theme row, first on Settings** (`/you`), its own small card
 (86px, so Your passkeys sits 102px lower): the Pad's own settings row, in its
 words and order, **Theme**, then **System**, **Dark**, **Light**, System
 keeping the Pad's tip, "Follow the device's appearance setting", and "For
@@ -1612,8 +1619,8 @@ everywhere, and rule 3, mute and follow kept apart. Mute is a break from
 somebody, not a wall: what comes to you goes quiet, and what you go to stays.
 `social/mutes.py`:
 
-    /social/@<handle>/mute      POST: mute them (JSON: {ok, muted, following})
-    /social/@<handle>/unmute    POST: unmute them (JSON from the ⋯, the
+    /@<handle>/mute             POST: mute them (JSON: {ok, muted, following})
+    /@<handle>/unmute           POST: unmute them (JSON from the ⋯, the
                                 toast's Undo or the line on their page; a
                                 form from Settings, which comes back to it)
 
@@ -1862,8 +1869,8 @@ before it was built are in this file's history.
 
 **Step 3's first part is built** (DECISIONS, "Explore becomes the Gallery
 of everyone"): Explore lists the site's own posts as their drawings
-(`social/gallery.py`: the page at `/social/explore`, and a page of its tiles
-at `/social/explore/more`, JSON, for Load more and a new pick), the tiles the
+(`social/gallery.py`: the page at `/explore`, and a page of its tiles
+at `/explore/more`, JSON, for Load more and a new pick), the tiles the
 mock's B, Following | Everyone on top,
 New, Hot and search under it, and the bar says Gallery. Its Hot is Skribl's
 new seam, `recent_plays()` (docs/INTEGRATION.md, "What is played most, among
@@ -1876,7 +1883,7 @@ More from went, Nov 20). A
 drawing shown in the gallery outside a post, the Pad's own or anything
 shared before posts, is on no Home and was not in the Gallery of everyone
 (it is since Nov 14: "The Gallery is every skribl", below); it keeps its own
-page (`/social/b/<id>`), its maker's page (their Skribls then, their Gallery
+page (`/b/<id>`), its maker's page (their Skribls then, their Gallery
 since step 4) and More from, so nothing is lost. The first
 visit is as it was: Skribl's own Gallery section, every public skribl (until
 the small yeses after step 4, below). Next is step 4.
@@ -1900,7 +1907,7 @@ Skribls heading and Skribl's Gallery section were, Posts · Gallery · Likes ·
 Drafts on your own page and Posts · Gallery on anybody else's, Posts first,
 the chosen tab marked with the bar's own pen line (since Nov 29 the owner's
 flourish, below); each tab a link with its
-own address (`/social/@<handle>`, then `/gallery`, `/likes`, `/drafts`), the
+own address (`/@<handle>`, then `/gallery`, `/likes`, `/drafts`), the
 back button and a shared link landing on it, the line drawing itself under
 each (since Nov 14; it glided at first) and the panel fading between them
 (`profiles.py`, `_profile.html`, `tabs.js`). Posts and
@@ -1918,11 +1925,11 @@ Add; the link is still the tile's own, for a new tab (`compose.js`,
 `SocialComposer.draft`; `verify_socialprofile` 20). Next was step 6, which
 the owner changed (section 17).
 
-    /social/@<handle>            Posts, which opens first
-    /social/@<handle>/gallery    the Gallery
-    /social/@<handle>/likes      Likes, yours alone (anybody else: the page)
-    /social/@<handle>/drafts     Drafts, yours alone (anybody else: the page)
-    /social/@<handle>/more       a tab's first page or its next, ?tab= and
+    /@<handle>                   Posts, which opens first
+    /@<handle>/gallery           the Gallery
+    /@<handle>/likes             Likes, yours alone (anybody else: the page)
+    /@<handle>/drafts            Drafts, yours alone (anybody else: the page)
+    /@<handle>/more              a tab's first page or its next, ?tab= and
                                  ?before= (JSON {html, next, tab})
 
 **Six small yeses after step 4** (the owner, Nov 14; DECISIONS, "Six small
@@ -1953,7 +1960,7 @@ Home stays posts. THE GALLERY OF EVERYONE (Following and Everyone, New and
 Hot, a search), THE FIRST VISIT'S SIX and A PROFILE'S GALLERY hold every
 Pad drawing and Flip the site's people shared, in a post or not: a post's
 drawing opens its post, one shown outside a post its own page
-(`/social/b/<id>`), with its length, its maker's face and whole name, and its
+(`/b/<id>`), with its length, its maker's face and whole name, and its
 hearts and comments when there are some. Never a face, a comment's drawing,
 one kept link-only, or one by somebody not on the site (Skribl's own /gallery
 keeps those). New and Hot hold both kinds in one order, Load more walks both
@@ -1978,9 +1985,9 @@ with it.", no Undo, a delete is final. The toast never covers a button
 someone is pressing fast: where an eye, or the next card's ⋯, would be under
 it, it rises just above them.
 
-    /social/p/<id>/gallery          your post's drawing in the Gallery, or not
+    /p/<id>/gallery                 your post's drawing in the Gallery, or not
                                     ({"gallery": true|false}, JSON)
-    /social/b/<skribl_id>/gallery   your drawing shown outside a post, the same
+    /b/<skribl_id>/gallery          your drawing shown outside a post, the same
 
 **A drawing on a photo keeps its photo at its sides** (the owner, Nov 14,
 "Yes to both, build them"; DECISIONS, "A drawing on a photo keeps its photo
@@ -2045,7 +2052,7 @@ built.
 
 **One drawing, one conversation.** A post's hearts and comments are the
 post's; its drawing has no count of its own. A drawing shown outside a post
-(the Pad's own share, `/social/b/<id>`) keeps its own hearts and comments.
+(the Pad's own share, `/b/<id>`) keeps its own hearts and comments.
 When an older drawing is posted (the composer's "Yours"), its hearts and
 comments move onto the new post and its own page sends people to the post:
 nothing is lost, and there are never two conversations about one drawing. A
@@ -2110,7 +2117,7 @@ draft, from your own list"), and Add to post attaches it; a drawing you
 shared outside a post (link-only too) is attached as it is, and posted, it
 is the post's drawing: ONE DRAWING, ONE CONVERSATION, its hearts and
 comments moving onto the post in the same transaction, its own page
-(`/social/b/<id>`) sending people to the post, Activity naming the post at
+(`/b/<id>`) sending people to the post, Activity naming the post at
 the times it always had (nothing new, nobody told twice). A drawing in a
 post is not offered again. Signed out, Make kept its two doors into
 Skribl's own Pad and Flip until Dec 9; since then it is this same composer,
@@ -2125,10 +2132,10 @@ purple glow at the top, one screen tall, and the browser's bar wears it
 (social.css `--page`, base.html's theme-color; verify_socialsettings holds
 both to styles.css).
 
-    /social/make/yours     "Use one you made", a page of its tiles: ?tab=drafts,
+    /make/yours            "Use one you made", a page of its tiles: ?tab=drafts,
                            or ?tab=drawings (and ?before=, Load more), as
                            {html, next, tab} (JSON); yours alone
-    /social/posts          also {"words", "skribl": <your drawing's id>}: an
+    /posts                 also {"words", "skribl": <your drawing's id>}: an
                            older drawing as a post, its conversation with it
 
 **Bookmarks are built** (part two's item 2; DECISIONS, "Bookmarks"; the
@@ -2169,10 +2176,10 @@ the site) or an account takes its bookmarks, in code. The table is
 `social_bookmarks` (a migration of the table and its indexes alone). Pad and
 Flip: nothing changes in either.
 
-    /social/p/<id>/bookmark         POST {bookmarked}: your bookmark on a post,
+    /p/<id>/bookmark                POST {bookmarked}: your bookmark on a post,
                                     kept or taken away ({ok, bookmarked})
-    /social/b/<skribl_id>/bookmark  the same, on a drawing shown outside a post
-    /social/@<handle>/bookmarks     Bookmarks, yours alone (anybody else: the page)
+    /b/<skribl_id>/bookmark         the same, on a drawing shown outside a post
+    /@<handle>/bookmarks            Bookmarks, yours alone (anybody else: the page)
 
 **Reposts and quote posts are built** (part two's item 3; DECISIONS,
 "Reposts and quote posts"; the owner's "All yes", Nov 14, to the mock's five
@@ -2230,12 +2237,12 @@ columns on `social_posts` (`is_quote`, `quoted_post_id`,
 (a migration of the table, the columns and their indexes alone). Pad and
 Flip: nothing changes in either.
 
-    /social/p/<id>/repost           POST {reposted}: your repost of a post, made
+    /p/<id>/repost                  POST {reposted}: your repost of a post, made
                                     or undone ({ok, reposted, n})
-    /social/p/<id>/quoted           the post, small, as the composer shows it
+    /p/<id>/quoted                  the post, small, as the composer shows it
                                     under the words of a quote ({html})
-    /social/b/<skribl_id>/quoted    the same, for a drawing shown outside a post
-    /social/posts                   also {"words", "quote": <a post's address>}
+    /b/<skribl_id>/quoted           the same, for a drawing shown outside a post
+    /posts                          also {"words", "quote": <a post's address>}
                                     or {"quote_drawing": <a drawing's id>}, with
                                     or without a drawing of its own
 
@@ -2292,7 +2299,7 @@ letters, alone). Deleting a post, a comment (every way one goes) or an
 account takes its mentions, in code. Pad and Flip: nothing changes in either
 (mentions are the site's words; Skribl's own titles take none).
 
-    /social/people/suggest?q=<what follows the @>
+    /people/suggest?q=<what        follows the @>
                                     the list under an @: {people: [{handle,
                                     name, face}]}, four at most; signed in
                                     (401 otherwise), 600 an hour
@@ -2396,11 +2403,11 @@ anybody may run by hand (without --write it says how many have none). The
 list under an @ (mentions) finds the same people the same way. Pad and Flip:
 nothing changes in either (Skribl's own /gallery keeps its own search).
 
-    /social/explore?q=<words>       the Gallery: People first (three), then
+    /explore?q=<words>              the Gallery: People first (three), then
                                     Drawings
-    /social/explore?q=<words>&who=people
+    /explore?q=<words>&who=people
                                     See all: the people alone, twenty a page
-    /social/explore/more?q=<words>&who=people[&before=<cursor>]
+    /explore/more?q=<words>&who=people[&before=<cursor>]
                                     a page of them ({html, next}); and a new
                                     pick's /explore/more brings {people}, its
                                     People section
@@ -2415,12 +2422,12 @@ all its own; before a search, the recent searches kept on the phone
 most, an × each and Clear all); nothing searched yet, one quiet line. The
 Gallery's box stays. DECISIONS.md, "Five places and Search of its own".
 
-    /social/search                  Search: the box; before a search, the
+    /search                         Search: the box; before a search, the
                                     recent searches or the quiet line
-    /social/search?q=<words>[&who=people]
+    /search?q=<words>[&who=people]
                                     what the box finds; See all: the people
                                     alone, twenty a page
-    /social/search/more?q=<words>[&who=people][&before=<cursor>]
+    /search/more?q=<words>[&who=people][&before=<cursor>]
                                     as /explore/more, for Search; no words,
                                     nothing (the page shows its list)
 
@@ -2564,7 +2571,7 @@ a later step.
 **Where it lives.** The site only: comments are the site's, so Pad and Flip
 don't change (not for Flip: Flip has no comments of its own). Both pages
 that carry comments get it: a post's and a drawing's shown outside a post
-(`/social/b/<id>`). `harness/verify_socialcomments.py` is the suite it
+(`/b/<id>`). `harness/verify_socialcomments.py` is the suite it
 extends.
 
 **What Bluesky does**, from its code (github.com/bluesky-social/social-app),
@@ -2628,7 +2635,7 @@ decided where all of them were silent:
   depth: not shown, not counted (`counts()` is a recursive read, one per
   kind, each step on the reply's own index), not a row in Activity
   (`chain_shown`).
-- **Every comment's own page** (`/social/c/<id>`, `comment.html`): the way
+- **Every comment's own page** (`/c/<id>`, `comment.html`): the way
   to it (`the_way`), it as big as a post and marked as the one you opened
   (below), then its own direct replies, all of them (no Load more), "Replies
   to Eli" and how many (every reply under it, at any depth). The header says "Comment" for a comment on the post and
@@ -2687,7 +2694,7 @@ new to mock:
   exactly one (on PostgreSQL added NOT VALID). `owner_id` is the comment's
   author. No data work; going down refuses while a like on a comment is
   there.
-- **Who may** (`/social/c/<id>/like`): as on a post, on a comment the person
+- **Who may** (`/c/<id>/like`): as on a post, on a comment the person
   may see (`comments.seen`), not taken down and not a place. Counted by the
   viewer (`likes.stats`, a third kind), nobody hidden from them.
 - **Activity**: the comment's author is told, "Mira liked your comment",
@@ -2747,8 +2754,8 @@ A Comment Shared (A, and quoting):
   still says what it quoted; the column has no foreign key (a cycle the
   host's `create_all` cannot sort, and SQLite may give a deleted comment's
   id to the next), and every way a comment goes lets go of it in code.
-- **Who may** (`/social/c/<id>/repost`, `/social/c/<id>/bookmark`, and for
-  the composer's small card `/social/c/<id>/quoted`): as a post's, on a
+- **Who may** (`/c/<id>/repost`, `/c/<id>/bookmark`, and for
+  the composer's small card `/c/<id>/quoted`): as a post's, on a
   comment the person may see, nothing taken down on the way, no place
   (`reposts.comment_open`); once a person; your own; undone whatever became
   of it.
@@ -2869,11 +2876,11 @@ on; the words as shown. `social/push.py`, `social/static/push.js` and
 `push-sw.js`:
 
     /social/sw.js               the service worker: shows a nudge, the number
-    /social/push/subscribe      this device may be nudged
-    /social/push/state          what this device is nudged for, if anything
-    /social/push/prefs          one of its switches
-    /social/push/test           a nudge to this device now, and the answer
-    /social/push/unsubscribe    this device, no longer
+    /push/subscribe             this device may be nudged
+    /push/state                 what this device is nudged for, if anything
+    /push/prefs                 one of its switches
+    /push/test                  a nudge to this device now, and the answer
+    /push/unsubscribe           this device, no longer
 
 **What buzzes is what lights the bell's dot**: a reply to you, something
 said on your post or a drawing of yours, a mention. Likes, follows,
@@ -2983,11 +2990,11 @@ From the Draw back mock and the owner's "All yes", Nov 19 (DECISIONS.md,
 "Draw back, mocked", which holds the eight choices). The one new verb:
 answering a drawing by drawing with it. `social/drawback.py`, `posts.py`:
 
-    /social/p/<public_id>/drawback    GET: the drawing to lay under the pen
+    /p/<public_id>/drawback           GET: the drawing to lay under the pen
                                       ({payload, first}), for the composer;
                                       open to you as a like asks, and one
                                       that can be drawn back on
-    /social/posts                     POST with {draw_back: a post's
+    /posts                            POST with {draw_back: a post's
                                       address, payload: the answer's
                                       strokes}: the server joins the two
 
@@ -3140,7 +3147,7 @@ entry in `DECISIONS.md` and its checks shown red first.
 ### How it works, the site's own page (`how.py`, `how.html`, `how.js`)
 
 The site had no door to any help: the ☰'s own note said "No Help row until
-there is a Help page." Now `/social/how`, for anybody, signed in or not.
+there is a Help page." Now `/how`, for anybody, signed in or not.
 
 **Its doors.** The ☰'s first row on a phone (How it works, then Settings,
 or Sign in for a visitor), and on a desk a tab in the rail above Settings
@@ -3301,7 +3308,7 @@ dot, no nudge. Nothing is deleted.
 
 **How it is kept:** the site's own flag on the draw-back
 (`social_posts.drawn_on_hidden_at`, migration `a4c9e1b7d352`), set through
-`/social/p/<its id>/shown` (`posts.drawback_shown`) with `{"shown": false}`.
+`/p/<its id>/shown` (`posts.drawback_shown`) with `{"shown": false}`.
 Yours alone: the maker of the post it draws back on, with the page's token;
 anybody else, its own maker among them, is answered 404, as is a post that
 is no draw-back, one whose original is gone, and one taken down. `drawbacks()`
@@ -3348,7 +3355,7 @@ what the choice means: "Anyone on Blooby can draw back on this.", "Only
 people you follow can draw back on this.", "Nobody else can draw back on
 this. The ones it has stay." A tap is the change, as in Settings: the tint
 slides, the line changes, the site is told
-(`/social/p/<id>/drawback-by`, `{"by": ...}`). If the site can't be told,
+(`/p/<id>/drawback-by`, `{"by": ...}`). If the site can't be told,
 the pill goes back and the sheet says "That didn’t go through. Try again?".
 Only there: not in the ⋯ of somebody else's post, of a Flip, or of words
 alone. The same card is in the ⋯ of her post wherever it is a card (her own
@@ -3918,8 +3925,8 @@ second card, `thumbnailOwn`).
 WHAT PEOPLE SEE (`posts.hands_states`, per viewer, one read a page):
 - her drawing shown to them: BOTH, as a draw-back has always looked and
   played (hers squeezed to three seconds, then his), from the site
-  (`/social/hands/play/<view>/<skribl_id>`, the player's `api` seam), resting on
-  the picture of both (`/social/hands/picture/<skribl_id>`); on its own page, the
+  (`/hands/play/<view>/<skribl_id>`, the player's `api` seam), resting on
+  the picture of both (`/hands/picture/<skribl_id>`); on its own page, the
   one pill under the drawing, Both · Ana’s · Theo’s, each view its own
   player at its own pace (`post.html`, `posts.js`);
 - her drawing removed (she deleted it, or it or she was taken down): his
@@ -4023,14 +4030,14 @@ letter replays theirs in three seconds first (Draw back's way), then yours
 at your pace. The first of four parts: the server. Writing one in the Pad,
 the pages and the docs follow.
 
-    /social/letters                         POST: send ({"to": a handle, "payload"}),
+    /letters                                POST: send ({"to": a handle, "payload"}),
                                             or write back ({"written_on": a letter, "payload"})
-    /social/letters/<public_id>/write-back  GET: for the composer, the letter to lay under
+    /letters/<public_id>/write-back         GET: for the composer, the letter to lay under
                                             the pen ({payload, first, own, to})
-    /social/letters/<public_id>/open        POST: the recipient's page started playing it
-    /social/letters/<public_id>/take-back   POST: its sender, until it is opened
-    /social/letters/<public_id>/delete      POST: gone from your side; from both, it goes
-    /social/letters/@<handle>               GET: the two of you (the pages, part three;
+    /letters/<public_id>/open               POST: the recipient's page started playing it
+    /letters/<public_id>/take-back          POST: its sender, until it is opened
+    /letters/<public_id>/delete             POST: gone from your side; from both, it goes
+    /letters/@<handle>                      GET: the two of you (the pages, part three;
                                             until then, their page)
 
 WHO CAN WRITE (`letters.pair_ok`): two people who follow each other, and
@@ -4063,7 +4070,7 @@ at Send with their word (`letter_unsupported`, why: photo, music, pages).
 
 OPENED by a POST from the recipient's page, never on a GET. TAKE BACK, its
 sender's until it is opened: the letter and its drawing go. DELETE from your
-side; once both have, it goes. REPORT (`/social/report`, kind "letter"): its
+side; once both have, it goes. REPORT (`/report`, kind "letter"): its
 recipient's alone; the admins' queue shows its picture; taken down, it is
 withheld and leaves the recipient's side. DELETING AN ACCOUNT takes every
 letter it sent or received, with their drawings (`letters.drop_person_letters`).
@@ -4126,9 +4133,9 @@ list.
 The third of the four parts (sections 44 and 45: the server, the Pad), the
 mock's choices 3, 4 and 5 as the owner said yes to them.
 
-    /social/letters              Letters: Activity's own rows, a sheet each, newest first
-    /social/letters/write        Write: the people you may write to (letters.friends)
-    /social/letters/@<handle>    The two of you: every sheet between you, newest first
+    /letters                     Letters: Activity's own rows, a sheet each, newest first
+    /letters/write               Write: the people you may write to (letters.friends)
+    /letters/@<handle>           The two of you: every sheet between you, newest first
 
 WRITE on a friend's page, beside Following and in its dress, only where you
 follow each other (`profiles.py` can_write, `letters.pair_ok`). It opens
@@ -4360,13 +4367,13 @@ end; B, more in the row; C, "See all" by the count), and the owner: "C".
   label a row: the small violet words, the label's size and weight on its
   baseline, 44px to a finger, described by the label for a screen reader.
   The strip sits where it did. Twelve or fewer, nothing changes.
-- **The page of every draw-back** (`/social/p/<id>/draw-backs`,
+- **The page of every draw-back** (`/p/<id>/draw-backs`,
   `drawbacks.html`): "Draw-backs" at the top, its arrow back to the post (a
   desk shows the heading instead, as every page there does); one line, "20
   draw-backs on Mira’s drawing, newest first"; the strip's tiles in a grid,
   two across on a phone and four on a desk, each opening its own page;
   twenty-four at a time (`posts.ALL_BACKS`, the Gallery's page), then Load
-  more in place (`/social/p/<id>/draw-backs/more?before=`, the next tiles
+  more in place (`/p/<id>/draw-backs/more?before=`, the next tiles
   and the next cursor), the new tiles fading in.
 - **The strip's rules, on the page too** (`posts.backs_on`, one query for
   both): nobody a block hides either way, nothing taken down. On her own
@@ -4643,11 +4650,11 @@ The owner's "all yes" to the Watch mock (B, quiet; wait at the end; in from
 Home and the Gallery; the speed's defaults). From the Bluesky diagnostic:
 Bluesky's full-screen video feed, remade for replays.
 
-    /social/watch          Home's Following or Everyone (?show=, else your
+    /watch                 Home's Following or Everyone (?show=, else your
                            pick), its posts with a drawing, one a screen;
                            ?start=<post> opens on that post, Home's after it
                            (watch.py)
-    /social/watch/more     the next of them, {html, next}
+    /watch/more            the next of them, {html, next}
 
 - **Each slide is the post's own card** (`_watch_cards.html`, posts.cards),
   laid over the screen (social.css, WATCH): the drawing in the middle as big
@@ -4851,10 +4858,10 @@ The same on a drawing shown outside a post. Pad and Flip: not touched.
 The owner, the night it shipped: "Let's call the watch, reel, shorts thing
 we're doing.. call it flows I think that sounds cool".
 
-    /social/flows          the page (section 63's /social/watch)
-    /social/flows/more     its next page
-    /social/watch          a link from before: Flows, its ?show and ?start
-                           kept; /social/watch/more answers as before
+    /bloobtoob             the page (section 63's /watch; /flows until Dec 21)
+    /bloobtoob/more        its next page
+    /watch                 a link from before: Flows, its ?show and ?start
+                           kept; /watch/more answers as before
 
 - **Every word a person reads says Flows**: the chip at the end of Home's
   Following | Everyone and beside the Gallery's title (the play mark and
@@ -4931,7 +4938,7 @@ minute the weak spot: someone who had just joined landed on everyone's posts
 with no hello, an empty face and five empty tabs. Of the first-steps mock
 (A, three short screens after joining; B, a card on Home): "All yes".
 
-- **`/social/first`** (`social/first.py`, `first.html`, `first.js`):
+- **`/first`** (`social/first.py`, `first.html`, `first.js`):
   joining lands here, once (`accounts.py`, join's `go`). Three screens, each
   one thing to do with a drawing in it; the site's top and bar step aside
   (`body.stepping`), as Flows' do; dots say which step (the one you're on a
@@ -5005,7 +5012,7 @@ answers peeking, and 8, Moving; the round-two mock
   drawing's commonest colour, cut to a 4:3 box with room, 160 by 120, a few
   KB where a card is twenty), sent as `thumbnailTile`, dropped from every
   stored drawing and kept beside the draw-back, whichever way it is kept.
-  Served at `/social/p/<id>/tile` by the preview's rules (anybody: kept and
+  Served at `/p/<id>/tile` by the preview's rules (anybody: kept and
   asked again with an ETag; only its maker: kept by nobody; across a block or
   taken down: not found, never a 304). A draw-back from an editor before one
   shows whole, cut out of its card as a Gallery tile is (`plate_frame`, on the
@@ -5273,7 +5280,7 @@ really integrate but be able to coexist."
 
 **What was there.** Three doors to one drawing: its player (`/s/<id>`,
 Skribl's own page, anybody's), the post that carries it
-(`/social/p/<id>`), and its own page on the site (`/social/b/<id>`, a
+(`/p/<id>`), and its own page on the site (`/b/<id>`, a
 drawing shown outside a post, the Pad's own share, with hearts and comments
 of its own). Two Galleries holding different drawings: the site's, every
 drawing of the site's people in a post or not; Skribl's own (`/gallery`),
@@ -5330,7 +5337,7 @@ pill", then "all yes, go" to the last four.
 **What it replaces**, said so nobody restores it by accident: section 16's
 Gallery of every skribl (Nov 14), its "drawing shown outside a post ... the
 same tile, opening its own page"; section 17's "a drawing shown outside a
-post (the Pad's own share, `/social/b/<id>`) keeps its own hearts and
+post (the Pad's own share, `/b/<id>`) keeps its own hearts and
 comments" (its conversation moves to its art post: one drawing, one
 conversation, still); and the Gallery's lilac foot for a draw-back.
 
@@ -5359,7 +5366,7 @@ before it merges:
 2. Art posts: Post as art from the Pad and Flip on the site (the title,
    Untitled when blank), the art post's head with the gold pill, no word
    replies; the drawings shown outside a post become art posts, their
-   hearts and comments with them, `/social/b/<id>` forwarding to the art
+   hearts and comments with them, `/b/<id>` forwarding to the art
    post: two links per drawing.
 3. The Gallery wall, art only.
 4. Skribl's own Home Screen icon at blooby.app with the site's sign-in,
@@ -5381,7 +5388,7 @@ as `is_quote` and `is_drawback` are, and `ck_social_posts_art_alone`: an art
 post is a drawing and nothing else, no words of its own, no quote, no
 draw-back. Going down refuses while any art post is there.
 
-**Posting.** `POST /social/posts` takes `{"art": true, "title", "payload"}`:
+**Posting.** `POST /posts` takes `{"art": true, "title", "payload"}`:
 a new drawing alone. The title is one line, its spaces tidied, at most 80
 characters, nothing hidden or turned around (`posts.check_title`); blank, or
 not sent, it is "Untitled" (the owner's "Untitled if blank"). It is kept as
@@ -5457,7 +5464,7 @@ comments, bookmarks and quotes move onto it (the same four moves Yours
 makes). Its maker's own defaults for who may draw back and quote, as on a
 new post of theirs. Nothing changes in Skribl: its title is the art's.
 
-**After.** Its old page, `/social/b/<id>`, goes on to its post, as it
+**After.** Its old page, `/b/<id>`, goes on to its post, as it
 always did for a post's drawing. Its card has the gold pill and its title,
 on Home and in its maker's Posts. A comment from before still reads, and
 nothing takes an answer (section 82).
@@ -5514,7 +5521,7 @@ a face, a paper or a tune (their editors carry no pill at all).
 
 **Posting.** The editor still publishes nothing (Skribl's compose mode): the
 drawing goes back to Make marked as art with its title, and Make posts it
-(`POST /social/posts`, `{"art": true, "title", "payload", "key"}`, section 82)
+(`POST /posts`, `{"art": true, "title", "payload", "key"}`, section 82)
 while the sheet says Posting…. Posted, the art's own page opens, its title
 and gold pill on it (the first steps' own page where they have one). What
 was written in Make stays there for a post of its own; a drawing that was
@@ -5732,7 +5739,7 @@ post, built", has the five answers, and "Edit post, part two" the last
 three: Undo reaching the posted lines, Post again, and Skribl's Library's
 Edit.
 
-    /social/p/<id>/edit     GET: what an edit opens with (yours alone): the
+    /p/<id>/edit            GET: what an edit opens with (yours alone): the
                             words as typed, an art post's title, its
                             drawing's id and the editor that made it,
                             whether it answers somebody, how many
@@ -5780,7 +5787,7 @@ Change it first if you like." Make opens with the copy attached (Edit
 drawing, Remove); posted, it is a new post with a new drawing and its own
 hearts and comments, and the first stays as it was.
 
-    /social/p/<id>/again    GET: your post's drawing whole, for the copy (its
+    /p/<id>/again           GET: your post's drawing whole, for the copy (its
                             photo and music as data), the editor that made
                             it, and its two pictures' addresses
 
@@ -5799,7 +5806,7 @@ Flip, Skribl's editor rising over it as for anybody. Post asks instead of
 posting, on the site's own sheet: "Post this?" for words alone, "Post your
 drawing?" with a drawing, then "Sign in to post it. It stays right here
 while you do.", Not now and Sign in. Not now leaves Make as it was; Sign in
-comes back to `/social/?make=kept`.
+comes back to `/?make=kept`.
 
 KEPT ACROSS SIGNING IN: what Make holds signed out is kept on the device as
 a member's is (the composer's kept store, IndexedDB `blooby-compose`), under
@@ -5848,10 +5855,10 @@ its icon), your page on Blooby; Public gallery is "Gallery", "Everyone's art on
 Blooby", the site's Gallery. Flip's ☰ is the same menu.
 
 SKRIBL'S GALLERY AND LIBRARY THERE send people on: `/gallery` to the site's
-Gallery, `/library` to your page (`/social/you/page`: your profile, or Sign
+Gallery, `/library` to your page (`/you/page`: your profile, or Sign
 in first and then back to it).
 
-    /social/you/page        GET: your page, whoever you are: your profile, or
+    /you/page               GET: your page, whoever you are: your profile, or
                             Sign in first and then your profile
 
 SKRIBL'S OWN APP AND THE DEMO'S OWN NAME keep Skribl's: no ‹, Library and
@@ -5879,7 +5886,7 @@ nobody on Blooby made (`social.posts.drawing_home`, asked by `app.py`
 `_site_brand` for Skribl's player page).
 
 "✶ MAKE YOUR OWN" (not "Make your own Skribl", the fourth decision's words)
-opens Make on Home, signed in or out (`/social/?make=open`, compose.js: the
+opens Make on Home, signed in or out (`/?make=open`, compose.js: the
 address forgets the ask). The same button where a drawing is not there says
 the same. A drawing this browser made still says "Back to Pad".
 
@@ -6210,9 +6217,9 @@ J3v4pscR5iM7G5HhQwW6qe): A, each member has a few invites; three each.
 
 - **Invite a friend, first on a member's Settings.** "You have 3 invites.
   Each link works once, for 14 days, and says it's from you." and Make an
-  invite link (`POST /social/you/invite`): the owner's own kind of link
+  invite link (`POST /you/invite`): the owner's own kind of link
   (once, 14 days), shown once in the card to copy; each link still waiting
-  with Take back (`/social/you/invite/<invite_id>/back`: it stops working,
+  with Take back (`/you/invite/<invite_id>/back`: it stops working,
   and the invite comes back); "Lou Grant joined with one of yours" for each
   who did (nobody taken down, nobody across a block). The site's owner has
   Invites instead, and no card.
@@ -6263,7 +6270,7 @@ page's start, the frame already whole, his purple coming in).
 The owner's yes to all four of the fixes mock (claude.ai artifact
 7MfQroucfpW4BhAbfGJNzQ), and "say nothing inside a post":
 
-- **The join page with no link** (`/social/join`, nothing after the #):
+- **The join page with no link** (`/join`, nothing after the #):
   "Blooby is invite-only for now", that a friend on Blooby can send a link,
   and that looking around and making a drawing are for everyone; Look around
   and Sign in (`join.html` `[data-link-none]`, `passkey.js`).
@@ -6553,7 +6560,7 @@ yes"), the owner's "Yes to you" (9:48 PM).
 - **Signed in at the site's address** (`SKRIBL_SOCIAL_HOME_HOSTS`,
   blooby.app), the Pad's and Flip's ☰ has Studio where its Library was:
   "Studio", the Pad's own nib for its icon (the Studio door's, by Edit
-  profile), "Your Studio" aloud, to `/social/studio`. In Skribl's own app
+  profile), "Your Studio" aloud, to `/studio`. In Skribl's own app
   (the Home Screen icon, where the brand resolver is not asked) as in a
   browser, where it stands over section 90's "Your page".
 - **Signed out**, and at every other address (the demo's own name among
@@ -6791,7 +6798,7 @@ everywhere, part B"):
 - **The Studio asks once:** "From your old Skribl icon", each drawing with
   its picture ("Posted, link only", or "Posted, in the Gallery") and each
   draft ("A draft"); Bring them into my Studio (`POST
-  /social/studio/bring`) makes the drawings yours and puts the drafts with
+  /studio/bring`) makes the drawings yours and puts the drafts with
   your work in progress, as many as fit. Then: "They're in your Studio",
   and the one step left: add Blooby to your Home Screen, then remove the old
   icon. Signed out, the link waits through signing in.
@@ -7089,7 +7096,7 @@ worker shows what it is sent. **A change needs a deploy, not a build**: the
 values are read as the site runs.
 
 **What they make:**
-- The homepage (`/social/`, and `/` at blooby.app, which goes there): its
+- The homepage (`/`, and `/` at blooby.app, which goes there): its
   tab, "Blooby — Draw, Animate & Share"; one meta description, "Draw on
   Blooby, watch each stroke play back, and make flipbooks to share with
   friends."; Open Graph and Twitter card tags from the same two, og:site_name
@@ -7141,8 +7148,10 @@ it, so the site says BloobToob; taking that one line away says Flows again.
   `tv`, in the set's line); the viewer's tab says "BloobToob — Blooby" and
   its heading for a screen reader BloobToob. The button's name is its word;
   the TV is decoration.
-- WHAT IT DOES NOT: the addresses (`/social/flows`, `/social/flows/more`, the
-  older `/social/watch` and `/social/watch/more`), Following, Everyone and
+- ITS ADDRESS, SINCE DEC 21 (the owner: "I noticed the address still says
+  /flows not /bloobtoob"; from Dec 16 to then it stayed `/flows`): the name's
+  own, `/bloobtoob`, and `/flows` and `/watch` land on it (section 146).
+- WHAT IT DOES NOT: Following, Everyone and
   Moving, Hot, Watch again, Draw back, who sees what, and signed out (no way
   in on the Gallery; the viewer sends you Home).
 - ON A PHONE: "BloobToob" and its TV are 34px wider than Flows and its play.
@@ -7289,11 +7298,11 @@ The outside review's B13 and the owner's "Yes to all" to its mock, A
 finds posts of words"). Search read every post's words already, but a post
 of words alone never showed: a result needed a drawing to be a tile.
 
-    /social/search?q=<words>&who=posts
+    /search?q=<words>&who=posts
                                     See all of the posts: every one that
                                     matches, newest first, Home's own list,
                                     a page of twenty
-    /social/search/more?q=<words>&who=posts[&before=<cursor>]
+    /search/more?q=<words>&who=posts[&before=<cursor>]
                                     its next page, as Home's own cards
 
 **On Search** (`gallery.found_posts`, `_people.html` `posts_box`,
@@ -7423,11 +7432,11 @@ the two of you its rows are Letters' own first page (`/letters/more`),
 asked only once the column shows, so a phone and the page's own read pay
 nothing for it (`verify_letterpages`' budget).
 
-**Nothing picked** (`/social/letters`): one quiet line beside the list,
+**Nothing picked** (`/letters`): one quiet line beside the list,
 "Pick a letter to open it here." (6.98:1 light, 10.12:1 dark); never the
 newest opened by itself, which would open a sealed letter nobody chose to.
 
-**A letter picked** (`/social/letters/@<handle>`, as before): the list
+**A letter picked** (`/letters/@<handle>`, as before): the list
 beside it, their newest row lit in the tint a picked choice wears (1.18 on
 the page in light, 1.44 in dark; the name on it 14.1 and 11.5), or the row
 the address names (`#l-<letter>`, on a load and on a tap beside it); over
@@ -7723,7 +7732,7 @@ each), and the owner's "All yes, build it" to its three picks (DECISIONS.md,
     draws itself once), or When I tap, where all of them wait. Home always
     waits for a tap.
 - **Kept with the account** (`Person.watch_start`, `watch_sound`,
-  `watch_self`, migration `7c41e9a2d5b6`; `/social/you/watching`), so it
+  `watch_self`, migration `7c41e9a2d5b6`; `/you/watching`), so it
   follows you from a phone to a desk; the first choice of each is kept as
   nothing, as everybody started. The signed-in snapshot reads them once a
   request (`security.py`).
@@ -7750,7 +7759,7 @@ https://claude.ai/artifact/RJ8Fg68PNtc9YREJJ18FTW), and the owner's "All
 yes, build Running Blooby" to its three picks (DECISIONS.md, "Running
 Blooby, built").
 
-- **For the admin alone** (`social/running.py`, `/social/running`):
+- **For the admin alone** (`social/running.py`, `/running`):
   anybody else, signed in or not, meets the 404 a missing page gives, as Your
   Reports and Invites do, and sees no panel.
 - **In Settings, one panel in the place of Reports' and Invites'** (the
@@ -7855,7 +7864,7 @@ the Studio after; https://claude.ai/artifact/4DuUNDbGs1VKzYk1h4jzXf), and the
 owner's "Yes" to its one question, A: its hearts and comments do not come
 with it (DECISIONS.md, "Back to your Studio, built").
 
-    /social/p/<id>/studio   POST (JSON, the page's token): your own post's
+    /p/<id>/studio          POST (JSON, the page's token): your own post's
                             drawing a draft again, the post gone; {ok, go}
                             to the Studio
 
@@ -7892,3 +7901,58 @@ with its picture, the post and its heart gone; a Flip as a Flip; never
 another's, a draw-back, words alone, or without the token; a full Studio),
 each part shown red by breaking it; the ⋯'s words in `verify_socialposts`
 and `verify_socialmute`.
+
+## 146. Blooby at the top of blooby.app, and BloobToob at /bloobtoob (Dec 21)
+
+The owner, over BloobToob's address ("I noticed the address still says
+/flows not /bloobtoob") and Cal's plan for the whole house: "blooby.me is
+someone else's.  One house at blooby.app with bloobtoob forwarding in for
+now." `social/addresses.py`, `social/__init__.py` (`init_social`'s
+`url_prefix`), `social/watch.py`, `app.py`:
+
+    /                       Home itself (a redirect to /social/ until then)
+    /@<handle>, /studio, /explore, /letters, /p/<id>, ...
+                            every other page, the folder's name gone from
+                            in front of it
+    /bloobtoob              the full-screen feed (sections 69 and 141); /flows and
+                            /watch land on it
+    /home/more              Home's next page (/social/feed: at the top, /feed
+                            is Skribl's own page)
+    /social/static/, /social/sw.js, /social/manifest.webmanifest
+                            stay: the site's own files
+    /social/<anything else> goes on to the same page at the top
+
+- **The Pad, Flip and a drawing's link are where they were** (/skribl-pad,
+  /flip, /s/<id>), and so is every other address of Skribl's but the top,
+  which was the Pad on any address but the site's own.
+- **What stays in /social/, and why**: the top has Skribl's own of each; a
+  device that takes nudges holds them under the worker's folder, so a worker
+  that moved would have left every phone to be asked again; and an app on a
+  Home Screen is known by the manifest's id, `/social/`, which is kept.
+- **An old address lands** on the same page with what it was asked for; what
+  a page left open sends goes on whole. 302 and 307, never kept by a browser:
+  were the deploy before this one put back, whose top sends people to
+  /social/, a browser that had learned the other way for good would go round
+  and round between the two. It can be made permanent once this has lived a
+  while.
+- **The lock** (section 134): an old address is as open as the page it leads
+  to, so the owner's bookmark of the sign-in page still gets in; every other
+  is the splash, and says nothing of where it leads.
+- **Nudges**: no page is in the worker's folder now, so turning on waits for
+  the site's worker by name, and a tap asks the open windows which can go
+  (section 19's push.js and push-sw.js); the Pad and Flip never answer, so a
+  drawing being drawn is never taken away.
+- **Skribl's own worker** (/sw.js, in the Home Screen app, for drawing with no
+  signal) stands behind every page at the top now, answers for the Pad, Flip
+  and the Library alone, and lets go of any copy of the top it kept while that
+  was the Pad.
+- **bloobtoob.com**, the owner's, forwards to blooby.app/bloobtoob where the
+  name was bought; nothing here knows of it.
+
+Checks: `verify_social` section 1 (the top, no address claimed twice, every
+old one, never another site's), `verify_lock` (the old addresses under it, and
+signing in from one), `verify_socialpush` section 8 (a tap with a window open,
+with the Pad's alone, and turning on beside Skribl's worker), `verify_offline`
+(the top is nobody's to keep), `verify_socialposts` section 21 (405 for what
+is Skribl's), `verify_socialapp` (the manifest), `verify_brand` section 5
+(BloobToob's address, the switch both ways).

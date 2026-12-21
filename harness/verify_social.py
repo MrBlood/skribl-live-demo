@@ -321,6 +321,43 @@ app.run(host="127.0.0.1", port=int(sys.argv[1]), use_reloader=False, threaded=Tr
 """
 _alone = []
 
+# THE SITE MOUNTED BY ANOTHER HOST (part 1): init_social on an app of this
+# suite's own, in a folder the host gives it, and at a top the host has given
+# away already. Prints its own RESULT line.
+MOUNTED = r"""
+import json, os
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+import skribl, social
+def host(index, **kw):
+    app = Flask("host"); app.config.update(SECRET_KEY="k" * 40, SQLALCHEMY_DATABASE_URI=os.environ["DATABASE_URL"])
+    db = SQLAlchemy(); db.init_app(app)
+    skribl.init_skribl(app, session=lambda: db.session, index_route=index)
+    social.init_social(app, session=lambda: db.session, **kw)
+    social.attach_to_metadata(db.metadata); skribl.models.attach_to_metadata(db.metadata)
+    with app.app_context():
+        db.create_all()
+    return app
+app = host(False, url_prefix="/community")
+c = app.test_client()
+got = {p: c.get(p).status_code for p in ("/community/", "/community/explore", "/community/static/social.css",
+                                         "/community/sw.js", "/community/no-such-page", "/", "/explore", "/social/explore")}
+man = c.get("/community/manifest.webmanifest").get_json() or {}
+try:
+    host(True)
+    said = "started"
+except RuntimeError as e:
+    said = str(e)
+print("RESULT " + json.dumps({"got": got, "id": man.get("id"), "start": man.get("start_url"), "scope": man.get("scope"), "said": said}))
+"""
+
+
+def mounted_elsewhere():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = subprocess.run([sys.executable, "-c", MOUNTED], cwd=ROOT, capture_output=True, text=True, timeout=120,
+                             env=dict(os.environ, DATABASE_URL="sqlite:///" + os.path.join(tmp, "h.db"), SKRIBL_ALLOW_SQLITE="1"))
+    return next((json.loads(ln[7:]) for ln in out.stdout.splitlines() if ln.startswith("RESULT ")), {"error": out.stderr[-400:]})
+
 
 def without_accounts():
     """The address of a site without accounts, once its server answers
@@ -649,6 +686,17 @@ with sync_playwright() as p:
               " types them, a device's nudges are held under the worker's folder, and the top has Skribl's own",
               stays == {p_: [200, None] for p_ in ("/social/static/social.css", "/social/sw.js",
                                                    "/social/manifest.webmanifest")}, json.dumps(stays))
+        # ANOTHER HOST'S MOUNT (init_social's url_prefix): in a folder, everything of the site's is in it, its files
+        # too, and nothing of the top is claimed; at a top something already answers, the site does not start.
+        far = mounted_elsewhere()
+        check("mounted in a folder a host gives it, everything of the site's is in that folder, its own files, worker"
+              " and manifest (known by the folder) among it, and it claims nothing outside; at the top of an app whose"
+              " \"/\" is taken it does not start, saying so, rather than putting a Home there nobody would see",
+              far.get("got") == {"/community/": 200, "/community/explore": 200, "/community/static/social.css": 200,
+                                 "/community/sw.js": 200, "/community/no-such-page": 404, "/": 404, "/explore": 404,
+                                 "/social/explore": 404}
+              and far.get("id") == "/community/" and far.get("start") == "/community/" and far.get("scope") == "/"
+              and "index_route=False" in (far.get("said") or ""), json.dumps(far))
         # WHERE SKRIBL MOVED (the owner's yes, Dec 13, to the Pad mock's table: "The demo's address points to
         # blooby.app"; "Old drawing links keep working"): at an address SKRIBL_SOCIAL_MOVED_HOSTS names, Skribl's
         # own pages send a browser on to the same page at the site's address; nothing else moves.
