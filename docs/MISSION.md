@@ -11,6 +11,11 @@ inspirational quotes and guiding principles.. our mission and our vibe. What
 are we doing here?" Whether we're doing it well, and on point, is a judgement
 of a day, so it lives in that day's Handoff entry in DECISIONS.md, not here.
 
+An outside reading of all this, an auditor's from the record as it stood on
+Dec 19, checked against the record on Dec 21 and corrected where it was off,
+is `docs/VISION.md`: a good way to see the whole from outside. Where it and
+this file differ, this file wins.
+
 ## In a few sentences
 
 We're making drawing a performance that people can watch and answer.
